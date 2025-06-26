@@ -201,7 +201,7 @@ export default function ChurchesPage() {
         meetingDay: church.meetingDay,
         meetingTime: church.meetingTime,
         responsibleId: church.responsibleId,
-        assistantId: church.assistantId,
+        assistantId: church.assistantId || "none",
         notes: church.notes,
       })
     } else {
@@ -220,7 +220,7 @@ export default function ChurchesPage() {
         meetingDay: "domingo",
         meetingTime: "",
         responsibleId: "",
-        assistantId: "",
+        assistantId: "none",
         notes: "",
       })
     }
@@ -235,7 +235,10 @@ export default function ChurchesPage() {
     }
 
     const responsible = mockResponsibles.find((r) => r.id === formData.responsibleId)
-    const assistant = formData.assistantId ? mockResponsibles.find((r) => r.id === formData.assistantId) : null
+    const assistant =
+      formData.assistantId && formData.assistantId !== "none"
+        ? mockResponsibles.find((r) => r.id === formData.assistantId)
+        : null
 
     if (editingChurch) {
       // Actualizar iglesia existente
@@ -709,7 +712,7 @@ export default function ChurchesPage() {
                     <SelectValue placeholder="Seleccionar asistente (opcional)" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Sin asistente</SelectItem>
+                    <SelectItem value="none">Sin asistente</SelectItem>
                     {mockResponsibles.map((responsible) => (
                       <SelectItem key={responsible.id} value={responsible.id}>
                         {responsible.name}
