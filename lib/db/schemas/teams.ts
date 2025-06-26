@@ -5,6 +5,7 @@ export const teams = mysqlTable("teams", {
   name: varchar("name", { length: 100 }).notNull(),
   description: text("description"),
   leaderId: int("leader_id"),
+  apkDownloadUrl: varchar("apk_download_url", { length: 500 }),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow(),
 })

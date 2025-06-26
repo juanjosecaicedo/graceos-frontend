@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Textarea } from "@/components/ui/textarea"
-import { Plus, Search, Users, Music, Mic, Heart, Baby, Edit, Trash2 } from "lucide-react"
+import { Plus, Search, Users, Music, Mic, Heart, Baby, Edit, Trash2, Download } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 
 // Importar validación con Zod
@@ -38,6 +38,7 @@ const teamsData = [
     status: "Activo",
     icon: Music,
     color: "bg-blue-500",
+    apkDownloadUrl: "https://example.com/downloads/alabanza-app.apk",
   },
   {
     id: 2,
@@ -49,6 +50,7 @@ const teamsData = [
     status: "Activo",
     icon: Mic,
     color: "bg-green-500",
+    apkDownloadUrl: "https://example.com/downloads/sonido-app.apk",
   },
   {
     id: 3,
@@ -60,6 +62,7 @@ const teamsData = [
     status: "Activo",
     icon: Baby,
     color: "bg-yellow-500",
+    apkDownloadUrl: "",
   },
   {
     id: 4,
@@ -71,6 +74,7 @@ const teamsData = [
     status: "Activo",
     icon: Heart,
     color: "bg-red-500",
+    apkDownloadUrl: "https://example.com/downloads/voluntarios-app.apk",
   },
 ]
 
@@ -94,6 +98,7 @@ export default function TeamsPage() {
       teamDescription: "",
       teamLeader: "",
       teamCategory: "ministerio",
+      apkDownloadUrl: "",
     },
   })
 
@@ -119,8 +124,25 @@ export default function TeamsPage() {
       teamDescription: team.description,
       teamLeader: team.leader,
       teamCategory: team.category.toLowerCase(),
+      apkDownloadUrl: team.apkDownloadUrl || "",
     })
     setIsTeamDialogOpen(true)
+  }
+
+  const handleDownloadAPK = (url: string, teamName: string) => {
+    if (url) {
+      window.open(url, "_blank")
+      toast({
+        title: "Descarga iniciada",
+        description: `Descargando APK de ${teamName}`,
+      })
+    } else {
+      toast({
+        title: "APK no disponible",
+        description: "Este equipo no tiene una aplicación disponible para descargar.",
+        variant: "destructive",
+      })
+    }
   }
 
   return (
@@ -209,6 +231,21 @@ export default function TeamsPage() {
                     )}
                   </div>
                 </div>
+                <div className="space-y-2">
+                  <Label htmlFor="apkDownloadUrl">URL de descarga APK (opcional)</Label>
+                  <Input
+                    id="apkDownloadUrl"
+                    placeholder="https://example.com/app.apk"
+                    {...form.register("apkDownloadUrl")}
+                    className={form.formState.errors.apkDownloadUrl ? "border-red-500" : ""}
+                  />
+                  {form.formState.errors.apkDownloadUrl && (
+                    <p className="text-sm text-red-500">{form.formState.errors.apkDownloadUrl.message}</p>
+                  )}
+                  <p className="text-xs text-muted-foreground">
+                    Proporciona un enlace directo para descargar la aplicación móvil del equipo
+                  </p>
+                </div>
               </div>
               <DialogFooter>
                 <Button type="submit" disabled={form.formState.isSubmitting}>
@@ -254,12 +291,12 @@ export default function TeamsPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Promedio por Equipo</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Apps Disponibles</CardTitle>
+            <Download className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">4.8</div>
-            <p className="text-xs text-muted-foreground">Miembros por equipo</p>
+            <div className="text-2xl font-bold">3</div>
+            <p className="text-xs text-muted-foreground">Aplicaciones móviles</p>
           </CardContent>
         </Card>
       </div>
@@ -282,6 +319,16 @@ export default function TeamsPage() {
                     </div>
                   </div>
                   <div className="flex space-x-1">
+                    {team.apkDownloadUrl && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDownloadAPK(team.apkDownloadUrl, team.name)}
+                        title="Descargar APK"
+                      >
+                        <Download className="h-4 w-4" />
+                      </Button>
+                    )}
                     <Button variant="ghost" size="sm" onClick={() => handleEditTeam(team)}>
                       <Edit className="h-4 w-4" />
                     </Button>
@@ -306,6 +353,17 @@ export default function TeamsPage() {
                     <span className="text-muted-foreground">Estado:</span>
                     <Badge variant={team.status === "Activo" ? "default" : "secondary"}>{team.status}</Badge>
                   </div>
+                  {team.apkDownloadUrl && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">App móvil:</span>
+                      <div className="flex items-center space-x-1">
+                        <Badge variant="outline" className="text-xs">
+                          <Download className="h-3 w-3 mr-1" />
+                          Disponible
+                        </Badge>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>

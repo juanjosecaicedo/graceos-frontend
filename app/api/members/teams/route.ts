@@ -10,6 +10,55 @@ const memberTeamSchema = z.object({
   notes: z.string().optional(),
 })
 
+// GET - Obtener historial de equipos de un miembro
+export async function GET(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url)
+    const memberId = searchParams.get("memberId")
+
+    if (!memberId) {
+      return NextResponse.json({ success: false, error: "ID de miembro requerido" }, { status: 400 })
+    }
+
+    // Aquí iría la lógica de base de datos
+    // Por ahora retornamos datos simulados
+    const mockTeamHistory = [
+      {
+        id: 1,
+        memberId: Number.parseInt(memberId),
+        teamId: 1,
+        teamName: "Alabanza",
+        role: "Líder",
+        joinDate: "2023-01-15",
+        leaveDate: null,
+        isActive: true,
+        notes: "Excelente liderazgo",
+        createdAt: "2023-01-15T00:00:00Z",
+      },
+      {
+        id: 2,
+        memberId: Number.parseInt(memberId),
+        teamId: 2,
+        teamName: "Sonido",
+        role: "Miembro",
+        joinDate: "2023-06-01",
+        leaveDate: null,
+        isActive: true,
+        notes: "Apoyo técnico",
+        createdAt: "2023-06-01T00:00:00Z",
+      },
+    ]
+
+    return NextResponse.json({
+      success: true,
+      data: mockTeamHistory,
+    })
+  } catch (error) {
+    console.error("Error fetching team history:", error)
+    return NextResponse.json({ success: false, error: "Error interno del servidor" }, { status: 500 })
+  }
+}
+
 // POST - Asignar miembro a equipo
 export async function POST(request: NextRequest) {
   try {
@@ -50,55 +99,6 @@ export async function POST(request: NextRequest) {
     }
 
     console.error("Error assigning member to team:", error)
-    return NextResponse.json({ success: false, error: "Error interno del servidor" }, { status: 500 })
-  }
-}
-
-// GET - Obtener historial de equipos de un miembro
-export async function GET(request: NextRequest) {
-  try {
-    const { searchParams } = new URL(request.url)
-    const memberId = searchParams.get("memberId")
-
-    if (!memberId) {
-      return NextResponse.json({ success: false, error: "ID de miembro requerido" }, { status: 400 })
-    }
-
-    // Aquí iría la lógica de base de datos
-    // Por ahora retornamos datos simulados
-    const mockTeamHistory = [
-      {
-        id: 1,
-        memberId: Number.parseInt(memberId),
-        teamId: 1,
-        teamName: "Alabanza",
-        role: "Líder",
-        joinDate: "2023-01-15",
-        leaveDate: null,
-        isActive: true,
-        notes: "Líder principal del equipo",
-        createdAt: "2023-01-15T00:00:00Z",
-      },
-      {
-        id: 2,
-        memberId: Number.parseInt(memberId),
-        teamId: 2,
-        teamName: "Sonido",
-        role: "Miembro",
-        joinDate: "2023-06-01",
-        leaveDate: null,
-        isActive: true,
-        notes: "Apoyo técnico",
-        createdAt: "2023-06-01T00:00:00Z",
-      },
-    ]
-
-    return NextResponse.json({
-      success: true,
-      data: mockTeamHistory,
-    })
-  } catch (error) {
-    console.error("Error fetching team history:", error)
     return NextResponse.json({ success: false, error: "Error interno del servidor" }, { status: 500 })
   }
 }

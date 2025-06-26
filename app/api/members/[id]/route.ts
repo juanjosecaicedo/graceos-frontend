@@ -5,6 +5,8 @@ import { z } from "zod"
 const updateMemberSchema = z.object({
   firstName: z.string().min(2, "El nombre debe tener al menos 2 caracteres").optional(),
   lastName: z.string().min(2, "El apellido debe tener al menos 2 caracteres").optional(),
+  documentType: z.enum(["cedula", "pasaporte", "cedula_extranjeria", "tarjeta_identidad", "otro"]).optional(),
+  documentNumber: z.string().optional(),
   email: z.string().email("Debe ser un email válido").optional().or(z.literal("")),
   phone: z.string().optional(),
   address: z.string().optional(),
@@ -44,6 +46,8 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       id: 1,
       firstName: "Juan",
       lastName: "Pérez",
+      documentType: "cedula",
+      documentNumber: "12345678",
       email: "juan.perez@iglesia.com",
       phone: "+1 234 567 8900",
       address: "Calle 123, Ciudad",

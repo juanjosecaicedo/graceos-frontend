@@ -35,6 +35,7 @@ import {
   Briefcase,
   UserCheck,
   Award,
+  FileText,
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { useForm } from "react-hook-form"
@@ -47,6 +48,8 @@ const membersData = [
     id: 1,
     firstName: "Juan",
     lastName: "Pérez",
+    documentType: "cedula",
+    documentNumber: "12345678",
     email: "juan.perez@iglesia.com",
     phone: "+1 234 567 8900",
     address: "Calle 123, Ciudad",
@@ -80,6 +83,8 @@ const membersData = [
     id: 2,
     firstName: "María",
     lastName: "García",
+    documentType: "cedula",
+    documentNumber: "87654321",
     email: "maria.garcia@iglesia.com",
     phone: "+1 234 567 8901",
     address: "Avenida 456, Ciudad",
@@ -104,6 +109,8 @@ const membersData = [
     id: 3,
     firstName: "Carlos",
     lastName: "López",
+    documentType: "pasaporte",
+    documentNumber: "AB123456",
     email: "carlos.lopez@iglesia.com",
     phone: "+1 234 567 8902",
     address: "Plaza 789, Ciudad",
@@ -134,6 +141,8 @@ const membersData = [
     id: 4,
     firstName: "Ana",
     lastName: "Rodríguez",
+    documentType: "cedula_extranjeria",
+    documentNumber: "CE987654",
     email: "ana.rodriguez@iglesia.com",
     phone: "+1 234 567 8903",
     address: "Barrio 321, Ciudad",
@@ -180,6 +189,8 @@ export default function MembersPage() {
     defaultValues: {
       firstName: "",
       lastName: "",
+      documentType: undefined,
+      documentNumber: "",
       email: "",
       phone: "",
       address: "",
@@ -247,6 +258,8 @@ export default function MembersPage() {
     memberForm.reset({
       firstName: member.firstName,
       lastName: member.lastName,
+      documentType: member.documentType,
+      documentNumber: member.documentNumber,
       email: member.email,
       phone: member.phone,
       address: member.address,
@@ -286,7 +299,8 @@ export default function MembersPage() {
     const matchesSearch =
       fullName.includes(searchTerm.toLowerCase()) ||
       member.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (member.employeeId && member.employeeId.toLowerCase().includes(searchTerm.toLowerCase()))
+      (member.employeeId && member.employeeId.toLowerCase().includes(searchTerm.toLowerCase())) ||
+      (member.documentNumber && member.documentNumber.toLowerCase().includes(searchTerm.toLowerCase()))
     const matchesStatus = filterStatus === "all" || member.status === filterStatus
     const matchesLevel = filterLevel === "all" || member.spiritualLevel === filterLevel
     const matchesEmployee =
@@ -323,6 +337,17 @@ export default function MembersPage() {
       on_leave: "En Licencia",
     }
     return statuses[status] || status
+  }
+
+  const getDocumentTypeLabel = (type: string) => {
+    const types: Record<string, string> = {
+      cedula: "Cédula",
+      pasaporte: "Pasaporte",
+      cedula_extranjeria: "Cédula de Extranjería",
+      tarjeta_identidad: "Tarjeta de Identidad",
+      otro: "Otro",
+    }
+    return types[type] || type
   }
 
   // Estadísticas calculadas
@@ -567,6 +592,34 @@ export default function MembersPage() {
                         {memberForm.formState.errors.lastName && (
                           <p className="text-sm text-red-500">{memberForm.formState.errors.lastName.message}</p>
                         )}
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="documentType">Tipo de Documento</Label>
+                        <Select
+                          value={memberForm.watch("documentType")}
+                          onValueChange={(value) => memberForm.setValue("documentType", value as any)}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Seleccionar tipo" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="cedula">Cédula</SelectItem>
+                            <SelectItem value="pasaporte">Pasaporte</SelectItem>
+                            <SelectItem value="cedula_extranjeria">Cédula de Extranjería</SelectItem>
+                            <SelectItem value="tarjeta_identidad">Tarjeta de Identidad</SelectItem>
+                            <SelectItem value="otro">Otro</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="documentNumber">Número de Documento</Label>
+                        <Input
+                          id="documentNumber"
+                          {...memberForm.register("documentNumber")}
+                          placeholder="Ej: 12345678"
+                        />
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
@@ -823,6 +876,7 @@ export default function MembersPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Miembro</TableHead>
+                <TableHead>Documento</TableHead>
                 <TableHead>Contacto</TableHead>
                 <TableHead>Información Ministerial</TableHead>
                 <TableHead>Equipos</TableHead>
@@ -860,6 +914,19 @@ export default function MembersPage() {
                         </div>
                       )}
                     </div>
+                  </TableCell>
+                  <TableCell>
+                    {member.documentType && member.documentNumber ? (
+                      <div className="space-y-1">
+                        <div className="flex items-center text-sm">
+                          <FileText className="mr-1 h-3 w-3" />
+                          {getDocumentTypeLabel(member.documentType)}
+                        </div>
+                        <div className="text-sm font-mono text-muted-foreground">{member.documentNumber}</div>
+                      </div>
+                    ) : (
+                      <span className="text-sm text-muted-foreground">Sin documento</span>
+                    )}
                   </TableCell>
                   <TableCell>
                     <div className="space-y-1">

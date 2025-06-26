@@ -5,6 +5,8 @@ export const members = mysqlTable("members", {
   // Información personal
   firstName: varchar("first_name", { length: 100 }).notNull(),
   lastName: varchar("last_name", { length: 100 }).notNull(),
+  documentType: varchar("document_type", { length: 20 }), // cedula, pasaporte, cedula_extranjeria, etc.
+  documentNumber: varchar("document_number", { length: 50 }),
   email: varchar("email", { length: 255 }).unique(),
   phone: varchar("phone", { length: 20 }),
   address: text("address"),

@@ -41,6 +41,8 @@ export const memberSchema = z.object({
   // Información personal
   firstName: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
   lastName: z.string().min(2, "El apellido debe tener al menos 2 caracteres"),
+  documentType: z.enum(["cedula", "pasaporte", "cedula_extranjeria", "tarjeta_identidad", "otro"]).optional(),
+  documentNumber: z.string().optional(),
   email: z.string().email("Debe ser un email válido").optional().or(z.literal("")),
   phone: z.string().optional(),
   address: z.string().optional(),
@@ -102,6 +104,7 @@ export const teamSchema = z.object({
   teamDescription: z.string().min(10, "La descripción debe tener al menos 10 caracteres"),
   teamLeader: z.string().min(2, "El líder del equipo es requerido"),
   teamCategory: z.enum(["ministerio", "técnico", "servicio", "administrativo"]),
+  apkDownloadUrl: z.string().url("Debe ser una URL válida").optional().or(z.literal("")),
 })
 export type TeamFormData = z.infer<typeof teamSchema>
 
