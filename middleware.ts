@@ -77,6 +77,7 @@ interface TokenPayload {
   permissions: string[]
   exp: number
   iat: number
+  status: string // Agregar estado del usuario
 }
 
 // Función para verificar el token JWT
@@ -147,8 +148,16 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
+  // Para /api/auth/me, permitir sin middleware para debugging
+  if (pathname === "/api/auth/me") {
+    console.log("✅ /me API allowed for debugging")
+    return NextResponse.next()
+  }
+
   // Obtener token de las cookies
   const token = request.cookies.get("auth-token")?.value
+
+  console.log("🍪 Token in middleware:", token ? "EXISTS" : "NOT_FOUND")
 
   // Si no hay token, redirigir a login
   if (!token) {
@@ -271,12 +280,7 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     /*
-     * Coincidir con todas las rutas excepto:
-     * - api/auth (rutas de autenticación)
-     * - _next/static (archivos estáticos)
-     * - _next/image (optimización de imágenes)
-     * - favicon.ico (favicon)
-     * - archivos con extensión
+     * Coincidir con todas las rutas excepto archivos estáticos
      */
     "/((?!_next/static|_next/image|favicon.ico|.*\\.).*)",
   ],

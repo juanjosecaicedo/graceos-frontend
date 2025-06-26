@@ -1,22 +1,18 @@
 import { type NextRequest, NextResponse } from "next/server"
 import jwt from "jsonwebtoken"
 
-// Datos de prueba hardcodeados - CREDENCIALES SIMPLES
+// Datos de prueba hardcodeados
 const mockUsers = [
   {
     id: "1",
     email: "admin@iglesia.com",
-    password: "admin123", // Contraseña en texto plano para simplificar
+    password: "admin123",
     firstName: "Admin",
     lastName: "Sistema",
     phone: "+1234567890",
     status: "active",
     roleId: "admin",
-    role: {
-      id: "admin",
-      name: "Administrador",
-    },
-    permissions: ["*"], // Todos los permisos
+    permissions: ["*"],
   },
   {
     id: "2",
@@ -27,10 +23,6 @@ const mockUsers = [
     phone: "+1234567891",
     status: "active",
     roleId: "pastor",
-    role: {
-      id: "pastor",
-      name: "Pastor",
-    },
     permissions: [
       "dashboard.read",
       "members.read",
@@ -50,10 +42,6 @@ const mockUsers = [
     phone: "+1234567892",
     status: "active",
     roleId: "member",
-    role: {
-      id: "member",
-      name: "Miembro",
-    },
     permissions: ["dashboard.read", "events.read", "news.read", "posts.read"],
   },
 ]
@@ -65,42 +53,26 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { email, password } = body
 
-    console.log("📧 Email:", email)
-    console.log("🔑 Password:", password)
+    console.log("📧 Login attempt for:", email)
+    console.log("🔑 Password provided:", password)
 
-    if (!email || !password) {
-      console.log("❌ Missing email or password")
-      return NextResponse.json({ error: "Email y contraseña son requeridos" }, { status: 400 })
-    }
-
-    // Buscar usuario en datos mock
+    // Buscar usuario
     const user = mockUsers.find((u) => u.email.toLowerCase() === email.toLowerCase())
 
     if (!user) {
       console.log("❌ User not found")
-      console.log(
-        "📋 Available users:",
-        mockUsers.map((u) => u.email),
-      )
       return NextResponse.json({ error: "Credenciales inválidas" }, { status: 401 })
     }
 
     console.log("✅ User found:", user.firstName, user.lastName)
 
-    // Verificar contraseña (comparación directa)
+    // Verificar contraseña
     if (user.password !== password) {
       console.log("❌ Invalid password")
-      console.log("Expected:", user.password, "Got:", password)
       return NextResponse.json({ error: "Credenciales inválidas" }, { status: 401 })
     }
 
-    console.log("✅ Password correct")
-
-    // Verificar estado del usuario
-    if (user.status !== "active") {
-      console.log("❌ User not active:", user.status)
-      return NextResponse.json({ error: "Tu cuenta no está activa" }, { status: 403 })
-    }
+    console.log("✅ Password valid")
 
     // Crear token JWT
     const tokenPayload = {
@@ -108,56 +80,50 @@ export async function POST(request: NextRequest) {
       email: user.email,
       roleId: user.roleId,
       permissions: user.permissions,
+      status: user.status,
     }
-
-    console.log("🎯 Creating token with payload:", tokenPayload)
 
     const token = jwt.sign(tokenPayload, process.env.JWT_SECRET || "fallback-secret-key-for-development", {
       expiresIn: "24h",
     })
 
-    console.log("✅ Token created")
+    console.log("🎯 Token created successfully")
 
-    // Crear respuesta
-    const responseData = {
+    // Crear respuesta con cookie
+    const response = NextResponse.json({
+      success: true,
+      message: "Login exitoso",
       user: {
         id: user.id,
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
-        phone: user.phone,
-        status: user.status,
         roleId: user.roleId,
-        role: user.role,
+        status: user.status,
         permissions: user.permissions,
       },
-    }
+    })
 
-    console.log("📤 Sending response:", responseData)
-
-    const response = NextResponse.json(responseData)
-
-    // Configurar cookie
-    response.cookies.set("auth-token", token, {
+    // Configurar cookie con múltiples opciones para asegurar compatibilidad
+    response.cookies.set({
+      name: "auth-token",
+      value: token,
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: false, // Para desarrollo local
       sameSite: "lax",
-      maxAge: 24 * 60 * 60, // 24 horas
+      maxAge: 60 * 60 * 24, // 24 horas
       path: "/",
     })
 
-    console.log("🍪 Cookie set")
-    console.log("🎉 Login successful for:", email)
+    // También agregar header para debugging
+    response.headers.set("X-Auth-Token", token)
+
+    console.log("🎉 Login successful for:", user.email)
+    console.log("🍪 Cookie set with token")
 
     return response
   } catch (error) {
     console.error("💥 Login error:", error)
-    return NextResponse.json(
-      {
-        error: "Error interno del servidor",
-        details: error instanceof Error ? error.message : "Unknown error",
-      },
-      { status: 500 },
-    )
+    return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 })
   }
 }
