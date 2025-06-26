@@ -1,13 +1,16 @@
-import { mysqlTable, int, varchar, text, timestamp } from "drizzle-orm/mysql-core"
+import { pgTable, serial, varchar, text, timestamp, boolean, integer } from "drizzle-orm/pg-core"
 
-export const teams = mysqlTable("teams", {
-  id: int("id").primaryKey().autoincrement(),
+export const teams = pgTable("teams", {
+  id: serial("id").primaryKey(),
   name: varchar("name", { length: 100 }).notNull(),
   description: text("description"),
-  leaderId: int("leader_id"),
+  leaderId: integer("leader_id"),
+  category: varchar("category", { length: 50 }).default("general"),
+  maxMembers: integer("max_members"),
+  isActive: boolean("is_active").default(true),
   apkDownloadUrl: varchar("apk_download_url", { length: 500 }),
   createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow().onUpdateNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 })
 
 export type Team = typeof teams.$inferSelect

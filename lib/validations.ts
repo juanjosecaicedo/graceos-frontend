@@ -21,18 +21,15 @@ export type CustomRoleFormData = z.infer<typeof customRoleSchema>
 export const userSchema = z.object({
   firstName: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
   lastName: z.string().min(2, "El apellido debe tener al menos 2 caracteres"),
-  email: z.string().email("Debe ser un email válido"),
-  phone: z.string().min(10, "El teléfono debe tener al menos 10 caracteres"),
-  roleId: z.string().min(1, "Debe seleccionar un rol"),
-  status: z.enum(["active", "inactive", "pending"]),
-  additionalPermissions: z.array(z.string()).default([]),
-  joinDate: z.string().min(1, "La fecha de ingreso es requerida"),
-  address: z.string().min(5, "La dirección debe tener al menos 5 caracteres"),
-  birthDate: z.string().min(1, "La fecha de nacimiento es requerida"),
-  gender: z.enum(["masculino", "femenino", "otro"]),
-  notes: z.string().optional(),
+  email: z.string().email("Email inválido"),
+  phone: z.string().optional(),
+  roleId: z.number().min(1, "Debe seleccionar un rol"),
+  status: z.enum(["active", "inactive", "pending"]).default("pending"),
 })
 export type UserFormData = z.infer<typeof userSchema>
+
+export const updateUserSchema = userSchema.partial()
+export type UpdateUserFormData = z.infer<typeof updateUserSchema>
 
 /* -------------------------------------------------------------------------- */
 /*                                   MIEMBROS                                 */
@@ -43,7 +40,7 @@ export const memberSchema = z.object({
   lastName: z.string().min(2, "El apellido debe tener al menos 2 caracteres"),
   documentType: z.enum(["cedula", "pasaporte", "cedula_extranjeria", "tarjeta_identidad", "otro"]).optional(),
   documentNumber: z.string().optional(),
-  email: z.string().email("Debe ser un email válido").optional().or(z.literal("")),
+  email: z.string().email("Email inválido").optional().or(z.literal("")),
   phone: z.string().optional(),
   address: z.string().optional(),
   birthDate: z.string().optional(),
@@ -51,7 +48,7 @@ export const memberSchema = z.object({
   maritalStatus: z.enum(["soltero", "casado", "divorciado", "viudo"]).optional(),
 
   // Información ministerial
-  membershipDate: z.string().min(1, "La fecha de membresía es requerida"),
+  membershipDate: z.string().optional(),
   baptized: z.boolean().default(false),
   baptismDate: z.string().optional(),
   spiritualLevel: z.enum(["new_believer", "growing", "mature", "leader"]),
@@ -68,13 +65,16 @@ export const memberSchema = z.object({
   // Habilidades y disponibilidad
   skills: z.string().optional(),
   availability: z.string().optional(),
-  emergencyContact: z.string().optional(),
+  emergencyContact: z.string().min(1, "El contacto de emergencia es requerido"),
 
   // Estado y notas
-  status: z.enum(["active", "inactive", "transferred"]).default("active"),
+  status: z.enum(["active", "inactive", "visitor"]).default("active"),
   notes: z.string().optional(),
 })
 export type MemberFormData = z.infer<typeof memberSchema>
+
+export const updateMemberSchema = memberSchema.partial()
+export type UpdateMemberFormData = z.infer<typeof updateMemberSchema>
 
 // Esquema para agregar miembro a equipo
 export const memberTeamSchema = z.object({
@@ -100,13 +100,18 @@ export type MemberMinistryFormData = z.infer<typeof memberMinistrySchema>
 /*                                   EQUIPOS                                  */
 /* -------------------------------------------------------------------------- */
 export const teamSchema = z.object({
-  teamName: z.string().min(2, "El nombre del equipo debe tener al menos 2 caracteres"),
-  teamDescription: z.string().min(10, "La descripción debe tener al menos 10 caracteres"),
-  teamLeader: z.string().min(2, "El líder del equipo es requerido"),
-  teamCategory: z.enum(["ministerio", "técnico", "servicio", "administrativo"]),
+  name: z.string().min(2, "El nombre del equipo debe tener al menos 2 caracteres"),
+  description: z.string().optional(),
+  leaderId: z.number().optional(),
+  category: z.string().default("general"),
+  maxMembers: z.number().min(1).optional(),
+  isActive: z.boolean().default(true),
   apkDownloadUrl: z.string().url("Debe ser una URL válida").optional().or(z.literal("")),
 })
 export type TeamFormData = z.infer<typeof teamSchema>
+
+export const updateTeamSchema = teamSchema.partial()
+export type UpdateTeamFormData = z.infer<typeof updateTeamSchema>
 
 /* -------------------------------------------------------------------------- */
 /*                                    NEWS                                    */
@@ -236,19 +241,20 @@ export const changePasswordSchema = z
   })
 export type ChangePasswordFormData = z.infer<typeof changePasswordSchema>
 
-export const registerSchema = z
-  .object({
-    firstName: z.string().min(2, { message: "El nombre debe tener al menos 2 caracteres." }),
-    lastName: z.string().min(2, { message: "El apellido debe tener al menos 2 caracteres." }),
-    email: z.string().email({ message: "Correo electrónico inválido." }),
-    password: z.string().min(8, { message: "La contraseña debe tener al menos 8 caracteres." }),
-    confirmPassword: z.string().min(8, { message: "Confirma tu contraseña." }),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Las contraseñas no coinciden.",
-    path: ["confirmPassword"],
-  })
-export type RegisterFormData = z.infer<typeof registerSchema>
+export const loginSchema = z.object({
+  email: z.string().email("Email inválido"),
+  password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
+})
+export type LoginInput = z.infer<typeof loginSchema>
+
+export const registerSchema = z.object({
+  firstName: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
+  lastName: z.string().min(2, "El apellido debe tener al menos 2 caracteres"),
+  email: z.string().email("Email inválido"),
+  password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
+  phone: z.string().optional(),
+})
+export type RegisterInput = z.infer<typeof registerSchema>
 
 /* -------------------------------------------------------------------------- */
 /*                                   EVENTOS                                  */
@@ -351,93 +357,42 @@ export const churchResponsibleFormSchema = z.object({
 })
 export type ChurchResponsibleFormData = z.infer<typeof churchResponsibleFormSchema>
 
+export const churchSchema = z.object({
+  name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
+  type: z.enum(["main", "branch", "cell"]),
+  address: z.string().optional(),
+  phone: z.string().optional(),
+  email: z.string().email("Email inválido").optional(),
+  pastorId: z.number().optional(),
+  parentChurchId: z.number().optional(),
+  isActive: z.boolean().default(true),
+})
+export type ChurchInput = z.infer<typeof churchSchema>
+
+export const updateChurchSchema = churchSchema.partial()
+export type UpdateChurchInput = z.infer<typeof updateChurchSchema>
+
 /* -------------------------------------------------------------------------- */
 /*                          CÓDIGOS QR Y SUB-ESQUEMAS                         */
 /* -------------------------------------------------------------------------- */
 export const qrCodeSchema = z.object({
-  name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
-  description: z.string().optional(),
+  name: z.string().min(1, "El nombre es requerido"),
+  type: z.enum(["text", "url", "email", "phone", "wifi", "vcard", "event"]),
   content: z.string().min(1, "El contenido es requerido"),
-  type: z.enum(["url", "text", "email", "phone", "wifi", "vcard", "event"]),
-  size: z.number().min(100).max(2000).default(300),
+  size: z.number().min(100).max(1000).default(300),
+  foregroundColor: z.string().default("#000000"),
+  backgroundColor: z.string().default("#ffffff"),
   errorCorrectionLevel: z.enum(["L", "M", "Q", "H"]).default("M"),
-  foregroundColor: z
-    .string()
-    .regex(/^#[0-9A-F]{6}$/i, "Debe ser un color hexadecimal válido")
-    .default("#000000"),
-  backgroundColor: z
-    .string()
-    .regex(/^#[0-9A-F]{6}$/i, "Debe ser un color hexadecimal válido")
-    .default("#FFFFFF"),
-  hasLogo: z.boolean().default(false),
-  logoUrl: z.string().url("Debe ser una URL válida").optional().or(z.literal("")),
-  logoSize: z.number().min(10).max(100).default(60),
-  dotStyle: z.enum(["square", "rounded", "dots", "classy"]).default("square"),
-  cornerStyle: z.enum(["square", "rounded", "extra-rounded"]).default("square"),
-  hasFrame: z.boolean().default(false),
-  frameStyle: z.enum(["none", "simple", "banner", "bottom-frame"]).default("none"),
-  frameText: z.string().max(100).optional(),
-  frameColor: z
-    .string()
-    .regex(/^#[0-9A-F]{6}$/i, "Debe ser un color hexadecimal válido")
-    .default("#000000"),
-  hasGradient: z.boolean().default(false),
-  gradientType: z.enum(["linear", "radial"]).default("linear"),
-  gradientDirection: z.enum(["to-right", "to-bottom", "diagonal"]).default("to-right"),
-  gradientStartColor: z
-    .string()
-    .regex(/^#[0-9A-F]{6}$/i, "Debe ser un color hexadecimal válido")
-    .optional(),
-  gradientEndColor: z
-    .string()
-    .regex(/^#[0-9A-F]{6}$/i, "Debe ser un color hexadecimal válido")
-    .optional(),
-  category: z.enum(["general", "event", "contact", "marketing", "inventory"]).default("general"),
-  tags: z.array(z.string()).default([]),
-  isActive: z.boolean().default(true),
-  expiresAt: z.string().optional(),
 })
 export type QRCodeFormData = z.infer<typeof qrCodeSchema>
 
-/* ------ sub-esquemas rápidos (URL / Email / Tel / WiFi / vCard / Evento) --- */
-export const urlQRSchema = z.object({ url: z.string().url("Debe ser una URL válida") })
-export const emailQRSchema = z.object({
-  email: z.string().email("Debe ser un email válido"),
-  subject: z.string().optional(),
-  body: z.string().optional(),
-})
-export const phoneQRSchema = z.object({
-  phone: z.string().min(10, "El teléfono debe tener al menos 10 caracteres"),
-})
-export const wifiQRSchema = z.object({
-  ssid: z.string().min(1, "El nombre de la red es requerido"),
-  password: z.string().optional(),
-  security: z.enum(["WPA", "WEP", "nopass"]).default("WPA"),
-  hidden: z.boolean().default(false),
-})
-export const vCardQRSchema = z.object({
-  firstName: z.string().min(1, "El nombre es requerido"),
-  lastName: z.string().min(1, "El apellido es requerido"),
-  organization: z.string().optional(),
-  title: z.string().optional(),
-  phone: z.string().optional(),
-  email: z.string().email("Debe ser un email válido").optional().or(z.literal("")),
-  website: z.string().url("Debe ser una URL válida").optional().or(z.literal("")),
-  address: z.string().optional(),
-})
-export const eventQRSchema = z.object({
-  title: z.string().min(1, "El título es requerido"),
-  description: z.string().optional(),
-  location: z.string().optional(),
-  startDate: z.string().min(1, "La fecha de inicio es requerida"),
-  endDate: z.string().optional(),
-  startTime: z.string().optional(),
-  endTime: z.string().optional(),
-})
+export const updateQrCodeSchema = qrCodeSchema.partial()
+export type UpdateQRCodeInput = z.infer<typeof updateQrCodeSchema>
 
-export type URLQRFormData = z.infer<typeof urlQRSchema>
-export type EmailQRFormData = z.infer<typeof emailQRSchema>
-export type PhoneQRFormData = z.infer<typeof phoneQRSchema>
-export type WiFiQRFormData = z.infer<typeof wifiQRSchema>
-export type VCardQRFormData = z.infer<typeof vCardQRSchema>
-export type EventQRFormData = z.infer<typeof eventQRSchema>
+// Role schemas
+export const roleSchema = z.object({
+  name: z.string().min(2, "El nombre del rol debe tener al menos 2 caracteres"),
+  description: z.string().optional(),
+  permissions: z.array(z.string()).min(1, "Debe seleccionar al menos un permiso"),
+})
+export type RoleInput = z.infer<typeof roleSchema>
