@@ -1,27 +1,13 @@
 "use client"
 
-import React, { useState } from "react"
-import QRCode from "qrcode.react"
-import {
-  Box,
-  Button,
-  FormControl,
-  FormLabel,
-  Input,
-  useColorModeValue,
-  Heading,
-  useToast,
-  IconButton,
-  Tooltip,
-  HStack,
-  VStack,
-  Textarea,
-} from "@chakra-ui/react"
-import { DownloadIcon, CopyIcon } from "@chakra-ui/icons"
-
-const CustomInput = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>((props, ref) => (
-  <Input {...props} ref={ref} />
-))
+import { useState, useRef } from "react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { toast } from "sonner"
+import QRCode from "qrcode"
+import { Download, Copy } from "lucide-react"
 
 const QRGenerator = () => {
   const [qrText, setQrText] = useState("")
@@ -29,7 +15,7 @@ const QRGenerator = () => {
   const [size, setSize] = useState(256)
   const [bgColor, setBgColor] = useState("#FFFFFF")
   const [fgColor, setFgColor] = useState("#000000")
-  const toast = useToast()
+  const qrCodeRef = useRef<HTMLDivElement>(null)
 
   const generateQrCode = async () => {
     try {
@@ -45,12 +31,8 @@ const QRGenerator = () => {
       setQrCode(qrCodeDataUrl)
     } catch (error) {
       console.error("Error generating QR code:", error)
-      toast({
-        title: "Error generating QR code",
+      toast.error("Error generating QR code", {
         description: "Please check your input and try again.",
-        status: "error",
-        duration: 5000,
-        isClosable: true,
       })
     }
   }
@@ -64,12 +46,8 @@ const QRGenerator = () => {
       link.click()
       document.body.removeChild(link)
     } else {
-      toast({
-        title: "No QR code generated",
+      toast.warning("No QR code generated", {
         description: "Please generate a QR code first.",
-        status: "warning",
-        duration: 5000,
-        isClosable: true,
       })
     }
   }
@@ -77,77 +55,59 @@ const QRGenerator = () => {
   const handleCopy = () => {
     if (qrCode) {
       navigator.clipboard.writeText(qrCode)
-      toast({
-        title: "QR code URL copied",
+      toast.success("QR code URL copied", {
         description: "The QR code URL has been copied to the clipboard.",
-        status: "success",
-        duration: 5000,
-        isClosable: true,
       })
     } else {
-      toast({
-        title: "No QR code generated",
+      toast.warning("No QR code generated", {
         description: "Please generate a QR code first.",
-        status: "warning",
-        duration: 5000,
-        isClosable: true,
       })
     }
   }
 
   return (
-    <Box
-      bg={useColorModeValue("gray.50", "gray.800")}
-      borderRadius="lg"
-      boxShadow="lg"
-      p={8}
-      width="100%"
-      maxWidth="container.md"
-      mx="auto"
-    >
-      <Heading as="h2" size="lg" mb={6} textAlign="center">
-        QR Code Generator
-      </Heading>
-      <VStack spacing={4} align="stretch">
-        <FormControl id="qr-text">
-          <FormLabel>Text to encode</FormLabel>
-          <Textarea value={qrText} onChange={(e) => setQrText(e.target.value)} />
-        </FormControl>
+    <div className="bg-gray-50 dark:bg-gray-800 rounded-lg shadow-lg p-8 w-full max-w-md mx-auto">
+      <h2 className="text-lg font-bold mb-6 text-center">QR Code Generator</h2>
+      <div className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="qr-text">Text to encode</Label>
+          <Textarea value={qrText} onChange={(e) => setQrText(e.target.value)} id="qr-text" />
+        </div>
 
-        <FormControl id="qr-size">
-          <FormLabel>Size (pixels)</FormLabel>
-          <CustomInput type="number" value={size} onChange={(e) => setSize(Number.parseInt(e.target.value))} />
-        </FormControl>
+        <div className="space-y-2">
+          <Label htmlFor="qr-size">Size (pixels)</Label>
+          <Input type="number" value={size} onChange={(e) => setSize(Number.parseInt(e.target.value))} id="qr-size" />
+        </div>
 
-        <FormControl id="qr-bg-color">
-          <FormLabel>Background Color</FormLabel>
-          <CustomInput type="color" value={bgColor} onChange={(e) => setBgColor(e.target.value)} />
-        </FormControl>
+        <div className="space-y-2">
+          <Label htmlFor="qr-bg-color">Background Color</Label>
+          <Input type="color" value={bgColor} onChange={(e) => setBgColor(e.target.value)} id="qr-bg-color" />
+        </div>
 
-        <FormControl id="qr-fg-color">
-          <FormLabel>Foreground Color</FormLabel>
-          <CustomInput type="color" value={fgColor} onChange={(e) => setFgColor(e.target.value)} />
-        </FormControl>
+        <div className="space-y-2">
+          <Label htmlFor="qr-fg-color">Foreground Color</Label>
+          <Input type="color" value={fgColor} onChange={(e) => setFgColor(e.target.value)} id="qr-fg-color" />
+        </div>
 
-        <Button colorScheme="blue" onClick={generateQrCode}>
+        <Button onClick={generateQrCode} className="bg-blue-500 text-white rounded-lg px-4 py-2">
           Generate QR Code
         </Button>
-      </VStack>
+      </div>
 
       {qrCode && (
-        <Box mt={8} textAlign="center">
+        <div className="mt-8 text-center">
           <img src={qrCode || "/placeholder.svg"} alt="QR Code" style={{ maxWidth: "100%", height: "auto" }} />
-          <HStack justifyContent="center" mt={4}>
-            <Tooltip label="Download QR Code">
-              <IconButton aria-label="Download QR Code" icon={<DownloadIcon />} onClick={handleDownload} />
-            </Tooltip>
-            <Tooltip label="Copy QR Code URL">
-              <IconButton aria-label="Copy QR Code URL" icon={<CopyIcon />} onClick={handleCopy} />
-            </Tooltip>
-          </HStack>
-        </Box>
+          <div className="flex justify-center mt-4 space-x-4">
+            <button onClick={handleDownload} className="bg-gray-200 dark:bg-gray-700 rounded-lg p-2">
+              <Download className="w-5 h-5" />
+            </button>
+            <button onClick={handleCopy} className="bg-gray-200 dark:bg-gray-700 rounded-lg p-2">
+              <Copy className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
       )}
-    </Box>
+    </div>
   )
 }
 
