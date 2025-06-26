@@ -1,11 +1,23 @@
 "use client"
-export const dynamic = "force-dynamic"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Users, Calendar, DollarSign, TrendingUp, Bell, Plus, UserPlus, CalendarPlus, FileText, Settings, Heart, Activity } from 'lucide-react'
+import {
+  Users,
+  Calendar,
+  DollarSign,
+  TrendingUp,
+  Bell,
+  Plus,
+  UserPlus,
+  CalendarPlus,
+  FileText,
+  Settings,
+  Heart,
+  Activity,
+} from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 import { LogoutButton } from "@/components/auth/logout-button"
 import Link from "next/link"
