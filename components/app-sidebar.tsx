@@ -24,6 +24,7 @@ import {
   Package,
   Building,
   UserCog,
+  QrCode,
 } from "lucide-react"
 
 import {
@@ -133,6 +134,17 @@ const navigationItems = [
         url: "/church-responsibles",
         icon: UserCog,
         permissions: ["church-responsibles.read"],
+      },
+    ],
+  },
+  {
+    title: "Herramientas",
+    items: [
+      {
+        title: "Generador QR",
+        url: "/qr-generator",
+        icon: QrCode,
+        permissions: ["qr-generator.read"],
       },
     ],
   },

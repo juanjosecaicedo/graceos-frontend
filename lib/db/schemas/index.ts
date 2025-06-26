@@ -7,6 +7,7 @@ export * from "./teams"
 export * from "./volunteers"
 export * from "./attendance"
 export * from "./churches"
+export * from "./qr-codes"
 
 /* Objeto schema consolidado para drizzle() */
 import {
@@ -21,6 +22,7 @@ import {
   volunteerOpportunities,
   churches,
   churchResponsibles,
+  qrCodes,
 } from "."
 
 export const schema = {
@@ -35,4 +37,5 @@ export const schema = {
   attendance,
   churches,
   churchResponsibles,
+  qrCodes,
 }

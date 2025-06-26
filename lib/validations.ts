@@ -384,3 +384,116 @@ export const churchResponsibleSchema = z.object({
 })
 
 export type ChurchResponsibleFormData = z.infer<typeof churchResponsibleSchema>
+
+// -----------------  QR Codes: Códigos QR  -----------------
+export const qrCodeSchema = z.object({
+  name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
+  description: z.string().optional(),
+  content: z.string().min(1, "El contenido es requerido"),
+  type: z.enum(["url", "text", "email", "phone", "wifi", "vcard", "event"]),
+
+  // Configuración básica
+  size: z.number().min(100).max(2000).default(300),
+  errorCorrectionLevel: z.enum(["L", "M", "Q", "H"]).default("M"),
+
+  // Colores
+  foregroundColor: z
+    .string()
+    .regex(/^#[0-9A-F]{6}$/i, "Debe ser un color hexadecimal válido")
+    .default("#000000"),
+  backgroundColor: z
+    .string()
+    .regex(/^#[0-9A-F]{6}$/i, "Debe ser un color hexadecimal válido")
+    .default("#FFFFFF"),
+
+  // Logo
+  hasLogo: z.boolean().default(false),
+  logoUrl: z.string().url("Debe ser una URL válida").optional().or(z.literal("")),
+  logoSize: z.number().min(10).max(100).default(60),
+
+  // Estilo
+  dotStyle: z.enum(["square", "rounded", "dots", "classy"]).default("square"),
+  cornerStyle: z.enum(["square", "rounded", "extra-rounded"]).default("square"),
+
+  // Marco
+  hasFrame: z.boolean().default(false),
+  frameStyle: z.enum(["none", "simple", "banner", "bottom-frame"]).default("none"),
+  frameText: z.string().max(100).optional(),
+  frameColor: z
+    .string()
+    .regex(/^#[0-9A-F]{6}$/i, "Debe ser un color hexadecimal válido")
+    .default("#000000"),
+
+  // Gradiente
+  hasGradient: z.boolean().default(false),
+  gradientType: z.enum(["linear", "radial"]).default("linear"),
+  gradientDirection: z.enum(["to-right", "to-bottom", "diagonal"]).default("to-right"),
+  gradientStartColor: z
+    .string()
+    .regex(/^#[0-9A-F]{6}$/i, "Debe ser un color hexadecimal válido")
+    .optional(),
+  gradientEndColor: z
+    .string()
+    .regex(/^#[0-9A-F]{6}$/i, "Debe ser un color hexadecimal válido")
+    .optional(),
+
+  // Metadatos
+  category: z.enum(["general", "event", "contact", "marketing", "inventory"]).default("general"),
+  tags: z.array(z.string()).default([]),
+
+  // Control
+  isActive: z.boolean().default(true),
+  expiresAt: z.string().optional(),
+})
+
+export type QRCodeFormData = z.infer<typeof qrCodeSchema>
+
+// Esquemas específicos para diferentes tipos de QR
+export const urlQRSchema = z.object({
+  url: z.string().url("Debe ser una URL válida"),
+})
+
+export const emailQRSchema = z.object({
+  email: z.string().email("Debe ser un email válido"),
+  subject: z.string().optional(),
+  body: z.string().optional(),
+})
+
+export const phoneQRSchema = z.object({
+  phone: z.string().min(10, "El teléfono debe tener al menos 10 caracteres"),
+})
+
+export const wifiQRSchema = z.object({
+  ssid: z.string().min(1, "El nombre de la red es requerido"),
+  password: z.string().optional(),
+  security: z.enum(["WPA", "WEP", "nopass"]).default("WPA"),
+  hidden: z.boolean().default(false),
+})
+
+export const vCardQRSchema = z.object({
+  firstName: z.string().min(1, "El nombre es requerido"),
+  lastName: z.string().min(1, "El apellido es requerido"),
+  organization: z.string().optional(),
+  title: z.string().optional(),
+  phone: z.string().optional(),
+  email: z.string().email("Debe ser un email válido").optional().or(z.literal("")),
+  website: z.string().url("Debe ser una URL válida").optional().or(z.literal("")),
+  address: z.string().optional(),
+})
+
+export const eventQRSchema = z.object({
+  title: z.string().min(1, "El título es requerido"),
+  description: z.string().optional(),
+  location: z.string().optional(),
+  startDate: z.string().min(1, "La fecha de inicio es requerida"),
+  endDate: z.string().optional(),
+  startTime: z.string().optional(),
+  endTime: z.string().optional(),
+})
+
+export type URLQRFormData = z.infer<typeof urlQRSchema>
+export type EmailQRFormData = z.infer<typeof emailQRSchema>
+export type PhoneQRFormData = z.infer<typeof phoneQRSchema>
+export type WiFiQRFormData = z.infer<typeof wifiQRSchema>
+export type VCardQRFormData = z.infer<typeof vCardQRSchema>
+export type EventQRFormData = z.infer<typeof eventQRSchema>
