@@ -1,169 +1,245 @@
 "use client"
-import {
-  Box,
-  Divider,
-  Drawer,
-  DrawerBody,
-  DrawerContent,
-  DrawerHeader,
-  DrawerOverlay,
-  Flex,
-  Icon,
-  Text,
-  useColorModeValue,
-} from "@chakra-ui/react"
-import {
-  FiHome,
-  FiTrendingUp,
-  FiCompass,
-  FiStar,
-  FiSettings,
-  FiUsers,
-  FiShield,
-  FiBuilding,
-  FiUserCog,
-} from "react-icons/fi"
-import { HamburgerIcon } from "@chakra-ui/icons"
 
-interface NavItemProps {
-  icon: any
-  title: string
-  url: string
-  active?: boolean
-  items?: NavItemProps[]
-}
+import type * as React from "react"
+import {
+  Calendar,
+  Church,
+  CreditCard,
+  FileText,
+  Heart,
+  Home,
+  Newspaper,
+  Settings,
+  Shield,
+  Users,
+  Video,
+  Bell,
+  BookOpen,
+  UserCheck,
+  CalendarDays,
+  HeartHandshake,
+  User,
+  UserCircle,
+  ChevronUp,
+  Package,
+  Building,
+  UserCog,
+} from "lucide-react"
 
-const NavItem = ({ icon, title, url, active, items }: NavItemProps) => {
-  const bg = useColorModeValue("gray.100", "gray.700")
-  const color = useColorModeValue("gray.700", "gray.200")
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarRail,
+} from "@/components/ui/sidebar"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
+import Link from "next/link"
+import { useAuth } from "@/lib/auth-context"
+import { PermissionGuard } from "@/components/auth/permission-guard"
+import { LogoutButton } from "@/components/auth/logout-button"
+
+const navigationItems = [
+  {
+    title: "Principal",
+    items: [
+      { title: "Dashboard", url: "/dashboard", icon: Home, permissions: ["dashboard.read"] },
+      { title: "Notificaciones", url: "/notifications", icon: Bell, permissions: ["notifications.read"] },
+    ],
+  },
+  {
+    title: "Gestión",
+    items: [
+      { title: "Usuarios", url: "/users", icon: User, permissions: ["users.read"] },
+      { title: "Finanzas", url: "/finances", icon: CreditCard, permissions: ["finances.read"] },
+      { title: "Miembros", url: "/members", icon: Users, permissions: ["members.read"] },
+      { title: "Equipos", url: "/teams", icon: Users, permissions: ["teams.read"] },
+      { title: "Eventos", url: "/events", icon: Calendar, permissions: ["events.read"] },
+      { title: "Asistencia", url: "/attendance", icon: UserCheck, permissions: ["attendance.read"] },
+      { title: "Inventario", url: "/inventory", icon: Package, permissions: ["inventory.read"] },
+    ],
+  },
+  {
+    title: "Red de Iglesias",
+    items: [
+      { title: "Iglesias y Células", url: "/churches", icon: Building, permissions: ["churches.read"] },
+      { title: "Responsables", url: "/church-responsibles", icon: UserCog, permissions: ["church-responsibles.read"] },
+    ],
+  },
+  {
+    title: "Contenido",
+    items: [
+      { title: "Noticias", url: "/news", icon: Newspaper, permissions: ["news.read"] },
+      { title: "Publicaciones", url: "/posts", icon: FileText, permissions: ["posts.read"] },
+      { title: "Conferencias", url: "/conferences", icon: Video, permissions: ["conferences.read"] },
+      { title: "Biblioteca", url: "/library", icon: BookOpen, permissions: ["library.read"] },
+    ],
+  },
+  {
+    title: "Pastoral",
+    items: [
+      { title: "Agenda Pastoral", url: "/pastoral-agenda", icon: CalendarDays, permissions: ["pastoral-agenda.read"] },
+      { title: "Seguimiento", url: "/spiritual-tracking", icon: Heart, permissions: ["spiritual-tracking.read"] },
+      { title: "Voluntariado", url: "/volunteering", icon: HeartHandshake, permissions: ["volunteering.read"] },
+    ],
+  },
+  {
+    title: "Administración",
+    items: [
+      { title: "Roles y Permisos", url: "/roles", icon: Shield, permissions: ["roles.read"] },
+      { title: "Configuración", url: "/settings", icon: Settings, permissions: ["settings.read"] },
+    ],
+  },
+]
+
+export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
+  const { user, role } = useAuth()
+  if (!user) return null
 
   return (
-    <Flex
-      align="center"
-      p="4"
-      mx="4"
-      borderRadius="lg"
-      role="group"
-      cursor="pointer"
-      bg={active ? bg : undefined}
-      color={active ? color : undefined}
-      _hover={{
-        bg: bg,
-        color: color,
-      }}
-      as="a"
-      href={url}
-    >
-      <Icon mr="4" fontSize="16" as={icon} />
-      <Text>{title}</Text>
-    </Flex>
-  )
-}
+    <Sidebar variant="inset" {...props}>
+      <SidebarHeader>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton size="lg" asChild>
+              <Link href="/dashboard">
+                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+                  <Church className="size-4" />
+                </div>
+                <div className="grid flex-1 text-left text-sm leading-tight">
+                  <span className="truncate font-semibold">Iglesia Admin</span>
+                  <span className="truncate text-xs">Sistema de Gestión</span>
+                </div>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
 
-interface SidebarProps {
-  isOpen: boolean
-  onClose: () => void
-}
+      <SidebarContent>
+        {navigationItems.map((section) => {
+          const visibleItems = section.items.filter((item) => {
+            if (!item.permissions?.length) return true
+            return item.permissions.some((p) => {
+              if (user.additionalPermissions.includes(p)) return true
+              if (role?.permissions.includes("*")) return true
+              return role?.permissions.includes(p)
+            })
+          })
+          if (visibleItems.length === 0) return null
 
-const AppSidebar = ({ isOpen, onClose }: SidebarProps) => {
-  const bg = useColorModeValue("white", "gray.800")
-  const borderColor = useColorModeValue("gray.200", "gray.600")
-  const Settings = FiSettings
-  const Users = FiUsers
-  const Shield = FiShield
-  const Building = FiBuilding
-  const UserCog = FiUserCog
-
-  const navMain = [
-    {
-      title: "Inicio",
-      url: "/",
-      icon: FiHome,
-      isActive: true,
-    },
-    {
-      title: "Descubrir",
-      url: "/discover",
-      icon: FiCompass,
-    },
-    {
-      title: "Tendencias",
-      url: "/trending",
-      icon: FiTrendingUp,
-    },
-    {
-      title: "Favoritos",
-      url: "/favorites",
-      icon: FiStar,
-    },
-    {
-      title: "Administración",
-      url: "#",
-      icon: Settings,
-      isActive: true,
-      items: [
-        {
-          title: "Usuarios",
-          url: "/users",
-          icon: Users,
-        },
-        {
-          title: "Roles y Permisos",
-          url: "/roles",
-          icon: Shield,
-        },
-        {
-          title: "Iglesias y Células",
-          url: "/churches",
-          icon: Building,
-        },
-        {
-          title: "Responsables",
-          url: "/church-responsibles",
-          icon: UserCog,
-        },
-        {
-          title: "Configuración",
-          url: "/settings",
-          icon: Settings,
-        },
-      ],
-    },
-  ]
-
-  return (
-    <Drawer isOpen={isOpen} placement="left" onClose={onClose}>
-      <DrawerOverlay />
-      <DrawerContent bg={bg} borderRightWidth="1px" borderRightColor={borderColor}>
-        <DrawerHeader borderBottomWidth="1px" borderBottomColor={borderColor}>
-          <Flex align="center">
-            <Box mr="4">
-              <HamburgerIcon onClick={onClose} cursor="pointer" />
-            </Box>
-            <Text fontSize="xl" fontWeight="medium">
-              Mi Aplicación
-            </Text>
-          </Flex>
-        </DrawerHeader>
-        <DrawerBody>
-          {navMain.map((navItem, index) => (
-            <Box key={index}>
-              <NavItem icon={navItem.icon} title={navItem.title} url={navItem.url} active={navItem.isActive} />
-              {navItem.items && (
-                <Box ml="8">
-                  {navItem.items.map((subNavItem, subIndex) => (
-                    <NavItem key={subIndex} icon={subNavItem.icon} title={subNavItem.title} url={subNavItem.url} />
+          return (
+            <SidebarGroup key={section.title}>
+              <SidebarGroupLabel>{section.title}</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {visibleItems.map((item) => (
+                    <SidebarMenuItem key={item.title}>
+                      <PermissionGuard permissions={item.permissions}>
+                        <SidebarMenuButton asChild>
+                          <Link href={item.url}>
+                            <item.icon />
+                            <span>{item.title}</span>
+                          </Link>
+                        </SidebarMenuButton>
+                      </PermissionGuard>
+                    </SidebarMenuItem>
                   ))}
-                </Box>
-              )}
-            </Box>
-          ))}
-          <Divider my="4" />
-        </DrawerBody>
-      </DrawerContent>
-    </Drawer>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          )
+        })}
+      </SidebarContent>
+
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <SidebarMenuButton
+                  size="lg"
+                  className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                >
+                  <Avatar className="h-8 w-8 rounded-lg">
+                    <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.firstName} />
+                    <AvatarFallback className="rounded-lg">
+                      {user.firstName[0]}
+                      {user.lastName[0]}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="grid flex-1 text-left text-sm leading-tight">
+                    <span className="truncate font-semibold">
+                      {user.firstName} {user.lastName}
+                    </span>
+                    <div className="flex items-center space-x-1">
+                      <span className="truncate text-xs">{role?.name}</span>
+                      {user.status === "pending" && (
+                        <Badge variant="secondary" className="text-xs">
+                          Pendiente
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                  <ChevronUp className="ml-auto size-4" />
+                </SidebarMenuButton>
+              </DropdownMenuTrigger>
+
+              <DropdownMenuContent side="bottom" align="end" sideOffset={4} className="min-w-56">
+                <DropdownMenuLabel className="p-0 font-normal">
+                  <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+                    <Avatar className="h-8 w-8 rounded-lg">
+                      <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.firstName} />
+                      <AvatarFallback className="rounded-lg">
+                        {user.firstName[0]}
+                        {user.lastName[0]}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="grid flex-1 text-left text-sm leading-tight">
+                      <span className="truncate font-semibold">
+                        {user.firstName} {user.lastName}
+                      </span>
+                      <span className="truncate text-xs">{user.email}</span>
+                    </div>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/profile" className="cursor-pointer">
+                    <UserCircle className="mr-2 h-4 w-4" />
+                    Mi Perfil
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/settings" className="cursor-pointer">
+                    <Settings className="mr-2 h-4 w-4" />
+                    Configuración
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <LogoutButton />
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+
+      <SidebarRail />
+    </Sidebar>
   )
 }
-
-export { AppSidebar }
-export default AppSidebar
