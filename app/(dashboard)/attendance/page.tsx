@@ -26,6 +26,9 @@ import { Plus, CalendarIcon, Users, TrendingUp, UserCheck } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { attendanceSchema, type AttendanceFormData } from "@/lib/validations"
 
+// Next.js no debe prerenderizar (evita pasar funciones a Server → Client)
+export const dynamic = "force-dynamic"
+
 const attendanceData = [
   {
     id: 1,
