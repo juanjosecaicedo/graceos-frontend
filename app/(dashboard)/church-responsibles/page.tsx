@@ -1,5 +1,7 @@
 "use client"
 
+export const dynamic = "force-dynamic"
+
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -348,17 +350,17 @@ export default function ChurchResponsiblesPage() {
   }
 
   return (
-    <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
-      <div className="flex items-center justify-between space-y-2">
+    <main className="space-y-6">
+      <header className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">Responsables de Iglesias</h2>
-          <p className="text-muted-foreground">Gestiona los pastores, líderes y coordinadores de la red</p>
+          <h1 className="text-3xl font-bold tracking-tight">Responsables de Iglesia</h1>
+          <p className="text-muted-foreground">Gestión de pastores y líderes responsables de cada iglesia.</p>
         </div>
         <Button onClick={() => openDialog()}>
           <Plus className="mr-2 h-4 w-4" />
-          Nuevo Responsable
+          Nuevo responsable
         </Button>
-      </div>
+      </header>
 
       {/* Estadísticas */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -825,6 +827,6 @@ export default function ChurchResponsiblesPage() {
           </div>
         </DialogContent>
       </Dialog>
-    </div>
+    </main>
   )
 }

@@ -1,31 +1,31 @@
 "use client"
 
-import type * as React from "react"
+import type React from "react"
+
 import Link from "next/link"
 import { cn } from "@/lib/utils"
 
-export interface NavItemProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
+export interface NavItemProps {
   href: string
   label: string
   icon?: React.ReactNode
-  active?: boolean
+  className?: string
 }
 
-export function NavItem({ href, label, icon, active, className, ...props }: NavItemProps) {
+/**
+ * NavItem – enlace de navegación reutilizable para el sidebar o menús.
+ */
+export function NavItem({ href, label, icon, className }: NavItemProps) {
   return (
     <Link
       href={href}
       className={cn(
         "flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-muted",
-        active && "bg-muted text-primary",
         className,
       )}
-      {...props}
     >
-      {icon && <span className="size-4">{icon}</span>}
+      {icon}
       <span>{label}</span>
     </Link>
   )
 }
-
-export default NavItem
