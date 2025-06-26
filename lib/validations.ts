@@ -114,6 +114,42 @@ export const updateTeamSchema = teamSchema.partial()
 export type UpdateTeamFormData = z.infer<typeof updateTeamSchema>
 
 /* -------------------------------------------------------------------------- */
+/*                          CÓDIGOS QR Y SUB-ESQUEMAS                         */
+/* -------------------------------------------------------------------------- */
+export const qrCodeSchema = z.object({
+  name: z.string().min(1, "El nombre es requerido"),
+  type: z.enum(["text", "url", "email", "phone", "wifi", "vcard", "event"]),
+  content: z.string().min(1, "El contenido es requerido"),
+  size: z.number().min(100).max(1000).default(300),
+  foregroundColor: z.string().default("#000000"),
+  backgroundColor: z.string().default("#ffffff"),
+  errorCorrectionLevel: z.enum(["L", "M", "Q", "H"]).default("M"),
+  hasLogo: z.boolean().default(false),
+  logoUrl: z.string().url("Debe ser una URL válida").optional().or(z.literal("")),
+  logoSize: z.number().min(10).max(100).default(60),
+  dotStyle: z.enum(["square", "rounded", "dots", "classy"]).default("square"),
+  cornerStyle: z.enum(["square", "rounded", "extra-rounded"]).default("square"),
+  hasFrame: z.boolean().default(false),
+  frameText: z.string().max(100).optional(),
+  frameColor: z.string().default("#000000"),
+  hasGradient: z.boolean().default(false),
+  gradientType: z.enum(["linear", "radial"]).default("linear"),
+  gradientDirection: z.enum(["to-right", "to-bottom", "diagonal"]).default("to-right"),
+  gradientStartColor: z.string().default("#000000"),
+  gradientEndColor: z.string().default("#666666"),
+  margin: z.number().min(0).max(10).default(1),
+  borderRadius: z.number().min(0).max(50).default(0),
+  category: z.enum(["general", "event", "contact", "marketing", "inventory"]).default("general"),
+  tags: z.array(z.string()).default([]),
+  isActive: z.boolean().default(true),
+  expiresAt: z.string().optional(),
+})
+export type QRCodeFormData = z.infer<typeof qrCodeSchema>
+
+export const updateQrCodeSchema = qrCodeSchema.partial()
+export type UpdateQRCodeInput = z.infer<typeof updateQrCodeSchema>
+
+/* -------------------------------------------------------------------------- */
 /*                                    NEWS                                    */
 /* -------------------------------------------------------------------------- */
 export const newsSchema = z.object({
@@ -371,23 +407,6 @@ export type ChurchInput = z.infer<typeof churchSchema>
 
 export const updateChurchSchema = churchSchema.partial()
 export type UpdateChurchInput = z.infer<typeof updateChurchSchema>
-
-/* -------------------------------------------------------------------------- */
-/*                          CÓDIGOS QR Y SUB-ESQUEMAS                         */
-/* -------------------------------------------------------------------------- */
-export const qrCodeSchema = z.object({
-  name: z.string().min(1, "El nombre es requerido"),
-  type: z.enum(["text", "url", "email", "phone", "wifi", "vcard", "event"]),
-  content: z.string().min(1, "El contenido es requerido"),
-  size: z.number().min(100).max(1000).default(300),
-  foregroundColor: z.string().default("#000000"),
-  backgroundColor: z.string().default("#ffffff"),
-  errorCorrectionLevel: z.enum(["L", "M", "Q", "H"]).default("M"),
-})
-export type QRCodeFormData = z.infer<typeof qrCodeSchema>
-
-export const updateQrCodeSchema = qrCodeSchema.partial()
-export type UpdateQRCodeInput = z.infer<typeof updateQrCodeSchema>
 
 // Role schemas
 export const roleSchema = z.object({

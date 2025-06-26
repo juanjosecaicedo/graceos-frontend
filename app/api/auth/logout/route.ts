@@ -1,18 +1,33 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { cookies } from "next/headers"
 
 export async function POST(request: NextRequest) {
   try {
-    // Clear the auth token cookie
-    const cookieStore = await cookies()
-    cookieStore.delete("auth-token")
+    // Crear respuesta
+    const response = NextResponse.json({ message: "Logout exitoso" }, { status: 200 })
 
-    return NextResponse.json({ message: "Logout successful" }, { status: 200 })
+    // Limpiar cookies de autenticación
+    response.cookies.set("auth-token", "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 0,
+      path: "/",
+    })
+
+    response.cookies.set("refresh-token", "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 0,
+      path: "/",
+    })
+
+    return response
   } catch (error) {
-    console.error("Logout error:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    console.error("Error en logout:", error)
+    return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 })
   }
 }
 
-// Export as named function for compatibility
+// Export nombrado para compatibilidad
 export const logout = POST
