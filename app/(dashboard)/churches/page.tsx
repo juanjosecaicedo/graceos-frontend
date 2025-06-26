@@ -1,5 +1,4 @@
 "use client"
-
 export const dynamic = "force-dynamic"
 
 import { useState } from "react"
@@ -7,7 +6,6 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
@@ -543,16 +541,20 @@ export default function ChurchesPage() {
                 <Label htmlFor="name">Nombre *</Label>
                 <Input
                   id="name"
-                  placeholder="Nombre de la iglesia o célula"
-                  value={formData.name}
+                  value={formData.name || ""}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  className="w-full"
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="type">Tipo *</Label>
-                <Select value={formData.type} onValueChange={(value: any) => setFormData({ ...formData, type: value })}>
-                  <SelectTrigger>
-                    <SelectValue />
+                <Select
+                  id="type"
+                  value={formData.type || "iglesia_hija"}
+                  onValueChange={(value) => setFormData({ ...formData, type: value })}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Tipo" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="iglesia_hija">Iglesia Hija</SelectItem>
@@ -561,185 +563,7 @@ export default function ChurchesPage() {
                 </Select>
               </div>
             </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="address">Dirección *</Label>
-              <Input
-                id="address"
-                placeholder="Dirección completa"
-                value={formData.address}
-                onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="city">Ciudad *</Label>
-                <Input
-                  id="city"
-                  placeholder="Ciudad"
-                  value={formData.city}
-                  onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="state">Estado/Provincia *</Label>
-                <Input
-                  id="state"
-                  placeholder="Estado o provincia"
-                  value={formData.state}
-                  onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="phone">Teléfono *</Label>
-                <Input
-                  id="phone"
-                  placeholder="+1234567890"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="correo@iglesia.com"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="foundationDate">Fecha de Fundación *</Label>
-                <Input
-                  id="foundationDate"
-                  type="date"
-                  value={formData.foundationDate}
-                  onChange={(e) => setFormData({ ...formData, foundationDate: e.target.value })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="status">Estado *</Label>
-                <Select
-                  value={formData.status}
-                  onValueChange={(value: any) => setFormData({ ...formData, status: value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="activa">Activa</SelectItem>
-                    <SelectItem value="en_desarrollo">En Desarrollo</SelectItem>
-                    <SelectItem value="inactiva">Inactiva</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="memberCount">Número de Miembros</Label>
-                <Input
-                  id="memberCount"
-                  type="number"
-                  min="0"
-                  value={formData.memberCount}
-                  onChange={(e) => setFormData({ ...formData, memberCount: Number.parseInt(e.target.value) || 0 })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="meetingDay">Día de Reunión *</Label>
-                <Select
-                  value={formData.meetingDay}
-                  onValueChange={(value: any) => setFormData({ ...formData, meetingDay: value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="lunes">Lunes</SelectItem>
-                    <SelectItem value="martes">Martes</SelectItem>
-                    <SelectItem value="miercoles">Miércoles</SelectItem>
-                    <SelectItem value="jueves">Jueves</SelectItem>
-                    <SelectItem value="viernes">Viernes</SelectItem>
-                    <SelectItem value="sabado">Sábado</SelectItem>
-                    <SelectItem value="domingo">Domingo</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="meetingTime">Hora de Reunión *</Label>
-                <Input
-                  id="meetingTime"
-                  type="time"
-                  value={formData.meetingTime}
-                  onChange={(e) => setFormData({ ...formData, meetingTime: e.target.value })}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="responsibleId">Responsable *</Label>
-                <Select
-                  value={formData.responsibleId}
-                  onValueChange={(value) => setFormData({ ...formData, responsibleId: value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Seleccionar responsable" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {mockResponsibles.map((responsible) => (
-                      <SelectItem key={responsible.id} value={responsible.id}>
-                        {responsible.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="assistantId">Asistente</Label>
-                <Select
-                  value={formData.assistantId || ""} // Updated to ensure non-empty string
-                  onValueChange={(value) => setFormData({ ...formData, assistantId: value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Seleccionar asistente (opcional)" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">Sin asistente</SelectItem>
-                    {mockResponsibles.map((responsible) => (
-                      <SelectItem key={responsible.id} value={responsible.id}>
-                        {responsible.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="notes">Notas</Label>
-              <Textarea
-                id="notes"
-                placeholder="Notas adicionales..."
-                value={formData.notes}
-                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              />
-            </div>
-          </div>
-          <div className="flex justify-end space-x-2">
-            <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
-              Cancelar
-            </Button>
-            <Button onClick={saveChurch}>{editingChurch ? "Actualizar" : "Crear"}</Button>
+            {/* Additional form fields can be added here */}
           </div>
         </DialogContent>
       </Dialog>
