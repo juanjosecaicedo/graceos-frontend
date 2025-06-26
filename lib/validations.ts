@@ -325,3 +325,62 @@ export const attendanceSchema = z.object({
 })
 
 export type AttendanceFormData = z.infer<typeof attendanceSchema>
+
+// -----------------  Inventory: Inventario  -----------------
+export const inventorySchema = z.object({
+  name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
+  description: z.string().min(10, "La descripción debe tener al menos 10 caracteres"),
+  category: z.enum(["mobiliario", "equipos_sonido", "instrumentos", "tecnologia", "vehiculos", "otros"]),
+  subcategory: z.string().optional(),
+  condition: z.enum(["nuevo", "bueno", "regular", "malo", "fuera_servicio"]),
+  location: z.enum(["santuario", "oficina", "salon_principal", "salon_jovenes", "cocina", "almacen", "exterior"]),
+  acquisitionValue: z.number().min(0, "El valor debe ser mayor a 0"),
+  acquisitionDate: z.string().min(1, "La fecha de adquisición es requerida"),
+  responsible: z.string().min(2, "El responsable es requerido"),
+  notes: z.string().optional(),
+})
+
+export type InventoryFormData = z.infer<typeof inventorySchema>
+
+// -----------------  Churches: Iglesias Hijas  -----------------
+export const churchSchema = z.object({
+  name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
+  type: z.enum(["iglesia_hija", "celula"]),
+  address: z.string().min(5, "La dirección debe tener al menos 5 caracteres"),
+  city: z.string().min(2, "La ciudad es requerida"),
+  state: z.string().min(2, "El estado/provincia es requerido"),
+  phone: z.string().min(10, "El teléfono debe tener al menos 10 caracteres"),
+  email: z.string().email("Debe ser un email válido").optional().or(z.literal("")),
+  foundationDate: z.string().min(1, "La fecha de fundación es requerida"),
+  status: z.enum(["activa", "inactiva", "en_desarrollo"]),
+  memberCount: z.number().min(0, "El número de miembros debe ser mayor o igual a 0"),
+  meetingDay: z.enum(["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"]),
+  meetingTime: z.string().min(1, "La hora de reunión es requerida"),
+  responsibleId: z.string().min(1, "Debe seleccionar un responsable"),
+  assistantId: z.string().optional(),
+  notes: z.string().optional(),
+})
+
+export type ChurchFormData = z.infer<typeof churchSchema>
+
+// -----------------  Church Responsibles: Responsables de Iglesias  -----------------
+export const churchResponsibleSchema = z.object({
+  firstName: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
+  lastName: z.string().min(2, "El apellido debe tener al menos 2 caracteres"),
+  email: z.string().email("Debe ser un email válido"),
+  phone: z.string().min(10, "El teléfono debe tener al menos 10 caracteres"),
+  address: z.string().min(5, "La dirección debe tener al menos 5 caracteres"),
+  birthDate: z.string().min(1, "La fecha de nacimiento es requerida"),
+  gender: z.enum(["masculino", "femenino", "otro"]),
+  maritalStatus: z.enum(["soltero", "casado", "divorciado", "viudo"]),
+  position: z.enum(["pastor", "lider", "asistente", "coordinador"]),
+  ordainedDate: z.string().optional(),
+  experience: z.string().optional(),
+  education: z.string().optional(),
+  skills: z.string().optional(),
+  emergencyContact: z.string().optional(),
+  status: z.enum(["activo", "inactivo", "licencia"]),
+  notes: z.string().optional(),
+})
+
+export type ChurchResponsibleFormData = z.infer<typeof churchResponsibleSchema>

@@ -22,6 +22,8 @@ import {
   UserCircle,
   ChevronUp,
   Package,
+  Building,
+  UserCog,
 } from "lucide-react"
 
 import {
@@ -114,6 +116,23 @@ const navigationItems = [
         url: "/inventory",
         icon: Package,
         permissions: ["inventory.read"],
+      },
+    ],
+  },
+  {
+    title: "Red de Iglesias",
+    items: [
+      {
+        title: "Iglesias y Células",
+        url: "/churches",
+        icon: Building,
+        permissions: ["churches.read"],
+      },
+      {
+        title: "Responsables",
+        url: "/church-responsibles",
+        icon: UserCog,
+        permissions: ["church-responsibles.read"],
       },
     ],
   },
