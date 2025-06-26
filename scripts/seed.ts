@@ -1,150 +1,94 @@
-import { db } from "@/lib/db/connection"
-import { users, roles } from "@/lib/db/schemas"
+import { db } from "../lib/db/connection"
+import { users, roles } from "../lib/db/schemas"
 import bcrypt from "bcryptjs"
 
 async function seed() {
   try {
     console.log("🌱 Starting database seed...")
 
-    // Crear roles del sistema
-    console.log("Creating system roles...")
+    // Limpiar tablas existentes
+    console.log("Cleaning existing data...")
+    await db.delete(users)
+    await db.delete(roles)
 
-    await db
+    // Crear roles
+    console.log("Creating roles...")
+    const [adminRole, pastorRole, memberRole] = await db
       .insert(roles)
       .values([
         {
-          id: "admin",
           name: "Administrador",
-          description: "Acceso completo al sistema",
           permissions: ["*"],
-          color: "#ef4444",
-          isSystemRole: true,
-          priority: 10,
+          color: "#DC2626",
+          system: 1,
         },
         {
-          id: "pastor",
           name: "Pastor",
-          description: "Permisos pastorales y administrativos",
           permissions: [
             "dashboard.read",
+            "users.read",
+            "users.write",
             "members.read",
             "members.write",
             "events.read",
             "events.write",
-            "posts.read",
-            "posts.write",
-            "conferences.read",
-            "conferences.write",
-            "spiritual-tracking.read",
-            "spiritual-tracking.write",
-            "pastoral-agenda.read",
-            "pastoral-agenda.write",
-            "teams.read",
-            "news.read",
-            "news.write",
+            "finances.read",
+            "finances.write",
           ],
-          color: "#3b82f6",
-          isSystemRole: true,
-          priority: 9,
+          color: "#7C3AED",
+          system: 1,
         },
         {
-          id: "worship-leader",
-          name: "Líder de Alabanza",
-          description: "Gestión de eventos y equipos de alabanza",
-          permissions: [
-            "dashboard.read",
-            "events.read",
-            "events.write",
-            "teams.read",
-            "teams.write",
-            "members.read",
-            "library.read",
-          ],
-          color: "#10b981",
-          isSystemRole: false,
-          priority: 7,
-        },
-        {
-          id: "member",
           name: "Miembro",
-          description: "Acceso básico para miembros",
-          permissions: ["dashboard.read", "events.read", "news.read", "posts.read", "library.read"],
-          color: "#6b7280",
-          isSystemRole: true,
-          priority: 3,
-        },
-        {
-          id: "visitor",
-          name: "Visitante",
-          description: "Acceso limitado para visitantes",
           permissions: ["dashboard.read", "events.read", "news.read"],
-          color: "#9ca3af",
-          isSystemRole: true,
-          priority: 1,
+          color: "#3B82F6",
+          system: 1,
         },
       ])
-      .onDuplicateKeyUpdate({
-        set: {
-          name: roles.name,
-          description: roles.description,
-          permissions: roles.permissions,
-          color: roles.color,
-          priority: roles.priority,
-        },
-      })
+      .returning()
 
-    // Crear usuarios de prueba
-    console.log("Creating test users...")
+    console.log("Roles created:", adminRole, pastorRole, memberRole)
 
-    const hashedPasswords = {
-      admin: await bcrypt.hash("admin123", 12),
-      pastor: await bcrypt.hash("password123", 12),
-      member: await bcrypt.hash("member123", 12),
-    }
+    // Crear usuarios
+    console.log("Creating users...")
+    const hashedPassword = await bcrypt.hash("admin123", 10)
+    const hashedPasswordPastor = await bcrypt.hash("password123", 10)
+    const hashedPasswordMember = await bcrypt.hash("member123", 10)
 
-    await db
+    const createdUsers = await db
       .insert(users)
       .values([
         {
           email: "admin@iglesia.com",
-          password: hashedPasswords.admin,
+          password: hashedPassword,
           firstName: "Admin",
           lastName: "Sistema",
           phone: "+1234567890",
           status: "active",
-          roleId: "admin",
-          additionalPermissions: [],
+          roleId: adminRole.id,
         },
         {
           email: "pastor@iglesia.com",
-          password: hashedPasswords.pastor,
+          password: hashedPasswordPastor,
           firstName: "Juan",
-          lastName: "Pastor",
+          lastName: "Pérez",
           phone: "+1234567891",
           status: "active",
-          roleId: "pastor",
-          additionalPermissions: [],
+          roleId: pastorRole.id,
         },
         {
           email: "maria@iglesia.com",
-          password: hashedPasswords.member,
+          password: hashedPasswordMember,
           firstName: "María",
           lastName: "González",
           phone: "+1234567892",
           status: "active",
-          roleId: "member",
-          additionalPermissions: [],
+          roleId: memberRole.id,
         },
       ])
-      .onDuplicateKeyUpdate({
-        set: {
-          firstName: users.firstName,
-          lastName: users.lastName,
-          phone: users.phone,
-          status: users.status,
-          roleId: users.roleId,
-        },
-      })
+      .returning()
+
+    console.log("Users created:", createdUsers.length)
 
     console.log("✅ Database seeded successfully!")
     console.log("\n🔑 Test credentials:")

@@ -1,25 +1,14 @@
-import { mysqlTable, varchar, json, boolean, int, timestamp } from "drizzle-orm/mysql-core"
-import { relations } from "drizzle-orm"
+import { mysqlTable, int, varchar, json, timestamp } from "drizzle-orm/mysql-core"
 
 export const roles = mysqlTable("roles", {
-  id: varchar("id", { length: 50 }).primaryKey(), // admin, pastor, member, etc.
+  id: int("id").primaryKey().autoincrement(),
   name: varchar("name", { length: 100 }).notNull(),
-  description: varchar("description", { length: 255 }),
-  permissions: json("permissions").$type<string[]>().notNull().default([]),
-  color: varchar("color", { length: 7 }).notNull().default("#6b7280"), // Hex color
-  isSystemRole: boolean("is_system_role").notNull().default(false),
-  priority: int("priority").notNull().default(1),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow().onUpdateNow(),
+  color: varchar("color", { length: 20 }).notNull().default("#3B82F6"),
+  permissions: json("permissions").$type<string[]>().notNull(),
+  system: int("system").notNull().default(0), // 0 = custom, 1 = system
+  createdAt: timestamp("createdAt").defaultNow(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow(),
 })
-
-export const rolesRelations = relations(roles, ({ many }) => ({
-  // Usuarios que tienen este rol
-  users: many(users),
-}))
 
 export type Role = typeof roles.$inferSelect
 export type NewRole = typeof roles.$inferInsert
-
-// Importación necesaria para las relaciones
-import { users } from "./users"

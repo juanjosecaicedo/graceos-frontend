@@ -5,49 +5,6 @@ import { eq } from "drizzle-orm"
 import bcrypt from "bcryptjs"
 import jwt from "jsonwebtoken"
 
-/**
- * @swagger
- * /api/auth/login:
- *   post:
- *     tags:
- *       - Authentication
- *     summary: Iniciar sesión
- *     description: Autentica un usuario y devuelve un token JWT
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             $ref: '#/components/schemas/LoginRequest'
- *           example:
- *             email: "admin@iglesia.com"
- *             password: "admin123"
- *     responses:
- *       200:
- *         description: Login exitoso
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/LoginResponse'
- *       400:
- *         description: Datos de entrada inválidos
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
- *       401:
- *         description: Credenciales inválidas
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
- *       403:
- *         description: Cuenta inactiva o pendiente
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
- */
 export async function POST(request: NextRequest) {
   try {
     const { email, password } = await request.json()
@@ -58,25 +15,8 @@ export async function POST(request: NextRequest) {
 
     console.log("Attempting login for:", email)
 
-    // Find user with role information
-    const [user] = await db
-      .select({
-        id: users.id,
-        email: users.email,
-        password: users.password,
-        firstName: users.firstName,
-        lastName: users.lastName,
-        phone: users.phone,
-        status: users.status,
-        roleId: users.roleId,
-        roleName: roles.name,
-        rolePermissions: roles.permissions,
-        additionalPermissions: users.additionalPermissions,
-      })
-      .from(users)
-      .leftJoin(roles, eq(users.roleId, roles.id))
-      .where(eq(users.email, email))
-      .limit(1)
+    // Buscar usuario primero
+    const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1)
 
     console.log("User found:", user ? "Yes" : "No")
 
@@ -84,7 +24,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Credenciales inválidas" }, { status: 401 })
     }
 
-    // Verify password
+    // Verificar contraseña
     const isValidPassword = await bcrypt.compare(password, user.password)
     console.log("Password valid:", isValidPassword)
 
@@ -92,7 +32,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Credenciales inválidas" }, { status: 401 })
     }
 
-    // Check user status
+    // Verificar estado del usuario
     if (user.status !== "active") {
       let message = "Tu cuenta no está activa"
       if (user.status === "pending") {
@@ -100,23 +40,26 @@ export async function POST(request: NextRequest) {
       } else if (user.status === "inactive") {
         message = "Tu cuenta ha sido desactivada. Contacta al administrador."
       }
-
       return NextResponse.json({ error: message }, { status: 403 })
     }
 
-    // Combine permissions
-    const rolePermissions = user.rolePermissions || []
-    const additionalPermissions = user.additionalPermissions || []
-    const allPermissions = [...new Set([...rolePermissions, ...additionalPermissions])]
+    // Buscar rol si existe
+    let userRole = null
+    if (user.roleId) {
+      const [role] = await db.select().from(roles).where(eq(roles.id, user.roleId)).limit(1)
+      userRole = role
+    }
 
-    // Create JWT token
+    // Permisos por defecto
+    const permissions = userRole?.permissions || ["dashboard.read"]
+
+    // Crear token JWT
     const token = jwt.sign(
       {
         userId: user.id,
         email: user.email,
         roleId: user.roleId,
-        permissions: allPermissions,
-        status: user.status,
+        permissions: permissions,
       },
       process.env.JWT_SECRET || "fallback-secret-key",
       { expiresIn: "24h" },
@@ -124,7 +67,7 @@ export async function POST(request: NextRequest) {
 
     console.log("Token created successfully")
 
-    // Create response
+    // Crear respuesta
     const response = NextResponse.json({
       user: {
         id: user.id,
@@ -133,21 +76,22 @@ export async function POST(request: NextRequest) {
         lastName: user.lastName,
         phone: user.phone,
         status: user.status,
-        roleId: user.roleId,
-        role: {
-          id: user.roleId,
-          name: user.roleName,
-        },
-        permissions: allPermissions,
+        role: userRole
+          ? {
+              id: userRole.id,
+              name: userRole.name,
+            }
+          : null,
+        permissions: permissions,
       },
     })
 
-    // Set HTTP-only cookie
+    // Configurar cookie
     response.cookies.set("auth-token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      maxAge: 24 * 60 * 60, // 24 hours
+      maxAge: 24 * 60 * 60, // 24 horas
     })
 
     console.log("Login successful for:", email)
