@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useRef } from "react"
+import { useState, useRef, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { toast } from "sonner"
+import QRCode from "qrcode"
 import {
   QrCode,
   Download,
@@ -53,7 +54,8 @@ const mockQRCodes = [
     name: "Contacto Pastor",
     description: "Información de contacto del pastor",
     type: "vcard",
-    content: "BEGIN:VCARD...",
+    content:
+      "BEGIN:VCARD\nVERSION:3.0\nFN:Pastor Juan Pérez\nORG:Iglesia Central\nTEL:+1234567890\nEMAIL:pastor@iglesia.com\nEND:VCARD",
     category: "contact",
     scanCount: 89,
     isActive: true,
@@ -83,7 +85,8 @@ const mockQRCodes = [
     name: "Evento Conferencia",
     description: "QR para registro de conferencia",
     type: "event",
-    content: "BEGIN:VEVENT...",
+    content:
+      "BEGIN:VEVENT\nSUMMARY:Conferencia Anual\nDTSTART:20240301T100000Z\nDTEND:20240301T180000Z\nLOCATION:Iglesia Central\nEND:VEVENT",
     category: "event",
     scanCount: 67,
     isActive: false,
@@ -158,7 +161,27 @@ export default function QRGeneratorPage() {
     return matchesSearch && matchesCategory && matchesType
   })
 
-  // Generar QR code (simulado)
+  // Función para generar contenido específico según el tipo
+  const generateContentByType = (type: string, content: string) => {
+    switch (type) {
+      case "url":
+        return content.startsWith("http") ? content : `https://${content}`
+      case "email":
+        return `mailto:${content}`
+      case "phone":
+        return `tel:${content}`
+      case "wifi":
+        // Formato: WIFI:T:WPA;S:SSID;P:password;H:false;;
+        return content.startsWith("WIFI:") ? content : `WIFI:T:WPA;S:${content};P:;H:false;;`
+      case "text":
+      case "vcard":
+      case "event":
+      default:
+        return content
+    }
+  }
+
+  // Generar QR code real
   const generateQR = async () => {
     if (!qrConfig.content) {
       toast.error("Por favor ingresa el contenido del QR")
@@ -167,40 +190,174 @@ export default function QRGeneratorPage() {
 
     setIsGenerating(true)
 
-    // Simular generación de QR
-    setTimeout(() => {
-      // En una implementación real, aquí usarías una librería como qrcode
-      // para generar el QR con todas las configuraciones
-      setPreviewQR(
-        `data:image/svg+xml;base64,${btoa(`
-        <svg width="${qrConfig.size}" height="${qrConfig.size}" xmlns="http://www.w3.org/2000/svg">
-          <rect width="100%" height="100%" fill="${qrConfig.backgroundColor}"/>
-          <text x="50%" y="50%" textAnchor="middle" dy=".3em" fontFamily="Arial" fontSize="16" fill="${qrConfig.foregroundColor}">
-            QR Code Preview
-            ${qrConfig.content}
-          </text>
-        </svg>
-      `)}`,
-      )
-      setIsGenerating(false)
+    try {
+      const qrContent = generateContentByType(qrConfig.type || "text", qrConfig.content)
+
+      // Configuración del QR
+      const options = {
+        width: qrConfig.size || 300,
+        margin: 2,
+        color: {
+          dark: qrConfig.foregroundColor || "#000000",
+          light: qrConfig.backgroundColor || "#FFFFFF",
+        },
+        errorCorrectionLevel: qrConfig.errorCorrectionLevel || "M",
+      }
+
+      // Generar QR como Data URL
+      const qrDataURL = await QRCode.toDataURL(qrContent, options)
+
+      // Si tiene logo, necesitamos combinar el QR con el logo
+      if (qrConfig.hasLogo && qrConfig.logoUrl) {
+        const combinedQR = await addLogoToQR(qrDataURL, qrConfig.logoUrl, qrConfig.logoSize || 60)
+        setPreviewQR(combinedQR)
+      } else {
+        setPreviewQR(qrDataURL)
+      }
+
       toast.success("QR generado exitosamente")
-    }, 1000)
+    } catch (error) {
+      console.error("Error generando QR:", error)
+      toast.error("Error al generar el QR code")
+    } finally {
+      setIsGenerating(false)
+    }
   }
 
+  // Función para agregar logo al QR
+  const addLogoToQR = async (qrDataURL: string, logoUrl: string, logoSize: number): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const canvas = document.createElement("canvas")
+      const ctx = canvas.getContext("2d")
+      if (!ctx) {
+        reject(new Error("No se pudo obtener el contexto del canvas"))
+        return
+      }
+
+      const qrImage = new Image()
+      qrImage.crossOrigin = "anonymous"
+
+      qrImage.onload = () => {
+        canvas.width = qrImage.width
+        canvas.height = qrImage.height
+
+        // Dibujar el QR
+        ctx.drawImage(qrImage, 0, 0)
+
+        // Cargar y dibujar el logo
+        const logoImage = new Image()
+        logoImage.crossOrigin = "anonymous"
+
+        logoImage.onload = () => {
+          const logoSizePixels = (canvas.width * logoSize) / 100
+          const x = (canvas.width - logoSizePixels) / 2
+          const y = (canvas.height - logoSizePixels) / 2
+
+          // Crear un fondo blanco para el logo
+          ctx.fillStyle = "#FFFFFF"
+          ctx.fillRect(x - 5, y - 5, logoSizePixels + 10, logoSizePixels + 10)
+
+          // Dibujar el logo
+          ctx.drawImage(logoImage, x, y, logoSizePixels, logoSizePixels)
+
+          resolve(canvas.toDataURL())
+        }
+
+        logoImage.onerror = () => {
+          // Si falla cargar el logo, devolver solo el QR
+          resolve(qrDataURL)
+        }
+
+        logoImage.src = logoUrl
+      }
+
+      qrImage.onerror = () => {
+        reject(new Error("Error cargando la imagen del QR"))
+      }
+
+      qrImage.src = qrDataURL
+    })
+  }
+
+  // Auto-generar cuando cambie el contenido o configuración
+  useEffect(() => {
+    if (qrConfig.content) {
+      const timeoutId = setTimeout(() => {
+        generateQR()
+      }, 500) // Debounce de 500ms
+
+      return () => clearTimeout(timeoutId)
+    } else {
+      setPreviewQR(null)
+    }
+  }, [
+    qrConfig.content,
+    qrConfig.type,
+    qrConfig.size,
+    qrConfig.foregroundColor,
+    qrConfig.backgroundColor,
+    qrConfig.errorCorrectionLevel,
+    qrConfig.hasLogo,
+    qrConfig.logoUrl,
+    qrConfig.logoSize,
+  ])
+
   // Descargar QR
-  const downloadQR = (format: "png" | "svg" | "pdf") => {
+  const downloadQR = async (format: "png" | "svg" | "pdf") => {
     if (!previewQR) {
       toast.error("Primero genera un QR code")
       return
     }
 
-    // Simular descarga
-    const link = document.createElement("a")
-    link.download = `${qrConfig.name || "qr-code"}.${format}`
-    link.href = previewQR
-    link.click()
+    try {
+      const link = document.createElement("a")
+      link.download = `${qrConfig.name || "qr-code"}.${format}`
 
-    toast.success(`QR descargado como ${format.toUpperCase()}`)
+      if (format === "png") {
+        link.href = previewQR
+      } else if (format === "svg") {
+        // Generar SVG
+        const qrContent = generateContentByType(qrConfig.type || "text", qrConfig.content || "")
+        const svgString = await QRCode.toString(qrContent, {
+          type: "svg",
+          width: qrConfig.size || 300,
+          margin: 2,
+          color: {
+            dark: qrConfig.foregroundColor || "#000000",
+            light: qrConfig.backgroundColor || "#FFFFFF",
+          },
+          errorCorrectionLevel: qrConfig.errorCorrectionLevel || "M",
+        })
+
+        const blob = new Blob([svgString], { type: "image/svg+xml" })
+        link.href = URL.createObjectURL(blob)
+      } else if (format === "pdf") {
+        // Para PDF, usamos el PNG en un canvas y lo convertimos
+        const canvas = document.createElement("canvas")
+        const ctx = canvas.getContext("2d")
+        const img = new Image()
+
+        img.onload = () => {
+          canvas.width = img.width
+          canvas.height = img.height
+          ctx?.drawImage(img, 0, 0)
+
+          // Aquí podrías usar jsPDF para crear un PDF real
+          // Por ahora, descargamos como PNG
+          link.href = canvas.toDataURL()
+          link.click()
+        }
+
+        img.src = previewQR
+        return
+      }
+
+      link.click()
+      toast.success(`QR descargado como ${format.toUpperCase()}`)
+    } catch (error) {
+      console.error("Error descargando QR:", error)
+      toast.error("Error al descargar el QR")
+    }
   }
 
   // Guardar QR
@@ -247,6 +404,39 @@ export default function QRGeneratorPage() {
     }
     setSavedQRCodes([duplicated, ...savedQRCodes])
     toast.success("QR duplicado")
+  }
+
+  // Cargar QR existente para editar
+  const loadQRForEdit = (qr: any) => {
+    setQRConfig({
+      name: qr.name,
+      description: qr.description,
+      content: qr.content,
+      type: qr.type,
+      size: qr.size,
+      foregroundColor: qr.foregroundColor,
+      backgroundColor: qr.backgroundColor,
+      hasLogo: qr.hasLogo,
+      category: qr.category,
+      isActive: qr.isActive,
+      errorCorrectionLevel: "M",
+      logoUrl: "",
+      logoSize: 60,
+      dotStyle: "square",
+      cornerStyle: "square",
+      hasFrame: false,
+      frameStyle: "none",
+      frameText: "",
+      frameColor: "#000000",
+      hasGradient: false,
+      gradientType: "linear",
+      gradientDirection: "to-right",
+      gradientStartColor: "#000000",
+      gradientEndColor: "#666666",
+      tags: [],
+    })
+    setActiveTab("generator")
+    toast.success("QR cargado para edición")
   }
 
   return (
@@ -340,7 +530,9 @@ export default function QRGeneratorPage() {
                               ? "correo@ejemplo.com"
                               : qrConfig.type === "phone"
                                 ? "+1234567890"
-                                : "Contenido del QR..."
+                                : qrConfig.type === "wifi"
+                                  ? "NombreRed"
+                                  : "Contenido del QR..."
                       }
                       value={qrConfig.content}
                       onChange={(e) => setQRConfig({ ...qrConfig, content: e.target.value })}
@@ -429,42 +621,6 @@ export default function QRGeneratorPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="dotStyle">Estilo de Puntos</Label>
-                      <Select
-                        value={qrConfig.dotStyle}
-                        onValueChange={(value: any) => setQRConfig({ ...qrConfig, dotStyle: value })}
-                      >
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="square">Cuadrado</SelectItem>
-                          <SelectItem value="rounded">Redondeado</SelectItem>
-                          <SelectItem value="dots">Puntos</SelectItem>
-                          <SelectItem value="classy">Elegante</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="cornerStyle">Estilo de Esquinas</Label>
-                      <Select
-                        value={qrConfig.cornerStyle}
-                        onValueChange={(value: any) => setQRConfig({ ...qrConfig, cornerStyle: value })}
-                      >
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="square">Cuadrado</SelectItem>
-                          <SelectItem value="rounded">Redondeado</SelectItem>
-                          <SelectItem value="extra-rounded">Muy Redondeado</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-
                   {/* Logo */}
                   <div className="space-y-2">
                     <div className="flex items-center space-x-2">
@@ -495,34 +651,6 @@ export default function QRGeneratorPage() {
                       </div>
                     )}
                   </div>
-
-                  {/* Gradiente */}
-                  <div className="space-y-2">
-                    <div className="flex items-center space-x-2">
-                      <Switch
-                        id="hasGradient"
-                        checked={qrConfig.hasGradient}
-                        onCheckedChange={(checked) => setQRConfig({ ...qrConfig, hasGradient: checked })}
-                      />
-                      <Label htmlFor="hasGradient">Usar Gradiente</Label>
-                    </div>
-                    {qrConfig.hasGradient && (
-                      <div className="grid grid-cols-2 gap-2">
-                        <Input
-                          type="color"
-                          placeholder="Color inicial"
-                          value={qrConfig.gradientStartColor}
-                          onChange={(e) => setQRConfig({ ...qrConfig, gradientStartColor: e.target.value })}
-                        />
-                        <Input
-                          type="color"
-                          placeholder="Color final"
-                          value={qrConfig.gradientEndColor}
-                          onChange={(e) => setQRConfig({ ...qrConfig, gradientEndColor: e.target.value })}
-                        />
-                      </div>
-                    )}
-                  </div>
                 </CardContent>
               </Card>
             </div>
@@ -537,25 +665,21 @@ export default function QRGeneratorPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-col items-center space-y-4">
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 min-h-[300px] flex items-center justify-center">
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 min-h-[300px] flex items-center justify-center bg-white">
                     {previewQR ? (
                       <img
                         src={previewQR || "/placeholder.svg"}
                         alt="QR Code Preview"
                         className="max-w-full max-h-full"
+                        style={{ maxWidth: `${qrConfig.size}px`, maxHeight: `${qrConfig.size}px` }}
                       />
                     ) : (
                       <div className="text-center text-gray-500">
                         <QrCode className="h-16 w-16 mx-auto mb-2 opacity-50" />
                         <p>Vista previa del QR aparecerá aquí</p>
+                        {qrConfig.content && <p className="text-sm mt-2">Generando...</p>}
                       </div>
                     )}
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 w-full">
-                    <Button onClick={generateQR} disabled={isGenerating} className="flex-1">
-                      {isGenerating ? "Generando..." : "Generar QR"}
-                    </Button>
                   </div>
 
                   {previewQR && (
@@ -575,7 +699,7 @@ export default function QRGeneratorPage() {
                     </div>
                   )}
 
-                  <Button onClick={saveQR} variant="default" className="w-full">
+                  <Button onClick={saveQR} variant="default" className="w-full" disabled={!previewQR}>
                     <Save className="mr-2 h-4 w-4" />
                     Guardar QR
                   </Button>
@@ -656,13 +780,13 @@ export default function QRGeneratorPage() {
                               <DialogTitle>Acciones para {qr.name}</DialogTitle>
                             </DialogHeader>
                             <div className="grid gap-2">
+                              <Button variant="outline" onClick={() => loadQRForEdit(qr)}>
+                                <Edit className="mr-2 h-4 w-4" />
+                                Editar
+                              </Button>
                               <Button variant="outline" onClick={() => duplicateQR(qr)}>
                                 <Copy className="mr-2 h-4 w-4" />
                                 Duplicar
-                              </Button>
-                              <Button variant="outline">
-                                <Edit className="mr-2 h-4 w-4" />
-                                Editar
                               </Button>
                               <Button variant="outline">
                                 <Share className="mr-2 h-4 w-4" />
@@ -710,7 +834,7 @@ export default function QRGeneratorPage() {
                           <Download className="mr-2 h-4 w-4" />
                           Descargar
                         </Button>
-                        <Button variant="outline" size="sm" className="flex-1">
+                        <Button variant="outline" size="sm" className="flex-1" onClick={() => loadQRForEdit(qr)}>
                           <Eye className="mr-2 h-4 w-4" />
                           Ver
                         </Button>
@@ -821,6 +945,9 @@ export default function QRGeneratorPage() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Canvas oculto para procesamiento de imágenes */}
+      <canvas ref={canvasRef} style={{ display: "none" }} />
     </div>
   )
 }
