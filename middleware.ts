@@ -30,6 +30,9 @@ const publicAuthRoutes = ["/profile"]
 // Rutas completamente públicas
 const publicRoutes = ["/", "/login", "/register", "/forgot-password"]
 
+// Rutas de API públicas
+const publicApiRoutes = ["/api/auth/login", "/api/auth/register"]
+
 // Rutas de API protegidas
 const protectedApiRoutes = ["/api/users", "/api/members", "/api/events", "/api/finances"]
 
@@ -72,7 +75,6 @@ interface TokenPayload {
   email: string
   roleId: string
   permissions: string[]
-  status: "active" | "inactive" | "pending"
   exp: number
   iat: number
 }
@@ -80,7 +82,7 @@ interface TokenPayload {
 // Función para verificar el token JWT
 async function verifyToken(token: string): Promise<TokenPayload | null> {
   try {
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET || "your-secret-key")
+    const secret = new TextEncoder().encode(process.env.JWT_SECRET || "fallback-secret-key-for-development")
     const { payload } = await jwtVerify(token, secret)
     return payload as unknown as TokenPayload
   } catch (error) {
@@ -121,62 +123,72 @@ function createRedirectResponse(url: string, request: NextRequest, reason?: stri
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // Permitir archivos estáticos y API routes no protegidas
+  console.log("🛡️ Middleware checking:", pathname)
+
+  // Permitir archivos estáticos y recursos
   if (
     pathname.startsWith("/_next/") ||
-    pathname.startsWith("/api/auth/") ||
+    pathname.startsWith("/api/_next/") ||
     pathname.includes(".") ||
     pathname === "/favicon.ico"
   ) {
     return NextResponse.next()
   }
 
-  // Verificar si es una ruta completamente pública
+  // Permitir rutas completamente públicas
   if (publicRoutes.includes(pathname)) {
+    console.log("✅ Public route allowed:", pathname)
     return NextResponse.next()
   }
 
-  // Obtener token de las cookies o headers
-  const token = request.cookies.get("auth-token")?.value || request.headers.get("authorization")?.replace("Bearer ", "")
+  // Permitir APIs públicas
+  if (publicApiRoutes.some((route) => pathname.startsWith(route))) {
+    console.log("✅ Public API route allowed:", pathname)
+    return NextResponse.next()
+  }
 
-  // Si no hay token, redirigir a login (excepto si ya está en login)
+  // Obtener token de las cookies
+  const token = request.cookies.get("auth-token")?.value
+
+  // Si no hay token, redirigir a login
   if (!token) {
-    if (pathname === "/login") {
-      return NextResponse.next()
-    }
+    console.log("❌ No token found, redirecting to login")
 
     if (pathname.startsWith("/api/")) {
-      return new NextResponse(JSON.stringify({ error: "No autorizado", code: "NO_TOKEN" }), {
+      return new NextResponse(JSON.stringify({ error: "No token provided", code: "NO_TOKEN" }), {
         status: 401,
         headers: { "content-type": "application/json" },
       })
     }
-    return createRedirectResponse("/login", request, "Debes iniciar sesión para acceder")
+
+    return NextResponse.redirect(new URL("/login", request.url))
   }
 
   // Si tiene token y está en login, redirigir al dashboard
   if (token && pathname === "/login") {
-    const payload = await verifyToken(token)
-    if (payload && payload.status === "active") {
-      return NextResponse.redirect(new URL("/dashboard", request.url))
-    }
+    console.log("✅ Has token, redirecting to dashboard")
+    return NextResponse.redirect(new URL("/dashboard", request.url))
   }
 
   // Verificar el token
   const payload = await verifyToken(token)
   if (!payload) {
+    console.log("❌ Invalid token, redirecting to login")
+
     if (pathname.startsWith("/api/")) {
-      return new NextResponse(JSON.stringify({ error: "Token inválido", code: "INVALID_TOKEN" }), {
+      return new NextResponse(JSON.stringify({ error: "Invalid token", code: "INVALID_TOKEN" }), {
         status: 401,
         headers: { "content-type": "application/json" },
       })
     }
 
     // Limpiar cookie inválida
-    const response = createRedirectResponse("/login", request, "Sesión expirada, inicia sesión nuevamente")
+    const response = NextResponse.redirect(new URL("/login", request.url))
     response.cookies.delete("auth-token")
     return response
   }
+
+  console.log("✅ Valid token for user:", payload.email)
 
   // Verificar estado del usuario
   if (payload.status !== "active") {
@@ -245,12 +257,12 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // Agregar información del usuario a los headers para uso en las páginas
+  // Agregar información del usuario a los headers
   const response = NextResponse.next()
   response.headers.set("x-user-id", payload.userId)
   response.headers.set("x-user-email", payload.email)
   response.headers.set("x-user-role", payload.roleId)
-  response.headers.set("x-user-permissions", JSON.stringify(userPermissions))
+  response.headers.set("x-user-permissions", JSON.stringify(payload.permissions))
 
   return response
 }
@@ -259,13 +271,13 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     /*
-     * Coincidir con todas las rutas de solicitud excepto las que comienzan con:
+     * Coincidir con todas las rutas excepto:
      * - api/auth (rutas de autenticación)
      * - _next/static (archivos estáticos)
      * - _next/image (optimización de imágenes)
      * - favicon.ico (favicon)
-     * - archivos con extensión (imágenes, etc.)
+     * - archivos con extensión
      */
-    "/((?!api/auth|_next/static|_next/image|favicon.ico|.*\\.).*)",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.).*)",
   ],
 }

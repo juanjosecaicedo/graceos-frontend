@@ -37,15 +37,6 @@ const mockUsers = [
       "events.write",
       "posts.read",
       "posts.write",
-      "conferences.read",
-      "conferences.write",
-      "spiritual-tracking.read",
-      "spiritual-tracking.write",
-      "pastoral-agenda.read",
-      "pastoral-agenda.write",
-      "teams.read",
-      "news.read",
-      "news.write",
     ],
   },
   {
@@ -60,49 +51,37 @@ const mockUsers = [
       id: "member",
       name: "Miembro",
     },
-    permissions: ["dashboard.read", "events.read", "news.read", "posts.read", "library.read"],
-  },
-  {
-    id: "4",
-    email: "lider@iglesia.com",
-    firstName: "Carlos",
-    lastName: "Líder",
-    phone: "+1234567893",
-    status: "active",
-    roleId: "worship-leader",
-    role: {
-      id: "worship-leader",
-      name: "Líder de Alabanza",
-    },
-    permissions: [
-      "dashboard.read",
-      "events.read",
-      "events.write",
-      "teams.read",
-      "teams.write",
-      "members.read",
-      "library.read",
-    ],
+    permissions: ["dashboard.read", "events.read", "news.read", "posts.read"],
   },
 ]
 
 export async function GET(request: NextRequest) {
   try {
+    console.log("👤 /me API called")
+
     const token = request.cookies.get("auth-token")?.value
 
     if (!token) {
+      console.log("❌ No token in /me")
       return NextResponse.json({ error: "No token provided" }, { status: 401 })
     }
 
+    console.log("🎫 Token found in /me")
+
     // Verificar token
     const decoded = jwt.verify(token, process.env.JWT_SECRET || "fallback-secret-key-for-development") as any
+
+    console.log("✅ Token decoded:", decoded)
 
     // Buscar usuario en datos mock
     const user = mockUsers.find((u) => u.id === decoded.userId)
 
     if (!user) {
+      console.log("❌ User not found in /me")
       return NextResponse.json({ error: "User not found" }, { status: 404 })
     }
+
+    console.log("✅ User found in /me:", user.email)
 
     return NextResponse.json({
       user: {
@@ -118,7 +97,7 @@ export async function GET(request: NextRequest) {
       },
     })
   } catch (error) {
-    console.error("Auth verification error:", error)
+    console.error("💥 /me error:", error)
     return NextResponse.json({ error: "Invalid token" }, { status: 401 })
   }
 }

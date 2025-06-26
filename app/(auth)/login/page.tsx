@@ -9,30 +9,46 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Loader2, Eye, EyeOff } from "lucide-react"
-import { useAuth } from "@/lib/auth-context"
+import { Loader2 } from "lucide-react"
 
 export default function LoginPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
-  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
-  const { login } = useAuth()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setError("")
     setIsLoading(true)
+    setError("")
+
+    console.log("🔐 Attempting login with:", { email, password })
 
     try {
-      await login(email, password)
-      // Redirigir al dashboard después del login exitoso
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      })
+
+      console.log("📡 Response status:", response.status)
+
+      const data = await response.json()
+      console.log("📦 Response data:", data)
+
+      if (!response.ok) {
+        throw new Error(data.error || "Error en el login")
+      }
+
+      console.log("✅ Login successful, redirecting to dashboard")
       router.push("/dashboard")
-      router.refresh() // Forzar actualización para que el middleware reconozca la sesión
+      router.refresh()
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error de autenticación")
+      console.error("💥 Login error:", err)
+      setError(err instanceof Error ? err.message : "Error desconocido")
     } finally {
       setIsLoading(false)
     }
@@ -46,13 +62,23 @@ export default function LoginPage() {
           <CardDescription className="text-center">Ingresa tus credenciales para acceder al sistema</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {error && (
-              <Alert variant="destructive">
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
+          {/* Credenciales de prueba */}
+          <div className="mb-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+            <h4 className="font-semibold text-blue-800 mb-2">Credenciales de Prueba:</h4>
+            <div className="text-sm text-blue-700 space-y-1">
+              <div>
+                <strong>Admin:</strong> admin@iglesia.com / admin123
+              </div>
+              <div>
+                <strong>Pastor:</strong> pastor@iglesia.com / password123
+              </div>
+              <div>
+                <strong>Miembro:</strong> maria@iglesia.com / member123
+              </div>
+            </div>
+          </div>
 
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input
@@ -65,31 +91,24 @@ export default function LoginPage() {
                 disabled={isLoading}
               />
             </div>
-
             <div className="space-y-2">
               <Label htmlFor="password">Contraseña</Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Tu contraseña"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  disabled={isLoading}
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                  onClick={() => setShowPassword(!showPassword)}
-                  disabled={isLoading}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </Button>
-              </div>
+              <Input
+                id="password"
+                type="password"
+                placeholder="Tu contraseña"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                disabled={isLoading}
+              />
             </div>
+
+            {error && (
+              <Alert variant="destructive">
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
 
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading ? (
@@ -102,33 +121,6 @@ export default function LoginPage() {
               )}
             </Button>
           </form>
-
-          <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-            <h3 className="text-sm font-medium text-gray-900 mb-2">Credenciales de prueba:</h3>
-            <div className="space-y-2 text-xs text-gray-600">
-              <div>
-                <strong>Administrador:</strong>
-                <br />
-                Email: admin@iglesia.com
-                <br />
-                Contraseña: admin123
-              </div>
-              <div>
-                <strong>Pastor:</strong>
-                <br />
-                Email: pastor@iglesia.com
-                <br />
-                Contraseña: password123
-              </div>
-              <div>
-                <strong>Miembro:</strong>
-                <br />
-                Email: maria@iglesia.com
-                <br />
-                Contraseña: member123
-              </div>
-            </div>
-          </div>
         </CardContent>
       </Card>
     </div>

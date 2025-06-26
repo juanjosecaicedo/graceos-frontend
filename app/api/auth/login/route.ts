@@ -1,12 +1,12 @@
 import { type NextRequest, NextResponse } from "next/server"
 import jwt from "jsonwebtoken"
 
-// Datos de prueba hardcodeados con contraseñas correctas
+// Datos de prueba hardcodeados - CREDENCIALES SIMPLES
 const mockUsers = [
   {
     id: "1",
     email: "admin@iglesia.com",
-    password: "$2a$10$CwTycUXWue0Thq9StjUM0uJ8.jF8.7F8.7F8.7F8.7F8.7F8.7F8.7F8", // admin123
+    password: "admin123", // Contraseña en texto plano para simplificar
     firstName: "Admin",
     lastName: "Sistema",
     phone: "+1234567890",
@@ -21,7 +21,7 @@ const mockUsers = [
   {
     id: "2",
     email: "pastor@iglesia.com",
-    password: "$2a$10$CwTycUXWue0Thq9StjUM0uJ8.jF8.7F8.7F8.7F8.7F8.7F8.7F8.7F9", // password123
+    password: "password123",
     firstName: "Juan",
     lastName: "Pastor",
     phone: "+1234567891",
@@ -39,21 +39,12 @@ const mockUsers = [
       "events.write",
       "posts.read",
       "posts.write",
-      "conferences.read",
-      "conferences.write",
-      "spiritual-tracking.read",
-      "spiritual-tracking.write",
-      "pastoral-agenda.read",
-      "pastoral-agenda.write",
-      "teams.read",
-      "news.read",
-      "news.write",
     ],
   },
   {
     id: "3",
     email: "maria@iglesia.com",
-    password: "$2a$10$CwTycUXWue0Thq9StjUM0uJ8.jF8.7F8.7F8.7F8.7F8.7F8.7F8.7F0", // member123
+    password: "member123",
     firstName: "María",
     lastName: "González",
     phone: "+1234567892",
@@ -63,64 +54,32 @@ const mockUsers = [
       id: "member",
       name: "Miembro",
     },
-    permissions: ["dashboard.read", "events.read", "news.read", "posts.read", "library.read"],
-  },
-  {
-    id: "4",
-    email: "lider@iglesia.com",
-    password: "$2a$10$CwTycUXWue0Thq9StjUM0uJ8.jF8.7F8.7F8.7F8.7F8.7F8.7F8.7F1", // leader123
-    firstName: "Carlos",
-    lastName: "Líder",
-    phone: "+1234567893",
-    status: "active",
-    roleId: "worship-leader",
-    role: {
-      id: "worship-leader",
-      name: "Líder de Alabanza",
-    },
-    permissions: [
-      "dashboard.read",
-      "events.read",
-      "events.write",
-      "teams.read",
-      "teams.write",
-      "members.read",
-      "library.read",
-    ],
+    permissions: ["dashboard.read", "events.read", "news.read", "posts.read"],
   },
 ]
 
-// Función para generar hashes en tiempo real (más confiable)
-async function verifyPassword(plainPassword: string, email: string): Promise<boolean> {
-  const passwordMap: Record<string, string> = {
-    "admin@iglesia.com": "admin123",
-    "pastor@iglesia.com": "password123",
-    "maria@iglesia.com": "member123",
-    "lider@iglesia.com": "leader123",
-  }
-
-  const expectedPassword = passwordMap[email]
-  return plainPassword === expectedPassword
-}
-
 export async function POST(request: NextRequest) {
   try {
-    const { email, password } = await request.json()
+    console.log("🔐 Login API called")
+
+    const body = await request.json()
+    const { email, password } = body
+
+    console.log("📧 Email:", email)
+    console.log("🔑 Password:", password)
 
     if (!email || !password) {
+      console.log("❌ Missing email or password")
       return NextResponse.json({ error: "Email y contraseña son requeridos" }, { status: 400 })
     }
-
-    console.log("🔐 Attempting login for:", email)
-    console.log("🔑 Password provided:", password)
 
     // Buscar usuario en datos mock
     const user = mockUsers.find((u) => u.email.toLowerCase() === email.toLowerCase())
 
     if (!user) {
-      console.log("❌ User not found for email:", email)
+      console.log("❌ User not found")
       console.log(
-        "📋 Available emails:",
+        "📋 Available users:",
         mockUsers.map((u) => u.email),
       )
       return NextResponse.json({ error: "Credenciales inválidas" }, { status: 401 })
@@ -128,43 +87,39 @@ export async function POST(request: NextRequest) {
 
     console.log("✅ User found:", user.firstName, user.lastName)
 
-    // Verificar contraseña usando comparación directa (más simple y confiable)
-    const isValidPassword = await verifyPassword(password, email)
-    console.log("🔑 Password valid:", isValidPassword)
-
-    if (!isValidPassword) {
-      console.log("❌ Invalid password for user:", email)
+    // Verificar contraseña (comparación directa)
+    if (user.password !== password) {
+      console.log("❌ Invalid password")
+      console.log("Expected:", user.password, "Got:", password)
       return NextResponse.json({ error: "Credenciales inválidas" }, { status: 401 })
     }
+
+    console.log("✅ Password correct")
 
     // Verificar estado del usuario
     if (user.status !== "active") {
       console.log("❌ User not active:", user.status)
-      let message = "Tu cuenta no está activa"
-      if (user.status === "pending") {
-        message = "Tu cuenta está pendiente de activación. Contacta al administrador."
-      } else if (user.status === "inactive") {
-        message = "Tu cuenta ha sido desactivada. Contacta al administrador."
-      }
-      return NextResponse.json({ error: message }, { status: 403 })
+      return NextResponse.json({ error: "Tu cuenta no está activa" }, { status: 403 })
     }
 
     // Crear token JWT
-    const token = jwt.sign(
-      {
-        userId: user.id,
-        email: user.email,
-        roleId: user.roleId,
-        permissions: user.permissions,
-      },
-      process.env.JWT_SECRET || "fallback-secret-key-for-development",
-      { expiresIn: "24h" },
-    )
+    const tokenPayload = {
+      userId: user.id,
+      email: user.email,
+      roleId: user.roleId,
+      permissions: user.permissions,
+    }
 
-    console.log("🎯 Token created successfully")
+    console.log("🎯 Creating token with payload:", tokenPayload)
+
+    const token = jwt.sign(tokenPayload, process.env.JWT_SECRET || "fallback-secret-key-for-development", {
+      expiresIn: "24h",
+    })
+
+    console.log("✅ Token created")
 
     // Crear respuesta
-    const response = NextResponse.json({
+    const responseData = {
       user: {
         id: user.id,
         email: user.email,
@@ -176,7 +131,11 @@ export async function POST(request: NextRequest) {
         role: user.role,
         permissions: user.permissions,
       },
-    })
+    }
+
+    console.log("📤 Sending response:", responseData)
+
+    const response = NextResponse.json(responseData)
 
     // Configurar cookie
     response.cookies.set("auth-token", token, {
@@ -184,9 +143,12 @@ export async function POST(request: NextRequest) {
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       maxAge: 24 * 60 * 60, // 24 horas
+      path: "/",
     })
 
+    console.log("🍪 Cookie set")
     console.log("🎉 Login successful for:", email)
+
     return response
   } catch (error) {
     console.error("💥 Login error:", error)
