@@ -38,18 +38,61 @@ export type UserFormData = z.infer<typeof userSchema>
 /*                                   MIEMBROS                                 */
 /* -------------------------------------------------------------------------- */
 export const memberSchema = z.object({
-  userId: z.string().min(1, "Debe seleccionar un usuario"),
-  team: z.string().min(1, "El equipo es requerido"),
-  ministry: z.string().optional(),
-  baptized: z.enum(["true", "false"]),
+  // Información personal
+  firstName: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
+  lastName: z.string().min(2, "El apellido debe tener al menos 2 caracteres"),
+  email: z.string().email("Debe ser un email válido").optional().or(z.literal("")),
+  phone: z.string().optional(),
+  address: z.string().optional(),
+  birthDate: z.string().optional(),
+  gender: z.enum(["masculino", "femenino", "otro"]).optional(),
+  maritalStatus: z.enum(["soltero", "casado", "divorciado", "viudo"]).optional(),
+
+  // Información ministerial
   membershipDate: z.string().min(1, "La fecha de membresía es requerida"),
+  baptized: z.boolean().default(false),
+  baptismDate: z.string().optional(),
   spiritualLevel: z.enum(["new_believer", "growing", "mature", "leader"]),
+
+  // Información laboral/empleado
+  isEmployee: z.boolean().default(false),
+  employeeId: z.string().optional(),
+  position: z.string().optional(),
+  department: z.string().optional(),
+  hireDate: z.string().optional(),
+  salary: z.number().optional(),
+  employmentStatus: z.enum(["active", "inactive", "terminated", "on_leave"]).optional(),
+
+  // Habilidades y disponibilidad
   skills: z.string().optional(),
   availability: z.string().optional(),
   emergencyContact: z.string().optional(),
+
+  // Estado y notas
+  status: z.enum(["active", "inactive", "transferred"]).default("active"),
   notes: z.string().optional(),
 })
 export type MemberFormData = z.infer<typeof memberSchema>
+
+// Esquema para agregar miembro a equipo
+export const memberTeamSchema = z.object({
+  memberId: z.number().min(1, "Debe seleccionar un miembro"),
+  teamId: z.number().min(1, "Debe seleccionar un equipo"),
+  role: z.string().min(1, "El rol es requerido"),
+  joinDate: z.string().min(1, "La fecha de ingreso es requerida"),
+  notes: z.string().optional(),
+})
+export type MemberTeamFormData = z.infer<typeof memberTeamSchema>
+
+// Esquema para ministerios del miembro
+export const memberMinistrySchema = z.object({
+  memberId: z.number().min(1, "Debe seleccionar un miembro"),
+  ministryName: z.string().min(2, "El nombre del ministerio es requerido"),
+  role: z.string().optional(),
+  startDate: z.string().min(1, "La fecha de inicio es requerida"),
+  notes: z.string().optional(),
+})
+export type MemberMinistryFormData = z.infer<typeof memberMinistrySchema>
 
 /* -------------------------------------------------------------------------- */
 /*                                   EQUIPOS                                  */
