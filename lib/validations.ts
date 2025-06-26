@@ -1,0 +1,327 @@
+import { z } from "zod"
+
+// -----------------  Custom Roles System  -----------------
+/**
+ * Esquema Zod para la creación / edición de roles personalizados.
+ */
+export const customRoleSchema = z.object({
+  name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
+  description: z.string().min(10, "La descripción debe tener al menos 10 caracteres"),
+  color: z.string().regex(/^#[0-9A-F]{6}$/i, "Debe ser un color hexadecimal válido"),
+  permissions: z.array(z.string()).min(1, "Debe seleccionar al menos un permiso"),
+  isSystemRole: z.boolean().default(false),
+  priority: z.number().min(1).max(10),
+  canBeDeleted: z.boolean().default(true),
+  maxUsers: z.number().optional(),
+})
+
+/**
+ * Tipo TypeScript inferido para roles personalizados.
+ */
+export type CustomRoleFormData = z.infer<typeof customRoleSchema>
+
+// -----------------  Users (Actualizado para roles dinámicos)  -----------------
+/**
+ * Esquema Zod para la creación / edición de usuarios del sistema.
+ */
+export const userSchema = z.object({
+  firstName: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
+  lastName: z.string().min(2, "El apellido debe tener al menos 2 caracteres"),
+  email: z.string().email("Debe ser un email válido"),
+  phone: z.string().min(10, "El teléfono debe tener al menos 10 caracteres"),
+  roleId: z.string().min(1, "Debe seleccionar un rol"),
+  status: z.enum(["active", "inactive", "pending"]),
+  additionalPermissions: z.array(z.string()).default([]),
+  joinDate: z.string().min(1, "La fecha de ingreso es requerida"),
+  address: z.string().min(5, "La dirección debe tener al menos 5 caracteres"),
+  birthDate: z.string().min(1, "La fecha de nacimiento es requerida"),
+  gender: z.enum(["masculino", "femenino", "otro"]),
+  notes: z.string().optional(),
+})
+
+/**
+ * Tipo TypeScript inferido para el formulario de usuarios.
+ */
+export type UserFormData = z.infer<typeof userSchema>
+
+// -----------------  Members (Actualizado para usar usuarios)  -----------------
+/**
+ * Esquema Zod para la creación / edición de miembros.
+ */
+export const memberSchema = z.object({
+  userId: z.string().min(1, "Debe seleccionar un usuario"),
+  team: z.string().min(1, "El equipo es requerido"),
+  ministry: z.string().optional(),
+  baptized: z.enum(["true", "false"]),
+  membershipDate: z.string().min(1, "La fecha de membresía es requerida"),
+  spiritualLevel: z.enum(["new_believer", "growing", "mature", "leader"]),
+  skills: z.string().optional(),
+  availability: z.string().optional(),
+  emergencyContact: z.string().optional(),
+  notes: z.string().optional(),
+})
+
+/**
+ * Tipo TypeScript inferido para el formulario de miembros.
+ */
+export type MemberFormData = z.infer<typeof memberSchema>
+
+// -----------------  Teams  -----------------
+/**
+ * Esquema Zod para la creación / edición de equipos.
+ */
+export const teamSchema = z.object({
+  teamName: z.string().min(2, "El nombre del equipo debe tener al menos 2 caracteres"),
+  teamDescription: z.string().min(10, "La descripción debe tener al menos 10 caracteres"),
+  teamLeader: z.string().min(2, "El líder del equipo es requerido"),
+  teamCategory: z.enum(["ministerio", "técnico", "servicio", "administrativo"]),
+})
+
+/**
+ * Tipo TypeScript inferido para el formulario de equipos.
+ */
+export type TeamFormData = z.infer<typeof teamSchema>
+
+// -----------------  News  -----------------
+/**
+ * Esquema Zod para la creación / edición de noticias.
+ */
+export const newsSchema = z.object({
+  title: z.string().min(5, "El título debe tener al menos 5 caracteres"),
+  content: z.string().min(20, "El contenido debe tener al menos 20 caracteres"),
+  category: z.enum(["anuncio", "evento", "interno", "campaña", "testimonio"]),
+  visibility: z.enum(["público", "privado", "líderes"]),
+})
+
+/**
+ * Tipo TypeScript inferido para el formulario de noticias.
+ */
+export type NewsFormData = z.infer<typeof newsSchema>
+
+// -----------------  Volunteering: Volunteer  -----------------
+export const volunteerSchema = z.object({
+  name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
+  email: z.string().email("Debe ser un email válido"),
+  phone: z.string().optional(),
+  skills: z.string().min(1, "Las habilidades son requeridas"),
+  availability: z.string().min(1, "La disponibilidad es requerida"),
+  ministries: z.string().min(1, "Los ministerios de interés son requeridos"),
+})
+
+export type VolunteerFormData = z.infer<typeof volunteerSchema>
+
+// -----------------  Volunteering: Opportunity  -----------------
+export const volunteerOpportunitySchema = z.object({
+  title: z.string().min(5, "El título debe tener al menos 5 caracteres"),
+  description: z.string().min(20, "La descripción debe tener al menos 20 caracteres"),
+  ministry: z.string().min(1, "El ministerio es requerido"),
+  requiredSkills: z.string().optional(),
+  timeCommitment: z.string().min(1, "El compromiso de tiempo es requerido"),
+  startDate: z.string().min(1, "La fecha de inicio es requerida"),
+  endDate: z.string().min(1, "La fecha de fin es requerida"),
+  volunteersNeeded: z.number().min(1, "Debe necesitar al menos 1 voluntario"),
+})
+
+export type VolunteerOpportunityFormData = z.infer<typeof volunteerOpportunitySchema>
+
+// -----------------  Resources  -----------------
+/**
+ * Esquema Zod para la creación / edición de recursos.
+ */
+export const resourceSchema = z.object({
+  title: z.string().min(3, "El título debe tener al menos 3 caracteres"),
+  description: z.string().min(10, "La descripción debe tener al menos 10 caracteres"),
+  type: z.enum(["document", "video", "audio", "image"]),
+  category: z.string().min(1, "La categoría es requerida"),
+  tags: z.string().optional(),
+})
+
+/**
+ * Tipo TypeScript inferido para el formulario de recursos.
+ */
+export type ResourceFormData = z.infer<typeof resourceSchema>
+
+// -----------------  Notifications  -----------------
+/**
+ * Esquema Zod para la creación / edición de notificaciones.
+ */
+export const notificationSchema = z.object({
+  title: z.string().min(5, "El título debe tener al menos 5 caracteres"),
+  message: z.string().min(10, "El mensaje debe tener al menos 10 caracteres"),
+  type: z.enum(["general", "member", "event", "finance", "meeting", "urgent"]),
+  priority: z.enum(["baja", "normal", "alta", "urgente"]),
+  recipients: z.enum([
+    "todos",
+    "administradores",
+    "pastores",
+    "lideres",
+    "miembros",
+    "equipo-juvenil",
+    "equipo-alabanza",
+  ]),
+  sendNow: z.boolean().default(true),
+})
+
+/**
+ * Tipo TypeScript inferido para el formulario de notificaciones.
+ */
+export type NotificationFormData = z.infer<typeof notificationSchema>
+
+// -----------------  Agenda Pastoral  -----------------
+/**
+ * Esquema Zod para la creación / edición de citas pastorales.
+ */
+export const pastoralAppointmentSchema = z.object({
+  title: z.string().min(5, "El título debe tener al menos 5 caracteres"),
+  type: z.enum(["counseling", "visit", "meeting", "prayer"]),
+  member: z.string().min(2, "El nombre de la persona/grupo es requerido"),
+  date: z.string().min(1, "La fecha es requerida"),
+  time: z.string().min(1, "La hora es requerida"),
+  location: z.string().min(2, "La ubicación es requerida"),
+  priority: z.enum(["low", "medium", "high"]),
+  notes: z.string().optional(),
+})
+
+/**
+ * Tipo TypeScript inferido para el formulario de citas pastorales.
+ */
+export type PastoralAppointmentFormData = z.infer<typeof pastoralAppointmentSchema>
+
+// -----------------  Seguimiento Espiritual  -----------------
+/**
+ * Esquema Zod para la creación / edición de seguimiento espiritual.
+ */
+export const spiritualTrackingSchema = z.object({
+  memberName: z.string().min(2, "El nombre del miembro es requerido"),
+  level: z.enum(["new_believer", "growing", "mature", "leader"]),
+  baptized: z.enum(["true", "false"]),
+  lastCounseling: z.string().optional(),
+  progress: z.number().min(0).max(100),
+  prayerRequests: z.string().optional(),
+  spiritualGifts: z.string().optional(),
+  ministryInvolvement: z.string().optional(),
+  growthAreas: z.string().optional(),
+  notes: z.string().optional(),
+})
+
+/**
+ * Tipo TypeScript inferido para el formulario de seguimiento espiritual.
+ */
+export type SpiritualTrackingFormData = z.infer<typeof spiritualTrackingSchema>
+
+// -----------------  Roles (Mantenido para compatibilidad)  -----------------
+/**
+ * Esquema Zod para roles.
+ */
+export const roleSchema = z.object({
+  name: z.string().min(2, "El nombre del rol debe tener al menos 2 caracteres"),
+  description: z.string().min(10, "La descripción debe tener al menos 10 caracteres"),
+  permissions: z.array(z.string()).min(1, "Debe seleccionar al menos un permiso"),
+})
+
+/**
+ * Tipo TypeScript inferido para el formulario de roles.
+ */
+export type RoleFormData = z.infer<typeof roleSchema>
+
+// -----------------  Profile: Personal Information  -----------------
+/**
+ * Esquema Zod para la edición de la información personal del usuario.
+ */
+export const profileSchema = z.object({
+  firstName: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
+  lastName: z.string().min(2, "El apellido debe tener al menos 2 caracteres"),
+  email: z.string().email("Debe ser un email válido"),
+  phone: z.string().optional(),
+  address: z.string().optional(),
+  bio: z.string().optional(),
+  ministry: z.string().optional(),
+  joinDate: z.string().optional(),
+})
+
+/**
+ * Tipo TypeScript inferido para el formulario de información personal.
+ */
+export type ProfileFormData = z.infer<typeof profileSchema>
+
+// -----------------  Profile: Change Password  -----------------
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "La contraseña actual es requerida"),
+    newPassword: z.string().min(8, "La nueva contraseña debe tener al menos 8 caracteres"),
+    confirmPassword: z.string().min(1, "Confirma la nueva contraseña"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Las contraseñas no coinciden",
+    path: ["confirmPassword"],
+  })
+
+/**
+ * Tipo TypeScript inferido para el formulario de cambio de contraseña.
+ */
+export type ChangePasswordFormData = z.infer<typeof changePasswordSchema>
+
+// -----------------  Configuración de Iglesia  -----------------
+/**
+ * Esquema Zod para la configuración de la iglesia.
+ */
+export const churchSettingsSchema = z.object({
+  name: z.string().min(2, "El nombre de la iglesia debe tener al menos 2 caracteres"),
+  address: z.string().min(5, "La dirección debe tener al menos 5 caracteres"),
+  phone: z.string().min(10, "El teléfono debe tener al menos 10 caracteres"),
+  email: z.string().email("Debe ser un email válido"),
+  website: z.string().url("Debe ser una URL válida").optional().or(z.literal("")),
+  pastor: z.string().min(2, "El nombre del pastor es requerido"),
+  description: z.string().min(10, "La descripción debe tener al menos 10 caracteres"),
+  timezone: z.string().min(1, "La zona horaria es requerida"),
+  language: z.string().min(1, "El idioma es requerido"),
+})
+
+/**
+ * Tipo TypeScript inferido para el formulario de configuración de la iglesia.
+ */
+export type ChurchSettingsFormData = z.infer<typeof churchSettingsSchema>
+
+// -----------------  Auth: Registro de Usuario  -----------------
+export const registerSchema = z
+  .object({
+    firstName: z.string().min(2, { message: "El nombre debe tener al menos 2 caracteres." }),
+    lastName: z.string().min(2, { message: "El apellido debe tener al menos 2 caracteres." }),
+    email: z.string().email({ message: "Correo electrónico inválido." }),
+    password: z.string().min(8, { message: "La contraseña debe tener al menos 8 caracteres." }),
+    confirmPassword: z.string().min(8, { message: "Confirma tu contraseña." }),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Las contraseñas no coinciden.",
+    path: ["confirmPassword"],
+  })
+
+export type RegisterFormData = z.infer<typeof registerSchema>
+
+// -----------------  Events: Evento  -----------------
+export const eventSchema = z.object({
+  title: z.string().min(3, { message: "El título debe tener al menos 3 caracteres." }),
+  description: z.string().min(10, { message: "La descripción debe tener al menos 10 caracteres." }),
+  category: z.enum(["culto", "reunión", "retiro", "conferencia", "taller"], {
+    required_error: "Selecciona una categoría.",
+  }),
+  date: z.string().refine((d) => !Number.isNaN(Date.parse(d)), {
+    message: "Fecha inválida.",
+  }),
+  time: z.string().min(1, { message: "La hora es requerida." }),
+  location: z.string().min(2, { message: "La ubicación es requerida." }),
+  maxAttendees: z.number().int().positive().optional(),
+})
+
+export type EventFormData = z.infer<typeof eventSchema>
+
+// -----------------  Attendance: Asistencia  -----------------
+export const attendanceSchema = z.object({
+  eventId: z.string().min(1, { message: "Selecciona un evento." }),
+  date: z.string().refine((d) => !Number.isNaN(Date.parse(d)), {
+    message: "Fecha inválida.",
+  }),
+  attendees: z.array(z.string()).min(1, { message: "Selecciona al menos un asistente." }),
+})
+
+export type AttendanceFormData = z.infer<typeof attendanceSchema>
