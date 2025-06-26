@@ -1,41 +1,36 @@
 #!/bin/bash
 
-echo "🚀 Setting up Church Admin Backend..."
+echo "🚀 Setting up Church Admin System..."
 
-# Check if Docker is running
-if ! docker info > /dev/null 2>&1; then
-    echo "❌ Docker is not running. Please start Docker first."
-    exit 1
-fi
-
-# Copy environment file
+# Check if .env file exists
 if [ ! -f .env ]; then
-    echo "📝 Creating .env file..."
+    echo "📝 Creating .env file from .env.example..."
     cp .env.example .env
-    echo "✅ .env file created. Please update the values if needed."
+    echo "⚠️  Please update the .env file with your actual database credentials"
 fi
 
 # Install dependencies
 echo "📦 Installing dependencies..."
 npm install
 
-# Start database
-echo "🐳 Starting MySQL database..."
+# Start Docker containers
+echo "🐳 Starting Docker containers..."
 docker-compose up -d
 
 # Wait for database to be ready
 echo "⏳ Waiting for database to be ready..."
 sleep 10
 
-# Generate and run migrations
-echo "🔄 Generating database schema..."
+# Generate database schema
+echo "🗄️  Generating database schema..."
 npm run db:generate
 
-echo "🔄 Running migrations..."
-npm run db:push
+# Run migrations
+echo "🔄 Running database migrations..."
+npm run db:migrate
 
 # Seed database
-echo "🌱 Seeding database..."
+echo "🌱 Seeding database with initial data..."
 npm run db:seed
 
 echo "✅ Setup complete!"
@@ -46,4 +41,4 @@ echo "Pastor: pastor@iglesia.com / password123"
 echo "Member: maria@iglesia.com / member123"
 echo ""
 echo "🚀 Start the development server with: npm run dev"
-echo "📊 Open Drizzle Studio with: npm run db:studio"
+echo "📊 View database with: npm run db:studio"

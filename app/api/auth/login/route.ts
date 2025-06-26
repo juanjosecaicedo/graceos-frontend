@@ -56,6 +56,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Email y contraseña son requeridos" }, { status: 400 })
     }
 
+    console.log("Attempting login for:", email)
+
     // Find user with role information
     const [user] = await db
       .select({
@@ -76,12 +78,16 @@ export async function POST(request: NextRequest) {
       .where(eq(users.email, email))
       .limit(1)
 
+    console.log("User found:", user ? "Yes" : "No")
+
     if (!user) {
       return NextResponse.json({ error: "Credenciales inválidas" }, { status: 401 })
     }
 
     // Verify password
     const isValidPassword = await bcrypt.compare(password, user.password)
+    console.log("Password valid:", isValidPassword)
+
     if (!isValidPassword) {
       return NextResponse.json({ error: "Credenciales inválidas" }, { status: 401 })
     }
@@ -110,10 +116,13 @@ export async function POST(request: NextRequest) {
         email: user.email,
         roleId: user.roleId,
         permissions: allPermissions,
+        status: user.status,
       },
-      process.env.JWT_SECRET!,
+      process.env.JWT_SECRET || "fallback-secret-key",
       { expiresIn: "24h" },
     )
+
+    console.log("Token created successfully")
 
     // Create response
     const response = NextResponse.json({
@@ -124,6 +133,7 @@ export async function POST(request: NextRequest) {
         lastName: user.lastName,
         phone: user.phone,
         status: user.status,
+        roleId: user.roleId,
         role: {
           id: user.roleId,
           name: user.roleName,
@@ -140,9 +150,16 @@ export async function POST(request: NextRequest) {
       maxAge: 24 * 60 * 60, // 24 hours
     })
 
+    console.log("Login successful for:", email)
     return response
   } catch (error) {
     console.error("Login error:", error)
-    return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 })
+    return NextResponse.json(
+      {
+        error: "Error interno del servidor",
+        details: error instanceof Error ? error.message : "Unknown error",
+      },
+      { status: 500 },
+    )
   }
 }
