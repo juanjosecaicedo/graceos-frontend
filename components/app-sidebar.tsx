@@ -21,6 +21,7 @@ import {
   User,
   UserCircle,
   ChevronUp,
+  Package,
 } from "lucide-react"
 
 import {
@@ -107,6 +108,12 @@ const navigationItems = [
         url: "/attendance",
         icon: UserCheck,
         permissions: ["attendance.read"],
+      },
+      {
+        title: "Inventario",
+        url: "/inventory",
+        icon: Package,
+        permissions: ["inventory.read"],
       },
     ],
   },
