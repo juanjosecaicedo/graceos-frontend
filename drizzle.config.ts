@@ -1,14 +1,11 @@
-import type { Config } from "drizzle-kit"
+import {env} from "@/data/env/server";
+import { defineConfig } from "drizzle-kit"
 
-export default {
-  schema: "./lib/db/schema.ts",
-  out: "./lib/db/migrations",
-  driver: "mysql2",
+export default defineConfig({
+  out: "./src/drizzle/migrations",
+  schema: "./src/drizzle/schema.ts",
+  dialect: "mysql",
   dbCredentials: {
-    host: process.env.DB_HOST!,
-    port: Number.parseInt(process.env.DB_PORT!),
-    user: process.env.DB_USER!,
-    password: process.env.DB_PASSWORD!,
-    database: process.env.DB_NAME!,
+    url: env.DATABASE_URL,
   },
-} satisfies Config
+})

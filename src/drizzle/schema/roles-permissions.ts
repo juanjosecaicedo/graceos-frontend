@@ -1,0 +1,22 @@
+import {mysqlTable, varchar, int, boolean} from "drizzle-orm/mysql-core"
+import {id, createdAt, updatedAt} from "@/drizzle/schemaHelpers";
+import {relations} from "drizzle-orm";
+import {roles} from "@/drizzle/schema/roles";
+
+export const rolesPermissions = mysqlTable("roles_permissions", {
+  id,
+  roleId: int("role_id")
+    .references(() => roles.id, {onDelete: "cascade"})
+    .notNull(),
+  permission: varchar("permission", {length: 100}).notNull(),
+  allowed: boolean("allowed").notNull().default(false),
+  createdAt,
+  updatedAt
+})
+
+export const rolePermissionsRelations = relations(rolesPermissions, ({one}) => ({
+  role: one(roles, {
+    fields: [rolesPermissions.roleId],
+    references: [roles.id],
+  }),
+}))
