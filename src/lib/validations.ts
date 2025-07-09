@@ -23,14 +23,27 @@ export const userSchema = z.object({
   lastName: z.string().min(2, "El apellido debe tener al menos 2 caracteres"),
   email: z.string().email("Email inválido"),
   phone: z.string().optional(),
-  roleId: z.string().min(1, "Debe seleccionar un rol"),
+  roleId: z.number().min(1, "Debe seleccionar un rol"),
   status: z.enum(["active", "inactive", "pending"]).default("pending"),
+  password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
+  requestNewPassword: z.boolean().default(false),
   notes: z.string().optional(),
 })
 export type UserFormData = z.infer<typeof userSchema>
 
 export const updateUserSchema = userSchema.partial()
 export type UpdateUserFormData = z.infer<typeof updateUserSchema>
+
+export const usersQuerySchema = z.object({
+  search: z.string().optional(),
+  roleId: z.number().optional(),
+  status: z.enum(["active", "inactive", "pending"]).optional(),
+  orderBy: z.enum(["firstName", "lastName", "email", "phone", "role", "status"]).optional(),
+  orderDirection: z.enum(["asc", "desc"]).optional(),
+  page: z.coerce.number().min(1).default(1),
+  perPage: z.coerce.number().min(1).max(100).default(10),
+})
+export type UsersQueryFormData = z.infer<typeof usersQuerySchema>
 
 /* -------------------------------------------------------------------------- */
 /*                                   MIEMBROS                                 */
@@ -215,7 +228,7 @@ export const notificationSchema = z.object({
     "equipo-juvenil",
     "equipo-alabanza",
   ]),
-  sendNow: z.boolean().default(true),
+  sendNow: z.boolean().optional(),
 })
 export type NotificationFormData = z.infer<typeof notificationSchema>
 
@@ -409,10 +422,24 @@ export type ChurchInput = z.infer<typeof churchSchema>
 export const updateChurchSchema = churchSchema.partial()
 export type UpdateChurchInput = z.infer<typeof updateChurchSchema>
 
-// Role schemas
+
+/* -------------------------------------------------------------------------- */
+/*                                 ROLES                                 */
+/* -------------------------------------------------------------------------- */
 export const roleSchema = z.object({
   name: z.string().min(2, "El nombre del rol debe tener al menos 2 caracteres"),
   description: z.string().optional(),
-  permissions: z.array(z.string()).min(1, "Debe seleccionar al menos un permiso"),
+  color: z.string().regex(/^#[0-9A-F]{6}$/i, "Debe ser un color hexadecimal válido").default("#3B82F6"),
 })
+
+export const roleQuerySchema = z.object({
+  search: z.string().optional(),
+  orderBy: z.enum(["name", "createdAt"]).optional(),
+  orderDirection: z.enum(["asc", "desc"]).optional(),
+  page: z.coerce.number().min(1).default(1),
+  perPage: z.coerce.number().min(1).max(100).default(10),
+})
+
+
 export type RoleInput = z.infer<typeof roleSchema>
+export type RoleQuery = z.infer<typeof roleQuerySchema>

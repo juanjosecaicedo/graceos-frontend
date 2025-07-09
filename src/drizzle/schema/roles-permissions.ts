@@ -6,8 +6,10 @@ import {roles} from "@/drizzle/schema/roles";
 export const rolesPermissions = mysqlTable("roles_permissions", {
   id,
   roleId: int("role_id")
-    .references(() => roles.id, {onDelete: "cascade"})
-    .notNull(),
+    .references(() => roles.id, {
+      onUpdate: "cascade",
+      onDelete: "cascade"
+    }),
   permission: varchar("permission", {length: 100}).notNull(),
   allowed: boolean("allowed").notNull().default(false),
   createdAt,
@@ -20,3 +22,6 @@ export const rolePermissionsRelations = relations(rolesPermissions, ({one}) => (
     references: [roles.id],
   }),
 }))
+
+export type RolePermission = typeof rolesPermissions.$inferSelect
+export type NewRolePermission = typeof rolesPermissions.$inferInsert

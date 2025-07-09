@@ -1,10 +1,9 @@
-import { type NextRequest, NextResponse } from "next/server"
-import { db } from "@/lib/db/connection"
-import { users, roles } from "@/lib/db/schemas"
-import { eq, like, and, or, desc, asc } from "drizzle-orm"
-import { validateRequest } from "@/lib/api-utils"
+import {type NextRequest, NextResponse} from "next/server"
+import {validateRequest} from "@/lib/api-utils"
+import {userSchema, usersQuerySchema} from "@/lib/validations"
 import bcrypt from "bcryptjs"
-import { sql } from "drizzle-orm"
+import {sql} from "drizzle-orm"
+import {UserService as service} from "@/services/userService"
 
 /**
  * @swagger
@@ -134,7 +133,8 @@ import { sql } from "drizzle-orm"
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-export async function GET(request: NextRequest) {
+
+/*export async function GET(request: NextRequest) {
   try {
     const validation = await validateRequest(request, {
       permissions: ["users.read"],
@@ -280,4 +280,41 @@ export async function POST(request: NextRequest) {
     console.error("Create user error:", error)
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 })
   }
+}*/
+
+export async function POST(request: NextRequest) {
+  const body = await request.json();
+
+  const result = userSchema.safeParse(body);
+  if (!result.success) {
+    return NextResponse.json({
+      error: result.error.format(),
+      status: 400
+    });
+  }
+
+  const user = await service.store(result.data)
+  return NextResponse.json({
+    data: user,
+    status: 201
+  });
+}
+
+export async function GET(request: NextRequest) {
+  const {searchParams} = new URL(request.url)
+
+  const query = Object.fromEntries(searchParams.entries())
+
+  const result = usersQuerySchema.safeParse(query);
+  if (!result.success) {
+    return NextResponse.json({
+      error: result.error.format(),
+      status: 400
+    });
+  }
+
+  const {page, perPage, search, status} = result.data
+
+  const users = await service.index(page, perPage, {search, status})
+  return NextResponse.json(users);
 }

@@ -1,9 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { db } from "@/lib/db/connection"
-import { users, roles } from "@/lib/db/schema"
 import { eq } from "drizzle-orm"
 import bcrypt from "bcryptjs"
 import { z } from "zod"
+import {db} from "@/drizzle/db";
+import {roles, users} from "@/drizzle/schema";
+import {UserService as service} from "@/services/userService";
 
 const updateUserSchema = z.object({
   email: z.string().email().optional(),
@@ -15,7 +16,7 @@ const updateUserSchema = z.object({
   password: z.string().min(6).optional(),
 })
 
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+/*export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   try {
     const userId = Number.parseInt(params.id)
 
@@ -30,7 +31,6 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
         roleId: users.roleId,
         roleName: roles.name,
         roleColor: roles.color,
-        additionalPermissions: users.additionalPermissions,
         createdAt: users.createdAt,
         updatedAt: users.updatedAt,
       })
@@ -114,4 +114,19 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
     console.error("Error deleting user:", error)
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 })
   }
+}
+*/
+
+export async function GET(request: NextRequest, { params }: { params: { id: string }}) {
+  const userId = Number.parseInt(params.id)
+  const user = await service.show(userId)
+  return NextResponse.json({})
+}
+
+export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+  const userId = Number.parseInt(params.id)
+}
+
+export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+  const userId = Number.parseInt(params.id)
 }

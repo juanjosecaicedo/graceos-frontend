@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { db } from "@/lib/db/connection"
+import { db } from "@/drizzle/db"
 import { churches } from "@/drizzle/schema/churches"
 import { churchFormSchema } from "@/lib/validations"
 import { eq } from "drizzle-orm"

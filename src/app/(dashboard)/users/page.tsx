@@ -1,14 +1,14 @@
 "use client"
 
-import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Badge } from "@/components/ui/badge"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Checkbox } from "@/components/ui/checkbox"
+import {useState} from "react"
+import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card"
+import {Button} from "@/components/ui/button"
+import {Input} from "@/components/ui/input"
+import {Label} from "@/components/ui/label"
+import {Badge} from "@/components/ui/badge"
+import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar"
+import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select"
+import {Checkbox} from "@/components/ui/checkbox"
 import {
   Dialog,
   DialogContent,
@@ -18,27 +18,27 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Textarea } from "@/components/ui/textarea"
-import { Plus, Search, Mail, Phone, MapPin, Calendar, Edit, Trash2, User, Crown, Settings } from "lucide-react"
-import { useToast } from "@/hooks/use-toast"
-import { ProtectedRoute } from "@/components/auth/protected-route"
-import { PermissionGuard } from "@/components/auth/permission-guard"
+import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table"
+import {Textarea} from "@/components/ui/textarea"
+import {Plus, Search, Mail, Phone, MapPin, Calendar, Edit, Trash2, User, Crown, Settings} from "lucide-react"
+import {useToast} from "@/hooks/use-toast"
+import {ProtectedRoute} from "@/components/auth/protected-route"
+import {PermissionGuard} from "@/components/auth/permission-guard"
 
 // Importar validación con Zod
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { userSchema, type UserFormData } from "@/lib/validations"
+import {useForm} from "react-hook-form"
+import {zodResolver} from "@hookform/resolvers/zod"
+import {userSchema, type UserFormData} from "@/lib/validations"
 
 // Roles disponibles (combinando sistema y personalizados)
 const availableRoles = [
-  { id: "admin", name: "Administrador", color: "#ef4444", isSystemRole: true },
-  { id: "pastor", name: "Pastor", color: "#3b82f6", isSystemRole: true },
-  { id: "worship-leader", name: "Líder de Alabanza", color: "#10b981", isSystemRole: false },
-  { id: "youth-leader", name: "Líder de Jóvenes", color: "#f59e0b", isSystemRole: false },
-  { id: "treasurer", name: "Tesorero", color: "#8b5cf6", isSystemRole: false },
-  { id: "member", name: "Miembro", color: "#6b7280", isSystemRole: true },
-  { id: "visitor", name: "Visitante", color: "#9ca3af", isSystemRole: true },
+  {id: 1, name: "Administrador", color: "#ef4444", isSystemRole: true},
+  {id: 2, name: "Pastor", color: "#3b82f6", isSystemRole: true},
+  {id: 3, name: "Líder de Alabanza", color: "#10b981", isSystemRole: false},
+  {id: 4, name: "Líder de Jóvenes", color: "#f59e0b", isSystemRole: false},
+  {id: 5, name: "Tesorero", color: "#8b5cf6", isSystemRole: false},
+  {id: 6, name: "Miembro", color: "#6b7280", isSystemRole: true},
+  {id: 7, name: "Visitante", color: "#9ca3af", isSystemRole: true},
 ]
 
 const usersData = [
@@ -105,16 +105,16 @@ const usersData = [
 ]
 
 const availablePermissions = [
-  { id: "users.read", label: "Ver usuarios" },
-  { id: "users.write", label: "Gestionar usuarios" },
-  { id: "members.read", label: "Ver miembros" },
-  { id: "members.write", label: "Gestionar miembros" },
-  { id: "events.read", label: "Ver eventos" },
-  { id: "events.write", label: "Gestionar eventos" },
-  { id: "finances.read", label: "Ver finanzas" },
-  { id: "finances.write", label: "Gestionar finanzas" },
-  { id: "settings.read", label: "Ver configuración" },
-  { id: "settings.write", label: "Gestionar configuración" },
+  {id: "users.read", label: "Ver usuarios"},
+  {id: "users.write", label: "Gestionar usuarios"},
+  {id: "members.read", label: "Ver miembros"},
+  {id: "members.write", label: "Gestionar miembros"},
+  {id: "events.read", label: "Ver eventos"},
+  {id: "events.write", label: "Gestionar eventos"},
+  {id: "finances.read", label: "Ver finanzas"},
+  {id: "finances.write", label: "Gestionar finanzas"},
+  {id: "settings.read", label: "Ver configuración"},
+  {id: "settings.write", label: "Gestionar configuración"},
 ]
 
 function UsersPageContent() {
@@ -123,19 +123,20 @@ function UsersPageContent() {
   const [searchTerm, setSearchTerm] = useState("")
   const [filterRole, setFilterRole] = useState("all")
   const [filterStatus, setFilterStatus] = useState("all")
-  const { toast } = useToast()
+  const {toast} = useToast()
 
   // Configurar react-hook-form con Zod
-    const form = useForm<UserFormData>({
+  const form = useForm<UserFormData>({
     resolver: zodResolver(userSchema),
     defaultValues: {
       firstName: "",
       lastName: "",
       email: "",
       phone: "",
-      roleId: "1",
+      roleId: 1,
       status: "pending",
       notes: "",
+      password: "",
     },
   })
 
@@ -162,6 +163,7 @@ function UsersPageContent() {
       phone: user.phone,
       roleId: user.roleId,
       status: user.status,
+      password: "",
       notes: "",
     })
     setIsDialogOpen(true)
@@ -212,7 +214,7 @@ function UsersPageContent() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Usuarios</CardTitle>
-            <User className="h-4 w-4 text-muted-foreground" />
+            <User className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{usersData.length}</div>
@@ -222,7 +224,7 @@ function UsersPageContent() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Roles del Sistema</CardTitle>
-            <Crown className="h-4 w-4 text-muted-foreground" />
+            <Crown className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{availableRoles.filter((role) => role.isSystemRole).length}</div>
@@ -232,7 +234,7 @@ function UsersPageContent() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Roles Personalizados</CardTitle>
-            <Settings className="h-4 w-4 text-muted-foreground" />
+            <Settings className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{availableRoles.filter((role) => !role.isSystemRole).length}</div>
@@ -257,7 +259,7 @@ function UsersPageContent() {
       <div className="flex justify-between items-center">
         <div className="flex gap-2">
           <div className="relative">
-            <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground"/>
             <Input
               placeholder="Buscar usuarios..."
               className="pl-8 w-[300px]"
@@ -267,14 +269,14 @@ function UsersPageContent() {
           </div>
           <Select value={filterRole} onValueChange={setFilterRole}>
             <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Filtrar por rol" />
+              <SelectValue placeholder="Filtrar por rol"/>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos los roles</SelectItem>
               {availableRoles.map((role) => (
                 <SelectItem key={role.id} value={role.id}>
                   <div className="flex items-center space-x-2">
-                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: role.color }} />
+                    <div className="w-3 h-3 rounded-full" style={{backgroundColor: role.color}}/>
                     <span>{role.name}</span>
                     {role.isSystemRole && (
                       <Badge variant="outline" className="text-xs">
@@ -288,7 +290,7 @@ function UsersPageContent() {
           </Select>
           <Select value={filterStatus} onValueChange={setFilterStatus}>
             <SelectTrigger className="w-[150px]">
-              <SelectValue placeholder="Filtrar por estado" />
+              <SelectValue placeholder="Filtrar por estado"/>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos los estados</SelectItem>
@@ -307,7 +309,7 @@ function UsersPageContent() {
                   form.reset()
                 }}
               >
-                <Plus className="mr-2 h-4 w-4" />
+                <Plus className="mr-2 h-4 w-4"/>
                 Nuevo Usuario
               </Button>
             </DialogTrigger>
@@ -381,15 +383,15 @@ function UsersPageContent() {
                       <Label htmlFor="roleId">Rol</Label>
                       <Select value={form.watch("roleId")} onValueChange={(value) => form.setValue("roleId", value)}>
                         <SelectTrigger className={form.formState.errors.roleId ? "border-red-500" : ""}>
-                          <SelectValue placeholder="Seleccionar rol" />
+                          <SelectValue placeholder="Seleccionar rol"/>
                         </SelectTrigger>
                         <SelectContent>
                           {availableRoles.map((role) => (
                             <SelectItem key={role.id} value={role.id}>
                               <div className="flex items-center space-x-2">
-                                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: role.color }} />
+                                <div className="w-3 h-3 rounded-full" style={{backgroundColor: role.color}}/>
                                 <span>{role.name}</span>
-                                {role.isSystemRole ? <Crown className="h-3 w-3" /> : <Settings className="h-3 w-3" />}
+                                {role.isSystemRole ? <Crown className="h-3 w-3"/> : <Settings className="h-3 w-3"/>}
                               </div>
                             </SelectItem>
                           ))}
@@ -406,7 +408,7 @@ function UsersPageContent() {
                         onValueChange={(value) => form.setValue("status", value as any)}
                       >
                         <SelectTrigger className={form.formState.errors.status ? "border-red-500" : ""}>
-                          <SelectValue placeholder="Seleccionar estado" />
+                          <SelectValue placeholder="Seleccionar estado"/>
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="pending">Pendiente</SelectItem>
@@ -482,7 +484,7 @@ function UsersPageContent() {
                           {user.firstName} {user.lastName}
                         </div>
                         <div className="text-sm text-muted-foreground flex items-center">
-                          <MapPin className="mr-1 h-3 w-3" />
+                          <MapPin className="mr-1 h-3 w-3"/>
                           {user.address}
                         </div>
                       </div>
@@ -490,23 +492,23 @@ function UsersPageContent() {
                     <TableCell>
                       <div className="space-y-1">
                         <div className="flex items-center text-sm">
-                          <Mail className="mr-1 h-3 w-3" />
+                          <Mail className="mr-1 h-3 w-3"/>
                           {user.email}
                         </div>
                         <div className="flex items-center text-sm text-muted-foreground">
-                          <Phone className="mr-1 h-3 w-3" />
+                          <Phone className="mr-1 h-3 w-3"/>
                           {user.phone}
                         </div>
                       </div>
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center space-x-2">
-                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: roleInfo?.color }} />
+                        <div className="w-3 h-3 rounded-full" style={{backgroundColor: roleInfo?.color}}/>
                         <Badge
                           variant={roleInfo?.isSystemRole ? "default" : "secondary"}
                           className="flex items-center space-x-1"
                         >
-                          {roleInfo?.isSystemRole ? <Crown className="h-3 w-3" /> : <Settings className="h-3 w-3" />}
+                          {roleInfo?.isSystemRole ? <Crown className="h-3 w-3"/> : <Settings className="h-3 w-3"/>}
                           <span>{roleInfo?.name}</span>
                         </Badge>
                       </div>
@@ -528,10 +530,10 @@ function UsersPageContent() {
                       <div className="flex justify-end space-x-2">
                         <PermissionGuard permissions={["users.write"]}>
                           <Button variant="ghost" size="sm" onClick={() => handleEdit(user)}>
-                            <Edit className="h-4 w-4" />
+                            <Edit className="h-4 w-4"/>
                           </Button>
                           <Button variant="ghost" size="sm" onClick={() => handleDelete(user.id)}>
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-4 w-4"/>
                           </Button>
                         </PermissionGuard>
                       </div>
@@ -550,7 +552,7 @@ function UsersPageContent() {
 export default function UsersPage() {
   return (
     <ProtectedRoute requiredPermissions={["users.read"]}>
-      <UsersPageContent />
+      <UsersPageContent/>
     </ProtectedRoute>
   )
 }
