@@ -1,0 +1,51 @@
+import {type NextRequest, NextResponse} from "next/server"
+import {RoleService as service} from "@/services/roleService";
+import {roleSchema} from "@/lib/validations";
+import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
+
+
+export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
+  const id = Number.parseInt(params.id)
+  const user = await service.show(id)
+  return NextResponse.json(user)
+}
+
+export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {
+  const id = Number.parseInt(params.id)
+  try {
+    const partial = roleSchema.partial();
+    const result = partial.safeParse(partial);
+    if (!result.success) {
+      return NextResponse.json({
+        error: result.error.format()
+      }, {
+        status: HTTP_STATUS.BAD_REQUEST,
+        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
+      })
+    }
+
+    const user = await service.update(id, result.data)
+    return NextResponse.json(user)
+
+  } catch (e) {
+    return NextResponse.json({
+      error: e,
+    }, {
+      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
+      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
+    })
+  }
+}
+
+export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
+  const id = Number.parseInt(params.id)
+  try {
+    return await service.destroy(id)
+  } catch (e) {
+    return NextResponse.json({
+      error: e,
+    }, {
+      status: 400
+    })
+  }
+}

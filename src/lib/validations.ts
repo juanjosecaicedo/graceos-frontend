@@ -1,4 +1,12 @@
-import { z } from "zod"
+import {z} from "zod"
+
+export const baseQuerySchema = z.object({
+  search: z.string().optional(),
+  page: z.coerce.number().min(1).default(1),
+  perPage: z.coerce.number().min(1).max(100).default(10),
+  orderDirection: z.enum(["asc", "desc"]).optional(),
+})
+
 
 /* -------------------------------------------------------------------------- */
 /*                             ROLES PERSONALIZADOS                           */
@@ -310,25 +318,34 @@ export type RegisterInput = z.infer<typeof registerSchema>
 /*                                   EVENTOS                                  */
 /* -------------------------------------------------------------------------- */
 export const eventSchema = z.object({
-  title: z.string().min(3, { message: "El título debe tener al menos 3 caracteres." }),
-  description: z.string().min(10, { message: "La descripción debe tener al menos 10 caracteres." }),
+  title: z.string().min(3, {message: "El título debe tener al menos 3 caracteres."}),
+  description: z.string().min(10, {message: "La descripción debe tener al menos 10 caracteres."}),
   category: z.enum(["culto", "reunión", "retiro", "conferencia", "taller"], {
     required_error: "Selecciona una categoría.",
   }),
-  date: z.string().refine((d) => !Number.isNaN(Date.parse(d)), { message: "Fecha inválida." }),
-  time: z.string().min(1, { message: "La hora es requerida." }),
-  location: z.string().min(2, { message: "La ubicación es requerida." }),
+  date: z.string().refine((d) => !Number.isNaN(Date.parse(d)), {message: "Fecha inválida."}),
+  time: z.string().min(1, {message: "La hora es requerida."}),
+  location: z.string().min(2, {message: "La ubicación es requerida."}),
   maxAttendees: z.number().int().positive().optional(),
 })
+
+export const eventQuerySchema = baseQuerySchema.extend({
+  orderBy: z.enum(["title", "date"]).optional(),
+  title: z.string().optional(),
+
+})
+
 export type EventFormData = z.infer<typeof eventSchema>
+export type EventQuery = z.infer<typeof eventQuerySchema>
+
 
 /* -------------------------------------------------------------------------- */
 /*                                  ASISTENCIA                                */
 /* -------------------------------------------------------------------------- */
 export const attendanceSchema = z.object({
-  eventId: z.string().min(1, { message: "Selecciona un evento." }),
-  date: z.string().refine((d) => !Number.isNaN(Date.parse(d)), { message: "Fecha inválida." }),
-  attendees: z.array(z.string()).min(1, { message: "Selecciona al menos un asistente." }),
+  eventId: z.string().min(1, {message: "Selecciona un evento."}),
+  date: z.string().refine((d) => !Number.isNaN(Date.parse(d)), {message: "Fecha inválida."}),
+  attendees: z.array(z.string()).min(1, {message: "Selecciona al menos un asistente."}),
 })
 export type AttendanceFormData = z.infer<typeof attendanceSchema>
 

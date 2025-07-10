@@ -1,7 +1,7 @@
-import { eq, desc } from 'drizzle-orm';
-import { MySqlTable } from 'drizzle-orm/mysql-core';
-import { db } from '@/drizzle/db';
-import { SearchCriteriaBuilder, getTotalCount, PaginatedResponse, SortOptions } from './searchCriteriaBuilder';
+import {eq, desc, DrizzleError} from 'drizzle-orm';
+import {MySqlTable} from 'drizzle-orm/mysql-core';
+import {db} from '@/drizzle/db';
+import {SearchCriteriaBuilder, getTotalCount, PaginatedResponse, SortOptions} from './searchCriteriaBuilder';
 
 export abstract class BaseRepository<TTable extends MySqlTable, TInsert, TSelect> {
   protected table: TTable;
@@ -25,7 +25,7 @@ export abstract class BaseRepository<TTable extends MySqlTable, TInsert, TSelect
     defaultSort?: { field: any; direction: 'asc' | 'desc' }
   ): Promise<PaginatedResponse<TSelect>> {
     const criteria = SearchCriteriaBuilder.create(
-      { page, perPage },
+      {page, perPage},
       filters,
       filterConfig,
       sortOptions,
@@ -64,7 +64,7 @@ export abstract class BaseRepository<TTable extends MySqlTable, TInsert, TSelect
   /**
    * Create a new record
    */
-  async create(data: TInsert): Promise<TInsert & { id: number }> {
+  async create(data: TInsert): Promise<TInsert & { id: number } | DrizzleError> {
     const [insertedId] = await db.insert(this.table).values(data as any).$returningId();
 
     // @ts-ignore
@@ -73,7 +73,7 @@ export abstract class BaseRepository<TTable extends MySqlTable, TInsert, TSelect
     }
 
     // @ts-ignore
-    return { ...data, id: insertedId.id } as TInsert & { id: number };
+    return {...data, id: insertedId.id} as TInsert & { id: number };
   }
 
   /**
@@ -86,14 +86,15 @@ export abstract class BaseRepository<TTable extends MySqlTable, TInsert, TSelect
   /**
    * Update a record by ID
    */
-  async update(id: number, data: Partial<TInsert>): Promise<any> {
-    return db.update(this.table).set(data as any).where(eq(this.idField, id));
+  async update(id: number, data: Partial<TInsert>): Promise<any | DrizzleError> {
+    await db.update(this.table).set(data as any).where(eq(this.idField, id));
+    return await this.findBy(this.idField, id, 1);
   }
 
   /**
    * Delete a record by ID
    */
-  async delete(id: number): Promise<any> {
+  async delete(id: number): Promise<any | DrizzleError> {
     return db.delete(this.table).where(eq(this.idField, id));
   }
 
@@ -108,8 +109,12 @@ export abstract class BaseRepository<TTable extends MySqlTable, TInsert, TSelect
    * Check if a record exists by ID
    */
   async exists(id: number): Promise<boolean> {
-    const result = await this.getById(id);
-    return result.length > 0;
+    try {
+      const result = await this.getById(id);
+      return result.length > 0;
+    } catch {
+      return false
+    }
   }
 
   /**

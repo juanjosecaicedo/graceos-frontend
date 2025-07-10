@@ -1,0 +1,66 @@
+import {NextRequest, NextResponse} from "next/server";
+import {EventService as service} from "@/services/eventService"
+import {eventQuerySchema, eventSchema} from "@/lib/validations";
+import {HTTP_STATUS} from "@/lib/http-status";
+
+export async function GET(request: NextRequest) {
+  try {
+    const {searchParams} = new URL(request.url)
+
+    const query = Object.fromEntries(searchParams.entries())
+    const result = eventQuerySchema.safeParse(query);
+    if (!result.success) {
+      return NextResponse.json({
+        error: result.error.format()
+      }, {
+        status: HTTP_STATUS.BAD_REQUEST
+      });
+    }
+
+    const {page, perPage, search, title} = result.data
+
+    const data = await service.index(page, perPage, {search, title})
+    return NextResponse.json(data, {
+      status: HTTP_STATUS.OK
+    });
+  } catch (e) {
+    return NextResponse.json({
+      error: e
+    }, {
+      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
+    })
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const result = eventSchema.safeParse(body);
+    if (!result.success) {
+      return NextResponse.json({
+        error: result.error.format()
+      }, {
+        status: HTTP_STATUS.BAD_REQUEST
+      })
+    }
+
+    const formattedData = {
+      ...result.data,
+      date: new Date(result.data.date), // Conversión explícita
+    };
+
+    const event = await service.store(formattedData)
+    return NextResponse.json({
+      data: event
+    }, {
+      status: HTTP_STATUS.CREATED
+    });
+
+  } catch (e) {
+    return NextResponse.json({
+      error: e
+    }, {
+      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
+    })
+  }
+}

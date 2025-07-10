@@ -1,5 +1,5 @@
-import { BaseRepository } from './baseRepository';
-import { PaginatedResponse, SortOptions } from './searchCriteriaBuilder';
+import {BaseRepository} from './baseRepository';
+import {PaginatedResponse, SortOptions} from './searchCriteriaBuilder';
 
 export abstract class BaseService<TRepository extends BaseRepository<any, any, any>, TInsert, TSelect> {
   protected repository: TRepository;
@@ -18,10 +18,10 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
     sortOptions?: SortOptions
   ): Promise<PaginatedResponse<TSelect>> {
     return await this.repository.getAll(
-      page, 
-      perPage, 
-      filters, 
-      this.getFilterConfig(), 
+      page,
+      perPage,
+      filters,
+      this.getFilterConfig(),
       sortOptions,
       this.getSortConfig(),
       this.getDefaultSort()
@@ -34,7 +34,8 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
   async store(data: TInsert): Promise<TInsert & { id: number }> {
     // Allow for pre-processing in child classes
     const processedData = await this.beforeCreate(data);
-    return await this.repository.create(processedData);
+    const result = await this.repository.create(processedData);
+    return await this.afterCreate(result);
   }
 
   /**
@@ -50,7 +51,8 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
   async update(id: number, data: Partial<TInsert>): Promise<any> {
     // Allow for pre-processing in child classes
     const processedData = await this.beforeUpdate(id, data);
-    return await this.repository.update(id, processedData);
+    const result = await this.repository.update(id, processedData);
+    return await this.afterUpdate(id, result);
   }
 
   /**
@@ -59,7 +61,9 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
   async destroy(id: number): Promise<any> {
     // Allow for pre-validation in child classes
     await this.beforeDelete(id);
-    return await this.repository.delete(id);
+    const result = await this.repository.delete(id);
+    await this.afterDelete(id, result);
+    return result;
   }
 
   /**
@@ -85,9 +89,12 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
 
   // Abstract methods that child classes must implement
   protected abstract getFilterConfig(): Record<string, { field: any; type: 'search' | 'exact' }>;
+
   protected abstract getSortConfig(): Record<string, any>;
+
   protected abstract getDefaultSort(): { field: any; direction: 'asc' | 'desc' };
 
+  // --- HOOKS (BEFORE) ---
   // Hook methods that child classes can override
   protected async beforeCreate(data: TInsert): Promise<TInsert> {
     return data;
@@ -99,5 +106,22 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
 
   protected async beforeDelete(id: number): Promise<void> {
     // Default implementation does nothing
+  }
+
+  // --- HOOKS (AFTER) ---
+  // New hook methods that child classes can override for post-processing
+  protected async afterCreate(result: TInsert & { id: number }): Promise<TInsert & { id: number }> {
+    // Default implementation returns the result without changes
+    return result;
+  }
+
+  protected async afterUpdate(id: number, result: any): Promise<void> {
+    // Default implementation does nothing
+    return result;
+  }
+
+  protected async afterDelete(id: number, result: any): Promise<void> {
+    // Default implementation does nothing
+    return result;
   }
 }

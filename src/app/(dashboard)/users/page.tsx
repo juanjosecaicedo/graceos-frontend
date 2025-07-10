@@ -137,6 +137,7 @@ function UsersPageContent() {
       status: "pending",
       notes: "",
       password: "",
+      requestNewPassword: false
     },
   })
 

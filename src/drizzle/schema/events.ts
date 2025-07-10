@@ -1,17 +1,18 @@
-import { mysqlTable, int, varchar, text, datetime, timestamp } from "drizzle-orm/mysql-core"
+import {mysqlTable, int, varchar, text, mysqlEnum, date, time} from "drizzle-orm/mysql-core"
+import {id, createdAt, updatedAt} from "@/drizzle/schemaHelpers";
 
 export const events = mysqlTable("events", {
-  id: int("id").primaryKey().autoincrement(),
-  title: varchar("title", { length: 150 }).notNull(),
-  description: text("description"),
-  type: varchar("type", { length: 50 }).notNull().default("service"),
-  startDate: datetime("start_date").notNull(),
-  endDate: datetime("end_date"),
-  capacity: int("capacity"),
-  organizerId: int("organizer_id"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow().onUpdateNow(),
+  id,
+  title: varchar("title", {length: 150}).notNull(),
+  description: text().notNull(),
+  category: mysqlEnum("name", ["culto", "reunión", "retiro", "conferencia", "taller"]),
+  date: date("date").notNull(),
+  time: time("time").notNull(),
+  location: varchar("location", {length: 100}).notNull(),
+  maxAttendees: int("max_attendees"),
+  createdAt,
+  updatedAt,
 })
 
-export type Event = typeof events.$inferSelect
+export type Events = typeof events.$inferSelect
 export type NewEvent = typeof events.$inferInsert

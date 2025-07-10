@@ -1,132 +1,63 @@
-import { type NextRequest, NextResponse } from "next/server"
-import { eq } from "drizzle-orm"
+import {type NextRequest, NextResponse} from "next/server"
 import bcrypt from "bcryptjs"
-import { z } from "zod"
-import {db} from "@/drizzle/db";
-import {roles, users} from "@/drizzle/schema";
 import {UserService as service} from "@/services/userService";
+import {userSchema} from "@/lib/validations";
+import {HTTP_STATUS} from "@/lib/http-status";
 
-const updateUserSchema = z.object({
-  email: z.string().email().optional(),
-  firstName: z.string().min(1).optional(),
-  lastName: z.string().min(1).optional(),
-  phone: z.string().optional(),
-  roleId: z.number().optional(),
-  status: z.enum(["active", "inactive", "pending"]).optional(),
-  password: z.string().min(6).optional(),
-})
+export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
+  const id = Number.parseInt(params.id)
+  const user = await service.show(id)
+  return NextResponse.json(user)
+}
 
-/*export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
+  console.log(params)
+
+  const {id} = await params;
+  const body = await request.json();
+
   try {
-    const userId = Number.parseInt(params.id)
-
-    const [user] = await db
-      .select({
-        id: users.id,
-        email: users.email,
-        firstName: users.firstName,
-        lastName: users.lastName,
-        phone: users.phone,
-        status: users.status,
-        roleId: users.roleId,
-        roleName: roles.name,
-        roleColor: roles.color,
-        createdAt: users.createdAt,
-        updatedAt: users.updatedAt,
+    const partial = userSchema.partial();
+    const result = partial.safeParse(body);
+    if (!result.success) {
+      return NextResponse.json({
+        error: result.error.format()
+      }, {
+        status: HTTP_STATUS.BAD_REQUEST
       })
-      .from(users)
-      .leftJoin(roles, eq(users.roleId, roles.id))
-      .where(eq(users.id, userId))
-      .limit(1)
-
-    if (!user) {
-      return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 })
     }
 
-    return NextResponse.json(user)
-  } catch (error) {
-    console.error("Error fetching user:", error)
-    return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 })
+    const formattedData = {
+      ...result.data,
+    }
+
+    if (result.data.password) {
+      formattedData.password = await bcrypt.hash(result.data.password, 12)
+    }
+
+    const user = await service.update(Number.parseInt(id), formattedData)
+    return NextResponse.json(user, {
+      status: HTTP_STATUS.OK
+    })
+
+  } catch (e) {
+    return NextResponse.json({
+      error: e,
+    }, {
+      status: HTTP_STATUS.BAD_REQUEST
+    })
   }
 }
 
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
+  const id = Number.parseInt(params.id)
   try {
-    const userId = Number.parseInt(params.id)
-    const body = await request.json()
-    const validatedData = updateUserSchema.parse(body)
-
-    // Check if user exists
-    const [existingUser] = await db.select().from(users).where(eq(users.id, userId)).limit(1)
-
-    if (!existingUser) {
-      return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 })
-    }
-
-    // If email is being updated, check for duplicates
-    if (validatedData.email && validatedData.email !== existingUser.email) {
-      const [emailExists] = await db.select().from(users).where(eq(users.email, validatedData.email)).limit(1)
-
-      if (emailExists) {
-        return NextResponse.json({ error: "El email ya está en uso" }, { status: 400 })
-      }
-    }
-
-    // Hash password if provided
-    const updateData: any = { ...validatedData }
-    if (validatedData.password) {
-      updateData.password = await bcrypt.hash(validatedData.password, 10)
-    }
-
-    // Update user
-    const [updatedUser] = await db.update(users).set(updateData).where(eq(users.id, userId)).returning()
-
-    // Remove password from response
-    const { password, ...userWithoutPassword } = updatedUser
-
-    return NextResponse.json(userWithoutPassword)
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: "Datos inválidos", details: error.errors }, { status: 400 })
-    }
-
-    console.error("Error updating user:", error)
-    return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 })
+    return await service.destroy(id)
+  } catch (e) {
+    return NextResponse.json({
+      error: e,
+    }, {
+      status: HTTP_STATUS.BAD_REQUEST
+    })
   }
-}
-
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
-  try {
-    const userId = Number.parseInt(params.id)
-
-    // Check if user exists
-    const [existingUser] = await db.select().from(users).where(eq(users.id, userId)).limit(1)
-
-    if (!existingUser) {
-      return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 })
-    }
-
-    // Delete user
-    await db.delete(users).where(eq(users.id, userId))
-
-    return NextResponse.json({ message: "Usuario eliminado exitosamente" })
-  } catch (error) {
-    console.error("Error deleting user:", error)
-    return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 })
-  }
-}
-*/
-
-export async function GET(request: NextRequest, { params }: { params: { id: string }}) {
-  const userId = Number.parseInt(params.id)
-  const user = await service.show(userId)
-  return NextResponse.json({})
-}
-
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
-  const userId = Number.parseInt(params.id)
-}
-
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
-  const userId = Number.parseInt(params.id)
 }

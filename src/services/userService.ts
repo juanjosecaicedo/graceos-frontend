@@ -1,6 +1,6 @@
-import { NewUser, users } from "@/drizzle/schema";
-import { UserRepository } from "@/repositories/userRepository";
-import { BaseService } from "@/lib/baseService";
+import {NewUser, users} from "@/drizzle/schema";
+import {UserRepository} from "@/repositories/userRepository";
+import {BaseService} from "@/lib/baseService";
 import * as bcrypt from "bcryptjs";
 
 class UserServiceClass extends BaseService<typeof UserRepository, NewUser, any> {
@@ -20,8 +20,8 @@ class UserServiceClass extends BaseService<typeof UserRepository, NewUser, any> 
    */
   protected getFilterConfig() {
     return {
-      search: { field: users.email, type: 'search' as const },
-      status: { field: users.status, type: 'exact' as const }
+      search: {field: users.email, type: 'search' as const},
+      status: {field: users.status, type: 'exact' as const}
     };
   }
 
@@ -41,7 +41,7 @@ class UserServiceClass extends BaseService<typeof UserRepository, NewUser, any> 
    * Define default sort configuration
    */
   protected getDefaultSort() {
-    return { field: users.createdAt, direction: 'desc' as const };
+    return {field: users.createdAt, direction: 'desc' as const};
   }
 
   /**
@@ -61,6 +61,30 @@ class UserServiceClass extends BaseService<typeof UserRepository, NewUser, any> 
     }
     return data;
   }
+
+
+  // @ts-ignore
+  protected async afterCreate(user): Promise<NewUser> {
+    if (user.passowrd) {
+      delete user.password
+    }
+    return user;
+  }
+
+  protected async afterUpdate(id: number, result: any): Promise<void> {
+    return this.hidePassword(result)
+  }
+
+  private hidePassword(result: any) {
+    const data = result[0]
+
+    if (data.password) {
+      delete data.password
+    }
+    result[0] = data
+    return result;
+  }
+
 }
 
 export const UserService = new UserServiceClass();
