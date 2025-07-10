@@ -11,10 +11,12 @@ export async function GET(request: NextRequest, {params}: { params: { id: string
 }
 
 export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {
-  const id = Number.parseInt(params.id)
+  const {id} = await params;
+  const body = await request.json()
+
   try {
     const partial = roleSchema.partial();
-    const result = partial.safeParse(partial);
+    const result = partial.safeParse(body);
     if (!result.success) {
       return NextResponse.json({
         error: result.error.format()
@@ -24,7 +26,7 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
       })
     }
 
-    const user = await service.update(id, result.data)
+    const user = await service.update(Number.parseInt(id), result.data)
     return NextResponse.json(user)
 
   } catch (e) {
@@ -38,9 +40,9 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
 }
 
 export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
-  const id = Number.parseInt(params.id)
   try {
-    return await service.destroy(id)
+    const {id} = await params
+    return await service.destroy(Number.parseInt(id))
   } catch (e) {
     return NextResponse.json({
       error: e,
