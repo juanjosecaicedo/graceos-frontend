@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -36,117 +36,33 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Plus, Shield, Users, Edit, Trash2, Key, Copy, Crown, Settings, AlertTriangle } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
-import { customRoleSchema, type CustomRoleFormData } from "@/lib/validations"
+import { roleSchema, type RoleInput } from "@/lib/validations"
 
-// Roles del sistema (no se pueden eliminar)
-const systemRoles = [
-  {
-    id: "admin",
-    name: "Administrador",
-    description: "Acceso completo a todas las funcionalidades del sistema",
-    users: 2,
-    permissions: ["*"], // Todos los permisos
-    color: "#ef4444",
-    isSystemRole: true,
-    priority: 10,
-    canBeDeleted: false,
-  },
-  {
-    id: "pastor",
-    name: "Pastor",
-    description: "Acceso a gestión pastoral y administrativa",
-    users: 3,
-    permissions: [
-      "dashboard.read",
-      "members.read",
-      "members.write",
-      "events.read",
-      "events.write",
-      "posts.read",
-      "posts.write",
-      "conferences.read",
-      "conferences.write",
-      "spiritual-tracking.read",
-      "spiritual-tracking.write",
-    ],
-    color: "#3b82f6",
-    isSystemRole: true,
-    priority: 9,
-    canBeDeleted: false,
-  },
-]
+// Types for roles and permissions
+interface RolePermission {
+  id: number
+  permission: string
+  allowed: boolean
+}
 
-// Roles personalizados (pueden ser editados/eliminados)
-const customRoles = [
-  {
-    id: "worship-leader",
-    name: "Líder de Alabanza",
-    description: "Gestión de equipos de alabanza y eventos musicales",
-    users: 5,
-    permissions: ["dashboard.read", "events.read", "events.write", "teams.read", "teams.write", "members.read"],
-    color: "#10b981",
-    isSystemRole: false,
-    priority: 7,
-    canBeDeleted: true,
-    maxUsers: 10,
-  },
-  {
-    id: "youth-leader",
-    name: "Líder de Jóvenes",
-    description: "Coordinación de actividades juveniles",
-    users: 3,
-    permissions: ["dashboard.read", "events.read", "events.write", "members.read", "posts.read", "posts.write"],
-    color: "#f59e0b",
-    isSystemRole: false,
-    priority: 6,
-    canBeDeleted: true,
-    maxUsers: 5,
-  },
-  {
-    id: "treasurer",
-    name: "Tesorero",
-    description: "Gestión financiera de la iglesia",
-    users: 1,
-    permissions: ["dashboard.read", "finances.read", "finances.write", "events.read"],
-    color: "#8b5cf6",
-    isSystemRole: false,
-    priority: 8,
-    canBeDeleted: true,
-    maxUsers: 2,
-  },
-]
+interface Role {
+  id: number
+  name: string
+  description?: string
+  color: string
+  permissions: RolePermission[]
+  users?: number
+  isSystemRole?: boolean
+  priority?: number
+  canBeDeleted?: boolean
+  maxUsers?: number
+}
 
-const allRoles = [...systemRoles, ...customRoles]
-
-const availablePermissions = [
-  { id: "dashboard.read", name: "Ver Dashboard", category: "Dashboard" },
-  { id: "users.read", name: "Ver Usuarios", category: "Usuarios" },
-  { id: "users.write", name: "Gestionar Usuarios", category: "Usuarios" },
-  { id: "members.read", name: "Ver Miembros", category: "Miembros" },
-  { id: "members.write", name: "Gestionar Miembros", category: "Miembros" },
-  { id: "teams.read", name: "Ver Equipos", category: "Equipos" },
-  { id: "teams.write", name: "Gestionar Equipos", category: "Equipos" },
-  { id: "events.read", name: "Ver Eventos", category: "Eventos" },
-  { id: "events.write", name: "Gestionar Eventos", category: "Eventos" },
-  { id: "finances.read", name: "Ver Finanzas", category: "Finanzas" },
-  { id: "finances.write", name: "Gestionar Finanzas", category: "Finanzas" },
-  { id: "news.read", name: "Ver Noticias", category: "Contenido" },
-  { id: "news.write", name: "Gestionar Noticias", category: "Contenido" },
-  { id: "posts.read", name: "Ver Publicaciones", category: "Contenido" },
-  { id: "posts.write", name: "Gestionar Publicaciones", category: "Contenido" },
-  { id: "conferences.read", name: "Ver Conferencias", category: "Contenido" },
-  { id: "conferences.write", name: "Gestionar Conferencias", category: "Contenido" },
-  { id: "library.read", name: "Ver Biblioteca", category: "Contenido" },
-  { id: "library.write", name: "Gestionar Biblioteca", category: "Contenido" },
-  { id: "spiritual-tracking.read", name: "Ver Seguimiento", category: "Pastoral" },
-  { id: "spiritual-tracking.write", name: "Gestionar Seguimiento", category: "Pastoral" },
-  { id: "volunteering.read", name: "Ver Voluntariado", category: "Pastoral" },
-  { id: "volunteering.write", name: "Gestionar Voluntariado", category: "Pastoral" },
-  { id: "roles.read", name: "Ver Roles", category: "Administración" },
-  { id: "roles.write", name: "Gestionar Roles", category: "Administración" },
-  { id: "settings.read", name: "Ver Configuración", category: "Administración" },
-  { id: "settings.write", name: "Gestionar Configuración", category: "Administración" },
-]
+interface Permission {
+  id: string
+  name: string
+  category: string
+}
 
 const roleColors = [
   { value: "#ef4444", label: "Rojo" },
@@ -163,29 +79,232 @@ const roleColors = [
 export default function RolesPage() {
   const [isRoleDialogOpen, setIsRoleDialogOpen] = useState(false)
   const [selectedRole, setSelectedRole] = useState<any>(null)
-  const [selectedPermissions, setSelectedPermissions] = useState<string[]>([])
   const [selectedColor, setSelectedColor] = useState("#3b82f6")
-  const [priority, setPriority] = useState([5])
+  const [roles, setRoles] = useState<Role[]>([])
+  const [availablePermissions, setAvailablePermissions] = useState<Permission[]>([])
+  const [loading, setLoading] = useState(true)
+  const [expandedRoles, setExpandedRoles] = useState<Set<number>>(new Set())
   const { toast } = useToast()
 
-  const form = useForm<CustomRoleFormData>({
-    resolver: zodResolver(customRoleSchema),
+  // Fetch roles and permissions on component mount
+  useEffect(() => {
+    fetchRolesAndPermissions()
+  }, [])
+
+  const fetchRolesAndPermissions = async () => {
+    try {
+      setLoading(true)
+
+      // Fetch roles with permissions
+      const rolesResponse = await fetch('/api/roles')
+      const rolesData = await rolesResponse.json()
+
+      // Fetch available permissions
+      const permissionsResponse = await fetch('/api/role-permissions')
+      const permissionsData = await permissionsResponse.json()
+
+      if (rolesData.data) {
+        setRoles(rolesData.data)
+      }
+
+      if (permissionsData.permissions) {
+        // Convert permissions to the expected format
+        const formattedPermissions: Permission[] = permissionsData.permissions.map((perm: string) => ({
+          id: perm,
+          name: formatPermissionName(perm),
+          category: getPermissionCategory(perm)
+        }))
+        setAvailablePermissions(formattedPermissions)
+      }
+
+    } catch (error) {
+      console.error('Error fetching data:', error)
+      toast({
+        title: "Error",
+        description: "No se pudieron cargar los datos",
+        variant: "destructive",
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // Helper function to format permission names
+  const formatPermissionName = (permission: string): string => {
+    const parts = permission.split('_')
+    const action = parts[0]
+    const entity = parts[1]
+
+    const actionMap: Record<string, string> = {
+      'create': 'Crear',
+      'view': 'Ver',
+      'edit': 'Editar',
+      'delete': 'Eliminar'
+    }
+
+    const entityMap: Record<string, string> = {
+      'users': 'Usuarios',
+      'events': 'Eventos',
+      'members': 'Miembros',
+      'churches': 'Iglesias',
+      'finances': 'Finanzas',
+      'attendance': 'Asistencia',
+      'volunteers': 'Voluntarios',
+      'teams': 'Equipos',
+      'qr_codes': 'Códigos QR',
+      'notifications': 'Notificaciones',
+      'personas': 'Personas',
+      'roles': 'Roles',
+      'role_permissions': 'Permisos de Roles'
+    }
+
+    return `${actionMap[action] || action} ${entityMap[entity] || entity}`
+  }
+
+  // Helper function to get permission category
+  const getPermissionCategory = (permission: string): string => {
+    const entity = permission.split('_')[1]
+
+    const categoryMap: Record<string, string> = {
+      'users': 'Usuarios',
+      'events': 'Eventos',
+      'members': 'Miembros',
+      'churches': 'Iglesias',
+      'finances': 'Finanzas',
+      'attendance': 'Asistencia',
+      'volunteers': 'Voluntarios',
+      'teams': 'Equipos',
+      'qr_codes': 'Códigos QR',
+      'notifications': 'Notificaciones',
+      'personas': 'Personas',
+      'roles': 'Administración',
+      'role_permissions': 'Administración'
+    }
+
+    return categoryMap[entity] || 'General'
+  }
+
+  // Toggle permission for a role
+  const togglePermission = async (roleId: number, permission: string) => {
+    try {
+      const response = await fetch('/api/role-permissions/toggle', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          roleId,
+          permission,
+        }),
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to toggle permission')
+      }
+
+      const result = await response.json()
+
+      // Update local state
+      setRoles(prevRoles => 
+        prevRoles.map(role => {
+          if (role.id === roleId) {
+            const existingPermIndex = role.permissions.findIndex(p => p.permission === permission)
+            if (existingPermIndex >= 0) {
+              // Update existing permission
+              const updatedPermissions = [...role.permissions]
+              updatedPermissions[existingPermIndex] = {
+                ...updatedPermissions[existingPermIndex],
+                allowed: result.allowed
+              }
+              return { ...role, permissions: updatedPermissions }
+            } else {
+              // Add new permission
+              return {
+                ...role,
+                permissions: [...role.permissions, {
+                  id: result.data.id,
+                  permission,
+                  allowed: result.allowed
+                }]
+              }
+            }
+          }
+          return role
+        })
+      )
+
+      toast({
+        title: "Permiso actualizado",
+        description: result.message,
+      })
+
+    } catch (error) {
+      console.error('Error toggling permission:', error)
+      toast({
+        title: "Error",
+        description: "No se pudo actualizar el permiso",
+        variant: "destructive",
+      })
+    }
+  }
+
+  // Toggle expanded state for role permissions
+  const toggleRoleExpansion = (roleId: number) => {
+    setExpandedRoles(prev => {
+      const newSet = new Set(prev)
+      if (newSet.has(roleId)) {
+        newSet.delete(roleId)
+      } else {
+        newSet.add(roleId)
+      }
+      return newSet
+    })
+  }
+
+  // Separate system and custom roles
+  const systemRoles = roles.filter(role => role.isSystemRole)
+  const customRoles = roles.filter(role => !role.isSystemRole)
+  const allRoles = roles
+
+  // Group permissions by category for the matrix
+  const groupedPermissions = availablePermissions.reduce(
+    (acc, permission) => {
+      if (!acc[permission.category]) {
+        acc[permission.category] = []
+      }
+      acc[permission.category].push(permission)
+      return acc
+    },
+    {} as Record<string, Permission[]>
+  )
+
+  const form = useForm<RoleInput>({
+    resolver: zodResolver(roleSchema),
     defaultValues: {
       name: "",
       description: "",
       color: "#3b82f6",
-      permissions: [],
-      isSystemRole: false,
-      priority: 5,
-      canBeDeleted: true,
-      maxUsers: undefined,
     },
   })
 
-  const onSubmit = async (data: CustomRoleFormData) => {
+  const onSubmit = async (data: RoleInput) => {
     try {
-      // Simular envío
-      await new Promise((resolve) => setTimeout(resolve, 1000))
+      const endpoint = selectedRole ? `/api/roles/${selectedRole.id}` : '/api/roles'
+      const method = selectedRole ? 'PUT' : 'POST'
+
+      const response = await fetch(endpoint, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to save role')
+      }
+
+      const result = await response.json()
 
       toast({
         title: selectedRole ? "Rol actualizado" : "Rol creado",
@@ -194,13 +313,15 @@ export default function RolesPage() {
           : "El nuevo rol personalizado ha sido creado exitosamente.",
       })
 
+      // Refresh the roles list
+      await fetchRolesAndPermissions()
+
       form.reset()
-      setSelectedPermissions([])
       setSelectedColor("#3b82f6")
-      setPriority([5])
       setIsRoleDialogOpen(false)
       setSelectedRole(null)
     } catch (error) {
+      console.error('Error saving role:', error)
       toast({
         title: "Error",
         description: "Hubo un problema al guardar el rol.",
@@ -220,23 +341,16 @@ export default function RolesPage() {
     }
 
     setSelectedRole(role)
-    setSelectedPermissions(role.permissions)
     setSelectedColor(role.color)
-    setPriority([role.priority])
     form.reset({
       name: role.name,
       description: role.description,
       color: role.color,
-      permissions: role.permissions,
-      isSystemRole: role.isSystemRole,
-      priority: role.priority,
-      canBeDeleted: role.canBeDeleted,
-      maxUsers: role.maxUsers,
     })
     setIsRoleDialogOpen(true)
   }
 
-  const handleDeleteRole = (roleId: string) => {
+  const handleDeleteRole = async (roleId: string) => {
     const role = allRoles.find((r) => r.id === roleId)
     if (role?.isSystemRole) {
       toast({
@@ -247,67 +361,73 @@ export default function RolesPage() {
       return
     }
 
-    toast({
-      title: "Rol eliminado",
-      description: "El rol personalizado ha sido eliminado exitosamente.",
-    })
+    try {
+      const response = await fetch(`/api/roles/${roleId}`, {
+        method: 'DELETE',
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to delete role')
+      }
+
+      toast({
+        title: "Rol eliminado",
+        description: "El rol personalizado ha sido eliminado exitosamente.",
+      })
+
+      // Refresh the roles list
+      await fetchRolesAndPermissions()
+    } catch (error) {
+      console.error('Error deleting role:', error)
+      toast({
+        title: "Error",
+        description: "No se pudo eliminar el rol.",
+        variant: "destructive",
+      })
+    }
   }
 
   const handleDuplicateRole = (role: any) => {
     setSelectedRole(null)
-    setSelectedPermissions(role.permissions)
     setSelectedColor(role.color)
-    setPriority([role.priority])
     form.reset({
       name: `${role.name} (Copia)`,
       description: role.description,
       color: role.color,
-      permissions: role.permissions,
-      isSystemRole: false,
-      priority: role.priority,
-      canBeDeleted: true,
-      maxUsers: role.maxUsers,
     })
     setIsRoleDialogOpen(true)
-  }
-
-  const handlePermissionToggle = (permissionId: string) => {
-    const newPermissions = selectedPermissions.includes(permissionId)
-      ? selectedPermissions.filter((p) => p !== permissionId)
-      : [...selectedPermissions, permissionId]
-
-    setSelectedPermissions(newPermissions)
-    form.setValue("permissions", newPermissions)
   }
 
   const handleNewRole = () => {
     setSelectedRole(null)
-    setSelectedPermissions([])
     setSelectedColor("#3b82f6")
-    setPriority([5])
     form.reset({
       name: "",
       description: "",
       color: "#3b82f6",
-      permissions: [],
-      isSystemRole: false,
-      priority: 5,
-      canBeDeleted: true,
-      maxUsers: undefined,
     })
     setIsRoleDialogOpen(true)
   }
 
-  const groupedPermissions = availablePermissions.reduce(
-    (acc, permission) => {
-      if (!acc[permission.category]) {
-        acc[permission.category] = []
-      }
-      acc[permission.category].push(permission)
-      return acc
-    },
-    {} as Record<string, typeof availablePermissions>,
-  )
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Roles y Permisos</h1>
+            <p className="text-muted-foreground">Sistema de roles personalizable con permisos granulares</p>
+          </div>
+        </div>
+        <div className="flex items-center justify-center py-12">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-muted-foreground">Cargando roles y permisos...</p>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-6">
@@ -402,95 +522,7 @@ export default function RolesPage() {
                   )}
                 />
 
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="priority"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Prioridad del rol (1-10)</FormLabel>
-                        <FormControl>
-                          <div className="px-3">
-                            <Slider
-                              min={1}
-                              max={10}
-                              step={1}
-                              value={priority}
-                              onValueChange={(value) => {
-                                setPriority(value)
-                                field.onChange(value[0])
-                              }}
-                              className="w-full"
-                            />
-                            <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                              <span>Baja</span>
-                              <span className="font-medium">{priority[0]}</span>
-                              <span>Alta</span>
-                            </div>
-                          </div>
-                        </FormControl>
-                        <FormDescription>La prioridad determina la jerarquía del rol en el sistema</FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
 
-                  <FormField
-                    control={form.control}
-                    name="maxUsers"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Límite de usuarios (opcional)</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            placeholder="Sin límite"
-                            {...field}
-                            value={field.value || ""}
-                            onChange={(e) =>
-                              field.onChange(e.target.value ? Number.parseInt(e.target.value) : undefined)
-                            }
-                          />
-                        </FormControl>
-                        <FormDescription>Máximo número de usuarios que pueden tener este rol</FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <FormField
-                  control={form.control}
-                  name="permissions"
-                  render={() => (
-                    <FormItem>
-                      <FormLabel>Permisos del rol</FormLabel>
-                      <div className="border rounded-lg p-4 max-h-80 overflow-y-auto">
-                        {Object.entries(groupedPermissions).map(([category, permissions]) => (
-                          <div key={category} className="mb-4">
-                            <h4 className="font-medium text-sm mb-2 text-muted-foreground">{category}</h4>
-                            <div className="grid grid-cols-2 gap-2">
-                              {permissions.map((permission) => (
-                                <div key={permission.id} className="flex items-center space-x-2">
-                                  <Switch
-                                    id={permission.id}
-                                    checked={selectedPermissions.includes(permission.id)}
-                                    onCheckedChange={() => handlePermissionToggle(permission.id)}
-                                  />
-                                  <Label htmlFor={permission.id} className="text-sm">
-                                    {permission.name}
-                                  </Label>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                      <FormDescription>Selecciona los permisos específicos que tendrá este rol</FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
 
                 <DialogFooter>
                   <Button type="submit" disabled={form.formState.isSubmitting}>
@@ -598,25 +630,41 @@ export default function RolesPage() {
                     <div>
                       <span className="text-sm text-muted-foreground mb-2 block">Permisos:</span>
                       <div className="flex flex-wrap gap-1">
-                        {role.permissions.includes("*") ? (
-                          <Badge variant="default" className="text-xs">
-                            Todos los permisos
-                          </Badge>
-                        ) : (
-                          role.permissions.slice(0, 3).map((permission) => {
-                            const permissionData = availablePermissions.find((p) => p.id === permission)
-                            return (
-                              <Badge key={permission} variant="secondary" className="text-xs">
-                                {permissionData?.name || permission}
-                              </Badge>
-                            )
-                          })
-                        )}
-                        {role.permissions.length > 3 && !role.permissions.includes("*") && (
-                          <Badge variant="outline" className="text-xs">
-                            +{role.permissions.length - 3} más
-                          </Badge>
-                        )}
+                        {(() => {
+                          const allowedPermissions = role.permissions.filter(p => p.allowed)
+                          const isExpanded = expandedRoles.has(role.id)
+                          const displayPermissions = isExpanded ? allowedPermissions : allowedPermissions.slice(0, 3)
+
+                          return (
+                            <>
+                              {displayPermissions.map((rolePermission) => {
+                                const permissionData = availablePermissions.find((p) => p.id === rolePermission.permission)
+                                return (
+                                  <Badge 
+                                    key={rolePermission.permission} 
+                                    variant="secondary" 
+                                    className="text-xs cursor-pointer hover:bg-secondary/80"
+                                    onClick={() => togglePermission(role.id, rolePermission.permission)}
+                                  >
+                                    {permissionData?.name || rolePermission.permission}
+                                  </Badge>
+                                )
+                              })}
+                              {allowedPermissions.length > 3 && (
+                                <Badge 
+                                  variant="outline" 
+                                  className="text-xs cursor-pointer hover:bg-accent"
+                                  onClick={() => toggleRoleExpansion(role.id)}
+                                >
+                                  {isExpanded 
+                                    ? 'Mostrar menos' 
+                                    : `+${allowedPermissions.length - 3} más`
+                                  }
+                                </Badge>
+                              )}
+                            </>
+                          )
+                        })()}
                       </div>
                     </div>
                   </div>
@@ -721,19 +769,41 @@ export default function RolesPage() {
                       <div>
                         <span className="text-sm text-muted-foreground mb-2 block">Permisos:</span>
                         <div className="flex flex-wrap gap-1">
-                          {role.permissions.slice(0, 3).map((permission) => {
-                            const permissionData = availablePermissions.find((p) => p.id === permission)
+                          {(() => {
+                            const allowedPermissions = role.permissions.filter(p => p.allowed)
+                            const isExpanded = expandedRoles.has(role.id)
+                            const displayPermissions = isExpanded ? allowedPermissions : allowedPermissions.slice(0, 3)
+
                             return (
-                              <Badge key={permission} variant="secondary" className="text-xs">
-                                {permissionData?.name || permission}
-                              </Badge>
+                              <>
+                                {displayPermissions.map((rolePermission) => {
+                                  const permissionData = availablePermissions.find((p) => p.id === rolePermission.permission)
+                                  return (
+                                    <Badge 
+                                      key={rolePermission.permission} 
+                                      variant="secondary" 
+                                      className="text-xs cursor-pointer hover:bg-secondary/80"
+                                      onClick={() => togglePermission(role.id, rolePermission.permission)}
+                                    >
+                                      {permissionData?.name || rolePermission.permission}
+                                    </Badge>
+                                  )
+                                })}
+                                {allowedPermissions.length > 3 && (
+                                  <Badge 
+                                    variant="outline" 
+                                    className="text-xs cursor-pointer hover:bg-accent"
+                                    onClick={() => toggleRoleExpansion(role.id)}
+                                  >
+                                    {isExpanded 
+                                      ? 'Mostrar menos' 
+                                      : `+${allowedPermissions.length - 3} más`
+                                    }
+                                  </Badge>
+                                )}
+                              </>
                             )
-                          })}
-                          {role.permissions.length > 3 && (
-                            <Badge variant="outline" className="text-xs">
-                              +{role.permissions.length - 3} más
-                            </Badge>
-                          )}
+                          })()}
                         </div>
                       </div>
                     </div>
@@ -783,19 +853,22 @@ export default function RolesPage() {
                             <div className="text-xs text-muted-foreground">{permission.id}</div>
                           </div>
                         </TableCell>
-                        {allRoles.map((role) => (
-                          <TableCell key={role.id} className="text-center">
-                            {role.permissions.includes("*") || role.permissions.includes(permission.id) ? (
-                              <Badge variant="default" className="text-xs">
-                                ✓
+                        {allRoles.map((role) => {
+                          const rolePermission = role.permissions.find(p => p.permission === permission.id)
+                          const hasPermission = rolePermission?.allowed || false
+
+                          return (
+                            <TableCell key={role.id} className="text-center">
+                              <Badge 
+                                variant={hasPermission ? "default" : "outline"} 
+                                className="text-xs cursor-pointer hover:opacity-80"
+                                onClick={() => togglePermission(role.id, permission.id)}
+                              >
+                                {hasPermission ? "✓" : "✗"}
                               </Badge>
-                            ) : (
-                              <Badge variant="outline" className="text-xs">
-                                ✗
-                              </Badge>
-                            )}
-                          </TableCell>
-                        ))}
+                            </TableCell>
+                          )
+                        })}
                       </TableRow>
                     ))}
                   </>
