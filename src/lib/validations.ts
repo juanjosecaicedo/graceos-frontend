@@ -7,6 +7,7 @@ export const baseQuerySchema = z.object({
   orderDirection: z.enum(["asc", "desc"]).optional(),
 })
 
+export const COLOR = z.string().regex(/^#[0-9A-F]{6}$/i, "Debe ser un color hexadecimal válido").default("#3B82F6")
 
 /* -------------------------------------------------------------------------- */
 /*                             ROLES PERSONALIZADOS                           */
@@ -31,12 +32,23 @@ export const userSchema = z.object({
   lastName: z.string().min(2, "El apellido debe tener al menos 2 caracteres"),
   email: z.string().email("Email inválido"),
   phone: z.string().optional(),
-  roleId: z.number().min(1, "Debe seleccionar un rol"),
-  status: z.enum(["active", "inactive", "pending"]).default("pending"),
+  avatar: z.string().optional(),
+  color: COLOR,
+  roleId: z.string().min(1, "Debe seleccionar un rol"),
+  status: z.enum(["activo", "inactivo", "pendiente"]).default("pendiente"),
   password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
   requestNewPassword: z.boolean().default(false),
   notes: z.string().optional(),
 })
+
+export const userPasswordSchema = z.object({
+  password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
+  confirmPassword: z.string()
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Las contraseñas no coinciden",
+  path: ["confirmPassword"]
+})
+
 export type UserFormData = z.infer<typeof userSchema>
 
 export const updateUserSchema = userSchema.partial()
@@ -45,7 +57,7 @@ export type UpdateUserFormData = z.infer<typeof updateUserSchema>
 export const usersQuerySchema = z.object({
   search: z.string().optional(),
   roleId: z.number().optional(),
-  status: z.enum(["active", "inactive", "pending"]).optional(),
+  status: z.enum(["activo", "inactivo", "pendiente"]).optional(),
   orderBy: z.enum(["firstName", "lastName", "email", "phone", "role", "status"]).optional(),
   orderDirection: z.enum(["asc", "desc"]).optional(),
   page: z.coerce.number().min(1).default(1),
@@ -81,8 +93,8 @@ export const memberSchema = z.object({
   position: z.string().optional(),
   department: z.string().optional(),
   hireDate: z.string().optional(),
-  salary: z.number().optional(),
-  employmentStatus: z.enum(["active", "inactive", "terminated", "on_leave"]).optional(),
+  salary: z.string().optional(),
+  employmentStatus: z.enum(["activo", "inactivo", "terminado", "en_licencia"]),
 
   // Habilidades y disponibilidad
   skills: z.string().optional(),
@@ -90,7 +102,7 @@ export const memberSchema = z.object({
   emergencyContact: z.string().min(1, "El contacto de emergencia es requerido"),
 
   // Estado y notas
-  status: z.enum(["active", "inactive", "visitor"]).default("active"),
+  status: z.enum(["activo", "inactivo", "transferido"]).default("activo"),
   notes: z.string().optional(),
 })
 export type MemberFormData = z.infer<typeof memberSchema>
@@ -123,11 +135,7 @@ export type MemberMinistryFormData = z.infer<typeof memberMinistrySchema>
 /* -------------------------------------------------------------------------- */
 export const teamSchema = z.object({
   name: z.string().min(2, "El nombre del equipo debe tener al menos 2 caracteres"),
-  description: z.string().optional(),
-  leaderId: z.number().optional(),
-  category: z.string().default("general"),
-  maxMembers: z.number().min(1).optional(),
-  isActive: z.boolean().default(true),
+  color: COLOR,
   apkDownloadUrl: z.string().url("Debe ser una URL válida").optional().or(z.literal("")),
 })
 export type TeamFormData = z.infer<typeof teamSchema>
@@ -446,7 +454,7 @@ export type UpdateChurchInput = z.infer<typeof updateChurchSchema>
 export const roleSchema = z.object({
   name: z.string().min(2, "El nombre del rol debe tener al menos 2 caracteres"),
   description: z.string().optional(),
-  color: z.string().regex(/^#[0-9A-F]{6}$/i, "Debe ser un color hexadecimal válido").default("#3B82F6"),
+  color: COLOR,
 })
 
 export const roleQuerySchema = z.object({

@@ -1,4 +1,4 @@
-import {mysqlTable, varchar, text} from "drizzle-orm/mysql-core"
+import {mysqlTable, varchar, text, boolean} from "drizzle-orm/mysql-core"
 import {id, createdAt, updatedAt} from "@/drizzle/schemaHelpers";
 import {relations} from "drizzle-orm";
 import {users} from "@/drizzle/schema/users";
@@ -8,7 +8,7 @@ export const roles = mysqlTable("roles", {
   id,
   name: varchar("name", {length: 100}).unique().notNull(),
   color: varchar("color", {length: 20}).default("#3B82F6").notNull(),
-  description: text('description'),
+  systemRole: boolean("system_role").default(false),
   createdAt,
   updatedAt,
 })

@@ -1,0 +1,241 @@
+'use client'
+
+import { useState } from 'react'
+import {
+  ChevronDownIcon,
+  ChevronUpIcon,
+  Edit,
+  Trash2,
+  Loader2
+} from 'lucide-react'
+import {
+  flexRender,
+  getCoreRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  useReactTable,
+  type ColumnDef,
+  type PaginationState,
+  type SortingState
+} from '@tanstack/react-table'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { cn } from '@/lib/utils'
+import { DataTableToolbar } from './data-table-toolbar'
+import { DataTablePagination } from './data-table-pagination'
+import type { DataTableProps } from './types'
+
+export function DataTable<TData, TValue>({
+  columns,
+  data,
+  searchKey,
+  searchPlaceholder = 'Buscar...',
+  onEdit,
+  onDelete,
+  onRefresh,
+  filters = [],
+  loading = false,
+  pagination,
+  toolbar,
+  enableSelection = false,
+  enableSorting = true,
+  emptyMessage = 'No se encontraron resultados.'
+}: DataTableProps<TData, TValue>) {
+  const [searchValue, setSearchValue] = useState('')
+  const [sorting, setSorting] = useState<SortingState>([])
+  const [rowSelection, setRowSelection] = useState({})
+  const [internalPagination, setInternalPagination] = useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: 10
+  })
+
+  // Add selection column if enabled
+  const tableColumns: ColumnDef<TData, TValue>[] = enableSelection
+    ? [
+        {
+          id: 'select',
+          header: ({ table }) => (
+            <Checkbox
+              checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && 'indeterminate')}
+              onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+              aria-label="Seleccionar todo"
+            />
+          ),
+          cell: ({ row }) => (
+            <Checkbox
+              checked={row.getIsSelected()}
+              onCheckedChange={(value) => row.toggleSelected(!!value)}
+              aria-label="Seleccionar fila"
+            />
+          ),
+          size: 28,
+          enableSorting: false
+        },
+        ...columns
+      ]
+    : columns
+
+  // Add actions column if edit or delete handlers are provided
+  const finalColumns: ColumnDef<TData, TValue>[] = (onEdit || onDelete)
+    ? [
+        ...tableColumns,
+        {
+          id: 'actions',
+          header: 'Acciones',
+          cell: ({ row }) => (
+            <div className="flex justify-end space-x-2">
+              {onEdit && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onEdit(row.original)}
+                  aria-label="Editar"
+                >
+                  <Edit className="h-4 w-4" />
+                </Button>
+              )}
+              {onDelete && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    const id = (row.original as any).id
+                    if (id) onDelete(id)
+                  }}
+                  aria-label="Eliminar"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+          ),
+          enableSorting: false
+        }
+      ]
+    : tableColumns
+
+  // Filter data based on search if searchKey is provided
+  const filteredData = searchKey && searchValue
+    ? data.filter((item) => {
+        const value = (item as any)[searchKey]
+        return value?.toString().toLowerCase().includes(searchValue.toLowerCase())
+      })
+    : data
+
+  const table = useReactTable({
+    data: filteredData,
+    columns: finalColumns,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    onSortingChange: setSorting,
+    onRowSelectionChange: setRowSelection,
+    onPaginationChange: setInternalPagination,
+    enableSortingRemoval: false,
+    state: {
+      sorting,
+      rowSelection,
+      pagination: pagination ? { pageIndex: pagination.page - 1, pageSize: pagination.pageSize } : internalPagination
+    },
+    manualPagination: !!pagination,
+    pageCount: pagination ? Math.ceil(pagination.total / pagination.pageSize) : undefined
+  })
+
+  return (
+    <div className="space-y-4">
+      <DataTableToolbar
+        searchKey={searchKey}
+        searchValue={searchValue}
+        onSearchChange={setSearchValue}
+        searchPlaceholder={searchPlaceholder}
+        filters={filters}
+        onRefresh={onRefresh}
+      >
+        {toolbar}
+      </DataTableToolbar>
+
+      <Card>
+        <CardContent className="p-0">
+          <div className="rounded-md border">
+            <Table>
+              <TableHeader>
+                {table.getHeaderGroups().map((headerGroup) => (
+                  <TableRow key={headerGroup.id} className="hover:bg-transparent">
+                    {headerGroup.headers.map((header) => {
+                      return (
+                        <TableHead
+                          key={header.id}
+                          style={{ width: `${header.getSize()}px` }}
+                          className="h-11"
+                        >
+                          {header.isPlaceholder ? null : header.column.getCanSort() && enableSorting ? (
+                            <div
+                              className={cn(
+                                'flex h-full cursor-pointer items-center justify-between gap-2 select-none'
+                              )}
+                              onClick={header.column.getToggleSortingHandler()}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault()
+                                  header.column.getToggleSortingHandler()?.(e)
+                                }
+                              }}
+                              tabIndex={0}
+                            >
+                              {flexRender(header.column.columnDef.header, header.getContext())}
+                              {{
+                                asc: <ChevronUpIcon className="shrink-0 opacity-60" size={16} aria-hidden="true" />,
+                                desc: <ChevronDownIcon className="shrink-0 opacity-60" size={16} aria-hidden="true" />
+                              }[header.column.getIsSorted() as string] ?? null}
+                            </div>
+                          ) : (
+                            flexRender(header.column.columnDef.header, header.getContext())
+                          )}
+                        </TableHead>
+                      )
+                    })}
+                  </TableRow>
+                ))}
+              </TableHeader>
+              <TableBody>
+                {loading ? (
+                  <TableRow>
+                    <TableCell colSpan={finalColumns.length} className="h-24 text-center">
+                      <div className="flex items-center justify-center">
+                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                        Cargando...
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ) : table.getRowModel().rows?.length ? (
+                  table.getRowModel().rows.map((row) => (
+                    <TableRow key={row.id} data-state={row.getIsSelected() && 'selected'}>
+                      {row.getVisibleCells().map((cell) => (
+                        <TableCell key={cell.id}>
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={finalColumns.length} className="h-24 text-center">
+                      {emptyMessage}
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+
+      <DataTablePagination
+        table={table}
+        pagination={pagination}
+      />
+    </div>
+  )
+}

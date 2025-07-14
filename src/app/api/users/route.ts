@@ -16,7 +16,12 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const user = await service.store(result.data)
+    const formatedData = {
+      ...result.data,
+      roleId: parseInt(result.data.roleId)
+    }
+
+    const user = await service.store(formatedData)
     return NextResponse.json({
       data: user,
     }, {

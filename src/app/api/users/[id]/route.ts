@@ -11,7 +11,6 @@ export async function GET(request: NextRequest, {params}: { params: { id: string
 }
 
 export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  console.log(params)
 
   const {id} = await params;
   const body = await request.json();
@@ -29,6 +28,7 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
 
     const formattedData = {
       ...result.data,
+      roleId: result.data.roleId ? Number.parseInt(result.data.roleId) : undefined,
     }
 
     if (result.data.password) {

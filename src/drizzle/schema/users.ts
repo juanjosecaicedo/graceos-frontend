@@ -1,5 +1,5 @@
 import {mysqlTable, int, varchar, text, boolean, foreignKey} from "drizzle-orm/mysql-core"
-import {id, updatedAt, createdAt} from "@/drizzle/schemaHelpers";
+import {id, updatedAt, createdAt, color} from "@/drizzle/schemaHelpers";
 import {roles} from "@/drizzle/schema/roles";
 import {relations} from "drizzle-orm";
 
@@ -10,6 +10,8 @@ export const users = mysqlTable("users", {
   lastName: varchar("last_name", {length: 100}),
   phone: varchar("phone", {length: 20}),
   status: varchar("status", {length: 20}).notNull().default("active"),
+  avatar: text("avatar"),
+  color,
   roleId: int("role_id").references(() => roles.id, {
     onUpdate: "cascade",
     onDelete: "cascade"

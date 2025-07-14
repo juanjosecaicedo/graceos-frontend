@@ -1,15 +1,12 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Badge } from "@/components/ui/badge"
-import { Switch } from "@/components/ui/switch"
-import { Slider } from "@/components/ui/slider"
+import {Fragment, useState, useEffect} from "react"
+import {useForm} from "react-hook-form"
+import {zodResolver} from "@hookform/resolvers/zod"
+import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card"
+import {Button} from "@/components/ui/button"
+import {Input} from "@/components/ui/input"
+import {Badge} from "@/components/ui/badge"
 import {
   Dialog,
   DialogContent,
@@ -30,13 +27,13 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Plus, Shield, Users, Edit, Trash2, Key, Copy, Crown, Settings, AlertTriangle } from "lucide-react"
-import { useToast } from "@/hooks/use-toast"
-import { roleSchema, type RoleInput } from "@/lib/validations"
+import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form"
+import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table"
+import {Plus, Shield, Users, Edit, Trash2, Key, Copy, Crown, Settings, AlertTriangle} from "lucide-react"
+import {useToast} from "@/hooks/use-toast"
+import {roleSchema, type RoleInput} from "@/lib/validations"
+import {z} from "zod"
+import {ColorSelectField} from "@/components/forms/ColorSelectField";
 
 // Types for roles and permissions
 interface RolePermission {
@@ -64,18 +61,6 @@ interface Permission {
   category: string
 }
 
-const roleColors = [
-  { value: "#ef4444", label: "Rojo" },
-  { value: "#f97316", label: "Naranja" },
-  { value: "#f59e0b", label: "Amarillo" },
-  { value: "#10b981", label: "Verde" },
-  { value: "#06b6d4", label: "Cian" },
-  { value: "#3b82f6", label: "Azul" },
-  { value: "#8b5cf6", label: "Púrpura" },
-  { value: "#ec4899", label: "Rosa" },
-  { value: "#6b7280", label: "Gris" },
-]
-
 export default function RolesPage() {
   const [isRoleDialogOpen, setIsRoleDialogOpen] = useState(false)
   const [selectedRole, setSelectedRole] = useState<any>(null)
@@ -84,7 +69,7 @@ export default function RolesPage() {
   const [availablePermissions, setAvailablePermissions] = useState<Permission[]>([])
   const [loading, setLoading] = useState(true)
   const [expandedRoles, setExpandedRoles] = useState<Set<number>>(new Set())
-  const { toast } = useToast()
+  const {toast} = useToast()
 
   // Fetch roles and permissions on component mount
   useEffect(() => {
@@ -205,7 +190,7 @@ export default function RolesPage() {
       const result = await response.json()
 
       // Update local state
-      setRoles(prevRoles => 
+      setRoles(prevRoles =>
         prevRoles.map(role => {
           if (role.id === roleId) {
             const existingPermIndex = role.permissions.findIndex(p => p.permission === permission)
@@ -216,7 +201,7 @@ export default function RolesPage() {
                 ...updatedPermissions[existingPermIndex],
                 allowed: result.allowed
               }
-              return { ...role, permissions: updatedPermissions }
+              return {...role, permissions: updatedPermissions}
             } else {
               // Add new permission
               return {
@@ -278,16 +263,15 @@ export default function RolesPage() {
     {} as Record<string, Permission[]>
   )
 
-  const form = useForm<RoleInput>({
+  const form = useForm({
     resolver: zodResolver(roleSchema),
     defaultValues: {
       name: "",
-      description: "",
       color: "#3b82f6",
     },
   })
 
-  const onSubmit = async (data: RoleInput) => {
+  const onSubmit = async (data: z.infer<typeof roleSchema>) => {
     try {
       const endpoint = selectedRole ? `/api/roles/${selectedRole.id}` : '/api/roles'
       const method = selectedRole ? 'PUT' : 'POST'
@@ -350,7 +334,7 @@ export default function RolesPage() {
     setIsRoleDialogOpen(true)
   }
 
-  const handleDeleteRole = async (roleId: string) => {
+  const handleDeleteRole = async (roleId: number) => {
     const role = allRoles.find((r) => r.id === roleId)
     if (role?.isSystemRole) {
       toast({
@@ -439,7 +423,7 @@ export default function RolesPage() {
         <Dialog open={isRoleDialogOpen} onOpenChange={setIsRoleDialogOpen}>
           <DialogTrigger asChild>
             <Button onClick={handleNewRole}>
-              <Plus className="mr-2 h-4 w-4" />
+              <Plus className="mr-2 h-4 w-4"/>
               Crear Rol Personalizado
             </Button>
           </DialogTrigger>
@@ -458,71 +442,24 @@ export default function RolesPage() {
                   <FormField
                     control={form.control}
                     name="name"
-                    render={({ field }) => (
+                    render={({field}) => (
                       <FormItem>
                         <FormLabel>Nombre del rol</FormLabel>
                         <FormControl>
                           <Input placeholder="Ej: Líder de Alabanza" {...field} />
                         </FormControl>
-                        <FormMessage />
+                        <FormMessage/>
                       </FormItem>
                     )}
                   />
 
-                  <FormField
+                  <ColorSelectField
                     control={form.control}
                     name="color"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Color del rol</FormLabel>
-                        <Select
-                          value={field.value}
-                          onValueChange={(value) => {
-                            field.onChange(value)
-                            setSelectedColor(value)
-                          }}
-                        >
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Seleccionar color" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {roleColors.map((color) => (
-                              <SelectItem key={color.value} value={color.value}>
-                                <div className="flex items-center space-x-2">
-                                  <div className="w-4 h-4 rounded-full" style={{ backgroundColor: color.value }} />
-                                  <span>{color.label}</span>
-                                </div>
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
+                    label="Color del rol"
+                    onColorChange={setSelectedColor}
                   />
                 </div>
-
-                <FormField
-                  control={form.control}
-                  name="description"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Descripción</FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder="Describe las responsabilidades y alcance de este rol..."
-                          rows={3}
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-
 
                 <DialogFooter>
                   <Button type="submit" disabled={form.formState.isSubmitting}>
@@ -540,7 +477,7 @@ export default function RolesPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Roles</CardTitle>
-            <Shield className="h-4 w-4 text-muted-foreground" />
+            <Shield className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{allRoles.length}</div>
@@ -552,17 +489,20 @@ export default function RolesPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Usuarios Asignados</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
+            <Users className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{allRoles.reduce((sum, role) => sum + role.users, 0)}</div>
+
+            <div className="text-2xl font-bold">{allRoles.reduce((sum, role) => {
+              return sum + (role.users || 0)
+            }, 0)}</div>
             <p className="text-xs text-muted-foreground">Total usuarios con roles</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Permisos Disponibles</CardTitle>
-            <Key className="h-4 w-4 text-muted-foreground" />
+            <Key className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{availablePermissions.length}</div>
@@ -572,7 +512,7 @@ export default function RolesPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Roles Personalizados</CardTitle>
-            <Settings className="h-4 w-4 text-muted-foreground" />
+            <Settings className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{customRoles.length}</div>
@@ -585,7 +525,7 @@ export default function RolesPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center space-x-2">
-            <Crown className="h-5 w-5" />
+            <Crown className="h-5 w-5"/>
             <span>Roles del Sistema</span>
           </CardTitle>
           <CardDescription>Roles predefinidos que no pueden ser modificados ni eliminados</CardDescription>
@@ -597,8 +537,8 @@ export default function RolesPage() {
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
-                      <div className="p-2 rounded-lg text-white" style={{ backgroundColor: role.color }}>
-                        <Shield className="h-5 w-5" />
+                      <div className="p-2 rounded-lg text-white" style={{backgroundColor: role.color}}>
+                        <Shield className="h-5 w-5"/>
                       </div>
                       <div>
                         <CardTitle className="text-lg flex items-center space-x-2">
@@ -612,7 +552,7 @@ export default function RolesPage() {
                     </div>
                     <div className="flex space-x-1">
                       <Button variant="ghost" size="sm" onClick={() => handleDuplicateRole(role)}>
-                        <Copy className="h-4 w-4" />
+                        <Copy className="h-4 w-4"/>
                       </Button>
                     </div>
                   </div>
@@ -622,10 +562,6 @@ export default function RolesPage() {
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Usuarios asignados:</span>
                       <span className="font-medium">{role.users}</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Prioridad:</span>
-                      <Badge variant="default">{role.priority}/10</Badge>
                     </div>
                     <div>
                       <span className="text-sm text-muted-foreground mb-2 block">Permisos:</span>
@@ -640,9 +576,9 @@ export default function RolesPage() {
                               {displayPermissions.map((rolePermission) => {
                                 const permissionData = availablePermissions.find((p) => p.id === rolePermission.permission)
                                 return (
-                                  <Badge 
-                                    key={rolePermission.permission} 
-                                    variant="secondary" 
+                                  <Badge
+                                    key={rolePermission.permission}
+                                    variant="secondary"
                                     className="text-xs cursor-pointer hover:bg-secondary/80"
                                     onClick={() => togglePermission(role.id, rolePermission.permission)}
                                   >
@@ -651,13 +587,13 @@ export default function RolesPage() {
                                 )
                               })}
                               {allowedPermissions.length > 3 && (
-                                <Badge 
-                                  variant="outline" 
+                                <Badge
+                                  variant="outline"
                                   className="text-xs cursor-pointer hover:bg-accent"
                                   onClick={() => toggleRoleExpansion(role.id)}
                                 >
-                                  {isExpanded 
-                                    ? 'Mostrar menos' 
+                                  {isExpanded
+                                    ? 'Mostrar menos'
                                     : `+${allowedPermissions.length - 3} más`
                                   }
                                 </Badge>
@@ -679,7 +615,7 @@ export default function RolesPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center space-x-2">
-            <Settings className="h-5 w-5" />
+            <Settings className="h-5 w-5"/>
             <span>Roles Personalizados</span>
           </CardTitle>
           <CardDescription>Roles creados específicamente para tu organización</CardDescription>
@@ -687,11 +623,11 @@ export default function RolesPage() {
         <CardContent>
           {customRoles.length === 0 ? (
             <div className="text-center py-8">
-              <Settings className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <Settings className="h-12 w-12 text-muted-foreground mx-auto mb-4"/>
               <h3 className="text-lg font-medium mb-2">No hay roles personalizados</h3>
               <p className="text-muted-foreground mb-4">Crea roles específicos para las necesidades de tu iglesia</p>
               <Button onClick={handleNewRole}>
-                <Plus className="mr-2 h-4 w-4" />
+                <Plus className="mr-2 h-4 w-4"/>
                 Crear Primer Rol
               </Button>
             </div>
@@ -702,8 +638,8 @@ export default function RolesPage() {
                   <CardHeader>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
-                        <div className="p-2 rounded-lg text-white" style={{ backgroundColor: role.color }}>
-                          <Shield className="h-5 w-5" />
+                        <div className="p-2 rounded-lg text-white" style={{backgroundColor: role.color}}>
+                          <Shield className="h-5 w-5"/>
                         </div>
                         <div>
                           <CardTitle className="text-lg flex items-center space-x-2">
@@ -717,21 +653,21 @@ export default function RolesPage() {
                       </div>
                       <div className="flex space-x-1">
                         <Button variant="ghost" size="sm" onClick={() => handleDuplicateRole(role)}>
-                          <Copy className="h-4 w-4" />
+                          <Copy className="h-4 w-4"/>
                         </Button>
                         <Button variant="ghost" size="sm" onClick={() => handleEditRole(role)}>
-                          <Edit className="h-4 w-4" />
+                          <Edit className="h-4 w-4"/>
                         </Button>
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
                             <Button variant="ghost" size="sm">
-                              <Trash2 className="h-4 w-4" />
+                              <Trash2 className="h-4 w-4"/>
                             </Button>
                           </AlertDialogTrigger>
                           <AlertDialogContent>
                             <AlertDialogHeader>
                               <AlertDialogTitle className="flex items-center space-x-2">
-                                <AlertTriangle className="h-5 w-5 text-destructive" />
+                                <AlertTriangle className="h-5 w-5 text-destructive"/>
                                 <span>¿Eliminar rol personalizado?</span>
                               </AlertDialogTitle>
                               <AlertDialogDescription>
@@ -762,10 +698,6 @@ export default function RolesPage() {
                           {role.maxUsers && ` / ${role.maxUsers}`}
                         </span>
                       </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-muted-foreground">Prioridad:</span>
-                        <Badge variant="outline">{role.priority}/10</Badge>
-                      </div>
                       <div>
                         <span className="text-sm text-muted-foreground mb-2 block">Permisos:</span>
                         <div className="flex flex-wrap gap-1">
@@ -779,9 +711,9 @@ export default function RolesPage() {
                                 {displayPermissions.map((rolePermission) => {
                                   const permissionData = availablePermissions.find((p) => p.id === rolePermission.permission)
                                   return (
-                                    <Badge 
-                                      key={rolePermission.permission} 
-                                      variant="secondary" 
+                                    <Badge
+                                      key={rolePermission.permission}
+                                      variant="secondary"
                                       className="text-xs cursor-pointer hover:bg-secondary/80"
                                       onClick={() => togglePermission(role.id, rolePermission.permission)}
                                     >
@@ -790,13 +722,13 @@ export default function RolesPage() {
                                   )
                                 })}
                                 {allowedPermissions.length > 3 && (
-                                  <Badge 
-                                    variant="outline" 
+                                  <Badge
+                                    variant="outline"
                                     className="text-xs cursor-pointer hover:bg-accent"
                                     onClick={() => toggleRoleExpansion(role.id)}
                                   >
-                                    {isExpanded 
-                                      ? 'Mostrar menos' 
+                                    {isExpanded
+                                      ? 'Mostrar menos'
                                       : `+${allowedPermissions.length - 3} más`
                                     }
                                   </Badge>
@@ -830,7 +762,7 @@ export default function RolesPage() {
                   {allRoles.map((role) => (
                     <TableHead key={role.id} className="text-center min-w-[120px]">
                       <div className="flex items-center justify-center space-x-1">
-                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: role.color }} />
+                        <div className="w-3 h-3 rounded-full" style={{backgroundColor: role.color}}/>
                         <span className="text-xs">{role.name}</span>
                       </div>
                     </TableHead>
@@ -838,8 +770,8 @@ export default function RolesPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {Object.entries(groupedPermissions).map(([category, permissions]) => (
-                  <>
+                {Object.entries(groupedPermissions).map(([category, permissions], index) => (
+                  <Fragment key={index}>
                     <TableRow key={category} className="bg-muted/50">
                       <TableCell colSpan={allRoles.length + 1} className="font-medium text-sm">
                         {category}
@@ -859,8 +791,8 @@ export default function RolesPage() {
 
                           return (
                             <TableCell key={role.id} className="text-center">
-                              <Badge 
-                                variant={hasPermission ? "default" : "outline"} 
+                              <Badge
+                                variant={hasPermission ? "default" : "outline"}
                                 className="text-xs cursor-pointer hover:opacity-80"
                                 onClick={() => togglePermission(role.id, permission.id)}
                               >
@@ -871,7 +803,7 @@ export default function RolesPage() {
                         })}
                       </TableRow>
                     ))}
-                  </>
+                  </Fragment>
                 ))}
               </TableBody>
             </Table>

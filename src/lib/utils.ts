@@ -1,6 +1,38 @@
-import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
+import {clsx, type ClassValue} from "clsx"
+import {twMerge} from "tailwind-merge"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
+}
+
+export const COLORS = [
+  {value: "#Ef4444", label: "Rojo"},
+  {value: "#F97316", label: "Naranja"},
+  {value: "#F59E0B", label: "Amarillo"},
+  {value: "#10B981", label: "Verde"},
+  {value: "#06B6D4", label: "Cian"},
+  {value: "#3B82F6", label: "Azul"},
+  {value: "#8B5CF6", label: "Púrpura"},
+  {value: "#EC4899", label: "Rosa"},
+  {value: "#6B7280", label: "Gris"},
+]
+
+export const STATUS = [
+  {value: "activo", label: "Activo"},
+  {value: "inactivo", label: "Inactivo"},
+  {value: "pendiente", label: "Pendiente"}
+]
+
+export function formatToDateInput(dateString: string | undefined): string | undefined {
+  if (!dateString) return undefined; // Manejar valores undefined o nulos
+  const date = new Date(dateString);
+  return date.toISOString().split('T')[0]; // Convertir a formato YYYY-MM-DD
+}
+
+export function getInitials(name: string) {
+  return name
+    ?.trim()
+    .split(/\s+/)
+    .map(word => word.at(0)?.toLowerCase() ?? '')
+    .join('')
 }
