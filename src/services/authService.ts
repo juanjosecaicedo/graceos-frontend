@@ -1,0 +1,270 @@
+import {db} from "@/drizzle/db"
+import {users} from "@/drizzle/schema"
+import {eq} from "drizzle-orm"
+import bcrypt from "bcryptjs"
+import * as jwt from "jsonwebtoken"
+
+export interface LoginCredentials {
+  email: string
+  password: string
+}
+
+export interface AuthUser {
+  id: number
+  email: string
+  firstName: string | null
+  lastName: string | null
+  status: string
+  roleId: number
+  color: string
+  requestNewPassword: boolean
+  role: {
+    id: number
+    name: string
+    color: string
+    permissions: string[]
+  }
+}
+
+export interface TokenPayload {
+  userId: string
+  email: string
+  roleId: string
+  permissions: string[]
+  status: string
+  requestNewPassword: boolean
+  exp: number
+  iat: number
+}
+
+export class AuthService {
+  private static JWT_SECRET = process.env.JWT_SECRET || "fallback-secret-key-for-development"
+  private static JWT_EXPIRES_IN = "24h"
+
+  /**
+   * Authenticate user with email and password
+   */
+  static async login(credentials: LoginCredentials): Promise<{ user: AuthUser; token: string } | null> {
+    try {
+      // Find user by email with role and permissions
+      const user = await db.query.users.findFirst({
+        where: eq(users.email, credentials.email),
+        with: {
+          role: {
+            with: {
+              permissions: true
+            }
+          }
+        }
+      })
+
+
+      if (!user || !user.role) {
+        return null
+      }
+
+
+      // Verify password
+      const isValidPassword = await bcrypt.compare(credentials.password, user.password)
+     // console.log(credentials.password, await bcrypt.hash(credentials.password, 12))
+     // console.log("isValidPassword", isValidPassword)
+      if (!isValidPassword) {
+        return null
+      }
+
+      // Get allowed permissions for the role
+      const permissions = user.role.permissions
+        .filter(rp => rp.allowed)
+        .map(rp => rp.permission)
+
+      // Create auth user object
+      const authUser: AuthUser = {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        status: user.status,
+        roleId: user.roleId,
+        color: user.color,
+        requestNewPassword: user.requestNewPassword || false,
+        role: {
+          id: user.role.id,
+          name: user.role.name,
+          color: user.role.color,
+          permissions
+        }
+      }
+
+      // Generate JWT token
+      const tokenPayload: Omit<TokenPayload, 'exp' | 'iat'> = {
+        userId: user.id.toString(),
+        email: user.email,
+        roleId: user.roleId.toString(),
+        permissions,
+        status: user.status,
+        requestNewPassword: user.requestNewPassword || false
+      }
+
+      const token = jwt.sign(tokenPayload, this.JWT_SECRET, {
+        expiresIn: this.JWT_EXPIRES_IN
+      })
+      return {user: authUser, token}
+    } catch (error) {
+      console.error("Error during login:", error)
+      return null
+    }
+  }
+
+  /**
+   * Verify JWT token and return user data
+   */
+  static async verifyToken(token: string): Promise<AuthUser | null> {
+    try {
+      const decoded = jwt.verify(token, this.JWT_SECRET) as TokenPayload
+
+      // Get fresh user data from database
+      const user = await db.query.users.findFirst({
+        where: eq(users.id, parseInt(decoded.userId)),
+        with: {
+          role: {
+            with: {
+              permissions: true
+            }
+          }
+        }
+      })
+
+      if (!user || !user.role) {
+        return null
+      }
+
+      // Get allowed permissions for the role
+      const permissions = user.role.permissions
+        .filter(rp => rp.allowed)
+        .map(rp => rp.permission)
+
+      return {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        status: user.status,
+        roleId: user.roleId,
+        color: user.color,
+        requestNewPassword: user.requestNewPassword || false,
+        role: {
+          id: user.role.id,
+          name: user.role.name,
+          color: user.role.color,
+          permissions
+        }
+      }
+    } catch (error) {
+      console.error("Error verifying token:", error)
+      return null
+    }
+  }
+
+  /**
+   * Get user by ID with role and permissions
+   */
+  static async getUserById(userId: number): Promise<AuthUser | null> {
+    try {
+      const user = await db.query.users.findFirst({
+        where: eq(users.id, userId),
+        with: {
+          role: {
+            with: {
+              permissions: true
+            }
+          }
+        }
+      })
+
+      if (!user || !user.role) {
+        return null
+      }
+
+      // Get allowed permissions for the role
+      const permissions = user.role.permissions
+        .filter(rp => rp.allowed)
+        .map(rp => rp.permission)
+
+      return {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        status: user.status,
+        roleId: user.roleId,
+        requestNewPassword: user.requestNewPassword || false,
+        color: user.color,
+        role: {
+          id: user.role.id,
+          name: user.role.name,
+          color: user.role.color,
+          permissions
+        }
+      }
+    } catch (error) {
+      console.error("Error getting user by ID:", error)
+      return null
+    }
+  }
+
+  /**
+   * Update user password and clear requestNewPassword flag
+   */
+  static async updatePassword(userId: number, newPassword: string): Promise<boolean> {
+    try {
+      const hashedPassword = await bcrypt.hash(newPassword, 12)
+
+      await db.update(users)
+        .set({
+          password: hashedPassword,
+          requestNewPassword: false,
+          updatedAt: new Date()
+        })
+        .where(eq(users.id, userId))
+
+      return true
+    } catch (error) {
+      console.error("Error updating password:", error)
+      return false
+    }
+  }
+
+  /**
+   * Check if user has specific permission
+   */
+  static async userHasPermission(userId: number, permission: string): Promise<boolean> {
+    try {
+      const user = await this.getUserById(userId)
+      if (!user || user.status !== "activo") {
+        return false
+      }
+
+      return user.role.permissions.includes(permission)
+    } catch (error) {
+      console.error("Error checking user permission:", error)
+      return false
+    }
+  }
+
+  /**
+   * Get user permissions
+   */
+  static async getUserPermissions(userId: number): Promise<string[]> {
+    try {
+      const user = await this.getUserById(userId)
+      if (!user || user.status !== "activo") {
+        return []
+      }
+
+      return user.role.permissions
+    } catch (error) {
+      console.error("Error getting user permissions:", error)
+      return []
+    }
+  }
+}

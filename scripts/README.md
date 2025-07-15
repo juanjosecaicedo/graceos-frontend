@@ -1,4 +1,46 @@
-# Entity Generator
+# Scripts Documentation
+
+This directory contains utility scripts for the Church Administration System.
+
+## Setup Script
+
+The setup script initializes the system with default data including an ADMINISTRATOR role with all permissions and an admin user.
+
+### Usage
+
+```bash
+npm run setup
+```
+
+### What it does
+
+1. **Creates ADMINISTRATOR role**: Creates a role named "ADMINISTRADOR" if it doesn't exist
+2. **Assigns all permissions**: Grants all available system permissions to the ADMINISTRATOR role
+3. **Creates admin user**: Creates an admin user with the following credentials if it doesn't exist:
+   - Email: admin@iglesia.com
+   - Password: admin123 (encrypted with bcrypt)
+   - Role: ADMINISTRATOR
+
+### Features
+
+- **Idempotent**: Can be run multiple times safely - checks for existing data before creating
+- **Validation**: Validates if role and user already exist before attempting to create them
+- **Security**: Passwords are encrypted using bcrypt with salt rounds of 12
+- **Comprehensive permissions**: Assigns all available system permissions to the ADMINISTRATOR role
+
+### Requirements
+
+- Database must be running and accessible
+- Environment variables must be configured in `.env` file:
+  - `DB_HOST`
+  - `DB_USER`
+  - `DB_PASSWORD`
+  - `DB_PORT`
+  - `DB_NAME`
+
+---
+
+## Entity Generator
 
 This script generates repository, service, and schema files for a given entity name.
 

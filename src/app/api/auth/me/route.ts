@@ -1,53 +1,11 @@
 import { type NextRequest, NextResponse } from "next/server"
-import jwt from "jsonwebtoken"
-
-// Mismos datos mock que en login
-const mockUsers = [
-  {
-    id: "1",
-    email: "admin@iglesia.com",
-    firstName: "Admin",
-    lastName: "Sistema",
-    phone: "+1234567890",
-    status: "active",
-    roleId: "admin",
-    permissions: ["*"],
-  },
-  {
-    id: "2",
-    email: "pastor@iglesia.com",
-    firstName: "Juan",
-    lastName: "Pastor",
-    phone: "+1234567891",
-    status: "active",
-    roleId: "pastor",
-    permissions: [
-      "dashboard.read",
-      "members.read",
-      "members.write",
-      "events.read",
-      "events.write",
-      "posts.read",
-      "posts.write",
-    ],
-  },
-  {
-    id: "3",
-    email: "maria@iglesia.com",
-    firstName: "María",
-    lastName: "González",
-    phone: "+1234567892",
-    status: "active",
-    roleId: "member",
-    permissions: ["dashboard.read", "events.read", "news.read", "posts.read"],
-  },
-]
+import { AuthService } from "@/services/authService"
 
 export async function GET(request: NextRequest) {
   try {
-    console.log("👤 /me API called")
+    console.log("👤 /api/auth/me called")
 
-    // Intentar obtener token de múltiples fuentes
+    // Get token from multiple sources
     const cookieToken = request.cookies.get("auth-token")?.value
     const headerToken = request.headers.get("authorization")?.replace("Bearer ", "")
     const xAuthToken = request.headers.get("x-auth-token")
@@ -60,46 +18,53 @@ export async function GET(request: NextRequest) {
     console.log("🔍 Using token:", token ? "EXISTS" : "NOT_FOUND")
 
     if (!token) {
-      console.log("❌ No token found anywhere")
-      return NextResponse.json({ error: "No token provided", debug: "No token in cookies or headers" }, { status: 401 })
+      console.log("❌ No token found")
+      return NextResponse.json(
+        { error: "No token provided", code: "NO_TOKEN" },
+        { status: 401 }
+      )
     }
 
-    console.log("🎫 Token found, verifying...")
+    console.log("🎫 Token found, verifying with database...")
 
-    // Verificar token
-    let decoded: any
-    try {
-      decoded = jwt.verify(token, process.env.JWT_SECRET || "fallback-secret-key-for-development")
-      console.log("✅ Token decoded successfully:", decoded.email)
-    } catch (jwtError) {
-      console.log("❌ JWT verification failed:", jwtError)
-      return NextResponse.json({ error: "Invalid token", debug: "JWT verification failed" }, { status: 401 })
-    }
-
-    // Buscar usuario en datos mock
-    const user = mockUsers.find((u) => u.id === decoded.userId)
+    // Verify token and get user data from database
+    const user = await AuthService.verifyToken(token)
 
     if (!user) {
-      console.log("❌ User not found in mock data")
-      return NextResponse.json({ error: "User not found", debug: "User not in mock data" }, { status: 404 })
+      console.log("❌ Token verification failed")
+      return NextResponse.json(
+        { error: "Invalid token", code: "INVALID_TOKEN" },
+        { status: 401 }
+      )
     }
 
-    console.log("✅ User found in /me:", user.email)
+    console.log("✅ User authenticated from database:", user.email)
 
+    // Return user data
     return NextResponse.json({
       user: {
         id: user.id,
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
-        phone: user.phone,
         status: user.status,
         roleId: user.roleId,
-        permissions: user.permissions,
-      },
+        requestNewPassword: user.requestNewPassword,
+        color: user.color,
+        role: {
+          id: user.role.id,
+          name: user.role.name,
+          color: user.role.color
+        },
+        permissions: user.role.permissions
+      }
     })
+
   } catch (error) {
-    console.error("💥 /me error:", error)
-    return NextResponse.json({ error: "Internal server error", debug: error.message }, { status: 500 })
+    console.error("💥 /api/auth/me error:", error)
+    return NextResponse.json(
+      { error: "Error interno del servidor" },
+      { status: 500 }
+    )
   }
 }

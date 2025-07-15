@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Loader2, User, Lock, Info } from "lucide-react"
+import { Loader2, User, Lock } from "lucide-react"
 
 export default function LoginPage() {
   const [email, setEmail] = useState("")
@@ -23,8 +23,6 @@ export default function LoginPage() {
     setIsLoading(true)
     setError("")
 
-    console.log("🔐 Attempting login with:", { email, password })
-
     try {
       const response = await fetch("/api/auth/login", {
         method: "POST",
@@ -32,49 +30,29 @@ export default function LoginPage() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ email, password }),
-        credentials: "include", // Importante para cookies
       })
 
       const data = await response.json()
 
-      console.log("📡 Login response:", data)
-
       if (!response.ok) {
-        throw new Error(data.error || "Error de autenticación")
+        // Usamos el mensaje de error de la API si está disponible
+        throw new Error(data.error || "Error de autenticación desconocido")
       }
 
-      console.log("✅ Login successful, redirecting...")
+      // Si la respuesta es OK, el login fue exitoso y la cookie está en camino.
+      // No necesitamos verificarla aquí. Simplemente redirigimos.
+      console.log("✅ Login successful, redirecting to dashboard...")
+      router.push("/dashboard")
+      // Opcional: Forzar un refresco completo para asegurar que el layout recargue el estado del usuario
+      // router.push("/dashboard");
+      router.refresh(); // Esto puede ser útil en algunos casos con el App Router de Next.js
 
-      // Pequeña pausa para asegurar que la cookie se establezca
-      await new Promise((resolve) => setTimeout(resolve, 100))
-
-      // Verificar que la cookie se estableció
-      const testResponse = await fetch("/api/auth/me", {
-        credentials: "include",
-      })
-
-      console.log("🧪 Test /me response status:", testResponse.status)
-
-      if (testResponse.ok) {
-        console.log("✅ Cookie verification successful")
-        router.push("/dashboard")
-      } else {
-        console.log("❌ Cookie verification failed")
-        const testData = await testResponse.json()
-        console.log("❌ Test data:", testData)
-        setError("Error al establecer la sesión")
-      }
     } catch (error) {
       console.error("💥 Login error:", error)
       setError(error instanceof Error ? error.message : "Error de conexión")
     } finally {
       setIsLoading(false)
     }
-  }
-
-  const fillCredentials = (userEmail: string, userPassword: string) => {
-    setEmail(userEmail)
-    setPassword(userPassword)
   }
 
   return (
@@ -99,6 +77,7 @@ export default function LoginPage() {
                     onChange={(e) => setEmail(e.target.value)}
                     className="pl-10"
                     required
+                    autoComplete="email"
                   />
                 </div>
               </div>
@@ -115,6 +94,7 @@ export default function LoginPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     className="pl-10"
                     required
+                    autoComplete="current-password"
                   />
                 </div>
               </div>
@@ -136,52 +116,6 @@ export default function LoginPage() {
                 )}
               </Button>
             </form>
-          </CardContent>
-        </Card>
-
-        {/* Credenciales de prueba */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Info className="h-5 w-5" />
-              Credenciales de Prueba
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="space-y-2">
-              <Button
-                variant="outline"
-                className="w-full justify-start text-left"
-                onClick={() => fillCredentials("admin@iglesia.com", "admin123")}
-              >
-                <div>
-                  <div className="font-medium">👑 Administrador</div>
-                  <div className="text-sm text-gray-500">admin@iglesia.com / admin123</div>
-                </div>
-              </Button>
-
-              <Button
-                variant="outline"
-                className="w-full justify-start text-left"
-                onClick={() => fillCredentials("pastor@iglesia.com", "password123")}
-              >
-                <div>
-                  <div className="font-medium">⛪ Pastor</div>
-                  <div className="text-sm text-gray-500">pastor@iglesia.com / password123</div>
-                </div>
-              </Button>
-
-              <Button
-                variant="outline"
-                className="w-full justify-start text-left"
-                onClick={() => fillCredentials("maria@iglesia.com", "member123")}
-              >
-                <div>
-                  <div className="font-medium">👤 Miembro</div>
-                  <div className="text-sm text-gray-500">maria@iglesia.com / member123</div>
-                </div>
-              </Button>
-            </div>
           </CardContent>
         </Card>
       </div>

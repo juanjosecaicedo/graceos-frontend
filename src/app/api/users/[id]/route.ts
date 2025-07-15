@@ -18,6 +18,7 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
   try {
     const partial = userSchema.partial();
     const result = partial.safeParse(body);
+
     if (!result.success) {
       return NextResponse.json({
         error: result.error.format()

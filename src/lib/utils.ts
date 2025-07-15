@@ -6,7 +6,7 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export const COLORS = [
-  {value: "#Ef4444", label: "Rojo"},
+  {value: "#EF4444", label: "Rojo"},
   {value: "#F97316", label: "Naranja"},
   {value: "#F59E0B", label: "Amarillo"},
   {value: "#10B981", label: "Verde"},

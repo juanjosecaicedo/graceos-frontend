@@ -1,31 +1,31 @@
 "use client"
 
-import React, { createContext, useContext, useState, useEffect } from "react"
+import React, {createContext, useContext, useState, useEffect} from "react"
 
-// Tipos para el sistema de autenticación
+// CAMBIO: La interfaz 'Role' ha sido eliminada.
+// La interfaz 'User' ahora usa tipos numéricos para los IDs y se alinea con la API.
 interface User {
-  id: string
+  id: number
   firstName: string
   lastName: string
   email: string
-  roleId: string
-  status: "active" | "inactive" | "pending"
+  roleId: number
+  status: "activo" | "inactivo" | "pendiente"
+  color: string
+  role: {
+    id: number
+    name: string
+    color: string
+  }
+  // Este campo contiene TODOS los permisos calculados que vienen del backend.
   additionalPermissions: string[]
   avatar?: string
 }
 
-interface Role {
-  id: string
-  name: string
-  permissions: string[]
-  color: string
-  isSystemRole: boolean
-  priority: number
-}
-
+// CAMBIO: El objeto 'role' se ha eliminado del contexto, ya que no tenemos
+// una fuente de datos para los detalles del rol (como el nombre o el color).
 interface AuthContextType {
   user: User | null
-  role: Role | null
   permissions: string[]
   isLoading: boolean
   hasPermission: (permission: string) => boolean
@@ -38,98 +38,31 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
-// Datos mock de roles
-const mockRoles: Role[] = [
-  {
-    id: "admin",
-    name: "Administrador",
-    permissions: ["*"], // Todos los permisos
-    color: "#ef4444",
-    isSystemRole: true,
-    priority: 10,
-  },
-  {
-    id: "pastor",
-    name: "Pastor",
-    permissions: [
-      "dashboard.read",
-      "members.read",
-      "members.write",
-      "events.read",
-      "events.write",
-      "posts.read",
-      "posts.write",
-      "conferences.read",
-      "conferences.write",
-      "spiritual-tracking.read",
-      "spiritual-tracking.write",
-      "pastoral-agenda.read",
-      "pastoral-agenda.write",
-      "teams.read",
-      "news.read",
-      "news.write",
-    ],
-    color: "#3b82f6",
-    isSystemRole: true,
-    priority: 9,
-  },
-  {
-    id: "worship-leader",
-    name: "Líder de Alabanza",
-    permissions: [
-      "dashboard.read",
-      "events.read",
-      "events.write",
-      "teams.read",
-      "teams.write",
-      "members.read",
-      "library.read",
-    ],
-    color: "#10b981",
-    isSystemRole: false,
-    priority: 7,
-  },
-  {
-    id: "member",
-    name: "Miembro",
-    permissions: ["dashboard.read", "events.read", "news.read", "posts.read", "library.read"],
-    color: "#6b7280",
-    isSystemRole: true,
-    priority: 3,
-  },
-  {
-    id: "visitor",
-    name: "Visitante",
-    permissions: ["dashboard.read", "events.read", "news.read"],
-    color: "#9ca3af",
-    isSystemRole: true,
-    priority: 1,
-  },
-]
+// CAMBIO: El array 'mockRoles' ha sido eliminado.
 
-// Mapeo de páginas a permisos requeridos
+// CAMBIO: Mapeo de páginas actualizado con el formato de permisos de la API real.
 const pagePermissions: Record<string, string[]> = {
-  "/dashboard": ["dashboard.read"],
-  "/users": ["users.read"],
-  "/members": ["members.read"],
-  "/teams": ["teams.read"],
-  "/events": ["events.read"],
-  "/finances": ["finances.read"],
-  "/news": ["news.read"],
-  "/posts": ["posts.read"],
-  "/conferences": ["conferences.read"],
-  "/library": ["library.read"],
-  "/attendance": ["attendance.read"],
-  "/notifications": ["notifications.read"],
-  "/volunteering": ["volunteering.read"],
-  "/pastoral-agenda": ["pastoral-agenda.read"],
-  "/spiritual-tracking": ["spiritual-tracking.read"],
-  "/roles": ["roles.read"],
-  "/settings": ["settings.read"],
+  "/dashboard": ["view_dashboard"],
+  "/users": ["view_users"],
+  "/members": ["view_members"],
+  "/teams": ["view_teams"],
+  "/events": ["view_events"],
+  "/finances": ["view_finances"],
+  "/news": ["view_news"],
+  "/posts": ["view_posts"],
+  "/conferences": ["view_conferences"],
+  "/library": ["view_library"],
+  "/attendance": ["view_attendance"],
+  "/notifications": ["view_notifications"],
+  "/volunteering": ["view_volunteering"],
+  "/pastoral-agenda": ["view_pastoral_agenda"],
+  "/spiritual-tracking": ["view_spiritual_tracking"],
+  "/roles": ["view_roles"],
+  "/settings": ["view_settings"],
   "/profile": [], // Accesible para todos los usuarios autenticados
 }
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+export function AuthProvider({children}: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
@@ -140,14 +73,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const response = await fetch("/api/auth/me")
         if (response.ok) {
           const data = await response.json()
+          const loggedInUser = data.user
+
+          if (!loggedInUser) {
+            throw new Error("La respuesta de la API de login no contiene datos del usuario.")
+          }
+          // CAMBIO: Se mapean los datos directamente desde la respuesta de la API.
+          // No hay anidamiento 'data.user'.
           setUser({
-            id: data.user.id,
-            firstName: data.user.firstName || "",
-            lastName: data.user.lastName || "",
-            email: data.user.email,
-            roleId: data.user.roleId,
-            status: data.user.status,
-            additionalPermissions: data.user.permissions || [],
+            id: loggedInUser.id,
+            firstName: loggedInUser.firstName,
+            lastName: loggedInUser.lastName,
+            email: loggedInUser.email,
+            roleId: loggedInUser.roleId,
+            status: loggedInUser.status,
+            color: loggedInUser.color,
+            role: loggedInUser.role,
+            // NOTA IMPORTANTE: Tu API de login debe devolver los permisos.
+            // Estoy asumiendo que los añadirás al objeto `user` como `permissions`.
+            additionalPermissions: loggedInUser.permissions || [],
           })
         }
       } catch (error) {
@@ -160,64 +104,45 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     loadUser()
   }, [])
 
-  // Obtener el rol del usuario
-  const role = user ? mockRoles.find((r) => r.id === user.roleId) || null : null
 
-  // Calcular todos los permisos del usuario (rol + adicionales)
   const permissions = React.useMemo(() => {
-    if (!user || !role) return []
+    if (!user) return []
+    return user.additionalPermissions
+  }, [user])
 
-    // Si es admin, tiene todos los permisos
-    if (role.permissions.includes("*")) {
-      return ["*"]
-    }
 
-    // Combinar permisos del rol con permisos adicionales
-    return [...new Set([...role.permissions, ...user.additionalPermissions])]
-  }, [user, role])
-
-  // Verificar si el usuario tiene un permiso específico
   const hasPermission = (permission: string): boolean => {
-    if (!user || user.status !== "active") return false
-    if (permissions.includes("*")) return true
+    if (!user || user.status !== "activo") return false
     return permissions.includes(permission)
   }
 
-  // Verificar si el usuario tiene al menos uno de los permisos
   const hasAnyPermission = (requiredPermissions: string[]): boolean => {
-    if (!user || user.status !== "active") return false
-    if (permissions.includes("*")) return true
-    return requiredPermissions.some((permission) => permissions.includes(permission))
+    if (!user || user.status !== "activo") return false
+    return requiredPermissions.some((p) => permissions.includes(p))
   }
 
-  // Verificar si el usuario tiene todos los permisos
   const hasAllPermissions = (requiredPermissions: string[]): boolean => {
-    if (!user || user.status !== "active") return false
-    if (permissions.includes("*")) return true
-    return requiredPermissions.every((permission) => permissions.includes(permission))
+    if (!user || user.status !== "activo") return false
+    return requiredPermissions.every((p) => permissions.includes(p))
   }
 
-  // Verificar si el usuario puede acceder a una página
   const canAccessPage = (page: string): boolean => {
-    if (!user || user.status !== "active") return false
+    if (!user || user.status !== "activo") return false
 
     const requiredPermissions = pagePermissions[page]
-    if (!requiredPermissions) return false
+    if (requiredPermissions === undefined) return false // Página no definida, denegar por seguridad
     if (requiredPermissions.length === 0) return true // Página pública para usuarios autenticados
 
     return hasAnyPermission(requiredPermissions)
   }
 
-  // Función de login usando la API
   const login = async (email: string, password: string): Promise<void> => {
     setIsLoading(true)
     try {
       const response = await fetch("/api/auth/login", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password }),
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({email, password}),
       })
 
       if (!response.ok) {
@@ -227,21 +152,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       const data = await response.json()
 
-      // Actualizar el estado del usuario inmediatamente
-      const newUser = {
-        id: data.user.id,
-        firstName: data.user.firstName,
-        lastName: data.user.lastName,
-        email: data.user.email,
-        roleId: data.user.roleId,
-        status: data.user.status,
-        additionalPermissions: [],
-      }
-
-      setUser(newUser)
-
-      // Pequeña pausa para asegurar que el estado se actualice
-      await new Promise((resolve) => setTimeout(resolve, 100))
+      setUser({
+        id: data.id,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        email: data.email,
+        roleId: data.roleId,
+        status: data.status,
+        color: data.color,
+        role: data.role,
+        additionalPermissions: data.additionalPermissions || [],
+      })
     } catch (error) {
       throw error
     } finally {
@@ -249,21 +170,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  // Función de logout usando la API
   const logout = async (): Promise<void> => {
     try {
-      await fetch("/api/auth/logout", { method: "POST" })
-      setUser(null)
+      await fetch("/api/auth/logout", {method: "POST"})
     } catch (error) {
       console.error("Error during logout:", error)
-      // Limpiar estado local incluso si la API falla
+    } finally {
       setUser(null)
     }
   }
 
   const value: AuthContextType = {
     user,
-    role,
     permissions,
     isLoading,
     hasPermission,

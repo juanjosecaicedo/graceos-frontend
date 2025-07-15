@@ -31,7 +31,7 @@ import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table"
 import {Plus, Shield, Users, Edit, Trash2, Key, Copy, Crown, Settings, AlertTriangle} from "lucide-react"
 import {useToast} from "@/hooks/use-toast"
-import {roleSchema, type RoleInput} from "@/lib/validations"
+import {roleSchema} from "@/lib/validations"
 import {z} from "zod"
 import {ColorSelectField} from "@/components/forms/ColorSelectField";
 
@@ -139,6 +139,13 @@ export default function RolesPage() {
       'qr_codes': 'Códigos QR',
       'notifications': 'Notificaciones',
       'personas': 'Personas',
+      'news': 'Noticias',
+      'posts': 'Posts',
+      'conferences': 'Conferencias',
+      'library': 'Biblioteca',
+      'pastoral_agenda': 'Agenda Pastoral',
+      'spiritual_tracking': 'Seguimiento Espiritual',
+      'inventory': 'Inventario',
       'roles': 'Roles',
       'role_permissions': 'Permisos de Roles'
     }
@@ -162,6 +169,13 @@ export default function RolesPage() {
       'qr_codes': 'Códigos QR',
       'notifications': 'Notificaciones',
       'personas': 'Personas',
+      'posts': 'Posts',
+      'conferences': 'Conferencias',
+      'library': 'Biblioteca',
+      'pastoral_agenda': 'Agenda Pastoral',
+      'spiritual_tracking': 'Seguimiento Espiritual',
+      'inventory': 'Inventario',
+      'news': 'Noticias',
       'roles': 'Administración',
       'role_permissions': 'Administración'
     }

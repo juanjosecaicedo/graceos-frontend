@@ -2,6 +2,7 @@ import {type NextRequest, NextResponse} from "next/server"
 import {userSchema, usersQuerySchema} from "@/lib/validations"
 import {UserService as service} from "@/services/userService"
 import {HTTP_STATUS} from "@/lib/http-status"
+import bcrypt from "bcryptjs";
 
 export async function POST(request: NextRequest) {
   const body = await request.json();
@@ -18,7 +19,8 @@ export async function POST(request: NextRequest) {
 
     const formatedData = {
       ...result.data,
-      roleId: parseInt(result.data.roleId)
+      roleId: parseInt(result.data.roleId),
+      password: await bcrypt.hash(result.data.password, 12)
     }
 
     const user = await service.store(formatedData)

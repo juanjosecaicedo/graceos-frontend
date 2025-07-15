@@ -9,12 +9,11 @@ export const users = mysqlTable("users", {
   firstName: varchar("first_name", {length: 100}),
   lastName: varchar("last_name", {length: 100}),
   phone: varchar("phone", {length: 20}),
-  status: varchar("status", {length: 20}).notNull().default("active"),
+  status: varchar("status", {length: 20}).notNull().default("activo"),
   avatar: text("avatar"),
   color,
   roleId: int("role_id").references(() => roles.id, {
     onUpdate: "cascade",
-    onDelete: "cascade"
   }).notNull(),
   notes: text("notes"),
   password: varchar("password", {length: 255}).notNull(),

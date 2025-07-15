@@ -38,6 +38,14 @@ export const PERMISSIONS = {
     EDIT: 'edit_churches',
     DELETE: 'delete_churches',
   },
+
+  // Church Responsibles entity
+  CHURCH_RESPONSIBLES: {
+    CREATE: 'create_church_responsibles',
+    VIEW: 'view_church_responsibles',
+    EDIT: 'edit_church_responsibles',
+    DELETE: 'delete_church_responsibles',
+  },
   
   // Finances entity
   FINANCES: {
@@ -54,7 +62,15 @@ export const PERMISSIONS = {
     EDIT: 'edit_attendance',
     DELETE: 'delete_attendance',
   },
-  
+
+  // Inventory entity
+  INVENTORY: {
+    CREATE: 'create_inventory',
+    VIEW: 'view_inventory',
+    EDIT: 'edit_inventory',
+    DELETE: 'delete_inventory',
+  },
+
   // Volunteers entity
   VOLUNTEERS: {
     CREATE: 'create_volunteers',
@@ -93,6 +109,54 @@ export const PERMISSIONS = {
     VIEW: 'view_personas',
     EDIT: 'edit_personas',
     DELETE: 'delete_personas',
+  },
+
+  //News entinty
+  NEWS: {
+    CREATE: 'create_news',
+    VIEW: 'view_news',
+    EDIT: 'edit_news',
+    DELETE: 'delete_news'
+  },
+
+  // Posts entity
+  POSTS: {
+    CREATE: 'create_posts',
+    VIEW: 'view_posts',
+    EDIT: 'edit_posts',
+    DELETE: 'delete_posts',
+  },
+
+  // Conferences entity
+  CONFERENCES: {
+    CREATE: 'create_conferences',
+    VIEW: 'view_conferences',
+    EDIT: 'edit_conferences',
+    DELETE: 'delete_conferences',
+  },
+
+  // Library entity
+  LIBRARY: {
+    CREATE: 'create_library',
+    VIEW: 'view_library',
+    EDIT: 'edit_library',
+    DELETE: 'delete_library',
+  },
+
+  // Pastoral Agenda entity
+  PASTORAL_AGENDA: {
+    CREATE: 'create_pastoral_agenda',
+    VIEW: 'view_pastoral_agenda',
+    EDIT: 'edit_pastoral_agenda',
+    DELETE: 'delete_pastoral_agenda',
+  },
+
+  // Spiritual Tracking entity
+  SPIRITUAL_TRACKING: {
+    CREATE: 'create_spiritual_tracking',
+    VIEW: 'view_spiritual_tracking',
+    EDIT: 'edit_spiritual_tracking',
+    DELETE: 'delete_spiritual_tracking',
   },
   
   // Roles entity

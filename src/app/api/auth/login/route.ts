@@ -1,95 +1,66 @@
 import { type NextRequest, NextResponse } from "next/server"
-import jwt from "jsonwebtoken"
+import { AuthService } from "@/services/authService"
+import { z } from "zod"
 
-// Datos de prueba hardcodeados
-const mockUsers = [
-  {
-    id: "1",
-    email: "admin@iglesia.com",
-    password: "admin123",
-    firstName: "Admin",
-    lastName: "Sistema",
-    phone: "+1234567890",
-    status: "active",
-    roleId: "admin",
-    permissions: ["*"],
-  },
-  {
-    id: "2",
-    email: "pastor@iglesia.com",
-    password: "password123",
-    firstName: "Juan",
-    lastName: "Pastor",
-    phone: "+1234567891",
-    status: "active",
-    roleId: "pastor",
-    permissions: [
-      "dashboard.read",
-      "members.read",
-      "members.write",
-      "events.read",
-      "events.write",
-      "posts.read",
-      "posts.write",
-    ],
-  },
-  {
-    id: "3",
-    email: "maria@iglesia.com",
-    password: "member123",
-    firstName: "María",
-    lastName: "González",
-    phone: "+1234567892",
-    status: "active",
-    roleId: "member",
-    permissions: ["dashboard.read", "events.read", "news.read", "posts.read"],
-  },
-]
+// Validation schema for login request
+const loginSchema = z.object({
+  email: z.string().email("Email inválido"),
+  password: z.string().min(1, "La contraseña es requerida")
+})
 
 export async function POST(request: NextRequest) {
   try {
     console.log("🔐 Login API called")
 
     const body = await request.json()
-    const { email, password } = body
 
+    // Validate request body
+    const validation = loginSchema.safeParse(body)
+    if (!validation.success) {
+      console.log("❌ Invalid request data:", validation.error.errors)
+      return NextResponse.json(
+        { 
+          error: "Datos inválidos", 
+          details: validation.error.errors 
+        },
+        { status: 400 }
+      )
+    }
+
+    const { email, password } = validation.data
     console.log("📧 Login attempt for:", email)
-    console.log("🔑 Password provided:", password)
 
-    // Buscar usuario
-    const user = mockUsers.find((u) => u.email.toLowerCase() === email.toLowerCase())
+    // Attempt to authenticate user with real database
+    const authResult = await AuthService.login({ email, password })
 
-    if (!user) {
-      console.log("❌ User not found")
-      return NextResponse.json({ error: "Credenciales inválidas" }, { status: 401 })
+
+    if (!authResult) {
+      console.log("❌ Authentication failed")
+      return NextResponse.json(
+        { error: "Credenciales inválidas" },
+        { status: 401 }
+      )
     }
 
-    console.log("✅ User found:", user.firstName, user.lastName)
+    const { user, token } = authResult
 
-    // Verificar contraseña
-    if (user.password !== password) {
-      console.log("❌ Invalid password")
-      return NextResponse.json({ error: "Credenciales inválidas" }, { status: 401 })
+    console.log(" ---- ",token)
+    // Check if user account is active
+    if (user.status !== "activo") {
+      const message = user.status === "pendiente"
+        ? "Tu cuenta está pendiente de activación" 
+        : "Tu cuenta está inactiva"
+
+      console.log("❌ Account inactive:", user.status)
+      return NextResponse.json(
+        { error: message, code: "ACCOUNT_INACTIVE" },
+        { status: 403 }
+      )
     }
-
-    console.log("✅ Password valid")
-
-    // Crear token JWT
-    const tokenPayload = {
-      userId: user.id,
-      email: user.email,
-      roleId: user.roleId,
-      permissions: user.permissions,
-      status: user.status,
-    }
-
-    const token = jwt.sign(tokenPayload, process.env.JWT_SECRET || "fallback-secret-key-for-development", {
-      expiresIn: "24h",
-    })
 
     console.log("🎯 Token created successfully")
 
-    // Crear respuesta con cookie
+    // Create response
     const response = NextResponse.json({
       success: true,
       message: "Login exitoso",
@@ -98,32 +69,44 @@ export async function POST(request: NextRequest) {
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
-        roleId: user.roleId,
         status: user.status,
-        permissions: user.permissions,
+        roleId: user.roleId,
+        requestNewPassword: user.requestNewPassword,
+        role: {
+          id: user.role.id,
+          name: user.role.name,
+          color: user.role.color
+        }
       },
+      requestNewPassword: user.requestNewPassword
     })
 
-    // Configurar cookie con múltiples opciones para asegurar compatibilidad
+    // Set HTTP-only cookie with JWT token
     response.cookies.set({
       name: "auth-token",
       value: token,
       httpOnly: true,
-      secure: false, // Para desarrollo local
+      secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      maxAge: 60 * 60 * 24, // 24 horas
-      path: "/",
+      maxAge: 24 * 60 * 60, // 24 hours
+      path: "/"
     })
 
-    // También agregar header para debugging
+    // Also add header for debugging
     response.headers.set("X-Auth-Token", token)
 
-    console.log("🎉 Login successful for:", user.email)
-    console.log("🍪 Cookie set with token")
+
+    if (user.requestNewPassword) {
+      console.log("⚠️ User needs to change password")
+    }
 
     return response
+
   } catch (error) {
     console.error("💥 Login error:", error)
-    return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 })
+    return NextResponse.json(
+      { error: "Error interno del servidor" },
+      { status: 500 }
+    )
   }
 }

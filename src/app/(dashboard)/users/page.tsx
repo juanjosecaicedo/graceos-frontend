@@ -21,7 +21,7 @@ import {Textarea} from "@/components/ui/textarea"
 import {Plus, Mail, Phone, MapPin, User, Crown, Settings, EyeOffIcon, EyeIcon} from "lucide-react"
 import {useToast} from "@/hooks/use-toast"
 import {ProtectedRoute} from "@/components/auth/protected-route"
-import {PermissionGuard} from "@/components/auth/permission-guard"
+import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard"
 import {DataTable, type DataTableFilter} from "@/components/data-table"
 import type {ColumnDef} from "@tanstack/react-table"
 
@@ -82,6 +82,10 @@ function UsersPageContent() {
   const [totalUsers, setTotalUsers] = useState(0)
   const {toast} = useToast()
   const [isVisible, setIsVisible] = useState(false)
+  const permissions = usePermissions()
+
+  const canEdit = permissions.hasPermission("edit_users")
+  const canDelete = permissions.hasPermission("delete_users")
 
   // Column definitions for the DataTable
   const columns: ColumnDef<User>[] = [
@@ -101,7 +105,7 @@ function UsersPageContent() {
                   alt={`${user.firstName} ${user.lastName}`}
                 />
               ) : (
-                <AvatarFallback className={`bg-[${user.color}]`}>
+                <AvatarFallback style={{backgroundColor: user.color}}>
                   {user.firstName[0]}
                   {user.lastName[0]}
                 </AvatarFallback>
@@ -357,9 +361,9 @@ function UsersPageContent() {
     setIsDialogOpen(true)
   }
 
-  /*useEffect(() => {
+  useEffect(() => {
     console.log("Errores del formulario:", form.formState.errors);
-  }, [form.formState.errors]);*/
+  }, [form.formState.errors]);
 
   const handleDelete = async (userId: number | string) => {
     try {
@@ -451,6 +455,7 @@ function UsersPageContent() {
     }
   }
 
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -515,8 +520,8 @@ function UsersPageContent() {
         searchPlaceholder="Buscar usuarios..."
         filters={filters}
         loading={loading}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
+        onEdit={canEdit ? handleEdit : undefined}
+        onDelete={canDelete ? handleDelete : undefined}
         onRefresh={fetchUsers}
         pagination={{
           page: currentPage,
@@ -529,7 +534,7 @@ function UsersPageContent() {
           }
         }}
         toolbar={
-          <PermissionGuard permissions={["users.write"]}>
+          <PermissionGuard permissions={["create_users"]}>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
                 <Button
@@ -660,7 +665,7 @@ function UsersPageContent() {
                           <Label htmlFor="password">Contraseña</Label>
                           <div className='relative'>
                             <Input autoComplete="current-password" id="password" type={isVisible ? 'text' : 'password'}
-                                   placeholder='Contraseña' className='pe-9'/>
+                                   placeholder='Contraseña' className='pe-9' {...form.register("password")}/>
                             <Button
                               variant='ghost'
                               size='icon'
@@ -751,7 +756,7 @@ function UsersPageContent() {
 
 export default function UsersPage() {
   return (
-    <ProtectedRoute requiredPermissions={["users.read"]}>
+    <ProtectedRoute requiredPermissions={["view_users"]}>
       <UsersPageContent/>
     </ProtectedRoute>
   )
