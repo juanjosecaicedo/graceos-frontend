@@ -3,6 +3,7 @@ import {users} from "@/drizzle/schema"
 import {eq} from "drizzle-orm"
 import bcrypt from "bcryptjs"
 import * as jwt from "jsonwebtoken"
+import {UserService} from "@/services/userService";
 
 export interface LoginCredentials {
   email: string
@@ -39,7 +40,7 @@ export interface TokenPayload {
 
 export class AuthService {
   private static JWT_SECRET = process.env.JWT_SECRET || "fallback-secret-key-for-development"
-  private static JWT_EXPIRES_IN = "24h"
+  private static JWT_EXPIRES_IN = 60 * 60 * 24
 
   /**
    * Authenticate user with email and password
@@ -66,8 +67,8 @@ export class AuthService {
 
       // Verify password
       const isValidPassword = await bcrypt.compare(credentials.password, user.password)
-     // console.log(credentials.password, await bcrypt.hash(credentials.password, 12))
-     // console.log("isValidPassword", isValidPassword)
+      // console.log(credentials.password, await bcrypt.hash(credentials.password, 12))
+      // console.log("isValidPassword", isValidPassword)
       if (!isValidPassword) {
         return null
       }
@@ -108,6 +109,7 @@ export class AuthService {
       const token = jwt.sign(tokenPayload, this.JWT_SECRET, {
         expiresIn: this.JWT_EXPIRES_IN
       })
+
       return {user: authUser, token}
     } catch (error) {
       console.error("Error during login:", error)
@@ -266,5 +268,28 @@ export class AuthService {
       console.error("Error getting user permissions:", error)
       return []
     }
+  }
+
+  static async changePassword({userId, currentPassword, newPassword}: {
+    userId: number
+    currentPassword: string
+    newPassword: string
+  }) {
+    const user = await UserService.findBy("id", userId, 1)
+    if (!user) {
+      return false
+    }
+
+    const isValidPassword = await bcrypt.compare(currentPassword, user[0].password)
+    if (!isValidPassword) {
+      return false
+    }
+    const hashedPassword = await bcrypt.hash(newPassword, 12)
+
+    await UserService.update(userId, {
+      password: hashedPassword
+    })
+
+    return true
   }
 }

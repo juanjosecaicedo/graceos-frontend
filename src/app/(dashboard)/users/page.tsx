@@ -34,6 +34,7 @@ import PasswordField from "@/components/forms/PasswordField";
 import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
 import {z} from "zod";
 import {ColorSelectField} from "@/components/forms/ColorSelectField";
+import {AlertConfirm} from "@/components/alert-confirm";
 
 
 // Types for API responses
@@ -82,6 +83,9 @@ function UsersPageContent() {
   const [totalUsers, setTotalUsers] = useState(0)
   const {toast} = useToast()
   const [isVisible, setIsVisible] = useState(false)
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false)
+  const [userToDelete, setUserToDelete] = useState<number | null>(null)
+
   const permissions = usePermissions()
 
   const canEdit = permissions.hasPermission("edit_users")
@@ -365,7 +369,16 @@ function UsersPageContent() {
     console.log("Errores del formulario:", form.formState.errors);
   }, [form.formState.errors]);
 
-  const handleDelete = async (userId: number | string) => {
+  const handleDelete = (userId: number | string) => {
+    setUserToDelete(userId)
+    setIsConfirmOpen(true)
+  }
+
+  const confirmDelete = async () => {
+    console.log(userToDelete)
+    return
+    if (!userToDelete) return
+
     try {
       const response = await fetch(`/api/users/${userId}`, {
         method: 'DELETE',
@@ -387,6 +400,8 @@ function UsersPageContent() {
         description: "No se pudo eliminar el usuario",
         variant: "destructive",
       })
+    } finally {
+      setUserToDelete(null)
     }
   }
 
@@ -530,6 +545,7 @@ function UsersPageContent() {
           onPageChange: setCurrentPage,
           onPageSizeChange: (pageSize) => {
             // Handle page size change if needed
+            //setPageSize(pageSize)
             console.log('Page size changed to:', pageSize)
           }
         }}
@@ -750,6 +766,16 @@ function UsersPageContent() {
         enableSorting={true}
         emptyMessage="No se encontraron usuarios."
       />
+
+      <AlertConfirm
+        open={isConfirmOpen}
+        onConfirm={confirmDelete}
+        onCancel={() => { setIsConfirmOpen(false); setUserToDelete(null) }}
+        message={`¿Estás seguro de que deseas eliminar el usuario ${users.find(user => user.id == userToDelete)?.firstName} ${users.find(user => user.id == userToDelete)?.lastName}?`}
+        confirmText="Eliminar"
+        cancelText="Cancelar"
+      />
+
     </div>
   )
 }
