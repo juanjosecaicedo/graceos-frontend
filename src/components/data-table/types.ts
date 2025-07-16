@@ -22,6 +22,11 @@ export interface DataTableProps<TData, TValue> {
   enableSelection?: boolean
   enableSorting?: boolean
   emptyMessage?: string
+  showConfirmOnDelete?: boolean
+  deleteConfirmTitle?: string
+  deleteConfirmDescription?: string
+  deleteConfirmButtonText?: string
+  deleteCancelButtonText?: string
 }
 
 export interface DataTableFilter {

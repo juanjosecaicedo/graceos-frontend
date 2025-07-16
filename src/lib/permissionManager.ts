@@ -7,6 +7,12 @@ import { eq, and } from "drizzle-orm";
  * Each entity has standard CRUD permissions: create, view, edit, delete
  */
 export const PERMISSIONS = {
+  //Dashboar
+
+  DASHBOARD: {
+    VIEW: 'view_dashboard'
+  },
+
   // Users entity
   USERS: {
     CREATE: 'create_users',

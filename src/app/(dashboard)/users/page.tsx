@@ -34,8 +34,6 @@ import PasswordField from "@/components/forms/PasswordField";
 import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
 import {z} from "zod";
 import {ColorSelectField} from "@/components/forms/ColorSelectField";
-import {AlertConfirm} from "@/components/alert-confirm";
-
 
 // Types for API responses
 interface User {
@@ -83,8 +81,7 @@ function UsersPageContent() {
   const [totalUsers, setTotalUsers] = useState(0)
   const {toast} = useToast()
   const [isVisible, setIsVisible] = useState(false)
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false)
-  const [userToDelete, setUserToDelete] = useState<number | null>(null)
+  const [userToDelete, setUserToDelete] = useState<number | string | null>(null)
 
   const permissions = usePermissions()
 
@@ -369,16 +366,8 @@ function UsersPageContent() {
     console.log("Errores del formulario:", form.formState.errors);
   }, [form.formState.errors]);
 
-  const handleDelete = (userId: number | string) => {
-    setUserToDelete(userId)
-    setIsConfirmOpen(true)
-  }
 
-  const confirmDelete = async () => {
-    console.log(userToDelete)
-    return
-    if (!userToDelete) return
-
+  const handleDelete = async (userId: number | string) => {  
     try {
       const response = await fetch(`/api/users/${userId}`, {
         method: 'DELETE',
@@ -400,8 +389,6 @@ function UsersPageContent() {
         description: "No se pudo eliminar el usuario",
         variant: "destructive",
       })
-    } finally {
-      setUserToDelete(null)
     }
   }
 
@@ -766,16 +753,6 @@ function UsersPageContent() {
         enableSorting={true}
         emptyMessage="No se encontraron usuarios."
       />
-
-      <AlertConfirm
-        open={isConfirmOpen}
-        onConfirm={confirmDelete}
-        onCancel={() => { setIsConfirmOpen(false); setUserToDelete(null) }}
-        message={`¿Estás seguro de que deseas eliminar el usuario ${users.find(user => user.id == userToDelete)?.firstName} ${users.find(user => user.id == userToDelete)?.lastName}?`}
-        confirmText="Eliminar"
-        cancelText="Cancelar"
-      />
-
     </div>
   )
 }

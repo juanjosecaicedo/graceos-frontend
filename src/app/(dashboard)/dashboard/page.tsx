@@ -31,7 +31,7 @@ import { EventsChart } from "@/components/charts/events-chart"
 import { WeeklyActivitiesChart } from "@/components/charts/weekly-activities-chart"
 
 export default function DashboardPage() {
-  const { user, role, permissions } = useAuth()
+  const { user, permissions } = useAuth()
 
   if (!user) {
     return <div>Cargando...</div>
@@ -198,20 +198,17 @@ export default function DashboardPage() {
                 <Badge
                   variant="secondary"
                   className="text-xs"
-                  style={{ backgroundColor: role?.color + "20", color: role?.color }}
+                  style={{ backgroundColor: user.role?.color + "20", color: user.role?.color }}
                 >
-                  {role?.name}
+                  {user.role?.name}
                 </Badge>
               </div>
               <p className="text-sm text-muted-foreground">{user.email}</p>
             </div>
             <div className="text-right">
-              <Badge variant={user.status === "active" ? "default" : "secondary"} className="mb-1">
-                {user.status === "active" ? "Activo" : user.status === "pending" ? "Pendiente" : "Inactivo"}
+              <Badge variant={user.status === "activo" ? "default" : "secondary"} className="mb-1">
+                {user.status === "activo" ? "Activo" : user.status === "pendiente" ? "Pendiente" : "Inactivo"}
               </Badge>
-              <p className="text-xs text-muted-foreground">
-                {permissions.includes("*") ? "Todos los permisos" : `${permissions.length} permisos`}
-              </p>
             </div>
           </div>
         </CardHeader>

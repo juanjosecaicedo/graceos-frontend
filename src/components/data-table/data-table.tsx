@@ -25,6 +25,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { cn } from '@/lib/utils'
 import { DataTableToolbar } from './data-table-toolbar'
 import { DataTablePagination } from './data-table-pagination'
+import { DataTableDeleteDialog } from './data-table-delete-dialog'
 import type { DataTableProps } from './types'
 
 export function DataTable<TData, TValue>({
@@ -41,7 +42,12 @@ export function DataTable<TData, TValue>({
   toolbar,
   enableSelection = false,
   enableSorting = true,
-  emptyMessage = 'No se encontraron resultados.'
+  emptyMessage = 'No se encontraron resultados.',
+  showConfirmOnDelete = false,
+  deleteConfirmTitle = '¿Estás seguro?',
+  deleteConfirmDescription = 'Esta acción no se puede deshacer. Esto eliminará permanentemente el registro.',
+  deleteConfirmButtonText = 'Eliminar',
+  deleteCancelButtonText = 'Cancelar'
 }: DataTableProps<TData, TValue>) {
   const [searchValue, setSearchValue] = useState('')
   const [sorting, setSorting] = useState<SortingState>([])
@@ -50,6 +56,30 @@ export function DataTable<TData, TValue>({
     pageIndex: 0,
     pageSize: 10
   })
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | number | null>(null)
+
+  const handleDeleteClick = (id: string | number) => {
+    if (showConfirmOnDelete) {
+      setPendingDeleteId(id)
+      setDeleteDialogOpen(true)
+    } else {
+      onDelete?.(id)
+    }
+  }
+
+  const handleConfirmDelete = () => {
+    if (pendingDeleteId && onDelete) {
+      onDelete(pendingDeleteId)
+    }
+    setDeleteDialogOpen(false)
+    setPendingDeleteId(null)
+  }
+
+  const handleCancelDelete = () => {
+    setDeleteDialogOpen(false)
+    setPendingDeleteId(null)
+  }
 
   // Add selection column if enabled
   const tableColumns: ColumnDef<TData, TValue>[] = enableSelection
@@ -102,7 +132,7 @@ export function DataTable<TData, TValue>({
                   size="sm"
                   onClick={() => {
                     const id = (row.original as any).id
-                    if (id) onDelete(id)
+                    if (id) handleDeleteClick(id)
                   }}
                   aria-label="Eliminar"
                 >
@@ -235,6 +265,16 @@ export function DataTable<TData, TValue>({
       <DataTablePagination
         table={table}
         pagination={pagination}
+      />
+
+      <DataTableDeleteDialog
+        open={deleteDialogOpen}
+        onOpenChange={handleCancelDelete}
+        onConfirm={handleConfirmDelete}
+        title={deleteConfirmTitle}
+        description={deleteConfirmDescription}
+        confirmButtonText={deleteConfirmButtonText}
+        cancelButtonText={deleteCancelButtonText}
       />
     </div>
   )
