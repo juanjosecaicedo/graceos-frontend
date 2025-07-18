@@ -2,6 +2,7 @@ import {mysqlTable, varchar, boolean, int, uniqueIndex} from "drizzle-orm/mysql-
 import {id, color, createdAt, updatedAt} from "@/drizzle/schemaHelpers";
 import {members} from "@/drizzle/schema/members";
 import {relations} from "drizzle-orm";
+import {users} from "@/drizzle/schema/users";
 
 export const teams = mysqlTable("teams", {
   id,
@@ -23,14 +24,21 @@ export const memberTeams = mysqlTable("member_teams", {
   uniqueMemberTeam: uniqueIndex("unique_member_team").on(table.memberId, table.teamId),
 }))
 
-export const teamRelations = relations(teams, ({many}) => ({
-  members: many(memberTeams)
+export const teamsRelations = relations(teams, ({many}) => ({
+  members: many(memberTeams, {relationName: "members"})
 }))
 
 export const memberTeamsRelations = relations(memberTeams, ({one}) => ({
-  team: one(teams),
-  member: one(members)
-}))
+  team: one(teams, {
+    relationName: "members",
+    fields: [memberTeams.teamId],
+    references: [teams.id]
+  }),
+  member: one(members, {
+    fields: [memberTeams.memberId],
+    references: [members.id],
+  }),
+}));
 
 
 export type Teams = typeof teams.$inferSelect

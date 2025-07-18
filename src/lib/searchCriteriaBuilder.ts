@@ -171,7 +171,7 @@ export async function getTotalCount(
  */
 export interface PaginatedResponse<T> {
   data: T[];
-  total: number;
   page: number;
   perPage: number;
+  total: number;
 }
