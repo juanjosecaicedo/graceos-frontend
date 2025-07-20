@@ -1,6 +1,7 @@
-import { NewMember, members } from "@/drizzle/schema";
-import { BaseRepository } from "@/lib/baseRepository";
-import { SortOptions } from "@/lib/searchCriteriaBuilder";
+import {NewMember, members} from "@/drizzle/schema";
+import {BaseRepository} from "@/lib/baseRepository";
+import {SortOptions} from "@/lib/searchCriteriaBuilder";
+import {db} from "@/drizzle/db";
 
 class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, any> {
   constructor() {
@@ -18,14 +19,14 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
    * Get all members with specific filter configuration and dynamic sorting
    */
   async getAll(
-    page = 1, 
-    perPage = 10, 
+    page = 1,
+    perPage = 10,
     filters: { search?: string, type?: string } = {},
     sortOptions?: SortOptions
   ) {
     const filterConfig = {
-      search: { field: members.firstName, type: 'search' as const },
-      type: { field: members.firstName, type: 'exact' as const }
+      search: {field: members.firstName, type: 'search' as const},
+      type: {field: members.firstName, type: 'exact' as const}
     };
 
     const sortConfig = {
@@ -34,9 +35,27 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
       updatedAt: members.updatedAt
     };
 
-    const defaultSort = { field: members.createdAt, direction: 'desc' as const };
+    const defaultSort = {field: members.createdAt, direction: 'desc' as const};
 
-    return super.getAll(page, perPage, filters, filterConfig, sortOptions, sortConfig, defaultSort);
+    const result = await super.getAll(page, perPage, filters, filterConfig, sortOptions, sortConfig, defaultSort);
+    result.data = await Promise.all(result.data.map(async member => {
+      return {
+        ...member,
+        teams: await this.getTemasByMemberId(member.id) || []
+      }
+    }))
+
+    return result;
+  }
+
+  async getTemasByMemberId(memberId: number) {
+    const memberTeamsList = await db.query.memberTeams.findMany({
+      where: (memberTeams, {eq}) => eq(memberTeams.memberId, memberId),
+      with: {
+        team: true
+      }
+    });
+    return memberTeamsList.map(mt => mt.team);
   }
 }
 

@@ -7,6 +7,8 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
     super(MemberRepository);
   }
 
+
+
   /**
    * Get member by name
    */

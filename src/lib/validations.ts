@@ -80,6 +80,7 @@ export const memberSchema = z.object({
   birthDate: z.string().optional(),
   gender: z.enum(["masculino", "femenino", "otro"]).optional(),
   maritalStatus: z.enum(["soltero", "casado", "divorciado", "viudo"]).optional(),
+  color: COLOR,
 
   // Información ministerial
   membershipDate: z.string().optional(),
