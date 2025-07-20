@@ -119,11 +119,9 @@ export default function MembersPage() {
         return (
           <div className="flex items-center space-x-3">
             <Avatar>
-              <AvatarImage
-                src={member.avatar || "/placeholder.svg"}
-                alt={`${member.firstName} ${member.lastName}`}
-              />
-              <AvatarFallback>
+              <AvatarFallback style={{
+                backgroundColor: member.color || "#ccc",
+              }}>
                 {member.firstName[0]}
                 {member.lastName[0]}
               </AvatarFallback>
@@ -405,7 +403,6 @@ export default function MembersPage() {
   }
 
   const handleEdit = (member: any) => {
-    console.log("after", member)
     setSelectedMember(member)
     memberForm.reset({
       firstName: member.firstName,

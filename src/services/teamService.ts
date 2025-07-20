@@ -1,6 +1,8 @@
-import { NewTeam, teams } from "@/drizzle/schema";
-import { TeamRepository } from "@/repositories/teamRepository";
-import { BaseService } from "@/lib/baseService";
+import {members, memberTeams, NewMemberTeam, NewTeam, teams} from "@/drizzle/schema";
+import {TeamRepository} from "@/repositories/teamRepository";
+import {BaseService} from "@/lib/baseService";
+import {db} from "@/drizzle/db";
+import {eq, sql} from "drizzle-orm";
 
 class TeamServiceClass extends BaseService<typeof TeamRepository, NewTeam, any> {
   constructor() {
@@ -19,8 +21,8 @@ class TeamServiceClass extends BaseService<typeof TeamRepository, NewTeam, any> 
    */
   protected getFilterConfig() {
     return {
-      search: { field: teams.name, type: 'search' as const },
-      type: { field: teams.name, type: 'exact' as const }
+      search: {field: teams.name, type: 'search' as const},
+      type: {field: teams.name, type: 'exact' as const}
     };
   }
 
@@ -39,7 +41,7 @@ class TeamServiceClass extends BaseService<typeof TeamRepository, NewTeam, any> 
    * Define default sort configuration
    */
   protected getDefaultSort() {
-    return { field: teams.createdAt, direction: 'desc' as const };
+    return {field: teams.createdAt, direction: 'desc' as const};
   }
 
   /**
@@ -57,6 +59,73 @@ class TeamServiceClass extends BaseService<typeof TeamRepository, NewTeam, any> 
     // Add any pre-processing logic here
     return data;
   }
+
+  async getMembers(teamId: number) {
+    try {
+      return await db.select({
+        id: members.id,
+        email: members.email,
+        firstName: members.firstName,
+        lastName: members.lastName,
+      }).from(members).where(
+        sql`${members.id}
+        NOT IN (SELECT
+        ${memberTeams.memberId}
+        FROM
+        ${memberTeams}
+        WHERE
+        ${memberTeams.teamId}
+        =
+        ${teamId}
+        )`
+      );
+    } catch (e) {
+      throw new Error("Failed to fetch team members");
+    }
+  }
+
+  async addMember(memberTeam: NewMemberTeam) {
+    return await db.insert(memberTeams).values(memberTeam)
+  }
+
+  async updateMember(id: number, teamLead: boolean) {
+    try {
+      return await db.update(memberTeams).set({
+        teamLead: teamLead
+      }).where(eq(memberTeams.id, id))
+    } catch (e) {
+      throw new Error("Failed to update team member");
+    }
+  }
+
+  async removeMembers(id: number) {
+    try {
+      return await db.delete(memberTeams).where(eq(memberTeams.id, id));
+    } catch (e) {
+      throw new Error("Failed to remove team members");
+    }
+  }
+
+
+  async getMemberTeams(teamId: number) {
+    try {
+      return await db.select({
+        id: memberTeams.memberId,
+        memberTeamId: memberTeams.id,
+        teamId: memberTeams.teamId,
+        teamLead: memberTeams.teamLead,
+        firstName: members.firstName,
+        lastName: members.lastName,
+        email: members.email,
+        color: members.color,
+      }).from(memberTeams)
+        .innerJoin(members, eq(memberTeams.memberId, members.id))
+        .where(eq(memberTeams.teamId, teamId));
+    } catch (e) {
+      throw new Error("Failed to fetch team members");
+    }
+  }
+
 }
 
 export const TeamService = new TeamServiceClass();

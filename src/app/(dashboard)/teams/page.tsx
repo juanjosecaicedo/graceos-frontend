@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dialog"
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table"
 import {Textarea} from "@/components/ui/textarea"
-import {Plus, Search, Users, Music, Mic, Heart, Baby, Edit, Trash2, Download} from "lucide-react"
+import {Plus, Search, Users, Music, Mic, Heart, Baby, Edit, Trash2, Download, UserPen} from "lucide-react"
 import {useToast} from "@/hooks/use-toast"
 
 // Importar validación con Zod
@@ -34,18 +34,28 @@ import {PermissionGuard, usePermissions} from "@/components/auth/permission-guar
 import {ColumnDef} from "@tanstack/react-table";
 import {DataTable, DataTableFilter} from "@/components/data-table";
 import {PaginatedResponse} from "@/lib/searchCriteriaBuilder";
+import FormMemberTeams from "@/app/(dashboard)/teams/form-member-teams";
+import {Tooltip, TooltipContent, TooltipTrigger} from "@/components/ui/tooltip";
 
 
 interface Teams {
   id: number
   name: string
   color: string
-  members: Members[]
+  members: MembersTeam[]
   apkDownloadUrl: string
 }
 
-interface Members {
+interface MembersTeam {
+  id: number,
+  member: Members
+}
 
+interface Members {
+  id: number
+  firstName: string
+  lastName: string
+  color: string
 }
 
 function TeamsPageContent() {
@@ -98,10 +108,25 @@ function TeamsPageContent() {
       cell: ({row}) => {
         return (
           <div className="flex">
-            <div></div>
+            {row.original.members.map((member: MembersTeam, index) => (
+              <Tooltip key={index}>
+                <TooltipTrigger asChild>
+                  <Avatar className='ring-background ring-2 transition-all duration-300 ease-in-out'>
+                    <AvatarFallback className='text-xs' style={{backgroundColor: member.member.color}}>
+                      {member.member.firstName[0]}
+                      {member.member.lastName[0]}
+                    </AvatarFallback>
+                  </Avatar>
+                </TooltipTrigger>
+                <TooltipContent>{member.member.firstName} {member.member.lastName}</TooltipContent>
+              </Tooltip>
+            ))}
             <div>
-              <Button className="rounded-full h-10 w-10" title="Agregar miembro" variant="outline">
-                <Plus/>
+              <Button className="rounded-full h-10 w-10" title="Agregar miembro" variant="outline" onClick={() => {
+                setSelectedTeamId(row.original.id)
+                setIsDialogOpenMember(true)
+              }}>
+                {row.original.members.length > 0 ? <UserPen/> : <Plus/>}
               </Button>
             </div>
           </div>
@@ -387,6 +412,14 @@ function TeamsPageContent() {
         enableSelection={false}
         enableSorting={true}
       />
+
+      <FormMemberTeams
+        isDialogOpenMember={isDialogOpenMember}
+        setIsDialogOpenMember={setIsDialogOpenMember}
+        selectedTeamId={selectedTeamId}
+        setSelectedTeamId={setSelectedTeamId}
+      />
+
     </div>
   )
 }

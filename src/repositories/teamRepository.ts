@@ -52,7 +52,15 @@ class TeamRepositoryClass extends BaseRepository<typeof teams, NewTeam, any> {
       with: {
         members: {
           with: {
-            member: true
+            member: {
+              columns: {
+                id: true,
+                firstName: true,
+                email: true,
+                lastName: true,
+                color: true
+              }
+            },
           }
         },
       }

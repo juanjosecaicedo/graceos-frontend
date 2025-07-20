@@ -468,3 +468,13 @@ export const roleQuerySchema = z.object({
 
 export type RoleInput = z.infer<typeof roleSchema>
 export type RoleQuery = z.infer<typeof roleQuerySchema>
+
+const formMemberTeamSchema = z.object({
+  id: z.number(),
+  memberTeamId: z.number().nullable().optional(),
+  teamLead: z.boolean().default(false),
+})
+
+export const formMembersTeamSchema = z.object({
+  members: z.array(formMemberTeamSchema)
+})
