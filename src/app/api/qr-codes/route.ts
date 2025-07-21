@@ -161,7 +161,7 @@ export async function POST(request: NextRequest) {
 
     // Crear nuevo QR code
     const newQRCode = {
-      id: Date.now(), // En producción, esto sería generado por la base de datos
+      id:222112, // En producción, esto sería generado por la base de datos
       name: body.name,
       description: body.description || "",
       content: body.content,

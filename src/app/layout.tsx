@@ -1,3 +1,5 @@
+
+
 import type React from "react"
 import type { Metadata } from "next"
 import { Inter } from "next/font/google"
@@ -11,7 +13,7 @@ const inter = Inter({ subsets: ["latin"] })
 export const metadata: Metadata = {
   title: "Sistema de Administración de Iglesia",
   description: "Sistema completo para la gestión de iglesias",
-    generator: 'v0.dev'
+    generator: 'goline.com.co'
 }
 
 export default function RootLayout({

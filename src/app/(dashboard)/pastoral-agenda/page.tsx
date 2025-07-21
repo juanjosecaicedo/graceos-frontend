@@ -147,7 +147,7 @@ export default function PastoralAgendaPage() {
       await new Promise((resolve) => setTimeout(resolve, 1000))
 
       const newAppointment: Appointment = {
-        id: Date.now().toString(),
+        id: 222111,
         title: data.title,
         type: data.type,
         member: data.member,

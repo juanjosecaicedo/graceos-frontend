@@ -379,7 +379,7 @@ export default function MembersPage() {
           description: "El nuevo miembro ha sido registrado exitosamente.",
         })
       }
-
+      // Reset form and close dialog
       setIsDialogOpen(false)
       setSelectedMember(null)
       memberForm.reset()
