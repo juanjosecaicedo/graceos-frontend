@@ -57,7 +57,7 @@ export default function LoginPage() {
 
       if (testResponse.ok) {
         console.log("✅ Cookie verification successful")
-        router.push("/dashboard")
+         window.location.href = "/dashboard"
       } else {
         console.log("❌ Cookie verification failed")
         const testData = await testResponse.json()
