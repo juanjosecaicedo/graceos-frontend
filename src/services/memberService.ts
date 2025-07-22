@@ -1,12 +1,13 @@
-import { NewMember, members } from "@/drizzle/schema";
-import { MemberRepository } from "@/repositories/memberRepository";
-import { BaseService } from "@/lib/baseService";
+import {NewMember, members} from "@/drizzle/schema";
+import {MemberRepository} from "@/repositories/memberRepository";
+import {BaseService} from "@/lib/baseService";
+import {db} from "@/drizzle/db";
+import {eq} from "drizzle-orm";
 
 class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember, any> {
   constructor() {
     super(MemberRepository);
   }
-
 
 
   /**
@@ -21,8 +22,8 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
    */
   protected getFilterConfig() {
     return {
-      search: { field: members.firstName, type: 'search' as const },
-      status: { field: members.status, type: 'exact' as const }
+      search: {field: members.firstName, type: 'search' as const},
+      status: {field: members.status, type: 'exact' as const}
     };
   }
 
@@ -42,7 +43,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
    * Define default sort configuration
    */
   protected getDefaultSort() {
-    return { field: members.createdAt, direction: 'desc' as const };
+    return {field: members.createdAt, direction: 'desc' as const};
   }
 
   /**
@@ -60,6 +61,20 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
     // Add any pre-processing logic here
     return data;
   }
+
+  async getMembersForField() {
+    const data = await db.select({
+      id: members.id,
+      firstName: members.firstName,
+      lastName: members.lastName,
+      email: members.email,
+      color: members.color,
+    }).from(members).where(
+      eq(members.status, 'activo')
+    )
+    return {data}
+  }
+
 }
 
 export const MemberService = new MemberServiceClass();

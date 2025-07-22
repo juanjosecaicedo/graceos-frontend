@@ -164,6 +164,34 @@ export const PERMISSIONS = {
     EDIT: 'edit_spiritual_tracking',
     DELETE: 'delete_spiritual_tracking',
   },
+
+  INCOMES:{
+    CREATE: 'create_incomes',
+    VIEW: 'view_incomes',
+    EDIT: 'edit_incomes',
+    DELETE: 'delete_incomes',
+  },
+
+  INCOME_CATEGORIES:{
+    CREATE: 'create_income_categories',
+    VIEW: 'view_income_categories',
+    EDIT: 'edit_income_categories',
+    DELETE: 'delete_income_categories',
+  },
+
+  EXPENSES: {
+    CREATE: 'create_expenses',
+    VIEW: 'view_expenses',
+    EDIT: 'edit_expenses',
+    DELETE: 'delete_expenses',
+  },
+
+  EXPENSE_CATEGORIES: {
+    CREATE: 'create_expense_categories',
+    VIEW: 'view_expense_categories',
+    EDIT: 'edit_expense_categories',
+    DELETE: 'delete_expense_categories',
+  },
   
   // Roles entity
   ROLES: {

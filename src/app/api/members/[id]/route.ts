@@ -131,7 +131,8 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
     const body = await request.json()
 
     // Validate the request body
-    const validationResult = updateMemberSchema.safeParse(body)
+    const partial = updateMemberSchema.partial()
+    const validationResult = partial.safeParse(body)
     if (!validationResult.success) {
       return NextResponse.json({
         error: "Datos de entrada inválidos",

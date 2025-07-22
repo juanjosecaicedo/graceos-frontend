@@ -51,6 +51,7 @@ export async function GET(request: NextRequest) {
     if (search) filters.search = search
     if (status) filters.status = status
 
+
     const result = await MemberService.index(page, perPage, filters)
 
     return NextResponse.json(result, {

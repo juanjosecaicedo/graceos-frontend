@@ -17,6 +17,8 @@ export const COLORS = [
   {value: "#6B7280", label: "Gris"},
 ]
 
+export const DEFAULT_COLOR = "#3B82F6" // Azul
+
 export const STATUS = [
   {value: "activo", label: "Activo"},
   {value: "inactivo", label: "Inactivo"},
@@ -35,4 +37,20 @@ export function getInitials(name: string) {
     .split(/\s+/)
     .map(word => word.at(0)?.toLowerCase() ?? '')
     .join('')
+}
+
+export function formatPrice(
+  value: number | string,
+  locale: string = "es-CO",
+  currency: string = "COP"
+): string {
+  const number = typeof value === "string" ? parseFloat(value) : value
+
+  if (isNaN(number)) return value as string
+
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency,
+    minimumFractionDigits: 0,
+  }).format(number)
 }

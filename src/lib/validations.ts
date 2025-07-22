@@ -479,3 +479,93 @@ const formMemberTeamSchema = z.object({
 export const formMembersTeamSchema = z.object({
   members: z.array(formMemberTeamSchema)
 })
+
+export const incomeCategorySchema = z.object({
+  name: z.string().min(2, "El nombre de la categoría debe tener al menos 2 caracteres"),
+  description: z.string().optional(),
+  color: COLOR,
+  visible: z.boolean().default(true),
+})
+
+export const financeCategoriesQuerySchema = baseQuerySchema.extend({
+  orderBy: z.enum(["name", "createdAt"]).optional(),
+  visible: z.string().optional(),
+  search: z.string().optional(),
+})
+
+export const incomeSchema = z.object({
+  name: z.string().min(2, "El nombre es requerido"),
+  categoryId: z.number().min(1, "Debe seleccionar una categoría"),
+  amount: z
+    .string()
+    .min(1, "El monto es requerido")
+    .refine((val) => {
+      const num = Number.parseFloat(val)
+      return !isNaN(num) && num > 0
+    }, "Debe ser un número mayor a 0"),
+  date: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
+  donor: z.string().optional(),
+  memberId: z.number().optional(),
+}).refine(
+  (data) => data.donor || data.memberId !== undefined,
+  {
+    message: "Debe ingresar un miembro o un donante",
+    path: ["donor"], // puedes poner "memberId" si prefieres
+  }
+)
+
+export const incomeQuerySchema = baseQuerySchema.extend({
+  orderBy: z.enum(["name", "amount", "date", "donor"]).optional(),
+  categoryId: z.number().optional(),
+  memberId: z.number().optional(),
+  search: z.string().optional(),
+})
+
+export const expenseSchema = z.object({
+  category: z.enum(["servicios", "construccion", "equipos", "oficina"]),
+  amount: z
+    .string()
+    .min(1, "El monto es requerido")
+    .refine((val) => {
+      const num = Number.parseFloat(val)
+      return !isNaN(num) && num > 0
+    }, "Debe ser un número mayor a 0"),
+  description: z.string().min(3, "La descripción debe tener al menos 3 caracteres"),
+  date: z.string().min(1, "La fecha es requerida"),
+})
+
+// Nuevo esquema para campañas de donación
+export const campaignSchema = z.object({
+  name: z.string().min(3, "El nombre debe tener al menos 3 caracteres"),
+  description: z.string().min(10, "La descripción debe tener al menos 10 caracteres"),
+  goal: z
+    .string()
+    .min(1, "La meta es requerida")
+    .refine((val) => {
+      const num = Number.parseFloat(val)
+      return !isNaN(num) && num > 0
+    }, "Debe ser un número mayor a 0"),
+  startDate: z.string().min(1, "La fecha de inicio es requerida"),
+  endDate: z.string().min(1, "La fecha de fin es requerida"),
+  category: z.enum(["construccion", "mision", "navidad", "especial", "emergencia"]),
+})
+
+// Nuevo esquema para transferencias
+export const transferSchema = z.object({
+  fromFund: z.string().min(1, "Selecciona el fondo origen"),
+  toFund: z.string().min(1, "Selecciona el fondo destino"),
+  amount: z
+    .string()
+    .min(1, "El monto es requerido")
+    .refine((val) => {
+      const num = Number.parseFloat(val)
+      return !isNaN(num) && num > 0
+    }, "Debe ser un número mayor a 0"),
+  reason: z.string().min(5, "El motivo debe tener al menos 5 caracteres"),
+})
+
+export type IncomeCategoryFormData = z.infer<typeof incomeCategorySchema>
+export type IncomeFormData = z.infer<typeof incomeSchema>
+export type ExpenseFormData = z.infer<typeof expenseSchema>
+export type CampaignFormData = z.infer<typeof campaignSchema>
+export type TransferFormData = z.infer<typeof transferSchema>

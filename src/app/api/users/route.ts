@@ -54,6 +54,7 @@ export async function GET(request: NextRequest) {
 
   const {page, perPage, search, status} = result.data
 
+
   const users = await service.index(page, perPage, {search, status})
   return NextResponse.json(users, {status: HTTP_STATUS.OK});
 }

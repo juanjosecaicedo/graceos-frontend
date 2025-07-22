@@ -87,7 +87,6 @@ function UsersPageContent() {
 
   const canEdit = permissions.hasPermission("edit_users")
   const canDelete = permissions.hasPermission("delete_users")
-  const canCreate = permissions.hasPermission('create_users')
 
   // Column definitions for the DataTable
   const columns: ColumnDef<User>[] = [
