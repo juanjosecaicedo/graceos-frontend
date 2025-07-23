@@ -1,4 +1,4 @@
-import {useEffect, useState} from "react";
+import {Dispatch, SetStateAction, useEffect, useState} from "react";
 import type {ColumnDef} from "@tanstack/react-table";
 import {DataTable} from "@/components/data-table";
 import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard";
@@ -58,7 +58,11 @@ interface Member {
   color: string
 }
 
-export default function Incomes() {
+interface Props {
+  setReload: Dispatch<SetStateAction<number>>
+}
+
+export default function Incomes({setReload}: Props) {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState("")
   const [incomes, setIncomes] = useState<Income[]>([])
@@ -189,8 +193,13 @@ export default function Incomes() {
       setTotalIncomes(data.total || 0)
       setCurrentPage(data.page || 1)
       setPageSize(data.perPage || 10)
+      setReload(Math.random())
     } catch (e) {
-
+      toast({
+        title: 'Error',
+        description: e instanceof Error ? e.message : 'Error desconocido al obtener los ingresos',
+        variant: 'destructive',
+      })
     } finally {
       setLoading(false)
     }
@@ -282,6 +291,7 @@ export default function Incomes() {
 
         await fetchIncomes()
         form.reset()
+
       } else {
         const response = await fetch(`/api/finances/incomes/${selectedIncome.id}`, {
           method: 'PUT',
@@ -313,8 +323,6 @@ export default function Incomes() {
   }
 
   const handleEdit = (income: Income) => {
-
-    console.log(income)
     setSelectedIncome(income)
     form.reset({
       name: income.name,
@@ -328,6 +336,32 @@ export default function Incomes() {
   }
 
   const handleDelete = async (id: string | number) => {
+    try {
+      setLoading(true)
+      const response = await fetch(`/api/finances/incomes/${id}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      })
+      if (!response.ok) {
+        throw new Error('Error al eliminar el ingreso')
+      }
+
+      toast({
+        title: 'Ingreso eliminado',
+        description: 'El ingreso se ha eliminado correctamente.',
+        variant: 'default',
+      })
+
+      await fetchIncomes()
+
+    } catch (e) {
+
+    } finally {
+      setLoading(false)
+      setSelectedIncome(null)
+    }
   }
 
 

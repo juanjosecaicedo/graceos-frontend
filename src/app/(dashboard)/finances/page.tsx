@@ -143,33 +143,11 @@ interface StatisticsResponse {
 }
 
 export default function FinancesPage() {
-  const [isIncomeDialogOpen, setIsIncomeDialogOpen] = useState(false)
-  const [isExpenseDialogOpen, setIsExpenseDialogOpen] = useState(false)
   const [isCampaignDialogOpen, setIsCampaignDialogOpen] = useState(false)
   const [isTransferDialogOpen, setIsTransferDialogOpen] = useState(false)
   const [statisticsResponse, setStatisticsResponse] = useState<StatisticsResponse | null>(null)
+  const [reloadStatistics, setReloadStatistics] = useState<number>(0)
   const {toast} = useToast()
-
-  // Configurar formularios con Zod
-  const incomeForm = useForm<IncomeFormData>({
-    resolver: zodResolver(incomeSchema),
-    defaultValues: {
-      type: "diezmo",
-      amount: "",
-      donor: "",
-      date: "",
-    },
-  })
-
-  const expenseForm = useForm<ExpenseFormData>({
-    resolver: zodResolver(expenseSchema),
-    defaultValues: {
-      category: "servicios",
-      amount: "",
-      description: "",
-      date: "",
-    },
-  })
 
   const campaignForm = useForm<CampaignFormData>({
     resolver: zodResolver(campaignSchema),
@@ -234,7 +212,7 @@ export default function FinancesPage() {
 
   useEffect(() => {
     fetchStatistics()
-  }, [])
+  }, [reloadStatistics])
 
   return (
     <div className="space-y-6">
@@ -262,9 +240,9 @@ export default function FinancesPage() {
             {statisticsResponse?.incomes && (
               <>
                 <div
-                  className={cn("text-2xl font-bold", statisticsResponse.incomes.vsPreviousMonth > 0 ? "text-green-600" : "text-red-600")}>{formatPrice(statisticsResponse?.incomes.currentMonth)}</div>
+                  className={cn("text-2xl font-bold", statisticsResponse.incomes.vsPreviousMonth < 0 ? "text-green-600" : "text-red-600")}>{formatPrice(statisticsResponse?.incomes.currentMonth)}</div>
                 <p className="text-xs text-muted-foreground">
-                  {statisticsResponse?.incomes.vsPreviousMonth > 0 ? (
+                  {statisticsResponse?.incomes.vsPreviousMonth < 0 ? (
                     <TrendingUp className="inline h-3 w-3 mr-1"/>
                   ) : (
                     <TrendingDown className="inline h-3 w-3 mr-1"/>
@@ -320,7 +298,7 @@ export default function FinancesPage() {
         </TabsList>
 
         <TabsContent value="incomes" className="space-y-4">
-          <Incomes/>
+          <Incomes setReload={setReloadStatistics}/>
         </TabsContent>
 
         <TabsContent value="expenses" className="space-y-4">

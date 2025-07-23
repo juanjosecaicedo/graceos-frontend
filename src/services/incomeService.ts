@@ -89,7 +89,7 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
       totalYear: totalYear.totalAmount,
       currentMonth: totalMonth.totalAmount,
       lastMonth: totalLastMonth.totalAmount,
-      vsPreviousMonth: totalLastMonth.totalAmount > 0 ? (totalMonth.totalCount - totalLastMonth.totalAmount) / totalLastMonth.totalAmount : null,
+      vsPreviousMonth: totalLastMonth.totalAmount > 0 ? (totalMonth.totalCount - totalLastMonth.totalAmount) / totalLastMonth.totalAmount : 0,
     };
   }
 
