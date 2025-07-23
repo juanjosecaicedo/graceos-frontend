@@ -24,7 +24,6 @@ import {cn, formatPrice} from "@/lib/utils";
 import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList} from "@/components/ui/command";
 import {Calendar} from "@/components/ui/calendar";
 import {format} from "date-fns";
-import {undefined} from "zod";
 import {Avatar, AvatarFallback} from "@/components/ui/avatar";
 
 interface Income {
@@ -152,7 +151,7 @@ export default function Incomes() {
         const {amount} = row.original
         return (
           <span className="font-medium text-green-600">
-            {formatPrice(amount)}
+            +{formatPrice(amount)}
           </span>
         )
       }

@@ -1,6 +1,14 @@
-import { db } from "@/drizzle/db";
-import { rolesPermissions, users, roles } from "@/drizzle/schema";
-import { eq, and } from "drizzle-orm";
+import {db} from "@/drizzle/db";
+import {rolesPermissions, users, roles} from "@/drizzle/schema";
+import {eq, and} from "drizzle-orm";
+
+
+type CrudPermissions = {
+  CREATE?: string;
+  VIEW?: string;
+  EDIT?: string;
+  DELETE?: string;
+};
 
 /**
  * Permission constants for all entities in the system
@@ -20,7 +28,7 @@ export const PERMISSIONS = {
     EDIT: 'edit_users',
     DELETE: 'delete_users',
   },
-  
+
   // Events entity
   EVENTS: {
     CREATE: 'create_events',
@@ -28,7 +36,7 @@ export const PERMISSIONS = {
     EDIT: 'edit_events',
     DELETE: 'delete_events',
   },
-  
+
   // Members entity
   MEMBERS: {
     CREATE: 'create_members',
@@ -36,7 +44,7 @@ export const PERMISSIONS = {
     EDIT: 'edit_members',
     DELETE: 'delete_members',
   },
-  
+
   // Churches entity
   CHURCHES: {
     CREATE: 'create_churches',
@@ -52,7 +60,7 @@ export const PERMISSIONS = {
     EDIT: 'edit_church_responsibles',
     DELETE: 'delete_church_responsibles',
   },
-  
+
   // Finances entity
   FINANCES: {
     CREATE: 'create_finances',
@@ -60,7 +68,7 @@ export const PERMISSIONS = {
     EDIT: 'edit_finances',
     DELETE: 'delete_finances',
   },
-  
+
   // Attendance entity
   ATTENDANCE: {
     CREATE: 'create_attendance',
@@ -84,7 +92,7 @@ export const PERMISSIONS = {
     EDIT: 'edit_volunteers',
     DELETE: 'delete_volunteers',
   },
-  
+
   // Teams entity
   TEAMS: {
     CREATE: 'create_teams',
@@ -92,7 +100,7 @@ export const PERMISSIONS = {
     EDIT: 'edit_teams',
     DELETE: 'delete_teams',
   },
-  
+
   // QR Codes entity
   QR_CODES: {
     CREATE: 'create_qr_codes',
@@ -100,7 +108,7 @@ export const PERMISSIONS = {
     EDIT: 'edit_qr_codes',
     DELETE: 'delete_qr_codes',
   },
-  
+
   // Notifications entity
   NOTIFICATIONS: {
     CREATE: 'create_notifications',
@@ -108,7 +116,7 @@ export const PERMISSIONS = {
     EDIT: 'edit_notifications',
     DELETE: 'delete_notifications',
   },
-  
+
   // Personas entity
   PERSONAS: {
     CREATE: 'create_personas',
@@ -165,14 +173,14 @@ export const PERMISSIONS = {
     DELETE: 'delete_spiritual_tracking',
   },
 
-  INCOMES:{
+  INCOMES: {
     CREATE: 'create_incomes',
     VIEW: 'view_incomes',
     EDIT: 'edit_incomes',
     DELETE: 'delete_incomes',
   },
 
-  INCOME_CATEGORIES:{
+  INCOME_CATEGORIES: {
     CREATE: 'create_income_categories',
     VIEW: 'view_income_categories',
     EDIT: 'edit_income_categories',
@@ -192,7 +200,7 @@ export const PERMISSIONS = {
     EDIT: 'edit_expense_categories',
     DELETE: 'delete_expense_categories',
   },
-  
+
   // Roles entity
   ROLES: {
     CREATE: 'create_roles',
@@ -200,7 +208,7 @@ export const PERMISSIONS = {
     EDIT: 'edit_roles',
     DELETE: 'delete_roles',
   },
-  
+
   // Role Permissions entity
   ROLE_PERMISSIONS: {
     CREATE: 'create_role_permissions',
@@ -215,13 +223,13 @@ export const PERMISSIONS = {
  */
 export const getAllPermissions = (): string[] => {
   const allPermissions: string[] = [];
-  
+
   Object.values(PERMISSIONS).forEach(entityPermissions => {
     Object.values(entityPermissions).forEach(permission => {
       allPermissions.push(permission);
     });
   });
-  
+
   return allPermissions;
 };
 
@@ -229,7 +237,7 @@ export const getAllPermissions = (): string[] => {
  * Permission Manager class for handling role and permission validations
  */
 export class PermissionManager {
-  
+
   /**
    * Check if a user has a specific permission
    * @param userId - The ID of the user
@@ -277,7 +285,7 @@ export class PermissionManager {
       const permissionChecks = await Promise.all(
         permissions.map(permission => this.userHasPermission(userId, permission))
       );
-      
+
       return permissionChecks.every(hasPermission => hasPermission);
     } catch (error) {
       console.error('Error checking multiple user permissions:', error);
@@ -296,7 +304,7 @@ export class PermissionManager {
       const permissionChecks = await Promise.all(
         permissions.map(permission => this.userHasPermission(userId, permission))
       );
-      
+
       return permissionChecks.some(hasPermission => hasPermission);
     } catch (error) {
       console.error('Error checking any user permissions:', error);
@@ -379,7 +387,7 @@ export class PermissionManager {
     if (!entityPermissions) {
       return [];
     }
-    
+
     return Object.values(entityPermissions);
   }
 
@@ -391,15 +399,19 @@ export class PermissionManager {
    */
   static async getUserEntityPermissions(userId: number, entityName: keyof typeof PERMISSIONS) {
     const entityPermissions = PERMISSIONS[entityName];
-    
+
     if (!entityPermissions) {
-      return { create: false, view: false, edit: false, delete: false };
+      return {create: false, view: false, edit: false, delete: false};
     }
 
     const [canCreate, canView, canEdit, canDelete] = await Promise.all([
+      //@ts-ignore
       this.userHasPermission(userId, entityPermissions.CREATE),
+      //@ts-ignore
       this.userHasPermission(userId, entityPermissions.VIEW),
+      //@ts-ignore
       this.userHasPermission(userId, entityPermissions.EDIT),
+      //@ts-ignore
       this.userHasPermission(userId, entityPermissions.DELETE),
     ]);
 

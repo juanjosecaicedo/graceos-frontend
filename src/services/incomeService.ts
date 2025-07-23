@@ -1,6 +1,7 @@
-import { NewIncome, incomes } from "@/drizzle/schema";
-import { IncomeRepository } from "@/repositories/incomeRepository";
-import { BaseService } from "@/lib/baseService";
+import {NewIncome, incomes} from "@/drizzle/schema";
+import {IncomeRepository} from "@/repositories/incomeRepository";
+import {BaseService} from "@/lib/baseService";
+import {endOfMonth, startOfMonth, startOfWeek, startOfYear, subMonths} from "date-fns";
 
 class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome, any> {
   constructor() {
@@ -19,8 +20,8 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
    */
   protected getFilterConfig() {
     return {
-      search: { field: incomes.name, type: 'search' as const },
-      type: { field: incomes.name, type: 'exact' as const }
+      search: {field: incomes.name, type: 'search' as const},
+      type: {field: incomes.name, type: 'exact' as const}
     };
   }
 
@@ -39,7 +40,7 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
    * Define default sort configuration
    */
   protected getDefaultSort() {
-    return { field: incomes.createdAt, direction: 'desc' as const };
+    return {field: incomes.createdAt, direction: 'desc' as const};
   }
 
   /**
@@ -57,6 +58,41 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
     // Add any pre-processing logic here
     return data;
   }
+
+  async getStatistics() {
+    const now = new Date();
+
+    const weekStart = startOfWeek(now, {weekStartsOn: 1}); // lunes
+    const monthStart = startOfMonth(now);
+    const yearStart = startOfYear(now);
+
+    const lastMonthStart = startOfMonth(subMonths(now, 1));
+    const lastMonthEnd = endOfMonth(subMonths(now, 1));
+
+    const [
+      totalWeek,
+      totalMonth,
+      totalYear,
+      totalLastMonth
+    ] = await Promise.all([
+      this.repository.sumAmountBetween(weekStart, now),
+      this.repository.sumAmountBetween(monthStart, now),
+      this.repository.sumAmountBetween(yearStart, now),
+      this.repository.sumAmountBetween(lastMonthStart, lastMonthEnd),
+    ]);
+
+    console.log(lastMonthStart, lastMonthEnd)
+
+    return {
+      totalWeek: totalWeek.totalAmount,
+      totalMonth: totalMonth.totalAmount,
+      totalYear: totalYear.totalAmount,
+      currentMonth: totalMonth.totalAmount,
+      lastMonth: totalLastMonth.totalAmount,
+      vsPreviousMonth: totalLastMonth.totalAmount > 0 ? (totalMonth.totalCount - totalLastMonth.totalAmount) / totalLastMonth.totalAmount : null,
+    };
+  }
+
 }
 
 export const IncomeService = new IncomeServiceClass();

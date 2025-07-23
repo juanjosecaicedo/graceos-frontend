@@ -24,7 +24,6 @@ import {cn, formatPrice} from "@/lib/utils";
 import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList} from "@/components/ui/command";
 import {Calendar} from "@/components/ui/calendar";
 import {format} from "date-fns";
-import {undefined} from "zod";
 import {Avatar, AvatarFallback} from "@/components/ui/avatar";
 
 interface Expense {
@@ -67,12 +66,12 @@ export default function Expenses() {
   const [loading, setLoading] = useState<boolean>(false)
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
-  const [totalexpense, setTotalexpense] = useState(0)
+  const [totalExpense, setTotalExpense] = useState(0)
   const [members, setMembers] = useState<Member[]>([])
-  const [selectedIncome, setSelectedIncome] = useState<Expense | null>(null)
+  const [selectedExpense, setSelectedExpense] = useState<Expense | null>(null)
   const permissions = usePermissions()
-  const canEdit = permissions.hasPermission('edit_expense')
-  const canDelete = permissions.hasPermission('delete_expense')
+  const canEdit = permissions.hasPermission('edit_expenses')
+  const canDelete = permissions.hasPermission('delete_expenses')
 
   const {toast} = useToast()
   const columns: ColumnDef<Expense>[] = [
@@ -151,8 +150,8 @@ export default function Expenses() {
       cell: ({row}) => {
         const {amount} = row.original
         return (
-          <span className="font-medium text-green-600">
-            {formatPrice(amount)}
+          <span className="font-medium text-red-600">
+            -{formatPrice(amount)}
           </span>
         )
       }
@@ -187,7 +186,7 @@ export default function Expenses() {
       }
       const data = await response.json()
       setExpense(data.data || [])
-      setTotalexpense(data.total || 0)
+      setTotalExpense(data.total || 0)
       setCurrentPage(data.page || 1)
       setPageSize(data.perPage || 10)
     } catch (e) {
@@ -269,7 +268,7 @@ export default function Expenses() {
   const onSubmit = async (data: ExpenseFormData) => {
     try {
       setLoading(true)
-      if (!selectedIncome) {
+      if (!selectedExpense) {
         const response = await fetch('/api/finances/expenses', {
           method: 'POST',
           headers: {
@@ -284,7 +283,7 @@ export default function Expenses() {
         await fetchExpenses()
         form.reset()
       } else {
-        const response = await fetch(`/api/finances/expenses/${selectedIncome.id}`, {
+        const response = await fetch(`/api/finances/expenses/${selectedExpense.id}`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -307,14 +306,14 @@ export default function Expenses() {
       })
     } finally {
       setIsDialogOpen(false)
-      setSelectedIncome(null)
+      setSelectedExpense(null)
       setLoading(false)
     }
 
   }
 
   const handleEdit = (income: Expense) => {
-    setSelectedIncome(income)
+    setSelectedExpense(income)
     form.reset({
       name: income.name,
       amount: income.amount.toString(),
@@ -344,7 +343,7 @@ export default function Expenses() {
       pagination={{
         page: currentPage,
         pageSize: pageSize,
-        total: totalexpense,
+        total: totalExpense,
         onPageChange: setCurrentPage,
         onPageSizeChange: (pageSize) => setPageSize(pageSize),
       }}
@@ -357,7 +356,7 @@ export default function Expenses() {
             <DialogTrigger asChild>
               <Button
                 onClick={() => {
-                  setSelectedIncome(null)
+                  setSelectedExpense(null)
                   form.reset()
                 }}
               >
@@ -367,9 +366,9 @@ export default function Expenses() {
             </DialogTrigger>
             <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle>{selectedIncome ? "Editar Gasto" : "Crear Nuevo Gasto"}</DialogTitle>
+                <DialogTitle>{selectedExpense ? "Editar Gasto" : "Crear Nuevo Gasto"}</DialogTitle>
                 <DialogDescription>
-                  {selectedIncome
+                  {selectedExpense
                     ? "Actualiza los datos del usuario seleccionado."
                     : "Ingresa los datos del nuevo usuario del sistema."}
                 </DialogDescription>
@@ -618,7 +617,7 @@ export default function Expenses() {
                     <Button type="submit" className="ml-2">
                       {form.formState.isSubmitting
                         ? "Guardando..."
-                        : selectedIncome
+                        : selectedExpense
                           ? "Actualizar Gasto"
                           : "Crear Gasto"}
                     </Button>

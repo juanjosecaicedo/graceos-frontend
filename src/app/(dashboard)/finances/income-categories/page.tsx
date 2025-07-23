@@ -207,7 +207,6 @@ function IncomeCategoriesContent() {
   }
 
   const onSubmit = async (data: IncomeCategoryFormData) => {
-    console.log(data)
     try {
       if (!selectedIncomeCategory) {
         // TODO Create new income category

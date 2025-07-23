@@ -1,6 +1,6 @@
 "use client"
 
-import {useState} from "react"
+import {useEffect, useState} from "react"
 import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card"
 import {Button} from "@/components/ui/button"
 import {Input} from "@/components/ui/input"
@@ -29,6 +29,7 @@ import {z} from "zod"
 import Incomes from "@/app/(dashboard)/finances/incomes";
 import Expenses from "@/app/(dashboard)/finances/expenses";
 import {useSearchParams} from "next/navigation";
+import {cn, formatPrice} from "@/lib/utils";
 
 // Esquemas específicos para finanzas
 const incomeSchema = z.object({
@@ -127,11 +128,26 @@ const expenseData = [
   },
 ]
 
+
+interface Statistics {
+  currentMonth: string
+  lastMonth: string | null
+  vsPreviousMonth: number
+  totalMonth: string
+  totalWeek: string
+  totalYear: string
+}
+
+interface StatisticsResponse {
+  incomes: Statistics
+}
+
 export default function FinancesPage() {
   const [isIncomeDialogOpen, setIsIncomeDialogOpen] = useState(false)
   const [isExpenseDialogOpen, setIsExpenseDialogOpen] = useState(false)
   const [isCampaignDialogOpen, setIsCampaignDialogOpen] = useState(false)
   const [isTransferDialogOpen, setIsTransferDialogOpen] = useState(false)
+  const [statisticsResponse, setStatisticsResponse] = useState<StatisticsResponse | null>(null)
   const {toast} = useToast()
 
   // Configurar formularios con Zod
@@ -177,25 +193,6 @@ export default function FinancesPage() {
     },
   })
 
-  const handleIncomeSubmit = (data: IncomeFormData) => {
-    console.log("Income data:", data)
-    toast({
-      title: "Ingreso registrado",
-      description: "El ingreso ha sido registrado exitosamente.",
-    })
-    setIsIncomeDialogOpen(false)
-    incomeForm.reset()
-  }
-
-  const handleExpenseSubmit = (data: ExpenseFormData) => {
-    console.log("Expense data:", data)
-    toast({
-      title: "Gasto registrado",
-      description: "El gasto ha sido registrado exitosamente.",
-    })
-    setIsExpenseDialogOpen(false)
-    expenseForm.reset()
-  }
 
   const handleCampaignSubmit = (data: CampaignFormData) => {
     console.log("Campaign data:", data)
@@ -220,7 +217,24 @@ export default function FinancesPage() {
   const searchParams = useSearchParams()
   const defaultTab = searchParams.get('tab') || 'incomes'
 
+  const fetchStatistics = async () => {
+    try {
+      const response = await fetch("/api/finances/statistics")
+      if (!response.ok) {
+        throw new Error("Error al obtener las estadísticas")
+      }
+      const data = await response.json()
+      setStatisticsResponse(data.data)
+    } catch (e) {
 
+    } finally {
+
+    }
+  }
+
+  useEffect(() => {
+    fetchStatistics()
+  }, [])
 
   return (
     <div className="space-y-6">
@@ -245,11 +259,20 @@ export default function FinancesPage() {
             <DollarSign className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">$4,600</div>
-            <p className="text-xs text-muted-foreground">
-              <TrendingUp className="inline h-3 w-3 mr-1"/>
-              +12% vs mes anterior
-            </p>
+            {statisticsResponse?.incomes && (
+              <>
+                <div
+                  className={cn("text-2xl font-bold", statisticsResponse.incomes.vsPreviousMonth > 0 ? "text-green-600" : "text-red-600")}>{formatPrice(statisticsResponse?.incomes.currentMonth)}</div>
+                <p className="text-xs text-muted-foreground">
+                  {statisticsResponse?.incomes.vsPreviousMonth > 0 ? (
+                    <TrendingUp className="inline h-3 w-3 mr-1"/>
+                  ) : (
+                    <TrendingDown className="inline h-3 w-3 mr-1"/>
+                  )}
+                  {`${statisticsResponse?.incomes.vsPreviousMonth.toFixed(2)}%  vs mes anterior:`}
+                </p>
+              </>
+            )}
           </CardContent>
         </Card>
         <Card>

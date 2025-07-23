@@ -2,7 +2,7 @@ import {NewIncome, incomes, incomeCategories, members} from "@/drizzle/schema";
 import {BaseRepository} from "@/lib/baseRepository";
 import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
 import {db} from "@/drizzle/db";
-import {eq} from "drizzle-orm";
+import {between, eq, sql} from "drizzle-orm";
 
 class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, any> {
   constructor() {
@@ -98,6 +98,28 @@ class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, an
       page,
       perPage
     }
+  }
+
+  /**
+   * Get income statistics for the current month
+   */
+  async sumAmountBetween(start: Date, end: Date) {
+    const result = await db.select({
+      totalAmount: sql<number>`SUM(
+        ${this.table.amount}
+      )`,
+      totalCount: sql<number>`COUNT(
+        ${this.table.id}
+      )`
+    })
+      .from(incomes)
+      .where(between(incomes.date, start, end));
+
+
+    return result[0] as {
+      totalAmount: number;
+      totalCount: number;
+    };
   }
 }
 

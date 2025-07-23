@@ -208,7 +208,6 @@ function ExpenseCategoriesContent() {
   }
 
   const onSubmit = async (data: ExpenseCategoryFormData) => {
-    console.log(data)
     try {
       if (!selectedExpenseCategory) {
         // TODO Create new expense category
