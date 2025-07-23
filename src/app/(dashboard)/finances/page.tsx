@@ -27,6 +27,8 @@ import {useForm} from "react-hook-form"
 import {zodResolver} from "@hookform/resolvers/zod"
 import {z} from "zod"
 import Incomes from "@/app/(dashboard)/finances/incomes";
+import Expenses from "@/app/(dashboard)/finances/expenses";
+import {useSearchParams} from "next/navigation";
 
 // Esquemas específicos para finanzas
 const incomeSchema = z.object({
@@ -215,6 +217,11 @@ export default function FinancesPage() {
     transferForm.reset()
   }
 
+  const searchParams = useSearchParams()
+  const defaultTab = searchParams.get('tab') || 'incomes'
+
+
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -280,157 +287,21 @@ export default function FinancesPage() {
         </Card>
       </div>
 
-      <Tabs defaultValue="income" className="space-y-4">
+      <Tabs defaultValue={defaultTab} className="space-y-4">
         <TabsList>
-          <TabsTrigger value="income">Ingresos</TabsTrigger>
+          <TabsTrigger value="incomes">Ingresos</TabsTrigger>
           <TabsTrigger value="expenses">Gastos</TabsTrigger>
-          <TabsTrigger value="donations">Donaciones</TabsTrigger>
+
+          {/*<TabsTrigger value="donations">Donaciones</TabsTrigger>*/}
           <TabsTrigger value="funds">Fondos</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="income" className="space-y-4">
+        <TabsContent value="incomes" className="space-y-4">
           <Incomes/>
         </TabsContent>
 
         <TabsContent value="expenses" className="space-y-4">
-          <div className="flex justify-between items-center">
-            <div className="flex gap-2">
-              <div className="relative">
-                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground"/>
-                <Input placeholder="Buscar gastos..." className="pl-8"/>
-              </div>
-              <Select>
-                <SelectTrigger className="w-[180px]">
-                  <SelectValue placeholder="Filtrar por categoría"/>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todas</SelectItem>
-                  <SelectItem value="servicios">Servicios</SelectItem>
-                  <SelectItem value="construccion">Construcción</SelectItem>
-                  <SelectItem value="equipos">Equipos</SelectItem>
-                  <SelectItem value="oficina">Oficina</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <Dialog open={isExpenseDialogOpen} onOpenChange={setIsExpenseDialogOpen}>
-              <DialogTrigger asChild>
-                <Button>
-                  <Plus className="mr-2 h-4 w-4"/>
-                  Nuevo Gasto
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                  <DialogTitle>Registrar Nuevo Gasto</DialogTitle>
-                  <DialogDescription>Ingresa los detalles del nuevo gasto.</DialogDescription>
-                </DialogHeader>
-                <form onSubmit={expenseForm.handleSubmit(handleExpenseSubmit)}>
-                  <div className="grid gap-4 py-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="expense-category">Categoría</Label>
-                      <Select
-                        value={expenseForm.watch("category")}
-                        onValueChange={(value) => expenseForm.setValue("category", value as any)}
-                      >
-                        <SelectTrigger className={expenseForm.formState.errors.category ? "border-red-500" : ""}>
-                          <SelectValue placeholder="Seleccionar categoría"/>
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="servicios">Servicios</SelectItem>
-                          <SelectItem value="construccion">Construcción</SelectItem>
-                          <SelectItem value="equipos">Equipos</SelectItem>
-                          <SelectItem value="oficina">Oficina</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      {expenseForm.formState.errors.category && (
-                        <p className="text-sm text-red-500">{expenseForm.formState.errors.category.message}</p>
-                      )}
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="expense-amount">Monto</Label>
-                      <Input
-                        id="expense-amount"
-                        type="number"
-                        step="0.01"
-                        placeholder="0.00"
-                        {...expenseForm.register("amount")}
-                        className={expenseForm.formState.errors.amount ? "border-red-500" : ""}
-                      />
-                      {expenseForm.formState.errors.amount && (
-                        <p className="text-sm text-red-500">{expenseForm.formState.errors.amount.message}</p>
-                      )}
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="description">Descripción</Label>
-                      <Input
-                        id="description"
-                        placeholder="Descripción del gasto"
-                        {...expenseForm.register("description")}
-                        className={expenseForm.formState.errors.description ? "border-red-500" : ""}
-                      />
-                      {expenseForm.formState.errors.description && (
-                        <p className="text-sm text-red-500">{expenseForm.formState.errors.description.message}</p>
-                      )}
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="expense-date">Fecha</Label>
-                      <Input
-                        id="expense-date"
-                        type="date"
-                        {...expenseForm.register("date")}
-                        className={expenseForm.formState.errors.date ? "border-red-500" : ""}
-                      />
-                      {expenseForm.formState.errors.date && (
-                        <p className="text-sm text-red-500">{expenseForm.formState.errors.date.message}</p>
-                      )}
-                    </div>
-                  </div>
-                  <DialogFooter>
-                    <Button type="submit" disabled={expenseForm.formState.isSubmitting}>
-                      {expenseForm.formState.isSubmitting ? "Registrando..." : "Registrar Gasto"}
-                    </Button>
-                  </DialogFooter>
-                </form>
-              </DialogContent>
-            </Dialog>
-          </div>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Registro de Gastos</CardTitle>
-              <CardDescription>Historial de todos los gastos registrados</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Fecha</TableHead>
-                    <TableHead>Descripción</TableHead>
-                    <TableHead>Categoría</TableHead>
-                    <TableHead>Estado</TableHead>
-                    <TableHead className="text-right">Monto</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {expenseData.map((expense) => (
-                    <TableRow key={expense.id}>
-                      <TableCell>{expense.date}</TableCell>
-                      <TableCell>{expense.description}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{expense.category}</Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={expense.status === "pagado" ? "default" : "secondary"}>{expense.status}</Badge>
-                      </TableCell>
-                      <TableCell className="text-right font-medium text-red-600">
-                        ${expense.amount.toLocaleString()}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+          <Expenses/>
         </TabsContent>
 
         <TabsContent value="donations" className="space-y-4">

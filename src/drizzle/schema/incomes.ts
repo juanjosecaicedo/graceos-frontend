@@ -1,4 +1,4 @@
-import {mysqlTable, int, varchar, timestamp, decimal, boolean, date} from "drizzle-orm/mysql-core"
+import {mysqlTable, int, varchar, timestamp, decimal, boolean, date, text} from "drizzle-orm/mysql-core"
 import {id, color, createdAt, updatedAt} from "@/drizzle/schemaHelpers";
 import {members} from "@/drizzle/schema/members";
 import {relations} from "drizzle-orm";
@@ -6,7 +6,7 @@ import {relations} from "drizzle-orm";
 export const incomeCategories = mysqlTable("income_categories", {
   id,
   name: varchar("name", {length: 150}).unique().notNull(),
-  description: varchar("description", {length: 255}),
+  description: text("description"),
   color,
   visible: boolean("visible").default(true),
   createdAt,

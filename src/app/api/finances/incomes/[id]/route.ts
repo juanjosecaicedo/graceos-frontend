@@ -1,4 +1,4 @@
-import {incomeCategorySchema, incomeSchema} from "@/lib/validations";
+import {baseIncomeSchema} from "@/lib/validations";
 import {IncomeService as service} from "@/services/incomeService";
 import {HTTP_STATUS} from "@/lib/http-status";
 import {NextResponse} from "next/server";
@@ -19,7 +19,8 @@ export async function PUT(request: Request, {params}: { params: { id: string } }
       body.date = new Date(body.date)
     }
 
-    const result = incomeSchema.safeParse(body);
+    const partial = baseIncomeSchema.partial()
+    const result = partial.safeParse(body);
     if (!result.success) {
       return NextResponse.json({
         error: result.error.format(),

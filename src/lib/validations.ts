@@ -493,7 +493,7 @@ export const financeCategoriesQuerySchema = baseQuerySchema.extend({
   search: z.string().optional(),
 })
 
-export const incomeSchema = z.object({
+export const baseIncomeSchema = z.object({
   name: z.string().min(2, "El nombre es requerido"),
   categoryId: z.number().min(1, "Debe seleccionar una categoría"),
   amount: z
@@ -506,7 +506,39 @@ export const incomeSchema = z.object({
   date: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
   donor: z.string().optional(),
   memberId: z.number().optional(),
-}).refine(
+})
+
+export const incomeSchema = baseIncomeSchema.refine(
+  (data) => data.donor || data.memberId !== undefined,
+  {
+    message: "Debe ingresar un miembro o un donante",
+    path: ["donor"], // puedes poner "memberId" si prefieres
+  }
+)
+
+export const expenseCategorySchema = z.object({
+  name: z.string().min(2, "El nombre de la categoría debe tener al menos 2 caracteres"),
+  description: z.string().optional(),
+  color: COLOR,
+  visible: z.boolean().default(true),
+})
+
+export const baseExpenseSchema = z.object({
+  name: z.string().min(2, "El nombre es requerido"),
+  categoryId: z.number().min(1, "Debe seleccionar una categoría"),
+  amount: z
+    .string()
+    .min(1, "El monto es requerido")
+    .refine((val) => {
+      const num = Number.parseFloat(val)
+      return !isNaN(num) && num > 0
+    }, "Debe ser un número mayor a 0"),
+  date: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
+  donor: z.string().optional(),
+  memberId: z.number().optional(),
+})
+
+export const expenseSchema = baseExpenseSchema.refine(
   (data) => data.donor || data.memberId !== undefined,
   {
     message: "Debe ingresar un miembro o un donante",
@@ -520,20 +552,6 @@ export const incomeQuerySchema = baseQuerySchema.extend({
   memberId: z.number().optional(),
   search: z.string().optional(),
 })
-
-export const expenseSchema = z.object({
-  category: z.enum(["servicios", "construccion", "equipos", "oficina"]),
-  amount: z
-    .string()
-    .min(1, "El monto es requerido")
-    .refine((val) => {
-      const num = Number.parseFloat(val)
-      return !isNaN(num) && num > 0
-    }, "Debe ser un número mayor a 0"),
-  description: z.string().min(3, "La descripción debe tener al menos 3 caracteres"),
-  date: z.string().min(1, "La fecha es requerida"),
-})
-
 // Nuevo esquema para campañas de donación
 export const campaignSchema = z.object({
   name: z.string().min(3, "El nombre debe tener al menos 3 caracteres"),
@@ -567,5 +585,6 @@ export const transferSchema = z.object({
 export type IncomeCategoryFormData = z.infer<typeof incomeCategorySchema>
 export type IncomeFormData = z.infer<typeof incomeSchema>
 export type ExpenseFormData = z.infer<typeof expenseSchema>
+export type ExpenseCategoryFormData = z.infer<typeof expenseCategorySchema>
 export type CampaignFormData = z.infer<typeof campaignSchema>
 export type TransferFormData = z.infer<typeof transferSchema>

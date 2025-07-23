@@ -427,7 +427,10 @@ export default function Incomes() {
                                   className="h-9"
                                 />
                                 <CommandList>
-                                  <CommandEmpty>No framework found.</CommandEmpty>
+                                  <CommandEmpty>
+                                    No se encontraron categorías.
+                                    <Link href="/finances/income-categories">Crear categorias</Link>
+                                  </CommandEmpty>
                                   <CommandGroup>
                                     {incomeCategories.map((category) => (
                                       <CommandItem

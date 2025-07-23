@@ -23,7 +23,7 @@ import {Input} from "@/components/ui/input";
 import {ColorSelectField} from "@/components/forms/ColorSelectField";
 import {Textarea} from "@/components/ui/textarea";
 import {VisibleSwitchField} from "@/components/forms/VisibleSwitchField";
-import {useToast} from "@/components/ui/use-toast";
+import {useToast} from "@/hooks/use-toast";
 import {Badge} from "@/components/ui/badge";
 import {DEFAULT_COLOR} from "@/lib/utils";
 import Link from "next/link";
@@ -41,7 +41,7 @@ interface IncomeCategory {
 function IncomeCategoriesContent() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState("")
-  const [filterVisible, setFilterVisible] = useState("all")
+  const [filterVisible, setFilterVisible] = useState("true")
   const [incomeCategories, setIncomeCategories] = useState<IncomeCategory[]>([])
   const [loading, setLoading] = useState<boolean>(false)
   const [currentPage, setCurrentPage] = useState(1)
@@ -278,7 +278,7 @@ function IncomeCategoriesContent() {
       toolbar={
         <PermissionGuard permissions={["create_income_categories"]}>
           <Button variant="link" asChild>
-            <Link href="/finances">Volver atrás</Link>
+            <Link href="/finances?tab=incomes">Volver atrás</Link>
           </Button>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
