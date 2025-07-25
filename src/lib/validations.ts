@@ -563,8 +563,8 @@ export const campaignSchema = z.object({
       const num = Number.parseFloat(val)
       return !isNaN(num) && num > 0
     }, "Debe ser un número mayor a 0"),
-  startDate: z.string().min(1, "La fecha de inicio es requerida"),
-  endDate: z.string().min(1, "La fecha de fin es requerida"),
+  startDate: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
+  endDate: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
   categoryId: z.number().min(1, "Debe seleccionar una categoría"),
 })
 
