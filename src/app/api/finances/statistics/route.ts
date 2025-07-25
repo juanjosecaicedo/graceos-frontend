@@ -4,9 +4,11 @@ import {HTTP_STATUS} from "@/lib/http-status";
 export async function GET(request: NextRequest) {
   try {
     const {IncomeService} = await import('@/services/incomeService');
+    const {ExpenseService} = await import('@/services/expenseService');
     return NextResponse.json({
       data: {
         incomes: await IncomeService.getStatistics(),
+        expenses: await ExpenseService.getStatistics(),
       },
     }, {
       status: HTTP_STATUS.OK,

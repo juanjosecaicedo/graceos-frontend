@@ -201,6 +201,28 @@ export const PERMISSIONS = {
     DELETE: 'delete_expense_categories',
   },
 
+  // Fundraising Campaigns entity
+  DONATIONS_CATEGORIES: {
+    CREATE: 'create_donation_categories',
+    VIEW: 'view_donation_categories',
+    EDIT: 'edit_donation_categories',
+    DELETE: 'delete_donation_categories',
+  },
+
+  FUNDRAISING_CAMPAIGNS: {
+    CREATE: 'create_fundraising_campaigns',
+    VIEW: 'view_fundraising_campaigns',
+    EDIT: 'edit_fundraising_campaigns',
+    DELETE: 'delete_fundraising_campaigns',
+  },
+
+  DONATIONS: {
+    CREATE: 'create_donations',
+    VIEW: 'view_donations',
+    EDIT: 'edit_donations',
+    DELETE: 'delete_donations',
+  },
+
   // Roles entity
   ROLES: {
     CREATE: 'create_roles',

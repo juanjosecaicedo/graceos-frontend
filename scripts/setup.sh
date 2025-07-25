@@ -11,7 +11,7 @@ fi
 
 # Install dependencies
 echo "📦 Installing dependencies..."
-npm install
+pnpm install
 
 # Start Docker containers
 echo "🐳 Starting Docker containers..."
@@ -21,17 +21,10 @@ docker-compose up -d
 echo "⏳ Waiting for database to be ready..."
 sleep 10
 
-# Generate database schema
-echo "🗄️  Generating database schema..."
-npm run db:generate
 
 # Run migrations
 echo "🔄 Running database migrations..."
-npm run db:migrate
-
-# Seed database
-echo "🌱 Seeding database with initial data..."
-npm run db:seed
+pnpm run db:push
 
 echo "✅ Setup complete!"
 echo ""
@@ -41,4 +34,4 @@ echo "Pastor: pastor@iglesia.com / password123"
 echo "Member: maria@iglesia.com / member123"
 echo ""
 echo "🚀 Start the development server with: npm run dev"
-echo "📊 View database with: npm run db:studio"
+echo "📊 View database with: pnpm run db:studio"

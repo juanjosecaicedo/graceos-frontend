@@ -565,7 +565,7 @@ export const campaignSchema = z.object({
     }, "Debe ser un número mayor a 0"),
   startDate: z.string().min(1, "La fecha de inicio es requerida"),
   endDate: z.string().min(1, "La fecha de fin es requerida"),
-  category: z.enum(["construccion", "mision", "navidad", "especial", "emergencia"]),
+  categoryId: z.number().min(1, "Debe seleccionar una categoría"),
 })
 
 // Nuevo esquema para transferencias
@@ -588,3 +588,19 @@ export type ExpenseFormData = z.infer<typeof expenseSchema>
 export type ExpenseCategoryFormData = z.infer<typeof expenseCategorySchema>
 export type CampaignFormData = z.infer<typeof campaignSchema>
 export type TransferFormData = z.infer<typeof transferSchema>
+
+
+export const donationSchema = z.object({
+  amount: z
+    .string()
+    .min(1, "El monto es requerido")
+    .refine((val) => {
+      const num = Number.parseFloat(val)
+      return !isNaN(num) && num > 0
+    }, "Debe ser un número mayor a 0"),
+  date: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
+  donor: z.string().optional(),
+  campaignId: z.number().min(1, "Debe seleccionar una campaña"),
+  paymentMethodId: z.number().min(1, "Debe seleccionar un método de pago"),
+  memberId: z.number().optional(),
+})

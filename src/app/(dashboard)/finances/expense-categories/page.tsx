@@ -27,6 +27,7 @@ import {Badge} from "@/components/ui/badge";
 import {DEFAULT_COLOR} from "@/lib/utils";
 import Link from "next/link";
 import {useToast} from "@/hooks/use-toast";
+import {useBreadcrumbs} from "@/context/BreadcrumbContext";
 
 interface ExpenseCategory {
   id: number
@@ -51,6 +52,7 @@ function ExpenseCategoriesContent() {
   const permissions = usePermissions()
   const canEdit = permissions.hasPermission('edit_expense_categories')
   const canDelete = permissions.hasPermission('delete_expense_categories')
+  const { setBreadcrumbs } = useBreadcrumbs()
   const columns: ColumnDef<ExpenseCategory>[] = [
     {
       accessorKey: 'name',
@@ -256,6 +258,13 @@ function ExpenseCategoriesContent() {
   useEffect(() => {
     fetchexpenseCategories()
   }, [currentPage, pageSize, searchTerm, filterVisible]);
+
+  useEffect(() => {
+    setBreadcrumbs([
+      {label: 'Finanzas', href: "/finances?tab=expenses"},
+      {label: "Categoria de Gastos"},
+    ])
+  }, []);
 
   return (
     <DataTable

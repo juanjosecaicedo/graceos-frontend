@@ -112,8 +112,8 @@ class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, an
         ${this.table.id}
       )`
     })
-      .from(incomes)
-      .where(between(incomes.date, start, end));
+      .from(this.table)
+      .where(between(this.table.date, start, end));
 
 
     return result[0] as {

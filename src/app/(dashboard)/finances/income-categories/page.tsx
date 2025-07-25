@@ -27,6 +27,7 @@ import {useToast} from "@/hooks/use-toast";
 import {Badge} from "@/components/ui/badge";
 import {DEFAULT_COLOR} from "@/lib/utils";
 import Link from "next/link";
+import {useBreadcrumbs} from "@/context/BreadcrumbContext";
 
 interface IncomeCategory {
   id: number
@@ -51,6 +52,7 @@ function IncomeCategoriesContent() {
   const permissions = usePermissions()
   const canEdit = permissions.hasPermission('edit_income_categories')
   const canDelete = permissions.hasPermission('delete_income_categories')
+  const {setBreadcrumbs} = useBreadcrumbs()
   const columns: ColumnDef<IncomeCategory>[] = [
     {
       accessorKey: 'name',
@@ -255,6 +257,13 @@ function IncomeCategoriesContent() {
   useEffect(() => {
     fetchIncomeCategories()
   }, [currentPage, pageSize, searchTerm, filterVisible]);
+
+  useEffect(() => {
+    setBreadcrumbs([
+      {label: 'Finanzas', href: "/finances?tab=incomes"},
+      {label: "Categoria de Ingresos"},
+    ])
+  }, []);
 
   return (
     <DataTable

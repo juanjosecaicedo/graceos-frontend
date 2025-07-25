@@ -1,4 +1,4 @@
-import {useEffect, useState} from "react";
+import {Dispatch, SetStateAction, useEffect, useState} from "react";
 import type {ColumnDef} from "@tanstack/react-table";
 import {DataTable} from "@/components/data-table";
 import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard";
@@ -58,7 +58,11 @@ interface Member {
   color: string
 }
 
-export default function Expenses() {
+interface Props {
+  setReload: Dispatch<SetStateAction<number>>
+}
+
+export default function Expenses({setReload}: Props) {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState("")
   const [expense, setExpense] = useState<Expense[]>([])
@@ -189,6 +193,7 @@ export default function Expenses() {
       setTotalExpense(data.total || 0)
       setCurrentPage(data.page || 1)
       setPageSize(data.perPage || 10)
+      setReload((prev) => prev + 1)
     } catch (e) {
 
     } finally {

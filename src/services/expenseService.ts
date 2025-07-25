@@ -1,6 +1,7 @@
 import { NewExpense, expenses } from "@/drizzle/schema";
 import { ExpenseRepository } from "@/repositories/expenseRepository";
 import { BaseService } from "@/lib/baseService";
+import {endOfMonth, startOfMonth, startOfWeek, startOfYear, subMonths} from "date-fns";
 
 class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpense, any> {
   constructor() {
@@ -56,6 +57,39 @@ class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpen
   protected async beforeUpdate(id: number, data: Partial<NewExpense>): Promise<Partial<NewExpense>> {
     // Add any pre-processing logic here
     return data;
+  }
+
+  async getStatistics() {
+    const now = new Date();
+
+    const weekStart = startOfWeek(now, {weekStartsOn: 1}); // lunes
+    const monthStart = startOfMonth(now);
+    const yearStart = startOfYear(now);
+
+    const lastMonthStart = startOfMonth(subMonths(now, 1));
+    const lastMonthEnd = endOfMonth(subMonths(now, 1));
+
+    const [
+      totalWeek,
+      totalMonth,
+      totalYear,
+      totalLastMonth
+    ] = await Promise.all([
+      this.repository.sumAmountBetween(weekStart, now),
+      this.repository.sumAmountBetween(monthStart, now),
+      this.repository.sumAmountBetween(yearStart, now),
+      this.repository.sumAmountBetween(lastMonthStart, lastMonthEnd),
+    ]);
+
+
+    return {
+      totalWeek: totalWeek.totalAmount || 0,
+      totalMonth: totalMonth.totalAmount || 0,
+      totalYear: totalYear.totalAmount || 0,
+      currentMonth: totalMonth.totalAmount || 0,
+      lastMonth: totalLastMonth.totalAmount || 0,
+      vsPreviousMonth:  totalLastMonth.totalAmount > 0 ?  (totalMonth.totalCount - totalLastMonth.totalAmount) / totalLastMonth.totalAmount : 0,
+    };
   }
 }
 

@@ -1,6 +1,6 @@
 import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
 import {NextRequest, NextResponse} from "next/server";
-import {IncomeCategoryService as service} from "@/services/incomeCategoryService";
+import {DonationCampaignsCategoryService as service} from "@/services/donationCampaignsCategoryService";
 import {incomeCategorySchema} from "@/lib/validations";
 
 export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
@@ -79,7 +79,7 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
 
   } catch (e) {
     return NextResponse.json({
-      error: "Error al actualizar la categoría de ingresos",
+      error: "Error al actualizar la categoría de donaciones",
       details: e instanceof Error ? e.message : 'Error desconocido'
     }, {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
@@ -113,7 +113,7 @@ export async function DELETE(request: NextRequest, {params}: { params: { id: str
 
     const deleted = await service.destroy(id)
     return NextResponse.json({
-      message: "Categoría de ingresos eliminada correctamente",
+      message: "Categoría de donaciones eliminada correctamente",
       data: deleted
     }, {
       status: HTTP_STATUS.OK,
@@ -122,7 +122,7 @@ export async function DELETE(request: NextRequest, {params}: { params: { id: str
 
   } catch (e) {
     return NextResponse.json({
-      error: "Error al eliminar la categoría de ingresos",
+      error: "Error al eliminar la categoría de donaciones",
       details: e instanceof Error ? e.message : 'Error desconocido'
     }, {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,

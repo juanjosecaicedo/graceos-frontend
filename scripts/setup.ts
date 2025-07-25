@@ -4,14 +4,17 @@ import dotenv from "dotenv"
 dotenv.config()
 
 
-import { db } from "@/drizzle/db"
-import { users, roles, rolesPermissions } from "@/drizzle/schema"
-import { RoleService } from "@/services/roleService"
-import { UserService } from "@/services/userService"
-import { RolePermissionService } from "@/services/rolePermissionService"
-import { getAllPermissions } from "@/lib/permissionManager"
+import {db} from "@/drizzle/db"
+import {users, roles, rolesPermissions, donationCampaignCategories} from "@/drizzle/schema"
+import {RoleService} from "@/services/roleService"
+import {UserService} from "@/services/userService"
+import {RolePermissionService} from "@/services/rolePermissionService"
+import {getAllPermissions} from "@/lib/permissionManager"
 import bcrypt from "bcryptjs"
-import { eq, and } from "drizzle-orm"
+import {eq, and} from "drizzle-orm"
+import {PaymentMethodService} from "@/services/paymentMethodService";
+import {DonationCampaignsCategoryService} from "@/services/donationCampaignsCategoryService";
+import {COLORS, DEFAULT_COLOR} from "@/lib/utils";
 
 async function setup() {
   try {
@@ -90,6 +93,51 @@ async function setup() {
     console.log("Email: admin@iglesia.com")
     console.log("Password: admin123")
     console.log("\n⚠️  Please change the default password after first login")
+
+    const paymentMethods = await db.query.paymentMethods.findMany()
+    if (paymentMethods.length === 0) {
+      console.log("💳 No payment methods found, creating default method...")
+      await PaymentMethodService.store({
+        name: "Tarjeta de Crédito/Débito",
+        description: "Método de pago con tarjeta",
+        active: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
+
+      console.log("✅ Default payment method created")
+    }
+
+    const fundraisingCampaignsCategories = await db.query.donationCampaignCategories.findMany()
+    if (fundraisingCampaignsCategories.length === 0) {
+      console.log("🎯 No fundraising campaign categories found, creating default category...")
+      await DonationCampaignsCategoryService.store({
+        name: "Misión",
+        description: "Categoría misión para campañas de recaudación",
+        color: COLORS[0].value,
+        visible: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
+      await DonationCampaignsCategoryService.store({
+        name: "Especial",
+        description: "Categoría especial para campañas de recaudación",
+        color: COLORS[1].value,
+        visible: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
+      await DonationCampaignsCategoryService.store({
+        name: "Emergencia",
+        description: "Categoría emergencia para campañas de recaudación",
+        color: DEFAULT_COLOR,
+        visible: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
+
+      console.log("✅ Default fundraising campaign category created")
+    }
 
   } catch (error) {
     console.error("❌ Error during setup:", error)

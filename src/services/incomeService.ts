@@ -81,14 +81,13 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
       this.repository.sumAmountBetween(lastMonthStart, lastMonthEnd),
     ]);
 
-    console.log(lastMonthStart, lastMonthEnd)
 
     return {
-      totalWeek: totalWeek.totalAmount,
-      totalMonth: totalMonth.totalAmount,
-      totalYear: totalYear.totalAmount,
-      currentMonth: totalMonth.totalAmount,
-      lastMonth: totalLastMonth.totalAmount,
+      totalWeek: totalWeek.totalAmount || 0,
+      totalMonth: totalMonth.totalAmount || 0,
+      totalYear: totalYear.totalAmount || 0,
+      currentMonth: totalMonth.totalAmount || 0,
+      lastMonth: totalLastMonth.totalAmount || 0,
       vsPreviousMonth: totalLastMonth.totalAmount > 0 ? (totalMonth.totalCount - totalLastMonth.totalAmount) / totalLastMonth.totalAmount : 0,
     };
   }
