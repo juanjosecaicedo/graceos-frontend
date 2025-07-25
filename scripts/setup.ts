@@ -104,6 +104,13 @@ async function setup() {
         createdAt: new Date(),
         updatedAt: new Date()
       })
+      await PaymentMethodService.store({
+        name: "Efectivo",
+        description: "Método de pago con efectivo",
+        active: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
 
       console.log("✅ Default payment method created")
     }

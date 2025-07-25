@@ -374,8 +374,8 @@ export default function Expenses({setReload}: Props) {
                 <DialogTitle>{selectedExpense ? "Editar Gasto" : "Crear Nuevo Gasto"}</DialogTitle>
                 <DialogDescription>
                   {selectedExpense
-                    ? "Actualiza los datos del usuario seleccionado."
-                    : "Ingresa los datos del nuevo usuario del sistema."}
+                    ? "Actualiza los datos del gasto."
+                    : "Ingresa los datos del nuevo gasto."}
                 </DialogDescription>
               </DialogHeader>
               <Form {...form}>

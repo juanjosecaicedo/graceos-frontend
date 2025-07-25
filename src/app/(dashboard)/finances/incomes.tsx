@@ -405,8 +405,8 @@ export default function Incomes({setReload}: Props) {
                 <DialogTitle>{selectedIncome ? "Editar Ingreso" : "Crear Nuevo Ingreso"}</DialogTitle>
                 <DialogDescription>
                   {selectedIncome
-                    ? "Actualiza los datos del usuario seleccionado."
-                    : "Ingresa los datos del nuevo usuario del sistema."}
+                    ? "Actualiza los datos del ingreso."
+                    : "Ingresa los datos del nuevo ingreso"}
                 </DialogDescription>
               </DialogHeader>
               <Form {...form}>

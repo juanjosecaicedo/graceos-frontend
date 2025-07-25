@@ -600,7 +600,14 @@ export const donationSchema = z.object({
     }, "Debe ser un número mayor a 0"),
   date: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
   donor: z.string().optional(),
+  note: z.string().optional(),
   campaignId: z.number().min(1, "Debe seleccionar una campaña"),
   paymentMethodId: z.number().min(1, "Debe seleccionar un método de pago"),
   memberId: z.number().optional(),
+})
+
+export type DonationFormData = z.infer<typeof donationSchema>
+
+export const paymentMethodSchema = z.object({
+  name: z.string().min(2, "El nombre es requerido"),
 })

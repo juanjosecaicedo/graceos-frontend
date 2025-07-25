@@ -44,6 +44,7 @@ export const donations = mysqlTable("donations", {
     onDelete: "set null",
     onUpdate: "cascade"
   }),
+  date: date("date").notNull(),
   amount: decimal("amount", {precision: 10, scale: 2}).notNull(),
   donor: varchar("donor", {length: 150}).default(""),
   note: text("note"),

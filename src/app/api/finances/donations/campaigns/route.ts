@@ -42,8 +42,9 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    if (body.date) {
-      body.date = new Date(body.date)
+    if (body.startDate && body.endDate) {
+      body.startDate = new Date(body.startDate)
+      body.endDate = new Date(body.endDate)
     }
 
     const result = campaignSchema.safeParse(body);
@@ -55,13 +56,8 @@ export async function POST(request: NextRequest) {
         statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
       });
     }
-    const formattedData = {
-      ...result.data,
-      startDate: new Date(result.data.startDate),
-      endDate: new Date(result.data.endDate)
-    }
 
-    const data = await service.store(formattedData);
+    const data = await service.store(result.data);
     return NextResponse.json({
       data
     }, {

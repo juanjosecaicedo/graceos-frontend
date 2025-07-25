@@ -1,7 +1,7 @@
 import {mysqlTable, int, varchar, text, timestamp, boolean} from "drizzle-orm/mysql-core"
 import { id, createdAt, updatedAt } from "@/drizzle/schemaHelpers";
 
-export const paymentMethods = mysqlTable("paymentMethods", {
+export const paymentMethods = mysqlTable("payment_methods", {
   id, 
   name: varchar("name", { length: 150 }).notNull(),
   description: text("description"),
