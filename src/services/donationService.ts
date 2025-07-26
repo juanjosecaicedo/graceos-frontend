@@ -1,6 +1,7 @@
 import { NewDonation, donations } from "@/drizzle/schema";
 import { DonationRepository } from "@/repositories/donationRepository";
 import { BaseService } from "@/lib/baseService";
+import {endOfMonth, startOfMonth, startOfWeek, startOfYear, subMonths} from "date-fns";
 
 class DonationServiceClass extends BaseService<typeof DonationRepository, NewDonation, any> {
   constructor() {
@@ -49,6 +50,40 @@ class DonationServiceClass extends BaseService<typeof DonationRepository, NewDon
     // Add any pre-processing logic here
     return data;
   }
+
+  async getStatistics() {
+    const now = new Date();
+
+    const weekStart = startOfWeek(now, {weekStartsOn: 1}); // lunes
+    const monthStart = startOfMonth(now);
+    const yearStart = startOfYear(now);
+
+    const lastMonthStart = startOfMonth(subMonths(now, 1));
+    const lastMonthEnd = endOfMonth(subMonths(now, 1));
+
+    const [
+      totalWeek,
+      totalMonth,
+      totalYear,
+      totalLastMonth
+    ] = await Promise.all([
+      this.repository.sumAmountBetween(weekStart, now),
+      this.repository.sumAmountBetween(monthStart, now),
+      this.repository.sumAmountBetween(yearStart, now),
+      this.repository.sumAmountBetween(lastMonthStart, lastMonthEnd),
+    ]);
+
+
+    return {
+      totalWeek: totalWeek.totalAmount || 0,
+      totalMonth: totalMonth.totalAmount || 0,
+      totalYear: totalYear.totalAmount || 0,
+      currentMonth: totalMonth.totalAmount || 0,
+      lastMonth: totalLastMonth.totalAmount || 0,
+      vsPreviousMonth:  totalLastMonth.totalAmount > 0 ?  (totalMonth.totalCount - totalLastMonth.totalAmount) / totalLastMonth.totalAmount : 0,
+    };
+  }
+
 }
 
 export const DonationService = new DonationServiceClass();

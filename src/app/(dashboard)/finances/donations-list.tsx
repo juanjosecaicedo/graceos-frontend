@@ -45,6 +45,11 @@ interface Donation {
     color: string
     email: string
   }
+  category: {
+    id: number
+    name: string
+    color: string
+  }
   note: string
   createdAt: string
   updatedAt: string
@@ -116,12 +121,30 @@ export default function DonationsList({setReload, campaigns, setReloadState}: Pr
       }
     },
     {
+      accessorKey: 'category',
+      header: 'Categoría',
+      cell: ({row}) => {
+        const {category} = row.original
+        return (
+          <div className="flex items-center gap-2">
+            <span className="w-3 h-3 rounded-full" style={{
+              backgroundColor: category?.color || '#ccc'
+            }}></span>
+            <span className="text-sm text-gray-500">
+              {category ? category.name : 'Sin categoría'}
+            </span>
+          </div>
+        )
+      }
+    },
+    {
       accessorKey: 'date',
       header: 'Fecha',
       cell: ({row}) => {
+        const {date} = row.original
         return (
           <span className="text-sm text-gray-500">
-            {new Date(row.getValue('date')).toLocaleDateString('es-ES', {
+            {new Date(date).toLocaleDateString('es-ES', {
               year: 'numeric',
               month: '2-digit',
               day: '2-digit',

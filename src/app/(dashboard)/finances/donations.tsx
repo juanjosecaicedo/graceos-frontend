@@ -25,6 +25,7 @@ import {Calendar} from "@/components/ui/calendar";
 import {useToast} from "@/hooks/use-toast";
 import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList} from "@/components/ui/command";
 import DonationsList from "@/app/(dashboard)/finances/donations-list";
+import {PermissionGuard} from "@/components/auth/permission-guard";
 
 
 interface Props {
@@ -51,7 +52,7 @@ const campaignSchemaComplete = campaignSchema.refine((data) => data.endDate > da
   path: ["endDate"],
 })
 
-export default function Donations({setReload}: Props) {
+function DonationsContent({setReload}: Props) {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [selectedCampaign, setSelectedCampaign] = useState<Campaign | null>(null)
@@ -536,7 +537,7 @@ export default function Donations({setReload}: Props) {
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div className={cn("rounded-full h-2", percentageClass(campaign.percentage))}
-                       style={{width: `${campaign.percentage}%`}}></div>
+                       style={{width: `${parseFloat(campaign.percentage) > 100 ? '100' : campaign.percentage}%`}}></div>
                 </div>
                 <div className="flex justify-between items-center mt-4">
                   <div>
@@ -566,5 +567,13 @@ export default function Donations({setReload}: Props) {
         </CardContent>
       </Card>
     </>
+  )
+}
+
+export default function Donations({setReload}: Props) {
+  return (
+    <PermissionGuard permissions={['view_donations']}>
+      <DonationsContent setReload={setReload}/>
+    </PermissionGuard>
   )
 }

@@ -62,7 +62,7 @@ interface Props {
   setReload: Dispatch<SetStateAction<number>>
 }
 
-export default function Expenses({setReload}: Props) {
+function ExpensesContent({setReload}: Props) {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState("")
   const [expense, setExpense] = useState<Expense[]>([])
@@ -638,5 +638,13 @@ export default function Expenses({setReload}: Props) {
       emptyMessage="No se encontraron gastos."
       showConfirmOnDelete={true}
     />
+  )
+}
+
+export default function Expenses({setReload}: Props) {
+  return (
+    <PermissionGuard permissions={['view_expenses']}>
+      <ExpensesContent setReload={setReload}/>
+    </PermissionGuard>
   )
 }

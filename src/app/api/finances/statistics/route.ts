@@ -5,10 +5,12 @@ export async function GET(request: NextRequest) {
   try {
     const {IncomeService} = await import('@/services/incomeService');
     const {ExpenseService} = await import('@/services/expenseService');
+    const {DonationService} = await import('@/services/donationService');
     return NextResponse.json({
       data: {
         incomes: await IncomeService.getStatistics(),
         expenses: await ExpenseService.getStatistics(),
+        donations: await DonationService.getStatistics(),
       },
     }, {
       status: HTTP_STATUS.OK,

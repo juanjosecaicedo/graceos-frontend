@@ -62,7 +62,7 @@ interface Props {
   setReload: Dispatch<SetStateAction<number>>
 }
 
-export default function Incomes({setReload}: Props) {
+function IncomesContent({setReload}: Props) {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState("")
   const [incomes, setIncomes] = useState<Income[]>([])
@@ -665,5 +665,13 @@ export default function Incomes({setReload}: Props) {
       emptyMessage="No se encontraron ingresos."
       showConfirmOnDelete={true}
     />
+  )
+}
+
+export default function Incomes({setReload}: Props){
+  return (
+    <PermissionGuard permissions={["view_incomes"]}>
+      <IncomesContent setReload={setReload} />
+    </PermissionGuard>
   )
 }
