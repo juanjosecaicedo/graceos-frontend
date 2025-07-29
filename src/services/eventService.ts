@@ -1,6 +1,7 @@
-import { NewEvent, events } from "@/drizzle/schema";
-import { EventRepository } from "@/repositories/eventRepository";
-import { BaseService } from "@/lib/baseService";
+import {NewEvent, events} from "@/drizzle/schema";
+import {EventRepository} from "@/repositories/eventRepository";
+import {BaseService} from "@/lib/baseService";
+import {endOfMonth, endOfWeek, startOfMonth, startOfWeek} from "date-fns";
 
 class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, any> {
   constructor() {
@@ -19,8 +20,9 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
    */
   protected getFilterConfig() {
     return {
-      search: { field: events.title, type: 'search' as const },
-      type: { field: events.title, type: 'exact' as const }
+      search: {field: events.title, type: 'search' as const},
+      type: {field: events.title, type: 'exact' as const},
+      date: {field: events.date, type: 'exact' as const},
     };
   }
 
@@ -39,7 +41,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
    * Define default sort configuration
    */
   protected getDefaultSort() {
-    return { field: events.createdAt, direction: 'desc' as const };
+    return {field: events.createdAt, direction: 'desc' as const};
   }
 
   /**
@@ -56,6 +58,38 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
   protected async beforeUpdate(id: number, data: Partial<NewEvent>): Promise<Partial<NewEvent>> {
     // Add any pre-processing logic here
     return data;
+  }
+
+  public async getStatistics() {
+    const now = new Date();
+    const weekStart = startOfWeek(now, {weekStartsOn: 1});
+    const weekEnd = endOfWeek(now, {weekStartsOn: 1});
+
+    const monthStart = startOfMonth(now);
+    const monthEnd = endOfMonth(now);
+
+    const completedEvents = await this.repository.getCompletedEvents(now);
+    const upcomingEventsThisWeek = await this.repository.getUpcomingEventsThisWeek(weekStart, weekEnd);
+    const totalAttendance = await this.repository.getTotalAttendance(now);
+    const totalCapacity = await this.repository.getTotalCapacity(now);
+    const eventsOfMonth = await this.repository.getEventsOfMonth(monthStart, monthEnd);
+
+    const averageAttendancePerEvent = completedEvents.total > 0
+      ? totalAttendance.total / completedEvents.total
+      : 0;
+
+    const attendanceRate = totalCapacity.total > 0
+      ? totalAttendance.total / totalCapacity.total
+      : null;
+
+    return {
+      completedEvents: completedEvents.total,
+      upcomingEventsThisWeek: upcomingEventsThisWeek.total,
+      totalAttendance: totalAttendance.total,
+      eventsOfMonth: eventsOfMonth.total,
+      averageAttendancePerEvent,
+      attendanceRate,
+    }
   }
 }
 

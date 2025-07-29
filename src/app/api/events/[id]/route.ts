@@ -4,11 +4,18 @@ import {eventSchema} from "@/lib/validations";
 import {HTTP_STATUS} from "@/lib/http-status";
 
 export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
-  const userId = Number.parseInt(params.id)
-  const event = await service.show(userId)
-  return NextResponse.json(event, {
-    status: HTTP_STATUS.OK
-  })
+  try {
+    const userId = Number.parseInt(params.id)
+    const event = await service.show(userId)
+    return NextResponse.json(event, {
+      status: HTTP_STATUS.OK
+    })
+  } catch (e) {
+    return NextResponse.json({
+      error: "Ha ",
+      details: e instanceof Error ? e.message : "Error desconocido"
+    })
+  }
 }
 
 export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {

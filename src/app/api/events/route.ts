@@ -18,8 +18,9 @@ export async function GET(request: NextRequest) {
     }
 
     const {page, perPage, search, title} = result.data
+    const date = result.data.date ? result.data.date : undefined;
 
-    const data = await service.index(page, perPage, {search, title})
+    const data = await service.index(page, perPage, {search, title, date})
     return NextResponse.json(data, {
       status: HTTP_STATUS.OK
     });

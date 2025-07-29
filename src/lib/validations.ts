@@ -335,12 +335,14 @@ export const eventSchema = z.object({
   date: z.string().refine((d) => !Number.isNaN(Date.parse(d)), {message: "Fecha inválida."}),
   time: z.string().min(1, {message: "La hora es requerida."}),
   location: z.string().min(2, {message: "La ubicación es requerida."}),
+  status: z.enum(["programado", "cancelado", "completado"]),
   maxAttendees: z.number().int().positive().optional(),
 })
 
 export const eventQuerySchema = baseQuerySchema.extend({
   orderBy: z.enum(["title", "date"]).optional(),
   title: z.string().optional(),
+  date: z.string().optional(),
 
 })
 

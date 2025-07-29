@@ -14,6 +14,7 @@ import bcrypt from "bcryptjs"
 import {eq, and} from "drizzle-orm"
 import {PaymentMethodService} from "@/services/paymentMethodService";
 import {DonationCampaignsCategoryService} from "@/services/donationCampaignsCategoryService";
+import {EventService} from "@/services/eventService";
 import {COLORS, DEFAULT_COLOR} from "@/lib/utils";
 
 async function setup() {
@@ -144,6 +145,20 @@ async function setup() {
       })
 
       console.log("✅ Default fundraising campaign category created")
+    }
+
+    const events = await db.query.events.findMany()
+    if (events.length === 0) {
+      await EventService.store({
+        title: "Culto Dominical",
+        description: "Servicio dominical regular con alabanza y predicación",
+        date: new Date(),
+        time: "08:00",
+        category: "culto",
+        location: "Local Principal",
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
     }
 
   } catch (error) {
