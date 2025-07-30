@@ -175,6 +175,7 @@ function TeamsPageContent() {
   // Función para manejar el envío del formulario
   const onSubmit = async (data: TeamFormData) => {
     try {
+      setLoading(true)
       if (selectedTeam) {
         // Update existing team
         await apiClient.teams.update(selectedTeam.id, data)
@@ -201,6 +202,8 @@ function TeamsPageContent() {
         description: err instanceof Error ? err.message : "Error al procesar la solicitud",
         variant: "destructive",
       })
+    } finally {
+      setLoading(false)
     }
   }
 

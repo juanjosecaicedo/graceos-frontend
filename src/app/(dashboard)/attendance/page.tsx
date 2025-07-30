@@ -1,15 +1,14 @@
 "use client"
 
-import { useState } from "react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Badge } from "@/components/ui/badge"
-import { Calendar } from "@/components/ui/calendar"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import {useEffect, useState} from "react"
+import {useForm} from "react-hook-form"
+import {zodResolver} from "@hookform/resolvers/zod"
+import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card"
+import {Button} from "@/components/ui/button"
+import {Input} from "@/components/ui/input"
+import {Badge} from "@/components/ui/badge"
+import {Calendar} from "@/components/ui/calendar"
+import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select"
 import {
   Dialog,
   DialogContent,
@@ -19,73 +18,54 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Plus, CalendarIcon, Users, TrendingUp, UserCheck } from "lucide-react"
-import { useToast } from "@/hooks/use-toast"
-import { attendanceSchema, type AttendanceFormData } from "@/lib/validations"
+import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form"
+import {Checkbox} from "@/components/ui/checkbox"
+import {Plus, CalendarIcon, Users, TrendingUp, UserCheck} from "lucide-react"
+import {useToast} from "@/hooks/use-toast"
+import {attendanceSchema, type AttendanceFormData} from "@/lib/validations"
+import {DataTable} from "@/components/data-table";
+import type {ColumnDef} from "@tanstack/react-table";
+import {format} from "date-fns";
 
-const attendanceData = [
-  {
-    id: 1,
-    event: "Culto Dominical",
-    date: "2024-01-21",
-    time: "10:00",
-    totalMembers: 265,
-    attendees: 180,
-    percentage: 68,
-    type: "Culto",
-  },
-  {
-    id: 2,
-    event: "Estudio Bíblico",
-    date: "2024-01-17",
-    time: "19:00",
-    totalMembers: 265,
-    attendees: 89,
-    percentage: 34,
-    type: "Estudio",
-  },
-  {
-    id: 3,
-    event: "Reunión de Oración",
-    date: "2024-01-15",
-    time: "18:00",
-    totalMembers: 265,
-    attendees: 65,
-    percentage: 25,
-    type: "Oración",
-  },
-  {
-    id: 4,
-    event: "Conferencia Familiar",
-    date: "2024-01-19",
-    time: "18:00",
-    totalMembers: 265,
-    attendees: 120,
-    percentage: 45,
-    type: "Conferencia",
-  },
-]
+interface eventsAttendance {
+  id: number
+  category: string
+  date: string
+  attendeesCount: number
+  maxAttendees: number
+  percentage: string
+  title: string
+}
 
-const membersData = [
-  { id: "1", name: "Juan Pérez", present: true, event: "Culto Dominical" },
-  { id: "2", name: "María García", present: true, event: "Culto Dominical" },
-  { id: "3", name: "Carlos López", present: false, event: "Culto Dominical" },
-  { id: "4", name: "Ana Rodríguez", present: true, event: "Culto Dominical" },
-]
+interface Member {
+  id: number
+  firstName: string
+  lastName: string
+}
+
+interface Event {
+  id: number
+  title: string
+  category: string
+}
 
 export default function AttendancePage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date())
+  const [loading, setLoading] = useState<boolean>(false)
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined)
   const [selectedAttendees, setSelectedAttendees] = useState<string[]>([])
-  const { toast } = useToast()
+  const [eventAttendees, setEventAttendees] = useState<eventsAttendance[]>([])
+  const [currentPage, setCurrentPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [pageSize, setPageSize] = useState<number>(10)
+
+  const [members, setMembers] = useState<Member[]>([])
+  const [events, setEvents] = useState<Event[]>([])
+  const {toast} = useToast()
 
   const form = useForm<AttendanceFormData>({
     resolver: zodResolver(attendanceSchema),
     defaultValues: {
-      event: "",
       date: "",
       attendees: [],
     },
@@ -93,34 +73,201 @@ export default function AttendancePage() {
 
   const onSubmit = async (data: AttendanceFormData) => {
     try {
-      // Simular envío
-      await new Promise((resolve) => setTimeout(resolve, 1000))
+      setLoading(true)
+      const response = await fetch("/api/events/attendance", {
+        method: "POST",
+        body: JSON.stringify(data),
+      })
+
+      if (!response.ok) {
+        throw new Error("Error al registrar la asistencia")
+      }
+      const json = await response.json()
+      if (json.error) {
+        throw new Error(json.error)
+      }
+      console.log(json)
+
+      if (json.data.errors?.length === data.attendees.length) {
+        throw new Error("Los miembros ya tienen asistencias")
+      }
 
       toast({
         title: "Asistencia registrada",
         description: "La asistencia ha sido registrada exitosamente.",
       })
 
+
       form.reset()
-      setSelectedAttendees([])
       setIsDialogOpen(false)
-    } catch (error) {
+      await fetchAttendanceSummary()
+    } catch (error: any) {
       toast({
         title: "Error",
-        description: "Hubo un problema al registrar la asistencia.",
+        description: error.message,
+        variant: "destructive",
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const fetchAttendanceSummary = async () => {
+    try {
+      setLoading(true)
+
+      const params = new URLSearchParams({
+        page: currentPage.toString(),
+        perPage: pageSize.toString(),
+        date: selectedDate ? format(selectedDate, 'yyyy-MM-dd') : "",
+      })
+
+      const response = await fetch(`/api/events/attendance?${params}`, {
+        method: "GET",
+      })
+      if (!response.ok) {
+        throw new Error("Error al obtener la información de asistencia")
+      }
+      const data = await response.json()
+      if (data.error) {
+        throw new Error(data.error)
+      }
+      setEventAttendees(data.data || [])
+      setTotalPages(data.total)
+
+    } catch (e: any) {
+      toast({
+        title: "Error",
+        description: e.message,
+        variant: "destructive",
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const columns: ColumnDef<eventsAttendance>[] = [
+    {
+      accessorKey: 'title',
+      header: 'Titulo del Evento',
+    },
+    {
+      accessorKey: 'date',
+      header: 'Fecha',
+      cell: ({row}) => {
+        const {date} = row.original
+        return (
+          <span className="text-sm text-gray-500">
+            {new Date(date).toLocaleDateString('es-ES', {
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit',
+            })}
+          </span>
+        )
+      }
+    },
+    {
+      accessorKey: 'attendees',
+      header: 'Asistentes',
+      cell: ({row}) => {
+        const {attendeesCount, maxAttendees} = row.original
+        return (
+          <span>
+            {attendeesCount}/{maxAttendees}
+          </span>
+        )
+      }
+    },
+    {
+      accessorKey: 'percentage',
+      header: 'Porcentaje',
+      cell: ({row}) => {
+        const {percentage} = row.original
+        return (
+          <div className="flex items-center space-x-2">
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div
+                className="bg-blue-600 h-2 rounded-full"
+                style={{width: `${percentage}%`}}
+              ></div>
+            </div>
+            <span className="text-sm font-medium">{percentage}%</span>
+          </div>
+        )
+      }
+    },
+    {
+      accessorKey: 'type',
+      header: 'Tipo',
+      cell: ({row}) => {
+        return (
+          <Badge variant="outline">{row.original.category}</Badge>
+        )
+      }
+    }
+  ]
+
+  useEffect(() => {
+    fetchAttendanceSummary()
+  }, [selectedDate, currentPage, pageSize]);
+
+  const fetchMembers = async () => {
+    try {
+      const params = new URLSearchParams({
+        perPage: "500",
+        status: "activo"
+      })
+      const response = await fetch(`/api/members?${params}`, {
+        method: "GET",
+      })
+      if (!response.ok) {
+        throw new Error("Error al obtener la información de miembros")
+      }
+      const data = await response.json()
+      if (data.error) {
+        throw new Error(data.error)
+      }
+
+      setMembers(data.data || [])
+    } catch (e: any) {
+      toast({
+        title: "Error",
+        description: e.message,
+        variant: "destructive",
+      })
+    }
+  }
+  const fetchEvens = async () => {
+    try {
+      const params = new URLSearchParams({
+        perPage: "100",
+      })
+      const response = await fetch(`/api/events?${params}`, {
+        method: "GET",
+      })
+      if (!response.ok) {
+        throw new Error("Error al obtener la información de los eventos")
+      }
+      const data = await response.json()
+      if (data.error) {
+        throw new Error(data.error)
+      }
+
+      setEvents(data.data || [])
+    } catch (e: any) {
+      toast({
+        title: "Error",
+        description: e.message,
         variant: "destructive",
       })
     }
   }
 
-  const handleAttendeeToggle = (memberId: string) => {
-    const newAttendees = selectedAttendees.includes(memberId)
-      ? selectedAttendees.filter((id) => id !== memberId)
-      : [...selectedAttendees, memberId]
-
-    setSelectedAttendees(newAttendees)
-    form.setValue("attendees", newAttendees)
-  }
+  useEffect(() => {
+    fetchMembers()
+    fetchEvens()
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -132,7 +279,7 @@ export default function AttendancePage() {
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
             <Button>
-              <Plus className="mr-2 h-4 w-4" />
+              <Plus className="mr-2 h-4 w-4"/>
               Registrar Asistencia
             </Button>
           </DialogTrigger>
@@ -146,37 +293,36 @@ export default function AttendancePage() {
                 <div className="grid grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
-                    name="event"
-                    render={({ field }) => (
+                    name="eventId"
+                    render={({field}) => (
                       <FormItem>
                         <FormLabel>Evento</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Seleccionar evento" />
+                              <SelectValue placeholder="Seleccionar evento"/>
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="culto-dominical">Culto Dominical</SelectItem>
-                            <SelectItem value="estudio-biblico">Estudio Bíblico</SelectItem>
-                            <SelectItem value="reunion-oracion">Reunión de Oración</SelectItem>
-                            <SelectItem value="conferencia">Conferencia</SelectItem>
+                            {events.map((item, index) => (
+                              <SelectItem key={index} value={item.id.toString()}>{item.title}</SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
-                        <FormMessage />
+                        <FormMessage/>
                       </FormItem>
                     )}
                   />
                   <FormField
                     control={form.control}
                     name="date"
-                    render={({ field }) => (
+                    render={({field}) => (
                       <FormItem>
                         <FormLabel>Fecha</FormLabel>
                         <FormControl>
                           <Input type="date" {...field} />
                         </FormControl>
-                        <FormMessage />
+                        <FormMessage/>
                       </FormItem>
                     )}
                   />
@@ -187,26 +333,46 @@ export default function AttendancePage() {
                   name="attendees"
                   render={() => (
                     <FormItem>
-                      <FormLabel>Marcar asistencia</FormLabel>
-                      <div className="max-h-60 overflow-y-auto border rounded-md p-4">
-                        {membersData.map((member) => (
-                          <div key={member.id} className="flex items-center space-x-2 py-2">
-                            <Checkbox
-                              id={`member-${member.id}`}
-                              checked={selectedAttendees.includes(member.id)}
-                              onCheckedChange={() => handleAttendeeToggle(member.id)}
-                            />
-                            <Label htmlFor={`member-${member.id}`} className="flex-1">
-                              {member.name}
-                            </Label>
-                          </div>
-                        ))}
+                      <div className="mb-4">
+                        <FormLabel className="text-base">Marcar asistencia</FormLabel>
                       </div>
-                      <FormMessage />
+                      {members.map((item) => (
+                        <FormField
+                          key={item.id}
+                          control={form.control}
+                          name="attendees"
+                          render={({field}) => {
+                            return (
+                              <FormItem
+                                key={item.id}
+                                className="flex flex-row items-center gap-2"
+                              >
+                                <FormControl>
+                                  <Checkbox
+                                    checked={field.value.includes(item.id.toString())}
+                                    onCheckedChange={(checked) => {
+                                      return checked
+                                        ? field.onChange([...field.value, item.id.toString()])
+                                        : field.onChange(
+                                          field.value?.filter(
+                                            (value) => value !== item.id.toString()
+                                          )
+                                        )
+                                    }}
+                                  />
+                                </FormControl>
+                                <FormLabel className="text-sm font-normal">
+                                  {item.firstName} {item.lastName}
+                                </FormLabel>
+                              </FormItem>
+                            )
+                          }}
+                        />
+                      ))}
+                      <FormMessage/>
                     </FormItem>
                   )}
                 />
-
                 <DialogFooter>
                   <Button type="submit" disabled={form.formState.isSubmitting}>
                     {form.formState.isSubmitting ? "Registrando..." : "Registrar Asistencia"}
@@ -223,7 +389,7 @@ export default function AttendancePage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Asistencia Promedio</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
+            <Users className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">113</div>
@@ -233,7 +399,7 @@ export default function AttendancePage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Mejor Asistencia</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
+            <TrendingUp className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">180</div>
@@ -243,7 +409,7 @@ export default function AttendancePage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Eventos Registrados</CardTitle>
-            <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+            <CalendarIcon className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">24</div>
@@ -253,7 +419,7 @@ export default function AttendancePage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Miembros Activos</CardTitle>
-            <UserCheck className="h-4 w-4 text-muted-foreground" />
+            <UserCheck className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">198</div>
@@ -265,14 +431,30 @@ export default function AttendancePage() {
       <div className="grid gap-6 md:grid-cols-3">
         {/* Calendario */}
         <Card className="md:col-span-1">
-          <CardHeader>
-            <CardTitle>Calendario</CardTitle>
-            <CardDescription>Selecciona una fecha para ver asistencia</CardDescription>
+          <CardHeader className=" flex-row">
+            <div className="flex flex-col space-y-1.5">
+              <CardTitle>Calendario</CardTitle>
+              <CardDescription>Selecciona una fecha para ver asistencia</CardDescription>
+            </div>
+            {selectedDate && (
+              <Button variant="outline" title="Limpiar filtro" onClick={() => setSelectedDate(undefined)}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+                     className="lucide lucide-brush-cleaning-icon lucide-brush-cleaning">
+                  <path d="m16 22-1-4"/>
+                  <path
+                    d="M19 13.99a1 1 0 0 0 1-1V12a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v5a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v.99a1 1 0 0 0 1 1"/>
+                  <path d="M5 14h14l1.973 6.767A1 1 0 0 1 20 22H4a1 1 0 0 1-.973-1.233z"/>
+                  <path d="m8 22 1-4"/>
+                </svg>
+              </Button>
+            )}
           </CardHeader>
           <CardContent>
-            <Calendar mode="single" selected={selectedDate} onSelect={setSelectedDate} className="rounded-md border" />
+            <Calendar mode="single" selected={selectedDate} onSelect={setSelectedDate} className="rounded-md border"/>
           </CardContent>
         </Card>
+
 
         {/* Historial de asistencia */}
         <Card className="md:col-span-2">
@@ -281,42 +463,21 @@ export default function AttendancePage() {
             <CardDescription>Registro de asistencia por evento</CardDescription>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Evento</TableHead>
-                  <TableHead>Fecha</TableHead>
-                  <TableHead>Asistentes</TableHead>
-                  <TableHead>Porcentaje</TableHead>
-                  <TableHead>Tipo</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {attendanceData.map((record) => (
-                  <TableRow key={record.id}>
-                    <TableCell className="font-medium">{record.event}</TableCell>
-                    <TableCell>{record.date}</TableCell>
-                    <TableCell>
-                      {record.attendees}/{record.totalMembers}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center space-x-2">
-                        <div className="w-full bg-gray-200 rounded-full h-2">
-                          <div
-                            className="bg-blue-600 h-2 rounded-full"
-                            style={{ width: `${record.percentage}%` }}
-                          ></div>
-                        </div>
-                        <span className="text-sm font-medium">{record.percentage}%</span>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline">{record.type}</Badge>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <DataTable
+              columns={columns}
+              data={eventAttendees}
+              loading={loading}
+              onRefresh={fetchAttendanceSummary}
+              pagination={{
+                page: currentPage,
+                pageSize: pageSize,
+                total: totalPages,
+                onPageChange: setCurrentPage,
+                onPageSizeChange: (pageSize) => {
+                  setPageSize(pageSize)
+                }
+              }}
+            />
           </CardContent>
         </Card>
       </div>

@@ -2,6 +2,7 @@ import {NewEvent, events} from "@/drizzle/schema";
 import {EventRepository} from "@/repositories/eventRepository";
 import {BaseService} from "@/lib/baseService";
 import {endOfMonth, endOfWeek, startOfMonth, startOfWeek} from "date-fns";
+import {SortOptions} from "@/lib/searchCriteriaBuilder";
 
 class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, any> {
   constructor() {
@@ -90,6 +91,19 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
       averageAttendancePerEvent,
       attendanceRate,
     }
+  }
+
+  public async getAttendanceSummary(
+    page: number,
+    perPage: number,
+    filters: Record<string, any> = {},
+    sortOptions?: SortOptions) {
+    return await this.repository.getAttendanceSummary(
+      page,
+      perPage,
+      filters,
+      sortOptions
+    );
   }
 }
 

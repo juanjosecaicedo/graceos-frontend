@@ -95,7 +95,7 @@ export const memberSchema = z.object({
   department: z.string().optional(),
   hireDate: z.string().optional(),
   salary: z.string().optional(),
-  employmentStatus: z.enum(["activo", "inactivo", "terminado", "en_licencia"]),
+  employmentStatus: z.enum(["activo", "inactivo", "terminado", "en_licencia"]).optional(),
 
   // Habilidades y disponibilidad
   skills: z.string().optional(),
@@ -356,7 +356,9 @@ export type EventQuery = z.infer<typeof eventQuerySchema>
 export const attendanceSchema = z.object({
   eventId: z.string().min(1, {message: "Selecciona un evento."}),
   date: z.string().refine((d) => !Number.isNaN(Date.parse(d)), {message: "Fecha inválida."}),
-  attendees: z.array(z.string()).min(1, {message: "Selecciona al menos un asistente."}),
+  attendees: z.array(z.string()).refine((value) => value.some((item) => item), {
+    message: "Selecciona al menos un asistente.",
+  }),
 })
 export type AttendanceFormData = z.infer<typeof attendanceSchema>
 

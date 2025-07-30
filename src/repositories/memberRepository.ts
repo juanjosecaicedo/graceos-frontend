@@ -26,7 +26,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
   ) {
     const filterConfig = {
       search: {field: members.firstName, type: 'search' as const},
-      type: {field: members.firstName, type: 'exact' as const}
+      status: {field: members.status, type: 'exact' as const}
     };
 
     const sortConfig = {

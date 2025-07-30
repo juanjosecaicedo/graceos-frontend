@@ -77,6 +77,7 @@ function UsersPageContent() {
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
   const [totalPages, setTotalPages] = useState(1)
   const [totalUsers, setTotalUsers] = useState(0)
   const {toast} = useToast()
@@ -219,7 +220,7 @@ function UsersPageContent() {
       setLoading(true)
       const params = new URLSearchParams({
         page: currentPage.toString(),
-        perPage: "10",
+        perPage: pageSize.toString(),
         ...(searchTerm && {search: searchTerm}),
         ...(filterStatus !== "all" && {status: filterStatus})
       })
@@ -527,7 +528,7 @@ function UsersPageContent() {
         onRefresh={fetchUsers}
         pagination={{
           page: currentPage,
-          pageSize: 10,
+          pageSize: pageSize,
           total: totalUsers,
           onPageChange: setCurrentPage,
           onPageSizeChange: (pageSize) => {

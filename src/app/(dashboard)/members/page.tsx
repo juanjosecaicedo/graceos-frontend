@@ -88,7 +88,7 @@ export default function MembersPage() {
       department: "",
       hireDate: "",
       salary: undefined,
-      employmentStatus: undefined,
+      employmentStatus: "activo",
       skills: "",
       availability: "",
       emergencyContact: "",
@@ -342,9 +342,7 @@ export default function MembersPage() {
       setError(null)
       const response = await apiClient.members.getAll({page: 1, perPage: 50})
 
-      if (response.data) {
-        console.log("data", response)
-        // Handle both possible response structures
+      if (response.data) {// Handle both possible response structures
         const membersData = response.data.data || response.data || []
         setMembers(Array.isArray(membersData) ? membersData : [])
       }

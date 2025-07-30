@@ -86,7 +86,6 @@ const navigationItems = [
     title: "Contenido",
     items: [
       {title: "Noticias", url: "/news", icon: Newspaper, permissions: ["view_news"]},
-      {title: "Publicaciones", url: "/posts", icon: FileText, permissions: ["view_posts"]},
       {title: "Conferencias", url: "/conferences", icon: Video, permissions: ["view_conferences"]},
       {title: "Biblioteca", url: "/library", icon: BookOpen, permissions: ["view_library"]},
     ],

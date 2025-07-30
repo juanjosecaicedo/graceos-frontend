@@ -1,6 +1,8 @@
-import { NewEventAttendance, eventAttendances } from "@/drizzle/schema";
-import { EventAttendanceRepository } from "@/repositories/eventAttendanceRepository";
-import { BaseService } from "@/lib/baseService";
+import {NewEventAttendance, eventAttendances} from "@/drizzle/schema";
+import {EventAttendanceRepository} from "@/repositories/eventAttendanceRepository";
+import {BaseService} from "@/lib/baseService";
+import {and, eq} from "drizzle-orm";
+import {format} from "date-fns";
 
 class EventAttendanceServiceClass extends BaseService<typeof EventAttendanceRepository, NewEventAttendance, any> {
   constructor() {
@@ -19,7 +21,7 @@ class EventAttendanceServiceClass extends BaseService<typeof EventAttendanceRepo
    */
   protected getFilterConfig() {
     return {
-      date: { field: eventAttendances.date, type: 'exact' as const }
+      date: {field: eventAttendances.date, type: 'exact' as const}
     };
   }
 
@@ -38,14 +40,28 @@ class EventAttendanceServiceClass extends BaseService<typeof EventAttendanceRepo
    * Define default sort configuration
    */
   protected getDefaultSort() {
-    return { field: eventAttendances.createdAt, direction: 'desc' as const };
+    return {field: eventAttendances.createdAt, direction: 'desc' as const};
   }
 
   /**
    * Pre-process data before creating
    */
   protected async beforeCreate(data: NewEventAttendance): Promise<NewEventAttendance> {
-    // Add any pre-processing logic here
+    const date =format(data.date, 'yyyy-MM-dd')
+
+    const result = await this.repository.db.select({id: eventAttendances.id}).from(eventAttendances).where(
+      and(
+        // @ts-ignore
+        eq(eventAttendances.date, date),
+        eq(eventAttendances.eventId, data.eventId),
+        eq(eventAttendances.memberId, data.memberId)
+      )
+    )
+
+    if (result.length > 0) {
+      throw new Error('Ya existe un registro con esos datos');
+    }
+
     return data;
   }
 

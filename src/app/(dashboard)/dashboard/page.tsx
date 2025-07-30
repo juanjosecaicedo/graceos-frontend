@@ -139,7 +139,7 @@ export default function DashboardPage() {
       description: "Programar nuevo evento",
       icon: CalendarPlus,
       href: "/events",
-      permission: "events.write",
+      permission: "create_events",
       color: "text-green-600",
     },
     {
@@ -147,7 +147,7 @@ export default function DashboardPage() {
       description: "Crear contenido",
       icon: FileText,
       href: "/posts",
-      permission: "posts.write",
+      permission: "view_posts",
       color: "text-purple-600",
     },
     {
