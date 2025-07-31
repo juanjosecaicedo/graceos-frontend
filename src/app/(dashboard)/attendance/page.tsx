@@ -49,6 +49,13 @@ interface Event {
   category: string
 }
 
+interface Statistics {
+  activeMembers: number
+  averageAttendance: number
+  eventsByDateRange: number
+  eventsByMonth: number
+}
+
 export default function AttendancePage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [loading, setLoading] = useState<boolean>(false)
@@ -58,10 +65,11 @@ export default function AttendancePage() {
   const [currentPage, setCurrentPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
   const [pageSize, setPageSize] = useState<number>(10)
-
   const [members, setMembers] = useState<Member[]>([])
   const [events, setEvents] = useState<Event[]>([])
+  const [statistics, setStatistics] = useState<Statistics>()
   const {toast} = useToast()
+  const [reload, setReload] = useState<number>(0)
 
   const form = useForm<AttendanceFormData>({
     resolver: zodResolver(attendanceSchema),
@@ -86,7 +94,6 @@ export default function AttendancePage() {
       if (json.error) {
         throw new Error(json.error)
       }
-      console.log(json)
 
       if (json.data.errors?.length === data.attendees.length) {
         throw new Error("Los miembros ya tienen asistencias")
@@ -101,6 +108,7 @@ export default function AttendancePage() {
       form.reset()
       setIsDialogOpen(false)
       await fetchAttendanceSummary()
+      await fetchStatistics()
     } catch (error: any) {
       toast({
         title: "Error",
@@ -264,9 +272,39 @@ export default function AttendancePage() {
     }
   }
 
+  const fetchStatistics = async () => {
+    try {
+      setLoading(true)
+      const response = await fetch("/api/events/attendance/statistics", {
+        method: "GET",
+      })
+      if (!response.ok) {
+        throw new Error("Error al obtener las estadísticas")
+      }
+
+      const statistics = await response.json()
+      if (statistics.error) {
+        throw new Error(statistics.error)
+      }
+
+      setStatistics(statistics.data || [])
+
+    } catch (e: any) {
+      toast({
+        title: "Error al obtener las estadísticas",
+        description: e.message,
+        variant: "destructive",
+      })
+
+    } finally {
+      setLoading(false)
+    }
+  }
+
   useEffect(() => {
     fetchMembers()
     fetchEvens()
+    fetchStatistics()
   }, []);
 
   return (
@@ -386,7 +424,7 @@ export default function AttendancePage() {
 
       {/* Estadísticas */}
       <div className="grid gap-4 md:grid-cols-4">
-        <Card>
+        {/* <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Asistencia Promedio</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground"/>
@@ -396,6 +434,7 @@ export default function AttendancePage() {
             <p className="text-xs text-muted-foreground">43% de miembros</p>
           </CardContent>
         </Card>
+
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Mejor Asistencia</CardTitle>
@@ -406,13 +445,14 @@ export default function AttendancePage() {
             <p className="text-xs text-muted-foreground">Culto Dominical</p>
           </CardContent>
         </Card>
+        */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Eventos Registrados</CardTitle>
             <CalendarIcon className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">24</div>
+            <div className="text-2xl font-bold">{statistics?.eventsByDateRange}</div>
             <p className="text-xs text-muted-foreground">Este mes</p>
           </CardContent>
         </Card>
@@ -422,8 +462,8 @@ export default function AttendancePage() {
             <UserCheck className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">198</div>
-            <p className="text-xs text-muted-foreground">75% del total</p>
+            <div className="text-2xl font-bold">{statistics?.activeMembers}</div>
+            {/*<p className="text-xs text-muted-foreground">75% del total</p>*/}
           </CardContent>
         </Card>
       </div>

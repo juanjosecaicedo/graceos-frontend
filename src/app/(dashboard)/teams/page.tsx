@@ -1,13 +1,10 @@
 "use client"
 
 import {useState, useEffect} from "react"
-import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card"
+import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card"
 import {Button} from "@/components/ui/button"
 import {Input} from "@/components/ui/input"
-import {Label} from "@/components/ui/label"
-import {Badge} from "@/components/ui/badge"
-import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar"
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select"
+import {Avatar, AvatarFallback} from "@/components/ui/avatar"
 import {
   Dialog,
   DialogContent,
@@ -17,9 +14,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table"
-import {Textarea} from "@/components/ui/textarea"
-import {Plus, Search, Users, Music, Mic, Heart, Baby, Edit, Trash2, Download, UserPen} from "lucide-react"
+import {Plus, Users, Download, UserPen} from "lucide-react"
 import {useToast} from "@/hooks/use-toast"
 
 // Importar validación con Zod
@@ -32,7 +27,7 @@ import {ColorSelectField} from "@/components/forms/ColorSelectField";
 import {ProtectedRoute} from "@/components/auth/protected-route";
 import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard";
 import {ColumnDef} from "@tanstack/react-table";
-import {DataTable, DataTableFilter} from "@/components/data-table";
+import {DataTable} from "@/components/data-table";
 import {PaginatedResponse} from "@/lib/searchCriteriaBuilder";
 import FormMemberTeams from "@/app/(dashboard)/teams/form-member-teams";
 import {Tooltip, TooltipContent, TooltipTrigger} from "@/components/ui/tooltip";

@@ -363,23 +363,6 @@ export const attendanceSchema = z.object({
 export type AttendanceFormData = z.infer<typeof attendanceSchema>
 
 /* -------------------------------------------------------------------------- */
-/*                                 INVENTARIO                                 */
-/* -------------------------------------------------------------------------- */
-export const inventorySchema = z.object({
-  name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
-  description: z.string().min(10, "La descripción debe tener al menos 10 caracteres"),
-  category: z.enum(["mobiliario", "equipos_sonido", "instrumentos", "tecnologia", "vehiculos", "otros"]),
-  subcategory: z.string().optional(),
-  condition: z.enum(["nuevo", "bueno", "regular", "malo", "fuera_servicio"]),
-  location: z.enum(["santuario", "oficina", "salon_principal", "salon_jovenes", "cocina", "almacen", "exterior"]),
-  acquisitionValue: z.number().min(0, "El valor debe ser mayor a 0"),
-  acquisitionDate: z.string().min(1, "La fecha de adquisición es requerida"),
-  responsible: z.string().min(2, "El responsable es requerido"),
-  notes: z.string().optional(),
-})
-export type InventoryFormData = z.infer<typeof inventorySchema>
-
-/* -------------------------------------------------------------------------- */
 /*                          CONFIGURACIÓN DE IGLESIA                           */
 /* -------------------------------------------------------------------------- */
 export const churchSettingsSchema = z.object({
@@ -614,4 +597,40 @@ export type DonationFormData = z.infer<typeof donationSchema>
 
 export const paymentMethodSchema = z.object({
   name: z.string().min(2, "El nombre es requerido"),
+})
+
+
+/* -------------------------------------------------------------------------- */
+/*                                 INVENTARIO                                 */
+/* -------------------------------------------------------------------------- */
+export const inventorySchema = z.object({
+  name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
+  description: z.string().optional(),
+  code: z
+    .string()
+    .regex(/^[A-Z]{3}-\d{3}$/, "El código debe tener el formato ABC-123"),
+  category: z.string().min(1, "La categoría es requerida"),
+  condition: z.enum(["nuevo", "bueno", "usado", "reparado", "dañado", "fuera_servicio"]),
+  location: z.string().min(1, "La ubicación es requerida"),
+  acquisitionValue: z
+    .string()
+    .min(1, "El monto es requerido")
+    .refine((val) => {
+      const num = Number.parseFloat(val)
+      return !isNaN(num) && num > 0
+    }, "Debe ser un número mayor a 0"),
+  acquisitionDate: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
+  responsibleId: z.number().min(1, "El responsable es requerido"),
+  notes: z.string().optional(),
+})
+
+export type InventoryFormData = z.infer<typeof inventorySchema>
+
+export const inventoryQuerySchema = baseQuerySchema.extend({
+  orderBy: z.enum(["title", "date"]).optional(),
+  name: z.string().optional(),
+  //Filters
+  category: z.string().optional(),
+  condition: z.string().optional(),
+  location: z.string().optional(),
 })

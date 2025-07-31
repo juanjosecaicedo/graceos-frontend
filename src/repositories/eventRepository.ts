@@ -1,7 +1,7 @@
-import {NewEvent, events, eventAttendances} from "@/drizzle/schema";
+import {NewEvent, events, eventAttendances, members} from "@/drizzle/schema";
 import {BaseRepository} from "@/lib/baseRepository";
 import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
-import {and, count, eq, gte, lt, lte, sql} from "drizzle-orm";
+import {and, avg, count, eq, gte, lt, lte, sql} from "drizzle-orm";
 import {db} from "@/drizzle/db";
 
 class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> {
@@ -127,7 +127,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
       defaultSort
     );
 
-   let query = this.db.select({
+    let query = this.db.select({
       id: events.id,
       title: events.title,
       date: events.date,
@@ -167,6 +167,81 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
       page,
       perPage
     }
+  }
+
+  //Asistencia Promedio
+  async getAverageAttendance(now: Date) {
+    const result = await this.db.select({
+      averageAttendance: avg(
+        sql<number>`(SELECT COUNT(*)
+                     FROM ${eventAttendances} a
+                     WHERE a.event_id = ${events.id})
+                     AND ${events.date} >= ${now}`
+      ).mapWith(Number)
+    })
+      .from(events)
+      .where(lt(events.date, now))
+
+    return result[0]?.averageAttendance || 0
+  }
+
+  async getEventsThisMonth(start: Date, end: Date) {
+    const result = await db
+      .select({
+        eventsThisMonth: count()
+      })
+      .from(events)
+      .where(
+        and(
+          gte(events.date, start),
+          lte(events.date, end)
+        )
+      )
+
+    return result[0]?.eventsThisMonth || 0
+  }
+
+  async getEventsByMonth(startOfTargetMonth: Date, endOfTargetMonth: Date) {
+    const result = await db
+      .select({
+        eventsCount: count()
+      })
+      .from(events)
+      .where(
+        and(
+          gte(events.date, startOfTargetMonth),
+          lte(events.date, endOfTargetMonth)
+        )
+      )
+
+    return result[0]?.eventsCount || 0
+  }
+
+   async getEventsByDateRange(startDate: Date, endDate: Date) {
+    const result = await db
+      .select({
+        eventsCount: count()
+      })
+      .from(events)
+      .where(
+        and(
+          gte(events.date, startDate),
+          lte(events.date, endDate)
+        )
+      )
+
+    return result[0]?.eventsCount || 0
+  }
+
+  async  getActiveMembers() {
+    const result = await db
+      .select({
+        activeMembers: count()
+      })
+      .from(members)
+      .where(eq(members.status, 'activo'))
+
+    return result[0]?.activeMembers || 0
   }
 }
 

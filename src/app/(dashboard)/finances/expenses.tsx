@@ -284,9 +284,6 @@ function ExpensesContent({setReload}: Props) {
         if (!response.ok) {
           throw new Error('Error al crear el gasto')
         }
-
-        await fetchExpenses()
-        form.reset()
       } else {
         const response = await fetch(`/api/finances/expenses/${selectedExpense.id}`, {
           method: 'PUT',
@@ -298,10 +295,9 @@ function ExpensesContent({setReload}: Props) {
         if (!response.ok) {
           throw new Error('Error al actualizar el gasto')
         }
-
-        await fetchExpenses()
-        form.reset()
       }
+      await fetchExpenses()
+      form.reset()
 
     } catch (e) {
       toast({
@@ -362,7 +358,7 @@ function ExpensesContent({setReload}: Props) {
               <Button
                 onClick={() => {
                   setSelectedExpense(null)
-                  form.reset()
+                  form.reset({})
                 }}
               >
                 <Plus className="mr-2 h-4 w-4"/>
@@ -544,7 +540,7 @@ function ExpensesContent({setReload}: Props) {
                                       ? members.find(
                                         (member) => member.id == field.value
                                       )?.firstName
-                                      : "Seleccionar Categoría"}
+                                      : "Seleccionar Miembro"}
                                     <ChevronsUpDown className="opacity-50"/>
                                   </Button>
                                 </FormControl>

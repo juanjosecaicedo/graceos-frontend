@@ -1,12 +1,9 @@
 "use client"
 
-import type React from "react"
+import React, {useState, useEffect} from "react"
 
-import { useState, useEffect } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import {Button} from "@/components/ui/button"
+import {Input} from "@/components/ui/input"
 import {
   Dialog,
   DialogContent,
@@ -16,24 +13,35 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Textarea } from "@/components/ui/textarea"
+import {DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger} from "@/components/ui/dropdown-menu"
+import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select"
+import {Badge} from "@/components/ui/badge"
+import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card"
+import {Textarea} from "@/components/ui/textarea"
 import {
   Plus,
   Search,
-  Edit,
-  Trash2,
   Package,
   MapPin,
   DollarSign,
   Download,
   FileSpreadsheet,
-  FileText,
+  ChevronsUpDown, Check, CalendarIcon,
 } from "lucide-react"
-import { toast } from "sonner"
+import {useForm} from "react-hook-form";
+import {zodResolver} from "@hookform/resolvers/zod";
+import {InventoryFormData, inventorySchema} from "@/lib/validations";
+import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
+import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
+import {cn, formatPrice} from "@/lib/utils";
+import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList} from "@/components/ui/command";
+import {Calendar} from "@/components/ui/calendar";
+import {format} from "date-fns";
+import type {ColumnDef} from "@tanstack/react-table";
+import {useToast} from "@/hooks/use-toast";
+import {DataTable, type DataTableFilter} from "@/components/data-table";
+import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard";
+
 
 // Tipos para el inventario
 interface InventoryItem {
@@ -43,202 +51,208 @@ interface InventoryItem {
   code: string
   category: string
   subcategory: string
-  condition: "nuevo" | "bueno" | "regular" | "malo" | "fuera_servicio"
+  condition: "nuevo" | "bueno" | "usado" | "reparado" | "dañado" | "fuera_servicio"
   location: string
   acquisitionValue: number
   acquisitionDate: string
   responsible: string
+  responsibleId: number
   notes?: string
   createdAt: string
   updatedAt: string
 }
 
-// Datos de prueba
-const mockInventoryData: InventoryItem[] = [
-  {
-    id: "1",
-    name: "Sillas de Plástico",
-    description: "Sillas blancas de plástico para eventos",
-    code: "MOB-001",
-    category: "mobiliario",
-    subcategory: "sillas",
-    condition: "bueno",
-    location: "santuario",
-    acquisitionValue: 2500,
-    acquisitionDate: "2023-01-15",
-    responsible: "Juan Pérez",
-    notes: "50 unidades disponibles",
-    createdAt: "2023-01-15T10:00:00Z",
-    updatedAt: "2023-01-15T10:00:00Z",
-  },
-  {
-    id: "2",
-    name: "Micrófono Inalámbrico",
-    description: "Micrófono inalámbrico Shure SM58",
-    code: "AUD-001",
-    category: "equipos_sonido",
-    subcategory: "microfonos",
-    condition: "nuevo",
-    location: "plataforma",
-    acquisitionValue: 15000,
-    acquisitionDate: "2023-06-10",
-    responsible: "María González",
-    notes: "Incluye receptor y baterías",
-    createdAt: "2023-06-10T14:30:00Z",
-    updatedAt: "2023-06-10T14:30:00Z",
-  },
-  {
-    id: "3",
-    name: "Piano Digital",
-    description: "Piano digital Yamaha P-125",
-    code: "INS-001",
-    category: "instrumentos",
-    subcategory: "teclados",
-    condition: "bueno",
-    location: "plataforma",
-    acquisitionValue: 45000,
-    acquisitionDate: "2022-03-20",
-    responsible: "Carlos Ruiz",
-    notes: "88 teclas pesadas",
-    createdAt: "2022-03-20T09:15:00Z",
-    updatedAt: "2022-03-20T09:15:00Z",
-  },
-  {
-    id: "4",
-    name: "Proyector",
-    description: "Proyector Epson PowerLite",
-    code: "TEC-001",
-    category: "tecnologia",
-    subcategory: "proyectores",
-    condition: "regular",
-    location: "salon_principal",
-    acquisitionValue: 25000,
-    acquisitionDate: "2021-08-05",
-    responsible: "Ana López",
-    notes: "Necesita cambio de lámpara pronto",
-    createdAt: "2021-08-05T16:45:00Z",
-    updatedAt: "2023-11-15T10:20:00Z",
-  },
-  {
-    id: "5",
-    name: "Mesa de Reuniones",
-    description: "Mesa rectangular de madera para 8 personas",
-    code: "MOB-002",
-    category: "mobiliario",
-    subcategory: "mesas",
-    condition: "bueno",
-    location: "oficina_pastoral",
-    acquisitionValue: 8000,
-    acquisitionDate: "2022-11-12",
-    responsible: "Pastor Miguel",
-    notes: "Incluye 8 sillas",
-    createdAt: "2022-11-12T11:00:00Z",
-    updatedAt: "2022-11-12T11:00:00Z",
-  },
-  {
-    id: "6",
-    name: "Guitarra Acústica",
-    description: "Guitarra acústica Yamaha FG800",
-    code: "INS-002",
-    category: "instrumentos",
-    subcategory: "guitarras",
-    condition: "bueno",
-    location: "plataforma",
-    acquisitionValue: 12000,
-    acquisitionDate: "2023-02-28",
-    responsible: "David Morales",
-    notes: "Incluye funda y afinador",
-    createdAt: "2023-02-28T15:20:00Z",
-    updatedAt: "2023-02-28T15:20:00Z",
-  },
-  {
-    id: "7",
-    name: "Sistema de Sonido",
-    description: "Sistema de sonido completo con amplificador",
-    code: "AUD-002",
-    category: "equipos_sonido",
-    subcategory: "amplificadores",
-    condition: "nuevo",
-    location: "santuario",
-    acquisitionValue: 35000,
-    acquisitionDate: "2023-08-15",
-    responsible: "Técnico de Sonido",
-    notes: "Instalado recientemente",
-    createdAt: "2023-08-15T12:00:00Z",
-    updatedAt: "2023-08-15T12:00:00Z",
-  },
-  {
-    id: "8",
-    name: "Laptop Dell",
-    description: "Laptop Dell Inspiron 15 para presentaciones",
-    code: "TEC-002",
-    category: "tecnologia",
-    subcategory: "computadoras",
-    condition: "bueno",
-    location: "oficina_pastoral",
-    acquisitionValue: 18000,
-    acquisitionDate: "2023-03-10",
-    responsible: "Secretaria",
-    notes: "Windows 11, Office instalado",
-    createdAt: "2023-03-10T09:30:00Z",
-    updatedAt: "2023-03-10T09:30:00Z",
-  },
-]
 
 const categories = [
-  { value: "mobiliario", label: "Mobiliario" },
-  { value: "equipos_sonido", label: "Equipos de Sonido" },
-  { value: "instrumentos", label: "Instrumentos Musicales" },
-  { value: "tecnologia", label: "Tecnología" },
-  { value: "decoracion", label: "Decoración" },
-  { value: "limpieza", label: "Limpieza" },
-  { value: "oficina", label: "Oficina" },
-  { value: "cocina", label: "Cocina" },
+  {value: "mobiliario", label: "Mobiliario"},
+  {value: "equipos_sonido", label: "Equipos de Sonido"},
+  {value: "instrumentos", label: "Instrumentos Musicales"},
+  {value: "tecnologia", label: "Tecnología"},
+  {value: "decoracion", label: "Decoración"},
+  {value: "limpieza", label: "Limpieza"},
+  {value: "oficina", label: "Oficina"},
+  {value: "cocina", label: "Cocina"},
 ]
 
 const locations = [
-  { value: "santuario", label: "Santuario" },
-  { value: "plataforma", label: "Plataforma" },
-  { value: "salon_principal", label: "Salón Principal" },
-  { value: "oficina_pastoral", label: "Oficina Pastoral" },
-  { value: "salon_jovenes", label: "Salón de Jóvenes" },
-  { value: "cocina", label: "Cocina" },
-  { value: "almacen", label: "Almacén" },
-  { value: "entrada", label: "Entrada" },
+  {value: "santuario", label: "Santuario"},
+  {value: "plataforma", label: "Plataforma"},
+  {value: "salon_principal", label: "Salón Principal"},
+  {value: "oficina_pastoral", label: "Oficina Pastoral"},
+  {value: "salon_jovenes", label: "Salón de Jóvenes"},
+  {value: "cocina", label: "Cocina"},
+  {value: "almacen", label: "Almacén"},
+  {value: "entrada", label: "Entrada"},
 ]
 
 const conditions = [
-  { value: "nuevo", label: "Nuevo", color: "bg-green-100 text-green-800" },
-  { value: "bueno", label: "Bueno", color: "bg-blue-100 text-blue-800" },
-  { value: "regular", label: "Regular", color: "bg-yellow-100 text-yellow-800" },
-  { value: "malo", label: "Malo", color: "bg-orange-100 text-orange-800" },
-  { value: "fuera_servicio", label: "Fuera de Servicio", color: "bg-red-100 text-red-800" },
+  {value: "nuevo", label: "Nuevo", color: "bg-green-100 text-green-800"},
+  {value: "bueno", label: "Bueno", color: "bg-blue-100 text-blue-800"},
+  {value: "regular", label: "Regular", color: "bg-yellow-100 text-yellow-800"},
+  {value: "malo", label: "Malo", color: "bg-orange-100 text-orange-800"},
+  {value: "fuera_servicio", label: "Fuera de Servicio", color: "bg-red-100 text-red-800"},
 ]
 
+interface Member {
+  id: number
+  firstName: string
+  lastName: string
+  email: string
+  color: string
+}
+
+interface Statistics {
+  goodConditionCount: number
+  needsAttentionCount: number
+  totalAssets: number
+  totalValue: number
+}
+
 export default function InventoryPage() {
-  const [inventory, setInventory] = useState<InventoryItem[]>(mockInventoryData)
-  const [filteredInventory, setFilteredInventory] = useState<InventoryItem[]>(mockInventoryData)
+  const [inventory, setInventory] = useState<InventoryItem[]>([])
+  const [filteredInventory, setFilteredInventory] = useState<InventoryItem[]>([])
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedCategory, setSelectedCategory] = useState<string>("all")
   const [selectedLocation, setSelectedLocation] = useState<string>("all")
   const [selectedCondition, setSelectedCondition] = useState<string>("all")
-  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
-  const [editingItem, setEditingItem] = useState<InventoryItem | null>(null)
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [selectedInventory, setSelectedInventory] = useState<InventoryItem | null>(null)
+  const [members, setMembers] = useState<Member[]>([])
+  const [loading, setLoading] = useState(false)
+  const [statistics, setStatistics] = useState<Statistics>()
 
-  // Formulario para nuevo/editar item
-  const [formData, setFormData] = useState({
-    name: "",
-    description: "",
-    category: "",
-    subcategory: "",
-    condition: "bueno" as const,
-    location: "",
-    acquisitionValue: "",
-    acquisitionDate: "",
-    responsible: "",
-    notes: "",
+  const [currentPage, setCurrentPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [pageSize, setPageSize] = useState<number>(10)
+
+  const {hasPermission} = usePermissions()
+  const {toast} = useToast()
+
+
+  // Generar código automático
+  const generateCode = (category: string) => {
+    const prefix = category.substring(0, 3).toUpperCase()
+    const count = inventory.filter((item) => item.category === category).length + 1
+    return `${prefix}-${count.toString().padStart(3, "0")}`
+  }
+
+  const form = useForm({
+    resolver: zodResolver(inventorySchema),
+    defaultValues: {
+      name: "",
+      description: "",
+      category: "",
+      condition: "nuevo",
+      location: "",
+      acquisitionValue: "",
+      notes: "",
+      code: generateCode("mobiliario")
+    }
   })
+
+  const columns: ColumnDef<InventoryItem>[] = [
+    {
+      accessorKey: 'code',
+      header: 'Código',
+    },
+    {
+      accessorKey: 'name',
+      header: 'Nombre',
+      cell: ({row}) => (
+        <div>
+          <div className="font-medium">{row.original.name}</div>
+          <div className="text-sm text-muted-foreground">{row.original.description}</div>
+        </div>
+      )
+    },
+    {
+      accessorKey: 'category',
+      header: 'Categoría',
+      cell: ({row}) => (
+        <span>{categories.find((c) => c.value === row.original.category)?.label || row.original.category}</span>
+      )
+    },
+    {
+      accessorKey: 'condition',
+      header: 'Condición',
+      cell: ({row}) => (
+        <span>
+          {getConditionBadge(row.original.condition)}
+        </span>
+      )
+    },
+    {
+      accessorKey: 'location',
+      header: 'Ubicación',
+      cell: ({row}) => (
+        <div className="flex items-center">
+          <MapPin className="mr-1 h-3 w-3"/>
+          {locations.find((l) => l.value === row.original.location)?.label || row.original.location}
+        </div>
+      )
+    },
+    {
+      accessorKey: "responsible",
+      header: "Responsable"
+    },
+    {
+      accessorKey: "acquisitionValue",
+      header: "Valor de Adquisición",
+      cell: ({row}) => (
+        <span className="font-semibold">
+          {formatPrice(row.original.acquisitionValue)}
+        </span>
+      )
+    },
+    {
+      accessorKey: "acquisitionDate",
+      header: "Fecha de Adquisición",
+    },
+    {
+      accessorKey: "metaData",
+      header: "Metadatos",
+      cell: ({row}) => (
+        <div className="flex flex-col space-y-1">
+          <div className="text-sm text-gray-500">Fecha de creación: {row.original.createdAt}</div>
+          <div className="text-sm text-gray-500">Fecha de actualización: {row.original.createdAt}</div>
+        </div>
+      )
+    }
+  ]
+
+  const filters: DataTableFilter[] = [
+    {
+      key: "category",
+      label: "Categoría",
+      value: selectedCategory,
+      onChange: setSelectedCategory,
+      options: [
+        {label: "Todos las categorias", value: "all"},
+        ...categories.map((c) => ({label: c.label, value: c.value}))
+      ]
+    },
+    {
+      key: "loaction",
+      label: "Ubicación",
+      value: selectedLocation,
+      onChange: setSelectedLocation,
+      options: [
+        {label: "Todos las ubicaciones", value: "all"},
+        ...locations.map((l) => ({label: l.label, value: l.value}))
+      ]
+    },
+    {
+      key: "condition",
+      label: "Condición",
+      value: selectedCondition,
+      onChange: setSelectedCondition,
+      options: [
+        {label: "Todos las condiciones", value: "all"},
+        ...conditions.map((c) => ({label: c.label, value: c.value}))
+      ]
+    }
+  ]
+
 
   // Filtrar inventario
   useEffect(() => {
@@ -301,7 +315,7 @@ export default function InventoryPage() {
       ),
     ].join("\n")
 
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" })
+    const blob = new Blob([csvContent], {type: "text/csv;charset=utf-8;"})
     const link = document.createElement("a")
     const url = URL.createObjectURL(blob)
     link.setAttribute("href", url)
@@ -311,7 +325,6 @@ export default function InventoryPage() {
     link.click()
     document.body.removeChild(link)
 
-    toast.success("Inventario exportado a CSV exitosamente")
   }
 
   const exportToExcel = () => {
@@ -348,8 +361,8 @@ export default function InventoryPage() {
         </thead>
         <tbody>
           ${excelData
-            .map(
-              (item) => `
+      .map(
+        (item) => `
             <tr>
               <td>${item.Código}</td>
               <td>${item.Nombre}</td>
@@ -363,13 +376,13 @@ export default function InventoryPage() {
               <td>${item.Notas}</td>
             </tr>
           `,
-            )
-            .join("")}
+      )
+      .join("")}
         </tbody>
       </table>
     `
 
-    const blob = new Blob([htmlTable], { type: "application/vnd.ms-excel" })
+    const blob = new Blob([htmlTable], {type: "application/vnd.ms-excel"})
     const link = document.createElement("a")
     const url = URL.createObjectURL(blob)
     link.setAttribute("href", url)
@@ -378,201 +391,190 @@ export default function InventoryPage() {
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
-
-    toast.success("Inventario exportado a Excel exitosamente")
   }
 
-  const exportToPDF = () => {
-    // Crear contenido HTML para PDF
-    const totalValue = filteredInventory.reduce((sum, item) => sum + item.acquisitionValue, 0)
-    const currentDate = new Date().toLocaleDateString("es-ES")
+  const fetchMembers = async () => {
+    try {
+      const response = await fetch('/api/finances/members', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      })
 
-    const htmlContent = `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <meta charset="utf-8">
-        <title>Reporte de Inventario</title>
-        <style>
-          body { font-family: Arial, sans-serif; margin: 20px; }
-          .header { text-align: center; margin-bottom: 30px; }
-          .header h1 { color: #333; margin-bottom: 5px; }
-          .header p { color: #666; margin: 5px 0; }
-          .summary { background: #f5f5f5; padding: 15px; margin-bottom: 20px; border-radius: 5px; }
-          .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
-          .summary-item { text-align: center; }
-          .summary-item .number { font-size: 24px; font-weight: bold; color: #2563eb; }
-          .summary-item .label { font-size: 12px; color: #666; }
-          table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-          th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 12px; }
-          th { background-color: #f2f2f2; font-weight: bold; }
-          .condition-nuevo { background-color: #dcfce7; color: #166534; }
-          .condition-bueno { background-color: #dbeafe; color: #1d4ed8; }
-          .condition-regular { background-color: #fef3c7; color: #d97706; }
-          .condition-malo { background-color: #fed7aa; color: #ea580c; }
-          .condition-fuera_servicio { background-color: #fecaca; color: #dc2626; }
-          .footer { margin-top: 30px; text-align: center; font-size: 10px; color: #666; }
-        </style>
-      </head>
-      <body>
-        <div class="header">
-          <h1>Reporte de Inventario</h1>
-          <p>Iglesia - Sistema de Administración</p>
-          <p>Fecha de generación: ${currentDate}</p>
-        </div>
-        
-        <div class="summary">
-          <div class="summary-grid">
-            <div class="summary-item">
-              <div class="number">${filteredInventory.length}</div>
-              <div class="label">Total de Activos</div>
-            </div>
-            <div class="summary-item">
-              <div class="number">$${totalValue.toLocaleString()}</div>
-              <div class="label">Valor Total</div>
-            </div>
-            <div class="summary-item">
-              <div class="number">${filteredInventory.filter((i) => i.condition === "bueno" || i.condition === "nuevo").length}</div>
-              <div class="label">En Buen Estado</div>
-            </div>
-            <div class="summary-item">
-              <div class="number">${filteredInventory.filter((i) => i.condition === "malo" || i.condition === "fuera_servicio").length}</div>
-              <div class="label">Necesitan Atención</div>
-            </div>
-          </div>
-        </div>
-
-        <table>
-          <thead>
-            <tr>
-              <th>Código</th>
-              <th>Nombre</th>
-              <th>Categoría</th>
-              <th>Condición</th>
-              <th>Ubicación</th>
-              <th>Responsable</th>
-              <th>Valor</th>
-              <th>Fecha Adq.</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${filteredInventory
-              .map(
-                (item) => `
-              <tr>
-                <td>${item.code}</td>
-                <td>${item.name}</td>
-                <td>${categories.find((c) => c.value === item.category)?.label || item.category}</td>
-                <td class="condition-${item.condition}">${conditions.find((c) => c.value === item.condition)?.label || item.condition}</td>
-                <td>${locations.find((l) => l.value === item.location)?.label || item.location}</td>
-                <td>${item.responsible}</td>
-                <td>$${item.acquisitionValue.toLocaleString()}</td>
-                <td>${item.acquisitionDate}</td>
-              </tr>
-            `,
-              )
-              .join("")}
-          </tbody>
-        </table>
-
-        <div class="footer">
-          <p>Este reporte fue generado automáticamente por el Sistema de Administración de la Iglesia</p>
-        </div>
-      </body>
-      </html>
-    `
-
-    const blob = new Blob([htmlContent], { type: "text/html" })
-    const link = document.createElement("a")
-    const url = URL.createObjectURL(blob)
-    link.setAttribute("href", url)
-    link.setAttribute("download", `reporte_inventario_${new Date().toISOString().split("T")[0]}.html`)
-    link.style.visibility = "hidden"
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-
-    toast.success("Reporte PDF generado exitosamente")
-  }
-
-  // Generar código automático
-  const generateCode = (category: string) => {
-    const prefix = category.substring(0, 3).toUpperCase()
-    const count = inventory.filter((item) => item.category === category).length + 1
-    return `${prefix}-${count.toString().padStart(3, "0")}`
-  }
-
-  // Manejar envío del formulario
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-
-    if (editingItem) {
-      // Editar item existente
-      const updatedItem: InventoryItem = {
-        ...editingItem,
-        ...formData,
-        acquisitionValue: Number.parseFloat(formData.acquisitionValue),
-        updatedAt: new Date().toISOString(),
+      if (!response.ok) {
+        throw new Error('Error al obtener los miembros')
       }
 
-      setInventory((prev) => prev.map((item) => (item.id === editingItem.id ? updatedItem : item)))
-      toast.success("Activo actualizado correctamente")
-      setIsEditDialogOpen(false)
-    } else {
-      // Crear nuevo item
-      const newItem: InventoryItem = {
-        id: Date.now().toString(),
-        ...formData,
-        code: generateCode(formData.category),
-        acquisitionValue: Number.parseFloat(formData.acquisitionValue),
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      }
+      const data = await response.json()
+      setMembers(data.data || [])
+    } catch (e) {
+      toast({
+        title: 'Error al obtener los miembros',
+        variant: "destructive"
+      })
+    } finally {
 
-      setInventory((prev) => [...prev, newItem])
-      toast.success("Activo agregado correctamente")
-      setIsAddDialogOpen(false)
     }
+  }
 
-    // Resetear formulario
-    setFormData({
-      name: "",
-      description: "",
-      category: "",
-      subcategory: "",
-      condition: "bueno",
-      location: "",
-      acquisitionValue: "",
-      acquisitionDate: "",
-      responsible: "",
-      notes: "",
-    })
-    setEditingItem(null)
+  const fetchInventory = async () => {
+    try {
+      setLoading(true)
+
+      const params = new URLSearchParams({
+        perPage: pageSize.toString(),
+        page: currentPage.toString(),
+        ...(selectedCategory !== "all" && {category: selectedCategory}),
+        ...(selectedCondition !== "all" && {condition: selectedCondition}),
+        ...(selectedLocation !== "all" && {location: selectedLocation})
+      })
+
+      const response = await fetch(`/api/inventory?${params}`, {
+        method: 'GET',
+      })
+      if (!response.ok) {
+        throw new Error('Error al obtener el inventario')
+      }
+
+      const data = await response.json()
+      if (data.error) {
+        throw new Error(data.error)
+      }
+
+      setInventory(data.data || [])
+      setCurrentPage(data.page || 1)
+      setPageSize(data.perPage || 10)
+      setTotalPages(data.total || 0)
+    } catch (e) {
+      toast({
+        title: 'Error',
+        description: e instanceof Error ? e.message : 'Error desconocido',
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const fetchStatistics = async () => {
+    try {
+      setLoading(true)
+      const response = await fetch("/api/inventory/statistics", {
+        method: "GET",
+      })
+      if (!response.ok) {
+        throw new Error("Error al obtener las estadísticas")
+      }
+
+      const statistics = await response.json()
+      if (statistics.error) {
+        throw new Error(statistics.error)
+      }
+
+      setStatistics(statistics.data || [])
+
+    } catch (e: any) {
+      toast({
+        title: "Error al obtener las estadísticas",
+        description: e.message,
+        variant: "destructive",
+      })
+
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const onSubmit = async (data: InventoryFormData) => {
+    try {
+      if (!selectedInventory) {
+        setLoading(true)
+        const response = await fetch('/api/inventory', {
+          method: 'POST',
+          body: JSON.stringify(data),
+        })
+
+        const json = await response.json()
+        if (json.error) {
+          throw new Error(json.error)
+        }
+
+
+      } else {
+        const response = await fetch(`/api/inventory/${selectedInventory.id}`, {
+          method: 'PUT',
+          body: JSON.stringify(data),
+        })
+        if (!response.ok) {
+          throw new Error('Error al actualizar el inventario')
+        }
+
+        const json = await response.json()
+        if (json.error) {
+          throw new Error(json.error)
+        }
+      }
+
+      form.reset()
+      await fetchInventory()
+      setIsDialogOpen(false)
+      setSelectedInventory(null)
+      //TODO obtener las estadisticas
+      await fetchStatistics()
+
+    } catch (e) {
+      toast({
+        title: "Error",
+        description: e instanceof Error ? e.message : 'Error desconocido',
+        variant: "destructive"
+      })
+    } finally {
+      setLoading(false)
+    }
   }
 
   // Manejar edición
   const handleEdit = (item: InventoryItem) => {
-    setEditingItem(item)
-    setFormData({
+    setSelectedInventory(item)
+    form.reset({
       name: item.name,
+      code: item.code,
       description: item.description,
       category: item.category,
-      subcategory: item.subcategory,
+      responsibleId: item.responsibleId,
       condition: item.condition,
       location: item.location,
+      acquisitionDate: new Date(item.acquisitionDate),
       acquisitionValue: item.acquisitionValue.toString(),
-      acquisitionDate: item.acquisitionDate,
-      responsible: item.responsible,
-      notes: item.notes || "",
+      notes: item.notes,
     })
-    setIsEditDialogOpen(true)
+    setIsDialogOpen(true)
   }
 
   // Manejar eliminación
-  const handleDelete = (id: string) => {
-    if (confirm("¿Estás seguro de que quieres eliminar este activo?")) {
-      setInventory((prev) => prev.filter((item) => item.id !== id))
-      toast.success("Activo eliminado correctamente")
+  const handleDelete = async (id: string | number) => {
+    try {
+      setLoading(true)
+      const response = await fetch(`/api/inventory/${id}`, {
+        method: 'DELETE',
+      })
+      if (!response.ok) {
+        throw new Error('Error al eliminar el inventario')
+      }
+      const data = await response.json()
+      if (data.error) {
+        throw new Error(data.error)
+      }
+      await fetchInventory()
+      await fetchStatistics()
+    } catch (e) {
+      toast({
+        title: "Error",
+        description: e instanceof Error ? e.message : 'Error desconocido',
+        variant: "destructive"
+      })
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -594,6 +596,28 @@ export default function InventoryPage() {
     count: inventory.filter((item) => item.condition === condition.value).length,
   }))
 
+  useEffect(() => {
+    fetchMembers()
+    fetchStatistics()
+  }, []);
+
+  useEffect(() => {
+    fetchInventory()
+  }, [currentPage, pageSize, selectedCategory, selectedLocation, selectedCondition]);
+
+  const handleReset = () => {
+    form.reset({
+      name: "",
+      description: "",
+      category: "",
+      condition: "nuevo",
+      location: "",
+      acquisitionValue: "",
+      notes: "",
+      code: generateCode("mobiliario"),
+    });
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -604,177 +628,26 @@ export default function InventoryPage() {
         </div>
         <div className="flex items-center space-x-2">
           {/* Botón de exportar */}
+          {/*
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline">
-                <Download className="mr-2 h-4 w-4" />
+                <Download className="mr-2 h-4 w-4"/>
                 Exportar
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
               <DropdownMenuItem onClick={exportToCSV}>
-                <FileSpreadsheet className="mr-2 h-4 w-4" />
+                <FileSpreadsheet className="mr-2 h-4 w-4"/>
                 Exportar a CSV
               </DropdownMenuItem>
               <DropdownMenuItem onClick={exportToExcel}>
-                <FileSpreadsheet className="mr-2 h-4 w-4" />
+                <FileSpreadsheet className="mr-2 h-4 w-4"/>
                 Exportar a Excel
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={exportToPDF}>
-                <FileText className="mr-2 h-4 w-4" />
-                Generar Reporte PDF
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-
-          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-            <DialogTrigger asChild>
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                Agregar Activo
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>Agregar Nuevo Activo</DialogTitle>
-                <DialogDescription>
-                  Completa la información del nuevo activo para agregarlo al inventario.
-                </DialogDescription>
-              </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="name">Nombre *</Label>
-                    <Input
-                      id="name"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="category">Categoría *</Label>
-                    <Select
-                      value={formData.category}
-                      onValueChange={(value) => setFormData({ ...formData, category: value })}
-                      required
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Seleccionar categoría" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {categories.map((category) => (
-                          <SelectItem key={category.value} value={category.value}>
-                            {category.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="description">Descripción *</Label>
-                  <Textarea
-                    id="description"
-                    value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    required
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="condition">Condición *</Label>
-                    <Select
-                      value={formData.condition}
-                      onValueChange={(value: any) => setFormData({ ...formData, condition: value })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {conditions.map((condition) => (
-                          <SelectItem key={condition.value} value={condition.value}>
-                            {condition.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="location">Ubicación *</Label>
-                    <Select
-                      value={formData.location}
-                      onValueChange={(value) => setFormData({ ...formData, location: value })}
-                      required
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Seleccionar ubicación" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {locations.map((location) => (
-                          <SelectItem key={location.value} value={location.value}>
-                            {location.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="acquisitionValue">Valor de Adquisición *</Label>
-                    <Input
-                      id="acquisitionValue"
-                      type="number"
-                      step="0.01"
-                      value={formData.acquisitionValue}
-                      onChange={(e) => setFormData({ ...formData, acquisitionValue: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="acquisitionDate">Fecha de Adquisición *</Label>
-                    <Input
-                      id="acquisitionDate"
-                      type="date"
-                      value={formData.acquisitionDate}
-                      onChange={(e) => setFormData({ ...formData, acquisitionDate: e.target.value })}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="responsible">Responsable *</Label>
-                  <Input
-                    id="responsible"
-                    value={formData.responsible}
-                    onChange={(e) => setFormData({ ...formData, responsible: e.target.value })}
-                    required
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="notes">Notas</Label>
-                  <Textarea
-                    id="notes"
-                    value={formData.notes}
-                    onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                  />
-                </div>
-
-                <DialogFooter>
-                  <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>
-                    Cancelar
-                  </Button>
-                  <Button type="submit">Agregar Activo</Button>
-                </DialogFooter>
-              </form>
-            </DialogContent>
-          </Dialog>
+           */}
         </div>
       </div>
 
@@ -783,325 +656,391 @@ export default function InventoryPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total de Activos</CardTitle>
-            <Package className="h-4 w-4 text-muted-foreground" />
+            <Package className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalItems}</div>
+            <div className="text-2xl font-bold">{statistics?.totalAssets}</div>
             <p className="text-xs text-muted-foreground">Activos registrados</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Valor Total</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
+            <DollarSign className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${totalValue.toLocaleString()}</div>
+            <div className="text-2xl font-bold">{formatPrice(statistics?.totalValue || 0)}</div>
             <p className="text-xs text-muted-foreground">Valor de adquisición</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">En Buen Estado</CardTitle>
-            <Package className="h-4 w-4 text-muted-foreground" />
+            <Package className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{itemsByCondition.find((c) => c.value === "bueno")?.count || 0}</div>
+            <div className="text-2xl font-bold">{statistics?.goodConditionCount}</div>
             <p className="text-xs text-muted-foreground">Activos en buen estado</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Necesitan Atención</CardTitle>
-            <Package className="h-4 w-4 text-muted-foreground" />
+            <Package className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {(itemsByCondition.find((c) => c.value === "malo")?.count || 0) +
-                (itemsByCondition.find((c) => c.value === "fuera_servicio")?.count || 0)}
+              {statistics?.needsAttentionCount}
             </div>
             <p className="text-xs text-muted-foreground">Requieren mantenimiento</p>
           </CardContent>
         </Card>
       </div>
 
-      {/* Filtros */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Filtros</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <div className="space-y-2">
-              <Label htmlFor="search">Buscar</Label>
-              <div className="relative">
-                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="search"
-                  placeholder="Buscar por nombre, código..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-8"
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label>Categoría</Label>
-              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todas las categorías</SelectItem>
-                  {categories.map((category) => (
-                    <SelectItem key={category.value} value={category.value}>
-                      {category.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>Ubicación</Label>
-              <Select value={selectedLocation} onValueChange={setSelectedLocation}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todas las ubicaciones</SelectItem>
-                  {locations.map((location) => (
-                    <SelectItem key={location.value} value={location.value}>
-                      {location.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>Condición</Label>
-              <Select value={selectedCondition} onValueChange={setSelectedCondition}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todas las condiciones</SelectItem>
-                  {conditions.map((condition) => (
-                    <SelectItem key={condition.value} value={condition.value}>
-                      {condition.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
       {/* Tabla de inventario */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Activos ({filteredInventory.length})</CardTitle>
-          <CardDescription>Lista de todos los activos registrados en el inventario</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Código</TableHead>
-                  <TableHead>Nombre</TableHead>
-                  <TableHead>Categoría</TableHead>
-                  <TableHead>Condición</TableHead>
-                  <TableHead>Ubicación</TableHead>
-                  <TableHead>Responsable</TableHead>
-                  <TableHead>Valor</TableHead>
-                  <TableHead>Acciones</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredInventory.map((item) => (
-                  <TableRow key={item.id}>
-                    <TableCell className="font-mono">{item.code}</TableCell>
-                    <TableCell>
-                      <div>
-                        <div className="font-medium">{item.name}</div>
-                        <div className="text-sm text-muted-foreground">{item.description}</div>
+      <DataTable
+        columns={columns}
+        data={inventory}
+        filters={filters}
+        searchKey="name"
+        searchPlaceholder="Buscar por nombre..."
+        loading={loading}
+        onEdit={hasPermission('edit_inventory') ? handleEdit : undefined}
+        onDelete={hasPermission('delete_inventory') ? handleDelete : undefined}
+        onRefresh={fetchInventory}
+        pagination={{
+          page: currentPage,
+          pageSize: pageSize,
+          total: totalPages,
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (pageSize) => setPageSize(pageSize),
+        }}
+        toolbar={
+          <PermissionGuard permissions={["create_inventory"]}>
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button onClick={() => {
+                  setSelectedInventory(null)
+                  handleReset()
+                }}>
+                  <Plus className="mr-2 h-4 w-4"/>
+                  Agregar Activo
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl">
+                <DialogHeader>
+                  <DialogTitle>Agregar Nuevo Activo</DialogTitle>
+                  <DialogDescription>
+                    Completa la información del nuevo activo para agregarlo al inventario.
+                  </DialogDescription>
+                </DialogHeader>
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <FormField
+                          control={form.control}
+                          name="name"
+                          render={({field}) => (
+                            <FormItem>
+                              <FormLabel>Nombre *</FormLabel>
+                              <FormControl>
+                                <Input  {...field} />
+                              </FormControl>
+                              <FormMessage/>
+                            </FormItem>
+                          )}
+                        />
                       </div>
-                    </TableCell>
-                    <TableCell>{categories.find((c) => c.value === item.category)?.label || item.category}</TableCell>
-                    <TableCell>{getConditionBadge(item.condition)}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center">
-                        <MapPin className="mr-1 h-3 w-3" />
-                        {locations.find((l) => l.value === item.location)?.label || item.location}
+                      <div className="space-y-2">
+                        <FormField
+                          control={form.control}
+                          name="category"
+                          render={({field}) => (
+                            <FormItem>
+                              <FormLabel>Categoría *</FormLabel>
+                              <Select onValueChange={(value) => {
+                                field.onChange(value)
+                                form.setValue('code', generateCode(value))
+                              }} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Seleccionar categoría"/>
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  {categories.map((category) => (
+                                    <SelectItem key={category.value} value={category.value}>
+                                      {category.label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage/>
+                            </FormItem>
+                          )}
+                        />
                       </div>
-                    </TableCell>
-                    <TableCell>{item.responsible}</TableCell>
-                    <TableCell>${item.acquisitionValue.toLocaleString()}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center space-x-2">
-                        <Button variant="ghost" size="sm" onClick={() => handleEdit(item)}>
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleDelete(item.id)}
-                          className="text-red-600 hover:text-red-700"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                    </div>
+                    <div className="space-y-2">
+                      <FormField
+                        control={form.control}
+                        name="code"
+                        render={({field}) => (
+                          <FormItem>
+                            <FormLabel>Codigo*</FormLabel>
+                            <FormControl>
+                              <Input placeholder="" {...field} />
+                            </FormControl>
+                            <FormMessage/>
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <FormField
+                        control={form.control}
+                        name="description"
+                        render={({field}) => (
+                          <FormItem>
+                            <FormLabel>Descripción</FormLabel>
+                            <FormControl>
+                              <Textarea
+                                placeholder=""
+                                className="resize-none"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage/>
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <FormField
+                          control={form.control}
+                          name="condition"
+                          render={({field}) => (
+                            <FormItem>
+                              <FormLabel>Condición *</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Seleccionar condición"/>
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  {conditions.map((condition) => (
+                                    <SelectItem key={condition.value} value={condition.value}>
+                                      {condition.label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage/>
+                            </FormItem>
+                          )}
+                        />
                       </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </CardContent>
-      </Card>
+                      <div className="space-y-2">
+                        <FormField
+                          control={form.control}
+                          name="location"
+                          render={({field}) => (
+                            <FormItem>
+                              <FormLabel>Ubicación *</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Seleccionar ubicación"/>
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  {locations.map((location) => (
+                                    <SelectItem key={location.value} value={location.value}>
+                                      {location.label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage/>
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </div>
 
-      {/* Dialog de edición */}
-      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Editar Activo</DialogTitle>
-            <DialogDescription>Modifica la información del activo seleccionado.</DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="edit-name">Nombre *</Label>
-                <Input
-                  id="edit-name"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="edit-category">Categoría *</Label>
-                <Select
-                  value={formData.category}
-                  onValueChange={(value) => setFormData({ ...formData, category: value })}
-                  required
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Seleccionar categoría" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((category) => (
-                      <SelectItem key={category.value} value={category.value}>
-                        {category.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <FormField
+                          control={form.control}
+                          name="acquisitionValue"
+                          render={({field}) => (
+                            <FormItem>
+                              <FormLabel>Valor de Adquisición *</FormLabel>
+                              <FormControl>
+                                <Input type="number" step="0.01" placeholder="0.00" {...field} />
+                              </FormControl>
+                              <FormMessage/>
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <FormField
+                          control={form.control}
+                          name="acquisitionDate"
+                          render={({field}) => (
+                            <FormItem className="flex flex-col">
+                              <FormLabel>Fecha de Adquisición *</FormLabel>
+                              <Popover>
+                                <PopoverTrigger asChild>
+                                  <FormControl>
+                                    <Button
+                                      variant={"outline"}
+                                      className={cn(
+                                        "w-[240px] pl-3 text-left font-normal",
+                                        !field.value && "text-muted-foreground"
+                                      )}
+                                    >
+                                      {field.value ? (
+                                        format(field.value, "yyy-MM-dd")
+                                      ) : (
+                                        <span>Selecionar fecha</span>
+                                      )}
+                                      <CalendarIcon className="ml-auto h-4 w-4 opacity-50"/>
+                                    </Button>
+                                  </FormControl>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0" align="start">
+                                  <Calendar
+                                    mode="single"
+                                    selected={field.value}
+                                    onSelect={field.onChange}
+                                    disabled={(date) =>
+                                      date > new Date() || date < new Date("1900-01-01")
+                                    }
+                                    captionLayout="dropdown"
+                                  />
+                                </PopoverContent>
+                              </Popover>
+                              <FormMessage/>
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="edit-description">Descripción *</Label>
-              <Textarea
-                id="edit-description"
-                value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                required
-              />
-            </div>
+                    <div className="space-y-2">
+                      <FormField
+                        control={form.control}
+                        name="responsibleId"
+                        render={({field}) => (
+                          <FormItem className="flex flex-col justify-between">
+                            <FormLabel>Responsable</FormLabel>
+                            <Popover>
+                              <PopoverTrigger asChild>
+                                <FormControl>
+                                  <Button
+                                    variant="outline"
+                                    role="combobox"
+                                    className={cn(
+                                      "w-full justify-between",
+                                      !field.value && "text-muted-foreground"
+                                    )}
+                                  >
+                                    {field.value
+                                      ? members.find(
+                                        (member) => member.id == field.value
+                                      )?.firstName
+                                      : "Seleccionar Responsable"}
+                                    <ChevronsUpDown className="opacity-50"/>
+                                  </Button>
+                                </FormControl>
+                              </PopoverTrigger>
+                              <PopoverContent className="w-[220px] p-0">
+                                <Command>
+                                  <CommandInput
+                                    placeholder="Buscar categoria..."
+                                    className="h-9"
+                                  />
+                                  <CommandList>
+                                    <CommandEmpty>No framework found.</CommandEmpty>
+                                    <CommandGroup>
+                                      {members.map((member) => (
+                                        <CommandItem
+                                          value={member.firstName + " " + member.lastName}
+                                          key={member.id}
+                                          onSelect={() => {
+                                            form.setValue("responsibleId", member.id)
+                                          }}
+                                        >
+                                          <span className="w-3 h-3 rounded-full" style={{
+                                            backgroundColor: member.color
+                                          }}></span>
+                                          {member.firstName + " " + member.lastName}
+                                          <Check
+                                            className={cn(
+                                              "ml-auto",
+                                              member.id === field.value
+                                                ? "opacity-100"
+                                                : "opacity-0"
+                                            )}
+                                          />
+                                        </CommandItem>
+                                      ))}
+                                    </CommandGroup>
+                                  </CommandList>
+                                </Command>
+                              </PopoverContent>
+                            </Popover>
+                          </FormItem>
+                        )}
+                      />
+                    </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="edit-condition">Condición *</Label>
-                <Select
-                  value={formData.condition}
-                  onValueChange={(value: any) => setFormData({ ...formData, condition: value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {conditions.map((condition) => (
-                      <SelectItem key={condition.value} value={condition.value}>
-                        {condition.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="edit-location">Ubicación *</Label>
-                <Select
-                  value={formData.location}
-                  onValueChange={(value) => setFormData({ ...formData, location: value })}
-                  required
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Seleccionar ubicación" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {locations.map((location) => (
-                      <SelectItem key={location.value} value={location.value}>
-                        {location.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
+                    <div className="space-y-2">
+                      <FormField
+                        control={form.control}
+                        name="notes"
+                        render={({field}) => (
+                          <FormItem>
+                            <FormLabel>Notas</FormLabel>
+                            <FormControl>
+                              <Textarea
+                                placeholder=""
+                                className="resize-none"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage/>
+                          </FormItem>
+                        )}
+                      />
+                    </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="edit-acquisitionValue">Valor de Adquisición *</Label>
-                <Input
-                  id="edit-acquisitionValue"
-                  type="number"
-                  step="0.01"
-                  value={formData.acquisitionValue}
-                  onChange={(e) => setFormData({ ...formData, acquisitionValue: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="edit-acquisitionDate">Fecha de Adquisición *</Label>
-                <Input
-                  id="edit-acquisitionDate"
-                  type="date"
-                  value={formData.acquisitionDate}
-                  onChange={(e) => setFormData({ ...formData, acquisitionDate: e.target.value })}
-                  required
-                />
-              </div>
-            </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="edit-responsible">Responsable *</Label>
-              <Input
-                id="edit-responsible"
-                value={formData.responsible}
-                onChange={(e) => setFormData({ ...formData, responsible: e.target.value })}
-                required
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="edit-notes">Notas</Label>
-              <Textarea
-                id="edit-notes"
-                value={formData.notes}
-                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              />
-            </div>
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
-                Cancelar
-              </Button>
-              <Button type="submit">Actualizar Activo</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+                    <DialogFooter>
+                      <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
+                        Cancelar
+                      </Button>
+                      <Button type="submit" disabled={form.formState.isSubmitting}>
+                        {form.formState.isSubmitting ? "Guardando..." : selectedInventory ? "Actualizar Equipo" : "Agregar Activo"}
+                      </Button>
+                    </DialogFooter>
+                  </form>
+                </Form>
+              </DialogContent>
+            </Dialog>
+          </PermissionGuard>
+        }
+        showConfirmOnDelete={true}
+        enableSelection={false}
+        enableSorting={true}
+      />
     </div>
   )
 }

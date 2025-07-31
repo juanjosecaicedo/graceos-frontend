@@ -1,8 +1,9 @@
 import {NewEventAttendance, eventAttendances} from "@/drizzle/schema";
 import {EventAttendanceRepository} from "@/repositories/eventAttendanceRepository";
+import {EventRepository} from "@/repositories/eventRepository";
 import {BaseService} from "@/lib/baseService";
 import {and, eq} from "drizzle-orm";
-import {format} from "date-fns";
+import {endOfMonth, format, startOfMonth} from "date-fns";
 
 class EventAttendanceServiceClass extends BaseService<typeof EventAttendanceRepository, NewEventAttendance, any> {
   constructor() {
@@ -47,7 +48,7 @@ class EventAttendanceServiceClass extends BaseService<typeof EventAttendanceRepo
    * Pre-process data before creating
    */
   protected async beforeCreate(data: NewEventAttendance): Promise<NewEventAttendance> {
-    const date =format(data.date, 'yyyy-MM-dd')
+    const date = format(data.date, 'yyyy-MM-dd')
 
     const result = await this.repository.db.select({id: eventAttendances.id}).from(eventAttendances).where(
       and(
@@ -71,6 +72,27 @@ class EventAttendanceServiceClass extends BaseService<typeof EventAttendanceRepo
   protected async beforeUpdate(id: number, data: Partial<NewEventAttendance>): Promise<Partial<NewEventAttendance>> {
     // Add any pre-processing logic here
     return data;
+  }
+
+  public async getStatistics() {
+    const now = new Date()
+    const startOfCurrentMonth = startOfMonth(now)
+    const endOfCurrentMonth = endOfMonth(now)
+
+    const targetDate = new Date(parseInt(format(now, 'yyyy')), parseInt(format(now, 'dd')) - 1, 1)
+    //const startOfTargetMonth = format(startOfMonth(targetDate), 'yyyy-MM-dd')
+    //const endOfTargetMonth = format(endOfMonth(targetDate), 'yyyy-MM-dd')
+
+    const eventsByMonth = await EventRepository.getEventsByMonth(startOfCurrentMonth, endOfCurrentMonth)
+    const averageAttendance = await EventRepository.getAverageAttendance(now)
+    const eventsByDateRange = await EventRepository.getEventsByDateRange(startOfCurrentMonth, endOfCurrentMonth)
+    const activeMembers = await EventRepository.getActiveMembers()
+    return {
+      eventsByMonth,
+      averageAttendance,
+      eventsByDateRange,
+      activeMembers
+    }
   }
 }
 
