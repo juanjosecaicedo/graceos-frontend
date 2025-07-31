@@ -213,8 +213,8 @@ export default function InventoryPage() {
       header: "Metadatos",
       cell: ({row}) => (
         <div className="flex flex-col space-y-1">
-          <div className="text-sm text-gray-500">Fecha de creación: {row.original.createdAt}</div>
-          <div className="text-sm text-gray-500">Fecha de actualización: {row.original.createdAt}</div>
+          <div className="text-sm text-gray-500">Creación: {row.original.createdAt}</div>
+          <div className="text-sm text-gray-500">Actualización: {row.original.createdAt}</div>
         </div>
       )
     }
