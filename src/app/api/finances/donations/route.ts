@@ -2,6 +2,7 @@ import {NextRequest, NextResponse} from "next/server";
 import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
 import {incomeQuerySchema, donationSchema} from "@/lib/validations";
 import {DonationService as service} from "@/services/donationService";
+import {parseDate} from "@/lib/utils";
 
 export async function GET(request: NextRequest) {
   try {
@@ -43,7 +44,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     if (body.date) {
-      body.date = new Date(body.date)
+      body.date = parseDate(body.date)
     }
 
     const result = donationSchema.safeParse(body);
@@ -55,12 +56,8 @@ export async function POST(request: NextRequest) {
         statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
       });
     }
-    const formattedData = {
-      ...result.data,
-      date: new Date(result.data.date) // Ensure date is a Date object
-    }
 
-    const data = await service.store(formattedData);
+    const data = await service.store(result.data);
     return NextResponse.json({
       data
     }, {

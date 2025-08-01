@@ -1,13 +1,76 @@
-import { type NextRequest, NextResponse } from "next/server"
-import { db } from "@/drizzle/db"
-import { churches } from "@/drizzle/schema/churches"
-import { churchFormSchema } from "@/lib/validations"
-
+import {NextRequest, NextResponse} from "next/server";
+import {ChurchService as service} from "@/services/churchService"
+import {churchQuerySchema, churchSchema} from "@/lib/validations";
+import {HTTP_STATUS} from "@/lib/http-status";
+import {parseDate} from "@/lib/utils";
 
 export async function GET(request: NextRequest) {
+  try {
+    const {searchParams} = new URL(request.url)
 
+    const query = Object.fromEntries(searchParams.entries())
+    const result = churchQuerySchema.safeParse(query);
+    if (!result.success) {
+      return NextResponse.json({
+        error: result.error.format()
+      }, {
+        status: HTTP_STATUS.BAD_REQUEST
+      });
+    }
+
+    const {page, perPage, search, name, status, type} = result.data
+    const filters: Record<string, any> = {};
+    if (search) filters.search = search
+    if (name) filters.name = name
+    if (type) filters.type = type
+    if (status) filters.status = status
+
+    const data = await service.index(page, perPage, filters)
+    return NextResponse.json(data, {
+      status: HTTP_STATUS.OK
+    });
+  } catch (e) {
+    return NextResponse.json({
+      error: "Error",
+      details: e instanceof Error ? e.message : "Error desconocido"
+    }, {
+      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
+    })
+  }
 }
 
 export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    if (body.foundationDate) body.foundationDate = parseDate(body.foundationDate)
 
+    const result = churchSchema.safeParse(body);
+    if (!result.success) {
+      return NextResponse.json({
+        error: "Error",
+        details: result.error.format()
+      }, {
+        status: HTTP_STATUS.BAD_REQUEST
+      })
+    }
+
+    const formateData = {
+      ...result.data,
+      memberCount: Number.parseInt(result.data.memberCount)
+    }
+
+    const event = await service.store(formateData)
+    return NextResponse.json({
+      data: event
+    }, {
+      status: HTTP_STATUS.CREATED
+    });
+
+  } catch (e) {
+    return NextResponse.json({
+      error: e
+    }, {
+      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
+    })
+  }
 }

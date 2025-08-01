@@ -2,6 +2,8 @@ import {NextRequest, NextResponse} from "next/server";
 import {HTTP_STATUS, getStatusMessage} from "@/lib/http-status"
 import {MemberService} from "@/services/memberService"
 import {memberSchema} from "@/lib/validations"
+import {parse} from "date-fns";
+import {parseDate} from "@/lib/utils";
 
 /**
  * @swagger
@@ -130,10 +132,10 @@ export async function POST(request: NextRequest) {
     // Convert date strings to Date objects if they exist
     const processedData = {
       ...memberData,
-      birthDate: memberData.birthDate ? new Date(memberData.birthDate) : null,
-      membershipDate: memberData.membershipDate ? new Date(memberData.membershipDate) : new Date(),
-      baptismDate: memberData.baptismDate ? new Date(memberData.baptismDate) : null,
-      hireDate: memberData.hireDate ? new Date(memberData.hireDate) : null,
+      birthDate: memberData.birthDate ? parseDate(memberData.birthDate) : null,
+      membershipDate: memberData.membershipDate ? parseDate(memberData.membershipDate) : new Date(),
+      baptismDate: memberData.baptismDate ? parseDate(memberData.baptismDate) : null,
+      hireDate: memberData.hireDate ? parseDate(memberData.hireDate) : null,
     }
 
     const newMember = await MemberService.store(processedData)

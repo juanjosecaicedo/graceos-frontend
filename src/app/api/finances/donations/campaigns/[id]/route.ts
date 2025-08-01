@@ -2,6 +2,7 @@ import {baseIncomeSchema} from "@/lib/validations";
 import {DonationCampaignService as service} from "@/services/donationCampaignService";
 import {HTTP_STATUS} from "@/lib/http-status";
 import {NextResponse} from "next/server";
+import {parseDate} from "@/lib/utils";
 
 export async function PUT(request: Request, {params}: { params: Promise<{ id: string }> }) {
   var {id} = await params;
@@ -17,7 +18,7 @@ export async function PUT(request: Request, {params}: { params: Promise<{ id: st
 
     const body = await request.json();
     if (body.date) {
-      body.date = new Date(body.date)
+      body.date = parseDate(body.date)
     }
 
     const partial = baseIncomeSchema.partial()

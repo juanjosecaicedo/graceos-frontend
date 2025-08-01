@@ -2,6 +2,7 @@ import {incomeSchema} from "@/lib/validations";
 import {ExpenseService as service} from "@/services/expenseService";
 import {HTTP_STATUS} from "@/lib/http-status";
 import {NextResponse} from "next/server";
+import {parseDate} from "@/lib/utils";
 
 export async function PUT(request: Request, {params}: { params: { id: string } }) {
   try {
@@ -16,7 +17,7 @@ export async function PUT(request: Request, {params}: { params: { id: string } }
 
     const body = await request.json();
     if (body.date) {
-      body.date = new Date(body.date)
+      body.date = parseDate(body.date)
     }
 
     const result = incomeSchema.safeParse(body);

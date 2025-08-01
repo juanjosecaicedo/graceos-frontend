@@ -2,6 +2,7 @@ import {NextRequest, NextResponse} from "next/server";
 import {EventService as service} from "@/services/eventService"
 import {eventQuerySchema, eventSchema} from "@/lib/validations";
 import {HTTP_STATUS} from "@/lib/http-status";
+import {parseDate} from "@/lib/utils";
 
 export async function GET(request: NextRequest) {
   try {
@@ -47,7 +48,7 @@ export async function POST(request: NextRequest) {
 
     const formattedData = {
       ...result.data,
-      date: new Date(result.data.date), // Conversión explícita
+      date: parseDate(result.data.date), // Conversión explícita
     };
 
     const event = await service.store(formattedData)

@@ -1,5 +1,6 @@
 import {clsx, type ClassValue} from "clsx"
 import {twMerge} from "tailwind-merge"
+import {parse} from "date-fns";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -53,4 +54,8 @@ export function formatPrice(
     currency,
     minimumFractionDigits: 0,
   }).format(number)
+}
+
+export function parseDate(date: string) {
+  return parse(date, "yyyy-MM-dd", new Date())
 }

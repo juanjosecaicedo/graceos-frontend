@@ -2,6 +2,7 @@ import {NextRequest, NextResponse} from "next/server";
 import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
 import {incomeQuerySchema, campaignSchema} from "@/lib/validations";
 import {DonationCampaignService as service} from "@/services/donationCampaignService";
+import {parseDate} from "@/lib/utils";
 
 export async function GET(request: NextRequest) {
   try {
@@ -43,8 +44,8 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     if (body.startDate && body.endDate) {
-      body.startDate = new Date(body.startDate)
-      body.endDate = new Date(body.endDate)
+      body.startDate = parseDate(body.startDate)
+      body.endDate = parseDate(body.endDate)
     }
 
     const result = campaignSchema.safeParse(body);

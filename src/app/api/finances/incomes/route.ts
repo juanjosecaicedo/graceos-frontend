@@ -2,6 +2,7 @@ import {NextRequest, NextResponse} from "next/server";
 import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
 import {incomeQuerySchema, incomeSchema} from "@/lib/validations";
 import {IncomeService as service} from "@/services/incomeService";
+import {parseDate} from "@/lib/utils";
 
 export async function GET(request: NextRequest) {
   try {
@@ -43,7 +44,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     if (body.date) {
-      body.date = new Date(body.date)
+      body.date = parseDate(body.date)
     }
 
     const result = incomeSchema.safeParse(body);
@@ -57,7 +58,7 @@ export async function POST(request: NextRequest) {
     }
     const formattedData = {
       ...result.data,
-      date: new Date(result.data.date) // Ensure date is a Date object
+      date: parseDate(result.data.date) // Ensure date is a Date object
     }
 
     const data = await service.store(formattedData);

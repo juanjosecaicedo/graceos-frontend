@@ -16,8 +16,7 @@ import {
 } from "@/components/ui/form";
 
 // Cambiamos la forma de obtener las props del Input
-interface PasswordFieldProps<T extends FieldValues>
-  extends Omit<React.ComponentProps<typeof Input>, "name"> {
+interface PasswordFieldProps<T extends FieldValues> extends Omit<React.ComponentProps<typeof Input>, "name"> {
   control: Control<T>;
   name: Path<T>;
   label: string;

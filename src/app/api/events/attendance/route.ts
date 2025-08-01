@@ -3,6 +3,7 @@ import {HTTP_STATUS} from "@/lib/http-status"
 import {EventService} from "@/services/eventService"
 import {EventAttendanceService as service} from "@/services/eventAttendanceService"
 import {attendanceSchema, eventQuerySchema} from "@/lib/validations";
+import {parseDate} from "@/lib/utils";
 
 export async function GET(request: NextRequest) {
   try {
@@ -48,7 +49,7 @@ export async function POST(request: NextRequest) {
       })
     }
 
-    const date = new Date(result.data.date)
+    const date = parseDate(result.data.date)
     const errors: Record<string, string>[] = []
 
 

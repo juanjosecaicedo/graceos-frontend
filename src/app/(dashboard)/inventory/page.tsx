@@ -282,117 +282,6 @@ export default function InventoryPage() {
     setFilteredInventory(filtered)
   }, [inventory, searchTerm, selectedCategory, selectedLocation, selectedCondition])
 
-  // Funciones de exportación
-  const exportToCSV = () => {
-    const headers = [
-      "Código",
-      "Nombre",
-      "Descripción",
-      "Categoría",
-      "Condición",
-      "Ubicación",
-      "Valor de Adquisición",
-      "Fecha de Adquisición",
-      "Responsable",
-      "Notas",
-    ]
-
-    const csvContent = [
-      headers.join(","),
-      ...filteredInventory.map((item) =>
-        [
-          item.code,
-          `"${item.name}"`,
-          `"${item.description}"`,
-          categories.find((c) => c.value === item.category)?.label || item.category,
-          conditions.find((c) => c.value === item.condition)?.label || item.condition,
-          locations.find((l) => l.value === item.location)?.label || item.location,
-          item.acquisitionValue,
-          item.acquisitionDate,
-          `"${item.responsible}"`,
-          `"${item.notes || ""}"`,
-        ].join(","),
-      ),
-    ].join("\n")
-
-    const blob = new Blob([csvContent], {type: "text/csv;charset=utf-8;"})
-    const link = document.createElement("a")
-    const url = URL.createObjectURL(blob)
-    link.setAttribute("href", url)
-    link.setAttribute("download", `inventario_${new Date().toISOString().split("T")[0]}.csv`)
-    link.style.visibility = "hidden"
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-
-  }
-
-  const exportToExcel = () => {
-    // Crear datos para Excel
-    const excelData = filteredInventory.map((item) => ({
-      Código: item.code,
-      Nombre: item.name,
-      Descripción: item.description,
-      Categoría: categories.find((c) => c.value === item.category)?.label || item.category,
-      Condición: conditions.find((c) => c.value === item.condition)?.label || item.condition,
-      Ubicación: locations.find((l) => l.value === item.location)?.label || item.location,
-      "Valor de Adquisición": item.acquisitionValue,
-      "Fecha de Adquisición": item.acquisitionDate,
-      Responsable: item.responsible,
-      Notas: item.notes || "",
-    }))
-
-    // Convertir a formato de tabla HTML para Excel
-    const htmlTable = `
-      <table>
-        <thead>
-          <tr>
-            <th>Código</th>
-            <th>Nombre</th>
-            <th>Descripción</th>
-            <th>Categoría</th>
-            <th>Condición</th>
-            <th>Ubicación</th>
-            <th>Valor de Adquisición</th>
-            <th>Fecha de Adquisición</th>
-            <th>Responsable</th>
-            <th>Notas</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${excelData
-      .map(
-        (item) => `
-            <tr>
-              <td>${item.Código}</td>
-              <td>${item.Nombre}</td>
-              <td>${item.Descripción}</td>
-              <td>${item.Categoría}</td>
-              <td>${item.Condición}</td>
-              <td>${item.Ubicación}</td>
-              <td>${item["Valor de Adquisición"]}</td>
-              <td>${item["Fecha de Adquisición"]}</td>
-              <td>${item.Responsable}</td>
-              <td>${item.Notas}</td>
-            </tr>
-          `,
-      )
-      .join("")}
-        </tbody>
-      </table>
-    `
-
-    const blob = new Blob([htmlTable], {type: "application/vnd.ms-excel"})
-    const link = document.createElement("a")
-    const url = URL.createObjectURL(blob)
-    link.setAttribute("href", url)
-    link.setAttribute("download", `inventario_${new Date().toISOString().split("T")[0]}.xls`)
-    link.style.visibility = "hidden"
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-  }
-
   const fetchMembers = async () => {
     try {
       const response = await fetch('/api/finances/members', {
@@ -487,8 +376,8 @@ export default function InventoryPage() {
 
   const onSubmit = async (data: InventoryFormData) => {
     try {
+      setLoading(true)
       if (!selectedInventory) {
-        setLoading(true)
         const response = await fetch('/api/inventory', {
           method: 'POST',
           body: JSON.stringify(data),
@@ -498,7 +387,6 @@ export default function InventoryPage() {
         if (json.error) {
           throw new Error(json.error)
         }
-
 
       } else {
         const response = await fetch(`/api/inventory/${selectedInventory.id}`, {
@@ -587,14 +475,6 @@ export default function InventoryPage() {
       <Badge>{condition}</Badge>
     )
   }
-
-  // Estadísticas
-  const totalItems = inventory.length
-  const totalValue = inventory.reduce((sum, item) => sum + item.acquisitionValue, 0)
-  const itemsByCondition = conditions.map((condition) => ({
-    ...condition,
-    count: inventory.filter((item) => item.condition === condition.value).length,
-  }))
 
   useEffect(() => {
     fetchMembers()
@@ -1021,7 +901,6 @@ export default function InventoryPage() {
                         )}
                       />
                     </div>
-
 
                     <DialogFooter>
                       <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>

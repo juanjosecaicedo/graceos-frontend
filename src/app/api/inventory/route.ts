@@ -2,6 +2,7 @@ import {NextRequest, NextResponse} from "next/server";
 import {InventoryService as service} from "@/services/inventoryService"
 import {inventoryQuerySchema, inventorySchema} from "@/lib/validations";
 import {HTTP_STATUS} from "@/lib/http-status";
+import {parseDate} from "@/lib/utils";
 
 export async function GET(request: NextRequest) {
   try {
@@ -45,7 +46,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
 
     if (body.acquisitionDate) {
-      body.acquisitionDate = new Date(body.acquisitionDate)
+      body.acquisitionDate = parseDate(body.acquisitionDate)
     }
 
     const result = inventorySchema.safeParse(body);
@@ -59,7 +60,6 @@ export async function POST(request: NextRequest) {
 
     const formattedData = {
       ...result.data,
-      acquisitionDate: new Date(result.data.acquisitionDate),
       acquisitionValue: Number.parseFloat(result.data.acquisitionValue)
     };
 

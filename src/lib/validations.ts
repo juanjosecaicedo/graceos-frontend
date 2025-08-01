@@ -391,7 +391,7 @@ export const churchFormSchema = z.object({
   email: z.string().email("Email inválido").optional().or(z.literal("")),
   foundationDate: z.string().min(1, "La fecha de fundación es requerida"),
   status: z.enum(["activa", "en_desarrollo", "inactiva"]),
-  memberCount: z.number().min(0, "El número de miembros debe ser positivo"),
+  memberCount: z.string().min(0, "El número de miembros debe ser positivo"),
   meetingDay: z.enum(["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"]),
   meetingTime: z.string().min(1, "La hora de reunión es requerida"),
   responsibleId: z.string().min(1, "El responsable es requerido"),
@@ -422,16 +422,28 @@ export type ChurchResponsibleFormData = z.infer<typeof churchResponsibleFormSche
 
 export const churchSchema = z.object({
   name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
-  type: z.enum(["main", "branch", "cell"]),
-  address: z.string().optional(),
+  type: z.string().min(2, "El tipo debe tener al menos 2 caracteres"),
+  address: z.string().min(3, "La dirección es requerida"),
+  city: z.string().min(3, "La ciudad es requerida"),
+  state: z.string().min(3, "El estodo es requerida"),
   phone: z.string().optional(),
   email: z.string().email("Email inválido").optional(),
-  pastorId: z.number().optional(),
-  parentChurchId: z.number().optional(),
-  isActive: z.boolean().default(true),
+  foundationDate: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
+  status: z.string().min(2, "El estado debe tener al menos 2 caracteres"),
+  memberCount: z.string().min(0, "El número de miembros debe ser positivo"),
+  responsibleId: z.number().int( "El responsable es requerido"),
+  assistantId: z.number().int( "El asistente es requerido"),
+  notes: z.string().optional(),
 })
-export type ChurchInput = z.infer<typeof churchSchema>
 
+export const churchQuerySchema = baseQuerySchema.extend({
+  search: z.string().optional(),
+  type: z.string().optional(),
+  status: z.string().optional(),
+  name: z.string().optional(),
+})
+
+export type ChurchInput = z.infer<typeof churchSchema>
 export const updateChurchSchema = churchSchema.partial()
 export type UpdateChurchInput = z.infer<typeof updateChurchSchema>
 

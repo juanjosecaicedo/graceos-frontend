@@ -1,0 +1,127 @@
+import type {Control, FieldValues, Path, UseFormReturn} from "react-hook-form";
+import * as React from "react";
+import {useEffect, useState} from "react";
+import {FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
+import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
+import {Button} from "@/components/ui/button";
+import {cn} from "@/lib/utils";
+import {Check, ChevronsUpDown} from "lucide-react";
+import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList} from "@/components/ui/command";
+import {toast} from "@/hooks/use-toast";
+
+interface MemberFieldProps<T extends FieldValues> {
+  control: Control<T>;
+  form: UseFormReturn<T>;
+  name: Path<T>;
+  label: string;
+  placeholder: string
+  emptyMessage?: string;
+}
+
+interface Member {
+  id: number
+  fullName: string
+  firstName: string
+  lastName: string
+  email: string
+  color: string
+}
+
+export default function MemberField<T extends FieldValues>({control, form, name, label, placeholder = "Seleccione un Miembro", emptyMessage = "No hay miembros"}: MemberFieldProps<T>) {
+  const [members, setMembers] = useState<Member[]>([])
+
+  const fetchMembers = async () => {
+    try {
+      const response = await fetch("/api/members/field", {
+        method: "GET"
+      })
+      if (!response.ok) {
+        throw new Error("Error al obtener los miembros")
+      }
+      const data = await response.json()
+      if (data.error) {
+        throw new Error(data.error)
+      }
+      setMembers(data.data || [])
+    } catch (e) {
+      toast({
+        title: "Error",
+        description: e instanceof Error ? e.message : "Error desconocido",
+        variant: "destructive"
+      })
+    }
+  }
+
+  useEffect(() => {
+    fetchMembers()
+  }, [])
+
+  return (
+    <FormField
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <FormItem className="flex flex-col">
+          <FormLabel>{label}</FormLabel>
+          <Popover>
+            <PopoverTrigger asChild>
+              <FormControl>
+                <Button
+                  variant="outline"
+                  role="combobox"
+                  className={cn(
+                    "justify-between",
+                    !field.value && "text-muted-foreground"
+                  )}
+                >
+                  {field.value
+                    ? members.find(
+                      (member) => member.id === field.value
+                    )?.fullName
+                    : placeholder}
+                  <ChevronsUpDown className="opacity-50" />
+                </Button>
+              </FormControl>
+            </PopoverTrigger>
+            <PopoverContent className=" p-0">
+              <Command>
+                <CommandInput
+                  placeholder={placeholder}
+                  className="h-9"
+                />
+                <CommandList>
+                  <CommandEmpty>{emptyMessage}</CommandEmpty>
+                  <CommandGroup>
+                    {members.map((member) => (
+                      <CommandItem
+                        value={member.fullName}
+                        key={member.id}
+                        onSelect={() => {
+                          form.setValue(name, member.id as any)
+                        }}
+                      >
+                        <span className="w-3 h-3 rounded-full" style={{
+                          backgroundColor: member.color
+                        }}></span>
+                        {member.fullName}
+                        <Check
+                          className={cn(
+                            "ml-auto",
+                            member.id === field.value
+                              ? "opacity-100"
+                              : "opacity-0"
+                          )}
+                        />
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                </CommandList>
+              </Command>
+            </PopoverContent>
+          </Popover>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  )
+}

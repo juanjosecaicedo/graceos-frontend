@@ -2,6 +2,7 @@ import {NextRequest, NextResponse} from "next/server";
 import {EventService as service} from "@/services/eventService";
 import {eventSchema} from "@/lib/validations";
 import {HTTP_STATUS} from "@/lib/http-status";
+import {parseDate} from "@/lib/utils";
 
 export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
   try {
@@ -35,7 +36,7 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
 
     const formattedData = {
       ...result.data,
-      date: result.data.date ? new Date(result.data.date) : undefined,
+      date: result.data.date ? parseDate(result.data.date) : undefined,
     };
 
     const event = await service.update(id, formattedData)

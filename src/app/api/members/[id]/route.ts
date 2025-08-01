@@ -2,6 +2,7 @@ import {NextRequest, NextResponse} from "next/server";
 import {HTTP_STATUS, getStatusMessage} from "@/lib/http-status"
 import {MemberService} from "@/services/memberService"
 import {updateMemberSchema} from "@/lib/validations"
+import {parse} from "date-fns";
 
 /**
  * @swagger
@@ -147,10 +148,10 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
 
     // Convert date strings to Date objects if they exist
     const processedData: any = { ...memberData }
-    if (memberData.birthDate) processedData.birthDate = new Date(memberData.birthDate)
-    if (memberData.membershipDate) processedData.membershipDate = new Date(memberData.membershipDate)
-    if (memberData.baptismDate) processedData.baptismDate = new Date(memberData.baptismDate)
-    if (memberData.hireDate) processedData.hireDate = new Date(memberData.hireDate)
+    if (memberData.birthDate) processedData.birthDate = parse(memberData.birthDate, "yyyy-MM-dd", new Date())
+    if (memberData.membershipDate) processedData.membershipDate = parse(memberData.membershipDate, "yyyy-MM-dd", new Date())
+    if (memberData.baptismDate) processedData.baptismDate = parse(memberData.baptismDate, "yyyy-MM-dd", new Date())
+    if (memberData.hireDate) processedData.hireDate = parse(memberData.hireDate, "yyyy-MM-dd", new Date())
 
     const updatedMember = await MemberService.update(id, processedData)
 
