@@ -40,7 +40,7 @@ import {useForm} from "react-hook-form"
 import {zodResolver} from "@hookform/resolvers/zod"
 import {memberSchema, type MemberFormData, memberTeamSchema, type MemberTeamFormData} from "@/lib/validations"
 import {apiClient} from "@/lib/api-client"
-import {formatToDateInput} from "@/lib/utils";
+import {DEFAULT_COLOR, formatToDateInput} from "@/lib/utils";
 import {usePermissions} from "@/components/auth/permission-guard"
 import {ColorSelectField} from "@/components/forms/ColorSelectField";
 import {Form} from "@/components/ui/form";
@@ -431,6 +431,7 @@ export default function MembersPage() {
       emergencyContact: member.emergencyContact,
       status: member.status,
       notes: member.notes,
+      color: member.color || DEFAULT_COLOR,
     })
     setIsDialogOpen(true)
   }

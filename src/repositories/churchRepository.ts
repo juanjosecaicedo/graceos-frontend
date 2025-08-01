@@ -195,6 +195,7 @@ class ChurchRepositoryClass extends BaseRepository<typeof churches, NewChurch, a
         fullName: sql`CONCAT(${members.firstName}, ' ', ${members.lastName})`.as("fullName"),
         email: members.email,
         phone: members.phone,
+        color: members.color,
         churches: sql`GROUP_CONCAT(${churches.name} SEPARATOR ', ')`.as("churches"),
         age: sql`TIMESTAMPDIFF(YEAR, ${members.birthDate}, CURDATE())`.as("age")
 

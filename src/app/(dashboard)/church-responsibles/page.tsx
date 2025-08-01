@@ -2,22 +2,14 @@
 
 import React, {useEffect, useState} from "react"
 import {Badge} from "@/components/ui/badge"
-import {
-  Building,
-  Plus,
-  MapPin,
-  Users,
-  Phone,
-  CalendarIcon,
-} from "lucide-react"
+import {Phone} from "lucide-react"
 import {churchSchema} from "@/lib/validations"
 import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import type {ColumnDef} from "@tanstack/react-table";
 import {DataTable, DataTableFilter} from "@/components/data-table";
-import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard";
 import {useToast} from "@/hooks/use-toast";
-
+import {Avatar, AvatarFallback} from "@/components/ui/avatar";
 
 interface Responsible {
   id: number
@@ -27,6 +19,7 @@ interface Responsible {
   lastName: string
   phone: string
   email: string
+  color: string
 }
 
 interface Statistics {
@@ -43,17 +36,12 @@ export default function ChurchesPage() {
 
   const [filterType, setFilterType] = useState("all")
   const [filterStatus, setFilterStatus] = useState("all")
-  const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [selectedChurch, setSelectedChurch] = useState<any>(null)
   const [loading, setLoading] = useState(false)
 
   const [currentPage, setCurrentPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
   const [pageSize, setPageSize] = useState<number>(10)
 
-  const [statistics, setStatistics] = useState<Statistics>()
-
-  const {hasPermission} = usePermissions()
   const {toast} = useToast()
 
   const form = useForm({
@@ -81,6 +69,7 @@ export default function ChurchesPage() {
         throw new Error(json.details)
       }
       setChurches(json.data || [])
+      setTotalPages(json.total || 1)
 
     } catch (e) {
       toast({
@@ -90,19 +79,25 @@ export default function ChurchesPage() {
       })
     } finally {
       setLoading(false)
-      setSelectedChurch(null)
     }
   }
-
 
   const columns: ColumnDef<Responsible>[] = [
     {
       accessorKey: "responsible",
       header: "Responsable",
       cell: ({row}) => {
-        const {fullName} = row.original
+        const {fullName, color, firstName, lastName} = row.original
         return (
-          <div>
+          <div className="flex items-center space-x-2">
+            <Avatar>
+              <AvatarFallback style={{
+                backgroundColor: color || "#ccc",
+              }}>
+                {firstName[0]}
+                {lastName[0]}
+              </AvatarFallback>
+            </Avatar>
             <div className="font-semibold">{fullName}</div>
           </div>
         )
@@ -116,7 +111,7 @@ export default function ChurchesPage() {
         return (
           <div className="flex flex-col items-start">
             {churches.split(',').map((church, index) => (
-              <div className="text-sm">{church}</div>
+              <Badge variant="outline" className="text-sm mt-1">{church}</Badge>
             ))}
           </div>
         )

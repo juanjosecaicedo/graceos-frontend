@@ -13,7 +13,7 @@ export async function GET(request: NextRequest, {params}: { params: { id: string
     })
   } catch (e) {
     return NextResponse.json({
-      error: "Ha ",
+      error: "Error ",
       details: e instanceof Error ? e.message : "Error desconocido"
     })
   }
@@ -37,14 +37,9 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
 
     const formattedData = {
       ...result.data,
+      memberCount: result.data.memberCount ? Number.parseInt(result.data.memberCount) : undefined,
 
     }
-
-    if (result.data.memberCount) {
-      // @ts-ignore
-      formattedData.memberCount = Number.parseInt(result.data.memberCount)
-    }
-
 
     const event = await service.update(id, formattedData)
     return NextResponse.json(event, {
@@ -69,7 +64,8 @@ export async function DELETE(request: NextRequest, {params}: { params: { id: str
     })
   } catch (e) {
     return NextResponse.json({
-      error: e,
+      error: "Error",
+      details: e instanceof Error ? e.message : "Error desconocido"
     }, {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR
     })
