@@ -1,6 +1,6 @@
 import {clsx, type ClassValue} from "clsx"
 import {twMerge} from "tailwind-merge"
-import {parse} from "date-fns";
+import {parse, parseISO} from "date-fns";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -57,5 +57,13 @@ export function formatPrice(
 }
 
 export function parseDate(date: string) {
+  if (!date) throw new Error("Invalid date input")
+
+  // Caso 1: fecha ISO (ej: 2025-08-01T23:08:47.648Z)
+  if (date.includes("T")) {
+    return parseISO(date)
+  }
+
+  // Caso 2: fecha simple (ej: 2025-08-01)
   return parse(date, "yyyy-MM-dd", new Date())
 }

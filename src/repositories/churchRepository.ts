@@ -49,10 +49,8 @@ class ChurchRepositoryClass extends BaseRepository<typeof churches, NewChurch, a
       defaultSort
     );
 
-    const fullName = sql`CONCAT(${members.firstName}, ' ', ${members.lastName})`.as("responsible");
     const responsibleMember = alias(members, "responsibleMember");
     const assistantMember = alias(members, "assistantMember");
-
 
     let query = db.select({
       id: churches.id,

@@ -111,7 +111,7 @@ export default function ChurchesPage() {
         return (
           <div className="flex flex-col items-start">
             {churches.split(',').map((church, index) => (
-              <Badge variant="outline" className="text-sm mt-1">{church}</Badge>
+              <Badge key={index} variant="outline" className="text-sm mt-1">{church}</Badge>
             ))}
           </div>
         )

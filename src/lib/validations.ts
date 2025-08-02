@@ -187,8 +187,14 @@ export const newsSchema = z.object({
   title: z.string().min(5, "El título debe tener al menos 5 caracteres"),
   content: z.string().min(20, "El contenido debe tener al menos 20 caracteres"),
   category: z.enum(["anuncio", "evento", "interno", "campaña", "testimonio"]),
-  visibility: z.enum(["público", "privado", "líderes"]),
+  date: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
+  visibility: z.enum(["publico", "privado", "solo_lideres"]),
 })
+
+export const newsQuerySchema = baseQuerySchema.extend({
+  category: z.string().optional(),
+})
+
 export type NewsFormData = z.infer<typeof newsSchema>
 
 /* -------------------------------------------------------------------------- */

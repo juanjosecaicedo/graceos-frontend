@@ -1,6 +1,7 @@
 import { NewNew, news } from "@/drizzle/schema";
 import { NewRepository } from "@/repositories/newRepository";
 import { BaseService } from "@/lib/baseService";
+import {eq, gte, sql} from "drizzle-orm";
 
 class NewServiceClass extends BaseService<typeof NewRepository, NewNew, any> {
   constructor() {
@@ -20,7 +21,7 @@ class NewServiceClass extends BaseService<typeof NewRepository, NewNew, any> {
   protected getFilterConfig() {
     return {
       search: { field: news.title, type: 'search' as const },
-      type: { field: news.title, type: 'exact' as const }
+      category: { field: news.category, type: 'exact' as const }
     };
   }
 
@@ -29,7 +30,7 @@ class NewServiceClass extends BaseService<typeof NewRepository, NewNew, any> {
    */
   protected getSortConfig() {
     return {
-      name: news.title,
+      title: news.title,
       createdAt: news.createdAt,
       updatedAt: news.updatedAt
     };
@@ -56,6 +57,34 @@ class NewServiceClass extends BaseService<typeof NewRepository, NewNew, any> {
   protected async beforeUpdate(id: number, data: Partial<NewNew>): Promise<Partial<NewNew>> {
     // Add any pre-processing logic here
     return data;
+  }
+
+  public async getStatistics() {
+    const now = new Date()
+    const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
+
+    const [totalResult] = await this.repository.db.select({total: sql<number>`COUNT(*)`}).from(news)
+    const [publishedResult] = await this.repository.db
+      .select({published: sql<number>`COUNT(*)`})
+      .from(news)
+      .where(eq(news.visibility, "publico"))
+
+    const [thisMonthResult] = await this.repository.db
+      .select({thisMonth: sql<number>`COUNT(*)`})
+      .from(news)
+      .where(gte(news.createdAt, firstDayOfMonth))
+
+    const total = totalResult.total
+    const published = publishedResult.published
+    const thisMonth = thisMonthResult.thisMonth
+
+    const percentagePublished = total > 0 ? Math.round((published / total) * 100) : 0
+    return {
+      total,
+      published,
+      thisMonth,
+      percentagePublished
+    }
   }
 }
 

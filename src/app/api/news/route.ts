@@ -1,0 +1,80 @@
+import {NextRequest, NextResponse} from "next/server";
+import {NewService as service} from "@/services/newService"
+import {newsQuerySchema, newsSchema} from "@/lib/validations";
+import {HTTP_STATUS} from "@/lib/http-status";
+import {parseDate} from "@/lib/utils";
+import {getCurrentUser} from "@/lib/server-auth";
+
+export async function GET(request: NextRequest) {
+  try {
+    const {searchParams} = new URL(request.url)
+
+    const query = Object.fromEntries(searchParams.entries())
+    const result = newsQuerySchema.safeParse(query);
+    if (!result.success) {
+      return NextResponse.json({
+        error: result.error.format()
+      }, {
+        status: HTTP_STATUS.BAD_REQUEST
+      });
+    }
+
+    const {page, perPage, search, category} = result.data
+    const filters: Record<string, any> = {};
+    if (search) filters.search = search
+    if (category) filters.category = category
+
+    const data = await service.index(page, perPage, filters)
+    return NextResponse.json(data, {
+      status: HTTP_STATUS.OK
+    });
+  } catch (e) {
+    return NextResponse.json({
+      error: e
+    }, {
+      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
+    })
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+
+    if (body.date) {
+      body.date = parseDate(body.date)
+    }
+    const result = newsSchema.safeParse(body);
+    if (!result.success) {
+      return NextResponse.json({
+        error: result.error.format()
+      }, {
+        status: HTTP_STATUS.BAD_REQUEST
+      })
+    }
+
+    const user = await getCurrentUser()
+    if (!user) {
+      throw new Error("No hay usuario autenticado")
+    }
+
+    const formatedData = {
+      ...result.data,
+      createdBy: parseInt(user.userId),
+    }
+
+    const event = await service.store(formatedData)
+    return NextResponse.json({
+      data: event
+    }, {
+      status: HTTP_STATUS.CREATED
+    });
+
+  } catch (e) {
+    return NextResponse.json({
+      error: e
+    }, {
+      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
+    })
+  }
+}
