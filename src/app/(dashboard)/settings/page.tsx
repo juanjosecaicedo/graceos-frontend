@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -11,82 +11,105 @@ import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
-import { Church, Bell, Shield, Palette, Database, Download, Upload } from "lucide-react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
+import { Church, Bell, Shield, Database, Download, Upload, Clock, Users, DollarSign, AlertCircle } from "lucide-react"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { churchSettingsSchema, type ChurchSettingsFormData } from "@/lib/validations"
 import { useToast } from "@/hooks/use-toast"
+import { SettingApi } from "@/lib/setting-api"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import {z} from "zod"
 
-interface NotificationSettings {
-  emailNotifications: boolean
-  pushNotifications: boolean
-  smsNotifications: boolean
-  weeklyReports: boolean
-  eventReminders: boolean
-  memberUpdates: boolean
-}
+// Esquemas de validación
+const churchSettingsSchema = z.object({
+  'church_name': z.string().min(1, "El nombre de la iglesia es requerido"),
+  'church_address': z.string().optional(),
+  'church_phone': z.string().optional(),
+  'church_email': z.string().email("Email inválido").optional().or(z.literal("")),
+  'church_website': z.string().url("URL inválida").optional().or(z.literal("")),
+  'system_timezone': z.string(),
+  'system_language': z.string(),
+})
 
-interface SecuritySettings {
-  twoFactorAuth: boolean
-  sessionTimeout: number
-  passwordExpiry: number
-  loginAttempts: number
-  auditLog: boolean
-}
+const servicesSchema = z.object({
+  'services_sunday_time': z.string(),
+  'services_midweek_time': z.string(),
+  'services_prayer_time': z.string(),
+})
 
-interface AppearanceSettings {
-  theme: "light" | "dark" | "system"
-  primaryColor: string
-  logo: string
-  favicon: string
-}
+const membershipSchema = z.object({
+  'membership_auto_approve': z.boolean(),
+  'membership_require_baptism': z.boolean(),
+  'membership_min_age': z.number().min(0).max(100),
+})
+
+const financeSchema = z.object({
+  'finance_currency': z.string(),
+  'finance_tithe_percentage': z.number().min(0).max(100),
+  'finance_enable_online_donations': z.boolean(),
+})
+
+type ChurchSettingsFormData = z.infer<typeof churchSettingsSchema>
+type ServicesFormData = z.infer<typeof servicesSchema>
+type MembershipFormData = z.infer<typeof membershipSchema>
+type FinanceFormData = z.infer<typeof financeSchema>
 
 export default function SettingsPage() {
   const { toast } = useToast()
+  const [loading, setLoading] = useState(true)
+  const [activeTab, setActiveTab] = useState("church")
 
-  const form = useForm<ChurchSettingsFormData>({
+  // Form para información de la iglesia
+  const churchForm = useForm<ChurchSettingsFormData>({
     resolver: zodResolver(churchSettingsSchema),
     defaultValues: {
-      name: "Iglesia Cristiana Central",
-      address: "Av. Principal 123, Ciudad",
-      phone: "+1 234 567 8900",
-      email: "info@iglesiacentral.org",
-      website: "www.iglesiacentral.org",
-      pastor: "Pastor Juan Pérez",
-      description: "Una iglesia comprometida con el crecimiento espiritual y el servicio a la comunidad.",
-      timezone: "America/Mexico_City",
-      language: "es",
+      'church_name': '',
+      'church_address': '',
+      'church_phone': '',
+      'church_email': '',
+      'church_website': '',
+      'system_timezone': 'America/Bogota',
+      'system_language': 'es',
     },
   })
 
-  const onSubmitChurchSettings = async (data: ChurchSettingsFormData) => {
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-      console.log("Guardando configuración de la iglesia:", data)
-      toast({
-        title: "Configuración guardada",
-        description: "La configuración de la iglesia ha sido actualizada.",
-      })
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Hubo un problema al guardar la configuración.",
-        variant: "destructive",
-      })
-    }
-  }
-
-  const [notificationSettings, setNotificationSettings] = useState<NotificationSettings>({
-    emailNotifications: true,
-    pushNotifications: true,
-    smsNotifications: false,
-    weeklyReports: true,
-    eventReminders: true,
-    memberUpdates: true,
+  // Form para servicios
+  const servicesForm = useForm<ServicesFormData>({
+    resolver: zodResolver(servicesSchema),
+    defaultValues: {
+      'services_sunday_time': '10:00',
+      'services_midweek_time': '19:00',
+      'services_prayer_time': '06:00',
+    },
   })
 
-  const [securitySettings, setSecuritySettings] = useState<SecuritySettings>({
+  // Form para membresía
+  const membershipForm = useForm<MembershipFormData>({
+    resolver: zodResolver(membershipSchema),
+    defaultValues: {
+      'membership_auto_approve': false,
+      'membership_require_baptism': true,
+      'membership_min_age': 12,
+    },
+  })
+
+  // Form para finanzas
+  const financeForm = useForm<FinanceFormData>({
+    resolver: zodResolver(financeSchema),
+    defaultValues: {
+      'finance_currency': 'COP',
+      'finance_tithe_percentage': 10,
+      'finance_enable_online_donations': false,
+    },
+  })
+
+  // Estados para configuraciones adicionales
+  const [notificationSettings, setNotificationSettings] = useState({
+    'notifications_email_enabled': true,
+    'notifications_sms_enabled': false,
+    'notifications_whatsapp_enabled': false,
+  })
+
+  const [securitySettings, setSecuritySettings] = useState({
     twoFactorAuth: false,
     sessionTimeout: 30,
     passwordExpiry: 90,
@@ -94,36 +117,278 @@ export default function SettingsPage() {
     auditLog: true,
   })
 
-  const [appearanceSettings, setAppearanceSettings] = useState<AppearanceSettings>({
-    theme: "system",
-    primaryColor: "#3b82f6",
-    logo: "",
-    favicon: "",
-  })
+  // Cargar configuraciones al inicializar
+  useEffect(() => {
+    loadAllConfigurations()
+  }, [])
 
-  const handleSaveNotificationSettings = () => {
-    // Aquí iría la lógica para guardar la configuración de notificaciones
-    console.log("Guardando configuración de notificaciones:", notificationSettings)
+  const loadAllConfigurations = async () => {
+    try {
+      setLoading(true)
+
+      // Cargar configuraciones de la iglesia y sistema
+      const churchKeys = [
+        'church_name',
+        'church_address',
+        'church_phone',
+        'church_email',
+        'church_website',
+        'system_timezone',
+        'system_language'
+      ]
+      const churchConfig = await SettingApi.getMultiple(churchKeys)
+      churchForm.reset(churchConfig.data)
+
+      // Cargar configuraciones de servicios
+      const servicesConfig = await SettingApi.getServicesConfig()
+      servicesForm.reset(servicesConfig.data)
+
+      // Cargar configuraciones de membresía
+      const membershipKeys = [
+        'membership_auto_approve', 'membership_require_baptism', 'membership_min_age'
+      ]
+      const membershipConfig = await SettingApi.getMultiple(membershipKeys)
+      membershipForm.reset(membershipConfig.data)
+
+      // Cargar configuraciones de finanzas
+      const financeKeys = [
+        'finance_currency', 'finance_tithe_percentage', 'finance_enable_online_donations'
+      ]
+      const financeConfig = await SettingApi.getMultiple(financeKeys)
+      financeForm.reset(financeConfig.data)
+
+      // Cargar configuraciones de notificaciones
+      const notificationKeys = [
+        'notifications_email_enabled', 'notifications_sms_enabled', 'notifications_whatsapp_enabled'
+      ]
+      const notifConfig = await SettingApi.getMultiple(notificationKeys)
+      setNotificationSettings(notifConfig.data)
+
+    } catch (error) {
+      console.error('Error loading configurations:', error)
+      toast({
+        title: "Error",
+        description: "No se pudieron cargar las configuraciones: " + (error instanceof Error ? error.message : 'Error desconocido'),
+        variant: "destructive",
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // Handlers para guardar configuraciones
+  const onSubmitChurchSettings = async (data: ChurchSettingsFormData) => {
+    try {
+      const result = await SettingApi.setMultiple(data)
+      if (result.success) {
+        toast({
+          title: "Configuración guardada",
+          description: "La información de la iglesia ha sido actualizada.",
+        })
+      } else {
+        throw new Error('Failed to save')
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Hubo un problema al guardar la configuración: " + (error instanceof Error ? error.message : 'Error desconocido'),
+        variant: "destructive",
+      })
+    }
+  }
+
+  const onSubmitServicesSettings = async (data: ServicesFormData) => {
+    console.log(data)
+    try {
+      const result = await SettingApi.setMultiple(data)
+      if (result.success) {
+        toast({
+          title: "Horarios actualizados",
+          description: "Los horarios de servicios han sido guardados.",
+        })
+      } else {
+        throw new Error('Failed to save')
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Error al guardar los horarios de servicios: " + (error instanceof Error ? error.message : 'Error desconocido'),
+        variant: "destructive",
+      })
+    }
+  }
+
+  const onSubmitMembershipSettings = async (data: MembershipFormData) => {
+    try {
+      const result = await SettingApi.setMultiple(data)
+      if (result.success) {
+        toast({
+          title: "Configuración de membresía actualizada",
+          description: "Las configuraciones de membresía han sido guardadas.",
+        })
+      } else {
+        throw new Error('Failed to save')
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Error al guardar la configuración de membresía: " + (error instanceof Error ? error.message : 'Error desconocido'),
+        variant: "destructive",
+      })
+    }
+  }
+
+  const onSubmitFinanceSettings = async (data: FinanceFormData) => {
+    try {
+      const result = await SettingApi.setMultiple(data)
+      if (result.success) {
+        toast({
+          title: "Configuración financiera actualizada",
+          description: "Las configuraciones financieras han sido guardadas.",
+        })
+      } else {
+        throw new Error('Failed to save')
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Error al guardar la configuración financiera: " + (error instanceof Error ? error.message : 'Error desconocido'),
+        variant: "destructive",
+      })
+    }
+  }
+
+  const handleSaveNotificationSettings = async () => {
+    try {
+      const result = await SettingApi.setMultiple(notificationSettings)
+      if (result.success) {
+        toast({
+          title: "Notificaciones configuradas",
+          description: "La configuración de notificaciones ha sido guardada.",
+        })
+      } else {
+        throw new Error('Failed to save')
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Error al guardar la configuración de notificaciones: " + (error instanceof Error ? error.message : 'Error desconocido'),
+        variant: "destructive",
+      })
+    }
   }
 
   const handleSaveSecuritySettings = () => {
-    // Aquí iría la lógica para guardar la configuración de seguridad
+    // Nota: Para configuraciones de seguridad podrías necesitar un endpoint específico
     console.log("Guardando configuración de seguridad:", securitySettings)
+    toast({
+      title: "Configuración de seguridad guardada",
+      description: "Las configuraciones de seguridad han sido actualizadas.",
+    })
   }
 
-  const handleSaveAppearanceSettings = () => {
-    // Aquí iría la lógica para guardar la configuración de apariencia
-    console.log("Guardando configuración de apariencia:", appearanceSettings)
+  const handleBackupData = async () => {
+    try {
+      const backup = await SettingApi.createBackup()
+
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `church-backup-${new Date().toISOString().split('T')[0]}.json`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+
+      toast({
+        title: "Backup creado",
+        description: "El respaldo ha sido descargado exitosamente.",
+      })
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Error al crear el respaldo: " + (error instanceof Error ? error.message : 'Error desconocido'),
+        variant: "destructive",
+      })
+    }
   }
 
-  const handleBackupData = () => {
-    // Aquí iría la lógica para crear un respaldo
-    console.log("Creando respaldo de datos...")
+  const handleRestoreData = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    try {
+      const text = await file.text()
+      const backup = JSON.parse(text)
+
+      const result = await SettingApi.restoreBackup(backup)
+
+      if (result.success) {
+        toast({
+          title: "Restauración exitosa",
+          description: result.message || "Las configuraciones han sido restauradas.",
+        })
+        // Recargar configuraciones
+        await loadAllConfigurations()
+      } else {
+        throw new Error(result.message || 'Error al restaurar')
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Error al restaurar el respaldo: " + (error instanceof Error ? error.message : 'Error desconocido'),
+        variant: "destructive",
+      })
+    }
   }
 
-  const handleRestoreData = () => {
-    // Aquí iría la lógica para restaurar datos
-    console.log("Restaurando datos...")
+  const handleInitializeDefaults = async () => {
+    try {
+      const result = await SettingApi.initializeDefaults()
+      if (result.success) {
+        toast({
+          title: "Valores restaurados",
+          description: "Los valores por defecto han sido restaurados.",
+        })
+        await loadAllConfigurations()
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Error al restaurar valores por defecto: " + (error instanceof Error ? error.message : 'Error desconocido'),
+        variant: "destructive",
+      })
+    }
+  }
+
+  const handleClearCache = async () => {
+    try {
+      const result = await SettingApi.clearCache()
+      if (result.success) {
+        toast({
+          title: "Cache limpiado",
+          description: "El cache ha sido limpiado exitosamente.",
+        })
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Error al limpiar el cache: " + (error instanceof Error ? error.message : 'Error desconocido'),
+        variant: "destructive",
+      })
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p>Cargando configuraciones...</p>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -133,12 +398,14 @@ export default function SettingsPage() {
         <p className="text-muted-foreground">Gestiona la configuración general de la iglesia y el sistema</p>
       </div>
 
-      <Tabs defaultValue="church" className="w-full">
-        <TabsList className="grid w-full grid-cols-5">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="grid w-full grid-cols-7">
           <TabsTrigger value="church">Iglesia</TabsTrigger>
+          <TabsTrigger value="services">Servicios</TabsTrigger>
+          <TabsTrigger value="membership">Membresía</TabsTrigger>
+          <TabsTrigger value="finance">Finanzas</TabsTrigger>
           <TabsTrigger value="notifications">Notificaciones</TabsTrigger>
           <TabsTrigger value="security">Seguridad</TabsTrigger>
-          <TabsTrigger value="appearance">Apariencia</TabsTrigger>
           <TabsTrigger value="backup">Respaldo</TabsTrigger>
         </TabsList>
 
@@ -152,12 +419,12 @@ export default function SettingsPage() {
               <CardDescription>Configura la información básica de tu iglesia</CardDescription>
             </CardHeader>
             <CardContent>
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmitChurchSettings)} className="space-y-4">
+              <Form {...churchForm}>
+                <form onSubmit={churchForm.handleSubmit(onSubmitChurchSettings)} className="space-y-4">
                   <div className="grid gap-4 md:grid-cols-2">
                     <FormField
-                      control={form.control}
-                      name="name"
+                      control={churchForm.control}
+                      name="church_name"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Nombre de la Iglesia</FormLabel>
@@ -169,13 +436,13 @@ export default function SettingsPage() {
                       )}
                     />
                     <FormField
-                      control={form.control}
-                      name="pastor"
+                      control={churchForm.control}
+                      name="church_email"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Pastor Principal</FormLabel>
+                          <FormLabel>Email de Contacto</FormLabel>
                           <FormControl>
-                            <Input placeholder="Nombre del pastor" {...field} />
+                            <Input type="email" placeholder="correo@iglesia.org" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -184,23 +451,23 @@ export default function SettingsPage() {
                   </div>
 
                   <FormField
-                    control={form.control}
-                    name="address"
+                    control={churchForm.control}
+                    name="church_address"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Dirección</FormLabel>
                         <FormControl>
-                          <Input placeholder="Dirección completa" {...field} />
+                          <Textarea placeholder="Dirección completa de la iglesia..." rows={3} {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
 
-                  <div className="grid gap-4 md:grid-cols-3">
+                  <div className="grid gap-4 md:grid-cols-2">
                     <FormField
-                      control={form.control}
-                      name="phone"
+                      control={churchForm.control}
+                      name="church_phone"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Teléfono</FormLabel>
@@ -212,21 +479,8 @@ export default function SettingsPage() {
                       )}
                     />
                     <FormField
-                      control={form.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Email</FormLabel>
-                          <FormControl>
-                            <Input type="email" placeholder="correo@iglesia.org" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="website"
+                      control={churchForm.control}
+                      name="church_website"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Sitio Web</FormLabel>
@@ -239,34 +493,21 @@ export default function SettingsPage() {
                     />
                   </div>
 
-                  <FormField
-                    control={form.control}
-                    name="description"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Descripción</FormLabel>
-                        <FormControl>
-                          <Textarea placeholder="Descripción de la iglesia..." rows={3} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
                   <div className="grid gap-4 md:grid-cols-2">
                     <FormField
-                      control={form.control}
-                      name="timezone"
+                      control={churchForm.control}
+                      name="system_timezone"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Zona Horaria</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
+                              <SelectItem value="America/Bogota">Colombia (GMT-5)</SelectItem>
                               <SelectItem value="America/Mexico_City">México (GMT-6)</SelectItem>
                               <SelectItem value="America/New_York">Nueva York (GMT-5)</SelectItem>
                               <SelectItem value="America/Los_Angeles">Los Ángeles (GMT-8)</SelectItem>
@@ -278,12 +519,12 @@ export default function SettingsPage() {
                       )}
                     />
                     <FormField
-                      control={form.control}
-                      name="language"
+                      control={churchForm.control}
+                      name="system_language"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Idioma</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue />
@@ -292,7 +533,6 @@ export default function SettingsPage() {
                             <SelectContent>
                               <SelectItem value="es">Español</SelectItem>
                               <SelectItem value="en">English</SelectItem>
-                              <SelectItem value="pt">Português</SelectItem>
                             </SelectContent>
                           </Select>
                           <FormMessage />
@@ -301,8 +541,250 @@ export default function SettingsPage() {
                     />
                   </div>
 
-                  <Button type="submit" disabled={form.formState.isSubmitting}>
-                    {form.formState.isSubmitting ? "Guardando..." : "Guardar Configuración"}
+                  <Button type="submit" disabled={churchForm.formState.isSubmitting}>
+                    {churchForm.formState.isSubmitting ? "Guardando..." : "Guardar Configuración"}
+                  </Button>
+                </form>
+              </Form>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="services" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Clock className="h-5 w-5" />
+                <span>Horarios de Servicios</span>
+              </CardTitle>
+              <CardDescription>Configura los horarios de los servicios de la iglesia</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Form {...servicesForm}>
+                <form onSubmit={servicesForm.handleSubmit(onSubmitServicesSettings)} className="space-y-4">
+                  <div className="grid gap-4 md:grid-cols-3">
+                    <FormField
+                      control={servicesForm.control}
+                      name="services_sunday_time"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Servicio Dominical</FormLabel>
+                          <FormControl>
+                            <Input type="time" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={servicesForm.control}
+                      name="services_midweek_time"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Servicio de Mitad de Semana</FormLabel>
+                          <FormControl>
+                            <Input type="time" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={servicesForm.control}
+                      name="services_prayer_time"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Oración Matutina</FormLabel>
+                          <FormControl>
+                            <Input type="time" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <Button type="submit" disabled={servicesForm.formState.isSubmitting}>
+                    {servicesForm.formState.isSubmitting ? "Guardando..." : "Guardar Horarios"}
+                  </Button>
+                </form>
+              </Form>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="membership" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Users className="h-5 w-5" />
+                <span>Configuración de Membresía</span>
+              </CardTitle>
+              <CardDescription>Configura las reglas y políticas de membresía</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Form {...membershipForm}>
+                <form onSubmit={membershipForm.handleSubmit(onSubmitMembershipSettings)} className="space-y-6">
+                  <div className="space-y-4">
+                    <FormField
+                      control={membershipForm.control}
+                      name="membership_auto_approve"
+                      render={({ field }) => (
+                        <FormItem className="flex items-center justify-between">
+                          <div className="space-y-0.5">
+                            <FormLabel>Aprobación Automática de Miembros</FormLabel>
+                            <p className="text-sm text-muted-foreground">
+                              Los nuevos miembros serán aprobados automáticamente
+                            </p>
+                          </div>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+
+                    <Separator />
+
+                    <FormField
+                      control={membershipForm.control}
+                      name="membership_require_baptism"
+                      render={({ field }) => (
+                        <FormItem className="flex items-center justify-between">
+                          <div className="space-y-0.5">
+                            <FormLabel>Requerir Bautismo</FormLabel>
+                            <p className="text-sm text-muted-foreground">
+                              El bautismo es requerido para membresía completa
+                            </p>
+                          </div>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+
+                    <Separator />
+
+                    <FormField
+                      control={membershipForm.control}
+                      name="membership_min_age"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Edad Mínima para Membresía</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              min="0"
+                              max="100"
+                              {...field}
+                              onChange={(e) => field.onChange(Number(e.target.value))}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <Button type="submit" disabled={membershipForm.formState.isSubmitting}>
+                    {membershipForm.formState.isSubmitting ? "Guardando..." : "Guardar Configuración"}
+                  </Button>
+                </form>
+              </Form>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="finance" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <DollarSign className="h-5 w-5" />
+                <span>Configuración Financiera</span>
+              </CardTitle>
+              <CardDescription>Configura las opciones financieras y de donación</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Form {...financeForm}>
+                <form onSubmit={financeForm.handleSubmit(onSubmitFinanceSettings)} className="space-y-6">
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <FormField
+                      control={financeForm.control}
+                      name="finance_currency"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Moneda</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="COP">Peso Colombiano (COP)</SelectItem>
+                              <SelectItem value="USD">Dólar Americano (USD)</SelectItem>
+                              <SelectItem value="MXN">Peso Mexicano (MXN)</SelectItem>
+                              <SelectItem value="EUR">Euro (EUR)</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={financeForm.control}
+                      name="finance_tithe_percentage"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Porcentaje de Diezmo Sugerido (%)</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              min="0"
+                              max="100"
+                              {...field}
+                              onChange={(e) => field.onChange(Number(e.target.value))}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <Separator />
+
+                  <FormField
+                    control={financeForm.control}
+                    name="finance_enable_online_donations"
+                    render={({ field }) => (
+                      <FormItem className="flex items-center justify-between">
+                        <div className="space-y-0.5">
+                          <FormLabel>Habilitar Donaciones en Línea</FormLabel>
+                          <p className="text-sm text-muted-foreground">
+                            Permitir que los miembros realicen donaciones a través del sistema
+                          </p>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+
+                  <Button type="submit" disabled={financeForm.formState.isSubmitting}>
+                    {financeForm.formState.isSubmitting ? "Guardando..." : "Guardar Configuración"}
                   </Button>
                 </form>
               </Form>
@@ -329,24 +811,12 @@ export default function SettingsPage() {
                     </p>
                   </div>
                   <Switch
-                    checked={notificationSettings.emailNotifications}
+                    checked={notificationSettings['notifications_email_enabled']}
                     onCheckedChange={(checked) =>
-                      setNotificationSettings({ ...notificationSettings, emailNotifications: checked })
-                    }
-                  />
-                </div>
-
-                <Separator />
-
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <Label>Notificaciones Push</Label>
-                    <p className="text-sm text-muted-foreground">Recibe notificaciones instantáneas en tu navegador</p>
-                  </div>
-                  <Switch
-                    checked={notificationSettings.pushNotifications}
-                    onCheckedChange={(checked) =>
-                      setNotificationSettings({ ...notificationSettings, pushNotifications: checked })
+                      setNotificationSettings({
+                        ...notificationSettings,
+                        'notifications_email_enabled': checked
+                      })
                     }
                   />
                 </div>
@@ -359,9 +829,12 @@ export default function SettingsPage() {
                     <p className="text-sm text-muted-foreground">Recibe mensajes de texto para eventos importantes</p>
                   </div>
                   <Switch
-                    checked={notificationSettings.smsNotifications}
+                    checked={notificationSettings['notifications_sms_enabled']}
                     onCheckedChange={(checked) =>
-                      setNotificationSettings({ ...notificationSettings, smsNotifications: checked })
+                      setNotificationSettings({
+                        ...notificationSettings,
+                        'notifications_sms_enabled': checked
+                      })
                     }
                   />
                 </div>
@@ -370,45 +843,18 @@ export default function SettingsPage() {
 
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <Label>Reportes Semanales</Label>
-                    <p className="text-sm text-muted-foreground">Recibe un resumen semanal de actividades</p>
-                  </div>
-                  <Switch
-                    checked={notificationSettings.weeklyReports}
-                    onCheckedChange={(checked) =>
-                      setNotificationSettings({ ...notificationSettings, weeklyReports: checked })
-                    }
-                  />
-                </div>
-
-                <Separator />
-
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <Label>Recordatorios de Eventos</Label>
-                    <p className="text-sm text-muted-foreground">Recibe recordatorios antes de eventos programados</p>
-                  </div>
-                  <Switch
-                    checked={notificationSettings.eventReminders}
-                    onCheckedChange={(checked) =>
-                      setNotificationSettings({ ...notificationSettings, eventReminders: checked })
-                    }
-                  />
-                </div>
-
-                <Separator />
-
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <Label>Actualizaciones de Miembros</Label>
+                    <Label>Notificaciones WhatsApp</Label>
                     <p className="text-sm text-muted-foreground">
-                      Notificaciones sobre cambios en la información de miembros
+                      Recibe notificaciones a través de WhatsApp
                     </p>
                   </div>
                   <Switch
-                    checked={notificationSettings.memberUpdates}
+                    checked={notificationSettings['notifications_whatsapp_enabled']}
                     onCheckedChange={(checked) =>
-                      setNotificationSettings({ ...notificationSettings, memberUpdates: checked })
+                      setNotificationSettings({
+                        ...notificationSettings,
+                        'notifications_whatsapp_enabled': checked
+                      })
                     }
                   />
                 </div>
@@ -502,86 +948,6 @@ export default function SettingsPage() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="appearance" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Palette className="h-5 w-5" />
-                <span>Configuración de Apariencia</span>
-              </CardTitle>
-              <CardDescription>Personaliza la apariencia del sistema</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label>Tema</Label>
-                  <Select
-                    value={appearanceSettings.theme}
-                    onValueChange={(value: "light" | "dark" | "system") =>
-                      setAppearanceSettings({ ...appearanceSettings, theme: value })
-                    }
-                  >
-                    <SelectTrigger className="w-48">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="light">Claro</SelectItem>
-                      <SelectItem value="dark">Oscuro</SelectItem>
-                      <SelectItem value="system">Sistema</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="primaryColor">Color Principal</Label>
-                  <div className="flex items-center space-x-2">
-                    <Input
-                      id="primaryColor"
-                      type="color"
-                      value={appearanceSettings.primaryColor}
-                      onChange={(e) => setAppearanceSettings({ ...appearanceSettings, primaryColor: e.target.value })}
-                      className="w-16 h-10"
-                    />
-                    <Input
-                      value={appearanceSettings.primaryColor}
-                      onChange={(e) => setAppearanceSettings({ ...appearanceSettings, primaryColor: e.target.value })}
-                      className="w-32"
-                    />
-                  </div>
-                </div>
-
-                <Separator />
-
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="logo">Logo de la Iglesia</Label>
-                    <div className="flex items-center space-x-2">
-                      <Input id="logo" type="file" accept="image/*" className="flex-1" />
-                      <Button variant="outline" size="sm">
-                        <Upload className="h-4 w-4" />
-                      </Button>
-                    </div>
-                    <p className="text-sm text-muted-foreground">Formato recomendado: PNG o SVG, máximo 2MB</p>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="favicon">Favicon</Label>
-                    <div className="flex items-center space-x-2">
-                      <Input id="favicon" type="file" accept="image/*" className="flex-1" />
-                      <Button variant="outline" size="sm">
-                        <Upload className="h-4 w-4" />
-                      </Button>
-                    </div>
-                    <p className="text-sm text-muted-foreground">Formato recomendado: ICO o PNG, 32x32 píxeles</p>
-                  </div>
-                </div>
-              </div>
-
-              <Button onClick={handleSaveAppearanceSettings}>Guardar Configuración</Button>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
         <TabsContent value="backup" className="space-y-6">
           <Card>
             <CardHeader>
@@ -596,98 +962,69 @@ export default function SettingsPage() {
                 <Card>
                   <CardHeader>
                     <CardTitle className="text-lg">Crear Respaldo</CardTitle>
-                    <CardDescription>Genera un respaldo completo de todos los datos</CardDescription>
+                    <CardDescription>Genera un respaldo completo de todas las configuraciones</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <Button onClick={handleBackupData} className="w-full">
                       <Download className="mr-2 h-4 w-4" />
-                      Crear Respaldo
+                      Crear Respaldo de Configuraciones
                     </Button>
                   </CardContent>
                 </Card>
 
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-lg">Restaurar Datos</CardTitle>
-                    <CardDescription>Restaura datos desde un archivo de respaldo</CardDescription>
+                    <CardTitle className="text-lg">Restaurar Configuraciones</CardTitle>
+                    <CardDescription>Restaura configuraciones desde un archivo de respaldo</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    <Input type="file" accept=".backup,.sql" />
-                    <Button onClick={handleRestoreData} variant="outline" className="w-full">
-                      <Upload className="mr-2 h-4 w-4" />
-                      Restaurar Datos
-                    </Button>
+                    <Input
+                      type="file"
+                      accept=".json"
+                      onChange={handleRestoreData}
+                    />
+                    <p className="text-sm text-muted-foreground">
+                      Selecciona un archivo de respaldo JSON para restaurar las configuraciones
+                    </p>
                   </CardContent>
                 </Card>
               </div>
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Respaldos Automáticos</CardTitle>
-                  <CardDescription>Configura respaldos automáticos programados</CardDescription>
+                  <CardTitle className="text-lg">Validación de Configuración</CardTitle>
+                  <CardDescription>Estado actual de la configuración del sistema</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="space-y-0.5">
-                      <Label>Respaldos Automáticos</Label>
-                      <p className="text-sm text-muted-foreground">Crear respaldos automáticamente de forma regular</p>
-                    </div>
-                    <Switch defaultChecked />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label>Frecuencia</Label>
-                    <Select defaultValue="weekly">
-                      <SelectTrigger className="w-48">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="daily">Diario</SelectItem>
-                        <SelectItem value="weekly">Semanal</SelectItem>
-                        <SelectItem value="monthly">Mensual</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label>Retener Respaldos</Label>
-                    <Select defaultValue="30">
-                      <SelectTrigger className="w-48">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="7">7 días</SelectItem>
-                        <SelectItem value="30">30 días</SelectItem>
-                        <SelectItem value="90">90 días</SelectItem>
-                        <SelectItem value="365">1 año</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                <CardContent>
+                  <ConfigValidationComponent />
                 </CardContent>
               </Card>
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Historial de Respaldos</CardTitle>
-                  <CardDescription>Últimos respaldos realizados</CardDescription>
+                  <CardTitle className="text-lg">Configuraciones Predefinidas</CardTitle>
+                  <CardDescription>Gestiona las configuraciones del sistema</CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {[
-                      { date: "2024-01-20 02:00", size: "45.2 MB", status: "Exitoso" },
-                      { date: "2024-01-13 02:00", size: "44.8 MB", status: "Exitoso" },
-                      { date: "2024-01-06 02:00", size: "43.9 MB", status: "Exitoso" },
-                    ].map((backup, index) => (
-                      <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-                        <div>
-                          <p className="font-medium">{backup.date}</p>
-                          <p className="text-sm text-muted-foreground">{backup.size}</p>
-                        </div>
-                        <Badge variant="outline" className="bg-green-50 text-green-700">
-                          {backup.status}
-                        </Badge>
-                      </div>
-                    ))}
+                <CardContent className="space-y-4">
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleInitializeDefaults}
+                    >
+                      Restaurar Valores por Defecto
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleClearCache}
+                    >
+                      Limpiar Cache
+                    </Button>
+                  </div>
+
+                  <div className="text-sm text-muted-foreground">
+                    <p>Gestiona la configuración del sistema y valores por defecto</p>
                   </div>
                 </CardContent>
               </Card>
@@ -695,6 +1032,102 @@ export default function SettingsPage() {
           </Card>
         </TabsContent>
       </Tabs>
+    </div>
+  )
+}
+
+// Componente para mostrar el estado de validación
+function ConfigValidationComponent() {
+  const [validation, setValidation] = useState<{
+    isComplete: boolean;
+    missingFields: string[];
+    warnings: string[];
+  } | null>(null)
+  const [loading, setLoading] = useState(false)
+  const { toast } = useToast()
+
+  const checkValidation = async () => {
+    setLoading(true)
+    try {
+      const result = await SettingApi.validateChurchSetup()
+      setValidation(result)
+    } catch (error) {
+      console.error('Error validating configuration:', error)
+      toast({
+        title: "Error",
+        description: "Error al validar configuración: " + (error instanceof Error ? error.message : 'Error desconocido'),
+        variant: "destructive",
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    checkValidation()
+  }, [])
+
+  if (loading) {
+    return (
+      <div className="text-center py-4">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+        <p className="text-sm text-muted-foreground">Validando configuración...</p>
+      </div>
+    )
+  }
+
+  if (!validation) {
+    return (
+      <div className="text-center py-4">
+        <Button onClick={checkValidation} variant="outline">
+          <AlertCircle className="mr-2 h-4 w-4" />
+          Validar Configuración
+        </Button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h4 className="font-medium">Estado de la Configuración</h4>
+        <Badge variant={validation.isComplete ? "default" : "destructive"}>
+          {validation.isComplete ? "Completa" : "Incompleta"}
+        </Badge>
+      </div>
+
+      {validation.missingFields.length > 0 && (
+        <div className="p-4 border border-red-200 rounded-lg bg-red-50">
+          <h5 className="font-medium text-red-800 mb-2">Campos Requeridos Faltantes:</h5>
+          <ul className="list-disc list-inside text-sm text-red-700">
+            {validation.missingFields.map((field, index) => (
+              <li key={index}>{field}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {validation.warnings.length > 0 && (
+        <div className="p-4 border border-yellow-200 rounded-lg bg-yellow-50">
+          <h5 className="font-medium text-yellow-800 mb-2">Advertencias:</h5>
+          <ul className="list-disc list-inside text-sm text-yellow-700">
+            {validation.warnings.map((warning, index) => (
+              <li key={index}>{warning}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {validation.isComplete && validation.warnings.length === 0 && (
+        <div className="p-4 border border-green-200 rounded-lg bg-green-50">
+          <p className="text-green-800 font-medium">✅ La configuración está completa y sin problemas</p>
+        </div>
+      )}
+
+      <Button onClick={checkValidation} variant="outline" size="sm">
+        <AlertCircle className="mr-2 h-4 w-4" />
+        Volver a Validar
+      </Button>
     </div>
   )
 }

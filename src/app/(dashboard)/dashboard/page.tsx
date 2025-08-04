@@ -18,7 +18,7 @@ import {
   Heart,
   Activity,
 } from "lucide-react"
-import { useAuth } from "@/lib/auth-context"
+import { useAuth } from "@/context/auth-context"
 import { LogoutButton } from "@/components/auth/logout-button"
 import Link from "next/link"
 

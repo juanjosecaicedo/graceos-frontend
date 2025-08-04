@@ -51,9 +51,10 @@ import {
 import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar"
 import {Badge} from "@/components/ui/badge"
 import Link from "next/link"
-import {useAuth} from "@/lib/auth-context"
+import {useAuth} from "@/context/auth-context"
 import {PermissionGuard} from "@/components/auth/permission-guard"
 import {LogoutButton} from "@/components/auth/logout-button"
+import {useSettings} from "@/context/settings-context";
 
 const navigationItems = [
   {
@@ -115,6 +116,11 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   const {user} = useAuth()
   if (!user) return null
 
+  const {get} = useSettings()
+
+  const name = get<string>('church_name')
+
+
   return (
     <Sidebar variant="inset" {...props}>
       <SidebarHeader>
@@ -127,7 +133,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                   <Church className="size-4"/>
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">Iglesia Admin</span>
+                  <span className="truncate font-semibold">{name || ''}</span>
                   <span className="truncate text-xs">Sistema de Gestión</span>
                 </div>
               </Link>
