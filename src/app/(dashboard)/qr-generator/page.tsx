@@ -1,18 +1,18 @@
 "use client"
 
-import { useState, useRef } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Badge } from "@/components/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Switch } from "@/components/ui/switch"
-import { Slider } from "@/components/ui/slider"
-import { Separator } from "@/components/ui/separator"
-import { toast } from "sonner"
+import {useState, useRef} from "react"
+import {Button} from "@/components/ui/button"
+import {Input} from "@/components/ui/input"
+import {Label} from "@/components/ui/label"
+import {Textarea} from "@/components/ui/textarea"
+import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card"
+import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select"
+import {Badge} from "@/components/ui/badge"
+import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs"
+import {Switch} from "@/components/ui/switch"
+import {Slider} from "@/components/ui/slider"
+import {Separator} from "@/components/ui/separator"
+import {toast} from "sonner"
 import QRCode from "qrcode"
 import {
   Download,
@@ -69,6 +69,7 @@ const QRGenerator = () => {
   const [savedQRs, setSavedQRs] = useState<SavedQR[]>([])
   const [showSaved, setShowSaved] = useState(false)
   const qrCodeRef = useRef<HTMLDivElement>(null)
+  const [loading, setLoading] = useState(false)
 
   // Configuraciones avanzadas de QR
   const [qrSettings, setQrSettings] = useState<QRSettings>({
@@ -94,10 +95,10 @@ const QRGenerator = () => {
   })
 
   // Estados para diferentes tipos de QR
-  const [urlData, setUrlData] = useState({ url: "" })
-  const [emailData, setEmailData] = useState({ email: "", subject: "", body: "" })
-  const [phoneData, setPhoneData] = useState({ phone: "" })
-  const [wifiData, setWifiData] = useState({ ssid: "", password: "", security: "WPA", hidden: false })
+  const [urlData, setUrlData] = useState({url: ""})
+  const [emailData, setEmailData] = useState({email: "", subject: "", body: ""})
+  const [phoneData, setPhoneData] = useState({phone: ""})
+  const [wifiData, setWifiData] = useState({ssid: "", password: "", security: "WPA", hidden: false})
   const [vCardData, setVCardData] = useState({
     firstName: "",
     lastName: "",
@@ -169,7 +170,7 @@ END:VEVENT`
         // Para gradientes, usamos el color de inicio
         fgColor = qrSettings.gradientStartColor
       }
-
+      //@ts-ignore
       const qrCodeDataUrl = await QRCode.toDataURL(content, {
         width: qrSettings.size,
         height: qrSettings.size,
@@ -181,6 +182,7 @@ END:VEVENT`
         },
       })
 
+      //@ts-ignore
       setQrCode(qrCodeDataUrl)
       toast.success("Código QR generado exitosamente")
     } catch (error) {
@@ -191,39 +193,74 @@ END:VEVENT`
     }
   }
 
-  const saveQrCode = () => {
-    if (!qrCode) {
-      toast.error("Genera un código QR primero")
-      return
+  const saveQrCode = async () => {
+
+    try {
+      setLoading(true)
+      if (!qrCode) {
+        toast.error("Genera un código QR primero")
+        return
+      }
+
+      const qrName = prompt("Nombre para guardar el código QR:")
+      if (!qrName) return
+
+      const newQR =  {
+        name: qrName,
+        type: qrType,
+        content: generateQrContent(),
+        qrCode: qrCode,
+        createdAt: new Date().toISOString(),
+        settings: {...qrSettings},
+      }
+
+      const response = await fetch("/api/qr-codes", {
+        method: "POST",
+        body: JSON.stringify(newQR),
+      })
+
+      if (!response.ok) {
+        throw new Error("Error al guardar el código QR")
+      }
+      const json = await response.json()
+      if (json.error) {
+        throw new Error(json.error)
+      }
+
+      const saved = [...savedQRs, json]
+      setSavedQRs(saved)
+
+      toast.success("Código QR guardado exitosamente")
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Error al guardar el código QR")
+    } finally {
+      setLoading(false)
     }
-
-    const qrName = prompt("Nombre para guardar el código QR:")
-    if (!qrName) return
-
-    const newQR: SavedQR = {
-      id: Date.now().toString(),
-      name: qrName,
-      type: qrType,
-      content: generateQrContent(),
-      qrCode: qrCode,
-      createdAt: new Date().toISOString(),
-      settings: { ...qrSettings },
-    }
-
-    // Simular guardado en base de datos (localStorage por ahora)
-    const saved = [...savedQRs, newQR]
-    setSavedQRs(saved)
-    localStorage.setItem("savedQRs", JSON.stringify(saved))
-
-    toast.success("Código QR guardado exitosamente")
   }
 
-  const loadSavedQRs = () => {
-    const saved = localStorage.getItem("savedQRs")
-    if (saved) {
-      setSavedQRs(JSON.parse(saved))
+  const loadSavedQRs = async () => {
+    const params = new URLSearchParams({
+      perPage: "100",
+    })
+
+    const response = await fetch(`api/qr-codes?${params}`)
+    try {
+      setLoading(true)
+      if (!response.ok) {
+        throw new Error("Error al cargar los códigos QR guardados")
+      }
+      const json = await response.json()
+      if (json.error) {
+        throw new Error(json.error)
+      }
+      setSavedQRs(json.data || [])
+      setShowSaved(true)
+
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Error al cargar los códigos QR guardados")
+    } finally {
+      setLoading(false)
     }
-    setShowSaved(true)
   }
 
   const loadQrCode = (savedQR: SavedQR) => {
@@ -276,20 +313,20 @@ END:VEVENT`
   const getQRTypeIcon = (type: string) => {
     switch (type) {
       case "url":
-        return <Link className="h-4 w-4" />
+        return <Link className="h-4 w-4"/>
       case "email":
-        return <Mail className="h-4 w-4" />
+        return <Mail className="h-4 w-4"/>
       case "phone":
-        return <Phone className="h-4 w-4" />
+        return <Phone className="h-4 w-4"/>
       case "wifi":
-        return <Wifi className="h-4 w-4" />
+        return <Wifi className="h-4 w-4"/>
       case "vcard":
-        return <User className="h-4 w-4" />
+        return <User className="h-4 w-4"/>
       case "event":
-        return <Calendar className="h-4 w-4" />
+        return <Calendar className="h-4 w-4"/>
       case "text":
       default:
-        return <FileText className="h-4 w-4" />
+        return <FileText className="h-4 w-4"/>
     }
   }
 
@@ -305,7 +342,7 @@ END:VEVENT`
                 type="url"
                 placeholder="https://ejemplo.com"
                 value={urlData.url}
-                onChange={(e) => setUrlData({ url: e.target.value })}
+                onChange={(e) => setUrlData({url: e.target.value})}
               />
             </div>
           </div>
@@ -321,7 +358,7 @@ END:VEVENT`
                 type="email"
                 placeholder="ejemplo@correo.com"
                 value={emailData.email}
-                onChange={(e) => setEmailData({ ...emailData, email: e.target.value })}
+                onChange={(e) => setEmailData({...emailData, email: e.target.value})}
               />
             </div>
             <div className="space-y-2">
@@ -330,7 +367,7 @@ END:VEVENT`
                 id="subject"
                 placeholder="Asunto del correo"
                 value={emailData.subject}
-                onChange={(e) => setEmailData({ ...emailData, subject: e.target.value })}
+                onChange={(e) => setEmailData({...emailData, subject: e.target.value})}
               />
             </div>
             <div className="space-y-2">
@@ -339,7 +376,7 @@ END:VEVENT`
                 id="body"
                 placeholder="Mensaje del correo"
                 value={emailData.body}
-                onChange={(e) => setEmailData({ ...emailData, body: e.target.value })}
+                onChange={(e) => setEmailData({...emailData, body: e.target.value})}
               />
             </div>
           </div>
@@ -355,7 +392,7 @@ END:VEVENT`
                 type="tel"
                 placeholder="+1234567890"
                 value={phoneData.phone}
-                onChange={(e) => setPhoneData({ phone: e.target.value })}
+                onChange={(e) => setPhoneData({phone: e.target.value})}
               />
             </div>
           </div>
@@ -370,7 +407,7 @@ END:VEVENT`
                 id="ssid"
                 placeholder="Mi_WiFi"
                 value={wifiData.ssid}
-                onChange={(e) => setWifiData({ ...wifiData, ssid: e.target.value })}
+                onChange={(e) => setWifiData({...wifiData, ssid: e.target.value})}
               />
             </div>
             <div className="space-y-2">
@@ -380,17 +417,17 @@ END:VEVENT`
                 type="password"
                 placeholder="Contraseña de WiFi"
                 value={wifiData.password}
-                onChange={(e) => setWifiData({ ...wifiData, password: e.target.value })}
+                onChange={(e) => setWifiData({...wifiData, password: e.target.value})}
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="security">Tipo de seguridad</Label>
               <Select
                 value={wifiData.security}
-                onValueChange={(value) => setWifiData({ ...wifiData, security: value })}
+                onValueChange={(value) => setWifiData({...wifiData, security: value})}
               >
                 <SelectTrigger>
-                  <SelectValue />
+                  <SelectValue/>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="WPA">WPA/WPA2</SelectItem>
@@ -403,7 +440,7 @@ END:VEVENT`
               <Switch
                 id="hidden"
                 checked={wifiData.hidden}
-                onCheckedChange={(checked) => setWifiData({ ...wifiData, hidden: checked })}
+                onCheckedChange={(checked) => setWifiData({...wifiData, hidden: checked})}
               />
               <Label htmlFor="hidden">Red oculta</Label>
             </div>
@@ -420,7 +457,7 @@ END:VEVENT`
                   id="firstName"
                   placeholder="Juan"
                   value={vCardData.firstName}
-                  onChange={(e) => setVCardData({ ...vCardData, firstName: e.target.value })}
+                  onChange={(e) => setVCardData({...vCardData, firstName: e.target.value})}
                 />
               </div>
               <div className="space-y-2">
@@ -429,7 +466,7 @@ END:VEVENT`
                   id="lastName"
                   placeholder="Pérez"
                   value={vCardData.lastName}
-                  onChange={(e) => setVCardData({ ...vCardData, lastName: e.target.value })}
+                  onChange={(e) => setVCardData({...vCardData, lastName: e.target.value})}
                 />
               </div>
             </div>
@@ -439,7 +476,7 @@ END:VEVENT`
                 id="organization"
                 placeholder="Iglesia Central"
                 value={vCardData.organization}
-                onChange={(e) => setVCardData({ ...vCardData, organization: e.target.value })}
+                onChange={(e) => setVCardData({...vCardData, organization: e.target.value})}
               />
             </div>
             <div className="space-y-2">
@@ -448,7 +485,7 @@ END:VEVENT`
                 id="title"
                 placeholder="Pastor"
                 value={vCardData.title}
-                onChange={(e) => setVCardData({ ...vCardData, title: e.target.value })}
+                onChange={(e) => setVCardData({...vCardData, title: e.target.value})}
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
@@ -459,7 +496,7 @@ END:VEVENT`
                   type="tel"
                   placeholder="+1234567890"
                   value={vCardData.phone}
-                  onChange={(e) => setVCardData({ ...vCardData, phone: e.target.value })}
+                  onChange={(e) => setVCardData({...vCardData, phone: e.target.value})}
                 />
               </div>
               <div className="space-y-2">
@@ -469,7 +506,7 @@ END:VEVENT`
                   type="email"
                   placeholder="juan@iglesia.com"
                   value={vCardData.email}
-                  onChange={(e) => setVCardData({ ...vCardData, email: e.target.value })}
+                  onChange={(e) => setVCardData({...vCardData, email: e.target.value})}
                 />
               </div>
             </div>
@@ -480,7 +517,7 @@ END:VEVENT`
                 type="url"
                 placeholder="https://iglesia.com"
                 value={vCardData.website}
-                onChange={(e) => setVCardData({ ...vCardData, website: e.target.value })}
+                onChange={(e) => setVCardData({...vCardData, website: e.target.value})}
               />
             </div>
             <div className="space-y-2">
@@ -489,7 +526,7 @@ END:VEVENT`
                 id="address"
                 placeholder="Calle 123, Ciudad, País"
                 value={vCardData.address}
-                onChange={(e) => setVCardData({ ...vCardData, address: e.target.value })}
+                onChange={(e) => setVCardData({...vCardData, address: e.target.value})}
               />
             </div>
           </div>
@@ -504,7 +541,7 @@ END:VEVENT`
                 id="event-title"
                 placeholder="Conferencia Anual"
                 value={eventData.title}
-                onChange={(e) => setEventData({ ...eventData, title: e.target.value })}
+                onChange={(e) => setEventData({...eventData, title: e.target.value})}
               />
             </div>
             <div className="space-y-2">
@@ -513,7 +550,7 @@ END:VEVENT`
                 id="event-description"
                 placeholder="Descripción del evento"
                 value={eventData.description}
-                onChange={(e) => setEventData({ ...eventData, description: e.target.value })}
+                onChange={(e) => setEventData({...eventData, description: e.target.value})}
               />
             </div>
             <div className="space-y-2">
@@ -522,7 +559,7 @@ END:VEVENT`
                 id="event-location"
                 placeholder="Iglesia Central"
                 value={eventData.location}
-                onChange={(e) => setEventData({ ...eventData, location: e.target.value })}
+                onChange={(e) => setEventData({...eventData, location: e.target.value})}
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
@@ -532,7 +569,7 @@ END:VEVENT`
                   id="start-date"
                   type="date"
                   value={eventData.startDate}
-                  onChange={(e) => setEventData({ ...eventData, startDate: e.target.value })}
+                  onChange={(e) => setEventData({...eventData, startDate: e.target.value})}
                 />
               </div>
               <div className="space-y-2">
@@ -541,7 +578,7 @@ END:VEVENT`
                   id="start-time"
                   type="time"
                   value={eventData.startTime}
-                  onChange={(e) => setEventData({ ...eventData, startTime: e.target.value })}
+                  onChange={(e) => setEventData({...eventData, startTime: e.target.value})}
                 />
               </div>
             </div>
@@ -552,7 +589,7 @@ END:VEVENT`
                   id="end-date"
                   type="date"
                   value={eventData.endDate}
-                  onChange={(e) => setEventData({ ...eventData, endDate: e.target.value })}
+                  onChange={(e) => setEventData({...eventData, endDate: e.target.value})}
                 />
               </div>
               <div className="space-y-2">
@@ -561,7 +598,7 @@ END:VEVENT`
                   id="end-time"
                   type="time"
                   value={eventData.endTime}
-                  onChange={(e) => setEventData({ ...eventData, endTime: e.target.value })}
+                  onChange={(e) => setEventData({...eventData, endTime: e.target.value})}
                 />
               </div>
             </div>
@@ -592,7 +629,7 @@ END:VEVENT`
       <div className="container mx-auto p-6 space-y-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <History className="h-8 w-8" />
+            <History className="h-8 w-8"/>
             <h1 className="text-3xl font-bold">Códigos QR Guardados</h1>
           </div>
           <Button onClick={() => setShowSaved(false)} variant="outline">
@@ -635,10 +672,10 @@ END:VEVENT`
                       link.click()
                     }}
                   >
-                    <Download className="h-4 w-4" />
+                    <Download className="h-4 w-4"/>
                   </Button>
                   <Button size="sm" variant="destructive" onClick={() => deleteQrCode(savedQR.id)}>
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-4 w-4"/>
                   </Button>
                 </div>
               </CardContent>
@@ -648,7 +685,7 @@ END:VEVENT`
 
         {savedQRs.length === 0 && (
           <div className="text-center py-12">
-            <QrCode className="mx-auto h-12 w-12 text-muted-foreground" />
+            <QrCode className="mx-auto h-12 w-12 text-muted-foreground"/>
             <h3 className="mt-4 text-lg font-semibold">No hay códigos QR guardados</h3>
             <p className="text-muted-foreground">Crea y guarda códigos QR para acceder a ellos más tarde</p>
           </div>
@@ -661,12 +698,12 @@ END:VEVENT`
     <div className="container mx-auto p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
-          <QrCode className="h-8 w-8" />
+          <QrCode className="h-8 w-8"/>
           <h1 className="text-3xl font-bold">Generador de Códigos QR</h1>
         </div>
         <div className="flex space-x-2">
           <Button onClick={loadSavedQRs} variant="outline">
-            <History className="mr-2 h-4 w-4" />
+            <History className="mr-2 h-4 w-4"/>
             Ver Guardados ({savedQRs.length})
           </Button>
         </div>
@@ -685,48 +722,48 @@ END:VEVENT`
               <Label>Tipo de código QR</Label>
               <Select value={qrType} onValueChange={setQrType}>
                 <SelectTrigger>
-                  <SelectValue />
+                  <SelectValue/>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="text">
                     <div className="flex items-center space-x-2">
-                      <FileText className="h-4 w-4" />
+                      <FileText className="h-4 w-4"/>
                       <span>Texto</span>
                     </div>
                   </SelectItem>
                   <SelectItem value="url">
                     <div className="flex items-center space-x-2">
-                      <Link className="h-4 w-4" />
+                      <Link className="h-4 w-4"/>
                       <span>URL/Sitio Web</span>
                     </div>
                   </SelectItem>
                   <SelectItem value="email">
                     <div className="flex items-center space-x-2">
-                      <Mail className="h-4 w-4" />
+                      <Mail className="h-4 w-4"/>
                       <span>Email</span>
                     </div>
                   </SelectItem>
                   <SelectItem value="phone">
                     <div className="flex items-center space-x-2">
-                      <Phone className="h-4 w-4" />
+                      <Phone className="h-4 w-4"/>
                       <span>Teléfono</span>
                     </div>
                   </SelectItem>
                   <SelectItem value="wifi">
                     <div className="flex items-center space-x-2">
-                      <Wifi className="h-4 w-4" />
+                      <Wifi className="h-4 w-4"/>
                       <span>WiFi</span>
                     </div>
                   </SelectItem>
                   <SelectItem value="vcard">
                     <div className="flex items-center space-x-2">
-                      <User className="h-4 w-4" />
+                      <User className="h-4 w-4"/>
                       <span>Tarjeta de Contacto</span>
                     </div>
                   </SelectItem>
                   <SelectItem value="event">
                     <div className="flex items-center space-x-2">
-                      <Calendar className="h-4 w-4" />
+                      <Calendar className="h-4 w-4"/>
                       <span>Evento</span>
                     </div>
                   </SelectItem>
@@ -751,7 +788,7 @@ END:VEVENT`
                     <Label>Tamaño: {qrSettings.size}px</Label>
                     <Slider
                       value={[qrSettings.size]}
-                      onValueChange={([value]) => setQrSettings({ ...qrSettings, size: value })}
+                      onValueChange={([value]) => setQrSettings({...qrSettings, size: value})}
                       min={100}
                       max={1000}
                       step={10}
@@ -761,10 +798,10 @@ END:VEVENT`
                     <Label>Corrección de errores</Label>
                     <Select
                       value={qrSettings.errorLevel}
-                      onValueChange={(value) => setQrSettings({ ...qrSettings, errorLevel: value })}
+                      onValueChange={(value) => setQrSettings({...qrSettings, errorLevel: value})}
                     >
                       <SelectTrigger>
-                        <SelectValue />
+                        <SelectValue/>
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="L">Baja (7%)</SelectItem>
@@ -778,7 +815,7 @@ END:VEVENT`
                     <Label>Margen: {qrSettings.margin}</Label>
                     <Slider
                       value={[qrSettings.margin]}
-                      onValueChange={([value]) => setQrSettings({ ...qrSettings, margin: value })}
+                      onValueChange={([value]) => setQrSettings({...qrSettings, margin: value})}
                       min={0}
                       max={10}
                       step={1}
@@ -795,13 +832,13 @@ END:VEVENT`
                       <Input
                         type="color"
                         value={qrSettings.fgColor}
-                        onChange={(e) => setQrSettings({ ...qrSettings, fgColor: e.target.value })}
+                        onChange={(e) => setQrSettings({...qrSettings, fgColor: e.target.value})}
                         className="w-16 h-10"
                       />
                       <Input
                         type="text"
                         value={qrSettings.fgColor}
-                        onChange={(e) => setQrSettings({ ...qrSettings, fgColor: e.target.value })}
+                        onChange={(e) => setQrSettings({...qrSettings, fgColor: e.target.value})}
                         placeholder="#000000"
                       />
                     </div>
@@ -812,26 +849,26 @@ END:VEVENT`
                       <Input
                         type="color"
                         value={qrSettings.bgColor}
-                        onChange={(e) => setQrSettings({ ...qrSettings, bgColor: e.target.value })}
+                        onChange={(e) => setQrSettings({...qrSettings, bgColor: e.target.value})}
                         className="w-16 h-10"
                       />
                       <Input
                         type="text"
                         value={qrSettings.bgColor}
-                        onChange={(e) => setQrSettings({ ...qrSettings, bgColor: e.target.value })}
+                        onChange={(e) => setQrSettings({...qrSettings, bgColor: e.target.value})}
                         placeholder="#FFFFFF"
                       />
                     </div>
                   </div>
                 </div>
 
-                <Separator />
+                <Separator/>
 
                 <div className="space-y-4">
                   <div className="flex items-center space-x-2">
                     <Switch
                       checked={qrSettings.hasGradient}
-                      onCheckedChange={(checked) => setQrSettings({ ...qrSettings, hasGradient: checked })}
+                      onCheckedChange={(checked) => setQrSettings({...qrSettings, hasGradient: checked})}
                     />
                     <Label>Usar gradiente</Label>
                   </div>
@@ -844,7 +881,7 @@ END:VEVENT`
                           <Input
                             type="color"
                             value={qrSettings.gradientStartColor}
-                            onChange={(e) => setQrSettings({ ...qrSettings, gradientStartColor: e.target.value })}
+                            onChange={(e) => setQrSettings({...qrSettings, gradientStartColor: e.target.value})}
                           />
                         </div>
                         <div className="space-y-2">
@@ -852,7 +889,7 @@ END:VEVENT`
                           <Input
                             type="color"
                             value={qrSettings.gradientEndColor}
-                            onChange={(e) => setQrSettings({ ...qrSettings, gradientEndColor: e.target.value })}
+                            onChange={(e) => setQrSettings({...qrSettings, gradientEndColor: e.target.value})}
                           />
                         </div>
                       </div>
@@ -860,10 +897,10 @@ END:VEVENT`
                         <Label>Dirección del gradiente</Label>
                         <Select
                           value={qrSettings.gradientDirection}
-                          onValueChange={(value) => setQrSettings({ ...qrSettings, gradientDirection: value })}
+                          onValueChange={(value) => setQrSettings({...qrSettings, gradientDirection: value})}
                         >
                           <SelectTrigger>
-                            <SelectValue />
+                            <SelectValue/>
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="to-right">Horizontal →</SelectItem>
@@ -876,13 +913,13 @@ END:VEVENT`
                   )}
                 </div>
 
-                <Separator />
+                <Separator/>
 
                 <div className="space-y-4">
                   <div className="flex items-center space-x-2">
                     <Switch
                       checked={qrSettings.hasFrame}
-                      onCheckedChange={(checked) => setQrSettings({ ...qrSettings, hasFrame: checked })}
+                      onCheckedChange={(checked) => setQrSettings({...qrSettings, hasFrame: checked})}
                     />
                     <Label>Agregar marco</Label>
                   </div>
@@ -893,7 +930,7 @@ END:VEVENT`
                         <Label>Texto del marco</Label>
                         <Input
                           value={qrSettings.frameText}
-                          onChange={(e) => setQrSettings({ ...qrSettings, frameText: e.target.value })}
+                          onChange={(e) => setQrSettings({...qrSettings, frameText: e.target.value})}
                           placeholder="Escanea aquí"
                         />
                       </div>
@@ -902,7 +939,7 @@ END:VEVENT`
                         <Input
                           type="color"
                           value={qrSettings.frameColor}
-                          onChange={(e) => setQrSettings({ ...qrSettings, frameColor: e.target.value })}
+                          onChange={(e) => setQrSettings({...qrSettings, frameColor: e.target.value})}
                         />
                       </div>
                     </div>
@@ -916,10 +953,10 @@ END:VEVENT`
                     <Label>Estilo de puntos</Label>
                     <Select
                       value={qrSettings.dotStyle}
-                      onValueChange={(value) => setQrSettings({ ...qrSettings, dotStyle: value })}
+                      onValueChange={(value) => setQrSettings({...qrSettings, dotStyle: value})}
                     >
                       <SelectTrigger>
-                        <SelectValue />
+                        <SelectValue/>
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="square">Cuadrados</SelectItem>
@@ -934,10 +971,10 @@ END:VEVENT`
                     <Label>Estilo de esquinas</Label>
                     <Select
                       value={qrSettings.cornerStyle}
-                      onValueChange={(value) => setQrSettings({ ...qrSettings, cornerStyle: value })}
+                      onValueChange={(value) => setQrSettings({...qrSettings, cornerStyle: value})}
                     >
                       <SelectTrigger>
-                        <SelectValue />
+                        <SelectValue/>
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="square">Cuadradas</SelectItem>
@@ -947,13 +984,13 @@ END:VEVENT`
                     </Select>
                   </div>
 
-                  <Separator />
+                  <Separator/>
 
                   <div className="space-y-4">
                     <div className="flex items-center space-x-2">
                       <Switch
                         checked={qrSettings.hasLogo}
-                        onCheckedChange={(checked) => setQrSettings({ ...qrSettings, hasLogo: checked })}
+                        onCheckedChange={(checked) => setQrSettings({...qrSettings, hasLogo: checked})}
                       />
                       <Label>Agregar logo</Label>
                     </div>
@@ -965,7 +1002,7 @@ END:VEVENT`
                           <Input
                             type="url"
                             value={qrSettings.logoUrl}
-                            onChange={(e) => setQrSettings({ ...qrSettings, logoUrl: e.target.value })}
+                            onChange={(e) => setQrSettings({...qrSettings, logoUrl: e.target.value})}
                             placeholder="https://ejemplo.com/logo.png"
                           />
                         </div>
@@ -973,7 +1010,7 @@ END:VEVENT`
                           <Label>Tamaño del logo: {qrSettings.logoSize}%</Label>
                           <Slider
                             value={[qrSettings.logoSize]}
-                            onValueChange={([value]) => setQrSettings({ ...qrSettings, logoSize: value })}
+                            onValueChange={([value]) => setQrSettings({...qrSettings, logoSize: value})}
                             min={10}
                             max={100}
                             step={5}
@@ -988,7 +1025,7 @@ END:VEVENT`
 
             <div className="flex space-x-2">
               <Button onClick={generateQrCode} className="flex-1" size="lg">
-                <QrCode className="mr-2 h-5 w-5" />
+                <QrCode className="mr-2 h-5 w-5"/>
                 Generar Código QR
               </Button>
             </div>
@@ -1017,20 +1054,20 @@ END:VEVENT`
                     src={qrCode || "/placeholder.svg"}
                     alt="Código QR generado"
                     className="max-w-full h-auto"
-                    style={{ maxWidth: "300px", height: "auto" }}
+                    style={{maxWidth: "300px", height: "auto"}}
                   />
                 </div>
                 <div className="flex space-x-2">
                   <Button onClick={handleDownload} variant="default">
-                    <Download className="mr-2 h-4 w-4" />
+                    <Download className="mr-2 h-4 w-4"/>
                     Descargar
                   </Button>
                   <Button onClick={handleCopy} variant="outline">
-                    <Copy className="mr-2 h-4 w-4" />
+                    <Copy className="mr-2 h-4 w-4"/>
                     Copiar
                   </Button>
                   <Button onClick={saveQrCode} variant="outline">
-                    <Save className="mr-2 h-4 w-4" />
+                    <Save className="mr-2 h-4 w-4"/>
                     Guardar
                   </Button>
                 </div>
@@ -1049,7 +1086,7 @@ END:VEVENT`
               </>
             ) : (
               <div className="flex flex-col items-center justify-center h-64 text-muted-foreground">
-                <QrCode className="h-16 w-16 mb-4 opacity-50" />
+                <QrCode className="h-16 w-16 mb-4 opacity-50"/>
                 <p>Configura los datos y genera tu código QR</p>
                 <p className="text-xs mt-2">Personaliza el diseño en las pestañas superiores</p>
               </div>
