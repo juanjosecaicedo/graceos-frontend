@@ -43,8 +43,6 @@ export async function POST(request: NextRequest) {
     }
 
     const { user, token } = authResult
-
-    console.log(" ---- ",token)
     // Check if user account is active
     if (user.status !== "activo") {
       const message = user.status === "pendiente"

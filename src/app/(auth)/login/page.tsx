@@ -5,7 +5,6 @@ import type React from "react"
 import {useState} from "react"
 import {Button} from "@/components/ui/button"
 import {Input} from "@/components/ui/input"
-import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card"
 import {Alert, AlertDescription} from "@/components/ui/alert"
 import {Loader2} from "lucide-react"
 import {useForm} from "react-hook-form";
@@ -14,6 +13,7 @@ import {loginSchema} from "@/lib/validations";
 import {z} from "zod";
 import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
 import Image from "next/image";
+import {useSettings} from "@/context/settings-context";
 
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false)
@@ -50,8 +50,11 @@ export default function LoginPage() {
     } finally {
       setIsLoading(false)
     }
-
   }
+
+  const {get} = useSettings()
+  const banner = get<string | null>('church_banner')
+
 
   return (
     <div className="w-full lg:grid lg:grid-cols-2  lg:min-h-[100vh]">
@@ -121,11 +124,11 @@ export default function LoginPage() {
       </div>
       <div className="hidden bg-muted lg:block">
         <Image
-          src="/placeholder.svg"
+          src={banner ? banner : "/placeholder.svg"}
           alt="Image"
-          width="1920"
-          height="1080"
-          className="h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
+          width={banner? "1920": "1920"}
+          height={banner? "300": "1080"}
+          className="h-[100vh] w-full object-cover dark:brightness-[0.2] dark:grayscale"
         />
       </div>
     </div>

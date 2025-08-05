@@ -32,12 +32,15 @@ import {useForm} from "react-hook-form"
 import {z} from "zod"
 import SmtpForm from "@/app/(dashboard)/settings/smtp-form";
 import TestSmtp from "@/app/(dashboard)/settings/test-smtp";
+import {Base64File, FileDropzone} from "@/components/forms/FileDropzone";
 
 // Esquemas de validación
 const churchSettingsSchema = z.object({
   'church_name': z.string().min(1, "El nombre de la iglesia es requerido"),
   'church_address': z.string().optional(),
   'church_phone': z.string().optional(),
+  'church_logo': z.string().optional(),
+  'church_banner': z.string().optional(),
   'church_email': z.string().email("Email inválido").optional().or(z.literal("")),
   'church_website': z.string().url("URL inválida").optional().or(z.literal("")),
   'system_timezone': z.string(),
@@ -83,6 +86,8 @@ export default function SettingsPage() {
       'church_website': '',
       'system_timezone': 'America/Bogota',
       'system_language': 'es',
+      'church_logo': '',
+      'church_banner': '',
     },
   })
 
@@ -146,6 +151,8 @@ export default function SettingsPage() {
         'church_address',
         'church_phone',
         'church_email',
+        'church_logo',
+        'church_banner',
         'church_website',
         'system_timezone',
         'system_language'
@@ -294,7 +301,6 @@ export default function SettingsPage() {
 
   const handleSaveSecuritySettings = () => {
     // Nota: Para configuraciones de seguridad podrías necesitar un endpoint específico
-    console.log("Guardando configuración de seguridad:", securitySettings)
     toast({
       title: "Configuración de seguridad guardada",
       description: "Las configuraciones de seguridad han sido actualizadas.",
@@ -554,6 +560,30 @@ export default function SettingsPage() {
                         </FormItem>
                       )}
                     />
+                  </div>
+                  <div className="grid gap-4 md:grid-cols-3">
+                    <div>
+                      <FileDropzone
+                        label="Selecione un logo"
+                        accept="image/png,image/jpeg"
+                        maxSizeMB={100}
+                        value={churchForm.getValues('church_logo')}
+                        onFileSelect={(file: Base64File | null) => {
+                          churchForm.setValue('church_logo', file ? file.base64 : '')
+                        }}
+                      />
+                    </div>
+                    <div className="col-span-2">
+                      <FileDropzone
+                        label="Selecione un banner"
+                        accept="image/png,image/jpeg"
+                        maxSizeMB={100}
+                        value={churchForm.getValues('church_banner')}
+                        onFileSelect={(file: Base64File | null) => {
+                          churchForm.setValue('church_banner', file ? file.base64 : '')
+                        }}
+                      />
+                    </div>
                   </div>
 
                   <Button type="submit" disabled={churchForm.formState.isSubmitting}>

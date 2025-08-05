@@ -63,20 +63,10 @@ export class AuthService {
       if (!user || !user.role) {
         return null
       }
-      console.log(credentials)
 
       // Verify password
       const match = await bcrypt.compare(credentials.password, user.password)
-      console.log("match", match, "credentials.password", credentials.password)
 
-     /* console.log(
-        "bcrypt.compare",
-        await bcrypt.compare(credentials.password, user.password),
-        "bcrypt.hash",
-        await bcrypt.hash(credentials.password, 12)
-      )*/
-      // console.log(credentials.password, await bcrypt.hash(credentials.password, 12))
-      // console.log("isValidPassword", isValidPassword)
       if (!match) {
         return null
       }
@@ -120,7 +110,6 @@ export class AuthService {
 
       return {user: authUser, token}
     } catch (error) {
-      console.error("Error during login:", error)
       return null
     }
   }

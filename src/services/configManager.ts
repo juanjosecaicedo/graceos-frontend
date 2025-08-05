@@ -37,6 +37,20 @@ export class ConfigManager {
       required: true
     },
     {
+      key: 'church_logo',
+      type: 'string',
+      defaultValue: null,
+      description: 'Nombre de la iglesia',
+      required: true
+    },
+    {
+      key: 'church_banner',
+      type: 'string',
+      defaultValue: null,
+      description: 'Nombre de la iglesia',
+      required: true
+    },
+    {
       key: 'church_address',
       type: 'string',
       defaultValue: '',
@@ -167,7 +181,8 @@ export class ConfigManager {
       type: 'number',
       defaultValue: 5242880, // 5MB
       description: 'Tamaño máximo de archivo en bytes'
-    }
+    },
+
   ];
 
   /**

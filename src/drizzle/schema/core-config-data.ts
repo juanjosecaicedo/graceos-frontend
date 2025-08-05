@@ -1,10 +1,10 @@
-import { mysqlTable, varchar, text } from "drizzle-orm/mysql-core"
+import { mysqlTable, varchar, text, longtext } from "drizzle-orm/mysql-core"
 import { id, createdAt, updatedAt } from "@/drizzle/schemaHelpers";
 
 export const coreConfigData = mysqlTable("core_config_data", {
   id,
   name: varchar("name", { length: 150 }).unique().notNull(),
-  value: text("value").notNull(),
+  value: longtext("value").notNull(),
   createdAt,
   updatedAt,
 })
