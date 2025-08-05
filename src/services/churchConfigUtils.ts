@@ -42,9 +42,9 @@ export class ChurchConfigUtils {
    */
   static async getServiceSchedule(): Promise<ServiceSchedule> {
     const [sundayTime, midweekTime, prayerTime] = await Promise.all([
-      configManager.getString('services.sunday_time'),
-      configManager.getString('services.midweek_time'),
-      configManager.getString('services.prayer_time')
+      configManager.getString('services_sunday_time'),
+      configManager.getString('services_midweek_time'),
+      configManager.getString('services_prayer_time')
     ]);
 
     return {
@@ -59,19 +59,19 @@ export class ChurchConfigUtils {
    */
   static async getChurchContact(): Promise<ChurchContact> {
     const contact = await configManager.getMultiple([
-      'church.name',
-      'church.address',
-      'church.phone',
-      'church.email',
-      'church.website'
+      'church_name',
+      'church_address',
+      'church_phone',
+      'church_email',
+      'church_website'
     ]);
 
     return {
-      name: contact['church.name'] || 'Mi Iglesia',
-      address: contact['church.address'] || '',
-      phone: contact['church.phone'] || '',
-      email: contact['church.email'] || '',
-      website: contact['church.website'] || ''
+      name: contact['church_name'] || 'Mi Iglesia',
+      address: contact['church_address'] || '',
+      phone: contact['church_phone'] || '',
+      email: contact['church_email'] || '',
+      website: contact['church_website'] || ''
     };
   }
 
@@ -80,8 +80,8 @@ export class ChurchConfigUtils {
    */
   static async canAutoApproveMember(age: number): Promise<boolean> {
     const [autoApprove, minAge] = await Promise.all([
-      configManager.getBoolean('membership.auto_approve'),
-      configManager.getNumber('membership.min_age')
+      configManager.getBoolean('membership_auto_approve'),
+      configManager.getNumber('membership_min_age')
     ]);
 
     return (autoApprove ?? false) && age >= (minAge ?? 12);
@@ -92,15 +92,15 @@ export class ChurchConfigUtils {
    */
   static async getMembershipSettings(): Promise<MembershipSettings> {
     const settings = await configManager.getMultiple([
-      'membership.auto_approve',
-      'membership.require_baptism',
-      'membership.min_age'
+      'membership_auto_approve',
+      'membership_require_baptism',
+      'membership_min_age'
     ]);
 
     return {
-      autoApprove: settings['membership.auto_approve'] ?? false,
-      requireBaptism: settings['membership.require_baptism'] ?? true,
-      minAge: settings['membership.min_age'] ?? 12
+      autoApprove: settings['membership_auto_approve'] ?? false,
+      requireBaptism: settings['membership_require_baptism'] ?? true,
+      minAge: settings['membership_min_age'] ?? 12
     };
   }
 
@@ -109,15 +109,15 @@ export class ChurchConfigUtils {
    */
   static async getFinanceSettings(): Promise<FinanceSettings> {
     const settings = await configManager.getMultiple([
-      'finance.currency',
-      'finance.tithe_percentage',
-      'finance.enable_online_donations'
+      'finance_currency',
+      'finance_tithe_percentage',
+      'finance_enable_online_donations'
     ]);
 
     return {
-      currency: settings['finance.currency'] || 'COP',
-      tithePercentage: settings['finance.tithe_percentage'] ?? 10,
-      enableOnlineDonations: settings['finance.enable_online_donations'] ?? false
+      currency: settings['finance_currency'] || 'COP',
+      tithePercentage: settings['finance_tithe_percentage'] ?? 10,
+      enableOnlineDonations: settings['finance_enable_online_donations'] ?? false
     };
   }
 
@@ -155,15 +155,15 @@ export class ChurchConfigUtils {
    */
   static async getNotificationSettings(): Promise<NotificationSettings> {
     const settings = await configManager.getMultiple([
-      'notifications.email_enabled',
-      'notifications.sms_enabled',
-      'notifications.whatsapp_enabled'
+      'notifications_email_enabled',
+      'notifications_sms_enabled',
+      'notifications_whatsapp_enabled'
     ]);
 
     return {
-      emailEnabled: settings['notifications.email_enabled'] ?? true,
-      smsEnabled: settings['notifications.sms_enabled'] ?? false,
-      whatsappEnabled: settings['notifications.whatsapp_enabled'] ?? false
+      emailEnabled: settings['notifications_email_enabled'] ?? true,
+      smsEnabled: settings['notifications_sms_enabled'] ?? false,
+      whatsappEnabled: settings['notifications_whatsapp_enabled'] ?? false
     };
   }
 
@@ -171,42 +171,42 @@ export class ChurchConfigUtils {
    * Verificar si se pueden enviar notificaciones por email
    */
   static async canSendEmailNotifications(): Promise<boolean> {
-    return await configManager.getBoolean('notifications.email_enabled') ?? true;
+    return await configManager.getBoolean('notifications_email_enabled') ?? true;
   }
 
   /**
    * Verificar si se pueden enviar notificaciones por SMS
    */
   static async canSendSMSNotifications(): Promise<boolean> {
-    return await configManager.getBoolean('notifications.sms_enabled') ?? false;
+    return await configManager.getBoolean('notifications_sms_enabled') ?? false;
   }
 
   /**
    * Verificar si se pueden enviar notificaciones por WhatsApp
    */
   static async canSendWhatsAppNotifications(): Promise<boolean> {
-    return await configManager.getBoolean('notifications.whatsapp_enabled') ?? false;
+    return await configManager.getBoolean('notifications_whatsapp_enabled') ?? false;
   }
 
   /**
    * Obtener la zona horaria configurada
    */
   static async getTimezone(): Promise<string> {
-    return await configManager.getString('system.timezone') || 'America/Bogota';
+    return await configManager.getString('system_timezone') || 'America/Bogota';
   }
 
   /**
    * Obtener el idioma configurado
    */
   static async getLanguage(): Promise<string> {
-    return await configManager.getString('system.language') || 'es';
+    return await configManager.getString('system_language') || 'es';
   }
 
   /**
    * Obtener el formato de fecha configurado
    */
   static async getDateFormat(): Promise<string> {
-    return await configManager.getString('system.date_format') || 'DD/MM/YYYY';
+    return await configManager.getString('system_date_format') || 'yyy/MM/dd';
   }
 
   /**
@@ -239,7 +239,7 @@ export class ChurchConfigUtils {
    * Obtener el tamaño máximo de archivo permitido
    */
   static async getMaxUploadSize(): Promise<number> {
-    return await configManager.getNumber('system.max_upload_size') || 5242880; // 5MB por defecto
+    return await configManager.getNumber('system_max_upload_size') || 5242880; // 5MB por defecto
   }
 
   /**

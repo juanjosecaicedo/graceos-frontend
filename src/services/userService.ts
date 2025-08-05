@@ -1,7 +1,7 @@
 import {NewUser, users} from "@/drizzle/schema";
 import {UserRepository} from "@/repositories/userRepository";
 import {BaseService} from "@/lib/baseService";
-import * as bcrypt from "bcryptjs";
+import * as bcrypt from "bcrypt";
 
 class UserServiceClass extends BaseService<typeof UserRepository, NewUser, any> {
   constructor() {

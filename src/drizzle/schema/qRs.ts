@@ -1,7 +1,7 @@
 import {mysqlTable, varchar, text, json} from "drizzle-orm/mysql-core"
 import {id, createdAt, updatedAt} from "@/drizzle/schemaHelpers";
 
-export const qRs = mysqlTable("qRs", {
+export const qRs = mysqlTable("qr_codes", {
   id,
   name: varchar("name", {length: 150}).notNull(),
   content: text("content"),

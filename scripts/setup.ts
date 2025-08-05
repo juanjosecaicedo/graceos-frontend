@@ -5,12 +5,11 @@ dotenv.config()
 
 
 import {db} from "@/drizzle/db"
-import {users, roles, rolesPermissions, donationCampaignCategories} from "@/drizzle/schema"
+import {roles, rolesPermissions} from "@/drizzle/schema"
 import {RoleService} from "@/services/roleService"
 import {UserService} from "@/services/userService"
 import {RolePermissionService} from "@/services/rolePermissionService"
 import {getAllPermissions} from "@/lib/permissionManager"
-import bcrypt from "bcryptjs"
 import {eq, and} from "drizzle-orm"
 import {PaymentMethodService} from "@/services/paymentMethodService";
 import {DonationCampaignsCategoryService} from "@/services/donationCampaignsCategoryService";
@@ -74,7 +73,6 @@ async function setup() {
     } else {
       // Create admin user
       console.log("👤 Creating admin user...")
-      const hashedPassword = await bcrypt.hash("admin123", 12)
 
       await UserService.store({
         email: "admin@iglesia.com",
@@ -82,7 +80,7 @@ async function setup() {
         lastName: "Sistema",
         phone: "+1234567890",
         status: "activo",
-        password: hashedPassword,
+        password: "admin123",
         roleId: adminRole.id,
         requestNewPassword: false
       })

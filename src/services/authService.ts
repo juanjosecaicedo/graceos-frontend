@@ -1,7 +1,7 @@
 import {db} from "@/drizzle/db"
 import {users} from "@/drizzle/schema"
 import {eq} from "drizzle-orm"
-import bcrypt from "bcryptjs"
+import bcrypt from "bcrypt"
 import * as jwt from "jsonwebtoken"
 import {UserService} from "@/services/userService";
 
@@ -63,13 +63,21 @@ export class AuthService {
       if (!user || !user.role) {
         return null
       }
-
+      console.log(credentials)
 
       // Verify password
-      const isValidPassword = await bcrypt.compare(credentials.password, user.password)
+      const match = await bcrypt.compare(credentials.password, user.password)
+      console.log("match", match, "credentials.password", credentials.password)
+
+     /* console.log(
+        "bcrypt.compare",
+        await bcrypt.compare(credentials.password, user.password),
+        "bcrypt.hash",
+        await bcrypt.hash(credentials.password, 12)
+      )*/
       // console.log(credentials.password, await bcrypt.hash(credentials.password, 12))
       // console.log("isValidPassword", isValidPassword)
-      if (!isValidPassword) {
+      if (!match) {
         return null
       }
 
