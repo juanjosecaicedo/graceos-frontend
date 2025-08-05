@@ -34,6 +34,8 @@ import {useToast} from "@/hooks/use-toast"
 import {roleSchema} from "@/lib/validations"
 import {z} from "zod"
 import {ColorSelectField} from "@/components/forms/ColorSelectField";
+import {cn} from "@/lib/utils";
+import {usePermissions} from "@/components/auth/permission-guard";
 
 // Types for roles and permissions
 interface RolePermission {
@@ -49,7 +51,7 @@ interface Role {
   color: string
   permissions: RolePermission[]
   users?: number
-  isSystemRole?: boolean
+  systemRole?: boolean
   priority?: number
   canBeDeleted?: boolean
   maxUsers?: number
@@ -68,8 +70,14 @@ export default function RolesPage() {
   const [roles, setRoles] = useState<Role[]>([])
   const [availablePermissions, setAvailablePermissions] = useState<Permission[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadingToggle, setLoadingToggle] = useState(false)
   const [expandedRoles, setExpandedRoles] = useState<Set<number>>(new Set())
   const {toast} = useToast()
+  const {hasPermission} = usePermissions()
+
+  const canEditRoles = hasPermission('edit_roles')
+  const canDeleteRoles = hasPermission('delete_roles')
+  const canCreateRoles = hasPermission('create_roles')
 
   // Fetch roles and permissions on component mount
   useEffect(() => {
@@ -147,7 +155,11 @@ export default function RolesPage() {
       'spiritual_tracking': 'Seguimiento Espiritual',
       'inventory': 'Inventario',
       'roles': 'Roles',
-      'role_permissions': 'Permisos de Roles'
+      'role_permissions': 'Permisos de Roles',
+      'incomes': 'Ingresos',
+      'expenses': 'Gastos',
+      'income_categories': 'Categorías de Gastos',
+      'expense_categories': 'Categorías de Gastos'
     }
 
     return `${actionMap[action] || action} ${entityMap[entity] || entity}`
@@ -177,7 +189,11 @@ export default function RolesPage() {
       'inventory': 'Inventario',
       'news': 'Noticias',
       'roles': 'Administración',
-      'role_permissions': 'Administración'
+      'role_permissions': 'Administración',
+      'incomes': 'Ingresos',
+      'expenses': 'Gastos',
+      'income_categories': 'Categorías de Gastos',
+      'expense_categories': 'Categorías de Gastos'
     }
 
     return categoryMap[entity] || 'General'
@@ -186,6 +202,7 @@ export default function RolesPage() {
   // Toggle permission for a role
   const togglePermission = async (roleId: number, permission: string) => {
     try {
+      setLoadingToggle(true)
       const response = await fetch('/api/role-permissions/toggle', {
         method: 'POST',
         headers: {
@@ -244,6 +261,8 @@ export default function RolesPage() {
         description: "No se pudo actualizar el permiso",
         variant: "destructive",
       })
+    } finally {
+      setLoadingToggle(false)
     }
   }
 
@@ -261,8 +280,8 @@ export default function RolesPage() {
   }
 
   // Separate system and custom roles
-  const systemRoles = roles.filter(role => role.isSystemRole)
-  const customRoles = roles.filter(role => !role.isSystemRole)
+  const systemRoles = roles.filter(role => role.systemRole)
+  const customRoles = roles.filter(role => !role.systemRole)
   const allRoles = roles
 
   // Group permissions by category for the matrix
@@ -350,7 +369,7 @@ export default function RolesPage() {
 
   const handleDeleteRole = async (roleId: number) => {
     const role = allRoles.find((r) => r.id === roleId)
-    if (role?.isSystemRole) {
+    if (role?.systemRole) {
       toast({
         title: "Acción no permitida",
         description: "Los roles del sistema no pueden ser eliminados.",
@@ -434,12 +453,15 @@ export default function RolesPage() {
           <h1 className="text-3xl font-bold tracking-tight">Roles y Permisos</h1>
           <p className="text-muted-foreground">Sistema de roles personalizable con permisos granulares</p>
         </div>
+
         <Dialog open={isRoleDialogOpen} onOpenChange={setIsRoleDialogOpen}>
           <DialogTrigger asChild>
-            <Button onClick={handleNewRole}>
-              <Plus className="mr-2 h-4 w-4"/>
-              Crear Rol Personalizado
-            </Button>
+            {canCreateRoles ? (
+              <Button onClick={handleNewRole}>
+                <Plus className="mr-2 h-4 w-4"/>
+                Crear Rol Personalizado
+              </Button>
+            ) : <></>}
           </DialogTrigger>
           <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto">
             <DialogHeader>
@@ -666,40 +688,46 @@ export default function RolesPage() {
                         </div>
                       </div>
                       <div className="flex space-x-1">
-                        <Button variant="ghost" size="sm" onClick={() => handleDuplicateRole(role)}>
-                          <Copy className="h-4 w-4"/>
-                        </Button>
-                        <Button variant="ghost" size="sm" onClick={() => handleEditRole(role)}>
-                          <Edit className="h-4 w-4"/>
-                        </Button>
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button variant="ghost" size="sm">
-                              <Trash2 className="h-4 w-4"/>
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle className="flex items-center space-x-2">
-                                <AlertTriangle className="h-5 w-5 text-destructive"/>
-                                <span>¿Eliminar rol personalizado?</span>
-                              </AlertDialogTitle>
-                              <AlertDialogDescription>
-                                Esta acción eliminará permanentemente el rol "{role.name}" y reasignará a los{" "}
-                                {role.users} usuarios a un rol por defecto. Esta acción no se puede deshacer.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                              <AlertDialogAction
-                                onClick={() => handleDeleteRole(role.id)}
-                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                              >
-                                Eliminar Rol
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
+                        {canCreateRoles && (
+                          <Button variant="ghost" size="sm" onClick={() => handleDuplicateRole(role)}>
+                            <Copy className="h-4 w-4"/>
+                          </Button>
+                        )}
+                        {canEditRoles && (
+                          <Button variant="ghost" size="sm" onClick={() => handleEditRole(role)}>
+                            <Edit className="h-4 w-4"/>
+                          </Button>
+                        )}
+                        {canDeleteRoles && (
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button variant="ghost" size="sm">
+                                <Trash2 className="h-4 w-4"/>
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle className="flex items-center space-x-2">
+                                  <AlertTriangle className="h-5 w-5 text-destructive"/>
+                                  <span>¿Eliminar rol personalizado?</span>
+                                </AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  Esta acción eliminará permanentemente el rol "{role.name}" y reasignará a los{" "}
+                                  {role.users} usuarios a un rol por defecto. Esta acción no se puede deshacer.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                                <AlertDialogAction
+                                  onClick={() => handleDeleteRole(role.id)}
+                                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                >
+                                  Eliminar Rol
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        )}
                       </div>
                     </div>
                   </CardHeader>
@@ -807,7 +835,7 @@ export default function RolesPage() {
                             <TableCell key={role.id} className="text-center">
                               <Badge
                                 variant={hasPermission ? "default" : "outline"}
-                                className="text-xs cursor-pointer hover:opacity-80"
+                                className={cn("text-xs cursor-pointer hover:opacity-80", loadingToggle && "pointer-events-none opacity-50")}
                                 onClick={() => togglePermission(role.id, permission.id)}
                               >
                                 {hasPermission ? "✓" : "✗"}

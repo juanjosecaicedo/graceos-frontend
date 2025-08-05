@@ -151,11 +151,13 @@ async function setup() {
     if (events.length === 0) {
       await EventService.store({
         title: "Culto Dominical",
+        status: "Completado",
         description: "Servicio dominical regular con alabanza y predicación",
         date: new Date(),
         time: "08:00",
         category: "culto",
         location: "Local Principal",
+        maxAttendees: 150,
         createdAt: new Date(),
         updatedAt: new Date()
       })

@@ -131,9 +131,9 @@ node scripts/test-db-connection.js
 
 ```bash
 # Drizzle ORM
-npm run db:generate    # Generar migraciones
-npm run db:push        # Aplicar cambios al esquema
-npm run db:studio      # Abrir interfaz visual
+pnpm run db:generate    # Generar migraciones
+pnpm run db:push        # Aplicar cambios al esquema
+pnpm run db:studio      # Abrir interfaz visual
 
 # Docker
 docker-compose up -d   # Iniciar en background
