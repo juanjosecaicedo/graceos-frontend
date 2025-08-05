@@ -20,6 +20,13 @@ services:
       timeout: 5s
       retries: 5
 
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"  # Interfaz web
+      - "1025:1025"  # Puerto SMTP
+    restart: unless-stopped
+
   #redis:
   #  image: redis:8.0.1
   #  ports:

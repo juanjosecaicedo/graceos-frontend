@@ -13,8 +13,8 @@ import {useEffect} from "react";
 const smtpSchema = z.object({
   smtp_host: z.string().min(1, "El host es obligatorio"),
   smtp_port: z.coerce.number().min(1, "El puerto es obligatorio"),
-  smtp_user: z.string().min(1, "El usuario es obligatorio"),
-  smtp_password: z.string().min(1, "La contraseña es obligatoria"),
+  smtp_user: z.string().optional(),
+  smtp_password: z.string().optional(),
   //encryption: z.enum(["none", "ssl", "tls"]),
   smtp_from_email: z.string().email("Correo inválido"),
   smtp_from_name: z.string().min(1, "El nombre es obligatorio"),
