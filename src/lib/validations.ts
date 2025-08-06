@@ -87,6 +87,7 @@ export const memberSchema = z.object({
   baptized: z.boolean().default(false),
   baptismDate: z.string().optional(),
   spiritualLevel: z.enum(["new_believer", "growing", "mature", "leader"]),
+  isPastor: z.boolean().default(false),
 
   // Información laboral/empleado
   isEmployee: z.boolean().default(false),

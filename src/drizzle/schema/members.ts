@@ -22,6 +22,7 @@ export const members = mysqlTable("members", {
   baptized: boolean("baptized").default(false),
   baptismDate: date("baptism_date"),
   spiritualLevel: varchar("spiritual_level", {length: 50}).notNull(), // new_believer, growing, mature, leader
+  isPastor: boolean("is_pastor").default(false),
 
   // Información laboral/empleado
   isEmployee: boolean("is_employee").default(false),

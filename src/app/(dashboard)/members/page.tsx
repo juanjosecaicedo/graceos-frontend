@@ -80,6 +80,7 @@ export default function MembersPage() {
       maritalStatus: undefined,
       membershipDate: new Date().toISOString().split("T")[0],
       baptized: false,
+      isPastor: false,
       baptismDate: "",
       spiritualLevel: "new_believer",
       isEmployee: false,
@@ -215,6 +216,9 @@ export default function MembersPage() {
               <Badge variant={member.baptized ? "default" : "outline"}>
                 {member.baptized ? "Bautizado" : "No Bautizado"}
               </Badge>
+            </div>
+            <div>
+              <Badge variant={member.isPastor ? "default" : "outline"}>{member.isPastor ? 'SI' : 'NO'}</Badge>
             </div>
             {member.baptized && member.baptismDate && (
               <div className="text-xs text-muted-foreground">Bautizado: {member.baptismDate}</div>
@@ -417,6 +421,7 @@ export default function MembersPage() {
       maritalStatus: member.maritalStatus,
       membershipDate: formatToDateInput(member.membershipDate),
       baptized: member.baptized,
+      isPastor: member.isPastor,
       baptismDate: formatToDateInput(member.baptismDate) || undefined,
       spiritualLevel: member.spiritualLevel,
       isEmployee: member.isEmployee,
@@ -899,6 +904,15 @@ export default function MembersPage() {
                             <Input id="baptismDate" type="date" {...memberForm.register("baptismDate")} />
                           </div>
                         )}
+
+                        <div className="flex items-center space-x-2">
+                          <Checkbox
+                            id="isPastor"
+                            checked={memberForm.watch("isPastor")}
+                            onCheckedChange={(checked) => memberForm.setValue("isPastor", checked as boolean)}
+                          />
+                          <Label htmlFor="isPastor">¿Es pastor?</Label>
+                        </div>
                         <div className="space-y-2">
                           <Label htmlFor="skills">Habilidades y Talentos</Label>
                           <Textarea
