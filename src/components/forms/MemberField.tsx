@@ -16,6 +16,7 @@ interface MemberFieldProps<T extends FieldValues> {
   label: string;
   placeholder: string
   emptyMessage?: string;
+  filters?: Record<string, any>
 }
 
 interface Member {
@@ -27,12 +28,22 @@ interface Member {
   color: string
 }
 
-export default function MemberField<T extends FieldValues>({control, form, name, label, placeholder = "Seleccione un Miembro", emptyMessage = "No hay miembros"}: MemberFieldProps<T>) {
+export default function MemberField<T extends FieldValues>(
+  {
+    control,
+    form,
+    name,
+    label,
+    filters = {},
+    placeholder = "Seleccione un Miembro",
+    emptyMessage = "No hay miembros"
+  }: MemberFieldProps<T>) {
   const [members, setMembers] = useState<Member[]>([])
 
   const fetchMembers = async () => {
     try {
-      const response = await fetch("/api/members/field", {
+      const params = new URLSearchParams(filters)
+      const response = await fetch(`/api/members/field?${params.toString()}`, {
         method: "GET"
       })
       if (!response.ok) {
@@ -60,7 +71,7 @@ export default function MemberField<T extends FieldValues>({control, form, name,
     <FormField
       control={control}
       name={name}
-      render={({ field }) => (
+      render={({field}) => (
         <FormItem className="flex flex-col">
           <FormLabel>{label}</FormLabel>
           <Popover>
@@ -79,7 +90,7 @@ export default function MemberField<T extends FieldValues>({control, form, name,
                       (member) => member.id === field.value
                     )?.fullName
                     : placeholder}
-                  <ChevronsUpDown className="opacity-50" />
+                  <ChevronsUpDown className="opacity-50"/>
                 </Button>
               </FormControl>
             </PopoverTrigger>
@@ -119,7 +130,7 @@ export default function MemberField<T extends FieldValues>({control, form, name,
               </Command>
             </PopoverContent>
           </Popover>
-          <FormMessage />
+          <FormMessage/>
         </FormItem>
       )}
     />

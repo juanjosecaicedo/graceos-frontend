@@ -244,15 +244,31 @@ export type NotificationFormData = z.infer<typeof notificationSchema>
 /* -------------------------------------------------------------------------- */
 export const pastoralAppointmentSchema = z.object({
   title: z.string().min(5, "El título debe tener al menos 5 caracteres"),
-  type: z.enum(["counseling", "visit", "meeting", "prayer"]),
-  member: z.string().min(2, "El nombre de la persona/grupo es requerido"),
-  date: z.string().min(1, "La fecha es requerida"),
+  type: z.enum(["consejeria", "visita", "reunion", "oracion"]),
+  person: z.string().min(2, "El nombre de la persona/grupo es requerido"),
+  date: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
   time: z.string().min(1, "La hora es requerida"),
   location: z.string().min(2, "La ubicación es requerida"),
-  priority: z.enum(["low", "medium", "high"]),
+  priority: z.enum(["baja", "media", "alta"]),
   notes: z.string().optional(),
+  status: z.enum(["programada", "completada", "cancelada"]).optional(),
+  isRecurring: z.boolean().optional(),
+  sendReminder: z.boolean().optional(),
+  pastorId: z.number().min(1, "Debe seleccionar un pastor").optional(),
+  privacy: z.enum(["publica", "privada"]).optional(),
+  color: z.string().optional(),
 })
+
+export const pastoralAgendaQuerySchema = baseQuerySchema.extend({
+  search: z.string().optional(),
+  type: z.enum(["consejeria", "visita", "reunion", "oracion"]).optional(),
+  status: z.enum(["programada", "completada", "cancelada"]).optional(),
+  priority: z.enum(["low", "medium", "high"]).optional(),
+  date: z.string().optional(),
+})
+
 export type PastoralAppointmentFormData = z.infer<typeof pastoralAppointmentSchema>
+export type PastoralAgendaQuery = z.infer<typeof pastoralAgendaQuerySchema>
 
 /* -------------------------------------------------------------------------- */
 /*                             SEGUIMIENTO ESPIRITUAL                          */

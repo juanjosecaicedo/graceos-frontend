@@ -1,12 +1,12 @@
 "use client"
 
-import { useState } from "react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
+import React, {useState, useEffect} from "react"
+import {useForm} from "react-hook-form"
+import {zodResolver} from "@hookform/resolvers/zod"
+import {Button} from "@/components/ui/button"
+import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card"
+import {Input} from "@/components/ui/input"
+import {Badge} from "@/components/ui/badge"
 import {
   Dialog,
   DialogContent,
@@ -16,76 +16,82 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
-import { Calendar, Clock, User, MapPin, Plus, Search } from "lucide-react"
-import { useToast } from "@/hooks/use-toast"
-import { pastoralAppointmentSchema, type PastoralAppointmentFormData } from "@/lib/validations"
+import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form"
+import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select"
+import {Textarea} from "@/components/ui/textarea"
+import {Clock, User, MapPin, Plus, Search, CalendarIcon, PersonStanding, Loader2} from "lucide-react"
+import {useToast} from "@/hooks/use-toast"
+import {pastoralAppointmentSchema, type PastoralAppointmentFormData} from "@/lib/validations"
+import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
+import {cn} from "@/lib/utils";
+import {format} from "date-fns";
+import {Calendar} from "@/components/ui/calendar";
+import MemberField from "@/components/forms/MemberField";
+import {usePermissions} from "@/components/auth/permission-guard";
 
 interface Appointment {
-  id: string
+  id: number
   title: string
   type: "counseling" | "visit" | "meeting" | "prayer"
-  member: string
+  person: string
   date: string
   time: string
   location: string
-  priority: "low" | "medium" | "high"
-  status: "scheduled" | "completed" | "cancelled"
-  notes: string
+  priority: "baja" | "media" | "alta"
+  status: "programada" | "completada" | "cancelada"
+  notes?: string
+  isRecurring?: boolean
+  sendReminder?: boolean
+  pastor?: {
+    fullName: string
+    email: string,
+    color: string
+  }
+  privacy?: "publica" | "privada"
+  color?: string
+  pastorId?: number
+  createdAt?: string
+  updatedAt?: string
 }
 
-const mockAppointments: Appointment[] = [
-  {
-    id: "1",
-    title: "Consejería Matrimonial",
-    type: "counseling",
-    member: "Juan y María Pérez",
-    date: "2024-01-20",
-    time: "10:00",
-    location: "Oficina Pastoral",
-    priority: "high",
-    status: "scheduled",
-    notes: "Problemas de comunicación en el matrimonio",
-  },
-  {
-    id: "2",
-    title: "Visita Hospitalaria",
-    type: "visit",
-    member: "Ana García",
-    date: "2024-01-20",
-    time: "15:30",
-    location: "Hospital Central",
-    priority: "high",
-    status: "scheduled",
-    notes: "Cirugía programada, necesita oración y apoyo",
-  },
-  {
-    id: "3",
-    title: "Reunión de Liderazgo",
-    type: "meeting",
-    member: "Equipo Pastoral",
-    date: "2024-01-21",
-    time: "19:00",
-    location: "Sala de Reuniones",
-    priority: "medium",
-    status: "scheduled",
-    notes: "Planificación del próximo trimestre",
-  },
-  {
-    id: "4",
-    title: "Oración por Sanidad",
-    type: "prayer",
-    member: "Carlos Rodríguez",
-    date: "2024-01-19",
-    time: "18:00",
-    location: "Iglesia",
-    priority: "medium",
-    status: "completed",
-    notes: "Oración por sanidad física y emocional",
-  },
-]
+// API functions
+const fetchAppointments = async (filters: {
+  search?: string
+  type?: string
+  status?: string
+  priority?: string
+  page?: number
+  perPage?: number
+}) => {
+  const params = new URLSearchParams()
+  if (filters.search) params.append('search', filters.search)
+  if (filters.type && filters.type !== 'all') params.append('type', filters.type)
+  if (filters.status && filters.status !== 'all') params.append('status', filters.status)
+  if (filters.priority) params.append('priority', filters.priority)
+  if (filters.page) params.append('page', filters.page.toString())
+  if (filters.perPage) params.append('perPage', filters.perPage.toString())
+
+  const response = await fetch(`/api/pastoral-agenda?${params}`)
+  if (!response.ok) {
+    throw new Error('Error al cargar las citas')
+  }
+  return response.json()
+}
+
+const createAppointment = async (data: PastoralAppointmentFormData) => {
+  const response = await fetch('/api/pastoral-agenda', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(data),
+  })
+
+  if (!response.ok) {
+    throw new Error('Error al crear la cita')
+  }
+  return response.json()
+}
 
 const typeLabels = {
   counseling: "Consejería",
@@ -95,32 +101,37 @@ const typeLabels = {
 }
 
 const priorityColors = {
-  low: "bg-green-100 text-green-800",
-  medium: "bg-yellow-100 text-yellow-800",
-  high: "bg-red-100 text-red-800",
+  baja: "bg-green-100 text-green-800",
+  media: "bg-yellow-100 text-yellow-800",
+  alta: "bg-red-100 text-red-800",
 }
 
 const statusColors = {
-  scheduled: "bg-blue-100 text-blue-800",
-  completed: "bg-green-100 text-green-800",
-  cancelled: "bg-gray-100 text-gray-800",
+  programada: "bg-blue-100 text-blue-800",
+  completada: "bg-green-100 text-green-800",
+  cancelada: "bg-gray-100 text-gray-800",
 }
 
 export default function PastoralAgendaPage() {
-  const [appointments, setAppointments] = useState<Appointment[]>(mockAppointments)
+  const [appointments, setAppointments] = useState<Appointment[]>([])
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedType, setSelectedType] = useState("all")
   const [selectedStatus, setSelectedStatus] = useState("all")
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
-  const { toast } = useToast()
+  const [loading, setLoading] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
+  const {toast} = useToast()
+  const {hasPermission} = usePermissions()
+  const catCreate = hasPermission("create_pastoral_agenda")
+  const catUpdate = hasPermission("update_pastoral_agenda")
 
   const form = useForm<PastoralAppointmentFormData>({
     resolver: zodResolver(pastoralAppointmentSchema),
     defaultValues: {
       title: "",
       type: undefined,
-      member: "",
-      date: "",
+      person: "",
+      date: new Date(),
       time: "",
       location: "",
       priority: undefined,
@@ -128,13 +139,45 @@ export default function PastoralAgendaPage() {
     },
   })
 
+  // Load appointments on component mount
+  useEffect(() => {
+    loadAppointments()
+  }, [])
+
+  // Reload appointments when filters change
+  useEffect(() => {
+    loadAppointments()
+  }, [searchTerm, selectedType, selectedStatus])
+
+  const loadAppointments = async () => {
+    try {
+      setLoading(true)
+      const data = await fetchAppointments({
+        search: searchTerm || undefined,
+        type: selectedType !== 'all' ? selectedType : undefined,
+        status: selectedStatus !== 'all' ? selectedStatus : undefined,
+        page: 1,
+        perPage: 50
+      })
+      setAppointments(data.data || [])
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "No se pudieron cargar las citas",
+        variant: "destructive",
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const types = ["all", "counseling", "visit", "meeting", "prayer"]
   const statuses = ["all", "scheduled", "completed", "cancelled"]
 
   const filteredAppointments = appointments.filter((appointment) => {
     const matchesSearch =
       appointment.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      appointment.member.toLowerCase().includes(searchTerm.toLowerCase())
+      appointment.person.toLowerCase().includes(searchTerm.toLowerCase())
     const matchesType = selectedType === "all" || appointment.type === selectedType
     const matchesStatus = selectedStatus === "all" || appointment.status === selectedStatus
 
@@ -143,23 +186,11 @@ export default function PastoralAgendaPage() {
 
   const onSubmit = async (data: PastoralAppointmentFormData) => {
     try {
-      // Simular envío
-      await new Promise((resolve) => setTimeout(resolve, 1000))
+      setSubmitting(true)
+      const response = await createAppointment(data)
 
-      const newAppointment: Appointment = {
-        id: 222111,
-        title: data.title,
-        type: data.type,
-        member: data.member,
-        date: data.date,
-        time: data.time,
-        location: data.location,
-        priority: data.priority,
-        status: "scheduled",
-        notes: data.notes || "",
-      }
-
-      setAppointments([newAppointment, ...appointments])
+      // Reload appointments to get the latest data
+      await loadAppointments()
 
       toast({
         title: "Cita agendada",
@@ -174,13 +205,38 @@ export default function PastoralAgendaPage() {
         description: "Hubo un problema al agendar la cita.",
         variant: "destructive",
       })
+    } finally {
+      setSubmitting(false)
     }
   }
 
-  const updateAppointmentStatus = (id: string, status: Appointment["status"]) => {
-    setAppointments(
-      appointments.map((appointment) => (appointment.id === id ? { ...appointment, status } : appointment)),
-    )
+  const updateAppointmentStatus = async (id: number, status: Appointment["status"]) => {
+
+    try {
+      setLoading(true)
+      const response = await fetch(`/api/pastoral-agenda/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          status
+        })
+      })
+      if (!response.ok) {
+        throw new Error('Error al actualizar la cita')
+      }
+
+      toast({
+        title: "Cita actualizada",
+        description: "La cita ha sido actualizada exitosamente.",
+      })
+
+      setAppointments(
+        appointments.map((appointment) => (appointment.id === id ? {...appointment, status} : appointment)),
+      )
+    } catch (e) {
+
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -192,12 +248,14 @@ export default function PastoralAgendaPage() {
         </div>
         <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
           <DialogTrigger asChild>
-            <Button>
-              <Plus className="mr-2 h-4 w-4" />
-              Nueva Cita
-            </Button>
+            {catCreate ? (
+              <Button>
+                <Plus className="mr-2 h-4 w-4"/>
+                Nueva Cita
+              </Button>
+            ) : <></>}
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px]">
+          <DialogContent className="sm:max-w-[500px]">
             <DialogHeader>
               <DialogTitle>Agendar Nueva Cita</DialogTitle>
               <DialogDescription>Programa una nueva actividad pastoral</DialogDescription>
@@ -207,138 +265,177 @@ export default function PastoralAgendaPage() {
                 <FormField
                   control={form.control}
                   name="title"
-                  render={({ field }) => (
+                  render={({field}) => (
                     <FormItem>
                       <FormLabel>Título</FormLabel>
                       <FormControl>
                         <Input placeholder="Título de la cita" {...field} />
                       </FormControl>
-                      <FormMessage />
+                      <FormMessage/>
                     </FormItem>
                   )}
                 />
+                <div className="grid grid-cols-2 gap-2">
+                  <FormField
+                    control={form.control}
+                    name="type"
+                    render={({field}) => (
+                      <FormItem>
+                        <FormLabel>Tipo</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Selecciona el tipo"/>
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="consejeria">Consejería</SelectItem>
+                            <SelectItem value="visita">Visita</SelectItem>
+                            <SelectItem value="reunion">Reunión</SelectItem>
+                            <SelectItem value="oracion">Oración</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage/>
+                      </FormItem>
+                    )}
+                  />
 
-                <FormField
-                  control={form.control}
-                  name="type"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Tipo</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormField
+                    control={form.control}
+                    name="person"
+                    render={({field}) => (
+                      <FormItem>
+                        <FormLabel>Persona/Grupo</FormLabel>
                         <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Selecciona el tipo" />
-                          </SelectTrigger>
+                          <Input placeholder="Nombre de la persona o grupo" {...field} />
                         </FormControl>
-                        <SelectContent>
-                          <SelectItem value="counseling">Consejería</SelectItem>
-                          <SelectItem value="visit">Visita</SelectItem>
-                          <SelectItem value="meeting">Reunión</SelectItem>
-                          <SelectItem value="prayer">Oración</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="member"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Persona/Grupo</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Nombre de la persona o grupo" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                        <FormMessage/>
+                      </FormItem>
+                    )}
+                  />
+                </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <FormField
                     control={form.control}
                     name="date"
-                    render={({ field }) => (
-                      <FormItem>
+                    render={({field}) => (
+                      <FormItem className="flex flex-col mt-2">
                         <FormLabel>Fecha</FormLabel>
-                        <FormControl>
-                          <Input type="date" {...field} />
-                        </FormControl>
-                        <FormMessage />
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <FormControl>
+                              <Button
+                                variant={"outline"}
+                                className={cn(
+                                  "pl-3 text-left font-normal",
+                                  !field.value && "text-muted-foreground"
+                                )}
+                              >
+                                {field.value ? (
+                                  format(field.value, "yyy-MM-dd")
+                                ) : (
+                                  <span>Fecha</span>
+                                )}
+                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50"/>
+                              </Button>
+                            </FormControl>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                              mode="single"
+                              selected={field.value}
+                              onSelect={field.onChange}
+                              disabled={(date) =>
+                                date > new Date() || date < new Date("1900-01-01")
+                              }
+                              captionLayout="dropdown"
+                            />
+                          </PopoverContent>
+                        </Popover>
+                        <FormMessage/>
                       </FormItem>
                     )}
                   />
                   <FormField
                     control={form.control}
                     name="time"
-                    render={({ field }) => (
+                    render={({field}) => (
                       <FormItem>
                         <FormLabel>Hora</FormLabel>
                         <FormControl>
                           <Input type="time" {...field} />
                         </FormControl>
-                        <FormMessage />
+                        <FormMessage/>
                       </FormItem>
                     )}
                   />
                 </div>
 
-                <FormField
-                  control={form.control}
-                  name="location"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Ubicación</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Lugar de la cita" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="priority"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Prioridad</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <div className="grid grid-cols-2 gap-2">
+                  <FormField
+                    control={form.control}
+                    name="location"
+                    render={({field}) => (
+                      <FormItem>
+                        <FormLabel>Ubicación</FormLabel>
                         <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Selecciona la prioridad" />
-                          </SelectTrigger>
+                          <Input placeholder="Lugar de la cita" {...field} />
                         </FormControl>
-                        <SelectContent>
-                          <SelectItem value="low">Baja</SelectItem>
-                          <SelectItem value="medium">Media</SelectItem>
-                          <SelectItem value="high">Alta</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                        <FormMessage/>
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="priority"
+                    render={({field}) => (
+                      <FormItem>
+                        <FormLabel>Prioridad</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Selecciona la prioridad"/>
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="baja">Baja</SelectItem>
+                            <SelectItem value="media">Media</SelectItem>
+                            <SelectItem value="alta">Alta</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage/>
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <MemberField
+                  control={form.control}
+                  form={form}
+                  name="pastorId"
+                  label="Pastor"
+                  placeholder="Pastor asignado"
                 />
 
                 <FormField
                   control={form.control}
                   name="notes"
-                  render={({ field }) => (
+                  render={({field}) => (
                     <FormItem>
                       <FormLabel>Notas</FormLabel>
                       <FormControl>
                         <Textarea placeholder="Notas adicionales..." {...field} />
                       </FormControl>
-                      <FormMessage />
+                      <FormMessage/>
                     </FormItem>
                   )}
                 />
 
                 <DialogFooter>
-                  <Button type="submit" disabled={form.formState.isSubmitting}>
-                    {form.formState.isSubmitting ? "Agendando..." : "Agendar Cita"}
+                  <Button type="submit" disabled={submitting}>
+                    {submitting ? "Agendando..." : "Agendar Cita"}
                   </Button>
                 </DialogFooter>
               </form>
@@ -350,7 +447,7 @@ export default function PastoralAgendaPage() {
       {/* Filtros y búsqueda */}
       <div className="flex flex-col sm:flex-row gap-4">
         <div className="relative flex-1">
-          <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground"/>
           <Input
             placeholder="Buscar citas..."
             value={searchTerm}
@@ -360,7 +457,7 @@ export default function PastoralAgendaPage() {
         </div>
         <Select value={selectedType} onValueChange={setSelectedType}>
           <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Tipo" />
+            <SelectValue placeholder="Tipo"/>
           </SelectTrigger>
           <SelectContent>
             {types.map((type) => (
@@ -372,7 +469,7 @@ export default function PastoralAgendaPage() {
         </Select>
         <Select value={selectedStatus} onValueChange={setSelectedStatus}>
           <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Estado" />
+            <SelectValue placeholder="Estado"/>
           </SelectTrigger>
           <SelectContent>
             {statuses.map((status) => (
@@ -391,11 +488,16 @@ export default function PastoralAgendaPage() {
       </div>
 
       {/* Estadísticas */}
+      {loading && (
+        <div>
+          <Loader2 className="mr-2 h-4 w-4 animate-spin"/>
+        </div>
+      )}
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Citas</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
+            <CalendarIcon className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{appointments.length}</div>
@@ -404,28 +506,28 @@ export default function PastoralAgendaPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Programadas</CardTitle>
-            <Clock className="h-4 w-4 text-muted-foreground" />
+            <Clock className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{appointments.filter((a) => a.status === "scheduled").length}</div>
+            <div className="text-2xl font-bold">{appointments.filter((a) => a.status === "programada").length}</div>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Completadas</CardTitle>
-            <User className="h-4 w-4 text-muted-foreground" />
+            <User className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{appointments.filter((a) => a.status === "completed").length}</div>
+            <div className="text-2xl font-bold">{appointments.filter((a) => a.status === "completada").length}</div>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Alta Prioridad</CardTitle>
-            <MapPin className="h-4 w-4 text-muted-foreground" />
+            <MapPin className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{appointments.filter((a) => a.priority === "high").length}</div>
+            <div className="text-2xl font-bold">{appointments.filter((a) => a.priority === "alta").length}</div>
           </CardContent>
         </Card>
       </div>
@@ -441,32 +543,34 @@ export default function PastoralAgendaPage() {
                     <CardTitle className="text-lg">{appointment.title}</CardTitle>
                     <Badge variant="outline">{typeLabels[appointment.type]}</Badge>
                     <Badge className={priorityColors[appointment.priority]}>
-                      {appointment.priority === "low" ? "Baja" : appointment.priority === "medium" ? "Media" : "Alta"}
+                      {appointment.priority === "baja" ? "Baja" : appointment.priority === "media" ? "Media" : "Alta"}
                     </Badge>
                     <Badge className={statusColors[appointment.status]}>
-                      {appointment.status === "scheduled"
+                      {appointment.status === "programada"
                         ? "Programada"
-                        : appointment.status === "completed"
+                        : appointment.status === "completada"
                           ? "Completada"
                           : "Cancelada"}
                     </Badge>
                   </div>
-                  <CardDescription>{appointment.member}</CardDescription>
+                  <CardDescription>{appointment.person}</CardDescription>
                 </div>
                 <div className="flex space-x-2">
-                  {appointment.status === "scheduled" && (
+                  {(appointment.status === "programada" && catUpdate) && (
                     <>
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => updateAppointmentStatus(appointment.id, "completed")}
+                        disabled={loading}
+                        onClick={() => updateAppointmentStatus(appointment.id, "completada")}
                       >
                         Completar
                       </Button>
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => updateAppointmentStatus(appointment.id, "cancelled")}
+                        disabled={loading}
+                        onClick={() => updateAppointmentStatus(appointment.id, "cancelada")}
                       >
                         Cancelar
                       </Button>
@@ -476,17 +580,23 @@ export default function PastoralAgendaPage() {
               </div>
             </CardHeader>
             <CardContent>
-              <div className="grid gap-2 md:grid-cols-3">
+              <div className="grid gap-2 md:grid-cols-4">
                 <div className="flex items-center space-x-2">
-                  <Calendar className="h-4 w-4 text-muted-foreground" />
+                  <CalendarIcon className="h-4 w-4 text-muted-foreground"/>
                   <span className="text-sm">{appointment.date}</span>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <Clock className="h-4 w-4 text-muted-foreground" />
+                  <Clock className="h-4 w-4 text-muted-foreground"/>
                   <span className="text-sm">{appointment.time}</span>
                 </div>
+                {appointment.pastor && (
+                  <div className="flex items-center space-x-2">
+                    <PersonStanding className="h-4 w-4 text-muted-foreground"/>
+                    <span className="text-sm">{appointment.pastor.fullName}</span>
+                  </div>
+                )}
                 <div className="flex items-center space-x-2">
-                  <MapPin className="h-4 w-4 text-muted-foreground" />
+                  <MapPin className="h-4 w-4 text-muted-foreground"/>
                   <span className="text-sm">{appointment.location}</span>
                 </div>
               </div>
@@ -502,7 +612,7 @@ export default function PastoralAgendaPage() {
 
       {filteredAppointments.length === 0 && (
         <div className="text-center py-12">
-          <Calendar className="mx-auto h-12 w-12 text-muted-foreground" />
+          <CalendarIcon className="mx-auto h-12 w-12 text-muted-foreground"/>
           <h3 className="mt-2 text-sm font-semibold">No se encontraron citas</h3>
           <p className="mt-1 text-sm text-muted-foreground">Intenta ajustar los filtros de búsqueda</p>
         </div>
