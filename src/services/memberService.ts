@@ -62,6 +62,28 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
     return data;
   }
 
+  public async getStatistics() {
+    const totalMembers = await this.repository.count();
+    const totalMembersCurrentMonth = await this.repository.getTotalMembersCurrentMonth();
+    const totalMembersPreviousMonth = await this.repository.getTotalMembersPreviousMonth();
+    let growthPercentage = 0;
+
+    if (totalMembersPreviousMonth === 0) {
+      growthPercentage = totalMembersCurrentMonth > 0 ? 100 : 0;
+    }else  {
+      growthPercentage = ((totalMembersCurrentMonth - totalMembersPreviousMonth) / totalMembersPreviousMonth) * 100;
+    }
+
+
+    return {
+      totalMembersCurrentMonth,
+      totalMembersPreviousMonth,
+      growthPercentage: Math.round(growthPercentage * 10) / 10,
+      totalMembers: totalMembers,
+    }
+  }
+
+
   async getMembersForField() {
     const data = await db.select({
       id: members.id,

@@ -43,6 +43,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+    console.log(body)
     if (body.date) {
       body.date = parseDate(body.date)
     }
@@ -56,12 +57,8 @@ export async function POST(request: NextRequest) {
         statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
       });
     }
-    const formattedData = {
-      ...result.data,
-      date: parseDate(result.data.date) // Ensure date is a Date object
-    }
 
-    const data = await service.store(formattedData);
+    const data = await service.store(result.data);
     return NextResponse.json({
       data
     }, {

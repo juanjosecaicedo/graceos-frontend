@@ -78,20 +78,36 @@ class EventAttendanceServiceClass extends BaseService<typeof EventAttendanceRepo
     const now = new Date()
     const startOfCurrentMonth = startOfMonth(now)
     const endOfCurrentMonth = endOfMonth(now)
-
-    const targetDate = new Date(parseInt(format(now, 'yyyy')), parseInt(format(now, 'dd')) - 1, 1)
-    //const startOfTargetMonth = format(startOfMonth(targetDate), 'yyyy-MM-dd')
-    //const endOfTargetMonth = format(endOfMonth(targetDate), 'yyyy-MM-dd')
-
     const eventsByMonth = await EventRepository.getEventsByMonth(startOfCurrentMonth, endOfCurrentMonth)
     const averageAttendance = await EventRepository.getAverageAttendance(now)
     const eventsByDateRange = await EventRepository.getEventsByDateRange(startOfCurrentMonth, endOfCurrentMonth)
     const activeMembers = await EventRepository.getActiveMembers()
+
+    const currentMonthAverageAttendance = await this.repository.getCurrentMonthAverageAttendance()
+    const previousMonthAverageAttendance = await this.repository.getPreviousMonthAverageAttendance()
+    const overallAverageAttendance = await this.repository.getOverallAverageAttendance()
+
+    let growthPercentage = 0;
+
+    if (previousMonthAverageAttendance === 0) {
+      if (currentMonthAverageAttendance > 0) {
+        growthPercentage = 100;
+      } else {
+        growthPercentage = 0;
+      }
+    } else {
+      growthPercentage = ((currentMonthAverageAttendance - previousMonthAverageAttendance) / previousMonthAverageAttendance) * 100;
+    }
+
     return {
       eventsByMonth,
       averageAttendance,
       eventsByDateRange,
-      activeMembers
+      activeMembers,
+      currentMonthAverageAttendance,
+      previousMonthAverageAttendance,
+      overallAverageAttendance,
+      growthPercentage: Math.round(growthPercentage * 10) / 10,
     }
   }
 }

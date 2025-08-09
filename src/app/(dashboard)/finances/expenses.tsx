@@ -32,19 +32,11 @@ interface Expense {
   name: string
   amount: number,
   memberId?: number
-  donor: string
   date: string
   category: {
     id: number
     name: string
     color: string
-  }
-  member?: {
-    id: number
-    firstName: string
-    lastName: string
-    color: string
-    email: string
   }
   createdAt: string
   updatedAt: string
@@ -113,39 +105,6 @@ function ExpensesContent({setReload}: Props) {
             })}
           </span>
         )
-      }
-    },
-    {
-      accessorKey: 'donor',
-      header: 'Donante',
-      cell: ({row}) => {
-        const {donor, member} = row.original
-        if (member) {
-          return (
-            <div className="flex gap-2">
-              <Avatar>
-                <AvatarFallback style={{
-                  backgroundColor: member.color || "#ccc",
-                }}>
-                  {member.firstName[0]}
-                  {member.lastName[0]}
-                </AvatarFallback>
-              </Avatar>
-              <div>
-                <div className="font-medium">
-                  {member.firstName} {member.lastName}
-                </div>
-                <div className="text-xs text-gray-500">
-                  {member.email}
-                </div>
-              </div>
-            </div>
-          )
-        } else {
-          return (
-            <span className="text-sm font-medium">{donor}</span>
-          )
-        }
       }
     },
     {
@@ -265,7 +224,6 @@ function ExpensesContent({setReload}: Props) {
     defaultValues: {
       name: '',
       amount: '',
-      donor: '',
       date: new Date(),// Default to today
     }
   })
@@ -318,10 +276,8 @@ function ExpensesContent({setReload}: Props) {
     form.reset({
       name: income.name,
       amount: income.amount.toString(),
-      donor: income.donor,
       date: new Date(income.date),
       categoryId: income.categoryId,
-      memberId: income.memberId,
     })
     setIsDialogOpen(true)
   }
@@ -505,93 +461,6 @@ function ExpensesContent({setReload}: Props) {
                     />
                   </div>
 
-                  <div className="mt-3 border border-1 border-gray-200 rounded-md p-2">
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                      <FormField
-                        control={form.control}
-                        name="donor"
-                        render={({field}) => (
-                          <FormItem>
-                            <FormLabel>Donante</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Nombre del donante" {...field} />
-                            </FormControl>
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="memberId"
-                        render={({field}) => (
-                          <FormItem className="flex flex-col justify-between">
-                            <FormLabel>Miembro</FormLabel>
-                            <Popover>
-                              <PopoverTrigger asChild>
-                                <FormControl>
-                                  <Button
-                                    variant="outline"
-                                    role="combobox"
-                                    className={cn(
-                                      "w-full justify-between",
-                                      !field.value && "text-muted-foreground"
-                                    )}
-                                  >
-                                    {field.value
-                                      ? members.find(
-                                        (member) => member.id == field.value
-                                      )?.firstName
-                                      : "Seleccionar Miembro"}
-                                    <ChevronsUpDown className="opacity-50"/>
-                                  </Button>
-                                </FormControl>
-                              </PopoverTrigger>
-                              <PopoverContent className="w-[220px] p-0">
-                                <Command>
-                                  <CommandInput
-                                    placeholder="Buscar categoria..."
-                                    className="h-9"
-                                  />
-                                  <CommandList>
-                                    <CommandEmpty>No framework found.</CommandEmpty>
-                                    <CommandGroup>
-                                      {members.map((member) => (
-                                        <CommandItem
-                                          value={member.firstName + " " + member.lastName}
-                                          key={member.id}
-                                          onSelect={() => {
-                                            form.setValue("memberId", member.id)
-                                          }}
-                                        >
-                                          <span className="w-3 h-3 rounded-full" style={{
-                                            backgroundColor: member.color
-                                          }}></span>
-                                          {member.firstName + " " + member.lastName}
-                                          <Check
-                                            className={cn(
-                                              "ml-auto",
-                                              member.id === field.value
-                                                ? "opacity-100"
-                                                : "opacity-0"
-                                            )}
-                                          />
-                                        </CommandItem>
-                                      ))}
-                                    </CommandGroup>
-                                  </CommandList>
-                                </Command>
-                              </PopoverContent>
-                            </Popover>
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                    {form.formState.errors.donor && (
-                      <p className="mt-2 text-sm text-red-600">{form.formState.errors.donor.message}</p>
-                    )}
-                    <div className="mt-3 text-sm bg-yellow-100 rounded-md p-2 text-yellow-950">
-                      Es el nombre del donante o seleccione un miembro del sistema o ingresa un nuevo miembro.
-                    </div>
-                  </div>
                   <div className="mt-2">
                     <FormField
                       control={form.control}

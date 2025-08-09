@@ -121,6 +121,32 @@ class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, an
       totalCount: number;
     };
   }
+
+  async getTotalIncomesCurrentMonth(){
+    const result = await db.select({
+      sum: sql<number>`SUM(${this.table.amount})`.as('sum')
+    })
+      .from(this.table)
+      .where(
+        sql`MONTH(${incomes.createdAt}) = MONTH(CURDATE()) AND YEAR(${incomes.createdAt}) = YEAR(CURDATE())`
+      );
+
+    return Number(result[0].sum);
+  }
+
+  async getTotalIncomesPreviousMonth(){
+    const result = await db.select({
+      sum: sql<number>`SUM(${this.table.amount})`.as('sum')
+    })
+      .from(this.table)
+      .where(
+        sql`MONTH(${incomes.createdAt}) = MONTH(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)) AND YEAR(${incomes.createdAt}) = YEAR(DATE_SUB(CURDATE(), INTERVAL 1 MONTH))`
+      );
+
+    return Number(result[0].sum);
+  }
+
+
 }
 
 export const IncomeRepository = new IncomeRepositoryClass();

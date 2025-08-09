@@ -243,6 +243,32 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
 
     return result[0]?.activeMembers || 0
   }
+
+
+  async getTotalEventsCurrentMonth(){
+    const result = await db.select({
+      count: sql`COUNT(*)`.as('count')
+    })
+      .from(this.table)
+      .where(
+        sql`MONTH(${events.createdAt}) = MONTH(CURDATE()) AND YEAR(${events.createdAt}) = YEAR(CURDATE())`
+      );
+
+    return Number(result[0].count);
+  }
+
+  async getTotalEventsPreviousMonth(){
+    const result = await db.select({
+      count: sql`COUNT(*)`.as('count')
+    })
+      .from(this.table)
+      .where(
+        sql`MONTH(${events.createdAt}) = MONTH(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)) AND YEAR(${events.createdAt}) = YEAR(DATE_SUB(CURDATE(), INTERVAL 1 MONTH))`
+      );
+
+    return Number(result[0].count);
+  }
+
 }
 
 export const EventRepository = new EventRepositoryClass();

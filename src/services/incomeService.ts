@@ -73,13 +73,25 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
       totalWeek,
       totalMonth,
       totalYear,
-      totalLastMonth
+      totalLastMonth,
+      totalIncomesCurrentMonth,
+      totalIncomesPreviousMonth
     ] = await Promise.all([
       this.repository.sumAmountBetween(weekStart, now),
       this.repository.sumAmountBetween(monthStart, now),
       this.repository.sumAmountBetween(yearStart, now),
       this.repository.sumAmountBetween(lastMonthStart, lastMonthEnd),
+      this.repository.getTotalIncomesCurrentMonth(),
+      this.repository.getTotalIncomesPreviousMonth(),
     ]);
+
+    let growthPercentage = 0;
+
+    if (totalIncomesPreviousMonth === 0) {
+      growthPercentage = totalIncomesCurrentMonth > 0 ? 100 : 0;
+    } else {
+      growthPercentage = ((totalIncomesCurrentMonth - totalIncomesPreviousMonth) / totalIncomesPreviousMonth) * 100;
+    }
 
 
     return {
@@ -88,6 +100,9 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
       totalYear: totalYear.totalAmount || 0,
       currentMonth: totalMonth.totalAmount || 0,
       lastMonth: totalLastMonth.totalAmount || 0,
+      totalIncomesCurrentMonth,
+      totalIncomesPreviousMonth,
+      growthPercentage: Math.round(growthPercentage * 10) / 10,
       vsPreviousMonth: totalLastMonth.totalAmount > 0 ? (totalMonth.totalCount - totalLastMonth.totalAmount) / totalLastMonth.totalAmount : 0,
     };
   }

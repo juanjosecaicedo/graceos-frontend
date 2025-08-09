@@ -1,9 +1,9 @@
 "use client"
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card"
+import {Button} from "@/components/ui/button"
+import {Badge} from "@/components/ui/badge"
+import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar"
 import {
   Users,
   Calendar,
@@ -18,64 +18,27 @@ import {
   Heart,
   Activity,
 } from "lucide-react"
-import { useAuth } from "@/context/auth-context"
-import { LogoutButton } from "@/components/auth/logout-button"
+import {useAuth} from "@/context/auth-context"
+import {LogoutButton} from "@/components/auth/logout-button"
 import Link from "next/link"
 
 // Importar componentes de gráficos
-import { IncomeExpensesChart } from "@/components/charts/income-expenses-chart"
-import { AttendanceChart } from "@/components/charts/attendance-chart"
-import { DonationsPieChart } from "@/components/charts/donations-pie-chart"
-import { MembersGrowthChart } from "@/components/charts/members-growth-chart"
-import { EventsChart } from "@/components/charts/events-chart"
-import { WeeklyActivitiesChart } from "@/components/charts/weekly-activities-chart"
+import {IncomeExpensesChart} from "@/components/charts/income-expenses-chart"
+import {AttendanceChart} from "@/components/charts/attendance-chart"
+import {DonationsPieChart} from "@/components/charts/donations-pie-chart"
+import {MembersGrowthChart} from "@/components/charts/members-growth-chart"
+import {EventsChart} from "@/components/charts/events-chart"
+import {WeeklyActivitiesChart} from "@/components/charts/weekly-activities-chart"
+import {useEffect, useState} from "react";
+import {Data} from "@/types/statistics"
+import {formatPrice} from "@/lib/utils";
 
 export default function DashboardPage() {
-  const { user, permissions } = useAuth()
+  const {user, permissions} = useAuth()
 
   if (!user) {
     return <div>Cargando...</div>
   }
-
-  // Datos mock para el dashboard
-  const stats = [
-    {
-      title: "Total Miembros",
-      value: "1,234",
-      change: "+12%",
-      changeType: "positive",
-      icon: Users,
-      color: "text-blue-600",
-      bgColor: "bg-blue-100",
-    },
-    {
-      title: "Eventos Este Mes",
-      value: "23",
-      change: "+5%",
-      changeType: "positive",
-      icon: Calendar,
-      color: "text-green-600",
-      bgColor: "bg-green-100",
-    },
-    {
-      title: "Ingresos del Mes",
-      value: "$12,450",
-      change: "+8%",
-      changeType: "positive",
-      icon: DollarSign,
-      color: "text-yellow-600",
-      bgColor: "bg-yellow-100",
-    },
-    {
-      title: "Asistencia Promedio",
-      value: "89%",
-      change: "+3%",
-      changeType: "positive",
-      icon: TrendingUp,
-      color: "text-purple-600",
-      bgColor: "bg-purple-100",
-    },
-  ]
 
   const recentActivity = [
     {
@@ -143,10 +106,10 @@ export default function DashboardPage() {
       color: "text-green-600",
     },
     {
-      title: "Nueva Publicación",
+      title: "Nueva Noticia",
       description: "Crear contenido",
       icon: FileText,
-      href: "/posts",
+      href: "/news",
       permission: "view_posts",
       color: "text-purple-600",
     },
@@ -164,6 +127,79 @@ export default function DashboardPage() {
     return permissions.includes("*") || permissions.includes(permission)
   }
 
+
+  const [statistics, setStatistics] = useState<Data | null>(null)
+
+  const fetchStatistics = async () => {
+    try {
+      const response = await fetch("/api/statistics")
+      if (!response.ok) {
+        throw new Error("Error al obtener las estadísticas")
+      }
+      const data = await response.json()
+      if (data.error) {
+        throw new Error(data.error)
+      }
+      setStatistics(data.data)
+
+    } catch (e) {
+
+    } finally {
+
+    }
+  }
+
+  useEffect(() => {
+    fetchStatistics()
+  }, [])
+
+  const stats = [
+    {
+      title: "Total Miembros",
+      value: statistics?.members.totalMembers || 0,
+      change: statistics?.members.growthPercentage,
+      changeType: ((statistics?.members.totalMembersCurrentMonth ?? 0) > (statistics?.members.totalMembersPreviousMonth ?? 0))
+        ? "positive"
+        : "negative",
+      icon: Users,
+      color: "text-blue-600",
+      bgColor: "bg-blue-100",
+    },
+    {
+      title: "Eventos Este Mes",
+      value: statistics?.events.eventsOfMonth || 0,
+      change: statistics?.events.growthPercentage,
+      changeType: ((statistics?.events.totalEventsCurrentMonth ?? 0) > (statistics?.events.totalEventsPreviousMonth ?? 0))
+        ? "positive"
+        : "negative",
+      icon: Calendar,
+      color: "text-green-600",
+      bgColor: "bg-green-100",
+    },
+    {
+      title: "Ingresos del Mes",
+      value: formatPrice(statistics?.incomes.totalIncomesCurrentMonth || 0),
+      change: statistics?.incomes.growthPercentage,
+      changeType: ((statistics?.incomes.totalIncomesCurrentMonth ?? 0) > (statistics?.incomes.totalIncomesPreviousMonth ?? 0))
+        ? "positive"
+        : "negative",
+      icon: DollarSign,
+      color: "text-yellow-600",
+      bgColor: "bg-yellow-100",
+    },
+    {
+      title: "Asistencia Promedio",
+      value:  statistics?.eventAttendance.overallAverageAttendance || 0,
+      change: statistics?.eventAttendance.growthPercentage || 0,
+      changeType: ((statistics?.eventAttendance.currentMonthAverageAttendance ?? 0) > (statistics?.eventAttendance.previousMonthAverageAttendance ?? 0))
+        ? "positive"
+        : "negative",
+      icon: TrendingUp,
+      color: "text-purple-600",
+      bgColor: "bg-purple-100",
+    },
+  ]
+
   return (
     <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
       {/* Header */}
@@ -175,7 +211,7 @@ export default function DashboardPage() {
           </p>
         </div>
         <div className="flex items-center space-x-2">
-          <LogoutButton variant="button" />
+          <LogoutButton variant="button"/>
         </div>
       </div>
 
@@ -184,7 +220,7 @@ export default function DashboardPage() {
         <CardHeader className="pb-3">
           <div className="flex items-center space-x-4">
             <Avatar className="h-12 w-12">
-              <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.firstName} />
+              <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.firstName}/>
               <AvatarFallback className="text-lg">
                 {user.firstName[0]}
                 {user.lastName[0]}
@@ -198,7 +234,7 @@ export default function DashboardPage() {
                 <Badge
                   variant="secondary"
                   className="text-xs"
-                  style={{ backgroundColor: user.role?.color + "20", color: user.role?.color }}
+                  style={{backgroundColor: user.role?.color + "20", color: user.role?.color}}
                 >
                   {user.role?.name}
                 </Badge>
@@ -221,13 +257,13 @@ export default function DashboardPage() {
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
               <div className={`p-2 rounded-full ${stat.bgColor}`}>
-                <stat.icon className={`h-4 w-4 ${stat.color}`} />
+                <stat.icon className={`h-4 w-4 ${stat.color}`}/>
               </div>
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{stat.value}</div>
               <p className="text-xs text-muted-foreground flex items-center">
-                <TrendingUp className="h-3 w-3 mr-1 text-green-600" />
+                <TrendingUp className="h-3 w-3 mr-1 text-green-600"/>
                 <span className="text-green-600">{stat.change}</span> desde el mes pasado
               </p>
             </CardContent>
@@ -241,13 +277,15 @@ export default function DashboardPage() {
         <Card className="col-span-1">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <DollarSign className="h-5 w-5 text-green-600" />
+              <DollarSign className="h-5 w-5 text-green-600"/>
               Ingresos vs Gastos
             </CardTitle>
             <CardDescription>Comparación mensual de finanzas</CardDescription>
           </CardHeader>
           <CardContent>
-            <IncomeExpensesChart />
+            {statistics && (
+              <IncomeExpensesChart incomeVsExpenses={statistics.financial.incomeVsExpenses}/>
+            )}
           </CardContent>
         </Card>
 
@@ -255,13 +293,13 @@ export default function DashboardPage() {
         <Card className="col-span-1">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Users className="h-5 w-5 text-blue-600" />
+              <Users className="h-5 w-5 text-blue-600"/>
               Asistencia Semanal
             </CardTitle>
             <CardDescription>Promedio de asistencia por servicio</CardDescription>
           </CardHeader>
           <CardContent>
-            <AttendanceChart />
+            <AttendanceChart/>
           </CardContent>
         </Card>
       </div>
@@ -272,13 +310,13 @@ export default function DashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Heart className="h-5 w-5 text-red-600" />
+              <Heart className="h-5 w-5 text-red-600"/>
               Tipos de Donaciones
             </CardTitle>
             <CardDescription>Distribución de ingresos</CardDescription>
           </CardHeader>
           <CardContent>
-            <DonationsPieChart />
+            <DonationsPieChart/>
           </CardContent>
         </Card>
 
@@ -286,13 +324,13 @@ export default function DashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-purple-600" />
+              <TrendingUp className="h-5 w-5 text-purple-600"/>
               Crecimiento de Miembros
             </CardTitle>
             <CardDescription>Últimos 6 meses</CardDescription>
           </CardHeader>
           <CardContent>
-            <MembersGrowthChart />
+            <MembersGrowthChart/>
           </CardContent>
         </Card>
 
@@ -300,13 +338,13 @@ export default function DashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-orange-600" />
+              <Calendar className="h-5 w-5 text-orange-600"/>
               Eventos por Mes
             </CardTitle>
             <CardDescription>Actividades programadas</CardDescription>
           </CardHeader>
           <CardContent>
-            <EventsChart />
+            <EventsChart/>
           </CardContent>
         </Card>
       </div>
@@ -315,13 +353,13 @@ export default function DashboardPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Activity className="h-5 w-5 text-indigo-600" />
+            <Activity className="h-5 w-5 text-indigo-600"/>
             Actividades Semanales
           </CardTitle>
           <CardDescription>Distribución de actividades por día de la semana</CardDescription>
         </CardHeader>
         <CardContent>
-          <WeeklyActivitiesChart />
+          <WeeklyActivitiesChart/>
         </CardContent>
       </Card>
 
@@ -330,7 +368,7 @@ export default function DashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Plus className="h-5 w-5" />
+              <Plus className="h-5 w-5"/>
               Acciones Rápidas
             </CardTitle>
             <CardDescription>Tareas comunes que puedes realizar</CardDescription>
@@ -347,7 +385,7 @@ export default function DashboardPage() {
                     }`}
                   >
                     <div className="p-2 rounded-full bg-muted">
-                      <action.icon className={`h-5 w-5 ${action.color}`} />
+                      <action.icon className={`h-5 w-5 ${action.color}`}/>
                     </div>
                     <div className="flex-1 space-y-1">
                       <p className="text-sm font-medium leading-none">{action.title}</p>
@@ -356,7 +394,7 @@ export default function DashboardPage() {
                     {canPerform && (
                       <Button asChild size="sm" variant="outline">
                         <Link href={action.href}>
-                          <Plus className="h-4 w-4" />
+                          <Plus className="h-4 w-4"/>
                         </Link>
                       </Button>
                     )}
@@ -371,7 +409,7 @@ export default function DashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Bell className="h-5 w-5" />
+              <Bell className="h-5 w-5"/>
               Actividad Reciente
             </CardTitle>
             <CardDescription>Últimas acciones en el sistema</CardDescription>
@@ -382,7 +420,7 @@ export default function DashboardPage() {
                 <div key={activity.id} className="flex items-start space-x-3">
                   <div className="flex-shrink-0">
                     <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted">
-                      <activity.icon className={`h-4 w-4 ${activity.color}`} />
+                      <activity.icon className={`h-4 w-4 ${activity.color}`}/>
                     </div>
                   </div>
                   <div className="flex-1 space-y-1">

@@ -18,10 +18,8 @@ export const expenses = mysqlTable("expenses", {
     precision: 10,
     scale: 2
   }).notNull(),
-  donor: varchar("donor", {length: 150}).default(""),
   date: date("date").notNull(),
   categoryId: int("category_id").references(() => expenseCategories.id).notNull(),
-  memberId: int("member_id"),
   createdAt,
   updatedAt,
 })

@@ -94,7 +94,7 @@
     "react-dom": "^18",
     "react-hook-form": "latest",
     "react-resizable-panels": "latest",
-    "recharts": "latest",
+    "recharts": "2.15.4",
     "sonner": "latest",
     "sql.js": "latest",
     "sqlite3": "latest",

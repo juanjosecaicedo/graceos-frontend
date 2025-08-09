@@ -51,29 +51,19 @@ class ExpenseRepositoryClass extends BaseRepository<typeof expenses, NewExpense,
     let query = db.select({
       id: this.table.id,
       name: this.table.name,
-      donor: this.table.donor,
       amount: this.table.amount,
       date: this.table.date,
       categoryId: this.table.categoryId,
-      memberId: this.table.memberId,
       category: {
         id: expenseCategories.id,
         name: expenseCategories.name,
         color: expenseCategories.color,
-      },
-      member: {
-        id: members.id,
-        firstName: members.firstName,
-        lastName: members.lastName,
-        color: members.color,
-        email: members.email,
       },
       createdAt: this.table.createdAt,
       updatedAt: this.table.updatedAt
     })
       .from(this.table)
       .leftJoin(expenseCategories, eq(this.table.categoryId, expenseCategories.id))
-      .leftJoin(members, eq(this.table.memberId, members.id));
 
     if (criteria.where) {
       query = query.where(criteria.where) as any;

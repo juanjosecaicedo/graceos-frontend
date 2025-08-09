@@ -1,33 +1,84 @@
 "use client"
 
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import {Area, AreaChart, CartesianGrid, Line, LineChart, XAxis} from "recharts"
+import {
+  ChartConfig,
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart"
+import {IncomeVsExpenses} from "@/types/statistics";
+import {TrendingDown, TrendingUp} from "lucide-react";
 
-const data = [
-  { month: "Ene", income: 12000, expense: 8000 },
-  { month: "Feb", income: 13500, expense: 7200 },
-  { month: "Mar", income: 12800, expense: 9100 },
-  { month: "Abr", income: 15000, expense: 9400 },
-  { month: "May", income: 14200, expense: 8700 },
-  { month: "Jun", income: 16100, expense: 9900 },
+interface Props {
+  incomeVsExpenses: IncomeVsExpenses
+}
+
+const chartData = [
+  { month: "January", desktop: 186, mobile: 80 },
+  { month: "February", desktop: 305, mobile: 200 },
+  { month: "March", desktop: 237, mobile: 120 },
+  { month: "April", desktop: 73, mobile: 190 },
+  { month: "May", desktop: 209, mobile: 130 },
+  { month: "June", desktop: 214, mobile: 140 },
 ]
 
-export function IncomeExpensesChart() {
+export function IncomeExpensesChart({incomeVsExpenses}: Props) {
+
+  const chartConfig = {
+    incomes: {
+      label: "Ingresos",
+      color: "#2563eb",
+    },
+    expenses: {
+      label: "Gastos",
+      color: "#fb2c36",
+    },
+  } satisfies ChartConfig
+
   return (
-    <div className="h-[300px] w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="month" />
-          <YAxis />
-          <Tooltip
-            formatter={(value, name) => [`$${value.toLocaleString()}`, name === "income" ? "Ingresos" : "Gastos"]}
-          />
-          <Legend />
-          <Bar dataKey="income" name="Ingresos" fill="#10B981" />
-          <Bar dataKey="expense" name="Gastos" fill="#EF4444" />
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
+    <ChartContainer config={chartConfig}>
+      <AreaChart
+        accessibilityLayer
+        data={incomeVsExpenses.tooltipData}
+        margin={{
+          left: 12,
+          right: 12,
+        }}
+      >
+        <CartesianGrid vertical={false} />
+        <XAxis
+          dataKey="month"
+          tickLine={false}
+          axisLine={false}
+          tickMargin={8}
+          tickFormatter={(value) => value.slice(0, 3)}
+        />
+        <ChartTooltip
+          cursor={false}
+          content={<ChartTooltipContent indicator="line" />}
+        />
+        <Area
+          dataKey="incomes"
+          type="natural"
+          fill="var(--color-mobile)"
+          fillOpacity={0.4}
+          stroke="var(--color-mobile)"
+          stackId="a"
+        />
+        <Area
+          dataKey="expenses"
+          type="natural"
+          fill="var(--color-desktop)"
+          fillOpacity={0.4}
+          stroke="var(--color-desktop)"
+          stackId="a"
+        />
+        <ChartLegend content={<ChartLegendContent />} />
+      </AreaChart>
+    </ChartContainer>
   )
 }
 

@@ -168,6 +168,49 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
     });
     return memberTeamsList.map(mt => mt.team);
   }
+
+  /**
+   * Obtiene el total de miembros activos por rango de fechas
+   * @param startDate - Fecha de inicio (YYYY-MM-DD)
+   * @param endDate - Fecha de fin (YYYY-MM-DD)
+   */
+  async getTotalMembersByDateRange(startDate: string, endDate: string): Promise<number> {
+    const result = await db.select({
+      count: sql`COUNT(*)`.as('count')
+    })
+      .from(this.table)
+      .where(
+        sql`${members.status} = 'activo' AND ${members.createdAt} BETWEEN ${startDate} AND ${endDate}`
+      );
+
+    return Number(result[0].count);
+  }
+
+  async getTotalMembersCurrentMonth(): Promise<number> {
+    const result = await db.select({
+      count: sql`COUNT(*)`.as('count')
+    })
+      .from(this.table)
+      .where(
+        sql`${members.status} = 'activo' AND MONTH(${members.createdAt}) = MONTH(CURDATE()) AND YEAR(${members.createdAt}) = YEAR(CURDATE())`
+      );
+
+    return Number(result[0].count);
+  }
+
+  async getTotalMembersPreviousMonth(): Promise<number> {
+    const result = await db.select({
+      count: sql`COUNT(*)`.as('count')
+    })
+      .from(this.table)
+      .where(
+        sql`${members.status} = 'activo' AND MONTH(${members.createdAt}) = MONTH(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)) AND YEAR(${members.createdAt}) = YEAR(DATE_SUB(CURDATE(), INTERVAL 1 MONTH))`
+      );
+
+    return Number(result[0].count);
+  }
+
+
 }
 
 export const MemberRepository = new MemberRepositoryClass();

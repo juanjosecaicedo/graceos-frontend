@@ -75,6 +75,10 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
     const totalCapacity = await this.repository.getTotalCapacity(now);
     const eventsOfMonth = await this.repository.getEventsOfMonth(monthStart, monthEnd);
 
+    const totalEventsCurrentMonth = await this.repository.getTotalEventsCurrentMonth();
+    const totalEventsPreviousMonth = await this.repository.getTotalEventsPreviousMonth();
+
+
     const averageAttendancePerEvent = completedEvents.total > 0
       ? totalAttendance.total / completedEvents.total
       : 0;
@@ -83,11 +87,22 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
       ? totalAttendance.total / totalCapacity.total
       : null;
 
+    let growthPercentage = 0;
+
+    if (totalEventsPreviousMonth === 0) {
+      growthPercentage = totalEventsCurrentMonth > 0 ? 100 : 0;
+    }else  {
+      growthPercentage = ((totalEventsCurrentMonth - totalEventsPreviousMonth) / totalEventsPreviousMonth) * 100;
+    }
+
     return {
       completedEvents: completedEvents.total,
       upcomingEventsThisWeek: upcomingEventsThisWeek.total,
       totalAttendance: totalAttendance.total,
       eventsOfMonth: eventsOfMonth.total,
+      totalEventsCurrentMonth,
+      totalEventsPreviousMonth,
+      growthPercentage: Math.round(growthPercentage * 10) / 10,
       averageAttendancePerEvent,
       attendanceRate,
     }

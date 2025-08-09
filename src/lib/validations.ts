@@ -538,7 +538,7 @@ export const expenseCategorySchema = z.object({
   visible: z.boolean().default(true),
 })
 
-export const baseExpenseSchema = z.object({
+export const expenseSchema = z.object({
   name: z.string().min(2, "El nombre es requerido"),
   categoryId: z.number().min(1, "Debe seleccionar una categoría"),
   amount: z
@@ -549,17 +549,7 @@ export const baseExpenseSchema = z.object({
       return !isNaN(num) && num > 0
     }, "Debe ser un número mayor a 0"),
   date: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
-  donor: z.string().optional(),
-  memberId: z.number().optional(),
 })
-
-export const expenseSchema = baseExpenseSchema.refine(
-  (data) => data.donor || data.memberId !== undefined,
-  {
-    message: "Debe ingresar un miembro o un donante",
-    path: ["donor"], // puedes poner "memberId" si prefieres
-  }
-)
 
 export const incomeQuerySchema = baseQuerySchema.extend({
   orderBy: z.enum(["name", "amount", "date", "donor"]).optional(),
