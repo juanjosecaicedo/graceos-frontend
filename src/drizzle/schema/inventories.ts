@@ -15,7 +15,10 @@ export const inventory = mysqlTable("inventory", {
   location: varchar("location", {length: 100}).notNull(),
   acquisitionValue: float("acquisition_value").notNull(),
   acquisitionDate: date("acquisition_date").notNull(),
-  responsibleId: int("responsible_id").references(() => members.id),
+  responsibleId: int("responsible_id").references(() => members.id, {
+    onUpdate: "cascade",
+    onDelete: "set null"
+  }),
   notes: text("notes"),
   createdAt,
   updatedAt,

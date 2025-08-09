@@ -15,8 +15,14 @@ export const teams = mysqlTable("teams", {
 
 export const memberTeams = mysqlTable("member_teams", {
   id,
-  memberId: int("member_id").references(() => members.id).notNull(),
-  teamId: int("team_id").references(() => teams.id).notNull(),
+  memberId: int("member_id").references(() => members.id, {
+    onUpdate: "cascade",
+    onDelete: "cascade",
+  }).notNull(),
+  teamId: int("team_id").references(() => teams.id, {
+    onUpdate: "cascade",
+    onDelete: "cascade",
+  }).notNull(),
   teamLead: boolean("teamlead").notNull().default(false),
   createdAt,
   updatedAt,

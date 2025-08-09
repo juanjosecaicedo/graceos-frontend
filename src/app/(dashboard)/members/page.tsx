@@ -9,7 +9,7 @@ import {Badge} from "@/components/ui/badge"
 import {Avatar, AvatarFallback} from "@/components/ui/avatar"
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select"
 import {
-  Dialog,
+  Dialog, DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -33,21 +33,37 @@ import {
   Briefcase,
   UserCheck,
   Award,
-  FileText,
+  FileText, Crown, Settings, EyeIcon, LockIcon,
 } from "lucide-react"
 import {useToast} from "@/hooks/use-toast"
 import {useForm} from "react-hook-form"
 import {zodResolver} from "@hookform/resolvers/zod"
-import {memberSchema, type MemberFormData, memberTeamSchema, type MemberTeamFormData} from "@/lib/validations"
-import {apiClient} from "@/lib/api-client"
-import {DEFAULT_COLOR, formatToDateInput} from "@/lib/utils";
+import {
+  memberSchema,
+  type MemberFormData,
+  memberTeamSchema,
+  type MemberTeamFormData,
+  memberPasswordSchema, MemberPasswordFormData
+} from "@/lib/validations"
+import {apiClient, PaginatedResponse} from "@/lib/api-client"
+import {cn, DEFAULT_COLOR, formatToDateInput} from "@/lib/utils";
 import {usePermissions} from "@/components/auth/permission-guard"
 import {ColorSelectField} from "@/components/forms/ColorSelectField";
 import {Form} from "@/components/ui/form";
+import PasswordField from "@/components/forms/PasswordField";
+import {Tooltip, TooltipContent, TooltipTrigger} from "@/components/ui/tooltip";
+
+interface Role {
+  id: number
+  name: string
+  color: string
+  isSystemRole?: boolean
+}
 
 
 export default function MembersPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [isDialogOpenPass, setIsDialogOpenPass] = useState(false)
   const [isTeamDialogOpen, setIsTeamDialogOpen] = useState(false)
   const [selectedMember, setSelectedMember] = useState<any>(null)
   const [filterStatus, setFilterStatus] = useState("all")
@@ -57,7 +73,10 @@ export default function MembersPage() {
   const [teams, setTeams] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [roles, setRoles] = useState<Role[]>([])
   const {toast} = useToast()
+  const [memberId, setMemberId] = useState<number | null>(null)
+
   const permissions = usePermissions()
 
   const canEdit = permissions.hasPermission("edit_members")
@@ -132,7 +151,7 @@ export default function MembersPage() {
               <div className="font-medium">
                 {member.firstName} {member.lastName}
               </div>
-              <div className="text-sm text-muted-foreground flex items-center">
+              <div className="text-sm text-muted-foreground flex items-center text-nowrap">
                 <Calendar className="mr-1 h-3 w-3"/>
                 Miembro desde {member.membershipDate}
               </div>
@@ -221,8 +240,28 @@ export default function MembersPage() {
               <Badge variant={member.isPastor ? "default" : "outline"}>{member.isPastor ? 'SI' : 'NO'}</Badge>
             </div>
             {member.baptized && member.baptismDate && (
-              <div className="text-xs text-muted-foreground">Bautizado: {member.baptismDate}</div>
+              <div className="text-xs text-muted-foreground text-nowrap">Bautizado: {member.baptismDate}</div>
             )}
+          </div>
+        )
+      }
+    },
+    {
+      accessorKey: "roleId",
+      header: "Rol",
+      cell: ({row}) => {
+        const {role} = row.original
+
+        return (
+          <div className="flex items-center space-x-2">
+            <div className="w-3 h-3 rounded-full" style={{backgroundColor: role?.color}}/>
+            <Badge
+              variant={role?.isSystemRole ? "default" : "secondary"}
+              className="flex items-center space-x-1"
+            >
+              {role?.isSystemRole ? <Crown className="h-3 w-3"/> : <Settings className="h-3 w-3"/>}
+              <span>{role?.name}</span>
+            </Badge>
           </div>
         )
       }
@@ -289,7 +328,27 @@ export default function MembersPage() {
             )}
           </div>
         ) : (
-          <Badge variant="outline">Solo Miembro</Badge>
+          <Badge variant="outline" className="text-nowrap">Solo Miembro</Badge>
+        )
+      }
+    }, {
+      accessorKey: 'change_password',
+      header: '',
+      cell: ({row}) => {
+        return (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" onClick={() => {
+                setMemberId(row.original.id)
+                setIsDialogOpenPass(true)
+              }}>
+                <LockIcon />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Cambiar contraseña</p>
+            </TooltipContent>
+          </Tooltip>
         )
       }
     }
@@ -437,6 +496,7 @@ export default function MembersPage() {
       status: member.status,
       notes: member.notes,
       color: member.color || DEFAULT_COLOR,
+      roleId: member.roleId.toString(),
     })
     setIsDialogOpen(true)
   }
@@ -516,12 +576,62 @@ export default function MembersPage() {
     }
   }, [memberForm.watch(), memberForm.formState.errors]);
 */
+  const fetchRoles = async () => {
+    try {
+      const response = await fetch('/api/roles')
+      if (!response.ok) throw new Error('Failed to fetch roles')
+
+      const data: PaginatedResponse<Role> = await response.json()
+      setRoles(data.data)
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "No se pudieron cargar los roles",
+        variant: "destructive",
+      })
+    }
+  }
+
+  useEffect(() => {
+    fetchRoles()
+  }, [])
+
 
   // Estadísticas calculadas
   const totalMembers = members.length
   const baptizedMembers = members.filter((m) => m.baptized).length
   const employees = members.filter((m) => m.isEmployee).length
   const newBelievers = members.filter((m) => m.spiritualLevel === "new_believer").length
+
+  const formPassword = useForm({
+    resolver: zodResolver(memberPasswordSchema),
+    defaultValues: {
+      password: "",
+      confirmPassword: "",
+    },
+  })
+
+  const changePassword = async (data: MemberPasswordFormData) => {
+    try {
+      const response = await fetch(`/api/members/change-password/${memberId}`, {
+        method: 'POST',
+        body: JSON.stringify(data)
+      })
+      if (!response.ok) throw new Error('No se pudo cambiar la contraseña')
+      const json = await response.json()
+      if (json.error) throw new Error(json.error)
+      setIsDialogOpenPass(false)
+      setMemberId(null)
+    } catch (e) {
+      toast({
+        title: "Error",
+        description: e instanceof Error ? e.message : "Error al cambiar la contraseña",
+        variant: "destructive",
+      })
+    } finally {
+
+    }
+  }
 
   if (loading) {
     return (
@@ -616,6 +726,40 @@ export default function MembersPage() {
         </Card>
       </div>
 
+      {/* Cambiar contraseña */}
+
+      <Dialog open={isDialogOpenPass} onOpenChange={setIsDialogOpenPass}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Cambiar contraseña</DialogTitle>
+            <DialogDescription>
+              Modifica la contraseña del miembro
+            </DialogDescription>
+          </DialogHeader>
+
+          <Form {...formPassword}>
+            <form onSubmit={formPassword.handleSubmit(changePassword)} className="space-y-3">
+              <PasswordField className={cn(formPassword.formState.errors.password ? "border-red-500" : "")}
+                             control={formPassword.control} name="password" label="Contraseña"/>
+              <PasswordField className={cn(formPassword.formState.errors.confirmPassword ? "border-red-500" : "")}
+                             control={formPassword.control} name="confirmPassword" label="Confirmar contraseña"/>
+              <DialogFooter className="sm:justify-end mt-5 gap-2">
+                <DialogClose asChild>
+                  <Button type="button" variant="secondary">
+                    Cancelar
+                  </Button>
+                </DialogClose>
+                <Button type="submit" disabled={formPassword.formState.isSubmitting}>
+                  {formPassword.formState.isSubmitting
+                    ? "Guardando..."
+                    : "Actualizar Contraseña"
+                  }
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
 
       {/* DataTable with integrated filters and actions */}
       <DataTable
@@ -1033,6 +1177,31 @@ export default function MembersPage() {
                               <SelectItem value="transferido">Transferido</SelectItem>
                             </SelectContent>
                           </Select>
+                        </div>
+
+                        <div className="col-span-1 space-y-2">
+                          <Label htmlFor="roleId">Rol</Label>
+                          { /* @ts-ignore */}
+                          <Select value={memberForm.watch("roleId")}
+                                  onValueChange={(value) => memberForm.setValue("roleId", value)}>
+                            <SelectTrigger className={memberForm.formState.errors.roleId ? "border-red-500" : ""}>
+                              <SelectValue placeholder="Seleccionar rol"/>
+                            </SelectTrigger>
+                            <SelectContent>
+                              {roles.map((role) => (
+                                <SelectItem key={role.id} value={role.id.toString()}>
+                                  <div className="flex items-center space-x-2">
+                                    <div className="w-3 h-3 rounded-full" style={{backgroundColor: role.color}}/>
+                                    <span>{role.name}</span>
+                                    {role.isSystemRole ? <Crown className="h-3 w-3"/> : <Settings className="h-3 w-3"/>}
+                                  </div>
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          {memberForm.formState.errors.roleId && (
+                            <p className="text-sm text-red-500">{memberForm.formState.errors.roleId.message}</p>
+                          )}
                         </div>
                         <div className="space-y-2">
                           <Label htmlFor="notes">Notas Adicionales</Label>

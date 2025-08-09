@@ -14,7 +14,10 @@ export const churches = mysqlTable("churches", {
   foundationDate: date("foundation_date").notNull(),
   status: varchar("status", {length: 50}).notNull().default("activa"), // 'activa' | 'en_desarrollo' | 'inactiva'
   memberCount: int("member_count").default(0),
-  responsibleId: int("responsible_id").references(() => members.id).notNull(),
+  responsibleId: int("responsible_id").references(() => members.id, {
+    onUpdate: "cascade",
+    onDelete: "set null",
+  }),
   assistantId: int("assistant_id").references(() => members.id),
   notes: text("notes"),
   createdAt,

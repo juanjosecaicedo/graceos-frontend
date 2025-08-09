@@ -102,13 +102,23 @@ export const memberSchema = z.object({
   skills: z.string().optional(),
   availability: z.string().optional(),
   emergencyContact: z.string().min(1, "El contacto de emergencia es requerido"),
-
+  roleId: z.string().min(1, "Debe seleccionar un rol"),
   // Estado y notas
   status: z.enum(["activo", "inactivo", "transferido"]).default("activo"),
   notes: z.string().optional(),
 })
-export type MemberFormData = z.infer<typeof memberSchema>
 
+export const memberPasswordSchema = z.object({
+  password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres"),
+  confirmPassword: z.string().min(8, "La contraseña debe tener al menos 8 caracteres"),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Las contraseñas no coinciden",
+  path: ["confirmPassword"],
+})
+
+export type MemberPasswordFormData = z.infer<typeof memberPasswordSchema>
+
+export type MemberFormData = z.infer<typeof memberSchema>
 export const updateMemberSchema = memberSchema.partial()
 export type UpdateMemberFormData = z.infer<typeof updateMemberSchema>
 

@@ -136,6 +136,7 @@ export async function POST(request: NextRequest) {
       membershipDate: memberData.membershipDate ? parseDate(memberData.membershipDate) : new Date(),
       baptismDate: memberData.baptismDate ? parseDate(memberData.baptismDate) : null,
       hireDate: memberData.hireDate ? parseDate(memberData.hireDate) : null,
+      roleId: Number.parseInt(memberData.roleId),
     }
 
     const newMember = await MemberService.store(processedData)

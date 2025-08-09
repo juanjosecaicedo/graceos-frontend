@@ -3,16 +3,13 @@
 import type * as React from "react"
 import {
   Calendar,
-  Church,
   CreditCard,
-  FileText,
   Heart,
   Home,
   Newspaper,
   Settings,
   Shield,
   Users,
-  Video,
   Bell,
   BookOpen,
   UserCheck,
@@ -55,7 +52,6 @@ import {useAuth} from "@/context/auth-context"
 import {PermissionGuard} from "@/components/auth/permission-guard"
 import {LogoutButton} from "@/components/auth/logout-button"
 import {useSettings} from "@/context/settings-context";
-import Image from "next/image";
 
 const navigationItems = [
   {
@@ -88,7 +84,7 @@ const navigationItems = [
     title: "Contenido",
     items: [
       {title: "Noticias", url: "/news", icon: Newspaper, permissions: ["view_news"]},
-      {title: "Conferencias", url: "/conferences", icon: Video, permissions: ["view_conferences"]},
+      //{title: "Conferencias", url: "/conferences", icon: Video, permissions: ["view_conferences"]},
       {title: "Biblioteca", url: "/library", icon: BookOpen, permissions: ["view_library"]},
     ],
   },
@@ -132,7 +128,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                 <div
                   className="flex aspect-square size-8 items-center justify-center rounded-lg">
                   {logo && (
-                    <img src={logo} className="size-7" alt="logo" />
+                    <img src={logo} className="size-7" alt="logo"/>
                   )}
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">

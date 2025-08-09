@@ -6,7 +6,10 @@ import {members} from "@/drizzle/schema/members";
 export const eventAttendances = mysqlTable("event_attendances", {
   id,
   eventId: int("event_id").references(() => events.id).notNull(),
-  memberId: int("member_id").references(() => members.id).notNull(),
+  memberId: int("member_id").references(() => members.id, {
+    onDelete: "cascade",
+    onUpdate: "cascade"
+  }).notNull(),
   date: date("date").notNull(),
   createdAt,
   updatedAt,

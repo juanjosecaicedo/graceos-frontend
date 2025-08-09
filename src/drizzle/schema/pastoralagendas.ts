@@ -12,7 +12,10 @@ export const pastoralAgenda = mysqlTable("pastoral_agenda", {
   date: timestamp("date").notNull(),
   time: varchar("time", {length: 5}).notNull(), // hh:mm
   notes: text("notes"),
-  pastorId: int("pastor_id").references(() => members.id),
+  pastorId: int("pastor_id").references(() => members.id, {
+    onUpdate: "cascade",
+    onDelete: "set null"
+  }),
   status: varchar("status", {length: 20}).default("programada"), // Programada, Completada, Cancelada
   isRecurring: boolean("is_recurring").default(false),
   sendReminder: boolean("send_reminder").default(false),

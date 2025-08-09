@@ -45,7 +45,7 @@ export function PasswordField<T extends FieldValues>(
             <div className="relative">
               <Input
                 id={id}
-                type={!isVisible ? "text" : "password"}
+                type={isVisible ? "text" : "password"}
                 {...props} // Pasamos otras props como placeholder, autoComplete, etc.
                 {...field} // Conectamos el input con react-hook-form
               />

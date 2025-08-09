@@ -1,7 +1,8 @@
-import {mysqlTable, varchar, date, text, boolean, decimal, mysqlEnum} from "drizzle-orm/mysql-core"
+import {mysqlTable, varchar, date, text, boolean, decimal, mysqlEnum, int} from "drizzle-orm/mysql-core"
 import {id, color, updatedAt, createdAt} from "@/drizzle/schemaHelpers"
 import {relations} from "drizzle-orm";
 import {memberTeams} from "@/drizzle/schema/teams";
+import {roles} from "@/drizzle/schema/roles";
 
 export const members = mysqlTable("members", {
   id,
@@ -41,6 +42,16 @@ export const members = mysqlTable("members", {
   // Estado y notas
   status: mysqlEnum("status", ["activo", "inactivo", "transferido"]).default("activo"), // active, inactive, transferred
   notes: text("notes"),
+
+
+  roleId: int("role_id").references(() => roles.id, {
+    onUpdate: "cascade",
+    onDelete: "set null"
+  }),
+
+  //Login
+  password: varchar("password", {length: 255}),
+  requestNewPassword: boolean("request_new_password").default(false),
 
   // Metadatos
   color,

@@ -2,7 +2,7 @@ import {type NextRequest, NextResponse} from "next/server"
 import {userSchema, usersQuerySchema} from "@/lib/validations"
 import {UserService as service} from "@/services/userService"
 import {HTTP_STATUS} from "@/lib/http-status"
-import bcrypt from "bcryptjs";
+import bcrypt from "bcrypt";
 
 export async function POST(request: NextRequest) {
   const body = await request.json();
