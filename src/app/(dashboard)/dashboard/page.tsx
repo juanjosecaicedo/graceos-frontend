@@ -189,7 +189,7 @@ export default function DashboardPage() {
     },
     {
       title: "Asistencia Promedio",
-      value:  statistics?.eventAttendance.overallAverageAttendance || 0,
+      value: statistics?.eventAttendance.overallAverageAttendance || 0,
       change: statistics?.eventAttendance.growthPercentage || 0,
       changeType: ((statistics?.eventAttendance.currentMonthAverageAttendance ?? 0) > (statistics?.eventAttendance.previousMonthAverageAttendance ?? 0))
         ? "positive"
@@ -316,7 +316,9 @@ export default function DashboardPage() {
             <CardDescription>Distribución de ingresos</CardDescription>
           </CardHeader>
           <CardContent>
-            <DonationsPieChart/>
+            {statistics && (
+              <DonationsPieChart donationTypes={statistics?.financial.donationTypes}/>
+            )}
           </CardContent>
         </Card>
 
@@ -349,19 +351,6 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      {/* Actividades Semanales */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Activity className="h-5 w-5 text-indigo-600"/>
-            Actividades Semanales
-          </CardTitle>
-          <CardDescription>Distribución de actividades por día de la semana</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <WeeklyActivitiesChart/>
-        </CardContent>
-      </Card>
 
       <div className="grid gap-6 md:grid-cols-2">
         {/* Quick Actions */}

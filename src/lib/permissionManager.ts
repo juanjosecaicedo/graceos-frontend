@@ -238,6 +238,20 @@ export const PERMISSIONS = {
     EDIT: 'edit_role_permissions',
     DELETE: 'delete_role_permissions',
   },
+  SCHOOLS_TRACKING: {
+    CREATE: 'create_schools_tracking',
+    VIEW: 'view_schools_tracking',
+    EDIT: 'edit_schools_tracking',
+    DELETE: 'delete_schools_tracking',
+  },
+
+  SERVICES: {
+    CREATE: 'create_services',
+    VIEW: 'view_services',
+    EDIT: 'edit_services',
+    DELETE: 'delete_services',
+  },
+
 } as const;
 
 /**

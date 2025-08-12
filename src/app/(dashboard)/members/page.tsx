@@ -33,7 +33,7 @@ import {
   Briefcase,
   UserCheck,
   Award,
-  FileText, Crown, Settings, EyeIcon, LockIcon,
+  FileText
 } from "lucide-react"
 import {useToast} from "@/hooks/use-toast"
 import {useForm} from "react-hook-form"
@@ -50,8 +50,6 @@ import {cn, DEFAULT_COLOR, formatToDateInput} from "@/lib/utils";
 import {usePermissions} from "@/components/auth/permission-guard"
 import {ColorSelectField} from "@/components/forms/ColorSelectField";
 import {Form} from "@/components/ui/form";
-import PasswordField from "@/components/forms/PasswordField";
-import {Tooltip, TooltipContent, TooltipTrigger} from "@/components/ui/tooltip";
 
 interface Role {
   id: number
@@ -63,7 +61,6 @@ interface Role {
 
 export default function MembersPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [isDialogOpenPass, setIsDialogOpenPass] = useState(false)
   const [isTeamDialogOpen, setIsTeamDialogOpen] = useState(false)
   const [selectedMember, setSelectedMember] = useState<any>(null)
   const [filterStatus, setFilterStatus] = useState("all")
@@ -247,26 +244,6 @@ export default function MembersPage() {
       }
     },
     {
-      accessorKey: "roleId",
-      header: "Rol",
-      cell: ({row}) => {
-        const {role} = row.original
-
-        return (
-          <div className="flex items-center space-x-2">
-            <div className="w-3 h-3 rounded-full" style={{backgroundColor: role?.color}}/>
-            <Badge
-              variant={role?.isSystemRole ? "default" : "secondary"}
-              className="flex items-center space-x-1"
-            >
-              {role?.isSystemRole ? <Crown className="h-3 w-3"/> : <Settings className="h-3 w-3"/>}
-              <span>{role?.name}</span>
-            </Badge>
-          </div>
-        )
-      }
-    },
-    {
       accessorKey: "teams",
       header: "Equipos",
       cell: ({row}) => {
@@ -276,7 +253,7 @@ export default function MembersPage() {
             {member.teams && member.teams.length > 0 ? (
               member.teams.map((team: any, index: number) => (
                 <div key={index} className="flex items-center gap-1">
-                  <Badge variant="outline" className="text-xs">
+                  <Badge variant="outline" className="text-xs text-nowrap">
                     <span className="w-3 h-3 rounded-full mr-2" style={{
                       backgroundColor: team.color || "#ccc",
                     }}></span> {team.name}
@@ -331,27 +308,7 @@ export default function MembersPage() {
           <Badge variant="outline" className="text-nowrap">Solo Miembro</Badge>
         )
       }
-    }, {
-      accessorKey: 'change_password',
-      header: '',
-      cell: ({row}) => {
-        return (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="ghost" onClick={() => {
-                setMemberId(row.original.id)
-                setIsDialogOpenPass(true)
-              }}>
-                <LockIcon />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Cambiar contraseña</p>
-            </TooltipContent>
-          </Tooltip>
-        )
-      }
-    }
+    },
   ]
 
   // Filters configuration for the DataTable
@@ -424,7 +381,6 @@ export default function MembersPage() {
   // Función para manejar el envío del formulario de miembros
   const handleMemberSubmit = async (data: MemberFormData) => {
     try {
-      console.log(data)
       if (selectedMember) {
         // Update existing member
         await apiClient.members.update(selectedMember.id, data)
@@ -496,7 +452,6 @@ export default function MembersPage() {
       status: member.status,
       notes: member.notes,
       color: member.color || DEFAULT_COLOR,
-      roleId: member.roleId.toString(),
     })
     setIsDialogOpen(true)
   }
@@ -576,25 +531,6 @@ export default function MembersPage() {
     }
   }, [memberForm.watch(), memberForm.formState.errors]);
 */
-  const fetchRoles = async () => {
-    try {
-      const response = await fetch('/api/roles')
-      if (!response.ok) throw new Error('Failed to fetch roles')
-
-      const data: PaginatedResponse<Role> = await response.json()
-      setRoles(data.data)
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "No se pudieron cargar los roles",
-        variant: "destructive",
-      })
-    }
-  }
-
-  useEffect(() => {
-    fetchRoles()
-  }, [])
 
 
   // Estadísticas calculadas
@@ -610,28 +546,6 @@ export default function MembersPage() {
       confirmPassword: "",
     },
   })
-
-  const changePassword = async (data: MemberPasswordFormData) => {
-    try {
-      const response = await fetch(`/api/members/change-password/${memberId}`, {
-        method: 'POST',
-        body: JSON.stringify(data)
-      })
-      if (!response.ok) throw new Error('No se pudo cambiar la contraseña')
-      const json = await response.json()
-      if (json.error) throw new Error(json.error)
-      setIsDialogOpenPass(false)
-      setMemberId(null)
-    } catch (e) {
-      toast({
-        title: "Error",
-        description: e instanceof Error ? e.message : "Error al cambiar la contraseña",
-        variant: "destructive",
-      })
-    } finally {
-
-    }
-  }
 
   if (loading) {
     return (
@@ -725,41 +639,6 @@ export default function MembersPage() {
           </CardContent>
         </Card>
       </div>
-
-      {/* Cambiar contraseña */}
-
-      <Dialog open={isDialogOpenPass} onOpenChange={setIsDialogOpenPass}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Cambiar contraseña</DialogTitle>
-            <DialogDescription>
-              Modifica la contraseña del miembro
-            </DialogDescription>
-          </DialogHeader>
-
-          <Form {...formPassword}>
-            <form onSubmit={formPassword.handleSubmit(changePassword)} className="space-y-3">
-              <PasswordField className={cn(formPassword.formState.errors.password ? "border-red-500" : "")}
-                             control={formPassword.control} name="password" label="Contraseña"/>
-              <PasswordField className={cn(formPassword.formState.errors.confirmPassword ? "border-red-500" : "")}
-                             control={formPassword.control} name="confirmPassword" label="Confirmar contraseña"/>
-              <DialogFooter className="sm:justify-end mt-5 gap-2">
-                <DialogClose asChild>
-                  <Button type="button" variant="secondary">
-                    Cancelar
-                  </Button>
-                </DialogClose>
-                <Button type="submit" disabled={formPassword.formState.isSubmitting}>
-                  {formPassword.formState.isSubmitting
-                    ? "Guardando..."
-                    : "Actualizar Contraseña"
-                  }
-                </Button>
-              </DialogFooter>
-            </form>
-          </Form>
-        </DialogContent>
-      </Dialog>
 
       {/* DataTable with integrated filters and actions */}
       <DataTable
@@ -1179,30 +1058,7 @@ export default function MembersPage() {
                           </Select>
                         </div>
 
-                        <div className="col-span-1 space-y-2">
-                          <Label htmlFor="roleId">Rol</Label>
-                          { /* @ts-ignore */}
-                          <Select value={memberForm.watch("roleId")}
-                                  onValueChange={(value) => memberForm.setValue("roleId", value)}>
-                            <SelectTrigger className={memberForm.formState.errors.roleId ? "border-red-500" : ""}>
-                              <SelectValue placeholder="Seleccionar rol"/>
-                            </SelectTrigger>
-                            <SelectContent>
-                              {roles.map((role) => (
-                                <SelectItem key={role.id} value={role.id.toString()}>
-                                  <div className="flex items-center space-x-2">
-                                    <div className="w-3 h-3 rounded-full" style={{backgroundColor: role.color}}/>
-                                    <span>{role.name}</span>
-                                    {role.isSystemRole ? <Crown className="h-3 w-3"/> : <Settings className="h-3 w-3"/>}
-                                  </div>
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          {memberForm.formState.errors.roleId && (
-                            <p className="text-sm text-red-500">{memberForm.formState.errors.roleId.message}</p>
-                          )}
-                        </div>
+
                         <div className="space-y-2">
                           <Label htmlFor="notes">Notas Adicionales</Label>
                           <Textarea

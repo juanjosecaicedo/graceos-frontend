@@ -22,6 +22,7 @@ import {
   Building,
   UserCog,
   QrCode,
+  CalendarCog, Notebook,
 } from "lucide-react"
 
 import {
@@ -71,6 +72,7 @@ const navigationItems = [
       {title: "Eventos", url: "/events", icon: Calendar, permissions: ["view_events"]},
       {title: "Asistencia", url: "/attendance", icon: UserCheck, permissions: ["view_attendance"]},
       {title: "Inventario", url: "/inventory", icon: Package, permissions: ["view_inventory"]},
+      {title: "Escuelas y Formación", url: "/schools-training", icon: Notebook, permissions: ["view_inventory"]},
     ],
   },
   {
@@ -78,6 +80,8 @@ const navigationItems = [
     items: [
       {title: "Iglesias y Células", url: "/churches", icon: Building, permissions: ["view_churches"]},
       {title: "Responsables", url: "/church-responsibles", icon: UserCog, permissions: ["view_church_responsibles"]},
+      {title: "Servicios", url: "/services", icon: CalendarCog, permissions: ["view_inventory"]},
+
     ],
   },
   {
@@ -91,7 +95,7 @@ const navigationItems = [
   {
     title: "Pastoral",
     items: [
-      {title: "Agenda Pastoral", url: "/pastoral-agenda", icon: CalendarDays, permissions: ["view_pastoral_agenda"]},
+      {title: "Agenda de Citas", url: "/pastoral-agenda", icon: CalendarDays, permissions: ["view_pastoral_agenda"]},
       {title: "Seguimiento", url: "/spiritual-tracking", icon: Heart, permissions: ["view_spiritual_tracking"]},
       {title: "Voluntariado", url: "/volunteering", icon: HeartHandshake, permissions: ["view_volunteering"]},
     ],
@@ -108,6 +112,9 @@ const navigationItems = [
     ],
   },
 ]
+//Escuelas y formación
+//Escuelas de formación, participación en equipos, Mediar segun la assistecia a los eventos
+// o si es privado o, Asignar biblioteca asignación a iglesis, o compartir a una ciertas cantidad de iglesisa
 
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   const {user} = useAuth()

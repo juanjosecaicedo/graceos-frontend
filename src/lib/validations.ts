@@ -38,6 +38,8 @@ export const userSchema = z.object({
   status: z.enum(["activo", "inactivo", "pendiente"]).default("pendiente"),
   password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
   requestNewPassword: z.boolean().default(false),
+  isGlobal: z.boolean().default(false),
+  churchId: z.number().optional().nullable(),
   notes: z.string().optional(),
 })
 
@@ -102,9 +104,9 @@ export const memberSchema = z.object({
   skills: z.string().optional(),
   availability: z.string().optional(),
   emergencyContact: z.string().min(1, "El contacto de emergencia es requerido"),
-  roleId: z.string().min(1, "Debe seleccionar un rol"),
   // Estado y notas
   status: z.enum(["activo", "inactivo", "transferido"]).default("activo"),
+  churchId: z.number().optional().nullable(),
   notes: z.string().optional(),
 })
 
@@ -446,9 +448,9 @@ export const churchSchema = z.object({
   email: z.string().email("Email inválido").optional(),
   foundationDate: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
   status: z.string().min(2, "El estado debe tener al menos 2 caracteres"),
-  memberCount: z.string().min(0, "El número de miembros debe ser positivo"),
   responsibleId: z.number().int("El responsable es requerido"),
   assistantId: z.number().int("El asistente es requerido"),
+  parentChurchId: z.number().optional().nullable(),
   notes: z.string().optional(),
 })
 

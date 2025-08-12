@@ -77,7 +77,7 @@ class ApiClient {
   }
 
   // Members API
-members = {
+  members = {
     getAll: (params?: { page?: number; perPage?: number; search?: string; status?: string }) => {
       const searchParams: Record<string, string> = {}
       if (params?.page) searchParams.page = params.page.toString()
@@ -116,6 +116,15 @@ members = {
     update: (id: number, data: any) => this.put<any>(`/teams/${id}`, data),
 
     delete: (id: number) => this.delete<any>(`/teams/${id}`),
+  }
+
+  fields = {
+    members: (params: Record<string, string>) => {
+      return this.get<any>(`/members/field`, params)
+    },
+    churches: () => {
+      return this.get<any>('/churches/field')
+    }
   }
 }
 

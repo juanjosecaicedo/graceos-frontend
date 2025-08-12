@@ -1,5 +1,5 @@
 import {type NextRequest, NextResponse} from "next/server"
-import bcrypt from "bcryptjs"
+import bcrypt from "bcrypt"
 import {UserService as service} from "@/services/userService";
 import {userSchema} from "@/lib/validations";
 import {HTTP_STATUS} from "@/lib/http-status";

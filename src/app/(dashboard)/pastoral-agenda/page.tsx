@@ -412,7 +412,6 @@ export default function PastoralAgendaPage() {
                 </div>
 
                 <MemberField
-                  control={form.control}
                   form={form}
                   name="pastorId"
                   label="Pastor"

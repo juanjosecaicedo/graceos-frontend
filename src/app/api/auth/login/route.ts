@@ -64,6 +64,7 @@ export async function POST(request: NextRequest) {
       message: "Login exitoso",
       user: {
         id: user.id,
+        churchId: user.churchId,
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
@@ -76,6 +77,7 @@ export async function POST(request: NextRequest) {
           color: user.role.color
         }
       },
+      isGlobal: user.isGlobal,
       requestNewPassword: user.requestNewPassword
     })
 

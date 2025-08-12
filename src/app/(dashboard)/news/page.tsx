@@ -71,7 +71,7 @@ export default function NewsPage() {
   const [loading, setLoading] = useState(false)
   const [news, setNews] = useState<News[]>([])
 
-  const [page, setPage] = useState(1)
+  //const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(true)
   const pageRef = useRef(1)
   const [isActiveFilters, setIsActiveFilters] = useState(false)

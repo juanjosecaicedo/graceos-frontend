@@ -769,10 +769,11 @@ class FinancialRepositoryClass {
     }>;
     tooltipData: Array<{
       category: string;
-      amount: string;
+      amount: number;
       percentage: number;
       donationCount: number;
       campaignCount: number;
+      fill: string
     }>;
     legend: Array<{
       name: string;
@@ -802,10 +803,11 @@ class FinancialRepositoryClass {
       }],
       tooltipData: distribution.categories.map(cat => ({
         category: cat.name,
-        amount: cat.formattedAmount,
+        amount: cat.amount,
         percentage: cat.percentage,
         donationCount: cat.donationCount,
-        campaignCount: cat.campaignCount
+        campaignCount: cat.campaignCount,
+        fill: cat.color
       })),
       legend: distribution.categories.map(cat => ({
         name: cat.name,

@@ -1,6 +1,6 @@
 "use client"
 
-import {Area, AreaChart, CartesianGrid, Line, LineChart, XAxis} from "recharts"
+import {Area, AreaChart, CartesianGrid, XAxis} from "recharts"
 import {
   ChartConfig,
   ChartContainer,
@@ -10,20 +10,10 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart"
 import {IncomeVsExpenses} from "@/types/statistics";
-import {TrendingDown, TrendingUp} from "lucide-react";
 
 interface Props {
   incomeVsExpenses: IncomeVsExpenses
 }
-
-const chartData = [
-  { month: "January", desktop: 186, mobile: 80 },
-  { month: "February", desktop: 305, mobile: 200 },
-  { month: "March", desktop: 237, mobile: 120 },
-  { month: "April", desktop: 73, mobile: 190 },
-  { month: "May", desktop: 209, mobile: 130 },
-  { month: "June", desktop: 214, mobile: 140 },
-]
 
 export function IncomeExpensesChart({incomeVsExpenses}: Props) {
 
@@ -38,17 +28,25 @@ export function IncomeExpensesChart({incomeVsExpenses}: Props) {
     },
   } satisfies ChartConfig
 
+  const currentMonth = new Date().getMonth()
+  const data = incomeVsExpenses.tooltipData.map((stat, index) => {
+    if (index <= currentMonth) {
+      return stat;
+    }
+    return null;
+  }).filter(Boolean)
+
   return (
     <ChartContainer config={chartConfig}>
       <AreaChart
         accessibilityLayer
-        data={incomeVsExpenses.tooltipData}
+        data={data}
         margin={{
           left: 12,
           right: 12,
         }}
       >
-        <CartesianGrid vertical={false} />
+        <CartesianGrid vertical={false}/>
         <XAxis
           dataKey="month"
           tickLine={false}
@@ -58,25 +56,25 @@ export function IncomeExpensesChart({incomeVsExpenses}: Props) {
         />
         <ChartTooltip
           cursor={false}
-          content={<ChartTooltipContent indicator="line" />}
+          content={<ChartTooltipContent indicator="line"/>}
         />
         <Area
           dataKey="incomes"
           type="natural"
-          fill="var(--color-mobile)"
+          fill="#2563eb"
           fillOpacity={0.4}
-          stroke="var(--color-mobile)"
+          stroke="#2563eb"
           stackId="a"
         />
         <Area
           dataKey="expenses"
           type="natural"
-          fill="var(--color-desktop)"
+          fill="#fb2c36"
           fillOpacity={0.4}
-          stroke="var(--color-desktop)"
+          stroke="#fb2c36"
           stackId="a"
         />
-        <ChartLegend content={<ChartLegendContent />} />
+        <ChartLegend content={<ChartLegendContent/>}/>
       </AreaChart>
     </ChartContainer>
   )

@@ -1,57 +1,53 @@
 "use client"
 
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip, Legend } from "recharts"
+import {Pie, PieChart, ResponsiveContainer} from "recharts"
+import {DonationTypes} from "@/types/statistics";
+import {
+  ChartConfig,
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+} from "@/components/ui/chart";
 
 const data = [
-  { name: "Diezmos", value: 4800, color: "#10B981" },
-  { name: "Ofrendas", value: 3200, color: "#3B82F6" },
-  { name: "Eventos", value: 1900, color: "#F59E0B" },
-  { name: "Otros", value: 600, color: "#EF4444" },
+  {name: "Diezmos", value: 4800, color: "#10B981"},
+  {name: "Ofrendas", value: 3200, color: "#3B82F6"},
+  {name: "Eventos", value: 1900, color: "#F59E0B"},
+  {name: "Otros", value: 600, color: "#EF4444"},
 ]
 
-const RADIAN = Math.PI / 180
-const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }: any) => {
-  const radius = innerRadius + (outerRadius - innerRadius) * 0.5
-  const x = cx + radius * Math.cos(-midAngle * RADIAN)
-  const y = cy + radius * Math.sin(-midAngle * RADIAN)
-
-  return (
-    <text
-      x={x}
-      y={y}
-      fill="white"
-      textAnchor={x > cx ? "start" : "end"}
-      dominantBaseline="central"
-      fontSize={12}
-      fontWeight="bold"
-    >
-      {`${(percent * 100).toFixed(0)}%`}
-    </text>
-  )
+interface Props {
+  donationTypes: DonationTypes
 }
 
-export function DonationsPieChart() {
+export function DonationsPieChart({donationTypes}: Props) {
+  console.log(donationTypes)
+  const chartConfig = donationTypes.legend.reduce((acc, item) => {
+    const key = item.name;
+    acc[key] = {
+      label: item.name,
+      color: item.color,
+    };
+    return acc;
+  }, {}) satisfies ChartConfig;
+
   return (
     <div className="h-[300px] w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <PieChart>
-          <Pie
-            data={data}
-            cx="50%"
-            cy="50%"
-            labelLine={false}
-            label={renderCustomizedLabel}
-            outerRadius={80}
-            fill="#8884d8"
-            dataKey="value"
-          >
-            {data.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={entry.color} />
-            ))}
-          </Pie>
-          <Tooltip formatter={(value) => [`$${value.toLocaleString()}`, "Monto"]} />
-          <Legend />
-        </PieChart>
+        <ChartContainer
+          config={chartConfig}
+          className="mx-auto aspect-square max-h-[300px]"
+        >
+          <PieChart>
+            <ChartTooltip formatter={(value) => [`$${value.toLocaleString()}`, "Monto"]}/>
+            <Pie data={donationTypes.tooltipData} label dataKey="amount"/>
+            <ChartLegend
+              content={<ChartLegendContent nameKey="category"/>}
+              className="-translate-y-2 flex-wrap gap-2 *:basis-1/4 *:justify-center"
+            />
+          </PieChart>
+        </ChartContainer>
       </ResponsiveContainer>
     </div>
   )

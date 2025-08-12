@@ -23,7 +23,7 @@ export async function GET() {
     })
   } catch (e) {
     NextResponse.json({
-      error: "Error al obtener los miembros",
+      error: "Error",
       details: e instanceof Error ? e.message : "Error desconocido",
     }, {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR

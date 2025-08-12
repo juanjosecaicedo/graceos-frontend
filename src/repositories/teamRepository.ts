@@ -65,7 +65,6 @@ class TeamRepositoryClass extends BaseRepository<typeof teams, NewTeam, any> {
         },
       }
     })
-    console.log(data)
 
     const total = await getTotalCount(db, this.table, criteria.where);
 

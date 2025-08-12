@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useCallback, useEffect, useState } from 'react'
+import React, {useCallback, useEffect, useState} from 'react'
 
 export interface Base64File {
   file: File
@@ -16,14 +16,15 @@ interface FileDropzoneProps {
   value?: string // base64 inicial
 }
 
-export const FileDropzone: React.FC<FileDropzoneProps> = ({
-                                                            onFileSelect,
-                                                            accept = "image/png,image/jpeg,application/pdf,video/mp4,audio/mpeg",
-                                                            maxSizeMB = 100,
-                                                            label = "Seleccione un archivo",
-                                                            value = null,
-                                                            id = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15),
-                                                          }) => {
+export const FileDropzone: React.FC<FileDropzoneProps> = (
+  {
+    onFileSelect,
+    accept = "image/png,image/jpeg,application/pdf,video/mp4,audio/mpeg",
+    maxSizeMB = 100,
+    label = "Seleccione un archivo",
+    value = null,
+    id = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15),
+  }) => {
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(value)
   const [error, setError] = useState<string | null>(null)
@@ -71,7 +72,7 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
     setFile(file)
     const base64 = await toBase64(file)
     setPreview(base64)
-    onFileSelect?.({ file, base64 })
+    onFileSelect?.({file, base64})
   }, [accept, maxSizeMB, onFileSelect])
 
   const onDrop = (e: React.DragEvent) => {
@@ -138,23 +139,23 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
         <div className="mt-4 space-y-4">
           {/* Imagen */}
           {(file?.type?.startsWith('image/') || preview.startsWith('data:image')) && (
-            <img src={preview} alt="preview" className="mx-auto max-h-64" />
+            <img src={preview} alt="preview" className="mx-auto max-h-64"/>
           )}
 
           {/* PDF */}
           {(file?.type === 'application/pdf' || preview.startsWith('data:application/pdf')) && (
-            <iframe src={preview} className="w-full h-64 mx-auto" />
+            <iframe src={preview} className="w-full h-64 mx-auto"/>
           )}
 
           {/* Video */}
           {(file?.type?.startsWith('video/') || preview.startsWith('data:video')) && (
-            <video src={preview} controls className="mx-auto max-h-64" />
+            <video src={preview} controls className="mx-auto max-h-64"/>
           )}
 
           {/* Audio */}
           {(file?.type?.startsWith('audio/') || preview.startsWith('data:audio')) && (
             <audio controls className="mx-auto">
-              <source src={preview} />
+              <source src={preview}/>
             </audio>
           )}
 

@@ -15,6 +15,8 @@ import {PaymentMethodService} from "@/services/paymentMethodService";
 import {DonationCampaignsCategoryService} from "@/services/donationCampaignsCategoryService";
 import {EventService} from "@/services/eventService";
 import {COLORS, DEFAULT_COLOR} from "@/lib/utils";
+import {ChurchService} from "@/services/churchService";
+
 
 async function setup() {
   try {
@@ -39,6 +41,26 @@ async function setup() {
         systemRole: true
       })
       console.log("✅ ADMINISTRATOR role created successfully")
+    }
+
+    let church;
+    const existingChurch = await db.query.churches.findFirst()
+    if (existingChurch) {
+      church = existingChurch
+    }else {
+     church =  await ChurchService.store({
+        name: "Iglesia Central",
+        address: "Calle 123, 12345",
+        city: "Ciudad",
+        type: "iglesia",
+        state: "Estado",
+        status: "activa",
+        email: "igleciacentral@mail.com",
+        phone: "+57 322 212 2122",
+        foundationDate: new Date(),
+        responsibleId: null,
+        assistantId: null,
+      })
     }
 
     // 2. Assign all permissions to ADMINISTRATOR role
@@ -76,12 +98,14 @@ async function setup() {
 
       await UserService.store({
         email: "admin@iglesia.com",
+        churchId: church?.id || null,
         firstName: "Admin",
         lastName: "Sistema",
         phone: "+1234567890",
         status: "activo",
         password: "admin123",
         roleId: adminRole.id,
+        isGlobal: true,
         requestNewPassword: false
       })
       console.log("✅ Admin user created successfully")

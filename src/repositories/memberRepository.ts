@@ -79,18 +79,11 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
       emergencyContact: members.emergencyContact,
       status: members.status,
       notes: members.notes,
-      roleId: members.roleId,
-      role: {
-        id: roles.id,
-        name: roles.name,
-        color: roles.color,
-      },
       color: members.color,
       createdAt: sql`DATE_FORMAT(${members.createdAt}, '%d/%m/%Y %H:%I:%S %p')`.as("createdAt"),
       updatedAt: sql`DATE_FORMAT(${members.updatedAt}, '%d/%m/%Y %H:%I:%S %p')`.as("updatedAt"),
     })
       .from(this.table)
-      .leftJoin(roles, eq(this.table.roleId, roles.id));
 
     if (criteria.where) {
       memberQuery = memberQuery.where(criteria.where) as any;

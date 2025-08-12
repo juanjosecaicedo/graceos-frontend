@@ -1,11 +1,16 @@
-import {mysqlTable, varchar, date, text, boolean, decimal, mysqlEnum, int} from "drizzle-orm/mysql-core"
+import {mysqlTable, int, varchar, date, text, boolean, decimal, mysqlEnum} from "drizzle-orm/mysql-core"
 import {id, color, updatedAt, createdAt} from "@/drizzle/schemaHelpers"
 import {relations} from "drizzle-orm";
 import {memberTeams} from "@/drizzle/schema/teams";
-import {roles} from "@/drizzle/schema/roles";
+import {churches} from "@/drizzle/schema/churches";
+
 
 export const members = mysqlTable("members", {
   id,
+  churchId: int("church_id").references(() => churches.id, {
+    onUpdate: "cascade",
+    onDelete: "set null"
+  }),
   // Información personal
   firstName: varchar("first_name", {length: 100}).notNull(),
   lastName: varchar("last_name", {length: 100}).notNull(),
@@ -42,16 +47,6 @@ export const members = mysqlTable("members", {
   // Estado y notas
   status: mysqlEnum("status", ["activo", "inactivo", "transferido"]).default("activo"), // active, inactive, transferred
   notes: text("notes"),
-
-
-  roleId: int("role_id").references(() => roles.id, {
-    onUpdate: "cascade",
-    onDelete: "set null"
-  }),
-
-  //Login
-  password: varchar("password", {length: 255}),
-  requestNewPassword: boolean("request_new_password").default(false),
 
   // Metadatos
   color,

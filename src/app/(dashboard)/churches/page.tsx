@@ -14,7 +14,7 @@ import {
   MapPin,
   Users,
   Phone,
-  CalendarIcon,
+  CalendarIcon, ChurchIcon,
 } from "lucide-react"
 import {ChurchInput, churchSchema} from "@/lib/validations"
 import {useForm} from "react-hook-form";
@@ -29,9 +29,16 @@ import {cn} from "@/lib/utils";
 import {format} from "date-fns";
 import {Calendar} from "@/components/ui/calendar";
 import MemberField from "@/components/forms/MemberField";
+import ChurchField from "@/components/forms/ChurchField";
 
 interface Church {
   id: number
+  parentChurchId: number | null,
+  parentChurch: {
+    name: string
+    type: string
+    color: string
+  } | null
   name: string
   type: string
   address: string
@@ -41,7 +48,6 @@ interface Church {
   email: string
   foundationDate: string
   status: string
-  memberCount: number
   responsibleId: number
   responsible: string
   assistantId: number
@@ -257,26 +263,30 @@ export default function ChurchesPage() {
     },
     {
       accessorKey: "responsible",
-      header: "Responsable",
+      header: "Responsables",
       cell: ({row}) => {
         const {assistant, responsible} = row.original
         return (
           <>
-            <div className="font-medium">{responsible}</div>
-            <div className="text-sm text-muted-foreground">Asist: {assistant}</div>
+            <div className="font-medium">{responsible ? responsible : 'No tiene'}</div>
+            <div className="text-sm text-muted-foreground">Asist: {assistant ? assistant : 'No tiene'}</div>
           </>
         )
       }
     },
     {
-      accessorKey: "memberCount",
-      header: "Miembros",
+      accessorKey: "parentChurch",
+      header: "Iglesia Padre",
       cell: ({row}) => {
-        return (
+        const {parentChurch} = row.original
+        return parentChurch ? (
           <div className="flex items-center gap-1">
-            <Users className="h-3 w-3 text-muted-foreground"/>
-            <span className="font-medium">{row.original.memberCount}</span>
+            <div className="w-3 h-3 rounded-full" style={{backgroundColor: parentChurch.color}}/>
+            <ChurchIcon className="h-3 w-3 text-muted-foreground"/>
+            <span className="font-medium">{parentChurch.name}</span>
           </div>
+        ) : (
+          <span className="text-sm">No tiene</span>
         )
       }
     },
@@ -328,7 +338,7 @@ export default function ChurchesPage() {
       onChange: setFilterType,
       options: [
         {label: "Todos los tipos", value: "all"},
-        {label: "Iglesia Hija", value: "iglesia_hija"},
+        {label: "Iglesia", value: "iglesia"},
         {label: "Célula", value: "celula"},
       ]
     }
@@ -346,9 +356,9 @@ export default function ChurchesPage() {
       email: church.email,
       foundationDate: new Date(church.foundationDate),
       status: church.status,
-      memberCount: church.memberCount.toString(),
       responsibleId: church.responsibleId,
       assistantId: church.assistantId || 0,
+      parentChurchId: church.parentChurchId || 0,
       notes: church.notes,
     })
     setIsDialogOpen(true)
@@ -361,7 +371,7 @@ export default function ChurchesPage() {
   const handleReset = () => {
     form.reset({
       name: "",
-      type: "iglesia_hija",
+      type: "iglesia",
       address: "",
       city: "",
       state: "",
@@ -369,7 +379,6 @@ export default function ChurchesPage() {
       email: "",
       foundationDate: new Date(),
       status: "activa",
-      memberCount: "0",
       responsibleId: 0,
       assistantId: 0,
       notes: "",
@@ -523,7 +532,7 @@ export default function ChurchesPage() {
                                     </SelectTrigger>
                                   </FormControl>
                                   <SelectContent>
-                                    <SelectItem value="iglesia_hija">Iglesia Hija</SelectItem>
+                                    <SelectItem value="iglesia">Iglesia</SelectItem>
                                     <SelectItem value="celula">Célula</SelectItem>
                                   </SelectContent>
                                 </Select>
@@ -688,31 +697,18 @@ export default function ChurchesPage() {
                         </div>
                       </div>
 
-                      <div className="space-y-2">
-                        <FormField
-                          control={form.control}
-                          name="memberCount"
-                          render={({field}) => (
-                            <FormItem>
-                              <FormLabel>Número de Miembros</FormLabel>
-                              <FormControl>
-                                <Input type="number" {...field} />
-                              </FormControl>
-                              <FormMessage/>
-                            </FormItem>
-                          )}
-                        />
-                      </div>
-
                       <div className="grid grid-cols-2 gap-4">
                         <div className="mt-3">
-                          <MemberField control={form.control} form={form} name="responsibleId" label="Responsable *"
+                          <MemberField form={form} name="responsibleId" label="Responsable *"
                                        placeholder="Seleccionar responsable"/>
                         </div>
                         <div className="mt-3">
-                          <MemberField control={form.control} form={form} name="assistantId" label="Asistente *"
+                          <MemberField form={form} name="assistantId" label="Asistente *"
                                        placeholder="Seleccionar asistente"/>
                         </div>
+                      </div>
+                      <div>
+                        <ChurchField form={form} name="parentChurchId" label="Iglesia Padre" inChurch={true}/>
                       </div>
 
                       <div className="space-y-2">

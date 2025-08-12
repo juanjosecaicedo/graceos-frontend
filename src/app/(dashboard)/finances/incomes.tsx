@@ -11,7 +11,7 @@ import {
   DialogTrigger
 } from "@/components/ui/dialog";
 import {Button} from "@/components/ui/button";
-import {CalendarIcon, Check, ChevronsUpDown, Plus} from "lucide-react";
+import {Check, ChevronsUpDown, Plus} from "lucide-react";
 import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {IncomeFormData, incomeSchema} from "@/lib/validations";
@@ -22,9 +22,9 @@ import {useToast} from "@/hooks/use-toast";
 import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
 import {cn, formatPrice} from "@/lib/utils";
 import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList} from "@/components/ui/command";
-import {Calendar} from "@/components/ui/calendar";
-import {format} from "date-fns";
 import {Avatar, AvatarFallback} from "@/components/ui/avatar";
+import MemberField from "@/components/forms/MemberField";
+import DateField from "@/components/forms/DateField";
 
 interface Income {
   id: number
@@ -493,47 +493,7 @@ function IncomesContent({setReload}: Props) {
                         </FormItem>
                       )}
                     />
-                    <FormField
-                      control={form.control}
-                      name="date"
-                      render={({field}) => (
-                        <FormItem className="flex flex-col">
-                          <FormLabel>Fecha</FormLabel>
-                          <Popover>
-                            <PopoverTrigger asChild>
-                              <FormControl>
-                                <Button
-                                  variant={"outline"}
-                                  className={cn(
-                                    "w-[240px] pl-3 text-left font-normal",
-                                    !field.value && "text-muted-foreground"
-                                  )}
-                                >
-                                  {field.value ? (
-                                    format(field.value, "yyyy-MM-dd")
-                                  ) : (
-                                    <span>Pick a date</span>
-                                  )}
-                                  <CalendarIcon className="ml-auto h-4 w-4 opacity-50"/>
-                                </Button>
-                              </FormControl>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
-                              <Calendar
-                                mode="single"
-                                selected={field.value}
-                                onSelect={field.onChange}
-                                disabled={(date) =>
-                                  date > new Date() || date < new Date("1900-01-01")
-                                }
-                                captionLayout="dropdown"
-                              />
-                            </PopoverContent>
-                          </Popover>
-                          <FormMessage/>
-                        </FormItem>
-                      )}
-                    />
+                    <DateField form={form} name="date" label="Fecha" placeholder="Selecione una fecha" />
                   </div>
 
                   <div className="mt-3 border border-1 border-gray-200 rounded-md p-2">
@@ -550,77 +510,15 @@ function IncomesContent({setReload}: Props) {
                           </FormItem>
                         )}
                       />
-                      <FormField
-                        control={form.control}
-                        name="memberId"
-                        render={({field}) => (
-                          <FormItem className="flex flex-col justify-between">
-                            <FormLabel>Miembro</FormLabel>
-                            <Popover>
-                              <PopoverTrigger asChild>
-                                <FormControl>
-                                  <Button
-                                    variant="outline"
-                                    role="combobox"
-                                    className={cn(
-                                      "w-full justify-between",
-                                      !field.value && "text-muted-foreground"
-                                    )}
-                                  >
-                                    {field.value
-                                      ? members.find(
-                                        (member) => member.id == field.value
-                                      )?.firstName
-                                      : "Seleccionar Categoría"}
-                                    <ChevronsUpDown className="opacity-50"/>
-                                  </Button>
-                                </FormControl>
-                              </PopoverTrigger>
-                              <PopoverContent className="w-[220px] p-0">
-                                <Command>
-                                  <CommandInput
-                                    placeholder="Buscar categoria..."
-                                    className="h-9"
-                                  />
-                                  <CommandList>
-                                    <CommandEmpty>No framework found.</CommandEmpty>
-                                    <CommandGroup>
-                                      {members.map((member) => (
-                                        <CommandItem
-                                          value={member.firstName + " " + member.lastName}
-                                          key={member.id}
-                                          onSelect={() => {
-                                            form.setValue("memberId", member.id)
-                                          }}
-                                        >
-                                          <span className="w-3 h-3 rounded-full" style={{
-                                            backgroundColor: member.color
-                                          }}></span>
-                                          {member.firstName + " " + member.lastName}
-                                          <Check
-                                            className={cn(
-                                              "ml-auto",
-                                              member.id === field.value
-                                                ? "opacity-100"
-                                                : "opacity-0"
-                                            )}
-                                          />
-                                        </CommandItem>
-                                      ))}
-                                    </CommandGroup>
-                                  </CommandList>
-                                </Command>
-                              </PopoverContent>
-                            </Popover>
-                          </FormItem>
-                        )}
-                      />
+                      <div className="mt-2">
+                        <MemberField form={form} name="memberId" label="Miembro" placeholder={"Seleccionar Miembro"}/>
+                      </div>
                     </div>
                     {form.formState.errors.donor && (
                       <p className="mt-2 text-sm text-red-600">{form.formState.errors.donor.message}</p>
                     )}
                     <div className="mt-3 text-sm bg-yellow-100 rounded-md p-2 text-yellow-950">
-                      Es el nombre del donante o seleccione un miembro del sistema o ingresa un nuevo miembro.
+                      Ingrese el nombre del donante o seleccione un miembro del sistema o ingresa un nuevo miembro.
                     </div>
                   </div>
                   <div className="mt-2">
@@ -668,10 +566,10 @@ function IncomesContent({setReload}: Props) {
   )
 }
 
-export default function Incomes({setReload}: Props){
+export default function Incomes({setReload}: Props) {
   return (
     <PermissionGuard permissions={["view_incomes"]}>
-      <IncomesContent setReload={setReload} />
+      <IncomesContent setReload={setReload}/>
     </PermissionGuard>
   )
 }

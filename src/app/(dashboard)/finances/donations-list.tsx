@@ -643,7 +643,7 @@ export default function DonationsList({setReload, campaigns, setReloadState}: Pr
                       <p className="mt-2 text-sm text-red-600">{form.formState.errors.donor.message}</p>
                     )}
                     <div className="mt-3 text-sm bg-yellow-100 rounded-md p-2 text-yellow-950">
-                      Es el nombre del donante o seleccione un miembro del sistema o ingresa un nuevo miembro.
+                      Ingrese el nombre del donante o seleccione un miembro del sistema o ingresa un nuevo miembro.
                     </div>
                   </div>
                   <div className="mt-2">

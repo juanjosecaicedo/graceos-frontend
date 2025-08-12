@@ -1,6 +1,6 @@
 import type {Control, FieldValues, Path, UseFormReturn} from "react-hook-form";
 import * as React from "react";
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
 import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
 import {Button} from "@/components/ui/button";
@@ -10,7 +10,6 @@ import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandL
 import {toast} from "@/hooks/use-toast";
 
 interface MemberFieldProps<T extends FieldValues> {
-  control: Control<T>;
   form: UseFormReturn<T>;
   name: Path<T>;
   label: string;
@@ -30,7 +29,6 @@ interface Member {
 
 export default function MemberField<T extends FieldValues>(
   {
-    control,
     form,
     name,
     label,
@@ -62,14 +60,17 @@ export default function MemberField<T extends FieldValues>(
       })
     }
   }
-
+  const firstFetch = useRef(true)
   useEffect(() => {
-    fetchMembers()
+    if (firstFetch.current) {
+      fetchMembers()
+      firstFetch.current = false
+    }
   }, [])
 
   return (
     <FormField
-      control={control}
+      control={form.control}
       name={name}
       render={({field}) => (
         <FormItem className="flex flex-col">

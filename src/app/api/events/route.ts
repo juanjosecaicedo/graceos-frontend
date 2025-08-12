@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
 
     const formattedData = {
       ...result.data,
-      date: parseDate(result.data.date), // Conversión explícita
+      date: parseDate(result.data.date),
     };
 
     const event = await service.store(formattedData)

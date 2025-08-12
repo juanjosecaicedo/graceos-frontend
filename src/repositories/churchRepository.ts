@@ -51,9 +51,16 @@ class ChurchRepositoryClass extends BaseRepository<typeof churches, NewChurch, a
 
     const responsibleMember = alias(members, "responsibleMember");
     const assistantMember = alias(members, "assistantMember");
+    const parentChurch = alias(churches, 'parentChurch')
 
     let query = db.select({
       id: churches.id,
+      parentChurchId: churches.parentChurchId,
+      parentChurch: {
+        name: parentChurch.name,
+        color: parentChurch.color,
+        type: parentChurch.type,
+      },
       name: churches.name,
       type: churches.type,
       address: churches.address,
@@ -63,7 +70,6 @@ class ChurchRepositoryClass extends BaseRepository<typeof churches, NewChurch, a
       email: churches.email,
       foundationDate: churches.foundationDate,
       status: churches.status,
-      memberCount: churches.memberCount,
       responsibleId: churches.responsibleId,
       responsible: sql`CONCAT(${responsibleMember.firstName}, ' ', ${responsibleMember.lastName})`.as("responsible"),
       assistantId: churches.assistantId,
@@ -74,6 +80,7 @@ class ChurchRepositoryClass extends BaseRepository<typeof churches, NewChurch, a
     }).from(this.table)
       .leftJoin(responsibleMember, eq(this.table.responsibleId, responsibleMember.id))
       .leftJoin(assistantMember, eq(this.table.assistantId, assistantMember.id))
+      .leftJoin(parentChurch, eq(this.table.parentChurchId, parentChurch.id))
 
     if (criteria.where) {
       query = query.where(criteria.where) as any;
@@ -140,7 +147,7 @@ class ChurchRepositoryClass extends BaseRepository<typeof churches, NewChurch, a
 
   async getTotalMembers(){
     const totalMembers = await db
-      .select({ total: sum(churches.memberCount) })
+      .select({ total: count() })
       .from(churches);
 
     return totalMembers[0].total || 0;

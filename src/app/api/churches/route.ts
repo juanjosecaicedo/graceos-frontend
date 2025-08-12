@@ -54,12 +54,7 @@ export async function POST(request: NextRequest) {
       })
     }
 
-    const formateData = {
-      ...result.data,
-      memberCount: Number.parseInt(result.data.memberCount)
-    }
-
-    const event = await service.store(formateData)
+    const event = await service.store(result.data)
     return NextResponse.json({
       data: event
     }, {

@@ -35,13 +35,7 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
       })
     }
 
-    const formattedData = {
-      ...result.data,
-      memberCount: result.data.memberCount ? Number.parseInt(result.data.memberCount) : undefined,
-
-    }
-
-    const event = await service.update(id, formattedData)
+    const event = await service.update(id, result.data)
     return NextResponse.json(event, {
       status: HTTP_STATUS.OK
     })

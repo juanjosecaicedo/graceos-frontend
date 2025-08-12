@@ -34,10 +34,14 @@ import PasswordField from "@/components/forms/PasswordField";
 import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
 import {z} from "zod";
 import {ColorSelectField} from "@/components/forms/ColorSelectField";
+import {Checkbox} from "@/components/ui/checkbox";
+import ChurchField from "@/components/forms/ChurchField";
 
 // Types for API responses
 interface User {
   id: number
+  churchId: number | null
+  church: Church | null
   firstName: string
   lastName: string
   email: string
@@ -45,17 +49,25 @@ interface User {
   avatar?: string
   color: string,
   roleId: string
+  role: Role
   status: "activo" | "inactivo" | "pendiente"
   address: string
+  notes: string
+  isGlobal: boolean
   createdAt?: string
   updatedAt?: string
+}
+
+interface Church {
+  name: string
+  type: string
 }
 
 interface Role {
   id: number
   name: string
   color: string
-  isSystemRole?: boolean
+  systemRole?: boolean
 }
 
 interface PaginatedResponse<T> {
@@ -149,19 +161,36 @@ function UsersPageContent() {
       accessorKey: "roleId",
       header: "Rol",
       cell: ({row}) => {
-        const user = row.original
-        const roleInfo = getRoleInfo(user.roleId)
+        const {role} = row.original
         return (
           <div className="flex items-center space-x-2">
-            <div className="w-3 h-3 rounded-full" style={{backgroundColor: roleInfo?.color}}/>
+            <div className="w-3 h-3 rounded-full" style={{backgroundColor: role?.color}}/>
             <Badge
-              variant={roleInfo?.isSystemRole ? "default" : "secondary"}
+              variant={role?.systemRole ? "default" : "secondary"}
               className="flex items-center space-x-1"
             >
-              {roleInfo?.isSystemRole ? <Crown className="h-3 w-3"/> : <Settings className="h-3 w-3"/>}
-              <span>{roleInfo?.name}</span>
+              {role?.systemRole ? <Crown className="h-3 w-3"/> : <Settings className="h-3 w-3"/>}
+              <span>{role?.name}</span>
             </Badge>
           </div>
+        )
+      }
+    },
+    {
+      accessorKey: "church",
+      header: "Iglesia",
+      cell: ({row}) => {
+        const {church} = row.original
+        return (
+          <Badge
+            variant={
+              church
+                ? "default"
+                : "secondary"
+            }
+          >
+            {church ? church.name : 'No tiene asignada'}
+          </Badge>
         )
       }
     },
@@ -181,6 +210,24 @@ function UsersPageContent() {
             }
           >
             {getStatusLabel(user.status)}
+          </Badge>
+        )
+      }
+    },
+    {
+      accessorKey: "isGlobal",
+      header: "Global",
+      cell: ({row}) => {
+        const {isGlobal} = row.original
+        return (
+          <Badge
+            variant={
+              isGlobal
+                ? "default"
+                : "secondary"
+            }
+          >
+            {isGlobal ? 'SI' : 'NO'}
           </Badge>
         )
       }
@@ -358,7 +405,9 @@ function UsersPageContent() {
       roleId: user.roleId.toString(),
       status: user.status || "pendiente",
       color: user.color,
-      notes: "",
+      notes: user.notes || "",
+      isGlobal: user.isGlobal || false,
+      churchId: user.churchId || undefined,
     })
     setIsDialogOpen(true)
   }
@@ -368,7 +417,7 @@ function UsersPageContent() {
   }, [form.formState.errors]);
 
 
-  const handleDelete = async (userId: number | string) => {  
+  const handleDelete = async (userId: number | string) => {
     try {
       const response = await fetch(`/api/users/${userId}`, {
         method: 'DELETE',
@@ -458,6 +507,20 @@ function UsersPageContent() {
     }
   }
 
+  const resetForm = () => {
+    form.reset({
+      firstName: "",
+      lastName: "",
+      email: "",
+      phone: "",
+      roleId: "",
+      status: "activo" as const,
+      notes: "",
+      isGlobal: false,
+      churchId: undefined,
+    })
+  }
+
 
   return (
     <div className="space-y-6">
@@ -486,7 +549,7 @@ function UsersPageContent() {
             <Crown className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{roles.filter((role) => role.isSystemRole).length}</div>
+            <div className="text-2xl font-bold">{roles.filter((role) => role.systemRole).length}</div>
             <p className="text-xs text-muted-foreground">Roles predefinidos</p>
           </CardContent>
         </Card>
@@ -496,7 +559,7 @@ function UsersPageContent() {
             <Settings className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{roles.filter((role) => !role.isSystemRole).length}</div>
+            <div className="text-2xl font-bold">{roles.filter((role) => !role.systemRole).length}</div>
             <p className="text-xs text-muted-foreground">Creados por la organización</p>
           </CardContent>
         </Card>
@@ -544,7 +607,7 @@ function UsersPageContent() {
                 <Button
                   onClick={() => {
                     setSelectedUser(null)
-                    form.reset()
+                    resetForm()
                   }}
                 >
                   <Plus className="mr-2 h-4 w-4"/>
@@ -632,7 +695,7 @@ function UsersPageContent() {
                                   <div className="flex items-center space-x-2">
                                     <div className="w-3 h-3 rounded-full" style={{backgroundColor: role.color}}/>
                                     <span>{role.name}</span>
-                                    {role.isSystemRole ? <Crown className="h-3 w-3"/> : <Settings className="h-3 w-3"/>}
+                                    {role.systemRole ? <Crown className="h-3 w-3"/> : <Settings className="h-3 w-3"/>}
                                   </div>
                                 </SelectItem>
                               ))}
@@ -698,6 +761,38 @@ function UsersPageContent() {
                           {...form.register("notes")}
                         />
                       </div>
+                      <div>
+                        <Label
+                          className="hover:bg-accent/50 flex items-start gap-3 rounded-lg border p-3 has-[[aria-checked=true]]:border-primary has-[[aria-checked=true]]:bg-blue-50 dark:has-[[aria-checked=true]]:border-blue-900 dark:has-[[aria-checked=true]]:bg-blue-950">
+                          <Checkbox
+                            id="toggle-2"
+                            className="data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-white dark:data-[state=checked]:border-blue-700 dark:data-[state=checked]:bg-blue-700"
+                            {...form.register("isGlobal")}
+                            checked={form.watch("isGlobal")}
+                            onCheckedChange={(checked: boolean) => {
+                              form.setValue("isGlobal", checked)
+                              if (checked) {
+                                form.setValue('churchId', null)
+                              }
+                            }}
+                          />
+                          <div className="grid gap-1.5 font-normal">
+                            <p className="text-sm leading-none font-medium">
+                              Usuario Global
+                            </p>
+                            <p className="text-muted-foreground text-sm">
+                              Los usuario globales son aquellos que tienen acceso a ver todas las iglesias
+                            </p>
+                          </div>
+                        </Label>
+                      </div>
+                      {!form.watch("isGlobal") && (
+                        <div>
+                          <ChurchField form={form} name="churchId" label="Iglesia"/>
+                        </div>
+                      )}
+
+
                     </div>
                     <DialogFooter>
                       {selectedUser && (
@@ -748,10 +843,11 @@ function UsersPageContent() {
                 </Form>
               </DialogContent>
             </Dialog>
-            </PermissionGuard>
+          </PermissionGuard>
         }
         enableSelection={false}
         enableSorting={true}
+        showConfirmOnDelete={true}
         emptyMessage="No se encontraron usuarios."
       />
     </div>
