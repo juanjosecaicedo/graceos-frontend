@@ -77,6 +77,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
 
     const totalEventsCurrentMonth = await this.repository.getTotalEventsCurrentMonth();
     const totalEventsPreviousMonth = await this.repository.getTotalEventsPreviousMonth();
+    const eventsByMonthChart =  await this.repository.getEventsByMonthChart();
 
 
     const averageAttendancePerEvent = completedEvents.total > 0
@@ -105,6 +106,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
       growthPercentage: Math.round(growthPercentage * 10) / 10,
       averageAttendancePerEvent,
       attendanceRate,
+      eventsByMonthChart,
     }
   }
 

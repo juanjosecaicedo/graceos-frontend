@@ -269,6 +269,117 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
     return Number(result[0].count);
   }
 
+  /**
+   * Obtiene eventos por mes en un año específico
+   * @param year - Año a consultar (default: año actual)
+   */
+  async getEventsByMonthChart(year?: number): Promise<Array<{
+    month: number;
+    monthName: string;
+    monthShort: string;
+    events: number;
+  }>> {
+    const targetYear = year || new Date().getFullYear();
+
+    const result = await db.select({
+      month: sql`MONTH(${events.date})`.as('month'),
+      events: sql`COUNT(*)`.as('events')
+    })
+      .from(this.table)
+      .where(sql`YEAR(${events.date}) = ${targetYear}`)
+      .groupBy(sql`MONTH(${events.date})`)
+      .orderBy(sql`MONTH(${events.date})`);
+
+    const monthNames = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+
+    const monthShortNames = [
+      'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
+      'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'
+    ];
+
+    // Crear array completo de 12 meses con valores 0 para meses sin eventos
+    const monthlyData = Array.from({ length: 12 }, (_, index) => {
+      const month = index + 1;
+      const existingData = result.find(item => Number(item.month) === month);
+
+      return {
+        month,
+        monthName: monthNames[index],
+        monthShort: monthShortNames[index],
+        events: existingData ? Number(existingData.events) : 0
+      };
+    });
+
+    return monthlyData;
+  }
+
+  /**
+   * Obtiene datos específicos para gráfico de barras de eventos por mes
+   * @param year - Año a consultar (default: año actual)
+   */
+  async getEventsChartData(year?: number): Promise<{
+    labels: string[];
+    datasets: Array<{
+      label: string;
+      data: number[];
+      backgroundColor: string;
+      borderColor: string;
+      borderWidth: number;
+    }>;
+    chartData: Array<{
+      month: string;
+      events: number;
+    }>;
+    summary: {
+      totalEvents: number;
+      averagePerMonth: number;
+      mostActiveMonth: string;
+      leastActiveMonth: string;
+      year: number;
+    };
+  }> {
+    const monthlyData = await this.getEventsByMonthChart()
+
+    // Filtrar solo meses con datos para el resumen
+    const monthsWithData = monthlyData.filter(item => item.events > 0);
+
+    // Calcular estadísticas
+    const totalEvents = monthlyData.reduce((sum, item) => sum + item.events, 0);
+    const averagePerMonth = totalEvents / 12;
+
+    // Encontrar mes más activo y menos activo (solo entre los que tienen eventos)
+    const mostActive = monthsWithData.reduce((max, item) =>
+      item.events > max.events ? item : max, monthsWithData[0] || { monthName: 'N/A', events: 0 });
+
+    const leastActive = monthsWithData.reduce((min, item) =>
+      item.events < min.events ? item : min, monthsWithData[0] || { monthName: 'N/A', events: 0 });
+
+    return {
+      labels: monthlyData.map(item => item.monthShort),
+      datasets: [{
+        label: 'Eventos',
+        data: monthlyData.map(item => item.events),
+        backgroundColor: '#f97316', // Color naranja como en la imagen
+        borderColor: '#ea580c',
+        borderWidth: 1
+      }],
+      chartData: monthlyData.map(item => ({
+        month: item.monthName,
+        events: item.events
+      })),
+      summary: {
+        totalEvents,
+        averagePerMonth: Math.round(averagePerMonth * 10) / 10,
+        mostActiveMonth: mostActive.monthName,
+        leastActiveMonth: leastActive.monthName,
+        year: year || new Date().getFullYear()
+      }
+    };
+  }
+
 }
 
 export const EventRepository = new EventRepositoryClass();

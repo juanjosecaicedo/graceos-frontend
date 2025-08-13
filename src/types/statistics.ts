@@ -21,22 +21,30 @@ export interface Events {
   growthPercentage: number
   averageAttendancePerEvent: number
   attendanceRate: number
+  eventsByMonthChart: EventsByMonthChart[]
+}
+
+export interface EventsByMonthChart {
+  month: number
+  monthName: string
+  monthShort: string
+  events: number
 }
 
 export interface Donations {
   totalWeek: number
-  totalMonth: number
-  totalYear: number
-  currentMonth: number
+  totalMonth: string
+  totalYear: string
+  currentMonth: string
   lastMonth: number
   vsPreviousMonth: number
 }
 
 export interface Incomes {
-  totalWeek: number
-  totalMonth: number
-  totalYear: number
-  currentMonth: number
+  totalWeek: string
+  totalMonth: string
+  totalYear: string
+  currentMonth: string
   lastMonth: number
   totalIncomesCurrentMonth: number
   totalIncomesPreviousMonth: number
@@ -67,7 +75,7 @@ export interface Financial {
   donationTypes: DonationTypes
   yearlyTotals: YearlyTotals
   donationStats: DonationStats
-  topCampaigns: any[]
+  topCampaigns: TopCampaign[]
   year: number
 }
 
@@ -87,25 +95,41 @@ export interface Dataset {
 
 export interface TooltipDaum {
   month: string
-  incomes: string
-  expenses: string
+  incomes: number
+  expenses: number
   difference: string
   isProfit: boolean
 }
 
 export interface DonationTypes {
-  labels: any[]
+  labels: string[]
   datasets: Dataset2[]
-  tooltipData: any[]
-  legend: any[]
+  tooltipData: TooltipDaum2[]
+  legend: Legend[]
   summary: Summary
 }
 
 export interface Dataset2 {
-  data: any[]
-  backgroundColor: any[]
-  borderColor: any[]
+  data: number[]
+  backgroundColor: string[]
+  borderColor: string[]
   borderWidth: number
+}
+
+export interface TooltipDaum2 {
+  category: string
+  amount: number
+  percentage: number
+  donationCount: number
+  campaignCount: number
+  fill: string
+}
+
+export interface Legend {
+  name: string
+  color: string
+  percentage: string
+  amount: string
 }
 
 export interface Summary {
@@ -134,4 +158,18 @@ export interface DonationStats {
   topCategory: string
   formattedTotalAmount: string
   formattedAverageDonation: string
+}
+
+export interface TopCampaign {
+  rank: number
+  campaignId: number
+  campaignName: string
+  categoryName: string
+  goal: number
+  totalRaised: number
+  goalProgress: number
+  donationCount: number
+  formattedGoal: string
+  formattedTotalRaised: string
+  color: string
 }

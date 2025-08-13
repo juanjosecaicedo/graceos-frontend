@@ -346,7 +346,9 @@ export default function DashboardPage() {
             <CardDescription>Actividades programadas</CardDescription>
           </CardHeader>
           <CardContent>
-            <EventsChart/>
+            {statistics?.events.eventsByMonthChart && (
+              <EventsChart eventsByMonthChart={statistics.events.eventsByMonthChart}/>
+            )}
           </CardContent>
         </Card>
       </div>

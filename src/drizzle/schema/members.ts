@@ -1,4 +1,14 @@
-import {mysqlTable, int, varchar, date, text, boolean, decimal, mysqlEnum} from "drizzle-orm/mysql-core"
+import {
+  mysqlTable,
+  int,
+  varchar,
+  date,
+  text,
+  boolean,
+  decimal,
+  mysqlEnum,
+  MySqlTableWithColumns
+} from "drizzle-orm/mysql-core"
 import {id, color, updatedAt, createdAt} from "@/drizzle/schemaHelpers"
 import {relations} from "drizzle-orm";
 import {memberTeams} from "@/drizzle/schema/teams";
@@ -7,10 +17,7 @@ import {churches} from "@/drizzle/schema/churches";
 
 export const members = mysqlTable("members", {
   id,
-  churchId: int("church_id").references(() => churches.id, {
-    onUpdate: "cascade",
-    onDelete: "set null"
-  }),
+  churchId: int("church_id"),
   // Información personal
   firstName: varchar("first_name", {length: 100}).notNull(),
   lastName: varchar("last_name", {length: 100}).notNull(),
@@ -55,8 +62,12 @@ export const members = mysqlTable("members", {
 })
 
 
-export const memberRelations = relations(members, ({many}) => ({
-  teams: many(memberTeams)
+export const memberRelations = relations(members, ({many, one}) => ({
+  teams: many(memberTeams),
+  church: one(churches, {
+    fields: [members.churchId],
+    references: [churches.id],
+  }),
 }))
 
 export type Member = typeof members.$inferSelect
