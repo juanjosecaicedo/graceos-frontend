@@ -14,6 +14,14 @@ export interface PaginatedResponse<T> {
   perPage: number
 }
 
+// Tipo para respuestas paginadas - el servidor devuelve directamente este formato
+export interface PaginatedApiResponse<T> {
+  data: T[]
+  total: number
+  page: number
+  perPage: number
+}
+
 class ApiClient {
   private baseUrl: string
 
@@ -37,15 +45,106 @@ class ApiClient {
 
     try {
       const response = await fetch(url, config)
-      const data = await response.json()
 
-      if (!response.ok) {
-        throw new Error(data.error || `HTTP error! status: ${response.status}`)
+      // Safely determine how to parse the body
+      const contentType = response.headers.get('content-type') || ''
+      const isJson = contentType.includes('application/json')
+
+      // Handle 204 No Content or empty bodies gracefully
+      let parsedBody: any = undefined
+      if (response.status !== 204) {
+        if (isJson) {
+          try {
+            parsedBody = await response.json()
+          } catch (e) {
+            // If declared as JSON but not parseable, treat as text
+            try {
+              const text = await response.text()
+              parsedBody = { message: text }
+            } catch {
+              parsedBody = undefined
+            }
+          }
+        } else {
+          // Non-JSON response
+          try {
+            const text = await response.text()
+            parsedBody = { message: text }
+          } catch {
+            parsedBody = undefined
+          }
+        }
       }
 
-      return data
+      if (!response.ok) {
+        const errorMessage =
+          (parsedBody && (parsedBody.error || parsedBody.message)) ||
+          response.statusText ||
+          `HTTP error! status: ${response.status}`
+
+        const error = new Error(errorMessage)
+          // Attach details for debugging without breaking consumers
+        ;(error as any).details = {
+          status: response.status,
+          url,
+          body: parsedBody,
+        }
+        throw error
+      }
+
+      // Successful response
+      // If parsedBody is undefined (e.g., 204), return an empty object
+      return (parsedBody ?? {}) as ApiResponse<T>
     } catch (error) {
       console.error('API request failed:', error)
+      throw error
+    }
+  }
+
+  // Método específico para requests paginados que maneja la respuesta directa del servidor
+  private async paginatedRequest<T>(
+    endpoint: string,
+    params?: Record<string, string>
+  ): Promise<PaginatedApiResponse<T>> {
+    const searchParams = params && Object.keys(params).length > 0
+      ? `?${new URLSearchParams(params).toString()}`
+      : ''
+
+    const url = `${endpoint}${searchParams}`
+
+    try {
+      const response = await fetch(`${this.baseUrl}${url}`, {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      })
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`)
+      }
+
+      const data = await response.json()
+
+      // Si el servidor devuelve directamente un PaginatedResponse
+      if (data && typeof data === 'object' && 'data' in data && 'total' in data) {
+        return data as PaginatedApiResponse<T>
+      }
+
+      // Si el servidor devuelve un ApiResponse que contiene un PaginatedResponse
+      if (data && data.data && typeof data.data === 'object' && 'data' in data.data) {
+        return data.data as PaginatedApiResponse<T>
+      }
+
+      // Fallback si la estructura es diferente
+      return {
+        data: Array.isArray(data) ? data : (data?.data || []),
+        total: data?.total || 0,
+        page: data?.page || 1,
+        perPage: data?.perPage || 10
+      } as PaginatedApiResponse<T>
+
+    } catch (error) {
+      console.error('Paginated API request failed:', error)
       throw error
     }
   }
@@ -78,14 +177,14 @@ class ApiClient {
 
   // Members API
   members = {
-    getAll: (params?: { page?: number; perPage?: number; search?: string; status?: string }) => {
+    getAll: (params?: { page?: number; perPage?: number; search?: string; status?: string }): Promise<PaginatedApiResponse<any>> => {
       const searchParams: Record<string, string> = {}
       if (params?.page) searchParams.page = params.page.toString()
       if (params?.perPage) searchParams.perPage = params.perPage.toString()
       if (params?.search) searchParams.search = params.search
       if (params?.status) searchParams.status = params.status
 
-      return this.get<PaginatedResponse<any>>('/members', searchParams)
+      return this.paginatedRequest<any>('/members', searchParams)
     },
 
     getById: (id: number | string) => this.get<any>(`/members/${id}`),
@@ -99,14 +198,14 @@ class ApiClient {
 
   // Teams API
   teams = {
-    getAll: (params?: { page?: number; perPage?: number; search?: string; category?: string }) => {
+    getAll: (params?: { page?: number; perPage?: number; search?: string; category?: string }): Promise<PaginatedApiResponse<any>> => {
       const searchParams: Record<string, string> = {}
       if (params?.page) searchParams.page = params.page.toString()
       if (params?.perPage) searchParams.perPage = params.perPage.toString()
       if (params?.search) searchParams.search = params.search
       if (params?.category) searchParams.category = params.category
 
-      return this.get<PaginatedResponse<any>>('/teams', searchParams)
+      return this.paginatedRequest<any>('/teams', searchParams)
     },
 
     getById: (id: number) => this.get<any>(`/teams/${id}`),
@@ -116,6 +215,23 @@ class ApiClient {
     update: (id: number, data: any) => this.put<any>(`/teams/${id}`, data),
 
     delete: (id: number) => this.delete<any>(`/teams/${id}`),
+  }
+
+  // Services API
+  services = {
+    getAll: (params?: { page?: number; perPage?: number; search?: string, day?: string }): Promise<PaginatedApiResponse<any>> => {
+      const searchParams: Record<string, string> = {}
+      if (params?.page) searchParams.page = params.page.toString()
+      if (params?.perPage) searchParams.perPage = params.perPage.toString()
+      if (params?.search) searchParams.search = params.search
+      if (params?.day) searchParams.day = params.day
+
+      return this.paginatedRequest<any>('/services', searchParams)
+    },
+
+    create: (data: any) => this.post<any>('/services', data),
+    update: (id: number, data: any) => this.put<any>(`/services/${id}`, data),
+    delete: (id: number | string) => this.delete<any>(`/services/${id}`),
   }
 
   fields = {

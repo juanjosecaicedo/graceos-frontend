@@ -363,7 +363,7 @@ export default function MembersPage() {
       const response = await apiClient.members.getAll({page: 1, perPage: 50})
 
       if (response.data) {// Handle both possible response structures
-        const membersData = response.data.data || response.data || []
+        const membersData = response.data || []
         setMembers(Array.isArray(membersData) ? membersData : [])
       }
     } catch (err) {
@@ -538,14 +538,6 @@ export default function MembersPage() {
   const baptizedMembers = members.filter((m) => m.baptized).length
   const employees = members.filter((m) => m.isEmployee).length
   const newBelievers = members.filter((m) => m.spiritualLevel === "new_believer").length
-
-  const formPassword = useForm({
-    resolver: zodResolver(memberPasswordSchema),
-    defaultValues: {
-      password: "",
-      confirmPassword: "",
-    },
-  })
 
   if (loading) {
     return (

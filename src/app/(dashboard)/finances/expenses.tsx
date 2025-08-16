@@ -24,7 +24,7 @@ import {cn, formatPrice} from "@/lib/utils";
 import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList} from "@/components/ui/command";
 import {Calendar} from "@/components/ui/calendar";
 import {format} from "date-fns";
-import {Avatar, AvatarFallback} from "@/components/ui/avatar";
+import DateField from "@/components/forms/DateField";
 
 interface Expense {
   id: number
@@ -42,14 +42,6 @@ interface Expense {
   updatedAt: string
 }
 
-interface Member {
-  id: number
-  firstName: string
-  lastName: string
-  email: string
-  color: string
-}
-
 interface Props {
   setReload: Dispatch<SetStateAction<number>>
 }
@@ -63,7 +55,6 @@ function ExpensesContent({setReload}: Props) {
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
   const [totalExpense, setTotalExpense] = useState(0)
-  const [members, setMembers] = useState<Member[]>([])
   const [selectedExpense, setSelectedExpense] = useState<Expense | null>(null)
   const permissions = usePermissions()
   const canEdit = permissions.hasPermission('edit_expenses')
@@ -187,35 +178,12 @@ function ExpensesContent({setReload}: Props) {
     }
   }
 
-  const fetchMembers = async () => {
-    try {
-      const response = await fetch('/api/finances/members', {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        }
-      })
-
-      if (!response.ok) {
-        throw new Error('Error al obtener los miembros')
-      }
-
-      const data = await response.json()
-      setMembers(data.data || [])
-    } catch (e) {
-
-    } finally {
-
-    }
-  }
-
   useEffect(() => {
     fetchExpenses()
-  }, [currentPage, pageSize, searchTerm]);
+  }, [currentPage, pageSize]);
 
   useEffect(() => {
     fetchExpenseCategories()
-    fetchMembers()
   }, []);
 
 
@@ -418,47 +386,7 @@ function ExpensesContent({setReload}: Props) {
                         </FormItem>
                       )}
                     />
-                    <FormField
-                      control={form.control}
-                      name="date"
-                      render={({field}) => (
-                        <FormItem className="flex flex-col">
-                          <FormLabel>Fecha</FormLabel>
-                          <Popover>
-                            <PopoverTrigger asChild>
-                              <FormControl>
-                                <Button
-                                  variant={"outline"}
-                                  className={cn(
-                                    "w-[240px] pl-3 text-left font-normal",
-                                    !field.value && "text-muted-foreground"
-                                  )}
-                                >
-                                  {field.value ? (
-                                    format(field.value, "yyyy-MM-dd")
-                                  ) : (
-                                    <span>Pick a date</span>
-                                  )}
-                                  <CalendarIcon className="ml-auto h-4 w-4 opacity-50"/>
-                                </Button>
-                              </FormControl>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
-                              <Calendar
-                                mode="single"
-                                selected={field.value}
-                                onSelect={field.onChange}
-                                disabled={(date) =>
-                                  date > new Date() || date < new Date("1900-01-01")
-                                }
-                                captionLayout="dropdown"
-                              />
-                            </PopoverContent>
-                          </Popover>
-                          <FormMessage/>
-                        </FormItem>
-                      )}
-                    />
+                    <DateField form={form} name="date" label="Fecha" placeholder="Selecione una fecha" />
                   </div>
 
                   <div className="mt-2">

@@ -1,4 +1,3 @@
-// /home/juan-jose/Documentos/administracion-iglesia/middleware.ts
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import * as jwt from "jsonwebtoken"

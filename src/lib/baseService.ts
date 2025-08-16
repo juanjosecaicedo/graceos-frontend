@@ -1,5 +1,7 @@
 import {BaseRepository} from './baseRepository';
 import {PaginatedResponse, SortOptions} from './searchCriteriaBuilder';
+import {NextRequest} from "next/server";
+import {AuthService} from "@/services/authService";
 
 export abstract class BaseService<TRepository extends BaseRepository<any, any, any>, TInsert, TSelect> {
   protected repository: TRepository;
@@ -123,5 +125,33 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
   protected async afterDelete(id: number, result: any): Promise<void> {
     // Default implementation does nothing
     return result;
+  }
+
+  /**
+   * Authenticates a user based on the provided token.
+   * The token is extracted from cookies, authorization headers, or x-auth-token headers in the request.
+   * The token is then verified, and the corresponding user is returned.
+   * Throws an error if no token is found or if verification fails.
+   *
+   * @param {NextRequest} request The HTTP request object containing the possible token sources.
+   * @return {Promise<AuthUser>} Returns a promise that resolves to the authenticated user object.
+   * @throws {Error} Throws an "Unauthorized" error if no token is found or if the token verification fails.
+   */
+  public async auth(request: NextRequest) {
+    const cookieToken = request.cookies.get("auth-token")?.value
+    const headerToken = request.headers.get("authorization")?.replace("Bearer ", "")
+    const xAuthToken = request.headers.get("x-auth-token")
+
+    const token = cookieToken || headerToken || xAuthToken
+    if (!token) {
+      throw new Error("Unauthorized")
+    }
+
+    const user = await AuthService.verifyToken(token)
+
+    if (!user) {
+      throw new Error("Unauthorized")
+    }
+    return user
   }
 }

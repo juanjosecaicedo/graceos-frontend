@@ -57,6 +57,38 @@ export interface Members {
   totalMembersPreviousMonth: number
   growthPercentage: number
   totalMembers: number
+  memberGrowthChartData: MemberGrowthChartData
+}
+
+export interface MemberGrowthChartData {
+  labels: string[]
+  datasets: Dataset[]
+  chartData: ChartDaum[]
+  summary: Summary
+}
+
+export interface Dataset {
+  label: string
+  data: number[]
+  backgroundColor: string
+  borderColor: string
+  borderWidth: number
+  fill: boolean
+  tension: number
+}
+
+export interface ChartDaum {
+  month: string
+  members: number
+}
+
+export interface Summary {
+  currentTotal: number
+  startingTotal: number
+  totalGrowth: number
+  growthPercentage: number
+  averageMonthlyGrowth: number
+  period: string
 }
 
 export interface EventAttendance {
@@ -81,11 +113,11 @@ export interface Financial {
 
 export interface IncomeVsExpenses {
   labels: string[]
-  datasets: Dataset[]
+  datasets: Dataset2[]
   tooltipData: TooltipDaum[]
 }
 
-export interface Dataset {
+export interface Dataset2 {
   label: string
   data: number[]
   backgroundColor: string
@@ -103,13 +135,13 @@ export interface TooltipDaum {
 
 export interface DonationTypes {
   labels: string[]
-  datasets: Dataset2[]
+  datasets: Dataset3[]
   tooltipData: TooltipDaum2[]
   legend: Legend[]
-  summary: Summary
+  summary: Summary2
 }
 
-export interface Dataset2 {
+export interface Dataset3 {
   data: number[]
   backgroundColor: string[]
   borderColor: string[]
@@ -132,7 +164,7 @@ export interface Legend {
   amount: string
 }
 
-export interface Summary {
+export interface Summary2 {
   total: string
   categoriesCount: number
   totalDonations: number

@@ -3,15 +3,6 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import {EventsByMonthChart} from "@/types/statistics";
 
-const data = [
-  { month: "Enero", events: 4 },
-  { month: "Febrero", events: 5 },
-  { month: "Marzo", events: 3 },
-  { month: "Abril", events: 6 },
-  { month: "Mayo", events: 5 },
-  { month: "Junio", events: 7 },
-]
-
 interface Props {
   eventsByMonthChart: EventsByMonthChart[]
 }

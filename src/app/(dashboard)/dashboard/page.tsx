@@ -16,7 +16,6 @@ import {
   FileText,
   Settings,
   Heart,
-  Activity,
 } from "lucide-react"
 import {useAuth} from "@/context/auth-context"
 import {LogoutButton} from "@/components/auth/logout-button"
@@ -28,13 +27,14 @@ import {AttendanceChart} from "@/components/charts/attendance-chart"
 import {DonationsPieChart} from "@/components/charts/donations-pie-chart"
 import {MembersGrowthChart} from "@/components/charts/members-growth-chart"
 import {EventsChart} from "@/components/charts/events-chart"
-import {WeeklyActivitiesChart} from "@/components/charts/weekly-activities-chart"
 import {useEffect, useState} from "react";
 import {Data} from "@/types/statistics"
 import {formatPrice} from "@/lib/utils";
+import LoadingSpinner from "@/components/loading-spinner";
 
 export default function DashboardPage() {
   const {user, permissions} = useAuth()
+  const [loading, setLoading] = useState(false)
 
   if (!user) {
     return <div>Cargando...</div>
@@ -132,6 +132,7 @@ export default function DashboardPage() {
 
   const fetchStatistics = async () => {
     try {
+      setLoading(true)
       const response = await fetch("/api/statistics")
       if (!response.ok) {
         throw new Error("Error al obtener las estadísticas")
@@ -145,7 +146,7 @@ export default function DashboardPage() {
     } catch (e) {
 
     } finally {
-
+      setLoading(false)
     }
   }
 
@@ -283,12 +284,12 @@ export default function DashboardPage() {
             <CardDescription>Comparación mensual de finanzas</CardDescription>
           </CardHeader>
           <CardContent>
+            {loading && <LoadingSpinner title="Cargando Estadísticas..."/>}
             {statistics && (
               <IncomeExpensesChart incomeVsExpenses={statistics.financial.incomeVsExpenses}/>
             )}
           </CardContent>
         </Card>
-
         {/* Asistencia Semanal */}
         <Card className="col-span-1">
           <CardHeader>
@@ -316,6 +317,7 @@ export default function DashboardPage() {
             <CardDescription>Distribución de ingresos</CardDescription>
           </CardHeader>
           <CardContent>
+            {loading && <LoadingSpinner title="Cargando Estadísticas..."/>}
             {statistics && (
               <DonationsPieChart donationTypes={statistics?.financial.donationTypes}/>
             )}
@@ -332,7 +334,10 @@ export default function DashboardPage() {
             <CardDescription>Últimos 6 meses</CardDescription>
           </CardHeader>
           <CardContent>
-            <MembersGrowthChart/>
+            {loading && <LoadingSpinner title="Cargando Estadísticas..."/>}
+            {statistics && (
+              <MembersGrowthChart memberGrowthChartData={statistics?.members.memberGrowthChartData}/>
+            )}
           </CardContent>
         </Card>
 
@@ -346,6 +351,7 @@ export default function DashboardPage() {
             <CardDescription>Actividades programadas</CardDescription>
           </CardHeader>
           <CardContent>
+            {loading && <LoadingSpinner title="Cargando Estadísticas..."/>}
             {statistics?.events.eventsByMonthChart && (
               <EventsChart eventsByMonthChart={statistics.events.eventsByMonthChart}/>
             )}

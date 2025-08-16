@@ -3,7 +3,6 @@ import {users} from "@/drizzle/schema"
 import {eq} from "drizzle-orm"
 import bcrypt from "bcrypt"
 import * as jwt from "jsonwebtoken"
-import {UserService} from "@/services/userService";
 
 export interface LoginCredentials {
   email: string
@@ -280,20 +279,23 @@ export class AuthService {
     currentPassword: string
     newPassword: string
   }) {
-    const user = await UserService.findBy("id", userId, 1)
+    const user = await db.query.users.findFirst({
+      where: eq(users.id, userId),
+    })
     if (!user) {
       return false
     }
 
-    const isValidPassword = await bcrypt.compare(currentPassword, user[0].password)
+    const isValidPassword = await bcrypt.compare(currentPassword, user.password)
     if (!isValidPassword) {
       return false
     }
     const hashedPassword = await bcrypt.hash(newPassword, 12)
 
-    await UserService.update(userId, {
-      password: hashedPassword
-    })
+    await db.update(users).set({
+      password: hashedPassword,
+      updatedAt: new Date()
+    }).where(eq(users.id, userId))
 
     return true
   }

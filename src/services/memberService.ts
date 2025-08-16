@@ -66,6 +66,8 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
     const totalMembers = await this.repository.count();
     const totalMembersCurrentMonth = await this.repository.getTotalMembersCurrentMonth();
     const totalMembersPreviousMonth = await this.repository.getTotalMembersPreviousMonth();
+    const memberGrowthChartData = await this.repository.getMemberGrowthChartData();
+
     let growthPercentage = 0;
 
     if (totalMembersPreviousMonth === 0) {
@@ -80,6 +82,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
       totalMembersPreviousMonth,
       growthPercentage: Math.round(growthPercentage * 10) / 10,
       totalMembers: totalMembers,
+      memberGrowthChartData,
     }
   }
 

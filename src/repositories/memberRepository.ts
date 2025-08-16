@@ -97,7 +97,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
     const total = await getTotalCount(db, this.table, criteria.where);
 
     if (membersResult.length === 0) {
-      return { data: [], total, page, perPage };
+      return {data: [], total, page, perPage};
     }
 
     // Obtener todos los teams de una sola vez
@@ -133,7 +133,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
   async getTeamsByMemberIds(memberIds: number[]) {
     if (memberIds.length === 0) return [];
 
-    return  db.select({
+    return db.select({
       memberId: memberTeams.memberId,
       team: {
         id: teams.id,
@@ -201,6 +201,137 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
       );
 
     return Number(result[0].count);
+  }
+
+  /**
+   * Obtiene datos específicos para gráfico de área de crecimiento de miembros
+   * @param year - Año a consultar (default: año actual)
+   * @param months - Número de meses hacia atrás a mostrar (default: 6)
+   */
+  async getMemberGrowthChartData(year?: number, months: number = 6): Promise<{
+    labels: string[];
+    datasets: Array<{
+      label: string;
+      data: number[];
+      backgroundColor: string;
+      borderColor: string;
+      borderWidth: number;
+      fill: boolean;
+      tension: number;
+    }>;
+    chartData: Array<{
+      month: string;
+      members: number;
+    }>;
+    summary: {
+      currentTotal: number;
+      startingTotal: number;
+      totalGrowth: number;
+      growthPercentage: number;
+      averageMonthlyGrowth: number;
+      period: string;
+    };
+  }> {
+    const growthData = await this.getMemberGrowthByMonth(year, months);
+
+    // Calcular estadísticas de resumen
+    const currentTotal = growthData[growthData.length - 1]?.members || 0;
+    const startingTotal = growthData[0]?.members || 0;
+    const totalGrowth = currentTotal - startingTotal;
+    const growthPercentage = startingTotal > 0 ? (totalGrowth / startingTotal) * 100 : 0;
+    const averageMonthlyGrowth = totalGrowth / months;
+
+    // Crear período descriptivo
+    const firstMonth = growthData[0]?.month || '';
+    const lastMonth = growthData[growthData.length - 1]?.month || '';
+    const period = `${firstMonth} - ${lastMonth}`;
+
+    return {
+      labels: growthData.map(item => item.month),
+      datasets: [{
+        label: 'Miembros',
+        data: growthData.map(item => item.members),
+        backgroundColor: 'rgba(147, 51, 234, 0.3)', // Morado con transparencia como en la imagen
+        borderColor: '#9333ea', // Morado sólido
+        borderWidth: 2,
+        fill: true,
+        tension: 0.4 // Curva suave
+      }],
+      chartData: growthData.map(item => ({
+        month: item.month,
+        members: item.members
+      })),
+      summary: {
+        currentTotal,
+        startingTotal,
+        totalGrowth,
+        growthPercentage: Math.round(growthPercentage * 10) / 10,
+        averageMonthlyGrowth: Math.round(averageMonthlyGrowth * 10) / 10,
+        period
+      }
+    };
+  }
+
+
+  /**
+   * Obtiene el crecimiento acumulativo de miembros por mes
+   * @param year - Año a consultar (default: año actual)
+   * @param months - Número de meses hacia atrás a mostrar (default: 6)
+   */
+  async getMemberGrowthByMonth(year?: number, months: number = 6): Promise<Array<{
+    month: string;
+    members: number;
+    newMembers: number;
+    date: string;
+  }>> {
+    const targetYear = year || new Date().getFullYear();
+    const currentDate = new Date();
+
+    // Calcular la fecha de inicio (X meses atrás)
+    const startDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - (months - 1), 1);
+
+    const monthNames = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+
+    const result = [];
+
+    for (let i = 0; i < months; i++) {
+      const monthDate = new Date(startDate.getFullYear(), startDate.getMonth() + i, 1);
+      const year = monthDate.getFullYear();
+      const month = monthDate.getMonth() + 1; // 1-12
+
+      // Último día del mes
+      const endOfMonth = new Date(year, month, 0);
+      const endOfMonthStr = endOfMonth.toISOString().split('T')[0];
+
+      // Total acumulativo de miembros hasta el final de este mes
+      const totalMembersResult = await db.select({
+        count: sql`COUNT(*)`.as('count')
+      })
+        .from(this.table)
+        .where(sql`${members.status} = 'activo' AND DATE(${members.membershipDate}) <= ${endOfMonthStr}`);
+
+      // Nuevos miembros en este mes específico
+      const firstDayOfMonth = new Date(year, month - 1, 1).toISOString().split('T')[0];
+      const lastDayOfMonth = endOfMonthStr;
+
+      const newMembersResult = await db.select({
+        count: sql`COUNT(*)`.as('count')
+      })
+        .from(this.table)
+        .where(sql`${members.status} = 'activo' AND DATE(${members.membershipDate}) BETWEEN ${firstDayOfMonth} AND ${lastDayOfMonth}`);
+
+      result.push({
+        month: monthNames[month - 1],
+        members: Number(totalMembersResult[0].count),
+        newMembers: Number(newMembersResult[0].count),
+        date: `${year}-${month.toString().padStart(2, '0')}`
+      });
+    }
+
+    return result;
   }
 
 
