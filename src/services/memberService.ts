@@ -1,4 +1,4 @@
-import {NewMember, members} from "@/drizzle/schema";
+import {NewMember, members, churches} from "@/drizzle/schema";
 import {MemberRepository} from "@/repositories/memberRepository";
 import {BaseService} from "@/lib/baseService";
 import {db} from "@/drizzle/db";
@@ -72,7 +72,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
 
     if (totalMembersPreviousMonth === 0) {
       growthPercentage = totalMembersCurrentMonth > 0 ? 100 : 0;
-    }else  {
+    } else {
       growthPercentage = ((totalMembersCurrentMonth - totalMembersPreviousMonth) / totalMembersPreviousMonth) * 100;
     }
 
@@ -100,6 +100,17 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
     return {data}
   }
 
+  public async getMembersForChurch(churchId: number) {
+    return db.select({
+      id: members.id,
+      firstName: members.firstName,
+      lastName: members.lastName,
+      email: members.email,
+      color: members.color,
+    }).from(members).where(
+      eq(members.churchId, churchId)
+    );
+  }
 }
 
 export const MemberService = new MemberServiceClass();

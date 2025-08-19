@@ -3,6 +3,12 @@ import {EventRepository} from "@/repositories/eventRepository";
 import {BaseService} from "@/lib/baseService";
 import {endOfMonth, endOfWeek, startOfMonth, startOfWeek} from "date-fns";
 import {SortOptions} from "@/lib/searchCriteriaBuilder";
+import {render} from "@react-email/render";
+import EmailEvent from "@/emails/new-event"
+import {createElement} from "react";
+import {configManager} from "@/services/configManager";
+import {ChurchService} from "@/services/churchService";
+import {MemberService} from "@/services/memberService";
 
 class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, any> {
   constructor() {
@@ -53,6 +59,12 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
     return data;
   }
 
+  protected async afterCreate(data: any) {
+
+    this.sendEmail(data)
+    return data;
+  }
+
   /**
    * Pre-process data before updating
    */
@@ -77,7 +89,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
 
     const totalEventsCurrentMonth = await this.repository.getTotalEventsCurrentMonth();
     const totalEventsPreviousMonth = await this.repository.getTotalEventsPreviousMonth();
-    const eventsByMonthChart =  await this.repository.getEventsByMonthChart();
+    const eventsByMonthChart = await this.repository.getEventsByMonthChart();
 
 
     const averageAttendancePerEvent = completedEvents.total > 0
@@ -92,7 +104,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
 
     if (totalEventsPreviousMonth === 0) {
       growthPercentage = totalEventsCurrentMonth > 0 ? 100 : 0;
-    }else  {
+    } else {
       growthPercentage = ((totalEventsCurrentMonth - totalEventsPreviousMonth) / totalEventsPreviousMonth) * 100;
     }
 
@@ -121,6 +133,75 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
       filters,
       sortOptions
     );
+  }
+
+  private async sendEmail(data: any) {
+    try {
+      if (!data.churchId) {
+        throw new Error('No se proporcionó el id de la iglesia');
+      }
+
+      const churchMap = await this.getChurchById(data.churchId)
+      if (!churchMap.length) {
+        throw new Error('No se encontró la iglesia con el id proporcionado');
+      }
+
+      const church = churchMap[0]
+
+      const members = await this.getMembersByChurchId(data.churchId)
+      if (!members.length) {
+        throw new Error('No se encontraron miembros en la iglesia con el id proporcionado');
+      }
+
+      const formattedDate = new Date(data.date).toLocaleDateString('es-ES', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+
+      const logo = await configManager.getString('church_logo')
+
+      // Crear el elemento React con todas las props
+      const emailElement = createElement(EmailEvent, {
+        logo: logo,
+        eventTitle: data.title,
+        eventDate: formattedDate,
+        eventTime: data.time || '7:00 PM',
+        eventLocation: data.location || 'Iglesia Central',
+        eventDescription: data.description || 'Te invitamos a participar de este especial evento en nuestra iglesia.',
+        type: 'programming',
+        churchName: church.name,
+        contactEmail: church.email,
+        contactPhone: church.phone,
+        customMessage: `¡Nuevo evento programado: "${data.title}"! Esperamos verte allí.`
+      });
+
+      const emailHtml = await render(emailElement)
+      const {emailQueue} = await import("@/services/email/emailQueue");
+
+      await Promise.all(
+        members.map(async (member: any) => {
+          return await emailQueue.addToQueue('raw', {
+            options: {
+              to: member.email,
+              subject: 'Nuevo evento evento',
+              html: emailHtml,
+            }
+          })
+        })
+      )
+    } catch (e) {
+      console.log(e)
+    }
+  }
+
+  private async getChurchById(id: number) {
+    return await ChurchService.findBy('id', id);
+  }
+
+  private async getMembersByChurchId(id: number) {
+    return await MemberService.getMembersForChurch(id);
   }
 }
 

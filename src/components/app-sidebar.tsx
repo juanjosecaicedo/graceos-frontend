@@ -193,11 +193,14 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                   className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                 >
                   <Avatar className="h-8 w-8 rounded-lg">
-                    <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.firstName}/>
-                    <AvatarFallback className="rounded-lg">
-                      {user.firstName[0]}
-                      {user.lastName[0]}
-                    </AvatarFallback>
+                    {user.avatar ? (
+                      <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.firstName}/>
+                    ) : (
+                      <AvatarFallback className="rounded-lg" style={{backgroundColor: user.color}}>
+                        {user.firstName[0]}
+                        {user.lastName[0]}
+                      </AvatarFallback>
+                    )}
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
                     <span className="truncate font-semibold">
@@ -228,7 +231,6 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                           {user.lastName[0]}
                         </AvatarFallback>
                       )}
-
                     </Avatar>
                     <div className="grid flex-1 text-left text-sm leading-tight">
                       <span className="truncate font-semibold">

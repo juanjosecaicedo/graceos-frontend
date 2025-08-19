@@ -360,7 +360,7 @@ function EventsContent() {
                           <SelectItem value="conferencia">Conferencia</SelectItem>
                           <SelectItem value="retiro">Retiro</SelectItem>
                           <SelectItem value="reunión">Reunión</SelectItem>
-                          <SelectItem value="evento especial">Evento Especial</SelectItem>
+                          <SelectItem value="evento_especial">Evento Especial</SelectItem>
                         </SelectContent>
                       </Select>
                       {form.formState.errors.category && (

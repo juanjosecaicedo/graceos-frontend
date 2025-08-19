@@ -20,7 +20,8 @@ class ServiceServiceClass extends BaseService<typeof ServiceRepository, NewServi
   protected getFilterConfig() {
     return {
       search: { field: services.name, type: 'search' as const },
-      day: { field: services.day, type: 'exact' as const }
+      day: { field: services.day, type: 'exact' as const },
+      churchId: {field: services.churchId, type: 'exact' as const},
     };
   }
 

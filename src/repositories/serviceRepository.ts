@@ -28,6 +28,7 @@ class ServiceRepositoryClass extends BaseRepository<typeof services, NewService,
     const filterConfig = {
       search: {field: services.name, type: 'search' as const},
       day: {field: services.day, type: 'exact' as const},
+      churchId: {field: services.churchId, type: 'exact' as const},
     };
 
     const sortConfig = {
@@ -61,11 +62,9 @@ class ServiceRepositoryClass extends BaseRepository<typeof services, NewService,
       },
       createdAt: this.table.createdAt,
       updatedAt: this.table.updatedAt,
-
     })
       .from(this.table)
       .leftJoin(churches, eq(this.table.churchId, churches.id))
-
 
     if (criteria.where) {
       query = query.where(criteria.where) as any;

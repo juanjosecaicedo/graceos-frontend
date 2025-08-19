@@ -31,6 +31,7 @@ import {useEffect, useState} from "react";
 import {Data} from "@/types/statistics"
 import {formatPrice} from "@/lib/utils";
 import LoadingSpinner from "@/components/loading-spinner";
+import type * as React from "react";
 
 export default function DashboardPage() {
   const {user, permissions} = useAuth()
@@ -221,11 +222,14 @@ export default function DashboardPage() {
         <CardHeader className="pb-3">
           <div className="flex items-center space-x-4">
             <Avatar className="h-12 w-12">
-              <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.firstName}/>
-              <AvatarFallback className="text-lg">
-                {user.firstName[0]}
-                {user.lastName[0]}
-              </AvatarFallback>
+              {user.avatar ? (
+                <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.firstName}/>
+              ) : (
+                <AvatarFallback className="text-lg" style={{backgroundColor: user.color}}>
+                  {user.firstName[0]}
+                  {user.lastName[0]}
+                </AvatarFallback>
+              )}
             </Avatar>
             <div className="flex-1">
               <div className="flex items-center space-x-2">
