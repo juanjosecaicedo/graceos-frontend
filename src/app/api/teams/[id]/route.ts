@@ -2,6 +2,7 @@ import {NextRequest, NextResponse} from "next/server";
 import {HTTP_STATUS, getStatusMessage} from "@/lib/http-status"
 import {TeamService} from "@/services/teamService"
 import {updateTeamSchema} from "@/lib/validations"
+import {requireApiAccess} from "@/lib/permissionManager";
 
 /**
  * @swagger
@@ -25,6 +26,9 @@ import {updateTeamSchema} from "@/lib/validations"
  *         description: Internal server error
  */
 export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "TEAMS");
+  if (!auth.ok) return auth.response;
+
   try {
     const id = parseInt(params.id)
     
@@ -111,6 +115,9 @@ export async function GET(request: NextRequest, {params}: { params: { id: string
  *         description: Internal server error
  */
 export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "TEAMS");
+  if (!auth.ok) return auth.response;
+
   try {
     const id = parseInt(params.id)
     
@@ -149,7 +156,7 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
     }
 
     const teamData = validationResult.data
-    const updatedTeam = await TeamService.update(id, teamData)
+    const updatedTeam = await TeamService.update(id, teamData, {request, userId: (auth as any).userId})
 
     return NextResponse.json({
       message: "Equipo actualizado exitosamente",
@@ -192,6 +199,9 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
  *         description: Internal server error
  */
 export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "TEAMS");
+  if (!auth.ok) return auth.response;
+
   try {
     const id = parseInt(params.id)
     
@@ -215,7 +225,7 @@ export async function DELETE(request: NextRequest, {params}: { params: { id: str
       })
     }
 
-    await TeamService.destroy(id)
+    await TeamService.destroy(id, {request, userId: (auth as any).userId})
 
     return NextResponse.json({
       message: "Equipo eliminado exitosamente"

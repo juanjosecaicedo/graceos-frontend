@@ -1,9 +1,13 @@
 import {paymentMethodSchema} from "@/lib/validations";
 import {PaymentMethodService as service} from "@/services/paymentMethodService";
 import {HTTP_STATUS} from "@/lib/http-status";
-import {NextResponse} from "next/server";
+import {NextRequest, NextResponse} from "next/server";
+import {requireApiAccess} from "@/lib/permissionManager";
 
-export async function PUT(request: Request, {params}: { params: { id: string } }) {
+export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "PASTORAL_AGENDA");
+  if (!auth.ok) return auth.response;
+
   try {
     const id = parseInt(params.id);
     if (isNaN(id)) {
@@ -26,7 +30,7 @@ export async function PUT(request: Request, {params}: { params: { id: string } }
       })
     }
 
-    const data = await service.update(id, result.data);
+    const data = await service.update(id, result.data, {request, userId: (auth as any).userId});
     return new Response(JSON.stringify({data}), {
       status: HTTP_STATUS.OK,
     });
@@ -40,7 +44,10 @@ export async function PUT(request: Request, {params}: { params: { id: string } }
   }
 }
 
-export async function DELETE(request: Request, {params}: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "PASTORAL_AGENDA");
+  if (!auth.ok) return auth.response;
+
   try {
     const id = parseInt(params.id);
     if (isNaN(id)) {
@@ -51,7 +58,7 @@ export async function DELETE(request: Request, {params}: { params: { id: string 
       });
     }
 
-    await service.destroy(id);
+    await service.destroy(id, {request, userId: (auth as any).userId});
     return NextResponse.json({
       message: "Metodo de pago eliminado correctamente",
     }, {

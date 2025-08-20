@@ -3,8 +3,12 @@ import {ChurchService as service} from "@/services/churchService"
 import {churchQuerySchema, churchSchema} from "@/lib/validations";
 import {HTTP_STATUS} from "@/lib/http-status";
 import {parseDate} from "@/lib/utils";
+import {requireApiAccess} from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest) {
+  const auth = await requireApiAccess(request, "CHURCHES");
+  if (!auth.ok) return auth.response;
+
   try {
     const {searchParams} = new URL(request.url)
 
@@ -40,6 +44,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireApiAccess(request, "CHURCHES");
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     if (body.foundationDate) body.foundationDate = parseDate(body.foundationDate)
@@ -54,7 +61,7 @@ export async function POST(request: NextRequest) {
       })
     }
 
-    const event = await service.store(result.data)
+    const event = await service.store(result.data, {request, userId: (auth as any).userId})
     return NextResponse.json({
       data: event
     }, {

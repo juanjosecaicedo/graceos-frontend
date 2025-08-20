@@ -71,6 +71,8 @@ export async function POST(request: NextRequest) {
         status: user.status,
         roleId: user.roleId,
         requestNewPassword: user.requestNewPassword,
+        color: user.color,
+        isGlobal: user.isGlobal,
         role: {
           id: user.role.id,
           name: user.role.name,
@@ -94,7 +96,6 @@ export async function POST(request: NextRequest) {
 
     // Also add header for debugging
     response.headers.set("X-Auth-Token", token)
-
 
     if (user.requestNewPassword) {
       console.log("⚠️ User needs to change password")

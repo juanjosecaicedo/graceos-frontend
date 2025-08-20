@@ -57,21 +57,21 @@ export class ChurchConfigUtils {
   /**
    * Obtener información de contacto de la iglesia
    */
-  static async getChurchContact(): Promise<ChurchContact> {
+  static async getAppContact(): Promise<ChurchContact> {
     const contact = await configManager.getMultiple([
-      'church_name',
-      'church_address',
-      'church_phone',
-      'church_email',
-      'church_website'
+      'app_name',
+      'app_address',
+      'app_phone',
+      'app_email',
+      'app_website'
     ]);
 
     return {
-      name: contact['church_name'] || 'Mi Iglesia',
-      address: contact['church_address'] || '',
-      phone: contact['church_phone'] || '',
-      email: contact['church_email'] || '',
-      website: contact['church_website'] || ''
+      name: contact['app_name'] || 'Mi Iglesia',
+      address: contact['app_address'] || '',
+      phone: contact['app_phone'] || '',
+      email: contact['app_email'] || '',
+      website: contact['app_website'] || ''
     };
   }
 
@@ -268,7 +268,7 @@ export class ChurchConfigUtils {
    */
   static async getDashboardConfig() {
     const [church, services, membership, finance, notifications] = await Promise.all([
-      ChurchConfigUtils.getChurchContact(),
+      ChurchConfigUtils.getAppContact(),
       ChurchConfigUtils.getServiceSchedule(),
       ChurchConfigUtils.getMembershipSettings(),
       ChurchConfigUtils.getFinanceSettings(),

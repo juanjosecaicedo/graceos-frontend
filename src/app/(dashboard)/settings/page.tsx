@@ -17,12 +17,11 @@ import {
   Shield,
   Database,
   Download,
-  Upload,
   Clock,
   Users,
   DollarSign,
   AlertCircle,
-  Mailbox, MailsIcon
+  MailsIcon
 } from "lucide-react"
 import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form"
 import {useToast} from "@/hooks/use-toast"
@@ -36,13 +35,13 @@ import {Base64File, FileDropzone} from "@/components/forms/FileDropzone";
 
 // Esquemas de validación
 const churchSettingsSchema = z.object({
-  'church_name': z.string().min(1, "El nombre de la iglesia es requerido"),
-  'church_address': z.string().optional(),
-  'church_phone': z.string().optional(),
-  'church_logo': z.string().optional(),
-  'church_banner': z.string().optional(),
-  'church_email': z.string().email("Email inválido").optional().or(z.literal("")),
-  'church_website': z.string().url("URL inválida").optional().or(z.literal("")),
+  'app_name': z.string().min(1, "El nombre de la iglesia es requerido"),
+  'app_address': z.string().optional(),
+  'app_phone': z.string().optional(),
+  'app_logo': z.string().optional(),
+  'app_banner': z.string().optional(),
+  'app_email': z.string().email("Email inválido").optional().or(z.literal("")),
+  'app_website': z.string().url("URL inválida").optional().or(z.literal("")),
   'system_timezone': z.string(),
   'system_language': z.string(),
 })
@@ -79,15 +78,15 @@ export default function SettingsPage() {
   const churchForm = useForm<ChurchSettingsFormData>({
     resolver: zodResolver(churchSettingsSchema),
     defaultValues: {
-      'church_name': '',
-      'church_address': '',
-      'church_phone': '',
-      'church_email': '',
-      'church_website': '',
+      'app_name': '',
+      'app_address': '',
+      'app_phone': '',
+      'app_email': '',
+      'app_website': '',
+      'app_logo': '',
+      'app_banner': '',
       'system_timezone': 'America/Bogota',
       'system_language': 'es',
-      'church_logo': '',
-      'church_banner': '',
     },
   })
 
@@ -147,13 +146,13 @@ export default function SettingsPage() {
 
       // Cargar configuraciones de la iglesia y sistema
       const churchKeys = [
-        'church_name',
-        'church_address',
-        'church_phone',
-        'church_email',
-        'church_logo',
-        'church_banner',
-        'church_website',
+        'app_name',
+        'app_address',
+        'app_phone',
+        'app_email',
+        'app_logo',
+        'app_banner',
+        'app_website',
         'system_timezone',
         'system_language'
       ]
@@ -421,7 +420,6 @@ export default function SettingsPage() {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-9">
           <TabsTrigger value="church">Iglesia</TabsTrigger>
-          <TabsTrigger value="services">Servicios</TabsTrigger>
           <TabsTrigger value="membership">Membresía</TabsTrigger>
           <TabsTrigger value="finance">Finanzas</TabsTrigger>
           <TabsTrigger value="notifications">Notificaciones</TabsTrigger>
@@ -445,7 +443,7 @@ export default function SettingsPage() {
                   <div className="grid gap-4 md:grid-cols-2">
                     <FormField
                       control={churchForm.control}
-                      name="church_name"
+                      name="app_name"
                       render={({field}) => (
                         <FormItem>
                           <FormLabel>Nombre de la Iglesia</FormLabel>
@@ -458,7 +456,7 @@ export default function SettingsPage() {
                     />
                     <FormField
                       control={churchForm.control}
-                      name="church_email"
+                      name="app_email"
                       render={({field}) => (
                         <FormItem>
                           <FormLabel>Email de Contacto</FormLabel>
@@ -473,7 +471,7 @@ export default function SettingsPage() {
 
                   <FormField
                     control={churchForm.control}
-                    name="church_address"
+                    name="app_address"
                     render={({field}) => (
                       <FormItem>
                         <FormLabel>Dirección</FormLabel>
@@ -488,7 +486,7 @@ export default function SettingsPage() {
                   <div className="grid gap-4 md:grid-cols-2">
                     <FormField
                       control={churchForm.control}
-                      name="church_phone"
+                      name="app_phone"
                       render={({field}) => (
                         <FormItem>
                           <FormLabel>Teléfono</FormLabel>
@@ -501,7 +499,7 @@ export default function SettingsPage() {
                     />
                     <FormField
                       control={churchForm.control}
-                      name="church_website"
+                      name="app_website"
                       render={({field}) => (
                         <FormItem>
                           <FormLabel>Sitio Web</FormLabel>
@@ -567,9 +565,9 @@ export default function SettingsPage() {
                         label="Selecione un logo"
                         accept="image/png,image/jpeg"
                         maxSizeMB={100}
-                        value={churchForm.getValues('church_logo')}
+                        value={churchForm.getValues('app_logo')}
                         onFileSelect={(file: Base64File | null) => {
-                          churchForm.setValue('church_logo', file ? file.base64 : '')
+                          churchForm.setValue('app_logo', file ? file.base64 : '')
                         }}
                       />
                     </div>
@@ -578,9 +576,9 @@ export default function SettingsPage() {
                         label="Selecione un banner"
                         accept="image/png,image/jpeg"
                         maxSizeMB={100}
-                        value={churchForm.getValues('church_banner')}
+                        value={churchForm.getValues('app_banner')}
                         onFileSelect={(file: Base64File | null) => {
-                          churchForm.setValue('church_banner', file ? file.base64 : '')
+                          churchForm.setValue('app_banner', file ? file.base64 : '')
                         }}
                       />
                     </div>
@@ -588,69 +586,6 @@ export default function SettingsPage() {
 
                   <Button type="submit" disabled={churchForm.formState.isSubmitting}>
                     {churchForm.formState.isSubmitting ? "Guardando..." : "Guardar Configuración"}
-                  </Button>
-                </form>
-              </Form>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="services" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Clock className="h-5 w-5"/>
-                <span>Horarios de Servicios</span>
-              </CardTitle>
-              <CardDescription>Configura los horarios de los servicios de la iglesia</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Form {...servicesForm}>
-                <form onSubmit={servicesForm.handleSubmit(onSubmitServicesSettings)} className="space-y-4">
-                  <div className="grid gap-4 md:grid-cols-3">
-                    <FormField
-                      control={servicesForm.control}
-                      name="services_sunday_time"
-                      render={({field}) => (
-                        <FormItem>
-                          <FormLabel>Servicio Dominical</FormLabel>
-                          <FormControl>
-                            <Input type="time" {...field} />
-                          </FormControl>
-                          <FormMessage/>
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={servicesForm.control}
-                      name="services_midweek_time"
-                      render={({field}) => (
-                        <FormItem>
-                          <FormLabel>Servicio de Mitad de Semana</FormLabel>
-                          <FormControl>
-                            <Input type="time" {...field} />
-                          </FormControl>
-                          <FormMessage/>
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={servicesForm.control}
-                      name="services_prayer_time"
-                      render={({field}) => (
-                        <FormItem>
-                          <FormLabel>Oración Matutina</FormLabel>
-                          <FormControl>
-                            <Input type="time" {...field} />
-                          </FormControl>
-                          <FormMessage/>
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  <Button type="submit" disabled={servicesForm.formState.isSubmitting}>
-                    {servicesForm.formState.isSubmitting ? "Guardando..." : "Guardar Horarios"}
                   </Button>
                 </form>
               </Form>

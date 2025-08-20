@@ -2,8 +2,12 @@ import {NextRequest, NextResponse} from "next/server";
 import {QRService as service} from "@/services/qRService"
 import {qrQuerySchema, qrCodeSchema} from "@/lib/validations";
 import {HTTP_STATUS} from "@/lib/http-status";
+import {requireApiAccess} from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest) {
+  const auth = await requireApiAccess(request, "QR_CODES");
+  if (!auth.ok) return auth.response;
+
   try {
     const {searchParams} = new URL(request.url)
 
@@ -35,6 +39,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireApiAccess(request, "QR_CODES");
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
 
@@ -47,7 +54,7 @@ export async function POST(request: NextRequest) {
       })
     }
 
-    const event = await service.store(result.data)
+    const event = await service.store(result.data, {request, userId: (auth as any).userId})
     return NextResponse.json({
       data: event
     }, {

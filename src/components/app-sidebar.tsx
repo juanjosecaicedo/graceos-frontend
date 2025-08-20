@@ -22,7 +22,7 @@ import {
   Building,
   UserCog,
   QrCode,
-  CalendarCog, Notebook,
+  CalendarCog, Notebook, LogsIcon,
 } from "lucide-react"
 
 import {
@@ -108,12 +108,13 @@ const navigationItems = [
     title: "Administración",
     items: [
       {title: "Roles y Permisos", url: "/roles", icon: Shield, permissions: ["view_roles"]},
+      {title: "Audit Logs", url: "/audit-logs", icon: LogsIcon, permissions: ["view_audit_logs"]},
       {title: "Configuración", url: "/settings", icon: Settings, permissions: ["view_settings"]},
     ],
   },
 ]
 //Escuelas y formación
-//Escuelas de formación, participación en equipos, Mediar segun la assistecia a los eventos
+//Escuelas de formación, participación en equipos, Mediar segun la asistecia a los eventos
 // o si es privado o, Asignar biblioteca asignación a iglesis, o compartir a una ciertas cantidad de iglesisa
 
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
@@ -122,8 +123,8 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
 
   const {get} = useSettings()
 
-  const name = get<string>('church_name')
-  const logo = get<string>('church_logo')
+  const name = get<string>('app_name')
+  const logo = get<string>('app_logo')
 
   return (
     <Sidebar variant="inset" {...props}>

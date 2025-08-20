@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { RolePermissionService } from "@/services/rolePermissionService"
-import { PERMISSIONS, getAllPermissions } from "@/lib/permissionManager"
+import {PERMISSIONS, getAllPermissions, requireApiAccess} from "@/lib/permissionManager"
 
 /**
  * @swagger
@@ -28,6 +28,9 @@ import { PERMISSIONS, getAllPermissions } from "@/lib/permissionManager"
  *                       type: string
  */
 export async function GET(request: NextRequest) {
+  const auth = await requireApiAccess(request, "ROLE_PERMISSIONS");
+  if (!auth.ok) return auth.response;
+
   try {
     const allPermissions = getAllPermissions()
     
@@ -83,6 +86,9 @@ export async function GET(request: NextRequest) {
  *         description: Internal server error
  */
 export async function POST(request: NextRequest) {
+  const auth = await requireApiAccess(request, "ROLE_PERMISSIONS");
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json()
     const { roleId, permission, allowed } = body

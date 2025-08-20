@@ -3,8 +3,12 @@ import {userSchema, usersQuerySchema} from "@/lib/validations"
 import {UserService as service} from "@/services/userService"
 import {HTTP_STATUS} from "@/lib/http-status"
 import bcrypt from "bcrypt";
+import {requireApiAccess} from "@/lib/permissionManager";
 
 export async function POST(request: NextRequest) {
+  const auth = await requireApiAccess(request, "USERS");
+  if (!auth.ok) return auth.response;
+
   const body = await request.json();
 
   try {
@@ -23,7 +27,8 @@ export async function POST(request: NextRequest) {
       password: await bcrypt.hash(result.data.password, 12)
     }
 
-    const user = await service.store(formatedData)
+    const user = await service.store(formatedData, {request, userId: (auth as any).userId})
+
     return NextResponse.json({
       data: user,
     }, {
@@ -39,6 +44,9 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
+  const auth = await requireApiAccess(request, "USERS");
+  if (!auth.ok) return auth.response;
+
   const {searchParams} = new URL(request.url)
 
   const query = Object.fromEntries(searchParams.entries())

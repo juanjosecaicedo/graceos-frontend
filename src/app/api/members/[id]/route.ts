@@ -3,6 +3,7 @@ import {HTTP_STATUS, getStatusMessage} from "@/lib/http-status"
 import {MemberService} from "@/services/memberService"
 import {updateMemberSchema} from "@/lib/validations"
 import {parse} from "date-fns";
+import {requireApiAccess} from "@/lib/permissionManager";
 
 /**
  * @swagger
@@ -26,6 +27,9 @@ import {parse} from "date-fns";
  *         description: Internal server error
  */
 export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "MEMBERS");
+  if (!auth.ok) return auth.response;
+
   try {
     const id = parseInt(params.id)
 
@@ -106,6 +110,9 @@ export async function GET(request: NextRequest, {params}: { params: { id: string
  *         description: Internal server error
  */
 export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "MEMBERS");
+  if (!auth.ok) return auth.response;
+
   try {
     const id = parseInt(params.id)
 
@@ -147,13 +154,13 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
     const memberData = validationResult.data
 
     // Convert date strings to Date objects if they exist
-    const processedData: any = { ...memberData }
+    const processedData: any = {...memberData}
     if (memberData.birthDate) processedData.birthDate = parse(memberData.birthDate, "yyyy-MM-dd", new Date())
     if (memberData.membershipDate) processedData.membershipDate = parse(memberData.membershipDate, "yyyy-MM-dd", new Date())
     if (memberData.baptismDate) processedData.baptismDate = parse(memberData.baptismDate, "yyyy-MM-dd", new Date())
     if (memberData.hireDate) processedData.hireDate = parse(memberData.hireDate, "yyyy-MM-dd", new Date())
 
-    const updatedMember = await MemberService.update(id, processedData)
+    const updatedMember = await MemberService.update(id, processedData, {request, userId: (auth as any).userId})
 
     return NextResponse.json({
       message: "Miembro actualizado exitosamente",
@@ -196,6 +203,9 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
  *         description: Internal server error
  */
 export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "MEMBERS");
+  if (!auth.ok) return auth.response;
+
   try {
     const id = parseInt(params.id)
 
@@ -219,7 +229,7 @@ export async function DELETE(request: NextRequest, {params}: { params: { id: str
       })
     }
 
-    await MemberService.destroy(id)
+    await MemberService.destroy(id, {request, userId: (auth as any).userId})
 
     return NextResponse.json({
       message: "Miembro eliminado exitosamente"

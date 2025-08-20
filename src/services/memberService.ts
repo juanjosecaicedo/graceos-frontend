@@ -1,8 +1,9 @@
 import {NewMember, members, churches} from "@/drizzle/schema";
 import {MemberRepository} from "@/repositories/memberRepository";
-import {BaseService} from "@/lib/baseService";
+import {BaseService, ServiceContext} from "@/lib/baseService";
 import {db} from "@/drizzle/db";
 import {eq} from "drizzle-orm";
+import {AuditLogService} from "@/services/auditLogService";
 
 class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember, any> {
   constructor() {
@@ -110,6 +111,63 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
     }).from(members).where(
       eq(members.churchId, churchId)
     );
+  }
+
+
+  protected async afterCreate(data: any, ctx?: ServiceContext): Promise<NewMember & { id: number }> {
+    // Audit log via event
+    if (ctx?.request && ctx?.userId) {
+      try {
+        await AuditLogService.record(ctx.request, {
+          action: "CREATE",
+          entity: "members",
+          entityId: String(data.id),
+          description: `Miembro creado: ${data.firstName ?? data.id}`,
+          metadata: {payload: data},
+          success: true,
+          userId: ctx.userId,
+        } as any)
+      } catch (e) {
+        console.error("Audit log (afterCreate) failed:", e)
+      }
+    }
+    return data;
+  }
+
+  protected async afterUpdate(data: any, ctx?: ServiceContext): Promise<NewMember & { id: number }> {
+    // Audit log via event
+    if (ctx?.request && ctx?.userId) {
+      try {
+        await AuditLogService.record(ctx.request, {
+          action: "UPDATE",
+          entity: "members",
+          entityId: String(data.id),
+          description: `Miembro actualizado: ${data.firstName ?? data.id}`,
+          metadata: {payload: data},
+        })
+      } catch (e) {
+        console.error("Audit log (afterUpdate) failed:", e)
+      }
+    }
+    return data;
+  }
+
+  protected async afterDelete(id: number, data: any, ctx?: ServiceContext): Promise<any> {
+    // Audit log via event
+    if (ctx?.request && ctx?.userId) {
+      try {
+        await AuditLogService.record(ctx.request, {
+          action: "DELETE",
+          entity: "members",
+          entityId: String(data.id),
+          description: `Miembro eliminado: ${id}`,
+          metadata: {payload: data},
+        })
+      } catch (e) {
+        console.error("Audit log (afterDelete) failed:", e)
+      }
+    }
+    return data;
   }
 }
 

@@ -40,7 +40,7 @@ export class EmailTemplateUtils {
    * Crear header personalizado
    */
   static async createHeader(title: string, subtitle?: string): Promise<string> {
-    const churchContact = await ChurchConfigUtils.getChurchContact();
+    const churchContact = await ChurchConfigUtils.getAppContact();
 
     return `
       <div class="header">
@@ -55,7 +55,7 @@ export class EmailTemplateUtils {
    * Crear footer personalizado
    */
   static async createFooter(): Promise<string> {
-    const churchContact = await ChurchConfigUtils.getChurchContact();
+    const churchContact = await ChurchConfigUtils.getAppContact();
 
     return `
       <div class="footer">

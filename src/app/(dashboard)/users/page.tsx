@@ -595,9 +595,7 @@ function UsersPageContent() {
           total: totalUsers,
           onPageChange: setCurrentPage,
           onPageSizeChange: (pageSize) => {
-            // Handle page size change if needed
-            //setPageSize(pageSize)
-            console.log('Page size changed to:', pageSize)
+            setPageSize(pageSize)
           }
         }}
         toolbar={
@@ -771,9 +769,6 @@ function UsersPageContent() {
                             checked={form.watch("isGlobal")}
                             onCheckedChange={(checked: boolean) => {
                               form.setValue("isGlobal", checked)
-                              if (checked) {
-                                form.setValue('churchId', null)
-                              }
                             }}
                           />
                           <div className="grid gap-1.5 font-normal">
@@ -786,13 +781,9 @@ function UsersPageContent() {
                           </div>
                         </Label>
                       </div>
-                      {!form.watch("isGlobal") && (
-                        <div>
-                          <ChurchField form={form} name="churchId" label="Iglesia"/>
-                        </div>
-                      )}
-
-
+                      <div>
+                        <ChurchField form={form} name="churchId" label="Iglesia"/>
+                      </div>
                     </div>
                     <DialogFooter>
                       {selectedUser && (

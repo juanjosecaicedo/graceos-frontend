@@ -3,6 +3,7 @@ import { RolePermissionService } from "@/services/rolePermissionService"
 import { db } from "@/drizzle/db"
 import { rolesPermissions } from "@/drizzle/schema"
 import { and, eq } from "drizzle-orm"
+import {requireApiAccess} from "@/lib/permissionManager";
 
 /**
  * @swagger
@@ -35,6 +36,9 @@ import { and, eq } from "drizzle-orm"
  *         description: Internal server error
  */
 export async function POST(request: NextRequest) {
+  const auth = await requireApiAccess(request, "ROLE_PERMISSIONS");
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json()
     const { roleId, permission } = body

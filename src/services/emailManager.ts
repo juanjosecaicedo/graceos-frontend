@@ -227,7 +227,7 @@ export class EmailManager {
    * Enviar email de bienvenida a nuevo miembro
    */
   async sendWelcomeEmail(memberEmail: string, memberName: string): Promise<EmailResult> {
-    const churchContact = await ChurchConfigUtils.getChurchContact();
+    const churchContact = await ChurchConfigUtils.getAppContact();
     const serviceSchedule = await ChurchConfigUtils.getServiceSchedule();
 
     const html = `
@@ -299,7 +299,7 @@ export class EmailManager {
     eventDate: Date,
     eventDetails?: string
   ): Promise<EmailResult> {
-    const churchContact = await ChurchConfigUtils.getChurchContact();
+    const churchContact = await ChurchConfigUtils.getAppContact();
     const formattedDate = await ChurchConfigUtils.formatDate(eventDate);
 
     const html = `
@@ -337,7 +337,7 @@ export class EmailManager {
     amount: number,
     donationType: 'tithe' | 'offering' | 'donation'
   ): Promise<EmailResult> {
-    const churchContact = await ChurchConfigUtils.getChurchContact();
+    const churchContact = await ChurchConfigUtils.getAppContact();
     const formattedAmount = await ChurchConfigUtils.formatCurrency(amount);
 
     const typeLabels = {

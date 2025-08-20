@@ -1,16 +1,20 @@
 import {type NextRequest, NextResponse} from "next/server"
 import {roleQuerySchema, roleSchema} from "@/lib/validations";
 import {RoleService as service} from "@/services/roleService";
+import {requireApiAccess} from "@/lib/permissionManager";
 
 
 export async function POST(request: NextRequest) {
+  const auth = await requireApiAccess(request, "ROLES");
+  if (!auth.ok) return auth.response;
+
   const body = await request.json()
   try {
     const result = roleSchema.safeParse(body)
     if (!result.success) {
       return NextResponse.json({error: result.error.format(), status: 400})
     }
-    const data = await service.store(result.data)
+    const data = await service.store(result.data, {request, userId: (auth as any).userId})
     return NextResponse.json({
       data,
       status: 201
@@ -21,6 +25,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
+  const auth = await requireApiAccess(request, "ROLES");
+  if (!auth.ok) return auth.response;
   const {searchParams} = new URL(request.url)
   const query = Object.fromEntries(searchParams.entries())
 

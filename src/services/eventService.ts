@@ -1,6 +1,6 @@
 import {NewEvent, events} from "@/drizzle/schema";
 import {EventRepository} from "@/repositories/eventRepository";
-import {BaseService} from "@/lib/baseService";
+import {BaseService, ServiceContext} from "@/lib/baseService";
 import {endOfMonth, endOfWeek, startOfMonth, startOfWeek} from "date-fns";
 import {SortOptions} from "@/lib/searchCriteriaBuilder";
 import {render} from "@react-email/render";
@@ -9,6 +9,7 @@ import {createElement} from "react";
 import {configManager} from "@/services/configManager";
 import {ChurchService} from "@/services/churchService";
 import {MemberService} from "@/services/memberService";
+import {AuditLogService} from "@/services/auditLogService";
 
 class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, any> {
   constructor() {
@@ -56,12 +57,6 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
    */
   protected async beforeCreate(data: NewEvent): Promise<NewEvent> {
     // Add any pre-processing logic here
-    return data;
-  }
-
-  protected async afterCreate(data: any) {
-
-    this.sendEmail(data)
     return data;
   }
 
@@ -160,7 +155,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
         day: 'numeric'
       });
 
-      const logo = await configManager.getString('church_logo')
+      const logo = await configManager.getString('app_logo')
 
       // Crear el elemento React con todas las props
       const emailElement = createElement(EmailEvent, {
@@ -203,6 +198,64 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
   private async getMembersByChurchId(id: number) {
     return await MemberService.getMembersForChurch(id);
   }
+
+  protected async afterCreate(data: any, ctx?: ServiceContext): Promise<any> {
+    if (ctx?.request && ctx?.userId) {
+      try {
+        await AuditLogService.record(ctx.request, {
+          action: "CREATE",
+          entity: "events",
+          entityId: String(data.id),
+          description: `Evento creado: ${data.title}`,
+          metadata: {payload: { ...data, password: undefined }},
+          success: true,
+        })
+      } catch (e) {
+        console.error("Audit log (afterCreate) failed:", e)
+      }
+    }
+    // Enviar correo electrónico a todos los miembros de la iglesia
+    this.sendEmail(data)
+    return data;
+  }
+
+  protected async afterUpdate(id: number, result: any, ctx?: ServiceContext): Promise<any> {
+    if (ctx?.request && ctx?.userId) {
+      try {
+        await AuditLogService.record(ctx.request, {
+          action: "UPDATE",
+          entity: "events",
+          entityId: String(id),
+          description: `Evento actualizado: ${id}`,
+          metadata: {result},
+          success: true,
+        })
+      } catch (e) {
+        console.error("Audit log (afterUpdate) failed:", e)
+      }
+    }
+    return result;
+  }
+
+  protected async afterDelete(id: number, result: any, ctx?: ServiceContext): Promise<any> {
+    if (ctx?.request && ctx?.userId) {
+      try {
+        await AuditLogService.record(ctx.request, {
+          action: "DELETE",
+          entity: "events",
+          entityId: String(id),
+          description: `Evento eliminado: ${id}`,
+          metadata: {result},
+          success: true,
+          userId: ctx.userId,
+        } as any)
+      } catch (e) {
+        console.error("Audit log (afterDelete) failed:", e)
+      }
+    }
+    return result
+  }
+
 }
 
 export const EventService = new EventServiceClass();

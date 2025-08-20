@@ -3,6 +3,11 @@ import {PaginatedResponse, SortOptions} from './searchCriteriaBuilder';
 import {NextRequest} from "next/server";
 import {AuthService} from "@/services/authService";
 
+export interface ServiceContext {
+  request?: NextRequest;
+  userId?: number;
+}
+
 export abstract class BaseService<TRepository extends BaseRepository<any, any, any>, TInsert, TSelect> {
   protected repository: TRepository;
 
@@ -33,11 +38,11 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
   /**
    * Create a new record
    */
-  async store(data: TInsert): Promise<TInsert & { id: number }> {
+  async store(data: TInsert, ctx?: ServiceContext): Promise<TInsert & { id: number }> {
     // Allow for pre-processing in child classes
-    const processedData = await this.beforeCreate(data);
+    const processedData = await this.beforeCreate(data, ctx);
     const result = await this.repository.create(processedData);
-    return await this.afterCreate(result);
+    return await this.afterCreate(result, ctx);
   }
 
   /**
@@ -50,21 +55,21 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
   /**
    * Update a record by ID
    */
-  async update(id: number, data: Partial<TInsert>): Promise<any> {
+  async update(id: number, data: Partial<TInsert>, ctx?: ServiceContext): Promise<any> {
     // Allow for pre-processing in child classes
-    const processedData = await this.beforeUpdate(id, data);
+    const processedData = await this.beforeUpdate(id, data, ctx);
     const result = await this.repository.update(id, processedData);
-    return await this.afterUpdate(id, result);
+    return await this.afterUpdate(id, result, ctx);
   }
 
   /**
    * Delete a record by ID
    */
-  async destroy(id: number): Promise<any> {
+  async destroy(id: number, ctx?: ServiceContext): Promise<any> {
     // Allow for pre-validation in child classes
-    await this.beforeDelete(id);
+    await this.beforeDelete(id, ctx);
     const result = await this.repository.delete(id);
-    await this.afterDelete(id, result);
+    await this.afterDelete(id, result, ctx);
     return result;
   }
 
@@ -98,31 +103,31 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
 
   // --- HOOKS (BEFORE) ---
   // Hook methods that child classes can override
-  protected async beforeCreate(data: TInsert): Promise<TInsert> {
+  protected async beforeCreate(data: TInsert, ctx?: ServiceContext): Promise<TInsert> {
     return data;
   }
 
-  protected async beforeUpdate(id: number, data: Partial<TInsert>): Promise<Partial<TInsert>> {
+  protected async beforeUpdate(id: number, data: Partial<TInsert>, ctx?: ServiceContext): Promise<Partial<TInsert>> {
     return data;
   }
 
-  protected async beforeDelete(id: number): Promise<void> {
+  protected async beforeDelete(id: number, ctx?: ServiceContext): Promise<void> {
     // Default implementation does nothing
   }
 
   // --- HOOKS (AFTER) ---
   // New hook methods that child classes can override for post-processing
-  protected async afterCreate(result: TInsert & { id: number }): Promise<TInsert & { id: number }> {
+  protected async afterCreate(result: TInsert & { id: number }, ctx?: ServiceContext): Promise<TInsert & { id: number }> {
     // Default implementation returns the result without changes
     return result;
   }
 
-  protected async afterUpdate(id: number, result: any): Promise<void> {
+  protected async afterUpdate(id: number, result: any, ctx?: ServiceContext): Promise<any> {
     // Default implementation does nothing
     return result;
   }
 
-  protected async afterDelete(id: number, result: any): Promise<void> {
+  protected async afterDelete(id: number, result: any, ctx?: ServiceContext): Promise<any> {
     // Default implementation does nothing
     return result;
   }

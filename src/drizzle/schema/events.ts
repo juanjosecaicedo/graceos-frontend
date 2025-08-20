@@ -10,7 +10,7 @@ export const events = mysqlTable("events", {
   }),
   title: varchar("title", {length: 150}).notNull(),
   description: text().notNull(),
-  category: mysqlEnum("category", ["culto", "reunión", "retiro", "conferencia", "taller"]),
+  category: mysqlEnum("category", ["culto", "reunión", "retiro", "conferencia", "taller", "evento_especial"]),
   date: date("date").notNull(),
   time: time("time").notNull(),
   location: varchar("location", {length: 100}).notNull(),

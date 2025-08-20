@@ -4,6 +4,7 @@ import {MemberService} from "@/services/memberService"
 import {memberSchema} from "@/lib/validations"
 import {parse} from "date-fns";
 import {parseDate} from "@/lib/utils";
+import {requireApiAccess} from "@/lib/permissionManager";
 
 /**
  * @swagger
@@ -42,6 +43,9 @@ import {parseDate} from "@/lib/utils";
  *         description: Internal server error
  */
 export async function GET(request: NextRequest) {
+  const auth = await requireApiAccess(request, "MEMBERS");
+  if (!auth.ok) return auth.response;
+
   try {
     const { searchParams } = new URL(request.url)
     const page = parseInt(searchParams.get('page') || '1')
@@ -112,6 +116,9 @@ export async function GET(request: NextRequest) {
  *         description: Internal server error
  */
 export async function POST(request: NextRequest) {
+  const auth = await requireApiAccess(request, "MEMBERS");
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json()
 
@@ -136,10 +143,9 @@ export async function POST(request: NextRequest) {
       membershipDate: memberData.membershipDate ? parseDate(memberData.membershipDate) : new Date(),
       baptismDate: memberData.baptismDate ? parseDate(memberData.baptismDate) : null,
       hireDate: memberData.hireDate ? parseDate(memberData.hireDate) : null,
-      roleId: Number.parseInt(memberData.roleId),
     }
 
-    const newMember = await MemberService.store(processedData)
+    const newMember = await MemberService.store(processedData, {request, userId: (auth as any).userId})
 
     return NextResponse.json({
       message: "Miembro creado exitosamente",

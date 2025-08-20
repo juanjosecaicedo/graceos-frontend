@@ -18,8 +18,9 @@ export interface AuthUser {
   roleId: number
   color: string
   requestNewPassword: boolean
-  churchId: number | null,
+  churchId: number | null
   isGlobal: boolean
+  phone: string | null
   role: {
     id: number
     name: string
@@ -89,6 +90,7 @@ export class AuthService {
         color: user.color,
         requestNewPassword: user.requestNewPassword || false,
         isGlobal: user.isGlobal || false,
+        phone: user.phone,
         role: {
           id: user.role.id,
           name: user.role.name,
@@ -156,6 +158,7 @@ export class AuthService {
         color: user.color,
         requestNewPassword: user.requestNewPassword || false,
         isGlobal: user.isGlobal || false,
+        phone: user.phone,
         role: {
           id: user.role.id,
           name: user.role.name,
@@ -205,6 +208,7 @@ export class AuthService {
         requestNewPassword: user.requestNewPassword || false,
         isGlobal: user.isGlobal || false,
         color: user.color,
+        phone: user.phone,
         role: {
           id: user.role.id,
           name: user.role.name,

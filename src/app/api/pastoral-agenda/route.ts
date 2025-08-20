@@ -4,8 +4,12 @@ import {pastoralAgendaQuerySchema, pastoralAppointmentSchema} from "@/lib/valida
 import {HTTP_STATUS} from "@/lib/http-status";
 import {parseDate} from "@/lib/utils";
 import {getCurrentUser} from "@/lib/server-auth";
+import {requireApiAccess} from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest) {
+  const auth = await requireApiAccess(request, "PASTORAL_AGENDA");
+  if (!auth.ok) return auth.response;
+
   try {
     const {searchParams} = new URL(request.url)
 
@@ -41,6 +45,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireApiAccess(request, "PASTORAL_AGENDA");
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
 
@@ -70,7 +77,7 @@ export async function POST(request: NextRequest) {
       color: result.data.color || "#2D9CDB",
     }
 
-    const appointment = await service.store(formatedData)
+    const appointment = await service.store(formatedData, {request, userId: (auth as any).userId})
     return NextResponse.json({
       data: appointment
     }, {

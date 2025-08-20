@@ -30,46 +30,46 @@ export class ConfigManager {
   private readonly CONFIG_DEFINITIONS: ConfigDefinition[] = [
     // Configuración general de la iglesia
     {
-      key: 'church_name',
+      key: 'app_name',
       type: 'string',
       defaultValue: 'Mi Iglesia',
       description: 'Nombre de la iglesia',
       required: true
     },
     {
-      key: 'church_logo',
+      key: 'app_logo',
       type: 'string',
       defaultValue: null,
       description: 'Nombre de la iglesia',
       required: true
     },
     {
-      key: 'church_banner',
+      key: 'app_banner',
       type: 'string',
       defaultValue: null,
       description: 'Nombre de la iglesia',
       required: true
     },
     {
-      key: 'church_address',
+      key: 'app_address',
       type: 'string',
       defaultValue: '',
       description: 'Dirección de la iglesia'
     },
     {
-      key: 'church_phone',
+      key: 'app_phone',
       type: 'string',
       defaultValue: '',
       description: 'Teléfono de la iglesia'
     },
     {
-      key: 'church_email',
+      key: 'app_email',
       type: 'string',
       defaultValue: '',
       description: 'Email de contacto de la iglesia'
     },
     {
-      key: 'church_website',
+      key: 'app_website',
       type: 'string',
       defaultValue: '',
       description: 'Sitio web de la iglesia'

@@ -2,6 +2,7 @@ import {NextRequest, NextResponse} from "next/server";
 import {HTTP_STATUS, getStatusMessage} from "@/lib/http-status"
 import {TeamService} from "@/services/teamService"
 import {teamSchema} from "@/lib/validations"
+import {requireApiAccess} from "@/lib/permissionManager";
 
 /**
  * @swagger
@@ -39,6 +40,9 @@ import {teamSchema} from "@/lib/validations"
  *         description: Internal server error
  */
 export async function GET(request: NextRequest) {
+  const auth = await requireApiAccess(request, "TEAMS");
+  if (!auth.ok) return auth.response;
+
   try {
     const { searchParams } = new URL(request.url)
     const page = parseInt(searchParams.get('page') || '1')
@@ -106,6 +110,9 @@ export async function GET(request: NextRequest) {
  *         description: Internal server error
  */
 export async function POST(request: NextRequest) {
+  const auth = await requireApiAccess(request, "TEAMS");
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json()
     
@@ -122,7 +129,7 @@ export async function POST(request: NextRequest) {
     }
 
     const teamData = validationResult.data
-    const newTeam = await TeamService.store(teamData)
+    const newTeam = await TeamService.store(teamData, {request, userId: (auth as any).userId})
 
     return NextResponse.json({
       message: "Equipo creado exitosamente",

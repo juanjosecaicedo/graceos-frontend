@@ -3,8 +3,12 @@ import {PastoralAgendaService as service} from "@/services/pastoralAgendaService
 import {pastoralAppointmentSchema} from "@/lib/validations";
 import {HTTP_STATUS} from "@/lib/http-status";
 import {parseDate} from "@/lib/utils";
+import {requireApiAccess} from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "PASTORAL_AGENDA");
+  if (!auth.ok) return auth.response;
+
   try {
     const userId = Number.parseInt(params.id)
     const event = await service.show(userId)
@@ -20,6 +24,9 @@ export async function GET(request: NextRequest, {params}: { params: { id: string
 }
 
 export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "PASTORAL_AGENDA");
+  if (!auth.ok) return auth.response;
+
   const id = Number.parseInt(params.id)
 
   try {
@@ -36,7 +43,7 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
       })
     }
 
-    const event = await service.update(id, result.data)
+    const event = await service.update(id, result.data, {request, userId: (auth as any).userId})
     return NextResponse.json(event, {
       status: HTTP_STATUS.OK
     })
@@ -51,10 +58,12 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
 }
 
 export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "PASTORAL_AGENDA");
+  if (!auth.ok) return auth.response;
 
   const id = Number.parseInt(params.id)
   try {
-    const event = await service.destroy(id)
+    const event = await service.destroy(id, {request, userId: (auth as any).userId})
     return NextResponse.json(event, {
       status: HTTP_STATUS.OK
     })

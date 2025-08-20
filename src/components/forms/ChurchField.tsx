@@ -9,6 +9,7 @@ import {Check, ChevronsUpDown} from "lucide-react";
 import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList} from "@/components/ui/command";
 import {toast} from "@/hooks/use-toast";
 import {apiClient} from "@/lib/api-client";
+import {useAuth} from "@/context/auth-context";
 
 interface FieldProps<T extends FieldValues> {
   form: UseFormReturn<T>;
@@ -68,6 +69,17 @@ export default function ChurchField<T extends FieldValues>(
       firstFetch.current = false
     }
   }, [])
+
+  const auth = useAuth()
+  console.log(form.getValues(name))
+
+  if (!form.getValues(name) && auth.user?.churchId) {
+    form.setValue(name, auth.user.churchId as any)
+  }
+
+  if (!auth.user?.isGlobal) {
+    return <></>
+  }
 
   return (
     <FormField

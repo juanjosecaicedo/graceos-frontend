@@ -17,7 +17,9 @@ interface User {
     name: string
     color: string
   }
-  // Este campo contiene TODOS los permisos calculados que vienen del backend.
+  churchId: number | null
+  isGlobal: boolean
+  phone: string,
   additionalPermissions: string[]
   avatar?: string
 }
@@ -89,6 +91,9 @@ export function AuthProvider({children}: { children: React.ReactNode }) {
             status: loggedInUser.status,
             color: loggedInUser.color,
             role: loggedInUser.role,
+            churchId: loggedInUser.churchId,
+            isGlobal: loggedInUser.isGlobal,
+            phone: loggedInUser.phone,
             // NOTA IMPORTANTE: Tu API de login debe devolver los permisos.
             // Estoy asumiendo que los añadirás al objeto `user` como `permissions`.
             additionalPermissions: loggedInUser.permissions || [],
@@ -161,6 +166,9 @@ export function AuthProvider({children}: { children: React.ReactNode }) {
         status: data.status,
         color: data.color,
         role: data.role,
+        churchId: data.churchId,
+        isGlobal: data.isGlobal,
+        phone: data.phone,
         additionalPermissions: data.additionalPermissions || [],
       })
     } catch (error) {

@@ -3,19 +3,12 @@ import { AuthService } from "@/services/authService"
 
 export async function GET(request: NextRequest) {
   try {
-    console.log("👤 /api/auth/me called")
-
     // Get token from multiple sources
     const cookieToken = request.cookies.get("auth-token")?.value
     const headerToken = request.headers.get("authorization")?.replace("Bearer ", "")
     const xAuthToken = request.headers.get("x-auth-token")
 
     const token = cookieToken || headerToken || xAuthToken
-
-    console.log("🍪 Cookie token:", cookieToken ? "EXISTS" : "NOT_FOUND")
-    console.log("📋 Header token:", headerToken ? "EXISTS" : "NOT_FOUND")
-    console.log("🎫 X-Auth token:", xAuthToken ? "EXISTS" : "NOT_FOUND")
-    console.log("🔍 Using token:", token ? "EXISTS" : "NOT_FOUND")
 
     if (!token) {
       console.log("❌ No token found")
@@ -38,8 +31,6 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    console.log("✅ User authenticated from database:", user.email)
-
     // Return user data
     return NextResponse.json({
       user: {
@@ -51,6 +42,9 @@ export async function GET(request: NextRequest) {
         roleId: user.roleId,
         requestNewPassword: user.requestNewPassword,
         color: user.color,
+        isGlobal: user.isGlobal,
+        churchId: user.churchId,
+        phone: user.phone,
         role: {
           id: user.role.id,
           name: user.role.name,

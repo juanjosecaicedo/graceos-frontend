@@ -2,8 +2,12 @@ import {NextRequest, NextResponse} from "next/server";
 import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
 import {baseQuerySchema, paymentMethodSchema} from "@/lib/validations";
 import {PaymentMethodService as service} from "@/services/paymentMethodService";
+import {requireApiAccess} from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest) {
+  const auth = await requireApiAccess(request, "PASTORAL_AGENDA");
+  if (!auth.ok) return auth.response;
+
   try {
     const {searchParams} = new URL(request.url)
     const query = Object.fromEntries(searchParams.entries());
@@ -39,6 +43,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireApiAccess(request, "PASTORAL_AGENDA");
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     if (body.date) {
@@ -56,7 +63,7 @@ export async function POST(request: NextRequest) {
     }
 
 
-    const data = await service.store(result.data);
+    const data = await service.store(result.data, {request, userId: (auth as any).userId});
     return NextResponse.json({
       data
     }, {

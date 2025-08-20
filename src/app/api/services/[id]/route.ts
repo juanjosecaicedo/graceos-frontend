@@ -3,8 +3,12 @@ import {ServiceService as service} from "@/services/serviceService";
 import {serviceSchema} from "@/lib/validations";
 import {HTTP_STATUS} from "@/lib/http-status";
 import {DrizzleQueryError} from "drizzle-orm/errors";
+import {requireApiAccess} from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "SERVICES");
+  if (!auth.ok) return auth.response;
+
   try {
     const userId = Number.parseInt(params.id)
     const event = await service.show(userId)
@@ -20,6 +24,9 @@ export async function GET(request: NextRequest, {params}: { params: { id: string
 }
 
 export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "SERVICES");
+  if (!auth.ok) return auth.response;
+
   const id = Number.parseInt(params.id)
 
   try {
@@ -55,7 +62,7 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
     }
 
     try {
-      const event = await service.update(id, formattedData)
+      const event = await service.update(id, formattedData, {request, userId: (auth as any).userId})
       return NextResponse.json(event, {
         status: HTTP_STATUS.OK
       })
@@ -88,10 +95,12 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
 }
 
 export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "SERVICES");
+  if (!auth.ok) return auth.response;
 
   const id = Number.parseInt(params.id)
   try {
-    const event = await service.destroy(id)
+    const event = await service.destroy(id, {request, userId: (auth as any).userId})
     return NextResponse.json(event, {
       status: HTTP_STATUS.OK
     })

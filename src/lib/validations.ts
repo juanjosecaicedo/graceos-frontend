@@ -305,12 +305,9 @@ export type SpiritualTrackingFormData = z.infer<typeof spiritualTrackingSchema>
 export const profileSchema = z.object({
   firstName: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
   lastName: z.string().min(2, "El apellido debe tener al menos 2 caracteres"),
-  email: z.string().email("Debe ser un email válido"),
+  email: z.string().email("Email inválido"),
   phone: z.string().optional(),
-  address: z.string().optional(),
-  bio: z.string().optional(),
-  ministry: z.string().optional(),
-  joinDate: z.string().optional(),
+  color: COLOR,
 })
 export type ProfileFormData = z.infer<typeof profileSchema>
 
@@ -354,14 +351,14 @@ export const eventSchema = z.object({
   time: z.string().min(1, {message: "La hora es requerida."}),
   location: z.string().min(2, {message: "La ubicación es requerida."}),
   status: z.enum(["programado", "cancelado", "completado"]),
-  maxAttendees: z.number().int().positive().optional(),
+  churchId: z.number().optional(),
+  maxAttendees: z.number().optional(),
 })
 
 export const eventQuerySchema = baseQuerySchema.extend({
   orderBy: z.enum(["title", "date"]).optional(),
   title: z.string().optional(),
   date: z.string().optional(),
-
 })
 
 export type EventFormData = z.infer<typeof eventSchema>
@@ -671,3 +668,28 @@ export const serviceQuerySchema = baseQuerySchema.extend({
 })
 
 export type ServiceFormData = z.infer<typeof serviceSchema>
+
+/* -------------------------------------------------------------------------- */
+/*                                AUDIT LOGS                                  */
+/* -------------------------------------------------------------------------- */
+export const auditLogSchema = z.object({
+  action: z.string().min(2, "La acción es requerida"),
+  entity: z.string().min(1, "La entidad es requerida"),
+  entityId: z.string().optional().or(z.literal("")),
+  description: z.string().optional(),
+  metadata: z.unknown().optional(),
+  success: z.coerce.boolean().default(true),
+  userId: z.number().optional(),
+});
+export type AuditLogInput = z.infer<typeof auditLogSchema>
+
+export const auditLogQuerySchema = baseQuerySchema.extend({
+  action: z.string().optional(),
+  entity: z.string().optional(),
+  userId: z.coerce.number().optional(),
+  success: z.union([z.literal("true"), z.literal("false")]).optional(),
+  dateFrom: z.string().optional(),
+  dateTo: z.string().optional(),
+  orderBy: z.enum(["createdAt", "action", "entity", "userId", "success"]).optional(),
+})
+export type AuditLogQuery = z.infer<typeof auditLogQuerySchema>

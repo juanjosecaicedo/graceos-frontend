@@ -3,6 +3,7 @@ import {EventService as service} from "@/services/eventService"
 import {eventQuerySchema, eventSchema} from "@/lib/validations";
 import {HTTP_STATUS} from "@/lib/http-status";
 import {parseDate} from "@/lib/utils";
+import {requireApiAccess} from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest) {
   try {
@@ -35,6 +36,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireApiAccess(request, "EVENTS");
+  if (!auth.ok) return auth.response;
   try {
     const body = await request.json();
     const result = eventSchema.safeParse(body);
@@ -51,7 +54,7 @@ export async function POST(request: NextRequest) {
       date: parseDate(result.data.date),
     };
 
-    const event = await service.store(formattedData)
+    const event = await service.store(formattedData, {request, userId: (auth as any).userId})
     return NextResponse.json({
       data: event
     }, {

@@ -1,6 +1,8 @@
 import {db} from "@/drizzle/db";
 import {rolesPermissions, users, roles} from "@/drizzle/schema";
 import {eq, and} from "drizzle-orm";
+import { NextRequest, NextResponse } from "next/server";
+import { AuthService } from "@/services/authService";
 
 
 type CrudPermissions = {
@@ -51,14 +53,6 @@ export const PERMISSIONS = {
     VIEW: 'view_churches',
     EDIT: 'edit_churches',
     DELETE: 'delete_churches',
-  },
-
-  // Church Responsibles entity
-  CHURCH_RESPONSIBLES: {
-    CREATE: 'create_church_responsibles',
-    VIEW: 'view_church_responsibles',
-    EDIT: 'edit_church_responsibles',
-    DELETE: 'delete_church_responsibles',
   },
 
   // Finances entity
@@ -250,6 +244,14 @@ export const PERMISSIONS = {
     VIEW: 'view_services',
     EDIT: 'edit_services',
     DELETE: 'delete_services',
+  },
+
+  // Audit Logs entity
+  AUDIT_LOGS: {
+    CREATE: 'create_audit_logs',
+    VIEW: 'view_audit_logs',
+    EDIT: 'edit_audit_logs',
+    DELETE: 'delete_audit_logs',
   },
 
 } as const;
@@ -489,3 +491,128 @@ export const checkAllPermissions = async (userId: number, requiredPermissions: s
 export const checkAnyPermission = async (userId: number, requiredPermissions: string[]): Promise<boolean> => {
   return await PermissionManager.userHasAnyPermission(userId, requiredPermissions);
 };
+
+// ------------------------------
+// API Authorization Helper
+// ------------------------------
+
+export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "OPTIONS" | "HEAD";
+
+export type EntityKey = keyof typeof PERMISSIONS;
+
+export interface RequireApiAccessOptions {
+  // Override the permission to check (e.g., for non-CRUD operations)
+  permissionOverride?: string
+  // Allow custom mapping for methods (default follows CRUD mapping)
+  methodMap?: Partial<Record<HttpMethod, keyof CrudPermissions>>
+  // Custom unauthorized messages
+  messages?: {
+    unauthenticated?: string
+    forbidden?: string
+    methodNotAllowed?: string
+    inactive?: string
+  }
+}
+
+export type RequireApiAccessResult =
+  | { ok: true; userId: number; permissionChecked: string | null }
+  | { ok: false; response: NextResponse };
+
+const defaultMethodMap: Record<HttpMethod, keyof CrudPermissions | undefined> = {
+  GET: "VIEW",
+  POST: "CREATE",
+  PUT: "EDIT",
+  PATCH: "EDIT",
+  DELETE: "DELETE",
+  OPTIONS: undefined,
+  HEAD: undefined,
+};
+
+/**
+ * Guard for Next.js App Router API routes.
+ * - Verifies user authentication (via cookie `auth-token` or `Authorization: Bearer`).
+ * - Maps HTTP method to entity permission and checks authorization.
+ * - Returns a typed result for easy consumption inside route handlers.
+ */
+export async function requireApiAccess(
+  request: NextRequest,
+  entity: EntityKey,
+  options: RequireApiAccessOptions = {}
+): Promise<RequireApiAccessResult> {
+  const msgs = {
+    unauthenticated: "Autenticación requerida",
+    forbidden: "No tienes permisos para realizar esta acción",
+    methodNotAllowed: "Método no permitido",
+    inactive: "La cuenta no está activa",
+    ...(options.messages || {}),
+  };
+
+  // 1) Extract token from cookie or Authorization header
+  const cookieToken = request.cookies.get("auth-token")?.value;
+  const headerAuth = request.headers.get("authorization") || request.headers.get("Authorization");
+  const bearerToken = headerAuth?.startsWith("Bearer ") ? headerAuth.slice(7) : null;
+  const token = cookieToken || bearerToken;
+
+  if (!token) {
+    return {
+      ok: false,
+      response: NextResponse.json({ error: msgs.unauthenticated }, { status: 401 }),
+    };
+  }
+
+  // 2) Verify token and get fresh user from DB (ensures role/permissions are up-to-date)
+  const user = await AuthService.verifyToken(token);
+  if (!user) {
+    // Cleanup invalid cookie if present
+    const res = NextResponse.json({ error: msgs.unauthenticated }, { status: 401 });
+    res.cookies.delete("auth-token");
+    return { ok: false, response: res };
+  }
+
+  // 3) Validate active status
+  if (user.status !== "activo") {
+    const res = NextResponse.json({ error: msgs.inactive }, { status: 403 });
+    res.cookies.delete("auth-token");
+    return { ok: false, response: res };
+  }
+
+  // 4) Map HTTP method to permission
+  const method = (request.method || "GET").toUpperCase() as HttpMethod;
+  const map = { ...defaultMethodMap, ...(options.methodMap || {}) };
+
+  let permissionToCheck: string | null = null;
+
+  if (options.permissionOverride) {
+    permissionToCheck = options.permissionOverride;
+  } else {
+    const crudKey = map[method];
+    const entityPermissions = PERMISSIONS[entity] as CrudPermissions;
+
+    if (!crudKey) {
+      // If method is not mapped (e.g., OPTIONS), allow pass-through
+      return { ok: true, userId: user.id, permissionChecked: null };
+    }
+
+    // Some entities like DASHBOARD may only have VIEW
+    permissionToCheck = (entityPermissions?.[crudKey] as string) || null;
+
+    if (!permissionToCheck) {
+      // If we cannot resolve a permission for this method, treat as 405
+      return {
+        ok: false,
+        response: NextResponse.json({ error: msgs.methodNotAllowed }, { status: 405 }),
+      };
+    }
+  }
+
+  // 5) Check authorization
+  const allowed = permissionToCheck
+    ? await PermissionManager.userHasPermission(user.id, permissionToCheck)
+    : true;
+
+  if (!allowed) {
+    return { ok: false, response: NextResponse.json({ error: msgs.forbidden }, { status: 403 }) };
+  }
+
+  return { ok: true, userId: user.id, permissionChecked: permissionToCheck };
+}

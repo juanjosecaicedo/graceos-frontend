@@ -27,6 +27,8 @@ import {zodResolver} from "@hookform/resolvers/zod"
 import {eventSchema, type EventFormData} from "@/lib/validations"
 import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
 import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard";
+import ChurchField from "@/components/forms/ChurchField";
+import {parseDate} from "@/lib/utils";
 
 
 interface Event {
@@ -36,9 +38,12 @@ interface Event {
   date: string
   time: string
   location: string
-  category: string
-  status: string
+  category: "culto" | "reunión" | "retiro" | "conferencia" | "evento_especial" | "taller"
+  status:  "programado" | "cancelado" | "completado"
   maxAttendees: number
+  churchId: number
+  createdAt: string
+  updatedAt: string
 }
 
 interface Statistics {
@@ -78,7 +83,6 @@ function EventsContent() {
 
   // Función para manejar el envío del formulario
   const onSubmit = async (data: EventFormData) => {
-    console.log("Event data:", data)
     try {
       setLoading(true)
       if (!selectedEvent) {
@@ -93,8 +97,6 @@ function EventsContent() {
         if (event.error) {
           throw new Error(event.error)
         }
-
-
       } else {
         const response = await fetch(`/api/events/${selectedEvent.id}`, {
           method: "PUT",
@@ -130,20 +132,20 @@ function EventsContent() {
     } finally {
       setLoading(false)
     }
-
   }
 
-  const handleEdit = (event: any) => {
+  const handleEdit = (event: EventFormData) => {
     setSelectedEvent(event)
-    // Llenar el formulario con los datos del evento
     form.reset({
       title: event.title,
       description: event.description,
       date: event.date,
       time: event.time,
       location: event.location,
-      category: event.category.toLowerCase(),
-      maxAttendees: event.attendees?.toString() || '',
+      category: event.category,
+      status: event.status,
+      maxAttendees: event.maxAttendees || 0,
+      churchId: event.churchId
     })
     setIsDialogOpen(true)
   }
@@ -401,6 +403,9 @@ function EventsContent() {
                       <p className="text-sm text-red-500">{form.formState.errors.maxAttendees.message}</p>
                     )}
                   </div>
+                  <div className="space-y-2">
+                    <ChurchField form={form} name="churchId" label="iglesia" placeholder="Seleccione la iglesia"/>
+                  </div>
                 </div>
                 <DialogFooter>
                   <Button type="submit" disabled={form.formState.isSubmitting}>
@@ -464,18 +469,18 @@ function EventsContent() {
                       <h4 className="font-semibold">{event.title}</h4>
                       <Badge
                         variant={
-                          event.category === "Culto"
+                          event.category === "culto"
                             ? "default"
-                            : event.category === "Conferencia"
+                            : event.category === "conferencia"
                               ? "secondary"
-                              : event.category === "Retiro"
+                              : event.category === "retiro"
                                 ? "destructive"
                                 : "outline"
                         }
                       >
                         {event.category}
                       </Badge>
-                      <Badge variant={event.status === "Programado" ? "default" : "secondary"}>{event.status}</Badge>
+                      <Badge variant={event.status === "programado" ? "default" : "secondary"}>{event.status}</Badge>
                     </div>
                     <p className="text-sm text-muted-foreground mb-2">{event.description}</p>
                     <div className="flex items-center gap-4 text-sm text-muted-foreground">
