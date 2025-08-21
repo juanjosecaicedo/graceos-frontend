@@ -1,19 +1,22 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
-import { ProtectedRoute } from "@/components/auth/protected-route"
-import { DataTable, type DataTableFilter } from "@/components/data-table"
-import type { ColumnDef } from "@tanstack/react-table"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { useToast } from "@/hooks/use-toast"
+import {useEffect, useMemo, useState} from "react"
+import {ProtectedRoute} from "@/components/auth/protected-route"
+import {DataTable, type DataTableFilter} from "@/components/data-table"
+import type {ColumnDef} from "@tanstack/react-table"
+import {Badge} from "@/components/ui/badge"
+import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card"
+import {Input} from "@/components/ui/input"
+import {Label} from "@/components/ui/label"
+import {useToast} from "@/hooks/use-toast"
 
-interface AuditLog {
+export interface AuditLog {
   id: number
   userId?: number | null
-  user?: { email?: string | null } | null
+  user?: {
+    email?: string | null
+    fullName?: string | null
+  } | null
   action: "CREATE" | "UPDATE" | "DELETE"
   entity: string
   entityId?: string | null
@@ -62,13 +65,13 @@ function AuditLogsPageContent() {
   const [page, setPage] = useState(1)
   const [perPage, setPerPage] = useState(10)
 
-  const { toast } = useToast()
+  const {toast} = useToast()
 
   const columns: ColumnDef<AuditLog>[] = useMemo(() => [
     {
       accessorKey: "action",
       header: "Acción",
-      cell: ({ row }) => {
+      cell: ({row}) => {
         const value = row.original.action
         if (value == "CREATE") return <Badge variant="default">{value}</Badge>
         if (value == "UPDATE") return <Badge variant="secondary">{value}</Badge>
@@ -79,7 +82,7 @@ function AuditLogsPageContent() {
     {
       accessorKey: "entity",
       header: "Entidad",
-      cell: ({ row }) => {
+      cell: ({row}) => {
         const v = row.original
         return (
           <div className="space-y-0.5">
@@ -94,7 +97,7 @@ function AuditLogsPageContent() {
     {
       accessorKey: "user",
       header: "Usuario",
-      cell: ({ row }) => {
+      cell: ({row}) => {
         const email = row.original.user?.email || (row.original.userId ? `#${row.original.userId}` : "—")
         return <span className="text-sm">{email}</span>
       },
@@ -102,7 +105,7 @@ function AuditLogsPageContent() {
     {
       accessorKey: "description",
       header: "Descripción",
-      cell: ({ row }) => {
+      cell: ({row}) => {
         const v = row.original.description
         return <span className="text-sm text-muted-foreground">{v || ""}</span>
       },
@@ -110,7 +113,7 @@ function AuditLogsPageContent() {
     {
       accessorKey: "success",
       header: "Resultado",
-      cell: ({ row }) => (
+      cell: ({row}) => (
         <Badge variant={row.original.success ? "default" : "destructive"}>
           {row.original.success ? "Éxito" : "Fallo"}
         </Badge>
@@ -119,7 +122,7 @@ function AuditLogsPageContent() {
     {
       accessorKey: "createdAt",
       header: "Fecha",
-      cell: ({ row }) => <span className="text-sm">{formatDate(row.original.createdAt)}</span>,
+      cell: ({row}) => <span className="text-sm">{formatDate(row.original.createdAt)}</span>,
     },
   ], [])
 
@@ -130,10 +133,10 @@ function AuditLogsPageContent() {
       value: action,
       onChange: setAction,
       options: [
-        { label: "Todas las acciones", value: "all" },
-        { label: "CREATE", value: "CREATE" },
-        { label: "UPDATE", value: "UPDATE" },
-        { label: "DELETE", value: "DELETE" },
+        {label: "Todas las acciones", value: "all"},
+        {label: "CREATE", value: "CREATE"},
+        {label: "UPDATE", value: "UPDATE"},
+        {label: "DELETE", value: "DELETE"},
       ],
     },
     {
@@ -143,11 +146,11 @@ function AuditLogsPageContent() {
       onChange: setEntity,
       // Entities commonly used; user can still search free text
       options: [
-        { label: "Todas las entidades", value: "all" },
-        { label: "Usuarios", value: "users" },
-        { label: "Eventos", value: "events" },
-        { label: "Miembros", value: "members" },
-        { label: "Roles", value: "roles" },
+        {label: "Todas las entidades", value: "all"},
+        {label: "Usuarios", value: "users"},
+        {label: "Eventos", value: "events"},
+        {label: "Miembros", value: "members"},
+        {label: "Roles", value: "roles"},
       ],
     },
     {
@@ -156,9 +159,9 @@ function AuditLogsPageContent() {
       value: success,
       onChange: setSuccess,
       options: [
-        { label: "Todos los casos", value: "all" },
-        { label: "Éxito", value: "true" },
-        { label: "Fallo", value: "false" },
+        {label: "Todos los casos", value: "all"},
+        {label: "Éxito", value: "true"},
+        {label: "Fallo", value: "false"},
       ],
     },
   ]
@@ -234,11 +237,11 @@ function AuditLogsPageContent() {
           <CardContent className="grid grid-cols-2 gap-2">
             <div className="space-y-1">
               <Label htmlFor="dateFrom">Desde</Label>
-              <Input id="dateFrom" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+              <Input id="dateFrom" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)}/>
             </div>
             <div className="space-y-1">
               <Label htmlFor="dateTo">Hasta</Label>
-              <Input id="dateTo" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
+              <Input id="dateTo" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)}/>
             </div>
           </CardContent>
         </Card>
@@ -270,7 +273,7 @@ function AuditLogsPageContent() {
 export default function AuditLogsPage() {
   return (
     <ProtectedRoute requiredPermissions={["view_audit_logs"]}>
-      <AuditLogsPageContent />
+      <AuditLogsPageContent/>
     </ProtectedRoute>
   )
 }

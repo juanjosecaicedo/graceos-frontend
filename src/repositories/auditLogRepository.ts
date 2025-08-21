@@ -1,7 +1,7 @@
 import { auditLogs, users } from "@/drizzle/schema";
 import { BaseRepository } from "@/lib/baseRepository";
 import { getTotalCount, SearchCriteriaBuilder, SortOptions } from "@/lib/searchCriteriaBuilder";
-import { eq, gte, lte, and } from "drizzle-orm";
+import {eq, gte, lte, and, sql} from "drizzle-orm";
 
 class AuditLogRepositoryClass extends BaseRepository<typeof auditLogs, typeof auditLogs.$inferInsert, any> {
   constructor() {
@@ -39,7 +39,12 @@ class AuditLogRepositoryClass extends BaseRepository<typeof auditLogs, typeof au
     const conditions: any[] = [];
     if (filters.dateFrom) conditions.push(gte(this.table.createdAt, new Date(filters.dateFrom) as any));
     if (filters.dateTo) conditions.push(lte(this.table.createdAt, new Date(filters.dateTo) as any));
-    if (conditions.length) builder.addCustomFilter(and(...conditions));
+    if (conditions.length > 0) {
+      const combinedCondition = and(...conditions);
+      if (combinedCondition) {
+        builder.addCustomFilter(combinedCondition);
+      }
+    }
 
     // Sorting
     const sortBy = (filters.orderBy as any) || 'createdAt';
@@ -62,6 +67,7 @@ class AuditLogRepositoryClass extends BaseRepository<typeof auditLogs, typeof au
         userId: this.table.userId,
         user: {
           email: users.email,
+          fullName: sql`CONCAT(${users.firstName}, ' ', ${users.lastName})`.as('fullName')
         },
         action: this.table.action,
         entity: this.table.entity,
@@ -72,6 +78,7 @@ class AuditLogRepositoryClass extends BaseRepository<typeof auditLogs, typeof au
         userAgent: this.table.userAgent,
         success: this.table.success,
         createdAt: this.table.createdAt,
+
       })
       .from(this.table)
       .leftJoin(users, eq(this.table.userId, users.id));

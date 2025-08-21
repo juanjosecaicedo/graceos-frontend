@@ -60,7 +60,7 @@ class ApiClient {
             // If declared as JSON but not parseable, treat as text
             try {
               const text = await response.text()
-              parsedBody = { message: text }
+              parsedBody = {message: text}
             } catch {
               parsedBody = undefined
             }
@@ -69,7 +69,7 @@ class ApiClient {
           // Non-JSON response
           try {
             const text = await response.text()
-            parsedBody = { message: text }
+            parsedBody = {message: text}
           } catch {
             parsedBody = undefined
           }
@@ -177,7 +177,12 @@ class ApiClient {
 
   // Members API
   members = {
-    getAll: (params?: { page?: number; perPage?: number; search?: string; status?: string }): Promise<PaginatedApiResponse<any>> => {
+    getAll: (params?: {
+      page?: number;
+      perPage?: number;
+      search?: string;
+      status?: string
+    }): Promise<PaginatedApiResponse<any>> => {
       const searchParams: Record<string, string> = {}
       if (params?.page) searchParams.page = params.page.toString()
       if (params?.perPage) searchParams.perPage = params.perPage.toString()
@@ -198,7 +203,12 @@ class ApiClient {
 
   // Teams API
   teams = {
-    getAll: (params?: { page?: number; perPage?: number; search?: string; category?: string }): Promise<PaginatedApiResponse<any>> => {
+    getAll: (params?: {
+      page?: number;
+      perPage?: number;
+      search?: string;
+      category?: string
+    }): Promise<PaginatedApiResponse<any>> => {
       const searchParams: Record<string, string> = {}
       if (params?.page) searchParams.page = params.page.toString()
       if (params?.perPage) searchParams.perPage = params.perPage.toString()
@@ -219,7 +229,12 @@ class ApiClient {
 
   // Services API
   services = {
-    getAll: (params?: { page?: number; perPage?: number; search?: string, day?: string }): Promise<PaginatedApiResponse<any>> => {
+    getAll: (params?: {
+      page?: number;
+      perPage?: number;
+      search?: string,
+      day?: string
+    }): Promise<PaginatedApiResponse<any>> => {
       const searchParams: Record<string, string> = {}
       if (params?.page) searchParams.page = params.page.toString()
       if (params?.perPage) searchParams.perPage = params.perPage.toString()
@@ -240,6 +255,18 @@ class ApiClient {
     },
     churches: () => {
       return this.get<any>('/churches/field')
+    }
+  }
+
+  dashboard = {
+    getStatistics: () => {
+      return this.get<any>('/statistics')
+    },
+
+    getRecentActivities: () => {
+      return this.get<any>(`/audit-logs`, {
+        pageSize: "5",
+      })
     }
   }
 }

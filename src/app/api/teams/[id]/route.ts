@@ -4,27 +4,6 @@ import {TeamService} from "@/services/teamService"
 import {updateTeamSchema} from "@/lib/validations"
 import {requireApiAccess} from "@/lib/permissionManager";
 
-/**
- * @swagger
- * /api/teams/{id}:
- *   get:
- *     summary: Get a team by ID
- *     tags: [Teams]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
- *         description: Team ID
- *     responses:
- *       200:
- *         description: Team found
- *       404:
- *         description: Team not found
- *       500:
- *         description: Internal server error
- */
 export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
   const auth = await requireApiAccess(request, "TEAMS");
   if (!auth.ok) return auth.response;
@@ -70,50 +49,6 @@ export async function GET(request: NextRequest, {params}: { params: { id: string
   }
 }
 
-/**
- * @swagger
- * /api/teams/{id}:
- *   put:
- *     summary: Update a team by ID
- *     tags: [Teams]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
- *         description: Team ID
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               name:
- *                 type: string
- *               description:
- *                 type: string
- *               leaderId:
- *                 type: integer
- *               category:
- *                 type: string
- *               maxMembers:
- *                 type: integer
- *               isActive:
- *                 type: boolean
- *               apkDownloadUrl:
- *                 type: string
- *     responses:
- *       200:
- *         description: Team updated successfully
- *       400:
- *         description: Validation error
- *       404:
- *         description: Team not found
- *       500:
- *         description: Internal server error
- */
 export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {
   const auth = await requireApiAccess(request, "TEAMS");
   if (!auth.ok) return auth.response;
@@ -166,7 +101,6 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
       statusText: getStatusMessage(HTTP_STATUS.OK)
     })
   } catch (e) {
-    console.error('Error updating team:', e)
     return NextResponse.json({
       error: "Error al actualizar el equipo",
       details: e instanceof Error ? e.message : 'Error desconocido'
@@ -177,27 +111,6 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
   }
 }
 
-/**
- * @swagger
- * /api/teams/{id}:
- *   delete:
- *     summary: Delete a team by ID
- *     tags: [Teams]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
- *         description: Team ID
- *     responses:
- *       200:
- *         description: Team deleted successfully
- *       404:
- *         description: Team not found
- *       500:
- *         description: Internal server error
- */
 export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
   const auth = await requireApiAccess(request, "TEAMS");
   if (!auth.ok) return auth.response;

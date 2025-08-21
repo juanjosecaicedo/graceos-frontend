@@ -22,9 +22,9 @@ interface Props {
 }
 
 export function DonationsPieChart({donationTypes}: Props) {
-  console.log(donationTypes)
   const chartConfig = donationTypes.legend.reduce((acc, item) => {
     const key = item.name;
+    // @ts-ignore
     acc[key] = {
       label: item.name,
       color: item.color,

@@ -15,7 +15,7 @@ import {
   CalendarPlus,
   FileText,
   Settings,
-  Heart,
+  Heart, TrashIcon, PencilRulerIcon,
 } from "lucide-react"
 import {useAuth} from "@/context/auth-context"
 import {LogoutButton} from "@/components/auth/logout-button"
@@ -29,9 +29,11 @@ import {MembersGrowthChart} from "@/components/charts/members-growth-chart"
 import {EventsChart} from "@/components/charts/events-chart"
 import {useEffect, useState} from "react";
 import {Data} from "@/types/statistics"
-import {formatPrice} from "@/lib/utils";
+import {formatPrice, getTimeAgo} from "@/lib/utils";
 import LoadingSpinner from "@/components/loading-spinner";
 import type * as React from "react";
+import {apiClient} from "@/lib/api-client";
+import {AuditLog} from "@/app/(dashboard)/audit-logs/page";
 
 export default function DashboardPage() {
   const {user, permissions} = useAuth()
@@ -95,7 +97,7 @@ export default function DashboardPage() {
       description: "Registrar nuevo miembro",
       icon: UserPlus,
       href: "/members",
-      permission: "members.write",
+      permission: "view_members",
       color: "text-blue-600",
     },
     {
@@ -114,36 +116,30 @@ export default function DashboardPage() {
       permission: "view_posts",
       color: "text-purple-600",
     },
-    {
-      title: "Configuración",
-      description: "Ajustes del sistema",
-      icon: Settings,
-      href: "/settings",
-      permission: "settings.read",
-      color: "text-gray-600",
-    },
   ]
 
-  const hasPermission = (permission: string) => {
-    return permissions.includes("*") || permissions.includes(permission)
-  }
-
-
+  const {hasPermission} = useAuth()
   const [statistics, setStatistics] = useState<Data | null>(null)
+  const [activities, setActivities] = useState<AuditLog[]>([])
 
   const fetchStatistics = async () => {
     try {
       setLoading(true)
-      const response = await fetch("/api/statistics")
-      if (!response.ok) {
-        throw new Error("Error al obtener las estadísticas")
-      }
-      const data = await response.json()
-      if (data.error) {
-        throw new Error(data.error)
-      }
+      const data = await apiClient.dashboard.getStatistics()
       setStatistics(data.data)
+    } catch (e) {
 
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const fetchActivities = async () => {
+    try {
+      setLoading(true)
+      const data = await apiClient.dashboard.getRecentActivities()
+      setActivities(data.data)
+      console.log(data)
     } catch (e) {
 
     } finally {
@@ -153,7 +149,9 @@ export default function DashboardPage() {
 
   useEffect(() => {
     fetchStatistics()
+    fetchActivities()
   }, [])
+
 
   const stats = [
     {
@@ -417,20 +415,33 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {recentActivity.map((activity) => (
-                <div key={activity.id} className="flex items-start space-x-3">
-                  <div className="flex-shrink-0">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted">
-                      <activity.icon className={`h-4 w-4 ${activity.color}`}/>
+              {activities.map((activity) => {
+                let time = getTimeAgo(new Date(activity.createdAt))
+                let icon = <FileText className="h-4 w-4 text-gray-600"/> // Ícono por defecto
+
+                if (activity.action === "CREATE") {
+                  icon = <UserPlus className="h-4 w-4 text-green-600"/>
+                } else if (activity.action === "UPDATE") {
+                  icon = <PencilRulerIcon className="h-4 w-4 text-blue-600"/>
+                } else if (activity.action === "DELETE") {
+                  icon = <TrashIcon className="h-4 w-4 text-red-600"/>
+                }
+
+                return (
+                  <div key={activity.id} className="flex items-start space-x-3">
+                    <div className="flex-shrink-0">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted">
+                        {icon}
+                      </div>
+                    </div>
+                    <div className="flex-1 space-y-1">
+                      <p className="text-sm font-medium leading-none">{activity.action}</p>
+                      <p className="text-sm text-muted-foreground">por: {activity.user?.fullName}</p>
+                      <p className="text-xs text-muted-foreground">{time}</p>
                     </div>
                   </div>
-                  <div className="flex-1 space-y-1">
-                    <p className="text-sm font-medium leading-none">{activity.action}</p>
-                    <p className="text-sm text-muted-foreground">por {activity.user}</p>
-                    <p className="text-xs text-muted-foreground">{activity.time}</p>
-                  </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           </CardContent>
         </Card>
