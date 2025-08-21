@@ -14,8 +14,9 @@ import {
   UserPlus,
   CalendarPlus,
   FileText,
-  Settings,
-  Heart, TrashIcon, PencilRulerIcon,
+  Heart,
+  TrashIcon,
+  PencilRulerIcon,
 } from "lucide-react"
 import {useAuth} from "@/context/auth-context"
 import {LogoutButton} from "@/components/auth/logout-button"
@@ -29,14 +30,15 @@ import {MembersGrowthChart} from "@/components/charts/members-growth-chart"
 import {EventsChart} from "@/components/charts/events-chart"
 import {useEffect, useState} from "react";
 import {Data} from "@/types/statistics"
-import {formatPrice, getTimeAgo} from "@/lib/utils";
+import {formatPrice} from "@/lib/utils";
 import LoadingSpinner from "@/components/loading-spinner";
 import type * as React from "react";
 import {apiClient} from "@/lib/api-client";
 import {AuditLog} from "@/app/(dashboard)/audit-logs/page";
+import {getTimeAgo} from "@/lib/time-utils";
 
 export default function DashboardPage() {
-  const {user, permissions} = useAuth()
+  const {user, hasPermission} = useAuth()
   const [loading, setLoading] = useState(false)
 
   if (!user) {
@@ -118,7 +120,6 @@ export default function DashboardPage() {
     },
   ]
 
-  const {hasPermission} = useAuth()
   const [statistics, setStatistics] = useState<Data | null>(null)
   const [activities, setActivities] = useState<AuditLog[]>([])
 
@@ -416,7 +417,10 @@ export default function DashboardPage() {
           <CardContent>
             <div className="space-y-4">
               {activities.map((activity) => {
-                let time = getTimeAgo(new Date(activity.createdAt))
+                let time = getTimeAgo(new Date(activity.createdAt), {
+                  locale: "es",
+                  showSeconds: true
+                })
                 let icon = <FileText className="h-4 w-4 text-gray-600"/> // Ícono por defecto
 
                 if (activity.action === "CREATE") {

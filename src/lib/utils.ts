@@ -80,7 +80,7 @@ export function parseDate(date: string) {
   return parse(date, "yyyy-MM-dd", new Date())
 }
 
-export function getTimeAgo(date: Date) {
+/*export function getTimeAgo(date: Date) {
   const now = new Date();
   const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
 
@@ -100,4 +100,4 @@ export function getTimeAgo(date: Date) {
 
   const diffInYears = Math.floor(diffInMonths / 12);
   return `Hace ${diffInYears} ${diffInYears === 1 ? 'año' : 'años'}`;
-}
+}*/
