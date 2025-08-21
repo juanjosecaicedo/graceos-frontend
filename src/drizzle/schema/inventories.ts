@@ -2,9 +2,14 @@ import {mysqlTable, int, varchar, text, float, date} from "drizzle-orm/mysql-cor
 import {id, createdAt, updatedAt} from "@/drizzle/schemaHelpers";
 import {mysqlEnum} from "drizzle-orm/mysql-core/columns/enum";
 import {members} from "@/drizzle/schema/members";
+import {churches} from "@/drizzle/schema/churches";
 
 export const inventory = mysqlTable("inventory", {
   id,
+  churchId: int("church_id").references(() => churches.id, {
+    onUpdate: "cascade",
+    onDelete: "set null"
+  }),
   name: varchar("name", {length: 150}).notNull(),
   description: text("description"),
   code: varchar("code", {length: 100})

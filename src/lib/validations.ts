@@ -150,6 +150,7 @@ export type MemberMinistryFormData = z.infer<typeof memberMinistrySchema>
 export const teamSchema = z.object({
   name: z.string().min(2, "El nombre del equipo debe tener al menos 2 caracteres"),
   color: COLOR,
+  churchId: z.number().optional(),
   apkDownloadUrl: z.string().url("Debe ser una URL válida").optional().or(z.literal("")),
 })
 export type TeamFormData = z.infer<typeof teamSchema>
@@ -236,17 +237,9 @@ export type ResourceFormData = z.infer<typeof resourceSchema>
 export const notificationSchema = z.object({
   title: z.string().min(5, "El título debe tener al menos 5 caracteres"),
   message: z.string().min(10, "El mensaje debe tener al menos 10 caracteres"),
-  type: z.enum(["general", "member", "event", "finance", "meeting", "urgent"]),
+  type: z.enum(["general", "member", "event", "finance", "meeting"]),
   priority: z.enum(["baja", "normal", "alta", "urgente"]),
-  recipients: z.enum([
-    "todos",
-    "administradores",
-    "pastores",
-    "lideres",
-    "miembros",
-    "equipo-juvenil",
-    "equipo-alabanza",
-  ]),
+  recipients: z.string().min(1, "Debe seleccionar destinatarios"),
   sendNow: z.boolean().optional(),
 })
 export type NotificationFormData = z.infer<typeof notificationSchema>

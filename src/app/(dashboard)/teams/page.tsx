@@ -31,6 +31,7 @@ import {DataTable} from "@/components/data-table";
 import {PaginatedResponse} from "@/lib/searchCriteriaBuilder";
 import FormMemberTeams from "@/app/(dashboard)/teams/form-member-teams";
 import {Tooltip, TooltipContent, TooltipTrigger} from "@/components/ui/tooltip";
+import ChurchField from "@/components/forms/ChurchField";
 
 
 interface Teams {
@@ -327,9 +328,7 @@ function TeamsPageContent() {
           total: totalTeams,
           onPageChange: setCurrentPage,
           onPageSizeChange: (pageSize) => {
-            // Handle page size change if needed
             setPageSize(pageSize)
-            console.log('Page size changed to:', pageSize)
           }
         }}
         toolbar={
@@ -374,6 +373,9 @@ function TeamsPageContent() {
                       </div>
                       <div className="space-y-2">
                         <ColorSelectField control={form.control} name="color" label="Color*"/>
+                      </div>
+                      <div className="space-y-2">
+                        <ChurchField form={form} name="churchId" label="Iglesia*"/>
                       </div>
                       <div className="space-y-2">
                         <FormField

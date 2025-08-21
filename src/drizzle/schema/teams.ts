@@ -3,9 +3,14 @@ import {id, color, createdAt, updatedAt} from "@/drizzle/schemaHelpers";
 import {members} from "@/drizzle/schema/members";
 import {relations} from "drizzle-orm";
 import {users} from "@/drizzle/schema/users";
+import {churches} from "@/drizzle/schema/churches";
 
 export const teams = mysqlTable("teams", {
   id,
+  churchId: int("church_id").references(() => churches.id, {
+    onUpdate: "cascade",
+    onDelete: "set null"
+  }),
   name: varchar("name", {length: 100}).notNull(),
   color,
   apkDownloadUrl: varchar("apk_download_url", {length: 500}),

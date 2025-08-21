@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -20,66 +20,54 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
-import { Plus, Search, Bell, Send, Users, Calendar, Trash2, Eye } from "lucide-react"
+import { Plus, Search, Bell, Send, Users, Calendar, Trash2, Eye, AlertCircle, CheckCircle, Loader2, Megaphone } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { notificationSchema, type NotificationFormData } from "@/lib/validations"
 
-const notificationsData = [
-  {
-    id: 1,
-    title: "Nuevo miembro registrado",
-    message: "María González se ha unido a la iglesia y necesita ser asignada a un equipo.",
-    type: "member",
-    priority: "normal",
-    recipients: "Líderes",
-    date: "2024-01-21",
-    time: "10:30",
-    status: "Enviado",
-    read: false,
-  },
-  {
-    id: 2,
-    title: "Recordatorio: Retiro Juvenil",
-    message: "El retiro juvenil será este sábado. Confirmar asistencia y preparativos.",
-    type: "event",
-    priority: "alta",
-    recipients: "Equipo Juvenil",
-    date: "2024-01-20",
-    time: "15:45",
-    status: "Enviado",
-    read: true,
-  },
-  {
-    id: 3,
-    title: "Donación recibida",
-    message: "Se ha recibido una donación de $500 para el proyecto de construcción.",
-    type: "finance",
-    priority: "normal",
-    recipients: "Administradores",
-    date: "2024-01-19",
-    time: "09:15",
-    status: "Enviado",
-    read: true,
-  },
-  {
-    id: 4,
-    title: "Reunión de emergencia",
-    message: "Se convoca a reunión de líderes para mañana a las 7:00 PM por tema urgente.",
-    type: "meeting",
-    priority: "urgente",
-    recipients: "Todos los Líderes",
-    date: "2024-01-18",
-    time: "20:00",
-    status: "Borrador",
-    read: false,
-  },
-]
+interface NotificationData {
+  id: number
+  title: string
+  message: string
+  type: string
+  priority: string
+  recipients: string
+  date: string
+  time: string
+  status: string
+  read: boolean
+}
+
+interface RecipientOption {
+  value: string
+  label: string
+  count?: number
+  color?: string
+}
+
+interface RecipientOptions {
+  general: RecipientOption[]
+  teams: RecipientOption[]
+}
+
+interface NotificationStats {
+  total: number
+  sent: number
+  thisMonth: number
+  readRate: number
+  activeUsers: number
+}
 
 export default function NotificationsPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [selectedNotification, setSelectedNotification] = useState<any>(null)
+  const [selectedNotification, setSelectedNotification] = useState<NotificationData | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [filterType, setFilterType] = useState("all")
+  const [notifications, setNotifications] = useState<NotificationData[]>([])
+  const [recipientOptions, setRecipientOptions] = useState<RecipientOptions>({ general: [], teams: [] })
+  const [stats, setStats] = useState<NotificationStats>({ total: 0, sent: 0, thisMonth: 0, readRate: 0, activeUsers: 0 })
+  const [loading, setLoading] = useState(true)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
   const { toast } = useToast()
 
   const form = useForm<NotificationFormData>({
@@ -94,78 +82,201 @@ export default function NotificationsPage() {
     },
   })
 
+  // Cargar datos iniciales
+  useEffect(() => {
+    fetchNotifications()
+    fetchRecipientOptions()
+  }, [currentPage, searchTerm, filterType])
+
+  const fetchNotifications = async () => {
+    try {
+      setLoading(true)
+      const params = new URLSearchParams({
+        page: currentPage.toString(),
+        perPage: "10",
+        search: searchTerm,
+        type: filterType
+      })
+
+      const response = await fetch(`/api/notifications?${params}`)
+      if (!response.ok) throw new Error("Error al cargar notificaciones")
+
+      const data = await response.json()
+      setNotifications(data.data || [])
+      setStats(data.stats || {})
+      setTotalPages(Math.ceil(data.total / 10))
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "No se pudieron cargar las notificaciones",
+        variant: "destructive",
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const fetchRecipientOptions = async () => {
+    try {
+      const response = await fetch("/api/notifications/recipients")
+      if (response.ok) {
+        const options = await response.json()
+        setRecipientOptions(options)
+      }
+    } catch (error) {
+      console.error("Error loading recipient options:", error)
+    }
+  }
+
   const onSubmit = async (data: NotificationFormData) => {
     try {
-      // Simular envío
-      await new Promise((resolve) => setTimeout(resolve, 1000))
+      const url = selectedNotification
+        ? `/api/notifications/${selectedNotification.id}`
+        : "/api/notifications"
+
+      const method = selectedNotification ? "PUT" : "POST"
+
+      const response = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.details || "Error al procesar notificación")
+      }
+
+      const result = await response.json()
 
       toast({
         title: selectedNotification ? "Notificación actualizada" : "Notificación enviada",
         description: selectedNotification
           ? "La notificación ha sido actualizada exitosamente."
-          : "La notificación ha sido enviada exitosamente.",
+          : `Notificación enviada a ${result.data.recipientCount || 0} destinatarios.`,
       })
 
       setIsDialogOpen(false)
       setSelectedNotification(null)
       form.reset()
+      fetchNotifications()
     } catch (error) {
       toast({
         title: "Error",
-        description: "Hubo un problema al procesar la notificación.",
+        description: error instanceof Error ? error.message : "Hubo un problema al procesar la notificación.",
         variant: "destructive",
       })
     }
   }
 
-  const handleEdit = (notification: any) => {
+  const handleEdit = (notification: NotificationData) => {
     setSelectedNotification(notification)
     form.reset({
       title: notification.title,
       message: notification.message,
-      type: notification.type,
-      priority: notification.priority,
-      recipients: notification.recipients?.toLowerCase().replace(" ", "-") || "todos",
+      type: notification.type as any,
+      priority: notification.priority as any,
+      recipients: notification.recipients,
       sendNow: notification.status === "Enviado",
     })
     setIsDialogOpen(true)
   }
 
-  const handleNewNotification = () => {
+  const handleDelete = async (id: number) => {
+    if (!confirm("¿Estás seguro de eliminar esta notificación?")) return
+
+    try {
+      const response = await fetch(`/api/notifications/${id}`, { method: "DELETE" })
+      if (!response.ok) throw new Error("Error al eliminar")
+
+      toast({
+        title: "Notificación eliminada",
+        description: "La notificación ha sido eliminada exitosamente.",
+      })
+      fetchNotifications()
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "No se pudo eliminar la notificación.",
+        variant: "destructive",
+      })
+    }
+  }
+
+  const openNewDialog = () => {
     setSelectedNotification(null)
-    form.reset()
+    form.reset({
+      title: "",
+      message: "",
+      type: "general",
+      priority: "normal",
+      recipients: "todos",
+      sendNow: true,
+    })
     setIsDialogOpen(true)
   }
 
-  const filteredNotifications = notificationsData.filter((notification) => {
-    const matchesSearch =
-      notification.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+  const filteredNotifications = notifications.filter(notification => {
+    const matchesSearch = notification.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       notification.message.toLowerCase().includes(searchTerm.toLowerCase())
     const matchesType = filterType === "all" || notification.type === filterType
     return matchesSearch && matchesType
   })
 
+  const getTypeIcon = (type: string) => {
+    const icons = {
+      member: Users,
+      event: Calendar,
+      finance: Bell,
+      meeting: Megaphone,
+      general: Bell,
+    }
+    const Icon = icons[type as keyof typeof icons] || Bell
+    return <Icon className="h-4 w-4" />
+  }
+
+  const getPriorityColor = (priority: string) => {
+    const colors = {
+      urgente: "bg-red-100 text-red-800 border-red-200",
+      alta: "bg-orange-100 text-orange-800 border-orange-200",
+      normal: "bg-blue-100 text-blue-800 border-blue-200",
+      baja: "bg-gray-100 text-gray-800 border-gray-200",
+    }
+    return colors[priority as keyof typeof colors] || colors.normal
+  }
+
+  const getRecipientLabel = (recipient: string) => {
+    const allOptions = [...recipientOptions.general, ...recipientOptions.teams]
+    const option = allOptions.find(opt => opt.value === recipient)
+    return option?.label || recipient
+  }
+
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Notificaciones</h1>
-          <p className="text-muted-foreground">Centro de notificaciones y mensajería del sistema</p>
+          <p className="text-muted-foreground">
+            Gestiona y envía notificaciones a miembros y equipos
+          </p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button onClick={handleNewNotification}>
+            <Button onClick={openNewDialog}>
               <Plus className="mr-2 h-4 w-4" />
               Nueva Notificación
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-[600px]">
             <DialogHeader>
-              <DialogTitle>{selectedNotification ? "Editar Notificación" : "Crear Nueva Notificación"}</DialogTitle>
+              <DialogTitle>
+                {selectedNotification ? "Editar Notificación" : "Nueva Notificación"}
+              </DialogTitle>
               <DialogDescription>
                 {selectedNotification
-                  ? "Actualiza la notificación seleccionada."
-                  : "Crea y envía una nueva notificación."}
+                  ? "Modifica los detalles de la notificación."
+                  : "Crea una nueva notificación para enviar a los miembros."}
               </DialogDescription>
             </DialogHeader>
             <Form {...form}>
@@ -191,7 +302,11 @@ export default function NotificationsPage() {
                     <FormItem>
                       <FormLabel>Mensaje</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Contenido del mensaje..." rows={4} {...field} />
+                        <Textarea
+                          placeholder="Contenido de la notificación"
+                          className="min-h-[100px]"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -205,7 +320,7 @@ export default function NotificationsPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Tipo</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Seleccionar tipo" />
@@ -217,7 +332,6 @@ export default function NotificationsPage() {
                             <SelectItem value="event">Evento</SelectItem>
                             <SelectItem value="finance">Finanzas</SelectItem>
                             <SelectItem value="meeting">Reunión</SelectItem>
-                            <SelectItem value="urgent">Urgente</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -231,7 +345,7 @@ export default function NotificationsPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Prioridad</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Seleccionar prioridad" />
@@ -263,13 +377,43 @@ export default function NotificationsPage() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="todos">Todos los usuarios</SelectItem>
-                          <SelectItem value="administradores">Administradores</SelectItem>
-                          <SelectItem value="pastores">Pastores</SelectItem>
-                          <SelectItem value="lideres">Líderes</SelectItem>
-                          <SelectItem value="miembros">Miembros</SelectItem>
-                          <SelectItem value="equipo-juvenil">Equipo Juvenil</SelectItem>
-                          <SelectItem value="equipo-alabanza">Equipo de Alabanza</SelectItem>
+                          {/* Grupo General */}
+                          <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                            General
+                          </div>
+                          {recipientOptions.general.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+
+                          {/* Separador si hay equipos */}
+                          {recipientOptions.teams.length > 0 && (
+                            <>
+                              <div className="border-t mx-2 my-1" />
+                              <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                                Equipos
+                              </div>
+                              {recipientOptions.teams.map((option) => (
+                                <SelectItem key={option.value} value={option.value}>
+                                  <div className="flex items-center gap-2 w-full">
+                                    {option.color && (
+                                      <div
+                                        className="w-3 h-3 rounded-full flex-shrink-0"
+                                        style={{ backgroundColor: option.color }}
+                                      />
+                                    )}
+                                    <span className="flex-1">{option.label}</span>
+                                    {option.count !== undefined && (
+                                      <span className="text-muted-foreground text-xs">
+                                        ({option.count})
+                                      </span>
+                                    )}
+                                  </div>
+                                </SelectItem>
+                              ))}
+                            </>
+                          )}
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -283,10 +427,10 @@ export default function NotificationsPage() {
                   render={({ field }) => (
                     <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                       <div className="space-y-0.5">
-                        <FormLabel className="text-base">Enviar inmediatamente</FormLabel>
-                        <div className="text-sm text-muted-foreground">
-                          La notificación se enviará tan pronto como se guarde
-                        </div>
+                        <FormLabel className="text-base">Enviar ahora</FormLabel>
+                        <p className="text-sm text-muted-foreground">
+                          Envía la notificación inmediatamente o guárdala como borrador
+                        </p>
                       </div>
                       <FormControl>
                         <Switch checked={field.value} onCheckedChange={field.onChange} />
@@ -296,9 +440,15 @@ export default function NotificationsPage() {
                 />
 
                 <DialogFooter>
+                  <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
+                    Cancelar
+                  </Button>
                   <Button type="submit" disabled={form.formState.isSubmitting}>
                     {form.formState.isSubmitting ? (
-                      <>Procesando...</>
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Procesando...
+                      </>
                     ) : (
                       <>
                         <Send className="mr-2 h-4 w-4" />
@@ -321,8 +471,8 @@ export default function NotificationsPage() {
             <Bell className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">156</div>
-            <p className="text-xs text-muted-foreground">Este mes</p>
+            <div className="text-2xl font-bold">{stats.total}</div>
+            <p className="text-xs text-muted-foreground">Este mes: {stats.thisMonth}</p>
           </CardContent>
         </Card>
         <Card>
@@ -331,8 +481,10 @@ export default function NotificationsPage() {
             <Send className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">142</div>
-            <p className="text-xs text-muted-foreground">91% del total</p>
+            <div className="text-2xl font-bold">{stats.sent}</div>
+            <p className="text-xs text-muted-foreground">
+              {stats.total > 0 ? Math.round((stats.sent / stats.total) * 100) : 0}% del total
+            </p>
           </CardContent>
         </Card>
         <Card>
@@ -341,7 +493,7 @@ export default function NotificationsPage() {
             <Eye className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">78%</div>
+            <div className="text-2xl font-bold">{stats.readRate}%</div>
             <p className="text-xs text-muted-foreground">Promedio</p>
           </CardContent>
         </Card>
@@ -351,7 +503,7 @@ export default function NotificationsPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">198</div>
+            <div className="text-2xl font-bold">{stats.activeUsers}</div>
             <p className="text-xs text-muted-foreground">Reciben notificaciones</p>
           </CardContent>
         </Card>
@@ -363,9 +515,9 @@ export default function NotificationsPage() {
           <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Buscar notificaciones..."
-            className="pl-8"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-8"
           />
         </div>
         <Select value={filterType} onValueChange={setFilterType}>
@@ -379,62 +531,107 @@ export default function NotificationsPage() {
             <SelectItem value="event">Evento</SelectItem>
             <SelectItem value="finance">Finanzas</SelectItem>
             <SelectItem value="meeting">Reunión</SelectItem>
-            <SelectItem value="urgent">Urgente</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
       {/* Lista de notificaciones */}
-      <div className="space-y-4">
-        {filteredNotifications.map((notification) => (
-          <Card key={notification.id} className={!notification.read ? "border-l-4 border-l-blue-500" : ""}>
-            <CardHeader>
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <CardTitle className="text-lg">{notification.title}</CardTitle>
-                    {!notification.read && <Badge variant="default">Nuevo</Badge>}
-                    <Badge
-                      variant={
-                        notification.priority === "urgente"
-                          ? "destructive"
-                          : notification.priority === "alta"
-                            ? "default"
-                            : "secondary"
-                      }
+      <Card>
+        <CardHeader>
+          <CardTitle>Historial de Notificaciones</CardTitle>
+          <CardDescription>
+            Gestiona todas las notificaciones enviadas y programadas
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="h-8 w-8 animate-spin" />
+            </div>
+          ) : filteredNotifications.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              No se encontraron notificaciones
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {filteredNotifications.map((notification) => (
+                <div
+                  key={notification.id}
+                  className="flex items-center justify-between p-4 border rounded-lg hover:bg-accent transition-colors"
+                >
+                  <div className="flex items-start space-x-4 flex-1">
+                    <div className="flex-shrink-0">
+                      {getTypeIcon(notification.type)}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-2">
+                        <h3 className="font-medium truncate">{notification.title}</h3>
+                        <Badge
+                          variant="outline"
+                          className={`text-xs ${getPriorityColor(notification.priority)}`}
+                        >
+                          {notification.priority}
+                        </Badge>
+                        <Badge
+                          variant={notification.status === "Enviado" ? "default" : "secondary"}
+                        >
+                          {notification.status}
+                        </Badge>
+                      </div>
+                      <p className="text-sm text-muted-foreground mb-2 line-clamp-2">
+                        {notification.message}
+                      </p>
+                      <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                        <span>📧 {getRecipientLabel(notification.recipients)}</span>
+                        <span>📅 {notification.date}</span>
+                        <span>🕒 {notification.time}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Button variant="ghost" size="sm" onClick={() => handleEdit(notification)}>
+                      <Eye className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleDelete(notification.id)}
+                      className="text-destructive hover:text-destructive"
                     >
-                      {notification.priority}
-                    </Badge>
-                    <Badge variant="outline">{notification.type}</Badge>
-                    <Badge variant={notification.status === "Enviado" ? "default" : "secondary"}>
-                      {notification.status}
-                    </Badge>
-                  </div>
-                  <CardDescription className="mb-3">{notification.message}</CardDescription>
-                  <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                    <div className="flex items-center">
-                      <Users className="mr-1 h-3 w-3" />
-                      {notification.recipients}
-                    </div>
-                    <div className="flex items-center">
-                      <Calendar className="mr-1 h-3 w-3" />
-                      {notification.date} - {notification.time}
-                    </div>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </div>
                 </div>
-                <div className="flex space-x-2">
-                  <Button variant="ghost" size="sm" onClick={() => handleEdit(notification)}>
-                    <Eye className="h-4 w-4" />
-                  </Button>
-                  <Button variant="ghost" size="sm">
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            </CardHeader>
-          </Card>
-        ))}
-      </div>
+              ))}
+            </div>
+          )}
+
+          {/* Paginación simple */}
+          {totalPages > 1 && (
+            <div className="flex justify-center gap-2 mt-6">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                disabled={currentPage === 1}
+              >
+                Anterior
+              </Button>
+              <span className="flex items-center px-4 text-sm text-muted-foreground">
+                Página {currentPage} de {totalPages}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+                disabled={currentPage === totalPages}
+              >
+                Siguiente
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   )
 }
