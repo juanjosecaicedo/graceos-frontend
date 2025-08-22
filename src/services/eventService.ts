@@ -31,6 +31,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
       search: {field: events.title, type: 'search' as const},
       type: {field: events.title, type: 'exact' as const},
       date: {field: events.date, type: 'exact' as const},
+      churchId: {field: events.churchId, type: 'exact' as const},
     };
   }
 
@@ -68,7 +69,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
     return data;
   }
 
-  public async getStatistics() {
+  public async getStatistics(churchId: number | null) {
     const now = new Date();
     const weekStart = startOfWeek(now, {weekStartsOn: 1});
     const weekEnd = endOfWeek(now, {weekStartsOn: 1});
@@ -76,15 +77,15 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
     const monthStart = startOfMonth(now);
     const monthEnd = endOfMonth(now);
 
-    const completedEvents = await this.repository.getCompletedEvents(now);
-    const upcomingEventsThisWeek = await this.repository.getUpcomingEventsThisWeek(weekStart, weekEnd);
-    const totalAttendance = await this.repository.getTotalAttendance(now);
-    const totalCapacity = await this.repository.getTotalCapacity(now);
-    const eventsOfMonth = await this.repository.getEventsOfMonth(monthStart, monthEnd);
+    const completedEvents = await this.repository.getCompletedEvents(now, churchId);
+    const upcomingEventsThisWeek = await this.repository.getUpcomingEventsThisWeek(weekStart, weekEnd, churchId);
+    const totalAttendance = await this.repository.getTotalAttendance(now, churchId);
+    const totalCapacity = await this.repository.getTotalCapacity(now, churchId);
+    const eventsOfMonth = await this.repository.getEventsOfMonth(monthStart, monthEnd, churchId);
 
-    const totalEventsCurrentMonth = await this.repository.getTotalEventsCurrentMonth();
-    const totalEventsPreviousMonth = await this.repository.getTotalEventsPreviousMonth();
-    const eventsByMonthChart = await this.repository.getEventsByMonthChart();
+    const totalEventsCurrentMonth = await this.repository.getTotalEventsCurrentMonth(churchId);
+    const totalEventsPreviousMonth = await this.repository.getTotalEventsPreviousMonth(churchId);
+    const eventsByMonthChart = await this.repository.getEventsByMonthChart(churchId);
 
 
     const averageAttendancePerEvent = completedEvents.total > 0
@@ -207,7 +208,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
           entity: "events",
           entityId: String(data.id),
           description: `Evento creado: ${data.title}`,
-          metadata: {payload: { ...data, password: undefined }},
+          metadata: {payload: {...data, password: undefined}},
           success: true,
         })
       } catch (e) {
@@ -226,7 +227,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
           action: "UPDATE",
           entity: "events",
           entityId: String(id),
-          description: `Evento actualizado: ${id}`,
+          description: `Evento actualizado: ${result.title ?? id}`,
           metadata: {result},
           success: true,
         })

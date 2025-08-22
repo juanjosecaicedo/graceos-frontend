@@ -59,7 +59,7 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
     return data;
   }
 
-  public async getStatistics() {
+  public async getStatistics(churchId: number | null = null) {
     const now = new Date();
 
     const weekStart = startOfWeek(now, {weekStartsOn: 1}); // lunes

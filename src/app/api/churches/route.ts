@@ -29,7 +29,12 @@ export async function GET(request: NextRequest) {
     if (type) filters.type = type
     if (status) filters.status = status
 
-    const data = await service.index(page, perPage, filters)
+    const { filters: scopedFilters, user } = await service.withChurchScope(request, filters)
+    if (!user.isGlobal) {
+      //scopedFilters.parentChurchId = scopedFilters.churchId
+    }
+
+    const data = await service.index(page, perPage, scopedFilters)
     return NextResponse.json(data, {
       status: HTTP_STATUS.OK
     });

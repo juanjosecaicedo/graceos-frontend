@@ -29,6 +29,7 @@ import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/
 import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard";
 import ChurchField from "@/components/forms/ChurchField";
 import {parseDate} from "@/lib/utils";
+import {useBreadcrumbs} from "@/context/BreadcrumbContext";
 
 
 interface Event {
@@ -250,6 +251,13 @@ function EventsContent() {
   useEffect(() => {
     fetchStatistics()
   }, [reload]);
+
+  const {setBreadcrumbs} = useBreadcrumbs()
+  useEffect(() => {
+    setBreadcrumbs([{
+      label: "Eventos",
+    }])
+  }, []);
 
   return (
     <div className="space-y-6">

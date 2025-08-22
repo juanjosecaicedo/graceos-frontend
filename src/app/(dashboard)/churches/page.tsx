@@ -30,6 +30,7 @@ import {format} from "date-fns";
 import {Calendar} from "@/components/ui/calendar";
 import MemberField from "@/components/forms/MemberField";
 import ChurchField from "@/components/forms/ChurchField";
+import {useBreadcrumbs} from "@/context/BreadcrumbContext";
 
 interface Church {
   id: number
@@ -226,7 +227,7 @@ export default function ChurchesPage() {
 
         return (
           <Badge variant={getTypeBadgeVariant(type)}>
-            {type === "iglesia_hija" ? "Iglesia Hija" : "Célula"}
+            {type === "iglesia" ? "Iglesia" : "Célula"}
           </Badge>
         )
       }
@@ -407,6 +408,13 @@ export default function ChurchesPage() {
     fetchStatistics()
   }, [])
   // Obtener color del badge según el tipo
+
+  const {setBreadcrumbs} = useBreadcrumbs()
+  useEffect(() => {
+    setBreadcrumbs([{
+      label: "Iglesias y Células",
+    }])
+  }, []);
 
 
   return (

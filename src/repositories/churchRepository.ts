@@ -2,7 +2,7 @@ import {NewChurch, churches, members} from "@/drizzle/schema";
 import {BaseRepository} from "@/lib/baseRepository";
 import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
 import {db} from "@/drizzle/db";
-import {and, count, countDistinct, eq, sql, sum} from "drizzle-orm";
+import {and, count, countDistinct, eq, sql, sum, or} from "drizzle-orm";
 import { alias } from "drizzle-orm/mysql-core";
 
 
@@ -31,6 +31,8 @@ class ChurchRepositoryClass extends BaseRepository<typeof churches, NewChurch, a
       search: {field: churches.name, type: 'search' as const},
       type: {field: churches.type, type: 'exact' as const},
       status: {field: churches.status, type: 'exact' as const},
+      churchId: {field: churches.id, type: 'exact' as const},
+      parentChurchId: {field: churches.parentChurchId, type: 'exact' as const},
     };
 
     const sortConfig = {
@@ -40,9 +42,10 @@ class ChurchRepositoryClass extends BaseRepository<typeof churches, NewChurch, a
     };
 
     const defaultSort = {field: churches.createdAt, direction: 'desc' as const};
+    const { churchId: churchIdFilter, ...restFilters } = filters as any;
     const criteria = SearchCriteriaBuilder.create(
       {page, perPage},
-      filters,
+      restFilters,
       filterConfig,
       sortOptions,
       sortConfig,
@@ -82,8 +85,14 @@ class ChurchRepositoryClass extends BaseRepository<typeof churches, NewChurch, a
       .leftJoin(assistantMember, eq(this.table.assistantId, assistantMember.id))
       .leftJoin(parentChurch, eq(this.table.parentChurchId, parentChurch.id))
 
-    if (criteria.where) {
-      query = query.where(criteria.where) as any;
+    let combinedWhere = criteria.where as any;
+    if (churchIdFilter !== undefined && churchIdFilter !== null && churchIdFilter !== '') {
+      const scopeCondition = or(eq(churches.id, churchIdFilter), eq(churches.parentChurchId, churchIdFilter));
+      combinedWhere = combinedWhere ? and(combinedWhere, scopeCondition) : scopeCondition;
+    }
+
+    if (combinedWhere) {
+      query = query.where(combinedWhere) as any;
     }
 
     // Add ordering from criteria
@@ -96,7 +105,7 @@ class ChurchRepositoryClass extends BaseRepository<typeof churches, NewChurch, a
     const data = await finalQuery;
 
     // Get total count
-    const total = await getTotalCount(db, this.table, criteria.where);
+    const total = await getTotalCount(db, this.table, combinedWhere as any);
 
     return {
       data,

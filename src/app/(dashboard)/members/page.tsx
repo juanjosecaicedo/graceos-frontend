@@ -50,6 +50,7 @@ import {cn, DEFAULT_COLOR, formatToDateInput} from "@/lib/utils";
 import {usePermissions} from "@/components/auth/permission-guard"
 import {ColorSelectField} from "@/components/forms/ColorSelectField";
 import {Form} from "@/components/ui/form";
+import {useBreadcrumbs} from "@/context/BreadcrumbContext";
 
 interface Role {
   id: number
@@ -70,10 +71,7 @@ export default function MembersPage() {
   const [teams, setTeams] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [roles, setRoles] = useState<Role[]>([])
   const {toast} = useToast()
-  const [memberId, setMemberId] = useState<number | null>(null)
-
   const permissions = usePermissions()
 
   const canEdit = permissions.hasPermission("edit_members")
@@ -538,6 +536,13 @@ export default function MembersPage() {
   const baptizedMembers = members.filter((m) => m.baptized).length
   const employees = members.filter((m) => m.isEmployee).length
   const newBelievers = members.filter((m) => m.spiritualLevel === "new_believer").length
+
+    const {setBreadcrumbs} = useBreadcrumbs()
+    useEffect(() => {
+      setBreadcrumbs([{
+        label: "Miembros",
+      }])
+    }, []);
 
   if (loading) {
     return (

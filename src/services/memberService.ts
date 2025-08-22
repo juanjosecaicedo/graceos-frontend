@@ -24,7 +24,8 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
   protected getFilterConfig() {
     return {
       search: {field: members.firstName, type: 'search' as const},
-      status: {field: members.status, type: 'exact' as const}
+      status: {field: members.status, type: 'exact' as const},
+      churchId: {field: members.churchId, type: 'exact' as const},
     };
   }
 
@@ -63,7 +64,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
     return data;
   }
 
-  public async getStatistics() {
+  public async getStatistics(number: number | null = null) {
     const totalMembers = await this.repository.count();
     const totalMembersCurrentMonth = await this.repository.getTotalMembersCurrentMonth();
     const totalMembersPreviousMonth = await this.repository.getTotalMembersPreviousMonth();

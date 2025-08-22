@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
   if (!auth.ok) return auth.response;
 
   try {
-    const { searchParams } = new URL(request.url)
+    const {searchParams} = new URL(request.url)
     const page = parseInt(searchParams.get('page') || '1')
     const perPage = parseInt(searchParams.get('perPage') || '10')
     const search = searchParams.get('search') || undefined
@@ -57,8 +57,9 @@ export async function GET(request: NextRequest) {
     if (search) filters.search = search
     if (status) filters.status = status
 
+    const { filters: scopedFilters } = await MemberService.withChurchScope(request, filters)
 
-    const result = await MemberService.index(page, perPage, filters)
+    const result = await MemberService.index(page, perPage, scopedFilters)
 
     return NextResponse.json(result, {
       status: HTTP_STATUS.OK,

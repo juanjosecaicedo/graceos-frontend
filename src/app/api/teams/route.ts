@@ -4,41 +4,6 @@ import {TeamService} from "@/services/teamService"
 import {teamSchema} from "@/lib/validations"
 import {requireApiAccess} from "@/lib/permissionManager";
 
-/**
- * @swagger
- * /api/teams:
- *   get:
- *     summary: Get paginated list of teams
- *     tags: [Teams]
- *     parameters:
- *       - in: query
- *         name: page
- *         schema:
- *           type: integer
- *           default: 1
- *         description: Page number
- *       - in: query
- *         name: perPage
- *         schema:
- *           type: integer
- *           default: 10
- *         description: Items per page
- *       - in: query
- *         name: search
- *         schema:
- *           type: string
- *         description: Search term for team names
- *       - in: query
- *         name: category
- *         schema:
- *           type: string
- *         description: Filter by team category
- *     responses:
- *       200:
- *         description: Paginated list of teams
- *       500:
- *         description: Internal server error
- */
 export async function GET(request: NextRequest) {
   const auth = await requireApiAccess(request, "TEAMS");
   if (!auth.ok) return auth.response;
@@ -54,7 +19,9 @@ export async function GET(request: NextRequest) {
     if (search) filters.search = search
     if (category) filters.category = category
 
-    const result = await TeamService.index(page, perPage, filters)
+    const { filters: scopedFilters } = await TeamService.withChurchScope(request, filters)
+
+    const result = await TeamService.index(page, perPage, scopedFilters)
 
     return NextResponse.json(result, {
       status: HTTP_STATUS.OK,
@@ -72,43 +39,6 @@ export async function GET(request: NextRequest) {
   }
 }
 
-/**
- * @swagger
- * /api/teams:
- *   post:
- *     summary: Create a new team
- *     tags: [Teams]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - name
- *             properties:
- *               name:
- *                 type: string
- *               description:
- *                 type: string
- *               leaderId:
- *                 type: integer
- *               category:
- *                 type: string
- *               maxMembers:
- *                 type: integer
- *               isActive:
- *                 type: boolean
- *               apkDownloadUrl:
- *                 type: string
- *     responses:
- *       201:
- *         description: Team created successfully
- *       400:
- *         description: Validation error
- *       500:
- *         description: Internal server error
- */
 export async function POST(request: NextRequest) {
   const auth = await requireApiAccess(request, "TEAMS");
   if (!auth.ok) return auth.response;

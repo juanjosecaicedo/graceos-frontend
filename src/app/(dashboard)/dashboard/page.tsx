@@ -439,7 +439,8 @@ export default function DashboardPage() {
                       </div>
                     </div>
                     <div className="flex-1 space-y-1">
-                      <p className="text-sm font-medium leading-none">{activity.action}</p>
+                      <p className="text-sm font-medium leading-none">{activity.description}</p>
+                      <p className="text-sm text-muted-foreground">Acción: {activity.action}</p>
                       <p className="text-sm text-muted-foreground">por: {activity.user?.fullName}</p>
                       <p className="text-xs text-muted-foreground">{time}</p>
                     </div>

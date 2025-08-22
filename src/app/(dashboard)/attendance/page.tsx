@@ -26,6 +26,7 @@ import {attendanceSchema, type AttendanceFormData} from "@/lib/validations"
 import {DataTable} from "@/components/data-table";
 import type {ColumnDef} from "@tanstack/react-table";
 import {format} from "date-fns";
+import {useBreadcrumbs} from "@/context/BreadcrumbContext";
 
 interface eventsAttendance {
   id: number
@@ -305,6 +306,13 @@ export default function AttendancePage() {
     fetchMembers()
     fetchEvens()
     fetchStatistics()
+  }, []);
+
+  const {setBreadcrumbs} = useBreadcrumbs()
+  useEffect(() => {
+    setBreadcrumbs([{
+      label: "Asistencia",
+    }])
   }, []);
 
   return (

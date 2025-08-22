@@ -265,7 +265,7 @@ class ApiClient {
 
     getRecentActivities: () => {
       return this.get<any>(`/audit-logs`, {
-        pageSize: "5",
+        perPage: "5",
       })
     }
   }

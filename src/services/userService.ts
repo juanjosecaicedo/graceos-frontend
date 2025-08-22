@@ -3,6 +3,7 @@ import {UserRepository} from "@/repositories/userRepository";
 import {BaseService, ServiceContext} from "@/lib/baseService";
 import * as bcrypt from "bcrypt";
 import { AuditLogService } from "@/services/auditLogService";
+import {id} from "date-fns/locale";
 
 class UserServiceClass extends BaseService<typeof UserRepository, NewUser, any> {
   constructor() {
@@ -22,7 +23,8 @@ class UserServiceClass extends BaseService<typeof UserRepository, NewUser, any> 
   protected getFilterConfig() {
     return {
       search: {field: users.email, type: 'search' as const},
-      status: {field: users.status, type: 'exact' as const}
+      status: {field: users.status, type: 'exact' as const},
+      churchId: {field: users.churchId, type: 'exact' as const},
     };
   }
 
@@ -57,6 +59,7 @@ class UserServiceClass extends BaseService<typeof UserRepository, NewUser, any> 
    * Hash password before updating user if password is provided
    */
   protected async beforeUpdate(id: number, data: Partial<NewUser>, ctx?: ServiceContext): Promise<Partial<NewUser>> {
+    console.log(data)
     if (data.password) {
       data.password = await bcrypt.hash(data.password, 12);
     }
@@ -73,11 +76,12 @@ class UserServiceClass extends BaseService<typeof UserRepository, NewUser, any> 
     // Audit log via event
     if (ctx?.request && ctx?.userId) {
       try {
+        const fullName = `${user.firstName} ${user.lastName}`
         await AuditLogService.record(ctx.request, {
           action: "CREATE",
           entity: "users",
           entityId: String(user.id),
-          description: `Usuario creado: ${user.email ?? user.id}`,
+          description: `Usuario creado: ${fullName.includes("undefined") ? id : fullName}`,
           metadata: { payload: { ...user, password: undefined } },
           success: true,
           userId: ctx.userId,
@@ -94,11 +98,12 @@ class UserServiceClass extends BaseService<typeof UserRepository, NewUser, any> 
 
     if (ctx?.request && ctx?.userId) {
       try {
+        const fullName = `${result.firstName} ${result.lastName}`
         await AuditLogService.record(ctx.request, {
           action: "UPDATE",
           entity: "users",
           entityId: String(id),
-          description: `Usuario actualizado: ${id}`,
+          description: `Usuario actualizado: ${fullName.includes("undefined") ? id : fullName}`,
           metadata: { result: sanitized },
           success: true,
           userId: ctx.userId,

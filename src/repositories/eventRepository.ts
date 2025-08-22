@@ -28,6 +28,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
     const filterConfig = {
       search: {field: events.title, type: 'search' as const},
       date: {field: events.date, type: 'exact' as const},
+      churchId: {field: events.churchId, type: 'exact' as const},
     };
 
     const sortConfig = {
@@ -41,40 +42,69 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
     return super.getAll(page, perPage, filters, filterConfig, sortOptions, sortConfig, defaultSort);
   }
 
-  async getCompletedEvents(now: Date) {
+  async getCompletedEvents(now: Date, churchId: number|null) {
+    const conditions = [
+      lt(events.date, now)
+    ];
+
+    if (churchId) {
+      conditions.push(eq(events.churchId, churchId))
+    }
+
     const [completedEvents] = await this.db.select({
       total: count(events.id),
     }).from(this.table).where(
-      lt(events.date, now)
+      and(...conditions)
     );
     return completedEvents;
   }
 
-  async getUpcomingEventsThisWeek(weekStart: Date, weekEnd: Date) {
+  async getUpcomingEventsThisWeek(weekStart: Date, weekEnd: Date, churchId: number|null) {
+    const conditions = [
+      gte(events.date, weekStart),
+      lte(events.date, weekEnd)
+    ]
+
+    if (churchId) {
+      conditions.push(eq(events.churchId, churchId))
+    }
+
     const [upcomingEventsThisWeek] = await this.db
       .select({total: count()})
       .from(events)
       .where(
-        and(
-          gte(events.date, weekStart),
-          lte(events.date, weekEnd)
-        )
+        and(...conditions)
       );
 
     return upcomingEventsThisWeek;
   }
 
-  async getTotalAttendance(now: Date) {
+  async getTotalAttendance(now: Date, churchId: number|null) {
+    const conditions = [
+      lt(events.date, now)
+    ];
+
+    if (churchId) {
+      conditions.push(eq(events.churchId, churchId))
+    }
+
     const [totalAttendance] = await this.db
       .select({total: count()})
       .from(eventAttendances)
       .innerJoin(events, eq(events.id, eventAttendances.eventId))
-      .where(lt(events.date, now));
+      .where(and(...conditions));
 
     return totalAttendance;
   }
 
-  async getTotalCapacity(now: Date) {
+  async getTotalCapacity(now: Date, churchId: number|null) {
+    const conditions = [
+      lt(events.date, now)
+    ];
+    if (churchId) {
+      conditions.push(eq(events.churchId, churchId))
+    }
+
     const [totalCapacity] = await this.db
       .select({
         total: sql<number>`SUM(
@@ -82,19 +112,25 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
         )`
       })
       .from(this.table)
-      .where(lt(events.date, now));
+      .where(and(...conditions));
     return totalCapacity;
   }
 
-  async getEventsOfMonth(monthStart: Date, monthEnd: Date) {
+  async getEventsOfMonth(monthStart: Date, monthEnd: Date, churchId: number|null) {
+    const conditions = [
+      gte(this.table.date, monthStart),
+      lte(this.table.date, monthEnd)
+    ]
+
+    if (churchId) {
+      conditions.push(eq(events.churchId, churchId));
+    }
+
     const [eventsOfMonth] = await this.db
       .select({total: count()})
       .from(events)
       .where(
-        and(
-          gte(this.table.date, monthStart),
-          lte(this.table.date, monthEnd)
-        )
+        and(...conditions)
       );
     return eventsOfMonth
   }
@@ -245,48 +281,66 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
   }
 
 
-  async getTotalEventsCurrentMonth(){
+  async getTotalEventsCurrentMonth(churchId: null| number){
+    const conditions = [
+      sql`MONTH(${events.createdAt}) = MONTH(CURDATE()) AND YEAR(${events.createdAt}) = YEAR(CURDATE())`
+    ];
+
+    if (churchId !== null) {
+      conditions.push(eq(events.churchId, churchId));
+    }
+
     const result = await db.select({
       count: sql`COUNT(*)`.as('count')
     })
       .from(this.table)
-      .where(
-        sql`MONTH(${events.createdAt}) = MONTH(CURDATE()) AND YEAR(${events.createdAt}) = YEAR(CURDATE())`
-      );
+      .where(and(...conditions));
 
     return Number(result[0].count);
   }
 
-  async getTotalEventsPreviousMonth(){
+  async getTotalEventsPreviousMonth(churchId: null| number){
+    const conditions = [
+      sql`MONTH(${events.createdAt}) = MONTH(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)) AND YEAR(${events.createdAt}) = YEAR(DATE_SUB(CURDATE(), INTERVAL 1 MONTH))`
+    ]
+    if (churchId) {
+      conditions.push(eq(events.churchId, churchId))
+    }
+
     const result = await db.select({
       count: sql`COUNT(*)`.as('count')
     })
       .from(this.table)
-      .where(
-        sql`MONTH(${events.createdAt}) = MONTH(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)) AND YEAR(${events.createdAt}) = YEAR(DATE_SUB(CURDATE(), INTERVAL 1 MONTH))`
-      );
+      .where(and(...conditions));
 
     return Number(result[0].count);
   }
 
   /**
    * Obtiene eventos por mes en un año específico
+   * @param churchId
    * @param year - Año a consultar (default: año actual)
    */
-  async getEventsByMonthChart(year?: number): Promise<Array<{
+  async getEventsByMonthChart(churchId: number | null, year?: number): Promise<Array<{
     month: number;
     monthName: string;
     monthShort: string;
     events: number;
   }>> {
     const targetYear = year || new Date().getFullYear();
+    const conditions = [
+      sql`YEAR(${events.date}) = ${targetYear}`
+    ];
+    if (churchId) {
+      conditions.push(eq(events.churchId, churchId));
+    }
 
     const result = await db.select({
       month: sql`MONTH(${events.date})`.as('month'),
       events: sql`COUNT(*)`.as('events')
     })
       .from(this.table)
-      .where(sql`YEAR(${events.date}) = ${targetYear}`)
+      .where(and(...conditions))
       .groupBy(sql`MONTH(${events.date})`)
       .orderBy(sql`MONTH(${events.date})`);
 
@@ -318,9 +372,10 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
 
   /**
    * Obtiene datos específicos para gráfico de barras de eventos por mes
+   * @param churchId
    * @param year - Año a consultar (default: año actual)
    */
-  async getEventsChartData(year?: number): Promise<{
+  async getEventsChartData(churchId: number | null, year?: number): Promise<{
     labels: string[];
     datasets: Array<{
       label: string;
@@ -341,7 +396,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
       year: number;
     };
   }> {
-    const monthlyData = await this.getEventsByMonthChart()
+    const monthlyData = await this.getEventsByMonthChart(churchId)
 
     // Filtrar solo meses con datos para el resumen
     const monthsWithData = monthlyData.filter(item => item.events > 0);

@@ -9,6 +9,7 @@ import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card"
 import {Input} from "@/components/ui/input"
 import {Label} from "@/components/ui/label"
 import {useToast} from "@/hooks/use-toast"
+import {useBreadcrumbs} from "@/context/BreadcrumbContext";
 
 export interface AuditLog {
   id: number
@@ -99,7 +100,13 @@ function AuditLogsPageContent() {
       header: "Usuario",
       cell: ({row}) => {
         const email = row.original.user?.email || (row.original.userId ? `#${row.original.userId}` : "—")
-        return <span className="text-sm">{email}</span>
+        const fullName = row.original.user?.fullName || "—"
+        return (
+          <div>
+            <div className="font-medium">{fullName}</div>
+            <span className="text-xs text-muted-foreground">{email}</span>
+          </div>
+        )
       },
     },
     {
@@ -211,11 +218,18 @@ function AuditLogsPageContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search])
 
+  const {setBreadcrumbs} = useBreadcrumbs()
+  useEffect(() => {
+    setBreadcrumbs([{
+      label: "Auditoría",
+    }])
+  }, []);
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Audit Logs</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Registros de auditoría</h1>
           <p className="text-muted-foreground">Registro de actividades del sistema</p>
         </div>
       </div>

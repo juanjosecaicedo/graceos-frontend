@@ -1,6 +1,6 @@
-import { NewDonation, donations } from "@/drizzle/schema";
-import { DonationRepository } from "@/repositories/donationRepository";
-import { BaseService } from "@/lib/baseService";
+import {NewDonation, donations} from "@/drizzle/schema";
+import {DonationRepository} from "@/repositories/donationRepository";
+import {BaseService} from "@/lib/baseService";
 import {endOfMonth, startOfMonth, startOfWeek, startOfYear, subMonths} from "date-fns";
 
 class DonationServiceClass extends BaseService<typeof DonationRepository, NewDonation, any> {
@@ -13,8 +13,8 @@ class DonationServiceClass extends BaseService<typeof DonationRepository, NewDon
    */
   protected getFilterConfig() {
     return {
-      search: { field: donations.note, type: 'search' as const },
-      type: { field: donations.note, type: 'exact' as const }
+      search: {field: donations.note, type: 'search' as const},
+      type: {field: donations.note, type: 'exact' as const}
     };
   }
 
@@ -32,7 +32,7 @@ class DonationServiceClass extends BaseService<typeof DonationRepository, NewDon
    * Define default sort configuration
    */
   protected getDefaultSort() {
-    return { field: donations.createdAt, direction: 'desc' as const };
+    return {field: donations.createdAt, direction: 'desc' as const};
   }
 
   /**
@@ -51,7 +51,7 @@ class DonationServiceClass extends BaseService<typeof DonationRepository, NewDon
     return data;
   }
 
-  async getStatistics() {
+  async getStatistics(churchId: number | null = null) {
     const now = new Date();
 
     const weekStart = startOfWeek(now, {weekStartsOn: 1}); // lunes
@@ -80,7 +80,7 @@ class DonationServiceClass extends BaseService<typeof DonationRepository, NewDon
       totalYear: totalYear.totalAmount || 0,
       currentMonth: totalMonth.totalAmount || 0,
       lastMonth: totalLastMonth.totalAmount || 0,
-      vsPreviousMonth:  totalLastMonth.totalAmount > 0 ?  (totalMonth.totalCount - totalLastMonth.totalAmount) / totalLastMonth.totalAmount : 0,
+      vsPreviousMonth: totalLastMonth.totalAmount > 0 ? (totalMonth.totalCount - totalLastMonth.totalAmount) / totalLastMonth.totalAmount : 0,
     };
   }
 

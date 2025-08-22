@@ -28,7 +28,9 @@ export async function GET(request: NextRequest) {
     if (name) filters.name = name
     if (day) filters.day = day
 
-    const data = await service.index(page, perPage, filters)
+    const { filters: scopedFilters } = await service.withChurchScope(request, filters)
+
+    const data = await service.index(page, perPage, scopedFilters)
     return NextResponse.json(data, {
       status: HTTP_STATUS.OK
     });

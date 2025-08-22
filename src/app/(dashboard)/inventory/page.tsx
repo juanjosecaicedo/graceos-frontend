@@ -37,6 +37,7 @@ import type {ColumnDef} from "@tanstack/react-table";
 import {useToast} from "@/hooks/use-toast";
 import {DataTable, type DataTableFilter} from "@/components/data-table";
 import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard";
+import {useBreadcrumbs} from "@/context/BreadcrumbContext";
 
 
 // Tipos para el inventario
@@ -493,6 +494,13 @@ export default function InventoryPage() {
       code: generateCode("mobiliario"),
     });
   }
+
+  const {setBreadcrumbs} = useBreadcrumbs()
+  useEffect(() => {
+    setBreadcrumbs([{
+      label: "Inventario",
+    }])
+  }, []);
 
   return (
     <div className="space-y-6">

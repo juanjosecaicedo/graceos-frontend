@@ -74,7 +74,7 @@ class EventAttendanceServiceClass extends BaseService<typeof EventAttendanceRepo
     return data;
   }
 
-  public async getStatistics() {
+  public async getStatistics(churchId: number | null = null) {
     const now = new Date()
     const startOfCurrentMonth = startOfMonth(now)
     const endOfCurrentMonth = endOfMonth(now)

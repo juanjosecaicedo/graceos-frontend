@@ -32,6 +32,7 @@ import {PaginatedResponse} from "@/lib/searchCriteriaBuilder";
 import FormMemberTeams from "@/app/(dashboard)/teams/form-member-teams";
 import {Tooltip, TooltipContent, TooltipTrigger} from "@/components/ui/tooltip";
 import ChurchField from "@/components/forms/ChurchField";
+import {useBreadcrumbs} from "@/context/BreadcrumbContext";
 
 
 interface Teams {
@@ -256,6 +257,13 @@ function TeamsPageContent() {
       })
     }
   }
+
+  const {setBreadcrumbs} = useBreadcrumbs()
+  useEffect(() => {
+    setBreadcrumbs([{
+      label: "Equipos y Ministerios",
+    }])
+  }, []);
 
   return (
     <div className="space-y-6">

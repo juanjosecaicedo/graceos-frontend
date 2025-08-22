@@ -27,7 +27,8 @@ class UserRepositoryClass extends BaseRepository<typeof users, NewUser, any> {
   ) {
     const filterConfig = {
       search: {field: users.email, type: 'search' as const},
-      status: {field: users.status, type: 'exact' as const}
+      status: {field: users.status, type: 'exact' as const},
+      churchId: {field: users.churchId, type: 'exact' as const},
     };
 
     const sortConfig = {
@@ -56,7 +57,7 @@ class UserRepositoryClass extends BaseRepository<typeof users, NewUser, any> {
         type: churches.type,
       },
       email: this.table.email,
-      firstName: this.table.lastName,
+      firstName: this.table.firstName,
       lastName: this.table.lastName,
       phone: this.table.phone,
       avatar: this.table.avatar,

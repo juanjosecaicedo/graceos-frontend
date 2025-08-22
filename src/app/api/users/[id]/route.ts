@@ -38,10 +38,6 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
       roleId: result.data.roleId ? Number.parseInt(result.data.roleId) : undefined,
     }
 
-    if (result.data.password) {
-      formattedData.password = await bcrypt.hash(result.data.password, 12)
-    }
-
     const user = await service.update(Number.parseInt(id), formattedData, { request, userId: (auth as any).userId })
 
     return NextResponse.json(user, {

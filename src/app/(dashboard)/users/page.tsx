@@ -36,6 +36,8 @@ import {z} from "zod";
 import {ColorSelectField} from "@/components/forms/ColorSelectField";
 import {Checkbox} from "@/components/ui/checkbox";
 import ChurchField from "@/components/forms/ChurchField";
+import {useBreadcrumbs} from "@/context/BreadcrumbContext";
+import {useAuth} from "@/context/auth-context";
 
 // Types for API responses
 interface User {
@@ -521,6 +523,14 @@ function UsersPageContent() {
     })
   }
 
+  const {setBreadcrumbs} = useBreadcrumbs()
+  useEffect(() => {
+    setBreadcrumbs([{
+      label: "Usuarios",
+    }])
+  }, []);
+
+  const {user} = useAuth()
 
   return (
     <div className="space-y-6">
@@ -759,28 +769,30 @@ function UsersPageContent() {
                           {...form.register("notes")}
                         />
                       </div>
-                      <div>
-                        <Label
-                          className="hover:bg-accent/50 flex items-start gap-3 rounded-lg border p-3 has-[[aria-checked=true]]:border-primary has-[[aria-checked=true]]:bg-blue-50 dark:has-[[aria-checked=true]]:border-blue-900 dark:has-[[aria-checked=true]]:bg-blue-950">
-                          <Checkbox
-                            id="toggle-2"
-                            className="data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-white dark:data-[state=checked]:border-blue-700 dark:data-[state=checked]:bg-blue-700"
-                            {...form.register("isGlobal")}
-                            checked={form.watch("isGlobal")}
-                            onCheckedChange={(checked: boolean) => {
-                              form.setValue("isGlobal", checked)
-                            }}
-                          />
-                          <div className="grid gap-1.5 font-normal">
-                            <p className="text-sm leading-none font-medium">
-                              Usuario Global
-                            </p>
-                            <p className="text-muted-foreground text-sm">
-                              Los usuario globales son aquellos que tienen acceso a ver todas las iglesias
-                            </p>
-                          </div>
-                        </Label>
-                      </div>
+                      {user?.isGlobal && (
+                        <div>
+                          <Label
+                            className="hover:bg-accent/50 flex items-start gap-3 rounded-lg border p-3 has-[[aria-checked=true]]:border-primary has-[[aria-checked=true]]:bg-blue-50 dark:has-[[aria-checked=true]]:border-blue-900 dark:has-[[aria-checked=true]]:bg-blue-950">
+                            <Checkbox
+                              id="toggle-2"
+                              className="data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-white dark:data-[state=checked]:border-blue-700 dark:data-[state=checked]:bg-blue-700"
+                              {...form.register("isGlobal")}
+                              checked={form.watch("isGlobal")}
+                              onCheckedChange={(checked: boolean) => {
+                                form.setValue("isGlobal", checked)
+                              }}
+                            />
+                            <div className="grid gap-1.5 font-normal">
+                              <p className="text-sm leading-none font-medium">
+                                Usuario Global
+                              </p>
+                              <p className="text-muted-foreground text-sm">
+                                Los usuario globales son aquellos que tienen acceso a ver todas las iglesias
+                              </p>
+                            </div>
+                          </Label>
+                        </div>
+                      )}
                       <div>
                         <ChurchField form={form} name="churchId" label="Iglesia"/>
                       </div>

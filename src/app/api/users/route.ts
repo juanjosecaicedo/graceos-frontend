@@ -62,7 +62,12 @@ export async function GET(request: NextRequest) {
 
   const {page, perPage, search, status} = result.data
 
+  const filters: Record<string, any> = {};
+  if (search) filters.search = search
+  if (status) filters.status = status
 
-  const users = await service.index(page, perPage, {search, status})
+  const { filters: scopedFilters } = await service.withChurchScope(request, filters)
+
+  const users = await service.index(page, perPage, scopedFilters)
   return NextResponse.json(users, {status: HTTP_STATUS.OK});
 }

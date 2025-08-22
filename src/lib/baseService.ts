@@ -1,7 +1,7 @@
 import {BaseRepository} from './baseRepository';
 import {PaginatedResponse, SortOptions} from './searchCriteriaBuilder';
 import {NextRequest} from "next/server";
-import {AuthService} from "@/services/authService";
+import {AuthService, AuthUser} from "@/services/authService";
 
 export interface ServiceContext {
   request?: NextRequest;
@@ -142,7 +142,7 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
    * @return {Promise<AuthUser>} Returns a promise that resolves to the authenticated user object.
    * @throws {Error} Throws an "Unauthorized" error if no token is found or if the token verification fails.
    */
-  public async auth(request: NextRequest) {
+  public async auth(request: NextRequest): Promise<AuthUser> {
     const cookieToken = request.cookies.get("auth-token")?.value
     const headerToken = request.headers.get("authorization")?.replace("Bearer ", "")
     const xAuthToken = request.headers.get("x-auth-token")
@@ -158,5 +158,19 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
       throw new Error("Unauthorized")
     }
     return user
+  }
+
+  /**
+   * Returns filters scoped by church based on authenticated user.
+   * - If user.isGlobal is false, ensures filters include churchId = user.churchId
+   * - Returns both the scoped filters and the authenticated user for convenience
+   */
+  public async withChurchScope(request: NextRequest, filters: Record<string, any> = {}) {
+    const user: any = await this.auth(request)
+    const scoped = { ...filters }
+    if (!user.isGlobal) {
+      scoped.churchId = user.churchId
+    }
+    return { filters: scoped, user }
   }
 }
