@@ -26,7 +26,8 @@ class TeamRepositoryClass extends BaseRepository<typeof teams, NewTeam, any> {
   ) {
     const filterConfig = {
       search: {field: teams.name, type: 'search' as const},
-      type: {field: teams.name, type: 'exact' as const}
+      type: {field: teams.name, type: 'exact' as const},
+      churchId: {field: teams.churchId, type: 'exact' as const},
     };
 
     const sortConfig = {

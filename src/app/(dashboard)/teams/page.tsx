@@ -75,6 +75,7 @@ function TeamsPageContent() {
   const canDelete = permission.hasPermission('delete_teams')
   const [isDialogOpenMember, setIsDialogOpenMember] = useState(false)
   const [selectedTeamId, setSelectedTeamId] = useState<number | null>(null)
+  const [onReload, setOnReload] = useState<number>(0)
 
   // Configurar react-hook-form con Zod
   const form = useForm({
@@ -166,7 +167,7 @@ function TeamsPageContent() {
   // Load teams data on component mount
   useEffect(() => {
     fetchTeams()
-  }, [currentPage, searchTerm, pageSize])
+  }, [currentPage, searchTerm, pageSize, onReload])
 
 
   // Función para manejar el envío del formulario
@@ -426,6 +427,7 @@ function TeamsPageContent() {
         setIsDialogOpenMember={setIsDialogOpenMember}
         selectedTeamId={selectedTeamId}
         setSelectedTeamId={setSelectedTeamId}
+        setOnReload={setOnReload}
       />
 
     </div>

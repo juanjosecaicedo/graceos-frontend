@@ -23,6 +23,7 @@ interface Props {
   setIsDialogOpenMember: Dispatch<SetStateAction<boolean>>
   selectedTeamId: number | null
   setSelectedTeamId: Dispatch<SetStateAction<number | null>>
+  setOnReload: Dispatch<SetStateAction<number>>
 }
 
 interface Member {
@@ -43,7 +44,8 @@ export default function FormMemberTeams(
     isDialogOpenMember,
     setIsDialogOpenMember,
     selectedTeamId,
-    setSelectedTeamId
+    setSelectedTeamId,
+    setOnReload
   }: Props) {
 
   const [members, setMembers] = useState<any[]>([]);
@@ -138,6 +140,8 @@ export default function FormMemberTeams(
         title: "Miembros guardados",
         description: "Los miembros del equipo se han guardado correctamente.",
       })
+
+      setOnReload((prev) => prev + 1)
 
     } catch (e) {
 

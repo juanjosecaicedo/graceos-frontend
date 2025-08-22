@@ -22,7 +22,8 @@ class TeamServiceClass extends BaseService<typeof TeamRepository, NewTeam, any> 
   protected getFilterConfig() {
     return {
       search: {field: teams.name, type: 'search' as const},
-      type: {field: teams.name, type: 'exact' as const}
+      type: {field: teams.name, type: 'exact' as const},
+      churchId: {field: teams.churchId, type: 'exact' as const},
     };
   }
 
