@@ -1,4 +1,4 @@
-import {z} from "zod"
+import {number, z} from "zod"
 
 export const baseQuerySchema = z.object({
   search: z.string().optional(),
@@ -631,6 +631,8 @@ export const inventorySchema = z.object({
     }, "Debe ser un número mayor a 0"),
   acquisitionDate: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
   responsibleId: z.number().min(1, "El responsable es requerido"),
+  quantity: z.number().min(1, "La cantidad es requerida").default(1),
+  churchId: number().optional(),
   notes: z.string().optional(),
 })
 

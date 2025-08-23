@@ -1,8 +1,9 @@
 import {members, memberTeams, NewMemberTeam, NewTeam, teams} from "@/drizzle/schema";
 import {TeamRepository} from "@/repositories/teamRepository";
-import {BaseService} from "@/lib/baseService";
+import {BaseService, ServiceContext} from "@/lib/baseService";
 import {db} from "@/drizzle/db";
 import {eq, sql} from "drizzle-orm";
+import {AuditLogService} from "@/services/auditLogService";
 
 class TeamServiceClass extends BaseService<typeof TeamRepository, NewTeam, any> {
   constructor() {
@@ -125,6 +126,64 @@ class TeamServiceClass extends BaseService<typeof TeamRepository, NewTeam, any> 
     } catch (e) {
       throw new Error("Failed to fetch team members");
     }
+  }
+
+  protected async afterCreate(data: any, ctx?: ServiceContext): Promise<NewTeam & { id: number }> {
+    // Audit log via event
+    if (ctx?.request && ctx?.userId) {
+      try {
+        await AuditLogService.record(ctx.request, {
+          action: "CREATE",
+          entity: "teams",
+          entityId: String(data.id),
+          description: `Equipo creado: ${data.name ?? data.id}`,
+          metadata: {payload: data},
+          success: true,
+          userId: ctx.userId,
+        } as any)
+      } catch (e) {
+        console.error("Audit log (afterCreate) failed:", e)
+      }
+    }
+    return data;
+  }
+
+  protected async afterUpdate(id: number, data: any, ctx?: ServiceContext): Promise<NewTeam & { id: number }> {
+    // Audit log via event
+    if (ctx?.request && ctx?.userId) {
+      try {
+        await AuditLogService.record(ctx.request, {
+          action: "UPDATE",
+          entity: "teams",
+          entityId: String(data.id),
+          description: `Equipo actualizado: ${data.name ?? data.id}`,
+          metadata: {payload: data},
+          userId: ctx.userId,
+        })
+      } catch (e) {
+        console.error("Audit log (afterUpdate) failed:", e)
+      }
+    }
+    return data;
+  }
+
+  protected async afterDelete(id: number, data: any, ctx?: ServiceContext): Promise<any> {
+    // Audit log via event
+    if (ctx?.request && ctx?.userId) {
+      try {
+        await AuditLogService.record(ctx.request, {
+          action: "DELETE",
+          entity: "teams",
+          entityId: String(data.id),
+          description: `Equipo eliminado: ${id}`,
+          metadata: {payload: data},
+          userId: ctx.userId,
+        })
+      } catch (e) {
+        console.error("Audit log (afterDelete) failed:", e)
+      }
+    }
+    return data;
   }
 
 }

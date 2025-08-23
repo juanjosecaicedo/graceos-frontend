@@ -71,8 +71,6 @@ export default function ChurchField<T extends FieldValues>(
   }, [])
 
   const auth = useAuth()
-  console.log(form.getValues(name))
-
   if (!form.getValues(name) && auth.user?.churchId) {
     form.setValue(name, auth.user.churchId as any)
   }

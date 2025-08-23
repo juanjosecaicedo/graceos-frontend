@@ -1,7 +1,8 @@
-import { NewNew, news } from "@/drizzle/schema";
+import {NewNew, NewQR, news} from "@/drizzle/schema";
 import { NewRepository } from "@/repositories/newRepository";
-import { BaseService } from "@/lib/baseService";
+import {BaseService, ServiceContext} from "@/lib/baseService";
 import {eq, gte, sql} from "drizzle-orm";
+import {AuditLogService} from "@/services/auditLogService";
 
 class NewServiceClass extends BaseService<typeof NewRepository, NewNew, any> {
   constructor() {
@@ -85,6 +86,64 @@ class NewServiceClass extends BaseService<typeof NewRepository, NewNew, any> {
       thisMonth,
       percentagePublished
     }
+  }
+
+  protected async afterCreate(data: any, ctx?: ServiceContext): Promise<NewNew & { id: number }> {
+    // Audit log via event
+    if (ctx?.request && ctx?.userId) {
+      try {
+        await AuditLogService.record(ctx.request, {
+          action: "CREATE",
+          entity: "news",
+          entityId: String(data.id),
+          description: `Noticia creada: ${data.name ?? data.id}`,
+          metadata: {payload: data},
+          success: true,
+          userId: ctx.userId,
+        } as any)
+      } catch (e) {
+        console.error("Audit log (afterCreate) failed:", e)
+      }
+    }
+    return data;
+  }
+
+  protected async afterUpdate(id: number, data: any, ctx?: ServiceContext): Promise<NewNew & { id: number }> {
+    // Audit log via event
+    if (ctx?.request && ctx?.userId) {
+      try {
+        await AuditLogService.record(ctx.request, {
+          action: "UPDATE",
+          entity: "news",
+          entityId: String(data),
+          description: `Noticia actualizada: ${data[0].name ?? data.id}`,
+          metadata: {payload: data},
+          userId: ctx.userId,
+        })
+      } catch (e) {
+        console.error("Audit log (afterUpdate) failed:", e)
+      }
+    }
+    return data;
+  }
+
+  protected async afterDelete(id: number, data: any, ctx?: ServiceContext): Promise<any> {
+    // Audit log via event
+    if (ctx?.request && ctx?.userId) {
+      try {
+        await AuditLogService.record(ctx.request, {
+          action: "DELETE",
+          entity: "qrs",
+          entityId: String(data.id),
+          description: `Noticia eliminada: ${id}`,
+          metadata: {payload: data},
+          userId: ctx.userId,
+        })
+      } catch (e) {
+        console.error("Audit log (afterDelete) failed:", e)
+      }
+    }
+    return data;
   }
 }
 

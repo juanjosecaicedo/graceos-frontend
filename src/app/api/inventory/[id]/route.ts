@@ -2,8 +2,13 @@ import {NextRequest, NextResponse} from "next/server";
 import {InventoryService as service} from "@/services/inventoryService";
 import {inventorySchema} from "@/lib/validations";
 import {HTTP_STATUS} from "@/lib/http-status";
+import {requireApiAccess} from "@/lib/permissionManager";
+import {parseDate} from "@/lib/utils";
 
 export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "INVENTORY");
+  if (!auth.ok) return auth.response;
+
   try {
     const userId = Number.parseInt(params.id)
     const event = await service.show(userId)
@@ -18,11 +23,17 @@ export async function GET(request: NextRequest, {params}: { params: { id: string
   }
 }
 
-export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {
-  const id = Number.parseInt(params.id)
+export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
+  const auth = await requireApiAccess(request, "INVENTORY");
+  if (!auth.ok) return auth.response;
+
+  const {id} = await params
 
   try {
     const body = await request.json()
+    if (body.acquisitionDate) {
+      body.acquisitionDate = parseDate(body.acquisitionDate)
+    }
     const partialData = inventorySchema.partial()
     const result = partialData.safeParse(body);
     if (!result.success) {
@@ -39,8 +50,8 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
       acquisitionValue: result.data.acquisitionValue ? Number.parseFloat(result.data.acquisitionValue) : undefined,
     };
 
-    const event = await service.update(id, formattedData)
-    return NextResponse.json(event, {
+    const inventory = await service.update(Number.parseInt(id), formattedData, {request, userId: (auth as any).userId})
+    return NextResponse.json(inventory, {
       status: HTTP_STATUS.OK
     })
   } catch (e) {
@@ -53,10 +64,12 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
 }
 
 export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "INVENTORY");
+  if (!auth.ok) return auth.response;
 
   const id = Number.parseInt(params.id)
   try {
-    const event = await service.destroy(id)
+    const event = await service.destroy(id, {request, userId: (auth as any).userId})
     return NextResponse.json(event, {
       status: HTTP_STATUS.OK
     })

@@ -3,8 +3,12 @@ import {InventoryService as service} from "@/services/inventoryService"
 import {inventoryQuerySchema, inventorySchema} from "@/lib/validations";
 import {HTTP_STATUS} from "@/lib/http-status";
 import {parseDate} from "@/lib/utils";
+import {requireApiAccess} from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest) {
+  const auth = await requireApiAccess(request, "INVENTORY");
+  if (!auth.ok) return auth.response;
+
   try {
     const {searchParams} = new URL(request.url)
 
@@ -26,8 +30,6 @@ export async function GET(request: NextRequest) {
     if (location) filters.location = location
     if (category) filters.category = category
 
-    console.log(filters)
-
     const data = await service.index(page, perPage, filters)
     return NextResponse.json(data, {
       status: HTTP_STATUS.OK
@@ -42,6 +44,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireApiAccess(request, "INVENTORY");
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
 
@@ -63,7 +68,7 @@ export async function POST(request: NextRequest) {
       acquisitionValue: Number.parseFloat(result.data.acquisitionValue)
     };
 
-    const inventory = await service.store(formattedData)
+    const inventory = await service.store(formattedData, {request, userId: (auth as any).userId})
     return NextResponse.json({
       data: inventory
     }, {

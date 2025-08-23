@@ -1,6 +1,7 @@
-import {NewInventory, inventory} from "@/drizzle/schema";
+import {NewInventory, inventory, NewNew} from "@/drizzle/schema";
 import {InventoryRepository} from "@/repositories/inventoryRepository";
-import {BaseService} from "@/lib/baseService";
+import {BaseService, ServiceContext} from "@/lib/baseService";
+import {AuditLogService} from "@/services/auditLogService";
 
 class InventoryServiceClass extends BaseService<typeof InventoryRepository, NewInventory, any> {
   constructor() {
@@ -73,6 +74,64 @@ class InventoryServiceClass extends BaseService<typeof InventoryRepository, NewI
       goodConditionCount,
       needsAttentionCount
     }
+  }
+  protected async afterCreate(data: any, ctx?: ServiceContext): Promise<NewInventory & { id: number }> {
+    // Audit log via event
+    if (ctx?.request && ctx?.userId) {
+      try {
+        await AuditLogService.record(ctx.request, {
+          action: "CREATE",
+          entity: "inventory",
+          entityId: String(data.id),
+          description: `Inventario creado: ${data.name ?? data.id}`,
+          metadata: {payload: data},
+          success: true,
+          userId: ctx.userId,
+        } as any)
+      } catch (e) {
+        console.error("Audit log (afterCreate) failed:", e)
+      }
+    }
+    return data;
+  }
+
+  protected async afterUpdate(id: number, data: any, ctx?: ServiceContext): Promise<NewInventory & { id: number }> {
+    console.log("ctx", ctx)
+    // Audit log via event
+    if (ctx?.request && ctx?.userId) {
+      try {
+        await AuditLogService.record(ctx.request, {
+          action: "UPDATE",
+          entity: "inventory",
+          entityId: String(data.id),
+          description: `Inventario actualizado: ${data[0].name ?? data[0].id}`,
+          metadata: {payload: data},
+          userId: ctx.userId,
+        })
+      } catch (e) {
+        console.error("Audit log (afterUpdate) failed:", e)
+      }
+    }
+    return data;
+  }
+
+  protected async afterDelete(id: number, data: any, ctx?: ServiceContext): Promise<any> {
+    // Audit log via event
+    if (ctx?.request && ctx?.userId) {
+      try {
+        await AuditLogService.record(ctx.request, {
+          action: "DELETE",
+          entity: "inventory",
+          entityId: String(data.id),
+          description: `Inventario eliminado: ${id}`,
+          userId: ctx.userId,
+          metadata: {payload: data},
+        })
+      } catch (e) {
+        console.error("Audit log (afterDelete) failed:", e)
+      }
+    }
+    return data;
   }
 }
 

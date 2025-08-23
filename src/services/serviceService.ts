@@ -1,6 +1,7 @@
-import { NewService, services } from "@/drizzle/schema";
+import {NewService, services} from "@/drizzle/schema";
 import { ServiceRepository } from "@/repositories/serviceRepository";
-import { BaseService } from "@/lib/baseService";
+import {BaseService, ServiceContext} from "@/lib/baseService";
+import {AuditLogService} from "@/services/auditLogService";
 
 class ServiceServiceClass extends BaseService<typeof ServiceRepository, NewService, any> {
   constructor() {
@@ -56,6 +57,64 @@ class ServiceServiceClass extends BaseService<typeof ServiceRepository, NewServi
    */
   protected async beforeUpdate(id: number, data: Partial<NewService>): Promise<Partial<NewService>> {
     // Add any pre-processing logic here
+    return data;
+  }
+
+  protected async afterCreate(data: any, ctx?: ServiceContext): Promise<NewService & { id: number }> {
+    // Audit log via event
+    if (ctx?.request && ctx?.userId) {
+      try {
+        await AuditLogService.record(ctx.request, {
+          action: "CREATE",
+          entity: "services",
+          entityId: String(data.id),
+          description: `Servicio creado: ${data.name ?? data.id}`,
+          metadata: {payload: data},
+          success: true,
+          userId: ctx.userId,
+        } as any)
+      } catch (e) {
+        console.error("Audit log (afterCreate) failed:", e)
+      }
+    }
+    return data;
+  }
+
+  protected async afterUpdate(id: number, data: any, ctx?: ServiceContext): Promise<NewService & { id: number }> {
+    // Audit log via event
+    if (ctx?.request && ctx?.userId) {
+      try {
+        await AuditLogService.record(ctx.request, {
+          action: "UPDATE",
+          entity: "services",
+          entityId: String(data.id),
+          description: `Servicio actualizado: ${data.name ?? data.id}`,
+          metadata: {payload: data},
+          userId: ctx.userId,
+        })
+      } catch (e) {
+        console.error("Audit log (afterUpdate) failed:", e)
+      }
+    }
+    return data;
+  }
+
+  protected async afterDelete(id: number, data: any, ctx?: ServiceContext): Promise<any> {
+    // Audit log via event
+    if (ctx?.request && ctx?.userId) {
+      try {
+        await AuditLogService.record(ctx.request, {
+          action: "DELETE",
+          entity: "services",
+          entityId: String(data.id),
+          description: `Servicio eliminado: ${id}`,
+          metadata: {payload: data},
+          userId: ctx.userId,
+        })
+      } catch (e) {
+        console.error("Audit log (afterDelete) failed:", e)
+      }
+    }
     return data;
   }
 }

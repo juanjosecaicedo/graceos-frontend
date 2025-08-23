@@ -18,6 +18,7 @@ export const inventory = mysqlTable("inventory", {
   category: varchar("category", {length: 100}).notNull(),
   condition: mysqlEnum("condition", ["nuevo", "bueno", "usado", "reparado", "dañado", "fuera_servicio"]),
   location: varchar("location", {length: 100}).notNull(),
+  quantity: int("quantity").default(1).notNull(),
   acquisitionValue: float("acquisition_value").notNull(),
   acquisitionDate: date("acquisition_date").notNull(),
   responsibleId: int("responsible_id").references(() => members.id, {

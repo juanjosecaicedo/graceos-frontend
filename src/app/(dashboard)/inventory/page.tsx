@@ -21,23 +21,22 @@ import {
   Plus,
   Package,
   MapPin,
-  DollarSign,
-  ChevronsUpDown, Check, CalendarIcon,
+  DollarSign
 } from "lucide-react"
 import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {InventoryFormData, inventorySchema} from "@/lib/validations";
 import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
-import {cn, formatPrice} from "@/lib/utils";
-import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList} from "@/components/ui/command";
-import {Calendar} from "@/components/ui/calendar";
-import {format} from "date-fns";
+import {formatPrice} from "@/lib/utils";
+
 import type {ColumnDef} from "@tanstack/react-table";
 import {useToast} from "@/hooks/use-toast";
 import {DataTable, type DataTableFilter} from "@/components/data-table";
 import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard";
 import {useBreadcrumbs} from "@/context/BreadcrumbContext";
+import MemberField from "@/components/forms/MemberField";
+import ChurchField from "@/components/forms/ChurchField";
+import DateField from "@/components/forms/DateField";
 
 
 // Tipos para el inventario
@@ -54,6 +53,8 @@ interface InventoryItem {
   acquisitionDate: string
   responsible: string
   responsibleId: number
+  quantity: number
+  total: number
   notes?: string
   createdAt: string
   updatedAt: string
@@ -143,6 +144,7 @@ export default function InventoryPage() {
       location: "",
       acquisitionValue: "",
       notes: "",
+      quantity: 1,
       code: generateCode("mobiliario")
     }
   })
@@ -193,11 +195,29 @@ export default function InventoryPage() {
       header: "Responsable"
     },
     {
+      accessorKey: "quantity",
+      header: "Cantidad",
+      cell: ({row}) => (
+        <span className="font-semibold">
+          {row.original.quantity}
+        </span>
+      )
+    },
+    {
       accessorKey: "acquisitionValue",
       header: "Valor de Adquisición",
       cell: ({row}) => (
         <span className="font-semibold">
           {formatPrice(row.original.acquisitionValue)}
+        </span>
+      )
+    },
+    {
+      accessorKey: "total",
+      header: "Total",
+      cell: ({row}) => (
+        <span className="font-bold">
+          {formatPrice(row.original.total)}
         </span>
       )
     },
@@ -210,8 +230,8 @@ export default function InventoryPage() {
       header: "Metadatos",
       cell: ({row}) => (
         <div className="flex flex-col space-y-1">
-          <div className="text-sm text-gray-500">Creación: {row.original.createdAt}</div>
-          <div className="text-sm text-gray-500">Actualización: {row.original.createdAt}</div>
+          <div className="text-sm text-gray-500 text-nowrap">Creación: {row.original.createdAt}</div>
+          <div className="text-sm text-gray-500 text-nowrap">Actualización: {row.original.createdAt}</div>
         </div>
       )
     }
@@ -431,6 +451,7 @@ export default function InventoryPage() {
       location: item.location,
       acquisitionDate: new Date(item.acquisitionDate),
       acquisitionValue: item.acquisitionValue.toString(),
+      quantity: item.quantity,
       notes: item.notes,
     })
     setIsDialogOpen(true)
@@ -491,6 +512,7 @@ export default function InventoryPage() {
       location: "",
       acquisitionValue: "",
       notes: "",
+      quantity: 1,
       code: generateCode("mobiliario"),
     });
   }
@@ -757,7 +779,25 @@ export default function InventoryPage() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-3 gap-4">
+                      <div className="">
+                        <FormField
+                          control={form.control}
+                          name="quantity"
+                          render={({field}) => (
+                            <FormItem>
+                              <FormLabel>Cantidad</FormLabel>
+                              <FormControl>
+                                <Input type="number" placeholder="Cantidad"
+                                       onChange={(e) => field.onChange(parseInt(e.target.value))}
+                                       value={field.value}
+                                />
+                              </FormControl>
+                              <FormMessage/>
+                            </FormItem>
+                          )}
+                        />
+                      </div>
                       <div className="space-y-2">
                         <FormField
                           control={form.control}
@@ -773,119 +813,18 @@ export default function InventoryPage() {
                           )}
                         />
                       </div>
-                      <div className="space-y-2">
-                        <FormField
-                          control={form.control}
-                          name="acquisitionDate"
-                          render={({field}) => (
-                            <FormItem className="flex flex-col">
-                              <FormLabel>Fecha de Adquisición *</FormLabel>
-                              <Popover>
-                                <PopoverTrigger asChild>
-                                  <FormControl>
-                                    <Button
-                                      variant={"outline"}
-                                      className={cn(
-                                        "w-[240px] pl-3 text-left font-normal",
-                                        !field.value && "text-muted-foreground"
-                                      )}
-                                    >
-                                      {field.value ? (
-                                        format(field.value, "yyy-MM-dd")
-                                      ) : (
-                                        <span>Selecionar fecha</span>
-                                      )}
-                                      <CalendarIcon className="ml-auto h-4 w-4 opacity-50"/>
-                                    </Button>
-                                  </FormControl>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0" align="start">
-                                  <Calendar
-                                    mode="single"
-                                    selected={field.value}
-                                    onSelect={field.onChange}
-                                    disabled={(date) =>
-                                      date > new Date() || date < new Date("1900-01-01")
-                                    }
-                                    captionLayout="dropdown"
-                                  />
-                                </PopoverContent>
-                              </Popover>
-                              <FormMessage/>
-                            </FormItem>
-                          )}
-                        />
+                      <div className="space-y-3 mt-2">
+                        <DateField form={form} name="acquisitionDate" label="Fecha de Adquisición *"
+                                   placeholder="Seleccionar fecha"/>
                       </div>
                     </div>
 
-                    <div className="space-y-2">
-                      <FormField
-                        control={form.control}
-                        name="responsibleId"
-                        render={({field}) => (
-                          <FormItem className="flex flex-col justify-between">
-                            <FormLabel>Responsable</FormLabel>
-                            <Popover>
-                              <PopoverTrigger asChild>
-                                <FormControl>
-                                  <Button
-                                    variant="outline"
-                                    role="combobox"
-                                    className={cn(
-                                      "w-full justify-between",
-                                      !field.value && "text-muted-foreground"
-                                    )}
-                                  >
-                                    {field.value
-                                      ? members.find(
-                                        (member) => member.id == field.value
-                                      )?.firstName
-                                      : "Seleccionar Responsable"}
-                                    <ChevronsUpDown className="opacity-50"/>
-                                  </Button>
-                                </FormControl>
-                              </PopoverTrigger>
-                              <PopoverContent className="w-[220px] p-0">
-                                <Command>
-                                  <CommandInput
-                                    placeholder="Buscar categoria..."
-                                    className="h-9"
-                                  />
-                                  <CommandList>
-                                    <CommandEmpty>No framework found.</CommandEmpty>
-                                    <CommandGroup>
-                                      {members.map((member) => (
-                                        <CommandItem
-                                          value={member.firstName + " " + member.lastName}
-                                          key={member.id}
-                                          onSelect={() => {
-                                            form.setValue("responsibleId", member.id)
-                                          }}
-                                        >
-                                          <span className="w-3 h-3 rounded-full" style={{
-                                            backgroundColor: member.color
-                                          }}></span>
-                                          {member.firstName + " " + member.lastName}
-                                          <Check
-                                            className={cn(
-                                              "ml-auto",
-                                              member.id === field.value
-                                                ? "opacity-100"
-                                                : "opacity-0"
-                                            )}
-                                          />
-                                        </CommandItem>
-                                      ))}
-                                    </CommandGroup>
-                                  </CommandList>
-                                </Command>
-                              </PopoverContent>
-                            </Popover>
-                          </FormItem>
-                        )}
-                      />
+                    <div className="space-y-3">
+                      <MemberField form={form} name="responsibleId" label="Responsable" placeholder="Responsable"/>
                     </div>
-
+                    <div>
+                      <ChurchField form={form} name="churchId" label="Iglesia" placeholder="Iglesia"/>
+                    </div>
                     <div className="space-y-2">
                       <FormField
                         control={form.control}
@@ -911,7 +850,7 @@ export default function InventoryPage() {
                         Cancelar
                       </Button>
                       <Button type="submit" disabled={form.formState.isSubmitting}>
-                        {form.formState.isSubmitting ? "Guardando..." : selectedInventory ? "Actualizar Equipo" : "Agregar Activo"}
+                        {form.formState.isSubmitting ? "Guardando..." : selectedInventory ? "Actualizar Activo" : "Agregar Activo"}
                       </Button>
                     </DialogFooter>
                   </form>

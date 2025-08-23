@@ -1,6 +1,7 @@
-import { NewPaymentMethod, paymentMethods } from "@/drizzle/schema";
+import {NewPaymentMethod, NewQR, paymentMethods} from "@/drizzle/schema";
 import { PaymentMethodRepository } from "@/repositories/paymentMethodRepository";
-import { BaseService } from "@/lib/baseService";
+import {BaseService, ServiceContext} from "@/lib/baseService";
+import {AuditLogService} from "@/services/auditLogService";
 
 class PaymentMethodServiceClass extends BaseService<typeof PaymentMethodRepository, NewPaymentMethod, any> {
   constructor() {
@@ -55,6 +56,64 @@ class PaymentMethodServiceClass extends BaseService<typeof PaymentMethodReposito
    */
   protected async beforeUpdate(id: number, data: Partial<NewPaymentMethod>): Promise<Partial<NewPaymentMethod>> {
     // Add any pre-processing logic here
+    return data;
+  }
+
+  protected async afterCreate(data: any, ctx?: ServiceContext): Promise<NewPaymentMethod & { id: number }> {
+    // Audit log via event
+    if (ctx?.request && ctx?.userId) {
+      try {
+        await AuditLogService.record(ctx.request, {
+          action: "CREATE",
+          entity: "pymentMethods",
+          entityId: String(data.id),
+          description: `Método de pago creado: ${data.name ?? data.id}`,
+          metadata: {payload: data},
+          success: true,
+          userId: ctx.userId,
+        } as any)
+      } catch (e) {
+        console.error("Audit log (afterCreate) failed:", e)
+      }
+    }
+    return data;
+  }
+
+  protected async afterUpdate(id: number, data: any, ctx?: ServiceContext): Promise<NewPaymentMethod & { id: number }> {
+    // Audit log via event
+    if (ctx?.request && ctx?.userId) {
+      try {
+        await AuditLogService.record(ctx.request, {
+          action: "UPDATE",
+          entity: "paymentMethods",
+          entityId: String(id),
+          description: `Método de pago actualizado: ${data[0].name ?? data.id}`,
+          metadata: {payload: data},
+          userId: ctx.userId,
+        })
+      } catch (e) {
+        console.error("Audit log (afterUpdate) failed:", e)
+      }
+    }
+    return data;
+  }
+
+  protected async afterDelete(id: number, data: any, ctx?: ServiceContext): Promise<any> {
+    // Audit log via event
+    if (ctx?.request && ctx?.userId) {
+      try {
+        await AuditLogService.record(ctx.request, {
+          action: "DELETE",
+          entity: "paymentMethods",
+          entityId: String(data.id),
+          description: `Método de pago eliminado: ${id}`,
+          metadata: {payload: data},
+          userId: ctx.userId,
+        })
+      } catch (e) {
+        console.error("Audit log (afterDelete) failed:", e)
+      }
+    }
     return data;
   }
 }

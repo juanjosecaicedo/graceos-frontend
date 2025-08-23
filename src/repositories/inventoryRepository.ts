@@ -62,6 +62,8 @@ class InventoryRepositoryClass extends BaseRepository<typeof inventory, NewInven
       acquisitionDate: sql`DATE_FORMAT(${inventory.acquisitionDate}, '%Y/%m/%d')`.as("acquisitionDate"),
       responsibleId: inventory.responsibleId,
       notes: inventory.notes,
+      quantity: inventory.quantity,
+      total: sql`${inventory.quantity} * ${inventory.acquisitionValue}`.as("totalValue"),
       responsible: sql`CONCAT(${members.firstName}, ' ', ${members.lastName})`.as("responsible"),
       createdAt: sql`DATE_FORMAT(${inventory.createdAt}, '%d/%m/%Y %H:%I:%S %p')`.as("createdAt"),
       updatedAt: sql`DATE_FORMAT(${inventory.updatedAt}, '%d/%m/%Y %H:%I:%S %p')`.as("updatedAt"),
@@ -99,7 +101,9 @@ class InventoryRepositoryClass extends BaseRepository<typeof inventory, NewInven
   }
 
   async getTotalValue() {
-    const result = await db.select({total: sql<number>`SUM(${inventory.acquisitionValue})`}).from(inventory);
+    const result = await db.select({
+      total: sql<number>`SUM(${inventory.quantity} * ${inventory.acquisitionValue})`,
+    }).from(inventory);
     return result[0].total || 0;
   }
 
