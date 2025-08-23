@@ -345,7 +345,7 @@ export const eventSchema = z.object({
   location: z.string().min(2, {message: "La ubicación es requerida."}),
   status: z.enum(["programado", "cancelado", "completado"]),
   churchId: z.number().optional(),
-  maxAttendees: z.number().optional(),
+  expectedAttendees: z.number().optional(),
 })
 
 export const eventQuerySchema = baseQuerySchema.extend({

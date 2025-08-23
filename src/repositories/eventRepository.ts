@@ -108,7 +108,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
     const [totalCapacity] = await this.db
       .select({
         total: sql<number>`SUM(
-        ${events.maxAttendees}
+        ${events.expectedAttendees}
         )`
       })
       .from(this.table)
@@ -167,17 +167,17 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
       id: events.id,
       title: events.title,
       date: events.date,
-      maxAttendees: events.maxAttendees,
+      expectedAttendees: events.expectedAttendees,
       category: events.category,
       attendeesCount: sql<number>`COUNT(${eventAttendances.id})`.as("attendeesCount"),
-      percentage: sql<number>`ROUND((COUNT(${eventAttendances.id}) / ${events.maxAttendees}) * 100)`.as("percentage")
+      percentage: sql<number>`ROUND((COUNT(${eventAttendances.id}) / ${events.expectedAttendees}) * 100)`.as("percentage")
    }).from(events)
       .leftJoin(eventAttendances, eq(events.id, eventAttendances.eventId))
       .groupBy(
         events.id,
         events.title,
         events.date,
-        events.maxAttendees,
+        events.expectedAttendees,
         events.category
       )
 

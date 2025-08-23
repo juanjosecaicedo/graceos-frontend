@@ -33,7 +33,7 @@ interface eventsAttendance {
   category: string
   date: string
   attendeesCount: number
-  maxAttendees: number
+  expectedAttendees: number
   percentage: string
   title: string
 }
@@ -180,10 +180,10 @@ export default function AttendancePage() {
       accessorKey: 'attendees',
       header: 'Asistentes',
       cell: ({row}) => {
-        const {attendeesCount, maxAttendees} = row.original
+        const {attendeesCount, expectedAttendees} = row.original
         return (
           <span>
-            {attendeesCount}/{maxAttendees}
+            {attendeesCount}/{expectedAttendees}
           </span>
         )
       }

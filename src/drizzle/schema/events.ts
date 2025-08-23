@@ -14,7 +14,7 @@ export const events = mysqlTable("events", {
   date: date("date").notNull(),
   time: time("time").notNull(),
   location: varchar("location", {length: 100}).notNull(),
-  maxAttendees: int("max_attendees"),
+  expectedAttendees: int("expected_attendees"),
   status: varchar("status", {length: 100}).notNull(),
   createdAt,
   updatedAt,

@@ -40,11 +40,13 @@ class AuditLogServiceClass extends BaseService<typeof AuditLogRepository, NewAud
               request.headers.get("cf-connecting-ip") || 
               undefined;
     const userAgent = request.headers.get("user-agent") || undefined;
+    const auth = await this.auth(request);
 
     const data: NewAuditLogInput = {
       ...payload,
       ip,
       userAgent,
+      churchId: auth.churchId ?? null,
     } as any;
 
     return await this.store(data);

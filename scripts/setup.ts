@@ -179,7 +179,7 @@ async function setup() {
         time: "08:00",
         category: "culto",
         location: "Local Principal",
-        maxAttendees: 150,
+        expectedAttendees: 150,
         createdAt: new Date(),
         updatedAt: new Date()
       })

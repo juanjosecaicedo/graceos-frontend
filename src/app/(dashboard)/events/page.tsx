@@ -41,7 +41,7 @@ interface Event {
   location: string
   category: "culto" | "reunión" | "retiro" | "conferencia" | "evento_especial" | "taller"
   status:  "programado" | "cancelado" | "completado"
-  maxAttendees: number
+  expectedAttendees: number
   churchId: number
   createdAt: string
   updatedAt: string
@@ -78,7 +78,7 @@ function EventsContent() {
       time: "",
       location: "",
       category: "culto",
-      maxAttendees: 0,
+      expectedAttendees: 0,
     },
   })
 
@@ -145,7 +145,7 @@ function EventsContent() {
       location: event.location,
       category: event.category,
       status: event.status,
-      maxAttendees: event.maxAttendees || 0,
+      expectedAttendees: event.expectedAttendees || 0,
       churchId: event.churchId
     })
     setIsDialogOpen(true)
@@ -404,11 +404,11 @@ function EventsContent() {
                       onChange={(e) => {
                         var value = e.target.value
                         if (!value) true
-                        form.setValue("maxAttendees", parseInt(value))
+                        form.setValue("expectedAttendees", parseInt(value))
                       }}
                     />
-                    {form.formState.errors.maxAttendees && (
-                      <p className="text-sm text-red-500">{form.formState.errors.maxAttendees.message}</p>
+                    {form.formState.errors.expectedAttendees && (
+                      <p className="text-sm text-red-500">{form.formState.errors.expectedAttendees.message}</p>
                     )}
                   </div>
                   <div className="space-y-2">
@@ -506,7 +506,7 @@ function EventsContent() {
                       </div>
                       <div className="flex items-center">
                         <Users className="mr-1 h-3 w-3"/>
-                        {event.maxAttendees} asistentes
+                        {event.expectedAttendees} asistentes
                       </div>
                     </div>
                   </div>
