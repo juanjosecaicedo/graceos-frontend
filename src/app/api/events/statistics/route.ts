@@ -4,8 +4,10 @@ import {EventService as service} from "@/services/eventService";
 
 export async function GET() {
   try {
+
+
     return NextResponse.json({
-      data: await service.getStatistics(),
+      data: await service.getStatistics(null),
     }, {
       status: HTTP_STATUS.OK,
     })

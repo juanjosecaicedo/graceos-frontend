@@ -362,11 +362,19 @@ export type EventQuery = z.infer<typeof eventQuerySchema>
 /*                                  ASISTENCIA                                */
 /* -------------------------------------------------------------------------- */
 export const attendanceSchema = z.object({
-  eventId: z.string().min(1, {message: "Selecciona un evento."}),
+  eventId: z.string().optional().or(z.literal("")),
+  serviceId: z.string().optional().or(z.literal("")),
   date: z.string().refine((d) => !Number.isNaN(Date.parse(d)), {message: "Fecha inválida."}),
   attendees: z.array(z.string()).refine((value) => value.some((item) => item), {
     message: "Selecciona al menos un asistente.",
   }),
+}).refine((data) => {
+  const hasEvent = !!data.eventId && data.eventId !== ""
+  const hasService = !!data.serviceId && data.serviceId !== ""
+  return hasEvent || hasService
+}, {
+  message: "Selecciona un evento o un servicio.",
+  path: ["eventId"],
 })
 export type AttendanceFormData = z.infer<typeof attendanceSchema>
 
@@ -653,6 +661,7 @@ export const serviceSchema = z.object({
   time: z.string().min(1, "La hora es requerida"),
   description: z.string().optional(),
   churchId: z.number().optional(),
+  expectedAttendees: z.number().optional(),
   day: z.string().min(1, "El día es requerido"),
 })
 

@@ -27,7 +27,7 @@ class FundraisingCampaignRepositoryClass extends BaseRepository<typeof donationC
   ) {
     const filterConfig = {
       search: {field: donationCampaigns.name, type: 'search' as const},
-      type: {field: donationCampaigns.name, type: 'exact' as const},
+      name: {field: donationCampaigns.name, type: 'exact' as const},
       categoryId: {field: donationCampaigns.categoryId, type: 'exact' as const},
     };
 

@@ -447,6 +447,9 @@ export default function DashboardPage() {
                   </div>
                 )
               })}
+              <Button variant="link" asChild className="text-sm text-muted-foreground">
+                <Link href="/audit-logs">Ver más actividad</Link>
+              </Button>
             </div>
           </CardContent>
         </Card>

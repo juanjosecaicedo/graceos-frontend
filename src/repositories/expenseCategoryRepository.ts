@@ -25,7 +25,7 @@ class ExpenseCategoryRepositoryClass extends BaseRepository<typeof expenseCatego
   ) {
     const filterConfig = {
       search: { field: expenseCategories.name, type: 'search' as const },
-      type: { field: expenseCategories.name, type: 'exact' as const }
+      name: { field: expenseCategories.name, type: 'exact' as const }
     };
 
     const sortConfig = {

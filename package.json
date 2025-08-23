@@ -67,6 +67,7 @@
     "autoprefixer": "^10.4.20",
     "bcrypt": "^6.0.0",
     "better-sqlite3": "latest",
+    "bullmq": "^5.7.7",
     "bun-types": "latest",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -79,6 +80,7 @@
     "expo-sqlite": "latest",
     "gel": "latest",
     "input-otp": "latest",
+    "ioredis": "^5.4.1",
     "jose": "latest",
     "jsonwebtoken": "latest",
     "jspdf": "^3.0.1",
@@ -90,6 +92,7 @@
     "next": "15.3.3",
     "next-themes": "latest",
     "nodemailer": "^7.0.5",
+    "prettier": "^3.6.2",
     "qrcode": "latest",
     "react": "^18",
     "react-day-picker": "latest",
@@ -104,9 +107,7 @@
     "tailwindcss-animate": "^1.0.7",
     "vaul": "latest",
     "xlsx": "^0.18.5",
-    "zod": "latest",
-    "bullmq": "^5.7.7",
-    "ioredis": "^5.4.1"
+    "zod": "latest"
   },
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",

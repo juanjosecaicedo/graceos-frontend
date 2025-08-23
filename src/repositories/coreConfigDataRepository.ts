@@ -26,7 +26,6 @@ class CoreConfigDataRepositoryClass extends BaseRepository<typeof coreConfigData
   ) {
     const filterConfig = {
       search: { field: coreConfigData.name, type: 'search' as const },
-      type: { field: coreConfigData.name, type: 'exact' as const }
     };
 
     const sortConfig = {

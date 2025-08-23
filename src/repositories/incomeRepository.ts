@@ -27,7 +27,6 @@ class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, an
   ) {
     const filterConfig = {
       search: {field: incomes.donor, type: 'search' as const},
-      type: {field: incomes.donor, type: 'exact' as const}
     };
 
     const sortConfig = {

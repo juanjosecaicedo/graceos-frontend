@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/dialog"
 import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form"
 import {Checkbox} from "@/components/ui/checkbox"
-import {Plus, CalendarIcon, Users, TrendingUp, UserCheck} from "lucide-react"
+import {Plus, CalendarIcon, UserCheck} from "lucide-react"
 import {useToast} from "@/hooks/use-toast"
 import {attendanceSchema, type AttendanceFormData} from "@/lib/validations"
 import {DataTable} from "@/components/data-table";
@@ -34,7 +34,7 @@ interface eventsAttendance {
   date: string
   attendeesCount: number
   expectedAttendees: number
-  percentage: string
+  percentage: number
   title: string
 }
 
@@ -61,13 +61,14 @@ export default function AttendancePage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [loading, setLoading] = useState<boolean>(false)
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined)
-  const [selectedAttendees, setSelectedAttendees] = useState<string[]>([])
   const [eventAttendees, setEventAttendees] = useState<eventsAttendance[]>([])
   const [currentPage, setCurrentPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
   const [pageSize, setPageSize] = useState<number>(10)
   const [members, setMembers] = useState<Member[]>([])
   const [events, setEvents] = useState<Event[]>([])
+  const [services, setServices] = useState<{ id: number, name: string }[]>([])
+  const [attendanceType, setAttendanceType] = useState<'event' | 'service'>('event')
   const [statistics, setStatistics] = useState<Statistics>()
   const {toast} = useToast()
   const [reload, setReload] = useState<number>(0)
@@ -83,7 +84,7 @@ export default function AttendancePage() {
   const onSubmit = async (data: AttendanceFormData) => {
     try {
       setLoading(true)
-      const response = await fetch("/api/events/attendance", {
+      const response = await fetch("/api/attendance", {
         method: "POST",
         body: JSON.stringify(data),
       })
@@ -131,7 +132,7 @@ export default function AttendancePage() {
         date: selectedDate ? format(selectedDate, 'yyyy-MM-dd') : "",
       })
 
-      const response = await fetch(`/api/events/attendance?${params}`, {
+      const response = await fetch(`/api/attendance?${params}`, {
         method: "GET",
       })
       if (!response.ok) {
@@ -158,7 +159,7 @@ export default function AttendancePage() {
   const columns: ColumnDef<eventsAttendance>[] = [
     {
       accessorKey: 'title',
-      header: 'Titulo del Evento',
+      header: 'Título',
     },
     {
       accessorKey: 'date',
@@ -197,7 +198,7 @@ export default function AttendancePage() {
           <div className="flex items-center space-x-2">
             <div className="w-full bg-gray-200 rounded-full h-2">
               <div
-                className="bg-blue-600 h-2 rounded-full"
+                className="bg-primary h-2 rounded-full"
                 style={{width: `${percentage}%`}}
               ></div>
             </div>
@@ -272,11 +273,35 @@ export default function AttendancePage() {
       })
     }
   }
+  const fetchServices = async () => {
+    try {
+      const params = new URLSearchParams({
+        perPage: "100",
+      })
+      const response = await fetch(`/api/services?${params}`, {
+        method: "GET",
+      })
+      if (!response.ok) {
+        throw new Error("Error al obtener la información de los servicios")
+      }
+      const data = await response.json()
+      if (data.error) {
+        throw new Error(data.error)
+      }
+      setServices((data.data || []).map((s: any) => ({id: s.id, name: s.name})))
+    } catch (e: any) {
+      toast({
+        title: "Error",
+        description: e.message,
+        variant: "destructive",
+      })
+    }
+  }
 
   const fetchStatistics = async () => {
     try {
       setLoading(true)
-      const response = await fetch("/api/events/attendance/statistics", {
+      const response = await fetch("/api/attendance/statistics", {
         method: "GET",
       })
       if (!response.ok) {
@@ -305,6 +330,7 @@ export default function AttendancePage() {
   useEffect(() => {
     fetchMembers()
     fetchEvens()
+    fetchServices()
     fetchStatistics()
   }, []);
 
@@ -332,33 +358,33 @@ export default function AttendancePage() {
           <DialogContent className="sm:max-w-[600px]">
             <DialogHeader>
               <DialogTitle>Registrar Asistencia</DialogTitle>
-              <DialogDescription>Registra la asistencia para un evento específico.</DialogDescription>
+              <DialogDescription>Registra la asistencia para un evento o servicio.</DialogDescription>
             </DialogHeader>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="eventId"
-                    render={({field}) => (
-                      <FormItem>
-                        <FormLabel>Evento</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Seleccionar evento"/>
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {events.map((item, index) => (
-                              <SelectItem key={index} value={item.id.toString()}>{item.title}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage/>
-                      </FormItem>
-                    )}
-                  />
+                  {/* Tipo de asistencia */}
+                  <FormItem>
+                    <FormLabel>Tipo</FormLabel>
+                    <Select onValueChange={(val) => {
+                      setAttendanceType(val as 'event' | 'service')
+                      // Clear both ids when switching type
+                      form.setValue('eventId', '')
+                      form.setValue('serviceId', '')
+                    }} defaultValue={attendanceType}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Seleccionar tipo"/>
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="event">Evento</SelectItem>
+                        <SelectItem value="service">Servicio</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </FormItem>
+
+                  {/* Fecha */}
                   <FormField
                     control={form.control}
                     name="date"
@@ -372,6 +398,58 @@ export default function AttendancePage() {
                       </FormItem>
                     )}
                   />
+
+                  {/* Selector de Evento */}
+                  {attendanceType === 'event' && (
+                    <FormField
+                      control={form.control}
+                      name="eventId"
+                      render={({field}) => (
+                        <FormItem className="col-span-2">
+                          <FormLabel>Evento</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Seleccionar evento"/>
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {events.map((item, index) => (
+                                <SelectItem key={index} value={item.id.toString()}>{item.title}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage/>
+                        </FormItem>
+                      )}
+                    />
+                  )}
+
+                  {/* Selector de Servicio */}
+                  {attendanceType === 'service' && (
+                    <FormField
+                      control={form.control}
+                      name="serviceId"
+                      render={({field}) => (
+                        <FormItem className="col-span-2">
+                          <FormLabel>Servicio</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Seleccionar servicio"/>
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {services.map((item, index) => (
+                                <SelectItem key={index} value={item.id.toString()}>{item.name}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage/>
+                        </FormItem>
+                      )}
+                    />
+                  )}
                 </div>
 
                 <FormField
@@ -476,7 +554,7 @@ export default function AttendancePage() {
         </Card>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-4">
         {/* Calendario */}
         <Card className="md:col-span-1">
           <CardHeader className=" flex-row">
@@ -484,8 +562,12 @@ export default function AttendancePage() {
               <CardTitle>Calendario</CardTitle>
               <CardDescription>Selecciona una fecha para ver asistencia</CardDescription>
             </div>
+          </CardHeader>
+          <CardContent className="flex">
+            <Calendar mode="single" selected={selectedDate} onSelect={setSelectedDate} className="rounded-md border"/>
             {selectedDate && (
-              <Button variant="outline" title="Limpiar filtro" onClick={() => setSelectedDate(undefined)}>
+              <Button variant="ghost" title="Limpiar filtro" className="ml-auto"
+                      onClick={() => setSelectedDate(undefined)}>
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
                      className="lucide lucide-brush-cleaning-icon lucide-brush-cleaning">
@@ -497,18 +579,15 @@ export default function AttendancePage() {
                 </svg>
               </Button>
             )}
-          </CardHeader>
-          <CardContent>
-            <Calendar mode="single" selected={selectedDate} onSelect={setSelectedDate} className="rounded-md border"/>
           </CardContent>
         </Card>
 
 
         {/* Historial de asistencia */}
-        <Card className="md:col-span-2">
+        <Card className="md:col-span-3">
           <CardHeader>
             <CardTitle>Historial de Asistencia</CardTitle>
-            <CardDescription>Registro de asistencia por evento</CardDescription>
+            <CardDescription>Registro de asistencia por evento o servicio</CardDescription>
           </CardHeader>
           <CardContent>
             <DataTable

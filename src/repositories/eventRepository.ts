@@ -1,4 +1,4 @@
-import {NewEvent, events, eventAttendances, members} from "@/drizzle/schema";
+import {NewEvent, events, members, attendance} from "@/drizzle/schema";
 import {BaseRepository} from "@/lib/baseRepository";
 import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
 import {and, avg, count, eq, gte, lt, lte, sql} from "drizzle-orm";
@@ -90,8 +90,8 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
 
     const [totalAttendance] = await this.db
       .select({total: count()})
-      .from(eventAttendances)
-      .innerJoin(events, eq(events.id, eventAttendances.eventId))
+      .from(attendance)
+      .innerJoin(events, eq(events.id, attendance.eventId))
       .where(and(...conditions));
 
     return totalAttendance;
@@ -169,10 +169,10 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
       date: events.date,
       expectedAttendees: events.expectedAttendees,
       category: events.category,
-      attendeesCount: sql<number>`COUNT(${eventAttendances.id})`.as("attendeesCount"),
-      percentage: sql<number>`ROUND((COUNT(${eventAttendances.id}) / ${events.expectedAttendees}) * 100)`.as("percentage")
+      attendeesCount: sql<number>`COUNT(${attendance.id})`.as("attendeesCount"),
+      percentage: sql<number>`ROUND((COUNT(${attendance.id}) / ${events.expectedAttendees}) * 100)`.as("percentage")
    }).from(events)
-      .leftJoin(eventAttendances, eq(events.id, eventAttendances.eventId))
+      .leftJoin(attendance, eq(events.id, attendance.eventId))
       .groupBy(
         events.id,
         events.title,
@@ -210,7 +210,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
     const result = await this.db.select({
       averageAttendance: avg(
         sql<number>`(SELECT COUNT(*)
-                     FROM ${eventAttendances} a
+                     FROM ${attendance} a
                      WHERE a.event_id = ${events.id})
                      AND ${events.date} >= ${now}`
       ).mapWith(Number)

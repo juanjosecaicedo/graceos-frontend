@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
     const {ExpenseService} = await import('@/services/expenseService');
     const {IncomeService} = await import('@/services/incomeService');
     const {DonationService} = await import('@/services/donationService');
-    const {EventAttendanceService} = await import('@/services/eventAttendanceService')
+    const {AttendanceService} = await import('@/services/attendanceService')
     const {FinancialService} = await import('@/services/financialService');
 
     const params = new URL(request.url).searchParams;
@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
         donations: await DonationService.getStatistics(churchId),
         incomes: await IncomeService.getStatistics(churchId),
         members: await MemberService.getStatistics(churchId),
-        eventAttendance: await EventAttendanceService.getStatistics(churchId),
+        eventAttendance: await AttendanceService.getStatistics(churchId),
         financial: await FinancialService.getStatistics(churchId),
       }
     }, {

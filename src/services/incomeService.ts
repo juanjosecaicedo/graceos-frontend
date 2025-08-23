@@ -21,7 +21,6 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
   protected getFilterConfig() {
     return {
       search: {field: incomes.name, type: 'search' as const},
-      type: {field: incomes.name, type: 'exact' as const}
     };
   }
 

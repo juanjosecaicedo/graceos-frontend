@@ -27,7 +27,7 @@ class InventoryRepositoryClass extends BaseRepository<typeof inventory, NewInven
   ) {
     const filterConfig = {
       search: {field: inventory.name, type: 'search' as const},
-      type: {field: inventory.name, type: 'exact' as const},
+      name: {field: inventory.name, type: 'exact' as const},
       category: {field: inventory.category, type: 'exact' as const},
       location: {field: inventory.location, type: 'exact' as const},
       condition: {field: inventory.condition, type: 'exact' as const},

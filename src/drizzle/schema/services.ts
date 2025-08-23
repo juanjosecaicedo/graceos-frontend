@@ -12,6 +12,7 @@ export const services = mysqlTable("services", {
   day: int().notNull(),
   time: time("time").notNull(),
   description: text("description"),
+  expectedAttendees: int("expected_attendees"),
   createdAt,
   updatedAt,
 }, (table) => ({

@@ -39,6 +39,7 @@ interface Service {
     type: string
     color: string
   }
+  expectedAttendees: number
   createdAt: string
   updatedAt: string
 }
@@ -211,6 +212,7 @@ function ServiceContent() {
       day: service.day ? service.day.toString() : "",
       churchId: service.churchId,
       time: service.time,
+      expectedAttendees: service.expectedAttendees || 0
     })
   }
 
@@ -360,12 +362,31 @@ function ServiceContent() {
                         )}
                       />
                     </div>
+                    <div>
+                      <FormField
+                        control={form.control}
+                        name="expectedAttendees"
+                        render={({field}) => (
+                          <FormItem>
+                            <FormLabel>Asistentes esperados</FormLabel>
+                            <Input placeholder="Asistentes esperados"
+                                   value={field.value || 0}
+                                   type="number"
+                                   onChange={(e) => field.onChange(parseInt(e.target.value))}
+                            />
+                            <FormControl>
+                            </FormControl>
+                            <FormMessage/>
+                          </FormItem>
+                        )}
+                      />
+                    </div>
 
                     <DialogFooter className="mt-5">
                       <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                         Cancelar
                       </Button>
-                      <Button type="submit" className="ml-2">
+                      <Button type="submit" className="ml-2" disabled={form.formState.isSubmitting}>
                         {form.formState.isSubmitting
                           ? "Guardando..."
                           : selected

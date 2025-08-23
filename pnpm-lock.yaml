@@ -239,6 +239,9 @@ importers:
       nodemailer:
         specifier: ^7.0.5
         version: 7.0.5
+      prettier:
+        specifier: ^3.6.2
+        version: 3.6.2
       qrcode:
         specifier: latest
         version: 1.5.4

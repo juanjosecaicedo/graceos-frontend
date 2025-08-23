@@ -23,8 +23,13 @@ interface Statistics {
   totalYear: string
 }
 
+interface StIncomes extends Statistics {
+  totalIncomesCurrentMonth: number
+  growthPercentage: number
+}
+
 interface StatisticsResponse {
-  incomes: Statistics
+  incomes: StIncomes
   expenses: Statistics
   donations: Statistics
 }
@@ -90,14 +95,14 @@ export default function FinancesPage() {
             {statisticsResponse?.incomes && (
               <>
                 <div
-                  className={cn("text-2xl font-bold", statisticsResponse.incomes.vsPreviousMonth < 0 ? "text-green-600" : "text-red-600")}>{formatPrice(statisticsResponse?.incomes.currentMonth)}</div>
+                  className={cn("text-2xl font-bold", statisticsResponse.incomes.totalIncomesCurrentMonth > statisticsResponse.incomes.vsPreviousMonth ? "text-green-600" : "text-red-600")}>{formatPrice(statisticsResponse?.incomes.currentMonth)}</div>
                 <p className="text-xs text-muted-foreground">
                   {statisticsResponse?.incomes.vsPreviousMonth < 0 ? (
                     <TrendingUp className="inline h-3 w-3 mr-1"/>
                   ) : (
                     <TrendingDown className="inline h-3 w-3 mr-1"/>
                   )}
-                  {`${statisticsResponse?.incomes.vsPreviousMonth.toFixed(2)}%  vs mes anterior:`}
+                  {`${statisticsResponse.incomes.growthPercentage}%  vs mes anterior:`}
                 </p>
               </>
             )}
