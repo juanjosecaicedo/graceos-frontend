@@ -112,6 +112,8 @@ class AttendanceServiceClass extends BaseService<typeof AttendanceRepository, Ne
     const eventsByDateRange = await EventRepository.getEventsByDateRange(startOfCurrentMonth, endOfCurrentMonth);
     const activeMembers = await EventRepository.getActiveMembers();
 
+    const weeklyAttendanceStats = await this.getWeeklyAttendanceStats(churchId)
+
     return {
       eventsByMonth,
       eventsByDateRange,
@@ -120,8 +122,62 @@ class AttendanceServiceClass extends BaseService<typeof AttendanceRepository, Ne
       previousMonthAverageAttendance: prevAvg,
       overallAverageAttendance: overallAvg,
       growthPercentage: Math.round(growthPercentage * 10) / 10,
+      weeklyAttendanceStats,
     };
   }
+
+  public async getWeeklyAttendanceStats(churchId: number | null = null) {
+    // Helper para filtrar por iglesia
+    const churchCondition = churchId === null
+      ? sql`1=1`
+      : sql`((${attendance.eventId} IS NOT NULL AND ${events.churchId} = ${churchId}) OR (${attendance.serviceId} IS NOT NULL AND ${services.churchId} = ${churchId}))`;
+
+    // Consulta para obtener asistencia promedio por día de la semana
+    const weeklyStats = await db.select({
+      dayOfWeek: sql`DAYOFWEEK(${attendance.attendanceDate})`.as('dayOfWeek'),
+      totalAttendance: sql`COUNT(*)`.as('totalAttendance'),
+      uniqueSessions: sql`COUNT(DISTINCT CONCAT(COALESCE(${attendance.eventId}, -1), '-', COALESCE(${attendance.serviceId}, -1), '-', ${attendance.attendanceDate}))`.as('uniqueSessions'),
+      averageAttendance: sql`CASE WHEN COUNT(DISTINCT CONCAT(COALESCE(${attendance.eventId}, -1), '-', COALESCE(${attendance.serviceId}, -1), '-', ${attendance.attendanceDate})) = 0 
+                              THEN 0 
+                              ELSE ROUND(COUNT(*) / COUNT(DISTINCT CONCAT(COALESCE(${attendance.eventId}, -1), '-', COALESCE(${attendance.serviceId}, -1), '-', ${attendance.attendanceDate})), 0) END`.as('averageAttendance')
+    })
+      .from(attendance)
+      .leftJoin(events, sql`${attendance.eventId} = ${events.id}`)
+      .leftJoin(services, sql`${attendance.serviceId} = ${services.id}`)
+      .where(sql`${attendance.status} = 'present' AND ${churchCondition}`)
+      .groupBy(sql`DAYOFWEEK(${attendance.attendanceDate})`)
+      .orderBy(sql`DAYOFWEEK(${attendance.attendanceDate})`);
+
+    // Mapeo de días de la semana (MySQL DAYOFWEEK: 1=Domingo, 2=Lunes, etc.)
+    const dayNames: { [key: number]: string } = {
+      1: 'Domingo',    // Sunday
+      2: 'Lunes',      // Monday
+      3: 'Martes',     // Tuesday
+      4: 'Miércoles',  // Wednesday
+      5: 'Jueves',     // Thursday
+      6: 'Viernes',    // Friday
+      7: 'Sábado'      // Saturday
+    };
+
+    // Crear el resultado en el formato requerido
+    const result = weeklyStats.map(stat => ({
+      service: dayNames[Number(stat.dayOfWeek)],
+      attendees: Number(stat.averageAttendance)
+    }));
+
+    // Si quieres asegurar que siempre aparezcan ciertos días (incluso con 0), puedes hacer:
+    const guaranteedDays = [1, 2,3, 4,5, 6, 7]; // Domingo, Miércoles, Viernes, Sábado
+    const completeResult = guaranteedDays.map(dayNum => {
+      const existing = result.find(r => dayNames[dayNum] === r.service);
+      return existing || {
+        service: dayNames[dayNum],
+        attendees: 0
+      };
+    });
+
+    return completeResult;
+  }
+
 }
 
 export const AttendanceService = new AttendanceServiceClass();

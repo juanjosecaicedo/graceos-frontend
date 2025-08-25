@@ -41,7 +41,7 @@ export interface Donations {
 }
 
 export interface Incomes {
-  totalWeek: string
+  totalWeek: number
   totalMonth: string
   totalYear: string
   currentMonth: string
@@ -93,13 +93,18 @@ export interface Summary {
 
 export interface EventAttendance {
   eventsByMonth: number
-  averageAttendance: number
   eventsByDateRange: number
   activeMembers: number
   currentMonthAverageAttendance: number
   previousMonthAverageAttendance: number
   overallAverageAttendance: number
   growthPercentage: number
+  weeklyAttendanceStats: WeeklyAttendanceStat[]
+}
+
+export interface WeeklyAttendanceStat {
+  service: string
+  attendees: number
 }
 
 export interface Financial {

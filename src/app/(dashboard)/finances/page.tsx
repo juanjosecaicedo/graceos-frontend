@@ -13,7 +13,6 @@ import {cn, formatPrice} from "@/lib/utils";
 import Donations from "@/app/(dashboard)/finances/donations";
 import {useBreadcrumbs} from "@/context/BreadcrumbContext";
 
-
 interface Statistics {
   currentMonth: string
   lastMonth: string | null

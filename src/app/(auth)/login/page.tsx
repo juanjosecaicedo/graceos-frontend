@@ -53,7 +53,7 @@ export default function LoginPage() {
   }
 
   const {get} = useSettings()
-  const banner = get<string | null>('church_banner')
+  const banner = get<string | null>('app_banner')
 
 
   return (
