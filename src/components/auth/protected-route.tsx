@@ -38,8 +38,8 @@ export function ProtectedRoute(
   // Mostrar loading mientras se verifica la autenticación
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      <div className="flex items-center justify-center min-h-screen" suppressHydrationWarning>
+        <span className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></span>
       </div>
     )
   }
@@ -52,7 +52,7 @@ export function ProtectedRoute(
   // Verificar estado del usuario
   if (user.status !== "activo") {
     return (
-      <div className="flex items-center justify-center min-h-screen p-4">
+      <div className="flex items-center justify-center min-h-screen p-4" suppressHydrationWarning>
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-yellow-100">
@@ -90,7 +90,7 @@ export function ProtectedRoute(
     const hasAccess = requireAll ? hasAllPermissions(requiredPermissions) : hasAnyPermission(requiredPermissions)
     if (!hasAccess) {
       return (
-        <div className="flex items-center justify-center min-h-screen p-4">
+        <div className="flex items-center justify-center min-h-screen p-4" suppressHydrationWarning>
           <Card className="w-full max-w-md">
             <CardHeader className="text-center">
               <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">

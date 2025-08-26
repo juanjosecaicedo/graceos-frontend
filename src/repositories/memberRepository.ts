@@ -335,6 +335,57 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
     return result;
   }
 
+  async field(
+    page = 1,
+    perPage = 10,
+    filters: { search?: string, type?: string } = {},
+    filterConfig: Record<string, { field: any; type: 'search' | 'exact' }> = {},
+    sortOptions?: SortOptions,
+    sortConfig?: Record<string, any>,
+    defaultSort?: { field: any; direction: 'asc' | 'desc' }
+  ) {
+
+    const criteria = SearchCriteriaBuilder.create(
+      {page, perPage},
+      filters,
+      filterConfig,
+      sortOptions,
+      sortConfig,
+      defaultSort
+    );
+
+    let query = db.select({
+      id: members.id,
+      fullName: sql`CONCAT(${members.firstName}, ' ', ${members.lastName})`.as('fullName'),
+      email: members.email,
+      firstName: members.firstName,
+      lastName: members.lastName,
+      color: members.color
+    }).from(this.table);
+
+    if (criteria.where) {
+      query = query.where(criteria.where) as any;
+    }
+
+    // Add ordering from criteria
+    if (criteria.orderBy && criteria.orderBy.length > 0) {
+      query = query.orderBy(...criteria.orderBy) as any;
+    }
+
+    // Apply pagination
+    const finalQuery = query.limit(criteria.limit).offset(criteria.offset);
+    const data = await finalQuery;
+
+    // Get total count
+    const total = await getTotalCount(db, this.table, criteria.where);
+
+    return {
+      data,
+      total,
+      page,
+      perPage
+    }
+  }
 
 }
 

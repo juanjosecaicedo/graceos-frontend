@@ -4,6 +4,7 @@ import {BaseService, ServiceContext} from "@/lib/baseService";
 import {db} from "@/drizzle/db";
 import {eq} from "drizzle-orm";
 import {AuditLogService} from "@/services/auditLogService";
+import {PaginatedResponse, SortOptions} from "@/lib/searchCriteriaBuilder";
 
 class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember, any> {
   constructor() {
@@ -40,6 +41,25 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
       updatedAt: members.updatedAt
     };
   }
+
+
+  async fieldData(
+    page: number,
+    perPage: number,
+    filters?: Record<string, any>,
+    sortOptions?: SortOptions | undefined): Promise<PaginatedResponse<any>> {
+
+     return  this.repository.field(
+        page,
+        perPage,
+        filters,
+        this.getFilterConfig(),
+        sortOptions,
+        this.getSortConfig(),
+        this.getDefaultSort()
+      );
+  }
+
 
   /**
    * Define default sort configuration
@@ -135,15 +155,15 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
     return data;
   }
 
-  protected async afterUpdate(data: any, ctx?: ServiceContext): Promise<NewMember & { id: number }> {
+  protected async afterUpdate(id: number, data: any, ctx?: ServiceContext): Promise<NewMember & { id: number }> {
     // Audit log via event
     if (ctx?.request && ctx?.userId) {
       try {
         await AuditLogService.record(ctx.request, {
           action: "UPDATE",
           entity: "members",
-          entityId: String(data.id),
-          description: `Miembro actualizado: ${data.firstName ?? data.id}`,
+          entityId: String(id),
+          description: `Miembro actualizado: ${data[0].firstName ?? id}`,
           metadata: {payload: data},
         })
       } catch (e) {

@@ -156,7 +156,7 @@ class TeamServiceClass extends BaseService<typeof TeamRepository, NewTeam, any> 
           action: "UPDATE",
           entity: "teams",
           entityId: String(data.id),
-          description: `Equipo actualizado: ${data.name ?? data.id}`,
+          description: `Equipo actualizado: ${data[0].name ?? data.id}`,
           metadata: {payload: data},
           userId: ctx.userId,
         })

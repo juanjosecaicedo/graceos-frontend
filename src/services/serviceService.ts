@@ -87,8 +87,8 @@ class ServiceServiceClass extends BaseService<typeof ServiceRepository, NewServi
         await AuditLogService.record(ctx.request, {
           action: "UPDATE",
           entity: "services",
-          entityId: String(data.id),
-          description: `Servicio actualizado: ${data.name ?? data.id}`,
+          entityId: String(id),
+          description: `Servicio actualizado: ${data[0].name ?? id}`,
           metadata: {payload: data},
           userId: ctx.userId,
         })

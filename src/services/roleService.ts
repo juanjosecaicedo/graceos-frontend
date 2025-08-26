@@ -63,7 +63,7 @@ class RoleServiceClass extends BaseService<typeof RolesRepository, NewRole, any>
           action: "UPDATE",
           entity: "roles",
           entityId: String(id),
-          description: `Rol actualizado: ${data.name ?? data.id}`,
+          description: `Rol actualizado: ${data[0].name ?? id}`,
           metadata: {payload: data},
           userId: ctx.userId,
         })

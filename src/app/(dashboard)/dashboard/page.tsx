@@ -303,7 +303,10 @@ export default function DashboardPage() {
             <CardDescription>Promedio de asistencia por servicio</CardDescription>
           </CardHeader>
           <CardContent>
-            <AttendanceChart weeklyAttendanceStats={statistics?.eventAttendance.weeklyAttendanceStats || []}/>
+            {loading && <LoadingSpinner title="Cargando Estadísticas..."/>}
+            {statistics && (
+              <AttendanceChart weeklyAttendanceStats={statistics.eventAttendance.weeklyAttendanceStats}/>
+            )}
           </CardContent>
         </Card>
       </div>

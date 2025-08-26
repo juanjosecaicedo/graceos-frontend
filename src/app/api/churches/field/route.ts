@@ -1,22 +1,29 @@
-import {db} from "@/drizzle/db";
-import {churches} from "@/drizzle/schema";
-import {NextResponse} from "next/server";
+import {NextRequest, NextResponse} from "next/server";
 import {HTTP_STATUS} from "@/lib/http-status";
+import {ChurchService as service} from "@/services/churchService";
+import {MemberService} from "@/services/memberService";
+import {requireApiAccess} from "@/lib/permissionManager";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const auth = await requireApiAccess(request, "CHURCHES");
+  if (!auth.ok) return auth.response;
+
   try {
-    const result = await db.select({
-      id: churches.id,
-      name: churches.name,
-      type: churches.type,
-      color: churches.color,
-    }).from(churches)
+    const {searchParams} = new URL(request.url)
+    const page = parseInt(searchParams.get('page') || '1')
+    const perPage = parseInt(searchParams.get('perPage') || '10')
+    const search = searchParams.get('search') || undefined
 
-    return NextResponse.json({
-      data: result
-    }, {
-      status: HTTP_STATUS.OK,
-    })
+    const filters: Record<string, any> = {}
+    if (search) filters.search = search
+
+    const {filters: scopedFilters} = await MemberService.withChurchScope(request, filters)
+    const data = await service.fieldData(page, perPage, scopedFilters)
+
+    return NextResponse.json(data, {
+        status: HTTP_STATUS.OK,
+      }
+    )
   } catch (e) {
     NextResponse.json({
       error: "Error",

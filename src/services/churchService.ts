@@ -89,6 +89,23 @@ class ChurchServiceClass extends BaseService<typeof ChurchRepository, NewChurch,
     return await this.repository.getAllResponsibles(page, perPage, filters, sortOptions);
   }
 
+  async fieldData(
+    page: number,
+    perPage: number,
+    filters?: Record<string, any>,
+    sortOptions?: SortOptions | undefined): Promise<PaginatedResponse<any>> {
+
+    return  this.repository.field(
+      page,
+      perPage,
+      filters,
+      this.getFilterConfig(),
+      sortOptions,
+      this.getSortConfig(),
+      this.getDefaultSort()
+    );
+  }
+
   protected async afterCreate(data: any, ctx?: ServiceContext): Promise<NewChurch & { id: number }> {
     // Audit log via event
     if (ctx?.request && ctx?.userId) {

@@ -4,7 +4,7 @@ import {AttendanceService as service} from "@/services/attendanceService"
 import {attendanceSchema, eventQuerySchema} from "@/lib/validations";
 import {parseDate} from "@/lib/utils";
 import {db} from "@/drizzle/db";
-import {attendance, events, eventAttendances, services} from "@/drizzle/schema";
+import {attendance, events, services} from "@/drizzle/schema";
 import {and, eq, sql} from "drizzle-orm";
 
 export async function GET(request: NextRequest) {
@@ -31,11 +31,11 @@ export async function GET(request: NextRequest) {
       date: events.date,
       expectedAttendees: sql<number>`IFNULL(${events.expectedAttendees}, 0)`.as('expectedAttendees'),
       category: sql<string>`'Evento'`.as('category'),
-      attendeesCount: sql<number>`COUNT(${eventAttendances.id})`.as('attendeesCount'),
-      percentage: sql<number>`CASE WHEN ${events.expectedAttendees} IS NULL OR ${events.expectedAttendees} = 0 THEN 0 ELSE ROUND((COUNT(${eventAttendances.id}) / ${events.expectedAttendees}) * 100) END`.as('percentage')
+      attendeesCount: sql<number>`COUNT(${attendance.id})`.as('attendeesCount'),
+      percentage: sql<number>`CASE WHEN ${events.expectedAttendees} IS NULL OR ${events.expectedAttendees} = 0 THEN 0 ELSE ROUND((COUNT(${attendance.id}) / ${events.expectedAttendees}) * 100) END`.as('percentage')
     })
       .from(events)
-      .leftJoin(eventAttendances, eq(events.id, eventAttendances.eventId))
+      .leftJoin(attendance, eq(events.id, attendance.eventId))
       .groupBy(
         events.id,
         events.title,

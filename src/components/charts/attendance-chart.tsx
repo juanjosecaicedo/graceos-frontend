@@ -3,13 +3,6 @@
 import {Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis} from "recharts"
 import {WeeklyAttendanceStat} from "@/types/statistics";
 
-const data = [
-  {service: "Domingo", attendees: 220},
-  {service: "Miércoles", attendees: 140},
-  {service: "Viernes", attendees: 175},
-  {service: "Sábado", attendees: 190},
-]
-
 export function AttendanceChart(
   {
     weeklyAttendanceStats

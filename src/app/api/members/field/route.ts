@@ -1,24 +1,26 @@
-import {NextResponse} from "next/server";
+import {NextRequest, NextResponse} from "next/server";
 import {HTTP_STATUS} from "@/lib/http-status";
-import {db} from "@/drizzle/db";
-import {members} from "@/drizzle/schema";
-import {eq, sql} from "drizzle-orm";
+import {MemberService, MemberService as service} from "@/services/memberService"
+import {requireApiAccess} from "@/lib/permissionManager";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const auth = await requireApiAccess(request, "MEMBERS");
+  if (!auth.ok) return auth.response;
+
   try {
-    const result = await db.select({
-      id: members.id,
-      fullName: sql`CONCAT(${members.firstName}, ' ', ${members.lastName})`.as('fullName'),
-      email: members.email,
-      firstName: members.firstName,
-      lastName: members.lastName,
-      color: members.color
-    }).from(members).where(
-      eq(members.status, 'activo')
-    )
-    return NextResponse.json({
-      data: result
-    }, {
+
+    const {searchParams} = new URL(request.url)
+    const page = parseInt(searchParams.get('page') || '1')
+    const perPage = parseInt(searchParams.get('perPage') || '10')
+
+    const filters: Record<string, any> = {};
+    if (searchParams.get('search')) filters.search = searchParams.get('search')
+    if (searchParams.get('status')) filters.status = searchParams.get('status')
+
+    const {filters: scopedFilters} = await MemberService.withChurchScope(request, filters)
+    const data = await service.fieldData(page, perPage, scopedFilters)
+
+  return NextResponse.json(data, {
       status: HTTP_STATUS.OK,
     })
   } catch (e) {

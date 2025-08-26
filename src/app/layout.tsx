@@ -1,39 +1,41 @@
-
-
 import type React from "react"
-import type { Metadata } from "next"
-import { Inter } from "next/font/google"
+import type {Metadata} from "next"
+import {Inter} from "next/font/google"
 import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
-import { Toaster } from "@/components/ui/toaster"
-import { AuthProvider } from "@/context/auth-context"
+import {ThemeProvider} from "@/components/theme-provider"
+import {Toaster} from "@/components/ui/toaster"
+import {AuthProvider} from "@/context/auth-context"
 import {SettingsProvider} from "@/context/settings-context";
+import {ClientOnly} from "@/components/ui/client-only";
 
-const inter = Inter({ subsets: ["latin"] })
+const inter = Inter({subsets: ["latin"]})
 
 export const metadata: Metadata = {
   title: "Sistema de Administración de Iglesia",
   description: "Sistema completo para la gestión de iglesias",
-    generator: 'goline.com.co'
+  generator: 'goline.com.co'
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout(
+  {
+    children,
+  }: {
+    children: React.ReactNode
+  }) {
   return (
     <html lang="es" suppressHydrationWarning>
-      <body className={inter.className}>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <AuthProvider>
-            <SettingsProvider>
-              {children}
-            </SettingsProvider>
-            <Toaster />
-          </AuthProvider>
-        </ThemeProvider>
-      </body>
+    <body className={inter.className} suppressHydrationWarning>
+    <ClientOnly>
+      <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+        <AuthProvider>
+          <SettingsProvider>
+            {children}
+          </SettingsProvider>
+          <Toaster/>
+        </AuthProvider>
+      </ThemeProvider>
+    </ClientOnly>
+    </body>
     </html>
   )
 }
