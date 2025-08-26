@@ -2,7 +2,7 @@ import {NewMember, members, roles, memberTeams, teams} from "@/drizzle/schema";
 import {BaseRepository} from "@/lib/baseRepository";
 import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
 import {db} from "@/drizzle/db";
-import {eq, sql} from "drizzle-orm";
+import {eq, inArray, sql} from "drizzle-orm";
 
 class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, any> {
   constructor() {
@@ -133,7 +133,6 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
    */
   async getTeamsByMemberIds(memberIds: number[]) {
     if (memberIds.length === 0) return [];
-
     return db.select({
       memberId: memberTeams.memberId,
       team: {
@@ -147,7 +146,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
     })
       .from(memberTeams)
       .leftJoin(teams, eq(memberTeams.teamId, teams.id))
-      .where(eq(memberTeams.memberId, memberIds[0])); // Necesitarás usar inArray si tienes múltiples IDs
+      .where(inArray(memberTeams.memberId, memberIds));
   }
 
   /**
