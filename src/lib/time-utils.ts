@@ -22,12 +22,12 @@ const LOCALE_STRINGS: Record<'es' | 'en', LocaleStrings> = {
     justNow: 'Ahora mismo',
     future: 'En el futuro',
     units: {
-      second: { singular: 'segundo', plural: 'segundos' },
-      minute: { singular: 'minuto', plural: 'minutos' },
-      hour: { singular: 'hora', plural: 'horas' },
-      day: { singular: 'día', plural: 'días' },
-      month: { singular: 'mes', plural: 'meses' },
-      year: { singular: 'año', plural: 'años' }
+      second: {singular: 'segundo', plural: 'segundos'},
+      minute: {singular: 'minuto', plural: 'minutos'},
+      hour: {singular: 'hora', plural: 'horas'},
+      day: {singular: 'día', plural: 'días'},
+      month: {singular: 'mes', plural: 'meses'},
+      year: {singular: 'año', plural: 'años'}
     }
   },
   en: {
@@ -35,12 +35,12 @@ const LOCALE_STRINGS: Record<'es' | 'en', LocaleStrings> = {
     justNow: 'Just now',
     future: 'In the future',
     units: {
-      second: { singular: 'second', plural: 'seconds' },
-      minute: { singular: 'minute', plural: 'minutes' },
-      hour: { singular: 'hour', plural: 'hours' },
-      day: { singular: 'day', plural: 'days' },
-      month: { singular: 'month', plural: 'months' },
-      year: { singular: 'year', plural: 'years' }
+      second: {singular: 'second', plural: 'seconds'},
+      minute: {singular: 'minute', plural: 'minutes'},
+      hour: {singular: 'hour', plural: 'hours'},
+      day: {singular: 'day', plural: 'days'},
+      month: {singular: 'month', plural: 'months'},
+      year: {singular: 'year', plural: 'years'}
     }
   }
 };
@@ -225,14 +225,14 @@ export const getTimeAgoSimple = (date: Date | string | number): string =>
 
 // Función helper para inglés
 export const getTimeAgoEnglish = (date: Date | string | number): string =>
-  getTimeAgo(date, { locale: 'en' });
+  getTimeAgo(date, {locale: 'en'});
 
 // Hook personalizado para Next.js con actualización automática
 export function useTimeAgo(
   date: Date | string | number,
   options: TimeAgoOptions & { updateInterval?: number } = {}
 ) {
-  const { updateInterval = 60000, ...timeAgoOptions } = options;
+  const {updateInterval = 60000, ...timeAgoOptions} = options;
 
   // En un hook real, usarías useState y useEffect
   // Esta es la lógica base que podrías usar:
@@ -241,10 +241,26 @@ export function useTimeAgo(
   return getUpdatedTimeAgo();
 }
 
+export function dateToString(
+  dateStr?: string,
+  locales: string | string[] = "es-ES",
+  options: Intl.DateTimeFormatOptions = {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }) {
+  if (!dateStr) return ""
+  try {
+    const d = new Date(dateStr)
+    return new Intl.DateTimeFormat(locales, options).format(d)
+  } catch {
+    return dateStr
+  }
+}
+
 // Ejemplo de uso con diferentes configuraciones
 export const examples = {
   basic: () => getTimeAgo(new Date(Date.now() - 3600000)),
-  english: () => getTimeAgo(new Date(Date.now() - 7200000), { locale: 'en' }),
-  withSeconds: () => getTimeAgo(new Date(Date.now() - 45000), { showSeconds: true }),
-  maxDays: () => getTimeAgo(new Date(Date.now() - 86400000 * 45), { maxUnit: 'day' })
+  english: () => getTimeAgo(new Date(Date.now() - 7200000), {locale: 'en'}),
+  withSeconds: () => getTimeAgo(new Date(Date.now() - 45000), {showSeconds: true}),
+  maxDays: () => getTimeAgo(new Date(Date.now() - 86400000 * 45), {maxUnit: 'day'})
 };

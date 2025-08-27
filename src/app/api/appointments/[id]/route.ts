@@ -1,0 +1,24 @@
+import { NextRequest, NextResponse } from "next/server"
+import { AppointmentsService as service } from "@/services/appointmentsService"
+import { HTTP_STATUS } from "@/lib/http-status"
+import { requireApiAccess } from "@/lib/permissionManager"
+
+export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "PASTORAL_AGENDA")
+  if (!auth.ok) return auth.response
+
+  try {
+    const id = Number(params.id)
+    const body = await request.json()
+    const { status } = body || {}
+
+    if (!id || !status) {
+      return NextResponse.json({ error: "ID o estado inválido" }, { status: HTTP_STATUS.BAD_REQUEST })
+    }
+
+    const updated = await service.update(id, { status })
+    return NextResponse.json({ data: updated }, { status: HTTP_STATUS.OK })
+  } catch (e) {
+    return NextResponse.json({ error: e }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+  }
+}

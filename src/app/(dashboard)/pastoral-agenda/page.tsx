@@ -32,7 +32,7 @@ import {usePermissions} from "@/components/auth/permission-guard";
 interface Appointment {
   id: number
   title: string
-  type: "counseling" | "visit" | "meeting" | "prayer"
+  type: "consejeria" | "visita" | "reunion" | "oracion"
   person: string
   date: string
   time: string
@@ -55,7 +55,7 @@ interface Appointment {
 }
 
 // API functions
-const fetchAppointments = async (filters: {
+  const fetchAppointments = async (filters: {
   search?: string
   type?: string
   status?: string
@@ -71,7 +71,7 @@ const fetchAppointments = async (filters: {
   if (filters.page) params.append('page', filters.page.toString())
   if (filters.perPage) params.append('perPage', filters.perPage.toString())
 
-  const response = await fetch(`/api/pastoral-agenda?${params}`)
+  const response = await fetch(`/api/appointments?${params}`)
   if (!response.ok) {
     throw new Error('Error al cargar las citas')
   }
@@ -79,7 +79,7 @@ const fetchAppointments = async (filters: {
 }
 
 const createAppointment = async (data: PastoralAppointmentFormData) => {
-  const response = await fetch('/api/pastoral-agenda', {
+  const response = await fetch('/api/appointments', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -94,10 +94,10 @@ const createAppointment = async (data: PastoralAppointmentFormData) => {
 }
 
 const typeLabels = {
-  counseling: "Consejería",
-  visit: "Visita",
-  meeting: "Reunión",
-  prayer: "Oración",
+  consejeria: "Consejería",
+  visita: "Visita",
+  reunion: "Reunión",
+  oracion: "Oración",
 }
 
 const priorityColors = {
@@ -171,8 +171,8 @@ export default function PastoralAgendaPage() {
     }
   }
 
-  const types = ["all", "counseling", "visit", "meeting", "prayer"]
-  const statuses = ["all", "scheduled", "completed", "cancelled"]
+  const types = ["all", "consejeria", "visita", "reunion", "oracion"]
+  const statuses = ["all", "programada", "completada", "cancelada"]
 
   const filteredAppointments = appointments.filter((appointment) => {
     const matchesSearch =
@@ -214,7 +214,7 @@ export default function PastoralAgendaPage() {
 
     try {
       setLoading(true)
-      const response = await fetch(`/api/pastoral-agenda/${id}`, {
+      const response = await fetch(`/api/appointments/${id}`, {
         method: 'PUT',
         body: JSON.stringify({
           status
@@ -243,8 +243,8 @@ export default function PastoralAgendaPage() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold">Agenda Pastoral</h1>
-          <p className="text-muted-foreground">Gestiona citas, consejerías y visitas pastorales</p>
+          <h1 className="text-3xl font-bold">Citas</h1>
+          <p className="text-muted-foreground">Administración de citas, consejerías y visitas</p>
         </div>
         <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
           <DialogTrigger asChild>

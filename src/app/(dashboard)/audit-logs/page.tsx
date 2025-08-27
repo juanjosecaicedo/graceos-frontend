@@ -10,6 +10,7 @@ import {Input} from "@/components/ui/input"
 import {Label} from "@/components/ui/label"
 import {useToast} from "@/hooks/use-toast"
 import {useBreadcrumbs} from "@/context/BreadcrumbContext";
+import {dateToString, getTimeAgo} from "@/lib/time-utils";
 
 export interface AuditLog {
   id: number
@@ -74,9 +75,9 @@ function AuditLogsPageContent() {
       header: "Acción",
       cell: ({row}) => {
         const value = row.original.action
-        if (value == "CREATE") return <Badge variant="default">{value}</Badge>
-        if (value == "UPDATE") return <Badge variant="secondary">{value}</Badge>
-        if (value == "DELETE") return <Badge variant="destructive">{value}</Badge>
+        if (value == "CREATE") return <Badge variant="default">CREÓ</Badge>
+        if (value == "UPDATE") return <Badge variant="secondary">ACTUALIZÓ</Badge>
+        if (value == "DELETE") return <Badge variant="destructive">ELIMINÓ</Badge>
         return <Badge variant="default">{value}</Badge>
       },
     },
@@ -129,7 +130,15 @@ function AuditLogsPageContent() {
     {
       accessorKey: "createdAt",
       header: "Fecha",
-      cell: ({row}) => <span className="text-sm">{formatDate(row.original.createdAt)}</span>,
+      cell: ({row}) => {
+        const {createdAt} = row.original
+        return (
+          <div className="flex-col">
+            <div className="text-sm">{dateToString(createdAt)}</div>
+            <div className="text-muted-foreground text-xs">{getTimeAgo(new Date(createdAt))}</div>
+          </div>
+        )
+      },
     },
   ], [])
 
@@ -234,7 +243,7 @@ function AuditLogsPageContent() {
         </div>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm">Registros totales</CardTitle>
@@ -244,7 +253,7 @@ function AuditLogsPageContent() {
             <p className="text-xs text-muted-foreground">Histórico de auditoría</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm">Rango de fechas</CardTitle>
           </CardHeader>
