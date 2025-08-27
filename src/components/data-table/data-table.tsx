@@ -47,7 +47,8 @@ export function DataTable<TData, TValue>({
   deleteConfirmTitle = '¿Estás seguro?',
   deleteConfirmDescription = 'Esta acción no se puede deshacer. Esto eliminará permanentemente el registro.',
   deleteConfirmButtonText = 'Eliminar',
-  deleteCancelButtonText = 'Cancelar'
+  deleteCancelButtonText = 'Cancelar',
+  onRowClick,
 }: DataTableProps<TData, TValue>) {
   const [searchValue, setSearchValue] = useState('')
   const [sorting, setSorting] = useState<SortingState>([])
@@ -120,7 +121,7 @@ export function DataTable<TData, TValue>({
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => onEdit(row.original)}
+                  onClick={(e) => { e.stopPropagation(); onEdit(row.original) }}
                   aria-label="Editar"
                 >
                   <Edit className="h-4 w-4" />
@@ -130,7 +131,8 @@ export function DataTable<TData, TValue>({
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.stopPropagation();
                     const id = (row.original as any).id
                     if (id) handleDeleteClick(id)
                   }}
@@ -241,14 +243,19 @@ export function DataTable<TData, TValue>({
                   </TableRow>
                 ) : table.getRowModel().rows?.length ? (
                   table.getRowModel().rows.map((row) => (
-                    <TableRow key={row.id} data-state={row.getIsSelected() && 'selected'}>
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id}>
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  ))
+                  <TableRow
+                    key={row.id}
+                    data-state={row.getIsSelected() && 'selected'}
+                    className={onRowClick ? 'cursor-pointer' : undefined}
+                    onClick={() => onRowClick?.(row.original)}
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id}>
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
                 ) : (
                   <TableRow>
                     <TableCell colSpan={finalColumns.length} className="h-24 text-center">

@@ -111,28 +111,12 @@ export const PERMISSIONS = {
     DELETE: 'delete_notifications',
   },
 
-  // Personas entity
-  PERSONAS: {
-    CREATE: 'create_personas',
-    VIEW: 'view_personas',
-    EDIT: 'edit_personas',
-    DELETE: 'delete_personas',
-  },
-
   //News entinty
   NEWS: {
     CREATE: 'create_news',
     VIEW: 'view_news',
     EDIT: 'edit_news',
     DELETE: 'delete_news'
-  },
-
-  // Posts entity
-  POSTS: {
-    CREATE: 'create_posts',
-    VIEW: 'view_posts',
-    EDIT: 'edit_posts',
-    DELETE: 'delete_posts',
   },
 
   // Conferences entity
@@ -244,6 +228,14 @@ export const PERMISSIONS = {
     VIEW: 'view_services',
     EDIT: 'edit_services',
     DELETE: 'delete_services',
+  },
+
+  // Courses entity
+  COURSES: {
+    CREATE: 'create_courses',
+    VIEW: 'view_courses',
+    EDIT: 'edit_courses',
+    DELETE: 'delete_courses',
   },
 
   // Audit Logs entity

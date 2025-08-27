@@ -227,6 +227,42 @@ class ApiClient {
     delete: (id: number) => this.delete<any>(`/teams/${id}`),
   }
 
+  // Courses API
+  courses = {
+    getAll: (params?: {
+      page?: number;
+      perPage?: number;
+      search?: string;
+      level?: string;
+      status?: string;
+      churchId?: number;
+    }): Promise<PaginatedApiResponse<any>> => {
+      const searchParams: Record<string, string> = {}
+      if (params?.page) searchParams.page = params.page.toString()
+      if (params?.perPage) searchParams.perPage = params.perPage.toString()
+      if (params?.search) searchParams.search = params.search
+      if (params?.level) searchParams.level = params.level
+      if (params?.status) searchParams.status = params.status
+      if (params?.churchId) searchParams.churchId = params.churchId.toString()
+      return this.paginatedRequest<any>('/courses', searchParams)
+    },
+
+    getById: (id: number) => this.get<any>(`/courses/${id}`),
+
+    create: (data: any) => this.post<any>('/courses', data),
+    update: (id: number, data: any) => this.put<any>(`/courses/${id}`, data),
+    delete: (id: number | string) => this.delete<any>(`/courses/${id}`),
+
+    addLesson: (courseId: number, data: any) => this.post<any>(`/courses/${courseId}/lessons`, data),
+    updateLesson: (courseId: number, lessonId: number, data: any) => this.put<any>(`/courses/${courseId}/lessons/${lessonId}`, data),
+    getEnrollments: (courseId: number) => this.get<any>(`/courses/${courseId}/enrollments`),
+    enroll: (courseId: number, memberId: number) => this.post<any>(`/courses/${courseId}/enrollments`, { memberId }),
+    deleteEnrollment: (courseId: number, enrollmentId: number) => this.delete<any>(`/courses/${courseId}/enrollments/${enrollmentId}`),
+    getProgress: (courseId: number, memberId: number) => this.get<any>(`/courses/${courseId}/progress`, { memberId: String(memberId) }),
+    updateProgress: (courseId: number, payload: { enrollmentId: number; lessonId: number; completed: boolean }) =>
+      this.post<any>(`/courses/${courseId}/progress`, payload),
+  }
+
   // Services API
   services = {
     getAll: (params?: {

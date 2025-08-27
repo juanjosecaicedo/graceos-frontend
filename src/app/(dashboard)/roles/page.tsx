@@ -146,9 +146,7 @@ export default function RolesPage() {
       'teams': 'Equipos',
       'qr_codes': 'Códigos QR',
       'notifications': 'Notificaciones',
-      'personas': 'Personas',
       'news': 'Noticias',
-      'posts': 'Posts',
       'conferences': 'Conferencias',
       'library': 'Biblioteca',
       'pastoral_agenda': 'Agenda Pastoral',
@@ -159,7 +157,9 @@ export default function RolesPage() {
       'incomes': 'Ingresos',
       'expenses': 'Gastos',
       'income_categories': 'Categorías de Gastos',
-      'expense_categories': 'Categorías de Gastos'
+      'expense_categories': 'Categorías de Gastos',
+      'courses': 'Cursos',
+      'audit_logs': 'Registros de Auditoría',
     }
 
     return `${actionMap[action] || action} ${entityMap[entity] || entity}`
@@ -180,8 +180,6 @@ export default function RolesPage() {
       'teams': 'Equipos',
       'qr_codes': 'Códigos QR',
       'notifications': 'Notificaciones',
-      'personas': 'Personas',
-      'posts': 'Posts',
       'conferences': 'Conferencias',
       'library': 'Biblioteca',
       'pastoral_agenda': 'Agenda Pastoral',
@@ -193,7 +191,9 @@ export default function RolesPage() {
       'incomes': 'Ingresos',
       'expenses': 'Gastos',
       'income_categories': 'Categorías de Gastos',
-      'expense_categories': 'Categorías de Gastos'
+      'expense_categories': 'Categorías de Gastos',
+      'courses': 'Cursos',
+      'audit_logs': 'Auditoría',
     }
 
     return categoryMap[entity] || 'General'
@@ -815,7 +815,7 @@ export default function RolesPage() {
                 {Object.entries(groupedPermissions).map(([category, permissions], index) => (
                   <Fragment key={index}>
                     <TableRow key={category} className="bg-muted/50">
-                      <TableCell colSpan={allRoles.length + 1} className="font-medium text-sm">
+                      <TableCell colSpan={allRoles.length + 1} className="font-bold text-sm bg-primary/10">
                         {category}
                       </TableCell>
                     </TableRow>

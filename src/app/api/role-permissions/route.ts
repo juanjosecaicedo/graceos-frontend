@@ -2,31 +2,6 @@ import { type NextRequest, NextResponse } from "next/server"
 import { RolePermissionService } from "@/services/rolePermissionService"
 import {PERMISSIONS, getAllPermissions, requireApiAccess} from "@/lib/permissionManager"
 
-/**
- * @swagger
- * /api/role-permissions:
- *   get:
- *     summary: Get all available permissions in the system
- *     tags: [Role Permissions]
- *     responses:
- *       200:
- *         description: List of all available permissions
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 permissions:
- *                   type: array
- *                   items:
- *                     type: string
- *                 entities:
- *                   type: object
- *                   additionalProperties:
- *                     type: array
- *                     items:
- *                       type: string
- */
 export async function GET(request: NextRequest) {
   const auth = await requireApiAccess(request, "ROLE_PERMISSIONS");
   if (!auth.ok) return auth.response;
@@ -54,37 +29,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-/**
- * @swagger
- * /api/role-permissions:
- *   post:
- *     summary: Create or update a role permission
- *     tags: [Role Permissions]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - roleId
- *               - permission
- *               - allowed
- *             properties:
- *               roleId:
- *                 type: integer
- *               permission:
- *                 type: string
- *               allowed:
- *                 type: boolean
- *     responses:
- *       201:
- *         description: Role permission created/updated successfully
- *       400:
- *         description: Invalid request data
- *       500:
- *         description: Internal server error
- */
+
 export async function POST(request: NextRequest) {
   const auth = await requireApiAccess(request, "ROLE_PERMISSIONS");
   if (!auth.ok) return auth.response;

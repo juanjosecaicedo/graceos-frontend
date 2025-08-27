@@ -27,6 +27,7 @@ export interface DataTableProps<TData, TValue> {
   deleteConfirmDescription?: string
   deleteConfirmButtonText?: string
   deleteCancelButtonText?: string
+  onRowClick?: (item: TData) => void
 }
 
 export interface DataTableFilter {

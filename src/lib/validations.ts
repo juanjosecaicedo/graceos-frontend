@@ -697,3 +697,44 @@ export const auditLogQuerySchema = baseQuerySchema.extend({
   orderBy: z.enum(["createdAt", "action", "entity", "userId", "success"]).optional(),
 })
 export type AuditLogQuery = z.infer<typeof auditLogQuerySchema>
+
+/* -------------------------------------------------------------------------- */
+/*                                   CURSOS                                   */
+/* -------------------------------------------------------------------------- */
+export const courseSchema = z.object({
+  title: z.string().min(3, "El título debe tener al menos 3 caracteres"),
+  description: z.string().optional(),
+  level: z.enum(["basico", "intermedio", "avanzado"]),
+  status: z.enum(["borrador", "publicado", "archivado"]),
+  churchId: z.number().optional(),
+
+})
+export type CourseFormData = z.infer<typeof courseSchema>
+
+export const courseQuerySchema = baseQuerySchema.extend({
+  orderBy: z.enum(["title", "createdAt"]).optional(),
+  level: z.string().optional(),
+  status: z.string().optional(),
+  churchId: z.coerce.number().optional(),
+})
+
+export const courseLessonSchema = z.object({
+  title: z.string().min(2, "El título de la lección es requerido"),
+  content: z.string().optional(),
+  order: z.number().optional(),
+  durationMinutes: z.number().optional(),
+  isPublished: z.boolean().optional(),
+})
+export type CourseLessonFormData = z.infer<typeof courseLessonSchema>
+
+export const courseEnrollmentSchema = z.object({
+  memberId: z.number().min(1, "Debe seleccionar un miembro"),
+})
+export type CourseEnrollmentFormData = z.infer<typeof courseEnrollmentSchema>
+
+export const lessonProgressSchema = z.object({
+  enrollmentId: z.number().min(1),
+  lessonId: z.number().min(1),
+  completed: z.boolean(),
+})
+export type LessonProgressFormData = z.infer<typeof lessonProgressSchema>
