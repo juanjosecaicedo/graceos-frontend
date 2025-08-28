@@ -555,11 +555,10 @@ function DonationsContent({setReload}: Props) {
           </Card>
         ))}
 
-
       </div>
       {campaigns.length == 0 && (
         <div className="flex flex-col items-center justify-center h-52">
-          <p>No hay campañas disponibles</p>
+          <p className="text-sm">No hay campañas disponibles</p>
           <p className="text-muted-foreground text-sm">Crea una nueva campaña para comenzar a recaudar donaciones.</p>
         </div>
       )}

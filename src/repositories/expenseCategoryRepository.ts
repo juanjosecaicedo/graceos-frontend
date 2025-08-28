@@ -19,14 +19,12 @@ class ExpenseCategoryRepositoryClass extends BaseRepository<typeof expenseCatego
    */
   async getAll(
     page = 1, 
-    perPage = 10, 
-    filters: { search?: string, type?: string } = {},
+    perPage = 10,
+    filters:Record<string, any> = {},
+    filterConfig: Record<string, { field: any; type: 'search' | 'exact' }> = {},
     sortOptions?: SortOptions
   ) {
-    const filterConfig = {
-      search: { field: expenseCategories.name, type: 'search' as const },
-      name: { field: expenseCategories.name, type: 'exact' as const }
-    };
+
 
     const sortConfig = {
       name: expenseCategories.name,

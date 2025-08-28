@@ -499,6 +499,7 @@ export const incomeCategorySchema = z.object({
   name: z.string().min(2, "El nombre de la categoría debe tener al menos 2 caracteres"),
   description: z.string().optional(),
   color: COLOR,
+  churchId: z.number().optional(),
   visible: z.boolean().default(true),
 })
 
@@ -535,6 +536,7 @@ export const expenseCategorySchema = z.object({
   name: z.string().min(2, "El nombre de la categoría debe tener al menos 2 caracteres"),
   description: z.string().optional(),
   color: COLOR,
+  churchId: z.number().optional(),
   visible: z.boolean().default(true),
 })
 

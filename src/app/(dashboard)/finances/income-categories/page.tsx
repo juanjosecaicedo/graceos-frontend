@@ -28,6 +28,7 @@ import {Badge} from "@/components/ui/badge";
 import {DEFAULT_COLOR} from "@/lib/utils";
 import Link from "next/link";
 import {useBreadcrumbs} from "@/context/BreadcrumbContext";
+import ChurchField from "@/components/forms/ChurchField";
 
 interface IncomeCategory {
   id: number
@@ -346,6 +347,9 @@ function IncomeCategoriesContent() {
                   </div>
                   <div className="space-y-2 mt-2">
                     <VisibleSwitchField control={form.control} name="visible" label="Visible"/>
+                  </div>
+                  <div className="space-y-2 mt-2">
+                    <ChurchField form={form} name="churchId" label="Iglesia"/>
                   </div>
                   <DialogFooter>
                     <Button type="button" variant="secondary" onClick={() => setIsDialogOpen(false)}>

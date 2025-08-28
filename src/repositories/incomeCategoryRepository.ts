@@ -20,15 +20,10 @@ class IncomeCategoryRepositoryClass extends BaseRepository<typeof incomeCategori
   async getAll(
     page = 1,
     perPage = 10,
-    filters: { search?: string, type?: string } = {},
+    filters:Record<string, any> = {},
+    filterConfig: Record<string, { field: any; type: 'search' | 'exact' }> = {},
     sortOptions?: SortOptions
   ) {
-    const filterConfig = {
-      search: {field: incomeCategories.name, type: 'search' as const},
-      visible: {field: incomeCategories.visible, type: 'exact' as const},
-      color: {field: incomeCategories.color, type: 'exact' as const},
-      description: {field: incomeCategories.description, type: 'exact' as const},
-    };
 
     const sortConfig = {
       name: incomeCategories.name,

@@ -20,7 +20,10 @@ class ExpenseCategoryServiceClass extends BaseService<typeof ExpenseCategoryRepo
   protected getFilterConfig() {
     return {
       search: { field: expenseCategories.name, type: 'search' as const },
-      type: { field: expenseCategories.name, type: 'exact' as const }
+      name: { field: expenseCategories.name, type: 'exact' as const },
+      color: { field: expenseCategories.color, type: 'exact' as const },
+      visible: { field: expenseCategories.visible, type: 'exact' as const },
+      churchId: { field: expenseCategories.churchId, type: 'exact' as const },
     };
   }
 

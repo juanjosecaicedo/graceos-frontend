@@ -20,7 +20,9 @@ class FundraisingCampaignsCategoryServiceClass extends BaseService<typeof Donati
   protected getFilterConfig() {
     return {
       search: { field: donationCampaignCategories.name, type: 'search' as const },
-      visible: { field: donationCampaignCategories.visible, type: 'exact' as const }
+      visible: { field: donationCampaignCategories.visible, type: 'exact' as const },
+      color: { field: donationCampaignCategories.color, type: 'exact' as const },
+      churchId: { field: donationCampaignCategories.churchId, type: 'exact' as const },
     };
   }
 

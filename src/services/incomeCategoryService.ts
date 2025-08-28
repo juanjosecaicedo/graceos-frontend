@@ -20,8 +20,10 @@ class IncomeCategoryServiceClass extends BaseService<typeof IncomeCategoryReposi
   protected getFilterConfig() {
     return {
       search: { field: incomeCategories.name, type: 'search' as const },
-      type: { field: incomeCategories.name, type: 'exact' as const },
-      name: { field: incomeCategories.name, type: 'exact' as const }
+      name: { field: incomeCategories.name, type: 'exact' as const },
+      color: {field: incomeCategories.color, type: 'exact' as const},
+      visible: {field: incomeCategories.visible, type: 'exact' as const},
+      churchId: {field: incomeCategories.churchId, type: 'exact' as const}
     };
   }
 

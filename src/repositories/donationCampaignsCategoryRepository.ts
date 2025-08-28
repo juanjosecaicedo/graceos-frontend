@@ -19,14 +19,11 @@ class FundraisingCampaignsCategoryRepositoryClass extends BaseRepository<typeof 
    */
   async getAll(
     page = 1, 
-    perPage = 10, 
-    filters: { search?: string, type?: string } = {},
+    perPage = 10,
+    filters:Record<string, any> = {},
+    filterConfig: Record<string, { field: any; type: 'search' | 'exact' }> = {},
     sortOptions?: SortOptions
   ) {
-    const filterConfig = {
-      search: { field: donationCampaignCategories.name, type: 'search' as const },
-      visible: { field: donationCampaignCategories.visible, type: 'exact' as const }
-    };
 
     const sortConfig = {
       name: donationCampaignCategories.name,
