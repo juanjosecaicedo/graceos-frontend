@@ -2,9 +2,14 @@ import {mysqlTable, int, varchar, text, boolean, decimal, date, timestamp, forei
 import {id, createdAt, updatedAt, color} from "@/drizzle/schemaHelpers";
 import {members} from "@/drizzle/schema/members";
 import {paymentMethods} from "@/drizzle/schema/paymentMethods";
+import {churches} from "@/drizzle/schema/churches";
 
 export const donationCampaignCategories = mysqlTable("donation_campaign_categories", {
   id,
+  churchId: int("church_id").references(() => churches.id, {
+    onUpdate: "cascade",
+    onDelete: "set null"
+  }),
   name: varchar("name", {length: 150}).notNull(),
   description: text("description"),
   color,

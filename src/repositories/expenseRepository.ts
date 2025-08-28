@@ -1,8 +1,8 @@
-import {NewExpense, expenses, expenseCategories, members} from "@/drizzle/schema";
+import {NewExpense, expenses, expenseCategories} from "@/drizzle/schema";
 import { BaseRepository } from "@/lib/baseRepository";
-import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
+import {SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
 import {db} from "@/drizzle/db";
-import {between, eq, sql} from "drizzle-orm";
+import {and, between, eq, sql} from "drizzle-orm";
 
 class ExpenseRepositoryClass extends BaseRepository<typeof expenses, NewExpense, any> {
   constructor() {
@@ -22,13 +22,13 @@ class ExpenseRepositoryClass extends BaseRepository<typeof expenses, NewExpense,
   async getAll(
     page = 1, 
     perPage = 10, 
-    filters: { search?: string, type?: string } = {},
+    filters: Record<string, any> = {},
+    filterConfig: Record<string, { field: any; type: 'search' | 'exact' }> = {},
     sortOptions?: SortOptions
   ) {
-    const filterConfig = {
-      search: { field: expenses.name, type: 'search' as const },
-      name: { field: expenses.name, type: 'exact' as const }
-    };
+
+    const hasChurchIdFilter = filters.churchId !== undefined && filters.churchId !== null && filters.churchId !== '';
+    delete filterConfig.churchId
 
     const sortConfig = {
       name: expenses.name,
@@ -65,8 +65,22 @@ class ExpenseRepositoryClass extends BaseRepository<typeof expenses, NewExpense,
       .from(this.table)
       .leftJoin(expenseCategories, eq(this.table.categoryId, expenseCategories.id))
 
+    const whereConditions = [];
+
     if (criteria.where) {
       query = query.where(criteria.where) as any;
+    }
+
+    if (criteria.where) {
+      whereConditions.push(criteria.where);
+    }
+
+    if (hasChurchIdFilter) {
+      whereConditions.push(eq(expenseCategories.churchId, filters.churchId));
+    }
+
+    if (whereConditions.length > 0) {
+      query = query.where(and(...whereConditions)) as any;
     }
 
     // Add ordering from criteria
@@ -76,11 +90,18 @@ class ExpenseRepositoryClass extends BaseRepository<typeof expenses, NewExpense,
 
     // Apply pagination
     const finalQuery = query.limit(criteria.limit).offset(criteria.offset);
-
     const data = await finalQuery;
 
     // Get total count
-    const total = await getTotalCount(db, this.table, criteria.where);
+    let totalQuery = this.db.select({ count: sql<number>`count(*)` })
+      .from(this.table)
+      .innerJoin(expenseCategories, eq(this.table.categoryId, expenseCategories.id));
+    if (whereConditions.length > 0) {
+      totalQuery = totalQuery.where(and(...whereConditions)) as any;
+    }
+
+    const totalResult = await totalQuery;
+    const total = totalResult[0].count;
 
     return {
       data,
@@ -90,13 +111,19 @@ class ExpenseRepositoryClass extends BaseRepository<typeof expenses, NewExpense,
     }
   }
 
+
   /**
    * Get income statistics for the current month
    */
-  /**
-   * Get income statistics for the current month
-   */
-  async sumAmountBetween(start: Date, end: Date) {
+  async sumAmountBetween(start: Date, end: Date, churchId: number|null = null) {
+    const conditions = [
+      between(this.table.date, start, end)
+    ]
+
+    if (churchId) {
+      conditions.push(eq(expenseCategories.churchId, churchId))
+    }
+
     const result = await db.select({
       totalAmount: sql<number>`SUM(
         ${this.table.amount}
@@ -106,7 +133,8 @@ class ExpenseRepositoryClass extends BaseRepository<typeof expenses, NewExpense,
       )`
     })
       .from(this.table)
-      .where(between(this.table.date, start, end));
+      .innerJoin(expenseCategories, eq(this.table.categoryId, expenseCategories.id))
+      .where(and(...conditions));
 
 
     return result[0] as {

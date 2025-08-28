@@ -3,8 +3,12 @@ import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
 import {incomeQuerySchema, incomeSchema} from "@/lib/validations";
 import {IncomeService as service} from "@/services/incomeService";
 import {parseDate} from "@/lib/utils";
+import {requireApiAccess} from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest) {
+  const auth = await requireApiAccess(request, "INCOMES");
+  if (!auth.ok) return auth.response;
+
   try {
     const {searchParams} = new URL(request.url)
     const query = Object.fromEntries(searchParams.entries());
@@ -22,8 +26,9 @@ export async function GET(request: NextRequest) {
     const filters: Record<string, any> = {};
     if (search) filters.search = search;
     if (memberId) filters.memberId = memberId;
+    const { filters: scopedFilters } = await service.withChurchScope(request, filters)
 
-    const data = await service.index(page, perPage, filters)
+    const data = await service.index(page, perPage, scopedFilters)
 
     return NextResponse.json(data, {
       status: HTTP_STATUS.OK,

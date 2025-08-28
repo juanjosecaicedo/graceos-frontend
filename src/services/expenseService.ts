@@ -59,7 +59,7 @@ class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpen
     return data;
   }
 
-  async getStatistics() {
+  async getStatistics(churchId: number | null = null) {
     const now = new Date();
 
     const weekStart = startOfWeek(now, {weekStartsOn: 1}); // lunes
@@ -75,10 +75,10 @@ class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpen
       totalYear,
       totalLastMonth
     ] = await Promise.all([
-      this.repository.sumAmountBetween(weekStart, now),
-      this.repository.sumAmountBetween(monthStart, now),
-      this.repository.sumAmountBetween(yearStart, now),
-      this.repository.sumAmountBetween(lastMonthStart, lastMonthEnd),
+      this.repository.sumAmountBetween(weekStart, now,  churchId),
+      this.repository.sumAmountBetween(monthStart, now, churchId),
+      this.repository.sumAmountBetween(yearStart, now, churchId),
+      this.repository.sumAmountBetween(lastMonthStart, lastMonthEnd, churchId),
     ]);
 
 

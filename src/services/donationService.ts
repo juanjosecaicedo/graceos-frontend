@@ -1,4 +1,4 @@
-import {NewDonation, donations} from "@/drizzle/schema";
+import {NewDonation, donations, donationCampaignCategories, donationCampaigns} from "@/drizzle/schema";
 import {DonationRepository} from "@/repositories/donationRepository";
 import {BaseService} from "@/lib/baseService";
 import {endOfMonth, startOfMonth, startOfWeek, startOfYear, subMonths} from "date-fns";
@@ -14,7 +14,7 @@ class DonationServiceClass extends BaseService<typeof DonationRepository, NewDon
   protected getFilterConfig() {
     return {
       search: {field: donations.note, type: 'search' as const},
-      type: {field: donations.note, type: 'exact' as const}
+      churchId: {field: donationCampaignCategories.churchId, type: 'exact' as const},
     };
   }
 
@@ -51,7 +51,7 @@ class DonationServiceClass extends BaseService<typeof DonationRepository, NewDon
     return data;
   }
 
-  async getStatistics(churchId: number | null = null) {
+  async getStatistics(churchId: number | null) {
     const now = new Date();
 
     const weekStart = startOfWeek(now, {weekStartsOn: 1}); // lunes
@@ -67,10 +67,10 @@ class DonationServiceClass extends BaseService<typeof DonationRepository, NewDon
       totalYear,
       totalLastMonth
     ] = await Promise.all([
-      this.repository.sumAmountBetween(weekStart, now),
-      this.repository.sumAmountBetween(monthStart, now),
-      this.repository.sumAmountBetween(yearStart, now),
-      this.repository.sumAmountBetween(lastMonthStart, lastMonthEnd),
+      this.repository.sumAmountBetween(weekStart, now, churchId),
+      this.repository.sumAmountBetween(monthStart, now, churchId),
+      this.repository.sumAmountBetween(yearStart, now, churchId),
+      this.repository.sumAmountBetween(lastMonthStart, lastMonthEnd, churchId),
     ]);
 
 

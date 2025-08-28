@@ -1,4 +1,4 @@
-import { NewDonationCampaign, donationCampaigns } from "@/drizzle/schema";
+import {NewDonationCampaign, donationCampaigns, donationCampaignCategories} from "@/drizzle/schema";
 import { DonationCampaignRepository } from "@/repositories/donationCampaignRepository";
 import { BaseService } from "@/lib/baseService";
 
@@ -20,7 +20,7 @@ class FundraisingCampaignServiceClass extends BaseService<typeof DonationCampaig
   protected getFilterConfig() {
     return {
       search: { field: donationCampaigns.name, type: 'search' as const },
-      type: { field: donationCampaigns.name, type: 'exact' as const }
+      churchId: { field: donationCampaignCategories.churchId, type: 'exact' as const }
     };
   }
 

@@ -2,7 +2,7 @@ import {NewIncome, incomes, incomeCategories, members} from "@/drizzle/schema";
 import {BaseRepository} from "@/lib/baseRepository";
 import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
 import {db} from "@/drizzle/db";
-import {between, eq, sql} from "drizzle-orm";
+import {and, between, eq, sql} from "drizzle-orm";
 
 class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, any> {
   constructor() {
@@ -22,12 +22,13 @@ class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, an
   async getAll(
     page = 1,
     perPage = 10,
-    filters: { search?: string, type?: string } = {},
+    filters:Record<string, any> = {},
+    filterConfig: Record<string, { field: any; type: 'search' | 'exact' }> = {},
     sortOptions?: SortOptions
   ) {
-    const filterConfig = {
-      search: {field: incomes.donor, type: 'search' as const},
-    };
+
+    const hasChurchIdFilter = filters.churchId !== undefined && filters.churchId !== null && filters.churchId !== '';
+    delete filterConfig.churchId
 
     const sortConfig = {
       name: incomes.donor,
@@ -74,8 +75,22 @@ class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, an
       .leftJoin(incomeCategories, eq(this.table.categoryId, incomeCategories.id))
       .leftJoin(members, eq(this.table.memberId, members.id));
 
+    const whereConditions = [];
+
     if (criteria.where) {
       query = query.where(criteria.where) as any;
+    }
+
+    if (criteria.where) {
+      whereConditions.push(criteria.where);
+    }
+
+    if (hasChurchIdFilter) {
+      whereConditions.push(eq(incomeCategories.churchId, filters.churchId));
+    }
+
+    if (whereConditions.length > 0) {
+      query = query.where(and(...whereConditions)) as any;
     }
 
     // Add ordering from criteria
@@ -85,11 +100,18 @@ class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, an
 
     // Apply pagination
     const finalQuery = query.limit(criteria.limit).offset(criteria.offset);
-
     const data = await finalQuery;
 
     // Get total count
-    const total = await getTotalCount(db, this.table, criteria.where);
+    let totalQuery = this.db.select({ count: sql<number>`count(*)` })
+      .from(incomes)
+      .innerJoin(incomeCategories, eq(incomes.categoryId, incomeCategories.id));
+    if (whereConditions.length > 0) {
+      totalQuery = totalQuery.where(and(...whereConditions)) as any;
+    }
+
+    const totalResult = await totalQuery;
+    const total = totalResult[0].count;
 
     return {
       data,
@@ -102,18 +124,25 @@ class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, an
   /**
    * Get income statistics for the current month
    */
-  async sumAmountBetween(start: Date, end: Date) {
+  async sumAmountBetween(start: Date, end: Date, churchId: number | null = null) {
+    const conditions = [
+      between(this.table.date, start, end)
+    ]
+    if (churchId) {
+      conditions.push(eq(incomeCategories.churchId, churchId))
+    }
+
     const result = await db.select({
       totalAmount: sql<number>`SUM(
-        ${this.table.amount}
+      ${this.table.amount}
       )`,
       totalCount: sql<number>`COUNT(
-        ${this.table.id}
+      ${this.table.id}
       )`
     })
       .from(this.table)
-      .where(between(this.table.date, start, end));
-
+      .innerJoin(incomeCategories, eq(this.table.categoryId, incomeCategories.id))
+      .where(and(...conditions));
 
     return result[0] as {
       totalAmount: number;
@@ -121,25 +150,46 @@ class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, an
     };
   }
 
-  async getTotalIncomesCurrentMonth(){
+  async getTotalIncomesCurrentMonth(churchId: number | null = null) {
+
+    const conditions = [
+      sql`MONTH(${incomes.createdAt}) = MONTH(CURDATE()) AND YEAR(${incomes.createdAt}) = YEAR(CURDATE())`
+    ]
+
+    if (churchId) {
+      conditions.push(eq(incomeCategories.churchId, churchId))
+    }
+
     const result = await db.select({
-      sum: sql<number>`SUM(${this.table.amount})`.as('sum')
+      sum: sql<number>`SUM(
+      ${this.table.amount}
+      )`.as('sum')
     })
       .from(this.table)
-      .where(
-        sql`MONTH(${incomes.createdAt}) = MONTH(CURDATE()) AND YEAR(${incomes.createdAt}) = YEAR(CURDATE())`
-      );
+      .innerJoin(incomeCategories, eq(this.table.categoryId, incomeCategories.id))
+      .where(and(...conditions));
 
     return Number(result[0].sum);
   }
 
-  async getTotalIncomesPreviousMonth(){
+  async getTotalIncomesPreviousMonth(churchId: number | null = null) {
+    const conditions = [
+      sql`MONTH(${incomes.createdAt}) = MONTH(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)) AND YEAR(${incomes.createdAt}) = YEAR(DATE_SUB(CURDATE(), INTERVAL 1 MONTH))`
+    ]
+
+    if (churchId) {
+      conditions.push(eq(incomeCategories.churchId, churchId))
+    }
+
     const result = await db.select({
-      sum: sql<number>`SUM(${this.table.amount})`.as('sum')
+      sum: sql<number>`SUM(
+      ${this.table.amount}
+      )`.as('sum')
     })
       .from(this.table)
+      .innerJoin(incomeCategories, eq(this.table.categoryId, incomeCategories.id))
       .where(
-        sql`MONTH(${incomes.createdAt}) = MONTH(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)) AND YEAR(${incomes.createdAt}) = YEAR(DATE_SUB(CURDATE(), INTERVAL 1 MONTH))`
+        and(...conditions)
       );
 
     return Number(result[0].sum);

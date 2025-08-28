@@ -30,7 +30,6 @@ export async function GET(request: NextRequest) {
       churchId = authUser.churchId
     }
 
-
     return NextResponse.json({
       data: {
         events: await EventService.getStatistics(churchId),

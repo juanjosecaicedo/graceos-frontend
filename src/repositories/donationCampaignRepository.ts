@@ -1,8 +1,13 @@
-import {NewDonationCampaign, donationCampaigns, donations} from "@/drizzle/schema";
+import {
+  NewDonationCampaign,
+  donationCampaigns,
+  donations,
+  donationCampaignCategories
+} from "@/drizzle/schema";
 import {BaseRepository} from "@/lib/baseRepository";
-import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
+import {SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
 import {db} from "@/drizzle/db";
-import {eq, sql} from "drizzle-orm";
+import {and, eq, sql} from "drizzle-orm";
 
 class FundraisingCampaignRepositoryClass extends BaseRepository<typeof donationCampaigns, NewDonationCampaign, any> {
   constructor() {
@@ -22,14 +27,13 @@ class FundraisingCampaignRepositoryClass extends BaseRepository<typeof donationC
   async getAll(
     page = 1,
     perPage = 10,
-    filters: { search?: string, type?: string } = {},
+    filters:Record<string, any> = {},
+    filterConfig: Record<string, { field: any; type: 'search' | 'exact' }> = {},
     sortOptions?: SortOptions
   ) {
-    const filterConfig = {
-      search: {field: donationCampaigns.name, type: 'search' as const},
-      name: {field: donationCampaigns.name, type: 'exact' as const},
-      categoryId: {field: donationCampaigns.categoryId, type: 'exact' as const},
-    };
+
+    const hasChurchIdFilter = filters.churchId !== undefined && filters.churchId !== null && filters.churchId !== '';
+    delete filterConfig.churchId
 
     const sortConfig = {
       name: donationCampaigns.name,
@@ -69,13 +73,29 @@ class FundraisingCampaignRepositoryClass extends BaseRepository<typeof donationC
           END
       `.as("percentage"),
     }).from(this.table)
+      .innerJoin(donationCampaignCategories, eq(this.table.categoryId, donationCampaignCategories.id))
       .leftJoin(donations, eq(this.table.id, donations.campaignId))
       .groupBy(this.table.id);
 
 
+    const whereConditions = [];
+
     if (criteria.where) {
       query = query.where(criteria.where) as any;
     }
+
+    if (criteria.where) {
+      whereConditions.push(criteria.where);
+    }
+
+    if (hasChurchIdFilter) {
+      whereConditions.push(eq(donationCampaignCategories.churchId, filters.churchId));
+    }
+
+    if (whereConditions.length > 0) {
+      query = query.where(and(...whereConditions)) as any;
+    }
+
     // Add ordering from criteria
     if (criteria.orderBy && criteria.orderBy.length > 0) {
       query = query.orderBy(...criteria.orderBy) as any;
@@ -83,11 +103,18 @@ class FundraisingCampaignRepositoryClass extends BaseRepository<typeof donationC
 
     // Apply pagination
     const finalQuery = query.limit(criteria.limit).offset(criteria.offset);
-
     const data = await finalQuery;
 
     // Get total count
-    const total = await getTotalCount(db, this.table, criteria.where);
+    let totalQuery = this.db.select({ count: sql<number>`count(*)` })
+      .from(this.table)
+      .innerJoin(donationCampaignCategories, eq(this.table.categoryId, donationCampaignCategories.id));
+    if (whereConditions.length > 0) {
+      totalQuery = totalQuery.where(and(...whereConditions)) as any;
+    }
+
+    const totalResult = await totalQuery;
+    const total = totalResult[0].count;
 
     return {
       data,

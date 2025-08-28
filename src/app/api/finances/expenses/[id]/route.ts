@@ -1,10 +1,13 @@
 import {incomeSchema} from "@/lib/validations";
 import {ExpenseService as service} from "@/services/expenseService";
 import {HTTP_STATUS} from "@/lib/http-status";
-import {NextResponse} from "next/server";
+import {NextRequest, NextResponse} from "next/server";
 import {parseDate} from "@/lib/utils";
+import {requireApiAccess} from "@/lib/permissionManager";
 
-export async function PUT(request: Request, {params}: { params: { id: string } }) {
+export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "EXPENSES");
+  if (!auth.ok) return auth.response;
   try {
     const id = parseInt(params.id);
     if (isNaN(id)) {
@@ -43,7 +46,10 @@ export async function PUT(request: Request, {params}: { params: { id: string } }
   }
 }
 
-export async function DELETE(request: Request, {params}: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "EXPENSES");
+  if (!auth.ok) return auth.response;
+
   try {
     const id = parseInt(params.id);
     if (isNaN(id)) {

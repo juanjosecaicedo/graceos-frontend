@@ -1,8 +1,15 @@
-import {NewDonation, donations, donationCampaigns, donationCampaignCategories, members} from "@/drizzle/schema";
+import {
+  NewDonation,
+  donations,
+  donationCampaigns,
+  donationCampaignCategories,
+  members,
+  expenseCategories
+} from "@/drizzle/schema";
 import {BaseRepository} from "@/lib/baseRepository";
 import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
 import {db} from "@/drizzle/db";
-import {between, eq, sql} from "drizzle-orm";
+import {and, between, eq, sql} from "drizzle-orm";
 
 class DonationRepositoryClass extends BaseRepository<typeof donations, NewDonation, any> {
   constructor() {
@@ -15,13 +22,12 @@ class DonationRepositoryClass extends BaseRepository<typeof donations, NewDonati
   async getAll(
     page = 1,
     perPage = 10,
-    filters: { search?: string, type?: string } = {},
+    filters:Record<string, any> = {},
+    filterConfig: Record<string, { field: any; type: 'search' | 'exact' }> = {},
     sortOptions?: SortOptions
   ) {
-    const filterConfig = {
-      search: {field: donations.note, type: 'search' as const},
-      type: {field: donations.note, type: 'exact' as const}
-    };
+    const hasChurchIdFilter = filters.churchId !== undefined && filters.churchId !== null && filters.churchId !== '';
+    delete filterConfig.churchId
 
     const sortConfig = {
       createdAt: donations.createdAt,
@@ -71,8 +77,22 @@ class DonationRepositoryClass extends BaseRepository<typeof donations, NewDonati
       .leftJoin(donationCampaignCategories, eq(donationCampaigns.categoryId, donationCampaignCategories.id))
       .leftJoin(members, eq(this.table.memberId, members.id));
 
+    const whereConditions = [];
+
     if (criteria.where) {
       query = query.where(criteria.where) as any;
+    }
+
+    if (criteria.where) {
+      whereConditions.push(criteria.where);
+    }
+
+    if (hasChurchIdFilter) {
+      whereConditions.push(eq(donationCampaignCategories.churchId, filters.churchId));
+    }
+
+    if (whereConditions.length > 0) {
+      query = query.where(and(...whereConditions)) as any;
     }
 
     // Add ordering from criteria
@@ -82,11 +102,19 @@ class DonationRepositoryClass extends BaseRepository<typeof donations, NewDonati
 
     // Apply pagination
     const finalQuery = query.limit(criteria.limit).offset(criteria.offset);
-
     const data = await finalQuery;
 
     // Get total count
-    const total = await getTotalCount(db, this.table, criteria.where);
+    let totalQuery = this.db.select({ count: sql<number>`count(*)` })
+      .from(this.table)
+      .leftJoin(donationCampaigns, eq(this.table.campaignId, donationCampaigns.id))
+      .leftJoin(donationCampaignCategories, eq(donationCampaigns.categoryId, donationCampaignCategories.id))
+    if (whereConditions.length > 0) {
+      totalQuery = totalQuery.where(and(...whereConditions)) as any;
+    }
+
+    const totalResult = await totalQuery;
+    const total = totalResult[0].count;
 
     return {
       data,
@@ -102,7 +130,13 @@ class DonationRepositoryClass extends BaseRepository<typeof donations, NewDonati
   /**
    * Get income statistics for the current month
    */
-  async sumAmountBetween(start: Date, end: Date) {
+  async sumAmountBetween(start: Date, end: Date, churchId: number|null = null) {
+    const conditions = [
+      between(this.table.date, start, end)
+    ]
+    if (churchId) {
+      conditions.push(eq(donationCampaignCategories.churchId, churchId))
+    }
     const result = await db.select({
       totalAmount: sql<number>`SUM(
         ${this.table.amount}
@@ -112,8 +146,9 @@ class DonationRepositoryClass extends BaseRepository<typeof donations, NewDonati
       )`
     })
       .from(this.table)
-      .where(between(this.table.date, start, end));
-
+      .leftJoin(donationCampaigns, eq(this.table.campaignId, donationCampaigns.id))
+      .leftJoin(donationCampaignCategories, eq(donationCampaigns.categoryId, donationCampaignCategories.id))
+      .where(and(...conditions));
 
     return result[0] as {
       totalAmount: number;

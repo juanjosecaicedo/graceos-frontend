@@ -3,8 +3,11 @@ import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
 import {incomeQuerySchema, expenseSchema} from "@/lib/validations";
 import {ExpenseService as service} from "@/services/expenseService";
 import {parseDate} from "@/lib/utils";
+import {requireApiAccess} from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest) {
+  const auth = await requireApiAccess(request, "EXPENSES");
+  if (!auth.ok) return auth.response;
   try {
     const {searchParams} = new URL(request.url)
     const query = Object.fromEntries(searchParams.entries());
@@ -22,8 +25,9 @@ export async function GET(request: NextRequest) {
     const filters: Record<string, any> = {};
     if (search) filters.search = search;
     if (memberId) filters.memberId = memberId;
+    const { filters: scopedFilters } = await service.withChurchScope(request, filters)
 
-    const data = await service.index(page, perPage, filters)
+    const data = await service.index(page, perPage, scopedFilters)
 
     return NextResponse.json(data, {
       status: HTTP_STATUS.OK,
@@ -41,6 +45,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireApiAccess(request, "EXPENSES");
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     if (body.date) {

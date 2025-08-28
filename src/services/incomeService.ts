@@ -1,4 +1,4 @@
-import {NewIncome, incomes} from "@/drizzle/schema";
+import {NewIncome, incomes, incomeCategories} from "@/drizzle/schema";
 import {IncomeRepository} from "@/repositories/incomeRepository";
 import {BaseService} from "@/lib/baseService";
 import {endOfMonth, startOfMonth, startOfWeek, startOfYear, subMonths} from "date-fns";
@@ -21,6 +21,7 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
   protected getFilterConfig() {
     return {
       search: {field: incomes.name, type: 'search' as const},
+      churchId: {field: incomeCategories.churchId, type: 'exact' as const},
     };
   }
 
@@ -68,6 +69,7 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
     const lastMonthStart = startOfMonth(subMonths(now, 1));
     const lastMonthEnd = endOfMonth(subMonths(now, 1));
 
+
     const [
       totalWeek,
       totalMonth,
@@ -76,12 +78,12 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
       totalIncomesCurrentMonth,
       totalIncomesPreviousMonth
     ] = await Promise.all([
-      this.repository.sumAmountBetween(weekStart, now),
-      this.repository.sumAmountBetween(monthStart, now),
-      this.repository.sumAmountBetween(yearStart, now),
+      this.repository.sumAmountBetween(weekStart, now, churchId),
+      this.repository.sumAmountBetween(monthStart, now, churchId),
+      this.repository.sumAmountBetween(yearStart, now, churchId),
       this.repository.sumAmountBetween(lastMonthStart, lastMonthEnd),
-      this.repository.getTotalIncomesCurrentMonth(),
-      this.repository.getTotalIncomesPreviousMonth(),
+      this.repository.getTotalIncomesCurrentMonth(churchId),
+      this.repository.getTotalIncomesPreviousMonth(churchId),
     ]);
 
     let growthPercentage = 0;
@@ -91,7 +93,6 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
     } else {
       growthPercentage = ((totalIncomesCurrentMonth - totalIncomesPreviousMonth) / totalIncomesPreviousMonth) * 100;
     }
-
 
     return {
       totalWeek: totalWeek.totalAmount || 0,
