@@ -3,8 +3,11 @@ import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
 import {incomeQuerySchema, donationSchema} from "@/lib/validations";
 import {DonationService as service} from "@/services/donationService";
 import {parseDate} from "@/lib/utils";
+import {requireApiAccess} from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest) {
+  const auth = await requireApiAccess(request, "DONATIONS");
+  if (!auth.ok) return auth.response;
   try {
     const {searchParams} = new URL(request.url)
     const query = Object.fromEntries(searchParams.entries());
@@ -43,6 +46,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireApiAccess(request, "DONATIONS");
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     if (body.date) {

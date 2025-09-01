@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
@@ -25,6 +25,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Heart, TrendingUp, BookOpen, Users, Plus, Search, Eye } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { spiritualTrackingSchema, type SpiritualTrackingFormData } from "@/lib/validations"
+import { apiClient } from "@/lib/api-client"
 
 interface SpiritualTracking {
   id: string
@@ -101,7 +102,7 @@ const levelColors = {
 }
 
 export default function SpiritualTrackingPage() {
-  const [trackings, setTrackings] = useState<SpiritualTracking[]>(mockTrackings)
+  const [trackings, setTrackings] = useState<SpiritualTracking[]>([])
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedLevel, setSelectedLevel] = useState("all")
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
@@ -124,6 +125,22 @@ export default function SpiritualTrackingPage() {
   })
 
   const levels = ["all", "new_believer", "growing", "mature", "leader"]
+
+  useEffect(() => {
+    let cancelled = false
+    async function load() {
+      try {
+        const res = await apiClient.get<SpiritualTracking[]>("/spiritual-tracking")
+        const data = (res.data as any)?.data ?? res.data ?? []
+        if (!cancelled) setTrackings(data)
+      } catch (e: any) {
+        console.error("Failed to load spiritual tracking:", e)
+        toast({ title: "Error", description: "No se pudo cargar el seguimiento espiritual.", variant: "destructive" })
+      }
+    }
+    load()
+    return () => { cancelled = true }
+  }, [])
 
   const filteredTrackings = trackings.filter((tracking) => {
     const matchesSearch = tracking.memberName.toLowerCase().includes(searchTerm.toLowerCase())

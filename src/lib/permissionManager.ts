@@ -246,6 +246,15 @@ export const PERMISSIONS = {
     DELETE: 'delete_audit_logs',
   },
 
+  AUDITS: {
+    CREATE: 'create_audits',
+    VIEW: 'view_audits',
+    EDIT: 'edit_audits',
+    DELETE: 'delete_audits',
+    VIEW_ALL: 'view_all_audits', // Ver auditorías de todos los equipos
+    MANAGE_CATEGORIES: 'manage_audit_categories'
+  },
+
 } as const;
 
 /**

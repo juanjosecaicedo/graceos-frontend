@@ -2,8 +2,12 @@ import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
 import {NextRequest, NextResponse} from "next/server";
 import {DonationCampaignsCategoryService as service} from "@/services/donationCampaignsCategoryService";
 import {incomeCategorySchema} from "@/lib/validations";
+import {requireApiAccess} from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "DONATIONS_CATEGORIES");
+  if (!auth.ok) return auth.response;
+
   try {
     const id = parseInt(params.id)
 
@@ -45,6 +49,9 @@ export async function GET(request: NextRequest, {params}: { params: { id: string
 }
 
 export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "DONATIONS_CATEGORIES");
+  if (!auth.ok) return auth.response;
+
   try {
     const id = parseInt(params.id)
     if (isNaN(id)) {

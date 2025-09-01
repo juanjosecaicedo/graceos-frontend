@@ -1,13 +1,16 @@
 import {baseIncomeSchema} from "@/lib/validations";
 import {DonationCampaignService as service} from "@/services/donationCampaignService";
 import {HTTP_STATUS} from "@/lib/http-status";
-import {NextResponse} from "next/server";
+import {NextRequest, NextResponse} from "next/server";
 import {parseDate} from "@/lib/utils";
+import {requireApiAccess} from "@/lib/permissionManager";
 
-export async function PUT(request: Request, {params}: { params: Promise<{ id: string }> }) {
-  var {id} = await params;
+export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
+  const auth = await requireApiAccess(request, "FUNDRAISING_CAMPAIGNS");
+  if (!auth.ok) return auth.response;
 
   try {
+    var {id} = await params;
     if (isNaN(parseInt(id))) {
       return new Response(JSON.stringify({
         error: "ID inválido",
@@ -45,7 +48,10 @@ export async function PUT(request: Request, {params}: { params: Promise<{ id: st
   }
 }
 
-export async function DELETE(request: Request, {params}: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "FUNDRAISING_CAMPAIGNS");
+  if (!auth.ok) return auth.response;
+
   try {
     const id = parseInt(params.id);
     if (isNaN(id)) {
