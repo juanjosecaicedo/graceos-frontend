@@ -228,8 +228,18 @@ export const resourceSchema = z.object({
   type: z.enum(["document", "video", "audio", "image"]),
   category: z.string().min(1, "La categoría es requerida"),
   tags: z.string().optional(),
+  allowedChurchIds: z.array(z.number()).optional().default([]),
+  allChurches: z.boolean().optional().default(false),
+  fileUrl: z.string().url().optional().or(z.literal("")),
 })
+
+export const resourceQuerySchema = baseQuerySchema.extend({
+  type: z.enum(["document", "video", "audio", "image"]).optional(),
+  category: z.string().optional(),
+})
+
 export type ResourceFormData = z.infer<typeof resourceSchema>
+export type ResourceQuery = z.infer<typeof resourceQuerySchema>
 
 /* -------------------------------------------------------------------------- */
 /*                               NOTIFICACIONES                               */

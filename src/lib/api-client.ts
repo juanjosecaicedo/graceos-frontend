@@ -305,6 +305,29 @@ class ApiClient {
       })
     }
   }
+
+  // Resources API
+  resources = {
+    getAll: (params?: {
+      page?: number;
+      perPage?: number;
+      search?: string;
+      type?: 'document' | 'video' | 'audio' | 'image';
+      category?: string;
+    }): Promise<PaginatedApiResponse<any>> => {
+      const searchParams: Record<string, string> = {}
+      if (params?.page) searchParams.page = String(params.page)
+      if (params?.perPage) searchParams.perPage = String(params.perPage)
+      if (params?.search) searchParams.search = params.search
+      if (params?.type) searchParams.type = params.type
+      if (params?.category) searchParams.category = params.category
+      return this.paginatedRequest<any>('/resources', searchParams)
+    },
+    getById: (id: number | string) => this.get<any>(`/resources/${id}`),
+    create: (data: any) => this.post<any>('/resources', data),
+    update: (id: number | string, data: any) => this.put<any>(`/resources/${id}`, data),
+    delete: (id: number | string) => this.delete<any>(`/resources/${id}`),
+  }
 }
 
 export const apiClient = new ApiClient()

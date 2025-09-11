@@ -1,35 +1,42 @@
-import {NextRequest, NextResponse} from "next/server";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {ChurchService as service} from "@/services/churchService";
-import {MemberService} from "@/services/memberService";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { NextRequest, NextResponse } from "next/server"
+import { HTTP_STATUS } from "@/lib/http-status"
+import { requireApiAccess } from "@/lib/permissionManager"
+import { ChurchService as service } from "@/services/churchService"
+import { z } from "zod"
+
+// Simple query schema for field endpoints
+const fieldQuerySchema = z.object({
+  search: z.string().optional(),
+  page: z.coerce.number().min(1).default(1).optional(),
+  perPage: z.coerce.number().min(1).max(500).default(500).optional(),
+})
 
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "CHURCHES");
-  if (!auth.ok) return auth.response;
+  // Require view permission on churches
+  const auth = await requireApiAccess(request, "CHURCHES")
+  if (!auth.ok) return auth.response
 
   try {
-    const {searchParams} = new URL(request.url)
-    const page = parseInt(searchParams.get('page') || '1')
-    const perPage = parseInt(searchParams.get('perPage') || '10')
-    const search = searchParams.get('search') || undefined
+    const { searchParams } = new URL(request.url)
+    const query = Object.fromEntries(searchParams.entries())
+    const result = fieldQuerySchema.safeParse(query)
+    if (!result.success) {
+      return NextResponse.json({
+        error: "Error en la validación de los parámetros de la consulta",
+        details: result.error.format(),
+      }, { status: HTTP_STATUS.BAD_REQUEST })
+    }
 
+    const { page = 1, perPage = 500, search } = result.data
     const filters: Record<string, any> = {}
     if (search) filters.search = search
 
-    const {filters: scopedFilters} = await MemberService.withChurchScope(request, filters)
-    const data = await service.fieldData(page, perPage, scopedFilters)
+    // Obtain minimal data set for selects
+    const data = await service.fieldData(page, perPage, filters)
 
-    return NextResponse.json(data, {
-        status: HTTP_STATUS.OK,
-      }
-    )
+    // For field endpoints, return only the array for convenience
+    return NextResponse.json({ data: data.data }, { status: HTTP_STATUS.OK })
   } catch (e) {
-    NextResponse.json({
-      error: "Error",
-      details: e instanceof Error ? e.message : "Error desconocido",
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return NextResponse.json({ error: e }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
   }
 }

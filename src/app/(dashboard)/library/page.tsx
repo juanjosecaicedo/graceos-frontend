@@ -1,6 +1,6 @@
 "use client"
 
-import {useState} from "react"
+import {useEffect, useState} from "react"
 import {useForm} from "react-hook-form"
 import {zodResolver} from "@hookform/resolvers/zod"
 import {Button} from "@/components/ui/button"
@@ -23,6 +23,8 @@ import {BookOpen, FileText, Music, Video, ImageIcon, Download, Search, Plus} fro
 import {useToast} from "@/hooks/use-toast"
 import {resourceSchema, type ResourceFormData} from "@/lib/validations"
 import {Base64File, FileDropzone} from "@/components/forms/FileDropzone";
+import { Checkbox } from "@/components/ui/checkbox"
+import { apiClient } from "@/lib/api-client"
 
 interface Resource {
   id: string
@@ -37,56 +39,11 @@ interface Resource {
   tags: string[]
 }
 
-const mockResources: Resource[] = [
-  {
-    id: "1",
-    title: "Manual de Liderazgo Cristiano",
-    description: "Guía completa para el desarrollo de líderes en la iglesia",
-    type: "document",
-    category: "Liderazgo",
-    author: "Pastor Juan Pérez",
-    uploadDate: "2024-01-15",
-    downloads: 245,
-    size: "2.5 MB",
-    tags: ["liderazgo", "formación", "manual"],
-  },
-  {
-    id: "2",
-    title: "Himnario Digital Completo",
-    description: "Colección de himnos tradicionales y contemporáneos",
-    type: "audio",
-    category: "Música",
-    author: "Ministerio de Alabanza",
-    uploadDate: "2024-01-10",
-    downloads: 189,
-    size: "150 MB",
-    tags: ["himnos", "alabanza", "música"],
-  },
-  {
-    id: "3",
-    title: "Conferencia: El Poder de la Oración",
-    description: "Enseñanza sobre la importancia de la vida de oración",
-    type: "video",
-    category: "Enseñanza",
-    author: "Dr. María González",
-    uploadDate: "2024-01-08",
-    downloads: 156,
-    size: "450 MB",
-    tags: ["oración", "enseñanza", "conferencia"],
-  },
-  {
-    id: "4",
-    title: "Imágenes para Presentaciones",
-    description: "Pack de imágenes cristianas para uso en presentaciones",
-    type: "image",
-    category: "Recursos Visuales",
-    author: "Equipo de Medios",
-    uploadDate: "2024-01-05",
-    downloads: 98,
-    size: "25 MB",
-    tags: ["imágenes", "presentaciones", "visual"],
-  },
-]
+interface ChurchOption {
+  id: number
+  name: string
+}
+
 
 const typeIcons = {
   document: FileText,
@@ -96,11 +53,15 @@ const typeIcons = {
 }
 
 export default function LibraryPage() {
-  const [resources, setResources] = useState<Resource[]>(mockResources)
+  const [resources, setResources] = useState<Resource[]>([])
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedCategory, setSelectedCategory] = useState("all")
   const [selectedType, setSelectedType] = useState("all")
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
+  const [churches, setChurches] = useState<ChurchOption[]>([])
+  const [selectedChurchIds, setSelectedChurchIds] = useState<number[]>([])
+  const [allChurches, setAllChurches] = useState(false)
   const {toast} = useToast()
 
   const categories = ["all", "Liderazgo", "Música", "Enseñanza", "Recursos Visuales"]
@@ -117,43 +78,85 @@ export default function LibraryPage() {
     },
   })
 
+  useEffect(() => {
+    const load = async () => {
+      setIsLoading(true)
+      try {
+        // Load resources
+        const res = await apiClient.resources.getAll({ perPage: 50 })
+        const items: Resource[] = (res.data || []).map((r: any) => ({
+          id: String(r.id),
+          title: r.title,
+          description: r.description,
+          type: r.type,
+          category: r.category,
+          author: r.authorName || "",
+          uploadDate: (r.createdAt || "").toString().slice(0, 10),
+          downloads: Number(r.downloads || 0),
+          size: r.sizeBytes ? `${Math.max(1, Math.round((Number(r.sizeBytes) / (1024 * 1024)) * 10) / 10)} MB` : "0 MB",
+          tags: Array.isArray(r.tags) ? r.tags : [],
+        }))
+        setResources(items)
+
+        // Load churches for visibility
+        const fc = await apiClient.fields.churches()
+        const churchItems: ChurchOption[] = (fc.data || []).map((c: any) => ({ id: Number(c.id), name: c.name || `Iglesia ${c.id}` }))
+        setChurches(churchItems)
+      } catch (e) {
+        console.error(e)
+        toast({ title: "Error", description: "No se pudieron cargar los recursos o iglesias", variant: "destructive" })
+      } finally {
+        setIsLoading(false)
+      }
+    }
+    load()
+  }, [])
+
   const onSubmit = async (data: ResourceFormData) => {
     try {
-      // Simular subida de archivo
-      await new Promise((resolve) => setTimeout(resolve, 2000))
-
-
-      const newResource: Resource = {
-        id: Date.now().toString(),
-        title: data.title,
-        description: data.description,
-        type: data.type,
-        category: data.category,
-        author: "Usuario Actual",
-        uploadDate: new Date().toISOString().split("T")[0],
-        downloads: 0,
-        size: "0 MB",
-        // @ts-ignore
-        tags: data.tags
-          .split(",")
-          .map((tag) => tag.trim())
-          .filter((tag) => tag),
+      setIsLoading(true)
+      // TODO: manejar subida real de archivos si aplica
+      const payload = {
+        ...data,
+        allowedChurchIds: allChurches ? [] : selectedChurchIds,
+        allChurches,
       }
+      await apiClient.resources.create(payload)
 
-      setResources([newResource, ...resources])
+      // Refrescar lista
+      const res = await apiClient.resources.getAll({ perPage: 50 })
+      const items: Resource[] = (res.data || []).map((r: any) => ({
+        id: String(r.id),
+        title: r.title,
+        description: r.description,
+        type: r.type,
+        category: r.category,
+        author: r.authorName || "",
+        uploadDate: (r.createdAt || "").toString().slice(0, 10),
+        downloads: Number(r.downloads || 0),
+        size: r.sizeBytes ? `${Math.max(1, Math.round((Number(r.sizeBytes) / (1024 * 1024)) * 10) / 10)} MB` : "0 MB",
+        tags: Array.isArray(r.tags) ? r.tags : [],
+      }))
+      setResources(items)
+
       setIsAddDialogOpen(false)
       form.reset()
+      setSelectedChurchIds([])
+      setAllChurches(false)
 
       toast({
         title: "Recurso subido exitosamente",
         description: "El recurso ha sido agregado a la biblioteca digital.",
       })
     } catch (error) {
+      console.error(error)
       toast({
         title: "Error al subir recurso",
         description: "Hubo un problema al subir el recurso. Inténtalo de nuevo.",
         variant: "destructive",
       })
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -182,7 +185,7 @@ export default function LibraryPage() {
               Subir Recurso
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[500px]">
+          <DialogContent className="sm:max-w-[500px]  max-h-[85vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Subir Nuevo Recurso</DialogTitle>
               <DialogDescription>Agrega un nuevo recurso a la biblioteca digital</DialogDescription>
@@ -280,10 +283,53 @@ export default function LibraryPage() {
                   }}
                 />
 
+                {/* Permisos de visibilidad */}
+                <div className="space-y-2">
+                  <FormItem>
+                    <FormLabel>Iglesias con acceso</FormLabel>
+                    <div className="flex items-center gap-2 mb-2">
+                      <Checkbox id="all-churches" checked={allChurches} onCheckedChange={(v) => {
+                        const val = Boolean(v)
+                        setAllChurches(val)
+                        if (val) setSelectedChurchIds([])
+                      }} />
+                      <label htmlFor="all-churches" className="text-sm">Todas las iglesias</label>
+                      {!allChurches && (
+                        <Button type="button" variant="secondary" size="sm" onClick={() => setSelectedChurchIds(churches.map(c => c.id))}>
+                          Seleccionar todas
+                        </Button>
+                      )}
+                    </div>
+                    {!allChurches && (
+                      <div className="max-h-40 overflow-auto border rounded-md p-2 space-y-2">
+                        {churches.map((c) => (
+                          <div key={c.id} className="flex items-center gap-2">
+                            <Checkbox
+                              id={`church-${c.id}`}
+                              checked={selectedChurchIds.includes(c.id)}
+                              onCheckedChange={(v) => {
+                                const checked = Boolean(v)
+                                setSelectedChurchIds((prev) =>
+                                  checked ? Array.from(new Set([...prev, c.id])) : prev.filter((id) => id !== c.id)
+                                )
+                              }}
+                            />
+                            <label htmlFor={`church-${c.id}`} className="text-sm">{c.name}</label>
+                          </div>
+                        ))}
+                        {churches.length === 0 && (
+                          <div className="text-xs text-muted-foreground">No hay iglesias para seleccionar</div>
+                        )}
+                      </div>
+                    )}
+                    <FormMessage />
+                  </FormItem>
+                </div>
+
                 <DialogFooter>
-                  <Button type="submit" disabled={form.formState.isSubmitting}>
-                    {form.formState.isSubmitting ? (
-                      <>Subiendo...</>
+                  <Button type="submit" disabled={form.formState.isSubmitting || isLoading}>
+                    {form.formState.isSubmitting || isLoading ? (
+                      <>Guardando...</>
                     ) : (
                       <>
                         <Plus className="mr-2 h-4 w-4"/>
