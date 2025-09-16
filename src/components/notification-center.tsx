@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Bell } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -14,55 +14,70 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { ScrollArea } from "@/components/ui/scroll-area"
 
-const notifications = [
-  {
-    id: 1,
-    title: "Nuevo miembro registrado",
-    description: "María González se ha unido a la iglesia",
-    time: "2 min",
-    read: false,
-    type: "member",
-  },
-  {
-    id: 2,
-    title: "Evento próximo",
-    description: "Retiro juvenil programado para el sábado",
-    time: "1 hora",
-    read: false,
-    type: "event",
-  },
-  {
-    id: 3,
-    title: "Donación recibida",
-    description: "Nueva donación de $500 para construcción",
-    time: "3 horas",
-    read: true,
-    type: "finance",
-  },
-  {
-    id: 4,
-    title: "Reunión de líderes",
-    description: "Recordatorio: Reunión mañana a las 7:00 PM",
-    time: "1 día",
-    read: true,
-    type: "meeting",
-  },
-]
+interface ApiNotification {
+  id: number
+  title: string
+  message?: string
+  description?: string
+  date?: string
+  time?: string
+  createdAt?: string
+  read?: boolean
+  type?: string
+}
 
 export function NotificationCenter() {
-  const [notificationList, setNotificationList] = useState(notifications)
+  const [notificationList, setNotificationList] = useState<ApiNotification[]>([])
+  const [open, setOpen] = useState(false)
   const unreadCount = notificationList.filter((n) => !n.read).length
 
-  const markAsRead = (id: number) => {
-    setNotificationList((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)))
+  const fetchNotifications = async () => {
+    try {
+      const params = new URLSearchParams({ page: "1", perPage: "10", type: "all" })
+      const res = await fetch(`/api/notifications?${params.toString()}`)
+      if (!res.ok) return
+      const data = await res.json()
+      const items: ApiNotification[] = data?.data ?? []
+      setNotificationList(items)
+    } catch (e) {
+      // Silenciar errores en el dropdown
+      console.error("No se pudieron cargar las notificaciones del dropdown", e)
+    }
   }
 
-  const markAllAsRead = () => {
-    setNotificationList((prev) => prev.map((n) => ({ ...n, read: true })))
+  useEffect(() => {
+    // Cargar en el primer render para tener el badge actualizado
+    fetchNotifications()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const markAsRead = async (id: number) => {
+    try {
+      // Persistir en backend
+      await fetch(`/api/notifications/${id}/read`, { method: "POST" })
+    } catch (e) {
+      console.error("No se pudo marcar como leída", e)
+    } finally {
+      // Optimista + refresco
+      setNotificationList((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)))
+    }
   }
+
+  const markAllAsRead = async () => {
+    try {
+      await fetch(`/api/notifications/read`, { method: "POST" })
+    } catch (e) {
+      console.error("No se pudieron marcar todas como leídas", e)
+    } finally {
+      setNotificationList((prev) => prev.map((n) => ({ ...n, read: true })))
+    }
+  }
+
+  const getDescription = (n: ApiNotification) => n.message || n.description || ""
+  const getTime = (n: ApiNotification) => n.time || n.date || ""
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={(o) => { setOpen(o); if (o) fetchNotifications() }}>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="icon" className="relative">
           <Bell className="h-4 w-4" />
@@ -101,8 +116,8 @@ export function NotificationCenter() {
                     </p>
                     {!notification.read && <div className="h-2 w-2 bg-blue-600 rounded-full" />}
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1">{notification.description}</p>
-                  <p className="text-xs text-muted-foreground mt-1">{notification.time}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{getDescription(notification)}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{getTime(notification)}</p>
                 </div>
               </div>
             </DropdownMenuItem>

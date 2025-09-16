@@ -75,8 +75,17 @@ export default function LibraryPage() {
       type: "document",
       category: "",
       tags: "",
+      allowedChurchIds: [],
+      allChurches: false,
+      fileUrl: "",
+
     },
   })
+
+  useEffect(() => {
+    form.setValue('allChurches', allChurches)
+  }, [allChurches, form])
+
 
   useEffect(() => {
     const load = async () => {

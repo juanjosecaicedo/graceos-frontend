@@ -21,10 +21,10 @@ export async function GET(request: NextRequest) {
     const status = url.searchParams.get("status") || "all"
     const userId = (auth as any).userId
 
-    const result = await NotificationsService.index(page, perPage, {
+    const result = await NotificationsService.indexWithUser(page, perPage, {
       where: NotificationsService.buildWhereClause({ search, type, status }),
       orderBy: [{ column: "createdAt", direction: "desc" }]
-    })
+    }, userId)
 
     // Agregar estadísticas
     const stats = await NotificationsService.getStats(userId)

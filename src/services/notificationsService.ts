@@ -1,5 +1,5 @@
-import { notifications, users, teams, members, memberTeams, roles, NewNotification } from "@/drizzle/schema"
-import { eq, and, or, like, sql, count} from "drizzle-orm"
+import { notifications, users, teams, members, memberTeams, roles, NewNotification, notificationReads } from "@/drizzle/schema"
+import { eq, and, or, like, sql, count, inArray } from "drizzle-orm"
 import { BaseService } from "@/lib/baseService"
 import { NotificationsRepository } from "@/repositories/notificationsRepository"
 import { db } from "@/drizzle/db";
@@ -7,6 +7,58 @@ import { db } from "@/drizzle/db";
 class NotificationsServiceClass extends BaseService<typeof NotificationsRepository, NewNotification, any> {
   constructor() {
     super(NotificationsRepository)
+  }
+
+  /**
+   * Lista con paginación e incluye estado "read" por usuario
+   */
+  async indexWithUser(
+    page: number,
+    perPage: number,
+    criteria: any = {},
+    userId?: number
+  ) {
+    const base = await super.index(page, perPage, criteria)
+
+    if (!userId || !base?.data?.length) return base
+
+    const ids = base.data.map((n: any) => n.id)
+    const readRows = await db
+      .select({ notificationId: notificationReads.notificationId })
+      .from(notificationReads)
+      .where(and(eq(notificationReads.userId, userId), inArray(notificationReads.notificationId, ids)))
+
+    const readSet = new Set(readRows.map((r) => r.notificationId))
+    const dataWithRead = base.data.map((n: any) => ({ ...n, read: readSet.has(n.id) }))
+
+    return { ...base, data: dataWithRead }
+  }
+
+  /** Marca una notificación como leída para un usuario */
+  async markAsRead(userId: number, notificationId: number) {
+    await db
+      .insert(notificationReads)
+      .values({ notificationId, userId, readAt: new Date(), createdAt: new Date(), updatedAt: new Date() } as any)
+      .onDuplicateKeyUpdate({ set: { readAt: new Date(), updatedAt: new Date() } })
+    return { ok: true }
+  }
+
+  /** Marca todas las notificaciones como leídas para un usuario */
+  async markAllAsRead(userId: number) {
+    // Obtener todas las notificaciones enviadas (o todas)
+    const rows = await db.select({ id: notifications.id }).from(notifications)
+
+    if (!rows.length) return { ok: true, count: 0 }
+
+    // Insert ignore (upsert) por cada notificación
+    for (const row of rows) {
+      await db
+        .insert(notificationReads)
+        .values({ notificationId: row.id, userId, readAt: new Date(), createdAt: new Date(), updatedAt: new Date() } as any)
+        .onDuplicateKeyUpdate({ set: { readAt: new Date(), updatedAt: new Date() } })
+    }
+
+    return { ok: true, count: rows.length }
   }
 
   /**
@@ -79,7 +131,7 @@ class NotificationsServiceClass extends BaseService<typeof NotificationsReposito
    * Obtiene estadísticas de notificaciones
    */
   async getStats(userId?: number) {
-    const [totalResult, sentResult, thisMonthResult] = await Promise.all([
+    const [totalResult, sentResult, thisMonthResult, totalUsers] = await Promise.all([
       // Total de notificaciones
       db.select({ count: count() }).from(notifications),
 
@@ -91,17 +143,94 @@ class NotificationsServiceClass extends BaseService<typeof NotificationsReposito
       // Notificaciones de este mes
       db.select({ count: count() })
         .from(notifications)
-        .where(sql`MONTH(${notifications.createdAt}) = MONTH(CURDATE()) AND YEAR(${notifications.createdAt}) = YEAR(CURDATE())`)
+        .where(sql`MONTH(${notifications.createdAt}) = MONTH(CURDATE()) AND YEAR(${notifications.createdAt}) = YEAR(CURDATE())`),
+
+      db.select({ count: count() })
+        .from(users)
+        .where(eq(users.status, "activo")),
     ])
+
+    // Calcular promedio de notificaciones leidas por usuario
+    const averageReadsResult = await db.select({
+      averageReads: sql<number>`AVG(read_count)`.as('averageReads')
+    }).from(
+      db.select({
+        userId: notificationReads.userId,
+        readCount: sql<number>`COUNT(*)`.as('read_count')
+      })
+        .from(notificationReads)
+        .innerJoin(users, eq(notificationReads.userId, users.id))
+        .where(eq(users.status, "activo"))
+        .groupBy(notificationReads.userId)
+        .as('user_reads')
+    )
+
+    const readRate = Math.round(averageReadsResult[0]?.averageReads || 0)
 
     return {
       total: totalResult[0]?.count || 0,
       sent: sentResult[0]?.count || 0,
       thisMonth: thisMonthResult[0]?.count || 0,
-      readRate: 78, // Placeholder - implementar según tu lógica
-      activeUsers: 198 // Placeholder - implementar según tu lógica
+      readRate: readRate, // Placeholder - implementar según tu lógica
+      activeUsers: totalUsers[0]?.count || 0
     }
   }
+
+  async getReadingStats() {
+    const [
+      totalReads,
+      totalActiveUsers,
+      userReadStats,
+      mostReadNotifications
+    ] = await Promise.all([
+      // Total de lecturas
+      db.select({ count: count() }).from(notificationReads),
+
+      // Total de usuarios activos
+      db.select({ count: count() })
+        .from(users)
+        .where(eq(users.status, "activo")),
+
+      // Estadísticas por usuario
+      db.select({
+        userId: notificationReads.userId,
+        userEmail: users.email,
+        userName: sql<string>`CONCAT(${users.firstName}, ' ', ${users.lastName})`.as('userName'),
+        readCount: sql<number>`COUNT(*)`.as('readCount')
+      })
+        .from(notificationReads)
+        .innerJoin(users, eq(notificationReads.userId, users.id))
+        .where(eq(users.status, "activo"))
+        .groupBy(notificationReads.userId, users.email, users.firstName, users.lastName)
+        .orderBy(sql`readCount DESC`)
+        .limit(10),
+
+      // Notificaciones más leídas
+      db.select({
+        notificationId: notificationReads.notificationId,
+        title: notifications.title,
+        readCount: sql<number>`COUNT(*)`.as('readCount')
+      })
+        .from(notificationReads)
+        .innerJoin(notifications, eq(notificationReads.notificationId, notifications.id))
+        .groupBy(notificationReads.notificationId, notifications.title)
+        .orderBy(sql`readCount DESC`)
+        .limit(5)
+    ])
+
+    const totalReadsCount = totalReads[0]?.count || 0
+    const activeUsersCount = totalActiveUsers[0]?.count || 0
+    const averageReadsPerUser = activeUsersCount > 0 ? Math.round(totalReadsCount / activeUsersCount) : 0
+
+    return {
+      totalReads: totalReadsCount,
+      activeUsers: activeUsersCount,
+      averageReadsPerUser,
+      topReaders: userReadStats,
+      mostReadNotifications
+    }
+  }
+
 
   /**
    * Obtiene todos los usuarios activos
