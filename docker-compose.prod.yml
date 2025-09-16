@@ -40,6 +40,11 @@ services:
       - app-network
     volumes:
       - ./uploads:/app/uploads
+    labels:
+      # Labels para que Coolify detecte el servicio correctamente
+      - "coolify.managed=true"
+      - "coolify.service=app"
+      - "coolify.port=3000"
 
   mysql:
     image: 'mysql:8.0'
