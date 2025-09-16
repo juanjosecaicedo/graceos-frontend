@@ -1,5 +1,5 @@
-# Dockerfile - Versión simplificada para debug
-FROM node:20-alpine
+# Dockerfile - Versión de producción robusta
+FROM node:20-alpine AS base
 
 # Instalar dependencias del sistema
 RUN apk add --no-cache libc6-compat
@@ -9,57 +9,71 @@ WORKDIR /app
 # Habilitar pnpm
 RUN corepack enable pnpm
 
-# Copiar archivos de configuración (incluyendo el .mjs correcto)
+# === STAGE 1: Dependencies ===
+FROM base AS deps
+
+# Copiar archivos de dependencias
 COPY package.json pnpm-lock.yaml* .npmrc* ./
-COPY next.config.mjs tsconfig.json tailwind.config.* postcss.config.* ./
 
 # Instalar dependencias
 RUN pnpm install --frozen-lockfile
 
-# Copiar código fuente
+# === STAGE 2: Builder ===
+FROM base AS builder
+
+# Copiar dependencias del stage anterior
+COPY --from=deps /app/node_modules ./node_modules
+
+# Copiar código fuente y configuración
 COPY . .
 
-# Variables de entorno necesarias para el build
+# Variables de entorno para build
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 
-# Variables de entorno para evitar errores de conexión durante build
-# (Estas son placeholder para el build, no para runtime)
+# Variables placeholder para build (no usadas en runtime)
 ENV DB_HOST=placeholder
 ENV DB_USER=placeholder
 ENV DB_PASSWORD=placeholder
 ENV DB_ROOT_PASSWORD=placeholder
 ENV DB_NAME=placeholder
 ENV DB_PORT=3306
-ENV JWT_SECRET=placeholder-jwt-secret-for-build-only-minimum-32-chars
+ENV JWT_SECRET=placeholder-jwt-secret-for-build-only-minimum-32-characters-long
 ENV JWT_EXPIRES_IN=24h
 ENV REDIS_URL=redis://placeholder:6379
-
-# Variables adicionales que pueden ser necesarias
 ENV NEXTAUTH_URL=http://localhost:3000
 ENV NEXT_PUBLIC_APP_URL=http://localhost:3000
 
-# Mostrar información de debug
-RUN echo "=== DEBUG INFO ===" && \
-    node --version && \
-    pnpm --version && \
-    ls -la && \
-    echo "=== CONFIG FILES ===" && \
-    ls -la *.config.* *.json *.mjs 2>/dev/null || echo "Some config files missing" && \
-    echo "=== NEXT CONFIG ===" && \
-    cat next.config.mjs
+# Build la aplicación
+RUN pnpm run build
 
-# Limpiar cache y reinstalar para asegurar dependencias correctas
-RUN pnpm store prune && \
-    rm -rf .next && \
-    rm -rf node_modules/.cache
+# === STAGE 3: Runner ===
+FROM base AS runner
 
-# Intentar build con output detallado
-RUN echo "=== STARTING BUILD ===" && \
-    pnpm run build
+WORKDIR /app
 
-# Exponer puerto
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+
+# Crear usuario no-root
+RUN addgroup --system --gid 1001 nodejs
+RUN adduser --system --uid 1001 nextjs
+
+# Copiar archivos construidos
+COPY --from=builder /app/public ./public
+
+# Copiar Next.js files
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+
+# Crear directorio de uploads
+RUN mkdir -p /app/uploads && chown nextjs:nodejs /app/uploads
+
+USER nextjs
+
 EXPOSE 3000
 
-# Comando de inicio simple
-CMD ["pnpm", "start"]
+ENV PORT=3000
+ENV HOSTNAME="0.0.0.0"
+
+CMD ["node", "server.js"]
