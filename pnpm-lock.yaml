@@ -185,9 +185,6 @@ importers:
       '@tidbcloud/serverless':
         specifier: latest
         version: 0.2.0
-      '@types/better-sqlite3':
-        specifier: latest
-        version: 7.6.13
       '@types/qrcode':
         specifier: ^1.5.5
         version: 1.5.5
@@ -338,9 +335,6 @@ importers:
       sql.js:
         specifier: latest
         version: 1.13.0
-      sqlite3:
-        specifier: latest
-        version: 5.1.7
       tailwind-merge:
         specifier: ^2.5.5
         version: 2.5.5
@@ -11893,7 +11887,8 @@ snapshots:
 
   '@types/better-sqlite3@7.6.13':
     dependencies:
-      '@types/node': 22.0.0
+      '@types/node': 22.15.33
+    optional: true
 
   '@types/d3-array@3.2.1': {}
 
@@ -12945,7 +12940,8 @@ snapshots:
 
   chownr@1.1.4: {}
 
-  chownr@2.0.0: {}
+  chownr@2.0.0:
+    optional: true
 
   chownr@3.0.0: {}
 
@@ -14189,6 +14185,7 @@ snapshots:
   fs-minipass@2.1.0:
     dependencies:
       minipass: 3.3.6
+    optional: true
 
   fs.realpath@1.0.0: {}
 
@@ -15529,8 +15526,10 @@ snapshots:
   minipass@3.3.6:
     dependencies:
       yallist: 4.0.0
+    optional: true
 
-  minipass@5.0.0: {}
+  minipass@5.0.0:
+    optional: true
 
   minipass@7.1.2: {}
 
@@ -15538,6 +15537,7 @@ snapshots:
     dependencies:
       minipass: 3.3.6
       yallist: 4.0.0
+    optional: true
 
   minizlib@3.0.2:
     dependencies:
@@ -15660,7 +15660,8 @@ snapshots:
 
   node-abort-controller@3.1.1: {}
 
-  node-addon-api@7.1.1: {}
+  node-addon-api@7.1.1:
+    optional: true
 
   node-addon-api@8.5.0: {}
 
@@ -16802,6 +16803,7 @@ snapshots:
     transitivePeerDependencies:
       - bluebird
       - supports-color
+    optional: true
 
   sqlstring@2.3.3: {}
 
@@ -17031,6 +17033,7 @@ snapshots:
       minizlib: 2.1.2
       mkdirp: 1.0.4
       yallist: 4.0.0
+    optional: true
 
   tar@7.4.3:
     dependencies:
@@ -17481,7 +17484,8 @@ snapshots:
 
   yallist@3.1.1: {}
 
-  yallist@4.0.0: {}
+  yallist@4.0.0:
+    optional: true
 
   yallist@5.0.0: {}
 
