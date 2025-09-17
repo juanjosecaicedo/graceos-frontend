@@ -32,7 +32,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 
 # Evita que el prebuild ejecute drizzle push durante el build de Docker
-ENV SKIP_DB_PUSH=false
+ENV SKIP_DB_PUSH=true
 
 # Build la aplicación (prebuild respetará SKIP_DB_PUSH)
 RUN pnpm run build
