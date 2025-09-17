@@ -74,4 +74,5 @@ EXPOSE 3000
 
 ENV PORT=3000
 
+#Start App
 CMD ["sh", "./scripts/docker-start.sh"]
