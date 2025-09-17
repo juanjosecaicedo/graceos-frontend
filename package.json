@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "prebuild": "pnpm run db:push",
     "build": "next build",
     "dev": "next dev --turbopack",
     "lint": "next lint",
