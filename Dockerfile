@@ -31,7 +31,10 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 
-# Build la aplicación (db:push se ejecutará automáticamente por el script prebuild)
+# Evita que el prebuild ejecute drizzle push durante el build de Docker
+ENV SKIP_DB_PUSH=true
+
+# Build la aplicación (prebuild respetará SKIP_DB_PUSH)
 RUN pnpm run build
 
 # === STAGE 3: Runner ===
@@ -58,6 +61,10 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/next.config.mjs ./next.config.mjs
 
+# Copiar scripts y dar permisos de ejecución
+COPY --from=builder /app/scripts ./scripts
+RUN chmod +x ./scripts/docker-start.sh
+
 # Crear directorio de uploads
 RUN mkdir -p /app/uploads && chown nextjs:nodejs /app/uploads
 
@@ -67,4 +74,4 @@ EXPOSE 3000
 
 ENV PORT=3000
 
-CMD ["pnpm", "start"]
+CMD ["/bin/sh", "-c", "./scripts/docker-start.sh"]
