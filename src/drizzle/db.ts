@@ -9,5 +9,5 @@ export const db = drizzle(env.DATABASE_URL, {
 })
 
 const pool = db.$client
-console.log("pool:", pool)
 pool.on("connection", (connection) => console.log("Connected to database"))
+poll.on("error", (error) => console.error("Database connection error:", error))
