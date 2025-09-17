@@ -74,4 +74,4 @@ EXPOSE 3000
 
 ENV PORT=3000
 
-CMD ["/bin/sh", "-c", "./scripts/docker-start.sh"]
+CMD ["sh", "./scripts/docker-start.sh"]
