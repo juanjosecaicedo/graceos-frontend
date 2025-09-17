@@ -64,7 +64,7 @@ function ServiceContent() {
   const columns: ColumnDef<Service>[] = [
     {
       accessorKey: 'name',
-      header: 'Nombre del Gasto',
+      header: 'Nombre del Servicio',
     },
     {
       accessorKey: 'description',
