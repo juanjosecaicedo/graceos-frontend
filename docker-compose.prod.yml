@@ -67,11 +67,21 @@ services:
       dockerfile: Dockerfile
     ports:
       - 3000:3000
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: "mysql://${DB_USER}:${DB_PASSWORD}@mysql:${DB_PORT:-3306}/${DB_NAME}"
+      REDIS_URL: "redis://redis:${REDIS_PORT:-6379}"
     depends_on:
-      - mysql
-      - redis
-      - mailpit
-      - redis-commander
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+      redis-commander:
+        condition: service_started
+    networks:
+      - app-network
 
 volumes:
   mysql_data:
