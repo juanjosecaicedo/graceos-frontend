@@ -32,17 +32,17 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 
 # Variables placeholder para build (no usadas en runtime)
-ENV DB_HOST=placeholder
-ENV DB_USER=placeholder
-ENV DB_PASSWORD=placeholder
-ENV DB_ROOT_PASSWORD=placeholder
-ENV DB_NAME=placeholder
-ENV DB_PORT=3306
-ENV JWT_SECRET=placeholder-jwt-secret-for-build-only-minimum-32-characters-long
-ENV JWT_EXPIRES_IN=24h
-ENV REDIS_URL=redis://placeholder:6379
-ENV NEXTAUTH_URL=http://localhost:3000
-ENV NEXT_PUBLIC_APP_URL=http://localhost:3000
+#ENV DB_HOST=placeholder
+#ENV DB_USER=placeholder
+#ENV DB_PASSWORD=placeholder
+#ENV DB_ROOT_PASSWORD=placeholder
+#ENV DB_NAME=placeholder
+#ENV DB_PORT=3306
+#ENV JWT_SECRET=placeholder-jwt-secret-for-build-only-minimum-32-characters-long
+#ENV JWT_EXPIRES_IN=24h
+#ENV REDIS_URL=redis://placeholder:6379
+#ENV NEXTAUTH_URL=http://localhost:3000
+#ENV NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 # Crear tablas
 RUN pnpm run db:push

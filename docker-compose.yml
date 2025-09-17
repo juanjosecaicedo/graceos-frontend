@@ -59,6 +59,18 @@ services:
     networks:
       - app-network
 
+  nextjs_app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - 3000:3000
+    depends_on:
+      - mysql
+      - redis
+      - mailpit
+      - redis-commander
+
 volumes:
   mysql_data:
   redis_data:
