@@ -44,6 +44,9 @@ ENV REDIS_URL=redis://placeholder:6379
 ENV NEXTAUTH_URL=http://localhost:3000
 ENV NEXT_PUBLIC_APP_URL=http://localhost:3000
 
+# Crear tablas
+RUN pnpm run db:push
+
 # Build la aplicación
 RUN pnpm run build
 
@@ -65,9 +68,6 @@ COPY --from=builder /app/pnpm-lock.yaml ./pnpm-lock.yaml
 
 # Instalar solo dependencias de producción
 RUN pnpm install --prod --frozen-lockfile
-
-# Crear tablas
-RUN pnpm run db:push
 
 # Copiar archivos construidos
 COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
