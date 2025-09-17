@@ -93,25 +93,10 @@ export async function POST(request: NextRequest) {
     })()
 
     // Allow override via env
-    const envSecure = process.env.AUTH_COOKIE_SECURE
-    let secureCookie: boolean
-    if (typeof envSecure === "string") {
-      secureCookie = envSecure.toLowerCase() === "true"
-    } else if (process.env.NODE_ENV === "production") {
-      // Force secure=true by default in production regardless of proxy headers
-      secureCookie = true
-    } else {
-      secureCookie = false
-    }
-
+    // Always secure in production to ensure cookie is accepted by browsers
+    const secureCookie = process.env.NODE_ENV === "production"
     const sameSiteValue = process.env.NODE_ENV === "production" ? "none" : "lax"
     const cookieDomain = process.env.AUTH_COOKIE_DOMAIN || undefined
-
-    // Ensure browser compatibility: SameSite=None requires Secure
-    if (sameSiteValue === "none" && !secureCookie) {
-      console.warn("SameSite=None requires Secure; forcing Secure=true")
-      secureCookie = true
-    }
 
     console.log("Mode:", process.env.NODE_ENV)
     console.log("ForwardedProto:", forwardedProto)
