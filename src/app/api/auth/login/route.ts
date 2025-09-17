@@ -84,14 +84,17 @@ export async function POST(request: NextRequest) {
     })
 
     // Set HTTP-only cookie with JWT token
+    // In production, use SameSite=None and Secure to allow cross-site requests (e.g., different subdomains)
+    // Optionally, set cookie domain via AUTH_COOKIE_DOMAIN env (e.g., .mi-dominio.com)
     response.cookies.set({
       name: "auth-token",
       value: token,
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       maxAge: 24 * 60 * 60, // 24 hours
-      path: "/"
+      path: "/",
+      domain: process.env.AUTH_COOKIE_DOMAIN || undefined
     })
 
     // Also add header for debugging
