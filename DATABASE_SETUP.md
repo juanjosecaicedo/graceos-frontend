@@ -162,3 +162,16 @@ DB_ROOT_PASSWORD=different_secure_password
 DB_NAME=church_administration_prod
 DB_PORT=3306
 ```
+
+### Error: Another process with pid XX is using unix socket file
+- Causa: Quedó un archivo de socket/lock obsoleto de MySQL dentro del contenedor.
+- Solución:
+  1) A partir de esta versión, docker-compose usa la imagen oficial `mysql:8.0` y monta `/var/run/mysqld` como `tmpfs`, evitando que el socket persista.
+  2) Si el problema persiste por contenedores antiguos, limpia y recrea:
+     ```bash
+     docker-compose down
+     docker-compose rm -f
+     docker volume rm administracion-iglesia_mysql_data || true
+     docker-compose up -d
+     ```
+  3) Alternativamente, elimina manualmente el socket dentro del contenedor antiguo si aún existe.

@@ -44,9 +44,6 @@ ENV REDIS_URL=redis://placeholder:6379
 ENV NEXTAUTH_URL=http://localhost:3000
 ENV NEXT_PUBLIC_APP_URL=http://localhost:3000
 
-# Crear tablas
-RUN pnpm run db:push
-
 # Build la aplicación
 RUN pnpm run build
 
