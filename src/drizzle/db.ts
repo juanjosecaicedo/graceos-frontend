@@ -7,3 +7,6 @@ export const db = drizzle(env.DATABASE_URL, {
   schema,
   mode: "default"
 })
+
+const pool = db.$client
+console.log("pool:", pool)
