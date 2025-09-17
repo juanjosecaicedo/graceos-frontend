@@ -66,6 +66,9 @@ COPY --from=builder /app/pnpm-lock.yaml ./pnpm-lock.yaml
 # Instalar solo dependencias de producción
 RUN pnpm install --prod --frozen-lockfile
 
+# Crear tablas
+RUN pnpm run db:push
+
 # Copiar archivos construidos
 COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
@@ -79,6 +82,5 @@ USER nextjs
 EXPOSE 3000
 
 ENV PORT=3000
-ENV HOSTNAME="0.0.0.0"
 
 CMD ["pnpm", "start"]
