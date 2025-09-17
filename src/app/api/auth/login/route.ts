@@ -93,9 +93,10 @@ export async function POST(request: NextRequest) {
     })()
 
     // Allow override via env
-    // Always secure in production to ensure cookie is accepted by browsers
-    const secureCookie = process.env.NODE_ENV === "production"
-    const sameSiteValue = process.env.NODE_ENV === "production" ? "none" : "lax"
+    // Decide cookie attributes based on transport security
+    const isHttps = (forwardedProto === "https" || urlProtocol === "https")
+    const secureCookie = isHttps
+    const sameSiteValue = isHttps ? "none" : "lax"
     const cookieDomain = process.env.AUTH_COOKIE_DOMAIN || undefined
 
     console.log("Mode:", process.env.NODE_ENV)
