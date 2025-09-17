@@ -86,16 +86,40 @@ export async function POST(request: NextRequest) {
     // Set HTTP-only cookie with JWT token
     // In production, use SameSite=None and Secure to allow cross-site requests (e.g., different subdomains)
     // Optionally, set cookie domain via AUTH_COOKIE_DOMAIN env (e.g., .mi-dominio.com)
+    // Resolve cookie attributes robustly for production behind proxies
+    const forwardedProto = request.headers.get("x-forwarded-proto") || ""
+    const urlProtocol = (() => {
+      try { return new URL(request.url).protocol.replace(":", "") } catch { return "" }
+    })()
+
+    // Allow override via env
+    const envSecure = process.env.AUTH_COOKIE_SECURE
+    const secureCookie = typeof envSecure === "string"
+      ? envSecure.toLowerCase() === "true"
+      : process.env.NODE_ENV === "production"
+        ? (forwardedProto === "https" || urlProtocol === "https")
+        : false
+
+    const sameSiteValue = process.env.NODE_ENV === "production" ? "none" : "lax"
+    const cookieDomain = process.env.AUTH_COOKIE_DOMAIN || undefined
+
     console.log("Mode:", process.env.NODE_ENV)
+    console.log("ForwardedProto:", forwardedProto)
+    console.log("URL protocol:", urlProtocol)
+    console.log("Domain:", cookieDomain)
+    console.log("SameSite:", sameSiteValue)
+    console.log("Secure:", secureCookie)
+    console.log("token: ", token)
+
     response.cookies.set({
       name: "auth-token",
       value: token,
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      secure: secureCookie,
+      sameSite: sameSiteValue,
       maxAge: 24 * 60 * 60, // 24 hours
       path: "/",
-      domain: process.env.AUTH_COOKIE_DOMAIN || undefined
+      domain: cookieDomain
     })
 
     // Also add header for debugging
