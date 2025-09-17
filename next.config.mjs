@@ -9,9 +9,6 @@ const nextConfig = {
     images: {
         unoptimized: true,
     },
-    experimental: {
-        serverComponentsExternalPackages: ['mysql2', 'bcrypt'],
-    },
 }
 
 export default nextConfig

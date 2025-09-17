@@ -4,7 +4,7 @@ FROM node:20-alpine AS base
 # Instalar dependencias del sistema
 RUN apk add --no-cache libc6-compat
 
-WORKDIR /app
+#WORKDIR /app
 
 # Habilitar pnpm
 RUN corepack enable pnpm
@@ -22,7 +22,7 @@ RUN pnpm install --frozen-lockfile
 FROM base AS builder
 
 # Copiar dependencias del stage anterior
-COPY --from=deps /app/node_modules ./node_modules
+#COPY --from=deps /app/node_modules ./node_modules
 
 # Copiar código fuente y configuración
 COPY . .
@@ -45,7 +45,7 @@ ENV NEXTAUTH_URL=http://localhost:3000
 ENV NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 # Crear tablas
-RUN pnpm run db:push
+# RUN pnpm run db:push
 
 # Build la aplicación
 RUN pnpm run build
@@ -53,7 +53,7 @@ RUN pnpm run build
 # === STAGE 3: Runner ===
 FROM base AS runner
 
-WORKDIR /app
+#WORKDIR /app
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -63,19 +63,20 @@ RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
 # Copiar package.json y pnpm-lock.yaml
-COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/pnpm-lock.yaml ./pnpm-lock.yaml
+#COPY --from=builder /app/package.json ./package.json
+#COPY --from=builder /app/pnpm-lock.yaml ./pnpm-lock.yaml
 
 # Instalar solo dependencias de producción
 RUN pnpm install --prod --frozen-lockfile
 
 # Copiar archivos construidos
-COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
-COPY --from=builder --chown=nextjs:nodejs /app/public ./public
-COPY --from=builder --chown=nextjs:nodejs /app/next.config.mjs ./next.config.mjs
+#COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
+#COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+#COPY --from=builder --chown=nextjs:nodejs /app/next.config.mjs ./next.config.mjs
 
 # Crear directorio de uploads
-RUN mkdir -p /app/uploads && chown nextjs:nodejs /app/uploads
+#RUN mkdir -p /app/uploads && chown nextjs:nodejs /app/uploads
+RUN mkdir -p /uploads && chown nextjs:nodejs /uploads
 
 USER nextjs
 
