@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "prebuild": "node scripts/prebuild-db-push.mjs",
+
     "build": "next build",
     "dev": "next dev --turbopack",
     "lint": "next lint",
@@ -40,7 +40,6 @@
     "@op-engineering/op-sqlite": "latest",
     "@opentelemetry/api": "latest",
     "@planetscale/database": "latest",
-    "@prisma/client": "latest",
     "@radix-ui/react-accordion": "latest",
     "@radix-ui/react-alert-dialog": "latest",
     "@radix-ui/react-aspect-ratio": "latest",
@@ -75,7 +74,6 @@
     "@t3-oss/env-nextjs": "^0.13.8",
     "@tanstack/react-table": "^8.21.3",
     "@tidbcloud/serverless": "latest",
-    "@types/better-sqlite3": "latest",
     "@types/qrcode": "^1.5.5",
     "@types/sql.js": "latest",
     "@uppy/core": "^5.0.0",
@@ -85,7 +83,6 @@
     "@xata.io/client": "latest",
     "autoprefixer": "^10.4.20",
     "bcrypt": "^6.0.0",
-    "better-sqlite3": "latest",
     "bullmq": "^5.7.7",
     "bun-types": "latest",
     "class-variance-authority": "^0.7.1",
