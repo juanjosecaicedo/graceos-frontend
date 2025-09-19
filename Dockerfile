@@ -80,5 +80,4 @@ EXPOSE 3000
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
-# Usar el script de inicio personalizado
-CMD ["./scripts/docker-start.sh"]
+CMD ["sh", "-c", "echo 'Starting app...' && ls -la /app && pnpm start"]
