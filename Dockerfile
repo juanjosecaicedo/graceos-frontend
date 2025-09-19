@@ -1,4 +1,4 @@
-# Dockerfile - Optimizado para pnpm
+# Dockerfile - Sin standalone build
 FROM node:20-alpine AS base
 
 # Instalar dependencias del sistema
@@ -6,38 +6,35 @@ RUN apk add --no-cache libc6-compat
 
 WORKDIR /app
 
-# Habilitar pnpm globalmente
+# Habilitar pnpm
 RUN corepack enable pnpm
 
 # === STAGE 1: Dependencies ===
 FROM base AS deps
 
 # Copiar archivos de dependencias
-COPY package.json pnpm-lock.yaml .npmrc* ./
+COPY package.json pnpm-lock.yaml* .npmrc* ./
 
-# Instalar dependencias de producción
-RUN pnpm install --prod --frozen-lockfile
+# Instalar dependencias
+RUN pnpm install --frozen-lockfile
 
 # === STAGE 2: Builder ===
 FROM base AS builder
 
-WORKDIR /app
+# Copiar dependencias del stage anterior
+COPY --from=deps /app/node_modules ./node_modules
 
-# Copiar archivos de dependencias
-COPY package.json pnpm-lock.yaml .npmrc* ./
-
-# Instalar todas las dependencias (incluyendo devDependencies para el build)
-RUN pnpm install --frozen-lockfile
-
-# Copiar código fuente
+# Copiar código fuente y configuración
 COPY . .
 
 # Variables de entorno para build
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
+
+# Evita que el prebuild ejecute drizzle push durante el build de Docker
 ENV SKIP_DB_PUSH=true
 
-# Build la aplicación
+# Build la aplicación (prebuild respetará SKIP_DB_PUSH)
 RUN pnpm run build
 
 # === STAGE 3: Runner ===
@@ -52,32 +49,30 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
-# Copiar archivos de configuración
-COPY package.json pnpm-lock.yaml .npmrc* ./
+# Copiar package.json y pnpm-lock.yaml
+COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/pnpm-lock.yaml ./pnpm-lock.yaml
 
 # Instalar solo dependencias de producción
-RUN pnpm install --prod --frozen-lockfile && pnpm store prune
+RUN pnpm install --prod --frozen-lockfile
 
-# Copiar archivos construidos con permisos correctos
+# Copiar archivos construidos
 COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/next.config.mjs ./next.config.mjs
 
-# Copiar scripts con permisos correctos
-COPY --from=builder --chown=nextjs:nodejs /app/scripts ./scripts
-
-# Crear directorios necesarios con permisos correctos
-RUN mkdir -p /app/uploads /app/logs && \
-    chown -R nextjs:nodejs /app/uploads /app/logs
-
-# Dar permisos de ejecución al script de inicio
+# Copiar scripts y dar permisos de ejecución
+COPY --chown=nextjs:nodejs ./scripts ./scripts
 RUN chmod +x ./scripts/docker-start.sh
+
+# Crear directorio de uploads
+RUN mkdir -p /app/uploads && chown nextjs:nodejs /app/uploads
 
 USER nextjs
 
 EXPOSE 3000
 
 ENV PORT=3000
-ENV HOSTNAME="0.0.0.0"
 
-CMD ["sh", "-c", "echo 'Starting app...' && ls -la /app && pnpm start"]
+#Start App
+CMD ["pnpm", "start"]
