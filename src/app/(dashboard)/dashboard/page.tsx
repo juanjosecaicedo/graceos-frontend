@@ -413,7 +413,7 @@ export default function DashboardPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Bell className="h-5 w-5"/>
-              Actividad Reciente
+              Acciones en el sistema
             </CardTitle>
             <CardDescription>Últimas acciones en el sistema</CardDescription>
           </CardHeader>

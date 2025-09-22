@@ -7,6 +7,7 @@ import {Toaster} from "@/components/ui/toaster"
 import {AuthProvider} from "@/context/auth-context"
 import {SettingsProvider} from "@/context/settings-context";
 import {ClientOnly} from "@/components/ui/client-only";
+import {QueryProvider} from "@/components/providers/query-provider";
 
 const inter = Inter({subsets: ["latin"]})
 
@@ -26,14 +27,16 @@ export default function RootLayout(
     <html lang="es" suppressHydrationWarning>
     <body className={inter.className} suppressHydrationWarning>
     <ClientOnly>
-      <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-        <AuthProvider>
-          <SettingsProvider>
-            {children}
-          </SettingsProvider>
-          <Toaster/>
-        </AuthProvider>
-      </ThemeProvider>
+      <QueryProvider>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <AuthProvider>
+            <SettingsProvider>
+              {children}
+            </SettingsProvider>
+            <Toaster/>
+          </AuthProvider>
+        </ThemeProvider>
+      </QueryProvider>
     </ClientOnly>
     </body>
     </html>

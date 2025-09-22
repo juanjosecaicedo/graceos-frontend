@@ -2,7 +2,6 @@ import {env} from "@/data/env/server"
 import {drizzle} from "drizzle-orm/mysql2"
 import * as schema from "@/drizzle/schema"
 
-console.log("DATABASE_URL:", env.DATABASE_URL)
 export const db = drizzle(env.DATABASE_URL, {
   schema,
   mode: "default"
