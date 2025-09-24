@@ -38,7 +38,6 @@ import MemberField from "@/components/forms/MemberField";
 import ChurchField from "@/components/forms/ChurchField";
 import DateField from "@/components/forms/DateField";
 
-
 // Tipos para el inventario
 interface InventoryItem {
   id: string
