@@ -75,6 +75,7 @@ export function AuthProvider({children}: { children: React.ReactNode }) {
     mutationFn: () => authApi.logout(),
     onSuccess: async () => {
       queryClient.setQueryData(authKeys.me(), {user: null})
+      console.log("Invalidate query")
       await queryClient.invalidateQueries({queryKey: authKeys.me()})
     },
   })

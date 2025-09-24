@@ -6,6 +6,8 @@ export async function POST() {
     const response = NextResponse.json({ message: "Logout exitoso" }, { status: 200 })
 
     // Limpiar cookies de autenticación
+     response.cookies.delete("auth-token")
+
     response.cookies.set("auth-token", "", {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
