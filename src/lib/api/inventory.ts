@@ -6,7 +6,6 @@ import {
   PaginatedInventoryResponse, Statistics,
   UpdateInventoryData
 } from "@/types/InventoryItem";
-import {ApiError} from "next/dist/server/api-utils";
 
 const baseApiUrl = '/api/inventory'
 
@@ -15,24 +14,6 @@ export class InventoryApiClient extends BaseApi {
     super(baseUrl)
   }
 
-  /*async getInventory(filters: InventoryFilters = {}): Promise<PaginatedInventoryResponse> {
-    const params = new URLSearchParams()
-
-    Object.entries(filters).forEach(([key, value]) => {
-      if (value !== undefined && value !== null && value !== 'all') {
-        params.set(key, value.toString())
-      }
-    })
-
-    const response = await this.request<any>(`?${params.toString()}`)
-    return {
-      data: response.data || [],
-      page: response.page || 1,
-      perPage: response.perPage || 10,
-      total: response.total || 0,
-      totalPages: response.totalPages || 0
-    }
-  }*/
   async getInventory(filters: InventoryFilters = {}): Promise<PaginatedInventoryResponse> {
     const params = new URLSearchParams()
 

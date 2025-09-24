@@ -38,6 +38,7 @@ const churchSettingsSchema = z.object({
   'app_name': z.string().min(1, "El nombre de la iglesia es requerido"),
   'app_address': z.string().optional(),
   'app_phone': z.string().optional(),
+  'app_favicon': z.string().optional(),
   'app_logo': z.string().optional(),
   'app_banner': z.string().optional(),
   'app_email': z.string().email("Email inválido").optional().or(z.literal("")),
@@ -84,6 +85,7 @@ export default function SettingsPage() {
       'app_email': '',
       'app_website': '',
       'app_logo': '',
+      'app_favicon': '',
       'app_banner': '',
       'system_timezone': 'America/Bogota',
       'system_language': 'es',
@@ -150,6 +152,7 @@ export default function SettingsPage() {
         'app_address',
         'app_phone',
         'app_email',
+        'app_favicon',
         'app_logo',
         'app_banner',
         'app_website',
@@ -559,7 +562,18 @@ export default function SettingsPage() {
                       )}
                     />
                   </div>
-                  <div className="grid gap-4 md:grid-cols-3">
+                  <div className="grid gap-4 md:grid-cols-4">
+                    <div>
+                      <FileDropzone
+                        label="favicon.ico"
+                        accept="image/png,image/x-icon, image/icon, image/jpg"
+                        maxSizeMB={100}
+                        value={churchForm.getValues('app_favicon')}
+                        onFileSelect={(file: Base64File | null) => {
+                          churchForm.setValue('app_favicon', file ? file.base64 : '')
+                        }}
+                      />
+                    </div>
                     <div>
                       <FileDropzone
                         label="Selecione un logo"

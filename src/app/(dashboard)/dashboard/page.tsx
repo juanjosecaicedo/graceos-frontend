@@ -36,62 +36,12 @@ import type * as React from "react";
 import {apiClient} from "@/lib/api-client";
 import {AuditLog} from "@/app/(dashboard)/audit-logs/page";
 import {getTimeAgo} from "@/lib/time-utils";
+import {useStatistics} from "@/hooks/queries/useStatistics";
+import RecentActivities from "@/app/(dashboard)/dashboard/components/recentActivities";
 
 export default function DashboardPage() {
   const {user, hasPermission} = useAuth()
-  const [loading, setLoading] = useState(false)
-
-  if (!user) {
-    return <div>Cargando...</div>
-  }
-
-  const recentActivity = [
-    {
-      id: 1,
-      action: "Nuevo miembro registrado",
-      user: "María González",
-      time: "Hace 2 horas",
-      type: "member",
-      icon: UserPlus,
-      color: "text-green-600",
-    },
-    {
-      id: 2,
-      action: "Evento creado",
-      user: "Pastor Juan",
-      time: "Hace 4 horas",
-      type: "event",
-      icon: CalendarPlus,
-      color: "text-blue-600",
-    },
-    {
-      id: 3,
-      action: "Ofrenda registrada",
-      user: "Tesorero Carlos",
-      time: "Hace 6 horas",
-      type: "finance",
-      icon: DollarSign,
-      color: "text-yellow-600",
-    },
-    {
-      id: 4,
-      action: "Publicación creada",
-      user: "Líder Ana",
-      time: "Hace 1 día",
-      type: "post",
-      icon: FileText,
-      color: "text-purple-600",
-    },
-    {
-      id: 5,
-      action: "Sesión de consejería",
-      user: "Pastor Miguel",
-      time: "Hace 1 día",
-      type: "counseling",
-      icon: Heart,
-      color: "text-red-600",
-    },
-  ]
+  if (!user) return <div></div>
 
   const quickActions = [
     {
@@ -120,36 +70,25 @@ export default function DashboardPage() {
     },
   ]
 
-  const [statistics, setStatistics] = useState<Data | null>(null)
-  const [activities, setActivities] = useState<AuditLog[]>([])
 
-  const fetchStatistics = async () => {
-    try {
-      setLoading(true)
-      const data = await apiClient.dashboard.getStatistics()
-      setStatistics(data.data)
-    } catch (e) {
+  const {data, isLoading: loading} = useStatistics({})
+  const {data: statistics} = data || {}
 
-    } finally {
-      setLoading(false)
-    }
-  }
+
 
   const fetchActivities = async () => {
     try {
-      setLoading(true)
       const data = await apiClient.dashboard.getRecentActivities()
-      setActivities(data.data)
-      console.log(data)
+
     } catch (e) {
 
     } finally {
-      setLoading(false)
+
     }
   }
 
   useEffect(() => {
-    fetchStatistics()
+    //fetchStatistics()
     fetchActivities()
   }, [])
 
@@ -409,53 +348,7 @@ export default function DashboardPage() {
         </Card>
 
         {/* Recent Activity */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Bell className="h-5 w-5"/>
-              Acciones en el sistema
-            </CardTitle>
-            <CardDescription>Últimas acciones en el sistema</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {activities.map((activity) => {
-                let time = getTimeAgo(new Date(activity.createdAt), {
-                  locale: "es",
-                  showSeconds: true
-                })
-                let icon = <FileText className="h-4 w-4 text-gray-600"/> // Ícono por defecto
-
-                if (activity.action === "CREATE") {
-                  icon = <UserPlus className="h-4 w-4 text-green-600"/>
-                } else if (activity.action === "UPDATE") {
-                  icon = <PencilRulerIcon className="h-4 w-4 text-blue-600"/>
-                } else if (activity.action === "DELETE") {
-                  icon = <TrashIcon className="h-4 w-4 text-red-600"/>
-                }
-
-                return (
-                  <div key={activity.id} className="flex items-start space-x-3">
-                    <div className="flex-shrink-0">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted">
-                        {icon}
-                      </div>
-                    </div>
-                    <div className="flex-1 space-y-1">
-                      <p className="text-sm font-medium leading-none">{activity.description}</p>
-                      <p className="text-sm text-muted-foreground">Acción: {activity.action}</p>
-                      <p className="text-sm text-muted-foreground">por: {activity.user?.fullName}</p>
-                      <p className="text-xs text-muted-foreground">{time}</p>
-                    </div>
-                  </div>
-                )
-              })}
-              <Button variant="link" asChild className="text-sm text-muted-foreground">
-                <Link href="/audit-logs">Ver más actividad</Link>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+        <RecentActivities />
       </div>
     </div>
   )

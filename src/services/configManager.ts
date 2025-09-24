@@ -37,17 +37,24 @@ export class ConfigManager {
       required: true
     },
     {
+      key: 'app_favicon',
+      type: 'string',
+      defaultValue: null,
+      description: 'Favicon de la iglesia',
+      required: true
+    },
+    {
       key: 'app_logo',
       type: 'string',
       defaultValue: null,
-      description: 'Nombre de la iglesia',
+      description: 'Logo de la iglesia',
       required: true
     },
     {
       key: 'app_banner',
       type: 'string',
       defaultValue: null,
-      description: 'Nombre de la iglesia',
+      description: 'Banner de la iglesia',
       required: true
     },
     {

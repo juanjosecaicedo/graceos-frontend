@@ -11,13 +11,11 @@ const loginSchema = z.object({
 export async function POST(request: NextRequest) {
   try {
     console.log("🔐 Login API called")
-
     const body = await request.json()
 
     // Validate request body
     const validation = loginSchema.safeParse(body)
     if (!validation.success) {
-      console.log("❌ Invalid request data:", validation.error.errors)
       return NextResponse.json(
         { 
           error: "Datos inválidos", 
@@ -28,14 +26,12 @@ export async function POST(request: NextRequest) {
     }
 
     const { email, password } = validation.data
-    console.log("📧 Login attempt for:", email)
 
     // Attempt to authenticate user with real database
     const authResult = await AuthService.login({ email, password })
 
 
     if (!authResult) {
-      console.log("❌ Authentication failed")
       return NextResponse.json(
         { error: "Credenciales inválidas" },
         { status: 401 }
@@ -49,14 +45,11 @@ export async function POST(request: NextRequest) {
         ? "Tu cuenta está pendiente de activación" 
         : "Tu cuenta está inactiva"
 
-      console.log("❌ Account inactive:", user.status)
       return NextResponse.json(
         { error: message, code: "ACCOUNT_INACTIVE" },
         { status: 403 }
       )
     }
-
-    console.log("🎯 Token created successfully")
 
     // Create response
     const response = NextResponse.json({
@@ -98,14 +91,6 @@ export async function POST(request: NextRequest) {
     const secureCookie = isHttps
     const sameSiteValue = isHttps ? "none" : "lax"
     const cookieDomain = process.env.AUTH_COOKIE_DOMAIN || undefined
-
-    console.log("Mode:", process.env.NODE_ENV)
-    console.log("ForwardedProto:", forwardedProto)
-    console.log("URL protocol:", urlProtocol)
-    console.log("Domain:", cookieDomain)
-    console.log("SameSite:", sameSiteValue)
-    console.log("Secure:", secureCookie)
-    console.log("token: ", token)
 
     response.cookies.set({
       name: "auth-token",

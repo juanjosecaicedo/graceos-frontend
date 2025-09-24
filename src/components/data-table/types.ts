@@ -21,6 +21,7 @@ export interface DataTableProps<TData, TValue> {
   toolbar?: React.ReactNode
   enableSelection?: boolean
   enableSorting?: boolean
+  enableColumnVisibility?: boolean
   emptyMessage?: string
   showConfirmOnDelete?: boolean
   deleteConfirmTitle?: string

@@ -648,6 +648,7 @@ export default function MembersPage() {
         onEdit={canEdit ? handleEdit : undefined}
         onDelete={canDelete ? handleDelete : undefined}
         showConfirmOnDelete={true}
+        enableColumnVisibility={true}
         onRefresh={loadMembers}
         toolbar={
           <div className="flex gap-2">

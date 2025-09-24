@@ -4,7 +4,6 @@ export interface InventoryItem {
   description: string
   code: string
   category: string
-  subcategory: string
   condition: "nuevo" | "bueno" | "regular" | "malo" | "fuera_servicio"
   location: string
   acquisitionValue: number
