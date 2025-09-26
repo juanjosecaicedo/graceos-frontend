@@ -18,7 +18,7 @@ COPY package.json pnpm-lock.yaml* .npmrc* ./
 # Instalar dependencias
 RUN pnpm install --frozen-lockfile
 
-# Migrate database
+# Actualizar db
 RUN pnpm run db:push
 
 # === STAGE 2: Builder ===
