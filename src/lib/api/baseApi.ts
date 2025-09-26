@@ -44,7 +44,7 @@ export abstract class BaseApi {
           } catch {
             try {
               const text = await response.text()
-              parsedBody = { message: text }
+              parsedBody = {message: text}
             } catch {
               parsedBody = undefined
             }
@@ -52,7 +52,7 @@ export abstract class BaseApi {
         } else {
           try {
             const text = await response.text()
-            parsedBody = { message: text }
+            parsedBody = {message: text}
           } catch {
             parsedBody = undefined
           }
@@ -73,6 +73,23 @@ export abstract class BaseApi {
       const message = error instanceof Error ? error.message : 'Unknown error'
       throw new ApiRequestError(message)
     }
+  }
+
+  /**
+   * Constructs a query string from an object containing filters, excluding any fields with undefined, null, or 'all' values.
+   *
+   * @param {T} filters - An object with key-value pairs representing filters to be converted into a query string.
+   * @return {string} A URL-encoded query string representing the valid filters.
+   */
+  createQueryStringFromFilters<T extends Record<string, any>>(filters: T): string {
+    const params = new URLSearchParams()
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== 'all') {
+        params.set(key, value.toString())
+      }
+    })
+
+    return params.toString()
   }
 }
 

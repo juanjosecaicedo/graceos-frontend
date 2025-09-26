@@ -1,4 +1,4 @@
-import {mysqlTable, int, varchar, text, mysqlEnum, date, time} from "drizzle-orm/mysql-core"
+import {mysqlTable, int, varchar, text, mysqlEnum, date, time, datetime} from "drizzle-orm/mysql-core"
 import {id, createdAt, updatedAt} from "@/drizzle/schemaHelpers";
 import {churches} from "@/drizzle/schema/churches";
 
@@ -10,9 +10,9 @@ export const events = mysqlTable("events", {
   }),
   title: varchar("title", {length: 150}).notNull(),
   description: text().notNull(),
-  category: mysqlEnum("category", ["culto", "reunión", "retiro", "conferencia", "taller", "evento_especial"]),
-  date: date("date").notNull(),
-  time: time("time").notNull(),
+  category: mysqlEnum("category", ["culto", "reunión", "retiro", "conferencia", "taller", "evento_especial", "otro"]),
+  start: datetime("start").notNull(),
+  end: datetime("end").notNull(),
   location: varchar("location", {length: 100}).notNull(),
   expectedAttendees: int("expected_attendees"),
   status: varchar("status", {length: 100}).notNull(),

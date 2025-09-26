@@ -1,6 +1,6 @@
 "use client"
 
-import {useEffect, useState} from "react"
+import {useEffect, useMemo, useState} from "react"
 import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card"
 import {Button} from "@/components/ui/button"
 import {Input} from "@/components/ui/input"
@@ -28,102 +28,68 @@ import {eventSchema, type EventFormData} from "@/lib/validations"
 import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
 import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard";
 import ChurchField from "@/components/forms/ChurchField";
-import {parseDate} from "@/lib/utils";
 import {useBreadcrumbs} from "@/context/BreadcrumbContext";
-
-
-interface Event {
-  id: number
-  title: string
-  description: string
-  date: string
-  time: string
-  location: string
-  category: "culto" | "reunión" | "retiro" | "conferencia" | "evento_especial" | "taller"
-  status:  "programado" | "cancelado" | "completado"
-  expectedAttendees: number
-  churchId: number
-  createdAt: string
-  updatedAt: string
-}
-
-interface Statistics {
-  eventsOfMonth: number
-  attendanceRate: number
-  averageAttendancePerEvent: number
-  completedEvents: number
-  totalAttendance: number
-  upcomingEventsThisWeek: number
-}
+import Schedule from "@/app/(dashboard)/events/schedule";
+import {EventFilters, Event, RootStatistics, EventCreateData} from "@/types/events";
+import {useEvents, useEventsStatistics} from "@/hooks/queries/useEvents";
+import Statistics from "@/app/(dashboard)/events/statistics";
+import {ColumnDef} from "@tanstack/react-table";
+import {DataTable} from "@/components/data-table";
+import {formatDateTime} from "@/lib/utils";
+import {format} from "date-fns";
+import {useEventsMutations} from "@/hooks/mutations/useEventsMutations";
 
 function EventsContent() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [selectedEvent, setSelectedEvent] = useState<any>(null)
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined)
   const [loading, setLoading] = useState(false)
-  const [events, setEvents] = useState<Event[]>([])
   const {toast} = useToast()
   const [reload, setReload] = useState<number>(0)
-  const [statistics, setStatistics] = useState<Statistics>()
+  const [statistics, setStatistics] = useState<RootStatistics>()
   const {hasPermission} = usePermissions()
   const canCreate = hasPermission('create_events')
 
-  // Configurar react-hook-form con Zod
+  const [filters, setFilters] = useState<EventFilters>({
+    search: '',
+    page: 1,
+    perPage: 10,
+  })
+
+  const {data: eventsData, isLoading: eventsLoading} = useEvents(filters)
+  const {data: evetStatisticsData, isLoading: statisticsLoading} = useEventsStatistics()
+
   const form = useForm<EventFormData>({
     resolver: zodResolver(eventSchema),
     defaultValues: {
       title: "",
       description: "",
-      date: "",
-      time: "",
+      start: "",
+      end: "",
       location: "",
       category: "culto",
       expectedAttendees: 0,
     },
   })
 
+  //Mutations
+  const {createEvent, updateEvent, deleteEvent} = useEventsMutations()
+
   // Función para manejar el envío del formulario
   const onSubmit = async (data: EventFormData) => {
     try {
       setLoading(true)
       if (!selectedEvent) {
-        const response = await fetch("/api/events", {
-          method: "POST",
-          body: JSON.stringify(data),
-        })
-        if (!response.ok) {
-          throw new Error("Error al crear el evento")
-        }
-        const event = await response.json()
-        if (event.error) {
-          throw new Error(event.error)
-        }
+        await createEvent.mutateAsync(data as EventCreateData)
       } else {
-        const response = await fetch(`/api/events/${selectedEvent.id}`, {
-          method: "PUT",
-          body: JSON.stringify(data),
+        await updateEvent.mutateAsync({
+          id: selectedEvent.id,
+          ...data,
         })
-        if (!response.ok) {
-          throw new Error("Error al actualizar el evento")
-        }
-        const event = await response.json()
-        if (event.error) {
-          throw new Error(event.error)
-        }
       }
-
-      toast({
-        title: selectedEvent ? "Evento actualizado" : "Evento creado",
-        description: selectedEvent
-          ? "El evento ha sido actualizado exitosamente."
-          : "El nuevo evento ha sido creado exitosamente.",
-      })
 
       setIsDialogOpen(false)
       setSelectedEvent(null)
-      await fetchEvents()
       form.reset()
-      setReload(reload + 1)
     } catch (e: any) {
       toast({
         title: selectedEvent ? "Error al actualizar el evento" : "Error al crear el evento",
@@ -140,8 +106,8 @@ function EventsContent() {
     form.reset({
       title: event.title,
       description: event.description,
-      date: event.date,
-      time: event.time,
+      start: format(event.start, "yyyy-MM-dd'T'HH:mm"),
+      end: format(event.end, "yyyy-MM-dd'T'HH:mm"),
       location: event.location,
       category: event.category,
       status: event.status,
@@ -151,106 +117,9 @@ function EventsContent() {
     setIsDialogOpen(true)
   }
 
-  const handleDelete = async (eventId: number) => {
-    try {
-      setLoading(true)
-      const response = await fetch(`/api/events/${eventId}`, {
-        method: "DELETE",
-      })
-      if (!response.ok) {
-        throw new Error("Error al eliminar el evento")
-      }
-
-      const event = await response.json()
-      if (event.error) {
-        throw new Error(event.error)
-      }
-      await fetchEvents()
-      setReload((prev) => prev++)
-    } catch (e: any) {
-      toast({
-        title: "Error al eliminar el evento",
-        description: e.message,
-        variant: "destructive",
-      })
-    } finally {
-      setLoading(false)
-    }
-
-    toast({
-      title: "Evento eliminado",
-      description: "El evento ha sido eliminado del calendario.",
-      variant: "destructive",
-    })
+  const handleDelete = async (eventId: number| string) => {
+    await deleteEvent.mutateAsync(eventId as string)
   }
-
-  const fetchEvents = async () => {
-    try {
-      setLoading(true)
-      const params = new URLSearchParams({
-        date: selectedDate ? selectedDate.toISOString().split("T")[0] : ""
-      })
-
-      const response = await fetch(`/api/events?${params}`, {
-        method: "GET",
-      })
-      if (!response.ok) {
-        throw new Error("Error al obtener los eventos")
-      }
-      const events = await response.json()
-      if (events.error) {
-        throw new Error(events.error)
-      }
-
-      setEvents(events.data || [])
-
-    } catch (e: any) {
-      toast({
-        title: "Error al obtener los eventos",
-        description: e.message,
-        variant: "destructive",
-      })
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const fetchStatistics = async () => {
-    try {
-      setLoading(true)
-      const response = await fetch("/api/events/statistics", {
-        method: "GET",
-      })
-      if (!response.ok) {
-        throw new Error("Error al obtener las estadísticas")
-      }
-
-      const statistics = await response.json()
-      if (statistics.error) {
-        throw new Error(statistics.error)
-      }
-
-      setStatistics(statistics.data || [])
-
-    } catch (e: any) {
-      toast({
-        title: "Error al obtener las estadísticas",
-        description: e.message,
-        variant: "destructive",
-      })
-
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    fetchEvents()
-  }, [selectedDate]);
-
-  useEffect(() => {
-    fetchStatistics()
-  }, [reload]);
 
   const {setBreadcrumbs} = useBreadcrumbs()
   useEffect(() => {
@@ -258,6 +127,113 @@ function EventsContent() {
       label: "Eventos",
     }])
   }, []);
+
+  const events = useMemo(() => eventsData?.data || [], [eventsData])
+  const pagination = useMemo(() => ({}), [eventsData])
+
+  const isLoading = eventsLoading || statisticsLoading
+
+  const columns: ColumnDef<Event>[] = [
+    {
+      accessorKey: 'title',
+      header: 'Titulo',
+      cell: ({row}) => {
+        return (
+          <div className="flex items-center space-x-2">
+            <div className="font-medium">{row.getValue('title')}</div>
+          </div>
+        )
+      }
+    },
+    {
+      accessorKey: 'description',
+      header: 'Description',
+      cell: ({row}) => {
+        return (
+          <span className="flex items-center space-x-2">
+            {row.getValue('description')}
+          </span>
+        )
+      }
+    },
+    {
+      accessorKey: 'start',
+      header: 'Inicio',
+      cell: ({row}) => {
+        return (
+          <span>{formatDateTime(row.getValue('start'))}</span>
+        )
+      }
+    },
+    {
+      accessorKey: 'end',
+      header: 'Final',
+      cell: ({row}) => {
+        return (
+          <span>{formatDateTime(row.getValue('end'))}</span>
+        )
+      }
+    },
+    {
+      accessorKey: 'location',
+      header: 'Ubicación',
+      cell: ({row}) => {
+        return (
+          <div className="flex gap-1 items-center">
+            <MapPin size={15}/>
+            {row.getValue('location')}</div>
+        )
+      }
+    },
+    {
+      accessorKey: 'category',
+      header: "Categoria",
+      cell: ({row}) => {
+        const event = row.original
+        return (
+          <div>
+            <Badge
+              variant={
+                event.category === "culto"
+                  ? "default"
+                  : event.category === "conferencia"
+                    ? "secondary"
+                    : event.category === "retiro"
+                      ? "destructive"
+                      : "outline"
+              }
+            >
+              {event.category}
+            </Badge>
+          </div>
+        )
+      }
+    },
+    {
+      accessorKey: 'status',
+      header: 'Estados',
+      cell: ({row}) => {
+        const {status} = row.original
+        return (
+          <div>
+            <Badge variant={status === "programado" ? "default" : "secondary"}>{status}</Badge>
+          </div>
+        )
+      }
+    },
+    {
+      accessorKey: 'expectedAttendees',
+      header: 'Asistentes esperados',
+      cell: ({row}) => {
+        return (
+          <div className="flex items-center">
+            <Users className="mr-1 h-3 w-3"/>
+            {row.getValue('expectedAttendees')}
+          </div>
+        )
+      }
+    }
+  ]
 
   return (
     <div className="space-y-6">
@@ -298,7 +274,7 @@ function EventsContent() {
                       name="title"
                       render={({field}) => (
                         <FormItem>
-                          <FormLabel>Título del evento</FormLabel>
+                          <FormLabel>Título del evento*</FormLabel>
                           <FormControl>
                             <Input placeholder="Nombre del evento" {...field} />
                           </FormControl>
@@ -321,27 +297,27 @@ function EventsContent() {
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="date">Fecha</Label>
+                      <Label htmlFor="date">Fecha y hora de inicio*</Label>
                       <Input
-                        id="date"
-                        type="date"
-                        {...form.register("date")}
-                        className={form.formState.errors.date ? "border-red-500" : ""}
+                        id="start"
+                        type="datetime-local"
+                        {...form.register("start")}
+                        className={form.formState.errors.start ? "border-red-500" : ""}
                       />
-                      {form.formState.errors.date && (
-                        <p className="text-sm text-red-500">{form.formState.errors.date.message}</p>
+                      {form.formState.errors.start && (
+                        <p className="text-sm text-red-500">{form.formState.errors.start.message}</p>
                       )}
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="time">Hora</Label>
+                      <Label htmlFor="time">Fecha y Hora de finalización*</Label>
                       <Input
-                        id="time"
-                        type="time"
-                        {...form.register("time")}
-                        className={form.formState.errors.time ? "border-red-500" : ""}
+                        id="end"
+                        type="datetime-local"
+                        {...form.register("end")}
+                        className={form.formState.errors.end ? "border-red-500" : ""}
                       />
-                      {form.formState.errors.time && (
-                        <p className="text-sm text-red-500">{form.formState.errors.time.message}</p>
+                      {form.formState.errors.end && (
+                        <p className="text-sm text-red-500">{form.formState.errors.end.message}</p>
                       )}
                     </div>
                   </div>
@@ -425,34 +401,12 @@ function EventsContent() {
           </DialogContent>
         </Dialog>
       </div>
+      {/* Estadísticas de eventos */}
+      <Statistics statistics={evetStatisticsData?.data}/>
 
-      <div className="grid gap-6 md:grid-cols-3">
-        {/* Calendario */}
-        <Card className="md:col-span-1">
-          <CardHeader className=" flex-row">
-            <div className="flex flex-col space-y-1.5">
-              <CardTitle>Calendario</CardTitle>
-              <CardDescription>Selecciona una fecha para ver eventos</CardDescription>
-            </div>
-            {selectedDate && (
-              <Button variant="outline" title="Limpiar filtro" onClick={() => setSelectedDate(undefined)}>
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                     className="lucide lucide-brush-cleaning-icon lucide-brush-cleaning">
-                  <path d="m16 22-1-4"/>
-                  <path
-                    d="M19 13.99a1 1 0 0 0 1-1V12a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v5a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v.99a1 1 0 0 0 1 1"/>
-                  <path d="M5 14h14l1.973 6.767A1 1 0 0 1 20 22H4a1 1 0 0 1-.973-1.233z"/>
-                  <path d="m8 22 1-4"/>
-                </svg>
-              </Button>
-            )}
-          </CardHeader>
-          <CardContent>
-            <Calendar mode="single" selected={selectedDate} onSelect={setSelectedDate} className="rounded-md border"/>
-          </CardContent>
-        </Card>
+      <Schedule events={events}/>
 
+      <div className="">
         {/* Lista de eventos */}
         <Card className="md:col-span-2">
           <CardHeader className="flex-row justify-between">
@@ -460,121 +414,23 @@ function EventsContent() {
               <CardTitle>Próximos Eventos</CardTitle>
               <CardDescription>Lista de eventos programados</CardDescription>
             </div>
-            <div className="flex items-center gap-2 mb-4">
-              {loading && (
-                <LoaderCircle className="mr-3 size-5 animate-spin"/>
-              )}
-              <Button variant="outline" onClick={() => fetchEvents()}><RefreshCcw/></Button>
-            </div>
           </CardHeader>
           <CardContent>
-
             <div className="space-y-4">
-              {events.map((event) => (
-                <div key={event.id} className="flex items-center justify-between p-4 border rounded-lg">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      <h4 className="font-semibold">{event.title}</h4>
-                      <Badge
-                        variant={
-                          event.category === "culto"
-                            ? "default"
-                            : event.category === "conferencia"
-                              ? "secondary"
-                              : event.category === "retiro"
-                                ? "destructive"
-                                : "outline"
-                        }
-                      >
-                        {event.category}
-                      </Badge>
-                      <Badge variant={event.status === "programado" ? "default" : "secondary"}>{event.status}</Badge>
-                    </div>
-                    <p className="text-sm text-muted-foreground mb-2">{event.description}</p>
-                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                      <div className="flex items-center">
-                        <CalendarIcon className="mr-1 h-3 w-3"/>
-                        {event.date}
-                      </div>
-                      <div className="flex items-center">
-                        <Clock className="mr-1 h-3 w-3"/>
-                        {event.time}
-                      </div>
-                      <div className="flex items-center">
-                        <MapPin className="mr-1 h-3 w-3"/>
-                        {event.location}
-                      </div>
-                      <div className="flex items-center">
-                        <Users className="mr-1 h-3 w-3"/>
-                        {event.expectedAttendees} asistentes
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex space-x-2">
-                    <PermissionGuard permissions={['edit_events']}>
-                      <Button variant="ghost" size="sm" onClick={() => handleEdit(event)}>
-                        <Edit className="h-4 w-4"/>
-                      </Button>
-                    </PermissionGuard>
-                    <PermissionGuard permissions={['delete_events']}>
-                      <Button variant="ghost" size="sm" onClick={() => handleDelete(event.id)}>
-                        <Trash2 className="h-4 w-4"/>
-                      </Button>
-                    </PermissionGuard>
-                  </div>
-                </div>
-              ))}
+              <DataTable
+                columns={columns}
+                data={events}
+                loading={isLoading}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+                showConfirmOnDelete={true}
+              />
             </div>
             {events.length === 0 && (
               <div className="items-center content-center h-[25vh]">
                 <p className="text-center text-sm text-gray-500">No hay eventos</p>
               </div>
             )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Estadísticas de eventos */}
-      <div className="grid gap-4 md:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Eventos del Mes</CardTitle>
-            <CalendarIcon className="h-4 w-4 text-muted-foreground"/>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{statistics?.eventsOfMonth}</div>
-            <p className="text-xs text-muted-foreground">+3 vs mes anterior</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Asistencia Total</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground"/>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{statistics?.totalAttendance}</div>
-            <p className="text-xs text-muted-foreground">Promedio: {statistics?.averageAttendancePerEvent} por
-              evento</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Eventos Completados</CardTitle>
-            <CalendarIcon className="h-4 w-4 text-muted-foreground"/>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{statistics?.completedEvents}</div>
-            <p className="text-xs text-muted-foreground">67% de cumplimiento</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Próximos Eventos</CardTitle>
-            <Clock className="h-4 w-4 text-muted-foreground"/>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{statistics?.upcomingEventsThisWeek}</div>
-            <p className="text-xs text-muted-foreground">Esta semana</p>
           </CardContent>
         </Card>
       </div>

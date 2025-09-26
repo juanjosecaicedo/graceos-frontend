@@ -80,6 +80,9 @@ importers:
       '@planetscale/database':
         specifier: latest
         version: 1.19.0
+      '@preact/signals':
+        specifier: ^2.3.1
+        version: 2.3.1(preact@10.27.2)
       '@radix-ui/react-accordion':
         specifier: latest
         version: 1.2.11(@types/react-dom@18.0.0)(@types/react@18.0.0)(react-dom@18.0.0(react@18.0.0))(react@18.0.0)
@@ -173,6 +176,27 @@ importers:
       '@react-email/tailwind':
         specifier: 1.2.2
         version: 1.2.2(react@18.0.0)
+      '@schedule-x/calendar':
+        specifier: ^3.2.0
+        version: 3.2.0(@preact/signals@2.3.1(preact@10.27.2))(preact@10.27.2)(temporal-polyfill@0.3.0)
+      '@schedule-x/drag-and-drop':
+        specifier: ^3.2.0
+        version: 3.2.0
+      '@schedule-x/event-modal':
+        specifier: ^3.2.0
+        version: 3.2.0(@preact/signals@2.3.1(preact@10.27.2))(preact@10.27.2)
+      '@schedule-x/events-service':
+        specifier: ^3.2.0
+        version: 3.2.0
+      '@schedule-x/react':
+        specifier: ^3.2.0
+        version: 3.2.0(@schedule-x/calendar@3.2.0(@preact/signals@2.3.1(preact@10.27.2))(preact@10.27.2)(temporal-polyfill@0.3.0))(react-dom@18.0.0(react@18.0.0))(react@18.0.0)
+      '@schedule-x/theme-default':
+        specifier: ^3.2.0
+        version: 3.2.0
+      '@schedule-x/translations':
+        specifier: ^3.2.0
+        version: 3.2.0
       '@t3-oss/env-nextjs':
         specifier: ^0.13.8
         version: 0.13.8(typescript@5.0.2)(zod@3.25.67)
@@ -296,6 +320,9 @@ importers:
       nodemailer:
         specifier: ^7.0.5
         version: 7.0.5
+      preact:
+        specifier: ^10.27.2
+        version: 10.27.2
       prettier:
         specifier: ^3.6.2
         version: 3.6.2
@@ -341,6 +368,9 @@ importers:
       tailwindcss-animate:
         specifier: ^1.0.7
         version: 1.0.7(tailwindcss@3.4.17)
+      temporal-polyfill:
+        specifier: ^0.3.0
+        version: 0.3.0
       vaul:
         specifier: latest
         version: 1.1.2(@types/react-dom@18.0.0)(@types/react@18.0.0)(react-dom@18.0.0(react@18.0.0))(react@18.0.0)
@@ -1975,6 +2005,14 @@ packages:
     resolution: {integrity: sha512-Tv4jcFUFAFjOWrGSio49H6R2ijALv0ZzVBfJKIdm+kl9X046Fh4LLawrF9OMsglVbK6ukqMJsUCeucGAFTBcMA==}
     engines: {node: '>=16'}
 
+  '@preact/signals-core@1.12.1':
+    resolution: {integrity: sha512-BwbTXpj+9QutoZLQvbttRg5x3l5468qaV2kufh+51yha1c53ep5dY4kTuZR35+3pAZxpfQerGJiQqg34ZNZ6uA==}
+
+  '@preact/signals@2.3.1':
+    resolution: {integrity: sha512-nyuRIGmcwM/HjvFHhN2xUWfyla9D4llHt+prWoxjQfD6b5prO7CFPlG/xjJkP31Oic4KQXfH9SIhJFP9cy4lmg==}
+    peerDependencies:
+      preact: '>= 10.25.0 || >=11.0.0-0'
+
   '@prisma/client@6.10.1':
     resolution: {integrity: sha512-Re4pMlcUsQsUTAYMK7EJ4Bw2kg3WfZAAlr8GjORJaK4VOP6LxRQUQ1TuLnxcF42XqGkWQ36q5CQF1yVadANQ6w==}
     engines: {node: '>=18.18'}
@@ -3112,6 +3150,38 @@ packages:
 
   '@rushstack/eslint-patch@1.12.0':
     resolution: {integrity: sha512-5EwMtOqvJMMa3HbmxLlF74e+3/HhwBTMcvt3nqVJgGCozO6hzIPOBlwm8mGVNR9SN2IJpxSnlxczyDjcn7qIyw==}
+
+  '@schedule-x/calendar@3.2.0':
+    resolution: {integrity: sha512-3s2HHebhTYxQxNwZ+8gSE7ejqv6bgwGAuYzx0gD3KxDLrZhQg7ephkQdWkDsP2JYa08AKx9gB6p5MtTbbwoECQ==}
+    peerDependencies:
+      '@preact/signals': ^2.0.2
+      preact: ^10.19.2
+      temporal-polyfill: 0.3.0
+
+  '@schedule-x/drag-and-drop@3.2.0':
+    resolution: {integrity: sha512-DTQWMvTmcMMuzJzGxz2K91Q0EwnzDtWUB+1gqFwf/SsbClDSliqkgPFm3MysggsMomTAow38GoM3IGAla4gElA==}
+
+  '@schedule-x/event-modal@3.2.0':
+    resolution: {integrity: sha512-hma67P1Bi8QL6UK3LicrMaaMmCD6oCAA2SievFGDOs5q0hDQ3SnrpB65fYR3yDQ1jy3SzpKbpvoL8VyeXrFhnA==}
+    peerDependencies:
+      '@preact/signals': ^2.0.2
+      preact: ^10.19.2
+
+  '@schedule-x/events-service@3.2.0':
+    resolution: {integrity: sha512-0wGQdrsByWsubwvGQQB43F5NytftL9kh+Vsxf0vgXS/sGlJtJcC3Nuk+XMD8BjR4xcEAQAQG7wdyTwuQyn6WAw==}
+
+  '@schedule-x/react@3.2.0':
+    resolution: {integrity: sha512-4HkuPSn/CuZS9d6d6cG9OanciQA5LoJugv3CTMWF369/eAvOlcGJtyLwLnc2H4EHnfMSgKHSWuYvI/zhEnUgng==}
+    peerDependencies:
+      '@schedule-x/calendar': ^3.1.0
+      react: ^16.7.0 || ^17 || ^18 || ^19
+      react-dom: ^16.7.0 || ^17 || ^18 || ^19
+
+  '@schedule-x/theme-default@3.2.0':
+    resolution: {integrity: sha512-LhNFdPs5GliC+CRiDMThI6uJbd9UG26fPwu08B0Rsk68GS53EmKkOfcWvc7LWZcCPmk39eT6F5Il1kwufnQymA==}
+
+  '@schedule-x/translations@3.2.0':
+    resolution: {integrity: sha512-t0dgDgGfNNZgZSxHiWoH24ROXqjIc7VVOZtt3IFXStWfSfNgqTofv8U1XAi+eDiQ+cTD10/wBN1ykoQZb0EnAg==}
 
   '@selderee/plugin-htmlparser2@0.11.0':
     resolution: {integrity: sha512-P33hHGdldxGabLFjPPpaTxVolMrzrcegejx+0GxjrIb9Zv48D8yAIA/QTDR2dFl7Uz7urX8aX6+5bCZslr+gWQ==}
@@ -7034,8 +7104,8 @@ packages:
     resolution: {integrity: sha512-Jtc2612XINuBjIl/QTWsV5UvE8UHuNblcO3vVADSrKsrc6RqGX6lOW1cEo3CM2v0XG4Nat8nI+YM7/f26VxXLw==}
     engines: {node: '>=12'}
 
-  preact@10.27.1:
-    resolution: {integrity: sha512-V79raXEWch/rbqoNc7nT9E4ep7lu+mI3+sBmfRD4i1M73R3WLYcCtdI0ibxGVf4eQL8ZIz2nFacqEC+rmnOORQ==}
+  preact@10.27.2:
+    resolution: {integrity: sha512-5SYSgFKSyhCbk6SrXyMpqjb5+MQBgfvEKE/OC+PujcY34sOpqtr+0AZQtPYx5IA6VxynQ7rUPCtKzyovpj9Bpg==}
 
   prebuild-install@7.1.3:
     resolution: {integrity: sha512-8Mf2cbV7x1cXPUILADGI3wuhfqWvtiLA1iclTDbFRZkgRQS0NqsPZphna9V+HyTEadheuPmjaJMsbzKQFOzLug==}
@@ -7805,6 +7875,12 @@ packages:
   temp-dir@2.0.0:
     resolution: {integrity: sha512-aoBAniQmmwtcKp/7BzsH8Cxzv8OL736p7v1ihGb5e9DJ9kTwGWHrQrVB5+lfVDzfGrdRzXch+ig7LHaY1JTOrg==}
     engines: {node: '>=8'}
+
+  temporal-polyfill@0.3.0:
+    resolution: {integrity: sha512-qNsTkX9K8hi+FHDfHmf22e/OGuXmfBm9RqNismxBrnSmZVJKegQ+HYYXT+R7Ha8F/YSm2Y34vmzD4cxMu2u95g==}
+
+  temporal-spec@0.3.0:
+    resolution: {integrity: sha512-n+noVpIqz4hYgFSMOSiINNOUOMFtV5cZQNCmmszA6GiVFVRt3G7AqVyhXjhCSmowvQn+NsGn+jMDMKJYHd3bSQ==}
 
   terminal-link@2.1.1:
     resolution: {integrity: sha512-un0FmiRUQNr5PJqy9kP7c40F5BOfpGlYTrxonDChEZB7pzZxRNp/bt+ymiy9/npwXya9KH99nJ/GXFIiUkYGFQ==}
@@ -10309,6 +10385,13 @@ snapshots:
 
   '@planetscale/database@1.19.0': {}
 
+  '@preact/signals-core@1.12.1': {}
+
+  '@preact/signals@2.3.1(preact@10.27.2)':
+    dependencies:
+      '@preact/signals-core': 1.12.1
+      preact: 10.27.2
+
   '@prisma/client@6.10.1(typescript@5.0.2)':
     optionalDependencies:
       typescript: 5.0.2
@@ -11545,6 +11628,31 @@ snapshots:
 
   '@rushstack/eslint-patch@1.12.0': {}
 
+  '@schedule-x/calendar@3.2.0(@preact/signals@2.3.1(preact@10.27.2))(preact@10.27.2)(temporal-polyfill@0.3.0)':
+    dependencies:
+      '@preact/signals': 2.3.1(preact@10.27.2)
+      preact: 10.27.2
+      temporal-polyfill: 0.3.0
+
+  '@schedule-x/drag-and-drop@3.2.0': {}
+
+  '@schedule-x/event-modal@3.2.0(@preact/signals@2.3.1(preact@10.27.2))(preact@10.27.2)':
+    dependencies:
+      '@preact/signals': 2.3.1(preact@10.27.2)
+      preact: 10.27.2
+
+  '@schedule-x/events-service@3.2.0': {}
+
+  '@schedule-x/react@3.2.0(@schedule-x/calendar@3.2.0(@preact/signals@2.3.1(preact@10.27.2))(preact@10.27.2)(temporal-polyfill@0.3.0))(react-dom@18.0.0(react@18.0.0))(react@18.0.0)':
+    dependencies:
+      '@schedule-x/calendar': 3.2.0(@preact/signals@2.3.1(preact@10.27.2))(preact@10.27.2)(temporal-polyfill@0.3.0)
+      react: 18.0.0
+      react-dom: 18.0.0(react@18.0.0)
+
+  '@schedule-x/theme-default@3.2.0': {}
+
+  '@schedule-x/translations@3.2.0': {}
+
   '@selderee/plugin-htmlparser2@0.11.0':
     dependencies:
       domhandler: 5.0.3
@@ -12195,7 +12303,7 @@ snapshots:
     dependencies:
       '@uppy/core': 5.0.0
       '@uppy/utils': 7.0.0
-      preact: 10.27.1
+      preact: 10.27.2
 
   '@uppy/box@4.0.0(@uppy/core@5.0.0)':
     dependencies:
@@ -12203,7 +12311,7 @@ snapshots:
       '@uppy/core': 5.0.0
       '@uppy/provider-views': 5.0.0(@uppy/core@5.0.0)
       '@uppy/utils': 7.0.0
-      preact: 10.27.1
+      preact: 10.27.2
 
   '@uppy/companion-client@5.0.0(@uppy/core@5.0.0)':
     dependencies:
@@ -12222,7 +12330,7 @@ snapshots:
       '@uppy/webcam': 5.0.0(@uppy/core@5.0.0)
       clsx: 2.1.1
       dequal: 2.0.3
-      preact: 10.27.1
+      preact: 10.27.2
       pretty-bytes: 6.1.1
 
   '@uppy/core@5.0.0':
@@ -12234,7 +12342,7 @@ snapshots:
       mime-match: 1.0.2
       namespace-emitter: 2.0.1
       nanoid: 5.1.5
-      preact: 10.27.1
+      preact: 10.27.2
 
   '@uppy/dashboard@5.0.0(@uppy/core@5.0.0)':
     dependencies:
@@ -12246,7 +12354,7 @@ snapshots:
       classnames: 2.5.1
       lodash: 4.17.21
       nanoid: 5.1.5
-      preact: 10.27.1
+      preact: 10.27.2
       shallow-equal: 3.1.0
 
   '@uppy/dropbox@5.0.0(@uppy/core@5.0.0)':
@@ -12255,7 +12363,7 @@ snapshots:
       '@uppy/core': 5.0.0
       '@uppy/provider-views': 5.0.0(@uppy/core@5.0.0)
       '@uppy/utils': 7.0.0
-      preact: 10.27.1
+      preact: 10.27.2
 
   '@uppy/facebook@5.0.0(@uppy/core@5.0.0)':
     dependencies:
@@ -12263,7 +12371,7 @@ snapshots:
       '@uppy/core': 5.0.0
       '@uppy/provider-views': 5.0.0(@uppy/core@5.0.0)
       '@uppy/utils': 7.0.0
-      preact: 10.27.1
+      preact: 10.27.2
 
   '@uppy/google-drive@5.0.0(@uppy/core@5.0.0)':
     dependencies:
@@ -12271,14 +12379,14 @@ snapshots:
       '@uppy/core': 5.0.0
       '@uppy/provider-views': 5.0.0(@uppy/core@5.0.0)
       '@uppy/utils': 7.0.0
-      preact: 10.27.1
+      preact: 10.27.2
 
   '@uppy/image-editor@4.0.0(@uppy/core@5.0.0)':
     dependencies:
       '@uppy/core': 5.0.0
       '@uppy/utils': 7.0.0
       cropperjs: 1.6.2
-      preact: 10.27.1
+      preact: 10.27.2
 
   '@uppy/instagram@5.0.0(@uppy/core@5.0.0)':
     dependencies:
@@ -12286,7 +12394,7 @@ snapshots:
       '@uppy/core': 5.0.0
       '@uppy/provider-views': 5.0.0(@uppy/core@5.0.0)
       '@uppy/utils': 7.0.0
-      preact: 10.27.1
+      preact: 10.27.2
 
   '@uppy/onedrive@5.0.0(@uppy/core@5.0.0)':
     dependencies:
@@ -12294,7 +12402,7 @@ snapshots:
       '@uppy/core': 5.0.0
       '@uppy/provider-views': 5.0.0(@uppy/core@5.0.0)
       '@uppy/utils': 7.0.0
-      preact: 10.27.1
+      preact: 10.27.2
 
   '@uppy/provider-views@5.0.0(@uppy/core@5.0.0)':
     dependencies:
@@ -12303,14 +12411,14 @@ snapshots:
       classnames: 2.5.1
       nanoid: 5.1.5
       p-queue: 8.1.0
-      preact: 10.27.1
+      preact: 10.27.2
 
   '@uppy/react@5.0.0(@uppy/core@5.0.0)(@uppy/dashboard@5.0.0(@uppy/core@5.0.0))(@uppy/screen-capture@5.0.0(@uppy/core@5.0.0))(@uppy/webcam@5.0.0(@uppy/core@5.0.0))(react-dom@18.0.0(react@18.0.0))(react@18.0.0)':
     dependencies:
       '@uppy/components': 1.0.0
       '@uppy/core': 5.0.0
       '@uppy/utils': 7.0.0
-      preact: 10.27.1
+      preact: 10.27.2
       react: 18.0.0
       react-dom: 18.0.0(react@18.0.0)
       use-sync-external-store: 1.5.0(react@18.0.0)
@@ -12337,7 +12445,7 @@ snapshots:
     dependencies:
       '@uppy/core': 5.0.0
       '@uppy/utils': 7.0.0
-      preact: 10.27.1
+      preact: 10.27.2
 
   '@uppy/store-default@5.0.0': {}
 
@@ -12353,7 +12461,7 @@ snapshots:
       '@uppy/core': 5.0.0
       '@uppy/provider-views': 5.0.0(@uppy/core@5.0.0)
       '@uppy/utils': 7.0.0
-      preact: 10.27.1
+      preact: 10.27.2
 
   '@uppy/url@5.0.0(@uppy/core@5.0.0)':
     dependencies:
@@ -12361,19 +12469,19 @@ snapshots:
       '@uppy/core': 5.0.0
       '@uppy/utils': 7.0.0
       nanoid: 5.1.5
-      preact: 10.27.1
+      preact: 10.27.2
 
   '@uppy/utils@7.0.0':
     dependencies:
       lodash: 4.17.21
-      preact: 10.27.1
+      preact: 10.27.2
 
   '@uppy/webcam@5.0.0(@uppy/core@5.0.0)':
     dependencies:
       '@uppy/core': 5.0.0
       '@uppy/utils': 7.0.0
       is-mobile: 4.0.0
-      preact: 10.27.1
+      preact: 10.27.2
 
   '@uppy/zoom@4.0.0(@uppy/core@5.0.0)':
     dependencies:
@@ -12381,7 +12489,7 @@ snapshots:
       '@uppy/core': 5.0.0
       '@uppy/provider-views': 5.0.0(@uppy/core@5.0.0)
       '@uppy/utils': 7.0.0
-      preact: 10.27.1
+      preact: 10.27.2
 
   '@upstash/redis@1.35.0':
     dependencies:
@@ -13787,8 +13895,8 @@ snapshots:
       '@typescript-eslint/parser': 8.39.1(eslint@9.33.0(jiti@1.21.7))(typescript@5.0.2)
       eslint: 9.33.0(jiti@1.21.7)
       eslint-import-resolver-node: 0.3.9
-      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0)(eslint@9.33.0(jiti@1.21.7))
-      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.39.1(eslint@9.33.0(jiti@1.21.7))(typescript@5.0.2))(eslint-import-resolver-typescript@3.10.1)(eslint@9.33.0(jiti@1.21.7))
+      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.39.1(eslint@9.33.0(jiti@1.21.7))(typescript@5.0.2))(eslint@9.33.0(jiti@1.21.7)))(eslint@9.33.0(jiti@1.21.7))
+      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.39.1(eslint@9.33.0(jiti@1.21.7))(typescript@5.0.2))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.39.1(eslint@9.33.0(jiti@1.21.7))(typescript@5.0.2))(eslint@9.33.0(jiti@1.21.7)))(eslint@9.33.0(jiti@1.21.7)))(eslint@9.33.0(jiti@1.21.7))
       eslint-plugin-jsx-a11y: 6.10.2(eslint@9.33.0(jiti@1.21.7))
       eslint-plugin-react: 7.37.5(eslint@9.33.0(jiti@1.21.7))
       eslint-plugin-react-hooks: 5.2.0(eslint@9.33.0(jiti@1.21.7))
@@ -13807,7 +13915,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0)(eslint@9.33.0(jiti@1.21.7)):
+  eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.39.1(eslint@9.33.0(jiti@1.21.7))(typescript@5.0.2))(eslint@9.33.0(jiti@1.21.7)))(eslint@9.33.0(jiti@1.21.7)):
     dependencies:
       '@nolyfill/is-core-module': 1.0.39
       debug: 4.4.1
@@ -13818,22 +13926,22 @@ snapshots:
       tinyglobby: 0.2.14
       unrs-resolver: 1.11.1
     optionalDependencies:
-      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.39.1(eslint@9.33.0(jiti@1.21.7))(typescript@5.0.2))(eslint-import-resolver-typescript@3.10.1)(eslint@9.33.0(jiti@1.21.7))
+      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@8.39.1(eslint@9.33.0(jiti@1.21.7))(typescript@5.0.2))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.39.1(eslint@9.33.0(jiti@1.21.7))(typescript@5.0.2))(eslint@9.33.0(jiti@1.21.7)))(eslint@9.33.0(jiti@1.21.7)))(eslint@9.33.0(jiti@1.21.7))
     transitivePeerDependencies:
       - supports-color
 
-  eslint-module-utils@2.12.1(@typescript-eslint/parser@8.39.1(eslint@9.33.0(jiti@1.21.7))(typescript@5.0.2))(eslint-import-resolver-node@0.3.9)(eslint-import-resolver-typescript@3.10.1)(eslint@9.33.0(jiti@1.21.7)):
+  eslint-module-utils@2.12.1(@typescript-eslint/parser@8.39.1(eslint@9.33.0(jiti@1.21.7))(typescript@5.0.2))(eslint-import-resolver-node@0.3.9)(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.39.1(eslint@9.33.0(jiti@1.21.7))(typescript@5.0.2))(eslint@9.33.0(jiti@1.21.7)))(eslint@9.33.0(jiti@1.21.7)))(eslint@9.33.0(jiti@1.21.7)):
     dependencies:
       debug: 3.2.7
     optionalDependencies:
       '@typescript-eslint/parser': 8.39.1(eslint@9.33.0(jiti@1.21.7))(typescript@5.0.2)
       eslint: 9.33.0(jiti@1.21.7)
       eslint-import-resolver-node: 0.3.9
-      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0)(eslint@9.33.0(jiti@1.21.7))
+      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.39.1(eslint@9.33.0(jiti@1.21.7))(typescript@5.0.2))(eslint@9.33.0(jiti@1.21.7)))(eslint@9.33.0(jiti@1.21.7))
     transitivePeerDependencies:
       - supports-color
 
-  eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.39.1(eslint@9.33.0(jiti@1.21.7))(typescript@5.0.2))(eslint-import-resolver-typescript@3.10.1)(eslint@9.33.0(jiti@1.21.7)):
+  eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.39.1(eslint@9.33.0(jiti@1.21.7))(typescript@5.0.2))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.39.1(eslint@9.33.0(jiti@1.21.7))(typescript@5.0.2))(eslint@9.33.0(jiti@1.21.7)))(eslint@9.33.0(jiti@1.21.7)))(eslint@9.33.0(jiti@1.21.7)):
     dependencies:
       '@rtsao/scc': 1.1.0
       array-includes: 3.1.9
@@ -13844,7 +13952,7 @@ snapshots:
       doctrine: 2.1.0
       eslint: 9.33.0(jiti@1.21.7)
       eslint-import-resolver-node: 0.3.9
-      eslint-module-utils: 2.12.1(@typescript-eslint/parser@8.39.1(eslint@9.33.0(jiti@1.21.7))(typescript@5.0.2))(eslint-import-resolver-node@0.3.9)(eslint-import-resolver-typescript@3.10.1)(eslint@9.33.0(jiti@1.21.7))
+      eslint-module-utils: 2.12.1(@typescript-eslint/parser@8.39.1(eslint@9.33.0(jiti@1.21.7))(typescript@5.0.2))(eslint-import-resolver-node@0.3.9)(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.39.1(eslint@9.33.0(jiti@1.21.7))(typescript@5.0.2))(eslint@9.33.0(jiti@1.21.7)))(eslint@9.33.0(jiti@1.21.7)))(eslint@9.33.0(jiti@1.21.7))
       hasown: 2.0.2
       is-core-module: 2.16.1
       is-glob: 4.0.3
@@ -16124,7 +16232,7 @@ snapshots:
   postgres@3.4.7:
     optional: true
 
-  preact@10.27.1: {}
+  preact@10.27.2: {}
 
   prebuild-install@7.1.3:
     dependencies:
@@ -17056,6 +17164,12 @@ snapshots:
   tarn@3.0.2: {}
 
   temp-dir@2.0.0: {}
+
+  temporal-polyfill@0.3.0:
+    dependencies:
+      temporal-spec: 0.3.0
+
+  temporal-spec@0.3.0: {}
 
   terminal-link@2.1.1:
     dependencies:

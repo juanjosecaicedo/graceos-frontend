@@ -1,0 +1,29 @@
+:root {
+    --sx-color-primary: #378321;
+    --sx-color-primary-container: #f5f5f5;
+    --sx-spacing-padding3: 10px;
+    --sx-spacing-padding4: 12px;
+
+    /*--foreground: #0a0a0a;
+    --card: #ffffff;
+    --card-foreground: #0a0a0a;
+    --popover: #ffffff;
+    --popover-foreground: #0a0a0a;
+    --primary: #378321;
+    --primary-foreground: #fafafa;
+    --secondary: #f5f5f5;
+    --secondary-foreground: #378321;
+    --muted: #f5f5f5;
+    --muted-foreground: #737373;
+    --accent: #f5f5f5;
+    --accent-foreground: #378321;
+    --destructive: #ef4444;
+    --destructive-foreground: #fafafa;*/
+}
+
+.sx__month-grid-wrapper {
+    min-height: 60vh;
+}
+.sx__date-picker__month-view-header__month-year {
+    font-size: 1rem;
+}

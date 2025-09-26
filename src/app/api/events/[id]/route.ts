@@ -40,7 +40,8 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
 
     const formattedData = {
       ...result.data,
-      date: result.data.date ? parseDate(result.data.date) : undefined,
+      start: new Date(`${result.data.start}:00Z`),
+      end: new Date(`${result.data.end}:00Z`)
     };
 
     const event = await service.update(id, formattedData, {request, userId: (auth as any).userId})

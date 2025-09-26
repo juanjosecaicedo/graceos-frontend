@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
     const urlProtocol = (() => {
       try { return new URL(request.url).protocol.replace(":", "") } catch { return "" }
     })()
-
+    console.log(urlProtocol)
     // Allow override via env
     // Decide cookie attributes based on transport security
     const isHttps = (forwardedProto === "https" || urlProtocol === "https")

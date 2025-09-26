@@ -30,7 +30,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
     return {
       search: {field: events.title, type: 'search' as const},
       type: {field: events.title, type: 'exact' as const},
-      date: {field: events.date, type: 'exact' as const},
+      //date: {field: events.date, type: 'exact' as const},
       churchId: {field: events.churchId, type: 'exact' as const},
     };
   }

@@ -1,6 +1,8 @@
 import {clsx, type ClassValue} from "clsx"
 import {twMerge} from "tailwind-merge"
-import {parse, parseISO} from "date-fns";
+import {format, Locale, parse, parseISO} from "date-fns";
+import { es } from 'date-fns/locale';
+
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -80,24 +82,12 @@ export function parseDate(date: string) {
   return parse(date, "yyyy-MM-dd", new Date())
 }
 
-/*export function getTimeAgo(date: Date) {
-  const now = new Date();
-  const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+export function formatDateTime(date: string){
+  const  dateObjet = parseISO(date)
+  if (!dateObjet) throw new Error("Invalid date input")
 
-  if (diffInSeconds < 60) return `Hace ${diffInSeconds} segundos`;
+  return format(dateObjet, 'EEEE, dd MMMM yyyy, h:mm a', {
+    locale: es
+  })
 
-  const diffInMinutes = Math.floor(diffInSeconds / 60);
-  if (diffInMinutes < 60) return `Hace ${diffInMinutes} ${diffInMinutes === 1 ? 'minuto' : 'minutos'}`;
-
-  const diffInHours = Math.floor(diffInMinutes / 60);
-  if (diffInHours < 24) return `Hace ${diffInHours} ${diffInHours === 1 ? 'hora' : 'horas'}`;
-
-  const diffInDays = Math.floor(diffInHours / 24);
-  if (diffInDays < 30) return `Hace ${diffInDays} ${diffInDays === 1 ? 'día' : 'días'}`;
-
-  const diffInMonths = Math.floor(diffInDays / 30);
-  if (diffInMonths < 12) return `Hace ${diffInMonths} ${diffInMonths === 1 ? 'mes' : 'meses'}`;
-
-  const diffInYears = Math.floor(diffInMonths / 12);
-  return `Hace ${diffInYears} ${diffInYears === 1 ? 'año' : 'años'}`;
-}*/
+}

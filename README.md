@@ -187,8 +187,4 @@ TODO: Agregar licencia (por ejemplo, MIT) o indicar términos de uso.
 
 ## Notas heredadas (verificar)
 
-El README anterior incluía referencias a un despliegue en Vercel y a v0.dev:
-- Vercel: https://vercel.com/juanjosecaicedos-projects/v0-iglesia-administracion-web
-- v0.dev: https://v0.dev/chat/projects/wJQXMfh1Kyj
-
-TODO: Confirmar si estos enlaces siguen vigentes y si el proyecto continúa sincronizado con v0.dev para mantener o retirar estas referencias.
+Url provisional: http://administracion-iglesia.31.97.100.33.sslip.io/

@@ -51,7 +51,8 @@ export async function POST(request: NextRequest) {
 
     const formattedData = {
       ...result.data,
-      date: parseDate(result.data.date),
+      start: new Date(`${result.data.start}:00Z`),
+      end: new Date(`${result.data.end}:00Z`)
     };
 
     const event = await service.store(formattedData, {request, userId: (auth as any).userId})

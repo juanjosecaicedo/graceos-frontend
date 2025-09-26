@@ -27,7 +27,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
   ) {
     const filterConfig = {
       search: {field: events.title, type: 'search' as const},
-      date: {field: events.date, type: 'exact' as const},
+      //date: {field: sql`DATE(${events.start})`, type: 'exact' as const},
       churchId: {field: events.churchId, type: 'exact' as const},
     };
 
@@ -44,7 +44,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
 
   async getCompletedEvents(now: Date, churchId: number|null) {
     const conditions = [
-      lt(events.date, now)
+      lt(sql`DATE(${events.start})`, now)
     ];
 
     if (churchId) {
@@ -61,8 +61,8 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
 
   async getUpcomingEventsThisWeek(weekStart: Date, weekEnd: Date, churchId: number|null) {
     const conditions = [
-      gte(events.date, weekStart),
-      lte(events.date, weekEnd)
+      gte(sql`DATE(${events.start})`, weekStart),
+      lte(sql`DATE(${events.start})`, weekEnd)
     ]
 
     if (churchId) {
@@ -81,7 +81,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
 
   async getTotalAttendance(now: Date, churchId: number|null) {
     const conditions = [
-      lt(events.date, now)
+      lt(sql`DATE(${events.start})`, now)
     ];
 
     if (churchId) {
@@ -99,7 +99,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
 
   async getTotalCapacity(now: Date, churchId: number|null) {
     const conditions = [
-      lt(events.date, now)
+      lt(sql`DATE(${events.start})`, now)
     ];
     if (churchId) {
       conditions.push(eq(events.churchId, churchId))
@@ -118,8 +118,8 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
 
   async getEventsOfMonth(monthStart: Date, monthEnd: Date, churchId: number|null) {
     const conditions = [
-      gte(this.table.date, monthStart),
-      lte(this.table.date, monthEnd)
+      gte(sql`DATE(${events.start})`, monthStart),
+      lte(sql`DATE(${events.start})`, monthEnd)
     ]
 
     if (churchId) {
@@ -143,7 +143,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
   ) {
     const filterConfig = {
       search: {field: events.title, type: 'search' as const},
-      date: {field: events.date, type: 'exact' as const},
+      //date: {field: sql`DATE(${events.start})`, type: 'exact' as const},
     };
 
     const sortConfig = {
@@ -166,7 +166,9 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
     let query = this.db.select({
       id: events.id,
       title: events.title,
-      date: events.date,
+      date: sql`DATE(${events.start})`,
+      start: events.start,
+      end: events.end,
       expectedAttendees: events.expectedAttendees,
       category: events.category,
       attendeesCount: sql<number>`COUNT(${attendance.id})`.as("attendeesCount"),
@@ -176,7 +178,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
       .groupBy(
         events.id,
         events.title,
-        events.date,
+        sql`DATE(${events.start})`,
         events.expectedAttendees,
         events.category
       )
@@ -212,11 +214,11 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
         sql<number>`(SELECT COUNT(*)
                      FROM ${attendance} a
                      WHERE a.event_id = ${events.id})
-                     AND ${events.date} >= ${now}`
+                     AND ${sql`DATE(${events.start})`} >= ${now}`
       ).mapWith(Number)
     })
       .from(events)
-      .where(lt(events.date, now))
+      .where(lt(sql`DATE(${events.start})`, now))
 
     return result[0]?.averageAttendance || 0
   }
@@ -229,8 +231,8 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
       .from(events)
       .where(
         and(
-          gte(events.date, start),
-          lte(events.date, end)
+          gte(sql`DATE(${events.start})`, start),
+          lte(sql`DATE(${events.start})`, end)
         )
       )
 
@@ -245,8 +247,8 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
       .from(events)
       .where(
         and(
-          gte(events.date, startOfTargetMonth),
-          lte(events.date, endOfTargetMonth)
+          gte(sql`DATE(${events.start})`, startOfTargetMonth),
+          lte(sql`DATE(${events.start})`, endOfTargetMonth)
         )
       )
 
@@ -261,8 +263,8 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
       .from(events)
       .where(
         and(
-          gte(events.date, startDate),
-          lte(events.date, endDate)
+          gte(sql`DATE(${events.start})`, startDate),
+          lte(sql`DATE(${events.start})`, endDate)
         )
       )
 
@@ -329,20 +331,20 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
   }>> {
     const targetYear = year || new Date().getFullYear();
     const conditions = [
-      sql`YEAR(${events.date}) = ${targetYear}`
+      sql`YEAR(${sql`DATE(${events.start})`}) = ${targetYear}`
     ];
     if (churchId) {
       conditions.push(eq(events.churchId, churchId));
     }
 
     const result = await db.select({
-      month: sql`MONTH(${events.date})`.as('month'),
+      month: sql`MONTH(${sql`DATE(${events.start})`})`.as('month'),
       events: sql`COUNT(*)`.as('events')
     })
       .from(this.table)
       .where(and(...conditions))
-      .groupBy(sql`MONTH(${events.date})`)
-      .orderBy(sql`MONTH(${events.date})`);
+      .groupBy(sql`MONTH(${sql`DATE(${events.start})`})`)
+      .orderBy(sql`MONTH(${sql`DATE(${events.start})`})`);
 
     const monthNames = [
       'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -434,7 +436,6 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
       }
     };
   }
-
 }
 
 export const EventRepository = new EventRepositoryClass();

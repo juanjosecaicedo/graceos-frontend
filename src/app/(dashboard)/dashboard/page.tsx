@@ -75,24 +75,6 @@ export default function DashboardPage() {
   const {data: statistics} = data || {}
 
 
-
-  const fetchActivities = async () => {
-    try {
-      const data = await apiClient.dashboard.getRecentActivities()
-
-    } catch (e) {
-
-    } finally {
-
-    }
-  }
-
-  useEffect(() => {
-    //fetchStatistics()
-    fetchActivities()
-  }, [])
-
-
   const stats = [
     {
       title: "Total Miembros",

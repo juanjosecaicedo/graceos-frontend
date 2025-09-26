@@ -348,11 +348,11 @@ export type RegisterInput = z.infer<typeof registerSchema>
 export const eventSchema = z.object({
   title: z.string().min(3, {message: "El título debe tener al menos 3 caracteres."}),
   description: z.string().min(10, {message: "La descripción debe tener al menos 10 caracteres."}),
-  category: z.enum(["culto", "reunión", "retiro", "conferencia","evento_especial", "taller"], {
+  category: z.enum(["culto", "reunión", "retiro", "conferencia","evento_especial", "taller", "otro"], {
     required_error: "Selecciona una categoría.",
   }),
-  date: z.string().refine((d) => !Number.isNaN(Date.parse(d)), {message: "Fecha inválida."}),
-  time: z.string().min(1, {message: "La hora es requerida."}),
+  start: z.string().refine((d) => !Number.isNaN(Date.parse(d)), {message: "Fecha inválida."}),
+  end: z.string().refine((d) => !Number.isNaN(Date.parse(d)), {message: "Fecha inválida."}),
   location: z.string().min(2, {message: "La ubicación es requerida."}),
   status: z.enum(["programado", "cancelado", "completado"]),
   churchId: z.number().optional(),
