@@ -1,5 +1,5 @@
 import {BaseApi} from "@/lib/api/baseApi";
-import {EventCreateData, EventFilters, EventUpdateData, Root, RootStatistics} from "@/types/events";
+import {Event as AppEvent, EventCreateData, EventFilters, EventUpdateData, Root, RootStatistics} from "@/types/events";
 import type {EventFormData} from "@/lib/validations";
 
 class Events extends BaseApi {
@@ -9,19 +9,19 @@ class Events extends BaseApi {
     return await this.request<Root>(`/events/?${params}`, {method: 'GET'})
   }
 
-  async getEventItem(id: string | number): Promise<Event> {
-    return await this.request<Event>(`/events/${id}`, {method: 'GET'})
+  async getEventItem(id: string | number): Promise<AppEvent> {
+    return await this.request<AppEvent>(`/events/${id}`, {method: 'GET'})
   }
 
-  async createEvent(item: EventCreateData): Promise<Event> {
-    return await this.request<Event>(`/events`, {
+  async createEvent(item: EventCreateData): Promise<AppEvent> {
+    return await this.request<AppEvent>(`/events`, {
       method: 'POST',
       body: JSON.stringify(item),
     })
   }
 
-  async updateEvent(id: string | number, data: Partial<EventUpdateData>): Promise<Event> {
-    return await this.request<Event>(`/events/${id}`, {
+  async updateEvent(id: string | number, data: Partial<EventUpdateData>): Promise<AppEvent> {
+    return await this.request<AppEvent>(`/events/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
     })

@@ -14,17 +14,20 @@ export async function GET(request: NextRequest, {params}: { params: { id: string
     })
   } catch (e) {
     return NextResponse.json({
-      error: "Ha ",
+      error: "Ha ocurrido un error ",
       details: e instanceof Error ? e.message : "Error desconocido"
     })
   }
 }
 
-export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {
+export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
+
   const auth = await requireApiAccess(request, "EVENTS");
   if (!auth.ok) return auth.response;
 
-  const id = Number.parseInt(params.id)
+  const p = await params
+  const id = Number.parseInt(p.id)
+
 
   try {
     const body = await request.json()
@@ -45,7 +48,7 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
     };
 
     const event = await service.update(id, formattedData, {request, userId: (auth as any).userId})
-    return NextResponse.json(event, {
+    return NextResponse.json(event[0], {
       status: HTTP_STATUS.OK
     })
   } catch (e) {

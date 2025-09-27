@@ -4,6 +4,7 @@ import {Inter} from "next/font/google"
 import "./globals.css"
 import {ThemeProvider} from "@/components/theme-provider"
 import {Toaster} from "@/components/ui/toaster"
+import {Toaster as Sonner} from "@/components/ui/sonner"
 import {AuthProvider} from "@/context/auth-context"
 import {SettingsProvider} from "@/context/settings-context";
 import {ClientOnly} from "@/components/ui/client-only";
@@ -44,6 +45,7 @@ export default function RootLayout(
               {children}
             </SettingsProvider>
             <Toaster/>
+            <Sonner/>
           </AuthProvider>
         </ThemeProvider>
       </QueryProvider>

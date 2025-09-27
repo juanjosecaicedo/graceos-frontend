@@ -30,31 +30,36 @@ import {PermissionGuard, usePermissions} from "@/components/auth/permission-guar
 import ChurchField from "@/components/forms/ChurchField";
 import {useBreadcrumbs} from "@/context/BreadcrumbContext";
 import Schedule from "@/app/(dashboard)/events/schedule";
-import {EventFilters, Event, RootStatistics, EventCreateData} from "@/types/events";
+import {EventFilters, Event, EventCreateData} from "@/types/events";
 import {useEvents, useEventsStatistics} from "@/hooks/queries/useEvents";
 import Statistics from "@/app/(dashboard)/events/statistics";
 import {ColumnDef} from "@tanstack/react-table";
 import {DataTable} from "@/components/data-table";
 import {formatDateTime} from "@/lib/utils";
-import {format} from "date-fns";
+import {addHours, format, parseISO, setHours, setMinutes} from "date-fns";
 import {useEventsMutations} from "@/hooks/mutations/useEventsMutations";
+import {useSettings} from "@/context/settings-context";
+
+interface ClickData {
+  dateTime: string;
+  view: string;
+  clickType: 'date' | 'dateTime' | 'agendaDate';
+}
 
 function EventsContent() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [selectedEvent, setSelectedEvent] = useState<any>(null)
   const [loading, setLoading] = useState(false)
   const {toast} = useToast()
-  const [reload, setReload] = useState<number>(0)
-  const [statistics, setStatistics] = useState<RootStatistics>()
   const {hasPermission} = usePermissions()
   const canCreate = hasPermission('create_events')
+  const {settings} = useSettings()
 
   const [filters, setFilters] = useState<EventFilters>({
     search: '',
     page: 1,
     perPage: 10,
   })
-
   const {data: eventsData, isLoading: eventsLoading} = useEvents(filters)
   const {data: evetStatisticsData, isLoading: statisticsLoading} = useEventsStatistics()
 
@@ -73,6 +78,126 @@ function EventsContent() {
 
   //Mutations
   const {createEvent, updateEvent, deleteEvent} = useEventsMutations()
+
+  /*const handleCalendarClick = (clickData: ClickData) => {
+    if (!canCreate) {
+      toast({
+        title: "Sin permisos",
+        description: "No tienes permisos para crear eventos",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    let startDate: Date;
+    let endDate: Date;
+
+    try {
+      if (clickData.clickType === 'dateTime') {
+        // Para clicks en semana/día con Temporal.ZonedDateTime
+        const temporalDateTime = Temporal.ZonedDateTime.from(clickData.dateTime);
+        const plainDateTime = temporalDateTime.toPlainDateTime();
+
+        // Fecha de inicio
+        startDate = new Date(plainDateTime.year, plainDateTime.month - 1, plainDateTime.day,
+          plainDateTime.hour, plainDateTime.minute);
+
+        // Fecha de fin (+ 1 hora)
+        endDate = new Date(plainDateTime.year, plainDateTime.month - 1, plainDateTime.day,
+          plainDateTime.hour + 1, plainDateTime.minute);
+      } else {
+        // Para clicks en mes/agenda con Temporal.PlainDate
+        const temporalDate = Temporal.PlainDate.from(clickData.dateTime);
+
+        // Fecha de inicio (9:00 AM)
+        startDate = new Date(temporalDate.year, temporalDate.month - 1, temporalDate.day, 9, 0);
+
+        // Fecha de fin (10:00 AM el mismo día)
+        endDate = new Date(temporalDate.year, temporalDate.month - 1, temporalDate.day, 10, 0);
+      }
+    } catch (error) {
+      const fallbackStart = new Date();
+      startDate = fallbackStart;
+      endDate = new Date(fallbackStart.getTime() + 60 * 60 * 1000); // +1 hora
+    }
+
+    const startDateTime = format(startDate, "yyyy-MM-dd'T'HH:mm");
+    const endDateTime = format(endDate, "yyyy-MM-dd'T'HH:mm");
+
+    // Resetear formulario y establecer fechas
+    setSelectedEvent(null);
+    form.reset({
+      title: "",
+      description: "",
+      start: startDateTime,
+      end: endDateTime,
+      location: "",
+      category: "culto",
+      expectedAttendees: 0,
+    });
+
+    // Abrir modal
+    setIsDialogOpen(true);
+
+    // Mostrar toast con la fecha formateada correctamente
+    toast({
+      title: "Crear nuevo evento",
+      description: `Fecha seleccionada: ${format(startDate, "dd/MM/yyyy HH:mm")}`,
+    });
+  }*/
+  const handleCalendarClick = (clickData: ClickData) => {
+    if (!canCreate) {
+      toast({
+        title: "Sin permisos",
+        description: "No tienes permisos para crear eventos",
+        variant: "destructive",
+      });
+      return;
+    }
+    let startDate: Date;
+    let endDate: Date;
+
+    try {
+      if (clickData.clickType === 'dateTime') {
+        const cleanDateString = clickData.dateTime.replace(/\[.*\]$/, '');
+        startDate = parseISO(cleanDateString);
+        endDate = addHours(startDate, 1);
+      } else {
+        const baseDate = parseISO(clickData.dateTime);
+        startDate = setHours(setMinutes(baseDate, 0), 9);
+        endDate = setHours(setMinutes(baseDate, 0), 10);
+      }
+    } catch (error) {
+      console.error('Error parseando fechas:', error);
+      startDate = new Date();
+      endDate = addHours(startDate, 1);
+    }
+
+
+    const startDateTime = format(startDate, "yyyy-MM-dd'T'HH:mm");
+    const endDateTime = format(endDate, "yyyy-MM-dd'T'HH:mm");
+
+    setSelectedEvent(null);
+    form.reset({
+      title: "",
+      description: "",
+      start: startDateTime,
+      end: endDateTime,
+      location: "",
+      category: "culto",
+      expectedAttendees: 0,
+    });
+
+    // Abrir modal
+    setIsDialogOpen(true);
+
+    // Mostrar toast con la fecha formateada correctamente
+    toast({
+      title: "Crear nuevo evento",
+      description: `Fecha seleccionada: ${format(startDate, "dd/MM/yyyy HH:mm")}`,
+    });
+  }
+
 
   // Función para manejar el envío del formulario
   const onSubmit = async (data: EventFormData) => {
@@ -117,7 +242,7 @@ function EventsContent() {
     setIsDialogOpen(true)
   }
 
-  const handleDelete = async (eventId: number| string) => {
+  const handleDelete = async (eventId: number | string) => {
     await deleteEvent.mutateAsync(eventId as string)
   }
 
@@ -129,7 +254,11 @@ function EventsContent() {
   }, []);
 
   const events = useMemo(() => eventsData?.data || [], [eventsData])
-  const pagination = useMemo(() => ({}), [eventsData])
+  const pagination = useMemo(() => ({
+    page: eventsData?.page || 1,
+    pageSize: eventsData?.perPage || 10,
+    total: eventsData?.total || 0,
+  }), [eventsData])
 
   const isLoading = eventsLoading || statisticsLoading
 
@@ -234,6 +363,14 @@ function EventsContent() {
       }
     }
   ]
+
+  const handleFilterChange = (key: keyof EventFilters, value: any) => {
+    setFilters(prev => ({
+      ...prev,
+      [key]: value,
+      page: 1
+    }))
+  }
 
   return (
     <div className="space-y-6">
@@ -404,7 +541,12 @@ function EventsContent() {
       {/* Estadísticas de eventos */}
       <Statistics statistics={evetStatisticsData?.data}/>
 
-      <Schedule events={events}/>
+      <Schedule
+        events={events}
+        settings={settings}
+        updateEventMutation={updateEvent}
+        onDateTimeClick={handleCalendarClick}
+      />
 
       <div className="">
         {/* Lista de eventos */}
@@ -423,14 +565,16 @@ function EventsContent() {
                 loading={isLoading}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
+                pagination={{
+                  page: pagination.page,
+                  pageSize: pagination.pageSize,
+                  total: pagination.total,
+                  onPageChange: (page) => handleFilterChange('page', page),
+                  onPageSizeChange: (pageSize) => handleFilterChange('perPage', pageSize),
+                }}
                 showConfirmOnDelete={true}
               />
             </div>
-            {events.length === 0 && (
-              <div className="items-center content-center h-[25vh]">
-                <p className="text-center text-sm text-gray-500">No hay eventos</p>
-              </div>
-            )}
           </CardContent>
         </Card>
       </div>

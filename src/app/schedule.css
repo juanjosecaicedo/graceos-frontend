@@ -24,6 +24,10 @@
 .sx__month-grid-wrapper {
     min-height: 60vh;
 }
+.sx__month-grid-day, .sx__time-grid-day {
+    cursor: pointer;
+}
+
 .sx__date-picker__month-view-header__month-year {
     font-size: 1rem;
 }

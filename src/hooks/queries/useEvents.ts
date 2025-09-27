@@ -16,7 +16,12 @@ export const useEvents = (
       tags: ['events', 'list'],
       errorMessage: 'Error al cargar los eventos',
     },
-    ...options
+    // Only refetch when filters (queryKey) actually change. Avoid refetch on mount/focus with same filters.
+    staleTime: 0,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    ...options,
   })
 }
 

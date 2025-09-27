@@ -1,7 +1,8 @@
 import {clsx, type ClassValue} from "clsx"
 import {twMerge} from "tailwind-merge"
 import {format, Locale, parse, parseISO} from "date-fns";
-import { es } from 'date-fns/locale';
+import {es} from 'date-fns/locale';
+import * as locales from 'date-fns/locale'
 
 
 export function cn(...inputs: ClassValue[]) {
@@ -82,12 +83,41 @@ export function parseDate(date: string) {
   return parse(date, "yyyy-MM-dd", new Date())
 }
 
-export function formatDateTime(date: string){
-  const  dateObjet = parseISO(date)
+/**
+ *
+ * @param date
+ * @param formatStr
+ * @param locale
+ */
+export function formatDateTime(date: string, formatStr: string = 'EEEE, dd MMMM yyyy, h:mm a', locale: Locale = es): string {
+  const dateObjet = parseISO(date)
   if (!dateObjet) throw new Error("Invalid date input")
 
-  return format(dateObjet, 'EEEE, dd MMMM yyyy, h:mm a', {
-    locale: es
+  return format(dateObjet, formatStr, {
+    locale
   })
+}
 
+
+/**
+ * Handle generic filter change
+ * @param key
+ * @param value
+ * @param setFilter
+ */
+export function handleGenericFilterChange<
+  TFilters extends Record<string, any>,
+  TKey extends keyof TFilters
+>(
+  key: TKey,
+  value: TFilters[TKey],
+  setFilter: React.Dispatch<React.SetStateAction<TFilters & { page: number }>>
+) {
+  setFilter(prev => {
+    return {
+      ...prev,
+      [key]: value,
+      page: 1
+    }
+  })
 }
