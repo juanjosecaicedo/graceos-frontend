@@ -452,7 +452,7 @@ export const churchSchema = z.object({
   type: z.string().min(2, "El tipo debe tener al menos 2 caracteres"),
   address: z.string().min(3, "La dirección es requerida"),
   city: z.string().min(3, "La ciudad es requerida"),
-  state: z.string().min(3, "El estodo es requerida"),
+  state: z.string().optional(),
   phone: z.string().optional(),
   email: z.string().email("Email inválido").optional(),
   foundationDate: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),

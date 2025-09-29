@@ -151,7 +151,6 @@ function ServiceContent() {
       if (dayFilter !== "all") params.day = dayFilter
 
       const response = await apiClient.services.getAll(params)
-      console.log(response)
       setServices(Array.isArray(response.data) ? response.data : [])
       setCurrentPage(response.page)
       setTotal(response.total)

@@ -45,7 +45,6 @@ export default function Funds() {
 
 
   const handleTransferSubmit = (data: TransferFormData) => {
-    console.log("Transfer data:", data)
     toast({
       title: "Transferencia realizada",
       description: `Se ha transferido $${data.amount} exitosamente.`,

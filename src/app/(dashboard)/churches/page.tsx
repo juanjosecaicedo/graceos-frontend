@@ -590,7 +590,7 @@ export default function ChurchesPage() {
                             name="state"
                             render={({field}) => (
                               <FormItem>
-                                <FormLabel>Estado/Provincia *</FormLabel>
+                                <FormLabel>Estado/Provincia</FormLabel>
                                 <FormControl>
                                   <Input placeholder="Estado/Provincia" {...field} />
                                 </FormControl>
@@ -608,7 +608,7 @@ export default function ChurchesPage() {
                             name="phone"
                             render={({field}) => (
                               <FormItem>
-                                <FormLabel>Teléfono *</FormLabel>
+                                <FormLabel>Teléfono</FormLabel>
                                 <FormControl>
                                   <Input type="tel" placeholder="+1234567890" {...field} />
                                 </FormControl>

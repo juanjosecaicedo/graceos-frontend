@@ -10,7 +10,7 @@ export const churches = mysqlTable("churches", {
   type: varchar("type", {length: 50}).notNull(), // 'iglesia_hija' | 'celula'
   address: text("address").notNull(),
   city: varchar("city", {length: 100}).notNull(),
-  state: varchar("state", {length: 100}).notNull(),
+  state: varchar("state", {length: 100}),
   phone: varchar("phone", {length: 20}),
   email: varchar("email", {length: 255}),
   foundationDate: date("foundation_date").notNull(),

@@ -221,7 +221,6 @@ export default function SettingsPage() {
   }
 
   const onSubmitServicesSettings = async (data: ServicesFormData) => {
-    console.log(data)
     try {
       const result = await SettingApi.setMultiple(data)
       if (result.success) {

@@ -133,13 +133,11 @@ export default function Schedule(
       onEventUpdate: handleEventUpdate,
       //Para vista de mes (month grid)
       onDoubleClickDate: (date, e) => {
-        console.log("onClickDate", date)
         const clickData: ClickData = {
           dateTime: date.toString(),
           view: 'month-grid',
           clickType: 'date'
         }
-        console.log('Click en fecha (mes):', clickData);
         if (onDateTimeClick) {
           onDateTimeClick(clickData);
         }

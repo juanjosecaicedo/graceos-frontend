@@ -283,7 +283,7 @@ function UsersPageContent() {
       setTotalPages(data.total)
       setTotalUsers(data.total)
     } catch (error) {
-      console.log(error)
+      console.error(error)
       toast({
         title: "Error",
         description: "No se pudieron cargar los usuarios",

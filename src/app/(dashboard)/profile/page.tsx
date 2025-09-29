@@ -62,7 +62,6 @@ export default function ProfilePage() {
   })
 
   const onProfileSubmit = async (data: ProfileFormData) => {
-    console.log(data)
     if (!user) return
     try {
       const res = await fetch(`/api/users/${user.id}`, {

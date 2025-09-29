@@ -410,7 +410,6 @@ export default function MembersPage() {
 
   // Función para manejar el envío del formulario de equipos
   const handleTeamSubmit = (data: MemberTeamFormData) => {
-    console.log("Team assignment data:", data)
     toast({
       title: "Miembro asignado al equipo",
       description: "El miembro ha sido asignado al equipo exitosamente.",
