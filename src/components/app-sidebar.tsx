@@ -53,6 +53,7 @@ import {useAuth} from "@/context/auth-context"
 import {PermissionGuard} from "@/components/auth/permission-guard"
 import {LogoutButton} from "@/components/auth/logout-button"
 import {useSettings} from "@/context/settings-context";
+import {usePathname} from "next/navigation";
 
 const navigationItems = [
   {
@@ -82,6 +83,15 @@ const navigationItems = [
       {title: "Responsables", url: "/church-responsibles", icon: UserCog, permissions: ["view_church_responsibles"]},
       {title: "Servicios", url: "/services", icon: CalendarCog, permissions: ["view_inventory"]},
 
+    ],
+  },
+  {
+    title: 'Finanzas',
+    items: [
+      {title: "Cuentas", url: "/accounts", icon: CreditCard, permissions: ["view_finances"]},
+      {title: "Usuario Comercial", url: "/commercial-user", icon: UserCog, permissions: ["view_finances"]},
+      {title: 'Ingresos', url: '/finances?tab=incomes', icon: CreditCard, permissions: ['view_finances']},
+      {title: 'Gastos', url: '/finances?tab=expenses', icon: CreditCard, permissions: ['view_finances']},
     ],
   },
   {
@@ -126,6 +136,8 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   const name = get<string>('app_name')
   const logo = get<string>('app_logo')
 
+  const pathname = usePathname()
+
   return (
     <Sidebar variant="inset" {...props}>
       <SidebarHeader>
@@ -160,23 +172,27 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
           })
           if (visibleItems.length === 0) return null
 
+
           return (
             <SidebarGroup key={section.title}>
               <SidebarGroupLabel>{section.title}</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {visibleItems.map((item) => (
-                    <SidebarMenuItem key={item.title}>
-                      <PermissionGuard permissions={item.permissions}>
-                        <SidebarMenuButton asChild>
-                          <Link href={item.url}>
-                            <item.icon/>
-                            <span>{item.title}</span>
-                          </Link>
-                        </SidebarMenuButton>
-                      </PermissionGuard>
-                    </SidebarMenuItem>
-                  ))}
+                  {visibleItems.map((item) => {
+                    const isActive = pathname === item.url.split('?')[0]
+                    return (
+                      <SidebarMenuItem key={item.title}>
+                        <PermissionGuard permissions={item.permissions}>
+                          <SidebarMenuButton asChild className={isActive ? "border-l-2 border-primary bg-sidebar-accent text-sidebar-accent-foreground" : ""}>
+                            <Link href={item.url}>
+                              <item.icon/>
+                              <span>{item.title}</span>
+                            </Link>
+                          </SidebarMenuButton>
+                        </PermissionGuard>
+                      </SidebarMenuItem>
+                    )
+                  })}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>

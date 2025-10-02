@@ -3,6 +3,7 @@ import {id, updatedAt, createdAt, color} from "@/drizzle/schemaHelpers";
 import {roles} from "@/drizzle/schema/roles";
 import {relations} from "drizzle-orm";
 import {churches} from "@/drizzle/schema/churches";
+import {userChurches} from "@/drizzle/schema/userChurches";
 
 export const users = mysqlTable("users", {
   id,
@@ -35,11 +36,12 @@ export const users = mysqlTable("users", {
     .onUpdate("cascade"),
 ]*/)
 
-export const userRelations = relations(users, ({one}) => ({
+export const userRelations = relations(users, ({one, many}) => ({
   role: one(roles, {
     fields: [users.roleId],
     references: [roles.id],
   }),
+  churchLinks: many(userChurches),
 }))
 
 export type User = typeof users.$inferSelect

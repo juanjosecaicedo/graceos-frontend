@@ -1,7 +1,7 @@
 import { desc } from "drizzle-orm";
 import { NewRolePermission, rolesPermissions } from "@/drizzle/schema";
 import { db } from "@/drizzle/db";
-import { BaseRepository } from "@/lib/baseRepository";
+import { BaseRepository } from "@/repositories/baseRepository";
 import { SearchCriteriaBuilder, getTotalCount, SortOptions } from "@/lib/searchCriteriaBuilder";
 
 class RolePermissionRepositoryClass extends BaseRepository<typeof rolesPermissions, NewRolePermission, any> {

@@ -48,7 +48,16 @@ export async function POST(request: NextRequest) {
     }
 
     const { filters: scoped } = await CourseService.withChurchScope(request, { churchId: (validation.data as any).churchId })
-    const payload = { ...validation.data, churchId: scoped.churchId }
+
+    const scopedChurchId = Array.isArray((scoped as any).churchId)
+      ? (scoped as any).churchId[0]
+      : (scoped as any).churchId
+
+    if (!scopedChurchId) {
+      return NextResponse.json({ error: "No tiene permisos para crear el curso en la iglesia indicada" }, { status: HTTP_STATUS.FORBIDDEN })
+    }
+
+    const payload = { ...validation.data, churchId: scopedChurchId }
 
     const created = await CourseService.store(payload as any, { request, userId: (auth as any).userId })
 

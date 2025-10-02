@@ -61,7 +61,7 @@ export type New${toPascalCase(toSingular(entityPascal))} = typeof ${entityPlural
 
 // Repository template
 const repositoryTemplate = `import { New${toPascalCase(toSingular(entityPascal))}, ${entityPlural} } from "@/drizzle/schema";
-import { BaseRepository } from "@/lib/baseRepository";
+import { BaseRepository } from "@/repositories/baseRepository";
 import { SortOptions } from "@/lib/searchCriteriaBuilder";
 
 class ${toPascalCase(entitySingular)}RepositoryClass extends BaseRepository<typeof ${entityPlural}, New${toPascalCase(toSingular(entityPascal))}, any> {
@@ -108,7 +108,7 @@ export const ${toPascalCase(entitySingular)}Repository = new ${toPascalCase(enti
 // Service template
 const serviceTemplate = `import { New${toPascalCase(toSingular(entityPascal))}, ${entityPlural} } from "@/drizzle/schema";
 import { ${toPascalCase(entitySingular)}Repository } from "@/repositories/${entitySingular}Repository";
-import { BaseService } from "@/lib/baseService";
+import { BaseService } from "@/services/baseService";
 
 class ${toPascalCase(entitySingular)}ServiceClass extends BaseService<typeof ${toPascalCase(entitySingular)}Repository, New${toPascalCase(toSingular(entityPascal))}, any> {
   constructor() {

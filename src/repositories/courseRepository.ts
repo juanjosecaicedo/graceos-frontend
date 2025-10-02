@@ -1,5 +1,5 @@
 import { courses, courseLessons, courseEnrollments, lessonProgress, NewCourse, NewCourseLesson, members } from "@/drizzle/schema";
-import { BaseRepository } from "@/lib/baseRepository";
+import { BaseRepository } from "@/repositories/baseRepository";
 import { SearchCriteriaBuilder, SortOptions, getTotalCount } from "@/lib/searchCriteriaBuilder";
 import { db } from "@/drizzle/db";
 import { and, count, desc, eq, inArray, sql } from "drizzle-orm";

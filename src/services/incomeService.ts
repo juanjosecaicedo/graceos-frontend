@@ -1,6 +1,6 @@
 import {NewIncome, incomes, incomeCategories} from "@/drizzle/schema";
 import {IncomeRepository} from "@/repositories/incomeRepository";
-import {BaseService} from "@/lib/baseService";
+import {BaseService} from "@/services/baseService";
 import {endOfMonth, startOfMonth, startOfWeek, startOfYear, subMonths} from "date-fns";
 
 class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome, any> {

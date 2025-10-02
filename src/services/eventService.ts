@@ -1,6 +1,6 @@
 import {NewEvent, events} from "@/drizzle/schema";
 import {EventRepository} from "@/repositories/eventRepository";
-import {BaseService, ServiceContext} from "@/lib/baseService";
+import {BaseService, ServiceContext} from "@/services/baseService";
 import {endOfMonth, endOfWeek, startOfMonth, startOfWeek} from "date-fns";
 import {SortOptions} from "@/lib/searchCriteriaBuilder";
 import {render} from "@react-email/render";

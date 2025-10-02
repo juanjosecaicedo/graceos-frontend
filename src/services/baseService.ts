@@ -1,5 +1,5 @@
-import {BaseRepository} from './baseRepository';
-import {PaginatedResponse, SortOptions} from './searchCriteriaBuilder';
+import {BaseRepository} from '../repositories/baseRepository';
+import {PaginatedResponse, SortOptions} from '../lib/searchCriteriaBuilder';
 import {NextRequest} from "next/server";
 import {AuthService, AuthUser} from "@/services/authService";
 
@@ -167,10 +167,25 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
    */
   public async withChurchScope(request: NextRequest, filters: Record<string, any> = {}) {
     const user: any = await this.auth(request)
-    const scoped = { ...filters }
+    const scoped: Record<string, any> = { ...filters }
+
     if (!user.isGlobal) {
-      scoped.churchId = user.churchId
+      const allowed: number[] = Array.isArray(user.churchIds)
+        ? user.churchIds
+        : (user.churchId ? [user.churchId] : [])
+
+      const requested = scoped.churchId
+      if (requested !== undefined && requested !== null && requested !== '') {
+        const requestedIds: number[] = Array.isArray(requested)
+          ? requested.map((v: any) => Number(v)).filter((v: any) => !Number.isNaN(v))
+          : [Number(requested)].filter((v) => !Number.isNaN(v))
+
+        scoped.churchId = requestedIds.filter((id) => allowed.includes(id))
+      } else {
+        scoped.churchId = allowed
+      }
     }
+
     return { filters: scoped, user }
   }
 }

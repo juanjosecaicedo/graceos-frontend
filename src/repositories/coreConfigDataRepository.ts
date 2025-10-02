@@ -1,5 +1,5 @@
 import { NewCoreConfigData, coreConfigData } from "@/drizzle/schema";
-import { BaseRepository } from "@/lib/baseRepository";
+import { BaseRepository } from "@/repositories/baseRepository";
 import { SortOptions } from "@/lib/searchCriteriaBuilder";
 import { eq } from "drizzle-orm";
 

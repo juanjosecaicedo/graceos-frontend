@@ -1,6 +1,6 @@
 import { NewRolePermission, rolesPermissions } from "@/drizzle/schema";
 import { RolePermissionRepository } from "@/repositories/rolePermissionRepository";
-import { BaseService } from "@/lib/baseService";
+import { BaseService } from "@/services/baseService";
 import { PermissionManager, PERMISSIONS, getAllPermissions } from "@/lib/permissionManager";
 
 class RolePermissionServiceClass extends BaseService<typeof RolePermissionRepository, NewRolePermission, any> {

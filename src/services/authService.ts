@@ -1,5 +1,5 @@
 import {db} from "@/drizzle/db"
-import {users} from "@/drizzle/schema"
+import {users, userChurches} from "@/drizzle/schema"
 import {eq} from "drizzle-orm"
 import bcrypt from "bcrypt"
 import * as jwt from "jsonwebtoken"
@@ -19,6 +19,7 @@ export interface AuthUser {
   color: string
   requestNewPassword: boolean
   churchId: number | null
+  churchIds?: number[]
   isGlobal: boolean
   phone: string | null
   role: {
@@ -78,10 +79,17 @@ export class AuthService {
         .filter(rp => rp.allowed)
         .map(rp => rp.permission)
 
+      // Load church links for multi-church support
+      const links = await db.query.userChurches.findMany({
+        where: eq(userChurches.userId, user.id)
+      })
+      const churchIds = links.map(l => l.churchId).filter((v): v is number => typeof v === 'number')
+
       // Create auth user object
       const authUser: AuthUser = {
         id: user.id,
         churchId: user.churchId,
+        churchIds,
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
@@ -147,9 +155,16 @@ export class AuthService {
         .filter(rp => rp.allowed)
         .map(rp => rp.permission)
 
+      // Load church links for multi-church support
+      const links = await db.query.userChurches.findMany({
+        where: eq(userChurches.userId, user.id)
+      })
+      const churchIds = links.map(l => l.churchId).filter((v): v is number => typeof v === 'number')
+
       return {
         id: user.id,
         churchId: user.churchId,
+        churchIds,
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
@@ -197,9 +212,16 @@ export class AuthService {
         .filter(rp => rp.allowed)
         .map(rp => rp.permission)
 
+      // Load church links for multi-church support
+      const links = await db.query.userChurches.findMany({
+        where: eq(userChurches.userId, user.id)
+      })
+      const churchIds = links.map(l => l.churchId).filter((v): v is number => typeof v === 'number')
+
       return {
         id: user.id,
         churchId: user.churchId || null,
+        churchIds,
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,

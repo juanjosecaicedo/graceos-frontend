@@ -1,5 +1,5 @@
 import { NewPastoralAgenda, pastoralAgenda } from "@/drizzle/schema/pastoralagendas";
-import { BaseRepository } from "@/lib/baseRepository";
+import { BaseRepository } from "@/repositories/baseRepository";
 import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
 import {db} from "@/drizzle/db";
 import {members, users} from "@/drizzle/schema";

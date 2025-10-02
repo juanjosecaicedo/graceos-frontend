@@ -40,6 +40,7 @@ export const userSchema = z.object({
   requestNewPassword: z.boolean().default(false),
   isGlobal: z.boolean().default(false),
   churchId: z.number().optional().nullable(),
+  churchIds: z.array(z.number()).optional(),
   notes: z.string().optional(),
 })
 

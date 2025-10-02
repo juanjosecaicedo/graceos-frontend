@@ -2,6 +2,7 @@ import {mysqlTable, varchar, text, int, date, foreignKey} from "drizzle-orm/mysq
 import {members} from "@/drizzle/schema/members";
 import {id, color, createdAt, updatedAt} from "@/drizzle/schemaHelpers";
 import {relations} from "drizzle-orm";
+import {userChurches} from "@/drizzle/schema/userChurches";
 
 export const churches = mysqlTable("churches", {
   id,
@@ -62,6 +63,9 @@ export const churchesRelations = relations(churches, ({ one, many }) => ({
     references: [members.id],
     relationName: "assistant"
   }),
+
+  // Usuarios asignados a esta iglesia (through user_churches)
+  userLinks: many(userChurches),
 }));
 
 

@@ -1,6 +1,6 @@
 "use client"
 
-import {useState, useEffect} from "react"
+import {useState, useEffect, useMemo} from "react"
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card"
 import {Button} from "@/components/ui/button"
 import {Input} from "@/components/ui/input"
@@ -29,41 +29,19 @@ import type {ColumnDef} from "@tanstack/react-table"
 import {useForm} from "react-hook-form"
 import {zodResolver} from "@hookform/resolvers/zod"
 import {userPasswordSchema, userSchema} from "@/lib/validations"
-import {STATUS} from "@/lib/utils";
+import {handleGenericFilterChange, STATUS} from "@/lib/utils";
 import PasswordField from "@/components/forms/PasswordField";
 import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
 import {z} from "zod";
 import {ColorSelectField} from "@/components/forms/ColorSelectField";
 import {Checkbox} from "@/components/ui/checkbox";
 import ChurchField from "@/components/forms/ChurchField";
+import ChurchMultiSelect from "@/components/forms/ChurchMultiSelect";
 import {useBreadcrumbs} from "@/context/BreadcrumbContext";
 import {useAuth} from "@/context/auth-context";
+import {useUsers} from "@/hooks/queries/useUsers";
+import {Filters, Daum} from "@/types/users";
 
-// Types for API responses
-interface User {
-  id: number
-  churchId: number | null
-  church: Church | null
-  firstName: string
-  lastName: string
-  email: string
-  phone?: string
-  avatar?: string
-  color: string,
-  roleId: string
-  role: Role
-  status: "activo" | "inactivo" | "pendiente"
-  address: string
-  notes: string
-  isGlobal: boolean
-  createdAt?: string
-  updatedAt?: string
-}
-
-interface Church {
-  name: string
-  type: string
-}
 
 interface Role {
   id: number
@@ -82,21 +60,15 @@ interface PaginatedResponse<T> {
 function UsersPageContent() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [isDialogPasswordOpen, setIsDialogPasswordOpen] = useState(false)
-  const [selectedUser, setSelectedUser] = useState<User | null>(null)
+  const [selectedUser, setSelectedUser] = useState<Daum | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [filterRole, setFilterRole] = useState("all")
   const [filterStatus, setFilterStatus] = useState("all")
-  const [users, setUsers] = useState<User[]>([])
   const [roles, setRoles] = useState<Role[]>([])
-  const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
-  const [currentPage, setCurrentPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
-  const [totalPages, setTotalPages] = useState(1)
   const [totalUsers, setTotalUsers] = useState(0)
   const {toast} = useToast()
   const [isVisible, setIsVisible] = useState(false)
-  const [userToDelete, setUserToDelete] = useState<number | string | null>(null)
 
   const permissions = usePermissions()
 
@@ -104,14 +76,12 @@ function UsersPageContent() {
   const canDelete = permissions.hasPermission("delete_users")
 
   // Column definitions for the DataTable
-  const columns: ColumnDef<User>[] = [
+  const columns: ColumnDef<Daum>[] = [
     {
       accessorKey: "firstName",
       header: "Usuario",
       cell: ({row}) => {
         const user = row.original
-
-        const roleInfo = getRoleInfo(user.roleId)
         return (
           <div className="flex items-center space-x-3">
             <Avatar>
@@ -128,12 +98,8 @@ function UsersPageContent() {
               )}
             </Avatar>
             <div>
-              <div className="font-medium">
+              <div className="text-nowrap font-medium">
                 {user.firstName} {user.lastName}
-              </div>
-              <div className="text-sm text-muted-foreground flex items-center">
-                <MapPin className="mr-1 h-3 w-3"/>
-                {user.address}
               </div>
             </div>
           </div>
@@ -172,7 +138,7 @@ function UsersPageContent() {
               className="flex items-center space-x-1"
             >
               {role?.systemRole ? <Crown className="h-3 w-3"/> : <Settings className="h-3 w-3"/>}
-              <span>{role?.name}</span>
+              <span className="text-nowrap">{role?.name}</span>
             </Badge>
           </div>
         )
@@ -190,6 +156,7 @@ function UsersPageContent() {
                 ? "default"
                 : "secondary"
             }
+            className="text-nowrap"
           >
             {church ? church.name : 'No tiene asignada'}
           </Badge>
@@ -264,35 +231,19 @@ function UsersPageContent() {
   ]
 
   // API Functions
-  const fetchUsers = async () => {
-    try {
-      setLoading(true)
-      const params = new URLSearchParams({
-        page: currentPage.toString(),
-        perPage: pageSize.toString(),
-        ...(searchTerm && {search: searchTerm}),
-        ...(filterStatus !== "all" && {status: filterStatus})
-      })
-
-      const response = await fetch(`/api/users?${params}`)
-
-      if (!response.ok) throw new Error('Failed to fetch users')
-
-      const data: PaginatedResponse<User> = await response.json()
-      setUsers(data.data)
-      setTotalPages(data.total)
-      setTotalUsers(data.total)
-    } catch (error) {
-      console.error(error)
-      toast({
-        title: "Error",
-        description: "No se pudieron cargar los usuarios",
-        variant: "destructive",
-      })
-    } finally {
-      setLoading(false)
-    }
-  }
+  const [filtersData, setFiltersData] = useState<Filters>({
+    search: '',
+    role: 'all',
+    page: 1,
+    perPage: 10,
+  })
+  const {data: usersData, isLoading: loadingUsers} = useUsers(filtersData)
+  const users = useMemo(() => usersData?.data || [], [usersData])
+  const pagination = useMemo(() => ({
+    page: usersData?.page || 1,
+    pageSize: usersData?.perPage || 10,
+    total: usersData?.total || 0,
+  }), [users])
 
   const fetchRoles = async () => {
     try {
@@ -309,11 +260,6 @@ function UsersPageContent() {
       })
     }
   }
-
-  // Load data on component mount and when filters change
-  useEffect(() => {
-    fetchUsers()
-  }, [currentPage, searchTerm, filterStatus])
 
   useEffect(() => {
     fetchRoles()
@@ -334,6 +280,7 @@ function UsersPageContent() {
       notes: "",
       password: selectedUser ? undefined : "",
       requestNewPassword: selectedUser ? undefined : false,
+      churchIds: [],
     }
   })
 
@@ -377,7 +324,6 @@ function UsersPageContent() {
       }
 
       // Refresh users list
-      await fetchUsers()
       setIsDialogOpen(false)
       setSelectedUser(null)
       form.reset()
@@ -394,9 +340,7 @@ function UsersPageContent() {
     }
   }
 
-  const handleEdit = (user: User) => {
-    if (user.roleId)
-      user.roleId = user.roleId.toString()
+  const handleEdit = (user: Daum) => {
 
     setSelectedUser(user)
     form.reset({
@@ -434,7 +378,6 @@ function UsersPageContent() {
       })
 
       // Refresh users list
-      await fetchUsers()
     } catch (error) {
       toast({
         title: "Error",
@@ -444,13 +387,9 @@ function UsersPageContent() {
     }
   }
 
-  // Client-side filtering for role (server handles search and status)
-  const filteredUsers = users.filter((user) => {
-    return filterRole === "all" || user.roleId.toString() === filterRole
-  })
 
-  const getRoleInfo = (roleId: string) => {
-    return roles.find((role) => role.id === parseInt(roleId))
+  const getRoleInfo = (roleId: number) => {
+    return roles.find((role) => role.id === roleId)
   }
 
   const getStatusLabel = (status: string) => {
@@ -531,6 +470,7 @@ function UsersPageContent() {
   }, []);
 
   const {user} = useAuth()
+  const loading = loadingUsers
 
   return (
     <div className="space-y-6">
@@ -591,21 +531,23 @@ function UsersPageContent() {
       {/* DataTable with integrated filters and actions */}
       <DataTable
         columns={columns}
-        data={filteredUsers}
+        data={users}
         searchKey="firstName"
         searchPlaceholder="Buscar usuarios..."
         filters={filters}
         loading={loading}
         onEdit={canEdit ? handleEdit : undefined}
         onDelete={canDelete ? handleDelete : undefined}
-        onRefresh={fetchUsers}
+
         pagination={{
-          page: currentPage,
-          pageSize: pageSize,
-          total: totalUsers,
-          onPageChange: setCurrentPage,
+          page: pagination.page,
+          pageSize: pagination.pageSize,
+          total: pagination.total,
+          onPageChange: (page) => {
+            handleGenericFilterChange('page', page, setFiltersData)
+          },
           onPageSizeChange: (pageSize) => {
-            setPageSize(pageSize)
+            handleGenericFilterChange('perPage', pageSize, setFiltersData)
           }
         }}
         toolbar={
@@ -795,6 +737,9 @@ function UsersPageContent() {
                       )}
                       <div>
                         <ChurchField form={form} name="churchId" label="Iglesia"/>
+                      </div>
+                      <div>
+                        <ChurchMultiSelect form={form} name="churchIds" label="Iglesias"/>
                       </div>
                     </div>
                     <DialogFooter>

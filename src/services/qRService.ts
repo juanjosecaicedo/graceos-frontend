@@ -1,6 +1,6 @@
 import {NewQR, NewTeam, qRs} from "@/drizzle/schema";
 import { QRRepository } from "@/repositories/qRRepository";
-import {BaseService, ServiceContext} from "@/lib/baseService";
+import {BaseService, ServiceContext} from "@/services/baseService";
 import {AuditLogService} from "@/services/auditLogService";
 
 class QRServiceClass extends BaseService<typeof QRRepository, NewQR, any> {

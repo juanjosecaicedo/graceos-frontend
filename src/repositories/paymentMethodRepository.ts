@@ -1,5 +1,5 @@
 import { NewPaymentMethod, paymentMethods } from "@/drizzle/schema";
-import { BaseRepository } from "@/lib/baseRepository";
+import { BaseRepository } from "@/repositories/baseRepository";
 import { SortOptions } from "@/lib/searchCriteriaBuilder";
 
 class PaymentMethodRepositoryClass extends BaseRepository<typeof paymentMethods, NewPaymentMethod, any> {

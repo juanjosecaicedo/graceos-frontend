@@ -1,6 +1,6 @@
 import {members, memberTeams, NewMemberTeam, NewTeam, teams} from "@/drizzle/schema";
 import {TeamRepository} from "@/repositories/teamRepository";
-import {BaseService, ServiceContext} from "@/lib/baseService";
+import {BaseService, ServiceContext} from "@/services/baseService";
 import {db} from "@/drizzle/db";
 import {eq, sql} from "drizzle-orm";
 import {AuditLogService} from "@/services/auditLogService";

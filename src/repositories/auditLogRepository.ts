@@ -1,5 +1,5 @@
 import { auditLogs, users } from "@/drizzle/schema";
-import { BaseRepository } from "@/lib/baseRepository";
+import { BaseRepository } from "@/repositories/baseRepository";
 import { getTotalCount, SearchCriteriaBuilder, SortOptions } from "@/lib/searchCriteriaBuilder";
 import {eq, gte, lte, and, sql} from "drizzle-orm";
 

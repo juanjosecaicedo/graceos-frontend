@@ -111,13 +111,12 @@ export function handleGenericFilterChange<
 >(
   key: TKey,
   value: TFilters[TKey],
-  setFilter: React.Dispatch<React.SetStateAction<TFilters & { page: number }>>
+  setFilter: React.Dispatch<React.SetStateAction<TFilters>>
 ) {
   setFilter(prev => {
     return {
       ...prev,
       [key]: value,
-      page: 1
     }
   })
 }

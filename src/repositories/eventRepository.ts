@@ -1,5 +1,5 @@
 import {NewEvent, events, members, attendance} from "@/drizzle/schema";
-import {BaseRepository} from "@/lib/baseRepository";
+import {BaseRepository} from "@/repositories/baseRepository";
 import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
 import {and, avg, count, eq, gte, lt, lte, sql} from "drizzle-orm";
 import {db} from "@/drizzle/db";

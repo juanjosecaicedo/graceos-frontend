@@ -1,6 +1,6 @@
 import { NewExpense, expenses } from "@/drizzle/schema";
 import { ExpenseRepository } from "@/repositories/expenseRepository";
-import { BaseService } from "@/lib/baseService";
+import { BaseService } from "@/services/baseService";
 import {endOfMonth, startOfMonth, startOfWeek, startOfYear, subMonths} from "date-fns";
 
 class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpense, any> {

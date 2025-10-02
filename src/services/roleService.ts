@@ -1,6 +1,6 @@
 import {NewRole, roles} from "@/drizzle/schema";
 import { RolesRepository } from "@/repositories/rolesRepository";
-import {BaseService, ServiceContext} from "@/lib/baseService";
+import {BaseService, ServiceContext} from "@/services/baseService";
 import {AuditLogService} from "@/services/auditLogService";
 
 class RoleServiceClass extends BaseService<typeof RolesRepository, NewRole, any> {

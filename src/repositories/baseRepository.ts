@@ -1,7 +1,7 @@
 import {eq, desc, DrizzleError} from 'drizzle-orm';
 import {MySqlTable} from 'drizzle-orm/mysql-core';
 import {db} from '@/drizzle/db';
-import {SearchCriteriaBuilder, getTotalCount, PaginatedResponse, SortOptions} from './searchCriteriaBuilder';
+import {SearchCriteriaBuilder, getTotalCount, PaginatedResponse, SortOptions} from '../lib/searchCriteriaBuilder';
 import {AnyMySql2Connection, MySql2Database} from "drizzle-orm/mysql2";
 import * as schema from "@/drizzle/schema";
 

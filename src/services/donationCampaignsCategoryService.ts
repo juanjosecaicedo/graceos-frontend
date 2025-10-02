@@ -1,6 +1,6 @@
 import { NewDonationCampaignCategory, donationCampaignCategories } from "@/drizzle/schema";
 import { DonationCampaignsCategoryRepository } from "@/repositories/donationCampaignsCategoryRepository";
-import { BaseService } from "@/lib/baseService";
+import { BaseService } from "@/services/baseService";
 
 class FundraisingCampaignsCategoryServiceClass extends BaseService<typeof DonationCampaignsCategoryRepository, NewDonationCampaignCategory, any> {
   constructor() {

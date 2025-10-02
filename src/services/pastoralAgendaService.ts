@@ -1,6 +1,6 @@
 import { NewPastoralAgenda, pastoralAgenda } from "@/drizzle/schema/pastoralagendas";
 import { PastoralAgendaRepository } from "@/repositories/pastoralAgendaRepository";
-import { BaseService } from "@/lib/baseService";
+import { BaseService } from "@/services/baseService";
 import {eq, gte, sql} from "drizzle-orm";
 
 class PastoralAgendaServiceClass extends BaseService<typeof PastoralAgendaRepository, NewPastoralAgenda, any> {

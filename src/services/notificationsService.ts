@@ -1,6 +1,6 @@
 import { notifications, users, teams, members, memberTeams, roles, NewNotification, notificationReads } from "@/drizzle/schema"
 import { eq, and, or, like, sql, count, inArray } from "drizzle-orm"
-import { BaseService } from "@/lib/baseService"
+import { BaseService } from "@/services/baseService"
 import { NotificationsRepository } from "@/repositories/notificationsRepository"
 import { db } from "@/drizzle/db";
 

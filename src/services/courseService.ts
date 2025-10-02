@@ -1,6 +1,6 @@
 import { NewCourse, courses } from "@/drizzle/schema";
 import { CourseRepository } from "@/repositories/courseRepository";
-import { BaseService, ServiceContext } from "@/lib/baseService";
+import { BaseService, ServiceContext } from "@/services/baseService";
 import { AuditLogService } from "@/services/auditLogService";
 import { SortOptions } from "@/lib/searchCriteriaBuilder";
 

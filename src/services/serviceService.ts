@@ -1,6 +1,6 @@
 import {NewService, services} from "@/drizzle/schema";
 import { ServiceRepository } from "@/repositories/serviceRepository";
-import {BaseService, ServiceContext} from "@/lib/baseService";
+import {BaseService, ServiceContext} from "@/services/baseService";
 import {AuditLogService} from "@/services/auditLogService";
 
 class ServiceServiceClass extends BaseService<typeof ServiceRepository, NewService, any> {

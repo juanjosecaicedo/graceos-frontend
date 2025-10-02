@@ -1,5 +1,5 @@
 import { notifications, type NewNotification } from "@/drizzle/schema"
-import { BaseRepository } from "@/lib/baseRepository"
+import { BaseRepository } from "@/repositories/baseRepository"
 import { eq, and, desc, sql } from "drizzle-orm"
 
 class NotificationsRepositoryClass extends BaseRepository<

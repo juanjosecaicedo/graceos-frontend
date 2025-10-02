@@ -1,6 +1,6 @@
 import { NewAppointment, appointments } from "@/drizzle/schema/appointments"
 import { AppointmentsRepository } from "@/repositories/appointmentsRepository"
-import { BaseService, ServiceContext } from "@/lib/baseService"
+import { BaseService, ServiceContext } from "@/services/baseService"
 import { eq, gte, sql } from "drizzle-orm"
 import { render } from "@react-email/render"
 import EmailAppointment from "@/emails/new-appointment"

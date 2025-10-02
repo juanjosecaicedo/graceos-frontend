@@ -1,8 +1,8 @@
-import {churches, NewUser, roles, users} from "@/drizzle/schema";
-import {BaseRepository} from "@/lib/baseRepository";
+import {churches, NewUser, roles, userChurches, users} from "@/drizzle/schema";
+import {BaseRepository} from "@/repositories/baseRepository";
 import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
 import {db} from "@/drizzle/db";
-import {eq} from "drizzle-orm";
+import {eq, sql, inArray} from "drizzle-orm";
 
 class UserRepositoryClass extends BaseRepository<typeof users, NewUser, any> {
   constructor() {
@@ -49,6 +49,23 @@ class UserRepositoryClass extends BaseRepository<typeof users, NewUser, any> {
       defaultSort
     );
 
+    const assignedChurchesSubquery = this.db
+      .select({
+        userId: userChurches.userId,
+        churches: sql`JSON_ARRAYAGG(
+        JSON_OBJECT(
+          'id', ${churches.id},
+          'name', ${churches.name},
+          'type', ${churches.type}
+        )
+      )`.as('churches')
+      })
+      .from(userChurches)
+      .innerJoin(churches, eq(userChurches.churchId, churches.id))
+      .groupBy(userChurches.userId)
+      .as('assigned_churches');
+
+
     let query = this.db.select({
       id: this.table.id,
       churchId: this.table.churchId,
@@ -68,6 +85,7 @@ class UserRepositoryClass extends BaseRepository<typeof users, NewUser, any> {
         color: roles.color,
         systemRole: roles.systemRole,
       },
+      assignedChurches: sql`${assignedChurchesSubquery.churches}`,
       notes: this.table.notes,
       isGlobal: this.table.isGlobal,
       status: this.table.status,
@@ -77,6 +95,7 @@ class UserRepositoryClass extends BaseRepository<typeof users, NewUser, any> {
       .from(this.table)
       .leftJoin(churches, eq(this.table.churchId, churches.id))
       .leftJoin(roles, eq(this.table.roleId, roles.id))
+      .leftJoin(assignedChurchesSubquery, eq(this.table.id, assignedChurchesSubquery.userId))
 
     if (criteria.where) {
       query = query.where(criteria.where) as any;

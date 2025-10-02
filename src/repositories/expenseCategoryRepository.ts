@@ -1,5 +1,5 @@
 import { NewExpenseCategory, expenseCategories } from "@/drizzle/schema";
-import { BaseRepository } from "@/lib/baseRepository";
+import { BaseRepository } from "@/repositories/baseRepository";
 import { SortOptions } from "@/lib/searchCriteriaBuilder";
 
 class ExpenseCategoryRepositoryClass extends BaseRepository<typeof expenseCategories, NewExpenseCategory, any> {

@@ -1,4 +1,4 @@
-import { SQL, and, like, eq, desc, asc, sql } from 'drizzle-orm';
+import { SQL, and, like, eq, desc, asc, sql, inArray } from 'drizzle-orm';
 import { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import { MySqlColumn, MySqlTable } from 'drizzle-orm/mysql-core';
 
@@ -63,7 +63,16 @@ export class SearchCriteriaBuilder {
    */
   addExactFilter(field: MySqlColumn | PgColumn, value: any): this {
     if (value !== undefined && value !== null && value !== '') {
-      this.whereConditions.push(eq(field, value));
+      if (Array.isArray(value)) {
+        if (value.length > 0) {
+          this.whereConditions.push(inArray(field as any, value));
+        } else {
+          // Empty array should yield no results
+          this.whereConditions.push(sql`1=0`);
+        }
+      } else {
+        this.whereConditions.push(eq(field, value));
+      }
     }
     return this;
   }

@@ -1,5 +1,5 @@
 import { appointments, NewAppointment } from "@/drizzle/schema/appointments"
-import { BaseRepository } from "@/lib/baseRepository"
+import { BaseRepository } from "@/repositories/baseRepository"
 import { db } from "@/drizzle/db"
 import { members } from "@/drizzle/schema"
 import { eq, sql } from "drizzle-orm"

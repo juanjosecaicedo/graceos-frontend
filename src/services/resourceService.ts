@@ -1,4 +1,4 @@
-import { BaseService } from "@/lib/baseService"
+import { BaseService } from "@/services/baseService"
 import { resources } from "@/drizzle/schema/resources"
 import { ResourceRepository } from "@/repositories/resourceRepository"
 import { NextRequest } from "next/server"

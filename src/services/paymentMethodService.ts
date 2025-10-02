@@ -1,6 +1,6 @@
 import {NewPaymentMethod, NewQR, paymentMethods} from "@/drizzle/schema";
 import { PaymentMethodRepository } from "@/repositories/paymentMethodRepository";
-import {BaseService, ServiceContext} from "@/lib/baseService";
+import {BaseService, ServiceContext} from "@/services/baseService";
 import {AuditLogService} from "@/services/auditLogService";
 
 class PaymentMethodServiceClass extends BaseService<typeof PaymentMethodRepository, NewPaymentMethod, any> {

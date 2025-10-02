@@ -1,5 +1,5 @@
 import {NewMember, members, roles, memberTeams, teams} from "@/drizzle/schema";
-import {BaseRepository} from "@/lib/baseRepository";
+import {BaseRepository} from "@/repositories/baseRepository";
 import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
 import {db} from "@/drizzle/db";
 import {eq, inArray, sql} from "drizzle-orm";

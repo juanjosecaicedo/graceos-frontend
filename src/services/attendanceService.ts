@@ -1,6 +1,6 @@
 import {attendance, NewAttendance, events, services} from "@/drizzle/schema";
 import { AttendanceRepository } from "@/repositories/attendanceRepository";
-import { BaseService } from "@/lib/baseService";
+import { BaseService } from "@/services/baseService";
 import { db } from "@/drizzle/db";
 import { sql } from "drizzle-orm";
 import { EventRepository } from "@/repositories/eventRepository";

@@ -1,6 +1,6 @@
 import { auditLogs } from "@/drizzle/schema";
 import { AuditLogRepository } from "@/repositories/auditLogRepository";
-import { BaseService } from "@/lib/baseService";
+import { BaseService } from "@/services/baseService";
 import { NextRequest } from "next/server";
 
 export type NewAuditLogInput = typeof auditLogs.$inferInsert;

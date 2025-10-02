@@ -1,6 +1,6 @@
 import {NewDonation, donations, donationCampaignCategories, donationCampaigns} from "@/drizzle/schema";
 import {DonationRepository} from "@/repositories/donationRepository";
-import {BaseService} from "@/lib/baseService";
+import {BaseService} from "@/services/baseService";
 import {endOfMonth, startOfMonth, startOfWeek, startOfYear, subMonths} from "date-fns";
 
 class DonationServiceClass extends BaseService<typeof DonationRepository, NewDonation, any> {

@@ -1,6 +1,6 @@
 import {NewInventory, inventory, NewNew} from "@/drizzle/schema";
 import {InventoryRepository} from "@/repositories/inventoryRepository";
-import {BaseService, ServiceContext} from "@/lib/baseService";
+import {BaseService, ServiceContext} from "@/services/baseService";
 import {AuditLogService} from "@/services/auditLogService";
 
 class InventoryServiceClass extends BaseService<typeof InventoryRepository, NewInventory, any> {

@@ -1,6 +1,6 @@
 import { NewIncomeCategory, incomeCategories } from "@/drizzle/schema";
 import { IncomeCategoryRepository } from "@/repositories/incomeCategoryRepository";
-import { BaseService } from "@/lib/baseService";
+import { BaseService } from "@/services/baseService";
 
 class IncomeCategoryServiceClass extends BaseService<typeof IncomeCategoryRepository, NewIncomeCategory, any> {
   constructor() {

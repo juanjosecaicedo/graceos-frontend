@@ -1,4 +1,4 @@
-import { BaseRepository } from "@/lib/baseRepository"
+import { BaseRepository } from "@/repositories/baseRepository"
 import { and, desc, eq, ilike, inArray, like, or, sql } from "drizzle-orm"
 import { NewResource, NewResourceVisibility, resourceVisibilities, resources } from "@/drizzle/schema/resources"
 import { churches } from "@/drizzle/schema/churches"

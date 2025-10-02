@@ -1,6 +1,6 @@
 import {NewNew, NewQR, news} from "@/drizzle/schema";
 import { NewRepository } from "@/repositories/newRepository";
-import {BaseService, ServiceContext} from "@/lib/baseService";
+import {BaseService, ServiceContext} from "@/services/baseService";
 import {eq, gte, sql} from "drizzle-orm";
 import {AuditLogService} from "@/services/auditLogService";
 

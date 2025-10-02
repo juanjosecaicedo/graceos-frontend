@@ -1,6 +1,6 @@
 import {NewUser, users} from "@/drizzle/schema";
 import {UserRepository} from "@/repositories/userRepository";
-import {BaseService, ServiceContext} from "@/lib/baseService";
+import {BaseService, ServiceContext} from "@/services/baseService";
 import * as bcrypt from "bcrypt";
 import { AuditLogService } from "@/services/auditLogService";
 import {id} from "date-fns/locale";

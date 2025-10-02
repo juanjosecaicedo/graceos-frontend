@@ -3,3 +3,11 @@ export interface ApiError {
   code?: string
   details?: any
 }
+
+export interface BaseFilters {
+  search?: string
+  page?: number
+  perPage?: number
+  sortBy?: string
+  sortOrder?: 'asc' | 'desc'
+}
