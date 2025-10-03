@@ -8,10 +8,10 @@ import {userChurches} from "@/drizzle/schema/userChurches";
 export const users = mysqlTable("users", {
   id,
   email: varchar("email", {length: 255}).notNull().unique(),
-  churchId: int("church_id").references(() => churches.id, {
+  /*churchId: int("church_id").references(() => churches.id, {
     onUpdate: "cascade",
     onDelete: "set null"
-  }),
+  }),*/
   firstName: varchar("first_name", {length: 100}),
   lastName: varchar("last_name", {length: 100}),
   phone: varchar("phone", {length: 20}),

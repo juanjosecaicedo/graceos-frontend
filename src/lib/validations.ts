@@ -39,8 +39,6 @@ export const userSchema = z.object({
   password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
   requestNewPassword: z.boolean().default(false),
   isGlobal: z.boolean().default(false),
-  churchId: z.number().optional().nullable(),
-  churchIds: z.array(z.number()).optional(),
   notes: z.string().optional(),
 })
 

@@ -3,13 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "next build",
+    "build": "drizzle-kit migrate && next build",
     "dev": "next dev --turbopack",
     "lint": "next lint",
     "start": "next start",
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:migrate2": "dotenv -e .env -- npx tsx src/drizzle/migrate.ts",
     "db:studio": "drizzle-kit studio",
     "setup": "dotenv -e .env -- npx tsx scripts/setup.ts",
     "generate:entity": "node scripts/generate-entity.js"

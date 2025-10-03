@@ -28,7 +28,6 @@ class UserRepositoryClass extends BaseRepository<typeof users, NewUser, any> {
     const filterConfig = {
       search: {field: users.email, type: 'search' as const},
       status: {field: users.status, type: 'exact' as const},
-      churchId: {field: users.churchId, type: 'exact' as const},
     };
 
     const sortConfig = {
@@ -68,11 +67,6 @@ class UserRepositoryClass extends BaseRepository<typeof users, NewUser, any> {
 
     let query = this.db.select({
       id: this.table.id,
-      churchId: this.table.churchId,
-      church: {
-        name: churches.name,
-        type: churches.type,
-      },
       email: this.table.email,
       firstName: this.table.firstName,
       lastName: this.table.lastName,
@@ -93,7 +87,6 @@ class UserRepositoryClass extends BaseRepository<typeof users, NewUser, any> {
       updatedAt: this.table.updatedAt,
     })
       .from(this.table)
-      .leftJoin(churches, eq(this.table.churchId, churches.id))
       .leftJoin(roles, eq(this.table.roleId, roles.id))
       .leftJoin(assignedChurchesSubquery, eq(this.table.id, assignedChurchesSubquery.userId))
 
