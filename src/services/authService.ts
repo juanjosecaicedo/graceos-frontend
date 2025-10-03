@@ -18,7 +18,6 @@ export interface AuthUser {
   roleId: number
   color: string
   requestNewPassword: boolean
-  churchId: number | null
   churchIds?: number[]
   isGlobal: boolean
   phone: string | null
@@ -88,7 +87,6 @@ export class AuthService {
       // Create auth user object
       const authUser: AuthUser = {
         id: user.id,
-        churchId: user.churchId,
         churchIds,
         email: user.email,
         firstName: user.firstName,
@@ -163,7 +161,6 @@ export class AuthService {
 
       return {
         id: user.id,
-        churchId: user.churchId,
         churchIds,
         email: user.email,
         firstName: user.firstName,
@@ -220,7 +217,6 @@ export class AuthService {
 
       return {
         id: user.id,
-        churchId: user.churchId || null,
         churchIds,
         email: user.email,
         firstName: user.firstName,
