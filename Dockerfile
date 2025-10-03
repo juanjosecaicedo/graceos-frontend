@@ -64,9 +64,6 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/next.config.mjs ./next.config.mjs
 
-# Copiar scripts y dar permisos de ejecución
-COPY --chown=nextjs:nodejs ./scripts ./scripts
-RUN chmod +x ./scripts/docker-start.sh
 
 # Crear directorio de uploads
 RUN mkdir -p /app/uploads && chown nextjs:nodejs /app/uploads
