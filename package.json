@@ -10,7 +10,7 @@
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:migrate2": "dotenv -e .env -- npx tsx src/drizzle/migrate.ts",
+    "migrate:prod": "dotenv -e .env -- npx tsx src/drizzle/migrate.ts",
     "db:studio": "drizzle-kit studio",
     "setup": "dotenv -e .env -- npx tsx scripts/setup.ts",
     "generate:entity": "node scripts/generate-entity.js"

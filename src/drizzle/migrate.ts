@@ -15,4 +15,6 @@ async function main() {
 }
 
 //main().then( () =>  migrationClient.end());
-main();
+main().then(() => {
+  console.log("Migration completed successfully. ✅");
+});

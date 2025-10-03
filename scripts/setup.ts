@@ -98,7 +98,6 @@ async function setup() {
 
       await UserService.store({
         email: "admin@iglesia.com",
-        churchId: church?.id || null,
         firstName: "Admin",
         lastName: "Sistema",
         phone: "+1234567890",
@@ -175,11 +174,11 @@ async function setup() {
         title: "Culto Dominical",
         status: "Completado",
         description: "Servicio dominical regular con alabanza y predicación",
-        date: new Date(),
-        time: "08:00",
         category: "culto",
         location: "Local Principal",
         expectedAttendees: 150,
+        start: new Date(),
+        end: new Date(),
         createdAt: new Date(),
         updatedAt: new Date()
       })
