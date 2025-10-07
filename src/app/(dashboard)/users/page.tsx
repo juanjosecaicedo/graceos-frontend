@@ -153,8 +153,19 @@ function UsersPageContent() {
       accessorKey: "church",
       header: "Iglesias asignadas",
       cell: ({row}) => {
-        const {assignedChurches} = row.original
+        const {assignedChurches, isGlobal} = row.original
+        if (isGlobal) {
+          return (
+            <Badge
+              variant="default"
+              className="text-nowrap"
+            >
+              Todas las iglesias
+            </Badge>
+          )
+        }
         return (
+
           <div className="flex flex-wrap gap-2">
             {assignedChurches?.map((church, key) => (
               <Badge

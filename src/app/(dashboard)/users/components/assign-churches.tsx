@@ -47,7 +47,6 @@ export default function AssignChurches(
 
   const [loading, setLoading] = useState(false);
   const queryClient = useQueryClient();
-
   const fullName = `${userToAssignChurch.user.firstName} ${userToAssignChurch.user.lastName}`
 
   const form = useForm<z.infer<typeof FormSchema>>({
