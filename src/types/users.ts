@@ -1,14 +1,14 @@
 import {BaseFilters} from "@/types/Api";
 
 export interface Root {
-  data: Daum[]
+  data: User[]
   total: number
   page: number
   perPage: number
 }
 
-export interface Daum {
-  id: number
+export interface User {
+  id: number | string
   churchId: number
   church: Church
   email: string
@@ -19,7 +19,11 @@ export interface Daum {
   color: string
   roleId: number
   role: Role
-  assignedChurches: any
+  assignedChurches: null | {
+    id: number
+    name: string
+    type: string
+  }[]
   notes: string
   isGlobal: boolean
   status: "activo" | "inactivo" | "pendiente"
@@ -43,8 +47,8 @@ export interface Filters extends BaseFilters {
   status?: string
 }
 
-export type CreateData  = Omit<Daum, 'id' | 'createdAt' | 'updatedAt'>
+export type CreateData  = Omit<User, 'id' | 'createdAt' | 'updatedAt'>
 
-export interface UpdateData extends Partial<Daum> {
+export interface UpdateData extends Partial<User> {
   id: number
 }

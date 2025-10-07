@@ -1,5 +1,4 @@
 import * as React from "react"
-import { JSX } from "react"
 import { BlockWithAlignableContents } from "@lexical/react/LexicalBlockWithAlignableContents"
 import {
   DecoratorBlockNode,

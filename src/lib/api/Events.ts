@@ -1,39 +1,30 @@
-import {BaseApi} from "@/lib/api/baseApi";
-import {Event as AppEvent, EventCreateData, EventFilters, EventUpdateData, Root, RootStatistics} from "@/types/events";
-import type {EventFormData} from "@/lib/validations";
+import type {
+  Event as AppEvent,
+  EventCreateData,
+  EventFilters,
+  EventUpdateData,
+  Root as EventRoot,
+  RootStatistics,
+} from '@/types/events'
+import {CrudApi} from "@/lib/api/CrudApi";
 
-class Events extends BaseApi {
-
-  async getEvents(filters: EventFilters) {
-    const params = this.createQueryStringFromFilters(filters);
-    return await this.request<Root>(`/events/?${params}`, {method: 'GET'})
+class EventsApi extends CrudApi<
+  AppEvent,
+  EventRoot,
+  EventFilters,
+  EventCreateData,
+  EventUpdateData
+> {
+  constructor(baseUrl: string) {
+    super(baseUrl, '/events')
   }
 
-  async getEventItem(id: string | number): Promise<AppEvent> {
-    return await this.request<AppEvent>(`/events/${id}`, {method: 'GET'})
-  }
-
-  async createEvent(item: EventCreateData): Promise<AppEvent> {
-    return await this.request<AppEvent>(`/events`, {
-      method: 'POST',
-      body: JSON.stringify(item),
-    })
-  }
-
-  async updateEvent(id: string | number, data: Partial<EventUpdateData>): Promise<AppEvent> {
-    return await this.request<AppEvent>(`/events/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    })
-  }
-
-  async deleteEvent(id: string | number): Promise<void> {
-    return await this.request<void>(`/events/${id}`, {method: 'DELETE'})
-  }
-
+  // Solo métodos específicos de eventos
   async getStatistics(): Promise<RootStatistics> {
-    return await this.request<RootStatistics>(`/events/statistics`, {method: 'GET'})
+    return await this.request<RootStatistics>('/events/statistics', {
+      method: 'GET',
+    })
   }
 }
 
-export const eventsApi = new Events('/api')
+export const eventsApi = new EventsApi('/api')

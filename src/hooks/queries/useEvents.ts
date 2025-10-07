@@ -11,7 +11,7 @@ export const useEvents = (
 ) => {
   return useQuery({
     queryKey: eventKeys.list(filters),
-    queryFn: () => eventsApi.getEvents(filters),
+    queryFn: () => eventsApi.index(filters),
     meta: {
       tags: ['events', 'list'],
       errorMessage: 'Error al cargar los eventos',

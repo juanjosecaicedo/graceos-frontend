@@ -17,6 +17,5 @@ export const eventKeys = {
 
   details: () => [eventKeys.all, 'detail'] as const,
   detail: (id: string | number) => [...eventKeys.details(), id] as const,
-
   statistics: () => [eventKeys.all, 'statistics'] as const,
 }

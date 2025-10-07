@@ -1,31 +1,14 @@
-import {BaseApi} from "@/lib/api/baseApi";
-import {Filters, Root, Daum, CreateData, UpdateData} from "@/types/users";
+import type { Filters, Root, User, CreateData, UpdateData } from '@/types/users'
+import {CrudApi} from "@/lib/api/CrudApi";
 
-class Users extends BaseApi {
-  async all(filters: Filters) {
-    const params = this.createQueryStringFromFilters(filters);
-    return await this.request<Root>(`/users/?${params}`, {method: 'GET'})
+class Users extends CrudApi<User, Root, Filters, CreateData, UpdateData> {
+  constructor(baseUrl: string) {
+    super(baseUrl, '/users')
   }
 
-  async get(id: number | string) {
-    return await this.request<Daum>(`/users/${id}`, {method: 'GET'})
-  }
-
-  async create(data: CreateData) {
-    return await this.request<Daum>('/users', {
-      method: 'POST',
-      body: JSON.stringify(data)
-    })
-  }
-
-  async update(data: UpdateData) {
-    return await this.request<Daum>('/users', {
-      method: 'PUT',
-      body: JSON.stringify(data)
-    })
-  }
-
+  // Solo métodos específicos de usuarios
   async statistics() {
+    return await this.request('/users/statistics', { method: 'GET' })
   }
 }
 

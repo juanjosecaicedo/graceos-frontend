@@ -21,7 +21,6 @@ export default function DataTableColumnVisibility<TData extends RowData>(
     isAllColumnsVisible: boolean;
     toggleAllColumnsVisibilityHandler: (event: unknown) => void
   }) {
-  console.log(columns)
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

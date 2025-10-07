@@ -59,34 +59,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     const updater = await UserService.auth(request);
     if (!updater) return NextResponse.json({ error: "Unauthorized" }, { status: HTTP_STATUS.UNAUTHORIZED });
 
-    if (!updater.isGlobal) {
-      const allowed = Array.isArray(updater.churchIds) && updater.churchIds.length > 0
-        ? updater.churchIds
-        : (updater.churchId ? [updater.churchId] : []);
 
-      const allAllowed = targetIds.every((id) => allowed.includes(id));
-      if (!allAllowed) {
-        return NextResponse.json({ error: "No tiene permisos para asignar algunas de las iglesias seleccionadas" }, { status: HTTP_STATUS.FORBIDDEN });
-      }
-    }
-
-    // Optional: verify all churchIds exist
-    if (targetIds.length > 0) {
-      const existing = await db.select({ id: churches.id }).from(churches).where(inArray(churches.id, targetIds));
-      const existingIds = new Set(existing.map((r) => r.id));
-      const invalid = targetIds.filter((id) => !existingIds.has(id));
-      if (invalid.length > 0) {
-        return NextResponse.json({ error: "Algunas iglesias no existen", invalid }, { status: HTTP_STATUS.BAD_REQUEST });
-      }
-    }
-
-    // Replace assignments transactionally
-    await db.transaction(async (tx) => {
-      await tx.delete(userChurches).where(eq(userChurches.userId, userId));
-      if (targetIds.length > 0) {
-        await tx.insert(userChurches).values(targetIds.map((cid) => ({ userId, churchId: cid })) as any);
-      }
-    });
 
     return NextResponse.json({ message: "Iglesias asignadas actualizadas" }, { status: HTTP_STATUS.OK });
   } catch (e) {

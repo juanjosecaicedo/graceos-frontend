@@ -18,7 +18,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import {Textarea} from "@/components/ui/textarea"
-import {Plus, Mail, Phone, MapPin, User, Crown, Settings, EyeOffIcon, EyeIcon} from "lucide-react"
+import {Plus, Mail, Phone, UserIcon, Crown, Settings, EyeOffIcon, EyeIcon} from "lucide-react"
 import {useToast} from "@/hooks/use-toast"
 import {ProtectedRoute} from "@/components/auth/protected-route"
 import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard"
@@ -31,17 +31,17 @@ import {zodResolver} from "@hookform/resolvers/zod"
 import {userPasswordSchema, userSchema} from "@/lib/validations"
 import {handleGenericFilterChange, STATUS} from "@/lib/utils";
 import PasswordField from "@/components/forms/PasswordField";
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
+import {Form} from "@/components/ui/form";
 import {z} from "zod";
 import {ColorSelectField} from "@/components/forms/ColorSelectField";
 import {Checkbox} from "@/components/ui/checkbox";
-import ChurchField from "@/components/forms/ChurchField";
-import ChurchMultiSelect from "@/components/forms/ChurchMultiSelect";
 import {useBreadcrumbs} from "@/context/BreadcrumbContext";
 import {useAuth} from "@/context/auth-context";
 import {useUsers} from "@/hooks/queries/useUsers";
-import {Filters, Daum} from "@/types/users";
-
+import {Filters, User} from "@/types/users";
+import {useUsersMutations} from "@/hooks/mutations/useUsersMutations";
+import {Tooltip, TooltipContent, TooltipTrigger} from "@/components/ui/tooltip";
+import AssignChurches from "@/app/(dashboard)/users/components/assign-churches";
 
 interface Role {
   id: number
@@ -60,7 +60,7 @@ interface PaginatedResponse<T> {
 function UsersPageContent() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [isDialogPasswordOpen, setIsDialogPasswordOpen] = useState(false)
-  const [selectedUser, setSelectedUser] = useState<Daum | null>(null)
+  const [selectedUser, setSelectedUser] = useState<User | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [filterRole, setFilterRole] = useState("all")
   const [filterStatus, setFilterStatus] = useState("all")
@@ -74,9 +74,14 @@ function UsersPageContent() {
 
   const canEdit = permissions.hasPermission("edit_users")
   const canDelete = permissions.hasPermission("delete_users")
+  const [userToAssignChurch, setUserToAssignChurch] = useState<{
+    user: User,
+    showDialog: boolean,
+    churchIds: number[]
+  } | null>(null)
 
   // Column definitions for the DataTable
-  const columns: ColumnDef<Daum>[] = [
+  const columns: ColumnDef<User>[] = [
     {
       accessorKey: "firstName",
       header: "Usuario",
@@ -146,20 +151,35 @@ function UsersPageContent() {
     },
     {
       accessorKey: "church",
-      header: "Iglesia",
+      header: "Iglesias asignadas",
       cell: ({row}) => {
-        const {church} = row.original
+        const {assignedChurches} = row.original
         return (
-          <Badge
-            variant={
-              church
-                ? "default"
-                : "secondary"
-            }
-            className="text-nowrap"
-          >
-            {church ? church.name : 'No tiene asignada'}
-          </Badge>
+          <div className="flex flex-wrap gap-2">
+            {assignedChurches?.map((church, key) => (
+              <Badge
+                key={key}
+                variant="secondary"
+                className="text-nowrap"
+              >
+                {church.name}
+              </Badge>
+            ))}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="link" size="sm" onClick={() => {
+                  setUserToAssignChurch({
+                    user: row.original,
+                    showDialog: true,
+                    churchIds: assignedChurches?.map((church) => church.id) || []
+                  })
+                }}><Plus/></Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Asignar iglesias</p>
+              </TooltipContent>
+            </Tooltip>
+          </div>
         )
       }
     },
@@ -238,6 +258,8 @@ function UsersPageContent() {
     perPage: 10,
   })
   const {data: usersData, isLoading: loadingUsers} = useUsers(filtersData)
+  const {create, update, destroy, isLoading: mutationLoading} = useUsersMutations()
+
   const users = useMemo(() => usersData?.data || [], [usersData])
   const pagination = useMemo(() => ({
     page: usersData?.page || 1,
@@ -280,7 +302,6 @@ function UsersPageContent() {
       notes: "",
       password: selectedUser ? undefined : "",
       requestNewPassword: selectedUser ? undefined : false,
-      churchIds: [],
     }
   })
 
@@ -291,56 +312,25 @@ function UsersPageContent() {
 
       if (selectedUser) {
         // Update existing user
-        const response = await fetch(`/api/users/${selectedUser.id}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(data),
-        })
-
-        if (!response.ok) throw new Error('Failed to update user')
-
-        toast({
-          title: "Usuario actualizado",
-          description: "Los datos del usuario han sido actualizados exitosamente.",
+        await update.mutateAsync({
+          id: selectedUser.id,
+          ...data
         })
       } else {
         // Create new user
-        const response = await fetch('/api/users', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(data),
-        })
-
-        if (!response.ok) throw new Error('Failed to create user')
-
-        toast({
-          title: "Usuario creado",
-          description: "El nuevo usuario ha sido creado exitosamente.",
-        })
+        await create.mutateAsync(data)
       }
 
       // Refresh users list
+      form.reset()
       setIsDialogOpen(false)
       setSelectedUser(null)
-      form.reset()
     } catch (error) {
-      toast({
-        title: "Error",
-        description: selectedUser
-          ? "No se pudo actualizar el usuario"
-          : "No se pudo crear el usuario",
-        variant: "destructive",
-      })
-    } finally {
-      setSubmitting(false)
+      console.error("Error submitting form:", error)
     }
   }
 
-  const handleEdit = (user: Daum) => {
+  const handleEdit = (user: User) => {
 
     setSelectedUser(user)
     form.reset({
@@ -353,7 +343,6 @@ function UsersPageContent() {
       color: user.color,
       notes: user.notes || "",
       isGlobal: user.isGlobal || false,
-      churchId: user.churchId || undefined,
     })
     setIsDialogOpen(true)
   }
@@ -363,27 +352,11 @@ function UsersPageContent() {
   }, [form.formState.errors]);
 
 
-  const handleDelete = async (userId: number | string) => {
+  const handleDelete = async (id: number | string) => {
     try {
-      const response = await fetch(`/api/users/${userId}`, {
-        method: 'DELETE',
-      })
-
-      if (!response.ok) throw new Error('Failed to delete user')
-
-      toast({
-        title: "Usuario eliminado",
-        description: "El usuario ha sido eliminado del sistema.",
-        variant: "destructive",
-      })
-
-      // Refresh users list
+      await destroy.mutateAsync(id as string)
     } catch (error) {
-      toast({
-        title: "Error",
-        description: "No se pudo eliminar el usuario",
-        variant: "destructive",
-      })
+      console.error("Error deleting user:", error)
     }
   }
 
@@ -458,7 +431,6 @@ function UsersPageContent() {
       status: "activo" as const,
       notes: "",
       isGlobal: false,
-      churchId: undefined,
     })
   }
 
@@ -470,7 +442,7 @@ function UsersPageContent() {
   }, []);
 
   const {user} = useAuth()
-  const loading = loadingUsers
+  const loading = loadingUsers || mutationLoading
 
   return (
     <div className="space-y-6">
@@ -486,7 +458,7 @@ function UsersPageContent() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Usuarios</CardTitle>
-            <User className="h-4 w-4 text-muted-foreground"/>
+            <UserIcon className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalUsers}</div>
@@ -736,10 +708,7 @@ function UsersPageContent() {
                         </div>
                       )}
                       <div>
-                        <ChurchField form={form} name="churchId" label="Iglesia"/>
-                      </div>
-                      <div>
-                        <ChurchMultiSelect form={form} name="churchIds" label="Iglesias"/>
+
                       </div>
                     </div>
                     <DialogFooter>
@@ -787,12 +756,15 @@ function UsersPageContent() {
                       </Button>
                     </DialogFooter>
                   </form>
-
                 </Form>
               </DialogContent>
             </Dialog>
+
+            <AssignChurches userToAssignChurch={userToAssignChurch} setUserToAssignChurch={setUserToAssignChurch}/>
           </PermissionGuard>
         }
+
+        enableColumnVisibility={true}
         enableSelection={false}
         enableSorting={true}
         showConfirmOnDelete={true}

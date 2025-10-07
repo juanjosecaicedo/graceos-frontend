@@ -4,8 +4,7 @@ import {ApiError} from "@/types/Api";
 import {eventsApi} from "@/lib/api/Events";
 import {eventKeys} from "@/lib/cache/event-keys";
 import {parseISO} from "date-fns";
-import {toast} from "@/hooks/use-toast";
-import {toast as toast2} from "sonner"
+import {toast} from "sonner"
 
 type CreateEventContext = {
   previousEvents: unknown
@@ -24,7 +23,7 @@ export const useEventsMutations = () => {
   const queryClient = useQueryClient();
 
   const createEvent = useMutation<AppEvent, ApiError, EventCreateData, CreateEventContext>({
-    mutationFn: (data: EventCreateData) => eventsApi.createEvent(data),
+    mutationFn: (data: EventCreateData) => eventsApi.create(data),
     onMutate: async (newItem): Promise<CreateEventContext> => {
       await queryClient.cancelQueries({queryKey: eventKeys.lists()})
 
@@ -55,7 +54,7 @@ export const useEventsMutations = () => {
   })
 
   const updateEvent = useMutation<AppEvent, ApiError, EventUpdateData, UpdateEventContext>({
-    mutationFn: ({id, ...data}: EventUpdateData) => eventsApi.updateEvent(id, data),
+    mutationFn: ({id, ...data}: EventUpdateData) => eventsApi.update(id, data),
     onMutate: async ({id, ...updateData}): Promise<UpdateEventContext> => {
       await queryClient.cancelQueries({queryKey: eventKeys.detail(id)})
       await queryClient.cancelQueries({queryKey: eventKeys.lists()})
@@ -105,27 +104,24 @@ export const useEventsMutations = () => {
       if (context?.previousItem) {
         queryClient.setQueryData(eventKeys.detail(context.id), context.previousItem)
       }
-
-      toast({
-        title: 'Error al actualizar el evento',
+      
+      toast.error('Error al actualizar el evento', {
+        position: 'top-right',
         description: error.message,
-        variant: 'destructive'
-
       })
     },
     onSuccess: async (data, {id}) => {
       queryClient.invalidateQueries({queryKey: eventKeys.lists()})
       queryClient.invalidateQueries({queryKey: eventKeys.statistics()})
 
-
-      toast2.success('Evento actualizado', {
+      toast.success('Evento actualizado', {
         position: 'top-right',
       })
     }
   })
 
   const deleteEvent = useMutation<void, ApiError, string, DeleteEventContext>({
-    mutationFn: (id: number | string) => eventsApi.deleteEvent(id),
+    mutationFn: (id: number | string) => eventsApi.delete(id),
     onMutate: async (id): Promise<DeleteEventContext> => {
       await queryClient.cancelQueries({queryKey: eventKeys.lists()})
 
@@ -151,10 +147,9 @@ export const useEventsMutations = () => {
         queryClient.setQueryData(eventKeys.lists(), context.previousItem)
       }
 
-      toast({
-        title: 'Error al eliminar evento',
+      toast.error('Error al eliminar evento', {
+        position: 'top-right',
         description: error.message,
-        variant: 'destructive'
       })
     },
 
@@ -162,13 +157,11 @@ export const useEventsMutations = () => {
       queryClient.removeQueries({queryKey: eventKeys.detail(id)})
       await queryClient.invalidateQueries({queryKey: eventKeys.statistics()})
 
-      toast({
-        title: 'Eliminar evento',
+      toast.success('Eliminar evento', {
+        position: 'top-right',
         description: 'El evento ha sido eliminado.',
-        variant: 'default'
       })
     }
-
   })
 
   return {

@@ -23,6 +23,7 @@ interface FieldProps<T extends FieldValues> {
   label: string;
   placeholder?: string;
   emptyMessage?: string;
+  defaultValue?: number[]
   maxShownItems?: number
   onSelect?: (value: number[]) => void;
 }
@@ -41,6 +42,7 @@ export default function ChurchMultiSelect<T extends FieldValues>(
     label,
     placeholder = "Seleccione iglesias",
     emptyMessage = "No hay iglesias",
+    defaultValue = [],
     maxShownItems = 3,
     onSelect = () => {}
   }: FieldProps<T>) {
@@ -49,7 +51,7 @@ export default function ChurchMultiSelect<T extends FieldValues>(
   const id = useId()
   const [expanded, setExpanded] = useState(false)
 
-  const [selectedValues, setSelectedValues] = useState<number[]>([])
+  const [selectedValues, setSelectedValues] = useState<number[]>(defaultValue)
   const toggleSelection = (value: number) => {
     setSelectedValues(prev => (prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value]))
   }
@@ -89,6 +91,9 @@ export default function ChurchMultiSelect<T extends FieldValues>(
 
   useEffect(() => {
     if (onSelect) onSelect(selectedValues)
+    // @ts-ignore
+    form.setValue(name, selectedValues)
+
   }, [selectedValues]);
 
   return (
@@ -160,14 +165,14 @@ export default function ChurchMultiSelect<T extends FieldValues>(
                 <CommandList>
                   <CommandEmpty>{emptyMessage}</CommandEmpty>
                   <CommandGroup>
-                    {churches.map(framework => (
+                    {churches.map(item => (
                       <CommandItem
-                        key={framework.id}
-                        value={framework.id as any}
-                        onSelect={() => toggleSelection(framework.id)}
+                        key={item.id}
+                        value={item.id as any}
+                        onSelect={() => toggleSelection(item.id)}
                       >
-                        <span className='truncate'>{framework.name}</span>
-                        {selectedValues.includes(framework.id) && <CheckIcon size={16} className='ml-auto'/>}
+                        <span className='truncate'>{item.name}</span>
+                        {selectedValues.includes(item.id) && <CheckIcon size={16} className='ml-auto'/>}
                       </CommandItem>
                     ))}
                   </CommandGroup>

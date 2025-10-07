@@ -1,5 +1,5 @@
-import {BaseRepository} from '../repositories/baseRepository';
-import {PaginatedResponse, SortOptions} from '../lib/searchCriteriaBuilder';
+import {BaseRepository} from '@/repositories/baseRepository';
+import {PaginatedResponse, SortOptions} from '@/lib/searchCriteriaBuilder';
 import {NextRequest} from "next/server";
 import {AuthService, AuthUser} from "@/services/authService";
 
