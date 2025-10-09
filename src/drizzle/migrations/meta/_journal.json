@@ -8,6 +8,20 @@
       "when": 1759428334425,
       "tag": "0000_lyrical_silverclaw",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1760040170832,
+      "tag": "0001_steady_sentinel",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1760053855555,
+      "tag": "0002_sweet_fantastic_four",
+      "breakpoints": true
     }
   ]
 }

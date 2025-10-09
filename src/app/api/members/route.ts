@@ -22,6 +22,7 @@ export async function GET(request: NextRequest) {
 
     const {filters: scopedFilters} = await MemberService.withChurchScope(request, filters)
     const result = await MemberService.index(page, perPage, scopedFilters)
+    console.log(scopedFilters)
 
     return NextResponse.json(result, {
       status: HTTP_STATUS.OK,

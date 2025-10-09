@@ -10,6 +10,8 @@ import {Button} from "@/components/ui/button"
 import {Badge} from "@/components/ui/badge"
 import {Shield, ArrowLeft, Home, AlertTriangle} from "lucide-react"
 import Link from "next/link"
+import Unauthorized from "next/dist/client/components/unauthorized-error";
+import UnauthorizedAlert from "@/components/unauthorized-alert";
 
 interface ProtectedRouteProps {
   children: React.ReactNode
@@ -91,45 +93,22 @@ export function ProtectedRoute(
     if (!hasAccess) {
       return (
         <div className="flex items-center justify-center min-h-screen p-4" suppressHydrationWarning>
-          <Card className="w-full max-w-md">
-            <CardHeader className="text-center">
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
-                <Shield className="h-6 w-6 text-red-600"/>
-              </div>
-              <CardTitle>Acceso Denegado</CardTitle>
-              <CardDescription>No tienes permisos para acceder a esta página</CardDescription>
-            </CardHeader>
-            <CardContent className="text-center space-y-4">
-              <div className="space-y-2">
-                {/* CAMBIO: Se eliminó la línea que mostraba el nombre del rol, ya que no tenemos esa información aquí. */}
-                <p className="text-sm text-muted-foreground">Permisos requeridos:</p>
-                <div className="flex flex-wrap gap-1 justify-center">
-                  {requiredPermissions.map((permission) => (
-                    <Badge key={permission} variant="outline" className="text-xs">
-                      {permission}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Contacta al administrador si necesitas acceso a esta funcionalidad.
-              </p>
-              <div className="flex justify-center space-x-2">
-                <Button asChild variant="outline">
-                  <Link href="/dashboard">
-                    <Home className="mr-2 h-4 w-4"/>
-                    Ir al Dashboard
-                  </Link>
-                </Button>
-                <Button asChild>
-                  <Link href="javascript:history.back()">
-                    <ArrowLeft className="mr-2 h-4 w-4"/>
-                    Volver
-                  </Link>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+          <UnauthorizedAlert>
+            <div className="flex justify-center space-x-2">
+              <Button asChild variant="outline">
+                <Link href="/dashboard">
+                  <Home className="mr-2 h-4 w-4"/>
+                  Ir al Dashboard
+                </Link>
+              </Button>
+              <Button asChild>
+                <Link href="javascript:history.back()">
+                  <ArrowLeft className="mr-2 h-4 w-4"/>
+                  Volver
+                </Link>
+              </Button>
+            </div>
+          </UnauthorizedAlert>
         </div>
       )
     }

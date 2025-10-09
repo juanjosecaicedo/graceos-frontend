@@ -1,4 +1,4 @@
-import { NewExpense, expenses } from "@/drizzle/schema";
+import {NewExpense, expenses} from "@/drizzle/schema";
 import { ExpenseRepository } from "@/repositories/expenseRepository";
 import { BaseService } from "@/services/baseService";
 import {endOfMonth, startOfMonth, startOfWeek, startOfYear, subMonths} from "date-fns";
@@ -21,7 +21,9 @@ class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpen
   protected getFilterConfig() {
     return {
       search: { field: expenses.name, type: 'search' as const },
-      type: { field: expenses.name, type: 'exact' as const }
+      type: { field: expenses.name, type: 'exact' as const },
+      churchId: {field: expenses.churchId, type: 'exact' as const},
+      churchIds: {field: expenses.churchId, type: 'in' as const},
     };
   }
 
@@ -59,7 +61,7 @@ class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpen
     return data;
   }
 
-  async getStatistics(churchId: number | null = null) {
+  async getStatistics(churchId: number | null = null, churchIds: number[] | undefined) {
     const now = new Date();
 
     const weekStart = startOfWeek(now, {weekStartsOn: 1}); // lunes

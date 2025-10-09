@@ -81,6 +81,7 @@ function UsersPageContent() {
   } | null>(null)
 
   // Column definitions for the DataTable
+  const {user} = useAuth()
   const columns: ColumnDef<User>[] = [
     {
       accessorKey: "firstName",
@@ -176,6 +177,7 @@ function UsersPageContent() {
                 {church.name}
               </Badge>
             ))}
+
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="link" size="sm" onClick={() => {
@@ -452,7 +454,7 @@ function UsersPageContent() {
     }])
   }, []);
 
-  const {user} = useAuth()
+
   const loading = loadingUsers || mutationLoading
 
   return (

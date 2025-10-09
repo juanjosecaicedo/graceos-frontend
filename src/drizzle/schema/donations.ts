@@ -21,6 +21,10 @@ export const donationCampaignCategories = mysqlTable("donation_campaign_categori
 export const donationCampaigns = mysqlTable("donation_campaigns", {
   id,
   categoryId: int("category_id").notNull(),
+  churchId: int("church_id").references(() => churches.id, {
+    onUpdate: "cascade",
+    onDelete: "set null"
+  }),
   name: varchar("name", {length: 150}).notNull(),
   description: text("description"),
   goal: decimal("goal", {

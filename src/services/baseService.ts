@@ -95,7 +95,7 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
   }
 
   // Abstract methods that child classes must implement
-  protected abstract getFilterConfig(): Record<string, { field: any; type: 'search' | 'exact' }>;
+  protected abstract getFilterConfig(): Record<string, { field: any; type: 'search' | 'exact'| 'in' }>;
 
   protected abstract getSortConfig(): Record<string, any>;
 
@@ -174,15 +174,15 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
         ? user.churchIds
         : (user.churchId ? [user.churchId] : [])
 
-      const requested = scoped.churchId
+      const requested = scoped.churchIds
       if (requested !== undefined && requested !== null && requested !== '') {
         const requestedIds: number[] = Array.isArray(requested)
           ? requested.map((v: any) => Number(v)).filter((v: any) => !Number.isNaN(v))
           : [Number(requested)].filter((v) => !Number.isNaN(v))
 
-        scoped.churchId = requestedIds.filter((id) => allowed.includes(id))
+        scoped.churchIds = requestedIds.filter((id) => allowed.includes(id))
       } else {
-        scoped.churchId = allowed
+        scoped.churchIds = allowed
       }
     }
 

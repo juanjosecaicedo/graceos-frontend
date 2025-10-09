@@ -1,3 +1,5 @@
+"use client";
+
 import type {FieldValues, Path, UseFormReturn} from "react-hook-form";
 import {useEffect, useId, useRef, useState} from "react";
 import {FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
@@ -14,8 +16,10 @@ import {
 } from '@/components/ui/command'
 import {toast} from "@/hooks/use-toast";
 import {apiClient} from "@/lib/api-client";
-import {useAuth} from "@/context/auth-context";
 import {Badge} from "@/components/ui/badge";
+import {usePermissions} from "@/components/auth/permission-guard";
+import {PERMISSIONS} from "@/lib/permissions"
+import UnauthorizedAlert from "@/components/unauthorized-alert";
 
 interface FieldProps<T extends FieldValues> {
   form: UseFormReturn<T>;
@@ -46,6 +50,17 @@ export default function ChurchMultiSelect<T extends FieldValues>(
     maxShownItems = 3,
     onSelect = () => {}
   }: FieldProps<T>) {
+
+  const {hasPermission} = usePermissions()
+  const cantAssignChurches = hasPermission(PERMISSIONS.USERS.ASSIGN_CHURCHES)
+  if (!cantAssignChurches) {
+    return (
+      <UnauthorizedAlert
+        requiredPermissions={[PERMISSIONS.USERS.ASSIGN_CHURCHES]}
+        description="No tienes permisos para asignar iglesias"/>
+    )
+  }
+
   const [churches, setChurches] = useState<Church[]>([]);
   const [open, setOpen] = useState(false);
   const id = useId()
@@ -80,11 +95,6 @@ export default function ChurchMultiSelect<T extends FieldValues>(
       firstFetch.current = false;
     }
   }, []);
-
-  const auth = useAuth();
-  if (!auth.user?.isGlobal) {
-    return null;
-  }
 
   const visibleItems = expanded ? selectedValues : selectedValues.slice(0, maxShownItems)
   const hiddenCount = selectedValues.length - visibleItems.length

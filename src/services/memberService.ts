@@ -27,6 +27,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
       search: {field: members.firstName, type: 'search' as const},
       status: {field: members.status, type: 'exact' as const},
       churchId: {field: members.churchId, type: 'exact' as const},
+      churchIds: {field: members.churchId, type: 'in' as const},
     };
   }
 

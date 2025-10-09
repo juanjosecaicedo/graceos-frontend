@@ -63,15 +63,21 @@ export class SearchCriteriaBuilder {
    */
   addExactFilter(field: MySqlColumn | PgColumn, value: any): this {
     if (value !== undefined && value !== null && value !== '') {
-      if (Array.isArray(value)) {
-        if (value.length > 0) {
-          this.whereConditions.push(inArray(field as any, value));
-        } else {
-          // Empty array should yield no results
-          this.whereConditions.push(sql`1=0`);
-        }
+      this.whereConditions.push(eq(field, value));
+    }
+    return this;
+  }
+
+  /**
+   * Add an IN filter (for arrays)
+   */
+  addInFilter(field: MySqlColumn | PgColumn, values: any[]): this {
+    if (Array.isArray(values)) {
+      if (values.length > 0) {
+        this.whereConditions.push(inArray(field as any, values));
       } else {
-        this.whereConditions.push(eq(field, value));
+        // Empty array should yield no results
+        this.whereConditions.push(sql`1=0`);
       }
     }
     return this;
@@ -124,7 +130,7 @@ export class SearchCriteriaBuilder {
   static create(
     pagination: PaginationConfig,
     filters: Record<string, any>,
-    filterConfig: Record<string, { field: MySqlColumn | PgColumn; type: 'search' | 'exact' }>,
+    filterConfig: Record<string, { field: MySqlColumn | PgColumn; type: 'search' | 'exact' | 'in' }>,
     sortOptions?: SortOptions,
     sortConfig?: Record<string, MySqlColumn | PgColumn>,
     defaultSort?: { field: MySqlColumn | PgColumn; direction: 'asc' | 'desc' }
@@ -139,6 +145,8 @@ export class SearchCriteriaBuilder {
           builder.addSearchFilter(config.field, value);
         } else if (config.type === 'exact') {
           builder.addExactFilter(config.field, value);
+        } else if (config.type === 'in') {
+          builder.addInFilter(config.field, value);
         }
       }
     });

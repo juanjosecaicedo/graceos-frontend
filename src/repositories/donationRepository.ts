@@ -9,7 +9,7 @@ import {
 import {BaseRepository} from "@/repositories/baseRepository";
 import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
 import {db} from "@/drizzle/db";
-import {and, between, eq, sql} from "drizzle-orm";
+import {and, between, eq, sql, inArray} from "drizzle-orm";
 
 class DonationRepositoryClass extends BaseRepository<typeof donations, NewDonation, any> {
   constructor() {
@@ -130,13 +130,18 @@ class DonationRepositoryClass extends BaseRepository<typeof donations, NewDonati
   /**
    * Get income statistics for the current month
    */
-  async sumAmountBetween(start: Date, end: Date, churchId: number|null = null) {
+  async sumAmountBetween(start: Date, end: Date, churchId: number|null = null, churchIds: number[] | undefined = []) {
     const conditions = [
       between(this.table.date, start, end)
     ]
     if (churchId) {
       conditions.push(eq(donationCampaignCategories.churchId, churchId))
     }
+
+    if (churchIds) {
+      conditions.push(inArray(donationCampaignCategories.churchId, churchIds))
+    }
+
     const result = await db.select({
       totalAmount: sql<number>`SUM(
         ${this.table.amount}

@@ -1,19 +1,14 @@
-import {NewMember, members, roles, memberTeams, teams} from "@/drizzle/schema";
+import {NewMember, members, memberTeams, teams, churches} from "@/drizzle/schema";
 import {BaseRepository} from "@/repositories/baseRepository";
 import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
 import {db} from "@/drizzle/db";
 import {eq, inArray, sql} from "drizzle-orm";
+import {MySqlColumn} from "drizzle-orm/mysql-core";
+import {PgColumn} from "drizzle-orm/pg-core";
 
 class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, any> {
   constructor() {
     super(members, members.id);
-  }
-
-  /**
-   * Find member by name
-   */
-  async findByName(name: string) {
-    return super.findBy(members.firstName, name, 1);
   }
 
   /**
@@ -23,22 +18,12 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
   async getAll(
     page = 1,
     perPage = 10,
-    filters: { search?: string, type?: string } = {},
-    sortOptions?: SortOptions
+    filters: { search?: string, type?: string, churchIds?: number[] } = {},
+    filterConfig: Record<string, { field: MySqlColumn | PgColumn; type: 'search' | 'exact' | 'in' }>,
+    sortOptions?: SortOptions,
+    sortConfig?: Record<string, any>,
+    defaultSort?: { field: any; direction: 'asc' | 'desc' }
   ) {
-    const filterConfig = {
-      search: {field: members.firstName, type: 'search' as const},
-      status: {field: members.status, type: 'exact' as const},
-      churchId: {field: members.churchId, type: 'exact' as const},
-    };
-
-    const sortConfig = {
-      name: members.firstName,
-      createdAt: members.createdAt,
-      updatedAt: members.updatedAt
-    };
-
-    const defaultSort = {field: members.createdAt, direction: 'desc' as const};
 
     const criteria = SearchCriteriaBuilder.create(
       {page, perPage},
@@ -85,6 +70,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
       updatedAt: sql`DATE_FORMAT(${members.updatedAt}, '%d/%m/%Y %H:%I:%S %p')`.as("updatedAt"),
     })
       .from(this.table)
+      .leftJoin(churches, eq(members.churchId, churches.id))
 
     if (criteria.where) {
       memberQuery = memberQuery.where(criteria.where) as any;
@@ -338,7 +324,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
     page = 1,
     perPage = 10,
     filters: { search?: string, type?: string } = {},
-    filterConfig: Record<string, { field: any; type: 'search' | 'exact' }> = {},
+    filterConfig: Record<string, { field: any; type: 'search' | 'exact' |'in' }> = {},
     sortOptions?: SortOptions,
     sortConfig?: Record<string, any>,
     defaultSort?: { field: any; direction: 'asc' | 'desc' }

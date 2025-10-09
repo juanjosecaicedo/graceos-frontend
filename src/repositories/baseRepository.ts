@@ -1,4 +1,4 @@
-import {eq, desc, DrizzleError} from 'drizzle-orm';
+import {eq, DrizzleError} from 'drizzle-orm';
 import {MySqlTable} from 'drizzle-orm/mysql-core';
 import {db} from '@/drizzle/db';
 import {SearchCriteriaBuilder, getTotalCount, PaginatedResponse, SortOptions} from '@/lib/searchCriteriaBuilder';
@@ -25,7 +25,7 @@ export abstract class BaseRepository<TTable extends MySqlTable, TInsert, TSelect
     page = 1,
     perPage = 10,
     filters: Record<string, any> = {},
-    filterConfig: Record<string, { field: any; type: 'search' | 'exact' }> = {},
+    filterConfig: Record<string, { field: any; type: 'search' | 'exact'| 'in' }> = {},
     sortOptions?: SortOptions,
     sortConfig?: Record<string, any>,
     defaultSort?: { field: any; direction: 'asc' | 'desc' }

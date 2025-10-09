@@ -3,17 +3,12 @@ import {BaseRepository} from "@/repositories/baseRepository";
 import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
 import {and, avg, count, eq, gte, lt, lte, sql} from "drizzle-orm";
 import {db} from "@/drizzle/db";
+import {MySqlColumn} from "drizzle-orm/mysql-core";
+import {PgColumn} from "drizzle-orm/pg-core";
 
 class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> {
   constructor() {
     super(events, events.id);
-  }
-
-  /**
-   * Find event by name
-   */
-  async findByTitle(title: string) {
-    return super.findBy(events.title, title, 1);
   }
 
   /**
@@ -23,13 +18,9 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
     page = 1,
     perPage = 10,
     filters: { search?: string, type?: string } = {},
+    filterConfig: Record<string, { field: MySqlColumn | PgColumn; type: 'search' | 'exact' | 'in' }>,
     sortOptions?: SortOptions
   ) {
-    const filterConfig = {
-      search: {field: events.title, type: 'search' as const},
-      //date: {field: sql`DATE(${events.start})`, type: 'exact' as const},
-      churchId: {field: events.churchId, type: 'exact' as const},
-    };
 
     const sortConfig = {
       title: events.title,
@@ -38,6 +29,18 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
     };
 
     const defaultSort = {field: events.createdAt, direction: 'desc' as const};
+
+    const criteria = SearchCriteriaBuilder.create(
+      {page, perPage},
+      filters,
+      filterConfig,
+      sortOptions,
+      sortConfig,
+      defaultSort
+    );
+
+    // Build the query
+    let query = db.select({}).from(this.table);
 
     return super.getAll(page, perPage, filters, filterConfig, sortOptions, sortConfig, defaultSort);
   }

@@ -18,6 +18,10 @@ export const expenseCategories = mysqlTable("expense_categories", {
 
 export const expenses = mysqlTable("expenses", {
   id,
+  churchId: int("church_id").references(() => churches.id, {
+    onUpdate: "cascade",
+    onDelete: "set null"
+  }),
   name: varchar("name", {length: 150}).notNull(),
   amount: decimal("amount", {
     precision: 10,

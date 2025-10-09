@@ -1,7 +1,8 @@
 "use client"
 
 import {
-  Dialog, DialogClose,
+  Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription, DialogFooter,
   DialogHeader,
@@ -55,7 +56,6 @@ export default function AssignChurches(
       churchIds: []
     }
   })
-
 
   const onSubmit = async (data: z.infer<typeof FormSchema>) => {
     try {

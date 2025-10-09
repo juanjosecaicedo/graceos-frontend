@@ -22,6 +22,7 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
     return {
       search: {field: incomes.name, type: 'search' as const},
       churchId: {field: incomeCategories.churchId, type: 'exact' as const},
+      churchIds: {field: incomeCategories.churchId, type: 'in' as const},
     };
   }
 
@@ -59,7 +60,7 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
     return data;
   }
 
-  public async getStatistics(churchId: number | null = null) {
+  public async getStatistics(churchId: number | null = null, churchIds: number[] | undefined) {
     const now = new Date();
 
     const weekStart = startOfWeek(now, {weekStartsOn: 1}); // lunes
@@ -69,7 +70,6 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
     const lastMonthStart = startOfMonth(subMonths(now, 1));
     const lastMonthEnd = endOfMonth(subMonths(now, 1));
 
-
     const [
       totalWeek,
       totalMonth,
@@ -78,12 +78,12 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
       totalIncomesCurrentMonth,
       totalIncomesPreviousMonth
     ] = await Promise.all([
-      this.repository.sumAmountBetween(weekStart, now, churchId),
-      this.repository.sumAmountBetween(monthStart, now, churchId),
-      this.repository.sumAmountBetween(yearStart, now, churchId),
-      this.repository.sumAmountBetween(lastMonthStart, lastMonthEnd),
-      this.repository.getTotalIncomesCurrentMonth(churchId),
-      this.repository.getTotalIncomesPreviousMonth(churchId),
+      this.repository.sumAmountBetween(weekStart, now, churchId, churchIds),
+      this.repository.sumAmountBetween(monthStart, now, churchId, churchIds),
+      this.repository.sumAmountBetween(yearStart, now, churchId, churchIds),
+      this.repository.sumAmountBetween(lastMonthStart, lastMonthEnd, churchId, churchIds),
+      this.repository.getTotalIncomesCurrentMonth(churchId, churchIds),
+      this.repository.getTotalIncomesPreviousMonth(churchId, churchIds),
     ]);
 
     let growthPercentage = 0;

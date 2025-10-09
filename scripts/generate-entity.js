@@ -83,21 +83,11 @@ class ${toPascalCase(entitySingular)}RepositoryClass extends BaseRepository<type
     page = 1, 
     perPage = 10, 
     filters: { search?: string, type?: string } = {},
-    sortOptions?: SortOptions
+    filterConfig: Record<string, { field: any; type: 'search' | 'exact'| 'in' }> = {},
+    sortOptions?: SortOptions,
+    sortConfig?: Record<string, any>,
+    defaultSort?: { field: any; direction: 'asc' | 'desc' }
   ) {
-    const filterConfig = {
-      search: { field: ${entityPlural}.name, type: 'search' as const },
-      type: { field: ${entityPlural}.name, type: 'exact' as const }
-    };
-
-    const sortConfig = {
-      name: ${entityPlural}.name,
-      createdAt: ${entityPlural}.createdAt,
-      updatedAt: ${entityPlural}.updatedAt
-    };
-
-    const defaultSort = { field: ${entityPlural}.createdAt, direction: 'desc' as const };
-
     return super.getAll(page, perPage, filters, filterConfig, sortOptions, sortConfig, defaultSort);
   }
 }

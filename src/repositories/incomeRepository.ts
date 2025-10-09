@@ -1,8 +1,10 @@
-import {NewIncome, incomes, incomeCategories, members} from "@/drizzle/schema";
+import {NewIncome, incomes, incomeCategories, members, churches} from "@/drizzle/schema";
 import {BaseRepository} from "@/repositories/baseRepository";
 import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
 import {db} from "@/drizzle/db";
-import {and, between, eq, sql} from "drizzle-orm";
+import {and, between, eq, inArray, sql} from "drizzle-orm";
+import {MySqlColumn} from "drizzle-orm/mysql-core";
+import {PgColumn} from "drizzle-orm/pg-core";
 
 class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, any> {
   constructor() {
@@ -22,13 +24,10 @@ class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, an
   async getAll(
     page = 1,
     perPage = 10,
-    filters:Record<string, any> = {},
-    filterConfig: Record<string, { field: any; type: 'search' | 'exact' }> = {},
+    filters: Record<string, any> = {},
+    filterConfig: Record<string, { field: MySqlColumn | PgColumn; type: 'search' | 'exact' | 'in' }>,
     sortOptions?: SortOptions
   ) {
-
-    const hasChurchIdFilter = filters.churchId !== undefined && filters.churchId !== null && filters.churchId !== '';
-    delete filterConfig.churchId
 
     const sortConfig = {
       name: incomes.donor,
@@ -68,19 +67,26 @@ class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, an
         color: members.color,
         email: members.email,
       },
+      churchId: this.table.churchId,
+      church: {
+        id: churches.id,
+        name: churches.name,
+        color: churches.color,
+      },
       createdAt: this.table.createdAt,
       updatedAt: this.table.updatedAt
     })
       .from(this.table)
       .leftJoin(incomeCategories, eq(this.table.categoryId, incomeCategories.id))
-      .leftJoin(members, eq(this.table.memberId, members.id));
-
-    const whereConditions = [];
+      .leftJoin(members, eq(this.table.memberId, members.id))
+      .leftJoin(churches, eq(this.table.churchId, churches.id));
 
     if (criteria.where) {
       query = query.where(criteria.where) as any;
     }
 
+    /*
+    const whereConditions = [];
     if (criteria.where) {
       whereConditions.push(criteria.where);
     }
@@ -91,7 +97,7 @@ class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, an
 
     if (whereConditions.length > 0) {
       query = query.where(and(...whereConditions)) as any;
-    }
+    }*/
 
     // Add ordering from criteria
     if (criteria.orderBy && criteria.orderBy.length > 0) {
@@ -103,12 +109,12 @@ class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, an
     const data = await finalQuery;
 
     // Get total count
-    let totalQuery = this.db.select({ count: sql<number>`count(*)` })
+    let totalQuery = this.db.select({count: sql<number>`count(*)`})
       .from(incomes)
-      .innerJoin(incomeCategories, eq(incomes.categoryId, incomeCategories.id));
+/*      .innerJoin(incomeCategories, eq(incomes.categoryId, incomeCategories.id));
     if (whereConditions.length > 0) {
       totalQuery = totalQuery.where(and(...whereConditions)) as any;
-    }
+    }*/
 
     const totalResult = await totalQuery;
     const total = totalResult[0].count;
@@ -124,12 +130,15 @@ class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, an
   /**
    * Get income statistics for the current month
    */
-  async sumAmountBetween(start: Date, end: Date, churchId: number | null = null) {
+  async sumAmountBetween(start: Date, end: Date, churchId: number | null = null, churchIds: number[] | undefined = []) {
     const conditions = [
       between(this.table.date, start, end)
     ]
     if (churchId) {
-      conditions.push(eq(incomeCategories.churchId, churchId))
+      conditions.push(eq(incomes.churchId, churchId))
+    }
+    if (churchIds) {
+      conditions.push(inArray(incomes.churchId, churchIds))
     }
 
     const result = await db.select({
@@ -141,7 +150,6 @@ class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, an
       )`
     })
       .from(this.table)
-      .innerJoin(incomeCategories, eq(this.table.categoryId, incomeCategories.id))
       .where(and(...conditions));
 
     return result[0] as {
@@ -150,7 +158,7 @@ class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, an
     };
   }
 
-  async getTotalIncomesCurrentMonth(churchId: number | null = null) {
+  async getTotalIncomesCurrentMonth(churchId: number | null = null, churchIds: number[] | undefined = []) {
 
     const conditions = [
       sql`MONTH(${incomes.createdAt}) = MONTH(CURDATE()) AND YEAR(${incomes.createdAt}) = YEAR(CURDATE())`
@@ -158,6 +166,10 @@ class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, an
 
     if (churchId) {
       conditions.push(eq(incomeCategories.churchId, churchId))
+    }
+
+    if (churchIds) {
+      conditions.push(inArray(incomes.churchId, churchIds))
     }
 
     const result = await db.select({
@@ -172,13 +184,17 @@ class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, an
     return Number(result[0].sum);
   }
 
-  async getTotalIncomesPreviousMonth(churchId: number | null = null) {
+  async getTotalIncomesPreviousMonth(churchId: number | null = null, churchIds: number[] | undefined = []) {
     const conditions = [
       sql`MONTH(${incomes.createdAt}) = MONTH(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)) AND YEAR(${incomes.createdAt}) = YEAR(DATE_SUB(CURDATE(), INTERVAL 1 MONTH))`
     ]
 
     if (churchId) {
       conditions.push(eq(incomeCategories.churchId, churchId))
+    }
+
+    if (churchIds) {
+      conditions.push(inArray(incomes.churchId, churchIds))
     }
 
     const result = await db.select({

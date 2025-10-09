@@ -16,15 +16,16 @@ export async function GET(request: NextRequest) {
       null;
 
     const authUser = await UserService.auth(request)
-    if (!authUser.isGlobal && !churchId) {
-      churchId = authUser.churchId
+    let churchIds: number[] | undefined = []
+    if (!authUser.isGlobal) {
+      churchIds = authUser.churchIds
     }
 
     return NextResponse.json({
       data: {
-        incomes: await IncomeService.getStatistics(churchId),
-        expenses: await ExpenseService.getStatistics(churchId),
-        donations: await DonationService.getStatistics(churchId),
+        incomes: await IncomeService.getStatistics(churchId, churchIds),
+        expenses: await ExpenseService.getStatistics(churchId, churchIds),
+        donations: await DonationService.getStatistics(churchId, churchIds),
       },
     }, {
       status: HTTP_STATUS.OK,
