@@ -5,36 +5,6 @@ import { rolesPermissions } from "@/drizzle/schema"
 import { and, eq } from "drizzle-orm"
 import {requireApiAccess} from "@/lib/permissionManager";
 
-/**
- * @swagger
- * /api/role-permissions/toggle:
- *   post:
- *     summary: Toggle a role permission (allowed/disallowed)
- *     tags: [Role Permissions]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - roleId
- *               - permission
- *             properties:
- *               roleId:
- *                 type: integer
- *               permission:
- *                 type: string
- *     responses:
- *       200:
- *         description: Permission toggled successfully
- *       400:
- *         description: Invalid request data
- *       404:
- *         description: Role permission not found
- *       500:
- *         description: Internal server error
- */
 export async function POST(request: NextRequest) {
   const auth = await requireApiAccess(request, "ROLE_PERMISSIONS");
   if (!auth.ok) return auth.response;

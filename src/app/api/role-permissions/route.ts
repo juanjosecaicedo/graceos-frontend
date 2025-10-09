@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { RolePermissionService } from "@/services/rolePermissionService"
-import {PERMISSIONS, getAllPermissions, requireApiAccess} from "@/lib/permissionManager"
+import {getAllPermissions, requireApiAccess} from "@/lib/permissionManager"
+import {PERMISSIONS} from "@/lib/permissions"
 
 export async function GET(request: NextRequest) {
   const auth = await requireApiAccess(request, "ROLE_PERMISSIONS");
