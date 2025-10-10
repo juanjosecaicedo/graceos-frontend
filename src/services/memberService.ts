@@ -50,15 +50,15 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
     filters?: Record<string, any>,
     sortOptions?: SortOptions | undefined): Promise<PaginatedResponse<any>> {
 
-     return  this.repository.field(
-        page,
-        perPage,
-        filters,
-        this.getFilterConfig(),
-        sortOptions,
-        this.getSortConfig(),
-        this.getDefaultSort()
-      );
+    return this.repository.field(
+      page,
+      perPage,
+      filters,
+      this.getFilterConfig(),
+      sortOptions,
+      this.getSortConfig(),
+      this.getDefaultSort()
+    );
   }
 
 
@@ -85,11 +85,11 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
     return data;
   }
 
-  public async getStatistics(number: number | null = null) {
+  public async getStatistics(churchId: number | null = null, churchIds: number[] = []) {
     const totalMembers = await this.repository.count();
-    const totalMembersCurrentMonth = await this.repository.getTotalMembersCurrentMonth();
-    const totalMembersPreviousMonth = await this.repository.getTotalMembersPreviousMonth();
-    const memberGrowthChartData = await this.repository.getMemberGrowthChartData();
+    const totalMembersCurrentMonth = await this.repository.getTotalMembersCurrentMonth(churchId, churchIds);
+    const totalMembersPreviousMonth = await this.repository.getTotalMembersPreviousMonth(churchId, churchIds);
+    const memberGrowthChartData = await this.repository.getMemberGrowthChartData(new Date().getFullYear(), 6, churchId, churchIds);
 
     let growthPercentage = 0;
 

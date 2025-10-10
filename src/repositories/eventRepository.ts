@@ -1,7 +1,7 @@
 import {NewEvent, events, members, attendance} from "@/drizzle/schema";
 import {BaseRepository} from "@/repositories/baseRepository";
 import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
-import {and, avg, count, eq, gte, lt, lte, sql} from "drizzle-orm";
+import {and, avg, count, eq, gte, inArray, lt, lte, sql} from "drizzle-orm";
 import {db} from "@/drizzle/db";
 import {MySqlColumn} from "drizzle-orm/mysql-core";
 import {PgColumn} from "drizzle-orm/pg-core";
@@ -45,13 +45,17 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
     return super.getAll(page, perPage, filters, filterConfig, sortOptions, sortConfig, defaultSort);
   }
 
-  async getCompletedEvents(now: Date, churchId: number|null) {
+  async getCompletedEvents(now: Date, churchId: number|null, churchIds: number[] = []) {
     const conditions = [
       lt(sql`DATE(${events.start})`, now)
     ];
 
     if (churchId) {
       conditions.push(eq(events.churchId, churchId))
+    }
+
+    if (churchIds) {
+      conditions.push(inArray(events.churchId, churchIds))
     }
 
     const [completedEvents] = await this.db.select({
@@ -62,7 +66,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
     return completedEvents;
   }
 
-  async getUpcomingEventsThisWeek(weekStart: Date, weekEnd: Date, churchId: number|null) {
+  async getUpcomingEventsThisWeek(weekStart: Date, weekEnd: Date, churchId: number|null, churchIds: number[] = []) {
     const conditions = [
       gte(sql`DATE(${events.start})`, weekStart),
       lte(sql`DATE(${events.start})`, weekEnd)
@@ -70,6 +74,10 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
 
     if (churchId) {
       conditions.push(eq(events.churchId, churchId))
+    }
+
+    if (churchIds) {
+      conditions.push(inArray(events.churchId, churchIds))
     }
 
     const [upcomingEventsThisWeek] = await this.db
@@ -82,13 +90,16 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
     return upcomingEventsThisWeek;
   }
 
-  async getTotalAttendance(now: Date, churchId: number|null) {
+  async getTotalAttendance(now: Date, churchId: number|null, churchIds: number[] = []) {
     const conditions = [
       lt(sql`DATE(${events.start})`, now)
     ];
 
     if (churchId) {
       conditions.push(eq(events.churchId, churchId))
+    }
+    if (churchIds) {
+      conditions.push(inArray(events.churchId, churchIds))
     }
 
     const [totalAttendance] = await this.db
@@ -100,12 +111,16 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
     return totalAttendance;
   }
 
-  async getTotalCapacity(now: Date, churchId: number|null) {
+  async getTotalCapacity(now: Date, churchId: number|null, churchIds: number[] = []) {
     const conditions = [
       lt(sql`DATE(${events.start})`, now)
     ];
     if (churchId) {
       conditions.push(eq(events.churchId, churchId))
+    }
+
+    if (churchIds) {
+      conditions.push(inArray(events.churchId, churchIds))
     }
 
     const [totalCapacity] = await this.db
@@ -119,7 +134,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
     return totalCapacity;
   }
 
-  async getEventsOfMonth(monthStart: Date, monthEnd: Date, churchId: number|null) {
+  async getEventsOfMonth(monthStart: Date, monthEnd: Date, churchId: number|null, churchIds: number[] = []) {
     const conditions = [
       gte(sql`DATE(${events.start})`, monthStart),
       lte(sql`DATE(${events.start})`, monthEnd)
@@ -127,6 +142,10 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
 
     if (churchId) {
       conditions.push(eq(events.churchId, churchId));
+    }
+
+    if (churchIds) {
+      conditions.push(inArray(events.churchId, churchIds))
     }
 
     const [eventsOfMonth] = await this.db
@@ -304,12 +323,16 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
     return Number(result[0].count);
   }
 
-  async getTotalEventsPreviousMonth(churchId: null| number){
+  async getTotalEventsPreviousMonth(churchId: null| number, churchIds: number[] = []) {
     const conditions = [
       sql`MONTH(${events.createdAt}) = MONTH(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)) AND YEAR(${events.createdAt}) = YEAR(DATE_SUB(CURDATE(), INTERVAL 1 MONTH))`
     ]
     if (churchId) {
       conditions.push(eq(events.churchId, churchId))
+    }
+
+    if (churchIds) {
+      conditions.push(inArray(events.churchId, churchIds))
     }
 
     const result = await db.select({
@@ -324,9 +347,10 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
   /**
    * Obtiene eventos por mes en un año específico
    * @param churchId
+   * @param churchIds number[]
    * @param year - Año a consultar (default: año actual)
    */
-  async getEventsByMonthChart(churchId: number | null, year?: number): Promise<Array<{
+  async getEventsByMonthChart(churchId: number | null, churchIds: number[],  year?: number ): Promise<Array<{
     month: number;
     monthName: string;
     monthShort: string;
@@ -338,6 +362,10 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
     ];
     if (churchId) {
       conditions.push(eq(events.churchId, churchId));
+    }
+
+    if (churchIds) {
+      conditions.push(inArray(events.churchId, churchIds))
     }
 
     const result = await db.select({
@@ -378,9 +406,10 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
   /**
    * Obtiene datos específicos para gráfico de barras de eventos por mes
    * @param churchId
+   * @param churchIds
    * @param year - Año a consultar (default: año actual)
    */
-  async getEventsChartData(churchId: number | null, year?: number): Promise<{
+  async getEventsChartData(churchId: number | null, churchIds: number[], year?: number): Promise<{
     labels: string[];
     datasets: Array<{
       label: string;
@@ -401,7 +430,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
       year: number;
     };
   }> {
-    const monthlyData = await this.getEventsByMonthChart(churchId)
+    const monthlyData = await this.getEventsByMonthChart(churchId, churchIds)
 
     // Filtrar solo meses con datos para el resumen
     const monthsWithData = monthlyData.filter(item => item.events > 0);

@@ -69,7 +69,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
     return data;
   }
 
-  public async getStatistics(churchId: number | null) {
+  public async getStatistics(churchId: number | null, churchIds: number[] = []) {
     const now = new Date();
     const weekStart = startOfWeek(now, {weekStartsOn: 1});
     const weekEnd = endOfWeek(now, {weekStartsOn: 1});
@@ -77,15 +77,15 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
     const monthStart = startOfMonth(now);
     const monthEnd = endOfMonth(now);
 
-    const completedEvents = await this.repository.getCompletedEvents(now, churchId);
-    const upcomingEventsThisWeek = await this.repository.getUpcomingEventsThisWeek(weekStart, weekEnd, churchId);
-    const totalAttendance = await this.repository.getTotalAttendance(now, churchId);
-    const totalCapacity = await this.repository.getTotalCapacity(now, churchId);
-    const eventsOfMonth = await this.repository.getEventsOfMonth(monthStart, monthEnd, churchId);
+    const completedEvents = await this.repository.getCompletedEvents(now, churchId, churchIds);
+    const upcomingEventsThisWeek = await this.repository.getUpcomingEventsThisWeek(weekStart, weekEnd, churchId, churchIds);
+    const totalAttendance = await this.repository.getTotalAttendance(now, churchId, churchIds);
+    const totalCapacity = await this.repository.getTotalCapacity(now, churchId, churchIds);
+    const eventsOfMonth = await this.repository.getEventsOfMonth(monthStart, monthEnd, churchId, churchIds);
 
     const totalEventsCurrentMonth = await this.repository.getTotalEventsCurrentMonth(churchId);
-    const totalEventsPreviousMonth = await this.repository.getTotalEventsPreviousMonth(churchId);
-    const eventsByMonthChart = await this.repository.getEventsByMonthChart(churchId);
+    const totalEventsPreviousMonth = await this.repository.getTotalEventsPreviousMonth(churchId, churchIds);
+    const eventsByMonthChart = await this.repository.getEventsByMonthChart(churchId, churchIds);
 
 
     const averageAttendancePerEvent = completedEvents.total > 0

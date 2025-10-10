@@ -26,18 +26,19 @@ export async function GET(request: NextRequest) {
       null;
 
     const authUser = await UserService.auth(request)
-    if (!authUser.isGlobal && !churchId) {
-      churchId = authUser.churchId
+    let churchIds: number[] | undefined = []
+    if (!authUser.isGlobal && !authUser.churchIds) {
+      churchIds = authUser.churchIds
     }
 
     return NextResponse.json({
       data: {
-        events: await EventService.getStatistics(churchId),
-        donations: await DonationService.getStatistics(churchId),
-        incomes: await IncomeService.getStatistics(churchId),
-        members: await MemberService.getStatistics(churchId),
-        eventAttendance: await AttendanceService.getStatistics(churchId),
-        financial: await FinancialService.getStatistics(churchId),
+        events: await EventService.getStatistics(churchId, churchIds),
+        donations: await DonationService.getStatistics(churchId, churchIds),
+        incomes: await IncomeService.getStatistics(churchId, churchIds),
+        members: await MemberService.getStatistics(churchId, churchIds),
+        eventAttendance: await AttendanceService.getStatistics(churchId, churchIds),
+        financial: await FinancialService.getStatistics(churchId, churchIds),
       }
     }, {
       status: HTTP_STATUS.OK,

@@ -2,7 +2,7 @@ import {FinancialRepository} from "@/repositories/FinancialRepositoryClass";
 
 class FinancialServiceClass {
 
-  public async getStatistics(churchId: number | null = null, year?: number) {
+  public async getStatistics(churchId: number | null = null, churchIds: number[] = [], year?: number) {
     const [
       incomeVsExpenses,
       donationTypes,

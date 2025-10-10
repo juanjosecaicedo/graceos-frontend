@@ -51,7 +51,7 @@ class AttendanceServiceClass extends BaseService<typeof AttendanceRepository, Ne
     return data;
   }
 
-  public async getStatistics(churchId: number | null = null) {
+  public async getStatistics(churchId: number | null = null, churchIds: number[] = []) {
     // Helper to build church filter condition for attendance rows
     const churchCondition = churchId === null
       ? sql`1=1`

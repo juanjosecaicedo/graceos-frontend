@@ -51,7 +51,7 @@ class DonationServiceClass extends BaseService<typeof DonationRepository, NewDon
     return data;
   }
 
-  async getStatistics(churchId: number | null, churchIds: number[] | undefined) {
+  async getStatistics(churchId: number | null, churchIds: number[] = []) {
     const now = new Date();
 
     const weekStart = startOfWeek(now, {weekStartsOn: 1}); // lunes

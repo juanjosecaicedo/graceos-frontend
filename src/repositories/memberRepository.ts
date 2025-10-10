@@ -2,7 +2,7 @@ import {NewMember, members, memberTeams, teams, churches} from "@/drizzle/schema
 import {BaseRepository} from "@/repositories/baseRepository";
 import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
 import {db} from "@/drizzle/db";
-import {eq, inArray, sql} from "drizzle-orm";
+import {and, eq, inArray, sql} from "drizzle-orm";
 import {MySqlColumn} from "drizzle-orm/mysql-core";
 import {PgColumn} from "drizzle-orm/pg-core";
 
@@ -165,25 +165,49 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
     return Number(result[0].count);
   }
 
-  async getTotalMembersCurrentMonth(): Promise<number> {
+  async getTotalMembersCurrentMonth(churchId: number| null, churchIds: number[] = []): Promise<number> {
+    const conditions = [
+      sql`${members.status} = 'activo' AND MONTH(${members.createdAt}) = MONTH(CURDATE()) AND YEAR(${members.createdAt}) = YEAR(CURDATE())`
+    ]
+
+    if (churchId) {
+      conditions.push(eq(members.churchId, churchId))
+    }
+
+    if (churchIds){
+      conditions.push(inArray(members.churchId, churchIds))
+    }
+
     const result = await db.select({
       count: sql`COUNT(*)`.as('count')
     })
       .from(this.table)
       .where(
-        sql`${members.status} = 'activo' AND MONTH(${members.createdAt}) = MONTH(CURDATE()) AND YEAR(${members.createdAt}) = YEAR(CURDATE())`
+        and(...conditions)
       );
 
     return Number(result[0].count);
   }
 
-  async getTotalMembersPreviousMonth(): Promise<number> {
+  async getTotalMembersPreviousMonth(churchId: number| null, churchIds: number[] = []): Promise<number> {
+    const conditions = [
+      sql`${members.status} = 'activo' AND MONTH(${members.createdAt}) = MONTH(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)) AND YEAR(${members.createdAt}) = YEAR(DATE_SUB(CURDATE(), INTERVAL 1 MONTH))`
+    ]
+
+    if (churchId) {
+      conditions.push(eq(members.churchId, churchId))
+    }
+
+    if (churchIds){
+      conditions.push(inArray(members.churchId, churchIds))
+    }
+
     const result = await db.select({
       count: sql`COUNT(*)`.as('count')
     })
       .from(this.table)
       .where(
-        sql`${members.status} = 'activo' AND MONTH(${members.createdAt}) = MONTH(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)) AND YEAR(${members.createdAt}) = YEAR(DATE_SUB(CURDATE(), INTERVAL 1 MONTH))`
+        and(...conditions)
       );
 
     return Number(result[0].count);
@@ -194,7 +218,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
    * @param year - Año a consultar (default: año actual)
    * @param months - Número de meses hacia atrás a mostrar (default: 6)
    */
-  async getMemberGrowthChartData(year?: number, months: number = 6): Promise<{
+  async getMemberGrowthChartData(year?: number, months: number = 6, churchId: number | null = null, churchIds: number[] = []): Promise<{
     labels: string[];
     datasets: Array<{
       label: string;
@@ -218,7 +242,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
       period: string;
     };
   }> {
-    const growthData = await this.getMemberGrowthByMonth(year, months);
+    const growthData = await this.getMemberGrowthByMonth(year, months, churchId, churchIds);
 
     // Calcular estadísticas de resumen
     const currentTotal = growthData[growthData.length - 1]?.members || 0;
@@ -264,7 +288,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
    * @param year - Año a consultar (default: año actual)
    * @param months - Número de meses hacia atrás a mostrar (default: 6)
    */
-  async getMemberGrowthByMonth(year?: number, months: number = 6): Promise<Array<{
+  async getMemberGrowthByMonth(year?: number, months: number = 6, churchId: number | null = null, churchIds: number[] = []): Promise<Array<{
     month: string;
     members: number;
     newMembers: number;
@@ -292,22 +316,44 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
       const endOfMonth = new Date(year, month, 0);
       const endOfMonthStr = endOfMonth.toISOString().split('T')[0];
 
+      const conditions = [
+        sql`${members.status} = 'activo' AND DATE(${members.membershipDate}) <= ${endOfMonthStr}`
+      ]
+
+      const firstDayOfMonth = new Date(year, month - 1, 1).toISOString().split('T')[0];
+      const conditions2 = [
+        sql`${members.status} = 'activo' AND DATE(${members.membershipDate}) BETWEEN ${firstDayOfMonth} AND ${endOfMonthStr}`
+      ]
+
+      if (churchId) {
+        conditions.push(eq(members.churchId, churchId))
+        conditions2.push(eq(members.churchId, churchId))
+      }
+
+      if (churchIds){
+        conditions.push(inArray(members.churchId, churchIds))
+        conditions2.push(inArray(members.churchId, churchIds))
+      }
+
       // Total acumulativo de miembros hasta el final de este mes
       const totalMembersResult = await db.select({
         count: sql`COUNT(*)`.as('count')
       })
         .from(this.table)
-        .where(sql`${members.status} = 'activo' AND DATE(${members.membershipDate}) <= ${endOfMonthStr}`);
+        .where(
+          and(...conditions)
+        );
 
       // Nuevos miembros en este mes específico
-      const firstDayOfMonth = new Date(year, month - 1, 1).toISOString().split('T')[0];
-      const lastDayOfMonth = endOfMonthStr;
+
 
       const newMembersResult = await db.select({
         count: sql`COUNT(*)`.as('count')
       })
         .from(this.table)
-        .where(sql`${members.status} = 'activo' AND DATE(${members.membershipDate}) BETWEEN ${firstDayOfMonth} AND ${lastDayOfMonth}`);
+        .where(
+          and(...conditions2)
+        );
 
       result.push({
         month: monthNames[month - 1],
