@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
     let eventsQuery = db.select({
       id: events.id,
       title: events.title,
-      date: events.date,
+      date: sql<Date>`DATE(${events.start})`,
       expectedAttendees: sql<number>`IFNULL(${events.expectedAttendees}, 0)`.as('expectedAttendees'),
       category: sql<string>`'Evento'`.as('category'),
       attendeesCount: sql<number>`COUNT(${attendance.id})`.as('attendeesCount'),
@@ -39,12 +39,12 @@ export async function GET(request: NextRequest) {
       .groupBy(
         events.id,
         events.title,
-        events.date,
+        events.start,
         events.expectedAttendees
       ) as any;
 
     if (date) {
-      eventsQuery = (eventsQuery as any).where(eq(events.date, date as any));
+      eventsQuery = (eventsQuery as any).where(eq(sql<Date>`DATE(${events.start})`, date as any));
     }
 
     const eventsData = await eventsQuery;
