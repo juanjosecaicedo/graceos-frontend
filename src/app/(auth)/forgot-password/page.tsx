@@ -7,6 +7,7 @@ import {zodResolver} from '@hookform/resolvers/zod'
 import {useForm} from 'react-hook-form'
 import {toast} from 'sonner'
 import {z} from 'zod'
+import {useState} from 'react'
 
 import {Alert, AlertTitle} from '@/components/ui/alert'
 import {Button} from '@/components/ui/button'
@@ -26,20 +27,46 @@ const FormSchema = z.object({
   email: z.string().min(1, 'El correo es requerido').email({message: 'Por favor ingrese un correo válido'})
 })
 export default function ForgotPasswordPage() {
+  const [isLoading, setIsLoading] = useState(false);
+
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {email: ''}
   })
 
-  const onSubmit = () => {
-    toast.custom(() => (
-      <div className="p-1">
-        <Alert className='border-green-600 text-green-600 dark:border-green-400 dark:text-green-400'>
-          <CheckCheckIcon/>
-          <AlertTitle>Reset password link sent to your email</AlertTitle>
-        </Alert>
-      </div>
-    ))
+  const onSubmit = async (data: z.infer<typeof FormSchema>) => {
+    setIsLoading(true);
+    
+    try {
+      const response = await fetch('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        toast.custom(() => (
+          <div className="p-1">
+            <Alert className='border-green-600 text-green-600 dark:border-green-400 dark:text-green-400'>
+              <CheckCheckIcon/>
+              <AlertTitle>{result.message}</AlertTitle>
+            </Alert>
+          </div>
+        ));
+        form.reset();
+      } else {
+        toast.error(result.error || 'Error al enviar el enlace de restablecimiento');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      toast.error('Error de conexión. Por favor, intenta nuevamente.');
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -64,8 +91,8 @@ export default function ForgotPasswordPage() {
               </FormItem>
             )}
           />
-          <Button className="w-full" type='submit'>
-            <span>Enviar enlace</span>
+          <Button className="w-full" type='submit' disabled={isLoading}>
+            <span>{isLoading ? 'Enviando...' : 'Enviar enlace'}</span>
             <SendIcon className='ml-1 h-4 w-4'/>
           </Button>
         </form>

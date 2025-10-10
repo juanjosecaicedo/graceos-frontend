@@ -10,9 +10,8 @@ import {zodResolver} from "@hookform/resolvers/zod";
 import {loginSchema} from "@/lib/validations";
 import {z} from "zod";
 import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import Image from "next/image";
-import {useSettings} from "@/context/settings-context";
 import AuthLayout from "@/components/auth/layout";
+import Link from "next/link";
 
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false)
@@ -92,6 +91,11 @@ export default function LoginPage() {
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
+          <div className="flex justify-end">
+            <Link href="/forgot-password" className="text-sm text-muted-foreground hover:text-primary">
+              ¿Olvidaste tu contraseña?
+            </Link>
+          </div>
 
           <Button type="submit" className="w-full mt-4" disabled={isLoading}>
             {isLoading ? (
