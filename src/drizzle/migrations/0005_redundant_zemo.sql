@@ -39,16 +39,16 @@ CREATE TABLE `responsibilities` (
 	CONSTRAINT `responsibilities_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
-CREATE TABLE `users_responsibilities` (
+CREATE TABLE `commercial_users_responsibilities` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`commercial_user_id` int NOT NULL,
 	`responsibility_id` int NOT NULL,
 	`created_at` timestamp NOT NULL DEFAULT (now()),
 	`updated_at` timestamp NOT NULL DEFAULT (now()),
-	CONSTRAINT `users_responsibilities_id` PRIMARY KEY(`id`)
+	CONSTRAINT `commercial_users_responsibilities_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
 ALTER TABLE `notification_reads` MODIFY COLUMN `read_at` datetime NOT NULL DEFAULT '2025-10-11 06:00:11.627';--> statement-breakpoint
 ALTER TABLE `commercial_users_contact_information` ADD CONSTRAINT `cu_contact_cu_id_fk` FOREIGN KEY (`commercial_user_id`) REFERENCES `commercial_users`(`id`) ON DELETE cascade ON UPDATE cascade;--> statement-breakpoint
-ALTER TABLE `users_responsibilities` ADD CONSTRAINT `users_responsibilities_commercial_user_id_commercial_users_id_fk` FOREIGN KEY (`commercial_user_id`) REFERENCES `commercial_users`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE `users_responsibilities` ADD CONSTRAINT `users_responsibilities_responsibility_id_responsibilities_id_fk` FOREIGN KEY (`responsibility_id`) REFERENCES `responsibilities`(`id`) ON DELETE no action ON UPDATE no action;
+ALTER TABLE `commercial_users_responsibilities` ADD CONSTRAINT `users_responsibilities_commercial_user_id_commercial_users_id_fk` FOREIGN KEY (`commercial_user_id`) REFERENCES `commercial_users`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `commercial_users_responsibilities` ADD CONSTRAINT `users_responsibilities_responsibility_id_responsibilities_id_fk` FOREIGN KEY (`responsibility_id`) REFERENCES `responsibilities`(`id`) ON DELETE no action ON UPDATE no action;

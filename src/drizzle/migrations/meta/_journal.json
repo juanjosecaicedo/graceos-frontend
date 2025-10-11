@@ -43,13 +43,6 @@
       "when": 1760162411752,
       "tag": "0005_redundant_zemo",
       "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "5",
-      "when": 1760162598733,
-      "tag": "0006_awesome_northstar",
-      "breakpoints": true
     }
   ]
 }
