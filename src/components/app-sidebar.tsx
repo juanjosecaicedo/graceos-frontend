@@ -22,7 +22,7 @@ import {
   Building,
   UserCog,
   QrCode,
-  CalendarCog, Notebook, LogsIcon,
+  CalendarCog, Notebook, LogsIcon, Building2,
 } from "lucide-react"
 
 import {
@@ -88,8 +88,8 @@ const navigationItems = [
   {
     title: 'Finanzas',
     items: [
-      {title: "Cuentas", url: "/accounts", icon: CreditCard, permissions: ["view_finances"]},
-      {title: "Usuario Comercial", url: "/commercial-user", icon: UserCog, permissions: ["view_finances"]},
+      {title: "Responsabilidades", url: "/finances/responsibilities", icon: UserCog, permissions: ["view_finances"]},
+      {title: "Usuario Comercial", url: "/finances/commercial-users", icon: Building2, permissions: ["view_finances"]},
       {title: 'Ingresos', url: '/finances?tab=incomes', icon: CreditCard, permissions: ['view_finances']},
       {title: 'Gastos', url: '/finances?tab=expenses', icon: CreditCard, permissions: ['view_finances']},
     ],

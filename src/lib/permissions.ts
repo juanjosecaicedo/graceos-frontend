@@ -233,6 +233,13 @@ export const PERMISSIONS = {
     DELETE: 'delete_audit_logs',
   },
 
+  RESPONSIBILITIES: {
+    CREATE: 'create_responsibilities',
+    VIEW: 'view_responsibilities',
+    EDIT: 'edit_responsibilities',
+    DELETE: 'delete_responsibilities',
+  },
+
   AUDITS: {
     CREATE: 'create_audits',
     VIEW: 'view_audits',

@@ -584,7 +584,7 @@ function EventsContent() {
 
 export default function EventsPage() {
   return (
-    <PermissionGuard permissions={['view_events']}>
+      <PermissionGuard permissions={['view_events']}>
       <EventsContent/>
     </PermissionGuard>
   )

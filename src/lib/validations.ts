@@ -750,3 +750,10 @@ export const lessonProgressSchema = z.object({
   completed: z.boolean(),
 })
 export type LessonProgressFormData = z.infer<typeof lessonProgressSchema>
+
+
+export const responsibilitiesSchema = z.object({
+  name: z.string().min(2, "El nombre es requerido"),
+})
+
+export type ResponsibilitiesFormData = z.infer<typeof responsibilitiesSchema>

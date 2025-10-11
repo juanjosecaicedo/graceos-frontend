@@ -12,6 +12,7 @@ import {z} from "zod";
 import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
 import AuthLayout from "@/components/auth/layout";
 import Link from "next/link";
+import PasswordField from "@/components/forms/PasswordField";
 
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false)
@@ -71,19 +72,7 @@ export default function LoginPage() {
           </div>
 
           <div className="space-y-2">
-            <FormField
-              control={form.control}
-              name="password"
-              render={({field}) => (
-                <FormItem>
-                  <FormLabel>Contraseña</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Contraseña" type="password" autoComplete="current-password" {...field} />
-                  </FormControl>
-                  <FormMessage/>
-                </FormItem>
-              )}
-            />
+            <PasswordField control={form.control} name="password" label="Contraseña" placeholder="Contraseña" />
           </div>
 
           {error && (
