@@ -165,14 +165,10 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
     return Number(result[0].count);
   }
 
-  async getTotalMembersCurrentMonth(churchId: number| null, churchIds: number[] = []): Promise<number> {
+  async getTotalMembersCurrentMonth(churchIds: number[] = []): Promise<number> {
     const conditions = [
       sql`${members.status} = 'activo' AND MONTH(${members.createdAt}) = MONTH(CURDATE()) AND YEAR(${members.createdAt}) = YEAR(CURDATE())`
     ]
-
-    if (churchId) {
-      conditions.push(eq(members.churchId, churchId))
-    }
 
     if (churchIds){
       conditions.push(inArray(members.churchId, churchIds))
@@ -189,14 +185,10 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
     return Number(result[0].count);
   }
 
-  async getTotalMembersPreviousMonth(churchId: number| null, churchIds: number[] = []): Promise<number> {
+  async getTotalMembersPreviousMonth(churchIds: number[] = []): Promise<number> {
     const conditions = [
       sql`${members.status} = 'activo' AND MONTH(${members.createdAt}) = MONTH(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)) AND YEAR(${members.createdAt}) = YEAR(DATE_SUB(CURDATE(), INTERVAL 1 MONTH))`
     ]
-
-    if (churchId) {
-      conditions.push(eq(members.churchId, churchId))
-    }
 
     if (churchIds){
       conditions.push(inArray(members.churchId, churchIds))
@@ -218,7 +210,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
    * @param year - Año a consultar (default: año actual)
    * @param months - Número de meses hacia atrás a mostrar (default: 6)
    */
-  async getMemberGrowthChartData(year?: number, months: number = 6, churchId: number | null = null, churchIds: number[] = []): Promise<{
+  async getMemberGrowthChartData(year?: number, months: number = 6, churchIds: number[] = []): Promise<{
     labels: string[];
     datasets: Array<{
       label: string;
@@ -242,7 +234,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
       period: string;
     };
   }> {
-    const growthData = await this.getMemberGrowthByMonth(year, months, churchId, churchIds);
+    const growthData = await this.getMemberGrowthByMonth(year, months, churchIds);
 
     // Calcular estadísticas de resumen
     const currentTotal = growthData[growthData.length - 1]?.members || 0;
@@ -288,7 +280,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
    * @param year - Año a consultar (default: año actual)
    * @param months - Número de meses hacia atrás a mostrar (default: 6)
    */
-  async getMemberGrowthByMonth(year?: number, months: number = 6, churchId: number | null = null, churchIds: number[] = []): Promise<Array<{
+  async getMemberGrowthByMonth(year?: number, months: number = 6, churchIds: number[] = []): Promise<Array<{
     month: string;
     members: number;
     newMembers: number;
@@ -324,11 +316,6 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
       const conditions2 = [
         sql`${members.status} = 'activo' AND DATE(${members.membershipDate}) BETWEEN ${firstDayOfMonth} AND ${endOfMonthStr}`
       ]
-
-      if (churchId) {
-        conditions.push(eq(members.churchId, churchId))
-        conditions2.push(eq(members.churchId, churchId))
-      }
 
       if (churchIds){
         conditions.push(inArray(members.churchId, churchIds))

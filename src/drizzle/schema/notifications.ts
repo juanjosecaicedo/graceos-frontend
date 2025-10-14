@@ -1,6 +1,6 @@
 import {mysqlTable, varchar, text, boolean, int, datetime, index} from "drizzle-orm/mysql-core"
 import {id, updatedAt, createdAt} from "@/drizzle/schemaHelpers";
-import {relations} from "drizzle-orm";
+import {relations, sql} from "drizzle-orm";
 import {users} from "@/drizzle/schema/users";
 
 export const notifications = mysqlTable("notifications", {
@@ -64,7 +64,7 @@ export const notificationReads = mysqlTable("notification_reads", {
     onUpdate: "cascade",
     onDelete: "cascade"
   }),
-  readAt: datetime("read_at").notNull().default(new Date()),
+  readAt: datetime("read_at").notNull().default(sql.raw("CURRENT_TIMESTAMP")),
   createdAt,
   updatedAt
 }, (table) => ({

@@ -1,8 +1,8 @@
-import {NewMember, members, churches} from "@/drizzle/schema";
+import {NewMember, members} from "@/drizzle/schema";
 import {MemberRepository} from "@/repositories/memberRepository";
 import {BaseService, ServiceContext} from "@/services/baseService";
 import {db} from "@/drizzle/db";
-import {eq} from "drizzle-orm";
+import {and, count, eq, inArray} from "drizzle-orm";
 import {AuditLogService} from "@/services/auditLogService";
 import {PaginatedResponse, SortOptions} from "@/lib/searchCriteriaBuilder";
 
@@ -85,11 +85,24 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
     return data;
   }
 
-  public async getStatistics(churchId: number | null = null, churchIds: number[] = []) {
-    const totalMembers = await this.repository.count();
-    const totalMembersCurrentMonth = await this.repository.getTotalMembersCurrentMonth(churchId, churchIds);
-    const totalMembersPreviousMonth = await this.repository.getTotalMembersPreviousMonth(churchId, churchIds);
-    const memberGrowthChartData = await this.repository.getMemberGrowthChartData(new Date().getFullYear(), 6, churchId, churchIds);
+  public async getStatistics(churchIds: number[] = []) {
+
+    const conditions = [
+      eq(members.status, 'activo'),
+    ];
+
+    if (churchIds) {
+      conditions.push(inArray(members.churchId, churchIds))
+    }
+
+    const totalMembers = await this.repository.db.select({count: count()}).from(members).where(
+     and(...conditions)
+    )
+    totalMembers
+
+    const totalMembersCurrentMonth = await this.repository.getTotalMembersCurrentMonth(churchIds);
+    const totalMembersPreviousMonth = await this.repository.getTotalMembersPreviousMonth(churchIds);
+    const memberGrowthChartData = await this.repository.getMemberGrowthChartData(new Date().getFullYear(), 6, churchIds);
 
     let growthPercentage = 0;
 
@@ -104,7 +117,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
       totalMembersCurrentMonth,
       totalMembersPreviousMonth,
       growthPercentage: Math.round(growthPercentage * 10) / 10,
-      totalMembers: totalMembers,
+      totalMembers: totalMembers[0]?.count || 0,
       memberGrowthChartData,
     }
   }

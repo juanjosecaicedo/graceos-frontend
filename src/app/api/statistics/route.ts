@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
         events: await EventService.getStatistics(churchId, churchIds),
         donations: await DonationService.getStatistics(churchId, churchIds),
         incomes: await IncomeService.getStatistics(churchId, churchIds),
-        members: await MemberService.getStatistics(churchId, churchIds),
+        members: await MemberService.getStatistics(churchIds),
         eventAttendance: await AttendanceService.getStatistics(churchId, churchIds),
         financial: await FinancialService.getStatistics(churchId, churchIds),
       }
