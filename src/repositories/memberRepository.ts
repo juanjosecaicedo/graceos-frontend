@@ -209,6 +209,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
    * Obtiene datos específicos para gráfico de área de crecimiento de miembros
    * @param year - Año a consultar (default: año actual)
    * @param months - Número de meses hacia atrás a mostrar (default: 6)
+   * @param churchIds - IDs de las iglesias para filtrar
    */
   async getMemberGrowthChartData(year?: number, months: number = 6, churchIds: number[] = []): Promise<{
     labels: string[];
@@ -279,6 +280,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
    * Obtiene el crecimiento acumulativo de miembros por mes
    * @param year - Año a consultar (default: año actual)
    * @param months - Número de meses hacia atrás a mostrar (default: 6)
+   * @param churchIds - IDs de las iglesias para filtrar
    */
   async getMemberGrowthByMonth(year?: number, months: number = 6, churchIds: number[] = []): Promise<Array<{
     month: string;

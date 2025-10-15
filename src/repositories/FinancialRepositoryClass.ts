@@ -1,27 +1,37 @@
 // FinancialRepository.ts - Nuevo repository para estadísticas financieras
 import { db } from "@/drizzle/db";
-import { sql, gte, lte, and, eq } from "drizzle-orm";
+import {sql, gte, lte, and, eq, inArray} from "drizzle-orm";
 import { incomes, expenses, incomeCategories, expenseCategories } from "@/drizzle/schema";
+import {MySqlTableWithColumns} from "drizzle-orm/mysql-core";
 
 class FinancialRepositoryClass {
 
   /**
    * Obtiene ingresos totales por mes en un año específico
+   * @param churchIds - IDs de iglesias para filtrar los ingresos (default: todas las iglesias)
    * @param year - Año a consultar (default: año actual)
    */
-  async getMonthlyIncomes(year?: number): Promise<Array<{
+  async getMonthlyIncomes(churchIds: number[] | undefined, year?: number): Promise<Array<{
     month: number;
     monthName: string;
     total: number;
   }>> {
     const targetYear = year || new Date().getFullYear();
 
+    const conditions = [
+      sql`YEAR(${incomes.date}) = ${targetYear}`,
+    ]
+
+    if (churchIds) {
+      conditions.push(inArray(incomes.churchId, churchIds))
+    }
+
     const result = await db.select({
       month: sql`MONTH(${incomes.date})`.as('month'),
       total: sql`COALESCE(SUM(${incomes.amount}), 0)`.as('total')
     })
       .from(incomes)
-      .where(sql`YEAR(${incomes.date}) = ${targetYear}`)
+      .where(and(...conditions))
       .groupBy(sql`MONTH(${incomes.date})`)
       .orderBy(sql`MONTH(${incomes.date})`);
 
@@ -49,19 +59,27 @@ class FinancialRepositoryClass {
    * Obtiene gastos totales por mes en un año específico
    * @param year - Año a consultar (default: año actual)
    */
-  async getMonthlyExpenses(year?: number): Promise<Array<{
+  async getMonthlyExpenses(churchIds: number[] | undefined, year?: number): Promise<Array<{
     month: number;
     monthName: string;
     total: number;
   }>> {
     const targetYear = year || new Date().getFullYear();
 
+    const conditions = [
+      sql`YEAR(${expenses.date}) = ${targetYear}`
+    ];
+
+    if (churchIds) {
+      conditions.push(inArray(expenses.churchId, churchIds))
+    }
+
     const result = await db.select({
       month: sql`MONTH(${expenses.date})`.as('month'),
       total: sql`COALESCE(SUM(${expenses.amount}), 0)`.as('total')
     })
       .from(expenses)
-      .where(sql`YEAR(${expenses.date}) = ${targetYear}`)
+      .where(and(...conditions))
       .groupBy(sql`MONTH(${expenses.date})`)
       .orderBy(sql`MONTH(${expenses.date})`);
 
@@ -87,9 +105,10 @@ class FinancialRepositoryClass {
 
   /**
    * Obtiene comparación completa de ingresos vs gastos por mes
+   * @param churchIds - IDs de iglesias para filtrar los datos (default: todas las iglesias)
    * @param year - Año a consultar (default: año actual)
    */
-  async getMonthlyIncomeVsExpenses(year?: number): Promise<Array<{
+  async getMonthlyIncomeVsExpenses(churchIds: number[] | undefined, year?: number): Promise<Array<{
     month: number;
     monthName: string;
     monthShort: string;
@@ -102,8 +121,8 @@ class FinancialRepositoryClass {
     formattedDifference: string;
   }>> {
     const [monthlyIncomes, monthlyExpenses] = await Promise.all([
-      this.getMonthlyIncomes(year),
-      this.getMonthlyExpenses(year)
+      this.getMonthlyIncomes(churchIds, year),
+      this.getMonthlyExpenses(churchIds, year)
     ]);
 
     const monthNamesShort = [
@@ -137,9 +156,10 @@ class FinancialRepositoryClass {
 
   /**
    * Obtiene datos específicos para el gráfico de barras
+   * @param churchIds - IDs de iglesias para filtrar los datos (default: todas las iglesias)
    * @param year - Año a consultar (default: año actual)
    */
-  async getChartData(year?: number): Promise<{
+  async getChartData(churchIds: number[] | undefined, year?: number): Promise<{
     labels: string[];
     datasets: Array<{
       label: string;
@@ -156,7 +176,7 @@ class FinancialRepositoryClass {
       isProfit: boolean;
     }>;
   }> {
-    const monthlyData = await this.getMonthlyIncomeVsExpenses(year);
+    const monthlyData = await this.getMonthlyIncomeVsExpenses(churchIds, year);
 
     return {
       labels: monthlyData.map(item => item.monthShort),
@@ -189,7 +209,7 @@ class FinancialRepositoryClass {
   /**
    * Obtiene totales del año actual
    */
-  async getYearlyTotals(year?: number): Promise<{
+  async getYearlyTotals(churchIds: number[] | undefined, year?: number): Promise<{
     totalIncomes: number;
     totalExpenses: number;
     netIncome: number;
@@ -199,19 +219,43 @@ class FinancialRepositoryClass {
     formattedNetIncome: string;
   }> {
     const targetYear = year || new Date().getFullYear();
+    /*const conditionsA = [
+      sql`YEAR(${incomes.date}) = ${targetYear}`
+    ]
+
+    const conditionsB = [
+      sql`YEAR(${expenses.date}) = ${targetYear}`
+    ]
+    if (churchIds) {
+      conditionsA.push(inArray(incomes.churchId, churchIds))
+      conditionsB.push(inArray(expenses.churchId, churchIds))
+    }*/
+
+    const getTotalByYear = async (table:  MySqlTableWithColumns<any>) => {
+      return db.select({
+        total: sql`COALESCE(SUM(${table.amount}), 0)`.as('total')
+      })
+        .from(table)
+        .where(and(
+          sql`YEAR(${table.date}) = ${targetYear}`,
+          ...(churchIds ? [inArray(table.churchId, churchIds)] : [])
+        ));
+    }
 
     const [incomesResult, expensesResult] = await Promise.all([
-      db.select({
+     /* db.select({
         total: sql`COALESCE(SUM(${incomes.amount}), 0)`.as('total')
       })
         .from(incomes)
-        .where(sql`YEAR(${incomes.date}) = ${targetYear}`),
+        .where(and(...conditionsA)),
 
       db.select({
         total: sql`COALESCE(SUM(${expenses.amount}), 0)`.as('total')
       })
         .from(expenses)
-        .where(sql`YEAR(${expenses.date}) = ${targetYear}`)
+        .where(and(...conditionsB))*/
+      getTotalByYear(incomes),
+      getTotalByYear(expenses)
     ]);
 
     const totalIncomes = Number(incomesResult[0]?.total || 0);
@@ -652,11 +696,13 @@ class FinancialRepositoryClass {
 
   /**
    * Obtiene la distribución de donaciones por categoría de campaña para gráfico de dona/pie
+   * @param churchIds - IDs de iglesias para filtrar los datos (default: todas las iglesias)
    * @param year - Año a consultar (default: año actual)
    * @param startDate - Fecha inicio opcional (YYYY-MM-DD)
    * @param endDate - Fecha fin opcional (YYYY-MM-DD)
    */
   async getDonationDistributionByCategory(
+    churchIds: number[] | undefined,
     year?: number,
     startDate?: string,
     endDate?: string
@@ -685,6 +731,10 @@ class FinancialRepositoryClass {
 
     if (startDate && endDate) {
       whereConditions.push(sql`${donations.date} BETWEEN ${startDate} AND ${endDate}`);
+    }
+
+    if (churchIds) {
+      whereConditions.push(inArray(donationCampaigns.churchId, churchIds));
     }
 
     const result = await db.select({
@@ -751,11 +801,13 @@ class FinancialRepositoryClass {
 
   /**
    * Obtiene datos específicos para gráfico de dona/pie de donaciones (Chart.js)
+   * @param churchIds - IDs de iglesias para filtrar los datos (default: todas las iglesias)
    * @param year - Año a consultar (default: año actual)
    * @param startDate - Fecha inicio opcional (YYYY-MM-DD)
    * @param endDate - Fecha fin opcional (YYYY-MM-DD)
    */
   async getDonationPieChartData(
+    churchIds: number[] | undefined,
     year?: number,
     startDate?: string,
     endDate?: string
@@ -788,7 +840,7 @@ class FinancialRepositoryClass {
       totalCampaigns: number;
     };
   }> {
-    const distribution = await this.getDonationDistributionByCategory(year, startDate, endDate);
+    const distribution = await this.getDonationDistributionByCategory(churchIds, year, startDate, endDate);
 
     const totalDonations = distribution.categories.reduce((sum, cat) => sum + cat.donationCount, 0);
     const totalCampaigns = distribution.categories.reduce((sum, cat) => sum + cat.campaignCount, 0);
@@ -826,10 +878,11 @@ class FinancialRepositoryClass {
 
   /**
    * Obtiene las campañas más exitosas por recaudación
+   * @param churchIds - IDs de las iglesias para filtrar
    * @param limit - Número máximo de campañas a retornar
    * @param year - Año a consultar
    */
-  async getTopCampaignsByRaised(limit: number = 5, year?: number): Promise<Array<{
+  async getTopCampaignsByRaised(churchIds: number[] | undefined,limit: number = 5, year?: number): Promise<Array<{
     rank: number;
     campaignId: number;
     campaignName: string;
@@ -849,6 +902,10 @@ class FinancialRepositoryClass {
       whereConditions.push(sql`YEAR(${donations.date}) = ${year}`);
     }
 
+    if (churchIds) {
+      whereConditions.push(inArray(donationCampaigns.churchId, churchIds))
+    }
+
     const result = await db.select({
       campaignId: donationCampaigns.id,
       campaignName: donationCampaigns.name,
@@ -862,9 +919,7 @@ class FinancialRepositoryClass {
       .innerJoin(donationCampaignCategories, eq(donationCampaigns.categoryId, donationCampaignCategories.id))
       .leftJoin(donations, eq(donationCampaigns.id, donations.campaignId))
       .where(
-        whereConditions.length > 0
-          ? sql`${whereConditions.join(' AND ')}`
-          : sql`1 = 1`
+        and(...whereConditions)
       )
       .groupBy(
         donationCampaigns.id,
@@ -899,9 +954,10 @@ class FinancialRepositoryClass {
 
   /**
    * Obtiene estadísticas generales de donaciones
+   * @param churchIds - IDs de las iglesias para filtrar
    * @param year - Año a consultar
    */
-  async getDonationGeneralStats(year?: number): Promise<{
+  async getDonationGeneralStats(churchIds: number[] | undefined, year?: number): Promise<{
     totalDonations: number;
     totalAmount: number;
     averageDonation: number;
@@ -914,6 +970,14 @@ class FinancialRepositoryClass {
     const { donations, donationCampaigns, donationCampaignCategories } = await import('@/drizzle/schema');
     const targetYear = year || new Date().getFullYear();
 
+    const conditions = [
+      sql`YEAR(${donations.date}) = ${targetYear}`
+    ];
+
+    if (churchIds){
+      conditions.push(inArray(donationCampaigns.churchId, churchIds))
+    }
+
     // Estadísticas básicas
     const basicStats = await db.select({
       totalDonations: sql`COUNT(${donations.id})`.as('totalDonations'),
@@ -921,7 +985,9 @@ class FinancialRepositoryClass {
       averageDonation: sql`COALESCE(AVG(${donations.amount}), 0)`.as('averageDonation')
     })
       .from(donations)
-      .where(sql`YEAR(${donations.date}) = ${targetYear}`);
+      .leftJoin(donationCampaigns, eq(donations.campaignId, donationCampaigns.id))
+      .where(and(...conditions));
+
 
     // Campañas activas
     const activeCampaignsResult = await db.select({
@@ -931,7 +997,8 @@ class FinancialRepositoryClass {
       .where(
         and(
           sql`${donationCampaigns.startDate} <= CURDATE()`,
-          sql`${donationCampaigns.endDate} >= CURDATE()`
+          sql`${donationCampaigns.endDate} >= CURDATE()`,
+          churchIds? inArray(donationCampaigns.churchId, churchIds): inArray(donationCampaigns.churchId, [])
         )
       );
 
@@ -943,7 +1010,7 @@ class FinancialRepositoryClass {
     })
       .from(donationCampaigns)
       .leftJoin(donations, eq(donationCampaigns.id, donations.campaignId))
-      .where(sql`YEAR(${donations.date}) = ${targetYear}`)
+      .where(and(...conditions))
       .groupBy(donationCampaigns.id, donationCampaigns.goal)
       .having(sql`SUM(${donations.amount}) >= ${donationCampaigns.goal}`);
 
@@ -955,7 +1022,7 @@ class FinancialRepositoryClass {
       .from(donationCampaignCategories)
       .leftJoin(donationCampaigns, eq(donationCampaignCategories.id, donationCampaigns.categoryId))
       .leftJoin(donations, eq(donationCampaigns.id, donations.campaignId))
-      .where(sql`YEAR(${donations.date}) = ${targetYear}`)
+      .where(and(...conditions))
       .groupBy(donationCampaignCategories.id, donationCampaignCategories.name)
       .orderBy(sql`totalAmount DESC`)
       .limit(1);

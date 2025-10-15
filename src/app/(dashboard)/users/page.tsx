@@ -42,6 +42,8 @@ import {Filters, User} from "@/types/users";
 import {useUsersMutations} from "@/hooks/mutations/useUsersMutations";
 import {Tooltip, TooltipContent, TooltipTrigger} from "@/components/ui/tooltip";
 import AssignChurches from "@/app/(dashboard)/users/components/assign-churches";
+import {queryClient} from "@/lib/cache/queryClient";
+import {userKeys} from "@/lib/cache/user-keys";
 
 interface Role {
   id: number
@@ -454,6 +456,11 @@ function UsersPageContent() {
     }])
   }, []);
 
+const handleManualRefresh = async () => {
+  await queryClient.invalidateQueries({
+    queryKey: userKeys.list(filtersData),
+  })
+}
 
   const loading = loadingUsers || mutationLoading
 

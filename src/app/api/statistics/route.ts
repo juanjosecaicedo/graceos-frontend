@@ -26,25 +26,26 @@ export async function GET(request: NextRequest) {
       null;
 
     const authUser = await UserService.auth(request)
-    let churchIds: number[] | undefined = []
-    if (!authUser.isGlobal && !authUser.churchIds) {
+    let churchIds: number[] | undefined = undefined;
+    if (!authUser.isGlobal && authUser.churchIds) {
       churchIds = authUser.churchIds
     }
 
     return NextResponse.json({
       data: {
-        events: await EventService.getStatistics(churchId, churchIds),
-        donations: await DonationService.getStatistics(churchId, churchIds),
-        incomes: await IncomeService.getStatistics(churchId, churchIds),
+        events: await EventService.getStatistics(churchIds),
+        donations: await DonationService.getStatistics(churchIds),
+        incomes: await IncomeService.getStatistics(churchIds),
         members: await MemberService.getStatistics(churchIds),
-        eventAttendance: await AttendanceService.getStatistics(churchId, churchIds),
-        financial: await FinancialService.getStatistics(churchId, churchIds),
+        eventAttendance: await AttendanceService.getStatistics(churchIds),
+        financial: await FinancialService.getStatistics(churchIds),
       }
     }, {
       status: HTTP_STATUS.OK,
     })
 
   } catch (error) {
+    console.error(error)
     return NextResponse.json({
       error: 'Error al obtener las estadísticas.',
       details: error instanceof Error ? error.message : 'Unknown error',

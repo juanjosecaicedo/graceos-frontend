@@ -2,7 +2,7 @@ import {FinancialRepository} from "@/repositories/FinancialRepositoryClass";
 
 class FinancialServiceClass {
 
-  public async getStatistics(churchId: number | null = null, churchIds: number[] = [], year?: number) {
+  public async getStatistics(churchIds: number[] | undefined, year?: number) {
     const [
       incomeVsExpenses,
       donationTypes,
@@ -10,11 +10,11 @@ class FinancialServiceClass {
       donationStats,
       topCampaigns
     ] = await Promise.all([
-      FinancialRepository.getChartData(year),
-      FinancialRepository.getDonationPieChartData(year),
-      FinancialRepository.getYearlyTotals(year),
-      FinancialRepository.getDonationGeneralStats(year),
-      FinancialRepository.getTopCampaignsByRaised(5, year)
+      FinancialRepository.getChartData(churchIds, year),
+      FinancialRepository.getDonationPieChartData(churchIds,year),
+      FinancialRepository.getYearlyTotals(churchIds,year),
+      FinancialRepository.getDonationGeneralStats(churchIds,year),
+      FinancialRepository.getTopCampaignsByRaised(churchIds,5, year)
     ]);
     return {
       incomeVsExpenses,

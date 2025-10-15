@@ -46,7 +46,7 @@ export const members = mysqlTable("members", {
   salary: decimal("salary", {precision: 10, scale: 2}),
   employmentStatus: mysqlEnum("employment_status", ["activo", "inactivo", "terminado", "en_licencia"]), // active, inactive, terminated, on_leave
 
-  // Habilidades y disponibilidad
+  // Habilidades y disponibilidadactivo
   skills: text("skills"),
   availability: text("availability"),
   emergencyContact: text("emergency_contact"),

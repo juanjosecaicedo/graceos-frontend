@@ -130,13 +130,11 @@ class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, an
   /**
    * Get income statistics for the current month
    */
-  async sumAmountBetween(start: Date, end: Date, churchId: number | null = null, churchIds: number[] | undefined = []) {
+  async sumAmountBetween(start: Date, end: Date, churchIds: number[] | undefined) {
     const conditions = [
       between(this.table.date, start, end)
     ]
-    if (churchId) {
-      conditions.push(eq(incomes.churchId, churchId))
-    }
+
     if (churchIds) {
       conditions.push(inArray(incomes.churchId, churchIds))
     }
@@ -158,15 +156,11 @@ class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, an
     };
   }
 
-  async getTotalIncomesCurrentMonth(churchId: number | null = null, churchIds: number[] | undefined = []) {
+  async getTotalIncomesCurrentMonth(churchIds: number[] | undefined) {
 
     const conditions = [
       sql`MONTH(${incomes.createdAt}) = MONTH(CURDATE()) AND YEAR(${incomes.createdAt}) = YEAR(CURDATE())`
     ]
-
-    if (churchId) {
-      conditions.push(eq(incomeCategories.churchId, churchId))
-    }
 
     if (churchIds) {
       conditions.push(inArray(incomes.churchId, churchIds))
@@ -184,14 +178,11 @@ class IncomeRepositoryClass extends BaseRepository<typeof incomes, NewIncome, an
     return Number(result[0].sum);
   }
 
-  async getTotalIncomesPreviousMonth(churchId: number | null = null, churchIds: number[] | undefined = []) {
+  async getTotalIncomesPreviousMonth(churchIds: number[] | undefined) {
     const conditions = [
       sql`MONTH(${incomes.createdAt}) = MONTH(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)) AND YEAR(${incomes.createdAt}) = YEAR(DATE_SUB(CURDATE(), INTERVAL 1 MONTH))`
     ]
 
-    if (churchId) {
-      conditions.push(eq(incomeCategories.churchId, churchId))
-    }
 
     if (churchIds) {
       conditions.push(inArray(incomes.churchId, churchIds))

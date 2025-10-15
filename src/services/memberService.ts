@@ -85,7 +85,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
     return data;
   }
 
-  public async getStatistics(churchIds: number[] = []) {
+  public async getStatistics(churchIds: number[] | undefined) {
 
     const conditions = [
       eq(members.status, 'activo'),
@@ -98,7 +98,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
     const totalMembers = await this.repository.db.select({count: count()}).from(members).where(
      and(...conditions)
     )
-    totalMembers
+    console.log(totalMembers)
 
     const totalMembersCurrentMonth = await this.repository.getTotalMembersCurrentMonth(churchIds);
     const totalMembersPreviousMonth = await this.repository.getTotalMembersPreviousMonth(churchIds);

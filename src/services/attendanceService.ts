@@ -51,11 +51,11 @@ class AttendanceServiceClass extends BaseService<typeof AttendanceRepository, Ne
     return data;
   }
 
-  public async getStatistics(churchId: number | null = null, churchIds: number[] = []) {
+  public async getStatistics(churchIds: number[] | undefined) {
     // Helper to build church filter condition for attendance rows
-    const churchCondition = churchId === null
+    const churchCondition = churchIds === undefined
       ? sql`1=1`
-      : sql`((${attendance.eventId} IS NOT NULL AND ${events.churchId} = ${churchId}) OR (${attendance.serviceId} IS NOT NULL AND ${services.churchId} = ${churchId}))`;
+      : sql`((${attendance.eventId} IS NOT NULL AND ${events.churchId} IN ${churchIds}) OR (${attendance.serviceId} IS NOT NULL AND ${services.churchId} IN ${churchIds}))`;
 
     // Current month average attendance per session (event or service-date)
     const [currentMonth] = await db.select({
@@ -112,7 +112,7 @@ class AttendanceServiceClass extends BaseService<typeof AttendanceRepository, Ne
     const eventsByDateRange = await EventRepository.getEventsByDateRange(startOfCurrentMonth, endOfCurrentMonth);
     const activeMembers = await EventRepository.getActiveMembers();
 
-    const weeklyAttendanceStats = await this.getWeeklyAttendanceStats(churchId)
+    const weeklyAttendanceStats = await this.getWeeklyAttendanceStats(churchIds)
 
     return {
       eventsByMonth,
@@ -126,11 +126,11 @@ class AttendanceServiceClass extends BaseService<typeof AttendanceRepository, Ne
     };
   }
 
-  public async getWeeklyAttendanceStats(churchId: number | null = null) {
+  public async getWeeklyAttendanceStats(churchIds: number[] | undefined) {
     // Helper para filtrar por iglesia
-    const churchCondition = churchId === null
+    const churchCondition = churchIds === undefined
       ? sql`1=1`
-      : sql`((${attendance.eventId} IS NOT NULL AND ${events.churchId} = ${churchId}) OR (${attendance.serviceId} IS NOT NULL AND ${services.churchId} = ${churchId}))`;
+      : sql`((${attendance.eventId} IS NOT NULL AND ${events.churchId} IN ${churchIds}) OR (${attendance.serviceId} IS NOT NULL AND ${services.churchId} IN ${churchIds}))`;
 
     // Consulta para obtener asistencia promedio por día de la semana
     const weeklyStats = await db.select({

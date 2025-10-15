@@ -60,7 +60,7 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
     return data;
   }
 
-  public async getStatistics(churchId: number | null = null, churchIds: number[] = []) {
+  public async getStatistics(churchIds: number[] | undefined) {
     const now = new Date();
 
     const weekStart = startOfWeek(now, {weekStartsOn: 1}); // lunes
@@ -78,12 +78,12 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
       totalIncomesCurrentMonth,
       totalIncomesPreviousMonth
     ] = await Promise.all([
-      this.repository.sumAmountBetween(weekStart, now, churchId, churchIds),
-      this.repository.sumAmountBetween(monthStart, now, churchId, churchIds),
-      this.repository.sumAmountBetween(yearStart, now, churchId, churchIds),
-      this.repository.sumAmountBetween(lastMonthStart, lastMonthEnd, churchId, churchIds),
-      this.repository.getTotalIncomesCurrentMonth(churchId, churchIds),
-      this.repository.getTotalIncomesPreviousMonth(churchId, churchIds),
+      this.repository.sumAmountBetween(weekStart, now, churchIds),
+      this.repository.sumAmountBetween(monthStart, now, churchIds),
+      this.repository.sumAmountBetween(yearStart, now, churchIds),
+      this.repository.sumAmountBetween(lastMonthStart, lastMonthEnd, churchIds),
+      this.repository.getTotalIncomesCurrentMonth(churchIds),
+      this.repository.getTotalIncomesPreviousMonth(churchIds),
     ]);
 
     let growthPercentage = 0;

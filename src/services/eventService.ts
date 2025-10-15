@@ -69,7 +69,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
     return data;
   }
 
-  public async getStatistics(churchId: number | null, churchIds: number[] = []) {
+  public async getStatistics(churchIds: number[] | undefined) {
     const now = new Date();
     const weekStart = startOfWeek(now, {weekStartsOn: 1});
     const weekEnd = endOfWeek(now, {weekStartsOn: 1});
@@ -77,15 +77,15 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
     const monthStart = startOfMonth(now);
     const monthEnd = endOfMonth(now);
 
-    const completedEvents = await this.repository.getCompletedEvents(now, churchId, churchIds);
-    const upcomingEventsThisWeek = await this.repository.getUpcomingEventsThisWeek(weekStart, weekEnd, churchId, churchIds);
-    const totalAttendance = await this.repository.getTotalAttendance(now, churchId, churchIds);
-    const totalCapacity = await this.repository.getTotalCapacity(now, churchId, churchIds);
-    const eventsOfMonth = await this.repository.getEventsOfMonth(monthStart, monthEnd, churchId, churchIds);
+    const completedEvents = await this.repository.getCompletedEvents(now, churchIds);
+    const upcomingEventsThisWeek = await this.repository.getUpcomingEventsThisWeek(weekStart, weekEnd, churchIds);
+    const totalAttendance = await this.repository.getTotalAttendance(now, churchIds);
+    const totalCapacity = await this.repository.getTotalCapacity(now, churchIds);
+    const eventsOfMonth = await this.repository.getEventsOfMonth(monthStart, monthEnd, churchIds);
 
-    const totalEventsCurrentMonth = await this.repository.getTotalEventsCurrentMonth(churchId);
-    const totalEventsPreviousMonth = await this.repository.getTotalEventsPreviousMonth(churchId, churchIds);
-    const eventsByMonthChart = await this.repository.getEventsByMonthChart(churchId, churchIds);
+    const totalEventsCurrentMonth = await this.repository.getTotalEventsCurrentMonth(churchIds);
+    const totalEventsPreviousMonth = await this.repository.getTotalEventsPreviousMonth(churchIds);
+    const eventsByMonthChart = await this.repository.getEventsByMonthChart(churchIds);
 
 
     const averageAttendancePerEvent = completedEvents.total > 0

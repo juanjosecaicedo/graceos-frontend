@@ -51,7 +51,7 @@ class DonationServiceClass extends BaseService<typeof DonationRepository, NewDon
     return data;
   }
 
-  async getStatistics(churchId: number | null, churchIds: number[] = []) {
+  async getStatistics(churchIds: number[] |undefined) {
     const now = new Date();
 
     const weekStart = startOfWeek(now, {weekStartsOn: 1}); // lunes
@@ -67,10 +67,10 @@ class DonationServiceClass extends BaseService<typeof DonationRepository, NewDon
       totalYear,
       totalLastMonth
     ] = await Promise.all([
-      this.repository.sumAmountBetween(weekStart, now, churchId, churchIds),
-      this.repository.sumAmountBetween(monthStart, now, churchId, churchIds),
-      this.repository.sumAmountBetween(yearStart, now, churchId, churchIds),
-      this.repository.sumAmountBetween(lastMonthStart, lastMonthEnd, churchId, churchIds),
+      this.repository.sumAmountBetween(weekStart, now, churchIds),
+      this.repository.sumAmountBetween(monthStart, now, churchIds),
+      this.repository.sumAmountBetween(yearStart, now, churchIds),
+      this.repository.sumAmountBetween(lastMonthStart, lastMonthEnd, churchIds),
     ]);
 
 
