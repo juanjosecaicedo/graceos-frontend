@@ -4,7 +4,7 @@ import {useEffect, useRef, useState} from "react";
 import {FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
 import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
 import {Button} from "@/components/ui/button";
-import {cn} from "@/lib/utils";
+import {cn, getAcronym} from "@/lib/utils";
 import {Check, ChevronsUpDown} from "lucide-react";
 import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList} from "@/components/ui/command";
 import {toast} from "@/hooks/use-toast";
@@ -25,6 +25,8 @@ interface Member {
   lastName: string
   email: string
   color: string
+  documentType: "cedula" | "pasaporte" | "cedula_extranjeria" | "tarjeta_identidad" | "otro",
+  documentNumber: string
 }
 
 export default function MemberField<T extends FieldValues>(
@@ -67,6 +69,7 @@ export default function MemberField<T extends FieldValues>(
       firstFetch.current = false
     }
   }, [])
+
 
   return (
     <FormField
@@ -115,7 +118,10 @@ export default function MemberField<T extends FieldValues>(
                         <span className="w-3 h-3 rounded-full" style={{
                           backgroundColor: member.color
                         }}></span>
-                        {member.fullName}
+                        <div className="flex flex-col">
+                          <span>{member.fullName}</span>
+                          <span className="text-xs">{getAcronym(member.documentType)}: {member.documentNumber}</span>
+                        </div>
                         <Check
                           className={cn(
                             "ml-auto",
@@ -124,6 +130,7 @@ export default function MemberField<T extends FieldValues>(
                               : "opacity-0"
                           )}
                         />
+
                       </CommandItem>
                     ))}
                   </CommandGroup>

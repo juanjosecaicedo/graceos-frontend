@@ -252,7 +252,7 @@ class ChurchRepositoryClass extends BaseRepository<typeof churches, NewChurch, a
     page = 1,
     perPage = 10,
     filters: { search?: string, type?: string } = {},
-    filterConfig: Record<string, { field: any; type: 'search' | 'exact' }> = {},
+    filterConfig: Record<string, { field: any; type: 'search' | 'exact'| 'in' }> = {},
     sortOptions?: SortOptions,
     sortConfig?: Record<string, any>,
     defaultSort?: { field: any; direction: 'asc' | 'desc' }

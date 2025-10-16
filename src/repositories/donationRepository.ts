@@ -26,8 +26,8 @@ class DonationRepositoryClass extends BaseRepository<typeof donations, NewDonati
     filterConfig: Record<string, { field: any; type: 'search' | 'exact' }> = {},
     sortOptions?: SortOptions
   ) {
-    const hasChurchIdFilter = filters.churchId !== undefined && filters.churchId !== null && filters.churchId !== '';
-    delete filterConfig.churchId
+    const hasChurchIdsFilter = filters.churchIds !== undefined && filters.churchIds !== null
+    delete filterConfig.churchIds
 
     const sortConfig = {
       createdAt: donations.createdAt,
@@ -87,8 +87,8 @@ class DonationRepositoryClass extends BaseRepository<typeof donations, NewDonati
       whereConditions.push(criteria.where);
     }
 
-    if (hasChurchIdFilter) {
-      whereConditions.push(eq(donationCampaignCategories.churchId, filters.churchId));
+    if (hasChurchIdsFilter) {
+      whereConditions.push(inArray(donationCampaigns.churchId, filters.churchIds));
     }
 
     if (whereConditions.length > 0) {

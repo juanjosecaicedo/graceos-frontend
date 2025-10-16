@@ -66,6 +66,14 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
       status: members.status,
       notes: members.notes,
       color: members.color,
+      churchId: members.churchId,
+      church: {
+        id: churches.id,
+        name: churches.name,
+        address: churches.address,
+        city: churches.city,
+        state: churches.state,
+      },
       createdAt: sql`DATE_FORMAT(${members.createdAt}, '%d/%m/%Y %H:%I:%S %p')`.as("createdAt"),
       updatedAt: sql`DATE_FORMAT(${members.updatedAt}, '%d/%m/%Y %H:%I:%S %p')`.as("updatedAt"),
     })
@@ -380,6 +388,8 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
       email: members.email,
       firstName: members.firstName,
       lastName: members.lastName,
+      documentType: members.documentType,
+      documentNumber: members.documentNumber,
       color: members.color
     }).from(this.table);
 

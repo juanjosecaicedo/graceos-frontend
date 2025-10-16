@@ -3,6 +3,7 @@ import {twMerge} from "tailwind-merge"
 import {format, Locale, parse, parseISO} from "date-fns";
 import {es} from 'date-fns/locale';
 import * as locales from 'date-fns/locale'
+import {DocumentTypes} from "@/types/members"
 
 
 export function cn(...inputs: ClassValue[]) {
@@ -40,6 +41,33 @@ export const DAYS_OF_WEEK = [
   {label: "Viernes", value: 6},
   {label: "Sábado", value: 7}
 ]
+
+export const DOCUMENT_TYPES: { label: string; value: DocumentTypes }[] = [
+  {label: "Cédula", value: "cedula"},
+  {label: "Pasaporte", value: "pasaporte"},
+  {label: "Cédula de extranjería", value: "cedula_extranjeria"},
+  {label: "Tarjeta de identidad", value: "tarjeta_identidad"},
+  {label: "Otro", value: "otro"}
+]
+
+export function getAcronym(documentType: DocumentTypes) {
+  switch (documentType) {
+    case "cedula":
+      return "C.C"
+    case "pasaporte":
+      return "P.P"
+    case "cedula_extranjeria":
+      return "C.E"
+    case "tarjeta_identidad":
+      return "T.I"
+    case "otro":
+  }
+}
+
+export function documentToString(documentType: DocumentTypes, documentNumber: string) {
+  const label = getAcronym(documentType)
+  return `${label}: ${documentNumber}`
+}
 
 export function formatToDateInput(dateString: string | undefined): string | undefined {
   if (!dateString) return undefined; // Manejar valores undefined o nulos

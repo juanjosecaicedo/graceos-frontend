@@ -19,15 +19,16 @@ export async function GET(request: NextRequest) {
     const {FinancialService} = await import('@/services/financialService');
 
     const params = new URL(request.url).searchParams;
-    let churchIdParam = params.get('churchId')
-
-    let churchId: number | null = churchIdParam ?
-      (isNaN(Number.parseInt(churchIdParam)) ? null : Number.parseInt(churchIdParam)) :
-      null;
+    let churchIdsParam = params.get('churchIds')
 
     const authUser = await UserService.auth(request)
     let churchIds: number[] | undefined = undefined;
-    if (!authUser.isGlobal && authUser.churchIds) {
+
+    if (churchIdsParam?.length) {
+      churchIds = churchIdsParam.split(',').map(Number)
+    }
+
+    if (!authUser.isGlobal && authUser.churchIds && !churchIds) {
       churchIds = authUser.churchIds
     }
 

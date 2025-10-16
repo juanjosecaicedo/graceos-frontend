@@ -20,7 +20,8 @@ class FundraisingCampaignServiceClass extends BaseService<typeof DonationCampaig
   protected getFilterConfig() {
     return {
       search: { field: donationCampaigns.name, type: 'search' as const },
-      churchId: { field: donationCampaignCategories.churchId, type: 'exact' as const }
+      churchId: { field: donationCampaignCategories.churchId, type: 'exact' as const },
+      churchIds: { field: donationCampaigns.churchId, type: 'in' as const }
     };
   }
 

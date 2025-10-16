@@ -2,7 +2,7 @@ import {
   NewDonationCampaign,
   donationCampaigns,
   donations,
-  donationCampaignCategories
+  donationCampaignCategories, churches
 } from "@/drizzle/schema";
 import {BaseRepository} from "@/repositories/baseRepository";
 import {SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
@@ -28,7 +28,7 @@ class FundraisingCampaignRepositoryClass extends BaseRepository<typeof donationC
     page = 1,
     perPage = 10,
     filters:Record<string, any> = {},
-    filterConfig: Record<string, { field: any; type: 'search' | 'exact' }> = {},
+    filterConfig: Record<string, { field: any; type: 'search' | 'exact'|'in' }> = {},
     sortOptions?: SortOptions
   ) {
 
@@ -72,7 +72,16 @@ class FundraisingCampaignRepositoryClass extends BaseRepository<typeof donationC
           ELSE 0
           END
       `.as("percentage"),
+      churchId: this.table.churchId,
+      church: {
+        id: churches.id,
+        name: churches.name,
+        address: churches.address,
+        city: churches.city,
+        state: churches.state,
+      }
     }).from(this.table)
+      .leftJoin(churches, eq(donationCampaigns.churchId, churches.id))
       .innerJoin(donationCampaignCategories, eq(this.table.categoryId, donationCampaignCategories.id))
       .leftJoin(donations, eq(this.table.id, donations.campaignId))
       .groupBy(this.table.id);

@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
 
     const {searchParams} = new URL(request.url)
     const page = parseInt(searchParams.get('page') || '1')
-    const perPage = parseInt(searchParams.get('perPage') || '10')
+    const perPage = parseInt(searchParams.get('perPage') || '50')
 
     const filters: Record<string, any> = {};
     if (searchParams.get('search')) filters.search = searchParams.get('search')

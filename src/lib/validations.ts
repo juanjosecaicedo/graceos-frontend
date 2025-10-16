@@ -583,6 +583,7 @@ export const campaignSchema = z.object({
   startDate: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
   endDate: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
   categoryId: z.number().min(1, "Debe seleccionar una categoría"),
+  churchId: z.number().optional().nullable(),
 })
 
 // Nuevo esquema para transferencias

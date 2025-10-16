@@ -15,6 +15,7 @@ class DonationServiceClass extends BaseService<typeof DonationRepository, NewDon
     return {
       search: {field: donations.note, type: 'search' as const},
       churchId: {field: donationCampaignCategories.churchId, type: 'exact' as const},
+      churchIds: {field: donationCampaigns.churchId, type: 'in' as const}
     };
   }
 

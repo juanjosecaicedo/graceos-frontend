@@ -1,5 +1,4 @@
 import type {FieldValues, Path, UseFormReturn} from "react-hook-form";
-import * as React from "react";
 import {useEffect, useRef, useState} from "react";
 import {FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
 import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
@@ -9,7 +8,6 @@ import {Check, ChevronsUpDown} from "lucide-react";
 import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList} from "@/components/ui/command";
 import {toast} from "@/hooks/use-toast";
 import {apiClient} from "@/lib/api-client";
-import {useAuth} from "@/context/auth-context";
 
 interface FieldProps<T extends FieldValues> {
   form: UseFormReturn<T>;
@@ -70,21 +68,12 @@ export default function ChurchField<T extends FieldValues>(
     }
   }, [])
 
-  const auth = useAuth()
-  if (!form.getValues(name) && auth.user?.churchId) {
-    form.setValue(name, auth.user.churchId as any)
-  }
-
-  if (!auth.user?.isGlobal) {
-    return <></>
-  }
-
   return (
     <FormField
       control={form.control}
       name={name}
       render={({field}) => (
-        <FormItem className="flex flex-col">
+        <FormItem className="flex flex-col justify-end">
           <FormLabel>{label}</FormLabel>
           <Popover>
             <PopoverTrigger asChild>

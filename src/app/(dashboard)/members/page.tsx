@@ -51,6 +51,7 @@ import {usePermissions} from "@/components/auth/permission-guard"
 import {ColorSelectField} from "@/components/forms/ColorSelectField";
 import {Form} from "@/components/ui/form";
 import {useBreadcrumbs} from "@/context/BreadcrumbContext";
+import ChurchField from "@/components/forms/ChurchField";
 
 interface Role {
   id: number
@@ -109,7 +110,8 @@ export default function MembersPage() {
       emergencyContact: "",
       status: "activo",
       notes: "",
-      color: "#3B82F6"
+      color: "#3B82F6",
+      churchId: null,
     },
   })
 
@@ -419,7 +421,8 @@ export default function MembersPage() {
   }
 
   const handleEdit = (member: any) => {
-    setSelectedMember(member)
+    setSelectedMember(member.churchId)
+    console.log(member.churchId)
     memberForm.reset({
       firstName: member.firstName,
       lastName: member.lastName,
@@ -449,6 +452,7 @@ export default function MembersPage() {
       status: member.status,
       notes: member.notes,
       color: member.color || DEFAULT_COLOR,
+      churchId: member.churchId || null
     })
     setIsDialogOpen(true)
   }
@@ -874,7 +878,9 @@ export default function MembersPage() {
                         </div>
                         <div className="grid grid-cols-3 gap-4">
                           <ColorSelectField control={memberForm.control} name="color" label="Color"/>
+                          <ChurchField form={memberForm} name="churchId" label="Seleccione la iglesia" />
                         </div>
+
                       </TabsContent>
 
                       <TabsContent value="ministerial" className="space-y-4">

@@ -26,6 +26,7 @@ import {useToast} from "@/hooks/use-toast";
 import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList} from "@/components/ui/command";
 import DonationsList from "@/app/(dashboard)/finances/donations-list";
 import {PermissionGuard} from "@/components/auth/permission-guard";
+import ChurchField from "@/components/forms/ChurchField";
 
 
 interface Props {
@@ -43,6 +44,7 @@ interface Campaign {
   percentage: string
   totalDonations: number
   totalCollected: string
+  churchId: number
   createdAt: Date
   updatedAt: Date
 }
@@ -75,6 +77,7 @@ function DonationsContent({setReload}: Props) {
       goal: "",
       startDate: new Date(),
       endDate: new Date(),
+      churchId: null,
     },
   })
 
@@ -202,6 +205,7 @@ function DonationsContent({setReload}: Props) {
       startDate: new Date(campaign.startDate),
       endDate: new Date(campaign.endDate),
       categoryId: campaign.categoryId,
+      churchId: campaign.churchId,
     });
     setIsDialogOpen(true);
   }
@@ -265,7 +269,7 @@ function DonationsContent({setReload}: Props) {
             </DialogTrigger>
             <DialogContent className="sm:max-w-[500px]">
               <DialogHeader>
-                <DialogTitle>{selectedCampaign ? "Editar Campaña" : "Crear Nueva Campaña"}</DialogTitle>
+                <DialogTitle>{selectedCampaign ? `Editar: ${selectedCampaign.name}` : "Crear Nueva Campaña"}</DialogTitle>
                 <DialogDescription>
                   {selectedCampaign
                     ? "Actualiza los datos campaña"
@@ -394,7 +398,7 @@ function DonationsContent({setReload}: Props) {
                                 </PopoverContent>
                               </Popover>
                               {categories.length === 0 && (
-                                <Link className="text-sm underline" href="/finances/expense-categories">
+                                <Link className="text-sm underline" href="/finances/donation-categories">
                                   Crear categoria
                                 </Link>
                               )}
@@ -493,6 +497,9 @@ function DonationsContent({setReload}: Props) {
                           )}
                         />
                       </div>
+                    </div>
+                    <div className="space-y-2">
+                      <ChurchField form={form} name="churchId" label="Selecione un iglesia" />
                     </div>
                   </div>
                   <DialogFooter>

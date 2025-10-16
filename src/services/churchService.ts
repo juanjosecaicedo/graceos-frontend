@@ -25,6 +25,7 @@ class ChurchServiceClass extends BaseService<typeof ChurchRepository, NewChurch,
       type: {field: churches.type, type: 'exact' as const},
       status: {field: churches.status, type: 'exact' as const},
       churchId: {field: churches.id, type: 'exact' as const},
+      churchIds: {field: churches.id, type: 'in' as const},
       parentChurchId: {field: churches.parentChurchId, type: 'exact' as const},
     };
   }
