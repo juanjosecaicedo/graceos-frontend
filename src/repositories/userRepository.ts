@@ -3,6 +3,8 @@ import {BaseRepository} from "@/repositories/baseRepository";
 import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
 import {db} from "@/drizzle/db";
 import {eq, sql, inArray} from "drizzle-orm";
+import {MySqlColumn} from "drizzle-orm/mysql-core";
+import {PgColumn} from "drizzle-orm/pg-core";
 
 class UserRepositoryClass extends BaseRepository<typeof users, NewUser, any> {
   constructor() {
@@ -23,12 +25,10 @@ class UserRepositoryClass extends BaseRepository<typeof users, NewUser, any> {
     page = 1,
     perPage = 10,
     filters: { search?: string, status?: string } = {},
+    filterConfig: Record<string, { field: MySqlColumn | PgColumn; type: 'search' | 'exact' | 'in' }>,
     sortOptions?: SortOptions
   ) {
-    const filterConfig = {
-      search: {field: users.email, type: 'search' as const},
-      status: {field: users.status, type: 'exact' as const},
-    };
+
 
     const sortConfig = {
       email: users.email,

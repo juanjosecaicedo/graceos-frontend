@@ -43,7 +43,7 @@ export interface Role {
 }
 
 export interface Filters extends BaseFilters {
-  role?: string
+  roleId?: string
   status?: string
 }
 

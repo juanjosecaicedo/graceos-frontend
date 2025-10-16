@@ -50,6 +50,10 @@ export async function GET(request: NextRequest) {
   const {searchParams} = new URL(request.url)
 
   const query = Object.fromEntries(searchParams.entries())
+  console.log(query)
+  if (query.roleId) {
+    query.roleId = parseInt(query.roleId)
+  }
 
   const result = usersQuerySchema.safeParse(query);
   if (!result.success) {
@@ -60,11 +64,12 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  const {page, perPage, search, status} = result.data
+  const {page, perPage, search, status, roleId} = result.data
 
   const filters: Record<string, any> = {};
   if (search) filters.search = search
   if (status) filters.status = status
+  if (roleId) filters.roleId = roleId
 
   const { filters: scopedFilters } = await service.withChurchScope(request, filters)
 

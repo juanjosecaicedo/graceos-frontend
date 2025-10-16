@@ -71,9 +71,14 @@ function UsersPageContent() {
   const [totalUsers, setTotalUsers] = useState(0)
   const {toast} = useToast()
   const [isVisible, setIsVisible] = useState(false)
+  const [filtersData, setFiltersData] = useState<Filters>({
+    search: '',
+    roleId: 'all',
+    page: 1,
+    perPage: 10,
+  })
 
   const permissions = usePermissions()
-
   const canEdit = permissions.hasPermission("edit_users")
   const canDelete = permissions.hasPermission("delete_users")
   const [userToAssignChurch, setUserToAssignChurch] = useState<{
@@ -243,8 +248,10 @@ function UsersPageContent() {
     {
       key: "role",
       label: "Filtrar por rol",
-      value: filterRole,
-      onChange: setFilterRole,
+      value: filtersData.roleId || "all",
+      onChange: (value) => {
+        handleGenericFilterChange('roleId', value, setFiltersData)
+      },
       options: [
         {label: "Todos los roles", value: "all"},
         ...roles.map((role) => ({
@@ -256,8 +263,10 @@ function UsersPageContent() {
     {
       key: "status",
       label: "Filtrar por estado",
-      value: filterStatus,
-      onChange: setFilterStatus,
+      value: filtersData.status || "all",
+      onChange: (value) => {
+        handleGenericFilterChange('status', value, setFiltersData)
+      },
       options: [
         {label: "Todos los estados", value: "all"},
         ...STATUS
@@ -266,12 +275,7 @@ function UsersPageContent() {
   ]
 
   // API Functions
-  const [filtersData, setFiltersData] = useState<Filters>({
-    search: '',
-    role: 'all',
-    page: 1,
-    perPage: 10,
-  })
+
   const {data: usersData, isLoading: loadingUsers} = useUsers(filtersData)
   const {create, update, destroy, isLoading: mutationLoading} = useUsersMutations()
 
@@ -375,11 +379,6 @@ function UsersPageContent() {
     }
   }
 
-
-  const getRoleInfo = (roleId: number) => {
-    return roles.find((role) => role.id === roleId)
-  }
-
   const getStatusLabel = (status: string) => {
     const statuses: Record<string, string> = {
       activo: "Activo",
@@ -456,6 +455,7 @@ function UsersPageContent() {
     }])
   }, []);
 
+
 const handleManualRefresh = async () => {
   await queryClient.invalidateQueries({
     queryKey: userKeys.list(filtersData),
@@ -530,7 +530,7 @@ const handleManualRefresh = async () => {
         loading={loading}
         onEdit={canEdit ? handleEdit : undefined}
         onDelete={canDelete ? handleDelete : undefined}
-
+        onRefresh={handleManualRefresh}
         pagination={{
           page: pagination.page,
           pageSize: pagination.pageSize,
@@ -541,6 +541,9 @@ const handleManualRefresh = async () => {
           onPageSizeChange: (pageSize) => {
             handleGenericFilterChange('perPage', pageSize, setFiltersData)
           }
+        }}
+        onSearchChange={(value) => {
+          handleGenericFilterChange('search', value, setFiltersData)
         }}
         toolbar={
           <PermissionGuard permissions={["create_users"]}>
@@ -783,7 +786,6 @@ const handleManualRefresh = async () => {
             <AssignChurches userToAssignChurch={userToAssignChurch} setUserToAssignChurch={setUserToAssignChurch}/>
           </PermissionGuard>
         }
-
         enableColumnVisibility={true}
         enableSelection={false}
         enableSorting={true}

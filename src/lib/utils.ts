@@ -145,6 +145,7 @@ export function handleGenericFilterChange<
     return {
       ...prev,
       [key]: value,
+      page: key !== "page" ? 1 : value,
     }
   })
 }

@@ -29,6 +29,7 @@ export interface DataTableProps<TData, TValue> {
   deleteConfirmButtonText?: string
   deleteCancelButtonText?: string
   onRowClick?: (item: TData) => void
+  onSearchChange?: (value: string) => void
 }
 
 export interface DataTableFilter {
@@ -42,7 +43,7 @@ export interface DataTableFilter {
 export interface DataTableToolbarProps {
   searchKey?: string
   searchValue: string
-  onSearchChange: (value: string) => void
+  onSearchChange?: (value: string) => void
   searchPlaceholder?: string
   filters?: DataTableFilter[]
   onRefresh?: () => void

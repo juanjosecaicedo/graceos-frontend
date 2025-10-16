@@ -1,6 +1,6 @@
 'use client'
 
-import {useState} from 'react'
+import {useEffect, useState} from 'react'
 import {
   ChevronDownIcon,
   ChevronUpIcon,
@@ -52,6 +52,7 @@ export function DataTable<TData, TValue>(
     deleteConfirmButtonText = 'Eliminar',
     deleteCancelButtonText = 'Cancelar',
     onRowClick,
+    onSearchChange,
   }: DataTableProps<TData, TValue>) {
   const [searchValue, setSearchValue] = useState('')
   const [sorting, setSorting] = useState<SortingState>([])
@@ -164,7 +165,7 @@ export function DataTable<TData, TValue>(
 
   const [columnVisibility, setColumnVisibility] = useState({})
   const table = useReactTable({
-    data: filteredData,
+    data: data,
     columns: finalColumns,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
@@ -183,6 +184,11 @@ export function DataTable<TData, TValue>(
     manualPagination: !!pagination,
     pageCount: pagination ? Math.ceil(pagination.total / pagination.pageSize) : undefined
   })
+  useEffect(() => {
+    if (onSearchChange) {
+      onSearchChange(searchValue)
+    }
+  }, [searchValue])
 
   return (
     <div className="space-y-4">

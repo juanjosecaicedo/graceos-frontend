@@ -24,6 +24,7 @@ class UserServiceClass extends BaseService<typeof UserRepository, NewUser, any> 
     return {
       search: {field: users.email, type: 'search' as const},
       status: {field: users.status, type: 'exact' as const},
+      roleId: {field: users.roleId, type: 'exact' as const},
     };
   }
 
