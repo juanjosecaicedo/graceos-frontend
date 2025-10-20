@@ -9,14 +9,11 @@ import {
   Calendar,
   DollarSign,
   TrendingUp,
-  Bell,
   Plus,
   UserPlus,
   CalendarPlus,
   FileText,
-  Heart,
-  TrashIcon,
-  PencilRulerIcon,
+  Heart
 } from "lucide-react"
 import {useAuth} from "@/context/auth-context"
 import {LogoutButton} from "@/components/auth/logout-button"

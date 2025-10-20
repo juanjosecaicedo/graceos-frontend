@@ -119,6 +119,7 @@ export function DataTable<TData, TValue>(
       {
         id: 'actions',
         header: 'Acciones',
+        size: 50,
         cell: ({row}) => (
           <div className="flex justify-end space-x-2">
             {onEdit && (
@@ -223,7 +224,10 @@ export function DataTable<TData, TValue>(
                       return (
                         <TableHead
                           key={header.id}
-                          style={{width: `${header.getSize()}px`}}
+                          style={{
+                            width: `${header.getSize()}px`,
+                            textAlign: header.column.columnDef.id == 'actions' ? 'right' : 'left',
+                          }}
                           className="h-11"
                         >
                           {header.isPlaceholder ? null : header.column.getCanSort() && enableSorting ? (

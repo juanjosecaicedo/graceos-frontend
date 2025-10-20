@@ -1,11 +1,7 @@
 import {number, z} from "zod"
+import {baseQuerySchema} from "@/lib/validations/base";
 
-export const baseQuerySchema = z.object({
-  search: z.string().optional(),
-  page: z.coerce.number().min(1).default(1),
-  perPage: z.coerce.number().min(1).max(100).default(10),
-  orderDirection: z.enum(["asc", "desc"]).optional(),
-})
+
 
 export const COLOR = z.string().regex(/^#[0-9A-F]{6}$/i, "Debe ser un color hexadecimal válido").default("#3B82F6")
 

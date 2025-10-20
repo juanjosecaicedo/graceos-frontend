@@ -63,11 +63,7 @@ function UsersPageContent() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [isDialogPasswordOpen, setIsDialogPasswordOpen] = useState(false)
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
-  const [searchTerm, setSearchTerm] = useState("")
-  const [filterRole, setFilterRole] = useState("all")
-  const [filterStatus, setFilterStatus] = useState("all")
   const [roles, setRoles] = useState<Role[]>([])
-  const [submitting, setSubmitting] = useState(false)
   const [totalUsers, setTotalUsers] = useState(0)
   const {toast} = useToast()
   const [isVisible, setIsVisible] = useState(false)
@@ -327,8 +323,6 @@ function UsersPageContent() {
   // Función para manejar el envío del formulario
   const handleSubmit = async (data: any) => {
     try {
-      setSubmitting(true)
-
       if (selectedUser) {
         // Update existing user
         await update.mutateAsync({
@@ -402,7 +396,6 @@ function UsersPageContent() {
       return
     }
     try {
-      setSubmitting(true)
       const response = await fetch(`/api/users/${selectedUser.id}`, {
         method: 'PUT',
         headers: {
@@ -430,8 +423,6 @@ function UsersPageContent() {
         description: "No se pudo actualizar la contraseña",
         variant: "destructive",
       })
-    } finally {
-      setSubmitting(false)
     }
   }
 
@@ -790,8 +781,7 @@ const handleManualRefresh = async () => {
         enableSelection={false}
         enableSorting={true}
         showConfirmOnDelete={true}
-        emptyMessage="No se encontraron usuarios."
-      />
+        emptyMessage="No se encontraron usuarios."></DataTable>
     </div>
   )
 }

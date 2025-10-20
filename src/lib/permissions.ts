@@ -249,4 +249,11 @@ export const PERMISSIONS = {
     MANAGE_CATEGORIES: 'manage_audit_categories'
   },
 
+  DISTRICTS: {
+    CREATE: 'create_districts',
+    VIEW: 'view_districts',
+    EDIT: 'edit_districts',
+    DELETE: 'delete_districts',
+  }
+
 } as const;

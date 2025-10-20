@@ -33,6 +33,7 @@ export function NavUser() {
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={async () => {
+            // @ts-ignore
             await logout()
           }}
           className="text-destructive"

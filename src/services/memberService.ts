@@ -136,7 +136,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
     return {data}
   }
 
-  public async getMembersForChurch(churchId: number) {
+  public async getMembersForChurch(churchIds: number[]) {
     return db.select({
       id: members.id,
       firstName: members.firstName,
@@ -144,7 +144,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
       email: members.email,
       color: members.color,
     }).from(members).where(
-      eq(members.churchId, churchId)
+      inArray(members.churchId, churchIds)
     );
   }
 

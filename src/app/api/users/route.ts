@@ -50,9 +50,11 @@ export async function GET(request: NextRequest) {
   const {searchParams} = new URL(request.url)
 
   const query = Object.fromEntries(searchParams.entries())
-  console.log(query)
   if (query.roleId) {
-    query.roleId = parseInt(query.roleId)
+    const roleIdNumber = parseInt(query.roleId, 10)
+    if (!isNaN(roleIdNumber)) {
+      (query as any).roleId = roleIdNumber;
+    }
   }
 
   const result = usersQuerySchema.safeParse(query);
@@ -71,7 +73,7 @@ export async function GET(request: NextRequest) {
   if (status) filters.status = status
   if (roleId) filters.roleId = roleId
 
-  const { filters: scopedFilters } = await service.withChurchScope(request, filters)
+  const {filters: scopedFilters} = await service.withChurchScope(request, filters)
 
   const users = await service.index(page, perPage, scopedFilters)
   return NextResponse.json(users, {status: HTTP_STATUS.OK});

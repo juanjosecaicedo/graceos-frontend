@@ -79,10 +79,10 @@ const navigationItems = [
   {
     title: "Red de Iglesias",
     items: [
+      {title: 'Distritos', url: '/districts', icon: Building, permissions: ['view_districts']},
       {title: "Iglesias y Células", url: "/churches", icon: Building, permissions: ["view_churches"]},
       {title: "Responsables", url: "/church-responsibles", icon: UserCog, permissions: ["view_church_responsibles"]},
       {title: "Servicios", url: "/services", icon: CalendarCog, permissions: ["view_inventory"]},
-
     ],
   },
   {

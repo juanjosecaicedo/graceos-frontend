@@ -196,8 +196,8 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
     return await ChurchService.findBy('id', id);
   }
 
-  private async getMembersByChurchId(id: number) {
-    return await MemberService.getMembersForChurch(id);
+  private async getMembersByChurchId(ids: number[]) {
+    return await MemberService.getMembersForChurch(ids);
   }
 
   protected async afterCreate(data: any, ctx?: ServiceContext): Promise<any> {
