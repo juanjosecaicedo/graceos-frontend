@@ -32,7 +32,7 @@ import {
 } from "@/components/ui/form"
 import {Input} from "@/components/ui/input"
 import {useForm} from "react-hook-form";
-import {DistrictsFormData, districtsSchema} from "@/lib/validations/districts";
+import {DistrictsFormData, districtsSchema} from "@/lib/zod-validations/districts";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {Textarea} from "@/components/ui/textarea";
 import {useDistrictsMutations} from "@/hooks/mutations/useDistrictsMutations";

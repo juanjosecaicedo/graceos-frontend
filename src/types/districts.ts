@@ -29,5 +29,5 @@ export interface Filters extends BaseFilters{
 export type CreateData = Omit<District, 'id' | 'createdAt' | 'updatedAt'>
 
 export interface UpdateData extends Partial<District> {
-  id: number
+  id: number|string
 }

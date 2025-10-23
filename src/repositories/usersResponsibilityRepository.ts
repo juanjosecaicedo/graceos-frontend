@@ -7,12 +7,6 @@ class UsersResponsibilityRepositoryClass extends BaseRepository<typeof usersResp
     super(usersResponsibilities, usersResponsibilities.id);
   }
 
-  /**
-   * Find usersResponsibility by name
-   */
-  async findByName(name: string) {
-    return super.findBy(usersResponsibilities.name, name, 1);
-  }
 
   /**
    * Get all usersResponsibilities with specific filter configuration and dynamic sorting

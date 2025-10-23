@@ -33,7 +33,6 @@ export interface TokenPayload {
   userId: string
   email: string
   roleId: string
-  permissions: string[]
   status: string
   requestNewPassword: boolean
   exp: number
@@ -110,7 +109,6 @@ export class AuthService {
         userId: user.id.toString(),
         email: user.email,
         roleId: user.roleId.toString(),
-        permissions,
         status: user.status,
         requestNewPassword: user.requestNewPassword || false
       }

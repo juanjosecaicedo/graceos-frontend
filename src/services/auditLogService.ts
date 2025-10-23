@@ -46,7 +46,6 @@ class AuditLogServiceClass extends BaseService<typeof AuditLogRepository, NewAud
       ...payload,
       ip,
       userAgent,
-      churchId: auth.churchId ?? null,
     } as any;
 
     return await this.store(data);

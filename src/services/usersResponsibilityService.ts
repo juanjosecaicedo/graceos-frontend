@@ -19,8 +19,7 @@ class UsersResponsibilityServiceClass extends BaseService<typeof UsersResponsibi
    */
   protected getFilterConfig() {
     return {
-      search: { field: usersResponsibilities.name, type: 'search' as const },
-      type: { field: usersResponsibilities.name, type: 'exact' as const }
+
     };
   }
 
@@ -29,7 +28,6 @@ class UsersResponsibilityServiceClass extends BaseService<typeof UsersResponsibi
    */
   protected getSortConfig() {
     return {
-      name: usersResponsibilities.name,
       createdAt: usersResponsibilities.createdAt,
       updatedAt: usersResponsibilities.updatedAt
     };

@@ -1,8 +1,9 @@
 import {NextRequest, NextResponse} from "next/server";
 import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
-import {baseQuerySchema, paymentMethodSchema} from "@/lib/validations";
+import {paymentMethodSchema} from "@/lib/validations";
 import {PaymentMethodService as service} from "@/services/paymentMethodService";
 import {requireApiAccess} from "@/lib/permissionManager";
+import {baseQuerySchema} from "@/lib/zod-validations/base";
 
 export async function GET(request: NextRequest) {
   const auth = await requireApiAccess(request, "PASTORAL_AGENDA");

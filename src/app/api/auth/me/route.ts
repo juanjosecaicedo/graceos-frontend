@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
         requestNewPassword: user.requestNewPassword,
         color: user.color,
         isGlobal: user.isGlobal,
-        churchId: user.churchId,
+        churchIds: user.churchIds,
         phone: user.phone,
         role: {
           id: user.role.id,

@@ -1,7 +1,7 @@
 import {DistrictService as service} from "@/services/districtService"
 import {NextRequest, NextResponse} from "next/server";
 import {HTTP_STATUS} from "@/lib/http-status";
-import {districtsQuerySchema, districtsSchema} from "@/lib/validations/districts";
+import {districtsQuerySchema, districtsSchema} from "@/lib/zod-validations/districts";
 import {requireApiAccess} from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest) {

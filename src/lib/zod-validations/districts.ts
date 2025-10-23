@@ -1,5 +1,5 @@
 import {z} from "zod";
-import {baseQuerySchema} from "@/lib/validations/base";
+import {baseQuerySchema} from "@/lib/zod-validations/base";
 
 export const districtsSchema = z.object({
   name: z.string().min(1, {
