@@ -185,6 +185,13 @@ export default function DistrictsPage() {
         columns={columns}
         data={districts}
         searchPlaceholder="Buscar nombre..."
+        onSearchChange={(value) => {
+          setFiltersData(prev => ({
+            ...prev,
+            search: value,
+            page: 1,
+          }))
+        }}
         filters={[]}
         loading={loading}
         onEdit={canEdit ? handleEdit : undefined}
