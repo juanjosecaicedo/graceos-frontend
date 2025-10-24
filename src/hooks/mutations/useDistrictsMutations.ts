@@ -27,7 +27,7 @@ export const useDistrictsMutations = () => {
     onMutate: async (newItem): Promise<CreateDistrictContext> => {
       await queryClient.cancelQueries({queryKey: districtKeys.lists()})
 
-      const previousEvents = queryClient.getQueryData<Event[]>(districtKeys.lists())
+      const previousEvents = queryClient.getQueryData<District[]>(districtKeys.lists())
       const tempItem = {
         ...newItem,
         id: Date.now(),
@@ -59,8 +59,8 @@ export const useDistrictsMutations = () => {
       await queryClient.cancelQueries({queryKey: districtKeys.detail(id)})
       await queryClient.cancelQueries({queryKey: districtKeys.lists()})
 
-      const previousItem = queryClient.getQueryData<Event>(districtKeys.detail(id))
-      const previousLists = queryClient.getQueryData<Event[]>(districtKeys.lists())
+      const previousItem = queryClient.getQueryData<District>(districtKeys.detail(id))
+      const previousLists = queryClient.getQueryData<District[]>(districtKeys.lists())
 
       queryClient.setQueryData(districtKeys.detail(id), (old: District | undefined) => {
         if (!old) return old
@@ -101,7 +101,7 @@ export const useDistrictsMutations = () => {
         queryClient.setQueryData(districtKeys.detail(context.id), context.previousItem)
       }
 
-      toast.error('Error al actualizar el evento', {
+      toast.error('Error al actualizar el distrito', {
         position: 'top-right',
         description: error.message,
       })
@@ -109,13 +109,13 @@ export const useDistrictsMutations = () => {
     onSuccess: async (data, {id}) => {
       queryClient.invalidateQueries({queryKey: districtKeys.lists()})
 
-      toast.success('Evento actualizado', {
+      toast.success('Distrito actualizado', {
         position: 'top-right',
       })
     }
   })
 
-  const destroy = useMutation<void, ApiError, string, DeleteContext>({
+  const destroy = useMutation<void, ApiError, string | number, DeleteContext>({
     mutationFn: (id: number | string) => districtsApi.delete(id),
     onMutate: async (id): Promise<DeleteContext> => {
       await queryClient.cancelQueries({queryKey: districtKeys.lists()})
@@ -139,10 +139,10 @@ export const useDistrictsMutations = () => {
     },
     onError: (error, variables, context) => {
       if (context?.previousLists) {
-        queryClient.setQueryData(districtKeys.lists(), context.previousItem)
+        queryClient.setQueryData(districtKeys.lists(), context.previousLists)
       }
 
-      toast.error('Error al eliminar evento', {
+      toast.error('Error al eliminar distrito', {
         position: 'top-right',
         description: error.message,
       })
@@ -150,10 +150,11 @@ export const useDistrictsMutations = () => {
 
     onSuccess: async (data, id) => {
       queryClient.removeQueries({queryKey: districtKeys.detail(id)})
+      await queryClient.invalidateQueries({queryKey: districtKeys.lists()})
 
-      toast.success('Eliminar evento', {
+      toast.success('Distrito eliminado', {
         position: 'top-right',
-        description: 'El evento ha sido eliminado.',
+        description: 'El distrito ha sido eliminado.',
       })
     }
   })

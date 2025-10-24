@@ -36,6 +36,7 @@ import {DistrictsFormData, districtsSchema} from "@/lib/zod-validations/district
 import {zodResolver} from "@hookform/resolvers/zod";
 import {Textarea} from "@/components/ui/textarea";
 import {useDistrictsMutations} from "@/hooks/mutations/useDistrictsMutations";
+import {AssignChurchesDialog} from "@/components/districts/AssignChurchesDialog";
 
 export default function DistrictsPage() {
 
@@ -48,6 +49,42 @@ export default function DistrictsPage() {
   const permissions = usePermissions()
   const canEdit = permissions.hasPermission(PERMISSIONS.DISTRICTS.EDIT)
   const canDelete = permissions.hasPermission(PERMISSIONS.DISTRICTS.DELETE)
+
+
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [selectedDistrict, setSelectedDistrict] = useState<District | null>(null)
+
+  const form = useForm<DistrictsFormData>({
+    resolver: zodResolver(districtsSchema),
+    defaultValues: {
+      name: '',
+      description: '',
+    },
+  })
+
+  const {create, update, destroy, isLoading: mutationLoading} = useDistrictsMutations()
+  const handleEdit = async (district: District) => {
+    setSelectedDistrict(district)
+    setIsDialogOpen(true)
+    form.reset({
+      name: district.name,
+      description: district.description || '',
+    })
+  }
+  const handleDelete = async (id: number | string) => {
+    try {
+      await destroy.mutateAsync(id)
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  // Assign churches dialog state
+  const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false)
+  const [assignDistrict, setAssignDistrict] = useState<District | null>(null)
+
+  const {data: districtsData, isLoading} = useDistricts(filtersData)
+  const districts = useMemo(() => districtsData?.data || [], [districtsData])
 
   const columns: ColumnDef<District>[] = [
     {
@@ -68,10 +105,11 @@ export default function DistrictsPage() {
       accessorKey: "church",
       header: "Iglesias asignadas",
       cell: ({row}) => {
-        const {assignedChurches} = row.original
+        const district = row.original
+        const {assignedChurches} = district
 
         return (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 items-center">
             {assignedChurches?.map((church, key) => (
               <Badge
                 key={key}
@@ -84,8 +122,17 @@ export default function DistrictsPage() {
 
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="link" size="sm" onClick={() => {
-                }}><Plus/></Button>
+                <Button
+                  variant="link"
+                  size="sm"
+                  onClick={() => {
+                    setAssignDistrict(district)
+                    setIsAssignDialogOpen(true)
+                  }}
+                  disabled={!canEdit}
+                >
+                  <Plus/>
+                </Button>
               </TooltipTrigger>
               <TooltipContent>
                 <p>Asignar iglesias</p>
@@ -97,33 +144,15 @@ export default function DistrictsPage() {
     },
   ]
 
-  const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [selectedDistrict, setSelectedDistrict] = useState<District | null>(null)
-
-  const form = useForm<DistrictsFormData>({
-    resolver: zodResolver(districtsSchema),
-    defaultValues: {
-      name: '',
-      description: '',
-    },
-  })
-
-  const {create, update, destroy, isLoading: mutationLoading} = useDistrictsMutations()
-  const handleEdit = async (district: District) => {
-  }
-  const handleDelete = async (id: number | string) => {
-  }
-
-  const {data: districtsData} = useDistricts(filtersData)
-  const districts = useMemo(() => districtsData?.data || [], [districtsData])
-  const loading = false
 
   const resetForm = () => {
+    form.reset({
+      name: '',
+      description: '',
+    })
   }
 
   const handleSubmit = async (data: DistrictsFormData) => {
-
-
     try {
       if (selectedDistrict) {
         await update.mutateAsync({
@@ -142,6 +171,7 @@ export default function DistrictsPage() {
     }
   }
 
+  const loading = mutationLoading || isLoading
   return (
     <LayoutPage
       permission_view={PERMISSIONS.DISTRICTS.VIEW}
@@ -171,7 +201,7 @@ export default function DistrictsPage() {
                   }}
                 >
                   <Plus className="mr-2 h-4 w-4"/>
-                  Nuevo Usuario
+                  Nuevo Distrito
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
@@ -235,6 +265,13 @@ export default function DistrictsPage() {
             </Dialog>
           </PermissionGuard>
         }
+      />
+
+      <AssignChurchesDialog
+        open={isAssignDialogOpen}
+        onOpenChange={setIsAssignDialogOpen}
+        district={assignDistrict ? { id: Number(assignDistrict.id), name: assignDistrict.name } : null}
+        defaultSelectedChurchIds={assignDistrict?.assignedChurches?.map(c => c.id) || []}
       />
 
     </LayoutPage>

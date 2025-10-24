@@ -7,8 +7,8 @@ import {requireApiAccess} from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
   try {
-    const userId = Number.parseInt(params.id)
-    const event = await service.show(userId)
+    const eventId = Number.parseInt(params.id)
+    const event = await service.show(eventId)
     return NextResponse.json(event, {
       status: HTTP_STATUS.OK
     })
