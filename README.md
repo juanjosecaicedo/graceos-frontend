@@ -1,190 +1,341 @@
-# Administración Iglesia
+# Sistema de Administración de Iglesia
 
-Aplicación web para la administración de iglesias (miembros, inventario, eventos, roles/permisos, autenticación, etc.). Construida con Next.js 15, TypeScript, Tailwind y Drizzle ORM.
+*Automatically synced with your [https://coolify.io/](https://coolify.io/) deployments*
 
-Fecha de última actualización del README: 2025-09-24
 
-## Vista general
+## Descripción
 
-Este repositorio contiene una aplicación Next.js (App Router) con:
-- Autenticación con JWT (cookies httpOnly) y middleware de protección de rutas
-- UI con Tailwind CSS y componentes shadcn/ui (Radix UI)
-- Persistencia con MySQL usando Drizzle ORM
-- Redis opcional para cache/colas
-- Mailpit para pruebas de correo en desarrollo
+**Sistema de Administración de Iglesia** es una aplicación web completa y moderna diseñada para gestionar todas las operaciones de una iglesia, desde la administración de miembros hasta el control financiero, eventos, equipos ministeriales y actividades pastorales.
 
-> Nota: Existe un documento específico para tablas y DataTable: ver `README-DataTable.md`.
+Este sistema proporciona herramientas digitales integrales para facilitar la organización, el seguimiento y la comunicación dentro de una comunidad eclesiástica, permitiendo a líderes y administradores tomar decisiones informadas basadas en datos y análisis en tiempo real.
 
-## Tecnologías y stack
+## Características Principales
 
-- Lenguaje: TypeScript (React 18)
-- Framework: Next.js 15.3.3 (App Router)
-- Estilos: Tailwind CSS + shadcn/ui + Radix UI
-- ORM: Drizzle ORM (dialecto MySQL)
-- Base de datos: MySQL 8 (Docker Compose)
-- Cache/Mensajería: Redis (opcional, Docker Compose)
-- Email dev: Mailpit (Docker Compose)
-- Autenticación: JWT (jsonwebtoken, bcrypt)
-- Gestión entorno: @t3-oss/env-nextjs + Zod
-- Gestor de paquetes: pnpm
+### 👥 Gestión de Miembros
+- Registro completo de miembros con información personal detallada
+- Seguimiento del nivel espiritual (nuevo creyente, creciendo, maduro, líder)
+- Historial de ministerios y equipos
+- Gestión de habilidades y disponibilidad
+- Información de empleados y contactos de emergencia
+- Sistema de transferencia de miembros
 
-## Requisitos
+### 💰 Administración Financiera
+- Registro de ingresos y gastos con categorización
+- Reportes financieros y gráficos analíticos
+- Seguimiento de donaciones
+- Monitoreo de presupuesto
+- Asociación de transacciones con eventos y miembros
 
-- Node.js 18+
-- pnpm (Corepack recomendado)
-- Docker y Docker Compose (para entorno local con MySQL/Redis/Mailpit)
+### 📅 Gestión de Eventos
+- Creación y programación de eventos
+- Asignación de organizadores
+- Control de capacidad
+- Tipos de eventos personalizables
+- Integración con seguimiento de asistencia
 
-## Estructura del proyecto (parcial)
+### 📊 Control de Asistencia
+- Registro de asistencia por evento
+- Estados de asistencia (presente, ausente, tarde)
+- Análisis y gráficos de asistencia
+- Datos históricos de participación
+
+### 🤝 Equipos y Ministerios
+- Creación y gestión de equipos/ministerios
+- Asignación de líderes y miembros
+- Categorización de equipos
+- Límites de capacidad configurables
+- Historial de participación en equipos
+
+### ⛪ Red de Iglesias
+- Soporte para múltiples iglesias y células
+- Gestión de datos de cada iglesia (dirección, contacto, horarios)
+- Asignación de responsables/líderes
+- Seguimiento de estado (activa, en desarrollo, inactiva)
+- Contador de miembros por iglesia
+
+### 🙏 Funciones Pastorales
+- Agenda pastoral
+- Seguimiento espiritual de miembros
+- Métricas de crecimiento espiritual
+- Registro de consejería pastoral
+
+### 🤲 Sistema de Voluntariado
+- Publicación de oportunidades de voluntariado
+- Seguimiento de estado (abierto, cerrado)
+- Asignación de coordinadores
+- Gestión de rangos de fechas
+
+### 📱 Generador de Códigos QR
+- Creación avanzada de códigos QR con personalización:
+    - Múltiples tipos (URL, texto, email, teléfono, WiFi, vCard, evento)
+    - Tamaños personalizados y niveles de corrección de errores
+    - Superposición de logos/imágenes
+    - Personalización de colores
+    - Efectos de gradiente
+    - Decoración de marcos
+    - Estilos de esquinas
+- Seguimiento de escaneos y estadísticas
+- Sistema de categorías y etiquetas
+- Gestión de expiración
+
+### 📰 Gestión de Contenidos
+- Administración de noticias
+- Publicaciones y blog
+- Seguimiento de conferencias
+- Biblioteca de recursos
+- Gestión de videos
+
+### 📈 Dashboard y Análisis
+- Gráficos de crecimiento de miembros
+- Reportes financieros (ingresos vs gastos, desglose de donaciones)
+- Análisis de asistencia
+- Estadísticas de eventos
+- Distribución de actividad semanal
+- Feed de actividad reciente
+- Botones de acción rápida
+- Tarjeta de información de usuario con rol
+
+### 👤 Gestión de Usuarios
+- Creación y administración de cuentas de usuario
+- Sistema de roles y permisos granular:
+    - **Admin**: Permisos completos
+    - **Pastor**: Permisos enfocados en actividades pastorales
+    - **Líder de Alabanza**: Acceso a eventos/equipos/miembros
+    - **Miembro**: Acceso de solo lectura
+    - **Visitante**: Acceso limitado de solo lectura
+- Gestión de estados de usuario (activo, pendiente, inactivo)
+
+### 🔔 Notificaciones
+- Centro de notificaciones
+- Notificaciones toast para feedback del usuario
+
+### ⚙️ Configuración
+- Configuraciones del sistema
+- Gestión de perfil de usuario
+- Ajustes de apariencia (modo oscuro/claro)
+
+## Stack Tecnológico
+
+### Frontend
+- **Next.js 14.2.16** - Framework de React con App Router
+- **React 18** - Biblioteca de UI
+- **TypeScript** - Desarrollo con seguridad de tipos
+- **Tailwind CSS 3.4.17** - Framework CSS utility-first
+- **Radix UI** - Componentes UI headless (biblioteca extensa)
+- **Recharts** - Biblioteca de visualización de datos
+- **Lucide React** - Biblioteca de iconos
+- **React Hook Form** - Gestión de estado de formularios
+- **Zod** - Validación de esquemas
+- **Sonner** - Notificaciones toast
+- **Next Themes** - Soporte de modo oscuro/claro
+
+### Backend
+- **Node.js con Next.js API Routes** - Endpoints de API
+- **JWT (jose)** - Tokens de autenticación
+- **bcryptjs** - Hashing de contraseñas
+- **Drizzle ORM** - ORM de base de datos con seguridad de tipos
+- **Drizzle Kit** - Migraciones de base de datos
+
+### Base de Datos
+- **MySQL 8.0** - Base de datos principal
+- **PostgreSQL** - Soporte vía Drizzle
+- Múltiples adaptadores disponibles (Vercel Postgres, Neon, PlanetScale, LibSQL)
+
+### DevOps y Despliegue
+- **Vercel** - Hosting y despliegue
+- **Docker Compose** - Configuración de base de datos local
+- **pnpm** - Gestor de paquetes
+
+## Estructura del Proyecto
 
 ```
-/ (raíz)
-├── src/
-│   ├── app/                  # App Router de Next.js (páginas y rutas API)
-│   │   └── api/              # Rutas API (ej: /api/auth/login, /api/auth/logout, ...)
-│   ├── components/           # Componentes reutilizables (incluye ui/)
-│   ├── data/                 # Configuración de entorno (env/server.ts)
-│   ├── drizzle/              # Esquemas y migraciones
-│   │   ├── schema/           # Esquemas por entidad
-│   │   └── migrations/       # Migraciones generadas por drizzle-kit
-│   ├── lib/                  # Utilidades y lógica compartida
-│   └── services/             # Servicios (p.ej., authService)
-├── scripts/                  # Scripts utilitarios (setup, generador entidades, etc.)
-├── docs/                     # Documentación adicional
-├── public/                   # Assets públicos
-├── middleware.ts             # Middleware de autenticación JWT
-├── drizzle.config.ts         # Configuración de drizzle-kit
-├── next.config.mjs           # Configuración Next.js
-├── docker-compose.yml        # Servicios locales (MySQL, Redis, Mailpit)
-├── Dockerfile                # Imagen de producción
-├── env.example               # Variables de entorno de ejemplo
-└── README-DataTable.md       # Guía específica de DataTable
+/
+├── app/                          # Directorio de Next.js
+│   ├── (auth)/                   # Rutas de autenticación
+│   ├── (dashboard)/              # Rutas protegidas del dashboard
+│   │   ├── attendance/           # Seguimiento de asistencia
+│   │   ├── churches/             # Gestión de red de iglesias
+│   │   ├── church-responsibles/  # Gestión de líderes
+│   │   ├── conferences/          # Gestión de conferencias
+│   │   ├── dashboard/            # Dashboard principal
+│   │   ├── events/               # Gestión de eventos
+│   │   ├── finances/             # Control financiero
+│   │   ├── inventory/            # Gestión de inventario
+│   │   ├── library/              # Biblioteca de recursos
+│   │   ├── members/              # Gestión de miembros
+│   │   ├── news/                 # Gestión de noticias
+│   │   ├── notifications/        # Centro de notificaciones
+│   │   ├── pastoral-agenda/      # Agenda pastoral
+│   │   ├── posts/                # Publicaciones/blog
+│   │   ├── profile/              # Perfil de usuario
+│   │   ├── qr-generator/         # Generador de QR
+│   │   ├── roles/                # Gestión de roles
+│   │   ├── settings/             # Configuración del sistema
+│   │   ├── spiritual-tracking/   # Seguimiento espiritual
+│   │   ├── teams/                # Gestión de equipos
+│   │   ├── users/                # Gestión de usuarios
+│   │   └── volunteering/         # Oportunidades de voluntariado
+│   └── api/                      # API RESTful
+├── lib/
+│   ├── db/
+│   │   ├── schema.ts             # Esquema de base de datos
+│   │   ├── schemas/              # Esquemas de tablas individuales
+│   │   ├── connection.ts         # Conexión a base de datos
+│   │   └── migrations/           # Migraciones de base de datos
+│   ├── auth-context.tsx          # Contexto de autenticación
+│   ├── server-auth.ts            # Utilidades de auth del servidor
+│   ├── api-utils.ts              # Funciones helper de API
+│   └── validations.ts            # Esquemas Zod
+├── components/
+│   ├── ui/                       # Componentes Radix UI
+│   ├── auth/                     # Componentes de autenticación
+│   ├── charts/                   # Componentes de gráficos
+│   ├── app-sidebar.tsx           # Barra lateral de navegación
+│   ├── notification-center.tsx   # Centro de notificaciones
+│   └── theme-provider.tsx        # Gestión de temas
+├── hooks/                        # Custom React hooks
+├── middleware.ts                 # Middleware de Next.js (auth, permisos)
+├── docker-compose.yml            # Configuración Docker para MySQL
+├── drizzle.config.ts             # Configuración de Drizzle ORM
+└── tailwind.config.ts            # Configuración de Tailwind CSS
 ```
 
-## Variables de entorno
+## Instalación y Configuración
 
-Ejemplo base en `env.example`. Las más relevantes:
+### Prerrequisitos
 
-- Base de datos (dos formas compatibles):
-  - DATABASE_URL (opcional directa): mysql://USER:PASS@HOST:PORT/DB
-  - O desglosadas (se compone automáticamente la URL):
-    - DB_HOST, DB_USER, DB_PASSWORD, DB_NAME, DB_PORT
-- Autenticación:
-  - JWT_SECRET
-  - JWT_EXPIRES_IN (ej.: "24h")
-  - AUTH_COOKIE_DOMAIN (opcional, dominio de la cookie en prod)
-- Correo (dev con Mailpit):
-  - MAIL_HOST=mailpit, MAIL_PORT=1025, MAIL_ENCRYPTION=null
-- Redis (opcional):
-  - REDIS_URL=redis://redis:6379 (si todo corre en Docker Compose)
-  - Alternativa local: REDIS_HOST, REDIS_PORT
-  - USE_DOCKER_NETWORK=true (solo si app y redis están en la misma red de compose)
-  - REDIS_DEBUG=true (opcional para diagnóstico)
+- Node.js 18+ instalado
+- pnpm (o npm/yarn)
+- MySQL 8.0 (o Docker para desarrollo local)
 
-> La validación y composición de `DATABASE_URL` se realiza en `src/data/env/server.ts` usando @t3-oss/env-nextjs.
+### Pasos de Instalación
 
-## Puertos y servicios (Docker Compose)
+1. **Clonar el repositorio**
+   ```bash
+   git clone https://github.com/juanjosecaicedo/administracion-iglesia.git
+   cd administracion-iglesia
+   ```
 
-- MySQL: 3306 (expuesto como ${DB_PORT:-3306})
-- Redis: 6379 (expuesto como ${REDIS_PORT:-6379})
-- Mailpit: interfaz 8025, SMTP 1025
+2. **Instalar dependencias**
+   ```bash
+   pnpm install
+   ```
 
-## Instalación y ejecución
+3. **Configurar variables de entorno**
 
-1) Clonar e instalar dependencias
+   Crear un archivo `.env.local` en la raíz del proyecto:
+   ```env
+   # Base de datos
+   DATABASE_URL="mysql://usuario:password@localhost:3306/iglesia_db"
 
-- pnpm install
+   # JWT Secret
+   JWT_SECRET="tu-secreto-jwt-muy-seguro"
 
-2) Copiar variables de entorno
+   # Next.js
+   NEXT_PUBLIC_API_URL="http://localhost:3000"
+   ```
 
-- cp env.example .env
-- Edita .env con tus credenciales locales
+4. **Iniciar base de datos local (con Docker)**
+   ```bash
+   docker-compose up -d
+   ```
 
-3) Levantar servicios de desarrollo (opcional pero recomendado)
+5. **Ejecutar migraciones de base de datos**
+   ```bash
+   pnpm drizzle-kit push:mysql
+   ```
 
-- docker-compose up -d
+6. **Iniciar el servidor de desarrollo**
+   ```bash
+   pnpm dev
+   ```
 
-4) Preparar base de datos (migraciones)
+7. **Abrir en el navegador**
+   ```
+   http://localhost:3000
+   ```
 
-- pnpm db:push            # Aplica el esquema a la BD definida en drizzle.config.ts
-- pnpm db:studio          # (opcional) Abre Drizzle Studio
+## Scripts Disponibles
 
-5) Datos iniciales (opcional)
+```bash
+pnpm dev          # Inicia el servidor de desarrollo
+pnpm build        # Construye la aplicación para producción
+pnpm start        # Inicia el servidor de producción
+pnpm lint         # Ejecuta el linter
+```
 
-- pnpm setup              # Crea rol ADMINISTRADOR y usuario admin por defecto
+## Base de Datos
 
-6) Ejecutar en desarrollo
+El sistema utiliza un esquema relacional completo con las siguientes tablas principales:
 
-- pnpm dev                # Inicia Next.js con Turbopack en http://localhost:3000
+- **users** - Cuentas de usuario del sistema
+- **roles** - Definiciones de roles con permisos
+- **members** - Datos de miembros de la iglesia
+- **memberTeamHistory** - Historial de relaciones miembro-equipo
+- **memberMinistries** - Asignaciones de ministerios de miembros
+- **events** - Eventos y servicios
+- **finances** - Transacciones financieras
+- **teams** - Equipos/ministerios
+- **volunteers** - Oportunidades de voluntariado
+- **attendance** - Registros de asistencia a eventos
+- **churches** - Datos de red de iglesias
+- **churchResponsibles** - Información de líderes de iglesia
+- **qrCodes** - Configuraciones y seguimiento de códigos QR
 
-7) Build y producción (local)
+## API
 
-- pnpm build
-- pnpm start              # Sirve el build en producción
+El sistema proporciona endpoints RESTful para:
+- Autenticación (login, logout, sesión)
+- Operaciones CRUD de miembros
+- Gestión de usuarios
+- Gestión de roles
+- Gestión de iglesias
+- Generación y seguimiento de códigos QR
+- Equipos de membresía
 
-## Scripts disponibles
+Todos los endpoints están protegidos por middleware que valida tokens JWT y verifica permisos de usuario según el rol.
 
-Desde package.json:
+## Características de Seguridad
 
-- dev: next dev --turbopack
-- build: next build
-- start: next start
-- lint: next lint
-- db:push: drizzle-kit push
-- db:generate: drizzle-kit generate
-- db:migrate: drizzle-kit migrate
-- db:studio: drizzle-kit studio
-- setup: dotenv -e .env -- npx tsx scripts/setup.ts
-- generate:entity: node scripts/generate-entity.js
+- Autenticación basada en JWT
+- Hashing de contraseñas con bcryptjs
+- Control de acceso basado en roles (RBAC)
+- Middleware de protección de rutas
+- Validación de esquemas con Zod
+- Sanitización de entradas
 
-Scripts adicionales documentados en `scripts/README.md`:
-- scripts/setup.ts: inicializa rol ADMINISTRADOR, permisos y usuario admin
-- scripts/generate-entity.js: genera schema/repositorio/servicio para una entidad
-- scripts/docker-start.sh, scripts/reset-db.sh, scripts/test-login.ts
+## Deployment
 
-## Puntos de entrada
+### Coolify (Recomendado)
 
-- App Router: `src/app` (páginas y rutas API bajo `src/app/api/**`)
-- Middleware: `middleware.ts` (protección JWT de rutas)
-- Configuración Drizzle: `drizzle.config.ts` (usa `env.DATABASE_URL` o compone desde DB_*)
+El proyecto está configurado para despliegue automático en Coolify:
 
-## Base de datos y migraciones
+1. Conecta tu repositorio a Coolify
+2. Configura las variables de entorno en Coolify
+3. El despliegue se realizará automáticamente con cada push
 
-- Configuración: `drizzle.config.ts` (dialecto mysql, schema en `src/drizzle/schema.ts`, migraciones en `src/drizzle/migrations`)
-- Comandos: `pnpm db:generate`, `pnpm db:push`, `pnpm db:migrate`, `pnpm db:studio`
-- Conexión: variables de entorno (ver sección Variables de entorno)
+**[Ver proyecto en Coolify](https://administracion-iglesia.31.97.100.33.sslip.io/dashboard)**
 
-## Pruebas
 
-Actualmente no hay configuración de pruebas (Jest/Vitest) ni scripts `pnpm test` en package.json.
+## Características Adicionales
 
-TODO:
-- Definir framework de pruebas (Jest + React Testing Library o Vitest)
-- Añadir configuración (jest.config, setupTests, etc.)
-- Crear carpeta `src/__tests__/` y scripts `test`, `test:watch`, `test:coverage`
-
-## Despliegue con Docker
-
-La imagen de producción se construye con el Dockerfile multietapa.
-
-- Construir imagen: docker build -t administracion-iglesia .
-- Ejecutar contenedor: docker run -p 3000:3000 --env-file .env administracion-iglesia
-
-Notas:
-- El Dockerfile usa pnpm y copia el build de `.next`.
-- Servicios externos (MySQL/Redis) deben estar accesibles desde el contenedor. Ajusta `DATABASE_URL`/DB_* y `AUTH_COOKIE_DOMAIN` en `.env`.
-
-## Notas y documentación adicional
-
-- DataTable: ver `README-DataTable.md` en la raíz del proyecto
-- Scripts: ver `scripts/README.md`
-- Guía para agregar entidades: ver `docs/ADDING_NEW_ENTITIES.md` (si aplica)
+- **Multilenguaje**: Construido en español con soporte para internacionalización
+- **Modo Oscuro/Claro**: Soporte completo para temas
+- **Diseño Responsivo**: UI optimizada para móviles
+- **Acceso Basado en Permisos**: Control granular sobre funcionalidades
+- **Type-Safe**: Implementación completa en TypeScript
+- **UI Moderna**: Construida con componentes Radix UI y Tailwind CSS
+- **Visualización de Datos**: Gráficos interactivos con Recharts
+- **Validación de Formularios**: Validación de esquemas con Zod
 
 ## Licencia
 
-No se encontró un archivo LICENSE en el repositorio.
+Este proyecto es privado y confidencial. Todos los derechos reservados.
 
-TODO: Agregar licencia (por ejemplo, MIT) o indicar términos de uso.
+## Soporte
 
-## Notas heredadas (verificar)
+Para preguntas o soporte, contacta al equipo de desarrollo.
 
-Url provisional: http://administracion-iglesia.31.97.100.33.sslip.io/
+---
+
+Desarrollado con ❤️ para la gestión eficiente de comunidades eclesiásticas
