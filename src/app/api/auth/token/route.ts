@@ -3,7 +3,7 @@ import {loginSchema} from "@/lib/zod-validations";
 import {HTTP_STATUS} from "@/lib/http-status";
 import {AuthService} from "@/services/authService"
 
-export async function POST({request}: { request: NextRequest }) {
+export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
 
@@ -35,7 +35,6 @@ export async function POST({request}: { request: NextRequest }) {
     }
 
     return NextResponse.json({
-      user,
       token
     }, {status: HTTP_STATUS.OK})
 
