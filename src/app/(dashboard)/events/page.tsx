@@ -6,7 +6,6 @@ import {Button} from "@/components/ui/button"
 import {Input} from "@/components/ui/input"
 import {Label} from "@/components/ui/label"
 import {Badge} from "@/components/ui/badge"
-import {Calendar} from "@/components/ui/calendar"
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select"
 import {
   Dialog,
@@ -18,7 +17,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import {Textarea} from "@/components/ui/textarea"
-import {Plus, CalendarIcon, Clock, MapPin, Users, Edit, Trash2, LoaderCircle, RefreshCcw} from "lucide-react"
+import {Plus, MapPin, Users} from "lucide-react"
 import {useToast} from "@/hooks/use-toast"
 
 // Importar validación con Zod
@@ -79,72 +78,6 @@ function EventsContent() {
   //Mutations
   const {createEvent, updateEvent, deleteEvent} = useEventsMutations()
 
-  /*const handleCalendarClick = (clickData: ClickData) => {
-    if (!canCreate) {
-      toast({
-        title: "Sin permisos",
-        description: "No tienes permisos para crear eventos",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    let startDate: Date;
-    let endDate: Date;
-
-    try {
-      if (clickData.clickType === 'dateTime') {
-        // Para clicks en semana/día con Temporal.ZonedDateTime
-        const temporalDateTime = Temporal.ZonedDateTime.from(clickData.dateTime);
-        const plainDateTime = temporalDateTime.toPlainDateTime();
-
-        // Fecha de inicio
-        startDate = new Date(plainDateTime.year, plainDateTime.month - 1, plainDateTime.day,
-          plainDateTime.hour, plainDateTime.minute);
-
-        // Fecha de fin (+ 1 hora)
-        endDate = new Date(plainDateTime.year, plainDateTime.month - 1, plainDateTime.day,
-          plainDateTime.hour + 1, plainDateTime.minute);
-      } else {
-        // Para clicks en mes/agenda con Temporal.PlainDate
-        const temporalDate = Temporal.PlainDate.from(clickData.dateTime);
-
-        // Fecha de inicio (9:00 AM)
-        startDate = new Date(temporalDate.year, temporalDate.month - 1, temporalDate.day, 9, 0);
-
-        // Fecha de fin (10:00 AM el mismo día)
-        endDate = new Date(temporalDate.year, temporalDate.month - 1, temporalDate.day, 10, 0);
-      }
-    } catch (error) {
-      const fallbackStart = new Date();
-      startDate = fallbackStart;
-      endDate = new Date(fallbackStart.getTime() + 60 * 60 * 1000); // +1 hora
-    }
-
-    const startDateTime = format(startDate, "yyyy-MM-dd'T'HH:mm");
-    const endDateTime = format(endDate, "yyyy-MM-dd'T'HH:mm");
-
-    // Resetear formulario y establecer fechas
-    setSelectedEvent(null);
-    form.reset({
-      title: "",
-      description: "",
-      start: startDateTime,
-      end: endDateTime,
-      location: "",
-      category: "culto",
-      expectedAttendees: 0,
-    });
-
-    // Abrir modal
-    setIsDialogOpen(true);
-
-    // Mostrar toast con la fecha formateada correctamente
-    toast({
-      title: "Crear nuevo evento",
-      description: `Fecha seleccionada: ${format(startDate, "dd/MM/yyyy HH:mm")}`,
-    });
-  }*/
   const handleCalendarClick = (clickData: ClickData) => {
     if (!canCreate) {
       toast({
@@ -197,7 +130,6 @@ function EventsContent() {
       description: `Fecha seleccionada: ${format(startDate, "dd/MM/yyyy HH:mm")}`,
     });
   }
-
 
   // Función para manejar el envío del formulario
   const onSubmit = async (data: EventFormData) => {
@@ -572,6 +504,7 @@ function EventsContent() {
                   onPageChange: (page) => handleFilterChange('page', page),
                   onPageSizeChange: (pageSize) => handleFilterChange('perPage', pageSize),
                 }}
+                onSearchChange={(value) => handleFilterChange('search', value)}
                 showConfirmOnDelete={true}
               />
             </div>
@@ -584,7 +517,7 @@ function EventsContent() {
 
 export default function EventsPage() {
   return (
-      <PermissionGuard permissions={['view_events']}>
+    <PermissionGuard permissions={['view_events']}>
       <EventsContent/>
     </PermissionGuard>
   )
