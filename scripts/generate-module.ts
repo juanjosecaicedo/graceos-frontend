@@ -65,6 +65,8 @@ interface Directories {
   types: string;
   hooks: string;
   components: string;
+  api: string;
+  apiById: string;
 }
 
 const directories: Directories = {
@@ -76,6 +78,8 @@ const directories: Directories = {
   types: path.join(moduleBasePath, 'types'),
   hooks: path.join(moduleBasePath, 'hooks'),
   components: path.join(moduleBasePath, 'components'),
+  api: path.join('src', 'app', 'api', moduleKebab),
+  apiById: path.join('src', 'app', 'api', moduleKebab, '[id]'),
 };
 
 // File paths
@@ -88,6 +92,8 @@ interface FilePaths {
   moduleIndex: string;
   hooksIndex: string;
   componentsIndex: string;
+  apiRoute: string;
+  apiByIdRoute: string;
 }
 
 const filePaths: FilePaths = {
@@ -99,6 +105,8 @@ const filePaths: FilePaths = {
   moduleIndex: path.join(directories.base, 'index.ts'),
   hooksIndex: path.join(directories.hooks, 'index.ts'),
   componentsIndex: path.join(directories.components, 'index.ts'),
+  apiRoute: path.join(directories.api, 'route.ts'),
+  apiByIdRoute: path.join(directories.apiById, 'route.ts'),
 };
 
 // ==================== TEMPLATES ====================
@@ -225,26 +233,41 @@ const validationTemplate = `import { z } from "zod";
 /**
  * Schema for creating a new ${moduleSingular}
  */
-export const create${modulePascal}Schema = z.object({
+export const create${toPascalCase(moduleSingular)}Schema = z.object({
   name: z.string().min(1, "Name is required").max(150, "Name must be less than 150 characters"),
 });
 
 /**
  * Schema for updating a ${moduleSingular}
  */
-export const update${modulePascal}Schema = z.object({
+export const update${toPascalCase(moduleSingular)}Schema = z.object({
   name: z.string().min(1, "Name is required").max(150, "Name must be less than 150 characters").optional(),
+});
+
+/**
+ * Schema for query parameters
+ */
+export const ${modulePlural}QuerySchema = z.object({
+  page: z.coerce.number().min(1).default(1),
+  perPage: z.coerce.number().min(1).max(100).default(10),
+  search: z.string().optional(),
+  status: z.string().optional(),
 });
 
 /**
  * Type inference for create schema
  */
-export type Create${modulePascal}Input = z.infer<typeof create${modulePascal}Schema>;
+export type Create${toPascalCase(moduleSingular)}Input = z.infer<typeof create${toPascalCase(moduleSingular)}Schema>;
 
 /**
  * Type inference for update schema
  */
-export type Update${modulePascal}Input = z.infer<typeof update${modulePascal}Schema>;
+export type Update${toPascalCase(moduleSingular)}Input = z.infer<typeof update${toPascalCase(moduleSingular)}Schema>;
+
+/**
+ * Type inference for query schema
+ */
+export type ${toPascalCase(moduleSingular)}QueryInput = z.infer<typeof ${modulePlural}QuerySchema>;
 `;
 
 // Types template
@@ -322,6 +345,162 @@ const componentsIndexTemplate = `/**
 // Example:
 // export * from "./${modulePascal}List";
 // export * from "./${modulePascal}Form";
+`;
+
+// API Route template (main route with GET and POST)
+const apiRouteTemplate = `import { type NextRequest, NextResponse } from "next/server"
+import { create${toPascalCase(moduleSingular)}Schema, ${modulePlural}QuerySchema } from "@/modules/${moduleKebab}/validations/${moduleSingular}Validation"
+import { ${toPascalCase(moduleSingular)}Service as service } from "@/modules/${moduleKebab}/services/${moduleSingular}Service"
+import { HTTP_STATUS } from "@/lib/http-status"
+import { requireApiAccess } from "@/lib/permissionManager"
+
+/**
+ * POST /api/${moduleKebab}
+ * Create a new ${moduleSingular}
+ */
+export async function POST(request: NextRequest) {
+  const auth = await requireApiAccess(request, "${modulePlural.toUpperCase()}");
+  if (!auth.ok) return auth.response;
+
+  const body = await request.json();
+
+  try {
+    const result = create${toPascalCase(moduleSingular)}Schema.safeParse(body);
+    if (!result.success) {
+      return NextResponse.json({
+        error: result.error.format(),
+      }, {
+        status: HTTP_STATUS.BAD_REQUEST,
+      });
+    }
+
+    const ${moduleSingular} = await service.store(result.data, { request, userId: (auth as any).userId });
+
+    return NextResponse.json({
+      data: ${moduleSingular},
+    }, {
+      status: HTTP_STATUS.CREATED
+    });
+  } catch (e) {
+    return NextResponse.json({
+      error: e,
+    }, {
+      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
+    });
+  }
+}
+
+/**
+ * GET /api/${moduleKebab}
+ * Get all ${modulePlural} with pagination and filters
+ */
+export async function GET(request: NextRequest) {
+  const auth = await requireApiAccess(request, "${modulePlural.toUpperCase()}");
+  if (!auth.ok) return auth.response;
+
+  const { searchParams } = new URL(request.url);
+
+  const query = Object.fromEntries(searchParams.entries());
+  const result = ${modulePlural}QuerySchema.safeParse(query);
+
+  if (!result.success) {
+    return NextResponse.json({
+      error: result.error.format(),
+    }, {
+      status: HTTP_STATUS.BAD_REQUEST
+    });
+  }
+
+  const { page, perPage, search, status } = result.data;
+
+  const filters: Record<string, any> = {};
+  if (search) filters.search = search;
+  if (status) filters.status = status;
+
+  const ${modulePlural} = await service.index(page, perPage, filters);
+  return NextResponse.json(${modulePlural}, { status: HTTP_STATUS.OK });
+}
+`;
+
+// API Route by ID template (with GET, PUT, DELETE)
+const apiByIdRouteTemplate = `import { type NextRequest, NextResponse } from "next/server"
+import { ${toPascalCase(moduleSingular)}Service as service } from "@/modules/${moduleKebab}/services/${moduleSingular}Service"
+import { update${toPascalCase(moduleSingular)}Schema } from "@/modules/${moduleKebab}/validations/${moduleSingular}Validation"
+import { HTTP_STATUS } from "@/lib/http-status"
+import { requireApiAccess } from "@/lib/permissionManager"
+
+/**
+ * GET /api/${moduleKebab}/[id]
+ * Get a single ${moduleSingular} by ID
+ */
+export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "${modulePlural.toUpperCase()}");
+  if (!auth.ok) return auth.response;
+
+  const id = Number.parseInt(params.id);
+  const ${moduleSingular} = await service.show(id);
+  return NextResponse.json(${moduleSingular});
+}
+
+/**
+ * PUT /api/${moduleKebab}/[id]
+ * Update a ${moduleSingular}
+ */
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireApiAccess(request, "${modulePlural.toUpperCase()}");
+  if (!auth.ok) return auth.response;
+
+  const { id } = await params;
+  const body = await request.json();
+
+  try {
+    const result = update${toPascalCase(moduleSingular)}Schema.safeParse(body);
+
+    if (!result.success) {
+      return NextResponse.json({
+        error: result.error.format()
+      }, {
+        status: HTTP_STATUS.BAD_REQUEST
+      });
+    }
+
+    const ${moduleSingular} = await service.update(Number.parseInt(id), result.data, { request, userId: (auth as any).userId });
+
+    return NextResponse.json(${moduleSingular}[0], {
+      status: HTTP_STATUS.OK
+    });
+  } catch (e) {
+    return NextResponse.json({
+      error: e,
+    }, {
+      status: HTTP_STATUS.BAD_REQUEST
+    });
+  }
+}
+
+/**
+ * DELETE /api/${moduleKebab}/[id]
+ * Delete a ${moduleSingular}
+ */
+export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+  const auth = await requireApiAccess(request, "${modulePlural.toUpperCase()}");
+  if (!auth.ok) return auth.response;
+
+  const id = Number.parseInt(params.id);
+
+  try {
+    const result = await service.destroy(id, { request, userId: (auth as any).userId });
+    return NextResponse.json({
+      result
+    });
+  } catch (e) {
+    return NextResponse.json({
+      error: e,
+    }, {
+      status: HTTP_STATUS.BAD_REQUEST
+    });
+  }
+}
 `;
 
 // Function to update schema.ts file to export the new schema
@@ -461,6 +640,24 @@ try {
   console.log(`✅ Created: ${filePaths.componentsIndex}`);
   generatedFiles.push(`- Components Index: ${filePaths.componentsIndex}`);
 
+  // Generate API routes
+  console.log();
+  console.log('📡 Generating API routes...');
+
+  if (fs.existsSync(filePaths.apiRoute)) {
+    console.log(`⚠️  API route already exists: ${filePaths.apiRoute} (overwriting)`);
+  }
+  fs.writeFileSync(filePaths.apiRoute, apiRouteTemplate);
+  console.log(`✅ Created: ${filePaths.apiRoute}`);
+  generatedFiles.push(`- API Route: ${filePaths.apiRoute}`);
+
+  if (fs.existsSync(filePaths.apiByIdRoute)) {
+    console.log(`⚠️  API by ID route already exists: ${filePaths.apiByIdRoute} (overwriting)`);
+  }
+  fs.writeFileSync(filePaths.apiByIdRoute, apiByIdRouteTemplate);
+  console.log(`✅ Created: ${filePaths.apiByIdRoute}`);
+  generatedFiles.push(`- API by ID Route: ${filePaths.apiByIdRoute}`);
+
   // Update schema.ts to export the new schema
   console.log();
   const schemaExportUpdated = updateSchemaExports(modulePlural, moduleKebab);
@@ -489,14 +686,19 @@ try {
   console.log(`   ├── components/`);
   console.log(`   │   └── index.ts`);
   console.log(`   └── index.ts`);
+  console.log();
+  console.log(`   src/app/api/${moduleKebab}/`);
+  console.log(`   ├── route.ts (GET, POST)`);
+  console.log(`   └── [id]/`);
+  console.log(`       └── route.ts (GET, PUT, DELETE)`);
 
   console.log(`\n📋 Next steps:`);
   console.log(`   1. Update the schema in: ${filePaths.schema}`);
   console.log(`   2. Customize the repository in: ${filePaths.repository}`);
   console.log(`   3. Customize the service in: ${filePaths.service}`);
   console.log(`   4. Add validations in: ${filePaths.validation}`);
-  console.log(`   5. Run database migration: npm run db:push`);
-  console.log(`   6. Create API routes in: src/app/api/${moduleKebab}/`);
+  console.log(`   5. Customize API routes in: ${filePaths.apiRoute}`);
+  console.log(`   6. Run database migration: npm run db:push`);
   console.log(`   7. Create pages in: src/app/(dashboard)/${moduleKebab}/\n`);
 
 } catch (error) {
