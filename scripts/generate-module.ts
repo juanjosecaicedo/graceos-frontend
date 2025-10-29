@@ -1,45 +1,45 @@
-const fs = require('fs');
-const path = require('path');
+import fs from 'fs';
+import path from 'path';
 
 // Get the module name from command line arguments
 const moduleName = process.argv[2];
 
 if (!moduleName) {
   console.error('Error: Please provide a module name');
-  console.log('Usage: node scripts/generate-module.js <ModuleName>');
-  console.log('Example: node scripts/generate-module.js Products');
+  console.log('Usage: npm run generate:module <ModuleName>');
+  console.log('Example: npm run generate:module Products');
   process.exit(1);
 }
 
 // Helper functions
-function toCamelCase(str) {
+function toCamelCase(str: string): string {
   return str.charAt(0).toLowerCase() + str.slice(1);
 }
 
-function toPascalCase(str) {
+function toPascalCase(str: string): string {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
-function toPlural(str) {
+function toPlural(str: string): string {
   if (str.endsWith('s')) return str;
   if (str.endsWith('y')) return str.slice(0, -1) + 'ies';
   return str.toLowerCase() + 's';
 }
 
-function toSingular(str) {
+function toSingular(str: string): string {
   if (str.endsWith('ies')) return str.slice(0, -3) + 'y';
   if (str.endsWith('s')) return str.slice(0, -1);
   return str;
 }
 
-function toKebabCase(str) {
+function toKebabCase(str: string): string {
   return str
     .replace(/([a-z])([A-Z])/g, '$1-$2')
     .toLowerCase();
 }
 
 // Create directories if they don't exist
-function ensureDirectoryExists(dirPath) {
+function ensureDirectoryExists(dirPath: string): void {
   if (!fs.existsSync(dirPath)) {
     fs.mkdirSync(dirPath, { recursive: true });
   }
@@ -56,7 +56,18 @@ const moduleSingular = toSingular(moduleCamel);
 const moduleBasePath = path.join('src', 'modules', moduleKebab);
 
 // Module subdirectories
-const directories = {
+interface Directories {
+  base: string;
+  dbSchema: string;
+  repositories: string;
+  services: string;
+  validations: string;
+  types: string;
+  hooks: string;
+  components: string;
+}
+
+const directories: Directories = {
   base: moduleBasePath,
   dbSchema: path.join(moduleBasePath, 'db-schema'),
   repositories: path.join(moduleBasePath, 'repositories'),
@@ -68,7 +79,18 @@ const directories = {
 };
 
 // File paths
-const filePaths = {
+interface FilePaths {
+  schema: string;
+  repository: string;
+  service: string;
+  validation: string;
+  types: string;
+  moduleIndex: string;
+  hooksIndex: string;
+  componentsIndex: string;
+}
+
+const filePaths: FilePaths = {
   schema: path.join(directories.dbSchema, `${modulePlural}.ts`),
   repository: path.join(directories.repositories, `${moduleSingular}Repository.ts`),
   service: path.join(directories.services, `${moduleSingular}Service.ts`),
@@ -82,7 +104,7 @@ const filePaths = {
 // ==================== TEMPLATES ====================
 
 // Schema template
-const schemaTemplate = `import { mysqlTable, int, varchar, text, timestamp } from "drizzle-orm/mysql-core"
+const schemaTemplate = `import { mysqlTable, varchar } from "drizzle-orm/mysql-core"
 import { id, createdAt, updatedAt } from "@/drizzle/schemaHelpers";
 
 export const ${modulePlural} = mysqlTable("${modulePlural}", {
@@ -303,7 +325,7 @@ const componentsIndexTemplate = `/**
 `;
 
 // Function to update schema.ts file to export the new schema
-function updateSchemaExports(modulePlural, moduleKebab) {
+function updateSchemaExports(modulePlural: string, moduleKebab: string): boolean {
   const schemaIndexPath = path.join('src', 'drizzle', 'schema.ts');
 
   if (!fs.existsSync(schemaIndexPath)) {
@@ -364,14 +386,12 @@ function updateSchemaExports(modulePlural, moduleKebab) {
 try {
   console.log(`\n🚀 Generating module: ${moduleName}\n`);
 
-  const generatedFiles = [];
-  const generatedDirs = [];
+  const generatedFiles: string[] = [];
 
   // Create all directories
   console.log('📁 Creating directories...');
   Object.entries(directories).forEach(([key, dirPath]) => {
     ensureDirectoryExists(dirPath);
-    generatedDirs.push(`   - ${dirPath}`);
   });
   console.log('✅ Directories created\n');
 
@@ -480,6 +500,6 @@ try {
   console.log(`   7. Create pages in: src/app/(dashboard)/${moduleKebab}/\n`);
 
 } catch (error) {
-  console.error('❌ Error generating module:', error.message);
+  console.error('❌ Error generating module:', error instanceof Error ? error.message : String(error));
   process.exit(1);
 }

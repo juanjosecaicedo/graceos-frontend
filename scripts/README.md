@@ -152,8 +152,8 @@ El script maneja automáticamente las conversiones de nombres:
 ## 📝 Personalización de Templates
 
 Si necesitas modificar los templates generados, edita el archivo:
-- **Módulos**: `scripts/generate-module.js`
-- **Entidades**: `scripts/generate-entity.js`
+- **Módulos**: `scripts/generate-module.ts` (TypeScript)
+- **Entidades**: `scripts/generate-entity.ts` (TypeScript)
 
 Los templates están definidos como template literals en las variables:
 - `schemaTemplate`
@@ -161,6 +161,8 @@ Los templates están definidos como template literals en las variables:
 - `serviceTemplate`
 - `validationTemplate`
 - etc.
+
+**Nota**: Los scripts están escritos en TypeScript y se ejecutan con `tsx`.
 
 ---
 
