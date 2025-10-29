@@ -39,6 +39,11 @@ src/modules/products/
 ├── components/
 │   └── index.ts              # Componentes React (para agregar)
 └── index.ts                  # Módulo index (exporta todo)
+
+src/app/api/products/
+├── route.ts                  # GET (list) y POST (create)
+└── [id]/
+    └── route.ts              # GET (show), PUT (update), DELETE (destroy)
 ```
 
 #### Características
@@ -49,6 +54,9 @@ src/modules/products/
 - ✅ Actualiza `src/drizzle/schema.ts` con el nuevo schema
 - ✅ Usa BaseRepository y BaseService para consistencia
 - ✅ Incluye validaciones con Zod
+- ✅ **Genera rutas API automáticamente** (GET, POST, PUT, DELETE)
+- ✅ Implementa autenticación con `requireApiAccess`
+- ✅ Manejo de errores y HTTP status codes
 - ✅ Soporta nombres en singular, plural, kebab-case, etc.
 
 #### Pasos después de generar
@@ -57,9 +65,28 @@ src/modules/products/
 2. **Personalizar el repository** si necesitas queries específicas
 3. **Personalizar el service** con lógica de negocio
 4. **Agregar validaciones** en `validations/`
-5. **Ejecutar migración**: `npm run db:push`
-6. **Crear rutas API** en `src/app/api/[modulo]/`
+5. **Personalizar las rutas API** si necesitas endpoints adicionales
+6. **Ejecutar migración**: `npm run db:push`
 7. **Crear páginas** en `src/app/(dashboard)/[modulo]/`
+
+#### Rutas API Generadas
+
+Las rutas API se generan automáticamente con los siguientes endpoints:
+
+| Método | Endpoint | Descripción | Autenticación |
+|--------|----------|-------------|---------------|
+| GET | `/api/[module]` | Listar todos con paginación | ✅ |
+| POST | `/api/[module]` | Crear nuevo recurso | ✅ |
+| GET | `/api/[module]/[id]` | Obtener un recurso por ID | ✅ |
+| PUT | `/api/[module]/[id]` | Actualizar un recurso | ✅ |
+| DELETE | `/api/[module]/[id]` | Eliminar un recurso | ✅ |
+
+**Características de las API routes:**
+- ✅ Validación con Zod schemas
+- ✅ Autenticación vía `requireApiAccess`
+- ✅ Manejo de errores con HTTP_STATUS
+- ✅ Paginación y filtros en GET (list)
+- ✅ Integración completa con el service layer
 
 ---
 
