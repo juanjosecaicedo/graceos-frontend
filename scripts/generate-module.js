@@ -1,0 +1,485 @@
+const fs = require('fs');
+const path = require('path');
+
+// Get the module name from command line arguments
+const moduleName = process.argv[2];
+
+if (!moduleName) {
+  console.error('Error: Please provide a module name');
+  console.log('Usage: node scripts/generate-module.js <ModuleName>');
+  console.log('Example: node scripts/generate-module.js Products');
+  process.exit(1);
+}
+
+// Helper functions
+function toCamelCase(str) {
+  return str.charAt(0).toLowerCase() + str.slice(1);
+}
+
+function toPascalCase(str) {
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+function toPlural(str) {
+  if (str.endsWith('s')) return str;
+  if (str.endsWith('y')) return str.slice(0, -1) + 'ies';
+  return str.toLowerCase() + 's';
+}
+
+function toSingular(str) {
+  if (str.endsWith('ies')) return str.slice(0, -3) + 'y';
+  if (str.endsWith('s')) return str.slice(0, -1);
+  return str;
+}
+
+function toKebabCase(str) {
+  return str
+    .replace(/([a-z])([A-Z])/g, '$1-$2')
+    .toLowerCase();
+}
+
+// Create directories if they don't exist
+function ensureDirectoryExists(dirPath) {
+  if (!fs.existsSync(dirPath)) {
+    fs.mkdirSync(dirPath, { recursive: true });
+  }
+}
+
+// Generate naming conventions
+const modulePascal = toPascalCase(moduleName);
+const moduleCamel = toCamelCase(moduleName);
+const moduleKebab = toKebabCase(moduleName);
+const modulePlural = toPlural(moduleCamel);
+const moduleSingular = toSingular(moduleCamel);
+
+// Base module path
+const moduleBasePath = path.join('src', 'modules', moduleKebab);
+
+// Module subdirectories
+const directories = {
+  base: moduleBasePath,
+  dbSchema: path.join(moduleBasePath, 'db-schema'),
+  repositories: path.join(moduleBasePath, 'repositories'),
+  services: path.join(moduleBasePath, 'services'),
+  validations: path.join(moduleBasePath, 'validations'),
+  types: path.join(moduleBasePath, 'types'),
+  hooks: path.join(moduleBasePath, 'hooks'),
+  components: path.join(moduleBasePath, 'components'),
+};
+
+// File paths
+const filePaths = {
+  schema: path.join(directories.dbSchema, `${modulePlural}.ts`),
+  repository: path.join(directories.repositories, `${moduleSingular}Repository.ts`),
+  service: path.join(directories.services, `${moduleSingular}Service.ts`),
+  validation: path.join(directories.validations, `${moduleSingular}Validation.ts`),
+  types: path.join(directories.types, `index.ts`),
+  moduleIndex: path.join(directories.base, 'index.ts'),
+  hooksIndex: path.join(directories.hooks, 'index.ts'),
+  componentsIndex: path.join(directories.components, 'index.ts'),
+};
+
+// ==================== TEMPLATES ====================
+
+// Schema template
+const schemaTemplate = `import { mysqlTable, int, varchar, text, timestamp } from "drizzle-orm/mysql-core"
+import { id, createdAt, updatedAt } from "@/drizzle/schemaHelpers";
+
+export const ${modulePlural} = mysqlTable("${modulePlural}", {
+  id,
+  name: varchar("name", { length: 150 }).notNull(),
+  createdAt,
+  updatedAt,
+})
+
+export type ${modulePascal} = typeof ${modulePlural}.$inferSelect
+export type New${toPascalCase(toSingular(modulePascal))} = typeof ${modulePlural}.$inferInsert
+`;
+
+// Repository template
+const repositoryTemplate = `import { New${toPascalCase(toSingular(modulePascal))}, ${modulePlural} } from "@/modules/${moduleKebab}/db-schema/${modulePlural}";
+import { BaseRepository } from "@/repositories/baseRepository";
+import { SortOptions } from "@/lib/searchCriteriaBuilder";
+
+class ${toPascalCase(moduleSingular)}RepositoryClass extends BaseRepository<typeof ${modulePlural}, New${toPascalCase(toSingular(modulePascal))}, any> {
+  constructor() {
+    super(${modulePlural}, ${modulePlural}.id);
+  }
+
+  /**
+   * Find ${moduleSingular} by name
+   */
+  async findByName(name: string) {
+    return super.findBy(${modulePlural}.name, name, 1);
+  }
+
+  /**
+   * Get all ${modulePlural} with specific filter configuration and dynamic sorting
+   */
+  async getAll(
+    page = 1,
+    perPage = 10,
+    filters: { search?: string, type?: string } = {},
+    filterConfig: Record<string, { field: any; type: 'search' | 'exact'| 'in' }> = {},
+    sortOptions?: SortOptions,
+    sortConfig?: Record<string, any>,
+    defaultSort?: { field: any; direction: 'asc' | 'desc' }
+  ) {
+    return super.getAll(page, perPage, filters, filterConfig, sortOptions, sortConfig, defaultSort);
+  }
+}
+
+export const ${toPascalCase(moduleSingular)}Repository = new ${toPascalCase(moduleSingular)}RepositoryClass();
+`;
+
+// Service template
+const serviceTemplate = `import { New${toPascalCase(toSingular(modulePascal))}, ${modulePlural} } from "@/modules/${moduleKebab}/db-schema/${modulePlural}";
+import { ${toPascalCase(moduleSingular)}Repository } from "@/modules/${moduleKebab}/repositories/${moduleSingular}Repository";
+import { BaseService } from "@/services/baseService";
+
+class ${toPascalCase(moduleSingular)}ServiceClass extends BaseService<typeof ${toPascalCase(moduleSingular)}Repository, New${toPascalCase(toSingular(modulePascal))}, any> {
+  constructor() {
+    super(${toPascalCase(moduleSingular)}Repository);
+  }
+
+  /**
+   * Get ${moduleSingular} by name
+   */
+  async getByName(name: string) {
+    return await (this.repository as any).findByName(name);
+  }
+
+  /**
+   * Define filter configuration for the service
+   */
+  protected getFilterConfig() {
+    return {
+      search: { field: ${modulePlural}.name, type: 'search' as const },
+      type: { field: ${modulePlural}.name, type: 'exact' as const }
+    };
+  }
+
+  /**
+   * Define sort configuration for dynamic sorting
+   */
+  protected getSortConfig() {
+    return {
+      name: ${modulePlural}.name,
+      createdAt: ${modulePlural}.createdAt,
+      updatedAt: ${modulePlural}.updatedAt
+    };
+  }
+
+  /**
+   * Define default sort configuration
+   */
+  protected getDefaultSort() {
+    return { field: ${modulePlural}.createdAt, direction: 'desc' as const };
+  }
+
+  /**
+   * Pre-process data before creating
+   */
+  protected async beforeCreate(data: New${toPascalCase(toSingular(modulePascal))}): Promise<New${toPascalCase(toSingular(modulePascal))}> {
+    // Add any pre-processing logic here
+    return data;
+  }
+
+  /**
+   * Pre-process data before updating
+   */
+  protected async beforeUpdate(id: number, data: Partial<New${toPascalCase(toSingular(modulePascal))}>): Promise<Partial<New${toPascalCase(toSingular(modulePascal))}>> {
+    // Add any pre-processing logic here
+    return data;
+  }
+}
+
+export const ${toPascalCase(moduleSingular)}Service = new ${toPascalCase(moduleSingular)}ServiceClass();
+`;
+
+// Validation template
+const validationTemplate = `import { z } from "zod";
+
+/**
+ * Schema for creating a new ${moduleSingular}
+ */
+export const create${modulePascal}Schema = z.object({
+  name: z.string().min(1, "Name is required").max(150, "Name must be less than 150 characters"),
+});
+
+/**
+ * Schema for updating a ${moduleSingular}
+ */
+export const update${modulePascal}Schema = z.object({
+  name: z.string().min(1, "Name is required").max(150, "Name must be less than 150 characters").optional(),
+});
+
+/**
+ * Type inference for create schema
+ */
+export type Create${modulePascal}Input = z.infer<typeof create${modulePascal}Schema>;
+
+/**
+ * Type inference for update schema
+ */
+export type Update${modulePascal}Input = z.infer<typeof update${modulePascal}Schema>;
+`;
+
+// Types template
+const typesTemplate = `/**
+ * Additional types for ${moduleName} module
+ *
+ * Export any custom types, interfaces, or type utilities here
+ */
+
+// Example: Custom response types
+export interface ${modulePascal}Response {
+  success: boolean;
+  data?: any;
+  message?: string;
+}
+
+// Example: Custom filter types
+export interface ${modulePascal}Filters {
+  search?: string;
+  status?: string;
+  dateFrom?: Date;
+  dateTo?: Date;
+}
+`;
+
+// Module index template
+const moduleIndexTemplate = `/**
+ * ${moduleName} Module
+ *
+ * This module contains all the logic related to ${moduleName.toLowerCase()}
+ */
+
+// Database Schema
+export * from "./db-schema/${modulePlural}";
+
+// Repository
+export * from "./repositories/${moduleSingular}Repository";
+
+// Service
+export * from "./services/${moduleSingular}Service";
+
+// Validations
+export * from "./validations/${moduleSingular}Validation";
+
+// Types
+export * from "./types";
+
+// Hooks
+export * from "./hooks";
+
+// Components
+export * from "./components";
+`;
+
+// Hooks index template
+const hooksIndexTemplate = `/**
+ * Hooks for ${moduleName} module
+ *
+ * Custom React hooks for ${moduleName.toLowerCase()} functionality
+ */
+
+// Export your custom hooks here
+// Example:
+// export * from "./use${modulePascal}";
+`;
+
+// Components index template
+const componentsIndexTemplate = `/**
+ * Components for ${moduleName} module
+ *
+ * React components specific to ${moduleName.toLowerCase()}
+ */
+
+// Export your components here
+// Example:
+// export * from "./${modulePascal}List";
+// export * from "./${modulePascal}Form";
+`;
+
+// Function to update schema.ts file to export the new schema
+function updateSchemaExports(modulePlural, moduleKebab) {
+  const schemaIndexPath = path.join('src', 'drizzle', 'schema.ts');
+
+  if (!fs.existsSync(schemaIndexPath)) {
+    console.log(`⚠️  Schema index file not found: ${schemaIndexPath}`);
+    return false;
+  }
+
+  const exportLine = `export * from "@/modules/${moduleKebab}/db-schema/${modulePlural}"`;
+  const commentedExportLine = `//export * from "@/modules/${moduleKebab}/db-schema/${modulePlural}"`;
+
+  let content = fs.readFileSync(schemaIndexPath, 'utf8');
+  let updated = false;
+
+  const lines = content.split('\n');
+  const activeExportExists = lines.some(line => line.trim() === exportLine);
+
+  if (activeExportExists) {
+    console.log(`✅ Schema export already active in schema.ts: ${modulePlural}`);
+    return true;
+  }
+
+  const commentedExportExists = lines.some(line => line.trim() === commentedExportLine);
+
+  if (commentedExportExists) {
+    content = content.replace(commentedExportLine, exportLine);
+    updated = true;
+    console.log(`✅ Uncommented schema export in schema.ts: ${modulePlural}`);
+  } else {
+    let insertIndex = -1;
+
+    for (let i = lines.length - 1; i >= 0; i--) {
+      if (lines[i].trim().startsWith('export *') || lines[i].trim().startsWith('//export *')) {
+        insertIndex = i + 1;
+        break;
+      }
+    }
+
+    if (insertIndex === -1) {
+      insertIndex = lines.length;
+    }
+
+    lines.splice(insertIndex, 0, exportLine);
+    content = lines.join('\n');
+    updated = true;
+    console.log(`✅ Added new schema export to schema.ts: ${modulePlural}`);
+  }
+
+  if (updated) {
+    fs.writeFileSync(schemaIndexPath, content);
+    return true;
+  }
+
+  return false;
+}
+
+// ==================== MAIN EXECUTION ====================
+
+try {
+  console.log(`\n🚀 Generating module: ${moduleName}\n`);
+
+  const generatedFiles = [];
+  const generatedDirs = [];
+
+  // Create all directories
+  console.log('📁 Creating directories...');
+  Object.entries(directories).forEach(([key, dirPath]) => {
+    ensureDirectoryExists(dirPath);
+    generatedDirs.push(`   - ${dirPath}`);
+  });
+  console.log('✅ Directories created\n');
+
+  // Generate schema file
+  console.log('📝 Generating files...');
+  if (fs.existsSync(filePaths.schema)) {
+    console.log(`⚠️  Schema file already exists: ${filePaths.schema} (skipped)`);
+  } else {
+    fs.writeFileSync(filePaths.schema, schemaTemplate);
+    console.log(`✅ Created: ${filePaths.schema}`);
+    generatedFiles.push(`- Schema: ${filePaths.schema}`);
+  }
+
+  // Generate repository file
+  if (fs.existsSync(filePaths.repository)) {
+    console.log(`⚠️  Repository file already exists: ${filePaths.repository} (overwriting)`);
+  }
+  fs.writeFileSync(filePaths.repository, repositoryTemplate);
+  console.log(`✅ Created: ${filePaths.repository}`);
+  generatedFiles.push(`- Repository: ${filePaths.repository}`);
+
+  // Generate service file
+  if (fs.existsSync(filePaths.service)) {
+    console.log(`⚠️  Service file already exists: ${filePaths.service} (overwriting)`);
+  }
+  fs.writeFileSync(filePaths.service, serviceTemplate);
+  console.log(`✅ Created: ${filePaths.service}`);
+  generatedFiles.push(`- Service: ${filePaths.service}`);
+
+  // Generate validation file
+  if (fs.existsSync(filePaths.validation)) {
+    console.log(`⚠️  Validation file already exists: ${filePaths.validation} (overwriting)`);
+  }
+  fs.writeFileSync(filePaths.validation, validationTemplate);
+  console.log(`✅ Created: ${filePaths.validation}`);
+  generatedFiles.push(`- Validation: ${filePaths.validation}`);
+
+  // Generate types file
+  if (fs.existsSync(filePaths.types)) {
+    console.log(`⚠️  Types file already exists: ${filePaths.types} (overwriting)`);
+  }
+  fs.writeFileSync(filePaths.types, typesTemplate);
+  console.log(`✅ Created: ${filePaths.types}`);
+  generatedFiles.push(`- Types: ${filePaths.types}`);
+
+  // Generate module index
+  if (fs.existsSync(filePaths.moduleIndex)) {
+    console.log(`⚠️  Module index already exists: ${filePaths.moduleIndex} (overwriting)`);
+  }
+  fs.writeFileSync(filePaths.moduleIndex, moduleIndexTemplate);
+  console.log(`✅ Created: ${filePaths.moduleIndex}`);
+  generatedFiles.push(`- Module Index: ${filePaths.moduleIndex}`);
+
+  // Generate hooks index
+  if (fs.existsSync(filePaths.hooksIndex)) {
+    console.log(`⚠️  Hooks index already exists: ${filePaths.hooksIndex} (overwriting)`);
+  }
+  fs.writeFileSync(filePaths.hooksIndex, hooksIndexTemplate);
+  console.log(`✅ Created: ${filePaths.hooksIndex}`);
+  generatedFiles.push(`- Hooks Index: ${filePaths.hooksIndex}`);
+
+  // Generate components index
+  if (fs.existsSync(filePaths.componentsIndex)) {
+    console.log(`⚠️  Components index already exists: ${filePaths.componentsIndex} (overwriting)`);
+  }
+  fs.writeFileSync(filePaths.componentsIndex, componentsIndexTemplate);
+  console.log(`✅ Created: ${filePaths.componentsIndex}`);
+  generatedFiles.push(`- Components Index: ${filePaths.componentsIndex}`);
+
+  // Update schema.ts to export the new schema
+  console.log();
+  const schemaExportUpdated = updateSchemaExports(modulePlural, moduleKebab);
+  if (schemaExportUpdated) {
+    generatedFiles.push(`- Schema export updated in: src/drizzle/schema.ts`);
+  }
+
+  console.log(`\n${'='.repeat(60)}`);
+  console.log(`🎉 Successfully generated module: ${moduleName}`);
+  console.log(`${'='.repeat(60)}\n`);
+
+  console.log('📦 Module structure:');
+  console.log(`   src/modules/${moduleKebab}/`);
+  console.log(`   ├── db-schema/`);
+  console.log(`   │   └── ${modulePlural}.ts`);
+  console.log(`   ├── repositories/`);
+  console.log(`   │   └── ${moduleSingular}Repository.ts`);
+  console.log(`   ├── services/`);
+  console.log(`   │   └── ${moduleSingular}Service.ts`);
+  console.log(`   ├── validations/`);
+  console.log(`   │   └── ${moduleSingular}Validation.ts`);
+  console.log(`   ├── types/`);
+  console.log(`   │   └── index.ts`);
+  console.log(`   ├── hooks/`);
+  console.log(`   │   └── index.ts`);
+  console.log(`   ├── components/`);
+  console.log(`   │   └── index.ts`);
+  console.log(`   └── index.ts`);
+
+  console.log(`\n📋 Next steps:`);
+  console.log(`   1. Update the schema in: ${filePaths.schema}`);
+  console.log(`   2. Customize the repository in: ${filePaths.repository}`);
+  console.log(`   3. Customize the service in: ${filePaths.service}`);
+  console.log(`   4. Add validations in: ${filePaths.validation}`);
+  console.log(`   5. Run database migration: npm run db:push`);
+  console.log(`   6. Create API routes in: src/app/api/${moduleKebab}/`);
+  console.log(`   7. Create pages in: src/app/(dashboard)/${moduleKebab}/\n`);
+
+} catch (error) {
+  console.error('❌ Error generating module:', error.message);
+  process.exit(1);
+}
