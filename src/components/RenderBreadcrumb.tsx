@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/breadcrumb"
 import {useBreadcrumbs} from "@/context/BreadcrumbContext"
 import {Fragment} from "react";
+import Link from "next/link";
 
 export const RenderBreadcrumb = () => {
   const {breadcrumbs} = useBreadcrumbs()
@@ -21,7 +22,9 @@ export const RenderBreadcrumb = () => {
           <Fragment key={index}>
             <BreadcrumbItem className="hidden md:block">
               {item.href ? (
-                <BreadcrumbLink href={item.href}>{item.label}</BreadcrumbLink>
+                <BreadcrumbLink asChild>
+                  <Link href={item.href}>{item.label}</Link>
+                </BreadcrumbLink>
               ) : (
                 <BreadcrumbPage>{item.label}</BreadcrumbPage>
               )}

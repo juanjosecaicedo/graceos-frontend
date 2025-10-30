@@ -48,12 +48,7 @@ export const TEMPLATE_ENTITIES: Record<string, TemplateEntity> = {
     columns: getTableColumns(members),
     label: 'Miembro',
     customVariables: {
-      'firstName': 'nombre',
-      'lastName': 'apellido',
-      'email': 'email',
-      'phone': 'telefono',
-      'birthDate': 'fecha_nacimiento',
-      'membershipDate': 'fecha_membresia'
+      'fullName': 'fullName',
     }
   },
   income: {

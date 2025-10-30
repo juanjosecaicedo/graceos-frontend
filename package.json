@@ -131,6 +131,7 @@
     "react-hook-form": "latest",
     "react-resizable-panels": "latest",
     "recharts": "2.15.4",
+    "shiki": "^3.14.0",
     "sonner": "latest",
     "sql.js": "latest",
     "sqlite3": "latest",
