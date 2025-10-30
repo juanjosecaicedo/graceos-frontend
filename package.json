@@ -13,7 +13,8 @@
     "migrate:prod": "dotenv -e .env -- npx tsx src/drizzle/migrate.ts",
     "db:studio": "drizzle-kit studio",
     "setup": "dotenv -e .env -- npx tsx scripts/setup.ts",
-    "generate:entity": "node scripts/generate-entity.js"
+    "generate:entity": "npx tsx scripts/generate-entity.ts",
+    "generate:module": "npx tsx scripts/generate-module.ts"
   },
   "dependencies": {
     "@aws-sdk/client-rds-data": "latest",
@@ -51,7 +52,6 @@
     "@radix-ui/react-dialog": "latest",
     "@radix-ui/react-dropdown-menu": "latest",
     "@radix-ui/react-hover-card": "latest",
-    "@radix-ui/react-icons": "^1.3.2",
     "@radix-ui/react-label": "latest",
     "@radix-ui/react-menubar": "latest",
     "@radix-ui/react-navigation-menu": "latest",
