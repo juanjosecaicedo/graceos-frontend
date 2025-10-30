@@ -57,7 +57,7 @@ export default function ResponsibilitiesPage() {
     <LayoutPage
       permission_view={PERMISSIONS.RESPONSIBILITIES.VIEW}
       breadcrumbs={[
-        {label: "Responsabilidades", href: "/finances/responsibilities"},
+        {label: "Responsabilidades"},
       ]}
       title="Responsabilidades fiscales"
       description="Gestión de responsabilidades fiscales"

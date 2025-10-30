@@ -1,32 +1,32 @@
-const fs = require('fs');
-const path = require('path');
+import fs from 'fs';
+import path from 'path';
 
 // Get the entity name from command line arguments
 const entityName = process.argv[2];
 
 if (!entityName) {
   console.error('Error: Please provide an entity name');
-  console.log('Usage: node scripts/generate-entity.js <EntityName>');
-  console.log('Example: node scripts/generate-entity.js Events');
+  console.log('Usage: npm run generate:entity <EntityName>');
+  console.log('Example: npm run generate:entity Events');
   process.exit(1);
 }
 
 // Helper functions
-function toCamelCase(str) {
+function toCamelCase(str: string): string {
   return str.charAt(0).toLowerCase() + str.slice(1);
 }
 
-function toPascalCase(str) {
+function toPascalCase(str: string): string {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
-function toPlural(str) {
+function toPlural(str: string): string {
   if (str.endsWith('s')) return str;
   if (str.endsWith('y')) return str.slice(0, -1) + 'ies';
   return str.toLowerCase() + 's';
 }
 
-function toSingular(str) {
+function toSingular(str: string): string {
   if (str.endsWith('ies')) return str.slice(0, -3) + 'y'; // Plural ending with 'ies'
   if (str.endsWith('s')) return str.slice(0, -1); // Standard plural ending in 's'
   return str; // Return as is if already singular
@@ -45,11 +45,11 @@ const repositoryPath = path.join('src', 'repositories', `${entitySingular}Reposi
 const servicePath = path.join('src', 'services', `${entitySingular}Service.ts`);
 
 // Schema template
-const schemaTemplate = `import { mysqlTable, int, varchar, text, timestamp } from "drizzle-orm/mysql-core"
+const schemaTemplate = `import { mysqlTable, varchar } from "drizzle-orm/mysql-core"
 import { id, createdAt, updatedAt } from "@/drizzle/schemaHelpers";
 
 export const ${entityPlural} = mysqlTable("${entityPlural}", {
-  id, 
+  id,
   name: varchar("name", { length: 150 }).notNull(),
   createdAt,
   updatedAt,
@@ -80,8 +80,8 @@ class ${toPascalCase(entitySingular)}RepositoryClass extends BaseRepository<type
    * Get all ${entityPlural} with specific filter configuration and dynamic sorting
    */
   async getAll(
-    page = 1, 
-    perPage = 10, 
+    page = 1,
+    perPage = 10,
     filters: { search?: string, type?: string } = {},
     filterConfig: Record<string, { field: any; type: 'search' | 'exact'| 'in' }> = {},
     sortOptions?: SortOptions,
@@ -161,7 +161,7 @@ export const ${toPascalCase(entitySingular)}Service = new ${toPascalCase(entityS
 `;
 
 // Create directories if they don't exist
-function ensureDirectoryExists(filePath) {
+function ensureDirectoryExists(filePath: string): void {
   const dir = path.dirname(filePath);
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
@@ -169,7 +169,7 @@ function ensureDirectoryExists(filePath) {
 }
 
 // Function to update schema.ts file to export the new schema
-function updateSchemaExports(entityPlural) {
+function updateSchemaExports(entityPlural: string): boolean {
   const schemaIndexPath = path.join('src', 'drizzle', 'schema.ts');
 
   if (!fs.existsSync(schemaIndexPath)) {
@@ -234,7 +234,7 @@ function updateSchemaExports(entityPlural) {
 
 // Generate files
 try {
-  const generatedFiles = [];
+  const generatedFiles: string[] = [];
 
   // Generate schema file only if it doesn't exist
   ensureDirectoryExists(schemaPath);
@@ -277,6 +277,6 @@ try {
   }
 
 } catch (error) {
-  console.error('Error generating files:', error.message);
+  console.error('Error generating files:', error instanceof Error ? error.message : String(error));
   process.exit(1);
 }

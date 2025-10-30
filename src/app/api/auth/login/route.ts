@@ -1,12 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { AuthService } from "@/services/authService"
-import { z } from "zod"
-
-// Validation schema for login request
-const loginSchema = z.object({
-  email: z.string().email("Email inválido"),
-  password: z.string().min(1, "La contraseña es requerida")
-})
+import {loginSchema} from "@/lib/zod-validations";
+import {HTTP_STATUS} from "../../../../lib/http-status";
 
 export async function POST(request: NextRequest) {
   try {
@@ -33,8 +28,8 @@ export async function POST(request: NextRequest) {
 
     if (!authResult) {
       return NextResponse.json(
-        { error: "Credenciales inválidas" },
-        { status: 401 }
+        { error: "Tus credenciales son inválidas" },
+        { status: HTTP_STATUS.UNAUTHORIZED }
       )
     }
 

@@ -112,7 +112,16 @@ const navigationItems = [
   },
   {
     title: "Herramientas",
-    items: [{title: "Generador QR", url: "/qr-generator", icon: QrCode, permissions: ["view_qr_codes"]}],
+    items: [
+      {title: "Generador QR", url: "/qr-generator", icon: QrCode, permissions: ["view_qr_codes"]},
+      {
+        title: "Plantillas de Comunicación",
+        url: "/communication-templates",
+        icon: Newspaper,
+        permissions: ["view_communication_templates"]
+      },
+    ],
+
   },
   {
     title: "Administración",
@@ -183,7 +192,8 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                     return (
                       <SidebarMenuItem key={item.title}>
                         <PermissionGuard permissions={item.permissions}>
-                          <SidebarMenuButton asChild className={isActive ? "border-l-2 border-primary bg-sidebar-accent text-sidebar-accent-foreground" : ""}>
+                          <SidebarMenuButton asChild
+                                             className={isActive ? "border-l-2 border-primary bg-sidebar-accent text-sidebar-accent-foreground" : ""}>
                             <Link href={item.url}>
                               <item.icon/>
                               <span>{item.title}</span>
