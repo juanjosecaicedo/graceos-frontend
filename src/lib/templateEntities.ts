@@ -12,6 +12,7 @@ import {churches} from "@/drizzle/schema/churches";
 interface TemplateEntity {
   table: any;
   columns: string[];
+  label: string;
   customVariables?: Record<string, string>;
 }
 
@@ -34,6 +35,7 @@ export const TEMPLATE_ENTITIES: Record<string, TemplateEntity> = {
   user: {
     table: users,
     columns: getTableColumns(users),
+    label: 'Usuario',
     customVariables: {
       'firstName': 'nombre',
       'lastName': 'apellido',
@@ -44,6 +46,7 @@ export const TEMPLATE_ENTITIES: Record<string, TemplateEntity> = {
   member: {
     table: members,
     columns: getTableColumns(members),
+    label: 'Miembro',
     customVariables: {
       'firstName': 'nombre',
       'lastName': 'apellido',
@@ -56,18 +59,22 @@ export const TEMPLATE_ENTITIES: Record<string, TemplateEntity> = {
   income: {
     table: incomes,
     columns: getTableColumns(incomes),
+    label: 'Ingreso',
   },
   expense: {
     table: expenses,
     columns: getTableColumns(expenses),
+    label: 'Gasto',
   },
   donation: {
     table: donations,
     columns: getTableColumns(donations),
+    label: 'Donación',
   },
   church: {
     table: churches,
     columns: getTableColumns(churches),
+    label: 'Iglesia',
   },
 } as const;
 

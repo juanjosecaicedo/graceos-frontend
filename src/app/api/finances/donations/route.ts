@@ -25,8 +25,7 @@ export async function GET(request: NextRequest) {
     const filters: Record<string, any> = {};
     if (search) filters.search = search;
     if (memberId) filters.memberId = memberId;
-    const { filters: scopedFilters } = await service.withChurchScope(request, filters)
-
+    const {filters: scopedFilters} = await service.withChurchScope(request, filters)
 
     const data = await service.index(page, perPage, scopedFilters)
 

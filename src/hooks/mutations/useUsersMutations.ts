@@ -33,7 +33,6 @@ export const useUsersMutations = () => {
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       }
-      console.log(tempItem)
 
       queryClient.setQueriesData(
         {queryKey: userKeys.lists(), exact: false},

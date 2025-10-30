@@ -256,9 +256,24 @@ class TemplateProcessorClass {
       entityType,
       columns: entity.columns,
       variables: this.getAvailableVariables(entityType),
+      label: entity.label,
       hasCustomMapping: !!entity.customVariables,
     };
   }
+
+  /**
+   * Get complete information about all entities
+   */
+  getAllEntitiesInfo() {
+    return Object.keys(TEMPLATE_ENTITIES).map(entityType => ({
+      entityType,
+      columns: TEMPLATE_ENTITIES[entityType as EntityType].columns,
+      variables: this.getAvailableVariables(entityType),
+      label: TEMPLATE_ENTITIES[entityType as EntityType].label,
+      hasCustomMapping: !!TEMPLATE_ENTITIES[entityType as EntityType].customVariables,
+    }))
+  }
+
 }
 
 export const TemplateProcessor = new TemplateProcessorClass();

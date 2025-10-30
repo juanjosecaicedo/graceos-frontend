@@ -254,6 +254,11 @@ export const PERMISSIONS = {
     VIEW: 'view_districts',
     EDIT: 'edit_districts',
     DELETE: 'delete_districts',
-  }
-
+  },
+  COMMUNICATION_TEMPLATES: {
+    CREATE: 'create_communication_templates',
+    VIEW: 'view_communication_templates',
+    EDIT: 'edit_communication_templates',
+    DELETE: 'delete_communication_templates',
+  },
 } as const;
