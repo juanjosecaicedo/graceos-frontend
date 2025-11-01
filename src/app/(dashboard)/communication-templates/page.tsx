@@ -4,7 +4,16 @@ import {LayoutPage} from "@/app/(dashboard)/layoutPage";
 import {PERMISSIONS} from "@/lib/permissions";
 import {ColumnDef} from "@tanstack/react-table";
 import {Button} from "@/components/ui/button";
-import {BookTextIcon, CheckIcon, CopyIcon, LucideProps, MailsIcon, MessageCircleIcon, Plus} from "lucide-react";
+import {
+  BookTextIcon,
+  CheckIcon,
+  CopyIcon,
+  InfoIcon,
+  LucideProps,
+  MailsIcon,
+  MessageCircleIcon,
+  Plus
+} from "lucide-react";
 import {DataTable} from "@/components/data-table";
 import {useEffect, useMemo, useState} from "react";
 import {Filters, CommunicationTemplate} from "@/types/communicationTemplates";
@@ -43,6 +52,9 @@ import {Badge} from "@/components/ui/badge";
 import {useCopyToClipboard} from "@/hooks/use-copy-to-clipboard";
 import {InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput} from "@/components/ui/input-group";
 import Link from "next/link";
+import LoadDefaultTemplates from "@/app/(dashboard)/communication-templates/components/LoadDefaultTemplates";
+import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
+import {handleGenericFilterChange} from "@/lib/utils";
 
 export default function CommunicationTemplates() {
 
@@ -97,17 +109,30 @@ export default function CommunicationTemplates() {
 
   const {data: templateData, isLoading} = useCommunicationTemplates(filtersData)
   const templates = useMemo(() => templateData?.data || [], [templateData])
+  const pagination = useMemo(() => ({
+    page: templateData?.page || 1,
+    pageSize: templateData?.perPage || 10,
+    total: templateData?.total || 0,
+  }), [templateData])
 
   const entitiesInfo = TemplateProcessor.getAllEntitiesInfo()
-
   const columns: ColumnDef<CommunicationTemplate>[] = [
     {
       accessorKey: "name",
       header: "Nombre",
     },
-
     {
-      accessorKey: "church",
+      accessorKey: 'church',
+      header: 'Iglesia',
+      cell: ({row}) => {
+        const {church} = row.original
+        return (
+          <Badge variant="outline" className="text-nowrap">{church?.name}</Badge>
+        )
+      }
+    },
+    {
+      accessorKey: "type",
       header: "Tipo de plantilla",
       cell: ({row}) => {
         const {type} = row.original
@@ -138,9 +163,28 @@ export default function CommunicationTemplates() {
       accessorKey: "content",
       header: "Contenido",
       cell: ({row}) => {
-        const {content} = row.original
+        const {content, name} = row.original
         return (
-          <div className="">{content}</div>
+          <div>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <p className="max-w-[14rem] truncate cursor-pointer">
+                  {content}
+                </p>
+              </TooltipTrigger>
+              <TooltipContent className='max-w-72 py-3 text-pretty'>
+                <div className='space-y-1'>
+                  <div className='flex items-center gap-2'>
+                    <InfoIcon className='size-4'/>
+                    <p className='text-sm font-bold'>{name}</p>
+                  </div>
+                  <p className="max-h-72 overflow-y-auto overflow-x-hidden">
+                    {content}
+                  </p>
+                </div>
+              </TooltipContent>
+            </Tooltip>
+          </div>
         )
       }
     },
@@ -247,12 +291,24 @@ export default function CommunicationTemplates() {
           }))
         }}
         filters={[]}
+        pagination={{
+          page: pagination.page,
+          pageSize: pagination.pageSize,
+          total: pagination.total,
+          onPageChange: (page) => {
+            handleGenericFilterChange('page', page, setFiltersData)
+          },
+          onPageSizeChange: (pageSize) => {
+            handleGenericFilterChange('perPage', pageSize, setFiltersData)
+          }
+        }}
         loading={loading}
         onEdit={canEdit ? handleEdit : undefined}
         onDelete={canDelete ? handleDelete : undefined}
         showConfirmOnDelete={true}
         toolbar={
           <PermissionGuard permissions={[PERMISSIONS.DISTRICTS.CREATE]}>
+            <LoadDefaultTemplates/>
             <Button variant="outline" asChild>
               <Link href="/communication-templates/docs" className="flex items-center gap-2">
                 <BookTextIcon size={16}/> <span>Documentación</span>

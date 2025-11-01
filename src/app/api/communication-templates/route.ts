@@ -60,7 +60,6 @@ export async function GET(request: NextRequest) {
     const filters: Record<string, any> = {};
     if (search) filters.search = search;
     const {filters: scopedFilters} = await service.withChurchScope(request, filters)
-
     const data = await service.index(page, perPage, scopedFilters)
 
     return NextResponse.json(data, {

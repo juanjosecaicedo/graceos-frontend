@@ -20,7 +20,7 @@ class CommunicationTemplateServiceClass extends BaseService<typeof Communication
   protected getFilterConfig() {
     return {
       search: { field: communicationTemplates.name, type: 'search' as const },
-      type: { field: communicationTemplates.name, type: 'exact' as const }
+      churchIds: { field: communicationTemplates.id, type: 'in' as const }
     };
   }
 
