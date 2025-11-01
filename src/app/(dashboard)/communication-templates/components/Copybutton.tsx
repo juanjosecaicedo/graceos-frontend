@@ -10,19 +10,18 @@ interface CopyButtonProps {
 export default function CopyButton({code}: CopyButtonProps) {
   const {isCopied, copyToClipboard} = useCopyToClipboard()
 
-
   return (
     <button
       onClick={() => copyToClipboard(code)}
       className="copy-button"
       aria-label="Copiar código"
+      title={isCopied ? '¡Copiado!' : 'Copiar código'}
     >
       {isCopied ? (
         <CheckIcon/>
       ) : (
         <CopyIcon/>
       )}
-      <span className="copy-text">{isCopied ? '¡Copiado!' : 'Copiar'}</span>
     </button>
   )
 }

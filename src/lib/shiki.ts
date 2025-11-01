@@ -5,17 +5,32 @@ import {
   type Highlighter
 } from 'shiki'
 
-let highlighterInstance: Highlighter | null = null
+// Cache global para evitar múltiples instancias con HMR en desarrollo
+const globalForShiki = globalThis as unknown as {
+  __shikiHighlighter?: Highlighter | null
+}
 
-// Crear instancia singleton del highlighter (optimización)
+if (globalForShiki.__shikiHighlighter === undefined) {
+  globalForShiki.__shikiHighlighter = null
+}
+
+// Crear/obtener instancia singleton del highlighter (optimización)
 export async function getShikiHighlighter() {
-  if (!highlighterInstance) {
-    highlighterInstance = await createHighlighter({
+  if (!globalForShiki.__shikiHighlighter) {
+    globalForShiki.__shikiHighlighter = await createHighlighter({
       themes: ['github-dark', 'github-light'],
       langs: Object.keys(bundledLanguages) as BundledLanguage[]
     })
   }
-  return highlighterInstance
+  return globalForShiki.__shikiHighlighter!
+}
+
+// Permite liberar la instancia de Shiki manualmente si fuera necesario
+export function disposeShikiHighlighter() {
+  if (globalForShiki.__shikiHighlighter) {
+    globalForShiki.__shikiHighlighter.dispose()
+    globalForShiki.__shikiHighlighter = null
+  }
 }
 
 interface HighlightOptions {
@@ -40,7 +55,7 @@ export async function highlightCode(
   const themeName = theme === 'dark' ? 'github-dark' : 'github-light'
 
   // Generar HTML con highlight
-  const html = highlighter.codeToHtml(code.trim(), {
+  return highlighter.codeToHtml(code.trim(), {
     lang,
     theme: themeName,
     transformers: [
@@ -64,8 +79,6 @@ export async function highlightCode(
       }
     ]
   })
-
-  return html
 }
 
 // Función para validar si el lenguaje es soportado

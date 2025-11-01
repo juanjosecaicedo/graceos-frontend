@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-rds-data": "latest",
+    "@babel/standalone": "^7.28.5",
     "@cloudflare/workers-types": "latest",
     "@electric-sql/pglite": "latest",
     "@excalidraw/excalidraw": "^0.18.0",
@@ -143,12 +144,13 @@
     "zod": "latest"
   },
   "devDependencies": {
+    "@types/babel__standalone": "^7.1.9",
     "@types/bcrypt": "^6.0.0",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/lodash-es": "^4.17.12",
     "@types/node": "^22",
     "@types/nodemailer": "^6.4.17",
-    "@types/react": "^18",
+    "@types/react": "^18.3.26",
     "@types/react-dom": "^18",
     "dotenv-cli": "^8.0.0",
     "eslint": "^9.33.0",

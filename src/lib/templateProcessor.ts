@@ -1,6 +1,5 @@
-// src/services/templateProcessor.ts
-
 import { TEMPLATE_ENTITIES, EntityType } from '@/lib/templateEntities';
+import { DynamicEmailRenderer } from '@/lib/email/dynamic-email-renderer';
 
 interface ProcessedTemplate {
   subject?: string;
@@ -8,8 +7,51 @@ interface ProcessedTemplate {
   missingVariables: string[];
 }
 
+interface RenderedTemplate extends ProcessedTemplate {
+  html: string;
+}
+
 class TemplateProcessorClass {
 
+  /**
+   * Processes and renders a template to HTML
+   * 1. Replaces variables {{variable}}
+   * 2. Renders JSX with React Email components to HTML
+   * @param template The template to process and render
+   * @param data The data to use for variable replacement
+   * @returns The processed template with HTML rendered
+   * @example
+   * const template = {
+   *   subject: 'Bienvenido {{nombre}} {{apellido}}',
+   *   content: '<Container><Text>Hola {{nombre}}</Text><Button href="https://example.com">Click</Button></Container>',
+   *   entityType: 'user'
+   * };
+   * const data = { nombre: 'Juan', apellido: 'Pérez' };
+   * const result = await TemplateProcessor.render(template, data);
+   * // result.html contiene el HTML completo renderizado
+   */
+  async render(
+    template: { subject?: string; content: string; entityType?: string },
+    data: Record<string, any>
+  ): Promise<RenderedTemplate> {
+    // 1. Procesar variables {{variable}}
+    const processed = this.process(template, data);
+
+    try {
+      // 2. Renderizar JSX a HTML
+      const html = await DynamicEmailRenderer.renderJSXToHTML(processed.content);
+
+      return {
+        ...processed,
+        html,
+      };
+    } catch (error) {
+      console.error('Error rendering template:', error);
+      throw new Error(
+        `Failed to render template: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
+    }
+  }
 
   /**
    * Gets the variables available for an entity type dynamically
@@ -33,12 +75,6 @@ class TemplateProcessorClass {
 
   /**
    * Gets a mapping of custom variables to column names
-   * @param entityType The entity type to get the mapping for
-   * @returns A mapping of custom variable names to column names
-   * @example
-   * getVariableMapping('user') // { firstName: 'firstName', lastName: 'lastName' }
-   * getVariableMapping('order') // { customerName: 'customerName', total: 'total' }
-   * getVariableMapping('product') // { name: 'name', price: 'price' }
    */
   private getVariableMapping(entityType: string): Record<string, string> {
     const entity = TEMPLATE_ENTITIES[entityType as EntityType];
@@ -56,17 +92,6 @@ class TemplateProcessorClass {
 
   /**
    * Processes a template by replacing variables with real data
-   * @param template The template to process
-   * @param data The data to use for replacement
-   * @returns The processed template with replaced variables
-   * @example
-   * const template = {
-   *   subject: 'Hello, {{user.firstName}}!',
-   *   content: 'Your order has been placed. Total: {{order.total}}'
-   * };
-   * const data = {
-   *   user: { firstName: 'John', lastName: 'Doe' },
-   }
    */
   process(
     template: { subject?: string; content: string; entityType?: string },
@@ -96,16 +121,6 @@ class TemplateProcessorClass {
 
   /**
    * Normalizes data to match custom variables
-   * @param data The data to normalize
-   * @param entityType The entity type to get the mapping for
-   * @returns The normalized data
-   * @example
-   * const data = {
-   *   firstName: 'John',
-   *   lastName: 'Doe'
-   * };
-   * const normalizedData = normalizeData(data, 'user');
-   * // { firstName: 'John', lastName: 'Doe' }
    */
   private normalizeData(
     data: Record<string, any>,
@@ -130,16 +145,6 @@ class TemplateProcessorClass {
 
   /**
    * Replace variables in a text with the format {{variable}}
-   * @param text The text to replace variables in
-   * @param data The data to use for replacement
-   * @param missingVariables An array to store missing variables
-   * @returns The text with replaced variables
-   * @example
-   * const text = 'Hello, {{user.firstName}}!';
-   * const data = {
-   *   user: { firstName: 'John' }
-   * };
-   * const missingVariables = [];
    */
   private replaceVariables(
     text: string,
@@ -160,16 +165,6 @@ class TemplateProcessorClass {
 
   /**
    * Gets nested values (e.g. user.name, order.customer.email)
-   * @param obj The object to get the value from
-   * @param path The path to the value (e.g. user.name)
-   * @returns The value at the specified path
-   * @example
-   * const obj = {
-   *   user: { name: 'John' },
-   *   order: { customer: { email: '' } }
-   * };
-   * const value = getNestedValue(obj, 'user.name');
-   * // 'John'
    */
   private getNestedValue(obj: Record<string, any>, path: string): any {
     return path.split('.').reduce((current, key) => current?.[key], obj);
@@ -177,21 +172,11 @@ class TemplateProcessorClass {
 
   /**
    * Validates that a template does not use variables not available for its entityType
-   * @param template The template to validate
-   * @returns An object with isValid, invalidVariables, and availableVariables
-   * @example
-   * const template = {
-   *   content: 'Hello, {{user.firstName}}!',
-   *   subject: 'Welcome to our site',
-   *   entityType: 'user'
-   * };
-   * const result = validateTemplate(template);
-   * // { isValid: true, invalidVariables: [], availableVariables: ['user.firstName'] }
    */
   validateTemplate(template: {
     content: string;
     subject?: string;
-    entityType?: string
+    entityType?: string;
   }): {
     isValid: boolean;
     invalidVariables: string[];
@@ -201,7 +186,7 @@ class TemplateProcessorClass {
       return {
         isValid: true,
         invalidVariables: [],
-        availableVariables: []
+        availableVariables: [],
       };
     }
 
@@ -211,7 +196,7 @@ class TemplateProcessorClass {
     );
 
     const invalidVariables = usedVariables.filter(
-      v => !availableVariables.includes(v.split('.')[0])
+      (v) => !availableVariables.includes(v.split('.')[0])
     );
 
     return {
@@ -223,16 +208,10 @@ class TemplateProcessorClass {
 
   /**
    * Extract all variables from a text
-   * @param text The text to extract variables from
-   * @returns An array of variables found in the text
-   * @example
-   * const text = 'Hello, {{user.firstName}}!';
-   * const variables = extractVariables(text);
-   * // ['user.firstName']
    */
   private extractVariables(text: string): string[] {
     const matches = text.matchAll(/\{\{(\w+(?:\.\w+)*)\}\}/g);
-    return Array.from(matches, m => m[1]);
+    return Array.from(matches, (m) => m[1]);
   }
 
   /**
@@ -265,15 +244,15 @@ class TemplateProcessorClass {
    * Get complete information about all entities
    */
   getAllEntitiesInfo() {
-    return Object.keys(TEMPLATE_ENTITIES).map(entityType => ({
+    return Object.keys(TEMPLATE_ENTITIES).map((entityType) => ({
       entityType,
       columns: TEMPLATE_ENTITIES[entityType as EntityType].columns,
       variables: this.getAvailableVariables(entityType),
       label: TEMPLATE_ENTITIES[entityType as EntityType].label,
-      hasCustomMapping: !!TEMPLATE_ENTITIES[entityType as EntityType].customVariables,
-    }))
+      hasCustomMapping: !!TEMPLATE_ENTITIES[entityType as EntityType]
+        .customVariables,
+    }));
   }
-
 }
 
 export const TemplateProcessor = new TemplateProcessorClass();

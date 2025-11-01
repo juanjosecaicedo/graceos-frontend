@@ -9,14 +9,7 @@
 }
 
 /* Header con nombre de archivo */
-.code-block-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.75rem 1rem;
-    background: #161b22;
-    border-bottom: 1px solid #30363d;
-}
+
 
 .file-name {
     font-family: ui-monospace, monospace;

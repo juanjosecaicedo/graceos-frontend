@@ -4,6 +4,10 @@ import {incomes} from "@/drizzle/schema/incomes";
 import {expenses} from "@/drizzle/schema/expenses";
 import {donations} from "@/drizzle/schema/donations";
 import {churches} from "@/drizzle/schema/churches";
+import {events} from "@/drizzle/schema/events";
+import {news} from "@/drizzle/schema/news";
+import {notifications} from "@/drizzle/schema/notifications";
+import {services} from "@/drizzle/schema/services";
 
 
 /**
@@ -37,10 +41,8 @@ export const TEMPLATE_ENTITIES: Record<string, TemplateEntity> = {
     columns: getTableColumns(users),
     label: 'Usuario',
     customVariables: {
-      'firstName': 'nombre',
-      'lastName': 'apellido',
-      'email': 'email',
-      'phone': 'telefono'
+      'churchName': 'churchName',
+      'resetUrl': 'resetUrl',
     }
   },
   member: {
@@ -49,6 +51,15 @@ export const TEMPLATE_ENTITIES: Record<string, TemplateEntity> = {
     label: 'Miembro',
     customVariables: {
       'fullName': 'fullName',
+    }
+  },
+  event: {
+    table: events,
+    columns: getTableColumns(events),
+    label: 'Evento',
+    customVariables: {
+      'eventDate': 'eventDate',
+      'eventTime': 'eventTime'
     }
   },
   income: {
@@ -65,12 +76,46 @@ export const TEMPLATE_ENTITIES: Record<string, TemplateEntity> = {
     table: donations,
     columns: getTableColumns(donations),
     label: 'Donación',
+    customVariables: {
+      churchName: 'churchName',
+      invoiceNumber: 'invoiceNumber',
+      donorName: 'donorName',
+      donorEmail: 'donorEmail',
+      churchAddress: 'churchAddress',
+    }
   },
   church: {
     table: churches,
     columns: getTableColumns(churches),
     label: 'Iglesia',
   },
+  new: {
+    table: news,
+    columns: getTableColumns(news),
+    label: 'Noticia',
+    customVariables: {
+      'churchName': 'churchName',
+      'websiteUrl': 'websiteUrl',
+    }
+  },
+  notification: {
+    table: notifications,
+    columns: getTableColumns(notifications),
+    label: 'Notificación',
+    customVariables: {
+      actionUrl: 'actionUrl',
+      churchName: 'churchName',
+    }
+  },
+  service: {
+    table: services,
+    columns: getTableColumns(services),
+    label: 'Servicio',
+    customVariables: {
+      churchLocation: 'churchLocation',
+      memberName: 'memberName',
+    }
+  }
 } as const;
 
 export type EntityType = keyof typeof TEMPLATE_ENTITIES;
