@@ -261,4 +261,16 @@ export const PERMISSIONS = {
     EDIT: 'edit_communication_templates',
     DELETE: 'delete_communication_templates',
   },
+  FOLDERS: {
+    CREATE: 'create_folders',
+    VIEW: 'view_folders',
+    EDIT: 'edit_folders',
+    DELETE: 'delete_folders',
+  },
+  FILES: {
+    CREATE: 'create_files',
+    VIEW: 'view_files',
+    EDIT: 'edit_files',
+    DELETE: 'delete_files',
+  },
 } as const;
