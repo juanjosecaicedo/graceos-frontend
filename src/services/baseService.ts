@@ -95,7 +95,7 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
   }
 
   // Abstract methods that child classes must implement
-  protected abstract getFilterConfig(): Record<string, { field: any; type: 'search' | 'exact'| 'in' }>;
+  protected abstract getFilterConfig(): Record<string, { field: any; type: 'search' | 'exact'| 'in' |'isNull' | 'isNotNull' }>;
 
   protected abstract getSortConfig(): Record<string, any>;
 

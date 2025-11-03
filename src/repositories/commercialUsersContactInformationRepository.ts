@@ -1,17 +1,10 @@
-import { NewCommercialUsersContactInformation, commercialuserscontactinformations } from "@/drizzle/schema";
+import { NewCommercialUsersContactInformation, commercialUsersContactInformation } from "@/drizzle/schema";
 import { BaseRepository } from "@/repositories/baseRepository";
 import { SortOptions } from "@/lib/searchCriteriaBuilder";
 
-class CommercialUsersContactInformationRepositoryClass extends BaseRepository<typeof commercialuserscontactinformations, NewCommercialUsersContactInformation, any> {
+class CommercialUsersContactInformationRepositoryClass extends BaseRepository<typeof commercialUsersContactInformation, NewCommercialUsersContactInformation, any> {
   constructor() {
-    super(commercialuserscontactinformations, commercialuserscontactinformations.id);
-  }
-
-  /**
-   * Find commercialUsersContactInformation by name
-   */
-  async findByName(name: string) {
-    return super.findBy(commercialuserscontactinformations.name, name, 1);
+    super(commercialUsersContactInformation, commercialUsersContactInformation.id);
   }
 
   /**

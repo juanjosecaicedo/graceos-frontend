@@ -12,9 +12,8 @@ export async function POST(request: NextRequest) {
   const auth = await requireApiAccess(request, "FILES");
   if (!auth.ok) return auth.response;
 
-  const body = await request.json();
-
   try {
+    const body = await request.json();
     const result = fileSchema.safeParse(body);
     if (!result.success) {
       return NextResponse.json({

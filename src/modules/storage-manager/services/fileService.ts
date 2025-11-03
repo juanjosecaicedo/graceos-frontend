@@ -1,10 +1,10 @@
 import { NewFile, files } from "@/modules/storage-manager/db-schema/files";
-import { FolderRepository } from "@/modules/storage-manager/repositories/folderRepository";
+import { FileRepository } from "@/modules/storage-manager/repositories/fileRepository";
 import { BaseService } from "@/services/baseService";
 
-class FileServiceClass extends BaseService<typeof FolderRepository, NewFile, any> {
+class FileServiceClass extends BaseService<typeof FileRepository, NewFile, any> {
   constructor() {
-    super(FolderRepository);
+    super(FileRepository);
   }
 
   /**
@@ -20,7 +20,6 @@ class FileServiceClass extends BaseService<typeof FolderRepository, NewFile, any
   protected getFilterConfig() {
     return {
       search: { field: files.name, type: 'search' as const },
-      type: { field: files.name, type: 'exact' as const }
     };
   }
 

@@ -62,10 +62,17 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const {page, perPage, search} = result.data;
+    const {page, perPage, search, parentId} = result.data;
 
     const filters: Record<string, any> = {};
     if (search) filters.search = search;
+    if (parentId) {
+      if (parentId === "null") {
+        filters.notParentId = true
+      } else {
+        filters.parentId = Number.parseInt(parentId)
+      }
+    }
 
     const data = await service.index(page, perPage, filters);
     return NextResponse.json(data, {status: HTTP_STATUS.OK});

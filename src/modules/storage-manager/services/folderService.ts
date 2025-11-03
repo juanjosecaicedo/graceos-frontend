@@ -20,6 +20,8 @@ class FolderServiceClass extends BaseService<typeof FolderRepository, NewFolder,
   protected getFilterConfig() {
     return {
       search: { field: folders.name, type: 'search' as const },
+      parentId: { field: folders.parentId, type: 'exact' as const },
+      notParentId: { field: folders.parentId, type: 'isNull' as const },
     };
   }
 
@@ -55,6 +57,10 @@ class FolderServiceClass extends BaseService<typeof FolderRepository, NewFolder,
   protected async beforeUpdate(id: number, data: Partial<NewFolder>): Promise<Partial<NewFolder>> {
     // Add any pre-processing logic here
     return data;
+  }
+
+  public async getFolderTree() {
+    return await (this.repository as any).getFlattenedTree();
   }
 }
 

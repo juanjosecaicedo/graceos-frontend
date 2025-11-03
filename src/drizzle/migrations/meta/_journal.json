@@ -71,6 +71,13 @@
       "when": 1762059076736,
       "tag": "0009_chubby_gwen_stacy",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1762191060977,
+      "tag": "0010_tranquil_barracuda",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { NewCommercialUsersContactInformation, commercialuserscontactinformations } from "@/drizzle/schema";
+import { NewCommercialUsersContactInformation, commercialUsersContactInformation } from "@/drizzle/schema";
 import { CommercialUsersContactInformationRepository } from "@/repositories/commercialUsersContactInformationRepository";
 import { BaseService } from "@/services/baseService";
 
@@ -19,8 +19,6 @@ class CommercialUsersContactInformationServiceClass extends BaseService<typeof C
    */
   protected getFilterConfig() {
     return {
-      search: { field: commercialuserscontactinformations.name, type: 'search' as const },
-      type: { field: commercialuserscontactinformations.name, type: 'exact' as const }
     };
   }
 
@@ -29,9 +27,8 @@ class CommercialUsersContactInformationServiceClass extends BaseService<typeof C
    */
   protected getSortConfig() {
     return {
-      name: commercialuserscontactinformations.name,
-      createdAt: commercialuserscontactinformations.createdAt,
-      updatedAt: commercialuserscontactinformations.updatedAt
+      createdAt: commercialUsersContactInformation.createdAt,
+      updatedAt: commercialUsersContactInformation.updatedAt
     };
   }
 
@@ -39,7 +36,7 @@ class CommercialUsersContactInformationServiceClass extends BaseService<typeof C
    * Define default sort configuration
    */
   protected getDefaultSort() {
-    return { field: commercialuserscontactinformations.createdAt, direction: 'desc' as const };
+    return { field: commercialUsersContactInformation.createdAt, direction: 'desc' as const };
   }
 
   /**

@@ -22,7 +22,7 @@ import {
   Building,
   UserCog,
   QrCode,
-  CalendarCog, Notebook, LogsIcon, Building2,
+  CalendarCog, Notebook, LogsIcon, Building2, FolderOpenIcon,
 } from "lucide-react"
 
 import {
@@ -119,6 +119,12 @@ const navigationItems = [
         url: "/communication-templates",
         icon: Newspaper,
         permissions: ["view_communication_templates"]
+      },
+      {
+        title: "Carpetas y Archivos",
+        url: "/storage-manager",
+        icon: FolderOpenIcon,
+        permissions: ['view_folders']
       },
     ],
 
