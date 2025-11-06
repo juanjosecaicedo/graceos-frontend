@@ -1,33 +1,31 @@
-import { NewFile, files } from "@/modules/storage-manager/db-schema/files";
+import { fileVisibilities } from "@/modules/storage-manager/db-schema/fileVisibilities";
 import { BaseRepository } from "@/repositories/baseRepository";
-import { SortOptions } from "@/lib/searchCriteriaBuilder";
+import { eq } from "drizzle-orm";
+import { db } from "@/drizzle/db";
 
-class FileVisibilityRepositoryClass extends BaseRepository<typeof files, NewFile, any> {
+class FileVisibilityRepositoryClass extends BaseRepository<typeof fileVisibilities, any, any> {
   constructor() {
-    super(files, files.id);
+    super(fileVisibilities, fileVisibilities.id);
   }
 
-  /**
-   * Find storageManager by name
-   */
-  async findByName(name: string) {
-    return super.findBy(files.name, name, 1);
+  async listChurchIdsByFile(fileId: number): Promise<number[]> {
+    const rows = await db
+      .select({ churchId: fileVisibilities.churchId })
+      .from(fileVisibilities)
+      .where(eq(fileVisibilities.fileId, fileId));
+    return rows.map(r => Number(r.churchId));
   }
 
-  /**
-   * Get all files with specific filter configuration and dynamic sorting
-   */
-  async getAll(
-    page = 1,
-    perPage = 10,
-    filters: { search?: string, type?: string } = {},
-    filterConfig: Record<string, { field: any; type: 'search' | 'exact'| 'in' }> = {},
-    sortOptions?: SortOptions,
-    sortConfig?: Record<string, any>,
-    defaultSort?: { field: any; direction: 'asc' | 'desc' }
-  ) {
-    return super.getAll(page, perPage, filters, filterConfig, sortOptions, sortConfig, defaultSort);
+  async replaceForFile(fileId: number, churchIds: number[]): Promise<void> {
+    await db.transaction(async (tx) => {
+      await tx.delete(fileVisibilities).where(eq(fileVisibilities.fileId, fileId));
+      if (churchIds && churchIds.length > 0) {
+        const values = churchIds.map((cid) => ({ fileId, churchId: cid }));
+        // @ts-ignore drizzle types for bulk insert
+        await tx.insert(fileVisibilities).values(values as any);
+      }
+    });
   }
 }
 
-export const fileVisibilityRepositoryClass = new FileVisibilityRepositoryClass();
+export const FileVisibilityRepository = new FileVisibilityRepositoryClass();

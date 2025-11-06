@@ -15,5 +15,5 @@ export const fileSchema = z.object({
 export type File = z.infer<typeof fileSchema>;
 
 export const fileQuerySchema = baseQuerySchema.extend({
-  folderId: z.number().optional(),
+  parentId: z.string().optional(),
 });

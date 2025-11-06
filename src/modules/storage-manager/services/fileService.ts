@@ -20,6 +20,7 @@ class FileServiceClass extends BaseService<typeof FileRepository, NewFile, any> 
   protected getFilterConfig() {
     return {
       search: { field: files.name, type: 'search' as const },
+      folderId: { field: files.folderId, type: 'exact' as const },
     };
   }
 

@@ -2,7 +2,6 @@ import {type NextRequest, NextResponse} from "next/server"
 import {FileService as service} from "@/modules/storage-manager/services/fileService"
 import {HTTP_STATUS} from "@/lib/http-status"
 import {requireApiAccess} from "@/lib/permissionManager"
-import {fileSchema} from "@/modules/storage-manager/validations/file";
 
 /**
  * GET /api/storage-manager/[id]
@@ -38,18 +37,8 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
   const body = await request.json();
 
   try {
-    const partial = fileSchema.partial()
-    const result = partial.safeParse(body);
-
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format()
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
-      });
-    }
-
-    const data = await service.update(Number.parseInt(id), result.data, {request, userId: (auth as any).userId});
+    // Remove body validation as requested; pass body directly to service
+    const data = await service.update(Number.parseInt(id), body as any, {request, userId: (auth as any).userId});
 
     return NextResponse.json(data[0], {
       status: HTTP_STATUS.OK

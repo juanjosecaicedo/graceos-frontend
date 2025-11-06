@@ -33,10 +33,6 @@ export default function StorageManagerPage() {
       <div className="flex justify-end">
         <div className="flex justify-end gap-2">
           <CreateFolderDialog/>
-          <Button>
-            <Upload className="h-4 w-4 mr-2"/>
-            Subir Archivos
-          </Button>
         </div>
       </div>
       <FileList folderId={folderId}/>

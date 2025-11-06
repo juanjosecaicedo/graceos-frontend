@@ -1,38 +1,83 @@
 import {type NextRequest, NextResponse} from "next/server"
-import {fileSchema, fileQuerySchema} from "@/modules/storage-manager/validations/file"
+import {fileQuerySchema} from "@/modules/storage-manager/validations/file"
 import {FileService as service} from "@/modules/storage-manager/services/fileService"
 import {HTTP_STATUS} from "@/lib/http-status"
 import {requireApiAccess} from "@/lib/permissionManager"
+import {s3, bucketName, buildObjectKey} from "@/lib/s3/client"
+import {PutObjectCommand} from "@aws-sdk/client-s3"
 
 /**
- * POST /api/storage-manager
- * Create a new storageManager
+ * POST /api/files
+ * Subir archivo directamente al servidor, subir a S3 y registrar en BD
  */
 export async function POST(request: NextRequest) {
   const auth = await requireApiAccess(request, "FILES");
   if (!auth.ok) return auth.response;
 
   try {
-    const body = await request.json();
-    const result = fileSchema.safeParse(body);
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format(),
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-      });
+    const form = await request.formData();
+    const file = form.get('file');
+    const folderIdRaw = form.get('folderId');
+    const nameOverride = form.get('name');
+
+    if (!(file instanceof Blob)) {
+      return NextResponse.json({error: 'Archivo no proporcionado (campo "file")'}, {status: HTTP_STATUS.BAD_REQUEST});
+    }
+    if (!folderIdRaw) {
+      return NextResponse.json({error: 'folderId es requerido'}, {status: HTTP_STATUS.BAD_REQUEST});
     }
 
-    const storageManager = await service.store(result.data, {request, userId: (auth as any).userId});
+    const folderId = Number(folderIdRaw);
+    if (!Number.isFinite(folderId)) {
+      return NextResponse.json({error: 'folderId inválido'}, {status: HTTP_STATUS.BAD_REQUEST});
+    }
 
-    return NextResponse.json({
-      data: storageManager,
-    }, {
-      status: HTTP_STATUS.CREATED
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    const originalName = (file as any).name || 'archivo';
+    const fileType = file.type || 'application/octet-stream';
+    const size = buffer.byteLength;
+    const ext = originalName.includes('.') ? originalName.split('.').pop() as string : '';
+    const baseName = (nameOverride?.toString()?.trim()) || originalName;
+
+    // Generar key único dentro del bucket
+    const key = buildObjectKey(originalName);
+
+    // Subir a S3
+    const putCmd = new PutObjectCommand({
+      Bucket: bucketName,
+      Key: key,
+      Body: buffer,
+      ContentType: fileType,
+      ContentLength: size,
     });
+    await s3.send(putCmd);
+
+    // Registrar en BD
+    const payload = {
+      name: baseName,
+      originalName,
+      url: key, // guardamos la key; la resolución pública puede hacerse aparte
+      fileType,
+      fileExtension: ext,
+      size,
+      folderId,
+    } as any;
+
+    const userAuth = await service.auth(request)
+
+    if (userAuth && userAuth?.churchIds && userAuth.churchIds.length === 1) {
+      payload.ownerChurchId = userAuth.churchIds[0];
+    }
+
+    const created = await service.store(payload, {request, userId: (auth as any).userId});
+
+    return NextResponse.json({data: created}, {status: HTTP_STATUS.CREATED});
   } catch (e) {
     return NextResponse.json({
-      error: e,
+      error: 'Internal server error',
+      details: e instanceof Error ? e.message : 'Unknown error',
     }, {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR
     });
@@ -40,7 +85,7 @@ export async function POST(request: NextRequest) {
 }
 
 /**
- * GET /api/storage-manager
+ * GET /api/files
  * Get all files with pagination and filters
  */
 export async function GET(request: NextRequest) {
@@ -61,11 +106,11 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const {page, perPage, search, folderId} = result.data;
+    const {page, perPage, search, parentId} = result.data;
 
     const filters: Record<string, any> = {};
     if (search) filters.search = search;
-    if (folderId) filters.folderId = folderId;
+    if (parentId) filters.folderId = parentId;
 
     const data = await service.index(page, perPage, filters);
     return NextResponse.json(data, {status: HTTP_STATUS.OK});

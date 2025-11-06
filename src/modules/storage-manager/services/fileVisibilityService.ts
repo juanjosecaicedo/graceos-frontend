@@ -1,56 +1,40 @@
-import {NewFileVisibility, fileVisibilities} from "@/modules/storage-manager/db-schema/fileVisibilities";
-import {FolderRepository} from "@/modules/storage-manager/repositories/folderRepository";
-import {BaseService} from "@/services/baseService";
+import { NewFileVisibility, fileVisibilities } from "@/modules/storage-manager/db-schema/fileVisibilities";
+import { BaseService } from "@/services/baseService";
+import { FileVisibilityRepository } from "@/modules/storage-manager/repositories/fileVisibilityRepository";
 
-class FileVisibilityServiceClass extends BaseService<typeof FolderRepository, NewFileVisibility, any> {
+class FileVisibilityServiceClass extends BaseService<typeof FileVisibilityRepository, NewFileVisibility, any> {
   constructor() {
-    super(FolderRepository);
+    super(FileVisibilityRepository);
   }
 
-  /**
-   * Get storageManager by name
-   */
-  async getByName(name: string) {
-    return await (this.repository as any).findByName(name);
+  async listChurchIdsByFile(fileId: number): Promise<number[]> {
+    return await (this.repository as any).listChurchIdsByFile(fileId);
   }
 
-  /**
-   * Define filter configuration for the service
-   */
+  async replaceForFile(fileId: number, churchIds: number[]): Promise<void> {
+    return await (this.repository as any).replaceForFile(fileId, churchIds);
+  }
+
   protected getFilterConfig() {
-    return {}
+    return {};
   }
 
-  /**
-   * Define sort configuration for dynamic sorting
-   */
   protected getSortConfig() {
     return {
       createdAt: fileVisibilities.createdAt,
-      updatedAt: fileVisibilities.updatedAt
+      updatedAt: fileVisibilities.updatedAt,
     };
   }
 
-  /**
-   * Define default sort configuration
-   */
   protected getDefaultSort() {
-    return {field: fileVisibilities.createdAt, direction: 'desc' as const};
+    return { field: fileVisibilities.createdAt, direction: 'desc' as const };
   }
 
-  /**
-   * Pre-process data before creating
-   */
   protected async beforeCreate(data: NewFileVisibility): Promise<NewFileVisibility> {
-    // Add any pre-processing logic here
     return data;
   }
 
-  /**
-   * Pre-process data before updating
-   */
   protected async beforeUpdate(id: number, data: Partial<NewFileVisibility>): Promise<Partial<NewFileVisibility>> {
-    // Add any pre-processing logic here
     return data;
   }
 }
