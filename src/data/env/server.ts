@@ -1,12 +1,13 @@
 import {createEnv} from "@t3-oss/env-nextjs"
 import {z} from "zod"
 
+// Detectar si estamos en build time
+const isBuilding = process.env.NEXT_PHASE === "phase-production-build" ||
+  process.env.NODE_ENV === "production" && !process.env.DATABASE_URL
+
 export const env = createEnv({
   server: {
-    // Permitir pasar DATABASE_URL directamente (p. ej. en Docker/Coolify)
     DATABASE_URL: z.string().optional(),
-
-    // Variables desglosadas (útiles para desarrollo/local)
     DB_PASSWORD: z.string().optional(),
     DB_ROOT_PASSWORD: z.string().optional(),
     DB_USER: z.string().optional(),
@@ -15,6 +16,20 @@ export const env = createEnv({
     DB_NAME: z.string().optional(),
   },
   createFinalSchema: (env) => {
+    // Si estamos en build, retornar schema sin validación estricta
+    if (isBuilding) {
+      return z.object(env).transform((val) => ({
+        ...val,
+        DATABASE_URL: val.DATABASE_URL || "mysql://build:build@localhost:3306/build",
+        DB_HOST: val.DB_HOST || "localhost",
+        DB_NAME: val.DB_NAME || "build",
+        DB_PASSWORD: val.DB_PASSWORD || "build",
+        DB_PORT: val.DB_PORT || "3306",
+        DB_USER: val.DB_USER || "build",
+      }))
+    }
+
+    // En runtime, validación estricta
     return z
       .object(env)
       .refine(
@@ -38,12 +53,12 @@ export const env = createEnv({
           DB_PASSWORD,
           DB_PORT,
           DB_USER,
-          // Si viene DATABASE_URL la usamos; si no, la construimos
           DATABASE_URL:
-            DATABASE_URL ?? `mysql://${DB_USER ?? ""}:${DB_PASSWORD ?? ""}@${DB_HOST}:${DB_PORT}/${DB_NAME}`,
+            DATABASE_URL ?? `mysql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}`,
         }
       })
   },
   emptyStringAsUndefined: true,
   experimental__runtimeEnv: process.env,
+  skipValidation: isBuilding,
 })
