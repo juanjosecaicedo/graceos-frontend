@@ -95,7 +95,6 @@ export default function ChurchMultiSelect<T extends FieldValues>(
       firstFetch.current = false;
     }
   }, []);
-
   const visibleItems = expanded ? selectedValues : selectedValues.slice(0, maxShownItems)
   const hiddenCount = selectedValues.length - visibleItems.length
 
