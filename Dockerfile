@@ -72,4 +72,5 @@ EXPOSE 3000
 ENV PORT=3000
 
 #Start App
-CMD ["pnpm", "start"]
+#CMD ["pnpm", "start"]
+CMD ["sh", "-c", "pnpm db:migrate && node server.js || next start"]
