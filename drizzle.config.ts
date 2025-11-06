@@ -10,7 +10,7 @@ export default defineConfig({
   schema: "./src/drizzle/schema.ts",
   dialect: "mysql",
   dbCredentials: {
-    url: env.DATABASE_URL,
+    url: DATABASE_URL,
   },
   verbose: true,
 })
