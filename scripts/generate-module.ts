@@ -698,8 +698,9 @@ try {
   console.log(`   3. Customize the service in: ${filePaths.service}`);
   console.log(`   4. Add validations in: ${filePaths.validation}`);
   console.log(`   5. Customize API routes in: ${filePaths.apiRoute}`);
-  console.log(`   6. Run database migration: npm run db:push`);
-  console.log(`   7. Create pages in: src/app/(dashboard)/${moduleKebab}/\n`);
+  console.log(`   6. Run database generate migration: pnpm run db:generate`);
+  console.log(`   7. Run database migration: pnpm run db:migrate`);
+  console.log(`   8. Create pages in: src/app/(dashboard)/${moduleKebab}/\n`);
 
 } catch (error) {
   console.error('❌ Error generating module:', error instanceof Error ? error.message : String(error));

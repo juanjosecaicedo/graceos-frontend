@@ -51,7 +51,7 @@ export function ColorSelectField(
             }}
           >
             <FormControl>
-              <SelectTrigger>
+              <SelectTrigger className="w-full">
                 <SelectValue placeholder={placeholder}/>
               </SelectTrigger>
             </FormControl>

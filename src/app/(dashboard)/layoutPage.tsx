@@ -21,7 +21,7 @@ export function LayoutPage(
 
   useEffect(() => {
     setBreadcrumbs(breadcrumbs)
-  }, [])
+  }, [breadcrumbs])
 
   return (
     <PermissionGuard permissions={[permission_view]}>

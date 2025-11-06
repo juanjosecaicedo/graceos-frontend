@@ -4,9 +4,18 @@ import {LayoutPage} from "@/app/(dashboard)/layoutPage";
 import {PERMISSIONS} from "@/lib/permissions";
 import {ColumnDef} from "@tanstack/react-table";
 import {Button} from "@/components/ui/button";
-import {LucideProps, MailsIcon, MessageCircleIcon, Plus} from "lucide-react";
+import {
+  BookTextIcon,
+  CheckIcon,
+  CopyIcon,
+  InfoIcon,
+  LucideProps,
+  MailsIcon,
+  MessageCircleIcon,
+  Plus
+} from "lucide-react";
 import {DataTable} from "@/components/data-table";
-import {useMemo, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
 import {Filters, CommunicationTemplate} from "@/types/communicationTemplates";
 import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard";
 import {
@@ -40,6 +49,12 @@ import {TemplateProcessor} from "@/lib/templateProcessor";
 import {useCommunicationTemplates} from "@/hooks/queries/useCommunicationTemplates";
 import ChurchField from "@/components/forms/ChurchField";
 import {Badge} from "@/components/ui/badge";
+import {useCopyToClipboard} from "@/hooks/use-copy-to-clipboard";
+import {InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput} from "@/components/ui/input-group";
+import Link from "next/link";
+import LoadDefaultTemplates from "@/app/(dashboard)/communication-templates/components/LoadDefaultTemplates";
+import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
+import {handleGenericFilterChange} from "@/lib/utils";
 
 export default function CommunicationTemplates() {
 
@@ -94,17 +109,30 @@ export default function CommunicationTemplates() {
 
   const {data: templateData, isLoading} = useCommunicationTemplates(filtersData)
   const templates = useMemo(() => templateData?.data || [], [templateData])
+  const pagination = useMemo(() => ({
+    page: templateData?.page || 1,
+    pageSize: templateData?.perPage || 10,
+    total: templateData?.total || 0,
+  }), [templateData])
 
   const entitiesInfo = TemplateProcessor.getAllEntitiesInfo()
-
   const columns: ColumnDef<CommunicationTemplate>[] = [
     {
       accessorKey: "name",
       header: "Nombre",
     },
-
     {
-      accessorKey: "church",
+      accessorKey: 'church',
+      header: 'Iglesia',
+      cell: ({row}) => {
+        const {church} = row.original
+        return (
+          <Badge variant="outline" className="text-nowrap">{church?.name}</Badge>
+        )
+      }
+    },
+    {
+      accessorKey: "type",
       header: "Tipo de plantilla",
       cell: ({row}) => {
         const {type} = row.original
@@ -135,9 +163,28 @@ export default function CommunicationTemplates() {
       accessorKey: "content",
       header: "Contenido",
       cell: ({row}) => {
-        const {content} = row.original
+        const {content, name} = row.original
         return (
-          <div className="">{content}</div>
+          <div>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <p className="max-w-[14rem] truncate cursor-pointer">
+                  {content}
+                </p>
+              </TooltipTrigger>
+              <TooltipContent className='max-w-72 py-3 text-pretty'>
+                <div className='space-y-1'>
+                  <div className='flex items-center gap-2'>
+                    <InfoIcon className='size-4'/>
+                    <p className='text-sm font-bold'>{name}</p>
+                  </div>
+                  <p className="max-h-72 overflow-y-auto overflow-x-hidden">
+                    {content}
+                  </p>
+                </div>
+              </TooltipContent>
+            </Tooltip>
+          </div>
         )
       }
     },
@@ -202,6 +249,26 @@ export default function CommunicationTemplates() {
   }
 
   const loading = mutationLoading || isLoading
+  const type = form.getValues('type') == "whatsapp";
+  const [availableVariables, setAvailableVariables] = useState<string[]>([])
+  const [entity, setEntity] = useState<string | null>(null)
+  const entityType = form.watch('entityType')
+
+  useEffect(() => {
+    if (!entityType) {
+      return
+    }
+
+    const entity = TemplateProcessor.getAllEntitiesInfo().find(e => e.entityType === form.getValues('entityType'))
+    if (entity) {
+      const variables = [...entity.columns, ...entity.variables]
+      setEntity(entity.label)
+      setAvailableVariables(variables)
+    }
+  }, [entityType])
+
+
+  const {copyToClipboard, isCopied, valueCopied} = useCopyToClipboard()
 
   return (
     <LayoutPage
@@ -224,12 +291,29 @@ export default function CommunicationTemplates() {
           }))
         }}
         filters={[]}
+        pagination={{
+          page: pagination.page,
+          pageSize: pagination.pageSize,
+          total: pagination.total,
+          onPageChange: (page) => {
+            handleGenericFilterChange('page', page, setFiltersData)
+          },
+          onPageSizeChange: (pageSize) => {
+            handleGenericFilterChange('perPage', pageSize, setFiltersData)
+          }
+        }}
         loading={loading}
         onEdit={canEdit ? handleEdit : undefined}
         onDelete={canDelete ? handleDelete : undefined}
         showConfirmOnDelete={true}
         toolbar={
           <PermissionGuard permissions={[PERMISSIONS.DISTRICTS.CREATE]}>
+            <LoadDefaultTemplates/>
+            <Button variant="outline" asChild>
+              <Link href="/communication-templates/docs" className="flex items-center gap-2">
+                <BookTextIcon size={16}/> <span>Documentación</span>
+              </Link>
+            </Button>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
                 <Button
@@ -242,7 +326,7 @@ export default function CommunicationTemplates() {
                   Nuevo Plantilla
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
+              <DialogContent className="sm:max-w-[50rem] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle>{selectedTemplate ? "Editar Plantilla" : "Crear Nueva Plantilla"}</DialogTitle>
                   <DialogDescription>
@@ -251,144 +335,166 @@ export default function CommunicationTemplates() {
                       : "Ingresa los datos de la nueva plantilla."}
                   </DialogDescription>
                 </DialogHeader>
-                <Form {...form}>
-                  <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-2">
-                    <FormField
-                      control={form.control}
-                      name="name"
-                      render={({field}) => (
-                        <FormItem>
-                          <FormLabel>Nombre</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Plantilla de feliz cumpleaños" {...field} />
-                          </FormControl>
-                          <FormDescription>
-                            Nombre del distrito.
-                          </FormDescription>
-                          <FormMessage/>
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="subject"
-                      render={({field}) => (
-                        <FormItem>
-                          <FormLabel>Asunto</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Hola {{name}}" {...field} />
-                          </FormControl>
-                          <FormDescription>
-                            Nombre del distrito.
-                          </FormDescription>
-                          <FormMessage/>
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="content"
-                      render={({field}) => (
-                        <FormItem>
-                          <FormLabel>Descripción</FormLabel>
-                          <FormControl>
-                            <Textarea
-                              placeholder="Descripción"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormDescription>
-                            Agrega el contenido HTML de la plantilla de comunicación.
-                          </FormDescription>
-                          <FormMessage/>
-                        </FormItem>
-                      )}
-                    />
+                <div className="flex gap-4">
+                  <div className="w-[60%]">
+                    <Form {...form}>
+                      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-2">
+                        <FormField
+                          control={form.control}
+                          name="type"
+                          render={({field}) => (
+                            <FormItem>
+                              <FormLabel>Tipo de Plantilla</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger className="w-full">
+                                    <SelectValue placeholder="Seleccione el tipo de plantilla"/>
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="email">Email</SelectItem>
+                                  <SelectItem value="whatsapp">Whatsapp</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormDescription>
+                                Seleccione el tipo de plantilla de comunicación.
+                              </FormDescription>
+                              <FormMessage/>
+                            </FormItem>
+                          )}
+                        />
 
-                    <FormField
-                      control={form.control}
-                      name="type"
-                      render={({field}) => (
-                        <FormItem>
-                          <FormLabel>Tipo de Plantilla</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Seleccione el tipo de plantilla"/>
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="email">Email</SelectItem>
-                              <SelectItem value="whatsapp">Whatsapp</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormDescription>
-                            Seleccione el tipo de plantilla de comunicación.
-                          </FormDescription>
-                          <FormMessage/>
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="entityType"
-                      render={({field}) => (
-                        <FormItem>
-                          <FormLabel>Tipo de Plantilla</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Selecciones el tipo de entidad"/>
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {entitiesInfo.map((entity, key) => (
-                                <SelectItem key={key} value={entity.entityType}>{entity.label}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormDescription>
-                            Seleccione el tipo de plantilla de comunicación.
-                          </FormDescription>
-                          <FormMessage/>
-                        </FormItem>
-                      )}
-                    />
+                        <FormField
+                          control={form.control}
+                          name="entityType"
+                          render={({field}) => (
+                            <FormItem>
+                              <FormLabel>Tipo de Entidad</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger className="w-full">
+                                    <SelectValue placeholder="Selecciones el tipo de entidad"/>
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  {entitiesInfo.map((entity, key) => (
+                                    <SelectItem key={key} value={entity.entityType}>{entity.label}</SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormDescription>
+                                Seleccione el tipo de entidad.
+                              </FormDescription>
+                              <FormMessage/>
+                            </FormItem>
+                          )}
+                        />
 
-                    <FormField
-                      control={form.control}
-                      name="locale"
-                      render={({field}) => (
-                        <FormItem>
-                          <FormLabel>Idioma</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Selecione el idioma"/>
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="es">Español</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage/>
-                        </FormItem>
-                      )}
-                    />
-                    <div className="mt-2">
-                      <ChurchField form={form} name="churchId" label="Iglesia"/>
+                        <FormField
+                          control={form.control}
+                          name="name"
+                          render={({field}) => (
+                            <FormItem>
+                              <FormLabel>Nombre</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Plantilla de feliz cumpleaños" {...field} />
+                              </FormControl>
+                              <FormMessage/>
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="subject"
+                          disabled={type}
+                          render={({field}) => (
+                            <FormItem className={` ${type ? 'hidden' : ''}`}>
+                              <FormLabel>Asunto</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Hola {{name}}" {...field} />
+                              </FormControl>
+                              <FormMessage/>
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="content"
+                          render={({field}) => (
+                            <FormItem>
+                              <FormLabel>Html</FormLabel>
+                              <FormControl>
+                                <Textarea
+                                  placeholder="<p>Hola {{name}}</p>"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormDescription>
+                                Agrega el contenido HTML de la plantilla de comunicación.
+                              </FormDescription>
+                              <FormMessage/>
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="locale"
+                          render={({field}) => (
+                            <FormItem>
+                              <FormLabel>Idioma</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger className="w-full">
+                                    <SelectValue placeholder="Selecione el idioma"/>
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="es">Español</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage/>
+                            </FormItem>
+                          )}
+                        />
+                        <div className="mt-2">
+                          <ChurchField form={form} name="churchId" label="Iglesia"/>
+                        </div>
+                        <DialogFooter>
+                          <Button type="submit" disabled={form.formState.isSubmitting}>
+                            {form.formState.isSubmitting
+                              ? "Guardando..."
+                              : selectedTemplate
+                                ? "Actualizar plantilla de comunicación"
+                                : "Crear plantilla de comunicación"}
+                          </Button>
+                        </DialogFooter>
+                      </form>
+                    </Form>
+                  </div>
+                  <div className="w-[40%]] pl-2">
+                    <p className="mb-5">Variables disponibles {entity}</p>
+                    <div className="max-h-[50vh] overflow-y-auto overflow-x-hidden">
+                      {availableVariables.map((variable, key) => (
+                        <InputGroup key={key} className="mb-2">
+                          <InputGroupInput placeholder={`{{${variable}}}`} disabled/>
+                          <InputGroupAddon align="inline-end">
+                            <InputGroupButton
+                              aria-label="Copiar"
+                              title="Copiar"
+                              size="icon-xs"
+                              onClick={() => {
+                                copyToClipboard(`{{${variable}}}`)
+                              }}
+                            >
+                              {(isCopied && valueCopied == `{{${variable}}}`) ? <CheckIcon/> : <CopyIcon/>}
+                            </InputGroupButton>
+                          </InputGroupAddon>
+                        </InputGroup>
+                      ))}
                     </div>
-                    <DialogFooter>
-                      <Button type="submit" disabled={form.formState.isSubmitting}>
-                        {form.formState.isSubmitting
-                          ? "Guardando..."
-                          : selectedTemplate
-                            ? "Actualizar plantilla de comunicación"
-                            : "Crear plantilla de comunicación"}
-                      </Button>
-                    </DialogFooter>
-                  </form>
-                </Form>
+                  </div>
+                </div>
               </DialogContent>
             </Dialog>
           </PermissionGuard>

@@ -92,3 +92,8 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+span[data-rehype-pretty-code-figure] code {
+    padding: 8px;
+    border-radius: 5px;
+}

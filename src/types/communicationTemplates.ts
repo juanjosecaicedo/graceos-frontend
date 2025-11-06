@@ -15,6 +15,11 @@ export interface Root {
 export interface CommunicationTemplate {
   id: number
   churchId?: number
+  church?: {
+    id: number
+    name: string
+    type: string
+  }
   name: string
   type: 'email' | 'whatsapp'
   subject?: string
@@ -25,7 +30,7 @@ export interface CommunicationTemplate {
   updatedAt: string
 }
 
-export type CreateData = Omit<CommunicationTemplate, 'id' | 'createdAt' | 'updatedAt'>
+export type CreateData = Omit<CommunicationTemplate, 'id' | 'church' | 'createdAt' | 'updatedAt'>
 
 export interface UpdateData extends Partial<CommunicationTemplate> {
   id: number

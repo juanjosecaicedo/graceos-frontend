@@ -1,6 +1,6 @@
-import { SQL, and, like, eq, desc, asc, sql, inArray } from 'drizzle-orm';
-import { PgColumn, PgTable } from 'drizzle-orm/pg-core';
-import { MySqlColumn, MySqlTable } from 'drizzle-orm/mysql-core';
+import {SQL, and, like, eq, desc, asc, sql, inArray, isNull, isNotNull} from 'drizzle-orm';
+import {PgColumn, PgTable} from 'drizzle-orm/pg-core';
+import {MySqlColumn, MySqlTable} from 'drizzle-orm/mysql-core';
 
 export interface FilterConfig {
   search?: {
@@ -11,6 +11,7 @@ export interface FilterConfig {
     field: MySqlColumn | PgColumn;
     value: string;
   };
+
   [key: string]: {
     field: MySqlColumn | PgColumn;
     value: any;
@@ -38,6 +39,8 @@ export interface SearchCriteria {
   limit: number;
   orderBy?: SQL[];
 }
+
+export type FilterRecordType = 'search' | 'exact' | 'in' | 'isNull' | 'isNotNull'
 
 export class SearchCriteriaBuilder {
   private whereConditions: SQL[] = [];
@@ -80,6 +83,22 @@ export class SearchCriteriaBuilder {
         this.whereConditions.push(sql`1=0`);
       }
     }
+    return this;
+  }
+
+  /**
+   * Add an IS NULL filter
+   */
+  addIsNullFilter(field: MySqlColumn | PgColumn): this {
+    this.whereConditions.push(isNull(field));
+    return this;
+  }
+
+  /**
+   * Add an IS NOT NULL filter
+   */
+  addIsNotNullFilter(field: MySqlColumn | PgColumn): this {
+    this.whereConditions.push(isNotNull(field));
     return this;
   }
 
@@ -130,7 +149,10 @@ export class SearchCriteriaBuilder {
   static create(
     pagination: PaginationConfig,
     filters: Record<string, any>,
-    filterConfig: Record<string, { field: MySqlColumn | PgColumn; type: 'search' | 'exact' | 'in' }>,
+    filterConfig: Record<string, {
+      field: MySqlColumn | PgColumn;
+      type: 'search' | 'exact' | 'in' | 'isNull' | 'isNotNull'
+    }>,
     sortOptions?: SortOptions,
     sortConfig?: Record<string, MySqlColumn | PgColumn>,
     defaultSort?: { field: MySqlColumn | PgColumn; direction: 'asc' | 'desc' }
@@ -140,13 +162,17 @@ export class SearchCriteriaBuilder {
     // Apply filters
     Object.entries(filters).forEach(([key, value]) => {
       const config = filterConfig[key];
-      if (config && value !== undefined && value !== null && value !== '') {
-        if (config.type === 'search') {
+      if (config) {
+        if (config.type === 'search' && value !== undefined && value !== null && value !== '') {
           builder.addSearchFilter(config.field, value);
-        } else if (config.type === 'exact') {
+        } else if (config.type === 'exact' && value !== undefined && value !== null && value !== '') {
           builder.addExactFilter(config.field, value);
-        } else if (config.type === 'in') {
+        } else if (config.type === 'in' && value !== undefined && value !== null && value !== '') {
           builder.addInFilter(config.field, value);
+        } else if (config.type === 'isNull' && value === true) {
+          builder.addIsNullFilter(config.field);
+        } else if (config.type === 'isNotNull' && value === true) {
+          builder.addIsNotNullFilter(config.field);
         }
       }
     });
@@ -173,7 +199,7 @@ export async function getTotalCount(
   table: MySqlTable | PgTable,
   whereCondition?: SQL
 ): Promise<number> {
-  const query = db.select({ count: sql<number>`count(*)` }).from(table);
+  const query = db.select({count: sql<number>`count(*)`}).from(table);
 
   if (whereCondition) {
     query.where(whereCondition);

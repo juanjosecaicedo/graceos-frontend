@@ -1,0 +1,36 @@
+import { S3Client } from "@aws-sdk/client-s3";
+
+export const bucketName = process.env.AWS_BUCKET_NAME as string;
+
+if (!bucketName) {
+  // Do not throw at module load in production; some routes may not use S3
+  // eslint-disable-next-line no-console
+  console.warn("[s3] AWS_BUCKET_NAME is not set. Upload routes will fail until it's provided.");
+}
+
+export const s3 = new S3Client({
+  region: process.env.AWS_BUCKET_REGION,
+  credentials: process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY ? {
+    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+  } : undefined,
+});
+
+/**
+ * Build a namespaced object key using date folders and a random suffix to avoid collisions.
+ * Example: uploads/2025/11/05/hex64-filename.ext
+ */
+export function buildObjectKey(originalName: string) {
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const dd = String(now.getDate()).padStart(2, '0');
+  const rand = Math.random().toString(16).slice(2) + Math.random().toString(16).slice(2);
+  const safeName = sanitizeFileName(originalName || 'file');
+  return `uploads/${yyyy}/${mm}/${dd}/${rand}-${safeName}`;
+}
+
+function sanitizeFileName(name: string) {
+  // Basic sanitization: remove path separators and control chars
+  return name.replace(/[\r\n\\/\u0000-\u001F\u007F]+/g, '_');
+}
