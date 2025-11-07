@@ -27,6 +27,10 @@ COPY --from=deps /app/node_modules ./node_modules
 # Copiar código fuente y configuración
 COPY . .
 
+# Asegurar que exista la carpeta de migraciones drizzle en la imagen de builder
+# Si las migraciones viven en src/drizzle, las copiamos a /app/drizzle
+RUN mkdir -p /app/drizzle && if [ -d /app/src/drizzle ]; then cp -r /app/src/drizzle/* /app/drizzle/; fi
+
 # Variables de entorno para build
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
