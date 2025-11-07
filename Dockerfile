@@ -62,7 +62,9 @@ RUN pnpm install --prod --frozen-lockfile
 COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/next.config.mjs ./next.config.mjs
-
+# Copiar configuraciones y migraciones necesarias para drizzle
+COPY --from=builder --chown=nextjs:nodejs /app/drizzle.config.ts ./drizzle.config.ts
+COPY --from=builder --chown=nextjs:nodejs /app/drizzle ./drizzle
 
 # Crear directorio de uploads
 RUN mkdir -p /app/uploads && chown nextjs:nodejs /app/uploads
@@ -74,5 +76,5 @@ EXPOSE 3000
 ENV PORT=3000
 
 #Start App
-#CMD ["pnpm", "start"]
-CMD ["sh", "-c", "pnpm db:migrate && node server.js || next start"]
+# Permitir saltar migraciones con SKIP_DB_MIGRATE=1 y usar scripts de pnpm para asegurar PATH
+CMD ["sh", "-c", "if [ \"$SKIP_DB_MIGRATE\" = \"1\" ]; then echo 'Skipping DB migrate'; else pnpm db:migrate || echo 'Migration failed or not needed'; fi; pnpm start"]
