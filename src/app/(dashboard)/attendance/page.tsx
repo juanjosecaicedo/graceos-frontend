@@ -71,7 +71,6 @@ export default function AttendancePage() {
   const [attendanceType, setAttendanceType] = useState<'event' | 'service'>('event')
   const [statistics, setStatistics] = useState<Statistics>()
   const {toast} = useToast()
-  const [reload, setReload] = useState<number>(0)
 
   const form = useForm<AttendanceFormData>({
     resolver: zodResolver(attendanceSchema),
