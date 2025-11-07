@@ -4,6 +4,9 @@ import CodeBlock from "@/app/(dashboard)/communication-templates/components/Code
 import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs";
 import {tabsDocs} from "@/app/(dashboard)/communication-templates/components/tabs-docs";
 
+// Evitar SSG para esta página ya que el highlight puede tardar en la primera carga
+export const dynamic = 'force-dynamic'
+
 export default function DocsPage() {
   return (
     <LayoutPage

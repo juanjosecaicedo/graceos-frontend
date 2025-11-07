@@ -31,6 +31,10 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 
+# Suministrar una DATABASE_URL segura por defecto para que la validación de env no falle en build
+# Puede sobreescribirse con --build-arg DATABASE_URL=...
+ARG DATABASE_URL="mysql://root:password@localhost:3306/church_administration"
+ENV DATABASE_URL=${DATABASE_URL}
 
 # Build la aplicación (prebuild respetará SKIP_DB_PUSH)
 RUN pnpm run build

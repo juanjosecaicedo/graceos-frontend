@@ -5,31 +5,42 @@ import {
   type Highlighter
 } from 'shiki'
 
-// Cache global para evitar múltiples instancias con HMR en desarrollo
-const globalForShiki = globalThis as unknown as {
-  __shikiHighlighter?: Highlighter | null
-}
+// Singleton basado en promesa a nivel de módulo para evitar múltiples instancias
+let highlighterPromise: Promise<Highlighter> | null = null
+let highlighterInstance: Highlighter | null = null
 
-if (globalForShiki.__shikiHighlighter === undefined) {
-  globalForShiki.__shikiHighlighter = null
-}
+// Lista mínima de lenguajes necesarios para acelerar la inicialización
+const MIN_LANGS = [
+  'tsx', 'ts', 'jsx', 'js',
+  'bash', 'sh', 'shell', 'json',
+  'html', 'css', 'sql', 'markdown', 'mdx',
+  'yaml', 'toml', 'ini', 'docker', 'diff',
+  'git-commit', 'git-rebase', 'xml', 'text'
+] as const
 
-// Crear/obtener instancia singleton del highlighter (optimización)
+const SHIKI_LANGS: BundledLanguage[] = MIN_LANGS.filter(
+  (l) => l in bundledLanguages
+) as unknown as BundledLanguage[]
+
 export async function getShikiHighlighter() {
-  if (!globalForShiki.__shikiHighlighter) {
-    globalForShiki.__shikiHighlighter = await createHighlighter({
+  if (!highlighterPromise) {
+    highlighterPromise = createHighlighter({
       themes: ['github-dark', 'github-light'],
-      langs: Object.keys(bundledLanguages) as BundledLanguage[]
+      langs: SHIKI_LANGS
+    }).then((h) => {
+      highlighterInstance = h
+      return h
     })
   }
-  return globalForShiki.__shikiHighlighter!
+  return highlighterPromise
 }
 
 // Permite liberar la instancia de Shiki manualmente si fuera necesario
 export function disposeShikiHighlighter() {
-  if (globalForShiki.__shikiHighlighter) {
-    globalForShiki.__shikiHighlighter.dispose()
-    globalForShiki.__shikiHighlighter = null
+  if (highlighterInstance) {
+    highlighterInstance.dispose()
+    highlighterInstance = null
+    highlighterPromise = null
   }
 }
 
@@ -41,6 +52,9 @@ interface HighlightOptions {
   showLineNumbers?: boolean
   fileName?: string
 }
+
+// Caché en memoria del HTML resultante para evitar recomputaciones costosas
+const highlightCache = new Map<string, string>()
 
 export async function highlightCode(
   {
@@ -54,9 +68,16 @@ export async function highlightCode(
 
   const themeName = theme === 'dark' ? 'github-dark' : 'github-light'
 
+  // Fallback si el lenguaje no está soportado por el bundle actual
+  const useLang = (lang in bundledLanguages) ? lang : 'text'
+
+  const cacheKey = `${useLang}|${themeName}|${showLineNumbers}|${highlightLines.join(',')}|${code}`
+  const cached = highlightCache.get(cacheKey)
+  if (cached) return cached
+
   // Generar HTML con highlight
-  return highlighter.codeToHtml(code.trim(), {
-    lang,
+  const html = highlighter.codeToHtml(code.trim(), {
+    lang: useLang,
     theme: themeName,
     transformers: [
       {
@@ -74,11 +95,14 @@ export async function highlightCode(
         },
         // Agregar lenguaje como atributo
         pre(node) {
-          node.properties['data-language'] = lang
+          node.properties['data-language'] = useLang
         }
       }
     ]
   })
+
+  highlightCache.set(cacheKey, html)
+  return html
 }
 
 // Función para validar si el lenguaje es soportado
