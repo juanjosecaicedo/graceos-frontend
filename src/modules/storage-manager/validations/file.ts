@@ -16,4 +16,5 @@ export type File = z.infer<typeof fileSchema>;
 
 export const fileQuerySchema = baseQuerySchema.extend({
   parentId: z.string().optional(),
+  ownerChurchId: z.string().optional(),
 });

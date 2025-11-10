@@ -15,6 +15,46 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
     this.repository = repository;
   }
 
+  // ---- META CONVENIENCE METHODS (optional) ----
+  public hasMeta(): boolean {
+    return this.repository.hasMeta?.() ?? false;
+  }
+
+  public async listMeta(ownerId: number, opts?: { visibleOnly?: boolean }) {
+    if (!this.repository.hasMeta || !this.repository.hasMeta()) throw new Error('Meta not configured for this service/repository');
+    return this.repository.listMeta(ownerId, opts);
+  }
+
+  public async getMetaValue<T = any>(ownerId: number, name: string, defaultValue?: T) {
+    if (!this.repository.hasMeta || !this.repository.hasMeta()) throw new Error('Meta not configured for this service/repository');
+    return this.repository.getMetaValue<T>(ownerId, name, defaultValue);
+  }
+
+  public async setMeta(ownerId: number, name: string, value: any, visible?: any) {
+    if (!this.repository.hasMeta || !this.repository.hasMeta()) throw new Error('Meta not configured for this service/repository');
+    return this.repository.setMeta(ownerId, name, value, visible);
+  }
+
+  public async setMetas(ownerId: number, metas: Array<{ name: string; value: any; visible?: any }>, opts?: { mode?: 'merge' | 'replace' }) {
+    if (!this.repository.hasMeta || !this.repository.hasMeta()) throw new Error('Meta not configured for this service/repository');
+    return this.repository.setMetas(ownerId, metas, opts);
+  }
+
+  public async deleteMeta(ownerId: number, name?: string) {
+    if (!this.repository.hasMeta || !this.repository.hasMeta()) throw new Error('Meta not configured for this service/repository');
+    return this.repository.deleteMeta(ownerId, name);
+  }
+
+  public async findOwnerIdsByMeta(name: string, value: any, opts?: { visibleOnly?: boolean }): Promise<number[]> {
+    if (!this.repository.hasMeta || !this.repository.hasMeta()) throw new Error('Meta not configured for this service/repository');
+    return this.repository.findOwnerIdsByMeta(name, value, opts);
+  }
+
+  public async findByMeta(name: string, value: any, opts?: { visibleOnly?: boolean }): Promise<TSelect[]> {
+    if (!this.repository.hasMeta || !this.repository.hasMeta()) throw new Error('Meta not configured for this service/repository');
+    return this.repository.findByMeta(name, value, opts);
+  }
+
   /**
    * Get paginated list with filters and sorting
    */

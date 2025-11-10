@@ -106,11 +106,18 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const {page, perPage, search, parentId} = result.data;
+    const {page, perPage, search, parentId, ownerChurchId} = result.data;
 
-    const filters: Record<string, any> = {};
+    let filters: Record<string, any> = {};
     if (search) filters.search = search;
     if (parentId) filters.folderId = parentId;
+
+    if (ownerChurchId) {
+      filters.churchIds = [ownerChurchId]
+    } else {
+      const {filters: scopedFilters} = await service.withChurchScope(request, filters)
+      filters = scopedFilters
+    }
 
     const data = await service.index(page, perPage, filters);
     return NextResponse.json(data, {status: HTTP_STATUS.OK});

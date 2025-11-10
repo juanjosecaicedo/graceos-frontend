@@ -1,20 +1,31 @@
-import {eq, DrizzleError} from 'drizzle-orm';
+import {and, eq, inArray, DrizzleError} from 'drizzle-orm';
 import {MySqlTable} from 'drizzle-orm/mysql-core';
 import {db} from '@/drizzle/db';
 import {SearchCriteriaBuilder, getTotalCount, PaginatedResponse, SortOptions} from '@/lib/searchCriteriaBuilder';
 import {AnyMySql2Connection, MySql2Database} from "drizzle-orm/mysql2";
 import * as schema from "@/drizzle/schema";
 
+export type MetaConfig = {
+  table: MySqlTable;
+  ownerField: any; // e.g., schema.churchMeta.churchId
+  nameField: any;  // e.g., schema.churchMeta.name
+  valueField: any; // e.g., schema.churchMeta.value
+  visibleField?: any; // e.g., schema.churchMeta.visible (boolean/int)
+  idField?: any; // optional primary key of meta table
+};
+
 export abstract class BaseRepository<TTable extends MySqlTable, TInsert, TSelect> {
   protected table: TTable;
   protected idField: any;
+  protected metaConfig?: MetaConfig;
   public db: MySql2Database<typeof schema> & {
     $client: AnyMySql2Connection
   };
 
-  constructor(table: TTable, idField: any) {
+  constructor(table: TTable, idField: any, metaConfig?: MetaConfig) {
     this.table = table;
     this.idField = idField;
+    this.metaConfig = metaConfig;
     this.db = db;
   }
 
@@ -42,22 +53,25 @@ export abstract class BaseRepository<TTable extends MySqlTable, TInsert, TSelect
     // Build the query
     let query = db.select().from(this.table);
 
-    if (criteria.where) {
-      query = query.where(criteria.where) as any;
+    const whereClause = criteria.where;
+    if (whereClause !== undefined) {
+      query = (query as any).where(whereClause) as any;
     }
 
     // Add ordering from criteria
     if (criteria.orderBy && criteria.orderBy.length > 0) {
-      query = query.orderBy(...criteria.orderBy) as any;
+      query = (query as any).orderBy(...criteria.orderBy) as any;
     }
 
     // Apply pagination
-    const finalQuery = query.limit(criteria.limit).offset(criteria.offset);
+    const finalQuery = (query as any).limit(criteria.limit).offset(criteria.offset);
 
-    const data = await finalQuery as TSelect[];
+    const data = await (finalQuery as any) as TSelect[];
 
     // Get total count
-    const total = await getTotalCount(db, this.table, criteria.where);
+    const total = whereClause !== undefined
+      ? await getTotalCount(db, this.table, whereClause)
+      : await getTotalCount(db, this.table);
 
     return {
       data,
@@ -128,5 +142,156 @@ export abstract class BaseRepository<TTable extends MySqlTable, TInsert, TSelect
    */
   async count(): Promise<number> {
     return getTotalCount(db, this.table);
+  }
+
+  // ---------------- META SUPPORT ----------------
+  /** Returns true if this repository was configured with a meta table */
+  public hasMeta(): boolean {
+    return !!this.metaConfig;
+  }
+
+  /** List all meta rows for an owner. Optionally filter by visibility. */
+  public async listMeta(ownerId: number, opts?: { visibleOnly?: boolean }): Promise<Array<{ name: any; value: any; visible?: any }>> {
+    if (!this.metaConfig) throw new Error('Meta not configured for this repository');
+    const { table, ownerField, nameField, valueField, visibleField } = this.metaConfig;
+
+    const conditions: any[] = [eq(ownerField as any, ownerId as any)];
+    if (opts?.visibleOnly && visibleField) {
+      conditions.push(eq(visibleField as any, 1 as any));
+    }
+    const whereExp: any = conditions.length > 1 ? and(...conditions as any) : conditions[0];
+
+    // @ts-ignore drizzle typing for dynamic table fields
+    const rows = await db
+      .select({ name: nameField, value: valueField, visible: visibleField ?? (1 as any) })
+      .from(table)
+      .where(whereExp as any);
+    return rows as any;
+  }
+
+  /** Get a single meta value by name for an owner. */
+  public async getMetaValue<T = any>(ownerId: number, name: string, defaultValue?: T): Promise<T | undefined> {
+    if (!this.metaConfig) throw new Error('Meta not configured for this repository');
+    const { table, ownerField, nameField, valueField } = this.metaConfig;
+    const rows = await db
+      // @ts-ignore
+      .select({ value: valueField })
+      .from(table)
+      .where(and(eq(ownerField, ownerId), eq(nameField, name)))
+      .limit(1);
+    if (rows.length === 0) return defaultValue;
+    return (rows[0] as any).value as T;
+  }
+
+  /** Set or replace a single meta value for an owner (idempotent). */
+  public async setMeta(ownerId: number, name: string, value: any, visible?: any): Promise<void> {
+    if (!this.metaConfig) throw new Error('Meta not configured for this repository');
+    const { table, ownerField, nameField, valueField, visibleField } = this.metaConfig;
+
+    // Delete existing record for same owner+name, then insert a fresh one (works without unique constraints)
+    // @ts-ignore
+    await db.delete(table).where(and(eq(ownerField, ownerId), eq(nameField, name)));
+
+    const insertData: Record<string, any> = {};
+    // Map dynamic column fields
+    // @ts-ignore
+    insertData[ownerField.name] = ownerId;
+    // @ts-ignore
+    insertData[nameField.name] = name;
+    // @ts-ignore
+    insertData[valueField.name] = value;
+    if (visibleField !== undefined) {
+      // @ts-ignore
+      insertData[visibleField.name] = visible === undefined ? 1 : visible;
+    }
+
+    // @ts-ignore
+    await db.insert(table).values(insertData);
+  }
+
+  /**
+   * Set many meta values.
+   * mode: 'merge' (default) deletes same-name keys then inserts; 'replace' deletes all keys first.
+   */
+  public async setMetas(
+    ownerId: number,
+    metas: Array<{ name: string; value: any; visible?: any }>,
+    opts?: { mode?: 'merge' | 'replace' }
+  ): Promise<void> {
+    if (!this.metaConfig) throw new Error('Meta not configured for this repository');
+    const { table, ownerField, nameField, valueField, visibleField } = this.metaConfig;
+    const mode = opts?.mode ?? 'merge';
+
+    if (metas.length === 0) return;
+
+    if (mode === 'replace') {
+      // @ts-ignore
+      await db.delete(table).where(eq(ownerField, ownerId));
+    } else {
+      // delete any existing rows for the same names
+      const names = metas.map((m) => m.name);
+      // @ts-ignore
+      await db.delete(table).where(and(eq(ownerField, ownerId), inArray(nameField, names)));
+    }
+
+    const values: any[] = metas.map((m) => {
+      const row: Record<string, any> = {};
+      // @ts-ignore
+      row[ownerField.name] = ownerId;
+      // @ts-ignore
+      row[nameField.name] = m.name;
+      // @ts-ignore
+      row[valueField.name] = m.value;
+      if (visibleField !== undefined) {
+        // @ts-ignore
+        row[visibleField.name] = m.visible === undefined ? 1 : m.visible;
+      }
+      return row;
+    });
+
+    // @ts-ignore
+    await db.insert(table).values(values);
+  }
+
+  /** Delete meta for an owner. If name is provided, deletes only that key, otherwise all. */
+  public async deleteMeta(ownerId: number, name?: string): Promise<void> {
+    if (!this.metaConfig) throw new Error('Meta not configured for this repository');
+    const { table, ownerField, nameField } = this.metaConfig;
+
+    const conditions: any[] = [eq(ownerField as any, ownerId as any)];
+    if (name !== undefined) {
+      conditions.push(eq(nameField as any, name as any));
+    }
+    const whereExp: any = conditions.length > 1 ? and(...conditions as any) : conditions[0];
+
+    // @ts-ignore
+    await db.delete(table).where(whereExp as any);
+  }
+
+  /**
+   * Find owner ids by a meta key/value pair. Optionally respects visible flag if configured.
+   */
+  public async findOwnerIdsByMeta(name: string, value: any, opts?: { visibleOnly?: boolean }): Promise<number[]> {
+    if (!this.metaConfig) throw new Error('Meta not configured for this repository');
+    const { table, ownerField, nameField, valueField, visibleField } = this.metaConfig;
+
+    let whereExp: any = and(eq(nameField, name), eq(valueField, value));
+    if (opts?.visibleOnly && visibleField) {
+      whereExp = and(whereExp, eq(visibleField as any, 1 as any));
+    }
+
+    // @ts-ignore
+    const rows = await db.select({ ownerId: ownerField }).from(table).where(whereExp);
+    return rows.map((r: any) => Number(r.ownerId)).filter((n) => !Number.isNaN(n));
+  }
+
+  /**
+   * Convenience: find main table rows whose id is in owner ids returned by findOwnerIdsByMeta.
+   */
+  public async findByMeta(name: string, value: any, opts?: { visibleOnly?: boolean }): Promise<TSelect[]> {
+    const ids = await this.findOwnerIdsByMeta(name, value, opts);
+    if (ids.length === 0) return [] as any;
+    // @ts-ignore
+    return db.select().from(this.table).where(inArray(this.idField, ids)) as Promise<TSelect[]>;
   }
 }

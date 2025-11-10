@@ -15,13 +15,20 @@ export async function GET(request: NextRequest) {
     const perPage = parseInt(searchParams.get('perPage') || '10')
     const search = searchParams.get('search') || undefined
     const status = searchParams.get('status') || undefined
+    const churchId = searchParams.get('churchId') || undefined
 
-    const filters: Record<string, any> = {}
+    let filters: Record<string, any> = {}
     if (search) filters.search = search
     if (status) filters.status = status
 
-    const {filters: scopedFilters} = await MemberService.withChurchScope(request, filters)
-    const result = await MemberService.index(page, perPage, scopedFilters)
+    if (churchId && typeof churchId !== undefined) {
+      filters.churchIds = [churchId]
+    } else {
+      const {filters: scopedFilters} = await MemberService.withChurchScope(request, filters)
+      filters = scopedFilters
+    }
+
+    const result = await MemberService.index(page, perPage, filters)
 
     return NextResponse.json(result, {
       status: HTTP_STATUS.OK,

@@ -1,6 +1,6 @@
-import { NewFile, files } from "@/modules/storage-manager/db-schema/files";
-import { FileRepository } from "@/modules/storage-manager/repositories/fileRepository";
-import { BaseService } from "@/services/baseService";
+import {NewFile, files} from "@/modules/storage-manager/db-schema/files";
+import {FileRepository} from "@/modules/storage-manager/repositories/fileRepository";
+import {BaseService} from "@/services/baseService";
 
 class FileServiceClass extends BaseService<typeof FileRepository, NewFile, any> {
   constructor() {
@@ -19,8 +19,9 @@ class FileServiceClass extends BaseService<typeof FileRepository, NewFile, any> 
    */
   protected getFilterConfig() {
     return {
-      search: { field: files.name, type: 'search' as const },
-      folderId: { field: files.folderId, type: 'exact' as const },
+      search: {field: files.name, type: 'search' as const},
+      folderId: {field: files.folderId, type: 'exact' as const},
+      churchIds: {field: files.ownerChurchId, type: 'in' as const}
     };
   }
 
@@ -39,7 +40,7 @@ class FileServiceClass extends BaseService<typeof FileRepository, NewFile, any> 
    * Define default sort configuration
    */
   protected getDefaultSort() {
-    return { field: files.createdAt, direction: 'desc' as const };
+    return {field: files.createdAt, direction: 'desc' as const};
   }
 
   /**
