@@ -1,14 +1,30 @@
 import fs from 'fs';
 import path from 'path';
+import readline from 'readline';
+
+// =============== ARGUMENTS & FLAGS ===============
+// Usage:
+//   pnpm run generate:module <ModuleName> [--with-meta|-m] [--no-visible]
+// If flags are omitted, we ask interactively whether to include metadata.
 
 // Get the module name from command line arguments
-const moduleName = process.argv[2];
+const rawArgs = process.argv.slice(2);
+const moduleName = rawArgs[0];
 
 if (!moduleName) {
   console.error('Error: Please provide a module name');
-  console.log('Usage: npm run generate:module <ModuleName>');
-  console.log('Example: npm run generate:module Products');
+  console.log('Usage: pnpm run generate:module <ModuleName> [--with-meta|-m] [--no-visible]');
+  console.log('Example: pnpm run generate:module Products --with-meta');
   process.exit(1);
+}
+
+// Parse flags
+let withMeta: boolean | undefined; // undefined → ask interactively
+let metaVisible = true;
+for (const arg of rawArgs.slice(1)) {
+  if (arg === '--with-meta' || arg === '-m') withMeta = true;
+  if (arg === '--no-meta') withMeta = false;
+  if (arg === '--no-visible') metaVisible = false;
 }
 
 // Helper functions
@@ -45,12 +61,24 @@ function ensureDirectoryExists(dirPath: string): void {
   }
 }
 
+// Small helper to ask a question on TTY
+async function askYesNo(question: string, def: boolean): Promise<boolean> {
+  if (!process.stdin.isTTY) return def;
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  const answer: string = await new Promise((resolve) => rl.question(question, resolve));
+  rl.close();
+  const v = answer.trim().toLowerCase();
+  if (!v) return def;
+  return ['y', 'yes', 's', 'si', 'sí'].includes(v);
+}
+
 // Generate naming conventions
 const modulePascal = toPascalCase(moduleName);
 const moduleCamel = toCamelCase(moduleName);
 const moduleKebab = toKebabCase(moduleName);
 const modulePlural = toPlural(moduleCamel);
 const moduleSingular = toSingular(moduleCamel);
+const moduleSingularPascal = toPascalCase(moduleSingular);
 
 // Base module path
 const moduleBasePath = path.join('src', 'modules', moduleKebab);
@@ -85,6 +113,7 @@ const directories: Directories = {
 // File paths
 interface FilePaths {
   schema: string;
+  metaSchema: string;
   repository: string;
   service: string;
   validation: string;
@@ -98,6 +127,7 @@ interface FilePaths {
 
 const filePaths: FilePaths = {
   schema: path.join(directories.dbSchema, `${modulePlural}.ts`),
+  metaSchema: path.join(directories.dbSchema, `${moduleSingular}_meta.ts`),
   repository: path.join(directories.repositories, `${moduleSingular}Repository.ts`),
   service: path.join(directories.services, `${moduleSingular}Service.ts`),
   validation: path.join(directories.validations, `${moduleSingular}Validation.ts`),
@@ -126,8 +156,27 @@ export type ${modulePascal} = typeof ${modulePlural}.$inferSelect
 export type New${toPascalCase(toSingular(modulePascal))} = typeof ${modulePlural}.$inferInsert
 `;
 
-// Repository template
-const repositoryTemplate = `import { New${toPascalCase(toSingular(modulePascal))}, ${modulePlural} } from "@/modules/${moduleKebab}/db-schema/${modulePlural}";
+// Meta schema template (conditional)
+const metaSchemaTemplate = (visible: boolean) => `import { mysqlTable, varchar, text, int${visible ? ', tinyint' : ''} } from "drizzle-orm/mysql-core"
+import { id, createdAt, updatedAt } from "@/drizzle/schemaHelpers";
+import { ${modulePlural} } from "@/modules/${moduleKebab}/db-schema/${modulePlural}"
+
+export const ${moduleSingular}Meta = mysqlTable("${moduleSingular}_meta", {
+  id,
+  ${moduleSingular}Id: int("${moduleSingular}_id").notNull().references(() => ${modulePlural}.id, { onDelete: "cascade" }),
+  name: varchar("name", { length: 100 }).notNull(),
+  value: text("value"),
+  ${visible ? 'visible: tinyint("visible").default(1).notNull(),' : ''}
+  createdAt,
+  updatedAt,
+})
+
+export type ${moduleSingularPascal}Meta = typeof ${moduleSingular}Meta.$inferSelect
+export type New${moduleSingularPascal}Meta = typeof ${moduleSingular}Meta.$inferInsert
+`;
+
+// Repository templates (with or without meta)
+const repositoryTemplateNoMeta = `import { New${toPascalCase(toSingular(modulePascal))}, ${modulePlural} } from "@/modules/${moduleKebab}/db-schema/${modulePlural}";
 import { BaseRepository } from "@/repositories/baseRepository";
 import { SortOptions } from "@/lib/searchCriteriaBuilder";
 
@@ -162,7 +211,50 @@ class ${toPascalCase(moduleSingular)}RepositoryClass extends BaseRepository<type
 export const ${toPascalCase(moduleSingular)}Repository = new ${toPascalCase(moduleSingular)}RepositoryClass();
 `;
 
-// Service template
+const repositoryTemplateWithMeta = (visible: boolean) => `import { New${toPascalCase(toSingular(modulePascal))}, ${modulePlural} } from "@/modules/${moduleKebab}/db-schema/${modulePlural}";
+import { ${moduleSingular}Meta } from "@/modules/${moduleKebab}/db-schema/${moduleSingular}_meta";
+import { BaseRepository, MetaConfig } from "@/repositories/baseRepository";
+import { SortOptions } from "@/lib/searchCriteriaBuilder";
+
+class ${toPascalCase(moduleSingular)}RepositoryClass extends BaseRepository<typeof ${modulePlural}, New${toPascalCase(toSingular(modulePascal))}, any> {
+  constructor() {
+    const metaConfig: MetaConfig = {
+      table: ${moduleSingular}Meta,
+      ownerField: ${moduleSingular}Meta.${moduleSingular}Id,
+      nameField: ${moduleSingular}Meta.name,
+      valueField: ${moduleSingular}Meta.value,
+      ${visible ? 'visibleField: ' + moduleSingular + 'Meta.visible,' : ''}
+    };
+    super(${modulePlural}, ${modulePlural}.id, metaConfig);
+  }
+
+  /**
+   * Find ${moduleSingular} by name
+   */
+  async findByName(name: string) {
+    return super.findBy(${modulePlural}.name, name, 1);
+  }
+
+  /**
+   * Get all ${modulePlural} with specific filter configuration and dynamic sorting
+   */
+  async getAll(
+    page = 1,
+    perPage = 10,
+    filters: { search?: string, type?: string } = {},
+    filterConfig: Record<string, { field: any; type: 'search' | 'exact'| 'in' }> = {},
+    sortOptions?: SortOptions,
+    sortConfig?: Record<string, any>,
+    defaultSort?: { field: any; direction: 'asc' | 'desc' }
+  ) {
+    return super.getAll(page, perPage, filters, filterConfig, sortOptions, sortConfig, defaultSort);
+  }
+}
+
+export const ${toPascalCase(moduleSingular)}Repository = new ${toPascalCase(moduleSingular)}RepositoryClass();
+`;
+
+// Service template (unchanged, but we add a comment about meta)
 const serviceTemplate = `import { New${toPascalCase(toSingular(modulePascal))}, ${modulePlural} } from "@/modules/${moduleKebab}/db-schema/${modulePlural}";
 import { ${toPascalCase(moduleSingular)}Repository } from "@/modules/${moduleKebab}/repositories/${moduleSingular}Repository";
 import { BaseService } from "@/services/baseService";
@@ -298,6 +390,7 @@ const moduleIndexTemplate = `/**
  * ${moduleName} Module
  *
  * This module contains all the logic related to ${moduleName.toLowerCase()}
+ * If you generated with metadata support, read docs/metadata-tables.md
  */
 
 // Database Schema
@@ -504,7 +597,7 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
 `;
 
 // Function to update schema.ts file to export the new schema
-function updateSchemaExports(modulePlural: string, moduleKebab: string): boolean {
+function updateSchemaExports(modulePlural: string, moduleKebab: string, withMetaFlag: boolean): boolean {
   const schemaIndexPath = path.join('src', 'drizzle', 'schema.ts');
 
   if (!fs.existsSync(schemaIndexPath)) {
@@ -512,44 +605,50 @@ function updateSchemaExports(modulePlural: string, moduleKebab: string): boolean
     return false;
   }
 
-  const exportLine = `export * from "@/modules/${moduleKebab}/db-schema/${modulePlural}"`;
-  const commentedExportLine = `//export * from "@/modules/${moduleKebab}/db-schema/${modulePlural}"`;
+  const exportLines: string[] = [
+    `export * from "@/modules/${moduleKebab}/db-schema/${modulePlural}"`,
+  ];
+  if (withMetaFlag) {
+    exportLines.push(`export * from "@/modules/${moduleKebab}/db-schema/${moduleSingular}_meta"`);
+  }
 
   let content = fs.readFileSync(schemaIndexPath, 'utf8');
   let updated = false;
-
   const lines = content.split('\n');
-  const activeExportExists = lines.some(line => line.trim() === exportLine);
 
-  if (activeExportExists) {
-    console.log(`✅ Schema export already active in schema.ts: ${modulePlural}`);
-    return true;
-  }
+  for (const exportLine of exportLines) {
+    const commentedExportLine = `//${exportLine}`;
+    const activeExportExists = lines.some(line => line.trim() === exportLine);
+    if (activeExportExists) {
+      console.log(`✅ Schema export already active in schema.ts: ${exportLine}`);
+      continue;
+    }
 
-  const commentedExportExists = lines.some(line => line.trim() === commentedExportLine);
+    const commentedExportExists = lines.some(line => line.trim() === commentedExportLine);
 
-  if (commentedExportExists) {
-    content = content.replace(commentedExportLine, exportLine);
-    updated = true;
-    console.log(`✅ Uncommented schema export in schema.ts: ${modulePlural}`);
-  } else {
-    let insertIndex = -1;
+    if (commentedExportExists) {
+      content = content.replace(commentedExportLine, exportLine);
+      updated = true;
+      console.log(`✅ Uncommented schema export in schema.ts: ${exportLine}`);
+    } else {
+      let insertIndex = -1;
 
-    for (let i = lines.length - 1; i >= 0; i--) {
-      if (lines[i].trim().startsWith('export *') || lines[i].trim().startsWith('//export *')) {
-        insertIndex = i + 1;
-        break;
+      for (let i = lines.length - 1; i >= 0; i--) {
+        if (lines[i].trim().startsWith('export *') || lines[i].trim().startsWith('//export *')) {
+          insertIndex = i + 1;
+          break;
+        }
       }
-    }
 
-    if (insertIndex === -1) {
-      insertIndex = lines.length;
-    }
+      if (insertIndex === -1) {
+        insertIndex = lines.length;
+      }
 
-    lines.splice(insertIndex, 0, exportLine);
-    content = lines.join('\n');
-    updated = true;
-    console.log(`✅ Added new schema export to schema.ts: ${modulePlural}`);
+      lines.splice(insertIndex, 0, exportLine);
+      content = lines.join('\n');
+      updated = true;
+      console.log(`✅ Added new schema export to schema.ts: ${exportLine}`);
+    }
   }
 
   if (updated) {
@@ -562,147 +661,174 @@ function updateSchemaExports(modulePlural: string, moduleKebab: string): boolean
 
 // ==================== MAIN EXECUTION ====================
 
-try {
-  console.log(`\n🚀 Generating module: ${moduleName}\n`);
+(async () => {
+  try {
+    // Ask interactively if not provided
+    if (withMeta === undefined) {
+      withMeta = await askYesNo(`¿Deseas habilitar metadatos para este módulo? (y/N): `, false);
+      if (withMeta) {
+        metaVisible = await askYesNo(`¿Incluir columna de visibilidad (visible)? (Y/n): `, true);
+      }
+    }
 
-  const generatedFiles: string[] = [];
+    console.log(`\n🚀 Generating module: ${moduleName}${withMeta ? ' (with metadata)' : ''}\n`);
 
-  // Create all directories
-  console.log('📁 Creating directories...');
-  Object.entries(directories).forEach(([key, dirPath]) => {
-    ensureDirectoryExists(dirPath);
-  });
-  console.log('✅ Directories created\n');
+    const generatedFiles: string[] = [];
 
-  // Generate schema file
-  console.log('📝 Generating files...');
-  if (fs.existsSync(filePaths.schema)) {
-    console.log(`⚠️  Schema file already exists: ${filePaths.schema} (skipped)`);
-  } else {
-    fs.writeFileSync(filePaths.schema, schemaTemplate);
-    console.log(`✅ Created: ${filePaths.schema}`);
-    generatedFiles.push(`- Schema: ${filePaths.schema}`);
+    // Create all directories
+    console.log('📁 Creating directories...');
+    Object.entries(directories).forEach(([_key, dirPath]) => {
+      ensureDirectoryExists(dirPath);
+    });
+    console.log('✅ Directories created\n');
+
+    // Generate schema file
+    console.log('📝 Generating files...');
+    if (fs.existsSync(filePaths.schema)) {
+      console.log(`⚠️  Schema file already exists: ${filePaths.schema} (skipped)`);
+    } else {
+      fs.writeFileSync(filePaths.schema, schemaTemplate);
+      console.log(`✅ Created: ${filePaths.schema}`);
+      generatedFiles.push(`- Schema: ${filePaths.schema}`);
+    }
+
+    // Generate meta schema if requested
+    if (withMeta) {
+      if (fs.existsSync(filePaths.metaSchema)) {
+        console.log(`⚠️  Meta schema already exists: ${filePaths.metaSchema} (overwriting)`);
+      }
+      fs.writeFileSync(filePaths.metaSchema, metaSchemaTemplate(metaVisible));
+      console.log(`✅ Created: ${filePaths.metaSchema}`);
+      generatedFiles.push(`- Meta Schema: ${filePaths.metaSchema}`);
+    }
+
+    // Generate repository file (with or without meta)
+    if (fs.existsSync(filePaths.repository)) {
+      console.log(`⚠️  Repository file already exists: ${filePaths.repository} (overwriting)`);
+    }
+    const repoContent = withMeta ? repositoryTemplateWithMeta(metaVisible) : repositoryTemplateNoMeta;
+    fs.writeFileSync(filePaths.repository, repoContent);
+    console.log(`✅ Created: ${filePaths.repository}`);
+    generatedFiles.push(`- Repository: ${filePaths.repository}`);
+
+    // Generate service file
+    if (fs.existsSync(filePaths.service)) {
+      console.log(`⚠️  Service file already exists: ${filePaths.service} (overwriting)`);
+    }
+    fs.writeFileSync(filePaths.service, serviceTemplate);
+    console.log(`✅ Created: ${filePaths.service}`);
+    generatedFiles.push(`- Service: ${filePaths.service}`);
+
+    // Generate validation file
+    if (fs.existsSync(filePaths.validation)) {
+      console.log(`⚠️  Validation file already exists: ${filePaths.validation} (overwriting)`);
+    }
+    fs.writeFileSync(filePaths.validation, validationTemplate);
+    console.log(`✅ Created: ${filePaths.validation}`);
+    generatedFiles.push(`- Validation: ${filePaths.validation}`);
+
+    // Generate types file
+    if (fs.existsSync(filePaths.types)) {
+      console.log(`⚠️  Types file already exists: ${filePaths.types} (overwriting)`);
+    }
+    fs.writeFileSync(filePaths.types, typesTemplate);
+    console.log(`✅ Created: ${filePaths.types}`);
+    generatedFiles.push(`- Types: ${filePaths.types}`);
+
+    // Generate module index
+    if (fs.existsSync(filePaths.moduleIndex)) {
+      console.log(`⚠️  Module index already exists: ${filePaths.moduleIndex} (overwriting)`);
+    }
+    fs.writeFileSync(filePaths.moduleIndex, moduleIndexTemplate);
+    console.log(`✅ Created: ${filePaths.moduleIndex}`);
+    generatedFiles.push(`- Module Index: ${filePaths.moduleIndex}`);
+
+    // Generate hooks index
+    if (fs.existsSync(filePaths.hooksIndex)) {
+      console.log(`⚠️  Hooks index already exists: ${filePaths.hooksIndex} (overwriting)`);
+    }
+    fs.writeFileSync(filePaths.hooksIndex, hooksIndexTemplate);
+    console.log(`✅ Created: ${filePaths.hooksIndex}`);
+    generatedFiles.push(`- Hooks Index: ${filePaths.hooksIndex}`);
+
+    // Generate components index
+    if (fs.existsSync(filePaths.componentsIndex)) {
+      console.log(`⚠️  Components index already exists: ${filePaths.componentsIndex} (overwriting)`);
+    }
+    fs.writeFileSync(filePaths.componentsIndex, componentsIndexTemplate);
+    console.log(`✅ Created: ${filePaths.componentsIndex}`);
+    generatedFiles.push(`- Components Index: ${filePaths.componentsIndex}`);
+
+    // Generate API routes
+    console.log();
+    console.log('📡 Generating API routes...');
+
+    if (fs.existsSync(filePaths.apiRoute)) {
+      console.log(`⚠️  API route already exists: ${filePaths.apiRoute} (overwriting)`);
+    }
+    fs.writeFileSync(filePaths.apiRoute, apiRouteTemplate);
+    console.log(`✅ Created: ${filePaths.apiRoute}`);
+    generatedFiles.push(`- API Route: ${filePaths.apiRoute}`);
+
+    if (fs.existsSync(filePaths.apiByIdRoute)) {
+      console.log(`⚠️  API by ID route already exists: ${filePaths.apiByIdRoute} (overwriting)`);
+    }
+    fs.writeFileSync(filePaths.apiByIdRoute, apiByIdRouteTemplate);
+    console.log(`✅ Created: ${filePaths.apiByIdRoute}`);
+    generatedFiles.push(`- API by ID Route: ${filePaths.apiByIdRoute}`);
+
+    // Update schema.ts to export the new schema (and meta, if any)
+    console.log();
+    const schemaExportUpdated = updateSchemaExports(modulePlural, moduleKebab, withMeta);
+    if (schemaExportUpdated) {
+      generatedFiles.push(`- Schema export updated in: src/drizzle/schema.ts`);
+    }
+
+    console.log(`\n${'='.repeat(60)}`);
+    console.log(`🎉 Successfully generated module: ${moduleName}`);
+    console.log(`${'='.repeat(60)}\n`);
+
+    console.log('📦 Module structure:');
+    console.log(`   src/modules/${moduleKebab}/`);
+    console.log(`   ├── db-schema/`);
+    console.log(`   │   └── ${modulePlural}.ts`);
+    if (withMeta) {
+      console.log(`   │   └── ${moduleSingular}_meta.ts`);
+    }
+    console.log(`   ├── repositories/`);
+    console.log(`   │   └── ${moduleSingular}Repository.ts`);
+    console.log(`   ├── services/`);
+    console.log(`   │   └── ${moduleSingular}Service.ts`);
+    console.log(`   ├── validations/`);
+    console.log(`   │   └── ${moduleSingular}Validation.ts`);
+    console.log(`   ├── types/`);
+    console.log(`   │   └── index.ts`);
+    console.log(`   ├── hooks/`);
+    console.log(`   │   └── index.ts`);
+    console.log(`   ├── components/`);
+    console.log(`   │   └── index.ts`);
+    console.log(`   └── index.ts`);
+    console.log();
+    console.log(`   src/app/api/${moduleKebab}/`);
+    console.log(`   ├── route.ts (GET, POST)`);
+    console.log(`   └── [id]/`);
+    console.log(`       └── route.ts (GET, PUT, DELETE)`);
+
+    console.log(`\n📋 Next steps:`);
+    console.log(`   1. Review the schema in: ${filePaths.schema}`);
+    if (withMeta) {
+      console.log(`   1b. Review the meta schema in: ${filePaths.metaSchema}`);
+      console.log(`   💡 Tip: Revisa docs/metadata-tables.md para mejores prácticas y API de metadatos.`);
+    }
+    console.log(`   2. Customize the repository in: ${filePaths.repository}`);
+    console.log(`   3. Customize the service in: ${filePaths.service}`);
+    console.log(`   4. Add validations in: ${filePaths.validation}`);
+    console.log(`   5. Customize API routes in: ${filePaths.apiRoute}`);
+    console.log(`   6. Run database generate migration: pnpm run db:generate`);
+    console.log(`   7. Run database migration: pnpm run db:migrate`);
+    console.log(`   8. Create pages in: src/app/(dashboard)/${moduleKebab}/\n`);
+  } catch (error) {
+    console.error('❌ Error generating module:', error instanceof Error ? error.message : String(error));
+    process.exit(1);
   }
-
-  // Generate repository file
-  if (fs.existsSync(filePaths.repository)) {
-    console.log(`⚠️  Repository file already exists: ${filePaths.repository} (overwriting)`);
-  }
-  fs.writeFileSync(filePaths.repository, repositoryTemplate);
-  console.log(`✅ Created: ${filePaths.repository}`);
-  generatedFiles.push(`- Repository: ${filePaths.repository}`);
-
-  // Generate service file
-  if (fs.existsSync(filePaths.service)) {
-    console.log(`⚠️  Service file already exists: ${filePaths.service} (overwriting)`);
-  }
-  fs.writeFileSync(filePaths.service, serviceTemplate);
-  console.log(`✅ Created: ${filePaths.service}`);
-  generatedFiles.push(`- Service: ${filePaths.service}`);
-
-  // Generate validation file
-  if (fs.existsSync(filePaths.validation)) {
-    console.log(`⚠️  Validation file already exists: ${filePaths.validation} (overwriting)`);
-  }
-  fs.writeFileSync(filePaths.validation, validationTemplate);
-  console.log(`✅ Created: ${filePaths.validation}`);
-  generatedFiles.push(`- Validation: ${filePaths.validation}`);
-
-  // Generate types file
-  if (fs.existsSync(filePaths.types)) {
-    console.log(`⚠️  Types file already exists: ${filePaths.types} (overwriting)`);
-  }
-  fs.writeFileSync(filePaths.types, typesTemplate);
-  console.log(`✅ Created: ${filePaths.types}`);
-  generatedFiles.push(`- Types: ${filePaths.types}`);
-
-  // Generate module index
-  if (fs.existsSync(filePaths.moduleIndex)) {
-    console.log(`⚠️  Module index already exists: ${filePaths.moduleIndex} (overwriting)`);
-  }
-  fs.writeFileSync(filePaths.moduleIndex, moduleIndexTemplate);
-  console.log(`✅ Created: ${filePaths.moduleIndex}`);
-  generatedFiles.push(`- Module Index: ${filePaths.moduleIndex}`);
-
-  // Generate hooks index
-  if (fs.existsSync(filePaths.hooksIndex)) {
-    console.log(`⚠️  Hooks index already exists: ${filePaths.hooksIndex} (overwriting)`);
-  }
-  fs.writeFileSync(filePaths.hooksIndex, hooksIndexTemplate);
-  console.log(`✅ Created: ${filePaths.hooksIndex}`);
-  generatedFiles.push(`- Hooks Index: ${filePaths.hooksIndex}`);
-
-  // Generate components index
-  if (fs.existsSync(filePaths.componentsIndex)) {
-    console.log(`⚠️  Components index already exists: ${filePaths.componentsIndex} (overwriting)`);
-  }
-  fs.writeFileSync(filePaths.componentsIndex, componentsIndexTemplate);
-  console.log(`✅ Created: ${filePaths.componentsIndex}`);
-  generatedFiles.push(`- Components Index: ${filePaths.componentsIndex}`);
-
-  // Generate API routes
-  console.log();
-  console.log('📡 Generating API routes...');
-
-  if (fs.existsSync(filePaths.apiRoute)) {
-    console.log(`⚠️  API route already exists: ${filePaths.apiRoute} (overwriting)`);
-  }
-  fs.writeFileSync(filePaths.apiRoute, apiRouteTemplate);
-  console.log(`✅ Created: ${filePaths.apiRoute}`);
-  generatedFiles.push(`- API Route: ${filePaths.apiRoute}`);
-
-  if (fs.existsSync(filePaths.apiByIdRoute)) {
-    console.log(`⚠️  API by ID route already exists: ${filePaths.apiByIdRoute} (overwriting)`);
-  }
-  fs.writeFileSync(filePaths.apiByIdRoute, apiByIdRouteTemplate);
-  console.log(`✅ Created: ${filePaths.apiByIdRoute}`);
-  generatedFiles.push(`- API by ID Route: ${filePaths.apiByIdRoute}`);
-
-  // Update schema.ts to export the new schema
-  console.log();
-  const schemaExportUpdated = updateSchemaExports(modulePlural, moduleKebab);
-  if (schemaExportUpdated) {
-    generatedFiles.push(`- Schema export updated in: src/drizzle/schema.ts`);
-  }
-
-  console.log(`\n${'='.repeat(60)}`);
-  console.log(`🎉 Successfully generated module: ${moduleName}`);
-  console.log(`${'='.repeat(60)}\n`);
-
-  console.log('📦 Module structure:');
-  console.log(`   src/modules/${moduleKebab}/`);
-  console.log(`   ├── db-schema/`);
-  console.log(`   │   └── ${modulePlural}.ts`);
-  console.log(`   ├── repositories/`);
-  console.log(`   │   └── ${moduleSingular}Repository.ts`);
-  console.log(`   ├── services/`);
-  console.log(`   │   └── ${moduleSingular}Service.ts`);
-  console.log(`   ├── validations/`);
-  console.log(`   │   └── ${moduleSingular}Validation.ts`);
-  console.log(`   ├── types/`);
-  console.log(`   │   └── index.ts`);
-  console.log(`   ├── hooks/`);
-  console.log(`   │   └── index.ts`);
-  console.log(`   ├── components/`);
-  console.log(`   │   └── index.ts`);
-  console.log(`   └── index.ts`);
-  console.log();
-  console.log(`   src/app/api/${moduleKebab}/`);
-  console.log(`   ├── route.ts (GET, POST)`);
-  console.log(`   └── [id]/`);
-  console.log(`       └── route.ts (GET, PUT, DELETE)`);
-
-  console.log(`\n📋 Next steps:`);
-  console.log(`   1. Update the schema in: ${filePaths.schema}`);
-  console.log(`   2. Customize the repository in: ${filePaths.repository}`);
-  console.log(`   3. Customize the service in: ${filePaths.service}`);
-  console.log(`   4. Add validations in: ${filePaths.validation}`);
-  console.log(`   5. Customize API routes in: ${filePaths.apiRoute}`);
-  console.log(`   6. Run database generate migration: pnpm run db:generate`);
-  console.log(`   7. Run database migration: pnpm run db:migrate`);
-  console.log(`   8. Create pages in: src/app/(dashboard)/${moduleKebab}/\n`);
-
-} catch (error) {
-  console.error('❌ Error generating module:', error instanceof Error ? error.message : String(error));
-  process.exit(1);
-}
+})();

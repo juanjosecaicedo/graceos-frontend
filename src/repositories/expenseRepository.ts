@@ -2,7 +2,7 @@ import {NewExpense, expenses, expenseCategories} from "@/drizzle/schema";
 import { BaseRepository } from "@/repositories/baseRepository";
 import {SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
 import {db} from "@/drizzle/db";
-import {and, between, eq, sql} from "drizzle-orm";
+import {and, between, eq, inArray, sql} from "drizzle-orm";
 
 class ExpenseRepositoryClass extends BaseRepository<typeof expenses, NewExpense, any> {
   constructor() {
@@ -115,13 +115,13 @@ class ExpenseRepositoryClass extends BaseRepository<typeof expenses, NewExpense,
   /**
    * Get income statistics for the current month
    */
-  async sumAmountBetween(start: Date, end: Date, churchId: number|null = null) {
+  async sumAmountBetween(start: Date, end: Date, churchIds: number[]|null = null) {
     const conditions = [
       between(this.table.date, start, end)
     ]
 
-    if (churchId) {
-      conditions.push(eq(expenseCategories.churchId, churchId))
+    if (churchIds) {
+      conditions.push(inArray(expenseCategories.churchId, churchIds))
     }
 
     const result = await db.select({

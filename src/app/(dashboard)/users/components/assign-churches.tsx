@@ -27,7 +27,8 @@ const FormSchema = z.object({
 export default function AssignChurches(
   {
     userToAssignChurch,
-    setUserToAssignChurch
+    // RENOMBRADO: 'setUserToAssignChurch' a 'setUserToAssignChurchAction'
+    setUserToAssignChurchAction
   }:
   {
     userToAssignChurch: {
@@ -35,7 +36,8 @@ export default function AssignChurches(
       showDialog: boolean,
       churchIds: number[]
     } | null,
-    setUserToAssignChurch: Dispatch<SetStateAction<{
+    // RENOMBRADO: 'setUserToAssignChurch' a 'setUserToAssignChurchAction'
+    setUserToAssignChurchAction: Dispatch<SetStateAction<{
       user: User
       showDialog: boolean,
       churchIds: number[]
@@ -69,7 +71,8 @@ export default function AssignChurches(
       })
 
       queryClient.invalidateQueries({queryKey: userKeys.list({})})
-      setUserToAssignChurch(null)
+      // USO DEL NUEVO PROP
+      setUserToAssignChurchAction(null)
     } catch (e) {
       console.error("Error al asignar iglesias:", e)
     } finally {
@@ -79,7 +82,8 @@ export default function AssignChurches(
 
   return (
     <Dialog open={userToAssignChurch.showDialog} onOpenChange={(open) => {
-      setUserToAssignChurch({
+      // USO DEL NUEVO PROP
+      setUserToAssignChurchAction({
         user: userToAssignChurch.user,
         showDialog: open,
         churchIds: userToAssignChurch.churchIds

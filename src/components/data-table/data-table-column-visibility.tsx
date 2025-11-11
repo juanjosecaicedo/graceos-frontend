@@ -41,7 +41,7 @@ export default function DataTableColumnVisibility<TData extends RowData>(
           <DropdownMenuCheckboxItem
             key={column.id}
             checked={column.getIsVisible()}
-            onCheckedChange={(value) => column.toggleVisibility(!!value)}
+            onCheckedChange={(value) => column.toggleVisibility(value)}
           >
             {column.columnDef.header as React.ReactNode}
           </DropdownMenuCheckboxItem>

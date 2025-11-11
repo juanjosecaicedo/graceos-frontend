@@ -29,7 +29,8 @@ interface FieldProps<T extends FieldValues> {
   emptyMessage?: string;
   defaultValue?: number[]
   maxShownItems?: number
-  onSelect?: (value: number[]) => void;
+  // RENOMBRADO: 'onSelect' a 'onSelectAction' para evitar el error TS71007
+  onSelectAction?: (value: number[]) => void;
 }
 
 interface Church {
@@ -48,7 +49,8 @@ export default function ChurchMultiSelect<T extends FieldValues>(
     emptyMessage = "No hay iglesias",
     defaultValue = [],
     maxShownItems = 3,
-    onSelect = () => {}
+    // RENOMBRADO: 'onSelect' a 'onSelectAction'
+    onSelectAction = () => {}
   }: FieldProps<T>) {
 
   const {hasPermission} = usePermissions()
@@ -98,12 +100,13 @@ export default function ChurchMultiSelect<T extends FieldValues>(
   const visibleItems = expanded ? selectedValues : selectedValues.slice(0, maxShownItems)
   const hiddenCount = selectedValues.length - visibleItems.length
 
+  // USO DEL NUEVO NOMBRE DEL PROP
   useEffect(() => {
-    if (onSelect) onSelect(selectedValues)
+    if (onSelectAction) onSelectAction(selectedValues)
     // @ts-ignore
     form.setValue(name, selectedValues)
 
-  }, [selectedValues]);
+  }, [selectedValues, onSelectAction, form, name]); // Añadido 'onSelectAction' a las dependencias por buenas prácticas
 
   return (
     <FormField
@@ -168,7 +171,7 @@ export default function ChurchMultiSelect<T extends FieldValues>(
                 </Button>
               </FormControl>
             </PopoverTrigger>
-            <PopoverContent className='w-(--radix-popper-anchor-width) p-0'>
+            <PopoverContent className='w-[--radix-popper-anchor-width] p-0'>
               <Command>
                 <CommandInput placeholder={placeholder}/>
                 <CommandList>

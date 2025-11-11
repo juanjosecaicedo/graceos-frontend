@@ -108,7 +108,7 @@ export function FilePrivacyDialog({open, fileId, onOpenChange, onSaved}: FilePri
                 placeholder="Seleccione iglesias"
                 emptyMessage="No hay iglesias"
                 defaultValue={form.getValues("churchIds")}
-                onSelect={(vals) => form.setValue("churchIds", vals)}
+                onSelectAction={(vals) => form.setValue("churchIds", vals)}
               />
             </div>
 

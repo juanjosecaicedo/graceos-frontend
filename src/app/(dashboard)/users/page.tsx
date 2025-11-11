@@ -774,7 +774,7 @@ const handleManualRefresh = async () => {
               </DialogContent>
             </Dialog>
 
-            <AssignChurches userToAssignChurch={userToAssignChurch} setUserToAssignChurch={setUserToAssignChurch}/>
+            <AssignChurches userToAssignChurch={userToAssignChurch} setUserToAssignChurchAction={setUserToAssignChurch}/>
           </PermissionGuard>
         }
         enableColumnVisibility={true}
