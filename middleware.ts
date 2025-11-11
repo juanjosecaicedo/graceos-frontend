@@ -5,13 +5,6 @@ import type { TokenPayload } from "@/services/authService" // Importamos el tipo
 const publicRoutes = ["/", "/login", "/forgot-password"]
 const publicApiRoutes = ["/api/auth/login"]
 
-// Función de ayuda para verificar permisos (sin cambios)
-function hasPermission(userPermissions: string[], requiredPermissions: string[]): boolean {
-  if (requiredPermissions.length === 0) return true
-  if (userPermissions.includes("*")) return true
-  return requiredPermissions.some((permission) => userPermissions.includes(permission))
-}
-
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   const JWT_SECRET = process.env.JWT_SECRET || "fallback-secret-key-for-development"
@@ -46,8 +39,8 @@ export async function middleware(request: NextRequest) {
     }
     return NextResponse.redirect(new URL("/login", request.url))
   }
+  console.log("JWT_SECRET", JWT_SECRET)
 
-  // --- CAMBIO CLAVE: Verificación ligera del JWT sin base de datos ---
   let payload: TokenPayload
   try {
     payload = jwt.verify(token, JWT_SECRET) as TokenPayload
@@ -57,6 +50,7 @@ export async function middleware(request: NextRequest) {
     const response = NextResponse.redirect(new URL("/login", request.url))
     // Limpiamos la cookie inválida
     response.cookies.delete("auth-token")
+    console.error("Error verifying token:", error)
     return response
   }
 
