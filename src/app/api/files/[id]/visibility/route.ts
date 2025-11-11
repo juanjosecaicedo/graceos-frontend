@@ -7,12 +7,13 @@ import {FileVisibilityService} from "@/modules/storage-manager/services/fileVisi
  * GET /api/files/[id]/visibility
  * Returns the list of church IDs that can view the file. Empty array => público (todas las iglesias)
  */
-export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
+export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "FILES");
   if (!auth.ok) return auth.response;
 
   try {
-    const fileId = Number(params.id);
+    const {id} = await params;
+    const fileId = Number(id);
     if (!Number.isFinite(fileId)) {
       return NextResponse.json({error: "ID inválido"}, {status: HTTP_STATUS.BAD_REQUEST});
     }

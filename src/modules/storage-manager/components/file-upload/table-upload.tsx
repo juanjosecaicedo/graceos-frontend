@@ -2,14 +2,18 @@
 
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import {useSearchParams} from 'next/navigation';
 import {
   formatBytes,
   useFileUpload,
   type FileMetadata,
   type FileWithPreview,
 } from '@/hooks/use-file-upload';
-import {Alert, AlertDescription, AlertTitle} from '@/components/ui/alert';
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert"
 import {Badge} from '@/components/ui/badge';
 import {Button} from '@/components/ui/button';
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from '@/components/ui/table';
@@ -28,12 +32,24 @@ import {
   VideoIcon,
   Shield,
 } from 'lucide-react';
-import { AlertConfirm } from '@/components/alert-confirm';
-import { filesApi } from '@/modules/storage-manager/api/files';
+import {AlertConfirm} from '@/components/alert-confirm';
+import {filesApi} from '@/modules/storage-manager/api/files';
 import {cn} from '@/lib/utils';
 import {useQueryClient} from '@tanstack/react-query';
 import {useFolderContents} from '@/modules/storage-manager/hooks/useFolderQueries';
-import { FilePrivacyDialog } from '@/modules/storage-manager/components/file-upload/file-privacy-dialog';
+import {FilePrivacyDialog} from '@/modules/storage-manager/components/file-upload/file-privacy-dialog';
+import {apiClient} from "@/lib/api-client";
+import {toast} from "@/hooks/use-toast";
+import {Church} from "@/components/forms/ChurchField";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
 interface FileUploadItem extends FileWithPreview {
   progress: number;
@@ -66,6 +82,30 @@ export default function TableUpload(
   const searchParams = useSearchParams();
   const routeFolderId = searchParams?.get('id') || undefined;
   const effectiveFolderId = folderId ?? routeFolderId;
+
+  const [churches, setChurches] = useState<Church[]>([])
+  const [ownerChurchId, setOwnerChurchId] = useState<string | null>(null)
+  const fetchChurches = async () => {
+    try {
+      const response = await apiClient.fields.churches()
+      const {data} = response
+      if (!data) {
+        setChurches([])
+        return
+      }
+      setChurches(response.data || [])
+    } catch (e) {
+      toast({
+        title: "Error",
+        description: e instanceof Error ? e.message : "Error desconocido",
+        variant: "destructive"
+      })
+    }
+  }
+
+  useEffect(() => {
+    fetchChurches().then()
+  }, [])
 
   // Existing files from current folder
   const {data: folderData} = useFolderContents(effectiveFolderId);
@@ -124,13 +164,19 @@ export default function TableUpload(
   });
 
   // Upload directly to our API route which will send to S3 and persist DB
-  const uploadViaApi = useCallback(async (file: File, folderId?: string, onProgress?: (p: number) => void) => {
+  const uploadViaApi = useCallback(async (file: File, folderId?: string, ownerChurchId?: string | null, onProgress?: (p: number) => void) => {
     if (!folderId) {
       throw new Error('{"error":"folderId es requerido"}');
     }
+    console.log(ownerChurchId)
+    if (!ownerChurchId) {
+      throw new Error('{"error":"La iglesia es requerida"}');
+    }
+
     const form = new FormData();
     form.append('file', file);
     form.append('folderId', folderId);
+    form.append('ownerChurchId', ownerChurchId)
 
     const res = await new Promise<Response>((resolve, reject) => {
       const xhr = new XMLHttpRequest();
@@ -149,7 +195,7 @@ export default function TableUpload(
         const status = xhr.status;
         const responseText = xhr.responseText;
         if (status >= 200 && status < 300) {
-          resolve(new Response(responseText, { status }));
+          resolve(new Response(responseText, {status}));
         } else {
           reject(new Error(responseText || `Upload failed with status ${status}`));
         }
@@ -175,18 +221,26 @@ export default function TableUpload(
         if (item.status === 'queued' && item.file instanceof File && !inFlightRef.current.has(item.id)) {
           // Mark as in-flight and set status to uploading synchronously to avoid re-entrancy
           inFlightRef.current.add(item.id);
-          setUploadFiles((prev) => prev.map((f) => f.id === item.id ? { ...f, status: 'uploading', progress: 0 } : f));
+          setUploadFiles((prev) => prev.map((f) => f.id === item.id ? {...f, status: 'uploading', progress: 0} : f));
 
           try {
-            await uploadViaApi(item.file, effectiveFolderId, (p) => {
-              setUploadFiles((prev) => prev.map((f) => f.id === item.id ? { ...f, progress: p } : f));
+            await uploadViaApi(item.file, effectiveFolderId, ownerChurchId, (p) => {
+              setUploadFiles((prev) => prev.map((f) => f.id === item.id ? {...f, progress: p} : f));
             });
-            setUploadFiles((prev) => prev.map((f) => f.id === item.id ? { ...f, progress: 100, status: 'completed' } : f));
+            setUploadFiles((prev) => prev.map((f) => f.id === item.id ? {
+              ...f,
+              progress: 100,
+              status: 'completed'
+            } : f));
             // refresh folder contents list
-            await queryClient.invalidateQueries({ queryKey: ['folder-contents', effectiveFolderId] });
+            await queryClient.invalidateQueries({queryKey: ['folder-contents', effectiveFolderId]});
           } catch (err: any) {
             console.error(err);
-            setUploadFiles((prev) => prev.map((f) => f.id === item.id ? { ...f, status: 'error', error: err?.message || 'Error' } : f));
+            setUploadFiles((prev) => prev.map((f) => f.id === item.id ? {
+              ...f,
+              status: 'error',
+              error: err?.message || 'Error'
+            } : f));
           } finally {
             inFlightRef.current.delete(item.id);
           }
@@ -207,7 +261,7 @@ export default function TableUpload(
   const retryUpload = (fileId: string) => {
     setUploadFiles((prev) =>
       prev.map((file) =>
-        file.id === fileId ? { ...file, progress: 0, status: 'uploading' as const, error: undefined } : file,
+        file.id === fileId ? {...file, progress: 0, status: 'uploading' as const, error: undefined} : file,
       ),
     );
   };
@@ -250,7 +304,7 @@ export default function TableUpload(
       {/* Guard: require folder selection for uploads */}
       {!effectiveFolderId && (
         <Alert variant="destructive">
-          <TriangleAlert />
+          <TriangleAlert/>
           <AlertTitle>Selecciona una carpeta</AlertTitle>
           <AlertDescription>
             Para subir archivos, primero selecciona una carpeta en el explorador de la izquierda.
@@ -258,6 +312,35 @@ export default function TableUpload(
         </Alert>
       )}
       {/* Upload Area */}
+      <div className="border border-dashed p-2 rounded-md">
+        <Select defaultValue={churches[0]?.id.toString() || ''} onValueChange={(value) => {
+          setOwnerChurchId(value)
+        }}>
+          <SelectTrigger className="w-[210px]">
+            <SelectValue placeholder="Selecciona una iglesia"/>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectLabel>Seleccione una iglesia</SelectLabel>
+              {churches.map((church) => (
+                <SelectItem key={church.id} value={church.id.toString()}>{church.name}</SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+        <span
+          className="text-sm text-muted-foreground">Debes seleccionar una iglesia a la cual perteneces el archivo.</span>
+      </div>
+      {!ownerChurchId && (
+        <Alert variant="destructive">
+          <TriangleAlert/>
+          <AlertTitle>Selecciona una iglesia</AlertTitle>
+          <AlertDescription>
+            Para subir archivos, primero selecciona una iglesia a la que pertenece el archivo.
+          </AlertDescription>
+        </Alert>
+      )}
+
       <div
         className={cn(
           'relative rounded-lg border border-dashed p-6 text-center transition-colors',
@@ -269,7 +352,7 @@ export default function TableUpload(
         onDragOver={effectiveFolderId ? handleDragOver : undefined}
         onDrop={effectiveFolderId ? handleDrop : undefined}
       >
-        <input {...getInputProps({ disabled: !effectiveFolderId })} className="sr-only"/>
+        <input {...getInputProps({disabled: !effectiveFolderId})} className="sr-only"/>
 
         <div className="flex flex-col items-center gap-4">
           <div
@@ -325,11 +408,11 @@ export default function TableUpload(
                         <div className="flex items-center gap-2 min-w-0">
                           {/* Preview or icon */}
                           {isImage ? (
-                            <img src={f.url} alt={f.name} className="size-8 rounded object-cover" />
+                            <img src={f.url} alt={f.name} className="size-8 rounded object-cover"/>
                           ) : isVideo ? (
-                            <video src={f.url} className="size-10 rounded" muted preload="metadata" />
+                            <video src={f.url} className="size-10 rounded" muted preload="metadata"/>
                           ) : isAudio ? (
-                            <audio src={f.url} className="max-w-[160px]" controls preload="none" />
+                            <audio src={f.url} className="max-w-[160px]" controls preload="none"/>
                           ) : (
                             getFileIcon(f)
                           )}
@@ -344,16 +427,22 @@ export default function TableUpload(
                       <TableCell className="py-2 text-sm text-muted-foreground">{formatBytes(f.size)}</TableCell>
                       <TableCell className="py-2 pe-1">
                         <div className="flex items-center justify-end gap-1">
-                          <Button variant="outline" size="icon" className="size-8" onClick={() => { setPrivacyFileId(Number(f.id)); setPrivacyOpen(true); }} title="Privacidad">
-                            <Shield className="size-3.5" />
+                          <Button variant="outline" size="icon" className="size-8" onClick={() => {
+                            setPrivacyFileId(Number(f.id));
+                            setPrivacyOpen(true);
+                          }} title="Privacidad">
+                            <Shield className="size-3.5"/>
                           </Button>
                           <Button variant="ghost" size="icon" className="size-8" asChild>
                             <Link href={`/api/files/${f.id}/download`} target="_blank">
                               <Download className="size-3.5"/>
                             </Link>
                           </Button>
-                          <Button variant="outline" size="icon" className="size-8" onClick={() => { setDeletingId(f.id); setConfirmOpen(true); }}>
-                            <Trash2 className="size-3.5" />
+                          <Button variant="outline" size="icon" className="size-8" onClick={() => {
+                            setDeletingId(f.id);
+                            setConfirmOpen(true);
+                          }}>
+                            <Trash2 className="size-3.5"/>
                           </Button>
                         </div>
                       </TableCell>
@@ -369,7 +458,12 @@ export default function TableUpload(
       {/* Confirm delete */}
       <AlertConfirm
         open={confirmOpen}
-        onCancel={() => { if (!isDeleting) { setConfirmOpen(false); setDeletingId(null); } }}
+        onCancel={() => {
+          if (!isDeleting) {
+            setConfirmOpen(false);
+            setDeletingId(null);
+          }
+        }}
         onConfirm={async () => {
           if (!deletingId) return;
           try {
@@ -377,7 +471,7 @@ export default function TableUpload(
             await filesApi.delete(Number(deletingId));
             setConfirmOpen(false);
             setDeletingId(null);
-            await queryClient.invalidateQueries({ queryKey: ['folder-contents', effectiveFolderId] });
+            await queryClient.invalidateQueries({queryKey: ['folder-contents', effectiveFolderId]});
           } catch (e) {
             console.error('Error eliminando archivo', e);
           } finally {
@@ -398,7 +492,7 @@ export default function TableUpload(
           if (!o) setPrivacyFileId(null);
         }}
         onSaved={async () => {
-          await queryClient.invalidateQueries({ queryKey: ['folder-contents', effectiveFolderId] });
+          await queryClient.invalidateQueries({queryKey: ['folder-contents', effectiveFolderId]});
         }}
       />
 
@@ -434,19 +528,25 @@ export default function TableUpload(
                   <TableRow key={fileItem.id}>
                     <TableCell className="py-2 ps-1.5">
                       <div className="flex items-center gap-1">
-                        <div className={cn('size-8 shrink-0 relative flex items-center justify-center text-muted-foreground/80')}>
+                        <div
+                          className={cn('size-8 shrink-0 relative flex items-center justify-center text-muted-foreground/80')}>
                           {fileItem.status === 'uploading' ? (
                             <div className="relative">
                               <svg className="size-8 -rotate-90" viewBox="0 0 32 32">
-                                <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" strokeWidth="2" className="text-muted-foreground/20" />
-                                <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray={`${2 * Math.PI * 14}`} strokeDashoffset={`${2 * Math.PI * 14 * (1 - fileItem.progress / 100)}`} className="text-primary transition-all duration-300" strokeLinecap="round" />
+                                <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" strokeWidth="2"
+                                        className="text-muted-foreground/20"/>
+                                <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" strokeWidth="2"
+                                        strokeDasharray={`${2 * Math.PI * 14}`}
+                                        strokeDashoffset={`${2 * Math.PI * 14 * (1 - fileItem.progress / 100)}`}
+                                        className="text-primary transition-all duration-300" strokeLinecap="round"/>
                               </svg>
                               <div className="absolute inset-0 flex items-center justify-center">
                                 {getFileIcon(fileItem.file)}
                               </div>
                             </div>
                           ) : (
-                            <div className="not-[]:size-8 flex items-center justify-center">{getFileIcon(fileItem.file)}</div>
+                            <div
+                              className="not-[]:size-8 flex items-center justify-center">{getFileIcon(fileItem.file)}</div>
                           )}
                         </div>
                         <p className="flex items-center gap-1 truncate text-sm font-medium">
@@ -460,15 +560,17 @@ export default function TableUpload(
                     <TableCell className="py-2">
                       <Badge variant="secondary" className="text-xs">{getFileTypeLabel(fileItem.file)}</Badge>
                     </TableCell>
-                    <TableCell className="py-2 text-sm text-muted-foreground">{formatBytes(fileItem.file.size)}</TableCell>
+                    <TableCell
+                      className="py-2 text-sm text-muted-foreground">{formatBytes(fileItem.file.size)}</TableCell>
                     <TableCell className="py-2 pe-1">
                       <div className="flex items-center gap-1 justify-end">
                         {fileItem.status === 'error' ? (
-                          <Button onClick={() => retryUpload(fileItem.id)} variant="destructive" size="icon" className="size-8 text-destructive/80 hover:text-destructive">
+                          <Button onClick={() => retryUpload(fileItem.id)} variant="destructive" size="icon">
                             <RefreshCwIcon className="size-3.5"/>
                           </Button>
                         ) : (
-                          <Button onClick={() => removeUploadFile(fileItem.id)} variant="outline" size="icon" className="size-8">
+                          <Button onClick={() => removeUploadFile(fileItem.id)} variant="outline" size="icon"
+                                  className="size-8">
                             <Trash2 className="size-3.5"/>
                           </Button>
                         )}

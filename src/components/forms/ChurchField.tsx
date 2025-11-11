@@ -19,7 +19,7 @@ interface FieldProps<T extends FieldValues> {
   inChurch?: boolean
 }
 
-interface Church {
+export interface Church {
   id: number
   name: string
   email: string

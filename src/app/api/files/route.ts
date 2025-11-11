@@ -19,6 +19,7 @@ export async function POST(request: NextRequest) {
     const file = form.get('file');
     const folderIdRaw = form.get('folderId');
     const nameOverride = form.get('name');
+    const ownerChurchId = form.get('ownerChurchId');
 
     if (!(file instanceof Blob)) {
       return NextResponse.json({error: 'Archivo no proporcionado (campo "file")'}, {status: HTTP_STATUS.BAD_REQUEST});
@@ -30,6 +31,10 @@ export async function POST(request: NextRequest) {
     const folderId = Number(folderIdRaw);
     if (!Number.isFinite(folderId)) {
       return NextResponse.json({error: 'folderId inválido'}, {status: HTTP_STATUS.BAD_REQUEST});
+    }
+
+    if (!Number(ownerChurchId)) {
+      return NextResponse.json({error: 'ownerChurchId inválido'}, {status: HTTP_STATUS.BAD_REQUEST});
     }
 
     const arrayBuffer = await file.arrayBuffer();
@@ -63,13 +68,8 @@ export async function POST(request: NextRequest) {
       fileExtension: ext,
       size,
       folderId,
+      ownerChurchId,
     } as any;
-
-    const userAuth = await service.auth(request)
-
-    if (userAuth && userAuth?.churchIds && userAuth.churchIds.length === 1) {
-      payload.ownerChurchId = userAuth.churchIds[0];
-    }
 
     const created = await service.store(payload, {request, userId: (auth as any).userId});
 
