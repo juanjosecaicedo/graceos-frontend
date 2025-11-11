@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
-import * as jwt from "jsonwebtoken"
+import { jwtVerify } from "jose"
 import type { TokenPayload } from "@/services/authService" // Importamos el tipo del payload
 const publicRoutes = ["/", "/login", "/forgot-password"]
 const publicApiRoutes = ["/api/auth/login"]
@@ -43,7 +43,9 @@ export async function middleware(request: NextRequest) {
 
   let payload: TokenPayload
   try {
-    payload = jwt.verify(token, JWT_SECRET) as TokenPayload
+    const secret = new TextEncoder().encode(JWT_SECRET)
+    const { payload: verified } = await jwtVerify(token, secret)
+    payload = verified as unknown as TokenPayload
     console.log("✅ Token signature is valid for user:", payload.email)
   } catch (error) {
     console.log("❌ Invalid token (expired or bad signature), redirecting to login")
