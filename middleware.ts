@@ -2,8 +2,8 @@ import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import * as jwt from "jsonwebtoken"
 import type { TokenPayload } from "@/services/authService" // Importamos el tipo del payload
-const publicRoutes = ["/", "/login", "/register", "/forgot-password"]
-const publicApiRoutes = ["/api/auth/login", "/api/auth/register"]
+const publicRoutes = ["/", "/login", "/forgot-password"]
+const publicApiRoutes = ["/api/auth/login"]
 
 // Función de ayuda para verificar permisos (sin cambios)
 function hasPermission(userPermissions: string[], requiredPermissions: string[]): boolean {
@@ -35,6 +35,8 @@ export async function middleware(request: NextRequest) {
   if (token && pathname === "/login") {
     return NextResponse.redirect(new URL("/dashboard", request.url))
   }
+
+  console.log(token)
 
   // Si no hay token, redirigir a login
   if (!token) {
