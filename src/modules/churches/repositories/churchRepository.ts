@@ -1,14 +1,21 @@
-import {NewChurch, churches, members} from "@/drizzle/schema";
-import {BaseRepository} from "@/repositories/baseRepository";
+import {NewChurch, churches, members, churchMeta} from "@/drizzle/schema";
+import {BaseRepository, MetaConfig} from "@/repositories/baseRepository";
 import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
 import {db} from "@/drizzle/db";
-import {and, count, countDistinct, eq, sql, sum, or} from "drizzle-orm";
+import {and, count, countDistinct, eq, sql, or} from "drizzle-orm";
 import { alias } from "drizzle-orm/mysql-core";
 
 
 class ChurchRepositoryClass extends BaseRepository<typeof churches, NewChurch, any> {
   constructor() {
-    super(churches, churches.id);
+    const metaConfig: MetaConfig = {
+      table: churchMeta,
+      ownerField: churchMeta.churchId,
+      nameField: churchMeta.name,
+      valueField: churchMeta.value,
+      visibleField: churchMeta.visible,
+    };
+    super(churches, churches.id, metaConfig);
   }
 
   /**
@@ -56,6 +63,8 @@ class ChurchRepositoryClass extends BaseRepository<typeof churches, NewChurch, a
     const assistantMember = alias(members, "assistantMember");
     const parentChurch = alias(churches, 'parentChurch')
 
+
+
     let query = db.select({
       id: churches.id,
       parentChurchId: churches.parentChurchId,
@@ -102,7 +111,17 @@ class ChurchRepositoryClass extends BaseRepository<typeof churches, NewChurch, a
 
     // Apply pagination
     const finalQuery = query.limit(criteria.limit).offset(criteria.offset);
-    const data = await finalQuery;
+    let data = await finalQuery;
+
+    // 🔥 INTEGRACIÓN DE METADATOS
+    if (data.length > 0) {
+
+      data = await this.enrichWithMeta(data, {
+        includeMeta: true,
+        visibleMetaOnly: false,
+        metaAsObject: false
+      }) as any;
+    }
 
     // Get total count
     const total = await getTotalCount(db, this.table, combinedWhere as any);

@@ -53,6 +53,7 @@ export function DataTable<TData, TValue>(
     deleteCancelButtonText = 'Cancelar',
     onRowClick,
     onSearchChange,
+    actions,
   }: DataTableProps<TData, TValue>) {
   const [searchValue, setSearchValue] = useState('')
   const [sorting, setSorting] = useState<SortingState>([])
@@ -112,8 +113,8 @@ export function DataTable<TData, TValue>(
     ]
     : columns
 
-  // Add actions column if edit or delete handlers are provided
-  const finalColumns: ColumnDef<TData, TValue>[] = (onEdit || onDelete)
+  // Add actions column if edit, delete, or custom actions are provided
+  const finalColumns: ColumnDef<TData, TValue>[] = (onEdit || onDelete || actions)
     ? [
       ...tableColumns,
       {
@@ -121,7 +122,10 @@ export function DataTable<TData, TValue>(
         header: 'Acciones',
         size: 50,
         cell: ({row}) => (
-          <div className="flex justify-end space-x-2">
+          <div className="flex justify-end items-center gap-2">
+            {actions && (
+              <>{actions(row.original)}</>
+            )}
             {onEdit && (
               <Button
                 variant="ghost"

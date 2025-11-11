@@ -15,7 +15,7 @@ import {PaymentMethodService} from "@/services/paymentMethodService";
 import {DonationCampaignsCategoryService} from "@/services/donationCampaignsCategoryService";
 import {EventService} from "@/services/eventService";
 import {COLORS, DEFAULT_COLOR} from "@/lib/utils";
-import {ChurchService} from "@/services/churchService";
+import {ChurchService} from "@/modules/churches/services/churchService";
 
 
 async function setup() {

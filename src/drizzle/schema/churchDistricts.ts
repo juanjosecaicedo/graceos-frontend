@@ -1,7 +1,7 @@
 import {mysqlTable, int, uniqueIndex} from "drizzle-orm/mysql-core"
 import {id, createdAt, updatedAt} from "@/drizzle/schemaHelpers";
 import {districts} from "@/drizzle/schema/districts";
-import {churches} from "@/drizzle/schema/churches";
+import {churches} from "@/modules/churches/db-schema/churches";
 
 export const churchDistricts = mysqlTable("church_districts", {
   id,

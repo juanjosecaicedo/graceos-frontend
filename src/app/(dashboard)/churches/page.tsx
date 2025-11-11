@@ -1,6 +1,6 @@
 "use client"
 
-import React, {useEffect, useState} from "react"
+import {useEffect, useState} from "react"
 import {Button} from "@/components/ui/button"
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card"
 import {Input} from "@/components/ui/input"
@@ -14,7 +14,7 @@ import {
   MapPin,
   Users,
   Phone,
-  CalendarIcon, ChurchIcon,
+  CalendarIcon, ChurchIcon, SettingsIcon,
 } from "lucide-react"
 import {ChurchInput, churchSchema} from "@/lib/validations"
 import {useForm} from "react-hook-form";
@@ -31,41 +31,8 @@ import {Calendar} from "@/components/ui/calendar";
 import MemberField from "@/components/forms/MemberField";
 import ChurchField from "@/components/forms/ChurchField";
 import {useBreadcrumbs} from "@/context/BreadcrumbContext";
-
-interface Church {
-  id: number
-  parentChurchId: number | null,
-  parentChurch: {
-    name: string
-    type: string
-    color: string
-  } | null
-  name: string
-  type: string
-  address: string
-  city: string
-  state: string
-  phone: string
-  email: string
-  foundationDate: string
-  status: string
-  responsibleId: number
-  responsible: string
-  assistantId: number
-  assistant: string
-  notes: string
-  createdAt: string
-  updatedAt: string
-}
-
-interface Statistics {
-  activeCells: number
-  activeChurches: number
-  inDevelopment: number
-  totalCells: number
-  totalChurches: number
-  totalMembers: number
-}
+import {Church, Statistics} from "@/modules/churches/types";
+import DialogConfig from "@/modules/churches/components/DialogConfig";
 
 export default function ChurchesPage() {
   const [churches, setChurches] = useState<Church[]>([])
@@ -110,6 +77,7 @@ export default function ChurchesPage() {
         throw new Error(json.details)
       }
       setChurches(json.data || [])
+      setTotalPages(json.total)
 
     } catch (e) {
       toast({
@@ -416,6 +384,7 @@ export default function ChurchesPage() {
     }])
   }, []);
 
+  const [showDialogConfig, setShowDialogConfig] = useState(false)
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -427,51 +396,53 @@ export default function ChurchesPage() {
       </div>
 
       {/* Estadísticas */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Iglesias</CardTitle>
-            <Building className="h-4 w-4 text-muted-foreground"/>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{statistics?.totalChurches}</div>
-            <p className="text-xs text-muted-foreground">
-              {statistics?.activeChurches} activas
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Células</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground"/>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{statistics?.totalCells}</div>
-            <p className="text-xs text-muted-foreground">
-              {statistics?.activeCells} activas
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Miembros</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground"/>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{statistics?.totalMembers}</div>
-            <p className="text-xs text-muted-foreground">En toda la red</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">En Desarrollo</CardTitle>
-            <CalendarIcon className="h-4 w-4 text-muted-foreground"/>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{statistics?.inDevelopment}</div>
-            <p className="text-xs text-muted-foreground">Necesitan atención</p>
-          </CardContent>
-        </Card>
+      <div className="hidden">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Iglesias</CardTitle>
+              <Building className="h-4 w-4 text-muted-foreground"/>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{statistics?.totalChurches}</div>
+              <p className="text-xs text-muted-foreground">
+                {statistics?.activeChurches} activas
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Células</CardTitle>
+              <Users className="h-4 w-4 text-muted-foreground"/>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{statistics?.totalCells}</div>
+              <p className="text-xs text-muted-foreground">
+                {statistics?.activeCells} activas
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Miembros</CardTitle>
+              <Users className="h-4 w-4 text-muted-foreground"/>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{statistics?.totalMembers}</div>
+              <p className="text-xs text-muted-foreground">En toda la red</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">En Desarrollo</CardTitle>
+              <CalendarIcon className="h-4 w-4 text-muted-foreground"/>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{statistics?.inDevelopment}</div>
+              <p className="text-xs text-muted-foreground">Necesitan atención</p>
+            </CardContent>
+          </Card>
+        </div>
       </div>
 
       <DataTable
@@ -491,6 +462,20 @@ export default function ChurchesPage() {
           onPageChange: setCurrentPage,
           onPageSizeChange: (pageSize) => setPageSize(pageSize),
         }}
+        actions={(row) => (
+          <>
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-label="Configurar"
+              title={`Configurar ${row.name}`}
+              onClick={() => setShowDialogConfig(true)}
+            >
+              <SettingsIcon/>
+            </Button>
+          </>
+        )}
+
         toolbar={
           <PermissionGuard permissions={["create_inventory"]}>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -758,6 +743,7 @@ export default function ChurchesPage() {
         enableSorting={true}
       />
 
+      <DialogConfig showDialog={showDialogConfig} setShowDialogAction={setShowDialogConfig}/>
     </div>
   )
 }

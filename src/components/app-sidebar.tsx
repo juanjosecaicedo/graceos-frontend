@@ -138,9 +138,6 @@ const navigationItems = [
     ],
   },
 ]
-//Escuelas y formación
-//Escuelas de formación, participación en equipos, Mediar segun la asistecia a los eventos
-// o si es privado o, Asignar biblioteca asignación a iglesis, o compartir a una ciertas cantidad de iglesisa
 
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   const {user} = useAuth()

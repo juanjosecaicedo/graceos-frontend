@@ -1,6 +1,6 @@
 import {mysqlTable, int, varchar, text, boolean, decimal, date} from "drizzle-orm/mysql-core"
 import {id, createdAt, updatedAt, color} from "@/drizzle/schemaHelpers";
-import {churches} from "@/drizzle/schema/churches";
+import {churches} from "@/modules/churches/db-schema/churches";
 
 export const expenseCategories = mysqlTable("expense_categories", {
   id,

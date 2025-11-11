@@ -1,5 +1,5 @@
 import {NextRequest, NextResponse} from "next/server";
-import {ChurchService as service} from "@/services/churchService";
+import {ChurchService as service} from "@/modules/churches/services/churchService";
 import {updateChurchSchema} from "@/lib/validations";
 import {HTTP_STATUS} from "@/lib/http-status";
 import {parseDate} from "@/lib/utils";

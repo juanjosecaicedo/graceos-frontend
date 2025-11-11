@@ -52,16 +52,17 @@ class AttendanceServiceClass extends BaseService<typeof AttendanceRepository, Ne
   }
 
   public async getStatistics(churchIds: number[] | undefined) {
-    // Helper to build church filter condition for attendance rows
-    const churchCondition = churchIds === undefined
+    // ✅ CORRECCIÓN: Validar array vacío y usar sql.join para construir IN correctamente
+    const churchCondition = !churchIds || churchIds.length === 0
       ? sql`1=1`
-      : sql`((${attendance.eventId} IS NOT NULL AND ${events.churchId} IN ${churchIds}) OR (${attendance.serviceId} IS NOT NULL AND ${services.churchId} IN ${churchIds}))`;
+      : sql`((${attendance.eventId} IS NOT NULL AND ${events.churchId} IN (${sql.join(churchIds.map(id => sql`${id}`), sql`, `)}))
+                OR (${attendance.serviceId} IS NOT NULL AND ${services.churchId} IN (${sql.join(churchIds.map(id => sql`${id}`), sql`, `)})))`;
 
     // Current month average attendance per session (event or service-date)
     const [currentMonth] = await db.select({
-      average: sql`CASE WHEN COUNT(DISTINCT CONCAT(COALESCE(${attendance.eventId}, -1), '-', COALESCE(${attendance.serviceId}, -1), '-', ${attendance.attendanceDate})) = 0 
-                        THEN 0 
-                        ELSE ROUND(COUNT(*) / COUNT(DISTINCT CONCAT(COALESCE(${attendance.eventId}, -1), '-', COALESCE(${attendance.serviceId}, -1), '-', ${attendance.attendanceDate})), 2) END`.as('average')
+      average: sql`CASE WHEN COUNT(DISTINCT CONCAT(COALESCE(${attendance.eventId}, -1), '-', COALESCE(${attendance.serviceId}, -1), '-', ${attendance.attendanceDate})) = 0
+      THEN 0
+      ELSE ROUND(COUNT(*) / COUNT(DISTINCT CONCAT(COALESCE(${attendance.eventId}, -1), '-', COALESCE(${attendance.serviceId}, -1), '-', ${attendance.attendanceDate})), 2) END`.as('average')
     })
       .from(attendance)
       .leftJoin(events, sql`${attendance.eventId} = ${events.id}`)
@@ -70,22 +71,22 @@ class AttendanceServiceClass extends BaseService<typeof AttendanceRepository, Ne
 
     // Previous month
     const [previousMonth] = await db.select({
-      average: sql`CASE WHEN COUNT(DISTINCT CONCAT(COALESCE(${attendance.eventId}, -1), '-', COALESCE(${attendance.serviceId}, -1), '-', ${attendance.attendanceDate})) = 0 
-                        THEN 0 
-                        ELSE ROUND(COUNT(*) / COUNT(DISTINCT CONCAT(COALESCE(${attendance.eventId}, -1), '-', COALESCE(${attendance.serviceId}, -1), '-', ${attendance.attendanceDate})), 2) END`.as('average')
+      average: sql`CASE WHEN COUNT(DISTINCT CONCAT(COALESCE(${attendance.eventId}, -1), '-', COALESCE(${attendance.serviceId}, -1), '-', ${attendance.attendanceDate})) = 0
+      THEN 0
+      ELSE ROUND(COUNT(*) / COUNT(DISTINCT CONCAT(COALESCE(${attendance.eventId}, -1), '-', COALESCE(${attendance.serviceId}, -1), '-', ${attendance.attendanceDate})), 2) END`.as('average')
     })
       .from(attendance)
       .leftJoin(events, sql`${attendance.eventId} = ${events.id}`)
       .leftJoin(services, sql`${attendance.serviceId} = ${services.id}`)
-      .where(sql`MONTH(${attendance.attendanceDate}) = MONTH(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)) 
-                 AND YEAR(${attendance.attendanceDate}) = YEAR(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)) 
-                 AND ${churchCondition}`);
+      .where(sql`MONTH(${attendance.attendanceDate}) = MONTH(DATE_SUB(CURDATE(), INTERVAL 1 MONTH))
+      AND YEAR(${attendance.attendanceDate}) = YEAR(DATE_SUB(CURDATE(), INTERVAL 1 MONTH))
+      AND ${churchCondition}`);
 
     // Overall average
     const [overall] = await db.select({
-      average: sql`CASE WHEN COUNT(DISTINCT CONCAT(COALESCE(${attendance.eventId}, -1), '-', COALESCE(${attendance.serviceId}, -1), '-', ${attendance.attendanceDate})) = 0 
-                        THEN 0 
-                        ELSE ROUND(COUNT(*) / COUNT(DISTINCT CONCAT(COALESCE(${attendance.eventId}, -1), '-', COALESCE(${attendance.serviceId}, -1), '-', ${attendance.attendanceDate})), 2) END`.as('average')
+      average: sql`CASE WHEN COUNT(DISTINCT CONCAT(COALESCE(${attendance.eventId}, -1), '-', COALESCE(${attendance.serviceId}, -1), '-', ${attendance.attendanceDate})) = 0
+      THEN 0
+      ELSE ROUND(COUNT(*) / COUNT(DISTINCT CONCAT(COALESCE(${attendance.eventId}, -1), '-', COALESCE(${attendance.serviceId}, -1), '-', ${attendance.attendanceDate})), 2) END`.as('average')
     })
       .from(attendance)
       .leftJoin(events, sql`${attendance.eventId} = ${events.id}`)
@@ -127,19 +128,20 @@ class AttendanceServiceClass extends BaseService<typeof AttendanceRepository, Ne
   }
 
   public async getWeeklyAttendanceStats(churchIds: number[] | undefined) {
-    // Helper para filtrar por iglesia
-    const churchCondition = churchIds === undefined
+    // ✅ CORRECCIÓN: Misma validación para arrays vacíos
+    const churchCondition = !churchIds || churchIds.length === 0
       ? sql`1=1`
-      : sql`((${attendance.eventId} IS NOT NULL AND ${events.churchId} IN ${churchIds}) OR (${attendance.serviceId} IS NOT NULL AND ${services.churchId} IN ${churchIds}))`;
+      : sql`((${attendance.eventId} IS NOT NULL AND ${events.churchId} IN (${sql.join(churchIds.map(id => sql`${id}`), sql`, `)}))
+                OR (${attendance.serviceId} IS NOT NULL AND ${services.churchId} IN (${sql.join(churchIds.map(id => sql`${id}`), sql`, `)})))`;
 
     // Consulta para obtener asistencia promedio por día de la semana
     const weeklyStats = await db.select({
       dayOfWeek: sql`DAYOFWEEK(${attendance.attendanceDate})`.as('dayOfWeek'),
       totalAttendance: sql`COUNT(*)`.as('totalAttendance'),
       uniqueSessions: sql`COUNT(DISTINCT CONCAT(COALESCE(${attendance.eventId}, -1), '-', COALESCE(${attendance.serviceId}, -1), '-', ${attendance.attendanceDate}))`.as('uniqueSessions'),
-      averageAttendance: sql`CASE WHEN COUNT(DISTINCT CONCAT(COALESCE(${attendance.eventId}, -1), '-', COALESCE(${attendance.serviceId}, -1), '-', ${attendance.attendanceDate})) = 0 
-                              THEN 0 
-                              ELSE ROUND(COUNT(*) / COUNT(DISTINCT CONCAT(COALESCE(${attendance.eventId}, -1), '-', COALESCE(${attendance.serviceId}, -1), '-', ${attendance.attendanceDate})), 0) END`.as('averageAttendance')
+      averageAttendance: sql`CASE WHEN COUNT(DISTINCT CONCAT(COALESCE(${attendance.eventId}, -1), '-', COALESCE(${attendance.serviceId}, -1), '-', ${attendance.attendanceDate})) = 0
+      THEN 0
+      ELSE ROUND(COUNT(*) / COUNT(DISTINCT CONCAT(COALESCE(${attendance.eventId}, -1), '-', COALESCE(${attendance.serviceId}, -1), '-', ${attendance.attendanceDate})), 0) END`.as('averageAttendance')
     })
       .from(attendance)
       .leftJoin(events, sql`${attendance.eventId} = ${events.id}`)
@@ -166,7 +168,7 @@ class AttendanceServiceClass extends BaseService<typeof AttendanceRepository, Ne
     }));
 
     // Si quieres asegurar que siempre aparezcan ciertos días (incluso con 0), puedes hacer:
-    const guaranteedDays = [1, 2,3, 4,5, 6, 7]; // Domingo, Miércoles, Viernes, Sábado
+    const guaranteedDays = [1, 2, 3, 4, 5, 6, 7]; // Todos los días
     const completeResult = guaranteedDays.map(dayNum => {
       const existing = result.find(r => dayNames[dayNum] === r.service);
       return existing || {

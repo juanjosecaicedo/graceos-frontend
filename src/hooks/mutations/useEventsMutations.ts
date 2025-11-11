@@ -36,7 +36,6 @@ export const useEventsMutations = () => {
         start: parseISO(newItem.start).toISOString(),
         end: parseISO(newItem.end).toISOString(),
       }
-      console.log(tempItem)
 
       queryClient.setQueriesData(
         {queryKey: eventKeys.lists(), exact: false},

@@ -1,7 +1,7 @@
 import { mysqlTable, int, varchar, text, boolean, json } from "drizzle-orm/mysql-core";
 import { id, createdAt, updatedAt } from "@/drizzle/schemaHelpers";
 import { users } from "@/drizzle/schema/users";
-import {churches} from "@/drizzle/schema/churches";
+import {churches} from "@/modules/churches/db-schema/churches";
 
 export const auditLogs = mysqlTable("audit_logs", {
   id,

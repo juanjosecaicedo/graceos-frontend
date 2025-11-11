@@ -1,6 +1,6 @@
 import {mysqlTable, int, varchar, text, mysqlEnum, date, time, datetime} from "drizzle-orm/mysql-core"
 import {id, createdAt, updatedAt} from "@/drizzle/schemaHelpers";
-import {churches} from "@/drizzle/schema/churches";
+import {churches} from "@/modules/churches/db-schema/churches";
 
 export const events = mysqlTable("events", {
   id,

@@ -1,7 +1,7 @@
 import {mysqlTable, int} from "drizzle-orm/mysql-core";
 import {id, createdAt, updatedAt} from "@/drizzle/schemaHelpers";
 import {files} from "@/modules/storage-manager/db-schema/files";
-import {churches} from "@/drizzle/schema/churches";
+import {churches} from "@/modules/churches/db-schema/churches";
 
 export const fileVisibilities = mysqlTable("file_visibilities", {
   id,

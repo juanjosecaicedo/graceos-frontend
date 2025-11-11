@@ -1,4 +1,4 @@
-import {and, eq, inArray, DrizzleError} from 'drizzle-orm';
+import {and, eq, inArray, DrizzleError, sql} from 'drizzle-orm';
 import {MySqlTable} from 'drizzle-orm/mysql-core';
 import {db} from '@/drizzle/db';
 import {SearchCriteriaBuilder, getTotalCount, PaginatedResponse, SortOptions} from '@/lib/searchCriteriaBuilder';
@@ -12,6 +12,12 @@ export type MetaConfig = {
   valueField: any; // e.g., schema.churchMeta.value
   visibleField?: any; // e.g., schema.churchMeta.visible (boolean/int)
   idField?: any; // optional primary key of meta table
+};
+
+export type GetAllOptions = {
+  includeMeta?: boolean;
+  visibleMetaOnly?: boolean;
+  metaAsObject?: boolean; // true = { key: value }, false = { key: { value, visible } }
 };
 
 export abstract class BaseRepository<TTable extends MySqlTable, TInsert, TSelect> {
@@ -293,5 +299,123 @@ export abstract class BaseRepository<TTable extends MySqlTable, TInsert, TSelect
     if (ids.length === 0) return [] as any;
     // @ts-ignore
     return db.select().from(this.table).where(inArray(this.idField, ids)) as Promise<TSelect[]>;
+  }
+
+  protected async enrichWithMeta<T extends Record<string, any>>(
+    records: T[],
+    options?: GetAllOptions
+  ): Promise<(T & { meta?: Record<string, any> })[]> {
+    if (!this.hasMeta() || records.length === 0) {
+      return records;
+    }
+
+    // Verificar que los registros tengan campo id
+    const ids = records
+      .map(r => r[this.idField.name] || r.id)
+      .filter(id => id !== undefined && id !== null);
+
+    if (ids.length === 0) {
+      return records;
+    }
+
+    const { table, ownerField, nameField, valueField, visibleField } = this.metaConfig!;
+    const visibleOnly = options?.visibleMetaOnly ?? false;
+    const asObject = options?.metaAsObject ?? false;
+
+    // Construir condiciones
+    const conditions: any[] = [inArray(ownerField, ids as any)];
+    if (visibleOnly && visibleField) {
+      conditions.push(eq(visibleField, 1));
+    }
+    const whereExp = conditions.length > 1 ? and(...conditions) : conditions[0];
+
+    // Una sola query para todos los metadatos
+    const allMeta = await db
+      .select({
+        ownerId: ownerField,
+        name: nameField,
+        value: valueField,
+        visible: visibleField ?? sql`1`
+      })
+      .from(table)
+      .where(whereExp);
+
+    // Agrupar metadatos por ownerId
+    const metaByOwner = this.groupMetaByOwner(allMeta, asObject);
+
+    // Combinar datos con metadatos
+    return records.map(record => {
+      const recordId = record[this.idField.name] || record.id;
+      return {
+        ...record,
+        meta: metaByOwner[recordId] || {}
+      };
+    });
+  }
+
+  private groupMetaByOwner(
+    metaRecords: any[],
+    asObject: boolean
+  ): Record<number, Record<string, any>> {
+    return metaRecords.reduce((acc, meta) => {
+      const ownerId = meta.ownerId;
+      if (!acc[ownerId]) {
+        acc[ownerId] = {};
+      }
+
+      // Formato simple: { key: value }
+      if (asObject) {
+        acc[ownerId][meta.name] = meta.value;
+      }
+      // Formato completo: { key: { value, visible } }
+      else {
+        acc[ownerId][meta.name] = {
+          value: meta.value,
+          visible: meta.visible
+        };
+      }
+
+      return acc;
+    }, {} as Record<number, Record<string, any>>);
+  }
+
+
+  public async enrichWithVisibleMeta<T extends { id: number }>(
+    records: T[]
+  ): Promise<(T & { meta?: Record<string, any> })[]> {
+    if (!this.hasMeta() || records.length === 0) {
+      return records;
+    }
+
+    const ids = records.map(r => r.id);
+    const { table, ownerField, nameField, valueField, visibleField } = this.metaConfig!;
+
+    const allMeta = await db
+      .select({
+        ownerId: ownerField,
+        name: nameField,
+        value: valueField
+      })
+      .from(table)
+      .where(
+        and(
+          inArray(ownerField, ids as any),
+          visibleField ? eq(visibleField, 1) : sql`1=1`
+        )
+      );
+
+    const metaByOwner = allMeta.reduce((acc, meta: any) => {
+      const ownerId = meta.ownerId;
+      if (!acc[ownerId]) {
+        acc[ownerId] = {};
+      }
+      acc[ownerId][meta.name] = meta.value;
+      return acc;
+    }, {} as Record<number, Record<string, any>>);
+
+    return records.map(record => ({
+      ...record,
+      meta: metaByOwner[record.id] || {}
+    }));
   }
 }

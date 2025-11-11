@@ -1,5 +1,5 @@
 import {NewChurch, churches, NewMember} from "@/drizzle/schema";
-import {ChurchRepository} from "@/repositories/churchRepository";
+import {ChurchRepository} from "@/modules/churches/repositories/churchRepository";
 import {BaseService, ServiceContext} from "@/services/baseService";
 import {PaginatedResponse, SortOptions} from "@/lib/searchCriteriaBuilder";
 import {AuditLogService} from "@/services/auditLogService";

@@ -23,13 +23,10 @@ export async function middleware(request: NextRequest) {
 
   // Obtener token de las cookies
   const token = request.cookies.get("auth-token")?.value
-  console.log("pathname", pathname)
   // Si el usuario tiene token y está en la página de login, redirigir al dashboard
   if (token && pathname === "/login") {
     return NextResponse.redirect(new URL("/dashboard", request.url))
   }
-
-  console.log(token)
 
   // Si no hay token, redirigir a login
   if (!token) {
@@ -39,7 +36,6 @@ export async function middleware(request: NextRequest) {
     }
     return NextResponse.redirect(new URL("/login", request.url))
   }
-  console.log("JWT_SECRET", JWT_SECRET)
 
   let payload: TokenPayload
   try {

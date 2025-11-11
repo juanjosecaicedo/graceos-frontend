@@ -21,8 +21,6 @@ export async function GET(request: NextRequest) {
     if (visible) filters.visible = visible === 'true'
     if (search) filters.search = search
 
-    // console.log(filters)
-
     const data = await service.index(page, perPage, filters)
     return NextResponse.json(data, {
       status: HTTP_STATUS.OK

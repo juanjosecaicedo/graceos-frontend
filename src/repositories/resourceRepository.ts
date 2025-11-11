@@ -1,7 +1,7 @@
 import { BaseRepository } from "@/repositories/baseRepository"
 import { and, desc, eq, ilike, inArray, like, or, sql } from "drizzle-orm"
 import { NewResource, NewResourceVisibility, resourceVisibilities, resources } from "@/drizzle/schema/resources"
-import { churches } from "@/drizzle/schema/churches"
+import { churches } from "@/modules/churches/db-schema/churches"
 
 class ResourceRepositoryClass extends BaseRepository<typeof resources, NewResource, any> {
   constructor() {

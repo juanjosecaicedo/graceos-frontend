@@ -168,7 +168,6 @@ export default function TableUpload(
     if (!folderId) {
       throw new Error('{"error":"folderId es requerido"}');
     }
-    console.log(ownerChurchId)
     if (!ownerChurchId) {
       throw new Error('{"error":"La iglesia es requerida"}');
     }

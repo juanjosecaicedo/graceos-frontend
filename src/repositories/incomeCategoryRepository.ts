@@ -32,7 +32,6 @@ class IncomeCategoryRepositoryClass extends BaseRepository<typeof incomeCategori
     };
 
     const defaultSort = {field: incomeCategories.createdAt, direction: 'desc' as const};
-    console.log(filterConfig)
     return super.getAll(page, perPage, filters, filterConfig, sortOptions, sortConfig, defaultSort);
   }
 }

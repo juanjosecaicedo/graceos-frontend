@@ -67,7 +67,7 @@ class ResourceServiceClass extends BaseService<typeof ResourceRepository, any, a
       const { allowedChurchIds, allChurches } = payload
       let churchIds: number[] = Array.isArray(allowedChurchIds) ? allowedChurchIds : []
 
-      const ch = require("@/drizzle/schema/churches").churches
+      const ch = require("@/modules/churches/db-schema/churches").churches
 
       if (allChurches) {
         // attach to all churches in DB
@@ -105,7 +105,7 @@ class ResourceServiceClass extends BaseService<typeof ResourceRepository, any, a
       const { allowedChurchIds, allChurches } = payload
       let churchIds: number[] = Array.isArray(allowedChurchIds) ? allowedChurchIds : []
 
-      const ch = require("@/drizzle/schema/churches").churches
+      const ch = require("@/modules/churches/db-schema/churches").churches
 
       if (allChurches) {
         const rows = await (this.repository as any).db.select({ id: ch.id }).from(ch)

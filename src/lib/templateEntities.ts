@@ -3,7 +3,7 @@ import {members} from "@/drizzle/schema/members"
 import {incomes} from "@/drizzle/schema/incomes";
 import {expenses} from "@/drizzle/schema/expenses";
 import {donations} from "@/drizzle/schema/donations";
-import {churches} from "@/drizzle/schema/churches";
+import {churches} from "@/modules/churches/db-schema/churches";
 import {events} from "@/drizzle/schema/events";
 import {news} from "@/drizzle/schema/news";
 import {notifications} from "@/drizzle/schema/notifications";

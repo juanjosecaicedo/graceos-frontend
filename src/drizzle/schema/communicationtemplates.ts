@@ -1,6 +1,6 @@
 import {mysqlTable, varchar, text, mysqlEnum, int} from "drizzle-orm/mysql-core"
 import {id, createdAt, updatedAt} from "@/drizzle/schemaHelpers";
-import {churches} from "@/drizzle/schema/churches";
+import {churches} from "@/modules/churches/db-schema/churches";
 
 export const communicationTemplates = mysqlTable("communication_templates", {
   id,

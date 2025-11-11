@@ -12,7 +12,7 @@ import {
 import {id, color, updatedAt, createdAt} from "@/drizzle/schemaHelpers"
 import {relations} from "drizzle-orm";
 import {memberTeams} from "@/drizzle/schema/teams";
-import {churches} from "@/drizzle/schema/churches";
+import {churches} from "@/modules/churches/db-schema/churches";
 
 
 export const members = mysqlTable("members", {

@@ -422,7 +422,6 @@ export default function MembersPage() {
 
   const handleEdit = (member: any) => {
     setSelectedMember(member.churchId)
-    console.log(member.churchId)
     memberForm.reset({
       firstName: member.firstName,
       lastName: member.lastName,

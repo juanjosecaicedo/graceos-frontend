@@ -18,7 +18,6 @@ export default function AvatarField() {
       const reader = new FileReader()
       reader.onloadend = () => {
         const base64String = reader.result as string
-        console.log(base64String)
       }
       reader.readAsDataURL(file)
     }

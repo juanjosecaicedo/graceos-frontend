@@ -7,7 +7,7 @@ import {render} from "@react-email/render";
 import EmailEvent from "@/emails/new-event"
 import {createElement} from "react";
 import {configManager} from "@/services/configManager";
-import {ChurchService} from "@/services/churchService";
+import {ChurchService} from "@/modules/churches/services/churchService";
 import {MemberService} from "@/services/memberService";
 import {AuditLogService} from "@/services/auditLogService";
 

@@ -1,6 +1,6 @@
 import {int, varchar, text, mysqlTable} from "drizzle-orm/mysql-core"
 import {id, createdAt, updatedAt} from "@/drizzle/schemaHelpers";
-import {churches} from "@/drizzle/schema/churches";
+import {churches} from "@/modules/churches/db-schema/churches";
 import {folders} from "@/modules/storage-manager/db-schema/folders";
 
 export const files = mysqlTable("files", {

@@ -2,7 +2,7 @@ import {mysqlTable, varchar, text, date, int} from "drizzle-orm/mysql-core"
 import {id, createdAt, updatedAt} from "@/drizzle/schemaHelpers";
 import {mysqlEnum} from "drizzle-orm/mysql-core/columns/enum";
 import {users} from "@/drizzle/schema/users";
-import {churches} from "@/drizzle/schema/churches";
+import {churches} from "@/modules/churches/db-schema/churches";
 
 export const news = mysqlTable("news", {
   id,

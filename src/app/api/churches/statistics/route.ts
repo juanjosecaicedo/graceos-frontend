@@ -1,6 +1,6 @@
 import {NextResponse} from "next/server";
 import {HTTP_STATUS} from "@/lib/http-status";
-import {ChurchService as service} from "@/services/churchService"
+import {ChurchService as service} from "@/modules/churches/services/churchService"
 
 export async function GET() {
   try {

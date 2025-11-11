@@ -1,7 +1,7 @@
 import {NextRequest, NextResponse} from "next/server"
 import {HTTP_STATUS} from "@/lib/http-status"
 import {requireApiAccess} from "@/lib/permissionManager"
-import {ChurchService as service} from "@/services/churchService"
+import {ChurchService as service} from "@/modules/churches/services/churchService"
 import {z} from "zod"
 
 // Simple query schema for field endpoints

@@ -30,6 +30,11 @@ export interface DataTableProps<TData, TValue> {
   deleteCancelButtonText?: string
   onRowClick?: (item: TData) => void
   onSearchChange?: (value: string) => void
+  /**
+   * Custom per-row actions to render inside the actions column.
+   * Use this to add one or more extra action buttons/menus.
+   */
+  actions?: (item: TData) => React.ReactNode
 }
 
 export interface DataTableFilter {
