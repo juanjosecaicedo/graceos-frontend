@@ -37,6 +37,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       data: transaction,
+      message: 'Plantillas cargadas correctamente',
     }, {
       status: HTTP_STATUS.CREATED,
     })

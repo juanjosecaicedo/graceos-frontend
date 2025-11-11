@@ -1,40 +1,58 @@
 import { z } from "zod";
 
-/**
- * Schema for creating a new churche
- */
-export const createChurcheSchema = z.object({
-  name: z.string().min(1, "Name is required").max(150, "Name must be less than 150 characters"),
+// Zod schemas for Church Configuration steps
+
+export const generalFinancialSchema = z.object({
+  church_website_url: z
+    .string()
+    .url({ message: "Debe ser una URL válida" })
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
+  default_currency: z
+    .string()
+    .trim()
+    .min(1, { message: "La moneda es requerida" })
+    .max(10),
+  online_donation_link: z
+    .string()
+    .url({ message: "Debe ser una URL válida" })
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
+  member_id_prefix: z
+    .string()
+    .trim()
+    .max(15, { message: "Máximo 15 caracteres" })
+    .optional(),
 });
 
-/**
- * Schema for updating a churche
- */
-export const updateChurcheSchema = z.object({
-  name: z.string().min(1, "Name is required").max(150, "Name must be less than 150 characters").optional(),
+export const messagingSettingsSchema = z.object({
+  enable_donation_receipt_sending: z.boolean().optional(),
+  enable_sending_happy_birthday_messages: z.boolean().optional(),
+  enable_sending_service_reminder_messages: z.boolean().optional(),
+  enable_public_registration: z.boolean().optional(),
+  enable_sms_notifications: z.boolean().optional(),
 });
 
-/**
- * Schema for query parameters
- */
-export const churchesQuerySchema = z.object({
-  page: z.coerce.number().min(1).default(1),
-  perPage: z.coerce.number().min(1).max(100).default(10),
-  search: z.string().optional(),
-  status: z.string().optional(),
+export const emailTemplatesSchema = z.object({
+  birthday_email_template: z.string().optional(),
+  service_reminder_email_template: z.string().optional(),
+  church_welcome_email_template: z.string().optional(),
+  password_recovery_template: z.string().optional(),
+  event_invitation_email_template: z.string().optional(),
+  general_notification_email_template: z.string().optional(),
+  newsletter_email_template: z.string().optional(),
+  donation_receipt_email_template: z.string().optional(),
 });
 
-/**
- * Type inference for create schema
- */
-export type CreateChurcheInput = z.infer<typeof createChurcheSchema>;
+export const churchConfigSchema = z.object({
+  general: generalFinancialSchema,
+  messaging: messagingSettingsSchema,
+  emails: emailTemplatesSchema,
+});
 
-/**
- * Type inference for update schema
- */
-export type UpdateChurcheInput = z.infer<typeof updateChurcheSchema>;
+export type GeneralFinancialFormValues = z.infer<typeof generalFinancialSchema>;
+export type MessagingSettingsFormValues = z.infer<typeof messagingSettingsSchema>;
+export type EmailTemplatesFormValues = z.infer<typeof emailTemplatesSchema>;
+export type ChurchConfigFormValues = z.infer<typeof churchConfigSchema>;
 
-/**
- * Type inference for query schema
- */
-export type ChurcheQueryInput = z.infer<typeof churchesQuerySchema>;
+

@@ -194,25 +194,26 @@ export abstract class BaseRepository<TTable extends MySqlTable, TInsert, TSelect
     if (!this.metaConfig) throw new Error('Meta not configured for this repository');
     const { table, ownerField, nameField, valueField, visibleField } = this.metaConfig;
 
-    // Delete existing record for same owner+name, then insert a fresh one (works without unique constraints)
-    // @ts-ignore
-    await db.delete(table).where(and(eq(ownerField, ownerId), eq(nameField, name)));
-
-    const insertData: Record<string, any> = {};
-    // Map dynamic column fields
-    // @ts-ignore
-    insertData[ownerField.name] = ownerId;
-    // @ts-ignore
-    insertData[nameField.name] = name;
-    // @ts-ignore
-    insertData[valueField.name] = value;
-    if (visibleField !== undefined) {
+    // Use a transaction and raw parameterized SQL to avoid object-key mapping issues
+    await db.transaction(async (tx) => {
+      // Delete existing record for same owner+name, then insert a fresh one (works without unique constraints)
       // @ts-ignore
-      insertData[visibleField.name] = visible === undefined ? 1 : visible;
-    }
+      await tx.delete(table).where(and(eq(ownerField, ownerId), eq(nameField, name)));
 
-    // @ts-ignore
-    await db.insert(table).values(insertData);
+      const vis = visibleField !== undefined ? (visible === undefined ? 1 : visible) : undefined;
+
+      if (visibleField !== undefined) {
+        // @ts-ignore
+        await tx.execute(
+          sql`insert into ${table} (${ownerField}, ${nameField}, ${valueField}, ${visibleField}) values (${ownerId}, ${name}, ${value}, ${vis})`
+        );
+      } else {
+        // @ts-ignore
+        await tx.execute(
+          sql`insert into ${table} (${ownerField}, ${nameField}, ${valueField}) values (${ownerId}, ${name}, ${value})`
+        );
+      }
+    });
   }
 
   /**
@@ -230,33 +231,42 @@ export abstract class BaseRepository<TTable extends MySqlTable, TInsert, TSelect
 
     if (metas.length === 0) return;
 
-    if (mode === 'replace') {
-      // @ts-ignore
-      await db.delete(table).where(eq(ownerField, ownerId));
-    } else {
-      // delete any existing rows for the same names
-      const names = metas.map((m) => m.name);
-      // @ts-ignore
-      await db.delete(table).where(and(eq(ownerField, ownerId), inArray(nameField, names)));
-    }
+    await db.transaction(async (tx) => {
+      if (mode === 'replace') {
+        // @ts-ignore
+        await tx.delete(table).where(eq(ownerField, ownerId));
+      } else {
+        // delete any existing rows for the same names
+        const names = metas.map((m) => m.name);
+        if (names.length > 0) {
+          // @ts-ignore
+          await tx.delete(table).where(and(eq(ownerField, ownerId), inArray(nameField, names)));
+        }
+      }
 
-    const values: any[] = metas.map((m) => {
-      const row: Record<string, any> = {};
-      // @ts-ignore
-      row[ownerField.name] = ownerId;
-      // @ts-ignore
-      row[nameField.name] = m.name;
-      // @ts-ignore
-      row[valueField.name] = m.value;
+      // Build a single bulk insert with explicit columns to avoid default owner id
+      const tuples = metas.map((m) => {
+        const vis = visibleField !== undefined ? (m.visible === undefined ? 1 : m.visible) : undefined;
+        if (visibleField !== undefined) {
+          return sql`(${ownerId}, ${m.name}, ${m.value}, ${vis})`;
+        }
+        return sql`(${ownerId}, ${m.name}, ${m.value})`;
+      });
+
+      if (tuples.length === 0) return;
+
       if (visibleField !== undefined) {
         // @ts-ignore
-        row[visibleField.name] = m.visible === undefined ? 1 : m.visible;
+        await tx.execute(
+          sql`insert into ${table} (${ownerField}, ${nameField}, ${valueField}, ${visibleField}) values ${sql.join(tuples, sql`, `)}`
+        );
+      } else {
+        // @ts-ignore
+        await tx.execute(
+          sql`insert into ${table} (${ownerField}, ${nameField}, ${valueField}) values ${sql.join(tuples, sql`, `)}`
+        );
       }
-      return row;
     });
-
-    // @ts-ignore
-    await db.insert(table).values(values);
   }
 
   /** Delete meta for an owner. If name is provided, deletes only that key, otherwise all. */

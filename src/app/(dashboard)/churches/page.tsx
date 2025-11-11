@@ -53,7 +53,22 @@ export default function ChurchesPage() {
   const {toast} = useToast()
 
   const form = useForm({
-    resolver: zodResolver(churchSchema)
+    resolver: zodResolver(churchSchema),
+    defaultValues: {
+      name: "",
+      type: "iglesia",
+      address: "",
+      city: "",
+      state: "",
+      phone: "",
+      email: "",
+      foundationDate: new Date(),
+      status: "activa",
+      responsibleId: 0,
+      assistantId: 0,
+      parentChurchId: 0,
+      notes: "",
+    }
   })
 
   const fetchChurches = async () => {
@@ -385,6 +400,7 @@ export default function ChurchesPage() {
   }, []);
 
   const [showDialogConfig, setShowDialogConfig] = useState(false)
+  const [churchDialog, setChurchDialog] = useState<Church | null>(null)
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -469,7 +485,10 @@ export default function ChurchesPage() {
               size="sm"
               aria-label="Configurar"
               title={`Configurar ${row.name}`}
-              onClick={() => setShowDialogConfig(true)}
+              onClick={() => {
+                setShowDialogConfig(true)
+                setChurchDialog(row)
+              }}
             >
               <SettingsIcon/>
             </Button>
@@ -518,7 +537,7 @@ export default function ChurchesPage() {
                             render={({field}) => (
                               <FormItem>
                                 <FormLabel>Tipo *</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <Select onValueChange={field.onChange} value={field.value ?? ''}>
                                   <FormControl>
                                     <SelectTrigger>
                                       <SelectValue placeholder="Seleccionar tipo"/>
@@ -671,7 +690,7 @@ export default function ChurchesPage() {
                             render={({field}) => (
                               <FormItem>
                                 <FormLabel>Estado *</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <Select onValueChange={field.onChange} value={field.value ?? ''}>
                                   <FormControl>
                                     <SelectTrigger>
                                       <SelectValue placeholder="Seleccionar estado"/>
@@ -743,7 +762,13 @@ export default function ChurchesPage() {
         enableSorting={true}
       />
 
-      <DialogConfig showDialog={showDialogConfig} setShowDialogAction={setShowDialogConfig}/>
+      {/* Dialogo de configuración */}
+      <DialogConfig
+        showDialog={showDialogConfig}
+        setShowDialogAction={setShowDialogConfig}
+        church={churchDialog}
+      />
+
     </div>
   )
 }

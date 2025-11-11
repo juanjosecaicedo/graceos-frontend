@@ -57,11 +57,17 @@ export async function GET(request: NextRequest) {
     }
 
     const {page, perPage, search} = result.data
-    const filters: Record<string, any> = {};
+    let filters: Record<string, any> = {};
     if (search) filters.search = search;
-    const {filters: scopedFilters} = await service.withChurchScope(request, filters)
-    const data = await service.index(page, perPage, scopedFilters)
 
+    if (result.data.churchId && result.data.churchId !== '') {
+      filters.churchIds = [Number.parseInt(result.data.churchId)]
+    } else {
+      const {filters: scopedFilters} = await service.withChurchScope(request, filters)
+      filters = scopedFilters;
+    }
+
+    const data = await service.index(page, perPage, filters)
     return NextResponse.json(data, {
       status: HTTP_STATUS.OK,
       statusText: getStatusMessage(HTTP_STATUS.OK)

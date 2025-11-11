@@ -13,7 +13,9 @@ export const communicationTemplatesSchema = z.object({
 
 export type CommunicationTemplateFormData = z.infer<typeof communicationTemplatesSchema>
 
-export const communicationTemplatesSchemaQuerySchema = baseQuerySchema.extend({})
+export const communicationTemplatesSchemaQuerySchema = baseQuerySchema.extend({
+  churchId: z.string().optional(),
+})
 
 export const LoadDefaultTemplatesSchema = z.object({
   churchId: z.number().min(1, 'La iglesia es requerida'),
