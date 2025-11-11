@@ -30,7 +30,7 @@ export async function middleware(request: NextRequest) {
 
   // Obtener token de las cookies
   const token = request.cookies.get("auth-token")?.value
-
+  console.log("pathname", pathname)
   // Si el usuario tiene token y está en la página de login, redirigir al dashboard
   if (token && pathname === "/login") {
     return NextResponse.redirect(new URL("/dashboard", request.url))
@@ -50,7 +50,6 @@ export async function middleware(request: NextRequest) {
   // --- CAMBIO CLAVE: Verificación ligera del JWT sin base de datos ---
   let payload: TokenPayload
   try {
-    // jwt.verify es síncrono y muy rápido. Solo valida la firma y la expiración.
     payload = jwt.verify(token, JWT_SECRET) as TokenPayload
     console.log("✅ Token signature is valid for user:", payload.email)
   } catch (error) {
