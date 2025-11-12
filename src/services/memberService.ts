@@ -1,10 +1,15 @@
-import {NewMember, members} from "@/drizzle/schema";
+import {NewMember, members, communicationTemplates} from "@/drizzle/schema";
 import {MemberRepository} from "@/repositories/memberRepository";
 import {BaseService, ServiceContext} from "@/services/baseService";
 import {db} from "@/drizzle/db";
 import {and, count, eq, inArray} from "drizzle-orm";
 import {AuditLogService} from "@/services/auditLogService";
 import {PaginatedResponse, SortOptions} from "@/lib/searchCriteriaBuilder";
+import {ChurchService} from "@/modules/churches/services/churchService";
+import {CommunicationTemplateService} from "@/services/communicationTemplateService";
+import {CommunicationTemplate} from "@/types/communicationTemplates"
+import {TemplateProcessor} from "@/lib/templateProcessor";
+import {Member} from "@/types/members";
 
 class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember, any> {
   constructor() {
@@ -96,7 +101,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
     }
 
     const totalMembers = await this.repository.db.select({count: count()}).from(members).where(
-     and(...conditions)
+      and(...conditions)
     )
     console.log(totalMembers)
 
@@ -166,6 +171,8 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
         console.error("Audit log (afterCreate) failed:", e)
       }
     }
+    await this.sentWelcomeEmail(data)
+
     return data;
   }
 
@@ -203,6 +210,58 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
       }
     }
     return data;
+  }
+
+  public async sentWelcomeEmail(member: NewMember) {
+    try {
+
+      if (!member || !member.churchId) return
+
+      const enable_welcome_message_sending = await ChurchService.getMetaValue(member.churchId, 'enable_welcome_message_sending')
+      const church_welcome_email_template = await ChurchService.getMetaValue(member.churchId, 'church_welcome_email_template')
+      if (enable_welcome_message_sending === '1' && church_welcome_email_template) {
+
+        /**
+         * Get template by id
+         * @param enable_welcome_message_sending
+         * @var template CommunicationTemplate[]|null
+         */
+        const templates: CommunicationTemplate[] | null = await CommunicationTemplateService.findBy(communicationTemplates.id, Number.parseInt(church_welcome_email_template))
+        if (!templates || !templates.length) {
+          throw new Error("Template no encontrado")
+        }
+
+        const {churches: churchesSchema} = await import("@/drizzle/schema");
+
+        const churches = await ChurchService.findBy(churchesSchema.id, member.churchId)
+        if (!churches) {
+          throw new Error("Iglesia no encontrada")
+        }
+
+
+        const template = templates[0]
+        console.log(template)
+        const result = await TemplateProcessor.render({...template, entityType: 'member'}, {
+          ...member,
+          fullName: `${member.firstName} ${member.lastName}`,
+          churchName: churches[0].name,
+          churchEmail: churches[0].email
+        })
+
+        const church = churches[0]
+        const {emailQueue} = await import("@/services/email/emailQueue");
+        await emailQueue.addToQueue('raw', {
+          options: {
+            from: `${church.name} <${church.email}>`,
+            subject: TemplateProcessor.replaceVariables(template.subject as string, {churchName: churches[0].name}, []),
+            to: member.email,
+            html: result.html,
+          }
+        })
+      }
+    } catch (e) {
+      console.error("Error sending welcome email:", e)
+    }
   }
 }
 

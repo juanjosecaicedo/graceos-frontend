@@ -77,11 +77,12 @@ export class DynamicEmailRenderer {
           Hr,
           Img,
           Link,
-          Markdown
+          Markdown,
           Preview,
           Section,
           Tailwind,
           Text,
+          Body,
         } = EmailComponents;
 
         ${code}

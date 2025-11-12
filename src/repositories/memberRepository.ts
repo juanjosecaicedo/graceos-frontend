@@ -72,6 +72,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
         name: churches.name,
         address: churches.address,
         city: churches.city,
+        email: churches.email,
         state: churches.state,
       },
       createdAt: sql`DATE_FORMAT(${members.createdAt}, '%d/%m/%Y %H:%I:%S %p')`.as("createdAt"),

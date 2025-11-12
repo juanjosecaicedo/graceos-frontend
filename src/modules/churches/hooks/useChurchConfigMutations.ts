@@ -1,6 +1,7 @@
 "use client"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import {toast} from "sonner";
 
 type MetaItem = { name: string; value: string; visible?: number }
 
@@ -43,6 +44,7 @@ export function useSaveChurchMetasMutation() {
       return saveMetasRequest(churchId, rest)
     },
     onSuccess: async (_data, variables) => {
+      toast.success('Configuraciones guardadas correctamente')
       await qc.invalidateQueries({ queryKey: ['churches', variables.churchId, 'meta'] })
     },
   })

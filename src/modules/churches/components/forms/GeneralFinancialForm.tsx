@@ -53,20 +53,6 @@ export default function GeneralFinancialForm() {
           </FormItem>
         )}
       />
-
-      <FormField
-        control={form.control}
-        name={"general.member_id_prefix" as any}
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Prefijo de ID de miembros</FormLabel>
-            <FormControl>
-              <Input placeholder="MEM-" {...field} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
     </div>
   )
 }

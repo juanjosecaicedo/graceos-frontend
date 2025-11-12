@@ -41,8 +41,6 @@ export interface GeneralAndFinancialSettings {
   church_website_url?: MetaValue;
   /** URL o enlace a las plataformas de donación online. */
   online_donation_link?: MetaValue;
-  /** Prefijo a usar para los IDs de miembros (ej: "MEM-"). */
-  member_id_prefix?: MetaValue;
 }
 
 /**
@@ -57,8 +55,9 @@ export interface MessagingSettings {
   enable_sending_service_reminder_messages?: MetaValue;
   /** Habilitar/Deshabilitar el registro público de nuevos miembros. */
   enable_public_registration?: MetaValue;
-  /** Habilitar/Deshabilitar notificaciones por SMS (si aplica). */
-  enable_sms_notifications?: MetaValue;
+
+  /** Habilitar/Deshabilitar el envios de mensaje de bienvenida a nuevos miembros. */
+  enable_welcome_message_sending?: MetaValue;
 }
 
 
@@ -72,8 +71,6 @@ export interface EmailTemplates {
   service_reminder_email_template?: MetaValue;
   /** Plantilla de bienvenida para nuevos miembros. */
   church_welcome_email_template?: MetaValue;
-  /** Plantilla para la recuperación de contraseñas. */
-  password_recovery_template?: MetaValue;
   /** Plantilla para invitaciones a eventos. */
   event_invitation_email_template?: MetaValue;
   /** Plantilla para notificaciones generales. */

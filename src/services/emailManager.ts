@@ -1,7 +1,7 @@
 import nodemailer from 'nodemailer';
 import Mail from 'nodemailer/lib/mailer';
-import { configManager } from '@/services/configManager';
-import { ChurchConfigUtils } from '@/services/churchConfigUtils';
+import {configManager} from '@/services/configManager';
+import {ChurchConfigUtils} from '@/services/churchConfigUtils';
 
 export interface SMTPConfig {
   host: string;
@@ -22,6 +22,7 @@ export interface EmailTemplate {
 }
 
 export interface EmailOptions {
+  from?: string;
   to: string | string[];
   cc?: string | string[];
   bcc?: string | string[];
@@ -45,7 +46,8 @@ export class EmailManager {
   private transporter: nodemailer.Transporter | null = null;
   private smtpConfig: SMTPConfig | null = null;
 
-  private constructor() {}
+  private constructor() {
+  }
 
   /**
    * Obtener instancia singleton
@@ -119,17 +121,17 @@ export class EmailManager {
       // Verificar si las notificaciones por email están habilitadas
       const emailEnabled = await ChurchConfigUtils.canSendEmailNotifications();
       if (!emailEnabled) {
-        return { success: false, error: 'Las notificaciones por email están deshabilitadas' };
+        return {success: false, error: 'Las notificaciones por email están deshabilitadas'};
       }
 
       await this.initializeTransporter();
 
       if (!this.transporter) {
-        return { success: false, error: 'No se pudo crear el transporter' };
+        return {success: false, error: 'No se pudo crear el transporter'};
       }
 
       const verified = await this.transporter.verify();
-      return { success: verified };
+      return {success: verified};
     } catch (error) {
       return {
         success: false,
@@ -188,11 +190,11 @@ export class EmailManager {
       await this.initializeTransporter();
 
       if (!this.transporter || !this.smtpConfig) {
-        return { success: false, error: 'Transporter no configurado' };
+        return {success: false, error: 'Transporter no configurado'};
       }
 
       const mailOptions: Mail.Options = {
-        from: `${this.smtpConfig.fromName} <${this.smtpConfig.from}>`,
+        from: options.from ? options.from : `${this.smtpConfig.fromName} <${this.smtpConfig.from}>`,
         to: Array.isArray(options.to) ? options.to.join(', ') : options.to,
         subject: options.subject,
         html: options.html,

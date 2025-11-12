@@ -30,7 +30,7 @@ export const messagingSettingsSchema = z.object({
   enable_sending_happy_birthday_messages: z.boolean().optional(),
   enable_sending_service_reminder_messages: z.boolean().optional(),
   enable_public_registration: z.boolean().optional(),
-  enable_sms_notifications: z.boolean().optional(),
+  enable_welcome_message_sending: z.boolean().optional(),
 });
 
 export const emailTemplatesSchema = z.object({

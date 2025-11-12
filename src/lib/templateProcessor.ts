@@ -146,7 +146,7 @@ class TemplateProcessorClass {
   /**
    * Replace variables in a text with the format {{variable}}
    */
-  private replaceVariables(
+  public replaceVariables(
     text: string,
     data: Record<string, any>,
     missingVariables: string[]

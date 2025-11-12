@@ -47,6 +47,7 @@ export type DocumentTypes = "cedula" | "pasaporte" | "cedula_extranjeria" | "tar
 export interface Church {
   id: number
   name: string
+  email: string,
   address: string
   city: string
   state: string

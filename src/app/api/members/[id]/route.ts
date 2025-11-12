@@ -5,33 +5,14 @@ import {updateMemberSchema} from "@/lib/validations"
 import {parse} from "date-fns";
 import {requireApiAccess} from "@/lib/permissionManager";
 
-/**
- * @swagger
- * /api/members/{id}:
- *   get:
- *     summary: Get a member by ID
- *     tags: [Members]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
- *         description: Member ID
- *     responses:
- *       200:
- *         description: Member found
- *       404:
- *         description: Member not found
- *       500:
- *         description: Internal server error
- */
-export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
+
+export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "MEMBERS");
   if (!auth.ok) return auth.response;
 
   try {
-    const id = parseInt(params.id)
+    const {id: ID} = await params
+    const id = parseInt(ID)
 
     if (isNaN(id)) {
       return NextResponse.json({
@@ -71,44 +52,7 @@ export async function GET(request: NextRequest, {params}: { params: { id: string
   }
 }
 
-/**
- * @swagger
- * /api/members/{id}:
- *   put:
- *     summary: Update a member by ID
- *     tags: [Members]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
- *         description: Member ID
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               firstName:
- *                 type: string
- *               lastName:
- *                 type: string
- *               email:
- *                 type: string
- *               phone:
- *                 type: string
- *     responses:
- *       200:
- *         description: Member updated successfully
- *       400:
- *         description: Validation error
- *       404:
- *         description: Member not found
- *       500:
- *         description: Internal server error
- */
+
 export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {
   const auth = await requireApiAccess(request, "MEMBERS");
   if (!auth.ok) return auth.response;
@@ -181,33 +125,13 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
   }
 }
 
-/**
- * @swagger
- * /api/members/{id}:
- *   delete:
- *     summary: Delete a member by ID
- *     tags: [Members]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
- *         description: Member ID
- *     responses:
- *       200:
- *         description: Member deleted successfully
- *       404:
- *         description: Member not found
- *       500:
- *         description: Internal server error
- */
-export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "MEMBERS");
   if (!auth.ok) return auth.response;
 
   try {
-    const id = parseInt(params.id)
+    const {id: ID} = await params
+    const id = Number.parseInt(ID)
 
     if (isNaN(id)) {
       return NextResponse.json({

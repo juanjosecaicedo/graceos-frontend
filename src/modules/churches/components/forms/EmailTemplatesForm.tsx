@@ -42,7 +42,6 @@ export default function EmailTemplatesForm({ templates, isLoading }: { templates
       <SelectField name="birthday_email_template" label="Cumpleaños" />
       <SelectField name="service_reminder_email_template" label="Recordatorio de servicio" />
       <SelectField name="church_welcome_email_template" label="Bienvenida a la iglesia" />
-      <SelectField name="password_recovery_template" label="Recuperación de contraseña" />
       <SelectField name="event_invitation_email_template" label="Invitación a evento" />
       <SelectField name="general_notification_email_template" label="Notificación general" />
       <SelectField name="newsletter_email_template" label="Boletín (newsletter)" />

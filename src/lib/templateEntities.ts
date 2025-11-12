@@ -51,6 +51,7 @@ export const TEMPLATE_ENTITIES: Record<string, TemplateEntity> = {
     label: 'Miembro',
     customVariables: {
       'fullName': 'fullName',
+      'churchName': 'churchName'
     }
   },
   event: {

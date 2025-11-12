@@ -33,7 +33,7 @@ export default function MessagingSettingsForm() {
       <BoolField name="enable_sending_happy_birthday_messages" label="Enviar mensajes de cumpleaños" />
       <BoolField name="enable_sending_service_reminder_messages" label="Recordatorios de servicio" />
       <BoolField name="enable_public_registration" label="Registro público de nuevos miembros" />
-      <BoolField name="enable_sms_notifications" label="Notificaciones por SMS" />
+      <BoolField name="enable_welcome_message_sending" label="Mensaje de bienvenida al nuevo miembro" />
     </div>
   )
 }

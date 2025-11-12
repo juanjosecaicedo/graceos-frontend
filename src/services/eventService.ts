@@ -206,8 +206,8 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
         await AuditLogService.record(ctx.request, {
           action: "CREATE",
           entity: "events",
-          entityId: String(data.id),
-          description: `Evento creado: ${data.title}`,
+          entityId: String(data[0].id),
+          description: `Evento creado: ${data[0].title}`,
           metadata: {payload: {...data, password: undefined}},
           success: true,
         })
@@ -216,7 +216,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
       }
     }
     // Enviar correo electrónico a todos los miembros de la iglesia
-    this.sendEmail(data)
+    this.sendEmail(data[0])
     return data;
   }
 

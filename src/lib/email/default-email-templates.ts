@@ -5,13 +5,13 @@ export const EMAIL_TEMPLATES = [
     name: 'Bienvenida a la Iglesia',
     type: 'email' as const,
     entityType: 'member',
-    subject: '¡Bienvenido a {{name}}! 🙏',
+    subject: '¡Bienvenido a {{churchName}}! 🙏',
     content: `
       <Container style={{ padding: '40px 20px', maxWidth: '600px' }}>
         <Section style={{ textAlign: 'center', marginBottom: '32px' }}>
           <Text style={{ fontSize: '48px', margin: '0' }}>🙏</Text>
           <Heading style={{ color: '#1a1a1a', fontSize: '28px', marginTop: '16px' }}>
-            ¡Bienvenido a {{name}}!
+            ¡Bienvenido a {{churchName}}!
           </Heading>
         </Section>
 
@@ -38,9 +38,9 @@ export const EMAIL_TEMPLATES = [
 
         <Section style={{ textAlign: 'center', marginTop: '32px' }}>
           <Button
-            href="{{actionUrl}}"
+            href="#"
             style={{
-              backgroundColor: '#4F46E5',
+              backgroundColor: '#378321',
               color: '#ffffff',
               padding: '14px 32px',
               borderRadius: '8px',
@@ -56,7 +56,7 @@ export const EMAIL_TEMPLATES = [
         <Hr style={{ margin: '32px 0', borderColor: '#e5e7eb' }} />
 
         <Text style={{ fontSize: '14px', color: '#999', textAlign: 'center' }}>
-          Si tienes preguntas, contáctanos en {{email}}
+          Si tienes preguntas, contáctanos en {{churchEmail}}
         </Text>
       </Container>
     `,
