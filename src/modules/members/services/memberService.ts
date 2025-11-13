@@ -327,7 +327,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
             await emailQueue.addToQueue('raw', {
               options: {
                 from: `${church.name} <${church.email}>`,
-                subject: TemplateProcessor.replaceVariables(template.subject as string, { churchName: church.name }, []),
+                subject: TemplateProcessor.replaceVariables(template.subject as string, { firstName: member.firstName }, []),
                 to: member.email,
                 html: result.html,
               }

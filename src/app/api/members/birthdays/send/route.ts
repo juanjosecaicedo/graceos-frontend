@@ -6,7 +6,7 @@ import {z} from "zod";
 import {format} from "date-fns";
 
 const bodySchema = z.object({
-  dates: z.array(z.string()).optional().default([]),
+  dates: z.array(z.string()).optional().default([format(new Date(), 'yyyy-MM-dd')]),
   churchIds: z.array(z.number()).optional(),
 });
 
@@ -29,10 +29,6 @@ export async function POST(request: NextRequest) {
 
     let {dates} = parsed.data;
     let {churchIds} = parsed.data;
-
-    if (!dates) {
-      dates = [format(new Date(), 'yyyy-MM-dd')]
-    }
 
     // Si no se proveen churchIds explícitos, aplicar el scope por permisos
     if (!churchIds || churchIds.length === 0) {
