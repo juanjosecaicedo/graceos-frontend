@@ -5,9 +5,21 @@ import {HTTP_STATUS} from "@/lib/http-status";
 import {parseDate} from "@/lib/utils";
 import {requireApiAccess} from "@/lib/permissionManager";
 
-export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
+export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   try {
-    const eventId = Number.parseInt(params.id)
+    const {id: ID} = await params;
+
+    const eventId = Number.parseInt(ID)
+
+    if (isNaN(eventId)) {
+      return NextResponse.json({
+        error: "Invalid id",
+        details: "El id proporcionado no es válido"
+      }, {
+        status: HTTP_STATUS.BAD_REQUEST
+      })
+    }
+
     const event = await service.show(eventId)
     return NextResponse.json(event, {
       status: HTTP_STATUS.OK
@@ -21,14 +33,19 @@ export async function GET(request: NextRequest, {params}: { params: { id: string
 }
 
 export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-
   const auth = await requireApiAccess(request, "EVENTS");
   if (!auth.ok) return auth.response;
 
   const p = await params
   const id = Number.parseInt(p.id)
-
-
+  if (isNaN(id)) {
+    return NextResponse.json({
+      error: "Invalid id",
+      details: "El id proporcionado no es válido"
+    }, {
+      status: HTTP_STATUS.BAD_REQUEST
+    })
+  }
   try {
     const body = await request.json()
     const partialData = eventSchema.partial()
@@ -60,11 +77,20 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
   }
 }
 
-export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "EVENTS");
   if (!auth.ok) return auth.response;
+  const {id: ID} = await params
+  const id = Number.parseInt(ID)
+  if (isNaN(id)) {
+    return NextResponse.json({
+      error: "Invalid id",
+      details: "El id proporcionado no es válido"
+    }, {
+      status: HTTP_STATUS.BAD_REQUEST
+    })
+  }
 
-  const id = Number.parseInt(params.id)
   try {
     const event = await service.destroy(id, {request, userId: (auth as any).userId})
     return NextResponse.json(event, {

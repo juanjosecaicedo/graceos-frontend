@@ -19,22 +19,16 @@ import {useAuth} from "@/context/auth-context"
 import {LogoutButton} from "@/components/auth/logout-button"
 import Link from "next/link"
 
-// Importar componentes de gráficos
 import {IncomeExpensesChart} from "@/components/charts/income-expenses-chart"
 import {AttendanceChart} from "@/components/charts/attendance-chart"
 import {DonationsPieChart} from "@/components/charts/donations-pie-chart"
 import {MembersGrowthChart} from "@/components/charts/members-growth-chart"
 import {EventsChart} from "@/components/charts/events-chart"
-import {useEffect, useState} from "react";
-import {Data} from "@/types/statistics"
 import {formatPrice} from "@/lib/utils";
 import LoadingSpinner from "@/components/loading-spinner";
-import type * as React from "react";
-import {apiClient} from "@/lib/api-client";
-import {AuditLog} from "@/app/(dashboard)/audit-logs/page";
-import {getTimeAgo} from "@/lib/time-utils";
 import {useStatistics} from "@/hooks/queries/useStatistics";
 import RecentActivities from "@/app/(dashboard)/dashboard/components/recentActivities";
+import TodaysBirthdays from "@/modules/members/components/todaysBirthdays";
 
 export default function DashboardPage() {
   const {user, hasPermission} = useAuth()
@@ -171,6 +165,8 @@ export default function DashboardPage() {
           </div>
         </CardHeader>
       </Card>
+
+      <TodaysBirthdays />
 
       {/* Stats Grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">

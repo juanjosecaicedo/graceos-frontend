@@ -9,7 +9,7 @@ import {ChurchService} from "@/modules/churches/services/churchService";
 import {CommunicationTemplateService} from "@/services/communicationTemplateService";
 import {CommunicationTemplate} from "@/types/communicationTemplates"
 import {TemplateProcessor} from "@/lib/templateProcessor";
-import {Member} from "@/types/members";
+import {ChurchBirthdayGroup} from "@/modules/members/types";
 
 class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember, any> {
   constructor() {
@@ -262,6 +262,93 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
     } catch (e) {
       console.error("Error sending welcome email:", e)
     }
+  }
+
+  /**
+   * Devuelve un arreglo de iglesias con los miembros que cumplen años en las fechas dadas.
+   * @param dates Arreglo de fechas. Acepta formatos 'YYYY-MM-DD' o 'MM-DD'.
+   * @param churchIds Opcional: IDs de iglesias para filtrar.
+   */
+  public async getBirthdayMembersByChurch(dates: string[], churchIds?: number[]): Promise<ChurchBirthdayGroup[]> {
+    if (!Array.isArray(dates) || dates.length === 0) return [];
+    const result = await (this.repository as any).getBirthdayMembersByChurch(dates, churchIds);
+    return result as ChurchBirthdayGroup[];
+  }
+
+  /**
+   * Envía correos de felicitación a los miembros que cumplen años en las fechas dadas.
+   * Controlado por metadatos de la iglesia:
+   *  - enable_birthday_message_sending === '1'
+   *  - church_birthday_email_template => ID de plantilla
+   * @param dates Fechas a evaluar (YYYY-MM-DD o MM-DD)
+   * @param churchIds Opcional: filtrar por iglesias
+   */
+  public async sendBirthdayEmails(dates: string[], churchIds?: number[]) {
+    const groups = await this.getBirthdayMembersByChurch(dates, churchIds);
+
+    let totalMembers = 0;
+    let queued = 0;
+    const errors: Array<{ churchId: number; memberId?: number; message: string }> = [];
+
+    const { emailQueue } = await import("@/services/email/emailQueue");
+
+    for (const group of groups) {
+      const church = group.church;
+      try {
+        const enable = await ChurchService.getMetaValue(church.id, 'enable_birthday_message_sending');
+        const templateIdStr = await ChurchService.getMetaValue(church.id, 'church_birthday_email_template');
+        if (enable !== '1' || !templateIdStr) {
+          continue;
+        }
+
+        const templateId = Number.parseInt(templateIdStr);
+        const templates: CommunicationTemplate[] | null = await CommunicationTemplateService.findBy(communicationTemplates.id, templateId);
+        if (!templates || !templates.length) {
+          errors.push({ churchId: church.id, message: 'Plantilla de cumpleaños no encontrada' });
+          continue;
+        }
+        const template = templates[0];
+
+        for (const member of group.members as any[]) {
+          totalMembers++;
+          if (!member.email) {
+            errors.push({ churchId: church.id, memberId: member.id, message: 'Miembro sin email' });
+            continue;
+          }
+          try {
+            const result = await TemplateProcessor.render({ ...template, entityType: 'member' }, {
+              ...member,
+              fullName: `${member.firstName} ${member.lastName}`,
+              churchName: church.name,
+              churchEmail: church.email,
+            });
+
+            await emailQueue.addToQueue('raw', {
+              options: {
+                from: `${church.name} <${church.email}>`,
+                subject: TemplateProcessor.replaceVariables(template.subject as string, { churchName: church.name }, []),
+                to: member.email,
+                html: result.html,
+              }
+            });
+            queued++;
+          } catch (err) {
+            console.error('Error queueing birthday email:', err);
+            errors.push({ churchId: church.id, memberId: member.id, message: err instanceof Error ? err.message : 'Error desconocido' });
+          }
+        }
+      } catch (err) {
+        console.error('Error processing church for birthday emails:', err);
+        errors.push({ churchId: church.id, message: err instanceof Error ? err.message : 'Error desconocido' });
+      }
+    }
+
+    return {
+      totalChurches: groups.length,
+      totalMembers,
+      queued,
+      errors,
+    };
   }
 }
 

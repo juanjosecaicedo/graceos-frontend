@@ -1,0 +1,119 @@
+'use client'
+
+import {useEffect, useId, useState} from 'react'
+import {Input} from "@/components/ui/input";
+import {Label} from '@/components/ui/label'
+import {useBirthdays} from "@/modules/members/hooks/useMembersQueries";
+import {format} from "date-fns";
+import {ChurchBirthdayGroup} from "@/modules/members/types";
+import {Avatar, AvatarFallback} from "@/components/ui/avatar";
+import confetti from "canvas-confetti"
+
+export default function TodaysBirthdays() {
+  const id = useId()
+  const currentDate = format(new Date(), 'yyyy-MM-dd')
+  const [today, setToday] = useState(currentDate)
+
+  const {data, isLoading, isError, error, isFetching} = useBirthdays(today)
+  if (!data && today === currentDate) {
+    return (
+      <></>
+    )
+  }
+
+  const showConfetti = () => {
+    const duration = 5 * 1000
+    const animationEnd = Date.now() + duration
+    const defaults = {startVelocity: 30, spread: 360, ticks: 60, zIndex: 0}
+    const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min
+
+    const interval = window.setInterval(() => {
+      const timeLeft = animationEnd - Date.now()
+      if (timeLeft <= 0) {
+        return clearInterval(interval)
+      }
+      const particleCount = 50 * (timeLeft / duration)
+      confetti({
+        ...defaults,
+        particleCount,
+        origin: {x: randomInRange(0.1, 0.3), y: Math.random() - 0.2},
+      })
+      confetti({
+        ...defaults,
+        particleCount,
+        origin: {x: randomInRange(0.7, 0.9), y: Math.random() - 0.2},
+      })
+    }, 250)
+  }
+
+  useEffect(() => {
+    if (data && data.length > 0) {
+      showConfetti()
+    }
+  }, [data]);
+
+  return (
+    <div className="relative rounded-lg shadow-sm p-[1px]">
+      <div
+        className="absolute inset-0 rounded-lg bg-[length:400%_400%] bg-gradient-to-r from-green-400 via-blue-500 to-purple-600 animate-gradient-border">
+      </div>
+
+      <div className="relative p-6 bg-white rounded-[7px] h-full w-full">
+        <h2 className="text-2xl font-bold tracking-tight mb-5">Cumpleaños de hoy 🥳</h2>
+        <div className='w-full max-w-xs space-y-2'>
+          <div className="relative">
+            <Label htmlFor={id}>Ver cumpleaños por fecha:</Label>
+            <Input defaultValue={today} id={id} type="date" onChange={(e) => setToday(e.target.value)}/>
+          </div>
+        </div>
+        <hr className="my-5"/>
+        <div className="">
+          {isLoading || isFetching ? (
+            <div className="text-sm text-muted-foreground">Cargando cumpleaños...</div>
+          ) : isError ? (
+            <div
+              className="text-sm text-red-600">{(error as any)?.message || 'Ocurrió un error al cargar los cumpleaños.'}</div>
+          ) : !data || data.length === 0 ? (
+            <div className="text-sm text-muted-foreground">No hay cumpleaños para la fecha seleccionada.</div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 items-start gap-5">
+              {data.map((group: ChurchBirthdayGroup) => (
+                <div key={group.church.id} className="border rounded-lg">
+                  <div className="px-4 py-3 bg-gray-50 border-b rounded-t-lg flex items-center justify-between">
+                    <div>
+                      <h3 className="font-semibold">{group.church.name}</h3>
+                      <p className="text-xs text-muted-foreground">{group.church.city} • {group.church.email}</p>
+                    </div>
+                    <span className="text-xs text-muted-foreground">{group.members.length} cumpleañero(s)</span>
+                  </div>
+                  <ul className="divide-y">
+                    {group.members.map(member => (
+                      <li key={member.id} className="px-4 py-3 flex items-center gap-3">
+                        <Avatar>
+                          <AvatarFallback style={{
+                            backgroundColor: member.color || "#ccc",
+                          }}>
+                            {member.firstName[0]}
+                            {member.lastName[0]}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1">
+                          <p className="font-medium leading-tight">
+                            {member.firstName} {member.lastName}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            Cumple {member.age} años • Nació el {member.birthDate}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

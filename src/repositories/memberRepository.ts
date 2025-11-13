@@ -418,6 +418,76 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
     }
   }
 
+  /**
+   * Obtiene miembros que cumplen años en las fechas indicadas, agrupados por iglesia
+   * @param dates - Arreglo de fechas a evaluar. Acepta formato 'YYYY-MM-DD' o 'MM-DD'.
+   * @param churchIds - Opcional: IDs de iglesias para filtrar
+   */
+  async getBirthdayMembersByChurch(dates: string[], churchIds?: number[]) {
+    if (!dates || dates.length === 0) return [] as Array<any>;
+
+    // Normalizamos a MM-DD
+    const mmddList = dates
+      .map(d => {
+        // Soporta 'YYYY-MM-DD' o 'MM-DD'
+        const parts = d.split('-');
+        if (parts.length === 3) {
+          return `${parts[1].padStart(2, '0')}-${parts[2].padStart(2, '0')}`;
+        } else if (parts.length === 2) {
+          return `${parts[0].padStart(2, '0')}-${parts[1].padStart(2, '0')}`;
+        }
+        return d;
+      })
+      .filter(Boolean);
+
+    if (mmddList.length === 0) return [] as Array<any>;
+
+    const conditions: any[] = [
+      sql`${members.status} = 'activo' AND DATE_FORMAT(${members.birthDate}, '%m-%d') IN (${sql.join(mmddList.map(v => sql`${v}`), sql`, `)})`
+    ];
+
+    if (churchIds && churchIds.length > 0) {
+      conditions.push(inArray(members.churchId, churchIds));
+    }
+
+    const rows = await db.select({
+      member: {
+        id: members.id,
+        firstName: members.firstName,
+        lastName: members.lastName,
+        email: members.email,
+        color: members.color,
+        birthDate: sql`DATE_FORMAT(${members.birthDate}, '%Y-%m-%d')`.as('birthDate'),
+        age: sql`TIMESTAMPDIFF(YEAR, ${members.birthDate}, CURDATE())`.as('age'),
+      },
+      church: {
+        id: churches.id,
+        name: churches.name,
+        address: churches.address,
+        city: churches.city,
+        email: churches.email,
+        state: churches.state,
+      }
+    })
+      .from(this.table)
+      .leftJoin(churches, eq(members.churchId, churches.id))
+      .where(and(...conditions))
+      .orderBy(churches.name, members.firstName, members.lastName);
+
+    // Agrupar por iglesia
+    const map = new Map<number, { church: any; members: any[] }>();
+    for (const r of rows) {
+      if (!r.church) continue;
+      const key = r.church.id;
+      if (!map.has(key)) {
+        map.set(key, {church: r.church, members: []});
+      }
+      map.get(key)!.members.push(r.member);
+    }
+
+    return Array.from(map.values());
+  }
+
 }
 
 export const MemberRepository = new MemberRepositoryClass();
