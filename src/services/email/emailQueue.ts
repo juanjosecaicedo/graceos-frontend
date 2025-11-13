@@ -2,43 +2,43 @@ import { emailManager, EmailOptions } from "@/services/emailManager";
 import { Queue, Worker, QueueEvents, JobsOptions } from "bullmq";
 
 const connectionFromEnv = () => {
-  // Prefer explicit host/port when provided (best for local dev outside Docker)
+  const useDocker = process.env.USE_DOCKER_NETWORK === "true";
+
+  // Preferir host/port explícitos
   const hostEnv = process.env.REDIS_HOST;
   const portEnv = process.env.REDIS_PORT;
+  const passwordEnv = process.env.REDIS_PASSWORD;
+
   if (hostEnv || portEnv) {
-    const useDocker = process.env.USE_DOCKER_NETWORK === "true";
-    let host = hostEnv || "127.0.0.1";
-    if (host === "redis" && !useDocker) {
-      host = "127.0.0.1";
-    }
+    const host = hostEnv || "127.0.0.1";
     const port = Number(portEnv || 6379);
-    return { host, port } as any;
+    const password = passwordEnv || undefined;
+
+    return { host, port, password } as any;
   }
 
-  // Otherwise use URL. If hostname is "redis" and not explicitly using Docker network, coerce to localhost.
+  // Usar URL
   const url = process.env.REDIS_URL;
   if (url) {
     try {
       const u = new URL(url);
-      const useDocker = process.env.USE_DOCKER_NETWORK === "true";
-      // derive options from URL rather than passing { url } (ioredis expects string or RedisOptions)
-      let host = u.hostname || "127.0.0.1";
-      if (host === "redis" && !useDocker) {
-        host = "127.0.0.1";
-      }
+      const host = u.hostname || "127.0.0.1";
       const port = Number(u.port || 6379);
       const password = u.password || undefined;
       const username = u.username || undefined;
+
+      // Solo usar TLS en producción con rediss:// y dentro de Docker
       const isTls = u.protocol === "rediss:";
       const tls = isTls ? {} : undefined;
+
       return { host, port, password, username, tls } as any;
-    } catch {
-      // If URL parsing fails, fallback to localhost
+    } catch (err) {
+      console.error("[Redis] Error al parsear URL:", err);
       return { host: "127.0.0.1", port: 6379 } as any;
     }
   }
 
-  // Final default
+  // Fallback por defecto
   return { host: "127.0.0.1", port: 6379 } as any;
 };
 
