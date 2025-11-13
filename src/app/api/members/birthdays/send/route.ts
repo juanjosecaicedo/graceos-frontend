@@ -1,11 +1,12 @@
-import { NextRequest, NextResponse } from "next/server";
-import { requireApiAccess } from "@/lib/permissionManager";
-import { HTTP_STATUS, getStatusMessage } from "@/lib/http-status";
-import { MemberService } from "@/services/memberService";
-import { z } from "zod";
+import {NextRequest, NextResponse} from "next/server";
+import {requireApiAccess} from "@/lib/permissionManager";
+import {HTTP_STATUS, getStatusMessage} from "@/lib/http-status";
+import {MemberService} from "@/modules/members/services/memberService";
+import {z} from "zod";
+import {format} from "date-fns";
 
 const bodySchema = z.object({
-  dates: z.array(z.string()).min(1, "Debe proporcionar al menos una fecha"),
+  dates: z.array(z.string()).optional().default([]),
   churchIds: z.array(z.number()).optional(),
 });
 
@@ -26,8 +27,12 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const { dates } = parsed.data;
-    let { churchIds } = parsed.data;
+    let {dates} = parsed.data;
+    let {churchIds} = parsed.data;
+
+    if (!dates) {
+      dates = [format(new Date(), 'yyyy-MM-dd')]
+    }
 
     // Si no se proveen churchIds explícitos, aplicar el scope por permisos
     if (!churchIds || churchIds.length === 0) {

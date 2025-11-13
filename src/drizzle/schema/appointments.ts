@@ -1,6 +1,6 @@
 import { mysqlTable, int, varchar, text, timestamp, boolean } from "drizzle-orm/mysql-core"
 import { id, color, createdAt, updatedAt } from "@/drizzle/schemaHelpers"
-import { members } from "@/drizzle/schema/members"
+import { members } from "@/modules/members/db-schema/members"
 
 export const appointments = mysqlTable("appointments", {
   id,

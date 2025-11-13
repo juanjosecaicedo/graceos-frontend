@@ -8,7 +8,7 @@ import EmailEvent from "@/emails/new-event"
 import {createElement} from "react";
 import {configManager} from "@/services/configManager";
 import {ChurchService} from "@/modules/churches/services/churchService";
-import {MemberService} from "@/services/memberService";
+import {MemberService} from "@/modules/members/services/memberService";
 import {AuditLogService} from "@/services/auditLogService";
 
 class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, any> {
@@ -209,6 +209,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
           entityId: String(data[0].id),
           description: `Evento creado: ${data[0].title}`,
           metadata: {payload: {...data, password: undefined}},
+          userId: ctx.userId,
           success: true,
         })
       } catch (e) {
@@ -229,6 +230,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
           entityId: String(id),
           description: `Evento actualizado: ${result.title ?? id}`,
           metadata: {result},
+          userId: ctx.userId,
           success: true,
         })
       } catch (e) {

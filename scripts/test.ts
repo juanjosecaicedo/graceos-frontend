@@ -1,4 +1,4 @@
-import {MemberService} from "@/services/memberService";
+import {MemberService} from "@/modules/members/services/memberService";
 
 (async () => {
   const member = {

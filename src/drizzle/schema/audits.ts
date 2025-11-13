@@ -12,7 +12,7 @@ import {
 } from "drizzle-orm/mysql-core"
 import { id, createdAt, updatedAt } from "@/drizzle/schemaHelpers"
 import { relations } from "drizzle-orm"
-import { members } from "./members"
+import { members } from "../../modules/members/db-schema/members"
 import { teams } from "./teams"
 import { users } from "./users"
 

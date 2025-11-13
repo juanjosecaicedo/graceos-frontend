@@ -15,11 +15,6 @@ export default function TodaysBirthdays() {
   const [today, setToday] = useState(currentDate)
 
   const {data, isLoading, isError, error, isFetching} = useBirthdays(today)
-  if (!data && today === currentDate) {
-    return (
-      <></>
-    )
-  }
 
   const showConfetti = () => {
     const duration = 5 * 1000
@@ -51,6 +46,13 @@ export default function TodaysBirthdays() {
       showConfetti()
     }
   }, [data]);
+
+
+  if (!data && today === currentDate) {
+    return (
+      <></>
+    )
+  }
 
   return (
     <div className="relative rounded-lg shadow-sm p-[1px]">

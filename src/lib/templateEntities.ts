@@ -1,5 +1,5 @@
 import {users} from "@/drizzle/schema/users";
-import {members} from "@/drizzle/schema/members"
+import {members} from "@/modules/members/db-schema/members"
 import {incomes} from "@/drizzle/schema/incomes";
 import {expenses} from "@/drizzle/schema/expenses";
 import {donations} from "@/drizzle/schema/donations";

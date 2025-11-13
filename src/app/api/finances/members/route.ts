@@ -1,6 +1,6 @@
 import {NextRequest, NextResponse} from "next/server";
 import {HTTP_STATUS} from "@/lib/http-status";
-import {MemberService as service} from "@/services/memberService"
+import {MemberService as service} from "@/modules/members/services/memberService"
 
 export async function GET(request: NextRequest) {
   try {

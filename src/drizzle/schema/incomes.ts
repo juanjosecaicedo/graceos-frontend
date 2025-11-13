@@ -1,6 +1,6 @@
 import {mysqlTable, int, varchar, timestamp, decimal, boolean, date, text} from "drizzle-orm/mysql-core"
 import {id, color, createdAt, updatedAt} from "@/drizzle/schemaHelpers";
-import {members} from "@/drizzle/schema/members";
+import {members} from "@/modules/members/db-schema/members";
 import {relations} from "drizzle-orm";
 import {churches} from "@/modules/churches/db-schema/churches";
 

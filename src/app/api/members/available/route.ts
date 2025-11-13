@@ -1,6 +1,6 @@
 import {NextRequest, NextResponse} from "next/server";
 import {HTTP_STATUS, getStatusMessage} from "@/lib/http-status"
-import {MemberService} from "@/services/memberService"
+import {MemberService} from "@/modules/members/services/memberService"
 
 /**
  * @swagger

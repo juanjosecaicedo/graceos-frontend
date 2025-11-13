@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireApiAccess } from "@/lib/permissionManager";
 import { HTTP_STATUS, getStatusMessage } from "@/lib/http-status";
-import { MemberService } from "@/services/memberService";
+import { MemberService } from "@/modules/members/services/memberService";
 
 function parseMultiParam(value: string | null): string[] {
   if (!value) return [];

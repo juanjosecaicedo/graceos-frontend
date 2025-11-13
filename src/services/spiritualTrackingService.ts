@@ -1,6 +1,6 @@
 import {db} from "@/drizzle/db"
 import {sql, and, inArray, eq} from "drizzle-orm"
-import {members} from "@/drizzle/schema/members"
+import {members} from "@/modules/members/db-schema/members"
 import {memberTeams, teams} from "@/drizzle/schema/teams"
 import {attendance} from "@/drizzle/schema/attendance"
 import {churches} from "@/modules/churches/db-schema/churches";

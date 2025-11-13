@@ -6,7 +6,7 @@ import { render } from "@react-email/render"
 import EmailAppointment from "@/emails/new-appointment"
 import { createElement } from "react"
 import { configManager } from "@/services/configManager"
-import { MemberService } from "@/services/memberService"
+import { MemberService } from "@/modules/members/services/memberService"
 import { ChurchService } from "@/modules/churches/services/churchService"
 import { AuditLogService } from "@/services/auditLogService"
 

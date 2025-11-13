@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   try {
     const {EventService} = await import('@/services/eventService');
     const {TeamService} = await import('@/services/teamService');
-    const {MemberService} = await import('@/services/memberService');
+    const {MemberService} = await import('@/modules/members/services/memberService');
     const {ExpenseService} = await import('@/services/expenseService');
     const {IncomeService} = await import('@/services/incomeService');
     const {DonationService} = await import('@/services/donationService');

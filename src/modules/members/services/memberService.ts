@@ -1,5 +1,5 @@
 import {NewMember, members, communicationTemplates} from "@/drizzle/schema";
-import {MemberRepository} from "@/repositories/memberRepository";
+import {MemberRepository} from "@/modules/members/repositories/memberRepository";
 import {BaseService, ServiceContext} from "@/services/baseService";
 import {db} from "@/drizzle/db";
 import {and, count, eq, inArray} from "drizzle-orm";
@@ -186,6 +186,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
           entityId: String(id),
           description: `Miembro actualizado: ${data[0].firstName ?? id}`,
           metadata: {payload: data},
+          userId: ctx.userId,
         })
       } catch (e) {
         console.error("Audit log (afterUpdate) failed:", e)
@@ -295,8 +296,8 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
     for (const group of groups) {
       const church = group.church;
       try {
-        const enable = await ChurchService.getMetaValue(church.id, 'enable_birthday_message_sending');
-        const templateIdStr = await ChurchService.getMetaValue(church.id, 'church_birthday_email_template');
+        const enable = await ChurchService.getMetaValue(church.id, 'enable_sending_happy_birthday_messages');
+        const templateIdStr = await ChurchService.getMetaValue(church.id, 'birthday_email_template');
         if (enable !== '1' || !templateIdStr) {
           continue;
         }

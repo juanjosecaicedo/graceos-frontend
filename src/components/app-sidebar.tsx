@@ -99,7 +99,6 @@ const navigationItems = [
     items: [
       {title: "Noticias", url: "/news", icon: Newspaper, permissions: ["view_news"]},
       //{title: "Conferencias", url: "/conferences", icon: Video, permissions: ["view_conferences"]},
-      {title: "Biblioteca", url: "/library", icon: BookOpen, permissions: ["view_library"]},
     ],
   },
   {
