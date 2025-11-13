@@ -5,12 +5,19 @@ import {HTTP_STATUS} from "@/lib/http-status";
 import {parseDate} from "@/lib/utils";
 import {requireApiAccess} from "@/lib/permissionManager";
 
-export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
+export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "CHURCHES");
   if (!auth.ok) return auth.response;
 
   try {
-    const userId = Number.parseInt(params.id)
+    const {id} = await params
+
+    const userId = Number.parseInt(id)
+    if (isNaN(userId)) return NextResponse.json({
+      error: "Invalid id",
+    }, {
+      status: HTTP_STATUS.BAD_REQUEST
+    })
     const event = await service.show(userId)
     return NextResponse.json(event, {
       status: HTTP_STATUS.OK
@@ -23,11 +30,11 @@ export async function GET(request: NextRequest, {params}: { params: { id: string
   }
 }
 
-export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {
+export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "CHURCHES");
   if (!auth.ok) return auth.response;
-
-  const id = Number.parseInt(params.id)
+  const {id: ID} = await params
+  const id = Number.parseInt(ID)
 
   try {
     const body = await request.json()
@@ -55,11 +62,13 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
   }
 }
 
-export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "CHURCHES");
   if (!auth.ok) return auth.response;
 
-  const id = Number.parseInt(params.id)
+  const {id: ID} = await params
+
+  const id = Number.parseInt(ID)
   try {
     const event = await service.destroy(id, {request, userId: (auth as any).userId})
     return NextResponse.json(event, {

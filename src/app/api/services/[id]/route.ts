@@ -5,12 +5,13 @@ import {HTTP_STATUS} from "@/lib/http-status";
 import {DrizzleQueryError} from "drizzle-orm/errors";
 import {requireApiAccess} from "@/lib/permissionManager";
 
-export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
+export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "SERVICES");
   if (!auth.ok) return auth.response;
 
   try {
-    const userId = Number.parseInt(params.id)
+    const {id} = await params
+    const userId = Number.parseInt(id)
     const event = await service.show(userId)
     return NextResponse.json(event, {
       status: HTTP_STATUS.OK
@@ -23,11 +24,11 @@ export async function GET(request: NextRequest, {params}: { params: { id: string
   }
 }
 
-export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {
+export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "SERVICES");
   if (!auth.ok) return auth.response;
-
-  const id = Number.parseInt(params.id)
+  const {id: ID} = await params
+  const id = Number.parseInt(ID)
 
   try {
     const body = await request.json()
@@ -57,8 +58,8 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
       day: result.data.day ? Number.parseInt(result.data.day) : undefined,
     };
 
-    if (!result.data.churchId && user.churchId) {
-      formattedData.churchId = user.churchId
+    if (!result.data.churchId && user.churchIds && user.churchIds.length == 1) {
+      formattedData.churchId = user.churchIds[0]
     }
 
     try {
@@ -94,11 +95,12 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
   }
 }
 
-export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "SERVICES");
   if (!auth.ok) return auth.response;
 
-  const id = Number.parseInt(params.id)
+  const {id: ID} = await params
+  const id = Number.parseInt(ID)
   try {
     const event = await service.destroy(id, {request, userId: (auth as any).userId})
     return NextResponse.json(event, {

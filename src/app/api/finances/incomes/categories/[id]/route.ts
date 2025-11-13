@@ -3,9 +3,10 @@ import {NextRequest, NextResponse} from "next/server";
 import {DonationCampaignsCategoryService as service} from "@/services/donationCampaignsCategoryService";
 import {incomeCategorySchema} from "@/lib/validations";
 
-export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
+export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   try {
-    const id = parseInt(params.id)
+    const {id: ID} = await params;
+    const id = parseInt(ID)
 
     if (isNaN(id)) {
       return NextResponse.json({
@@ -45,9 +46,10 @@ export async function GET(request: NextRequest, {params}: { params: { id: string
   }
 }
 
-export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {
+export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   try {
-    const id = parseInt(params.id)
+    const {id: ID} = await params;
+    const id = parseInt(ID)
     if (isNaN(id)) {
       return NextResponse.json({
         error: "ID inválido"
@@ -89,9 +91,10 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
 }
 
 
-export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   try {
-    const id = parseInt(params.id)
+    const {id: ID} = await params;
+    const id = parseInt(ID)
     if (isNaN(id)) {
       return NextResponse.json({
         error: "ID inválido"

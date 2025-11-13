@@ -4,12 +4,13 @@ import { CourseService } from "@/services/courseService";
 import { courseSchema } from "@/lib/validations";
 import { requireApiAccess } from "@/lib/permissionManager";
 
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "COURSES");
   if (!auth.ok) return auth.response;
 
   try {
-    const id = Number(params.id)
+    const {id: ID} = await params
+    const id = Number(ID)
     const data = await CourseService.show(id)
     if (!data || data.length === 0) {
       return NextResponse.json({ error: "Curso no encontrado" }, { status: HTTP_STATUS.NOT_FOUND })
@@ -23,12 +24,13 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
   }
 }
 
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "COURSES");
   if (!auth.ok) return auth.response;
 
   try {
-    const id = Number(params.id)
+    const {id: ID} = await params
+    const id = Number(ID)
     const body = await request.json()
     const validation = courseSchema.partial().safeParse(body)
 
@@ -44,12 +46,13 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "COURSES");
   if (!auth.ok) return auth.response;
 
   try {
-    const id = Number(params.id)
+    const {id: ID} = await params
+    const id = Number(ID)
     const deleted = await CourseService.destroy(id, { request, userId: (auth as any).userId })
     return NextResponse.json({ message: 'Curso eliminado', data: deleted }, { status: HTTP_STATUS.OK })
   } catch (e) {

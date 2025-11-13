@@ -3,12 +3,13 @@ import { HTTP_STATUS } from "@/lib/http-status";
 import { CourseService } from "@/services/courseService";
 import { requireApiAccess } from "@/lib/permissionManager";
 
-export async function DELETE(request: NextRequest, { params }: { params: { id: string, enrollmentId: string } }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string, enrollmentId: string }> }) {
   const auth = await requireApiAccess(request, "COURSES");
   if (!auth.ok) return auth.response;
 
   try {
-    const enrollmentId = Number(params.enrollmentId);
+    const p = await params
+    const enrollmentId = Number(p.enrollmentId);
     const deleted = await CourseService.deleteEnrollment(enrollmentId);
     return NextResponse.json({ message: 'Inscripción eliminada', data: deleted }, { status: HTTP_STATUS.OK });
   } catch (e) {

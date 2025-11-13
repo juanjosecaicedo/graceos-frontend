@@ -4,12 +4,13 @@ import {TeamService} from "@/services/teamService"
 import {updateTeamSchema} from "@/lib/validations"
 import {requireApiAccess} from "@/lib/permissionManager";
 
-export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
+export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "TEAMS");
   if (!auth.ok) return auth.response;
 
   try {
-    const id = parseInt(params.id)
+    const {id: ID} = await params
+    const id = parseInt(ID)
     
     if (isNaN(id)) {
       return NextResponse.json({
@@ -49,12 +50,13 @@ export async function GET(request: NextRequest, {params}: { params: { id: string
   }
 }
 
-export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {
+export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "TEAMS");
   if (!auth.ok) return auth.response;
 
   try {
-    const id = parseInt(params.id)
+    const {id: ID} = await params
+    const id = parseInt(ID)
     
     if (isNaN(id)) {
       return NextResponse.json({
@@ -111,12 +113,13 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
   }
 }
 
-export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "TEAMS");
   if (!auth.ok) return auth.response;
 
   try {
-    const id = parseInt(params.id)
+    const {id: ID} = await params
+    const id = parseInt(ID)
     
     if (isNaN(id)) {
       return NextResponse.json({

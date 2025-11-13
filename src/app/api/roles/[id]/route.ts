@@ -5,16 +5,17 @@ import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
 import {requireApiAccess} from "@/lib/permissionManager";
 
 
-export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
+export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "ROLES");
   if (!auth.ok) return auth.response;
 
-  const id = Number.parseInt(params.id)
+  const {id: ID} = await params;
+  const id = Number.parseInt(ID)
   const user = await service.show(id)
   return NextResponse.json(user)
 }
 
-export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {
+export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "ROLES");
   if (!auth.ok) return auth.response;
 
@@ -46,7 +47,7 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
   }
 }
 
-export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "ROLES");
   if (!auth.ok) return auth.response;
 

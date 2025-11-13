@@ -4,14 +4,15 @@ import { CourseService } from "@/services/courseService";
 import { lessonProgressSchema } from "@/lib/validations";
 import { requireApiAccess } from "@/lib/permissionManager";
 
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "COURSES");
   if (!auth.ok) return auth.response;
 
   try {
     const { searchParams } = new URL(request.url)
     const memberId = Number(searchParams.get('memberId'))
-    const courseId = Number(params.id)
+    const {id:ID} = await params
+    const courseId = Number(ID)
     if (!memberId || Number.isNaN(memberId)) {
       return NextResponse.json({ error: "memberId requerido" }, { status: HTTP_STATUS.BAD_REQUEST })
     }
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
   }
 }
 
-export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "COURSES");
   if (!auth.ok) return auth.response;
 

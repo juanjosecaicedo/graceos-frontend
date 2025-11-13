@@ -102,7 +102,7 @@ export default function TodaysBirthdays() {
                             {member.firstName} {member.lastName}
                           </p>
                           <p className="text-xs text-muted-foreground">
-                            Cumple {member.age} años • Nació el {member.birthDate}
+                            Cumple {member.age} años 🎂 • Nació el {member.birthDate}
                           </p>
                         </div>
                       </li>

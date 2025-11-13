@@ -11,12 +11,13 @@ const bodySchema = z.object({
   churchIds: z.array(z.number().int().positive()).default([]),
 });
 
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "USERS");
   if (!auth.ok) return auth.response;
 
   try {
-    const userId = Number.parseInt(params.id);
+    const {id} = await params;
+    const userId = Number.parseInt(id);
 
     // List assigned churches with basic info
     const links = await db
@@ -40,12 +41,13 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
   }
 }
 
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "USERS");
   if (!auth.ok) return auth.response;
 
   try {
-    const userId = Number.parseInt(params.id);
+    const {id} = await params;
+    const userId = Number.parseInt(id);
     const json = await request.json();
     const parsed = bodySchema.safeParse(json);
 

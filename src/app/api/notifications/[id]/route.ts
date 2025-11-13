@@ -10,13 +10,14 @@ import { requireApiAccess } from "@/lib/permissionManager"
  */
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireApiAccess(request, "NOTIFICATIONS")
   if (!auth.ok) return auth.response
 
   try {
-    const notificationId = parseInt(params.id)
+    const {id} = await params;
+    const notificationId = parseInt(id)
     if (isNaN(notificationId)) {
       return NextResponse.json({
         error: "ID de notificación inválido"
@@ -50,13 +51,14 @@ export async function GET(
  */
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireApiAccess(request, "NOTIFICATIONS")
   if (!auth.ok) return auth.response
 
   try {
-    const notificationId = parseInt(params.id)
+    const {id} = await params;
+    const notificationId = parseInt(id)
     if (isNaN(notificationId)) {
       return NextResponse.json({
         error: "ID de notificación inválido"
@@ -145,13 +147,14 @@ export async function PUT(
  */
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireApiAccess(request, "NOTIFICATIONS")
   if (!auth.ok) return auth.response
 
   try {
-    const notificationId = parseInt(params.id)
+    const {id} = await params;
+    const notificationId = parseInt(id)
     if (isNaN(notificationId)) {
       return NextResponse.json({
         error: "ID de notificación inválido"

@@ -14,12 +14,13 @@ import { eq } from "drizzle-orm";
  * GET /api/files/[id]/download
  * Redirects to a short-lived signed URL for downloading the file from S3
  */
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "FILES");
   if (!auth.ok) return auth.response;
 
   try {
-    const id = Number(params.id);
+    const p = await params;
+    const id = Number(p.id);
     if (!Number.isFinite(id)) {
       return NextResponse.json({ error: "Invalid id" }, { status: HTTP_STATUS.BAD_REQUEST });
     }

@@ -5,11 +5,12 @@ import {NextRequest, NextResponse} from "next/server";
 import {parseDate} from "@/lib/utils";
 import {requireApiAccess} from "@/lib/permissionManager";
 
-export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {
+export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "EXPENSES");
   if (!auth.ok) return auth.response;
   try {
-    const id = parseInt(params.id);
+    const {id: ID} = await params;
+    const id = parseInt(ID);
     if (isNaN(id)) {
       return new Response(JSON.stringify({
         error: "ID inválido",
@@ -46,12 +47,13 @@ export async function PUT(request: NextRequest, {params}: { params: { id: string
   }
 }
 
-export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "EXPENSES");
   if (!auth.ok) return auth.response;
 
   try {
-    const id = parseInt(params.id);
+    const {id: ID} = await params;
+    const id = parseInt(ID);
     if (isNaN(id)) {
       return new Response(JSON.stringify({
         error: "ID inválido",

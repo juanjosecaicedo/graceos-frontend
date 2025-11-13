@@ -4,7 +4,7 @@ import { CourseService } from "@/services/courseService";
 import { courseLessonSchema } from "@/lib/validations";
 import { requireApiAccess } from "@/lib/permissionManager";
 
-export async function PUT(request: NextRequest, { params }: { params: { id: string, lessonId: string } }) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string, lessonId: string }> }) {
   const auth = await requireApiAccess(request, "COURSES");
   if (!auth.ok) return auth.response;
 
@@ -14,7 +14,8 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     if (!parsed.success) {
       return NextResponse.json({ error: "Datos inválidos", details: parsed.error.errors }, { status: HTTP_STATUS.BAD_REQUEST });
     }
-    const lessonId = Number(params.lessonId);
+    const p = await params
+    const lessonId = Number(p.lessonId);
     const updated = await CourseService.updateLesson(lessonId, parsed.data as any);
     return NextResponse.json({ message: 'Lección actualizada', data: updated }, { status: HTTP_STATUS.OK });
   } catch (e) {

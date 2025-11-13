@@ -6,13 +6,14 @@ import { NotificationsService } from "@/services/notificationsService"
 // POST /api/notifications/[id]/read
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireApiAccess(request, "NOTIFICATIONS")
   if (!auth.ok) return auth.response
 
   try {
-    const notificationId = parseInt(params.id)
+    const { id } = await params
+    const notificationId = parseInt(id)
     if (isNaN(notificationId)) {
       return NextResponse.json({ error: "ID inválido" }, { status: HTTP_STATUS.BAD_REQUEST })
     }

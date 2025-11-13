@@ -3,16 +3,17 @@ import bcrypt from "bcrypt"
 import {UserService as service} from "@/services/userService";
 import {userSchema} from "@/lib/validations";
 import {HTTP_STATUS} from "@/lib/http-status";
-import { requireApiAccess } from "@/lib/permissionManager";
-import { db } from "@/drizzle/db";
-import { churches, userChurches } from "@/drizzle/schema";
-import { inArray, eq } from "drizzle-orm";
+import {requireApiAccess} from "@/lib/permissionManager";
+import {db} from "@/drizzle/db";
+import {churches, userChurches} from "@/drizzle/schema";
+import {inArray, eq} from "drizzle-orm";
 
-export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
+export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "USERS");
   if (!auth.ok) return auth.response;
 
-  const id = Number.parseInt(params.id)
+  const {id: ID} = await params;
+  const id = Number.parseInt(ID)
   const user = await service.show(id)
   return NextResponse.json(user)
 }
@@ -41,7 +42,7 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
       roleId: result.data.roleId ? Number.parseInt(result.data.roleId) : undefined,
     }
 
-    const user = await service.update(Number.parseInt(id), formattedData, { request, userId: (auth as any).userId })
+    const user = await service.update(Number.parseInt(id), formattedData, {request, userId: (auth as any).userId})
 
 
     return NextResponse.json(user[0], {
@@ -57,14 +58,14 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
   }
 }
 
-export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "USERS");
 
   if (!auth.ok) return auth.response;
-
-  const id = Number.parseInt(params.id)
+  const {id: ID} = await params;
+  const id = Number.parseInt(ID)
   try {
-    const result = await service.destroy(id, { request, userId: (auth as any).userId })
+    const result = await service.destroy(id, {request, userId: (auth as any).userId})
     return NextResponse.json({
       result
     })

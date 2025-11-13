@@ -18,7 +18,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }
 }
 
-export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "COURSES");
   if (!auth.ok) return auth.response;
 
@@ -28,7 +28,8 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
     if (!parsed.success) {
       return NextResponse.json({ error: "Datos inválidos", details: parsed.error.errors }, { status: HTTP_STATUS.BAD_REQUEST })
     }
-    const courseId = Number(params.id)
+    const {id: ID} = await params
+    const courseId = Number(ID)
     const created = await CourseService.enrollMember(courseId, parsed.data.memberId)
     return NextResponse.json({ message: 'Miembro inscrito', data: created }, { status: HTTP_STATUS.CREATED })
   } catch (e) {

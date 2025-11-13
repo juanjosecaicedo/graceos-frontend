@@ -5,12 +5,13 @@ import { HTTP_STATUS } from "@/lib/http-status"
 import { requireApiAccess } from "@/lib/permissionManager"
 import { ResourceRepository } from "@/repositories/resourceRepository"
 
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "LIBRARY");
   if (!auth.ok) return auth.response;
 
   try {
-    const id = Number(params.id)
+    const {id: ID} = await params
+    const id = Number(ID)
     const rows = await service.show(id)
     if (!rows || rows.length === 0) {
       return NextResponse.json({ error: "Recurso no encontrado" }, { status: HTTP_STATUS.NOT_FOUND })
@@ -23,12 +24,13 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
   }
 }
 
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "LIBRARY");
   if (!auth.ok) return auth.response;
 
   try {
-    const id = Number(params.id)
+    const {id: ID} = await params
+    const id = Number(ID)
     const body = await request.json()
     const result = resourceSchema.partial().safeParse(body)
     if (!result.success) {
@@ -52,12 +54,13 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "LIBRARY");
   if (!auth.ok) return auth.response;
 
   try {
-    const id = Number(params.id)
+    const {id: ID} = await params
+    const id = Number(ID)
     await service.destroy(id)
     return NextResponse.json({}, { status: HTTP_STATUS.NO_CONTENT })
   } catch (e) {

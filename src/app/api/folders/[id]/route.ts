@@ -8,12 +8,13 @@ import {requireApiAccess} from "@/lib/permissionManager"
  * GET /api/folder/[id]
  * Get a single storageManager by ID
  */
-export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
+export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "FOLDERS");
   if (!auth.ok) return auth.response;
 
   try {
-    const id = Number.parseInt(params.id);
+    const {id: ID} = await params;
+    const id = Number.parseInt(ID);
     const storageManager = await service.show(id);
     return NextResponse.json(storageManager);
   } catch (e) {
@@ -70,11 +71,12 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
  * DELETE /api/folder/[id]
  * Delete a folder by ID
  */
-export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "FOLDERS");
   if (!auth.ok) return auth.response;
 
-  const id = Number.parseInt(params.id);
+  const {id: ID} = await params;
+  const id = Number.parseInt(ID);
 
   try {
     const result = await service.destroy(id, {request, userId: (auth as any).userId});

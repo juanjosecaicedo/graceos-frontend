@@ -7,12 +7,13 @@ import {requireApiAccess} from "@/lib/permissionManager"
  * GET /api/storage-manager/[id]
  * Get a single storageManager by ID
  */
-export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
+export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "FILES");
   if (!auth.ok) return auth.response;
 
   try {
-    const id = Number.parseInt(params.id);
+    const {id: ID} = await params;
+    const id = Number.parseInt(ID);
     const data = await service.show(id);
     return NextResponse.json(data[0]);
   } catch (e) {
