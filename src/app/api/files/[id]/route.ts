@@ -41,7 +41,7 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
     // Remove body validation as requested; pass body directly to service
     const data = await service.update(Number.parseInt(id), body as any, {request, userId: (auth as any).userId});
 
-    return NextResponse.json(data[0], {
+    return NextResponse.json(data, {
       status: HTTP_STATUS.OK
     });
   } catch (e) {

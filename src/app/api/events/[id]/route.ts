@@ -2,7 +2,6 @@ import {NextRequest, NextResponse} from "next/server";
 import {EventService as service} from "@/services/eventService";
 import {eventSchema} from "@/lib/validations";
 import {HTTP_STATUS} from "@/lib/http-status";
-import {parseDate} from "@/lib/utils";
 import {requireApiAccess} from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
@@ -65,7 +64,7 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
     };
 
     const event = await service.update(id, formattedData, {request, userId: (auth as any).userId})
-    return NextResponse.json(event[0], {
+    return NextResponse.json(event, {
       status: HTTP_STATUS.OK
     })
   } catch (e) {

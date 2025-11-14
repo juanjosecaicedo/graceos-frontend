@@ -184,7 +184,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
           action: "UPDATE",
           entity: "members",
           entityId: String(id),
-          description: `Miembro actualizado: ${data[0].firstName ?? id}`,
+          description: `Miembro actualizado: ${data.firstName ?? id}`,
           metadata: {payload: data},
           userId: ctx.userId,
         })
@@ -239,9 +239,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
           throw new Error("Iglesia no encontrada")
         }
 
-
         const template = templates[0]
-        console.log(template)
         const result = await TemplateProcessor.render({...template, entityType: 'member'}, {
           ...member,
           fullName: `${member.firstName} ${member.lastName}`,

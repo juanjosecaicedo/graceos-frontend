@@ -1,13 +1,13 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import {useState, useEffect, useCallback} from "react"
+import {useForm} from "react-hook-form"
+import {zodResolver} from "@hookform/resolvers/zod"
+import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card"
+import {Button} from "@/components/ui/button"
+import {Input} from "@/components/ui/input"
+import {Badge} from "@/components/ui/badge"
+import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select"
 import {
   Dialog,
   DialogContent,
@@ -17,12 +17,25 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { Textarea } from "@/components/ui/textarea"
-import { Switch } from "@/components/ui/switch"
-import { Plus, Search, Bell, Send, Users, Calendar, Trash2, Eye, AlertCircle, CheckCircle, Loader2, Megaphone } from "lucide-react"
-import { useToast } from "@/hooks/use-toast"
-import { notificationSchema, type NotificationFormData } from "@/lib/validations"
+import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form"
+import {Textarea} from "@/components/ui/textarea"
+import {Switch} from "@/components/ui/switch"
+import {
+  Plus,
+  Search,
+  Bell,
+  Send,
+  Users,
+  Calendar,
+  Trash2,
+  Eye,
+  AlertCircle,
+  CheckCircle,
+  Loader2,
+  Megaphone
+} from "lucide-react"
+import {useToast} from "@/hooks/use-toast"
+import {notificationSchema, type NotificationFormData} from "@/lib/validations"
 
 interface NotificationData {
   id: number
@@ -63,12 +76,12 @@ export default function NotificationsPage() {
   const [searchTerm, setSearchTerm] = useState("")
   const [filterType, setFilterType] = useState("all")
   const [notifications, setNotifications] = useState<NotificationData[]>([])
-  const [recipientOptions, setRecipientOptions] = useState<RecipientOptions>({ general: [], teams: [] })
-  const [stats, setStats] = useState<NotificationStats>({ total: 0, sent: 0, thisMonth: 0, readRate: 0, activeUsers: 0 })
+  const [recipientOptions, setRecipientOptions] = useState<RecipientOptions>({general: [], teams: []})
+  const [stats, setStats] = useState<NotificationStats>({total: 0, sent: 0, thisMonth: 0, readRate: 0, activeUsers: 0})
   const [loading, setLoading] = useState(true)
   const [currentPage, setCurrentPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
-  const { toast } = useToast()
+  const {toast} = useToast()
 
   const form = useForm<NotificationFormData>({
     resolver: zodResolver(notificationSchema),
@@ -138,7 +151,7 @@ export default function NotificationsPage() {
 
       const response = await fetch(url, {
         method,
-        headers: { "Content-Type": "application/json" },
+        headers: {"Content-Type": "application/json"},
         body: JSON.stringify(data),
       })
 
@@ -186,7 +199,7 @@ export default function NotificationsPage() {
     if (!confirm("¿Estás seguro de eliminar esta notificación?")) return
 
     try {
-      const response = await fetch(`/api/notifications/${id}`, { method: "DELETE" })
+      const response = await fetch(`/api/notifications/${id}`, {method: "DELETE"})
       if (!response.ok) throw new Error("Error al eliminar")
 
       toast({
@@ -232,7 +245,7 @@ export default function NotificationsPage() {
       general: Bell,
     }
     const Icon = icons[type as keyof typeof icons] || Bell
-    return <Icon className="h-4 w-4" />
+    return <Icon className="h-4 w-4"/>
   }
 
   const getPriorityColor = (priority: string) => {
@@ -251,6 +264,16 @@ export default function NotificationsPage() {
     return option?.label || recipient
   }
 
+  const getStatusLabel = (status: string) => {
+    const statuses = {
+      sent: "Enviado",
+      scheduled: "Programado",
+      failed: "Error",
+      draft: "Borrador",
+    }
+    return statuses[status as keyof typeof statuses] || statuses.scheduled
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -264,7 +287,7 @@ export default function NotificationsPage() {
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
             <Button onClick={openNewDialog}>
-              <Plus className="mr-2 h-4 w-4" />
+              <Plus className="mr-2 h-4 w-4"/>
               Nueva Notificación
             </Button>
           </DialogTrigger>
@@ -284,13 +307,13 @@ export default function NotificationsPage() {
                 <FormField
                   control={form.control}
                   name="title"
-                  render={({ field }) => (
+                  render={({field}) => (
                     <FormItem>
                       <FormLabel>Título</FormLabel>
                       <FormControl>
                         <Input placeholder="Título de la notificación" {...field} />
                       </FormControl>
-                      <FormMessage />
+                      <FormMessage/>
                     </FormItem>
                   )}
                 />
@@ -298,7 +321,7 @@ export default function NotificationsPage() {
                 <FormField
                   control={form.control}
                   name="message"
-                  render={({ field }) => (
+                  render={({field}) => (
                     <FormItem>
                       <FormLabel>Mensaje</FormLabel>
                       <FormControl>
@@ -308,7 +331,7 @@ export default function NotificationsPage() {
                           {...field}
                         />
                       </FormControl>
-                      <FormMessage />
+                      <FormMessage/>
                     </FormItem>
                   )}
                 />
@@ -317,13 +340,13 @@ export default function NotificationsPage() {
                   <FormField
                     control={form.control}
                     name="type"
-                    render={({ field }) => (
+                    render={({field}) => (
                       <FormItem>
                         <FormLabel>Tipo</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Seleccionar tipo" />
+                              <SelectValue placeholder="Seleccionar tipo"/>
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -334,7 +357,7 @@ export default function NotificationsPage() {
                             <SelectItem value="meeting">Reunión</SelectItem>
                           </SelectContent>
                         </Select>
-                        <FormMessage />
+                        <FormMessage/>
                       </FormItem>
                     )}
                   />
@@ -342,13 +365,13 @@ export default function NotificationsPage() {
                   <FormField
                     control={form.control}
                     name="priority"
-                    render={({ field }) => (
+                    render={({field}) => (
                       <FormItem>
                         <FormLabel>Prioridad</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Seleccionar prioridad" />
+                              <SelectValue placeholder="Seleccionar prioridad"/>
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -358,7 +381,7 @@ export default function NotificationsPage() {
                             <SelectItem value="urgente">Urgente</SelectItem>
                           </SelectContent>
                         </Select>
-                        <FormMessage />
+                        <FormMessage/>
                       </FormItem>
                     )}
                   />
@@ -367,13 +390,13 @@ export default function NotificationsPage() {
                 <FormField
                   control={form.control}
                   name="recipients"
-                  render={({ field }) => (
+                  render={({field}) => (
                     <FormItem>
                       <FormLabel>Destinatarios</FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Seleccionar destinatarios" />
+                            <SelectValue placeholder="Seleccionar destinatarios"/>
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
@@ -390,7 +413,7 @@ export default function NotificationsPage() {
                           {/* Separador si hay equipos */}
                           {recipientOptions.teams.length > 0 && (
                             <>
-                              <div className="border-t mx-2 my-1" />
+                              <div className="border-t mx-2 my-1"/>
                               <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
                                 Equipos
                               </div>
@@ -400,7 +423,7 @@ export default function NotificationsPage() {
                                     {option.color && (
                                       <div
                                         className="w-3 h-3 rounded-full flex-shrink-0"
-                                        style={{ backgroundColor: option.color }}
+                                        style={{backgroundColor: option.color}}
                                       />
                                     )}
                                     <span className="flex-1">{option.label}</span>
@@ -416,7 +439,7 @@ export default function NotificationsPage() {
                           )}
                         </SelectContent>
                       </Select>
-                      <FormMessage />
+                      <FormMessage/>
                     </FormItem>
                   )}
                 />
@@ -424,7 +447,7 @@ export default function NotificationsPage() {
                 <FormField
                   control={form.control}
                   name="sendNow"
-                  render={({ field }) => (
+                  render={({field}) => (
                     <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                       <div className="space-y-0.5">
                         <FormLabel className="text-base">Enviar ahora</FormLabel>
@@ -433,7 +456,7 @@ export default function NotificationsPage() {
                         </p>
                       </div>
                       <FormControl>
-                        <Switch checked={field.value} onCheckedChange={field.onChange} />
+                        <Switch checked={field.value} onCheckedChange={field.onChange}/>
                       </FormControl>
                     </FormItem>
                   )}
@@ -446,12 +469,12 @@ export default function NotificationsPage() {
                   <Button type="submit" disabled={form.formState.isSubmitting}>
                     {form.formState.isSubmitting ? (
                       <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin"/>
                         Procesando...
                       </>
                     ) : (
                       <>
-                        <Send className="mr-2 h-4 w-4" />
+                        <Send className="mr-2 h-4 w-4"/>
                         {selectedNotification ? "Actualizar" : "Enviar Notificación"}
                       </>
                     )}
@@ -468,7 +491,7 @@ export default function NotificationsPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Notificaciones</CardTitle>
-            <Bell className="h-4 w-4 text-muted-foreground" />
+            <Bell className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.total}</div>
@@ -478,7 +501,7 @@ export default function NotificationsPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Enviadas</CardTitle>
-            <Send className="h-4 w-4 text-muted-foreground" />
+            <Send className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.sent}</div>
@@ -490,7 +513,7 @@ export default function NotificationsPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Tasa de Lectura</CardTitle>
-            <Eye className="h-4 w-4 text-muted-foreground" />
+            <Eye className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.readRate}%</div>
@@ -500,7 +523,7 @@ export default function NotificationsPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Usuarios Activos</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
+            <Users className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.activeUsers}</div>
@@ -512,7 +535,7 @@ export default function NotificationsPage() {
       {/* Filtros */}
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground"/>
           <Input
             placeholder="Buscar notificaciones..."
             value={searchTerm}
@@ -522,7 +545,7 @@ export default function NotificationsPage() {
         </div>
         <Select value={filterType} onValueChange={setFilterType}>
           <SelectTrigger className="w-[200px]">
-            <SelectValue placeholder="Filtrar por tipo" />
+            <SelectValue placeholder="Filtrar por tipo"/>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todos los tipos</SelectItem>
@@ -546,7 +569,7 @@ export default function NotificationsPage() {
         <CardContent>
           {loading ? (
             <div className="flex items-center justify-center py-8">
-              <Loader2 className="h-8 w-8 animate-spin" />
+              <Loader2 className="h-8 w-8 animate-spin"/>
             </div>
           ) : filteredNotifications.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
@@ -575,7 +598,7 @@ export default function NotificationsPage() {
                         <Badge
                           variant={notification.status === "Enviado" ? "default" : "secondary"}
                         >
-                          {notification.status}
+                          {getStatusLabel(notification.status)}
                         </Badge>
                       </div>
                       <p className="text-sm text-muted-foreground mb-2 line-clamp-2">
@@ -590,7 +613,7 @@ export default function NotificationsPage() {
                   </div>
                   <div className="flex items-center space-x-2">
                     <Button variant="ghost" size="sm" onClick={() => handleEdit(notification)}>
-                      <Eye className="h-4 w-4" />
+                      <Eye className="h-4 w-4"/>
                     </Button>
                     <Button
                       variant="ghost"
@@ -598,7 +621,7 @@ export default function NotificationsPage() {
                       onClick={() => handleDelete(notification.id)}
                       className="text-destructive hover:text-destructive"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4"/>
                     </Button>
                   </div>
                 </div>

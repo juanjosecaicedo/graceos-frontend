@@ -6,26 +6,30 @@ import {ResponsibilitiesFormData, responsibilitiesSchema} from "@/lib/validation
 import {zodResolver} from "@hookform/resolvers/zod";
 import {LayoutPage} from "@/app/(dashboard)/layoutPage";
 import {Form, FormControl, FormField, FormItem, FormMessage} from "@/components/ui/form";
-
 import {InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput} from "@/components/ui/input-group";
 import {
   Item,
   ItemActions,
   ItemContent,
   ItemDescription,
-  ItemMedia,
   ItemTitle,
 } from "@/components/ui/item"
-import {CornerDownLeftIcon, FilePlusIcon, ListCheckIcon, SquarePenIcon, Trash2Icon} from "lucide-react";
-import {useState} from "react";
+import {CornerDownLeftIcon, ListCheckIcon, SquarePenIcon, Trash2Icon, BrushIcon, FolderOpen} from "lucide-react";
+import {useMemo, useState} from "react";
 import {Button} from "@/components/ui/button";
-
-interface Responsibility {
-  id: number
-  name: string
-  createdAt: string
-  updatedAt: string
-}
+import {useTaxResponsibilitiesQuery} from "@/modules/commercial-users/hooks/useTaxResponsibilitiesQuery";
+import {Filters, Responsibility} from "@/modules/commercial-users/types/tax-responsibilities";
+import {formatDistanceToNow} from "date-fns";
+import {es} from 'date-fns/locale';
+import {Spinner} from "@/components/ui/spinner"
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty"
 
 export default function ResponsibilitiesPage() {
 
@@ -36,22 +40,30 @@ export default function ResponsibilitiesPage() {
     }
   })
 
-  const [responsibilities, setResponsibilities] = useState<Responsibility[]>([])
-  const [visibleForm, setVisibleForm] = useState(false)
+  const [filtersData, setFiltersData] = useState<Filters>({
+    search: '',
+    page: 1,
+    perPage: 20,
+  })
+  const [selectedResponsibility, setSelectedResponsibility] = useState<Responsibility | null>(null)
 
   const onSubmit = (data: ResponsibilitiesFormData) => {
+    // todo save or update data
+
     form.reset()
-    setResponsibilities([
-      ...responsibilities,
-      {
-        id: responsibilities.length + 1,
-        name: data.name,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      }
-    ])
+    setSelectedResponsibility(null)
   }
 
+  const {data, isLoading, isFetched} = useTaxResponsibilitiesQuery(filtersData)
+  const responsibilitiesData = useMemo(() => data?.data || [], [data])
+
+
+  const handlerEdit = (responsibility: Responsibility) => {
+    setSelectedResponsibility(responsibility)
+    form.reset({
+      name: responsibility.name,
+    })
+  }
 
   return (
     <LayoutPage
@@ -66,15 +78,54 @@ export default function ResponsibilitiesPage() {
       <div>
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-2xl font-bold mb-2 flex items-center gap-1">Listado <ListCheckIcon/></h3>
-          {!visibleForm && (
-            <Button onClick={() => setVisibleForm(!visibleForm)}>
-              <FilePlusIcon/>
-            </Button>
-          )}
         </div>
-        <div className="min-h-10 mb-2">
-          {visibleForm && (
-            <div className="transition duration-300 ease-in-out">
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+
+          <div className="space-y-2 col-span-2">
+            {responsibilitiesData.map((responsibility) => (
+              <Item key={responsibility.id} variant="outline">
+                <ItemContent>
+                  <ItemTitle className="text-xl">{responsibility.name}</ItemTitle>
+                  <ItemDescription className="flex flex-col gap-2">
+                    <span>Fecha de creación: {new Date(responsibility.createdAt).toLocaleDateString()}</span>
+                    <span>Última actualización: {formatDistanceToNow(new Date(responsibility.updatedAt), {
+                      addSuffix: true,
+                      locale: es
+                    })}</span>
+                  </ItemDescription>
+                </ItemContent>
+                <ItemActions>
+                  <Button variant="outline" onClick={() => handlerEdit(responsibility)}>
+                    <SquarePenIcon/>
+                  </Button>
+                  <Button variant="outline">
+                    <Trash2Icon/>
+                  </Button>
+                </ItemActions>
+              </Item>
+            ))}
+            {isLoading && (
+              <div className="flex justify-center mt-2">
+                <Spinner className="size-8 text-primary"/>
+              </div>
+            )}
+
+            {isFetched && !responsibilitiesData.length && (
+              <Empty>
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <FolderOpen/>
+                  </EmptyMedia>
+                  <EmptyTitle>Sin datos</EmptyTitle>
+                  <EmptyDescription>No se encontraron responsabilidades fiscales</EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            )}
+          </div>
+          <div className="transition duration-300 ease-in-out">
+            <h2
+              className="font-semibold mb-4">{selectedResponsibility ? 'Edita una Responsabilidad' : 'Agrega una Responsabilidad'}</h2>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                 <FormField
@@ -84,7 +135,7 @@ export default function ResponsibilitiesPage() {
                     <FormItem className="">
                       <FormControl className="p-2">
                         <InputGroup className="h-10">
-                          <InputGroupInput placeholder="Nombre" {...field} onBlur={() => setVisibleForm(!visibleForm)}/>
+                          <InputGroupInput placeholder="Nombre" {...field}/>
                           <InputGroupAddon align="inline-end">
                             <InputGroupButton variant="default" type="submit">
                               <CornerDownLeftIcon/>
@@ -98,29 +149,7 @@ export default function ResponsibilitiesPage() {
                 />
               </form>
             </Form>
-            </div>
-          )}
-        </div>
-        <div className="space-y-4">
-          {responsibilities.map((responsibility) => (
-            <Item key={responsibility.id} className="bg-white shadow-md rounded-lg p-4">
-              <ItemContent>
-                <ItemTitle>{responsibility.name}</ItemTitle>
-                <ItemDescription className="flex flex-col gap-2">
-                  <span>Fecha de creación: {new Date(responsibility.createdAt).toLocaleDateString()}</span>
-                  <span>Última actualización: {new Date(responsibility.updatedAt).toLocaleDateString()}</span>
-                </ItemDescription>
-              </ItemContent>
-              <ItemActions>
-                <Button variant="outline">
-                  <SquarePenIcon/>
-                </Button>
-                <Button variant="outline">
-                  <Trash2Icon/>
-                </Button>
-              </ItemActions>
-            </Item>
-          ))}
+          </div>
         </div>
       </div>
     </LayoutPage>

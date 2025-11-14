@@ -44,8 +44,7 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
 
     const user = await service.update(Number.parseInt(id), formattedData, {request, userId: (auth as any).userId})
 
-
-    return NextResponse.json(user[0], {
+    return NextResponse.json(user, {
       status: HTTP_STATUS.OK
     })
 

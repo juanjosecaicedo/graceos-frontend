@@ -11,7 +11,6 @@ import {
   Shield,
   Users,
   Bell,
-  BookOpen,
   UserCheck,
   CalendarDays,
   HeartHandshake,
@@ -79,10 +78,11 @@ const navigationItems = [
   {
     title: "Red de Iglesias",
     items: [
-      {title: 'Distritos', url: '/districts', icon: Building, permissions: ['view_districts']},
       {title: "Iglesias y Células", url: "/churches", icon: Building, permissions: ["view_churches"]},
+      {title: 'Distritos', url: '/districts', icon: Building, permissions: ['view_districts']},
       {title: "Responsables", url: "/church-responsibles", icon: UserCog, permissions: ["view_church_responsibles"]},
       {title: "Servicios", url: "/services", icon: CalendarCog, permissions: ["view_inventory"]},
+      {title: "Noticias", url: "/news", icon: Newspaper, permissions: ["view_news"]},
     ],
   },
   {
@@ -92,13 +92,6 @@ const navigationItems = [
       {title: "Usuario Comercial", url: "/finances/commercial-users", icon: Building2, permissions: ["view_finances"]},
       {title: 'Ingresos', url: '/finances?tab=incomes', icon: CreditCard, permissions: ['view_finances']},
       {title: 'Gastos', url: '/finances?tab=expenses', icon: CreditCard, permissions: ['view_finances']},
-    ],
-  },
-  {
-    title: "Contenido",
-    items: [
-      {title: "Noticias", url: "/news", icon: Newspaper, permissions: ["view_news"]},
-      //{title: "Conferencias", url: "/conferences", icon: Video, permissions: ["view_conferences"]},
     ],
   },
   {

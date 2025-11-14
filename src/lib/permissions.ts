@@ -240,6 +240,13 @@ export const PERMISSIONS = {
     DELETE: 'delete_responsibilities',
   },
 
+  COMMERCIAL_USERS: {
+    CREATE: 'create_commercial_users',
+    VIEW: 'view_commercial_users',
+    EDIT: 'edit_commercial_users',
+    DELETE: 'delete_commercial_users',
+  },
+
   AUDITS: {
     CREATE: 'create_audits',
     VIEW: 'view_audits',

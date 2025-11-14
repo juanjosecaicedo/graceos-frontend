@@ -98,7 +98,8 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
   async update(id: number, data: Partial<TInsert>, ctx?: ServiceContext): Promise<any> {
     // Allow for pre-processing in child classes
     const processedData = await this.beforeUpdate(id, data, ctx);
-    const result = await this.repository.update(id, processedData);
+    let result = await this.repository.update(id, processedData);
+    if (Array.isArray(result)) result = result[0];
     return await this.afterUpdate(id, result, ctx);
   }
 

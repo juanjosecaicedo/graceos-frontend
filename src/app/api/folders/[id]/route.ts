@@ -54,7 +54,7 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
       userId: (auth as any).userId
     });
 
-    return NextResponse.json(folder[0], {
+    return NextResponse.json(folder, {
       status: HTTP_STATUS.OK
     });
   } catch (e) {

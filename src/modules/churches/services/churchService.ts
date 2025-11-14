@@ -5,6 +5,9 @@ import {PaginatedResponse, SortOptions} from "@/lib/searchCriteriaBuilder";
 import {AuditLogService} from "@/services/auditLogService";
 
 class ChurchServiceClass extends BaseService<typeof ChurchRepository, NewChurch, any> {
+
+  private ENTITY = "Iglesias"
+
   constructor() {
     super(ChurchRepository);
   }
@@ -113,7 +116,7 @@ class ChurchServiceClass extends BaseService<typeof ChurchRepository, NewChurch,
       try {
         await AuditLogService.record(ctx.request, {
           action: "CREATE",
-          entity: "churches",
+          entity: this.ENTITY,
           entityId: String(data.id),
           description: `Iglesia creada: ${data.firstName ?? data.id}`,
           metadata: {payload: data},
@@ -133,7 +136,7 @@ class ChurchServiceClass extends BaseService<typeof ChurchRepository, NewChurch,
       try {
         await AuditLogService.record(ctx.request, {
           action: "UPDATE",
-          entity: "churches",
+          entity: this.ENTITY,
           entityId: String(data.id),
           description: `Iglesia actualizada: ${data.firstName ?? data.id}`,
           metadata: {payload: data},
@@ -150,7 +153,7 @@ class ChurchServiceClass extends BaseService<typeof ChurchRepository, NewChurch,
       try {
         await AuditLogService.record(ctx.request, {
           action: "DELETE",
-          entity: "churches",
+          entity: this.ENTITY,
           entityId: String(id),
           description: `Iglesia eliminada: ${id}`,
           metadata: {result},

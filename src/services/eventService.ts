@@ -12,6 +12,8 @@ import {MemberService} from "@/modules/members/services/memberService";
 import {AuditLogService} from "@/services/auditLogService";
 
 class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, any> {
+ private ENTITY = "Eventos"
+
   constructor() {
     super(EventRepository);
   }
@@ -30,7 +32,6 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
     return {
       search: {field: events.title, type: 'search' as const},
       type: {field: events.title, type: 'exact' as const},
-      //date: {field: events.date, type: 'exact' as const},
       churchId: {field: events.churchId, type: 'exact' as const},
     };
   }
@@ -205,9 +206,9 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
       try {
         await AuditLogService.record(ctx.request, {
           action: "CREATE",
-          entity: "events",
-          entityId: String(data[0].id),
-          description: `Evento creado: ${data[0].title}`,
+          entity: this.ENTITY,
+          entityId: String(data.id),
+          description: `Evento creado: ${data.title}`,
           metadata: {payload: {...data, password: undefined}},
           userId: ctx.userId,
           success: true,
@@ -217,7 +218,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
       }
     }
     // Enviar correo electrónico a todos los miembros de la iglesia
-    this.sendEmail(data[0])
+    this.sendEmail(data)
     return data;
   }
 
@@ -226,7 +227,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
       try {
         await AuditLogService.record(ctx.request, {
           action: "UPDATE",
-          entity: "events",
+          entity: this.ENTITY,
           entityId: String(id),
           description: `Evento actualizado: ${result.title ?? id}`,
           metadata: {result},
@@ -245,7 +246,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
       try {
         await AuditLogService.record(ctx.request, {
           action: "DELETE",
-          entity: "events",
+          entity: this.ENTITY,
           entityId: String(id),
           description: `Evento eliminado: ${id}`,
           metadata: {result},
