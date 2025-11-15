@@ -5,7 +5,6 @@ import {LayoutPage} from "@/app/(dashboard)/layoutPage";
 import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -46,6 +45,8 @@ import {useCommercialUsersQuery} from "@/modules/commercial-users/hooks/useComme
 import {useCommercialUsersMutations} from "@/modules/commercial-users/hooks/useCommercialUsersMutations";
 import {AlertConfirm} from "@/components/alert-confirm";
 import {handleGenericFilterChange} from "@/lib/utils";
+import {formatDistanceToNow} from "date-fns";
+import {es} from 'date-fns/locale';
 
 const documentTypes = ["NIT", "Cédula de ciudadanía", "Cédula de extranjería", "Pasaporte", "Otro"] as const
 const personTypes = ["Persona natural", "Persona jurídica"] as const
@@ -100,8 +101,24 @@ export default function CommercialUsers() {
       header: "Nombre",
     },
     {
+      accessorKey: "commercialName",
+      header: "Nombre comercial",
+    },
+    {
+      accessorKey: 'documentType',
+      header: 'Tipo de documento',
+    },
+    {
       accessorKey: "document",
       header: "Documento",
+    },
+    {
+      accessorKey: "sector",
+      header: "Sector",
+    },
+    {
+      accessorKey: "personType",
+      header: "Tipo de persona",
     },
     {
       accessorKey: "businessPartnerType",
@@ -109,11 +126,37 @@ export default function CommercialUsers() {
     },
     {
       accessorKey: "phone",
-      header: "Teléfono",
+      header: "Teléfonos",
+      cell: ({row}) => {
+        return (
+          <>
+            {row.original.phone} {row.original.phone2 && <span>({row.original.phone2})</span>}
+          </>
+        )
+      }
     },
     {
       accessorKey: "email",
       header: "Email",
+    },
+
+    {
+      accessorKey: "metadata",
+      header: 'Metadatos',
+      cell: ({row}) => {
+
+        const {createdAt, updatedAt} = row.original
+        return (
+          <div className="flex flex-col">
+            <span className="text-sm text-muted-foreground text-nowrap">Creado: {createdAt}</span>
+            <span
+              className="text-sm text-muted-foreground text-nowrap">Actualizado: {formatDistanceToNow(new Date(updatedAt), {
+              addSuffix: true,
+              locale: es,
+            })}</span>
+          </div>
+        )
+      }
     },
   ]
 
@@ -140,7 +183,8 @@ export default function CommercialUsers() {
     setCurrentStep(1)
     setIsDialogOpen(true)
   }
-  const handleDelete = () => {
+  const handleDelete = (id: string | number) => {
+    destroy.mutate(id)
   }
 
   return (
@@ -155,6 +199,7 @@ export default function CommercialUsers() {
       <DataTable
         columns={columns}
         data={rows}
+        loading={isLoading}
         toolbar={
           <PermissionGuard permissions={[PERMISSIONS.COMMERCIAL_USERS.CREATE]}>
             <Dialog open={isDialogOpen} onOpenChange={(v) => {
@@ -206,7 +251,7 @@ export default function CommercialUsers() {
                                 <label className="text-sm">Tipo de documento</label>
                                 <Select value={field.value} onValueChange={field.onChange}>
                                   <FormControl>
-                                    <SelectTrigger>
+                                    <SelectTrigger className="w-full">
                                       <SelectValue placeholder="Seleccione"/>
                                     </SelectTrigger>
                                   </FormControl>
@@ -222,7 +267,11 @@ export default function CommercialUsers() {
                               <FormItem>
                                 <label className="text-sm">Documento</label>
                                 <FormControl>
-                                  <Input placeholder="N° documento" {...field} />
+                                  <Input
+                                    placeholder="N° documento"
+                                    {...field}
+                                    value={field.value ?? ''}
+                                  />
                                 </FormControl>
                                 <FormMessage/>
                               </FormItem>
@@ -232,7 +281,11 @@ export default function CommercialUsers() {
                               <FormItem className="md:col-span-2">
                                 <label className="text-sm">Nombre</label>
                                 <FormControl>
-                                  <Input placeholder="Razón social / Nombre" {...field} />
+                                  <Input
+                                    placeholder="Razón social / Nombre"
+                                    {...field}
+                                    value={field.value ?? ''}
+                                  />
                                 </FormControl>
                                 <FormMessage/>
                               </FormItem>
@@ -242,7 +295,11 @@ export default function CommercialUsers() {
                               <FormItem className="md:col-span-2">
                                 <label className="text-sm">Nombre comercial</label>
                                 <FormControl>
-                                  <Input placeholder="Opcional" {...field} />
+                                  <Input
+                                    placeholder="Opcional"
+                                    {...field}
+                                    value={field.value ?? ''}
+                                  />
                                 </FormControl>
                                 <FormMessage/>
                               </FormItem>
@@ -253,7 +310,7 @@ export default function CommercialUsers() {
                                 <label className="text-sm">Tipo de persona</label>
                                 <Select value={field.value} onValueChange={field.onChange}>
                                   <FormControl>
-                                    <SelectTrigger>
+                                    <SelectTrigger className="w-full">
                                       <SelectValue placeholder="Seleccione"/>
                                     </SelectTrigger>
                                   </FormControl>
@@ -270,7 +327,7 @@ export default function CommercialUsers() {
                                 <label className="text-sm">Tipo socio</label>
                                 <Select value={field.value} onValueChange={field.onChange}>
                                   <FormControl>
-                                    <SelectTrigger>
+                                    <SelectTrigger className="w-full">
                                       <SelectValue placeholder="Seleccione"/>
                                     </SelectTrigger>
                                   </FormControl>
@@ -287,7 +344,7 @@ export default function CommercialUsers() {
                                 <label className="text-sm">Sector</label>
                                 <Select value={field.value} onValueChange={field.onChange}>
                                   <FormControl>
-                                    <SelectTrigger>
+                                    <SelectTrigger className="w-full">
                                       <SelectValue placeholder="Seleccione"/>
                                     </SelectTrigger>
                                   </FormControl>
@@ -303,7 +360,11 @@ export default function CommercialUsers() {
                               <FormItem>
                                 <label className="text-sm">CIIU</label>
                                 <FormControl>
-                                  <Input placeholder="Código CIIU (opcional)" {...field} />
+                                  <Input
+                                    placeholder="Código CIIU (opcional)"
+                                    {...field}
+                                    value={field.value ?? ''}
+                                  />
                                 </FormControl>
                                 <FormMessage/>
                               </FormItem>
@@ -319,7 +380,11 @@ export default function CommercialUsers() {
                               <FormItem className="md:col-span-2">
                                 <label className="text-sm">Dirección</label>
                                 <FormControl>
-                                  <Input placeholder="Dirección" {...field} />
+                                  <Input
+                                    placeholder="Dirección"
+                                    {...field}
+                                    value={field.value ?? ''}
+                                  />
                                 </FormControl>
                                 <FormMessage/>
                               </FormItem>
@@ -328,7 +393,11 @@ export default function CommercialUsers() {
                               <FormItem>
                                 <label className="text-sm">Ciudad</label>
                                 <FormControl>
-                                  <Input placeholder="Ciudad" {...field} />
+                                  <Input
+                                    placeholder="Ciudad"
+                                    {...field}
+                                    value={field.value ?? ''}
+                                  />
                                 </FormControl>
                                 <FormMessage/>
                               </FormItem>
@@ -337,7 +406,11 @@ export default function CommercialUsers() {
                               <FormItem>
                                 <label className="text-sm">Estado/Departamento</label>
                                 <FormControl>
-                                  <Input placeholder="Estado/Departamento" {...field} />
+                                  <Input
+                                    placeholder="Estado/Departamento"
+                                    {...field}
+                                    value={field.value ?? ''}
+                                  />
                                 </FormControl>
                                 <FormMessage/>
                               </FormItem>
@@ -346,7 +419,11 @@ export default function CommercialUsers() {
                               <FormItem>
                                 <label className="text-sm">País</label>
                                 <FormControl>
-                                  <Input placeholder="País" {...field} />
+                                  <Input
+                                    placeholder="País"
+                                    {...field}
+                                    value={field.value ?? ''}
+                                  />
                                 </FormControl>
                                 <FormMessage/>
                               </FormItem>
@@ -355,7 +432,11 @@ export default function CommercialUsers() {
                               <FormItem>
                                 <label className="text-sm">Código postal</label>
                                 <FormControl>
-                                  <Input placeholder="Opcional" {...field} />
+                                  <Input
+                                    placeholder="Opcional"
+                                    {...field}
+                                    value={field.value ?? ''}
+                                  />
                                 </FormControl>
                                 <FormMessage/>
                               </FormItem>
@@ -364,7 +445,11 @@ export default function CommercialUsers() {
                               <FormItem>
                                 <label className="text-sm">Teléfono</label>
                                 <FormControl>
-                                  <Input placeholder="Teléfono" {...field} />
+                                  <Input
+                                    placeholder="Teléfono"
+                                    {...field}
+                                    value={field.value ?? ''}
+                                  />
                                 </FormControl>
                                 <FormMessage/>
                               </FormItem>
@@ -373,7 +458,11 @@ export default function CommercialUsers() {
                               <FormItem>
                                 <label className="text-sm">Teléfono 2</label>
                                 <FormControl>
-                                  <Input placeholder="Opcional" {...field} />
+                                  <Input
+                                    placeholder="Opcional"
+                                    {...field}
+                                    value={field.value ?? ''}
+                                  />
                                 </FormControl>
                                 <FormMessage/>
                               </FormItem>
@@ -382,7 +471,12 @@ export default function CommercialUsers() {
                               <FormItem className="md:col-span-2">
                                 <label className="text-sm">Email</label>
                                 <FormControl>
-                                  <Input type="email" placeholder="correo@dominio.com" {...field} />
+                                  <Input
+                                    type="email"
+                                    placeholder="correo@dominio.com"
+                                    {...field}
+                                    value={field.value ?? ''}
+                                  />
                                 </FormControl>
                                 <FormMessage/>
                               </FormItem>
@@ -434,9 +528,12 @@ export default function CommercialUsers() {
             handleGenericFilterChange('perPage', pageSize, setFiltersData)
           }
         }}
+        onSearchChange={(value) => {
+          handleGenericFilterChange('search', value, setFiltersData)
+        }}
+        showConfirmOnDelete={true}
+        searchPlaceholder="Buscar nombre..."
       />
-
-
     </LayoutPage>
   )
 }

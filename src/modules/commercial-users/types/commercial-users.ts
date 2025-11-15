@@ -15,7 +15,7 @@ export interface CommercialUser {
   documentType: "NIT" | "Cédula de ciudadanía" | "Cédula de extranjería" | "Pasaporte" | "Otro"
   document: string
   name: string
-  commercialName: string
+  commercialName?: string
 
   personType: "Persona natural" | "Persona jurídica"
   businessPartnerType: "Proveedor" | "Cliente" | "Proveedor y Cliente"
