@@ -9,7 +9,7 @@ export interface Church {
   parentChurchId: number | null,
   parentChurch: ParentChurch | null
   name: string
-  type: string
+  type: "iglesia" | "iglesia_hija" | "celula" | "punto_predicacion" | "campo_misionero"
   address: string
   city: string
   state: string

@@ -1,6 +1,6 @@
 "use client"
 
-import React, {useState, useEffect} from "react"
+import {useState, useEffect} from "react"
 import {Button} from "@/components/ui/button"
 import {Input} from "@/components/ui/input"
 import {
@@ -36,6 +36,8 @@ import {useBreadcrumbs} from "@/context/BreadcrumbContext";
 import MemberField from "@/components/forms/MemberField";
 import ChurchField from "@/components/forms/ChurchField";
 import DateField from "@/components/forms/DateField";
+import {format, formatDistanceToNow} from "date-fns";
+import {es} from "date-fns/locale"
 
 // Tipos para el inventario
 interface InventoryItem {
@@ -79,6 +81,7 @@ const locations = [
   {value: "cocina", label: "Cocina"},
   {value: "almacen", label: "Almacén"},
   {value: "entrada", label: "Entrada"},
+  {value: "otro", label: "Otro"},
 ]
 
 const conditions = [
@@ -228,8 +231,12 @@ export default function InventoryPage() {
       header: "Metadatos",
       cell: ({row}) => (
         <div className="flex flex-col space-y-1">
-          <div className="text-sm text-gray-500 text-nowrap">Creación: {row.original.createdAt}</div>
-          <div className="text-sm text-gray-500 text-nowrap">Actualización: {row.original.createdAt}</div>
+          <div className="text-sm text-gray-500 text-nowrap">Creación: {format(new Date(row.original.createdAt), 'yyyy-MM-dd h:m:s')}</div>
+          <div
+            className="text-sm text-gray-500 text-nowrap">Actualización: {formatDistanceToNow(new Date(row.original.updatedAt), {
+            addSuffix: true,
+            locale: es
+          })}</div>
         </div>
       )
     }

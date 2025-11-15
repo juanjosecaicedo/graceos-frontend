@@ -179,7 +179,17 @@ export default function ChurchesPage() {
     } finally {
       setLoading(false)
     }
+  }
 
+  const getTypeLabel = (type: string) => {
+    const types = {
+      iglesia: "Iglesia",
+      iglesia_hija: "Programado",
+      celula: "Célula",
+      punto_predicacion: "Punto de predicación",
+      campo_misionero: "Campo misionero"
+    }
+    return types[type as keyof typeof types] || types.iglesia
   }
 
 
@@ -210,7 +220,7 @@ export default function ChurchesPage() {
 
         return (
           <Badge variant={getTypeBadgeVariant(type)}>
-            {type === "iglesia" ? "Iglesia" : "Célula"}
+            {getTypeLabel(type)}
           </Badge>
         )
       }
@@ -324,6 +334,9 @@ export default function ChurchesPage() {
         {label: "Todos los tipos", value: "all"},
         {label: "Iglesia", value: "iglesia"},
         {label: "Célula", value: "celula"},
+        {label: "Iglesia Hija", value: "iglesia_hija"},
+        {label: "Punto de predicación", value: "punto_predicacion"},
+        {label: "Campo misionero", value: "campo_misionero"}
       ]
     }
   ]
@@ -539,13 +552,16 @@ export default function ChurchesPage() {
                                 <FormLabel>Tipo *</FormLabel>
                                 <Select onValueChange={field.onChange} value={field.value ?? ''}>
                                   <FormControl>
-                                    <SelectTrigger>
+                                    <SelectTrigger className="w-full">
                                       <SelectValue placeholder="Seleccionar tipo"/>
                                     </SelectTrigger>
                                   </FormControl>
                                   <SelectContent>
                                     <SelectItem value="iglesia">Iglesia</SelectItem>
+                                    <SelectItem value="iglesia_hija">Iglesia Hija</SelectItem>
                                     <SelectItem value="celula">Célula</SelectItem>
+                                    <SelectItem value="punto_predicacion">Punto de predicación</SelectItem>
+                                    <SelectItem value="campo_misionero">Campo misionero</SelectItem>
                                   </SelectContent>
                                 </Select>
                                 <FormMessage/>

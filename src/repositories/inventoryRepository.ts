@@ -65,8 +65,8 @@ class InventoryRepositoryClass extends BaseRepository<typeof inventory, NewInven
       quantity: inventory.quantity,
       total: sql`${inventory.quantity} * ${inventory.acquisitionValue}`.as("totalValue"),
       responsible: sql`CONCAT(${members.firstName}, ' ', ${members.lastName})`.as("responsible"),
-      createdAt: sql`DATE_FORMAT(${inventory.createdAt}, '%d/%m/%Y %H:%I:%S %p')`.as("createdAt"),
-      updatedAt: sql`DATE_FORMAT(${inventory.updatedAt}, '%d/%m/%Y %H:%I:%S %p')`.as("updatedAt"),
+      createdAt: inventory.createdAt,
+      updatedAt: inventory.updatedAt,
     })
       .from(this.table)
       .leftJoin(members, eq(this.table.responsibleId, members.id));
