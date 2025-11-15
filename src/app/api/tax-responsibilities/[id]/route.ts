@@ -49,7 +49,6 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
       })
     }
 
-
     const data = await service.update(Number(ID), result.data, {request, userId: (auth as any).userId})
     return NextResponse.json({data}, {
       status: HTTP_STATUS.OK
@@ -78,6 +77,7 @@ export async function DELETE(request: NextRequest, {params}: { params: Promise<{
     const user = await service.show(Number(ID))
     if (!user[0]) return NextResponse.json({error: "No se encontró el registro"}, {status: HTTP_STATUS.NOT_FOUND})
 
+    console.log(ID)
     const data = await service.destroy(Number(ID), {request, userId: (auth as any).userId})
     return NextResponse.json({data}, {
       status: HTTP_STATUS.OK

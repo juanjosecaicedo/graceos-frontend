@@ -1,5 +1,5 @@
 import { NewUsersResponsibility, usersResponsibilities } from "@/drizzle/schema";
-import { UsersResponsibilityRepository } from "@/repositories/usersResponsibilityRepository";
+import { UsersResponsibilityRepository } from "@/modules/commercial-users/repositories/usersResponsibilityRepository";
 import { BaseService } from "@/services/baseService";
 
 class UsersResponsibilityServiceClass extends BaseService<typeof UsersResponsibilityRepository, NewUsersResponsibility, any> {

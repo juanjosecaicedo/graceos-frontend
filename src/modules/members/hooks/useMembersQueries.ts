@@ -1,6 +1,6 @@
 import {useQuery, UseQueryOptions} from "@tanstack/react-query";
 import {ApiError} from "@/types/Api";
-import {MembersApi} from "@/modules/members/api/members";
+import {MembersApi} from "@/modules/members/api-client/members";
 import {ChurchBirthdayGroup} from "@/modules/members/types";
 
 export const useBirthdays = (

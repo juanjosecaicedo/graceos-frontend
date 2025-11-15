@@ -13,7 +13,6 @@ export const commercialUsers = mysqlTable("commercial_users", {
   document: varchar("document", {length: 150}).notNull(),
   name: varchar("name", {length: 150}).notNull(),
   commercialName: varchar("commercial_name", {length: 150}),
-  phone: varchar("phone", {length: 150}),
   personType: mysqlEnum('person_type', ["Persona natural", "Persona jurídica"]),
   businessPartnerType: mysqlEnum('business_partner_type', ["Proveedor", "Cliente", "Proveedor y Cliente"]),
   sector: mysqlEnum('sector', ["Comercial", "Industrial", "Servicios", "Otro"]),

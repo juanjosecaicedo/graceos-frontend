@@ -48,7 +48,7 @@ export default function TodaysBirthdays() {
   }, [data]);
 
 
-  if (!data && today === currentDate) {
+  if ((!data || !data.length) && today === currentDate) {
     return (
       <></>
     )

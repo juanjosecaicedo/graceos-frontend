@@ -1,5 +1,5 @@
 import { NewCommercialUser, commercialUsers } from "@/drizzle/schema";
-import { CommercialUserRepository } from "@/repositories/commercialUserRepository";
+import { CommercialUserRepository } from "@/modules/commercial-users/repositories/commercialUserRepository";
 import { BaseService } from "@/services/baseService";
 
 class CommercialUserServiceClass extends BaseService<typeof CommercialUserRepository, NewCommercialUser, any> {

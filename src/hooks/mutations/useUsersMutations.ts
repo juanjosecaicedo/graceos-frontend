@@ -1,12 +1,12 @@
 import {useQueryClient, useMutation} from "@tanstack/react-query";
-import {User, CreateData, UpdateData} from "@/types/users"
+import {User, CreateData, UpdateData, Root} from "@/types/users"
 import {ApiError} from "@/types/Api";
 import {userApi as api} from "@/lib/api/users";
 import {userKeys} from "@/lib/cache/user-keys";
 import {toast } from "sonner"
 
-type CreateEventContext = {
-  previousEvents: unknown
+type CreateContext = {
+  previousLists: unknown
   tempItem: User
 }
 
@@ -16,17 +16,17 @@ type UpdateContext = {
   id: string | number
 }
 
-type DeleteEventContext = UpdateContext
+type DeleteContext = UpdateContext
 
 export const useUsersMutations = () => {
   const queryClient = useQueryClient();
 
-  const create = useMutation<User, ApiError, CreateData, CreateEventContext>({
+  const create = useMutation<User, ApiError, CreateData, CreateContext>({
     mutationFn: (data: CreateData) => api.create(data),
-    onMutate: async (newItem): Promise<CreateEventContext> => {
+    onMutate: async (newItem): Promise<CreateContext> => {
       await queryClient.cancelQueries({queryKey: userKeys.lists()})
 
-      const previousEvents = queryClient.getQueryData<Event[]>(userKeys.lists())
+      const previousLists = queryClient.getQueryData<Root>(userKeys.lists())
       const tempItem = {
         ...newItem,
         id: Date.now(),
@@ -45,7 +45,7 @@ export const useUsersMutations = () => {
           }
         }
       )
-      return {previousEvents, tempItem}
+      return {previousLists, tempItem}
     }
   })
 
@@ -55,8 +55,8 @@ export const useUsersMutations = () => {
       await queryClient.cancelQueries({queryKey: userKeys.detail(id)})
       await queryClient.cancelQueries({queryKey: userKeys.lists()})
 
-      const previousItem = queryClient.getQueryData<Event>(userKeys.detail(id))
-      const previousLists = queryClient.getQueryData<Event[]>(userKeys.lists())
+      const previousItem = queryClient.getQueryData<User>(userKeys.detail(id))
+      const previousLists = queryClient.getQueryData<Root>(userKeys.lists())
 
       queryClient.setQueryData(userKeys.detail(id), (old: User | undefined) => {
         if (!old) return old
@@ -113,12 +113,12 @@ export const useUsersMutations = () => {
     }
   })
 
-  const destroy = useMutation<void, ApiError, string, DeleteEventContext>({
+  const destroy = useMutation<void, ApiError, string, DeleteContext>({
     mutationFn: (id: number | string) => api.delete(id),
-    onMutate: async (id): Promise<DeleteEventContext> => {
+    onMutate: async (id): Promise<DeleteContext> => {
       await queryClient.cancelQueries({queryKey: userKeys.lists()})
 
-      const previousLists = queryClient.getQueryData<User[]>(userKeys.lists())
+      const previousLists = queryClient.getQueryData<Root>(userKeys.lists())
       const previousItem = queryClient.getQueryData<User>(userKeys.detail(id))
 
       queryClient.setQueriesData(
@@ -139,7 +139,6 @@ export const useUsersMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(userKeys.lists(), context.previousItem)
       }
-
 
       toast.error('Error al eliminar usuario', {
         position: 'top-right',

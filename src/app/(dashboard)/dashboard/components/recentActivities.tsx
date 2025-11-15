@@ -21,7 +21,7 @@ export default function RecentActivities() {
             <Bell className="h-5 w-5"/>
             Acciones en el sistema
           </CardTitle>
-          <CardDescription>Últimas acciones en el sistema</CardDescription>
+          <CardDescription>Últimas acciones realizadas en el sistema</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">

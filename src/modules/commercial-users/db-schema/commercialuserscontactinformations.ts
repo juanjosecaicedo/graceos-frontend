@@ -1,6 +1,6 @@
 import {mysqlTable, int, varchar, text, timestamp, foreignKey} from "drizzle-orm/mysql-core"
 import {id, createdAt, updatedAt} from "@/drizzle/schemaHelpers";
-import {commercialUsers} from "@/drizzle/schema/commercialUsers";
+import {commercialUsers} from "@/modules/commercial-users/db-schema/commercialUsers";
 
 export const commercialUsersContactInformation = mysqlTable("commercial_users_contact_information", {
   id,

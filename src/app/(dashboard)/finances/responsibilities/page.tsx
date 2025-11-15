@@ -2,7 +2,10 @@
 
 import {PERMISSIONS} from "@/lib/permissions"
 import {useForm} from "react-hook-form";
-import {ResponsibilitiesFormData, responsibilitiesSchema} from "@/lib/validations";
+import {
+  TaxResponsibilityFormData,
+  taxResponsibilitySchema
+} from "@/modules/commercial-users/validations/tax-responsibilities";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {LayoutPage} from "@/app/(dashboard)/layoutPage";
 import {Form, FormControl, FormField, FormItem, FormMessage} from "@/components/ui/form";
@@ -14,7 +17,7 @@ import {
   ItemDescription,
   ItemTitle,
 } from "@/components/ui/item"
-import {CornerDownLeftIcon, ListCheckIcon, SquarePenIcon, Trash2Icon, BrushIcon, FolderOpen} from "lucide-react";
+import {CornerDownLeftIcon, ListCheckIcon, SquarePenIcon, Trash2Icon, FolderOpen} from "lucide-react";
 import {useMemo, useState} from "react";
 import {Button} from "@/components/ui/button";
 import {useTaxResponsibilitiesQuery} from "@/modules/commercial-users/hooks/useTaxResponsibilitiesQuery";
@@ -24,17 +27,19 @@ import {es} from 'date-fns/locale';
 import {Spinner} from "@/components/ui/spinner"
 import {
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
+import {useTaxResponsibilitiesMutations} from "@/modules/commercial-users/hooks/useTaxResponsibilitiesMutations";
+import {AlertConfirm} from "@/components/alert-confirm";
+import {usePermissions} from "@/components/auth/permission-guard";
 
 export default function ResponsibilitiesPage() {
 
-  const form = useForm<ResponsibilitiesFormData>({
-    resolver: zodResolver(responsibilitiesSchema),
+  const form = useForm<TaxResponsibilityFormData>({
+    resolver: zodResolver(taxResponsibilitySchema),
     defaultValues: {
       name: '',
     }
@@ -46,24 +51,46 @@ export default function ResponsibilitiesPage() {
     perPage: 20,
   })
   const [selectedResponsibility, setSelectedResponsibility] = useState<Responsibility | null>(null)
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
-  const onSubmit = (data: ResponsibilitiesFormData) => {
-    // todo save or update data
+  const {create, update, destroy, isLoading: isLoadingMutation} = useTaxResponsibilitiesMutations()
 
-    form.reset()
+  const onSubmit = (data: TaxResponsibilityFormData) => {
+    if (selectedResponsibility) {
+      update.mutate({...data, id: selectedResponsibility.id})
+    } else {
+      create.mutate(data)
+    }
+
+    form.reset({
+      name: '',
+    })
     setSelectedResponsibility(null)
   }
 
   const {data, isLoading, isFetched} = useTaxResponsibilitiesQuery(filtersData)
   const responsibilitiesData = useMemo(() => data?.data || [], [data])
 
-
   const handlerEdit = (responsibility: Responsibility) => {
     setSelectedResponsibility(responsibility)
     form.reset({
       name: responsibility.name,
     })
+    form.setFocus('name')
   }
+
+  const handlerConfirmDelete = () => {
+    if (!selectedResponsibility) return
+
+    // @ts-ignore
+    destroy.mutate(selectedResponsibility.id)
+    setConfirmOpen(false)
+    setSelectedResponsibility(null)
+  }
+
+  const {hasPermission} = usePermissions()
+  const canEdit = hasPermission(PERMISSIONS.RESPONSIBILITIES.EDIT)
+  const canDelete = hasPermission(PERMISSIONS.RESPONSIBILITIES.DELETE)
 
   return (
     <LayoutPage
@@ -80,9 +107,8 @@ export default function ResponsibilitiesPage() {
           <h3 className="text-2xl font-bold mb-2 flex items-center gap-1">Listado <ListCheckIcon/></h3>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
-
-          <div className="space-y-2 col-span-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <div className="space-y-2 col-span-1">
             {responsibilitiesData.map((responsibility) => (
               <Item key={responsibility.id} variant="outline">
                 <ItemContent>
@@ -96,12 +122,20 @@ export default function ResponsibilitiesPage() {
                   </ItemDescription>
                 </ItemContent>
                 <ItemActions>
-                  <Button variant="outline" onClick={() => handlerEdit(responsibility)}>
-                    <SquarePenIcon/>
-                  </Button>
-                  <Button variant="outline">
-                    <Trash2Icon/>
-                  </Button>
+                  {canEdit && (
+                    <Button variant="outline" onClick={() => handlerEdit(responsibility)}>
+                      <SquarePenIcon/>
+                    </Button>
+                  )}
+
+                  {canDelete && (
+                    <Button variant="outline" onClick={() => {
+                      setConfirmOpen(true)
+                      setSelectedResponsibility(responsibility)
+                    }}>
+                      <Trash2Icon/>
+                    </Button>
+                  )}
                 </ItemActions>
               </Item>
             ))}
@@ -138,7 +172,7 @@ export default function ResponsibilitiesPage() {
                           <InputGroupInput placeholder="Nombre" {...field}/>
                           <InputGroupAddon align="inline-end">
                             <InputGroupButton variant="default" type="submit">
-                              <CornerDownLeftIcon/>
+                              {isLoadingMutation ? <Spinner className="mr-2"/> : <CornerDownLeftIcon/>}
                             </InputGroupButton>
                           </InputGroupAddon>
                         </InputGroup>
@@ -151,6 +185,18 @@ export default function ResponsibilitiesPage() {
             </Form>
           </div>
         </div>
+        <AlertConfirm
+          open={confirmOpen}
+          onConfirm={handlerConfirmDelete}
+          onCancel={() => {
+            setSelectedResponsibility(null)
+            setConfirmOpen(false)
+          }}
+          title={selectedResponsibility ? `Eliminar ${selectedResponsibility.name}` : 'Confirmar eliminación'}
+          message={selectedResponsibility ? `¿Seguro que deseas eliminar "${selectedResponsibility.name}"? Esta acción no se puede deshacer.` : ''}
+          confirmText={isLoadingMutation ? 'Eliminando...' : 'Eliminar'}
+          cancelText="Cancelar"
+        />
       </div>
     </LayoutPage>
   )
