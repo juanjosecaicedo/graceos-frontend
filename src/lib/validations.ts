@@ -356,6 +356,7 @@ export const eventQuerySchema = baseQuerySchema.extend({
   orderBy: z.enum(["title", "date"]).optional(),
   title: z.string().optional(),
   date: z.string().optional(),
+  churchId: z.string().optional(),
 })
 
 export type EventFormData = z.infer<typeof eventSchema>
@@ -660,6 +661,7 @@ export const inventoryQuerySchema = baseQuerySchema.extend({
   category: z.string().optional(),
   condition: z.string().optional(),
   location: z.string().optional(),
+  churchId: z.string().optional(),
 })
 
 

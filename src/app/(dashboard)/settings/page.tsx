@@ -17,13 +17,12 @@ import {
   Shield,
   Database,
   Download,
-  Clock,
   Users,
   DollarSign,
   AlertCircle,
   MailsIcon
 } from "lucide-react"
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form"
+import {Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form"
 import {useToast} from "@/hooks/use-toast"
 import {SettingApi} from "@/lib/setting-api"
 import {zodResolver} from "@hookform/resolvers/zod"
@@ -61,8 +60,43 @@ const membershipSchema = z.object({
 
 const financeSchema = z.object({
   'finance_currency': z.string(),
-  'finance_tithe_percentage': z.number().min(0).max(100),
+  'finance_tithe_percentage': z.number().min(0).max(100, 'Porcentaje de diezmo debe estar entre 0 y 100'),
   'finance_enable_online_donations': z.boolean(),
+  'finance_billing_software': z.string(),
+  'finance_dataico_config': z.object({
+    account_id: z.string().optional(),
+    auth_token: z.string().optional(),
+    user_email: z.string().email().optional().or(z.literal("")),
+  }).optional()
+}).superRefine((data, ctx) => {
+  if (data.finance_billing_software === 'finance_dataico_config') {
+    // Validar account_id
+    if (!data.finance_dataico_config?.account_id || data.finance_dataico_config.account_id.trim() === '') {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "El Account ID es requerido para Dataico",
+        path: ["finance_dataico_config", "account_id"]
+      });
+    }
+
+    // Validar auth_token
+    if (!data.finance_dataico_config?.auth_token || data.finance_dataico_config.auth_token.trim() === '') {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "El Auth Token es requerido para Dataico",
+        path: ["finance_dataico_config", "auth_token"]
+      });
+    }
+
+    // Validar user_email
+    if (!data.finance_dataico_config?.user_email || data.finance_dataico_config.user_email.trim() === '') {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "El Email es requerido para Dataico",
+        path: ["finance_dataico_config", "user_email"]
+      });
+    }
+  }
 })
 
 type ChurchSettingsFormData = z.infer<typeof churchSettingsSchema>
@@ -119,6 +153,12 @@ export default function SettingsPage() {
       'finance_currency': 'COP',
       'finance_tithe_percentage': 10,
       'finance_enable_online_donations': false,
+      'finance_billing_software': 'dataico',
+      'finance_dataico_config': {
+        account_id: '',
+        auth_token: '',
+        user_email: '',
+      },
     },
   })
 
@@ -175,10 +215,19 @@ export default function SettingsPage() {
 
       // Cargar configuraciones de finanzas
       const financeKeys = [
-        'finance_currency', 'finance_tithe_percentage', 'finance_enable_online_donations'
+        'finance_currency', 'finance_tithe_percentage', 'finance_enable_online_donations',
+        'finance_billing_software', 'finance_dataico_config',
       ]
       const financeConfig = await SettingApi.getMultiple(financeKeys)
-      financeForm.reset(financeConfig.data)
+      const finance_dataico_config = JSON.parse(financeConfig.data?.finance_dataico_config || '{}')
+      financeForm.reset({
+        ...financeConfig.data,
+        finance_dataico_config: {
+          account_id: finance_dataico_config?.account_id || '',
+          auth_token: finance_dataico_config?.auth_token || '',
+          user_email: finance_dataico_config?.user_email || '',
+        }
+      })
 
       // Cargar configuraciones de notificaciones
       const notificationKeys = [
@@ -400,6 +449,16 @@ export default function SettingsPage() {
       })
     }
   }
+
+  const financeSoftwareOptions = [
+    {label: 'Dataico', value: 'dataico', imageUrl: "https://app.dataico.com/svg/dataico-logo.svg", disabled: false},
+    {
+      label: 'Siigo',
+      value: 'siigo',
+      imageUrl: "https://www.siigo.com/_next/static/media/logo-slogan.0859d43c.webp",
+      disabled: true
+    },
+  ]
 
   if (loading) {
     return (
@@ -716,8 +775,8 @@ export default function SettingsPage() {
                           <FormLabel>Moneda</FormLabel>
                           <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
-                              <SelectTrigger>
-                                <SelectValue/>
+                              <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Seleccionar Moneda"/>
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
@@ -775,6 +834,107 @@ export default function SettingsPage() {
                       </FormItem>
                     )}
                   />
+
+                  <Separator/>
+                  <h2>Configuracion de facturación</h2>
+                  <FormField
+                    control={financeForm.control}
+                    name="finance_billing_software"
+                    render={({field}) => (
+                      <FormItem>
+                        <div className="space-y-0.5">
+                          <FormLabel>Software de Facturación</FormLabel>
+                        </div>
+
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <FormControl>
+                            <SelectTrigger className="w-full">
+                              <SelectValue placeholder="Seleccionar Software"/>
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {financeSoftwareOptions.map(option => (
+                              <SelectItem key={option.value} value={option.value}
+                                          disabled={option.disabled} {...(option.disabled && {'aria-disabled': true})}>
+                                <img width={25} src={option.imageUrl} alt={option.label} className="h-4 w-4"/>{' '}
+                                <span>{option.label}</span>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+
+                        <FormMessage/>
+                        <FormDescription>
+                          Seleccione el software de facturación que desea utilizar
+                        </FormDescription>
+                      </FormItem>
+                    )}
+                  />
+
+                  {financeForm.watch('finance_billing_software') === 'dataico' && (
+                    <Card className="border-blue-200 bg-blue-50/50">
+                      <CardHeader>
+                        <CardTitle className="text-base">Configuración de Dataico</CardTitle>
+                        <CardDescription>
+                          Complete los datos de su cuenta Dataico
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <FormField
+                          control={financeForm.control}
+                          name="finance_dataico_config.account_id"
+                          render={({field}) => (
+                            <FormItem>
+                              <FormLabel>Account ID *</FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder="Ingrese su Account ID de Dataico"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage/>
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={financeForm.control}
+                          name="finance_dataico_config.auth_token"
+                          render={({field}) => (
+                            <FormItem>
+                              <FormLabel>Auth Token *</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="password"
+                                  placeholder="Ingrese su Auth Token de Dataico"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage/>
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={financeForm.control}
+                          name="finance_dataico_config.user_email"
+                          render={({field}) => (
+                            <FormItem>
+                              <FormLabel>Email de Usuario *</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="email"
+                                  placeholder="email@ejemplo.com"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage/>
+                            </FormItem>
+                          )}
+                        />
+                      </CardContent>
+                    </Card>
+                  )}
 
                   <Button type="submit" disabled={financeForm.formState.isSubmitting}>
                     {financeForm.formState.isSubmitting ? "Guardando..." : "Guardar Configuración"}

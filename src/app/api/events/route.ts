@@ -19,10 +19,22 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const {page, perPage, search, title} = result.data
+    const {page, perPage, search, title, churchId} = result.data
     const date = result.data.date ? result.data.date : undefined;
 
-    const data = await service.index(page, perPage, {search, title, date})
+    let filters: Record<string, any> = {};
+    if (search) filters.search = search
+    if (title) filters.title = title
+    if (date) filters.date = parseDate(date)
+
+    if (churchId) {
+      filters.churchIds = [churchId]
+    } else {
+      const {filters: scopedFilters} = await service.withChurchScope(request, filters)
+      filters = scopedFilters;
+    }
+
+    const data = await service.index(page, perPage, filters)
     return NextResponse.json(data, {
       status: HTTP_STATUS.OK
     });

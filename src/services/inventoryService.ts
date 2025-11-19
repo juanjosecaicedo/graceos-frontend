@@ -25,6 +25,7 @@ class InventoryServiceClass extends BaseService<typeof InventoryRepository, NewI
       category: {field: inventory.category, type: 'exact' as const},
       location: {field: inventory.location, type: 'exact' as const},
       condition: {field: inventory.condition, type: 'exact' as const},
+      churchIds: {field: inventory.churchId, type: 'in' as const},
     };
   }
 
