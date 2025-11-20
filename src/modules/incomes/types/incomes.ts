@@ -12,10 +12,10 @@ export interface Income {
   id: number
   categoryId: number
   name: string
-  amount: number
+  amount: string
   memberId?: number
-  donor: string
-  date: string
+  donor?: string
+  date: Date
   category: {
     id: number
     name: string
@@ -43,5 +43,5 @@ export interface Member {
 export interface Filters extends BaseFilters {
 }
 
-export interface CreateData extends Omit<Income, 'id' | 'createdAt' | 'updatedAt'> {}
+export interface CreateData extends Omit<Income, 'id' | 'category' | 'member' |'createdAt' | 'updatedAt'> {}
 export interface UpdateData extends Partial<Omit<Income, 'id'>> { id: number }

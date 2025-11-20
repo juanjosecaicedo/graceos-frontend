@@ -1,11 +1,13 @@
-import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
-import {NextRequest, NextResponse} from "next/server";
-import {DonationCampaignsCategoryService as service} from "@/services/donationCampaignsCategoryService";
-import {incomeCategorySchema} from "@/lib/validations";
+import { getStatusMessage, HTTP_STATUS } from "@/lib/http-status";
+import { NextRequest, NextResponse } from "next/server";
+import { IncomeCategoryService as service } from "@/modules/incomes/services/incomeCategoryService";
+import { incomeCategorySchema } from "@/modules/incomes/validations";
+import { requireApiAccess } from "@/lib/permissionManager";
 
-export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireApiAccess(request, "INCOMES")
   try {
-    const {id: ID} = await params;
+    const { id: ID } = await params;
     const id = parseInt(ID)
 
     if (isNaN(id)) {
@@ -46,9 +48,10 @@ export async function GET(request: NextRequest, {params}: { params: Promise<{ id
   }
 }
 
-export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireApiAccess(request, "INCOMES")
   try {
-    const {id: ID} = await params;
+    const { id: ID } = await params;
     const id = parseInt(ID)
     if (isNaN(id)) {
       return NextResponse.json({
@@ -91,9 +94,10 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
 }
 
 
-export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireApiAccess(request, "INCOMES")
   try {
-    const {id: ID} = await params;
+    const { id: ID } = await params;
     const id = parseInt(ID)
     if (isNaN(id)) {
       return NextResponse.json({

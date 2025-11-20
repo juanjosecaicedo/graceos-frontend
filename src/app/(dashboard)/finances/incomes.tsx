@@ -1,7 +1,7 @@
-import {Dispatch, SetStateAction, useEffect, useState} from "react";
-import type {ColumnDef} from "@tanstack/react-table";
-import {DataTable} from "@/components/data-table";
-import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard";
+import { Dispatch, SetStateAction, useEffect, useState } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+import { DataTable } from "@/components/data-table";
+import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
 import {
   Dialog,
   DialogContent,
@@ -10,19 +10,19 @@ import {
   DialogTitle,
   DialogTrigger
 } from "@/components/ui/dialog";
-import {Button} from "@/components/ui/button";
-import {Check, ChevronsUpDown, Plus} from "lucide-react";
-import {useForm} from "react-hook-form";
-import {zodResolver} from "@hookform/resolvers/zod";
-import {IncomeFormData, incomeSchema} from "@/lib/validations";
+import { Button } from "@/components/ui/button";
+import { Check, ChevronsUpDown, Plus } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { IncomeFormData, incomeSchema } from "@/modules/incomes/validations";
 import Link from "next/link";
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {Input} from "@/components/ui/input";
-import {useToast} from "@/hooks/use-toast";
-import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
-import {cn, formatPrice} from "@/lib/utils";
-import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList} from "@/components/ui/command";
-import {Avatar, AvatarFallback} from "@/components/ui/avatar";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn, formatPrice } from "@/lib/utils";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import MemberField from "@/components/forms/MemberField";
 import DateField from "@/components/forms/DateField";
 
@@ -62,7 +62,7 @@ interface Props {
   setReload: Dispatch<SetStateAction<number>>
 }
 
-function IncomesContent({setReload}: Props) {
+function IncomesContent({ setReload }: Props) {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState("")
   const [incomes, setIncomes] = useState<Income[]>([])
@@ -77,7 +77,7 @@ function IncomesContent({setReload}: Props) {
   const canEdit = permissions.hasPermission('edit_incomes')
   const canDelete = permissions.hasPermission('delete_incomes')
 
-  const {toast} = useToast()
+  const { toast } = useToast()
   const columns: ColumnDef<Income>[] = [
     {
       accessorKey: 'name',
@@ -86,8 +86,8 @@ function IncomesContent({setReload}: Props) {
     {
       accessorKey: 'category',
       header: 'Categoría',
-      cell: ({row}) => {
-        const {category} = row.original
+      cell: ({ row }) => {
+        const { category } = row.original
         return (
           <div className="flex items-center gap-2">
             <span className="w-3 h-3 rounded-full" style={{
@@ -103,7 +103,7 @@ function IncomesContent({setReload}: Props) {
     {
       accessorKey: 'date',
       header: 'Fecha',
-      cell: ({row}) => {
+      cell: ({ row }) => {
         return (
           <span className="text-sm text-gray-500">
             {new Date(row.getValue('date')).toLocaleDateString('es-ES', {
@@ -118,8 +118,8 @@ function IncomesContent({setReload}: Props) {
     {
       accessorKey: 'donor',
       header: 'Donante',
-      cell: ({row}) => {
-        const {donor, member} = row.original
+      cell: ({ row }) => {
+        const { donor, member } = row.original
         if (member) {
           return (
             <div className="flex gap-2">
@@ -151,8 +151,8 @@ function IncomesContent({setReload}: Props) {
     {
       accessorKey: 'amount',
       header: 'Monto',
-      cell: ({row}) => {
-        const {amount} = row.original
+      cell: ({ row }) => {
+        const { amount } = row.original
         return (
           <span className="font-medium text-green-600">
             +{formatPrice(amount)}
@@ -163,8 +163,8 @@ function IncomesContent({setReload}: Props) {
     {
       accessorKey: 'metadata',
       header: 'Metadatos',
-      cell: ({row}) => {
-        const {createdAt, updatedAt} = row.original
+      cell: ({ row }) => {
+        const { createdAt, updatedAt } = row.original
         return (
           <div className="text-xs text-gray-500">
             <div>Creado: {new Date(createdAt).toLocaleDateString('es-ES')}</div>
@@ -396,7 +396,7 @@ function IncomesContent({setReload}: Props) {
                   form.reset()
                 }}
               >
-                <Plus className="mr-2 h-4 w-4"/>
+                <Plus className="mr-2 h-4 w-4" />
                 Nuevo Ingreso
               </Button>
             </DialogTrigger>
@@ -415,13 +415,13 @@ function IncomesContent({setReload}: Props) {
                     <FormField
                       control={form.control}
                       name="name"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem>
                           <FormLabel>Nombre del Ingreso</FormLabel>
                           <FormControl>
                             <Input placeholder="Ingreso" {...field} />
                           </FormControl>
-                          <FormMessage/>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
@@ -430,7 +430,7 @@ function IncomesContent({setReload}: Props) {
                     <FormField
                       control={form.control}
                       name="categoryId"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem className="flex flex-col">
                           <FormLabel>Categoria</FormLabel>
                           <Popover>
@@ -449,7 +449,7 @@ function IncomesContent({setReload}: Props) {
                                       (category) => category.id === field.value
                                     )?.name
                                     : "Seleccionar Categoría"}
-                                  <ChevronsUpDown className="opacity-50"/>
+                                  <ChevronsUpDown className="opacity-50" />
                                 </Button>
                               </FormControl>
                             </PopoverTrigger>
@@ -489,7 +489,7 @@ function IncomesContent({setReload}: Props) {
                               </Command>
                             </PopoverContent>
                           </Popover>
-                          <FormMessage/>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
@@ -501,7 +501,7 @@ function IncomesContent({setReload}: Props) {
                       <FormField
                         control={form.control}
                         name="donor"
-                        render={({field}) => (
+                        render={({ field }) => (
                           <FormItem>
                             <FormLabel>Donante</FormLabel>
                             <FormControl>
@@ -511,7 +511,7 @@ function IncomesContent({setReload}: Props) {
                         )}
                       />
                       <div className="mt-2">
-                        <MemberField form={form} name="memberId" label="Miembro" placeholder={"Seleccionar Miembro"}/>
+                        <MemberField form={form} name="memberId" label="Miembro" placeholder={"Seleccionar Miembro"} />
                       </div>
                     </div>
                     {form.formState.errors.donor && (
@@ -525,7 +525,7 @@ function IncomesContent({setReload}: Props) {
                     <FormField
                       control={form.control}
                       name="amount"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem>
                           <FormLabel>Monto</FormLabel>
                           <FormControl>
@@ -535,7 +535,7 @@ function IncomesContent({setReload}: Props) {
                               {...field}
                             />
                           </FormControl>
-                          <FormMessage/>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
@@ -566,10 +566,10 @@ function IncomesContent({setReload}: Props) {
   )
 }
 
-export default function Incomes({setReload}: Props) {
+export default function Incomes({ setReload }: Props) {
   return (
     <PermissionGuard permissions={["view_incomes"]}>
-      <IncomesContent setReload={setReload}/>
+      <IncomesContent setReload={setReload} />
     </PermissionGuard>
   )
 }

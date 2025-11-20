@@ -1,11 +1,11 @@
-import {NextRequest, NextResponse} from "next/server";
-import {ExpenseCategoryService as service} from "@/services/expenseCategoryService";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {financeCategoriesQuerySchema, incomeCategorySchema} from "@/lib/validations";
+import { NextRequest, NextResponse } from "next/server";
+import { ExpenseCategoryService as service } from "@/services/expenseCategoryService";
+import { HTTP_STATUS } from "@/lib/http-status";
+import { financeCategoriesQuerySchema, incomeCategorySchema } from "@/modules/incomes/validations";
 
 export async function GET(request: NextRequest) {
   try {
-    const {searchParams} = new URL(request.url)
+    const { searchParams } = new URL(request.url)
     const query = Object.fromEntries(searchParams.entries())
     const result = financeCategoriesQuerySchema.safeParse(query)
     if (!result.success) {
@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
         status: HTTP_STATUS.BAD_REQUEST,
       })
     }
-    const {page, perPage, search, visible} = result.data
+    const { page, perPage, search, visible } = result.data
 
     const filters: Record<string, any> = {}
     if (visible) filters.visible = visible === 'true'

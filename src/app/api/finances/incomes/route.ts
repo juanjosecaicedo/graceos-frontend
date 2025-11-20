@@ -1,16 +1,16 @@
-import {NextRequest, NextResponse} from "next/server";
-import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
-import {incomeQuerySchema, incomeSchema} from "@/lib/validations";
-import {IncomeService as service} from "@/modules/incomes/services/incomeService";
-import {parseDate} from "@/lib/utils";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { NextRequest, NextResponse } from "next/server";
+import { getStatusMessage, HTTP_STATUS } from "@/lib/http-status";
+import { incomeQuerySchema, incomeSchema } from "@/modules/incomes/validations";
+import { IncomeService as service } from "@/modules/incomes/services/incomeService";
+import { parseDate } from "@/lib/utils";
+import { requireApiAccess } from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest) {
   const auth = await requireApiAccess(request, "INCOMES");
   if (!auth.ok) return auth.response;
 
   try {
-    const {searchParams} = new URL(request.url)
+    const { searchParams } = new URL(request.url)
     const query = Object.fromEntries(searchParams.entries());
     const result = incomeQuerySchema.safeParse(query);
     if (!result.success) {
@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const {page, perPage, search, memberId} = result.data
+    const { page, perPage, search, memberId } = result.data
     const filters: Record<string, any> = {};
     if (search) filters.search = search;
     if (memberId) filters.memberId = memberId;

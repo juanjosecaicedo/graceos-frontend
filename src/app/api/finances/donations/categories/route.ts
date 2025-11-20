@@ -1,14 +1,14 @@
-import {NextRequest, NextResponse} from "next/server";
-import {DonationCampaignsCategoryService as service} from "@/services/donationCampaignsCategoryService";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {financeCategoriesQuerySchema, incomeCategorySchema} from "@/lib/validations";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { NextRequest, NextResponse } from "next/server";
+import { DonationCampaignsCategoryService as service } from "@/services/donationCampaignsCategoryService";
+import { HTTP_STATUS } from "@/lib/http-status";
+import { financeCategoriesQuerySchema, incomeCategorySchema } from "@/modules/incomes/validations";
+import { requireApiAccess } from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest) {
   const auth = await requireApiAccess(request, "DONATIONS_CATEGORIES");
   if (!auth.ok) return auth.response;
   try {
-    const {searchParams} = new URL(request.url)
+    const { searchParams } = new URL(request.url)
     const query = Object.fromEntries(searchParams.entries())
     const result = financeCategoriesQuerySchema.safeParse(query)
     if (!result.success) {
@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
         status: HTTP_STATUS.BAD_REQUEST,
       })
     }
-    const {page, perPage, search, visible} = result.data
+    const { page, perPage, search, visible } = result.data
 
     const filters: Record<string, any> = {}
     if (visible) filters.visible = visible === 'true'

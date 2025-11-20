@@ -1,17 +1,19 @@
-import {baseIncomeSchema} from "@/lib/validations";
-import {IncomeService as service} from "@/modules/incomes/services/incomeService";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {NextResponse} from "next/server";
-import {parseDate} from "@/lib/utils";
+import { baseIncomeSchema } from "@/modules/incomes/validations";
+import { IncomeService as service } from "@/modules/incomes/services/incomeService";
+import { HTTP_STATUS } from "@/lib/http-status";
+import { NextRequest, NextResponse } from "next/server";
+import { parseDate } from "@/lib/utils";
+import { requireApiAccess } from "@/lib/permissionManager";
 
-export async function PUT(request: Request, {params}: { params: Promise<{ id: string }> }) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireApiAccess(request, "INCOMES")
   try {
-    const {id: ID} = await params;
+    const { id: ID } = await params;
     const id = parseInt(ID);
     if (isNaN(id)) {
-      return new Response(JSON.stringify({
+      return NextResponse.json({
         error: "ID inválido",
-      }), {
+      }, {
         status: HTTP_STATUS.BAD_REQUEST,
       });
     }
@@ -32,7 +34,7 @@ export async function PUT(request: Request, {params}: { params: Promise<{ id: st
     }
 
     const data = await service.update(id, result.data);
-    return new Response(JSON.stringify({data}), {
+    return NextResponse.json({ data }, {
       status: HTTP_STATUS.OK,
     });
   } catch (e) {
@@ -45,14 +47,15 @@ export async function PUT(request: Request, {params}: { params: Promise<{ id: st
   }
 }
 
-export async function DELETE(request: Request, {params}: { params: Promise<{ id: string }> }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireApiAccess(request, "INCOMES")
   try {
-    const {id: ID} = await params;
+    const { id: ID } = await params;
     const id = parseInt(ID);
     if (isNaN(id)) {
-      return new Response(JSON.stringify({
+      return NextResponse.json({
         error: "ID inválido",
-      }), {
+      }, {
         status: HTTP_STATUS.BAD_REQUEST,
       });
     }
@@ -69,7 +72,7 @@ export async function DELETE(request: Request, {params}: { params: Promise<{ id:
       details: e instanceof Error ? e.message : "Error desconocido",
     }, {
       status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      headers: {'Content-Type': 'application/json'},
+      headers: { 'Content-Type': 'application/json' },
     })
   }
 }

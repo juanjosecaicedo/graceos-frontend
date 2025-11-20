@@ -1,13 +1,13 @@
-import type {FieldValues, Path, UseFormReturn} from "react-hook-form";
-import {useEffect, useRef, useState} from "react";
-import {FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
-import {Button} from "@/components/ui/button";
-import {cn} from "@/lib/utils";
-import {Check, ChevronsUpDown} from "lucide-react";
-import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList} from "@/components/ui/command";
-import {toast} from "@/hooks/use-toast";
-import {apiClient} from "@/lib/api-client";
+import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
+import { useEffect, useRef, useState } from "react";
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { Check, ChevronsUpDown } from "lucide-react";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { toast } from "@/hooks/use-toast";
+import { apiClient } from "@/lib/api-client";
 
 interface FieldProps<T extends FieldValues> {
   form: UseFormReturn<T>;
@@ -42,7 +42,7 @@ export default function ChurchField<T extends FieldValues>(
   const fetchChurches = async () => {
     try {
       const response = await apiClient.fields.churches()
-      const {data} = response
+      const { data } = response
       if (data.length === 1 && inChurch) {
         setChurches([])
         setMessageEmpty("No hay otras iglesias")
@@ -72,8 +72,8 @@ export default function ChurchField<T extends FieldValues>(
     <FormField
       control={form.control}
       name={name}
-      render={({field}) => (
-        <FormItem className="flex flex-col justify-end">
+      render={({ field }) => (
+        <FormItem className="flex flex-col justify-between">
           <FormLabel>{label}</FormLabel>
           <Popover>
             <PopoverTrigger asChild>
@@ -91,7 +91,7 @@ export default function ChurchField<T extends FieldValues>(
                       (church) => church.id === field.value
                     )?.name
                     : placeholder}
-                  <ChevronsUpDown className="opacity-50"/>
+                  <ChevronsUpDown className="opacity-50" />
                 </Button>
               </FormControl>
             </PopoverTrigger>
@@ -131,7 +131,7 @@ export default function ChurchField<T extends FieldValues>(
               </Command>
             </PopoverContent>
           </Popover>
-          <FormMessage/>
+          <FormMessage />
         </FormItem>
       )}
     />

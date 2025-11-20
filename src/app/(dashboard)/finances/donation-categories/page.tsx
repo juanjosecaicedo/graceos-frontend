@@ -1,11 +1,11 @@
 "use client";
 
-import {ProtectedRoute} from "@/components/auth/protected-route";
-import {DataTable, type DataTableFilter} from "@/components/data-table";
-import type {ColumnDef} from "@tanstack/react-table";
-import {useEffect, useState} from "react";
-import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard";
-import {Button} from "@/components/ui/button";
+import { ProtectedRoute } from "@/components/auth/protected-route";
+import { DataTable, type DataTableFilter } from "@/components/data-table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { useEffect, useState } from "react";
+import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -14,20 +14,20 @@ import {
   DialogTitle,
   DialogTrigger
 } from "@/components/ui/dialog";
-import {Plus} from "lucide-react";
-import {useForm} from "react-hook-form";
-import {IncomeCategoryFormData, incomeCategorySchema} from "@/lib/validations";
-import {zodResolver} from "@hookform/resolvers/zod";
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {Input} from "@/components/ui/input";
-import {ColorSelectField} from "@/components/forms/ColorSelectField";
-import {Textarea} from "@/components/ui/textarea";
-import {VisibleSwitchField} from "@/components/forms/VisibleSwitchField";
-import {useToast} from "@/hooks/use-toast";
-import {Badge} from "@/components/ui/badge";
-import {DEFAULT_COLOR} from "@/lib/utils";
+import { Plus } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { IncomeCategoryFormData, incomeCategorySchema } from "@/modules/incomes/validations";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { ColorSelectField } from "@/components/forms/ColorSelectField";
+import { Textarea } from "@/components/ui/textarea";
+import { VisibleSwitchField } from "@/components/forms/VisibleSwitchField";
+import { useToast } from "@/hooks/use-toast";
+import { Badge } from "@/components/ui/badge";
+import { DEFAULT_COLOR } from "@/lib/utils";
 import Link from "next/link";
-import {useBreadcrumbs} from "@/context/BreadcrumbContext";
+import { useBreadcrumbs } from "@/context/BreadcrumbContext";
 import ChurchField from "@/components/forms/ChurchField";
 
 interface Category {
@@ -59,8 +59,8 @@ function DonationCategoriesContent() {
     {
       accessorKey: 'name',
       header: 'Nombre',
-      cell: ({row}) => {
-        const {color, name} = row.original
+      cell: ({ row }) => {
+        const { color, name } = row.original
         return (
           <div className="flex items-center gap-2">
             <span className="w-3 h-3 rounded-full" style={{
@@ -74,8 +74,8 @@ function DonationCategoriesContent() {
     {
       accessorKey: 'description',
       header: 'Descripción',
-      cell: ({row}) => {
-        const {description} = row.original
+      cell: ({ row }) => {
+        const { description } = row.original
         return (
           <span className="text-sm text-muted-foreground">
             {description || "Sin descripción"}
@@ -86,8 +86,8 @@ function DonationCategoriesContent() {
     {
       accessorKey: 'visible',
       header: 'Visible',
-      cell: ({row}) => {
-        const {visible} = row.original
+      cell: ({ row }) => {
+        const { visible } = row.original
         return (
           <Badge variant={visible ? "default" : "destructive"}>
             {visible ? "Si" : "No"}
@@ -98,8 +98,8 @@ function DonationCategoriesContent() {
     {
       accessorKey: "metadata",
       header: "Metadatos",
-      cell: ({row}) => {
-        const {createdAt, updatedAt} = row.original
+      cell: ({ row }) => {
+        const { createdAt, updatedAt } = row.original
         return (
           <div className="text-xs text-muted-foreground">
             <div>Creado: {new Date(createdAt).toLocaleDateString()}</div>
@@ -115,16 +115,16 @@ function DonationCategoriesContent() {
       key: "visible",
       label: "Visible",
       options: [
-        {value: "all", label: "Todos"},
-        {value: "true", label: "Si"},
-        {value: "false", label: "No"}
+        { value: "all", label: "Todos" },
+        { value: "true", label: "Si" },
+        { value: "false", label: "No" }
       ],
       value: filterVisible,
       onChange: (value) => setFilterVisible(value)
     }
   ]
 
-  const {toast} = useToast()
+  const { toast } = useToast()
   const form = useForm({
     resolver: zodResolver(incomeCategorySchema),
     defaultValues: {
@@ -141,8 +141,8 @@ function DonationCategoriesContent() {
       const params = new URLSearchParams({
         page: currentPage.toString(),
         perPage: "10",
-        ...(searchTerm && {search: searchTerm}),
-        ...(filterVisible !== "all" && {visible: filterVisible}),
+        ...(searchTerm && { search: searchTerm }),
+        ...(filterVisible !== "all" && { visible: filterVisible }),
       })
       const response = await fetch(`/api/finances/donations/categories?${params}`, {
         method: 'GET',
@@ -154,7 +154,7 @@ function DonationCategoriesContent() {
         throw new Error('Error al obtener las categorias de ingresos')
       }
 
-      const {data, total, perPage, page} = await response.json()
+      const { data, total, perPage, page } = await response.json()
 
       setDonationCategories(data || [])
       setTotalDonation(total)
@@ -262,8 +262,8 @@ function DonationCategoriesContent() {
 
   useEffect(() => {
     setBreadcrumbs([
-      {label: 'Finanzas', href: "/finances?tab=donations"},
-      {label: "Categoria de Campañas"},
+      { label: 'Finanzas', href: "/finances?tab=donations" },
+      { label: "Categoria de Campañas" },
     ])
   }, []);
 
@@ -298,7 +298,7 @@ function DonationCategoriesContent() {
                   form.reset()
                 }}
               >
-                <Plus className="mr-2 h-4 w-4"/>
+                <Plus className="mr-2 h-4 w-4" />
                 Nuevo Categoria de Campaña
               </Button>
             </DialogTrigger>
@@ -317,40 +317,40 @@ function DonationCategoriesContent() {
                     <FormField
                       control={form.control}
                       name="name"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem>
                           <FormLabel>Nombre de Categoria</FormLabel>
                           <FormControl>
                             <Input placeholder="Construcion" {...field} />
                           </FormControl>
-                          <FormMessage/>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
                   </div>
                   <div className="space-y-2 mt-2">
-                    <ColorSelectField control={form.control} name="color" label="Color de Categoria"/>
+                    <ColorSelectField control={form.control} name="color" label="Color de Categoria" />
                   </div>
                   <div className="space-y-2 mt-2">
                     <FormField
                       control={form.control}
                       name="description"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem>
                           <FormLabel>Descripción</FormLabel>
                           <FormControl>
                             <Textarea placeholder="Descripción de la categoria" {...field} />
                           </FormControl>
-                          <FormMessage/>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
                   </div>
                   <div className="space-y-2 mt-2">
-                    <VisibleSwitchField control={form.control} name="visible" label="Visible"/>
+                    <VisibleSwitchField control={form.control} name="visible" label="Visible" />
                   </div>
                   <div className="space-y-2 mt-2">
-                    <ChurchField form={form} name="churchId" label="Iglesia"/>
+                    <ChurchField form={form} name="churchId" label="Iglesia" />
                   </div>
                   <DialogFooter>
                     <Button type="button" variant="secondary" onClick={() => setIsDialogOpen(false)}>
@@ -382,7 +382,7 @@ function DonationCategoriesContent() {
 export default function DonationCategoriesPage() {
   return (
     <ProtectedRoute requiredPermissions={['view_donation_categories']}>
-      <DonationCategoriesContent/>
+      <DonationCategoriesContent />
     </ProtectedRoute>
   )
 }

@@ -1,5 +1,6 @@
-import {CrudApi} from "@/lib/api/CrudApi";
-import {Income, IncomesRoot, Filters, CreateData, UpdateData} from "@/modules/incomes/types/incomes";
+import { CrudApi } from "@/lib/api/CrudApi";
+import { Income, IncomesRoot, Filters, CreateData, UpdateData } from "@/modules/incomes/types/incomes";
+import { IncomeMultipleFormData } from "@/modules/incomes/validations";
 
 /**
  * Represents the Incomes API and provides methods to interact with income-related endpoints.
@@ -14,7 +15,19 @@ import {Income, IncomesRoot, Filters, CreateData, UpdateData} from "@/modules/in
  */
 class Incomes extends CrudApi<{ data: Income }, IncomesRoot, Filters, CreateData, UpdateData> {
   constructor() {
-    super('/api', '/incomes');
+    super('/api', '/finances/incomes');
+  }
+
+  /**
+   * Create multiple incomes at once
+   * @param data The data used to create multiple incomes
+   * @returns A promise that resolves to the created incomes
+   */
+  async createMultiple(data: IncomeMultipleFormData): Promise<{ data: Income[] }> {
+    return await this.request<{ data: Income[] }>(`${this.resourcePath}/multiple`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
   }
 }
 

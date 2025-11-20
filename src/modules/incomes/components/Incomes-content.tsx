@@ -1,14 +1,14 @@
-import {useEffect, useState} from "react";
-import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard";
-import {useToast} from "@/hooks/use-toast";
-import type {ColumnDef} from "@tanstack/react-table";
-import {Avatar, AvatarFallback} from "@/components/ui/avatar";
-import {cn, formatPrice} from "@/lib/utils";
-import {useForm} from "react-hook-form";
-import {zodResolver} from "@hookform/resolvers/zod";
-import {IncomeFormData, incomeSchema} from "@/lib/validations";
-import {DataTable} from "@/components/data-table";
-import {Button} from "@/components/ui/button";
+import { useEffect, useMemo, useState } from "react";
+import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
+import { useToast } from "@/hooks/use-toast";
+import type { ColumnDef } from "@tanstack/react-table";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { cn, formatPrice, handleGenericFilterChange } from "@/lib/utils";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { IncomeFormData, incomeSchema } from "@/modules/incomes/validations";
+import { DataTable } from "@/components/data-table";
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import {
   Dialog,
@@ -18,32 +18,48 @@ import {
   DialogTitle,
   DialogTrigger
 } from "@/components/ui/dialog";
-import {Check, ChevronsUpDown, Plus} from "lucide-react";
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {Input} from "@/components/ui/input";
-import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
-import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList} from "@/components/ui/command";
+import { Check, ChevronsUpDown, Plus } from "lucide-react";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import DateField from "@/components/forms/DateField";
 import MemberField from "@/components/forms/MemberField";
-import { Income, Member } from "@/modules/incomes/types/incomes"
+import { Filters, Income, Member } from "@/modules/incomes/types/incomes"
+import { useIncomes } from "@/modules/incomes/hooks/useIncomeQueries";
+import { useIncomesMutations } from "@/modules/incomes/hooks/useIncomesMutations";
+import { es } from "date-fns/locale";
+import { formatDistanceToNow } from "date-fns";
+import FormMultiple from "./form-multiple";
 
 export default function IncomesContent() {
 
   const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [searchTerm, setSearchTerm] = useState("")
-  const [incomes, setIncomes] = useState<Income[]>([])
   const [incomeCategories, setIncomeCategories] = useState<{ id: number, name: string }[]>([])
   const [loading, setLoading] = useState<boolean>(false)
-  const [currentPage, setCurrentPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
-  const [totalIncomes, setTotalIncomes] = useState(0)
-  const [members, setMembers] = useState<Member[]>([])
   const [selectedIncome, setSelectedIncome] = useState<Income | null>(null)
   const permissions = usePermissions()
   const canEdit = permissions.hasPermission('edit_incomes')
   const canDelete = permissions.hasPermission('delete_incomes')
 
-  const {toast} = useToast()
+  const [filtersData, setFiltersData] = useState<Filters>({
+    search: '',
+    page: 1,
+    perPage: 10,
+  })
+
+  const { data, isLoading: incomesLoading, refetch } = useIncomes(filtersData)
+  const incomes = useMemo(() => data?.data || [], [data])
+  const pagination = useMemo(() => ({
+    page: data?.page || 1,
+    pageSize: data?.perPage || 10,
+    total: data?.total || 0,
+  }), [incomes])
+
+  const { create, update, destroy, isLoading } = useIncomesMutations()
+
+
+  const { toast } = useToast()
   const columns: ColumnDef<Income>[] = [
     {
       accessorKey: 'name',
@@ -52,8 +68,8 @@ export default function IncomesContent() {
     {
       accessorKey: 'category',
       header: 'Categoría',
-      cell: ({row}) => {
-        const {category} = row.original
+      cell: ({ row }) => {
+        const { category } = row.original
         return (
           <div className="flex items-center gap-2">
             <span className="w-3 h-3 rounded-full" style={{
@@ -69,7 +85,7 @@ export default function IncomesContent() {
     {
       accessorKey: 'date',
       header: 'Fecha',
-      cell: ({row}) => {
+      cell: ({ row }) => {
         return (
           <span className="text-sm text-gray-500">
             {new Date(row.getValue('date')).toLocaleDateString('es-ES', {
@@ -84,8 +100,8 @@ export default function IncomesContent() {
     {
       accessorKey: 'donor',
       header: 'Donante',
-      cell: ({row}) => {
-        const {donor, member} = row.original
+      cell: ({ row }) => {
+        const { donor, member } = row.original
         if (member) {
           return (
             <div className="flex gap-2">
@@ -117,8 +133,8 @@ export default function IncomesContent() {
     {
       accessorKey: 'amount',
       header: 'Monto',
-      cell: ({row}) => {
-        const {amount} = row.original
+      cell: ({ row }) => {
+        const { amount } = row.original
         return (
           <span className="font-medium text-green-600">
             +{formatPrice(amount)}
@@ -129,45 +145,18 @@ export default function IncomesContent() {
     {
       accessorKey: 'metadata',
       header: 'Metadatos',
-      cell: ({row}) => {
-        const {createdAt, updatedAt} = row.original
+      cell: ({ row }) => {
+        const { createdAt, updatedAt } = row.original
         return (
           <div className="text-xs text-gray-500">
             <div>Creado: {new Date(createdAt).toLocaleDateString('es-ES')}</div>
-            <div>Actualizado: {new Date(updatedAt).toLocaleDateString('es-ES')}</div>
+            <div>Actualizado: {formatDistanceToNow(new Date(updatedAt), { locale: es, addSuffix: true })}</div>
           </div>
         )
       }
     }
   ]
 
-  const fetchIncomes = async () => {
-    try {
-      setLoading(true)
-      const params = new URLSearchParams({
-        perPage: pageSize.toString(),
-        page: currentPage.toString(),
-        search: searchTerm,
-      })
-      const response = await fetch(`/api/finances/incomes?${params}`)
-      if (!response.ok) {
-        throw new Error('Error al obtener los ingresos')
-      }
-      const data = await response.json()
-      setIncomes(data.data || [])
-      setTotalIncomes(data.total || 0)
-      setCurrentPage(data.page || 1)
-      setPageSize(data.perPage || 10)
-    } catch (e) {
-      toast({
-        title: 'Error',
-        description: e instanceof Error ? e.message : 'Error desconocido al obtener los ingresos',
-        variant: 'destructive',
-      })
-    } finally {
-      setLoading(false)
-    }
-  }
 
   const fetchIncomeCategories = async () => {
     try {
@@ -196,35 +185,10 @@ export default function IncomesContent() {
     }
   }
 
-  const fetchMembers = async () => {
-    try {
-      const response = await fetch('/api/finances/members', {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        }
-      })
-
-      if (!response.ok) {
-        throw new Error('Error al obtener los miembros')
-      }
-
-      const data = await response.json()
-      setMembers(data.data || [])
-    } catch (e) {
-
-    } finally {
-
-    }
-  }
-
-  useEffect(() => {
-    fetchIncomes()
-  }, [currentPage, pageSize, searchTerm]);
 
   useEffect(() => {
     fetchIncomeCategories()
-    fetchMembers()
+
   }, []);
 
 
@@ -242,35 +206,15 @@ export default function IncomesContent() {
     try {
       setLoading(true)
       if (!selectedIncome) {
-        const response = await fetch('/api/finances/incomes', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(data),
-        })
-        if (!response.ok) {
-          throw new Error('Error al crear el ingreso')
-        }
-
-        await fetchIncomes()
-        form.reset()
+        create.mutate(data)
 
       } else {
-        const response = await fetch(`/api/finances/incomes/${selectedIncome.id}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(data),
+        update.mutate({
+          id: selectedIncome.id,
+          ...data
         })
-        if (!response.ok) {
-          throw new Error('Error al actualizar el ingreso')
-        }
-
-        await fetchIncomes()
-        form.reset()
       }
+      form.reset()
 
     } catch (e) {
       toast({
@@ -300,34 +244,11 @@ export default function IncomesContent() {
   }
 
   const handleDelete = async (id: string | number) => {
-    try {
-      setLoading(true)
-      const response = await fetch(`/api/finances/incomes/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-        }
-      })
-      if (!response.ok) {
-        throw new Error('Error al eliminar el ingreso')
-      }
-
-      toast({
-        title: 'Ingreso eliminado',
-        description: 'El ingreso se ha eliminado correctamente.',
-        variant: 'default',
-      })
-
-      await fetchIncomes()
-
-    } catch (e) {
-
-    } finally {
-      setLoading(false)
-      setSelectedIncome(null)
-    }
+    destroy.mutate(id)
+    setSelectedIncome(null)
   }
 
+  const isLoadingData = incomesLoading || loading
 
   return (
     <DataTable
@@ -336,22 +257,25 @@ export default function IncomesContent() {
       searchKey="name"
       searchPlaceholder="Buscar por nombre del ingreso..."
       filters={[]}
-      loading={loading}
+      loading={isLoadingData}
       onEdit={canEdit ? handleEdit : undefined}
       onDelete={canDelete ? handleDelete : undefined}
-      onRefresh={fetchIncomes}
+      onRefresh={refetch}
       pagination={{
-        page: currentPage,
-        pageSize: pageSize,
-        total: totalIncomes,
-        onPageChange: setCurrentPage,
-        onPageSizeChange: (pageSize) => setPageSize(pageSize),
+        ...pagination,
+        onPageChange: (page) => {
+          handleGenericFilterChange('page', page, setFiltersData)
+        },
+        onPageSizeChange: (pageSize) => {
+          handleGenericFilterChange('perPage', pageSize, setFiltersData)
+        }
       }}
       toolbar={
         <PermissionGuard permissions={["create_incomes"]}>
           <Button variant="link" asChild>
             <Link href="/finances/income-categories">Categorías de Ingresos</Link>
           </Button>
+          <FormMultiple />
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button
@@ -360,7 +284,7 @@ export default function IncomesContent() {
                   form.reset()
                 }}
               >
-                <Plus className="mr-2 h-4 w-4"/>
+                <Plus className="mr-2 h-4 w-4" />
                 Nuevo Ingreso
               </Button>
             </DialogTrigger>
@@ -379,13 +303,13 @@ export default function IncomesContent() {
                     <FormField
                       control={form.control}
                       name="name"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem>
                           <FormLabel>Nombre del Ingreso</FormLabel>
                           <FormControl>
                             <Input placeholder="Ingreso" {...field} />
                           </FormControl>
-                          <FormMessage/>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
@@ -394,7 +318,7 @@ export default function IncomesContent() {
                     <FormField
                       control={form.control}
                       name="categoryId"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem className="flex flex-col">
                           <FormLabel>Categoria</FormLabel>
                           <Popover>
@@ -413,7 +337,7 @@ export default function IncomesContent() {
                                       (category) => category.id === field.value
                                     )?.name
                                     : "Seleccionar Categoría"}
-                                  <ChevronsUpDown className="opacity-50"/>
+                                  <ChevronsUpDown className="opacity-50" />
                                 </Button>
                               </FormControl>
                             </PopoverTrigger>
@@ -453,11 +377,11 @@ export default function IncomesContent() {
                               </Command>
                             </PopoverContent>
                           </Popover>
-                          <FormMessage/>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
-                    <DateField form={form} name="date" label="Fecha" placeholder="Selecione una fecha"/>
+                    <DateField form={form} name="date" label="Fecha" placeholder="Selecione una fecha" />
                   </div>
 
                   <div className="mt-3 border border-1 border-gray-200 rounded-md p-2">
@@ -465,7 +389,7 @@ export default function IncomesContent() {
                       <FormField
                         control={form.control}
                         name="donor"
-                        render={({field}) => (
+                        render={({ field }) => (
                           <FormItem>
                             <FormLabel>Donante</FormLabel>
                             <FormControl>
@@ -475,7 +399,7 @@ export default function IncomesContent() {
                         )}
                       />
                       <div className="mt-2">
-                        <MemberField form={form} name="memberId" label="Miembro" placeholder={"Seleccionar Miembro"}/>
+                        <MemberField form={form} name="memberId" label="Miembro" placeholder={"Seleccionar Miembro"} />
                       </div>
                     </div>
                     {form.formState.errors.donor && (
@@ -489,7 +413,7 @@ export default function IncomesContent() {
                     <FormField
                       control={form.control}
                       name="amount"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem>
                           <FormLabel>Monto</FormLabel>
                           <FormControl>
@@ -499,7 +423,7 @@ export default function IncomesContent() {
                               {...field}
                             />
                           </FormControl>
-                          <FormMessage/>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />

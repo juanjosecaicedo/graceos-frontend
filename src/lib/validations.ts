@@ -1,5 +1,5 @@
-import {number, z} from "zod"
-import {baseQuerySchema} from "@/lib/zod-validations/base";
+import { number, z } from "zod"
+import { baseQuerySchema } from "@/lib/zod-validations/base";
 
 export const COLOR = z.string().regex(/^#[0-9A-F]{6}$/i, "Debe ser un color hexadecimal válido").default("#3B82F6")
 
@@ -339,14 +339,14 @@ export type RegisterInput = z.infer<typeof registerSchema>
 /*                                   EVENTOS                                  */
 /* -------------------------------------------------------------------------- */
 export const eventSchema = z.object({
-  title: z.string().min(3, {message: "El título debe tener al menos 3 caracteres."}),
-  description: z.string().min(10, {message: "La descripción debe tener al menos 10 caracteres."}),
-  category: z.enum(["culto", "reunión", "retiro", "conferencia","evento_especial", "taller", "otro"], {
+  title: z.string().min(3, { message: "El título debe tener al menos 3 caracteres." }),
+  description: z.string().min(10, { message: "La descripción debe tener al menos 10 caracteres." }),
+  category: z.enum(["culto", "reunión", "retiro", "conferencia", "evento_especial", "taller", "otro"], {
     required_error: "Selecciona una categoría.",
   }),
-  start: z.string().refine((d) => !Number.isNaN(Date.parse(d)), {message: "Fecha inválida."}),
-  end: z.string().refine((d) => !Number.isNaN(Date.parse(d)), {message: "Fecha inválida."}),
-  location: z.string().min(2, {message: "La ubicación es requerida."}),
+  start: z.string().refine((d) => !Number.isNaN(Date.parse(d)), { message: "Fecha inválida." }),
+  end: z.string().refine((d) => !Number.isNaN(Date.parse(d)), { message: "Fecha inválida." }),
+  location: z.string().min(2, { message: "La ubicación es requerida." }),
   status: z.enum(["programado", "cancelado", "completado"]),
   churchId: z.number().optional(),
   expectedAttendees: z.number().optional(),
@@ -369,7 +369,7 @@ export type EventQuery = z.infer<typeof eventQuerySchema>
 export const attendanceSchema = z.object({
   eventId: z.string().optional().or(z.literal("")),
   serviceId: z.string().optional().or(z.literal("")),
-  date: z.string().refine((d) => !Number.isNaN(Date.parse(d)), {message: "Fecha inválida."}),
+  date: z.string().refine((d) => !Number.isNaN(Date.parse(d)), { message: "Fecha inválida." }),
   attendees: z.array(z.string()).refine((value) => value.some((item) => item), {
     message: "Selecciona al menos un asistente.",
   }),
@@ -500,13 +500,6 @@ export const formMembersTeamSchema = z.object({
   members: z.array(formMemberTeamSchema)
 })
 
-export const incomeCategorySchema = z.object({
-  name: z.string().min(2, "El nombre de la categoría debe tener al menos 2 caracteres"),
-  description: z.string().optional(),
-  color: COLOR,
-  churchId: z.number().optional(),
-  visible: z.boolean().default(true),
-})
 
 export const financeCategoriesQuerySchema = baseQuerySchema.extend({
   orderBy: z.enum(["name", "createdAt"]).optional(),
@@ -514,28 +507,6 @@ export const financeCategoriesQuerySchema = baseQuerySchema.extend({
   search: z.string().optional(),
 })
 
-export const baseIncomeSchema = z.object({
-  name: z.string().min(2, "El nombre es requerido"),
-  categoryId: z.number().min(1, "Debe seleccionar una categoría"),
-  amount: z
-    .string()
-    .min(1, "El monto es requerido")
-    .refine((val) => {
-      const num = Number.parseFloat(val)
-      return !isNaN(num) && num > 0
-    }, "Debe ser un número mayor a 0"),
-  date: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
-  donor: z.string().optional(),
-  memberId: z.number().optional(),
-})
-
-export const incomeSchema = baseIncomeSchema.refine(
-  (data) => data.donor || data.memberId !== undefined,
-  {
-    message: "Debe ingresar un miembro o un donante",
-    path: ["donor"], // puedes poner "memberId" si prefieres
-  }
-)
 
 export const expenseCategorySchema = z.object({
   name: z.string().min(2, "El nombre de la categoría debe tener al menos 2 caracteres"),
@@ -595,8 +566,6 @@ export const transferSchema = z.object({
   reason: z.string().min(5, "El motivo debe tener al menos 5 caracteres"),
 })
 
-export type IncomeCategoryFormData = z.infer<typeof incomeCategorySchema>
-export type IncomeFormData = z.infer<typeof incomeSchema>
 export type ExpenseFormData = z.infer<typeof expenseSchema>
 export type ExpenseCategoryFormData = z.infer<typeof expenseCategorySchema>
 export type CampaignFormData = z.infer<typeof campaignSchema>

@@ -1,13 +1,13 @@
-import type {Control, FieldValues, Path, UseFormReturn} from "react-hook-form";
+import type { Control, FieldValues, Path, UseFormReturn } from "react-hook-form";
 import * as React from "react";
-import {useEffect, useRef, useState} from "react";
-import {FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
-import {Button} from "@/components/ui/button";
-import {cn, getAcronym} from "@/lib/utils";
-import {Check, ChevronsUpDown} from "lucide-react";
-import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList} from "@/components/ui/command";
-import {toast} from "@/hooks/use-toast";
+import { useEffect, useRef, useState } from "react";
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
+import { cn, getAcronym } from "@/lib/utils";
+import { Check, ChevronsUpDown } from "lucide-react";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { toast } from "@/hooks/use-toast";
 
 interface MemberFieldProps<T extends FieldValues> {
   form: UseFormReturn<T>;
@@ -16,6 +16,7 @@ interface MemberFieldProps<T extends FieldValues> {
   placeholder: string
   emptyMessage?: string;
   filters?: Record<string, any>
+  churchId?: number; // Optional churchId to filter members by church
 }
 
 interface Member {
@@ -36,13 +37,16 @@ export default function MemberField<T extends FieldValues>(
     label,
     filters = {},
     placeholder = "Seleccione un Miembro",
-    emptyMessage = "No hay miembros"
+    emptyMessage = "No hay miembros",
+    churchId
   }: MemberFieldProps<T>) {
   const [members, setMembers] = useState<Member[]>([])
 
   const fetchMembers = async () => {
     try {
-      const params = new URLSearchParams(filters)
+      // Merge churchId into filters if provided
+      const queryFilters = churchId ? { ...filters, churchId } : filters;
+      const params = new URLSearchParams(queryFilters)
       const response = await fetch(`/api/members/field?${params.toString()}`, {
         method: "GET"
       })
@@ -70,12 +74,19 @@ export default function MemberField<T extends FieldValues>(
     }
   }, [])
 
+  // Re-fetch members when churchId changes
+  useEffect(() => {
+    if (!firstFetch.current && churchId !== undefined) {
+      fetchMembers()
+    }
+  }, [churchId])
+
 
   return (
     <FormField
       control={form.control}
       name={name}
-      render={({field}) => (
+      render={({ field }) => (
         <FormItem className="flex flex-col">
           <FormLabel>{label}</FormLabel>
           <Popover>
@@ -94,7 +105,7 @@ export default function MemberField<T extends FieldValues>(
                       (member) => member.id === field.value
                     )?.fullName
                     : placeholder}
-                  <ChevronsUpDown className="opacity-50"/>
+                  <ChevronsUpDown className="opacity-50" />
                 </Button>
               </FormControl>
             </PopoverTrigger>
@@ -138,7 +149,7 @@ export default function MemberField<T extends FieldValues>(
               </Command>
             </PopoverContent>
           </Popover>
-          <FormMessage/>
+          <FormMessage />
         </FormItem>
       )}
     />
