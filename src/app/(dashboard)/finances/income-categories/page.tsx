@@ -287,7 +287,7 @@ function IncomeCategoriesContent() {
       toolbar={
         <PermissionGuard permissions={["create_income_categories"]}>
           <Button variant="link" asChild>
-            <Link href="/finances?tab=incomes">Volver atrás</Link>
+            <Link href="/finances/incomes">Volver atrás</Link>
           </Button>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
@@ -298,7 +298,7 @@ function IncomeCategoriesContent() {
                 }}
               >
                 <Plus className="mr-2 h-4 w-4"/>
-                Nuevo Categoria de Ingreso
+                Nueva Categoria de Ingreso
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">

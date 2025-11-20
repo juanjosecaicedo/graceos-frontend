@@ -67,9 +67,14 @@ const financeSchema = z.object({
     account_id: z.string().optional(),
     auth_token: z.string().optional(),
     user_email: z.string().email().optional().or(z.literal("")),
-  }).optional()
+  }).optional(),
+  'finance_siigo_config': z.object({
+    username: z.string().optional(),
+    access_key: z.string().optional(),
+  }).optional(),
+
 }).superRefine((data, ctx) => {
-  if (data.finance_billing_software === 'finance_dataico_config') {
+  if (data.finance_billing_software === 'dataico') {
     // Validar account_id
     if (!data.finance_dataico_config?.account_id || data.finance_dataico_config.account_id.trim() === '') {
       ctx.addIssue({
@@ -94,6 +99,24 @@ const financeSchema = z.object({
         code: z.ZodIssueCode.custom,
         message: "El Email es requerido para Dataico",
         path: ["finance_dataico_config", "user_email"]
+      });
+    }
+  }
+  if (data.finance_billing_software === 'siigo') {
+    // Validar username
+    if (!data.finance_siigo_config?.username || data.finance_siigo_config.username.trim() === '') {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "El Username es requerido para Siigo",
+        path: ["finance_siigo_config", "username"]
+      });
+    }
+    // Validar access_key
+    if (!data.finance_siigo_config?.access_key || data.finance_siigo_config.access_key.trim() === '') {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "El Access Key es requerido para Siigo",
+        path: ["finance_siigo_config", "access_key"]
       });
     }
   }
@@ -159,6 +182,10 @@ export default function SettingsPage() {
         auth_token: '',
         user_email: '',
       },
+      finance_siigo_config: {
+        username: '',
+        access_key: '',
+      }
     },
   })
 
@@ -216,17 +243,22 @@ export default function SettingsPage() {
       // Cargar configuraciones de finanzas
       const financeKeys = [
         'finance_currency', 'finance_tithe_percentage', 'finance_enable_online_donations',
-        'finance_billing_software', 'finance_dataico_config',
+        'finance_billing_software', 'finance_dataico_config', 'finance_siigo_config',
       ]
       const financeConfig = await SettingApi.getMultiple(financeKeys)
       const finance_dataico_config = JSON.parse(financeConfig.data?.finance_dataico_config || '{}')
+      const finance_siigo_config = JSON.parse(financeConfig.data?.finance_siigo_config || '{}')
       financeForm.reset({
         ...financeConfig.data,
         finance_dataico_config: {
           account_id: finance_dataico_config?.account_id || '',
           auth_token: finance_dataico_config?.auth_token || '',
           user_email: finance_dataico_config?.user_email || '',
-        }
+        },
+        finance_siigo_config: {
+          username: finance_siigo_config?.username || '',
+          access_key: finance_siigo_config?.access_key || '',
+        },
       })
 
       // Cargar configuraciones de notificaciones
@@ -456,7 +488,7 @@ export default function SettingsPage() {
       label: 'Siigo',
       value: 'siigo',
       imageUrl: "https://www.siigo.com/_next/static/media/logo-slogan.0859d43c.webp",
-      disabled: true
+      disabled: false
     },
   ]
 
@@ -925,6 +957,53 @@ export default function SettingsPage() {
                                 <Input
                                   type="email"
                                   placeholder="email@ejemplo.com"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage/>
+                            </FormItem>
+                          )}
+                        />
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {financeForm.watch('finance_billing_software') === 'siigo' && (
+                    <Card className="border-blue-200 bg-blue-50/50">
+                      <CardHeader>
+                        <CardTitle className="text-base">Configuración de Siigo</CardTitle>
+                        <CardDescription>
+                          Complete los datos de su cuenta Siigo
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <FormField
+                          control={financeForm.control}
+                          name="finance_siigo_config.username"
+                          render={({field}) => (
+                            <FormItem>
+                              <FormLabel>Usuario *</FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder="Ingrese su Usuario de Siigo"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage/>
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={financeForm.control}
+                          name="finance_siigo_config.access_key"
+                          render={({field}) => (
+                            <FormItem>
+                              <FormLabel>Clave de Acceso *</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="password"
+                                  placeholder="Ingrese su Clave de Acceso de Siigo"
                                   {...field}
                                 />
                               </FormControl>

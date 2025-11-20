@@ -1,5 +1,5 @@
 import {baseIncomeSchema} from "@/lib/validations";
-import {IncomeService as service} from "@/services/incomeService";
+import {IncomeService as service} from "@/modules/incomes/services/incomeService";
 import {HTTP_STATUS} from "@/lib/http-status";
 import {NextResponse} from "next/server";
 import {parseDate} from "@/lib/utils";

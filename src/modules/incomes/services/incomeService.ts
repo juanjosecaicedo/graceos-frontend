@@ -1,5 +1,5 @@
 import {NewIncome, incomes, incomeCategories} from "@/drizzle/schema";
-import {IncomeRepository} from "@/repositories/incomeRepository";
+import {IncomeRepository} from "@/modules/incomes/repositories/incomeRepository";
 import {BaseService} from "@/services/baseService";
 import {endOfMonth, startOfMonth, startOfWeek, startOfYear, subMonths} from "date-fns";
 

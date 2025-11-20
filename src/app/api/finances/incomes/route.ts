@@ -1,7 +1,7 @@
 import {NextRequest, NextResponse} from "next/server";
 import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
 import {incomeQuerySchema, incomeSchema} from "@/lib/validations";
-import {IncomeService as service} from "@/services/incomeService";
+import {IncomeService as service} from "@/modules/incomes/services/incomeService";
 import {parseDate} from "@/lib/utils";
 import {requireApiAccess} from "@/lib/permissionManager";
 

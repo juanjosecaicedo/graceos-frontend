@@ -4,7 +4,7 @@ import {UserService} from "@/services/userService";
 
 export async function GET(request: NextRequest) {
   try {
-    const {IncomeService} = await import('@/services/incomeService');
+    const {IncomeService} = await import('@/modules/incomes/services/incomeService');
     const {ExpenseService} = await import('@/services/expenseService');
     const {DonationService} = await import('@/services/donationService');
 

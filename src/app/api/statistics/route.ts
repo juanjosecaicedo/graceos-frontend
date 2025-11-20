@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
     const {TeamService} = await import('@/services/teamService');
     const {MemberService} = await import('@/modules/members/services/memberService');
     const {ExpenseService} = await import('@/services/expenseService');
-    const {IncomeService} = await import('@/services/incomeService');
+    const {IncomeService} = await import('@/modules/incomes/services/incomeService');
     const {DonationService} = await import('@/services/donationService');
     const {AttendanceService} = await import('@/services/attendanceService')
     const {FinancialService} = await import('@/services/financialService');

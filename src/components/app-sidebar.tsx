@@ -90,7 +90,7 @@ const navigationItems = [
     items: [
       {title: "Responsabilidades", url: "/finances/responsibilities", icon: UserCog, permissions: ["view_finances"]},
       {title: "Usuario Comercial", url: "/finances/commercial-users", icon: Building2, permissions: ["view_finances"]},
-      {title: 'Ingresos', url: '/finances?tab=incomes', icon: CreditCard, permissions: ['view_finances']},
+      {title: 'Ingresos', url: '/finances/incomes', icon: CreditCard, permissions: ['view_finances']},
       {title: 'Gastos', url: '/finances?tab=expenses', icon: CreditCard, permissions: ['view_finances']},
     ],
   },

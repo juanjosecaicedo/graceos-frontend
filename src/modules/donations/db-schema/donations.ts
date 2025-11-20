@@ -1,4 +1,4 @@
-import {mysqlTable, int, varchar, text, boolean, decimal, date, timestamp, foreignKey} from "drizzle-orm/mysql-core"
+import {mysqlTable, int, varchar, text, boolean, decimal, date, foreignKey} from "drizzle-orm/mysql-core"
 import {id, createdAt, updatedAt, color} from "@/drizzle/schemaHelpers";
 import {members} from "@/modules/members/db-schema/members";
 import {paymentMethods} from "@/drizzle/schema/paymentMethods";
