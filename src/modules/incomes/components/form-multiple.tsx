@@ -236,27 +236,32 @@ export default function FormMultiple() {
                       {fields.map((field, index) => (
                         <TableRow key={field.id}>
                           <TableCell>
-                            <div className="space-y-2">
-                              <FormField
-                                control={form.control}
-                                name={`incomes.${index}.donor`}
-                                render={({ field }) => (
-                                  <FormItem>
-                                    <FormControl>
-                                      <Input placeholder="Nombre del donante" {...field} />
-                                    </FormControl>
-                                  </FormItem>
-                                )}
-                              />
-                              <MemberField
-                                form={form}
-                                name={`incomes.${index}.memberId`}
-                                label=""
-                                placeholder="Seleccionar Miembro"
-                                churchId={form.watch("churchId")}
-                              />
+                            <div>
+                              <div className="flex gap-2 items-center">
+                                <FormField
+                                  control={form.control}
+                                  name={`incomes.${index}.donor`}
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormControl>
+                                        <Input placeholder="Nombre del donante" {...field} />
+                                      </FormControl>
+                                    </FormItem>
+                                  )}
+                                />
+                                <span className="text-xs text-muted-foreground font-[cursive]">O</span>
+                                <MemberField
+                                  form={form}
+                                  name={`incomes.${index}.memberId`}
+                                  label=""
+                                  placeholder="Seleccionar Miembro"
+                                  churchId={form.watch("churchId")}
+                                  className="space-y-0"
+                                />
+
+                              </div>
                               {form.formState.errors.incomes?.[index]?.donor && (
-                                <p className="text-sm text-red-600">
+                                <p className="text-sm text-red-600 mt-1">
                                   {form.formState.errors.incomes[index]?.donor?.message}
                                 </p>
                               )}

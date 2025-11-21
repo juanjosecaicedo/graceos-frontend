@@ -17,6 +17,7 @@ interface MemberFieldProps<T extends FieldValues> {
   emptyMessage?: string;
   filters?: Record<string, any>
   churchId?: number; // Optional churchId to filter members by church
+  className?: string
 }
 
 interface Member {
@@ -38,7 +39,8 @@ export default function MemberField<T extends FieldValues>(
     filters = {},
     placeholder = "Seleccione un Miembro",
     emptyMessage = "No hay miembros",
-    churchId
+    churchId,
+    className
   }: MemberFieldProps<T>) {
   const [members, setMembers] = useState<Member[]>([])
 
@@ -87,7 +89,7 @@ export default function MemberField<T extends FieldValues>(
       control={form.control}
       name={name}
       render={({ field }) => (
-        <FormItem className="flex flex-col">
+        <FormItem className={cn("flex flex-col", className)}>
           <FormLabel>{label}</FormLabel>
           <Popover>
             <PopoverTrigger asChild>
