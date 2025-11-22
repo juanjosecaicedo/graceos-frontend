@@ -1,11 +1,11 @@
-import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
-import {NextRequest, NextResponse} from "next/server";
-import {ExpenseCategoryService as service} from "@/services/expenseCategoryService";
-import {expenseCategorySchema} from "@/lib/validations";
+import { getStatusMessage, HTTP_STATUS } from "@/lib/http-status";
+import { NextRequest, NextResponse } from "next/server";
+import { ExpenseCategoryService as service } from "@/modules/expenses/services/expenseCategoryService";
+import { expenseCategorySchema } from "@/modules/expenses/validations";
 
-export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const {id: ID} = await params;
+    const { id: ID } = await params;
     const id = parseInt(ID)
 
     if (isNaN(id)) {
@@ -45,9 +45,9 @@ export async function GET(request: NextRequest, {params}: { params: Promise<{ id
   }
 }
 
-export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const {id: ID} = await params;
+    const { id: ID } = await params;
     const id = parseInt(ID)
     if (isNaN(id)) {
       return NextResponse.json({
@@ -90,9 +90,9 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
 }
 
 
-export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const {id: ID} = await params;
+    const { id: ID } = await params;
     const id = parseInt(ID)
     if (isNaN(id)) {
       return NextResponse.json({

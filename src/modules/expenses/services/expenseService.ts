@@ -1,7 +1,7 @@
-import {NewExpense, expenses} from "@/drizzle/schema";
-import { ExpenseRepository } from "@/repositories/expenseRepository";
+import { NewExpense, expenses } from "@/drizzle/schema";
+import { ExpenseRepository } from "@/modules/expenses/repositories/expenseRepository";
 import { BaseService } from "@/services/baseService";
-import {endOfMonth, startOfMonth, startOfWeek, startOfYear, subMonths} from "date-fns";
+import { endOfMonth, startOfMonth, startOfWeek, startOfYear, subMonths } from "date-fns";
 
 class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpense, any> {
   constructor() {
@@ -22,8 +22,8 @@ class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpen
     return {
       search: { field: expenses.name, type: 'search' as const },
       type: { field: expenses.name, type: 'exact' as const },
-      churchId: {field: expenses.churchId, type: 'exact' as const},
-      churchIds: {field: expenses.churchId, type: 'in' as const},
+      churchId: { field: expenses.churchId, type: 'exact' as const },
+      churchIds: { field: expenses.churchId, type: 'in' as const },
     };
   }
 
@@ -64,7 +64,7 @@ class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpen
   async getStatistics(churchIds: number[] | undefined) {
     const now = new Date();
 
-    const weekStart = startOfWeek(now, {weekStartsOn: 1}); // lunes
+    const weekStart = startOfWeek(now, { weekStartsOn: 1 }); // lunes
     const monthStart = startOfMonth(now);
     const yearStart = startOfYear(now);
 
@@ -77,7 +77,7 @@ class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpen
       totalYear,
       totalLastMonth
     ] = await Promise.all([
-      this.repository.sumAmountBetween(weekStart, now,  churchIds),
+      this.repository.sumAmountBetween(weekStart, now, churchIds),
       this.repository.sumAmountBetween(monthStart, now, churchIds),
       this.repository.sumAmountBetween(yearStart, now, churchIds),
       this.repository.sumAmountBetween(lastMonthStart, lastMonthEnd, churchIds),
@@ -90,7 +90,7 @@ class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpen
       totalYear: totalYear.totalAmount || 0,
       currentMonth: totalMonth.totalAmount || 0,
       lastMonth: totalLastMonth.totalAmount || 0,
-      vsPreviousMonth:  totalLastMonth.totalAmount > 0 ?  (totalMonth.totalCount - totalLastMonth.totalAmount) / totalLastMonth.totalAmount : 0,
+      vsPreviousMonth: totalLastMonth.totalAmount > 0 ? (totalMonth.totalCount - totalLastMonth.totalAmount) / totalLastMonth.totalAmount : 0,
     };
   }
 }

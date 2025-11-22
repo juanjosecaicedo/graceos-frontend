@@ -3,8 +3,8 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { TrendingUp, TrendingDown, DollarSign, Users, Calendar } from "lucide-react"
-import { useEffect, useMemo, useState } from "react"
-import { useIncomeStats } from "../hooks/useIncomeQueries"
+import { useMemo } from "react"
+import { useIncomeStats } from "../../hooks/useIncomeQueries"
 
 interface StatsCardsProps {
   churchIds?: number[]

@@ -1,12 +1,12 @@
-import {NextRequest, NextResponse} from "next/server";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {UserService} from "@/services/userService";
+import { NextRequest, NextResponse } from "next/server";
+import { HTTP_STATUS } from "@/lib/http-status";
+import { UserService } from "@/services/userService";
 
 export async function GET(request: NextRequest) {
   try {
-    const {IncomeService} = await import('@/modules/incomes/services/incomeService');
-    const {ExpenseService} = await import('@/services/expenseService');
-    const {DonationService} = await import('@/services/donationService');
+    const { IncomeService } = await import('@/modules/incomes/services/incomeService');
+    const { ExpenseService } = await import('@/modules/expenses/services/expenseService');
+    const { DonationService } = await import('@/services/donationService');
 
     const params = new URL(request.url).searchParams;
     let churchIdParam = params.get('churchId')

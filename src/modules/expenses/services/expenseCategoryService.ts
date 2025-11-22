@@ -1,5 +1,5 @@
 import { NewExpenseCategory, expenseCategories } from "@/drizzle/schema";
-import { ExpenseCategoryRepository } from "@/repositories/expenseCategoryRepository";
+import { ExpenseCategoryRepository } from "@/modules/expenses/repositories/expenseCategoryRepository";
 import { BaseService } from "@/services/baseService";
 
 class ExpenseCategoryServiceClass extends BaseService<typeof ExpenseCategoryRepository, NewExpenseCategory, any> {

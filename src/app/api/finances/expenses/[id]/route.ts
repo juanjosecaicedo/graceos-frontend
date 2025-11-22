@@ -1,5 +1,5 @@
-import { incomeSchema } from "@/modules/incomes/validations";
-import { ExpenseService as service } from "@/services/expenseService";
+import { expenseSchema } from "@/modules/expenses/validations";
+import { ExpenseService as service } from "@/modules/expenses/services/expenseService";
 import { HTTP_STATUS } from "@/lib/http-status";
 import { NextRequest, NextResponse } from "next/server";
 import { parseDate } from "@/lib/utils";
@@ -24,7 +24,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       body.date = parseDate(body.date)
     }
 
-    const result = incomeSchema.safeParse(body);
+    const result = expenseSchema.safeParse(body);
     if (!result.success) {
       return NextResponse.json({
         error: result.error.format(),
@@ -33,7 +33,12 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       })
     }
 
-    const data = await service.update(id, result.data);
+    const formData = {
+      ...result.data,
+      amount: String(result.data.amount) || undefined
+    }
+
+    const data = await service.update(id, formData);
     return new Response(JSON.stringify({ data }), {
       status: HTTP_STATUS.OK,
     });

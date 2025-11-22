@@ -1,9 +1,9 @@
 'use client'
 
-import {LayoutPage} from "@/app/(dashboard)/layoutPage";
-import {PERMISSIONS} from "@/lib/permissions";
-import {ColumnDef} from "@tanstack/react-table";
-import {Button} from "@/components/ui/button";
+import { LayoutPage } from "@/app/(dashboard)/layoutPage";
+import { PERMISSIONS } from "@/lib/permissions";
+import { ColumnDef } from "@tanstack/react-table";
+import { Button } from "@/components/ui/button";
 import {
   BookTextIcon,
   CheckIcon,
@@ -14,10 +14,10 @@ import {
   MessageCircleIcon,
   Plus
 } from "lucide-react";
-import {DataTable} from "@/components/data-table";
-import {useEffect, useMemo, useState} from "react";
-import {Filters, CommunicationTemplate} from "@/types/communicationTemplates";
-import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard";
+import { DataTable } from "@/components/data-table";
+import { useEffect, useMemo, useState } from "react";
+import { Filters, CommunicationTemplate } from "@/types/communicationTemplates";
+import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
 import {
   Dialog,
   DialogContent,
@@ -35,26 +35,27 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form"
-import {Input} from "@/components/ui/input"
-import {useForm} from "react-hook-form";
+import { Input } from "@/components/ui/input"
+import { useForm } from "react-hook-form";
 import {
   CommunicationTemplateFormData,
   communicationTemplatesSchema
 } from "@/lib/zod-validations/communicationTemplates";
-import {zodResolver} from "@hookform/resolvers/zod";
-import {Textarea} from "@/components/ui/textarea";
-import {useCommunicationTemplateMutations} from "@/hooks/mutations/useCommunicationTemplateMutations";
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
-import {TemplateProcessor} from "@/lib/templateProcessor";
-import {useCommunicationTemplates} from "@/hooks/queries/useCommunicationTemplates";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Textarea } from "@/components/ui/textarea";
+import { useCommunicationTemplateMutations } from "@/hooks/mutations/useCommunicationTemplateMutations";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { TemplateProcessor } from "@/lib/templateProcessor";
+import { useCommunicationTemplates } from "@/hooks/queries/useCommunicationTemplates";
 import ChurchField from "@/components/forms/ChurchField";
-import {Badge} from "@/components/ui/badge";
-import {useCopyToClipboard} from "@/hooks/use-copy-to-clipboard";
-import {InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput} from "@/components/ui/input-group";
+import { Badge } from "@/components/ui/badge";
+import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import Link from "next/link";
 import LoadDefaultTemplates from "@/app/(dashboard)/communication-templates/components/LoadDefaultTemplates";
-import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
-import {handleGenericFilterChange} from "@/lib/utils";
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { handleGenericFilterChange } from "@/lib/utils";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export default function CommunicationTemplates() {
 
@@ -84,7 +85,7 @@ export default function CommunicationTemplates() {
     },
   })
 
-  const {create, update, destroy, isLoading: mutationLoading} = useCommunicationTemplateMutations()
+  const { create, update, destroy, isLoading: mutationLoading } = useCommunicationTemplateMutations()
   const handleEdit = async (data: CommunicationTemplate) => {
     setSelectedTemplate(data)
     setIsDialogOpen(true)
@@ -107,7 +108,7 @@ export default function CommunicationTemplates() {
   }
 
 
-  const {data: templateData, isLoading} = useCommunicationTemplates(filtersData)
+  const { data: templateData, isLoading } = useCommunicationTemplates(filtersData)
   const templates = useMemo(() => templateData?.data || [], [templateData])
   const pagination = useMemo(() => ({
     page: templateData?.page || 1,
@@ -124,8 +125,8 @@ export default function CommunicationTemplates() {
     {
       accessorKey: 'church',
       header: 'Iglesia',
-      cell: ({row}) => {
-        const {church} = row.original
+      cell: ({ row }) => {
+        const { church } = row.original
         return (
           <Badge variant="outline" className="text-nowrap">{church?.name}</Badge>
         )
@@ -134,13 +135,13 @@ export default function CommunicationTemplates() {
     {
       accessorKey: "type",
       header: "Tipo de plantilla",
-      cell: ({row}) => {
-        const {type} = row.original
+      cell: ({ row }) => {
+        const { type } = row.original
         const r: {
           label: string,
           icon: React.ForwardRefExoticComponent<Omit<LucideProps, "ref"> & React.RefAttributes<SVGSVGElement>>,
           variant: "outline" | "secondary" | "default" | "destructive" | null | undefined
-        } = type === 'email' ? {label: 'Email', icon: MailsIcon, variant: 'outline'} : {
+        } = type === 'email' ? { label: 'Email', icon: MailsIcon, variant: 'outline' } : {
           label: 'Whatsapp',
           icon: MessageCircleIcon,
           variant: 'secondary'
@@ -149,7 +150,7 @@ export default function CommunicationTemplates() {
           <div className="flex flex-wrap gap-2 items-center">
             <Badge variant={r.variant}>
               <span className="mr-1">{r.label}</span>
-              <r.icon size={16}/>
+              <r.icon size={16} />
             </Badge>
           </div>
         )
@@ -162,8 +163,8 @@ export default function CommunicationTemplates() {
     {
       accessorKey: "content",
       header: "Contenido",
-      cell: ({row}) => {
-        const {content, name} = row.original
+      cell: ({ row }) => {
+        const { content, name } = row.original
         return (
           <div>
             <Tooltip>
@@ -175,7 +176,7 @@ export default function CommunicationTemplates() {
               <TooltipContent className='max-w-72 py-3 text-pretty'>
                 <div className='space-y-1'>
                   <div className='flex items-center gap-2'>
-                    <InfoIcon className='size-4'/>
+                    <InfoIcon className='size-4' />
                     <p className='text-sm font-bold'>{name}</p>
                   </div>
                   <p className="max-h-72 overflow-y-auto overflow-x-hidden">
@@ -195,8 +196,8 @@ export default function CommunicationTemplates() {
     {
       accessorKey: "entityType",
       header: "Tipo de entidad",
-      cell: ({row}) => {
-        const {entityType} = row.original
+      cell: ({ row }) => {
+        const { entityType } = row.original
         return (
           <div className="flex flex-wrap gap-2 items-center">
             <Badge variant="secondary">
@@ -268,13 +269,13 @@ export default function CommunicationTemplates() {
   }, [entityType])
 
 
-  const {copyToClipboard, isCopied, valueCopied} = useCopyToClipboard()
+  const { copyToClipboard, isCopied, valueCopied } = useCopyToClipboard()
 
   return (
     <LayoutPage
       permission_view={PERMISSIONS.COMMUNICATION_TEMPLATES.VIEW}
       breadcrumbs={[
-        {label: "Plantillas de comunicación"},
+        { label: "Plantillas de comunicación" },
       ]}
       title="Plantillas de comunicación"
       description="Gestión de plantillas de comunicación"
@@ -308,10 +309,10 @@ export default function CommunicationTemplates() {
         showConfirmOnDelete={true}
         toolbar={
           <PermissionGuard permissions={[PERMISSIONS.DISTRICTS.CREATE]}>
-            <LoadDefaultTemplates/>
+            <LoadDefaultTemplates />
             <Button variant="outline" asChild>
               <Link href="/communication-templates/docs" className="flex items-center gap-2">
-                <BookTextIcon size={16}/> <span>Documentación</span>
+                <BookTextIcon size={16} /> <span>Documentación</span>
               </Link>
             </Button>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -322,11 +323,11 @@ export default function CommunicationTemplates() {
                     resetForm()
                   }}
                 >
-                  <Plus className="mr-2 h-4 w-4"/>
+                  <Plus className="mr-2 h-4 w-4" />
                   Nuevo Plantilla
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[50rem] max-h-[90vh] overflow-y-auto">
+              <DialogContent className="sm:max-w-[70rem] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle>{selectedTemplate ? "Editar Plantilla" : "Crear Nueva Plantilla"}</DialogTitle>
                   <DialogDescription>
@@ -336,19 +337,41 @@ export default function CommunicationTemplates() {
                   </DialogDescription>
                 </DialogHeader>
                 <div className="flex gap-4">
-                  <div className="w-[60%]">
+                  <div className="w-[40%]] pl-2">
+                    <p className="mb-5">Variables disponibles {entity}</p>
+                    <div className="max-h-[50vh] overflow-y-auto overflow-x-hidden">
+                      {availableVariables.map((variable, key) => (
+                        <InputGroup key={key} className="mb-2">
+                          <InputGroupInput placeholder={`{{${variable}}}`} disabled />
+                          <InputGroupAddon align="inline-end">
+                            <InputGroupButton
+                              aria-label="Copiar"
+                              title="Copiar"
+                              size="icon-xs"
+                              onClick={() => {
+                                copyToClipboard(`{{${variable}}}`)
+                              }}
+                            >
+                              {(isCopied && valueCopied == `{{${variable}}}`) ? <CheckIcon /> : <CopyIcon />}
+                            </InputGroupButton>
+                          </InputGroupAddon>
+                        </InputGroup>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="w-[75%]">
                     <Form {...form}>
                       <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-2">
                         <FormField
                           control={form.control}
                           name="type"
-                          render={({field}) => (
+                          render={({ field }) => (
                             <FormItem>
                               <FormLabel>Tipo de Plantilla</FormLabel>
                               <Select onValueChange={field.onChange} defaultValue={field.value}>
                                 <FormControl>
                                   <SelectTrigger className="w-full">
-                                    <SelectValue placeholder="Seleccione el tipo de plantilla"/>
+                                    <SelectValue placeholder="Seleccione el tipo de plantilla" />
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
@@ -359,7 +382,7 @@ export default function CommunicationTemplates() {
                               <FormDescription>
                                 Seleccione el tipo de plantilla de comunicación.
                               </FormDescription>
-                              <FormMessage/>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />
@@ -367,13 +390,13 @@ export default function CommunicationTemplates() {
                         <FormField
                           control={form.control}
                           name="entityType"
-                          render={({field}) => (
+                          render={({ field }) => (
                             <FormItem>
                               <FormLabel>Tipo de Entidad</FormLabel>
                               <Select onValueChange={field.onChange} defaultValue={field.value}>
                                 <FormControl>
                                   <SelectTrigger className="w-full">
-                                    <SelectValue placeholder="Selecciones el tipo de entidad"/>
+                                    <SelectValue placeholder="Selecciones el tipo de entidad" />
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
@@ -385,7 +408,7 @@ export default function CommunicationTemplates() {
                               <FormDescription>
                                 Seleccione el tipo de entidad.
                               </FormDescription>
-                              <FormMessage/>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />
@@ -393,13 +416,13 @@ export default function CommunicationTemplates() {
                         <FormField
                           control={form.control}
                           name="name"
-                          render={({field}) => (
+                          render={({ field }) => (
                             <FormItem>
                               <FormLabel>Nombre</FormLabel>
                               <FormControl>
                                 <Input placeholder="Plantilla de feliz cumpleaños" {...field} />
                               </FormControl>
-                              <FormMessage/>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />
@@ -407,24 +430,25 @@ export default function CommunicationTemplates() {
                           control={form.control}
                           name="subject"
                           disabled={type}
-                          render={({field}) => (
+                          render={({ field }) => (
                             <FormItem className={` ${type ? 'hidden' : ''}`}>
                               <FormLabel>Asunto</FormLabel>
                               <FormControl>
                                 <Input placeholder="Hola {{name}}" {...field} />
                               </FormControl>
-                              <FormMessage/>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />
                         <FormField
                           control={form.control}
                           name="content"
-                          render={({field}) => (
+                          render={({ field }) => (
                             <FormItem>
                               <FormLabel>Html</FormLabel>
                               <FormControl>
                                 <Textarea
+                                  rows={20}
                                   placeholder="<p>Hola {{name}}</p>"
                                   {...field}
                                 />
@@ -432,7 +456,7 @@ export default function CommunicationTemplates() {
                               <FormDescription>
                                 Agrega el contenido HTML de la plantilla de comunicación.
                               </FormDescription>
-                              <FormMessage/>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />
@@ -440,25 +464,25 @@ export default function CommunicationTemplates() {
                         <FormField
                           control={form.control}
                           name="locale"
-                          render={({field}) => (
+                          render={({ field }) => (
                             <FormItem>
                               <FormLabel>Idioma</FormLabel>
                               <Select onValueChange={field.onChange} defaultValue={field.value}>
                                 <FormControl>
                                   <SelectTrigger className="w-full">
-                                    <SelectValue placeholder="Selecione el idioma"/>
+                                    <SelectValue placeholder="Selecione el idioma" />
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
                                   <SelectItem value="es">Español</SelectItem>
                                 </SelectContent>
                               </Select>
-                              <FormMessage/>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />
                         <div className="mt-2">
-                          <ChurchField form={form} name="churchId" label="Iglesia"/>
+                          <ChurchField form={form} name="churchId" label="Iglesia" />
                         </div>
                         <DialogFooter>
                           <Button type="submit" disabled={form.formState.isSubmitting}>
@@ -471,28 +495,6 @@ export default function CommunicationTemplates() {
                         </DialogFooter>
                       </form>
                     </Form>
-                  </div>
-                  <div className="w-[40%]] pl-2">
-                    <p className="mb-5">Variables disponibles {entity}</p>
-                    <div className="max-h-[50vh] overflow-y-auto overflow-x-hidden">
-                      {availableVariables.map((variable, key) => (
-                        <InputGroup key={key} className="mb-2">
-                          <InputGroupInput placeholder={`{{${variable}}}`} disabled/>
-                          <InputGroupAddon align="inline-end">
-                            <InputGroupButton
-                              aria-label="Copiar"
-                              title="Copiar"
-                              size="icon-xs"
-                              onClick={() => {
-                                copyToClipboard(`{{${variable}}}`)
-                              }}
-                            >
-                              {(isCopied && valueCopied == `{{${variable}}}`) ? <CheckIcon/> : <CopyIcon/>}
-                            </InputGroupButton>
-                          </InputGroupAddon>
-                        </InputGroup>
-                      ))}
-                    </div>
                   </div>
                 </div>
               </DialogContent>

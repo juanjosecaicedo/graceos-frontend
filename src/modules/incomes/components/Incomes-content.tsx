@@ -31,7 +31,7 @@ import { useIncomesMutations } from "@/modules/incomes/hooks/useIncomesMutations
 import { es } from "date-fns/locale";
 import { formatDistanceToNow } from "date-fns";
 import FormMultiple from "./form-multiple";
-import { IncomeStatsCards } from "./income-stats-cards";
+import { IncomeStatsCards } from "./stats/income-stats-cards";
 
 export default function IncomesContent() {
 

@@ -59,6 +59,7 @@ import { PermissionGuard } from "@/components/auth/permission-guard"
 import { LogoutButton } from "@/components/auth/logout-button"
 import { useSettings } from "@/context/settings-context";
 import { usePathname } from "next/navigation";
+import { title } from "process"
 
 const navigationItems = [
   {
@@ -97,7 +98,8 @@ const navigationItems = [
       { title: "Responsabilidades", url: "/finances/responsibilities", icon: UserCog, permissions: ["view_finances"] },
       { title: "Usuario Comercial", url: "/finances/commercial-users", icon: Building2, permissions: ["view_finances"] },
       { title: 'Ingresos', url: '/finances/incomes', icon: TrendingUp, permissions: ['view_finances'] },
-      { title: 'Gastos', url: '/finances?tab=expenses', icon: TrendingDown, permissions: ['view_finances'] },
+      { title: 'Gastos', url: '/finances/expenses', icon: TrendingDown, permissions: ['view_finances'] },
+      { title: 'Estadisticas', url: '/finances/stats', icon: TrendingDown, permissions: ['view_finances'] }
     ],
   },
   {

@@ -1,17 +1,17 @@
-import {NextRequest, NextResponse} from "next/server";
-import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
-import {incomeQuerySchema, expenseSchema} from "@/lib/validations";
-import {ExpenseService as service} from "@/services/expenseService";
-import {parseDate} from "@/lib/utils";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { NextRequest, NextResponse } from "next/server";
+import { getStatusMessage, HTTP_STATUS } from "@/lib/http-status";
+import { expenseQuerySchema, expenseSchema } from "@/modules/expenses/validations";
+import { ExpenseService as service } from "@/modules/expenses/services/expenseService";
+import { parseDate } from "@/lib/utils";
+import { requireApiAccess } from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest) {
   const auth = await requireApiAccess(request, "EXPENSES");
   if (!auth.ok) return auth.response;
   try {
-    const {searchParams} = new URL(request.url)
+    const { searchParams } = new URL(request.url)
     const query = Object.fromEntries(searchParams.entries());
-    const result = incomeQuerySchema.safeParse(query);
+    const result = expenseQuerySchema.safeParse(query);
     if (!result.success) {
       return NextResponse.json({
         error: result.error.format(),
@@ -21,10 +21,11 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const {page, perPage, search, memberId} = result.data
+    const { page, perPage, search, memberId, categoryId } = result.data
     const filters: Record<string, any> = {};
     if (search) filters.search = search;
     if (memberId) filters.memberId = memberId;
+    if (categoryId) filters.categoryId = categoryId;
     const { filters: scopedFilters } = await service.withChurchScope(request, filters)
 
     const data = await service.index(page, perPage, scopedFilters)
@@ -64,8 +65,12 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    const formData = {
+      ...result.data,
+      amount: String(result.data.amount)
+    }
 
-    const data = await service.store(result.data);
+    const data = await service.store(formData);
     return NextResponse.json({
       data
     }, {

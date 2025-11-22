@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ExpenseCategoryService as service } from "@/services/expenseCategoryService";
+import { ExpenseCategoryService as service } from "@/modules/expenses/services/expenseCategoryService";
 import { HTTP_STATUS } from "@/lib/http-status";
 import { financeCategoriesQuerySchema, incomeCategorySchema } from "@/modules/incomes/validations";
 

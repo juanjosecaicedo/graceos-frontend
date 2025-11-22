@@ -1,7 +1,7 @@
-import {NextRequest, NextResponse} from "next/server";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {UserService} from "@/services/userService";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { NextRequest, NextResponse } from "next/server";
+import { HTTP_STATUS } from "@/lib/http-status";
+import { UserService } from "@/services/userService";
+import { requireApiAccess } from "@/lib/permissionManager";
 
 
 export async function GET(request: NextRequest) {
@@ -9,14 +9,14 @@ export async function GET(request: NextRequest) {
   if (!auth.ok) return auth.response;
 
   try {
-    const {EventService} = await import('@/services/eventService');
-    const {TeamService} = await import('@/services/teamService');
-    const {MemberService} = await import('@/modules/members/services/memberService');
-    const {ExpenseService} = await import('@/services/expenseService');
-    const {IncomeService} = await import('@/modules/incomes/services/incomeService');
-    const {DonationService} = await import('@/services/donationService');
-    const {AttendanceService} = await import('@/services/attendanceService')
-    const {FinancialService} = await import('@/services/financialService');
+    const { EventService } = await import('@/services/eventService');
+    const { TeamService } = await import('@/services/teamService');
+    const { MemberService } = await import('@/modules/members/services/memberService');
+    const { ExpenseService } = await import('@/modules/expenses/services/expenseService');
+    const { IncomeService } = await import('@/modules/incomes/services/incomeService');
+    const { DonationService } = await import('@/services/donationService');
+    const { AttendanceService } = await import('@/services/attendanceService')
+    const { FinancialService } = await import('@/services/financialService');
 
     const params = new URL(request.url).searchParams;
     let churchIdsParam = params.get('churchIds')

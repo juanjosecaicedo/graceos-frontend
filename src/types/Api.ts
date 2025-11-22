@@ -11,3 +11,9 @@ export interface BaseFilters {
   sortBy?: string
   sortOrder?: 'asc' | 'desc'
 }
+
+export interface BaseRootResponse {
+  total: number
+  page: number
+  perPage: number
+}

@@ -261,7 +261,7 @@ function IncomeCategoriesContent() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: 'Finanzas', href: "/finances?tab=incomes" },
+      { label: 'Ingresos', href: "/finances/incomes" },
       { label: "Categoria de Ingresos" },
     ])
   }, []);

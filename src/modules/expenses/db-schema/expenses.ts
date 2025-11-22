@@ -1,6 +1,6 @@
-import {mysqlTable, int, varchar, text, boolean, decimal, date} from "drizzle-orm/mysql-core"
-import {id, createdAt, updatedAt, color} from "@/drizzle/schemaHelpers";
-import {churches} from "@/modules/churches/db-schema/churches";
+import { mysqlTable, int, varchar, text, boolean, decimal, date } from "drizzle-orm/mysql-core"
+import { id, createdAt, updatedAt, color } from "@/drizzle/schemaHelpers";
+import { churches } from "@/modules/churches/db-schema/churches";
 
 export const expenseCategories = mysqlTable("expense_categories", {
   id,
@@ -8,7 +8,7 @@ export const expenseCategories = mysqlTable("expense_categories", {
     onUpdate: "cascade",
     onDelete: "set null"
   }),
-  name: varchar("name", {length: 150}).unique().notNull(),
+  name: varchar("name", { length: 150 }).unique().notNull(),
   description: text("description"),
   color,
   visible: boolean("visible").default(true),
@@ -22,7 +22,7 @@ export const expenses = mysqlTable("expenses", {
     onUpdate: "cascade",
     onDelete: "set null"
   }),
-  name: varchar("name", {length: 150}).notNull(),
+  name: varchar("name", { length: 150 }).notNull(),
   amount: decimal("amount", {
     precision: 10,
     scale: 2
