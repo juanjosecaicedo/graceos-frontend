@@ -1,6 +1,7 @@
 import { CrudApi } from "@/lib/api/CrudApi";
 import { Income, IncomesRoot, Filters, CreateData, UpdateData } from "@/modules/incomes/types/incomes";
 import { IncomeMultipleFormData } from "@/modules/incomes/validations";
+import { Root as StatsRoot } from "@/modules/incomes/types/stats";
 
 /**
  * Represents the Incomes API and provides methods to interact with income-related endpoints.
@@ -28,6 +29,12 @@ class Incomes extends CrudApi<{ data: Income }, IncomesRoot, Filters, CreateData
       method: 'POST',
       body: JSON.stringify(data),
     })
+  }
+
+  async getStats() {
+    return this.request<StatsRoot>(`${this.resourcePath}/statistics`, {
+      method: 'GET'
+    });
   }
 }
 

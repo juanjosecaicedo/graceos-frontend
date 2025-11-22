@@ -1,5 +1,4 @@
-import type { Control, FieldValues, Path, UseFormReturn } from "react-hook-form";
-import * as React from "react";
+import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
 import { useEffect, useRef, useState } from "react";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";

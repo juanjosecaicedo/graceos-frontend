@@ -21,7 +21,13 @@ import {
   Building,
   UserCog,
   QrCode,
-  CalendarCog, Notebook, LogsIcon, Building2, FolderOpenIcon,
+  CalendarCog,
+  Notebook,
+  LogsIcon,
+  Building2,
+  FolderOpenIcon,
+  TrendingUp,
+  TrendingDown,
 } from "lucide-react"
 
 import {
@@ -45,67 +51,67 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar"
-import {Badge} from "@/components/ui/badge"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
-import {useAuth} from "@/context/auth-context"
-import {PermissionGuard} from "@/components/auth/permission-guard"
-import {LogoutButton} from "@/components/auth/logout-button"
-import {useSettings} from "@/context/settings-context";
-import {usePathname} from "next/navigation";
+import { useAuth } from "@/context/auth-context"
+import { PermissionGuard } from "@/components/auth/permission-guard"
+import { LogoutButton } from "@/components/auth/logout-button"
+import { useSettings } from "@/context/settings-context";
+import { usePathname } from "next/navigation";
 
 const navigationItems = [
   {
     title: "Principal",
     items: [
-      {title: "Dashboard", url: "/dashboard", icon: Home, permissions: ["view_dashboard"]},
-      {title: "Notificaciones", url: "/notifications", icon: Bell, permissions: ["view_notifications"]},
+      { title: "Dashboard", url: "/dashboard", icon: Home, permissions: ["view_dashboard"] },
+      { title: "Notificaciones", url: "/notifications", icon: Bell, permissions: ["view_notifications"] },
     ],
   },
   {
     title: "Gestión",
     items: [
-      {title: "Usuarios", url: "/users", icon: User, permissions: ["view_users"]},
-      {title: "Finanzas", url: "/finances", icon: CreditCard, permissions: ["view_finances"]},
-      {title: "Miembros", url: "/members", icon: Users, permissions: ["view_members"]},
-      {title: "Equipos", url: "/teams", icon: Users, permissions: ["view_teams"]},
-      {title: "Eventos", url: "/events", icon: Calendar, permissions: ["view_events"]},
-      {title: "Asistencia", url: "/attendance", icon: UserCheck, permissions: ["view_attendance"]},
-      {title: "Inventario", url: "/inventory", icon: Package, permissions: ["view_inventory"]},
-      {title: "Escuelas y Formación", url: "/schools-training", icon: Notebook, permissions: ["view_inventory"]},
+      { title: "Usuarios", url: "/users", icon: User, permissions: ["view_users"] },
+      { title: "Finanzas", url: "/finances", icon: CreditCard, permissions: ["view_finances"] },
+      { title: "Miembros", url: "/members", icon: Users, permissions: ["view_members"] },
+      { title: "Equipos", url: "/teams", icon: Users, permissions: ["view_teams"] },
+      { title: "Eventos", url: "/events", icon: Calendar, permissions: ["view_events"] },
+      { title: "Asistencia", url: "/attendance", icon: UserCheck, permissions: ["view_attendance"] },
+      { title: "Inventario", url: "/inventory", icon: Package, permissions: ["view_inventory"] },
+      { title: "Escuelas y Formación", url: "/schools-training", icon: Notebook, permissions: ["view_inventory"] },
     ],
   },
   {
     title: "Red de Iglesias",
     items: [
-      {title: "Iglesias y Células", url: "/churches", icon: Building, permissions: ["view_churches"]},
-      {title: 'Distritos', url: '/districts', icon: Building, permissions: ['view_districts']},
-      {title: "Responsables", url: "/church-responsibles", icon: UserCog, permissions: ["view_church_responsibles"]},
-      {title: "Servicios", url: "/services", icon: CalendarCog, permissions: ["view_inventory"]},
-      {title: "Noticias", url: "/news", icon: Newspaper, permissions: ["view_news"]},
+      { title: "Iglesias y Células", url: "/churches", icon: Building, permissions: ["view_churches"] },
+      { title: 'Distritos', url: '/districts', icon: Building, permissions: ['view_districts'] },
+      { title: "Responsables", url: "/church-responsibles", icon: UserCog, permissions: ["view_church_responsibles"] },
+      { title: "Servicios", url: "/services", icon: CalendarCog, permissions: ["view_inventory"] },
+      { title: "Noticias", url: "/news", icon: Newspaper, permissions: ["view_news"] },
     ],
   },
   {
     title: 'Finanzas',
     items: [
-      {title: "Responsabilidades", url: "/finances/responsibilities", icon: UserCog, permissions: ["view_finances"]},
-      {title: "Usuario Comercial", url: "/finances/commercial-users", icon: Building2, permissions: ["view_finances"]},
-      {title: 'Ingresos', url: '/finances/incomes', icon: CreditCard, permissions: ['view_finances']},
-      {title: 'Gastos', url: '/finances?tab=expenses', icon: CreditCard, permissions: ['view_finances']},
+      { title: "Responsabilidades", url: "/finances/responsibilities", icon: UserCog, permissions: ["view_finances"] },
+      { title: "Usuario Comercial", url: "/finances/commercial-users", icon: Building2, permissions: ["view_finances"] },
+      { title: 'Ingresos', url: '/finances/incomes', icon: TrendingUp, permissions: ['view_finances'] },
+      { title: 'Gastos', url: '/finances?tab=expenses', icon: TrendingDown, permissions: ['view_finances'] },
     ],
   },
   {
     title: "Pastoral",
     items: [
-      {title: "Agenda de Citas", url: "/pastoral-agenda", icon: CalendarDays, permissions: ["view_pastoral_agenda"]},
-      {title: "Seguimiento", url: "/spiritual-tracking", icon: Heart, permissions: ["view_spiritual_tracking"]},
-      {title: "Voluntariado", url: "/volunteering", icon: HeartHandshake, permissions: ["view_volunteering"]},
+      { title: "Agenda de Citas", url: "/pastoral-agenda", icon: CalendarDays, permissions: ["view_pastoral_agenda"] },
+      { title: "Seguimiento", url: "/spiritual-tracking", icon: Heart, permissions: ["view_spiritual_tracking"] },
+      { title: "Voluntariado", url: "/volunteering", icon: HeartHandshake, permissions: ["view_volunteering"] },
     ],
   },
   {
     title: "Herramientas",
     items: [
-      {title: "Generador QR", url: "/qr-generator", icon: QrCode, permissions: ["view_qr_codes"]},
+      { title: "Generador QR", url: "/qr-generator", icon: QrCode, permissions: ["view_qr_codes"] },
       {
         title: "Plantillas de Comunicación",
         url: "/communication-templates",
@@ -124,18 +130,18 @@ const navigationItems = [
   {
     title: "Administración",
     items: [
-      {title: "Roles y Permisos", url: "/roles", icon: Shield, permissions: ["view_roles"]},
-      {title: "Audit Logs", url: "/audit-logs", icon: LogsIcon, permissions: ["view_audit_logs"]},
-      {title: "Configuración", url: "/settings", icon: Settings, permissions: ["view_settings"]},
+      { title: "Roles y Permisos", url: "/roles", icon: Shield, permissions: ["view_roles"] },
+      { title: "Audit Logs", url: "/audit-logs", icon: LogsIcon, permissions: ["view_audit_logs"] },
+      { title: "Configuración", url: "/settings", icon: Settings, permissions: ["view_settings"] },
     ],
   },
 ]
 
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
-  const {user} = useAuth()
+  const { user } = useAuth()
   if (!user) return null
 
-  const {get} = useSettings()
+  const { get } = useSettings()
 
   const name = get<string>('app_name')
   const logo = get<string>('app_logo')
@@ -152,7 +158,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                 <div
                   className="flex aspect-square size-8 items-center justify-center rounded-lg">
                   {logo && (
-                    <img src={logo} className="size-7" alt="logo"/>
+                    <img src={logo} className="size-7" alt="logo" />
                   )}
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
@@ -176,7 +182,6 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
           })
           if (visibleItems.length === 0) return null
 
-
           return (
             <SidebarGroup key={section.title}>
               <SidebarGroupLabel>{section.title}</SidebarGroupLabel>
@@ -188,9 +193,9 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                       <SidebarMenuItem key={item.title}>
                         <PermissionGuard permissions={item.permissions}>
                           <SidebarMenuButton asChild
-                                             className={isActive ? "border-l-2 border-primary bg-sidebar-accent text-sidebar-accent-foreground" : ""}>
+                            className={isActive ? "border-l-2 border-primary bg-sidebar-accent text-sidebar-accent-foreground" : ""}>
                             <Link href={item.url}>
-                              <item.icon/>
+                              <item.icon />
                               <span>{item.title}</span>
                             </Link>
                           </SidebarMenuButton>
@@ -216,9 +221,9 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                 >
                   <Avatar className="h-8 w-8 rounded-lg">
                     {user.avatar ? (
-                      <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.firstName}/>
+                      <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.firstName} />
                     ) : (
-                      <AvatarFallback className="rounded-lg" style={{backgroundColor: user.color}}>
+                      <AvatarFallback className="rounded-lg" style={{ backgroundColor: user.color }}>
                         {user.firstName[0]}
                         {user.lastName[0]}
                       </AvatarFallback>
@@ -237,7 +242,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                       )}
                     </div>
                   </div>
-                  <ChevronUp className="ml-auto size-4"/>
+                  <ChevronUp className="ml-auto size-4" />
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
 
@@ -246,9 +251,9 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                   <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                     <Avatar className="h-8 w-8 rounded-lg">
                       {user.avatar ? (
-                        <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.firstName}/>
+                        <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.firstName} />
                       ) : (
-                        <AvatarFallback className="rounded-lg" style={{backgroundColor: user.color}}>
+                        <AvatarFallback className="rounded-lg" style={{ backgroundColor: user.color }}>
                           {user.firstName[0]}
                           {user.lastName[0]}
                         </AvatarFallback>
@@ -262,27 +267,27 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                     </div>
                   </div>
                 </DropdownMenuLabel>
-                <DropdownMenuSeparator/>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <Link href="/profile" className="cursor-pointer">
-                    <UserCircle className="mr-2 h-4 w-4"/>
+                    <UserCircle className="mr-2 h-4 w-4" />
                     Mi Perfil
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href="/settings" className="cursor-pointer">
-                    <Settings className="mr-2 h-4 w-4"/>
+                    <Settings className="mr-2 h-4 w-4" />
                     Configuración
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuSeparator/>
-                <LogoutButton/>
+                <DropdownMenuSeparator />
+                <LogoutButton />
               </DropdownMenuContent>
             </DropdownMenu>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
-      <SidebarRail/>
+      <SidebarRail />
     </Sidebar>
   )
 }

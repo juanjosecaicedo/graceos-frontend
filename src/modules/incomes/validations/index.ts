@@ -66,6 +66,10 @@ export const financeCategoriesQuerySchema = baseQuerySchema.extend({
   visible: z.string().optional(),
 })
 
+export const incomeStatsQuerySchema = baseQuerySchema.extend({
+  churchId: z.number().optional(),
+})
+
 export type IncomeFormData = z.infer<typeof incomeSchema>
 export type IncomeCategoryFormData = z.infer<typeof incomeCategorySchema>
 export type IncomeMultipleFormData = z.infer<typeof incomeMultipleSchema>

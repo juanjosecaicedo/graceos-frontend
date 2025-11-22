@@ -1,11 +1,12 @@
-import {useQuery, UseQueryOptions} from "@tanstack/react-query";
-import {ApiError} from "@/types/Api";
-import {IncomesRoot, Filters} from "@/modules/incomes/types/incomes"
-import {IncomesApi} from "@/modules/incomes/api-client/incomes"
+import { useQuery, UseQueryOptions } from "@tanstack/react-query";
+import { ApiError } from "@/types/Api";
+import { IncomesRoot, Filters } from "@/modules/incomes/types/incomes"
+import { IncomesApi } from "@/modules/incomes/api-client/incomes"
+import { Root as StatsRoot } from "@/modules/incomes/types/stats"
 
 export const useIncomes = (
   filters: Filters,
-  options ?: Omit<UseQueryOptions<IncomesRoot, ApiError>, 'queryKey'>
+  options?: Omit<UseQueryOptions<IncomesRoot, ApiError>, 'queryKey'>
 ) => {
   return useQuery(
     {
@@ -14,6 +15,22 @@ export const useIncomes = (
       meta: {
         tags: ['incomes'],
         errorMessage: 'Error al obtener las ingresos'
+      },
+      ...options
+    }
+  )
+}
+
+export const useIncomeStats = (
+  options?: Omit<UseQueryOptions<StatsRoot, ApiError>, 'queryKey'>
+) => {
+  return useQuery(
+    {
+      queryKey: ['incomes', 'stats'],
+      queryFn: () => IncomesApi.getStats(),
+      meta: {
+        tags: ['incomes'],
+        errorMessage: 'Error al obtener las estadísticas'
       },
       ...options
     }

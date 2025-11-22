@@ -1,8 +1,8 @@
-import {mysqlTable, int, varchar, timestamp, decimal, boolean, date, text} from "drizzle-orm/mysql-core"
-import {id, color, createdAt, updatedAt} from "@/drizzle/schemaHelpers";
-import {members} from "@/modules/members/db-schema/members";
-import {relations} from "drizzle-orm";
-import {churches} from "@/modules/churches/db-schema/churches";
+import { mysqlTable, int, varchar, decimal, boolean, date, text } from "drizzle-orm/mysql-core"
+import { id, color, createdAt, updatedAt } from "@/drizzle/schemaHelpers";
+import { members } from "@/modules/members/db-schema/members";
+import { relations } from "drizzle-orm";
+import { churches } from "@/modules/churches/db-schema/churches";
 
 export const incomeCategories = mysqlTable("income_categories", {
   id,
@@ -10,7 +10,7 @@ export const incomeCategories = mysqlTable("income_categories", {
     onUpdate: "cascade",
     onDelete: "set null"
   }),
-  name: varchar("name", {length: 150}).unique().notNull(),
+  name: varchar("name", { length: 150 }).unique().notNull(),
   description: text("description"),
   color,
   visible: boolean("visible").default(true),
@@ -24,12 +24,12 @@ export const incomes = mysqlTable("incomes", {
     onUpdate: "cascade",
     onDelete: "set null"
   }),
-  name: varchar("name", {length: 150}).notNull(),
+  name: varchar("name", { length: 150 }).notNull(),
   amount: decimal("amount", {
     precision: 10,
     scale: 2
   }).notNull(),
-  donor: varchar("donor", {length: 150}).default(""),
+  donor: varchar("donor", { length: 150 }).default(""),
   date: date("date").notNull(),
   categoryId: int("category_id").references(() => incomeCategories.id).notNull(),
   memberId: int("member_id"),
@@ -37,7 +37,7 @@ export const incomes = mysqlTable("incomes", {
   updatedAt,
 })
 
-export const incomesRelations = relations(incomes, ({one}) => ({
+export const incomesRelations = relations(incomes, ({ one }) => ({
   member: one(members, {
     fields: [incomes.memberId],
     references: [members.id]
