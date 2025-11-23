@@ -110,3 +110,12 @@ export interface Statistics {
   totalChurches: number
   totalMembers: number
 }
+
+export interface ChurchesFromField {
+  data: {
+    id: number
+    name: string
+    email: string
+    color: string
+  }[]
+}

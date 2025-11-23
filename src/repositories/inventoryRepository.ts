@@ -1,8 +1,8 @@
-import {NewInventory, inventory,  members} from "@/drizzle/schema";
-import {BaseRepository} from "@/repositories/baseRepository";
-import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
-import {db} from "@/drizzle/db";
-import {eq, inArray, sql} from "drizzle-orm";
+import { NewInventory, churches, inventory, members } from "@/drizzle/schema";
+import { BaseRepository } from "@/repositories/baseRepository";
+import { getTotalCount, SearchCriteriaBuilder, SortOptions } from "@/lib/searchCriteriaBuilder";
+import { db } from "@/drizzle/db";
+import { eq, inArray, sql } from "drizzle-orm";
 
 class InventoryRepositoryClass extends BaseRepository<typeof inventory, NewInventory, any> {
   constructor() {
@@ -23,15 +23,9 @@ class InventoryRepositoryClass extends BaseRepository<typeof inventory, NewInven
     page = 1,
     perPage = 10,
     filters: { search?: string, type?: string } = {},
+    filterConfig: Record<string, { field: any; type: 'search' | 'exact' | 'in' }> = {},
     sortOptions?: SortOptions
   ) {
-    const filterConfig = {
-      search: {field: inventory.name, type: 'search' as const},
-      name: {field: inventory.name, type: 'exact' as const},
-      category: {field: inventory.category, type: 'exact' as const},
-      location: {field: inventory.location, type: 'exact' as const},
-      condition: {field: inventory.condition, type: 'exact' as const},
-    };
 
     const sortConfig = {
       name: inventory.name,
@@ -39,10 +33,10 @@ class InventoryRepositoryClass extends BaseRepository<typeof inventory, NewInven
       updatedAt: inventory.updatedAt
     };
 
-    const defaultSort = {field: inventory.createdAt, direction: 'desc' as const};
+    const defaultSort = { field: inventory.createdAt, direction: 'desc' as const };
 
     const criteria = SearchCriteriaBuilder.create(
-      {page, perPage},
+      { page, perPage },
       filters,
       filterConfig,
       sortOptions,
@@ -65,11 +59,20 @@ class InventoryRepositoryClass extends BaseRepository<typeof inventory, NewInven
       quantity: inventory.quantity,
       total: sql`${inventory.quantity} * ${inventory.acquisitionValue}`.as("totalValue"),
       responsible: sql`CONCAT(${members.firstName}, ' ', ${members.lastName})`.as("responsible"),
+      church: {
+        id: churches.id,
+        name: churches.name,
+        address: churches.address,
+        phone: churches.phone,
+        email: churches.email,
+      },
       createdAt: inventory.createdAt,
       updatedAt: inventory.updatedAt,
     })
       .from(this.table)
-      .leftJoin(members, eq(this.table.responsibleId, members.id));
+      .leftJoin(members, eq(this.table.responsibleId, members.id))
+      .leftJoin(churches, eq(this.table.churchId, churches.id));
+
 
     if (criteria.where) {
       query = query.where(criteria.where) as any;
@@ -95,8 +98,8 @@ class InventoryRepositoryClass extends BaseRepository<typeof inventory, NewInven
     }
   }
 
-  async getTotalAssets(){
-    const result = await db.select({count: sql<number>`count(*)`}).from(this.table)
+  async getTotalAssets() {
+    const result = await db.select({ count: sql<number>`count(*)` }).from(this.table)
     return result[0].count || 0;
   }
 
@@ -107,18 +110,18 @@ class InventoryRepositoryClass extends BaseRepository<typeof inventory, NewInven
     return result[0].total || 0;
   }
 
-  async getGoodConditionCount(){
-   const result = await db
-      .select({count: sql<number>`count(*)`})
+  async getGoodConditionCount() {
+    const result = await db
+      .select({ count: sql<number>`count(*)` })
       .from(inventory)
       .where(eq(inventory.condition, "bueno"));
 
     return result[0].count || 0;
   }
 
-  async getNeedsAttentionCount(){
+  async getNeedsAttentionCount() {
     const result = await db
-      .select({count: sql<number>`count(*)`})
+      .select({ count: sql<number>`count(*)` })
       .from(inventory)
       .where(inArray(inventory.condition, ["dañado", "fuera_servicio"]));
     return result[0].count || 0;

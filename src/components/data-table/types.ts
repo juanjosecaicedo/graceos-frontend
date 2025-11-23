@@ -18,6 +18,7 @@ export interface DataTableProps<TData, TValue> {
     onPageChange: (page: number) => void
     onPageSizeChange: (pageSize: number) => void
   }
+
   toolbar?: React.ReactNode
   enableSelection?: boolean
   enableSorting?: boolean
@@ -30,6 +31,7 @@ export interface DataTableProps<TData, TValue> {
   deleteCancelButtonText?: string
   onRowClick?: (item: TData) => void
   onSearchChange?: (value: string) => void
+  onChangeChurch?: (id: number) => void
   /**
    * Custom per-row actions to render inside the actions column.
    * Use this to add one or more extra action buttons/menus.
@@ -52,6 +54,7 @@ export interface DataTableToolbarProps {
   searchPlaceholder?: string
   filters?: DataTableFilter[]
   onRefresh?: () => void
+  onChangeChurch?: (id: number) => void
   children?: React.ReactNode
 }
 

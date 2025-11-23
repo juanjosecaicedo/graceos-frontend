@@ -1,12 +1,12 @@
 "use client"
 
-import {useEffect, useMemo, useState} from "react"
-import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card"
-import {Button} from "@/components/ui/button"
-import {Input} from "@/components/ui/input"
-import {Label} from "@/components/ui/label"
-import {Badge} from "@/components/ui/badge"
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select"
+import { useEffect, useMemo, useState } from "react"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Badge } from "@/components/ui/badge"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
   Dialog,
   DialogContent,
@@ -16,28 +16,28 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import {Textarea} from "@/components/ui/textarea"
-import {Plus, MapPin, Users} from "lucide-react"
-import {useToast} from "@/hooks/use-toast"
+import { Textarea } from "@/components/ui/textarea"
+import { Plus, MapPin, Users } from "lucide-react"
+import { useToast } from "@/hooks/use-toast"
 
 // Importar validación con Zod
-import {useForm} from "react-hook-form"
-import {zodResolver} from "@hookform/resolvers/zod"
-import {eventSchema, type EventFormData} from "@/lib/validations"
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard";
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { eventSchema, type EventFormData } from "@/lib/validations"
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
 import ChurchField from "@/components/forms/ChurchField";
-import {useBreadcrumbs} from "@/context/BreadcrumbContext";
+import { useBreadcrumbs } from "@/context/BreadcrumbContext";
 import Schedule from "@/app/(dashboard)/events/schedule";
-import {EventFilters, Event, EventCreateData} from "@/types/events";
-import {useEvents, useEventsStatistics} from "@/hooks/queries/useEvents";
+import { EventFilters, Event, EventCreateData } from "@/types/events";
+import { useEvents, useEventsStatistics } from "@/hooks/queries/useEvents";
 import Statistics from "@/app/(dashboard)/events/statistics";
-import {ColumnDef} from "@tanstack/react-table";
-import {DataTable} from "@/components/data-table";
-import {formatDateTime} from "@/lib/utils";
-import {addHours, format, parseISO, setHours, setMinutes} from "date-fns";
-import {useEventsMutations} from "@/hooks/mutations/useEventsMutations";
-import {useSettings} from "@/context/settings-context";
+import { ColumnDef } from "@tanstack/react-table";
+import { DataTable } from "@/components/data-table";
+import { formatDateTime } from "@/lib/utils";
+import { addHours, format, parseISO, setHours, setMinutes } from "date-fns";
+import { useEventsMutations } from "@/hooks/mutations/useEventsMutations";
+import { useSettings } from "@/context/settings-context";
 
 interface ClickData {
   dateTime: string;
@@ -49,18 +49,18 @@ function EventsContent() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [selectedEvent, setSelectedEvent] = useState<any>(null)
   const [loading, setLoading] = useState(false)
-  const {toast} = useToast()
-  const {hasPermission} = usePermissions()
+  const { toast } = useToast()
+  const { hasPermission } = usePermissions()
   const canCreate = hasPermission('create_events')
-  const {settings} = useSettings()
+  const { settings } = useSettings()
 
   const [filters, setFilters] = useState<EventFilters>({
     search: '',
     page: 1,
     perPage: 10,
   })
-  const {data: eventsData, isLoading: eventsLoading} = useEvents(filters)
-  const {data: evetStatisticsData, isLoading: statisticsLoading} = useEventsStatistics()
+  const { data: eventsData, isLoading: eventsLoading } = useEvents(filters)
+  const { data: evetStatisticsData, isLoading: statisticsLoading } = useEventsStatistics()
 
   const form = useForm<EventFormData>({
     resolver: zodResolver(eventSchema),
@@ -76,7 +76,7 @@ function EventsContent() {
   })
 
   //Mutations
-  const {createEvent, updateEvent, deleteEvent} = useEventsMutations()
+  const { createEvent, updateEvent, deleteEvent } = useEventsMutations()
 
   const handleCalendarClick = (clickData: ClickData) => {
     if (!canCreate) {
@@ -178,7 +178,7 @@ function EventsContent() {
     await deleteEvent.mutateAsync(eventId as string)
   }
 
-  const {setBreadcrumbs} = useBreadcrumbs()
+  const { setBreadcrumbs } = useBreadcrumbs()
   useEffect(() => {
     setBreadcrumbs([{
       label: "Eventos",
@@ -198,7 +198,7 @@ function EventsContent() {
     {
       accessorKey: 'title',
       header: 'Titulo',
-      cell: ({row}) => {
+      cell: ({ row }) => {
         return (
           <div className="flex items-center space-x-2">
             <div className="font-medium">{row.getValue('title')}</div>
@@ -209,7 +209,7 @@ function EventsContent() {
     {
       accessorKey: 'description',
       header: 'Description',
-      cell: ({row}) => {
+      cell: ({ row }) => {
         return (
           <span className="flex items-center space-x-2">
             {row.getValue('description')}
@@ -220,7 +220,7 @@ function EventsContent() {
     {
       accessorKey: 'start',
       header: 'Inicio',
-      cell: ({row}) => {
+      cell: ({ row }) => {
         return (
           <span>{formatDateTime(row.getValue('start'))}</span>
         )
@@ -229,7 +229,7 @@ function EventsContent() {
     {
       accessorKey: 'end',
       header: 'Final',
-      cell: ({row}) => {
+      cell: ({ row }) => {
         return (
           <span>{formatDateTime(row.getValue('end'))}</span>
         )
@@ -238,10 +238,10 @@ function EventsContent() {
     {
       accessorKey: 'location',
       header: 'Ubicación',
-      cell: ({row}) => {
+      cell: ({ row }) => {
         return (
           <div className="flex gap-1 items-center">
-            <MapPin size={15}/>
+            <MapPin size={15} />
             {row.getValue('location')}</div>
         )
       }
@@ -249,7 +249,7 @@ function EventsContent() {
     {
       accessorKey: 'category',
       header: "Categoria",
-      cell: ({row}) => {
+      cell: ({ row }) => {
         const event = row.original
         return (
           <div>
@@ -273,8 +273,8 @@ function EventsContent() {
     {
       accessorKey: 'status',
       header: 'Estados',
-      cell: ({row}) => {
-        const {status} = row.original
+      cell: ({ row }) => {
+        const { status } = row.original
         return (
           <div>
             <Badge variant={status === "programado" ? "default" : "secondary"}>{status}</Badge>
@@ -285,10 +285,10 @@ function EventsContent() {
     {
       accessorKey: 'expectedAttendees',
       header: 'Asistentes esperados',
-      cell: ({row}) => {
+      cell: ({ row }) => {
         return (
           <div className="flex items-center">
-            <Users className="mr-1 h-3 w-3"/>
+            <Users className="mr-1 h-3 w-3" />
             {row.getValue('expectedAttendees')}
           </div>
         )
@@ -320,7 +320,7 @@ function EventsContent() {
                   form.reset()
                 }}
               >
-                <Plus className="mr-2 h-4 w-4"/>
+                <Plus className="mr-2 h-4 w-4" />
                 Nuevo Evento
               </Button>
             )}
@@ -341,13 +341,13 @@ function EventsContent() {
                     <FormField
                       control={form.control}
                       name="title"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem>
                           <FormLabel>Título del evento*</FormLabel>
                           <FormControl>
                             <Input placeholder="Nombre del evento" {...field} />
                           </FormControl>
-                          <FormMessage/>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
@@ -406,9 +406,9 @@ function EventsContent() {
                     <div className="space-y-2">
                       <Label htmlFor="type">Tipo de evento</Label>
                       <Select value={form.watch("category")}
-                              onValueChange={(value) => form.setValue("category", value as any)}>
+                        onValueChange={(value) => form.setValue("category", value as any)}>
                         <SelectTrigger className={form.formState.errors.category ? "border-red-500" : ""}>
-                          <SelectValue placeholder="Seleccionar tipo"/>
+                          <SelectValue placeholder="Seleccionar tipo" />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="culto">Culto</SelectItem>
@@ -425,9 +425,9 @@ function EventsContent() {
                     <div className="space-y-2">
                       <Label htmlFor="type">Estado</Label>
                       <Select value={form.watch("status")}
-                              onValueChange={(value) => form.setValue("status", value as any)}>
+                        onValueChange={(value) => form.setValue("status", value as any)}>
                         <SelectTrigger className={form.formState.errors.status ? "border-red-500" : ""}>
-                          <SelectValue placeholder="Seleccionar estado"/>
+                          <SelectValue placeholder="Seleccionar estado" />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="programado">Programado</SelectItem>
@@ -457,7 +457,7 @@ function EventsContent() {
                     )}
                   </div>
                   <div className="space-y-2">
-                    <ChurchField form={form} name="churchId" label="iglesia" placeholder="Seleccione la iglesia"/>
+                    <ChurchField form={form} name="churchId" label="iglesia" placeholder="Seleccione la iglesia" />
                   </div>
                 </div>
                 <DialogFooter>
@@ -471,7 +471,7 @@ function EventsContent() {
         </Dialog>
       </div>
       {/* Estadísticas de eventos */}
-      <Statistics statistics={evetStatisticsData?.data}/>
+      <Statistics statistics={evetStatisticsData?.data} />
 
       <Schedule
         events={events}
@@ -504,6 +504,7 @@ function EventsContent() {
                   onPageChange: (page) => handleFilterChange('page', page),
                   onPageSizeChange: (pageSize) => handleFilterChange('perPage', pageSize),
                 }}
+                onChangeChurch={(value) => handleFilterChange('churchId', value)}
                 onSearchChange={(value) => handleFilterChange('search', value)}
                 showConfirmOnDelete={true}
               />
@@ -518,7 +519,7 @@ function EventsContent() {
 export default function EventsPage() {
   return (
     <PermissionGuard permissions={['view_events']}>
-      <EventsContent/>
+      <EventsContent />
     </PermissionGuard>
   )
 }

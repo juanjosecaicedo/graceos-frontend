@@ -12,7 +12,8 @@ import {
   LucideProps,
   MailsIcon,
   MessageCircleIcon,
-  Plus
+  Plus,
+  RefreshCw
 } from "lucide-react";
 import { DataTable } from "@/components/data-table";
 import { useEffect, useMemo, useState } from "react";
@@ -61,6 +62,7 @@ export default function CommunicationTemplates() {
 
   const [filtersData, setFiltersData] = useState<Filters>({
     search: '',
+    churchId: undefined,
     page: 1,
     perPage: 10,
   })
@@ -307,6 +309,9 @@ export default function CommunicationTemplates() {
         onEdit={canEdit ? handleEdit : undefined}
         onDelete={canDelete ? handleDelete : undefined}
         showConfirmOnDelete={true}
+        onChangeChurch={(value) => {
+          handleGenericFilterChange('churchId', value, setFiltersData)
+        }}
         toolbar={
           <PermissionGuard permissions={[PERMISSIONS.DISTRICTS.CREATE]}>
             <LoadDefaultTemplates />
@@ -314,6 +319,11 @@ export default function CommunicationTemplates() {
               <Link href="/communication-templates/docs" className="flex items-center gap-2">
                 <BookTextIcon size={16} /> <span>Documentación</span>
               </Link>
+            </Button>
+            <Button variant="outline" onClick={() => {
+              handleGenericFilterChange('churchId', undefined, setFiltersData)
+            }}>
+              <RefreshCw size={16} /> <span>Limpiar</span>
             </Button>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>

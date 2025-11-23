@@ -60,7 +60,7 @@ class ApiClient {
             // If declared as JSON but not parseable, treat as text
             try {
               const text = await response.text()
-              parsedBody = {message: text}
+              parsedBody = { message: text }
             } catch {
               parsedBody = undefined
             }
@@ -69,7 +69,7 @@ class ApiClient {
           // Non-JSON response
           try {
             const text = await response.text()
-            parsedBody = {message: text}
+            parsedBody = { message: text }
           } catch {
             parsedBody = undefined
           }
@@ -84,11 +84,11 @@ class ApiClient {
 
         const error = new Error(errorMessage)
           // Attach details for debugging without breaking consumers
-        ;(error as any).details = {
-          status: response.status,
-          url,
-          body: parsedBody,
-        }
+          ; (error as any).details = {
+            status: response.status,
+            url,
+            body: parsedBody,
+          }
         throw error
       }
 

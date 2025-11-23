@@ -1,11 +1,11 @@
 'use client'
 
-import {PermissionGuard} from "@/components/auth/permission-guard";
-import {useBreadcrumbs} from "@/context/BreadcrumbContext";
-import {useEffect} from "react";
+import { PermissionGuard } from "@/components/auth/permission-guard";
+import { useBreadcrumbs } from "@/context/BreadcrumbContext";
+import { useEffect } from "react";
 
 export function LayoutPage(
-  {children, toolbar, permission_view, title = '', description = '', breadcrumbs = []}: {
+  { children, toolbar, permission_view, title = '', description = '', breadcrumbs = [] }: {
     children: React.ReactNode,
     toolbar?: React.ReactNode,
     permission_view: string
@@ -17,7 +17,7 @@ export function LayoutPage(
     }[]
   }
 ) {
-  const {setBreadcrumbs} = useBreadcrumbs()
+  const { setBreadcrumbs } = useBreadcrumbs()
 
   useEffect(() => {
     setBreadcrumbs(breadcrumbs)

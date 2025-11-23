@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { DataTableToolbarProps } from './types'
+import ChruchComboboxField from '../Church'
 
 export function DataTableToolbar({
   searchKey,
@@ -13,7 +14,8 @@ export function DataTableToolbar({
   searchPlaceholder = 'Buscar...',
   filters = [],
   onRefresh,
-  children
+  children,
+  onChangeChurch
 }: DataTableToolbarProps) {
   return (
     <div className="flex items-center justify-between">
@@ -25,18 +27,18 @@ export function DataTableToolbar({
               placeholder={searchPlaceholder}
               value={searchValue}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="pl-8 w-[300px]"
+              className="pl-8 w-[250px]"
             />
           </div>
         )}
-        
+
         {filters.map((filter) => (
           <Select
             key={filter.key}
             value={filter.value}
             onValueChange={filter.onChange}
           >
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-[190px]">
               <SelectValue placeholder={filter.label} />
             </SelectTrigger>
             <SelectContent>
@@ -48,7 +50,19 @@ export function DataTableToolbar({
             </SelectContent>
           </Select>
         ))}
-        
+
+        {onChangeChurch && (
+          <ChruchComboboxField
+            type="openField"
+            onChange={onChangeChurch}
+            placeholder="Seleccionar iglesia"
+            emptyMessage="No hay iglesias"
+            name="church"
+            inChurch
+            enabledClearButton={true}
+          />
+        )}
+
         {onRefresh && (
           <Button
             variant="outline"
@@ -60,7 +74,7 @@ export function DataTableToolbar({
           </Button>
         )}
       </div>
-      
+
       <div className="flex items-center space-x-2">
         {children}
       </div>

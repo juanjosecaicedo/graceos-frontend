@@ -1,8 +1,8 @@
-import {BaseFilters} from "@/types/Api";
+import { BaseFilters } from "@/types/Api";
 
 export interface Filters extends BaseFilters {
   type?: string;
-  churchId?: string;
+  churchId?: number;
 }
 
 

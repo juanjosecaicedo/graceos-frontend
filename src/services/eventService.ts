@@ -1,18 +1,18 @@
-import {NewEvent, events} from "@/drizzle/schema";
-import {EventRepository} from "@/repositories/eventRepository";
-import {BaseService, ServiceContext} from "@/services/baseService";
-import {endOfMonth, endOfWeek, startOfMonth, startOfWeek} from "date-fns";
-import {SortOptions} from "@/lib/searchCriteriaBuilder";
-import {render} from "@react-email/render";
+import { NewEvent, events } from "@/drizzle/schema";
+import { EventRepository } from "@/repositories/eventRepository";
+import { BaseService, ServiceContext } from "@/services/baseService";
+import { endOfMonth, endOfWeek, startOfMonth, startOfWeek } from "date-fns";
+import { SortOptions } from "@/lib/searchCriteriaBuilder";
+import { render } from "@react-email/render";
 import EmailEvent from "@/emails/new-event"
-import {createElement} from "react";
-import {configManager} from "@/services/configManager";
-import {ChurchService} from "@/modules/churches/services/churchService";
-import {MemberService} from "@/modules/members/services/memberService";
-import {AuditLogService} from "@/services/auditLogService";
+import { createElement } from "react";
+import { configManager } from "@/services/configManager";
+import { ChurchService } from "@/modules/churches/services/churchService";
+import { MemberService } from "@/modules/members/services/memberService";
+import { AuditLogService } from "@/services/auditLogService";
 
 class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, any> {
- private ENTITY = "Eventos"
+  private ENTITY = "Eventos"
 
   constructor() {
     super(EventRepository);
@@ -30,9 +30,10 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
    */
   protected getFilterConfig() {
     return {
-      search: {field: events.title, type: 'search' as const},
-      type: {field: events.title, type: 'exact' as const},
-      churchId: {field: events.churchId, type: 'exact' as const},
+      search: { field: events.title, type: 'search' as const },
+      type: { field: events.title, type: 'exact' as const },
+      churchId: { field: events.churchId, type: 'exact' as const },
+      churchIds: { field: events.churchId, type: 'in' as const },
     };
   }
 
@@ -51,7 +52,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
    * Define default sort configuration
    */
   protected getDefaultSort() {
-    return {field: events.createdAt, direction: 'desc' as const};
+    return { field: events.createdAt, direction: 'desc' as const };
   }
 
   /**
@@ -72,8 +73,8 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
 
   public async getStatistics(churchIds: number[] | undefined) {
     const now = new Date();
-    const weekStart = startOfWeek(now, {weekStartsOn: 1});
-    const weekEnd = endOfWeek(now, {weekStartsOn: 1});
+    const weekStart = startOfWeek(now, { weekStartsOn: 1 });
+    const weekEnd = endOfWeek(now, { weekStartsOn: 1 });
 
     const monthStart = startOfMonth(now);
     const monthEnd = endOfMonth(now);
@@ -175,7 +176,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
       });
 
       const emailHtml = await render(emailElement)
-      const {emailQueue} = await import("@/services/email/emailQueue");
+      const { emailQueue } = await import("@/services/email/emailQueue");
 
       await Promise.all(
         members.map(async (member: any) => {
@@ -209,7 +210,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
           entity: this.ENTITY,
           entityId: String(data.id),
           description: `Evento creado: ${data.title}`,
-          metadata: {payload: {...data, password: undefined}},
+          metadata: { payload: { ...data, password: undefined } },
           userId: ctx.userId,
           success: true,
         })
@@ -230,7 +231,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
           entity: this.ENTITY,
           entityId: String(id),
           description: `Evento actualizado: ${result.title ?? id}`,
-          metadata: {result},
+          metadata: { result },
           userId: ctx.userId,
           success: true,
         })
@@ -249,7 +250,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
           entity: this.ENTITY,
           entityId: String(id),
           description: `Evento eliminado: ${id}`,
-          metadata: {result},
+          metadata: { result },
           success: true,
           userId: ctx.userId,
         } as any)

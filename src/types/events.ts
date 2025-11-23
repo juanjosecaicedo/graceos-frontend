@@ -6,7 +6,7 @@ export interface Root {
 }
 
 export interface Event {
-  id: number|string
+  id: number | string
   churchId?: number
   title: string
   description: string
@@ -15,13 +15,13 @@ export interface Event {
   end: string
   location: string
   expectedAttendees: number
-  status:  "programado" | "completado" | "cancelado"
+  status: "programado" | "completado" | "cancelado"
   createdAt: string
   updatedAt: string
 }
 
 //Pick Alternativa - inversa a Omit
-export type EventCreateData = Omit<Event, 'id' |'createdAt' | 'updatedAt'>
+export type EventCreateData = Omit<Event, 'id' | 'createdAt' | 'updatedAt'>
 export interface EventUpdateData extends Partial<EventCreateData> {
   id: number
 }
@@ -32,6 +32,7 @@ export interface EventFilters {
   perPage?: number
   sortBy?: string
   sortOrder?: 'asc' | 'desc'
+  churchId?: number
 }
 
 export interface RootStatistics {

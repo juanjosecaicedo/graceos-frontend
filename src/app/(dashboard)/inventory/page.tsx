@@ -1,8 +1,8 @@
 "use client"
 
-import {useState, useEffect} from "react"
-import {Button} from "@/components/ui/button"
-import {Input} from "@/components/ui/input"
+import { useState, useEffect, useMemo } from "react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import {
   Dialog,
   DialogContent,
@@ -12,32 +12,34 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select"
-import {Badge} from "@/components/ui/badge"
-import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card"
-import {Textarea} from "@/components/ui/textarea"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Textarea } from "@/components/ui/textarea"
 import {
   Plus,
   Package,
   MapPin,
   DollarSign
 } from "lucide-react"
-import {useForm} from "react-hook-form";
-import {zodResolver} from "@hookform/resolvers/zod";
-import {InventoryFormData, inventorySchema} from "@/lib/validations";
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {formatPrice} from "@/lib/utils";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { InventoryFormData, inventorySchema } from "@/lib/validations";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { formatPrice } from "@/lib/utils";
 
-import type {ColumnDef} from "@tanstack/react-table";
-import {useToast} from "@/hooks/use-toast";
-import {DataTable, type DataTableFilter} from "@/components/data-table";
-import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard";
-import {useBreadcrumbs} from "@/context/BreadcrumbContext";
+import type { ColumnDef } from "@tanstack/react-table";
+import { useToast } from "@/hooks/use-toast";
+import { DataTable, type DataTableFilter } from "@/components/data-table";
+import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
+import { useBreadcrumbs } from "@/context/BreadcrumbContext";
 import MemberField from "@/components/forms/MemberField";
 import ChurchField from "@/components/forms/ChurchField";
 import DateField from "@/components/forms/DateField";
-import {format, formatDistanceToNow} from "date-fns";
-import {es} from "date-fns/locale"
+import { format, formatDistanceToNow } from "date-fns";
+import { es } from "date-fns/locale"
+import { LayoutPage } from "@/app/(dashboard)/layoutPage";
+
 
 // Tipos para el inventario
 interface InventoryItem {
@@ -62,34 +64,34 @@ interface InventoryItem {
 
 
 const categories = [
-  {value: "mobiliario", label: "Mobiliario"},
-  {value: "equipos_sonido", label: "Equipos de Sonido"},
-  {value: "instrumentos", label: "Instrumentos Musicales"},
-  {value: "tecnologia", label: "Tecnología"},
-  {value: "decoracion", label: "Decoración"},
-  {value: "limpieza", label: "Limpieza"},
-  {value: "oficina", label: "Oficina"},
-  {value: "cocina", label: "Cocina"},
+  { value: "mobiliario", label: "Mobiliario" },
+  { value: "equipos_sonido", label: "Equipos de Sonido" },
+  { value: "instrumentos", label: "Instrumentos Musicales" },
+  { value: "tecnologia", label: "Tecnología" },
+  { value: "decoracion", label: "Decoración" },
+  { value: "limpieza", label: "Limpieza" },
+  { value: "oficina", label: "Oficina" },
+  { value: "cocina", label: "Cocina" },
 ]
 
 const locations = [
-  {value: "santuario", label: "Santuario"},
-  {value: "plataforma", label: "Plataforma"},
-  {value: "salon_principal", label: "Salón Principal"},
-  {value: "oficina_pastoral", label: "Oficina Pastoral"},
-  {value: "salon_jovenes", label: "Salón de Jóvenes"},
-  {value: "cocina", label: "Cocina"},
-  {value: "almacen", label: "Almacén"},
-  {value: "entrada", label: "Entrada"},
-  {value: "otro", label: "Otro"},
+  { value: "santuario", label: "Santuario" },
+  { value: "plataforma", label: "Plataforma" },
+  { value: "salon_principal", label: "Salón Principal" },
+  { value: "oficina_pastoral", label: "Oficina Pastoral" },
+  { value: "salon_jovenes", label: "Salón de Jóvenes" },
+  { value: "cocina", label: "Cocina" },
+  { value: "almacen", label: "Almacén" },
+  { value: "entrada", label: "Entrada" },
+  { value: "otro", label: "Otro" },
 ]
 
 const conditions = [
-  {value: "nuevo", label: "Nuevo", color: "bg-green-100 text-green-800"},
-  {value: "bueno", label: "Bueno", color: "bg-blue-100 text-blue-800"},
-  {value: "regular", label: "Regular", color: "bg-yellow-100 text-yellow-800"},
-  {value: "malo", label: "Malo", color: "bg-orange-100 text-orange-800"},
-  {value: "fuera_servicio", label: "Fuera de Servicio", color: "bg-red-100 text-red-800"},
+  { value: "nuevo", label: "Nuevo", color: "bg-green-100 text-green-800" },
+  { value: "bueno", label: "Bueno", color: "bg-blue-100 text-blue-800" },
+  { value: "regular", label: "Regular", color: "bg-yellow-100 text-yellow-800" },
+  { value: "malo", label: "Malo", color: "bg-orange-100 text-orange-800" },
+  { value: "fuera_servicio", label: "Fuera de Servicio", color: "bg-red-100 text-red-800" },
 ]
 
 interface Member {
@@ -111,6 +113,7 @@ export default function InventoryPage() {
   const [inventory, setInventory] = useState<InventoryItem[]>([])
   const [filteredInventory, setFilteredInventory] = useState<InventoryItem[]>([])
   const [searchTerm, setSearchTerm] = useState("")
+  const [churchFilter, setChurchFilter] = useState<number>()
   const [selectedCategory, setSelectedCategory] = useState<string>("all")
   const [selectedLocation, setSelectedLocation] = useState<string>("all")
   const [selectedCondition, setSelectedCondition] = useState<string>("all")
@@ -124,8 +127,8 @@ export default function InventoryPage() {
   const [totalPages, setTotalPages] = useState(1)
   const [pageSize, setPageSize] = useState<number>(10)
 
-  const {hasPermission} = usePermissions()
-  const {toast} = useToast()
+  const { hasPermission } = usePermissions()
+  const { toast } = useToast()
 
 
   // Generar código automático
@@ -158,7 +161,7 @@ export default function InventoryPage() {
     {
       accessorKey: 'name',
       header: 'Nombre',
-      cell: ({row}) => (
+      cell: ({ row }) => (
         <div>
           <div className="font-medium">{row.original.name}</div>
           <div className="text-sm text-muted-foreground">{row.original.description}</div>
@@ -168,14 +171,14 @@ export default function InventoryPage() {
     {
       accessorKey: 'category',
       header: 'Categoría',
-      cell: ({row}) => (
+      cell: ({ row }) => (
         <span>{categories.find((c) => c.value === row.original.category)?.label || row.original.category}</span>
       )
     },
     {
       accessorKey: 'condition',
       header: 'Condición',
-      cell: ({row}) => (
+      cell: ({ row }) => (
         <span>
           {getConditionBadge(row.original.condition)}
         </span>
@@ -184,9 +187,9 @@ export default function InventoryPage() {
     {
       accessorKey: 'location',
       header: 'Ubicación',
-      cell: ({row}) => (
+      cell: ({ row }) => (
         <div className="flex items-center">
-          <MapPin className="mr-1 h-3 w-3"/>
+          <MapPin className="mr-1 h-3 w-3" />
           {locations.find((l) => l.value === row.original.location)?.label || row.original.location}
         </div>
       )
@@ -198,7 +201,7 @@ export default function InventoryPage() {
     {
       accessorKey: "quantity",
       header: "Cantidad",
-      cell: ({row}) => (
+      cell: ({ row }) => (
         <span className="font-semibold">
           {row.original.quantity}
         </span>
@@ -207,7 +210,7 @@ export default function InventoryPage() {
     {
       accessorKey: "acquisitionValue",
       header: "Valor de Adquisición",
-      cell: ({row}) => (
+      cell: ({ row }) => (
         <span className="font-semibold">
           {formatPrice(row.original.acquisitionValue)}
         </span>
@@ -216,7 +219,7 @@ export default function InventoryPage() {
     {
       accessorKey: "total",
       header: "Total",
-      cell: ({row}) => (
+      cell: ({ row }) => (
         <span className="font-bold">
           {formatPrice(row.original.total)}
         </span>
@@ -229,28 +232,28 @@ export default function InventoryPage() {
     {
       accessorKey: "metaData",
       header: "Metadatos",
-      cell: ({row}) => (
+      cell: ({ row }) => (
         <div className="flex flex-col space-y-1">
           <div className="text-sm text-gray-500 text-nowrap">Creación: {format(new Date(row.original.createdAt), 'yyyy-MM-dd h:m:s')}</div>
           <div
             className="text-sm text-gray-500 text-nowrap">Actualización: {formatDistanceToNow(new Date(row.original.updatedAt), {
-            addSuffix: true,
-            locale: es
-          })}</div>
+              addSuffix: true,
+              locale: es
+            })}</div>
         </div>
       )
     }
   ]
 
-  const filters: DataTableFilter[] = [
+  const filters: DataTableFilter[] = useMemo(() => [
     {
       key: "category",
       label: "Categoría",
       value: selectedCategory,
       onChange: setSelectedCategory,
       options: [
-        {label: "Todos las categorias", value: "all"},
-        ...categories.map((c) => ({label: c.label, value: c.value}))
+        { label: "Todos las categorias", value: "all" },
+        ...categories.map((c) => ({ label: c.label, value: c.value }))
       ]
     },
     {
@@ -259,8 +262,8 @@ export default function InventoryPage() {
       value: selectedLocation,
       onChange: setSelectedLocation,
       options: [
-        {label: "Todos las ubicaciones", value: "all"},
-        ...locations.map((l) => ({label: l.label, value: l.value}))
+        { label: "Todos las ubicaciones", value: "all" },
+        ...locations.map((l) => ({ label: l.label, value: l.value }))
       ]
     },
     {
@@ -269,11 +272,11 @@ export default function InventoryPage() {
       value: selectedCondition,
       onChange: setSelectedCondition,
       options: [
-        {label: "Todos las condiciones", value: "all"},
-        ...conditions.map((c) => ({label: c.label, value: c.value}))
+        { label: "Todos las condiciones", value: "all" },
+        ...conditions.map((c) => ({ label: c.label, value: c.value }))
       ]
     }
-  ]
+  ], [selectedCategory, selectedLocation, selectedCondition])
 
 
   // Filtrar inventario
@@ -336,12 +339,13 @@ export default function InventoryPage() {
       const params = new URLSearchParams({
         perPage: pageSize.toString(),
         page: currentPage.toString(),
-        ...(selectedCategory !== "all" && {category: selectedCategory}),
-        ...(selectedCondition !== "all" && {condition: selectedCondition}),
-        ...(selectedLocation !== "all" && {location: selectedLocation})
+        ...(selectedCategory !== "all" && { category: selectedCategory }),
+        ...(selectedCondition !== "all" && { condition: selectedCondition }),
+        ...(selectedLocation !== "all" && { location: selectedLocation }),
+        ...(churchFilter !== undefined && { churchId: churchFilter.toString() }),
       })
 
-      const response = await fetch(`/api/inventory?${params}`, {
+      const response = await fetch(`/api/inventory?${params.toString()}`, {
         method: 'GET',
       })
       if (!response.ok) {
@@ -506,7 +510,7 @@ export default function InventoryPage() {
 
   useEffect(() => {
     fetchInventory()
-  }, [currentPage, pageSize, selectedCategory, selectedLocation, selectedCondition]);
+  }, [currentPage, pageSize, selectedCategory, selectedLocation, selectedCondition, churchFilter]);
 
   const handleReset = () => {
     form.reset({
@@ -522,52 +526,20 @@ export default function InventoryPage() {
     });
   }
 
-  const {setBreadcrumbs} = useBreadcrumbs()
-  useEffect(() => {
-    setBreadcrumbs([{
-      label: "Inventario",
-    }])
-  }, []);
-
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Inventario</h1>
-          <p className="text-muted-foreground">Gestión de activos fijos de la iglesia</p>
-        </div>
-        <div className="flex items-center space-x-2">
-          {/* Botón de exportar */}
-          {/*
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline">
-                <Download className="mr-2 h-4 w-4"/>
-                Exportar
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuItem onClick={exportToCSV}>
-                <FileSpreadsheet className="mr-2 h-4 w-4"/>
-                Exportar a CSV
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={exportToExcel}>
-                <FileSpreadsheet className="mr-2 h-4 w-4"/>
-                Exportar a Excel
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-           */}
-        </div>
-      </div>
+    <LayoutPage
+      breadcrumbs={[{ label: 'Inventario' }]}
+      permission_view={'view_inventory'}
+      title="Inventario"
+      description="Aquí puedes ver los activos fijos de la iglesia.">
+
 
       {/* Estadísticas */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total de Activos</CardTitle>
-            <Package className="h-4 w-4 text-muted-foreground"/>
+            <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{statistics?.totalAssets}</div>
@@ -577,7 +549,7 @@ export default function InventoryPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Valor Total</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground"/>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{formatPrice(statistics?.totalValue || 0)}</div>
@@ -587,7 +559,7 @@ export default function InventoryPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">En Buen Estado</CardTitle>
-            <Package className="h-4 w-4 text-muted-foreground"/>
+            <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{statistics?.goodConditionCount}</div>
@@ -597,7 +569,7 @@ export default function InventoryPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Necesitan Atención</CardTitle>
-            <Package className="h-4 w-4 text-muted-foreground"/>
+            <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
@@ -626,6 +598,10 @@ export default function InventoryPage() {
           onPageChange: setCurrentPage,
           onPageSizeChange: (pageSize) => setPageSize(pageSize),
         }}
+
+        onChangeChurch={(value) => {
+          setChurchFilter(value)
+        }}
         toolbar={
           <PermissionGuard permissions={["create_inventory"]}>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -634,7 +610,7 @@ export default function InventoryPage() {
                   setSelectedInventory(null)
                   handleReset()
                 }}>
-                  <Plus className="mr-2 h-4 w-4"/>
+                  <Plus className="mr-2 h-4 w-4" />
                   Agregar Activo
                 </Button>
               </DialogTrigger>
@@ -652,13 +628,13 @@ export default function InventoryPage() {
                         <FormField
                           control={form.control}
                           name="name"
-                          render={({field}) => (
+                          render={({ field }) => (
                             <FormItem>
                               <FormLabel>Nombre *</FormLabel>
                               <FormControl>
                                 <Input  {...field} />
                               </FormControl>
-                              <FormMessage/>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />
@@ -667,7 +643,7 @@ export default function InventoryPage() {
                         <FormField
                           control={form.control}
                           name="category"
-                          render={({field}) => (
+                          render={({ field }) => (
                             <FormItem>
                               <FormLabel>Categoría *</FormLabel>
                               <Select onValueChange={(value) => {
@@ -676,7 +652,7 @@ export default function InventoryPage() {
                               }} defaultValue={field.value}>
                                 <FormControl>
                                   <SelectTrigger>
-                                    <SelectValue placeholder="Seleccionar categoría"/>
+                                    <SelectValue placeholder="Seleccionar categoría" />
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
@@ -687,7 +663,7 @@ export default function InventoryPage() {
                                   ))}
                                 </SelectContent>
                               </Select>
-                              <FormMessage/>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />
@@ -697,13 +673,13 @@ export default function InventoryPage() {
                       <FormField
                         control={form.control}
                         name="code"
-                        render={({field}) => (
+                        render={({ field }) => (
                           <FormItem>
                             <FormLabel>Codigo*</FormLabel>
                             <FormControl>
                               <Input placeholder="" {...field} />
                             </FormControl>
-                            <FormMessage/>
+                            <FormMessage />
                           </FormItem>
                         )}
                       />
@@ -713,7 +689,7 @@ export default function InventoryPage() {
                       <FormField
                         control={form.control}
                         name="description"
-                        render={({field}) => (
+                        render={({ field }) => (
                           <FormItem>
                             <FormLabel>Descripción</FormLabel>
                             <FormControl>
@@ -723,7 +699,7 @@ export default function InventoryPage() {
                                 {...field}
                               />
                             </FormControl>
-                            <FormMessage/>
+                            <FormMessage />
                           </FormItem>
                         )}
                       />
@@ -734,13 +710,13 @@ export default function InventoryPage() {
                         <FormField
                           control={form.control}
                           name="condition"
-                          render={({field}) => (
+                          render={({ field }) => (
                             <FormItem>
                               <FormLabel>Condición *</FormLabel>
                               <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl>
+                                <FormControl className="w-full">
                                   <SelectTrigger>
-                                    <SelectValue placeholder="Seleccionar condición"/>
+                                    <SelectValue placeholder="Seleccionar condición" />
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
@@ -751,7 +727,7 @@ export default function InventoryPage() {
                                   ))}
                                 </SelectContent>
                               </Select>
-                              <FormMessage/>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />
@@ -760,13 +736,13 @@ export default function InventoryPage() {
                         <FormField
                           control={form.control}
                           name="location"
-                          render={({field}) => (
+                          render={({ field }) => (
                             <FormItem>
                               <FormLabel>Ubicación *</FormLabel>
                               <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl>
+                                <FormControl className="w-full">
                                   <SelectTrigger>
-                                    <SelectValue placeholder="Seleccionar ubicación"/>
+                                    <SelectValue placeholder="Seleccionar ubicación" />
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
@@ -777,7 +753,7 @@ export default function InventoryPage() {
                                   ))}
                                 </SelectContent>
                               </Select>
-                              <FormMessage/>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />
@@ -789,16 +765,16 @@ export default function InventoryPage() {
                         <FormField
                           control={form.control}
                           name="quantity"
-                          render={({field}) => (
+                          render={({ field }) => (
                             <FormItem>
                               <FormLabel>Cantidad</FormLabel>
                               <FormControl>
                                 <Input type="number" placeholder="Cantidad"
-                                       onChange={(e) => field.onChange(parseInt(e.target.value))}
-                                       value={field.value}
+                                  onChange={(e) => field.onChange(parseInt(e.target.value))}
+                                  value={field.value}
                                 />
                               </FormControl>
-                              <FormMessage/>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />
@@ -807,34 +783,34 @@ export default function InventoryPage() {
                         <FormField
                           control={form.control}
                           name="acquisitionValue"
-                          render={({field}) => (
+                          render={({ field }) => (
                             <FormItem>
                               <FormLabel>Valor de Adquisición *</FormLabel>
                               <FormControl>
                                 <Input type="number" step="0.01" placeholder="0.00" {...field} />
                               </FormControl>
-                              <FormMessage/>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />
                       </div>
                       <div className="space-y-3 mt-2">
                         <DateField form={form} name="acquisitionDate" label="Fecha de Adquisición *"
-                                   placeholder="Seleccionar fecha"/>
+                          placeholder="Seleccionar fecha" />
                       </div>
                     </div>
 
                     <div className="space-y-3">
-                      <MemberField form={form} name="responsibleId" label="Responsable" placeholder="Responsable"/>
+                      <MemberField form={form} name="responsibleId" label="Responsable" placeholder="Responsable" />
                     </div>
                     <div>
-                      <ChurchField form={form} name="churchId" label="Iglesia" placeholder="Iglesia"/>
+                      <ChurchField form={form} name="churchId" label="Iglesia" placeholder="Iglesia" />
                     </div>
                     <div className="space-y-2">
                       <FormField
                         control={form.control}
                         name="notes"
-                        render={({field}) => (
+                        render={({ field }) => (
                           <FormItem>
                             <FormLabel>Notas</FormLabel>
                             <FormControl>
@@ -844,7 +820,7 @@ export default function InventoryPage() {
                                 {...field}
                               />
                             </FormControl>
-                            <FormMessage/>
+                            <FormMessage />
                           </FormItem>
                         )}
                       />
@@ -868,6 +844,6 @@ export default function InventoryPage() {
         enableSelection={false}
         enableSorting={true}
       />
-    </div>
+    </LayoutPage>
   )
 }

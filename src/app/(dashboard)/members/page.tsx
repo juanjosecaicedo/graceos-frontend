@@ -1,13 +1,13 @@
 "use client"
 
-import {useState, useEffect} from "react"
-import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card"
-import {Button} from "@/components/ui/button"
-import {Input} from "@/components/ui/input"
-import {Label} from "@/components/ui/label"
-import {Badge} from "@/components/ui/badge"
-import {Avatar, AvatarFallback} from "@/components/ui/avatar"
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select"
+import { useState, useEffect } from "react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Badge } from "@/components/ui/badge"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
   Dialog, DialogClose,
   DialogContent,
@@ -17,11 +17,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import {Textarea} from "@/components/ui/textarea"
-import {Checkbox} from "@/components/ui/checkbox"
-import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs"
-import {DataTable, type DataTableFilter} from "@/components/data-table"
-import type {ColumnDef} from "@tanstack/react-table"
+import { Textarea } from "@/components/ui/textarea"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { DataTable, type DataTableFilter } from "@/components/data-table"
+import type { ColumnDef } from "@tanstack/react-table"
 import {
   Plus,
   Mail,
@@ -35,9 +35,9 @@ import {
   Award,
   FileText
 } from "lucide-react"
-import {useToast} from "@/hooks/use-toast"
-import {useForm} from "react-hook-form"
-import {zodResolver} from "@hookform/resolvers/zod"
+import { useToast } from "@/hooks/use-toast"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
 import {
   memberSchema,
   type MemberFormData,
@@ -45,12 +45,12 @@ import {
   type MemberTeamFormData,
   memberPasswordSchema, MemberPasswordFormData
 } from "@/lib/validations"
-import {apiClient, PaginatedResponse} from "@/lib/api-client"
-import {cn, DEFAULT_COLOR, formatToDateInput} from "@/lib/utils";
-import {usePermissions} from "@/components/auth/permission-guard"
-import {ColorSelectField} from "@/components/forms/ColorSelectField";
-import {Form} from "@/components/ui/form";
-import {useBreadcrumbs} from "@/context/BreadcrumbContext";
+import { apiClient, PaginatedResponse } from "@/lib/api-client"
+import { cn, DEFAULT_COLOR, formatToDateInput } from "@/lib/utils";
+import { usePermissions } from "@/components/auth/permission-guard"
+import { ColorSelectField } from "@/components/forms/ColorSelectField";
+import { Form } from "@/components/ui/form";
+import { useBreadcrumbs } from "@/context/BreadcrumbContext";
 import ChurchField from "@/components/forms/ChurchField";
 
 interface Role {
@@ -65,6 +65,7 @@ export default function MembersPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [isTeamDialogOpen, setIsTeamDialogOpen] = useState(false)
   const [selectedMember, setSelectedMember] = useState<any>(null)
+  const [selectedChurch, setSelectedChurch] = useState<any>(null)
   const [filterStatus, setFilterStatus] = useState("all")
   const [filterLevel, setFilterLevel] = useState("all")
   const [filterEmployee, setFilterEmployee] = useState("all")
@@ -72,7 +73,7 @@ export default function MembersPage() {
   const [teams, setTeams] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const {toast} = useToast()
+  const { toast } = useToast()
   const permissions = usePermissions()
 
   const canEdit = permissions.hasPermission("edit_members")
@@ -132,7 +133,7 @@ export default function MembersPage() {
     {
       accessorKey: "firstName",
       header: "Miembro",
-      cell: ({row}) => {
+      cell: ({ row }) => {
         const member = row.original
         return (
           <div className="flex items-center space-x-3">
@@ -149,12 +150,12 @@ export default function MembersPage() {
                 {member.firstName} {member.lastName}
               </div>
               <div className="text-sm text-muted-foreground flex items-center text-nowrap">
-                <Calendar className="mr-1 h-3 w-3"/>
+                <Calendar className="mr-1 h-3 w-3" />
                 Miembro desde {member.membershipDate}
               </div>
               {member.isEmployee && member.employeeId && (
                 <div className="text-sm text-blue-600 flex items-center">
-                  <Briefcase className="mr-1 h-3 w-3"/>
+                  <Briefcase className="mr-1 h-3 w-3" />
                   {member.employeeId}
                 </div>
               )}
@@ -166,12 +167,12 @@ export default function MembersPage() {
     {
       accessorKey: "documentType",
       header: "Documento",
-      cell: ({row}) => {
+      cell: ({ row }) => {
         const member = row.original
         return member.documentType && member.documentNumber ? (
           <div className="space-y-1">
             <div className="flex items-center text-sm">
-              <FileText className="mr-1 h-3 w-3"/>
+              <FileText className="mr-1 h-3 w-3" />
               {getDocumentTypeLabel(member.documentType)}
             </div>
             <div className="text-sm font-mono text-muted-foreground">{member.documentNumber}</div>
@@ -184,25 +185,25 @@ export default function MembersPage() {
     {
       accessorKey: "email",
       header: "Contacto",
-      cell: ({row}) => {
+      cell: ({ row }) => {
         const member = row.original
         return (
           <div className="space-y-1">
             {member.email && (
               <div className="flex items-center text-sm">
-                <Mail className="mr-1 h-3 w-3"/>
+                <Mail className="mr-1 h-3 w-3" />
                 {member.email}
               </div>
             )}
             {member.phone && (
               <div className="flex items-center text-sm text-muted-foreground">
-                <Phone className="mr-1 h-3 w-3"/>
+                <Phone className="mr-1 h-3 w-3" />
                 {member.phone}
               </div>
             )}
             {member.address && (
               <div className="flex items-center text-sm text-muted-foreground">
-                <MapPin className="mr-1 h-3 w-3"/>
+                <MapPin className="mr-1 h-3 w-3" />
                 {member.address}
               </div>
             )}
@@ -213,7 +214,7 @@ export default function MembersPage() {
     {
       accessorKey: "spiritualLevel",
       header: "Información Ministerial",
-      cell: ({row}) => {
+      cell: ({ row }) => {
         const member = row.original
         return (
           <div className="space-y-1">
@@ -246,7 +247,7 @@ export default function MembersPage() {
     {
       accessorKey: "teams",
       header: "Equipos",
-      cell: ({row}) => {
+      cell: ({ row }) => {
         const member = row.original
         return (
           <div className="space-y-1">
@@ -270,7 +271,7 @@ export default function MembersPage() {
     {
       accessorKey: "status",
       header: "Estado",
-      cell: ({row}) => {
+      cell: ({ row }) => {
         const member = row.original
         return (
           <Badge
@@ -286,7 +287,7 @@ export default function MembersPage() {
     {
       accessorKey: "isEmployee",
       header: "Empleo",
-      cell: ({row}) => {
+      cell: ({ row }) => {
         const member = row.original
         return member.isEmployee ? (
           <div className="space-y-1">
@@ -319,10 +320,10 @@ export default function MembersPage() {
       value: filterStatus,
       onChange: setFilterStatus,
       options: [
-        {label: "Todos", value: "all"},
-        {label: "Activos", value: "active"},
-        {label: "Inactivos", value: "inactive"},
-        {label: "Transferidos", value: "transferred"}
+        { label: "Todos", value: "all" },
+        { label: "Activos", value: "active" },
+        { label: "Inactivos", value: "inactive" },
+        { label: "Transferidos", value: "transferred" }
       ]
     },
     {
@@ -331,11 +332,11 @@ export default function MembersPage() {
       value: filterLevel,
       onChange: setFilterLevel,
       options: [
-        {label: "Todos los niveles", value: "all"},
-        {label: "Nuevo Creyente", value: "new_believer"},
-        {label: "Creciendo", value: "growing"},
-        {label: "Maduro", value: "mature"},
-        {label: "Líder", value: "leader"}
+        { label: "Todos los niveles", value: "all" },
+        { label: "Nuevo Creyente", value: "new_believer" },
+        { label: "Creciendo", value: "growing" },
+        { label: "Maduro", value: "mature" },
+        { label: "Líder", value: "leader" }
       ]
     },
     {
@@ -344,9 +345,9 @@ export default function MembersPage() {
       value: filterEmployee,
       onChange: setFilterEmployee,
       options: [
-        {label: "Todos", value: "all"},
-        {label: "Empleados", value: "employee"},
-        {label: "Solo Miembros", value: "member"}
+        { label: "Todos", value: "all" },
+        { label: "Empleados", value: "employee" },
+        { label: "Solo Miembros", value: "member" }
       ]
     }
   ]
@@ -360,7 +361,7 @@ export default function MembersPage() {
     try {
       setLoading(true)
       setError(null)
-      const response = await apiClient.members.getAll({page: 1, perPage: 50})
+      const response = await apiClient.members.getAll({ page: 1, perPage: 50 })
 
       if (response.data) {// Handle both possible response structures
         const membersData = response.data || []
@@ -539,12 +540,12 @@ export default function MembersPage() {
   const employees = members.filter((m) => m.isEmployee).length
   const newBelievers = members.filter((m) => m.spiritualLevel === "new_believer").length
 
-    const {setBreadcrumbs} = useBreadcrumbs()
-    useEffect(() => {
-      setBreadcrumbs([{
-        label: "Miembros",
-      }])
-    }, []);
+  const { setBreadcrumbs } = useBreadcrumbs()
+  useEffect(() => {
+    setBreadcrumbs([{
+      label: "Miembros",
+    }])
+  }, []);
 
   if (loading) {
     return (
@@ -598,7 +599,7 @@ export default function MembersPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Miembros</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground"/>
+            <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalMembers}</div>
@@ -608,7 +609,7 @@ export default function MembersPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Bautizados</CardTitle>
-            <Heart className="h-4 w-4 text-muted-foreground"/>
+            <Heart className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{baptizedMembers}</div>
@@ -620,7 +621,7 @@ export default function MembersPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Empleados</CardTitle>
-            <Briefcase className="h-4 w-4 text-muted-foreground"/>
+            <Briefcase className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{employees}</div>
@@ -630,7 +631,7 @@ export default function MembersPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Nuevos Creyentes</CardTitle>
-            <UserCheck className="h-4 w-4 text-muted-foreground"/>
+            <UserCheck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{newBelievers}</div>
@@ -657,7 +658,7 @@ export default function MembersPage() {
             <Dialog open={isTeamDialogOpen} onOpenChange={setIsTeamDialogOpen}>
               <DialogTrigger asChild>
                 <Button variant="outline" className="hidden">
-                  <Award className="mr-2 h-4 w-4"/>
+                  <Award className="mr-2 h-4 w-4" />
                   Asignar a Equipo
                 </Button>
               </DialogTrigger>
@@ -678,7 +679,7 @@ export default function MembersPage() {
                           onValueChange={(value) => teamForm.setValue("memberId", Number.parseInt(value))}
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="Seleccionar miembro"/>
+                            <SelectValue placeholder="Seleccionar miembro" />
                           </SelectTrigger>
                           <SelectContent>
                             {members.map((member) => (
@@ -696,7 +697,7 @@ export default function MembersPage() {
                           onValueChange={(value) => teamForm.setValue("teamId", Number.parseInt(value))}
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="Seleccionar equipo"/>
+                            <SelectValue placeholder="Seleccionar equipo" />
                           </SelectTrigger>
                           <SelectContent>
                             {teams.map((team) => (
@@ -710,9 +711,9 @@ export default function MembersPage() {
                       <div className="space-y-2">
                         <Label htmlFor="role">Rol en el equipo</Label>
                         <Select value={teamForm.watch("role")}
-                                onValueChange={(value) => teamForm.setValue("role", value)}>
+                          onValueChange={(value) => teamForm.setValue("role", value)}>
                           <SelectTrigger>
-                            <SelectValue placeholder="Seleccionar rol"/>
+                            <SelectValue placeholder="Seleccionar rol" />
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="member">Miembro</SelectItem>
@@ -746,7 +747,7 @@ export default function MembersPage() {
                     memberForm.reset()
                   }}
                 >
-                  <Plus className="mr-2 h-4 w-4"/>
+                  <Plus className="mr-2 h-4 w-4" />
                   Nuevo Miembro
                 </Button>
               </DialogTrigger>
@@ -802,7 +803,7 @@ export default function MembersPage() {
                               onValueChange={(value) => memberForm.setValue("documentType", value as any)}
                             >
                               <SelectTrigger>
-                                <SelectValue placeholder="Seleccionar tipo"/>
+                                <SelectValue placeholder="Seleccionar tipo" />
                               </SelectTrigger>
                               <SelectContent>
                                 <SelectItem value="cedula">Cédula</SelectItem>
@@ -848,7 +849,7 @@ export default function MembersPage() {
                               onValueChange={(value) => memberForm.setValue("gender", value as any)}
                             >
                               <SelectTrigger>
-                                <SelectValue placeholder="Seleccionar"/>
+                                <SelectValue placeholder="Seleccionar" />
                               </SelectTrigger>
                               <SelectContent>
                                 <SelectItem value="masculino">Masculino</SelectItem>
@@ -864,7 +865,7 @@ export default function MembersPage() {
                               onValueChange={(value) => memberForm.setValue("maritalStatus", value as any)}
                             >
                               <SelectTrigger>
-                                <SelectValue placeholder="Seleccionar"/>
+                                <SelectValue placeholder="Seleccionar" />
                               </SelectTrigger>
                               <SelectContent>
                                 <SelectItem value="soltero">Soltero</SelectItem>
@@ -876,7 +877,7 @@ export default function MembersPage() {
                           </div>
                         </div>
                         <div className="grid grid-cols-3 gap-4">
-                          <ColorSelectField control={memberForm.control} name="color" label="Color"/>
+                          <ColorSelectField control={memberForm.control} name="color" label="Color" />
                           <ChurchField form={memberForm} name="churchId" label="Seleccione la iglesia" />
                         </div>
 
@@ -904,7 +905,7 @@ export default function MembersPage() {
                               onValueChange={(value) => memberForm.setValue("spiritualLevel", value as any)}
                             >
                               <SelectTrigger>
-                                <SelectValue placeholder="Seleccionar nivel"/>
+                                <SelectValue placeholder="Seleccionar nivel" />
                               </SelectTrigger>
                               <SelectContent>
                                 <SelectItem value="new_believer">Nuevo Creyente</SelectItem>
@@ -971,7 +972,7 @@ export default function MembersPage() {
                             <div className="grid grid-cols-2 gap-4">
                               <div className="space-y-2">
                                 <Label htmlFor="employeeId">ID de Empleado</Label>
-                                <Input id="employeeId" {...memberForm.register("employeeId")} placeholder="EMP001"/>
+                                <Input id="employeeId" {...memberForm.register("employeeId")} placeholder="EMP001" />
                               </div>
                               <div className="space-y-2">
                                 <Label htmlFor="hireDate">Fecha de Contratación</Label>
@@ -1003,7 +1004,7 @@ export default function MembersPage() {
                                   id="salary"
                                   type="number"
                                   step="0.01"
-                                  {...memberForm.register("salary", {valueAsNumber: true})}
+                                  {...memberForm.register("salary", { valueAsNumber: true })}
                                   placeholder="2500.00"
                                 />
                               </div>
@@ -1014,7 +1015,7 @@ export default function MembersPage() {
                                   onValueChange={(value) => memberForm.setValue("employmentStatus", value as any)}
                                 >
                                   <SelectTrigger>
-                                    <SelectValue placeholder="Seleccionar estado"/>
+                                    <SelectValue placeholder="Seleccionar estado" />
                                   </SelectTrigger>
                                   <SelectContent>
                                     <SelectItem value="active">Activo</SelectItem>
@@ -1050,7 +1051,7 @@ export default function MembersPage() {
                             onValueChange={(value) => memberForm.setValue("status", value as any)}
                           >
                             <SelectTrigger>
-                              <SelectValue placeholder="Seleccionar estado"/>
+                              <SelectValue placeholder="Seleccionar estado" />
                             </SelectTrigger>
                             <SelectContent>
                               <SelectItem value="activo">Activo</SelectItem>

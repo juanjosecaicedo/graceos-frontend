@@ -1,6 +1,6 @@
 'use client'
 
-import {useEffect, useState} from 'react'
+import { useEffect, useState } from 'react'
 import {
   ChevronDownIcon,
   ChevronUpIcon,
@@ -18,15 +18,15 @@ import {
   type PaginationState,
   type SortingState
 } from '@tanstack/react-table'
-import {Button} from '@/components/ui/button'
-import {Checkbox} from '@/components/ui/checkbox'
-import {Card, CardContent} from '@/components/ui/card'
-import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from '@/components/ui/table'
-import {cn} from '@/lib/utils'
-import {DataTableToolbar} from './data-table-toolbar'
-import {DataTablePagination} from './data-table-pagination'
-import {DataTableDeleteDialog} from './data-table-delete-dialog'
-import type {DataTableProps} from './types'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Card, CardContent } from '@/components/ui/card'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { cn } from '@/lib/utils'
+import { DataTableToolbar } from './data-table-toolbar'
+import { DataTablePagination } from './data-table-pagination'
+import { DataTableDeleteDialog } from './data-table-delete-dialog'
+import type { DataTableProps } from './types'
 import DataTableColumnVisibility from "@/components/data-table/data-table-column-visibility";
 
 export function DataTable<TData, TValue>(
@@ -53,6 +53,7 @@ export function DataTable<TData, TValue>(
     deleteCancelButtonText = 'Cancelar',
     onRowClick,
     onSearchChange,
+    onChangeChurch,
     actions,
   }: DataTableProps<TData, TValue>) {
   const [searchValue, setSearchValue] = useState('')
@@ -92,14 +93,14 @@ export function DataTable<TData, TValue>(
     ? [
       {
         id: 'select',
-        header: ({table}) => (
+        header: ({ table }) => (
           <Checkbox
             checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && 'indeterminate')}
             onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
             aria-label="Seleccionar todo"
           />
         ),
-        cell: ({row}) => (
+        cell: ({ row }) => (
           <Checkbox
             checked={row.getIsSelected()}
             onCheckedChange={(value) => row.toggleSelected(!!value)}
@@ -121,7 +122,7 @@ export function DataTable<TData, TValue>(
         id: 'actions',
         header: 'Acciones',
         size: 50,
-        cell: ({row}) => (
+        cell: ({ row }) => (
           <div className="flex justify-end items-center gap-2">
             {actions && (
               <>{actions(row.original)}</>
@@ -136,7 +137,7 @@ export function DataTable<TData, TValue>(
                 }}
                 aria-label="Editar"
               >
-                <Edit className="h-4 w-4"/>
+                <Edit className="h-4 w-4" />
               </Button>
             )}
             {onDelete && (
@@ -150,7 +151,7 @@ export function DataTable<TData, TValue>(
                 }}
                 aria-label="Eliminar"
               >
-                <Trash2 className="h-4 w-4"/>
+                <Trash2 className="h-4 w-4" />
               </Button>
             )}
           </div>
@@ -184,7 +185,7 @@ export function DataTable<TData, TValue>(
       sorting,
       rowSelection,
       columnVisibility,
-      pagination: pagination ? {pageIndex: pagination.page - 1, pageSize: pagination.pageSize} : internalPagination
+      pagination: pagination ? { pageIndex: pagination.page - 1, pageSize: pagination.pageSize } : internalPagination
     },
     manualPagination: !!pagination,
     pageCount: pagination ? Math.ceil(pagination.total / pagination.pageSize) : undefined
@@ -204,6 +205,7 @@ export function DataTable<TData, TValue>(
         searchPlaceholder={searchPlaceholder}
         filters={filters}
         onRefresh={onRefresh}
+        onChangeChurch={onChangeChurch}
       >
 
         {enableColumnVisibility && (
@@ -250,8 +252,8 @@ export function DataTable<TData, TValue>(
                             >
                               {flexRender(header.column.columnDef.header, header.getContext())}
                               {{
-                                asc: <ChevronUpIcon className="shrink-0 opacity-60" size={16} aria-hidden="true"/>,
-                                desc: <ChevronDownIcon className="shrink-0 opacity-60" size={16} aria-hidden="true"/>
+                                asc: <ChevronUpIcon className="shrink-0 opacity-60" size={16} aria-hidden="true" />,
+                                desc: <ChevronDownIcon className="shrink-0 opacity-60" size={16} aria-hidden="true" />
                               }[header.column.getIsSorted() as string] ?? null}
                             </div>
                           ) : (
@@ -268,7 +270,7 @@ export function DataTable<TData, TValue>(
                   <TableRow>
                     <TableCell colSpan={finalColumns.length} className="h-24 text-center">
                       <div className="flex items-center justify-center">
-                        <Loader2 className="h-4 w-4 animate-spin mr-2"/>
+                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
                         Cargando...
                       </div>
                     </TableCell>

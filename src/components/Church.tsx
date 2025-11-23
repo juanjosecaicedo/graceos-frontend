@@ -1,0 +1,148 @@
+'use client'
+
+import { Check, ChevronsUpDown, XIcon } from "lucide-react";
+import { FormControl } from "@/components/ui/form";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { useChurchesFromField } from "@/modules/churches/hooks/useChurchesQueries";
+import { useMemo, useState } from "react";
+
+// Base properties shared by both types
+interface BaseChruchComboboxFieldProps {
+  placeholder: string
+  emptyMessage: string
+  name: string
+  inChurch?: boolean
+  enabledClearButton?: boolean
+  onChange?: (value: number) => void
+}
+
+// When type is 'formField', field and form are required
+interface FormFieldProps extends BaseChruchComboboxFieldProps {
+  type: 'formField'
+  field: any
+}
+
+// When type is 'openField', field and form are optional
+interface OpenFieldProps extends BaseChruchComboboxFieldProps {
+  type: 'openField'
+  field?: any
+}
+
+// Union type that discriminates based on 'type'
+type ChruchComboboxFieldProps = FormFieldProps | OpenFieldProps
+
+
+export default function ChruchComboboxField({ type, field, onChange, placeholder, emptyMessage = 'No hay iglesias', inChurch, name, enabledClearButton }: ChruchComboboxFieldProps) {
+  const [messageEmpty, setMessageEmpty] = useState(emptyMessage)
+
+  const { data: dataChurches } = useChurchesFromField()
+  const churches = useMemo(() => {
+    if (dataChurches?.data.length === 1 && inChurch) {
+      setMessageEmpty("No hay otras iglesias")
+      return []
+    }
+    return dataChurches?.data || []
+  }, [dataChurches])
+
+  const [value, setValue] = useState<number | undefined>(undefined)
+
+  return (
+    <>
+      <Popover>
+        <PopoverTrigger asChild>
+          {type === 'formField' ? (
+            <FormControl>
+              <Button
+                variant="outline"
+                role="combobox"
+                className={cn(
+                  "justify-between",
+                  !field.value && "text-muted-foreground"
+                )}
+              >
+                {field.value
+                  ? churches.find(
+                    (church) => church.id === field.value
+                  )?.name
+                  : placeholder}
+                <ChevronsUpDown className="opacity-50" />
+              </Button>
+            </FormControl>
+          ) : (
+            <Button
+              variant="outline"
+              role="combobox"
+              className={cn(
+                "justify-between",
+                !value && "text-muted-foreground"
+              )}
+            >
+              {value
+                ? churches.find(
+                  (church) => church.id === value
+                )?.name
+                : placeholder}
+              <ChevronsUpDown className="opacity-50" />
+            </Button>
+          )}
+        </PopoverTrigger>
+        <PopoverContent className=" p-0">
+          <Command>
+            <CommandInput
+              placeholder={placeholder}
+              className="h-9"
+            />
+            <CommandList>
+              <CommandEmpty>{messageEmpty}</CommandEmpty>
+              <CommandGroup>
+                {churches.map((church) => (
+                  <CommandItem
+                    value={church.name}
+                    key={church.id}
+                    onSelect={() => {
+
+                      setValue(church.id)
+
+                      onChange?.(church.id)
+                    }}
+                  >
+                    <span className="w-3 h-3 rounded-full" style={{
+                      backgroundColor: church.color
+                    }}></span>
+                    {church.name}
+
+                    <Check
+                      className={cn(
+                        "ml-auto",
+                        church.id === value
+                          ? "opacity-100"
+                          : "opacity-0"
+                      )}
+                    />
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </CommandList>
+          </Command>
+        </PopoverContent>
+      </Popover>
+      {enabledClearButton && value && (
+        <Button
+          variant="outline"
+          className="border-none px-1"
+          title="Limpiar"
+          onClick={() => {
+            setValue(undefined)
+            // @ts-ignore
+            onChange?.(undefined)
+          }}
+        >
+          <XIcon size={16} />
+        </Button>
+      )}
+    </>
+  )
+}
