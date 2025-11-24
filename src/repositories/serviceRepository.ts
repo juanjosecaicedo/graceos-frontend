@@ -1,8 +1,8 @@
-import {churches, NewService, services} from "@/drizzle/schema";
-import {BaseRepository} from "@/repositories/baseRepository";
-import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
-import {db} from "@/drizzle/db";
-import {eq} from "drizzle-orm";
+import { churches, NewService, services } from "@/drizzle/schema";
+import { BaseRepository } from "@/repositories/baseRepository";
+import { getTotalCount, SearchCriteriaBuilder, SortOptions } from "@/lib/searchCriteriaBuilder";
+import { db } from "@/drizzle/db";
+import { eq } from "drizzle-orm";
 
 class ServiceRepositoryClass extends BaseRepository<typeof services, NewService, any> {
   constructor() {
@@ -23,13 +23,9 @@ class ServiceRepositoryClass extends BaseRepository<typeof services, NewService,
     page = 1,
     perPage = 10,
     filters: { search?: string, type?: string } = {},
+    filterConfig: Record<string, any> = {},
     sortOptions?: SortOptions
   ) {
-    const filterConfig = {
-      search: {field: services.name, type: 'search' as const},
-      day: {field: services.day, type: 'exact' as const},
-      churchId: {field: services.churchId, type: 'exact' as const},
-    };
 
     const sortConfig = {
       name: services.name,
@@ -37,10 +33,10 @@ class ServiceRepositoryClass extends BaseRepository<typeof services, NewService,
       updatedAt: services.updatedAt
     };
 
-    const defaultSort = {field: services.createdAt, direction: 'desc' as const};
+    const defaultSort = { field: services.createdAt, direction: 'desc' as const };
 
     const criteria = SearchCriteriaBuilder.create(
-      {page, perPage},
+      { page, perPage },
       filters,
       filterConfig,
       sortOptions,

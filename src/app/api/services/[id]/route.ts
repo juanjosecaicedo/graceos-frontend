@@ -1,16 +1,16 @@
-import {NextRequest, NextResponse} from "next/server";
-import {ServiceService as service} from "@/services/serviceService";
-import {serviceSchema} from "@/lib/validations";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {DrizzleQueryError} from "drizzle-orm/errors";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { NextRequest, NextResponse } from "next/server";
+import { ServiceService as service } from "@/services/serviceService";
+import { serviceSchema } from "@/modules/services/validations";
+import { HTTP_STATUS } from "@/lib/http-status";
+import { DrizzleQueryError } from "drizzle-orm/errors";
+import { requireApiAccess } from "@/lib/permissionManager";
 
-export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "SERVICES");
   if (!auth.ok) return auth.response;
 
   try {
-    const {id} = await params
+    const { id } = await params
     const userId = Number.parseInt(id)
     const event = await service.show(userId)
     return NextResponse.json(event, {
@@ -24,10 +24,10 @@ export async function GET(request: NextRequest, {params}: { params: Promise<{ id
   }
 }
 
-export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "SERVICES");
   if (!auth.ok) return auth.response;
-  const {id: ID} = await params
+  const { id: ID } = await params
   const id = Number.parseInt(ID)
 
   try {
@@ -52,18 +52,8 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
       })
     }
 
-
-    const formattedData = {
-      ...result.data,
-      day: result.data.day ? Number.parseInt(result.data.day) : undefined,
-    };
-
-    if (!result.data.churchId && user.churchIds && user.churchIds.length == 1) {
-      formattedData.churchId = user.churchIds[0]
-    }
-
     try {
-      const event = await service.update(id, formattedData, {request, userId: (auth as any).userId})
+      const event = await service.update(id, result.data, { request, userId: (auth as any).userId })
       return NextResponse.json(event, {
         status: HTTP_STATUS.OK
       })
@@ -95,14 +85,14 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
   }
 }
 
-export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "SERVICES");
   if (!auth.ok) return auth.response;
 
-  const {id: ID} = await params
+  const { id: ID } = await params
   const id = Number.parseInt(ID)
   try {
-    const event = await service.destroy(id, {request, userId: (auth as any).userId})
+    const event = await service.destroy(id, { request, userId: (auth as any).userId })
     return NextResponse.json(event, {
       status: HTTP_STATUS.OK
     })

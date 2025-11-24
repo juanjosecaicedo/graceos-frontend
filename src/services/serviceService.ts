@@ -1,7 +1,7 @@
-import {NewService, services} from "@/drizzle/schema";
+import { NewService, services } from "@/drizzle/schema";
 import { ServiceRepository } from "@/repositories/serviceRepository";
-import {BaseService, ServiceContext} from "@/services/baseService";
-import {AuditLogService} from "@/services/auditLogService";
+import { BaseService, ServiceContext } from "@/services/baseService";
+import { AuditLogService } from "@/services/auditLogService";
 
 class ServiceServiceClass extends BaseService<typeof ServiceRepository, NewService, any> {
   constructor() {
@@ -22,7 +22,7 @@ class ServiceServiceClass extends BaseService<typeof ServiceRepository, NewServi
     return {
       search: { field: services.name, type: 'search' as const },
       day: { field: services.day, type: 'exact' as const },
-      churchId: {field: services.churchId, type: 'exact' as const},
+      churchIds: { field: services.churchId, type: 'in' as const },
     };
   }
 
@@ -69,7 +69,7 @@ class ServiceServiceClass extends BaseService<typeof ServiceRepository, NewServi
           entity: "services",
           entityId: String(data.id),
           description: `Servicio creado: ${data.name ?? data.id}`,
-          metadata: {payload: data},
+          metadata: { payload: data },
           success: true,
           userId: ctx.userId,
         } as any)
@@ -89,7 +89,7 @@ class ServiceServiceClass extends BaseService<typeof ServiceRepository, NewServi
           entity: "services",
           entityId: String(id),
           description: `Servicio actualizado: ${data[0].name ?? id}`,
-          metadata: {payload: data},
+          metadata: { payload: data },
           userId: ctx.userId,
         })
       } catch (e) {
@@ -108,7 +108,7 @@ class ServiceServiceClass extends BaseService<typeof ServiceRepository, NewServi
           entity: "services",
           entityId: String(data.id),
           description: `Servicio eliminado: ${id}`,
-          metadata: {payload: data},
+          metadata: { payload: data },
           userId: ctx.userId,
         })
       } catch (e) {

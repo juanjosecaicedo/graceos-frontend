@@ -1,15 +1,15 @@
-import {NextRequest, NextResponse} from "next/server";
-import {ServiceService as service} from "@/services/serviceService"
-import {serviceQuerySchema, serviceSchema} from "@/lib/validations";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {DrizzleQueryError} from "drizzle-orm/errors";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { NextRequest, NextResponse } from "next/server";
+import { ServiceService as service } from "@/services/serviceService"
+import { serviceQuerySchema, serviceSchema } from "@/modules/services/validations";
+import { HTTP_STATUS } from "@/lib/http-status";
+import { DrizzleQueryError } from "drizzle-orm/errors";
+import { requireApiAccess } from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest) {
   const auth = await requireApiAccess(request, "SERVICES");
   if (!auth.ok) return auth.response;
   try {
-    const {searchParams} = new URL(request.url)
+    const { searchParams } = new URL(request.url)
 
     const query = Object.fromEntries(searchParams.entries())
     const result = serviceQuerySchema.safeParse(query);
@@ -22,13 +22,15 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const {page, perPage, search, name, day} = result.data
+    const { page, perPage, search, name, day, churchId } = result.data
     const filters: Record<string, any> = {};
     if (search) filters.search = search
     if (name) filters.name = name
     if (day) filters.day = day
 
     const { filters: scopedFilters } = await service.withChurchScope(request, filters)
+
+    if (churchId) scopedFilters.churchIds = [Number(churchId)]
 
     const data = await service.index(page, perPage, scopedFilters)
     return NextResponse.json(data, {
@@ -67,18 +69,8 @@ export async function POST(request: NextRequest) {
       })
     }
 
-
-    const formattedData = {
-      ...result.data,
-      day: Number.parseInt(result.data.day)
-    };
-
-    if (!result.data.churchId && user.churchId) {
-      formattedData.churchId = user.churchId
-    }
-    // @ts-ignore
     try {
-      const event = await service.store(formattedData, {request, userId: (auth as any).userId})
+      const event = await service.store(result.data, { request, userId: (auth as any).userId })
       return NextResponse.json({
         data: event
       }, {
