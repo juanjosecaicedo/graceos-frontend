@@ -141,6 +141,7 @@ export const useIncomesMutations = () => {
         description: `Nombre: ${newItem.name ?? ''}`,
         position: 'top-right',
       })
+      queryClient.invalidateQueries({ queryKey: ['incomes'] })
     },
   })
 

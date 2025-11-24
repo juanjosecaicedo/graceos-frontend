@@ -3,7 +3,7 @@ import { PermissionGuard, usePermissions } from "@/components/auth/permission-gu
 import { useToast } from "@/hooks/use-toast";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { cn, formatPrice, handleGenericFilterChange } from "@/lib/utils";
+import { clearPrice, cn, formatPrice, handleGenericFilterChange } from "@/lib/utils";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IncomeFormData, incomeSchema } from "@/modules/incomes/validations";
@@ -25,13 +25,16 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import DateField from "@/components/forms/DateField";
 import MemberField from "@/components/forms/MemberField";
-import { Filters, Income, Member } from "@/modules/incomes/types/incomes"
-import { useIncomes, useIncomeStats } from "@/modules/incomes/hooks/useIncomeQueries";
+import { Filters, Income } from "@/modules/incomes/types/incomes"
+import { useIncomes } from "@/modules/incomes/hooks/useIncomeQueries";
 import { useIncomesMutations } from "@/modules/incomes/hooks/useIncomesMutations";
 import { es } from "date-fns/locale";
 import { formatDistanceToNow } from "date-fns";
 import FormMultiple from "./form-multiple";
 import { IncomeStatsCards } from "./stats/income-stats-cards";
+import { Badge } from "@/components/ui/badge";
+import ChurchField from "@/components/forms/ChurchField";
+import PriceField from "@/components/forms/PriceField";
 
 export default function IncomesContent() {
 
@@ -144,6 +147,18 @@ export default function IncomesContent() {
       }
     },
     {
+      accessorKey: 'church',
+      header: 'Iglesia',
+      cell: ({ row }) => {
+        const { church } = row.original
+        return (
+          <Badge variant="outline" >
+            {church?.name}
+          </Badge>
+        )
+      }
+    },
+    {
       accessorKey: 'metadata',
       header: 'Metadatos',
       cell: ({ row }) => {
@@ -197,7 +212,7 @@ export default function IncomesContent() {
     resolver: zodResolver(incomeSchema),
     defaultValues: {
       name: '',
-      amount: '',
+      amount: 0,
       donor: '',
       date: new Date(),// Default to today
     }
@@ -235,11 +250,12 @@ export default function IncomesContent() {
     setSelectedIncome(income)
     form.reset({
       name: income.name,
-      amount: income.amount.toString(),
+      amount: clearPrice(income.amount),
       donor: income.donor,
       date: new Date(income.date),
       categoryId: income.categoryId,
       memberId: income.memberId,
+      churchId: income.churchId,
     })
     setIsDialogOpen(true)
   }
@@ -272,6 +288,9 @@ export default function IncomesContent() {
             handleGenericFilterChange('perPage', pageSize, setFiltersData)
           }
         }}
+        onChangeChurch={(churchId) => {
+          handleGenericFilterChange('churchId', churchId, setFiltersData)
+        }}
         toolbar={
           <PermissionGuard permissions={["create_incomes"]}>
             <Button variant="link" asChild>
@@ -301,6 +320,9 @@ export default function IncomesContent() {
                 </DialogHeader>
                 <Form {...form}>
                   <form onSubmit={form.handleSubmit(onSubmit)}>
+                    <div className="mt-2">
+                      <ChurchField form={form} name="churchId" label="Iglesia" placeholder={"Seleccionar Iglesia"} />
+                    </div>
                     <div className="">
                       <FormField
                         control={form.control}
@@ -401,7 +423,13 @@ export default function IncomesContent() {
                           )}
                         />
                         <div className="mt-2">
-                          <MemberField form={form} name="memberId" label="Miembro" placeholder={"Seleccionar Miembro"} />
+                          <MemberField
+                            form={form}
+                            name="memberId"
+                            label="Miembro"
+                            placeholder={"Seleccionar Miembro"}
+                            churchId={form.watch("churchId")}
+                          />
                         </div>
                       </div>
                       {form.formState.errors.donor && (
@@ -412,24 +440,14 @@ export default function IncomesContent() {
                       </div>
                     </div>
                     <div className="mt-2">
-                      <FormField
-                        control={form.control}
+                      <PriceField
+                        form={form}
                         name="amount"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Monto</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="number"
-                                placeholder="0.00"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
+                        label="Monto"
+                        placeholder="0.00"
                       />
                     </div>
+
                     <DialogFooter className="mt-5">
                       <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                         Cancelar

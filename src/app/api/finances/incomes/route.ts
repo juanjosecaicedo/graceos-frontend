@@ -26,7 +26,12 @@ export async function GET(request: NextRequest) {
     const filters: Record<string, any> = {};
     if (search) filters.search = search;
     if (memberId) filters.memberId = memberId;
-    const { filters: scopedFilters } = await service.withChurchScope(request, filters)
+    let { filters: scopedFilters } = await service.withChurchScope(request, filters)
+
+    if (result.data.churchId) {
+      scopedFilters.churchIds = [Number(result.data.churchId)]
+    }
+
 
     const data = await service.index(page, perPage, scopedFilters)
 
@@ -62,7 +67,12 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const data = await service.store(result.data);
+    const parsedData = {
+      ...result.data,
+      amount: result.data.amount.toString()
+    }
+
+    const data = await service.store(parsedData);
     return NextResponse.json({
       data
     }, {

@@ -16,13 +16,20 @@ export interface Expense {
     name: string
     color: string
   }
+  churchId?: number
+  church?: {
+    id: number
+    name: string
+    color: string
+  }
   createdAt: string
   updatedAt: string
 }
 
 export interface Filters extends BaseFilters {
   categoryId?: number
+  churchId?: number
 }
 
-export type CreateData = Omit<Expense, 'id' | 'createdAt' | 'updatedAt' | 'category'>
-export interface UpdateData extends Partial<Omit<Expense, 'createdAt' | 'updatedAt' | 'category'>> { id: number }
+export type CreateData = Omit<Expense, 'id' | 'createdAt' | 'updatedAt' | 'category' | 'church'>
+export interface UpdateData extends Partial<Omit<Expense, 'createdAt' | 'updatedAt' | 'category' | 'church'>> { id: number }

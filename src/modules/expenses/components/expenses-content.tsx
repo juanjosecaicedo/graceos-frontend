@@ -22,7 +22,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { cn, formatPrice, handleGenericFilterChange } from "@/lib/utils";
+import { clearPrice, cn, formatPrice, handleGenericFilterChange } from "@/lib/utils";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import DateField from "@/components/forms/DateField";
 import { Expense, Filters } from "@/modules/expenses/types/expenses";
@@ -30,6 +30,8 @@ import { useExpenses } from "../hooks/useExpensesQueries";
 import { useExpensesMutations } from "../hooks/useExpensesMutations";
 import PriceField from "@/components/forms/PriceField";
 import { ExpenseStatsCards } from "./stats/expense-stats-cards";
+import ChurchField from "@/components/forms/ChurchField";
+import { Badge } from "@/components/ui/badge";
 
 export default function ExpensesContent() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -108,6 +110,18 @@ export default function ExpensesContent() {
       }
     },
     {
+      accessorKey: 'church',
+      header: 'Iglesia',
+      cell: ({ row }) => {
+        const { church } = row.original
+        return (
+          <Badge variant="outline" >
+            {church?.name}
+          </Badge>
+        )
+      }
+    },
+    {
       accessorKey: 'metadata',
       header: 'Metadatos',
       cell: ({ row }) => {
@@ -176,13 +190,14 @@ export default function ExpensesContent() {
     setSelectedExpense(null)
   }
 
-  const handleEdit = (income: Expense) => {
-    setSelectedExpense(income)
+  const handleEdit = (expense: Expense) => {
+    setSelectedExpense(expense)
     form.reset({
-      name: income.name,
-      amount: income.amount,
-      date: new Date(income.date),
-      categoryId: income.categoryId,
+      name: expense.name,
+      amount: clearPrice(expense.amount),
+      date: new Date(expense.date),
+      categoryId: expense.categoryId,
+      churchId: expense.churchId,
     })
     setIsDialogOpen(true)
   }
@@ -216,6 +231,9 @@ export default function ExpensesContent() {
             handleGenericFilterChange('perPage', pageSize, setFiltersData)
           }
         }}
+        onChangeChurch={(churchId) => {
+          handleGenericFilterChange('churchId', churchId, setFiltersData)
+        }}
         toolbar={
           <PermissionGuard permissions={["create_expenses"]}>
             <Button variant="link" asChild>
@@ -245,6 +263,9 @@ export default function ExpensesContent() {
                 <Form {...form}>
                   <form onSubmit={form.handleSubmit(onSubmit)}>
                     <div className="">
+                      <div className="mt-2">
+                        <ChurchField form={form} name="churchId" label="Iglesia" placeholder={"Seleccionar Iglesia"} />
+                      </div>
                       <FormField
                         control={form.control}
                         name="name"

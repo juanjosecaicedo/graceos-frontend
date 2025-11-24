@@ -1,8 +1,8 @@
-import {NewExpense, expenses, expenseCategories} from "@/drizzle/schema";
+import { NewExpense, expenses, expenseCategories, churches } from "@/drizzle/schema";
 import { BaseRepository } from "@/repositories/baseRepository";
-import {SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
-import {db} from "@/drizzle/db";
-import {and, between, eq, inArray, sql} from "drizzle-orm";
+import { SearchCriteriaBuilder, SortOptions } from "@/lib/searchCriteriaBuilder";
+import { db } from "@/drizzle/db";
+import { and, between, eq, inArray, sql } from "drizzle-orm";
 
 class ExpenseRepositoryClass extends BaseRepository<typeof expenses, NewExpense, any> {
   constructor() {
@@ -20,16 +20,12 @@ class ExpenseRepositoryClass extends BaseRepository<typeof expenses, NewExpense,
    * Get all expenses with specific filter configuration and dynamic sorting
    */
   async getAll(
-    page = 1, 
-    perPage = 10, 
+    page = 1,
+    perPage = 10,
     filters: Record<string, any> = {},
     filterConfig: Record<string, { field: any; type: 'search' | 'exact' }> = {},
     sortOptions?: SortOptions
   ) {
-
-    const hasChurchIdFilter = filters.churchId !== undefined && filters.churchId !== null && filters.churchId !== '';
-    delete filterConfig.churchId
-
     const sortConfig = {
       name: expenses.name,
       createdAt: expenses.createdAt,
@@ -39,7 +35,7 @@ class ExpenseRepositoryClass extends BaseRepository<typeof expenses, NewExpense,
     const defaultSort = { field: expenses.createdAt, direction: 'desc' as const };
 
     const criteria = SearchCriteriaBuilder.create(
-      {page, perPage},
+      { page, perPage },
       filters,
       filterConfig,
       sortOptions,
@@ -59,11 +55,18 @@ class ExpenseRepositoryClass extends BaseRepository<typeof expenses, NewExpense,
         name: expenseCategories.name,
         color: expenseCategories.color,
       },
+      churchId: this.table.churchId,
+      church: {
+        id: churches.id,
+        name: churches.name,
+        email: churches.email,
+      },
       createdAt: this.table.createdAt,
       updatedAt: this.table.updatedAt
     })
       .from(this.table)
       .leftJoin(expenseCategories, eq(this.table.categoryId, expenseCategories.id))
+      .leftJoin(churches, eq(this.table.churchId, churches.id))
 
     const whereConditions = [];
 
@@ -73,10 +76,6 @@ class ExpenseRepositoryClass extends BaseRepository<typeof expenses, NewExpense,
 
     if (criteria.where) {
       whereConditions.push(criteria.where);
-    }
-
-    if (hasChurchIdFilter) {
-      whereConditions.push(eq(expenseCategories.churchId, filters.churchId));
     }
 
     if (whereConditions.length > 0) {
@@ -115,7 +114,7 @@ class ExpenseRepositoryClass extends BaseRepository<typeof expenses, NewExpense,
   /**
    * Get income statistics for the current month
    */
-  async sumAmountBetween(start: Date, end: Date, churchIds: number[]|null = null) {
+  async sumAmountBetween(start: Date, end: Date, churchIds: number[] | null = null) {
     const conditions = [
       between(this.table.date, start, end)
     ]

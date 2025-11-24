@@ -1,7 +1,7 @@
-import {NewIncome, incomes, incomeCategories} from "@/drizzle/schema";
-import {IncomeRepository} from "@/modules/incomes/repositories/incomeRepository";
-import {BaseService} from "@/services/baseService";
-import {endOfMonth, startOfMonth, startOfWeek, startOfYear, subMonths} from "date-fns";
+import { NewIncome, incomes, incomeCategories } from "@/drizzle/schema";
+import { IncomeRepository } from "@/modules/incomes/repositories/incomeRepository";
+import { BaseService } from "@/services/baseService";
+import { endOfMonth, startOfMonth, startOfWeek, startOfYear, subMonths } from "date-fns";
 
 class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome, any> {
   constructor() {
@@ -20,9 +20,9 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
    */
   protected getFilterConfig() {
     return {
-      search: {field: incomes.name, type: 'search' as const},
-      churchId: {field: incomeCategories.churchId, type: 'exact' as const},
-      churchIds: {field: incomeCategories.churchId, type: 'in' as const},
+      search: { field: incomes.name, type: 'search' as const },
+      churchId: { field: incomes.churchId, type: 'exact' as const },
+      churchIds: { field: incomes.churchId, type: 'in' as const },
     };
   }
 
@@ -41,7 +41,7 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
    * Define default sort configuration
    */
   protected getDefaultSort() {
-    return {field: incomes.createdAt, direction: 'desc' as const};
+    return { field: incomes.createdAt, direction: 'desc' as const };
   }
 
   /**
@@ -63,7 +63,7 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
   public async getStatistics(churchIds: number[] | undefined) {
     const now = new Date();
 
-    const weekStart = startOfWeek(now, {weekStartsOn: 1}); // lunes
+    const weekStart = startOfWeek(now, { weekStartsOn: 1 }); // lunes
     const monthStart = startOfMonth(now);
     const yearStart = startOfYear(now);
 

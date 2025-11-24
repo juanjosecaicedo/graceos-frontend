@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (result.data.churchId) {
-      churchIds = [result.data.churchId]
+      churchIds = [Number(result.data.churchId)]
     }
 
     const data = await ExpenseStatsService.getCompleteDashboard(churchIds)

@@ -60,6 +60,7 @@ export function DataTableToolbar({
             name="church"
             inChurch
             enabledClearButton={true}
+            className="w-[250px]"
           />
         )}
 

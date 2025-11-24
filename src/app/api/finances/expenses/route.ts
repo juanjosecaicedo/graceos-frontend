@@ -28,6 +28,10 @@ export async function GET(request: NextRequest) {
     if (categoryId) filters.categoryId = categoryId;
     const { filters: scopedFilters } = await service.withChurchScope(request, filters)
 
+    if (result.data.churchId) {
+      scopedFilters.churchIds = [Number(result.data.churchId)]
+    }
+
     const data = await service.index(page, perPage, scopedFilters)
 
     return NextResponse.json(data, {

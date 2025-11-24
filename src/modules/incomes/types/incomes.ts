@@ -1,4 +1,4 @@
-import {BaseFilters} from "@/types/Api";
+import { BaseFilters } from "@/types/Api";
 
 export interface IncomesRoot {
   data: Income[]
@@ -12,7 +12,7 @@ export interface Income {
   id: number
   categoryId: number
   name: string
-  amount: string
+  amount: number
   memberId?: number
   donor?: string
   date: Date
@@ -28,6 +28,12 @@ export interface Income {
     color: string
     email: string
   }
+  churchId: number,
+  church: {
+    id: number
+    name: string
+    color: string
+  }
   createdAt: string
   updatedAt: string
 }
@@ -41,7 +47,8 @@ export interface Member {
 }
 
 export interface Filters extends BaseFilters {
+  churchId?: number
 }
 
-export interface CreateData extends Omit<Income, 'id' | 'category' | 'member' |'createdAt' | 'updatedAt'> {}
+export interface CreateData extends Omit<Income, 'id' | 'category' | 'church' | 'member' | 'createdAt' | 'updatedAt'> { }
 export interface UpdateData extends Partial<Omit<Income, 'id'>> { id: number }

@@ -33,7 +33,12 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       })
     }
 
-    const data = await service.update(id, result.data);
+    const parsedData = {
+      ...result.data,
+      amount: result.data?.amount?.toString()
+    }
+
+    const data = await service.update(id, parsedData);
     return NextResponse.json({ data }, {
       status: HTTP_STATUS.OK,
     });

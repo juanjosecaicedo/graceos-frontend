@@ -110,6 +110,7 @@ export const useExpensesMutations = () => {
         description: `Nombre: ${newItem.name ?? ''}`,
         position: 'top-right',
       })
+      queryClient.invalidateQueries({ queryKey: ['expenses'] })
     },
   })
 

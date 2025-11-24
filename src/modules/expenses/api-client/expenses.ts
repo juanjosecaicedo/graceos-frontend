@@ -7,8 +7,11 @@ class Expenses extends CrudApi<{ data: Expense }, ExpensesRoot, Filters, CreateD
     super('/api', '/finances/expenses')
   }
 
-  async getStats() {
-    return this.request<StatsRoot>(`${this.resourcePath}/statistics`, {
+  async getStats({ churchId }: { churchId?: number }) {
+
+    const queryString = this.createQueryStringFromFilters({ churchId })
+
+    return this.request<StatsRoot>(`${this.resourcePath}/statistics?${queryString}`, {
       method: 'GET'
     });
   }

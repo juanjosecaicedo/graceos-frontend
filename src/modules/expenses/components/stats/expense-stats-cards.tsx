@@ -10,7 +10,7 @@ import { useMemo, useState } from "react"
 import { useExpensesStats } from "../../hooks/useExpensesQueries"
 
 interface StatsCardsProps {
-  churchIds?: number[]
+  churchId?: number
 }
 
 const formatCurrency = (value: number) => {
@@ -22,12 +22,14 @@ const formatCurrency = (value: number) => {
   }).format(value)
 }
 
-export function ExpenseStatsCards({ churchIds }: StatsCardsProps) {
+export function ExpenseStatsCards({ churchId }: StatsCardsProps) {
 
 
   const [isLoading, setIsLoading] = useState(true)
 
-  const { data, isLoading: loadingExpensesStats } = useExpensesStats()
+
+
+  const { data, isLoading: loadingExpensesStats } = useExpensesStats({ churchId })
   const stats = useMemo(() => data?.data, [data])
 
   if (loadingExpensesStats) {

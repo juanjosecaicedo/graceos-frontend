@@ -25,10 +25,11 @@ export const incomeCategorySchema = z.object({
 export const baseIncomeSchema = z.object({
   name: z.string().min(2, "El nombre es requerido"),
   categoryId: z.number().min(1, "Debe seleccionar una categoría"),
-  amount: AMOUNT,
+  amount: AMOUNT_NUMBER,
   date: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
   donor: z.string().optional(),
   memberId: z.number().optional(),
+  churchId: z.number().min(1, 'La iglesia es requerida'),
 })
 
 export const incomeSchema = baseIncomeSchema.refine(
@@ -59,7 +60,8 @@ export const incomeMultipleSchema = z.object({
 })
 
 export const incomeQuerySchema = baseQuerySchema.extend({
-  memberId: z.number().optional(),
+  memberId: z.string().optional(),
+  churchId: z.string().optional(),
 })
 
 export const financeCategoriesQuerySchema = baseQuerySchema.extend({
@@ -67,7 +69,7 @@ export const financeCategoriesQuerySchema = baseQuerySchema.extend({
 })
 
 export const incomeStatsQuerySchema = baseQuerySchema.extend({
-  churchId: z.number().optional(),
+  churchId: z.string().optional(),
 })
 
 export type IncomeFormData = z.infer<typeof incomeSchema>

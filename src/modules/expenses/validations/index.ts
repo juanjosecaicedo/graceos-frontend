@@ -17,6 +17,7 @@ export const expenseSchema = z.object({
     .number({ required_error: "El monto es requerido" })
     .positive("El monto debe ser mayor a 0"),
   date: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
+  churchId: z.number().min(1, "Debe seleccionar una iglesia"),
 })
 
 export const expenseQuerySchema = baseQuerySchema.extend({
@@ -24,10 +25,11 @@ export const expenseQuerySchema = baseQuerySchema.extend({
   categoryId: z.number().optional(),
   memberId: z.number().optional(),
   search: z.string().optional(),
+  churchId: z.string().optional(),
 })
 
 export const expenseStatsQuerySchema = baseQuerySchema.extend({
-  churchId: z.number().optional(),
+  churchId: z.string().optional(),
 })
 
 export type ExpenseFormData = z.infer<typeof expenseSchema>

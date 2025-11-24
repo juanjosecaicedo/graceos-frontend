@@ -1,8 +1,8 @@
-import {clsx, type ClassValue} from "clsx"
-import {twMerge} from "tailwind-merge"
-import {format, Locale, parse, parseISO} from "date-fns";
-import {es} from 'date-fns/locale';
-import {DocumentTypes} from "@/types/members"
+import { clsx, type ClassValue } from "clsx"
+import { twMerge } from "tailwind-merge"
+import { format, Locale, parse, parseISO } from "date-fns";
+import { es } from 'date-fns/locale';
+import { DocumentTypes } from "@/types/members"
 
 
 export function cn(...inputs: ClassValue[]) {
@@ -10,43 +10,43 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export const COLORS = [
-  {value: "#EF4444", label: "Rojo"},
-  {value: "#F97316", label: "Naranja"},
-  {value: "#F59E0B", label: "Amarillo"},
-  {value: "#10B981", label: "Verde"},
-  {value: "#06B6D4", label: "Cian"},
-  {value: "#3B82F6", label: "Azul"},
-  {value: "#8B5CF6", label: "Púrpura"},
-  {value: "#EC4899", label: "Rosa"},
-  {value: "#6B7280", label: "Gris"},
+  { value: "#EF4444", label: "Rojo" },
+  { value: "#F97316", label: "Naranja" },
+  { value: "#F59E0B", label: "Amarillo" },
+  { value: "#10B981", label: "Verde" },
+  { value: "#06B6D4", label: "Cian" },
+  { value: "#3B82F6", label: "Azul" },
+  { value: "#8B5CF6", label: "Púrpura" },
+  { value: "#EC4899", label: "Rosa" },
+  { value: "#6B7280", label: "Gris" },
 ]
 
 export const DEFAULT_COLOR = "#3B82F6" // Azul
 
 export const STATUS = [
-  {value: "activo", label: "Activo"},
-  {value: "inactivo", label: "Inactivo"},
-  {value: "pendiente", label: "Pendiente"}
+  { value: "activo", label: "Activo" },
+  { value: "inactivo", label: "Inactivo" },
+  { value: "pendiente", label: "Pendiente" }
 ]
 
 export const DEFAULT_STATUS = "activo"
 
 export const DAYS_OF_WEEK = [
-  {label: "Domingo", value: 1},
-  {label: "Lunes", value: 2},
-  {label: "Martes", value: 3},
-  {label: "Miércoles", value: 4},
-  {label: "Jueves", value: 5},
-  {label: "Viernes", value: 6},
-  {label: "Sábado", value: 7}
+  { label: "Domingo", value: 1 },
+  { label: "Lunes", value: 2 },
+  { label: "Martes", value: 3 },
+  { label: "Miércoles", value: 4 },
+  { label: "Jueves", value: 5 },
+  { label: "Viernes", value: 6 },
+  { label: "Sábado", value: 7 }
 ]
 
 export const DOCUMENT_TYPES: { label: string; value: DocumentTypes }[] = [
-  {label: "Cédula", value: "cedula"},
-  {label: "Pasaporte", value: "pasaporte"},
-  {label: "Cédula de extranjería", value: "cedula_extranjeria"},
-  {label: "Tarjeta de identidad", value: "tarjeta_identidad"},
-  {label: "Otro", value: "otro"}
+  { label: "Cédula", value: "cedula" },
+  { label: "Pasaporte", value: "pasaporte" },
+  { label: "Cédula de extranjería", value: "cedula_extranjeria" },
+  { label: "Tarjeta de identidad", value: "tarjeta_identidad" },
+  { label: "Otro", value: "otro" }
 ]
 
 export function getAcronym(documentType: DocumentTypes) {
@@ -97,6 +97,12 @@ export function formatPrice(
     minimumFractionDigits: 0,
   }).format(number)
 }
+
+export function clearPrice(value: string | number) {
+  const clearedValue = value.toString().replace(/[^0-9.]/g, "").replace(/\.(\d{2})\d+$/, '.$1')
+  return parseFloat(clearedValue)
+}
+
 
 export function parseDate(date: string) {
   if (!date) throw new Error("Invalid date input")

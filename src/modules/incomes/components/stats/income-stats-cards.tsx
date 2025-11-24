@@ -7,7 +7,7 @@ import { useMemo } from "react"
 import { useIncomeStats } from "../../hooks/useIncomeQueries"
 
 interface StatsCardsProps {
-  churchIds?: number[]
+  churchId?: number
 }
 
 const formatCurrency = (value: number) => {
@@ -19,9 +19,9 @@ const formatCurrency = (value: number) => {
   }).format(value)
 }
 
-export function IncomeStatsCards({ churchIds }: StatsCardsProps) {
+export function IncomeStatsCards({ churchId }: StatsCardsProps) {
 
-  const { data, isLoading } = useIncomeStats()
+  const { data, isLoading } = useIncomeStats({ churchId })
   const stats = useMemo(() => data?.data, [data])
 
   if (isLoading) {

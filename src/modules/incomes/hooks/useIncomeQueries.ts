@@ -22,12 +22,13 @@ export const useIncomes = (
 }
 
 export const useIncomeStats = (
+  { churchId }: { churchId?: number },
   options?: Omit<UseQueryOptions<StatsRoot, ApiError>, 'queryKey'>
 ) => {
   return useQuery(
     {
-      queryKey: ['incomes', 'stats'],
-      queryFn: () => IncomesApi.getStats(),
+      queryKey: ['incomes', 'stats', churchId],
+      queryFn: () => IncomesApi.getStats({ churchId }),
       meta: {
         tags: ['incomes'],
         errorMessage: 'Error al obtener las estadísticas'

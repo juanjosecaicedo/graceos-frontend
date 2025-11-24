@@ -17,6 +17,7 @@ interface BaseChruchComboboxFieldProps {
   inChurch?: boolean
   enabledClearButton?: boolean
   onChange?: (value: number) => void
+  className?: string
 }
 
 // When type is 'formField', field and form are required
@@ -35,7 +36,7 @@ interface OpenFieldProps extends BaseChruchComboboxFieldProps {
 type ChruchComboboxFieldProps = FormFieldProps | OpenFieldProps
 
 
-export default function ChruchComboboxField({ type, field, onChange, placeholder, emptyMessage = 'No hay iglesias', inChurch, name, enabledClearButton }: ChruchComboboxFieldProps) {
+export default function ChruchComboboxField({ type, field, onChange, placeholder, emptyMessage = 'No hay iglesias', inChurch, name, enabledClearButton, className }: ChruchComboboxFieldProps) {
   const [messageEmpty, setMessageEmpty] = useState(emptyMessage)
 
   const { data: dataChurches } = useChurchesFromField()
@@ -60,7 +61,8 @@ export default function ChruchComboboxField({ type, field, onChange, placeholder
                 role="combobox"
                 className={cn(
                   "justify-between",
-                  !field.value && "text-muted-foreground"
+                  !field.value && "text-muted-foreground",
+                  className
                 )}
               >
                 {field.value
@@ -77,7 +79,8 @@ export default function ChruchComboboxField({ type, field, onChange, placeholder
               role="combobox"
               className={cn(
                 "justify-between",
-                !value && "text-muted-foreground"
+                !value && "text-muted-foreground",
+                className
               )}
             >
               {value
@@ -89,7 +92,7 @@ export default function ChruchComboboxField({ type, field, onChange, placeholder
             </Button>
           )}
         </PopoverTrigger>
-        <PopoverContent className=" p-0">
+        <PopoverContent className="p-0">
           <Command>
             <CommandInput
               placeholder={placeholder}
