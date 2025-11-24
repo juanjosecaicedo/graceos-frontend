@@ -14,6 +14,7 @@ export const eventSchema = z.object({
   status: z.enum(["programado", "cancelado", "completado"]),
   churchId: z.number().optional(),
   expectedAttendees: z.number().optional(),
+  notificationRecipients: z.object({}),
 })
 
 export const eventQuerySchema = baseQuerySchema.extend({

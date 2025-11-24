@@ -1,0 +1,1 @@
+ALTER TABLE `events` ADD `notification_recipients` json;

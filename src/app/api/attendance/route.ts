@@ -1,15 +1,16 @@
-import {type NextRequest, NextResponse} from "next/server"
-import {HTTP_STATUS} from "@/lib/http-status"
-import {AttendanceService as service} from "@/services/attendanceService"
-import {attendanceSchema, eventQuerySchema} from "@/lib/validations";
-import {parseDate} from "@/lib/utils";
-import {db} from "@/drizzle/db";
-import {attendance, events, services} from "@/drizzle/schema";
-import {and, eq, sql} from "drizzle-orm";
+import { type NextRequest, NextResponse } from "next/server"
+import { HTTP_STATUS } from "@/lib/http-status"
+import { AttendanceService as service } from "@/services/attendanceService"
+import { eventQuerySchema } from "@/modules/events/validations";
+import { parseDate } from "@/lib/utils";
+import { db } from "@/drizzle/db";
+import { attendance, events, services } from "@/drizzle/schema";
+import { and, eq, sql } from "drizzle-orm";
+import { attendanceSchema } from "@/lib/validations";
 
 export async function GET(request: NextRequest) {
   try {
-    const {searchParams} = new URL(request.url)
+    const { searchParams } = new URL(request.url)
 
     const query = Object.fromEntries(searchParams.entries())
     const result = eventQuerySchema.safeParse(query);
@@ -21,7 +22,7 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const {page, perPage} = result.data
+    const { page, perPage } = result.data
     const date = result.data.date ? result.data.date : undefined;
 
     // 1) Eventos: resumen por evento
