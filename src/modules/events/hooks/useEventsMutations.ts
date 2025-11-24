@@ -1,10 +1,10 @@
-import {useQueryClient, useMutation} from "@tanstack/react-query";
-import {Event as AppEvent, EventCreateData, EventUpdateData} from "@/types/events"
-import {ApiError} from "@/types/Api";
-import {eventsApi} from "@/lib/api/Events";
-import {eventKeys} from "@/lib/cache/event-keys";
-import {parseISO} from "date-fns";
-import {toast} from "sonner"
+import { useQueryClient, useMutation } from "@tanstack/react-query";
+import { Event as AppEvent, EventCreateData, EventUpdateData } from "@/modules/events/types"
+import { ApiError } from "@/types/Api";
+import { eventsApi } from "@/modules/events/api-client/events";
+import { eventKeys } from "@/lib/cache/event-keys";
+import { parseISO } from "date-fns";
+import { toast } from "sonner"
 
 type CreateEventContext = {
   previousEvents: unknown
@@ -22,12 +22,12 @@ type DeleteEventContext = UpdateEventContext
 export const useEventsMutations = () => {
   const queryClient = useQueryClient();
 
-  const createEvent = useMutation<AppEvent, ApiError, EventCreateData, CreateEventContext>({
+  const createEvent = useMutation<{ data: AppEvent }, ApiError, EventCreateData, CreateEventContext>({
     mutationFn: (data: EventCreateData) => eventsApi.create(data),
     onMutate: async (newItem): Promise<CreateEventContext> => {
-      await queryClient.cancelQueries({queryKey: eventKeys.lists()})
+      await queryClient.cancelQueries({ queryKey: eventKeys.lists() })
 
-      const previousEvents = queryClient.getQueryData<Event[]>(eventKeys.lists())
+      const previousEvents = queryClient.getQueryData<{ data: AppEvent }[]>(eventKeys.lists())
       const tempItem = {
         ...newItem,
         id: Date.now(),
@@ -38,7 +38,7 @@ export const useEventsMutations = () => {
       }
 
       queryClient.setQueriesData(
-        {queryKey: eventKeys.lists(), exact: false},
+        { queryKey: eventKeys.lists(), exact: false },
         (oldData: any) => {
           if (!oldData?.data) return oldData
           return {
@@ -48,18 +48,18 @@ export const useEventsMutations = () => {
           }
         }
       )
-      return {previousEvents, tempItem}
+      return { previousEvents, tempItem }
     }
   })
 
-  const updateEvent = useMutation<AppEvent, ApiError, EventUpdateData, UpdateEventContext>({
-    mutationFn: ({id, ...data}: EventUpdateData) => eventsApi.update(id, data),
-    onMutate: async ({id, ...updateData}): Promise<UpdateEventContext> => {
-      await queryClient.cancelQueries({queryKey: eventKeys.detail(id)})
-      await queryClient.cancelQueries({queryKey: eventKeys.lists()})
+  const updateEvent = useMutation<{ data: AppEvent }, ApiError, EventUpdateData, UpdateEventContext>({
+    mutationFn: ({ id, ...data }: EventUpdateData) => eventsApi.update(id, data),
+    onMutate: async ({ id, ...updateData }): Promise<UpdateEventContext> => {
+      await queryClient.cancelQueries({ queryKey: eventKeys.detail(id) })
+      await queryClient.cancelQueries({ queryKey: eventKeys.lists() })
 
-      const previousItem = queryClient.getQueryData<Event>(eventKeys.detail(id))
-      const previousLists = queryClient.getQueryData<Event[]>(eventKeys.lists())
+      const previousItem = queryClient.getQueryData<{ data: AppEvent }>(eventKeys.detail(id))
+      const previousLists = queryClient.getQueryData<{ data: AppEvent }[]>(eventKeys.lists())
 
       queryClient.setQueryData(eventKeys.detail(id), (old: AppEvent | undefined) => {
         if (!old) return old
@@ -74,7 +74,7 @@ export const useEventsMutations = () => {
       })
 
       queryClient.setQueriesData(
-        {queryKey: eventKeys.lists(), exact: false},
+        { queryKey: eventKeys.lists(), exact: false },
         (oldData: any) => {
           if (!oldData?.data) return oldData
           return {
@@ -94,7 +94,7 @@ export const useEventsMutations = () => {
           }
         }
       )
-      return {previousItem, previousLists, id}
+      return { previousItem, previousLists, id }
     },
     onError: (error, variables, context) => {
       if (context?.previousLists) {
@@ -103,15 +103,15 @@ export const useEventsMutations = () => {
       if (context?.previousItem) {
         queryClient.setQueryData(eventKeys.detail(context.id), context.previousItem)
       }
-      
+
       toast.error('Error al actualizar el evento', {
         position: 'top-right',
         description: error.message,
       })
     },
-    onSuccess: async (data, {id}) => {
-      queryClient.invalidateQueries({queryKey: eventKeys.lists()})
-      queryClient.invalidateQueries({queryKey: eventKeys.statistics()})
+    onSuccess: async (data, { id }) => {
+      queryClient.invalidateQueries({ queryKey: eventKeys.lists() })
+      queryClient.invalidateQueries({ queryKey: eventKeys.statistics() })
 
       toast.success('Evento actualizado', {
         position: 'top-right',
@@ -122,13 +122,13 @@ export const useEventsMutations = () => {
   const deleteEvent = useMutation<void, ApiError, string, DeleteEventContext>({
     mutationFn: (id: number | string) => eventsApi.delete(id),
     onMutate: async (id): Promise<DeleteEventContext> => {
-      await queryClient.cancelQueries({queryKey: eventKeys.lists()})
+      await queryClient.cancelQueries({ queryKey: eventKeys.lists() })
 
       const previousLists = queryClient.getQueryData<AppEvent[]>(eventKeys.lists())
       const previousItem = queryClient.getQueryData<AppEvent>(eventKeys.detail(id))
 
       queryClient.setQueriesData(
-        {queryKey: eventKeys.lists(), exact: false},
+        { queryKey: eventKeys.lists(), exact: false },
         (oldData: any) => {
           if (!oldData?.data) return oldData
           return {
@@ -139,7 +139,7 @@ export const useEventsMutations = () => {
         }
       )
 
-      return {previousLists, previousItem, id}
+      return { previousLists, previousItem, id }
     },
     onError: (error, variables, context) => {
       if (context?.previousLists) {
@@ -153,8 +153,8 @@ export const useEventsMutations = () => {
     },
 
     onSuccess: async (data, id) => {
-      queryClient.removeQueries({queryKey: eventKeys.detail(id)})
-      await queryClient.invalidateQueries({queryKey: eventKeys.statistics()})
+      queryClient.removeQueries({ queryKey: eventKeys.detail(id) })
+      await queryClient.invalidateQueries({ queryKey: eventKeys.statistics() })
 
       toast.success('Eliminar evento', {
         position: 'top-right',

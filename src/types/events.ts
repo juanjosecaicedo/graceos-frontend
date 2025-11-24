@@ -1,3 +1,5 @@
+import { BaseFilters } from "./Api"
+
 export interface Root {
   data: Event[]
   total: number
@@ -58,3 +60,5 @@ export interface EventsByMonthChart {
   monthShort: string
   events: number
 }
+
+export interface Filters extends BaseFilters { }

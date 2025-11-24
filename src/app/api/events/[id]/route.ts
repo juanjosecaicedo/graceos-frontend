@@ -1,12 +1,12 @@
-import {NextRequest, NextResponse} from "next/server";
-import {EventService as service} from "@/services/eventService";
-import {eventSchema} from "@/lib/validations";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { NextRequest, NextResponse } from "next/server";
+import { EventService as service } from "@/services/eventService"
+import { eventSchema } from "@/modules/events/validations"
+import { HTTP_STATUS } from "@/lib/http-status";
+import { requireApiAccess } from "@/lib/permissionManager";
 
-export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const {id: ID} = await params;
+    const { id: ID } = await params;
 
     const eventId = Number.parseInt(ID)
 
@@ -31,7 +31,7 @@ export async function GET(request: NextRequest, {params}: { params: Promise<{ id
   }
 }
 
-export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "EVENTS");
   if (!auth.ok) return auth.response;
 
@@ -63,7 +63,7 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
       end: new Date(`${result.data.end}:00Z`)
     };
 
-    const event = await service.update(id, formattedData, {request, userId: (auth as any).userId})
+    const event = await service.update(id, formattedData, { request, userId: (auth as any).userId })
     return NextResponse.json(event, {
       status: HTTP_STATUS.OK
     })
@@ -76,10 +76,10 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
   }
 }
 
-export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "EVENTS");
   if (!auth.ok) return auth.response;
-  const {id: ID} = await params
+  const { id: ID } = await params
   const id = Number.parseInt(ID)
   if (isNaN(id)) {
     return NextResponse.json({
@@ -91,7 +91,7 @@ export async function DELETE(request: NextRequest, {params}: { params: Promise<{
   }
 
   try {
-    const event = await service.destroy(id, {request, userId: (auth as any).userId})
+    const event = await service.destroy(id, { request, userId: (auth as any).userId })
     return NextResponse.json(event, {
       status: HTTP_STATUS.OK
     })

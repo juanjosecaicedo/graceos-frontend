@@ -22,16 +22,7 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const authUser = await UserService.auth(request)
-    let churchIds: number[] | undefined = undefined;
-
-    if (!authUser.isGlobal && authUser.churchIds) {
-      churchIds = authUser.churchIds
-    }
-
-    if (result.data.churchId) {
-      churchIds = [Number(result.data.churchId)]
-    }
+    let churchIds = await UserService.getChurchIds(request, result.data)
 
     const data = await IncomeStatsService.getCompleteDashboard(churchIds)
 

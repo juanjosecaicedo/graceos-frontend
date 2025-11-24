@@ -1,13 +1,13 @@
-import {NextRequest, NextResponse} from "next/server";
-import {EventService as service} from "@/services/eventService"
-import {eventQuerySchema, eventSchema} from "@/lib/validations";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {parseDate} from "@/lib/utils";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { NextRequest, NextResponse } from "next/server";
+import { EventService as service } from "@/services/eventService"
+import { eventQuerySchema, eventSchema } from "@/modules/events/validations";
+import { HTTP_STATUS } from "@/lib/http-status";
+import { parseDate } from "@/lib/utils";
+import { requireApiAccess } from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest) {
   try {
-    const {searchParams} = new URL(request.url)
+    const { searchParams } = new URL(request.url)
 
     const query = Object.fromEntries(searchParams.entries())
     const result = eventQuerySchema.safeParse(query);
@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const {page, perPage, search, title, churchId} = result.data
+    const { page, perPage, search, title, churchId } = result.data
     const date = result.data.date ? result.data.date : undefined;
 
     let filters: Record<string, any> = {};
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
     if (churchId) {
       filters.churchIds = [churchId]
     } else {
-      const {filters: scopedFilters} = await service.withChurchScope(request, filters)
+      const { filters: scopedFilters } = await service.withChurchScope(request, filters)
       filters = scopedFilters;
     }
 
@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
       end: new Date(`${result.data.end}:00Z`)
     };
 
-    const event = await service.store(formattedData, {request, userId: (auth as any).userId})
+    const event = await service.store(formattedData, { request, userId: (auth as any).userId })
     return NextResponse.json({
       data: event
     }, {

@@ -9,19 +9,7 @@ export async function GET(request: NextRequest) {
     const { DonationService } = await import('@/services/donationService');
 
     const params = new URL(request.url).searchParams;
-    let churchIdParam = params.get('churchId')
-
-    let churchId: number | null = churchIdParam ?
-      (isNaN(Number.parseInt(churchIdParam)) ? null : Number.parseInt(churchIdParam)) :
-      null;
-
-    const authUser = await UserService.auth(request)
-    let churchIds: number[] | undefined = []
-    if (churchId) {
-      churchIds = [churchId]
-    } else if (!authUser.isGlobal) {
-      churchIds = authUser.churchIds
-    }
+    let churchIds = await UserService.getChurchIds(request, Object.fromEntries(params.entries()))
 
     return NextResponse.json({
       data: {

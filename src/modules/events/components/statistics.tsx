@@ -1,16 +1,16 @@
-import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card";
-import {CalendarIcon, Clock, Users} from "lucide-react";
-import {Statistics} from "@/types/events";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CalendarIcon, Clock, Users } from "lucide-react";
+import { Statistics as StatisticsType } from "@/modules/events/types";
 
-export default function Statistics({statistics}: {
-  statistics: Statistics | undefined
+export default function Statistics({ statistics }: {
+  statistics: StatisticsType | undefined
 }) {
   return (
     <div className="grid gap-4 md:grid-cols-4">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Eventos del Mes</CardTitle>
-          <CalendarIcon className="h-4 w-4 text-muted-foreground"/>
+          <CalendarIcon className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">{statistics?.eventsOfMonth}</div>
@@ -20,7 +20,7 @@ export default function Statistics({statistics}: {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Asistencia Total</CardTitle>
-          <Users className="h-4 w-4 text-muted-foreground"/>
+          <Users className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">{statistics?.totalAttendance}</div>
@@ -31,7 +31,7 @@ export default function Statistics({statistics}: {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Eventos Completados</CardTitle>
-          <CalendarIcon className="h-4 w-4 text-muted-foreground"/>
+          <CalendarIcon className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">{statistics?.completedEvents}</div>
@@ -41,7 +41,7 @@ export default function Statistics({statistics}: {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Próximos Eventos</CardTitle>
-          <Clock className="h-4 w-4 text-muted-foreground"/>
+          <Clock className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">{statistics?.upcomingEventsThisWeek}</div>

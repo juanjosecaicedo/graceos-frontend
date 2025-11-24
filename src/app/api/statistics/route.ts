@@ -20,16 +20,21 @@ export async function GET(request: NextRequest) {
 
     const params = new URL(request.url).searchParams;
     let churchIdsParam = params.get('churchIds')
+    const churchId = params.get('churchId')
 
     const authUser = await UserService.auth(request)
     let churchIds: number[] | undefined = undefined;
+
+    if (!authUser.isGlobal && authUser.churchIds && !churchIds) {
+      churchIds = authUser.churchIds
+    }
 
     if (churchIdsParam?.length) {
       churchIds = churchIdsParam.split(',').map(Number)
     }
 
-    if (!authUser.isGlobal && authUser.churchIds && !churchIds) {
-      churchIds = authUser.churchIds
+    if (churchId) {
+      churchIds = [Number(churchId)]
     }
 
     return NextResponse.json({

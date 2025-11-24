@@ -1,7 +1,7 @@
-import {BaseRepository} from '@/repositories/baseRepository';
-import {PaginatedResponse, SortOptions} from '@/lib/searchCriteriaBuilder';
-import {NextRequest} from "next/server";
-import {AuthService, AuthUser} from "@/services/authService";
+import { BaseRepository } from '@/repositories/baseRepository';
+import { PaginatedResponse, SortOptions } from '@/lib/searchCriteriaBuilder';
+import { NextRequest } from "next/server";
+import { AuthService, AuthUser } from "@/services/authService";
 
 export interface ServiceContext {
   request?: NextRequest;
@@ -136,7 +136,7 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
   }
 
   // Abstract methods that child classes must implement
-  protected abstract getFilterConfig(): Record<string, { field: any; type: 'search' | 'exact'| 'in' |'isNull' | 'isNotNull' }>;
+  protected abstract getFilterConfig(): Record<string, { field: any; type: 'search' | 'exact' | 'in' | 'isNull' | 'isNotNull' }>;
 
   protected abstract getSortConfig(): Record<string, any>;
 
@@ -228,5 +228,19 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
     }
 
     return { filters: scoped, user }
+  }
+
+  public async getChurchIds(request: NextRequest, data?: Record<string, any>): Promise<number[] | undefined> {
+    const user: any = await this.auth(request)
+
+    let churchIds: number[] | undefined = undefined;
+    if (!user.isGlobal && user.churchIds) {
+      churchIds = user.churchIds
+    }
+
+    if (data?.churchId) {
+      churchIds = [Number(data.churchId)]
+    }
+    return churchIds
   }
 }
