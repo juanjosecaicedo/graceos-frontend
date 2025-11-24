@@ -7,6 +7,7 @@ import { ExpenseStatsCards } from "@/modules/expenses/components/stats/expense-s
 import { IncomeStatsCards } from "@/modules/incomes/components/stats/income-stats-cards";
 import ChruchComboboxField from "@/components/Church";
 import { useState } from "react";
+import FinancialBalance from "./financial-balance";
 
 export default function FinancesStatsPage() {
   const [church, setChurch] = useState<number | undefined>(undefined)
@@ -33,8 +34,13 @@ export default function FinancesStatsPage() {
         />
       </div>
 
-      <ExpenseStatsCards churchId={church} />
       <IncomeStatsCards churchId={church} />
+      <ExpenseStatsCards churchId={church} />
+
+      <div>
+        <FinancialBalance churchId={church} />
+      </div>
+
 
       <div className="flex flex-col gap-4">
         <IncomesStats churchId={church} />

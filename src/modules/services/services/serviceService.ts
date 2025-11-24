@@ -1,5 +1,5 @@
 import { NewService, services } from "@/drizzle/schema";
-import { ServiceRepository } from "@/repositories/serviceRepository";
+import { ServiceRepository } from "@/modules/services/repositories/serviceRepository";
 import { BaseService, ServiceContext } from "@/services/baseService";
 import { AuditLogService } from "@/services/auditLogService";
 

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ServiceService as service } from "@/services/serviceService"
+import { ServiceService as service } from "@/modules/services/services/serviceService"
 import { serviceQuerySchema, serviceSchema } from "@/modules/services/validations";
 import { HTTP_STATUS } from "@/lib/http-status";
 import { DrizzleQueryError } from "drizzle-orm/errors";

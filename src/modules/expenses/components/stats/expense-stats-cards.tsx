@@ -1,34 +1,17 @@
-// components/charts/expense-stats-cards.tsx
-// Componente de Cards de Estadísticas
-
-
-"use client"
+'use client'
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { TrendingUp, TrendingDown, Receipt, Calendar, AlertCircle } from "lucide-react"
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 import { useExpensesStats } from "../../hooks/useExpensesQueries"
+import { cn } from "@/lib/utils"
+import { formatCurrency } from "@/lib/helpers"
 
 interface StatsCardsProps {
   churchId?: number
 }
 
-const formatCurrency = (value: number) => {
-  return new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(value)
-}
-
 export function ExpenseStatsCards({ churchId }: StatsCardsProps) {
-
-
-  const [isLoading, setIsLoading] = useState(true)
-
-
-
   const { data, isLoading: loadingExpensesStats } = useExpensesStats({ churchId })
   const stats = useMemo(() => data?.data, [data])
 
@@ -74,14 +57,14 @@ export function ExpenseStatsCards({ churchId }: StatsCardsProps) {
           <Receipt className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{formatCurrency(stats?.totalAllTime)}</div>
+          <div className="text-2xl font-bold text-red-600">{formatCurrency(stats?.totalAllTime)}</div>
           <p className="text-xs text-muted-foreground mt-1">
             Todos los registros
           </p>
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className={cn('transition-all', stats?.currentMonth.comparison.trend === 'up' ? 'bg-red-100/20' : 'bg-green-100/20')}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Mes Actual</CardTitle>
           <Calendar className="h-4 w-4 text-muted-foreground" />
