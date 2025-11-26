@@ -1,5 +1,4 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Activity, CheckCircle2, XCircle, Clock, Loader2 } from "lucide-react";
 import { QueueStatus } from "../types";
 

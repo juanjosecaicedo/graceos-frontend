@@ -17,8 +17,7 @@ module.exports = {
     },
     {
       name: 'cron-worker',
-      script: 'node_modules/.bin/tsx',
-      args: 'scripts/cron-worker.ts',
+      script: 'dist/cron-worker.js',
       instances: 1,
       exec_mode: 'fork',
       env: {
