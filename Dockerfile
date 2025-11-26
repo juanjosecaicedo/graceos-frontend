@@ -48,30 +48,21 @@ RUN adduser --system --uid 1001 nextjs
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/pnpm-lock.yaml ./pnpm-lock.yaml
 
-# Instalar solo dependencias de producción + PM2
-RUN pnpm install --prod --frozen-lockfile && \
-  pnpm add -g pm2
+# Instalar solo dependencias de producción
+RUN pnpm install --prod --frozen-lockfile
 
 # Copiar archivos construidos
 COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/next.config.ts ./next.config.ts
 
-# Copiar archivos necesarios para el cron worker
-COPY --from=builder --chown=nextjs:nodejs /app/scripts ./scripts
-COPY --from=builder --chown=nextjs:nodejs /app/src ./src
-COPY --from=builder --chown=nextjs:nodejs /app/tsconfig.json ./tsconfig.json
-
-# Copiar configuración de PM2
-COPY --chown=nextjs:nodejs ecosystem.config.js ./ecosystem.config.js
-
-# Crear directorios necesarios
-RUN mkdir -p /app/uploads /app/logs && chown nextjs:nodejs /app/uploads /app/logs
+# Crear directorio de uploads
+RUN mkdir -p /app/uploads && chown nextjs:nodejs /app/uploads
 
 USER nextjs
 
 EXPOSE 3000
 ENV PORT=3000
 
-# Iniciar ambos procesos con PM2
-CMD ["pm2-runtime", "start", "ecosystem.config.js"]
+# Solo iniciar la app (migraciones ya ejecutadas)
+CMD ["pnpm", "start"]
