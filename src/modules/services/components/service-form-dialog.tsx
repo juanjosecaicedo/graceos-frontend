@@ -19,6 +19,7 @@ import { ServiceFormData } from "@/modules/services/validations";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Service } from "@/modules/services/types";
+import ChurchField from "@/components/forms/ChurchField";
 
 interface ServiceFormDialogProps {
   isOpen: boolean;
@@ -37,6 +38,7 @@ export function ServiceFormDialog({
   selected,
   onReset
 }: ServiceFormDialogProps) {
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
@@ -133,6 +135,14 @@ export function ServiceFormDialog({
                     <FormMessage />
                   </FormItem>
                 )}
+              />
+            </div>
+            <div>
+              <ChurchField
+                form={form}
+                name="churchId"
+                label="Iglesia"
+                placeholder="Selecciona una iglesia"
               />
             </div>
             <div>

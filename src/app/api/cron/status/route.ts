@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cronQueue } from "@/services/cron/cronQueue";
+import { formatDistanceToNow } from "date-fns";
+import { es } from "date-fns/locale";
 
 /**
  * GET /api/cron/status
@@ -53,15 +55,10 @@ function getRelativeTime(timestamp: number): string {
   const now = Date.now();
   const diff = timestamp - now;
 
-  if (diff < 0) return 'Overdue';
+  if (diff < 0) return 'Atrasado';
 
-  const minutes = Math.floor(diff / 60000);
-  const hours = Math.floor(minutes / 60);
-  const days = Math.floor(hours / 24);
-
-  if (days > 0) return `in ${days} day${days > 1 ? 's' : ''}`;
-  if (hours > 0) return `in ${hours} hour${hours > 1 ? 's' : ''}`;
-  if (minutes > 0) return `in ${minutes} minute${minutes > 1 ? 's' : ''}`;
-
-  return 'in less than a minute';
+  return formatDistanceToNow(new Date(timestamp), {
+    addSuffix: true,
+    locale: es,
+  });
 }

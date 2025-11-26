@@ -59,6 +59,7 @@ export default function ServicesContent() {
   })
 
   const onSubmit = async (data: ServiceFormData) => {
+    console.log(data)
     if (!selected) {
       create.mutateAsync(data)
     } else {

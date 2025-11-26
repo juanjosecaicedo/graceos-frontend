@@ -49,7 +49,7 @@ export const serviceColumns: ColumnDef<Service>[] = [
       return (
         <div className="flex gap-2 items-center">
           <span className="w-3 h-3 rounded-full" style={{ backgroundColor: church?.color }} />
-          <span>{church.name}</span>
+          <span>{church?.name}</span>
         </div>
       )
     }

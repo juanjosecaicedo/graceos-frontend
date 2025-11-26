@@ -13,7 +13,7 @@ export interface Service {
   time: string
   day: number
   churchId?: number
-  church: {
+  church?: {
     name: string
     type: string
     color: string
