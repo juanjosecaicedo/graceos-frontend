@@ -1,5 +1,6 @@
 import { cronWorker } from "@/services/cron/cronWorker";
 import { sendServiceRemindersJob } from "@/services/cron/jobs/sendServiceReminders";
+import { sendBirthdayEmailsJob } from "@/services/cron/jobs/sendBirthdayEmails";
 
 /**
  * Cron Worker Script
@@ -16,9 +17,9 @@ async function main() {
     console.log('📝 Registering job handlers...');
 
     cronWorker.registerHandler('send-service-reminders', sendServiceRemindersJob);
+    cronWorker.registerHandler('send-birthday-emails', sendBirthdayEmailsJob);
 
     // Add more handlers here as needed
-    // cronWorker.registerHandler('send-birthday-emails', sendBirthdayEmailsJob);
     // cronWorker.registerHandler('cleanup-old-data', cleanupOldDataJob);
 
     console.log('✅ All job handlers registered');

@@ -136,7 +136,7 @@ export function JobHistoryTable({ recentJobs, failedJobs }: JobHistoryTableProps
 function formatJobName(name: string): string {
   const names: Record<string, string> = {
     "send-service-reminders": "Recordatorios de Servicios",
-    "send-birthday-emails": "Emails de Cumpleaños",
+    "send-birthday-emails": "Felicitaciones de Cumpleaños",
     "cleanup-old-data": "Limpieza de Datos Antiguos",
   };
   return names[name] || name;

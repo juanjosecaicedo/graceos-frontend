@@ -1,7 +1,10 @@
 import { Queue, Worker, QueueEvents, Job, JobsOptions } from "bullmq";
 import RedisClient from "@/lib/redis/client";
 
-export type CronJobType = 'send-service-reminders' | 'send-birthday-emails' | 'cleanup-old-data';
+export type CronJobType =
+  | 'send-service-reminders'
+  | 'send-birthday-emails'
+  | 'cleanup-old-data';
 
 export interface CronJobData {
   jobType: CronJobType;
@@ -55,19 +58,19 @@ class CronQueue {
 
   private setupEventHandlers(): void {
     this.events.on("waiting", ({ jobId }) => {
-      console.log(`⏳ [CronQueue] Job ${jobId} waiting`);
+      console.log(`⏳[CronQueue] Job ${jobId} waiting`);
     });
 
     this.events.on("active", ({ jobId }) => {
-      console.log(`⚙️ [CronQueue] Job ${jobId} started`);
+      console.log(`⚙️[CronQueue] Job ${jobId} started`);
     });
 
     this.events.on("completed", ({ jobId }) => {
-      console.log(`✅ [CronQueue] Job ${jobId} completed`);
+      console.log(`✅[CronQueue] Job ${jobId} completed`);
     });
 
     this.events.on("failed", ({ jobId, failedReason }) => {
-      console.error(`❌ [CronQueue] Job ${jobId} failed:`, failedReason);
+      console.error(`❌[CronQueue] Job ${jobId} failed: `, failedReason);
     });
   }
 
@@ -100,7 +103,7 @@ class CronQueue {
     }
 
     try {
-      console.log(`[CronQueue] Adding cron job: ${config.name} with pattern: ${config.pattern}`);
+      console.log(`[CronQueue] Adding cron job: ${config.name} with pattern: ${config.pattern} `);
 
       await this.queue.add(
         config.name,
@@ -117,9 +120,9 @@ class CronQueue {
         }
       );
 
-      console.log(`✅ [CronQueue] Cron job ${config.name} added successfully`);
+      console.log(`✅[CronQueue] Cron job ${config.name} added successfully`);
     } catch (err) {
-      console.error(`[CronQueue] Error adding cron job ${config.name}:`, err);
+      console.error(`[CronQueue] Error adding cron job ${config.name}: `, err);
       throw err;
     }
   }
@@ -129,15 +132,15 @@ class CronQueue {
    */
   async removeCronJob(jobName: CronJobType, pattern: string): Promise<void> {
     try {
-      console.log(`[CronQueue] Removing cron job: ${jobName}`);
+      console.log(`[CronQueue] Removing cron job: ${jobName} `);
 
       await this.queue.removeRepeatable(jobName, {
         pattern,
       });
 
-      console.log(`✅ [CronQueue] Cron job ${jobName} removed successfully`);
+      console.log(`✅[CronQueue] Cron job ${jobName} removed successfully`);
     } catch (err) {
-      console.error(`[CronQueue] Error removing cron job ${jobName}:`, err);
+      console.error(`[CronQueue] Error removing cron job ${jobName}: `, err);
       throw err;
     }
   }
@@ -170,7 +173,7 @@ class CronQueue {
     }
 
     try {
-      console.log(`[CronQueue] Manually triggering job: ${jobType}`);
+      console.log(`[CronQueue] Manually triggering job: ${jobType} `);
 
       const job = await this.queue.add(
         jobType,
@@ -183,7 +186,7 @@ class CronQueue {
 
       return String(job.id);
     } catch (err) {
-      console.error(`[CronQueue] Error triggering job ${jobType}:`, err);
+      console.error(`[CronQueue] Error triggering job ${jobType}: `, err);
       throw err;
     }
   }
