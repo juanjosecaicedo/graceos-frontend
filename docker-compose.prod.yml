@@ -1,50 +1,64 @@
 version: '3.8'
 
 services:
-  mysql:
-    image: 'mysql:8.0'
+  # Aplicación Next.js
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        DATABASE_URL: ${DATABASE_URL}
     ports:
-      - '${DB_PORT:-3306}:3306'
+      - "${APP_PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - SMTP_HOST=${SMTP_HOST}
+      - SMTP_PORT=${SMTP_PORT}
+      - SMTP_USER=${SMTP_USER}
+      - SMTP_PASS=${SMTP_PASS}
+      - SMTP_FROM=${SMTP_FROM}
+      # Agregar otras variables de entorno necesarias
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - app-network
+    volumes:
+      - uploads:/app/uploads
+
+  # MySQL Database
+  mysql:
+    image: 'mysql/mysql-server:8.0'
     environment:
       MYSQL_ROOT_PASSWORD: '${DB_PASSWORD}'
       MYSQL_ROOT_HOST: '%'
       MYSQL_DATABASE: '${DB_NAME}'
       MYSQL_USER: '${DB_USER}'
       MYSQL_PASSWORD: '${DB_PASSWORD}'
+      MYSQL_ALLOW_EMPTY_PASSWORD: 1
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./mysql/conf.d:/etc/mysql/conf.d:ro
-    command: > 
-      --innodb-buffer-pool-size=256M
-      --max-connections=100
-      --innodb-log-file-size=64M
-      --character-set-server=utf8mb4
-      --collation-server=utf8mb4_unicode_ci
     tmpfs:
       - /var/run/mysqld
     healthcheck:
-      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 30s
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     restart: unless-stopped
     networks:
       - app-network
 
-  mailpit:
-    image: axllent/mailpit:latest
-    ports:
-      - "8025:8025"  # Interfaz web
-      - "1025:1025"  # Puerto SMTP
-    restart: unless-stopped
-    networks:
-      - app-network
-
+  # Redis
   redis:
     image: redis:7-alpine
-    ports:
-      - "${REDIS_PORT:-6379}:6379"
     volumes:
       - redis_data:/data
     command: ["redis-server", "--appendonly", "yes", "--bind", "0.0.0.0"]
@@ -57,54 +71,35 @@ services:
     networks:
       - app-network
 
-  # Opcional: Redis Commander para administrar Redis visualmente
-  redis-commander:
-    image: rediscommander/redis-commander:latest
-    environment:
-      - REDIS_HOSTS=local:redis:6379
-    ports:
-      - "8082:8081"
-    depends_on:
-      - redis
-    networks:
-      - app-network
-
-  nextjs_app:
+  # Cron Worker - Ejecuta los cron jobs
+  cron-worker:
     build:
       context: .
-      dockerfile: Dockerfile
-    ports:
-      - 3000:3000
+      dockerfile: Dockerfile.cron
     environment:
-      NODE_ENV: production
-      USE_DOCKER_NETWORK: "true"
-      DATABASE_URL: "mysql://${DB_USER}:${DB_PASSWORD}@mysql:${DB_PORT:-3306}/${DB_NAME}"
-      REDIS_URL: "redis://redis:${REDIS_PORT:-6379}"
-      SKIP_DB_PUSH: "true"
-    healthcheck:
-      test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health" ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 60s  # Dar más tiempo para el inicio
+      - NODE_ENV=production
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - SMTP_HOST=${SMTP_HOST}
+      - SMTP_PORT=${SMTP_PORT}
+      - SMTP_USER=${SMTP_USER}
+      - SMTP_PASS=${SMTP_PASS}
+      - SMTP_FROM=${SMTP_FROM}
     depends_on:
-      mysql:
-        condition: service_healthy
       redis:
         condition: service_healthy
-      mailpit:
-        condition: service_started
-      redis-commander:
-        condition: service_started
+      mysql:
+        condition: service_healthy
     restart: unless-stopped
     networks:
       - app-network
 
 volumes:
   mysql_data:
-    external: false
   redis_data:
-    external: false
+  uploads:
 
 networks:
   app-network:

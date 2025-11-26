@@ -14,7 +14,9 @@
     "setup": "dotenv -e .env -- npx tsx scripts/setup.ts",
     "generate:entity": "npx tsx scripts/generate-entity.ts",
     "generate:module": "npx tsx scripts/generate-module.ts",
-    "test-template": "dotenv -e .env -- npx tsx scripts/test.ts"
+    "test-template": "dotenv -e .env -- npx tsx scripts/test.ts",
+    "cron:worker": "dotenv -e .env -- npx tsx scripts/cron-worker.ts",
+    "cron:setup": "dotenv -e .env -- npx tsx scripts/setup-cron-jobs.ts"
   },
   "dependencies": {
     "@aws-sdk/client-rds-data": "latest",

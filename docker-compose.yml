@@ -61,6 +61,36 @@ services:
     networks:
       - app-network
 
+  # Cron Worker - Ejecuta los cron jobs
+  cron-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.cron
+    environment:
+      # Variables de entorno necesarias
+      - NODE_ENV=production
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      # Agregar otras variables de entorno necesarias
+      - SMTP_HOST=${SMTP_HOST:-mailpit}
+      - SMTP_PORT=${SMTP_PORT:-1025}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+    depends_on:
+      redis:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - app-network
+    volumes:
+      # Opcional: para hot-reload en desarrollo
+      - ./scripts:/app/scripts
+      - ./src:/app/src
+
 volumes:
   mysql_data:
   redis_data:

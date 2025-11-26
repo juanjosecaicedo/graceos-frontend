@@ -1,0 +1,43 @@
+# Dockerfile para el Cron Worker
+FROM node:20-alpine AS base
+
+RUN apk add --no-cache libc6-compat
+WORKDIR /app
+RUN corepack enable pnpm
+
+# === STAGE 1: Dependencies ===
+FROM base AS deps
+
+COPY package.json pnpm-lock.yaml* .npmrc* ./
+RUN pnpm install --frozen-lockfile
+
+# === STAGE 2: Runner ===
+FROM base AS runner
+
+WORKDIR /app
+
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+
+# Copiar dependencias
+COPY --from=deps /app/node_modules ./node_modules
+COPY package.json pnpm-lock.yaml* ./
+
+# Copiar código fuente necesario para el worker
+COPY scripts ./scripts
+COPY src/services/cron ./src/services/cron
+COPY src/modules ./src/modules
+COPY src/drizzle ./src/drizzle
+COPY src/lib ./src/lib
+COPY src/repositories ./src/repositories
+COPY src/types ./src/types
+COPY tsconfig.json ./
+
+# Crear usuario no-root
+RUN addgroup --system --gid 1001 nodejs
+RUN adduser --system --uid 1001 cronworker
+
+USER cronworker
+
+# El comando se ejecutará desde docker-compose
+CMD ["pnpm", "cron:worker"]

@@ -28,7 +28,8 @@ import {
   FolderOpenIcon,
   TrendingUp,
   TrendingDown,
-  ChartNetwork
+  ChartNetwork,
+  Clock
 } from "lucide-react"
 
 import {
@@ -125,6 +126,12 @@ const navigationItems = [
         url: "/storage-manager",
         icon: FolderOpenIcon,
         permissions: ['view_folders']
+      },
+      {
+        title: "Cron Jobs",
+        url: "/jobs",
+        icon: Clock,
+        permissions: ["view_jobs"]
       },
     ],
 
