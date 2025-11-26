@@ -126,6 +126,7 @@
     "next": "16.0.1",
     "next-themes": "latest",
     "nodemailer": "^7.0.5",
+    "pm2": "^6.0.14",
     "preact": "^10.27.2",
     "prettier": "^3.6.2",
     "qrcode": "latest",

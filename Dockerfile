@@ -49,9 +49,8 @@ RUN adduser --system --uid 1001 nextjs
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/pnpm-lock.yaml ./pnpm-lock.yaml
 
-# Instalar solo dependencias de producción + PM2
-RUN pnpm install --prod --frozen-lockfile && \
-  pnpm add -g pm2
+# Instalar solo dependencias de producción (PM2 ya está en package.json)
+RUN pnpm install --prod --frozen-lockfile
 
 # Copiar archivos construidos de Next.js
 COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
@@ -73,4 +72,4 @@ EXPOSE 3000
 ENV PORT=3000
 
 # Iniciar ambos procesos con PM2 (Next.js + Cron Worker)
-CMD ["pm2-runtime", "start", "ecosystem.config.js"]
+CMD ["npx", "pm2-runtime", "start", "ecosystem.config.js"]
