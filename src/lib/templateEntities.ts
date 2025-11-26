@@ -60,7 +60,9 @@ export const TEMPLATE_ENTITIES: Record<string, TemplateEntity> = {
     label: 'Evento',
     customVariables: {
       'eventDate': 'eventDate',
-      'eventTime': 'eventTime'
+      'eventTime': 'eventTime',
+      'memberName': 'memberName',
+      'memberEmail': 'memberEmail'
     }
   },
   income: {

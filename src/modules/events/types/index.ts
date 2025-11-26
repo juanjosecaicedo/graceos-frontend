@@ -1,4 +1,30 @@
-import { BaseRootResponse } from "@/types/Api";
+import { BaseFilters, BaseRootResponse } from "@/types/Api";
+
+export type NotificationRecipientOption =
+  | "all"
+  | "local_church"
+  | "districts"
+  | "district_coordinators"
+  | "members"
+  | "churches"
+  | "teams"
+  | "team_leaders"
+  | "church_leaders"
+  | "responsible"
+  | "shepherds"
+
+export interface NotificationRecipients {
+  option: NotificationRecipientOption
+  districtIds?: number[]
+  districtCoordinatorIds?: number[]
+  memberIds?: number[]
+  churchIds?: number[]
+  teamIds?: number[]
+  teamLeaderIds?: number[]
+  churchLeaderIds?: number[]
+  responsibleIds?: number[]
+  shepherdIds?: number[]
+}
 
 export interface Root extends BaseRootResponse {
   data: Event[]
@@ -14,23 +40,24 @@ export interface Event {
   end: string
   location: string
   expectedAttendees: number
-  status: "programado" | "completado" | "cancelado"
+  church?: {
+    id: number
+    name: string
+    email: string
+  }
+  notificationRecipients: NotificationRecipients
   createdAt: string
   updatedAt: string
 }
 
 //Pick Alternativa - inversa a Omit
-export type EventCreateData = Omit<Event, 'id' | 'createdAt' | 'updatedAt'>
+export type EventCreateData = Omit<Event, 'id' | 'church' | 'createdAt' | 'updatedAt'>
 export interface EventUpdateData extends Partial<EventCreateData> {
   id: number
 }
 
-export interface EventFilters {
+export interface EventFilters extends BaseFilters {
   search?: string
-  page?: number
-  perPage?: number
-  sortBy?: string
-  sortOrder?: 'asc' | 'desc'
   churchId?: number
 }
 

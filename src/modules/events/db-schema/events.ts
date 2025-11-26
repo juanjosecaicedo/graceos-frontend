@@ -15,7 +15,6 @@ export const events = mysqlTable("events", {
   end: datetime("end").notNull(),
   location: varchar("location", { length: 100 }).notNull(),
   expectedAttendees: int("expected_attendees"),
-  status: varchar("status", { length: 100 }).notNull(),
   notificationRecipients: json("notification_recipients"),
   createdAt,
   updatedAt,

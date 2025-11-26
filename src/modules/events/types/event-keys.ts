@@ -1,4 +1,4 @@
-import {EventFilters} from "@/types/events";
+import { EventFilters } from "@/modules/events/types";
 
 export const eventKeys = {
   all: ['events'] as const,

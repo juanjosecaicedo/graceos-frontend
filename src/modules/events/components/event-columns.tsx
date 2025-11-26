@@ -1,10 +1,10 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Users } from "lucide-react";
-import { Event } from "@/types/events";
+import { Event as EventType } from "@/modules/events/types";
 import { formatDateTime } from "@/lib/utils";
 
-export const eventColumns: ColumnDef<Event>[] = [
+export const eventColumns: ColumnDef<EventType>[] = [
   {
     accessorKey: 'title',
     header: 'Titulo',
@@ -76,18 +76,6 @@ export const eventColumns: ColumnDef<Event>[] = [
           >
             {event.category}
           </Badge>
-        </div>
-      )
-    }
-  },
-  {
-    accessorKey: 'status',
-    header: 'Estados',
-    cell: ({ row }) => {
-      const { status } = row.original
-      return (
-        <div>
-          <Badge variant={status === "programado" ? "default" : "secondary"}>{status}</Badge>
         </div>
       )
     }

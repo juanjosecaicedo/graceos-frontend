@@ -2,7 +2,7 @@ import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { Event as AppEvent, EventCreateData, EventUpdateData } from "@/modules/events/types"
 import { ApiError } from "@/types/Api";
 import { eventsApi } from "@/modules/events/api-client/events";
-import { eventKeys } from "@/lib/cache/event-keys";
+import { eventKeys } from "@/modules/events/types/event-keys";
 import { parseISO } from "date-fns";
 import { toast } from "sonner"
 

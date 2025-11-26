@@ -180,7 +180,7 @@ export const EMAIL_TEMPLATES = [
     name: 'Invitación a Evento',
     type: 'email' as const,
     entityType: 'event',
-    subject: '📅 Invitación: {{eventName}} - {{eventDate}}',
+    subject: '📅 Invitación: {{title}} - {{eventDate}}',
     content: `
       <Container style={{ padding: '40px 20px', maxWidth: '600px' }}>
         <Section style={{ textAlign: 'center', marginBottom: '32px' }}>

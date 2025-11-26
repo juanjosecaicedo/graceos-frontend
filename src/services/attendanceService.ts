@@ -1,9 +1,9 @@
-import {attendance, NewAttendance, events, services} from "@/drizzle/schema";
+import { attendance, NewAttendance, events, services } from "@/drizzle/schema";
 import { AttendanceRepository } from "@/repositories/attendanceRepository";
 import { BaseService } from "@/services/baseService";
 import { db } from "@/drizzle/db";
 import { sql } from "drizzle-orm";
-import { EventRepository } from "@/repositories/eventRepository";
+import { EventRepository } from "@/modules/events/repositories/eventRepository";
 
 class AttendanceServiceClass extends BaseService<typeof AttendanceRepository, NewAttendance, any> {
   constructor() {

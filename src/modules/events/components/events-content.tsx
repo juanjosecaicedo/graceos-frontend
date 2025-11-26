@@ -51,6 +51,9 @@ export default function EventsContent() {
       location: "",
       category: "culto",
       expectedAttendees: 0,
+      notificationRecipients: {
+        option: "all",
+      },
     },
   })
 
@@ -96,6 +99,9 @@ export default function EventsContent() {
       location: "",
       category: "culto",
       expectedAttendees: 0,
+      notificationRecipients: {
+        option: "all",
+      },
     });
 
     setIsDialogOpen(true);
@@ -130,8 +136,12 @@ export default function EventsContent() {
       end: format(event.end, "yyyy-MM-dd'T'HH:mm"),
       location: event.location,
       category: event.category,
-      status: event.status,
       expectedAttendees: event.expectedAttendees || 0,
+      notificationRecipients: event.notificationRecipients
+        ? (typeof event.notificationRecipients === 'string'
+          ? JSON.parse(event.notificationRecipients)
+          : event.notificationRecipients)
+        : { option: "all" },
       churchId: event.churchId
     })
     setIsDialogOpen(true)

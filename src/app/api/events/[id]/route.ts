@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { EventService as service } from "@/services/eventService"
+import { EventService as service } from "@/modules/events/services/eventService"
 import { eventSchema } from "@/modules/events/validations"
 import { HTTP_STATUS } from "@/lib/http-status";
 import { requireApiAccess } from "@/lib/permissionManager";

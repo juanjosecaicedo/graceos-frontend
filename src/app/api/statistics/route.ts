@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
   if (!auth.ok) return auth.response;
 
   try {
-    const { EventService } = await import('@/services/eventService');
+    const { EventService } = await import('@/modules/events/services/eventService');
     const { TeamService } = await import('@/services/teamService');
     const { MemberService } = await import('@/modules/members/services/memberService');
     const { ExpenseService } = await import('@/modules/expenses/services/expenseService');

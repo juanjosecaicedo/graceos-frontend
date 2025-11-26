@@ -1,35 +1,20 @@
-import {MemberService} from "@/modules/members/services/memberService";
+import { EventNotificationService } from "@/modules/events/services/eventNotificationService";
 
 (async () => {
-  const member = {
-    firstName: 'Ana',
-    lastName: 'Solis',
-    documentType: 'cedula',
-    documentNumber: '22121122',
-    email: 'ana@gmail.com',
-    phone: '3212221',
-    address: 'Carrera 9 calle 7 #7-28',
-    birthDate: '1998-11-12T05:00:00.000Z',
-    gender: 'femenino',
-    maritalStatus: 'soltero',
-    color: '#EF4444',
-    membershipDate: '2025-11-12T05:00:00.000Z',
-    baptized: false,
-    baptismDate: null,
-    spiritualLevel: 'new_believer',
-    isPastor: false,
-    isEmployee: false,
-    employeeId: '',
-    position: '',
-    department: '',
-    hireDate: null,
-    employmentStatus: 'activo',
-    skills: '',
-    availability: '',
-    emergencyContact: '3223222',
-    status: 'activo',
+  const data = {
+    title: 'Evento 2',
+    description: 'Esta es otro eventos ',
+    category: 'conferencia',
+    start: '2025-12-01T09:00:00.000Z',
+    end: '2025-12-01T10:00:00.000Z',
+    location: 'Iglesias local',
     churchId: 1,
-    notes: '',
-    id: 17
+    expectedAttendees: 232,
+    notificationRecipients: { option: 'districts', districtIds: [1, 2, 3] },
+    id: 13
   }
+
+
+  const result = await EventNotificationService.sendEventNotifications(data);
+  console.log(result);
 })()

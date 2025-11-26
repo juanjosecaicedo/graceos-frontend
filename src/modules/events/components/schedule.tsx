@@ -1,4 +1,4 @@
-import {useCalendarApp, ScheduleXCalendar} from '@schedule-x/react'
+import { useCalendarApp, ScheduleXCalendar } from '@schedule-x/react'
 import {
   CalendarEventExternal,
   CalendarConfig,
@@ -7,17 +7,17 @@ import {
   createViewMonthGrid,
   createViewWeek,
 } from '@schedule-x/calendar'
-import {createEventsServicePlugin} from '@schedule-x/events-service'
+import { createEventsServicePlugin } from '@schedule-x/events-service'
 import 'temporal-polyfill/global'
 import '@schedule-x/theme-default/dist/index.css'
 import '@/app/schedule.css'
-import {useCallback, useEffect, useMemo, useRef, useState} from "react";
-import {createDragAndDropPlugin} from "@schedule-x/drag-and-drop";
-import {createEventModalPlugin} from "@schedule-x/event-modal";
-import {translations, mergeLocales} from '@schedule-x/translations'
-import {Event, EventUpdateData} from "@/types/events";
-import {type Settings as SettingsType} from "@/lib/api/settings";
-import {UseMutationResult} from "@tanstack/react-query";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createDragAndDropPlugin } from "@schedule-x/drag-and-drop";
+import { createEventModalPlugin } from "@schedule-x/event-modal";
+import { translations, mergeLocales } from '@schedule-x/translations'
+import { Event, EventUpdateData } from "@/modules/events/types";
+import { type Settings as SettingsType } from "@/lib/api/settings";
+import { UseMutationResult } from "@tanstack/react-query";
 
 const ES_CO_TRANSLATIONS = {
   'Today': 'Hoy',
@@ -43,7 +43,7 @@ interface ClickData {
 }
 
 export default function Schedule(
-  {events, settings, updateEventMutation, onDateTimeClick}: {
+  { events, settings, updateEventMutation, onDateTimeClick }: {
     events: Event[],
     settings?: SettingsType,
     updateEventMutation: UseMutationResult<any, any, EventUpdateData, any>,
@@ -167,7 +167,7 @@ export default function Schedule(
 
   return (
     <div className="">
-      <ScheduleXCalendar calendarApp={calendar}/>
+      <ScheduleXCalendar calendarApp={calendar} />
     </div>
   )
 }

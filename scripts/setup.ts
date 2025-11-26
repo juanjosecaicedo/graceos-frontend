@@ -4,18 +4,18 @@ import dotenv from "dotenv"
 dotenv.config()
 
 
-import {db} from "@/drizzle/db"
-import {roles, rolesPermissions} from "@/drizzle/schema"
-import {RoleService} from "@/services/roleService"
-import {UserService} from "@/services/userService"
-import {RolePermissionService} from "@/services/rolePermissionService"
-import {getAllPermissions} from "@/lib/permissionManager"
-import {eq, and} from "drizzle-orm"
-import {PaymentMethodService} from "@/services/paymentMethodService";
-import {DonationCampaignsCategoryService} from "@/services/donationCampaignsCategoryService";
-import {EventService} from "@/services/eventService";
-import {COLORS, DEFAULT_COLOR} from "@/lib/utils";
-import {ChurchService} from "@/modules/churches/services/churchService";
+import { db } from "@/drizzle/db"
+import { roles, rolesPermissions } from "@/drizzle/schema"
+import { RoleService } from "@/services/roleService"
+import { UserService } from "@/services/userService"
+import { RolePermissionService } from "@/services/rolePermissionService"
+import { getAllPermissions } from "@/lib/permissionManager"
+import { eq, and } from "drizzle-orm"
+import { PaymentMethodService } from "@/services/paymentMethodService";
+import { DonationCampaignsCategoryService } from "@/services/donationCampaignsCategoryService";
+import { EventService } from "@/modules/events/services/eventService";
+import { COLORS, DEFAULT_COLOR } from "@/lib/utils";
+import { ChurchService } from "@/modules/churches/services/churchService";
 
 
 async function setup() {
@@ -47,8 +47,8 @@ async function setup() {
     const existingChurch = await db.query.churches.findFirst()
     if (existingChurch) {
       church = existingChurch
-    }else {
-     church =  await ChurchService.store({
+    } else {
+      church = await ChurchService.store({
         name: "Iglesia Central",
         address: "Calle 123, 12345",
         city: "Ciudad",
