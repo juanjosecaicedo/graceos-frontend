@@ -32,13 +32,13 @@ export const STATUS = [
 export const DEFAULT_STATUS = "activo"
 
 export const DAYS_OF_WEEK = [
-  { label: "Domingo", value: 1 },
-  { label: "Lunes", value: 2 },
-  { label: "Martes", value: 3 },
-  { label: "Miércoles", value: 4 },
-  { label: "Jueves", value: 5 },
-  { label: "Viernes", value: 6 },
-  { label: "Sábado", value: 7 }
+  { label: "Lunes", value: 1 },
+  { label: "Martes", value: 2 },
+  { label: "Miércoles", value: 3 },
+  { label: "Jueves", value: 4 },
+  { label: "Viernes", value: 5 },
+  { label: "Sábado", value: 7 },
+  { label: "Domingo", value: 8 },
 ]
 
 export const DOCUMENT_TYPES: { label: string; value: DocumentTypes }[] = [

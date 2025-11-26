@@ -6,6 +6,7 @@ import { ChurchService } from "@/modules/churches/services/churchService";
 import { CommunicationTemplateService } from "@/services/communicationTemplateService";
 import { TemplateProcessor } from "@/lib/templateProcessor";
 import { CommunicationTemplate } from "@/types/communicationTemplates";
+import { DateService } from "@/modules/core/services/dateService";
 
 interface ServiceData {
   id: number;
@@ -70,11 +71,12 @@ class ServiceNotificationServiceClass {
     };
   }> {
     try {
-      // Calculate tomorrow's day of week
-      const tomorrow = new Date();
-      tomorrow.setDate(tomorrow.getDate() + 1);
-      const tomorrowDayOfWeek = tomorrow.getDay(); // 0 = Sunday, 1 = Monday, etc.
+      // Calculate tomorrow's day of week using DateService (timezone-aware)
+      const tomorrow = await DateService.addDays(1);
+      const tomorrowDayOfWeek = await DateService.getDayOfWeek(tomorrow);
 
+      console.log(`[ServiceNotificationService] Tomorrow: ${await DateService.format(tomorrow, 'yyyy-MM-dd HH:mm:ss')}`);
+      console.log(`[ServiceNotificationService] Day of week: ${tomorrowDayOfWeek}`);
       console.log(`[ServiceNotificationService] Buscando servicios para mañana (día ${tomorrowDayOfWeek})`);
 
       // Get services for tomorrow
@@ -190,13 +192,8 @@ class ServiceNotificationServiceClass {
 
     console.log(`[ServiceNotificationService] Enviando recordatorios a ${recipients.length} miembros para servicio "${service.name}"`);
 
-    // Format service date and time
-    const formattedDate = serviceDate.toLocaleDateString('es-ES', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
+    // Format service date using DateService (timezone-aware)
+    const formattedDate = await DateService.formatLong(serviceDate);
 
     // Send emails using queue
     const { emailQueue } = await import("@/services/email/emailQueue");

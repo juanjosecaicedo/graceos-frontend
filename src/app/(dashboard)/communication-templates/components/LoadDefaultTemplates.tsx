@@ -1,4 +1,4 @@
-import {UploadIcon} from 'lucide-react'
+import { UploadIcon } from 'lucide-react'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,18 +10,18 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger
 } from '@/components/ui/alert-dialog'
-import {Button} from '@/components/ui/button'
-import {EMAIL_TEMPLATES} from '@/lib/email/default-email-templates'
-import {useForm} from "react-hook-form";
-import {zodResolver} from "@hookform/resolvers/zod";
-import {LoadDefaultTemplatesFormData, LoadDefaultTemplatesSchema} from "@/lib/zod-validations";
-import {Form} from "@/components/ui/form";
+import { Button } from '@/components/ui/button'
+import { EMAIL_TEMPLATES } from '@/lib/email/default-email-templates'
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { LoadDefaultTemplatesFormData, LoadDefaultTemplatesSchema } from "@/lib/zod-validations";
+import { Form } from "@/components/ui/form";
 import ChurchField from "@/components/forms/ChurchField";
-import {useState} from "react";
-import {toast} from "sonner"
-import {useQueryClient} from "@tanstack/react-query";
-import {communicationTemplatesKeys as keys} from "@/lib/cache/communication-templates-keys";
-import {Filters} from "@/types/communicationTemplates";
+import { useState } from "react";
+import { toast } from "sonner"
+import { useQueryClient } from "@tanstack/react-query";
+import { communicationTemplatesKeys as keys } from "@/lib/cache/communication-templates-keys";
+import { Filters } from "@/types/communicationTemplates";
 
 export default function LoadDefaultTemplates() {
   const form = useForm<LoadDefaultTemplatesFormData>({
@@ -48,12 +48,13 @@ export default function LoadDefaultTemplates() {
         throw new Error('Error al cargar las plantillas por defecto')
       }
       toast.success('Plantillas cargadas con éxito')
+      queryClient.invalidateQueries({ queryKey: keys.lists() })
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Error al cargar las plantillas por defecto')
       console.error(
         'Error al cargar las plantillas por defecto:',
         e instanceof Error ? e.message : 'Error desconocido')
-      queryClient.invalidateQueries({queryKey: keys.lists()})
+      queryClient.invalidateQueries({ queryKey: keys.lists() })
 
     } finally {
       setIsDialogOpen(false)
@@ -74,7 +75,7 @@ export default function LoadDefaultTemplates() {
           <div className="flex justify-center">
             <div
               className='mb-4 flex size-9 items-center justify-center rounded-full bg-primary/10 sm:mx-0 dark:bg-primary/10'>
-              <UploadIcon className='size-4.5 text-primary dark:text-sky-400'/>
+              <UploadIcon className='size-4.5 text-primary dark:text-sky-400' />
             </div>
           </div>
           <AlertDialogTitle>Cargar plantillas por defecto</AlertDialogTitle>
@@ -89,7 +90,7 @@ export default function LoadDefaultTemplates() {
         </AlertDialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-2">
-            <ChurchField form={form} name="churchId" label="Selecione un iglesia"/>
+            <ChurchField form={form} name="churchId" label="Selecione un iglesia" />
             <AlertDialogFooter>
               <AlertDialogCancel type="button">Cancelar</AlertDialogCancel>
               <Button

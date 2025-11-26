@@ -1,6 +1,6 @@
 import { Job } from "bullmq";
 import { CronJobData } from "../cronQueue";
-import { format } from "date-fns";
+import { DateService } from "@/modules/core/services/dateService";
 
 /**
  * Cron job handler for sending birthday emails
@@ -12,10 +12,10 @@ export async function sendBirthdayEmailsJob(job: Job<CronJobData>): Promise<void
   try {
     const { MemberService } = await import("@/modules/members/services/memberService");
 
-    // Get today's date in YYYY-MM-DD format
-    const today = format(new Date(), 'yyyy-MM-dd');
+    // Get today's date in YYYY-MM-DD format (timezone-aware)
+    const today = await DateService.format(undefined, 'yyyy-MM-dd');
 
-    console.log(`[SendBirthdayEmails] Sending birthday emails for date: ${today}`);
+    console.log(`[SendBirthdayEmails] Sending birthday emails for date: ${today} `);
 
     // Send birthday emails for today
     // churchIds is undefined to send to all churches

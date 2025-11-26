@@ -1,16 +1,16 @@
 "use client"
 
-import {useState, useEffect} from "react"
-import {Button} from "@/components/ui/button"
-import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card"
-import {Input} from "@/components/ui/input"
-import {Label} from "@/components/ui/label"
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select"
-import {Textarea} from "@/components/ui/textarea"
-import {Switch} from "@/components/ui/switch"
-import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs"
-import {Separator} from "@/components/ui/separator"
-import {Badge} from "@/components/ui/badge"
+import { useState, useEffect } from "react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
+import { Switch } from "@/components/ui/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Separator } from "@/components/ui/separator"
+import { Badge } from "@/components/ui/badge"
 import {
   Church,
   Bell,
@@ -22,22 +22,21 @@ import {
   AlertCircle,
   MailsIcon
 } from "lucide-react"
-import {Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form"
-import {useToast} from "@/hooks/use-toast"
-import {SettingApi} from "@/lib/setting-api"
-import {zodResolver} from "@hookform/resolvers/zod"
-import {useForm} from "react-hook-form"
-import {z} from "zod"
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { useToast } from "@/hooks/use-toast"
+import { SettingApi } from "@/lib/setting-api"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
 import SmtpForm from "@/app/(dashboard)/settings/smtp-form";
 import TestSmtp from "@/app/(dashboard)/settings/test-smtp";
-import {Base64File, FileDropzone} from "@/components/forms/FileDropzone";
+import { Base64File, FileDropzone } from "@/components/forms/FileDropzone";
 
 // Esquemas de validación
 const churchSettingsSchema = z.object({
   'app_name': z.string().min(1, "El nombre de la iglesia es requerido"),
   'app_address': z.string().optional(),
   'app_phone': z.string().optional(),
-  'app_favicon': z.string().optional(),
   'app_logo': z.string().optional(),
   'app_banner': z.string().optional(),
   'app_email': z.string().email("Email inválido").optional().or(z.literal("")),
@@ -128,7 +127,7 @@ type MembershipFormData = z.infer<typeof membershipSchema>
 type FinanceFormData = z.infer<typeof financeSchema>
 
 export default function SettingsPage() {
-  const {toast} = useToast()
+  const { toast } = useToast()
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState("church")
 
@@ -142,7 +141,6 @@ export default function SettingsPage() {
       'app_email': '',
       'app_website': '',
       'app_logo': '',
-      'app_favicon': '',
       'app_banner': '',
       'system_timezone': 'America/Bogota',
       'system_language': 'es',
@@ -393,7 +391,7 @@ export default function SettingsPage() {
     try {
       const backup = await SettingApi.createBackup()
 
-      const blob = new Blob([JSON.stringify(backup, null, 2)], {type: 'application/json'})
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
@@ -483,7 +481,7 @@ export default function SettingsPage() {
   }
 
   const financeSoftwareOptions = [
-    {label: 'Dataico', value: 'dataico', imageUrl: "https://app.dataico.com/svg/dataico-logo.svg", disabled: false},
+    { label: 'Dataico', value: 'dataico', imageUrl: "https://app.dataico.com/svg/dataico-logo.svg", disabled: false },
     {
       label: 'Siigo',
       value: 'siigo',
@@ -502,6 +500,8 @@ export default function SettingsPage() {
       </div>
     )
   }
+
+  console.log(churchForm.formState.errors)
 
   return (
     <div className="space-y-6">
@@ -525,7 +525,7 @@ export default function SettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
-                <Church className="h-5 w-5"/>
+                <Church className="h-5 w-5" />
                 <span>Información de la Iglesia</span>
               </CardTitle>
               <CardDescription>Configura la información básica de tu iglesia</CardDescription>
@@ -537,26 +537,26 @@ export default function SettingsPage() {
                     <FormField
                       control={churchForm.control}
                       name="app_name"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem>
                           <FormLabel>Nombre de la Iglesia</FormLabel>
                           <FormControl>
                             <Input placeholder="Nombre de la iglesia" {...field} />
                           </FormControl>
-                          <FormMessage/>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
                     <FormField
                       control={churchForm.control}
                       name="app_email"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem>
                           <FormLabel>Email de Contacto</FormLabel>
                           <FormControl>
                             <Input type="email" placeholder="correo@iglesia.org" {...field} />
                           </FormControl>
-                          <FormMessage/>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
@@ -565,13 +565,13 @@ export default function SettingsPage() {
                   <FormField
                     control={churchForm.control}
                     name="app_address"
-                    render={({field}) => (
+                    render={({ field }) => (
                       <FormItem>
                         <FormLabel>Dirección</FormLabel>
                         <FormControl>
                           <Textarea placeholder="Dirección completa de la iglesia..." rows={3} {...field} />
                         </FormControl>
-                        <FormMessage/>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
@@ -580,26 +580,26 @@ export default function SettingsPage() {
                     <FormField
                       control={churchForm.control}
                       name="app_phone"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem>
                           <FormLabel>Teléfono</FormLabel>
                           <FormControl>
                             <Input placeholder="Número de teléfono" {...field} />
                           </FormControl>
-                          <FormMessage/>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
                     <FormField
                       control={churchForm.control}
                       name="app_website"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem>
                           <FormLabel>Sitio Web</FormLabel>
                           <FormControl>
                             <Input placeholder="https://www.iglesia.org" {...field} />
                           </FormControl>
-                          <FormMessage/>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
@@ -609,37 +609,64 @@ export default function SettingsPage() {
                     <FormField
                       control={churchForm.control}
                       name="system_timezone"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem>
                           <FormLabel>Zona Horaria</FormLabel>
                           <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger>
-                                <SelectValue/>
+                                <SelectValue />
                               </SelectTrigger>
                             </FormControl>
-                            <SelectContent>
+                            <SelectContent className="max-h-[300px]">
+                              <SelectItem value="UTC">UTC (GMT+0)</SelectItem>
+
+                              {/* Americas */}
                               <SelectItem value="America/Bogota">Colombia (GMT-5)</SelectItem>
                               <SelectItem value="America/Mexico_City">México (GMT-6)</SelectItem>
+                              <SelectItem value="America/Lima">Perú (GMT-5)</SelectItem>
+                              <SelectItem value="America/Buenos_Aires">Argentina (GMT-3)</SelectItem>
+                              <SelectItem value="America/Santiago">Chile (GMT-3)</SelectItem>
+                              <SelectItem value="America/Caracas">Venezuela (GMT-4)</SelectItem>
+                              <SelectItem value="America/Panama">Panamá (GMT-5)</SelectItem>
+                              <SelectItem value="America/Costa_Rica">Costa Rica (GMT-6)</SelectItem>
+                              <SelectItem value="America/Guatemala">Guatemala (GMT-6)</SelectItem>
+                              <SelectItem value="America/Tegucigalpa">Honduras (GMT-6)</SelectItem>
+                              <SelectItem value="America/Managua">Nicaragua (GMT-6)</SelectItem>
+                              <SelectItem value="America/El_Salvador">El Salvador (GMT-6)</SelectItem>
                               <SelectItem value="America/New_York">Nueva York (GMT-5)</SelectItem>
+                              <SelectItem value="America/Chicago">Chicago (GMT-6)</SelectItem>
+                              <SelectItem value="America/Denver">Denver (GMT-7)</SelectItem>
                               <SelectItem value="America/Los_Angeles">Los Ángeles (GMT-8)</SelectItem>
+
+                              {/* Europe */}
                               <SelectItem value="Europe/Madrid">Madrid (GMT+1)</SelectItem>
+                              <SelectItem value="Europe/London">Londres (GMT+0)</SelectItem>
+                              <SelectItem value="Europe/Paris">París (GMT+1)</SelectItem>
+                              <SelectItem value="Europe/Rome">Roma (GMT+1)</SelectItem>
+                              <SelectItem value="Europe/Berlin">Berlín (GMT+1)</SelectItem>
+
+                              {/* Asia */}
+                              <SelectItem value="Asia/Tokyo">Tokio (GMT+9)</SelectItem>
+                              <SelectItem value="Asia/Seoul">Seúl (GMT+9)</SelectItem>
+                              <SelectItem value="Asia/Dubai">Dubái (GMT+4)</SelectItem>
+                              <SelectItem value="Asia/Manila">Manila (GMT+8)</SelectItem>
                             </SelectContent>
                           </Select>
-                          <FormMessage/>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
                     <FormField
                       control={churchForm.control}
                       name="system_language"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem>
                           <FormLabel>Idioma</FormLabel>
                           <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger>
-                                <SelectValue/>
+                                <SelectValue />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
@@ -647,23 +674,12 @@ export default function SettingsPage() {
                               <SelectItem value="en">English</SelectItem>
                             </SelectContent>
                           </Select>
-                          <FormMessage/>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
                   </div>
-                  <div className="grid gap-4 md:grid-cols-4">
-                    <div>
-                      <FileDropzone
-                        label="favicon.ico"
-                        accept="image/png,image/x-icon, image/icon, image/jpg"
-                        maxSizeMB={100}
-                        value={churchForm.getValues('app_favicon')}
-                        onFileSelect={(file: Base64File | null) => {
-                          churchForm.setValue('app_favicon', file ? file.base64 : '')
-                        }}
-                      />
-                    </div>
+                  <div className="grid gap-4 md:grid-cols-3">
                     <div>
                       <FileDropzone
                         label="Selecione un logo"
@@ -701,7 +717,7 @@ export default function SettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
-                <Users className="h-5 w-5"/>
+                <Users className="h-5 w-5" />
                 <span>Configuración de Membresía</span>
               </CardTitle>
               <CardDescription>Configura las reglas y políticas de membresía</CardDescription>
@@ -713,7 +729,7 @@ export default function SettingsPage() {
                     <FormField
                       control={membershipForm.control}
                       name="membership_auto_approve"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem className="flex items-center justify-between">
                           <div className="space-y-0.5">
                             <FormLabel>Aprobación Automática de Miembros</FormLabel>
@@ -731,12 +747,12 @@ export default function SettingsPage() {
                       )}
                     />
 
-                    <Separator/>
+                    <Separator />
 
                     <FormField
                       control={membershipForm.control}
                       name="membership_require_baptism"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem className="flex items-center justify-between">
                           <div className="space-y-0.5">
                             <FormLabel>Requerir Bautismo</FormLabel>
@@ -754,12 +770,12 @@ export default function SettingsPage() {
                       )}
                     />
 
-                    <Separator/>
+                    <Separator />
 
                     <FormField
                       control={membershipForm.control}
                       name="membership_min_age"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem>
                           <FormLabel>Edad Mínima para Membresía</FormLabel>
                           <FormControl>
@@ -771,7 +787,7 @@ export default function SettingsPage() {
                               onChange={(e) => field.onChange(Number(e.target.value))}
                             />
                           </FormControl>
-                          <FormMessage/>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
@@ -790,7 +806,7 @@ export default function SettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
-                <DollarSign className="h-5 w-5"/>
+                <DollarSign className="h-5 w-5" />
                 <span>Configuración Financiera</span>
               </CardTitle>
               <CardDescription>Configura las opciones financieras y de donación</CardDescription>
@@ -802,13 +818,13 @@ export default function SettingsPage() {
                     <FormField
                       control={financeForm.control}
                       name="finance_currency"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem>
                           <FormLabel>Moneda</FormLabel>
                           <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Seleccionar Moneda"/>
+                                <SelectValue placeholder="Seleccionar Moneda" />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
@@ -818,7 +834,7 @@ export default function SettingsPage() {
                               <SelectItem value="EUR">Euro (EUR)</SelectItem>
                             </SelectContent>
                           </Select>
-                          <FormMessage/>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
@@ -826,7 +842,7 @@ export default function SettingsPage() {
                     <FormField
                       control={financeForm.control}
                       name="finance_tithe_percentage"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem>
                           <FormLabel>Porcentaje de Diezmo Sugerido (%)</FormLabel>
                           <FormControl>
@@ -838,18 +854,18 @@ export default function SettingsPage() {
                               onChange={(e) => field.onChange(Number(e.target.value))}
                             />
                           </FormControl>
-                          <FormMessage/>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
                   </div>
 
-                  <Separator/>
+                  <Separator />
 
                   <FormField
                     control={financeForm.control}
                     name="finance_enable_online_donations"
-                    render={({field}) => (
+                    render={({ field }) => (
                       <FormItem className="flex items-center justify-between">
                         <div className="space-y-0.5">
                           <FormLabel>Habilitar Donaciones en Línea</FormLabel>
@@ -867,12 +883,12 @@ export default function SettingsPage() {
                     )}
                   />
 
-                  <Separator/>
+                  <Separator />
                   <h2>Configuracion de facturación</h2>
                   <FormField
                     control={financeForm.control}
                     name="finance_billing_software"
-                    render={({field}) => (
+                    render={({ field }) => (
                       <FormItem>
                         <div className="space-y-0.5">
                           <FormLabel>Software de Facturación</FormLabel>
@@ -881,21 +897,21 @@ export default function SettingsPage() {
                         <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger className="w-full">
-                              <SelectValue placeholder="Seleccionar Software"/>
+                              <SelectValue placeholder="Seleccionar Software" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
                             {financeSoftwareOptions.map(option => (
                               <SelectItem key={option.value} value={option.value}
-                                          disabled={option.disabled} {...(option.disabled && {'aria-disabled': true})}>
-                                <img width={25} src={option.imageUrl} alt={option.label} className="h-4 w-4"/>{' '}
+                                disabled={option.disabled} {...(option.disabled && { 'aria-disabled': true })}>
+                                <img width={25} src={option.imageUrl} alt={option.label} className="h-4 w-4" />{' '}
                                 <span>{option.label}</span>
                               </SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
 
-                        <FormMessage/>
+                        <FormMessage />
                         <FormDescription>
                           Seleccione el software de facturación que desea utilizar
                         </FormDescription>
@@ -915,7 +931,7 @@ export default function SettingsPage() {
                         <FormField
                           control={financeForm.control}
                           name="finance_dataico_config.account_id"
-                          render={({field}) => (
+                          render={({ field }) => (
                             <FormItem>
                               <FormLabel>Account ID *</FormLabel>
                               <FormControl>
@@ -924,7 +940,7 @@ export default function SettingsPage() {
                                   {...field}
                                 />
                               </FormControl>
-                              <FormMessage/>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />
@@ -932,7 +948,7 @@ export default function SettingsPage() {
                         <FormField
                           control={financeForm.control}
                           name="finance_dataico_config.auth_token"
-                          render={({field}) => (
+                          render={({ field }) => (
                             <FormItem>
                               <FormLabel>Auth Token *</FormLabel>
                               <FormControl>
@@ -942,7 +958,7 @@ export default function SettingsPage() {
                                   {...field}
                                 />
                               </FormControl>
-                              <FormMessage/>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />
@@ -950,7 +966,7 @@ export default function SettingsPage() {
                         <FormField
                           control={financeForm.control}
                           name="finance_dataico_config.user_email"
-                          render={({field}) => (
+                          render={({ field }) => (
                             <FormItem>
                               <FormLabel>Email de Usuario *</FormLabel>
                               <FormControl>
@@ -960,7 +976,7 @@ export default function SettingsPage() {
                                   {...field}
                                 />
                               </FormControl>
-                              <FormMessage/>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />
@@ -980,7 +996,7 @@ export default function SettingsPage() {
                         <FormField
                           control={financeForm.control}
                           name="finance_siigo_config.username"
-                          render={({field}) => (
+                          render={({ field }) => (
                             <FormItem>
                               <FormLabel>Usuario *</FormLabel>
                               <FormControl>
@@ -989,7 +1005,7 @@ export default function SettingsPage() {
                                   {...field}
                                 />
                               </FormControl>
-                              <FormMessage/>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />
@@ -997,7 +1013,7 @@ export default function SettingsPage() {
                         <FormField
                           control={financeForm.control}
                           name="finance_siigo_config.access_key"
-                          render={({field}) => (
+                          render={({ field }) => (
                             <FormItem>
                               <FormLabel>Clave de Acceso *</FormLabel>
                               <FormControl>
@@ -1007,7 +1023,7 @@ export default function SettingsPage() {
                                   {...field}
                                 />
                               </FormControl>
-                              <FormMessage/>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />
@@ -1028,7 +1044,7 @@ export default function SettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
-                <Bell className="h-5 w-5"/>
+                <Bell className="h-5 w-5" />
                 <span>Configuración de Notificaciones</span>
               </CardTitle>
               <CardDescription>Personaliza cómo y cuándo recibir notificaciones</CardDescription>
@@ -1053,7 +1069,7 @@ export default function SettingsPage() {
                   />
                 </div>
 
-                <Separator/>
+                <Separator />
 
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
@@ -1071,7 +1087,7 @@ export default function SettingsPage() {
                   />
                 </div>
 
-                <Separator/>
+                <Separator />
 
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
@@ -1101,14 +1117,14 @@ export default function SettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
-                <MailsIcon className="h-5 w-5"/>
+                <MailsIcon className="h-5 w-5" />
                 <span>Configuración SMTP</span>
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="grid grid-cols-2 gap-10">
-                <SmtpForm/>
-                <TestSmtp/>
+                <SmtpForm />
+                <TestSmtp />
               </div>
             </CardContent>
           </Card>
@@ -1117,7 +1133,7 @@ export default function SettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
-                <Shield className="h-5 w-5"/>
+                <Shield className="h-5 w-5" />
                 <span>Configuración de Seguridad</span>
               </CardTitle>
               <CardDescription>Configura las opciones de seguridad del sistema</CardDescription>
@@ -1131,11 +1147,11 @@ export default function SettingsPage() {
                   </div>
                   <Switch
                     checked={securitySettings.twoFactorAuth}
-                    onCheckedChange={(checked) => setSecuritySettings({...securitySettings, twoFactorAuth: checked})}
+                    onCheckedChange={(checked) => setSecuritySettings({ ...securitySettings, twoFactorAuth: checked })}
                   />
                 </div>
 
-                <Separator/>
+                <Separator />
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
@@ -1145,7 +1161,7 @@ export default function SettingsPage() {
                       type="number"
                       value={securitySettings.sessionTimeout}
                       onChange={(e) =>
-                        setSecuritySettings({...securitySettings, sessionTimeout: Number.parseInt(e.target.value)})
+                        setSecuritySettings({ ...securitySettings, sessionTimeout: Number.parseInt(e.target.value) })
                       }
                     />
                   </div>
@@ -1156,7 +1172,7 @@ export default function SettingsPage() {
                       type="number"
                       value={securitySettings.passwordExpiry}
                       onChange={(e) =>
-                        setSecuritySettings({...securitySettings, passwordExpiry: Number.parseInt(e.target.value)})
+                        setSecuritySettings({ ...securitySettings, passwordExpiry: Number.parseInt(e.target.value) })
                       }
                     />
                   </div>
@@ -1169,13 +1185,13 @@ export default function SettingsPage() {
                     type="number"
                     value={securitySettings.loginAttempts}
                     onChange={(e) =>
-                      setSecuritySettings({...securitySettings, loginAttempts: Number.parseInt(e.target.value)})
+                      setSecuritySettings({ ...securitySettings, loginAttempts: Number.parseInt(e.target.value) })
                     }
                     className="w-32"
                   />
                 </div>
 
-                <Separator/>
+                <Separator />
 
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
@@ -1186,7 +1202,7 @@ export default function SettingsPage() {
                   </div>
                   <Switch
                     checked={securitySettings.auditLog}
-                    onCheckedChange={(checked) => setSecuritySettings({...securitySettings, auditLog: checked})}
+                    onCheckedChange={(checked) => setSecuritySettings({ ...securitySettings, auditLog: checked })}
                   />
                 </div>
               </div>
@@ -1200,7 +1216,7 @@ export default function SettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
-                <Database className="h-5 w-5"/>
+                <Database className="h-5 w-5" />
                 <span>Respaldo y Recuperación</span>
               </CardTitle>
               <CardDescription>Gestiona los respaldos de datos del sistema</CardDescription>
@@ -1214,7 +1230,7 @@ export default function SettingsPage() {
                   </CardHeader>
                   <CardContent>
                     <Button onClick={handleBackupData} className="w-full">
-                      <Download className="mr-2 h-4 w-4"/>
+                      <Download className="mr-2 h-4 w-4" />
                       Crear Respaldo de Configuraciones
                     </Button>
                   </CardContent>
@@ -1244,7 +1260,7 @@ export default function SettingsPage() {
                   <CardDescription>Estado actual de la configuración del sistema</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <ConfigValidationComponent/>
+                  <ConfigValidationComponent />
                 </CardContent>
               </Card>
 
@@ -1292,7 +1308,7 @@ function ConfigValidationComponent() {
     warnings: string[];
   } | null>(null)
   const [loading, setLoading] = useState(false)
-  const {toast} = useToast()
+  const { toast } = useToast()
 
   const checkValidation = async () => {
     setLoading(true)
@@ -1328,7 +1344,7 @@ function ConfigValidationComponent() {
     return (
       <div className="text-center py-4">
         <Button onClick={checkValidation} variant="outline">
-          <AlertCircle className="mr-2 h-4 w-4"/>
+          <AlertCircle className="mr-2 h-4 w-4" />
           Validar Configuración
         </Button>
       </div>
@@ -1373,7 +1389,7 @@ function ConfigValidationComponent() {
       )}
 
       <Button onClick={checkValidation} variant="outline" size="sm">
-        <AlertCircle className="mr-2 h-4 w-4"/>
+        <AlertCircle className="mr-2 h-4 w-4" />
         Volver a Validar
       </Button>
     </div>

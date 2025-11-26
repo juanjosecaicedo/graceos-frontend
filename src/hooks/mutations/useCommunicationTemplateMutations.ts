@@ -1,10 +1,10 @@
 
-import {useQueryClient, useMutation} from "@tanstack/react-query";
-import {CommunicationTemplate, CreateData, UpdateData} from "@/types/communicationTemplates"
-import {ApiError} from "@/types/Api";
-import {communicationTemplatesKeys as keys} from "@/lib/cache/communication-templates-keys";
-import {toast} from "sonner"
-import {communicationTemplate as api} from "@/lib/api/communicationTemplate";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
+import { CommunicationTemplate, CreateData, UpdateData } from "@/types/communicationTemplates"
+import { ApiError } from "@/types/Api";
+import { communicationTemplatesKeys as keys } from "@/lib/cache/communication-templates-keys";
+import { toast } from "sonner"
+import { communicationTemplate as api } from "@/lib/api/communicationTemplate";
 
 type CreateContext = {
   previousEvents: unknown
@@ -25,7 +25,7 @@ export const useCommunicationTemplateMutations = () => {
   const create = useMutation<CommunicationTemplate, ApiError, CreateData, CreateContext>({
     mutationFn: (data: CreateData) => api.create(data),
     onMutate: async (newItem): Promise<CreateContext> => {
-      await queryClient.cancelQueries({queryKey: keys.lists()})
+      await queryClient.cancelQueries({ queryKey: keys.lists() })
 
       const previousEvents = queryClient.getQueryData<CommunicationTemplate[]>(keys.lists())
       const tempItem = {
@@ -36,7 +36,7 @@ export const useCommunicationTemplateMutations = () => {
       }
 
       queryClient.setQueriesData(
-        {queryKey: keys.lists(), exact: false},
+        { queryKey: keys.lists(), exact: false },
         (oldData: any) => {
           if (!oldData?.data) return oldData
           return {
@@ -46,18 +46,21 @@ export const useCommunicationTemplateMutations = () => {
           }
         }
       )
-      return {previousEvents, tempItem}
+      return { previousEvents, tempItem }
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({queryKey: keys.lists()})
+      await queryClient.invalidateQueries({ queryKey: keys.lists() })
+      toast.success('Plantilla creada', {
+        position: 'top-right',
+      })
     }
   })
 
   const update = useMutation<CommunicationTemplate, ApiError, UpdateData, UpdateContext>({
-    mutationFn: ({id, ...data}: UpdateData) => api.update(id, data),
-    onMutate: async ({id, ...updateData}): Promise<UpdateContext> => {
-      await queryClient.cancelQueries({queryKey: keys.detail(id)})
-      await queryClient.cancelQueries({queryKey: keys.lists()})
+    mutationFn: ({ id, ...data }: UpdateData) => api.update(id, data),
+    onMutate: async ({ id, ...updateData }): Promise<UpdateContext> => {
+      await queryClient.cancelQueries({ queryKey: keys.detail(id) })
+      await queryClient.cancelQueries({ queryKey: keys.lists() })
 
       const previousItem = queryClient.getQueryData<CommunicationTemplate>(keys.detail(id))
       const previousLists = queryClient.getQueryData<CommunicationTemplate[]>(keys.lists())
@@ -73,7 +76,7 @@ export const useCommunicationTemplateMutations = () => {
       })
 
       queryClient.setQueriesData(
-        {queryKey: keys.lists(), exact: false},
+        { queryKey: keys.lists(), exact: false },
         (oldData: any) => {
           if (!oldData?.data) return oldData
           return {
@@ -91,7 +94,7 @@ export const useCommunicationTemplateMutations = () => {
           }
         }
       )
-      return {previousItem, previousLists, id}
+      return { previousItem, previousLists, id }
     },
     onError: (error, variables, context) => {
       if (context?.previousLists) {
@@ -106,8 +109,8 @@ export const useCommunicationTemplateMutations = () => {
         description: error.message,
       })
     },
-    onSuccess: async (data, {id}) => {
-      queryClient.invalidateQueries({queryKey: keys.lists()})
+    onSuccess: async (data, { id }) => {
+      queryClient.invalidateQueries({ queryKey: keys.lists() })
 
       toast.success('Plantilla actualizada', {
         position: 'top-right',
@@ -118,13 +121,13 @@ export const useCommunicationTemplateMutations = () => {
   const destroy = useMutation<void, ApiError, string | number, DeleteContext>({
     mutationFn: (id: number | string) => api.delete(id),
     onMutate: async (id): Promise<DeleteContext> => {
-      await queryClient.cancelQueries({queryKey: keys.lists()})
+      await queryClient.cancelQueries({ queryKey: keys.lists() })
 
       const previousLists = queryClient.getQueryData<CommunicationTemplate[]>(keys.lists())
       const previousItem = queryClient.getQueryData<CommunicationTemplate>(keys.detail(id))
 
       queryClient.setQueriesData(
-        {queryKey: keys.lists(), exact: false},
+        { queryKey: keys.lists(), exact: false },
         (oldData: any) => {
           if (!oldData?.data) return oldData
           return {
@@ -135,7 +138,7 @@ export const useCommunicationTemplateMutations = () => {
         }
       )
 
-      return {previousLists, previousItem, id}
+      return { previousLists, previousItem, id }
     },
     onError: (error, variables, context) => {
       if (context?.previousLists) {
@@ -149,8 +152,8 @@ export const useCommunicationTemplateMutations = () => {
     },
 
     onSuccess: async (data, id) => {
-      queryClient.removeQueries({queryKey: keys.detail(id)})
-      await queryClient.invalidateQueries({queryKey: keys.lists()})
+      queryClient.removeQueries({ queryKey: keys.detail(id) })
+      await queryClient.invalidateQueries({ queryKey: keys.lists() })
 
       toast.success('Plantilla eliminado', {
         position: 'top-right',
