@@ -268,16 +268,16 @@ importers:
         version: 0.31.3
       drizzle-orm:
         specifier: latest
-        version: 0.44.2(63b7c31535a0422aaaead29337277f7f)
+        version: 0.44.2(1af974854ce7d0ba0fee29af7b74bf8f)
       drizzle-seed:
         specifier: ^0.3.1
-        version: 0.3.1(drizzle-orm@0.44.2(63b7c31535a0422aaaead29337277f7f))
+        version: 0.3.1(drizzle-orm@0.44.2(1af974854ce7d0ba0fee29af7b74bf8f))
       embla-carousel-react:
         specifier: latest
         version: 8.6.0(react@19.2.0)
       expo-sqlite:
         specifier: latest
-        version: 15.2.12(expo@53.0.12(@babel/core@7.28.5)(bufferutil@4.0.9)(react-native@0.80.0(@babel/core@7.28.5)(@types/react@18.3.26)(bufferutil@4.0.9)(react@19.2.0))(react@19.2.0))(react-native@0.80.0(@babel/core@7.28.5)(@types/react@18.3.26)(bufferutil@4.0.9)(react@19.2.0))(react@19.2.0)
+        version: 16.0.9(expo@53.0.12(@babel/core@7.28.5)(bufferutil@4.0.9)(react-native@0.80.0(@babel/core@7.28.5)(@types/react@18.3.26)(bufferutil@4.0.9)(react@19.2.0))(react@19.2.0))(react-native@0.80.0(@babel/core@7.28.5)(@types/react@18.3.26)(bufferutil@4.0.9)(react@19.2.0))(react@19.2.0)
       gel:
         specifier: latest
         version: 2.1.0
@@ -6506,8 +6506,8 @@ packages:
   expo-modules-core@2.4.0:
     resolution: {integrity: sha512-Ko5eHBdvuMykjw9P9C9PF54/wBSsGOxaOjx92I5BwgKvEmUwN3UrXFV4CXzlLVbLfSYUQaLcB220xmPfgvT7Fg==}
 
-  expo-sqlite@15.2.12:
-    resolution: {integrity: sha512-J2Y7tChIFEcpgiVxxAXWaArOSIaHxct6keNZPs/6aHrSzUWmAlQS5vzGQueB1II65rl47ZtZcQEIl0NpiRhxxQ==}
+  expo-sqlite@16.0.9:
+    resolution: {integrity: sha512-pMT52pTko539yZZQUZYfGiAYxQvpTUZIp/dwi2+IidSjPWB2wJi96ByaoNAzxmucarsYZN1F46C1Le6eT2VLkA==}
     peerDependencies:
       expo: '*'
       react: '*'
@@ -16822,7 +16822,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  drizzle-orm@0.44.2(63b7c31535a0422aaaead29337277f7f):
+  drizzle-orm@0.44.2(1af974854ce7d0ba0fee29af7b74bf8f):
     optionalDependencies:
       '@aws-sdk/client-rds-data': 3.835.0
       '@cloudflare/workers-types': 4.20250620.0
@@ -16843,7 +16843,7 @@ snapshots:
       '@xata.io/client': 0.30.1(typescript@5.9.3)
       better-sqlite3: 12.1.1
       bun-types: 1.2.17
-      expo-sqlite: 15.2.12(expo@53.0.12(@babel/core@7.28.5)(bufferutil@4.0.9)(react-native@0.80.0(@babel/core@7.28.5)(@types/react@18.3.26)(bufferutil@4.0.9)(react@19.2.0))(react@19.2.0))(react-native@0.80.0(@babel/core@7.28.5)(@types/react@18.3.26)(bufferutil@4.0.9)(react@19.2.0))(react@19.2.0)
+      expo-sqlite: 16.0.9(expo@53.0.12(@babel/core@7.28.5)(bufferutil@4.0.9)(react-native@0.80.0(@babel/core@7.28.5)(@types/react@18.3.26)(bufferutil@4.0.9)(react@19.2.0))(react@19.2.0))(react-native@0.80.0(@babel/core@7.28.5)(@types/react@18.3.26)(bufferutil@4.0.9)(react@19.2.0))(react@19.2.0)
       gel: 2.1.0
       knex: 3.1.0(better-sqlite3@12.1.1)(mysql2@3.14.1)(pg@8.16.2)(sqlite3@5.1.7)
       kysely: 0.28.2
@@ -16853,11 +16853,11 @@ snapshots:
       sql.js: 1.13.0
       sqlite3: 5.1.7
 
-  drizzle-seed@0.3.1(drizzle-orm@0.44.2(63b7c31535a0422aaaead29337277f7f)):
+  drizzle-seed@0.3.1(drizzle-orm@0.44.2(1af974854ce7d0ba0fee29af7b74bf8f)):
     dependencies:
       pure-rand: 6.1.0
     optionalDependencies:
-      drizzle-orm: 0.44.2(63b7c31535a0422aaaead29337277f7f)
+      drizzle-orm: 0.44.2(1af974854ce7d0ba0fee29af7b74bf8f)
 
   dunder-proto@1.0.1:
     dependencies:
@@ -17419,7 +17419,7 @@ snapshots:
     dependencies:
       invariant: 2.2.4
 
-  expo-sqlite@15.2.12(expo@53.0.12(@babel/core@7.28.5)(bufferutil@4.0.9)(react-native@0.80.0(@babel/core@7.28.5)(@types/react@18.3.26)(bufferutil@4.0.9)(react@19.2.0))(react@19.2.0))(react-native@0.80.0(@babel/core@7.28.5)(@types/react@18.3.26)(bufferutil@4.0.9)(react@19.2.0))(react@19.2.0):
+  expo-sqlite@16.0.9(expo@53.0.12(@babel/core@7.28.5)(bufferutil@4.0.9)(react-native@0.80.0(@babel/core@7.28.5)(@types/react@18.3.26)(bufferutil@4.0.9)(react@19.2.0))(react@19.2.0))(react-native@0.80.0(@babel/core@7.28.5)(@types/react@18.3.26)(bufferutil@4.0.9)(react@19.2.0))(react@19.2.0):
     dependencies:
       await-lock: 2.2.2
       expo: 53.0.12(@babel/core@7.28.5)(bufferutil@4.0.9)(react-native@0.80.0(@babel/core@7.28.5)(@types/react@18.3.26)(bufferutil@4.0.9)(react@19.2.0))(react@19.2.0)

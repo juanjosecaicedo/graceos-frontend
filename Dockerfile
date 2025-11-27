@@ -8,7 +8,7 @@ RUN corepack enable pnpm
 # === STAGE 1: Dependencies ===
 FROM base AS deps
 
-COPY package.json pnpm-lock.yaml* .npmrc* ./
+COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml* .npmrc* ./
 RUN pnpm install --frozen-lockfile
 
 # === STAGE 2: Builder ===
