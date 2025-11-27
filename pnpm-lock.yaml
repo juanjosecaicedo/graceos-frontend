@@ -215,12 +215,6 @@ importers:
       '@tidbcloud/serverless':
         specifier: latest
         version: 0.2.0
-      '@types/qrcode':
-        specifier: ^1.5.5
-        version: 1.5.5
-      '@types/sql.js':
-        specifier: latest
-        version: 1.4.9
       '@uppy/core':
         specifier: ^5.0.0
         version: 5.0.0
@@ -275,6 +269,9 @@ importers:
       drizzle-orm:
         specifier: latest
         version: 0.44.2(63b7c31535a0422aaaead29337277f7f)
+      drizzle-seed:
+        specifier: ^0.3.1
+        version: 0.3.1(drizzle-orm@0.44.2(63b7c31535a0422aaaead29337277f7f))
       embla-carousel-react:
         specifier: latest
         version: 8.6.0(react@19.2.0)
@@ -423,12 +420,18 @@ importers:
       '@types/nodemailer':
         specifier: ^6.4.17
         version: 6.4.17
+      '@types/qrcode':
+        specifier: ^1.5.5
+        version: 1.5.5
       '@types/react':
         specifier: ^18.3.26
         version: 18.3.26
       '@types/react-dom':
         specifier: ^18
         version: 18.0.0
+      '@types/sql.js':
+        specifier: latest
+        version: 1.4.9
       dotenv-cli:
         specifier: ^8.0.0
         version: 8.0.0
@@ -6135,6 +6138,14 @@ packages:
       sqlite3:
         optional: true
 
+  drizzle-seed@0.3.1:
+    resolution: {integrity: sha512-F/0lgvfOAsqlYoHM/QAGut4xXIOXoE5VoAdv2FIl7DpGYVXlAzKuJO+IphkKUFK3Dz+rFlOsQLnMNrvoQ0cx7g==}
+    peerDependencies:
+      drizzle-orm: '>=0.36.4'
+    peerDependenciesMeta:
+      drizzle-orm:
+        optional: true
+
   dunder-proto@1.0.1:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
     engines: {node: '>= 0.4'}
@@ -8556,6 +8567,9 @@ packages:
   punycode@2.3.1:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
     engines: {node: '>=6'}
+
+  pure-rand@6.1.0:
+    resolution: {integrity: sha512-bVWawvoZoBYpp6yIoQtQXHZjmz35RSVHnUOTefl8Vcjr8snTPY1wnpSPMWekcFwbxI6gtmT7rSYPFvz71ldiOA==}
 
   pwacompat@2.0.17:
     resolution: {integrity: sha512-6Du7IZdIy7cHiv7AhtDy4X2QRM8IAD5DII69mt5qWibC2d15ZU8DmBG1WdZKekG11cChSu4zkSUGPF9sweOl6w==}
@@ -16839,6 +16853,12 @@ snapshots:
       sql.js: 1.13.0
       sqlite3: 5.1.7
 
+  drizzle-seed@0.3.1(drizzle-orm@0.44.2(63b7c31535a0422aaaead29337277f7f)):
+    dependencies:
+      pure-rand: 6.1.0
+    optionalDependencies:
+      drizzle-orm: 0.44.2(63b7c31535a0422aaaead29337277f7f)
+
   dunder-proto@1.0.1:
     dependencies:
       call-bind-apply-helpers: 1.0.2
@@ -19814,6 +19834,8 @@ snapshots:
       once: 1.4.0
 
   punycode@2.3.1: {}
+
+  pure-rand@6.1.0: {}
 
   pwacompat@2.0.17: {}
 
