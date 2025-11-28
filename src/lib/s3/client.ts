@@ -1,6 +1,6 @@
 import { S3Client } from "@aws-sdk/client-s3";
 
-export const bucketName = process.env.AWS_BUCKET_NAME as string;
+export const bucketName = process.env.AWS_BUCKET_NAME as string || "";
 
 if (!bucketName) {
   // Do not throw at module load in production; some routes may not use S3
@@ -9,7 +9,7 @@ if (!bucketName) {
 }
 
 export const s3 = new S3Client({
-  region: process.env.AWS_BUCKET_REGION,
+  region: process.env.AWS_BUCKET_REGION || process.env.AWS_REGION || "us-east-1",
   credentials: process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY ? {
     accessKeyId: process.env.AWS_ACCESS_KEY_ID,
     secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,

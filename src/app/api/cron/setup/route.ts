@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cronQueue } from "@/services/cron/cronQueue";
 import { serviceRemindersCronConfig } from "@/services/cron/jobs/sendServiceReminders";
+import { birthdayEmailsCronConfig } from "@/services/cron/jobs/sendBirthdayEmails";
 
 /**
  * POST /api/cron/setup
@@ -22,6 +23,10 @@ export async function POST(request: NextRequest) {
       {
         name: serviceRemindersCronConfig.name,
         pattern: serviceRemindersCronConfig.pattern,
+      },
+      {
+        name: birthdayEmailsCronConfig.name,
+        pattern: birthdayEmailsCronConfig.pattern,
       },
       // Add more cron jobs here as needed
     ];
