@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cronQueue } from "@/services/cron/cronQueue";
-import { serviceRemindersCronConfig } from "@/services/cron/jobs/sendServiceReminders";
-import { birthdayEmailsCronConfig } from "@/services/cron/jobs/sendBirthdayEmails";
+import { cronJobsRegistry } from "@/services/cron/registry";
 
 /**
  * POST /api/cron/setup
@@ -19,20 +18,12 @@ export async function POST(request: NextRequest) {
     }
 
     // Add all cron jobs
-    const cronJobs = [
-      {
-        name: serviceRemindersCronConfig.name,
-        pattern: serviceRemindersCronConfig.pattern,
-      },
-      {
-        name: birthdayEmailsCronConfig.name,
-        pattern: birthdayEmailsCronConfig.pattern,
-      },
-      // Add more cron jobs here as needed
-    ];
-
-    for (const job of cronJobs) {
-      await cronQueue.addCronJob(job);
+    for (const job of cronJobsRegistry) {
+      await cronQueue.addCronJob({
+        name: job.config.name,
+        pattern: job.config.pattern,
+        // Add other config properties if needed
+      });
     }
 
     // Get updated list
