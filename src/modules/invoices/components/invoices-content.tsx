@@ -1,0 +1,252 @@
+'use client'
+
+import { useMemo, useState } from "react";
+import { DataTable } from "@/components/data-table";
+import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
+import { Button } from "@/components/ui/button";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { InvoiceFormData, invoiceFormSchema } from "@/modules/invoices/validations";
+import { useToast } from "@/hooks/use-toast";
+import { clearPrice, handleGenericFilterChange } from "@/lib/utils";
+import { Invoice, Filters } from "@/modules/invoices/types/invoices";
+import { useInvoicesQueries } from "../hooks/useInvoicesQueries";
+import { useInvoicesMutations } from "../hooks/useInvoicesMutations";
+import { invoiceColumns } from "./invoice-columns";
+import { InvoiceFormDialog } from "./invoice-form-dialog";
+import { Send, FileCheck, PlusIcon, ScaleIcon } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import Link from "next/link";
+
+export default function InvoicesContent() {
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null)
+  const permissions = usePermissions()
+  const canEdit = permissions.hasPermission('edit_invoices')
+  const canDelete = permissions.hasPermission('delete_invoices')
+
+  const { toast } = useToast()
+
+  const [filtersData, setFiltersData] = useState<Filters>({
+    search: '',
+    page: 1,
+    perPage: 10,
+  })
+
+  const { invoices: queryResult } = useInvoicesQueries(filtersData)
+  const { data, isLoading: loadingInvoices, refetch } = queryResult
+  const invoices = useMemo(() => data?.data || [], [data])
+  const pagination = useMemo(() => ({
+    page: data?.meta?.page || 1,
+    pageSize: data?.meta?.perPage || 10,
+    total: data?.meta?.total || 0,
+  }), [data])
+
+  const {
+    createInvoice,
+    updateInvoice,
+    deleteInvoice,
+    sendToProvider
+  } = useInvoicesMutations()
+
+  const form = useForm<InvoiceFormData>({
+    resolver: zodResolver(invoiceFormSchema),
+    defaultValues: {
+      issueDate: new Date(),
+      totalAmount: 0,
+    }
+  })
+
+  const onSubmit = async (data: InvoiceFormData) => {
+    if (!selectedInvoice) {
+      await createInvoice.mutateAsync({
+        ...data,
+        issueDate: data.issueDate.toISOString(),
+        dueDate: data.dueDate?.toISOString(),
+      })
+    } else {
+      await updateInvoice.mutateAsync({
+        id: selectedInvoice.id,
+        data: {
+          customerName: data.customerName,
+          customerIdentification: data.customerIdentification,
+          customerEmail: data.customerEmail,
+          notes: data.notes,
+          dueDate: data.dueDate?.toISOString(),
+        }
+      })
+    }
+
+    form.reset()
+    setIsDialogOpen(false)
+    setSelectedInvoice(null)
+  }
+
+  const handleEdit = (invoice: Invoice) => {
+    setSelectedInvoice(invoice)
+    form.reset({
+      churchId: invoice.churchId,
+      issueDate: new Date(invoice.issueDate),
+      dueDate: invoice.dueDate ? new Date(invoice.dueDate) : undefined,
+      totalAmount: clearPrice(invoice.totalAmount),
+      customerName: invoice.customerName,
+      customerIdentification: invoice.customerIdentification,
+      customerEmail: invoice.customerEmail,
+      notes: invoice.notes,
+      prefix: invoice.prefix,
+    })
+    setIsDialogOpen(true)
+  }
+
+  const handleDelete = async (id: string | number) => {
+    await deleteInvoice.mutateAsync(Number(id))
+    refetch()
+  }
+
+  const handleSendToProvider = async (invoice: Invoice) => {
+    try {
+      await sendToProvider.mutateAsync({
+        id: invoice.id,
+        data: {
+          provider: 'dataico',
+          sendEmail: true,
+        }
+      })
+      refetch()
+    } catch (error) {
+      // Error is handled by the mutation
+    }
+  }
+
+  const handleReset = () => {
+    setSelectedInvoice(null)
+    form.reset({
+      issueDate: new Date(),
+      totalAmount: 0,
+    })
+  }
+
+  const isLoading = loadingInvoices ||
+    createInvoice.isPending ||
+    updateInvoice.isPending ||
+    deleteInvoice.isPending ||
+    sendToProvider.isPending
+
+  // Custom actions for each row
+  const customActions = (invoice: Invoice) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="sm">
+          Acciones
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {invoice.status === 'draft' && (
+          <DropdownMenuItem onClick={() => handleSendToProvider(invoice)}>
+            <Send className="mr-2 h-4 w-4" />
+            Enviar a Dataico
+          </DropdownMenuItem>
+        )}
+        {invoice.status === 'sent' && invoice.providerInvoiceId && (
+          <DropdownMenuItem>
+            <FileCheck className="mr-2 h-4 w-4" />
+            Ver en Dataico
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+
+  return (
+    <>
+      <DataTable
+        columns={invoiceColumns}
+        data={invoices}
+        searchKey="customerName"
+        searchPlaceholder="Buscar por cliente..."
+        filters={[
+          {
+            key: "status",
+            label: "Estado",
+            options: [
+              { label: "Todos", value: "all" },
+              { label: "Borrador", value: "draft" },
+              { label: "Enviada", value: "sent" },
+              { label: "Pagada", value: "paid" },
+              { label: "Cancelada", value: "cancelled" },
+              { label: "Error", value: "error" },
+            ],
+            value: "all",
+            onChange: (value) => {
+              handleGenericFilterChange('status', value, setFiltersData)
+            },
+          },
+          {
+            key: "provider",
+            label: "Proveedor",
+            options: [
+              { label: "Todos", value: "all" },
+              { label: "Dataico", value: "dataico" },
+              { label: "Siigo", value: "siigo" },
+            ],
+            value: "all",
+            onChange: (value) => {
+              handleGenericFilterChange('provider', value, setFiltersData)
+            },
+          },
+        ]}
+        loading={isLoading}
+        onEdit={canEdit ? handleEdit : undefined}
+        onDelete={canDelete ? handleDelete : undefined}
+        onRefresh={refetch}
+        pagination={{
+          ...pagination,
+          onPageChange: (page) => {
+            handleGenericFilterChange('page', page, setFiltersData)
+          },
+          onPageSizeChange: (pageSize) => {
+            handleGenericFilterChange('perPage', pageSize, setFiltersData)
+          }
+        }}
+        onChangeChurch={(churchId) => {
+          handleGenericFilterChange('churchId', churchId, setFiltersData)
+        }}
+        toolbar={
+          <PermissionGuard permissions={["create_invoices"]}>
+            <Button
+              variant="outline"
+              asChild
+            >
+              <Link href="/finances/invoices/rules">
+                <ScaleIcon className="mr-2 h-4 w-4" />
+                Reglas de facturación
+              </Link>
+            </Button>
+            <InvoiceFormDialog
+              isOpen={isDialogOpen}
+              onOpenChange={setIsDialogOpen}
+              form={form}
+              onSubmit={onSubmit}
+              selectedInvoice={selectedInvoice}
+              onReset={handleReset}
+            />
+          </PermissionGuard>
+        }
+        actions={customActions}
+        enableSelection={false}
+        enableSorting={true}
+        emptyMessage="No se encontraron facturas."
+        showConfirmOnDelete={true}
+      />
+    </>
+  )
+}

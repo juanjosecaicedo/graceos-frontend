@@ -29,7 +29,8 @@ import {
   TrendingUp,
   TrendingDown,
   ChartNetwork,
-  Clock
+  Clock,
+  FileTextIcon
 } from "lucide-react"
 
 import {
@@ -100,7 +101,8 @@ const navigationItems = [
       { title: "Usuario Comercial", url: "/finances/commercial-users", icon: Building2, permissions: ["view_finances"] },
       { title: 'Ingresos', url: '/finances/incomes', icon: TrendingUp, permissions: ['view_finances'] },
       { title: 'Gastos', url: '/finances/expenses', icon: TrendingDown, permissions: ['view_finances'] },
-      { title: 'Estadisticas', url: '/finances/stats', icon: ChartNetwork, permissions: ['view_finances'] }
+      { title: 'Estadisticas', url: '/finances/stats', icon: ChartNetwork, permissions: ['view_finances'] },
+      { title: 'Facturas', url: '/finances/invoices', icon: FileTextIcon, permissions: ['view_finances'] },
     ],
   },
   {

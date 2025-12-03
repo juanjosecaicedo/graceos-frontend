@@ -292,4 +292,10 @@ export const PERMISSIONS = {
     EDIT: 'edit_files',
     DELETE: 'delete_files',
   },
+  INVOICES: {
+    CREATE: 'create_invoices',
+    VIEW: 'view_invoices',
+    EDIT: 'edit_invoices',
+    DELETE: 'delete_invoices',
+  },
 } as const;
