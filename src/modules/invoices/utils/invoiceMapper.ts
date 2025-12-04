@@ -55,13 +55,13 @@ export function invoiceToDataico(
     emailAddresses?: string[];
   }
 ): DataicoInvoiceRequest {
-  // Map customer information
+  // Map customer information with defaults if missing
   const customer: DataicoCustomer = {
-    party_identification: invoice.customerIdentification || "",
+    party_identification: invoice.customerIdentification || "222222222", // Default NIT for generic customer
     party_identification_type: "NIT", // Default, should be configurable
     party_type: "PERSONA_JURIDICA", // Default, should be configurable
-    email: invoice.customerEmail || "",
-    company_name: invoice.customerName,
+    email: invoice.customerEmail || "facturacion@example.com", // Default email
+    company_name: invoice.customerName || "Cliente General",
   };
 
   // Map invoice items

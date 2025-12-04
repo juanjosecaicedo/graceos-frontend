@@ -197,11 +197,22 @@ export default function NewRuleForm() {
               {conditions.map((condition, index) => (
                 <div key={index} className="flex gap-2 items-start p-4 border rounded-lg">
                   <div className="flex-1 grid grid-cols-3 gap-2">
-                    <Input
-                      placeholder="Campo (ej: invoice.totalAmount)"
+                    <Select
                       value={condition.field}
-                      onChange={(e) => updateCondition(index, 'field', e.target.value)}
-                    />
+                      onValueChange={(value) => updateCondition(index, 'field', value)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Seleccionar Campo" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="invoice.totalAmount">Monto Total de Factura</SelectItem>
+                        <SelectItem value="invoice.customerName">Nombre del Cliente</SelectItem>
+                        <SelectItem value="invoice.customerEmail">Email del Cliente</SelectItem>
+                        <SelectItem value="invoice.notes">Notas de Factura</SelectItem>
+                        <SelectItem value="items.length">Número de Items</SelectItem>
+                        <SelectItem value="customer.identification">Identificación Cliente</SelectItem>
+                      </SelectContent>
+                    </Select>
                     <Select
                       value={condition.operator}
                       onValueChange={(value) => updateCondition(index, 'operator', value)}
@@ -249,42 +260,74 @@ export default function NewRuleForm() {
             </CardHeader>
             <CardContent className="space-y-4">
               {actions.map((action, index) => (
-                <div key={index} className="flex gap-2 items-start p-4 border rounded-lg">
-                  <div className="flex-1 grid grid-cols-3 gap-2">
-                    <Select
-                      value={action.type}
-                      onValueChange={(value) => updateAction(index, 'type', value)}
+                <div key={index} className="flex flex-col gap-2 p-4 border rounded-lg">
+                  <div className="flex gap-2 items-start">
+                    <div className="flex-1 grid grid-cols-3 gap-2">
+                      <div className="flex flex-col gap-1">
+                        <Select
+                          value={action.type}
+                          onValueChange={(value) => updateAction(index, 'type', value)}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Tipo de Acción" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="setField">Modificar Campo</SelectItem>
+                            <SelectItem value="calculateTax">Calcular Impuesto</SelectItem>
+                            <SelectItem value="applyDiscount">Aplicar Descuento</SelectItem>
+                            <SelectItem value="addNote">Agregar Nota</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <span className="text-xs text-muted-foreground px-1">
+                          {action.type === "setField" && "Cambia el valor de un campo específico."}
+                          {action.type === "calculateTax" && "Calcula un impuesto sobre los items."}
+                          {action.type === "applyDiscount" && "Aplica un descuento porcentual."}
+                          {action.type === "addNote" && "Agrega texto a las notas de la factura."}
+                        </span>
+                      </div>
+
+                      {action.type === "setField" ? (
+                        <Select
+                          value={action.field || ""}
+                          onValueChange={(value) => updateAction(index, 'field', value)}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Campo a modificar" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="invoice.notes">Notas</SelectItem>
+                            <SelectItem value="invoice.paymentMethod">Método de Pago</SelectItem>
+                            <SelectItem value="invoice.dueDate">Fecha de Vencimiento</SelectItem>
+                            <SelectItem value="invoice.customerName">Nombre Cliente</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        <div className="flex items-center justify-center text-sm text-muted-foreground bg-muted/20 rounded border border-dashed">
+                          No requiere campo
+                        </div>
+                      )}
+
+                      <Input
+                        placeholder={
+                          action.type === "addNote" ? "Texto de la nota" :
+                            action.type === "calculateTax" ? "Porcentaje (ej: 19)" :
+                              action.type === "applyDiscount" ? "Porcentaje (ej: 10)" :
+                                "Valor"
+                        }
+                        value={action.value || ""}
+                        onChange={(e) => updateAction(index, 'value', e.target.value)}
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => removeAction(index)}
+                      disabled={actions.length === 1}
                     >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="setField">Establecer Campo</SelectItem>
-                        <SelectItem value="calculateTax">Calcular Impuesto</SelectItem>
-                        <SelectItem value="applyDiscount">Aplicar Descuento</SelectItem>
-                        <SelectItem value="addNote">Agregar Nota</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <Input
-                      placeholder="Campo (opcional)"
-                      value={action.field || ""}
-                      onChange={(e) => updateAction(index, 'field', e.target.value)}
-                    />
-                    <Input
-                      placeholder="Valor"
-                      value={action.value || ""}
-                      onChange={(e) => updateAction(index, 'value', e.target.value)}
-                    />
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => removeAction(index)}
-                    disabled={actions.length === 1}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
                 </div>
               ))}
               <Button type="button" variant="outline" onClick={addAction}>

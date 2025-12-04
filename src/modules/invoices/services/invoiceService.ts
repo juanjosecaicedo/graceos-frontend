@@ -221,7 +221,6 @@ class InvoiceServiceClass extends BaseService<typeof InvoiceRepository, NewInvoi
       }
 
       const items = await InvoiceItemsRepository.findByInvoiceId(invoiceId);
-
       if (provider === BillingProvider.DATAICO) {
         return await this.sendToDataico(invoice, items, options);
       } else if (provider === BillingProvider.SIIGO) {
@@ -248,14 +247,32 @@ class InvoiceServiceClass extends BaseService<typeof InvoiceRepository, NewInvoi
   ): Promise<{ success: boolean; message?: string; data?: any }> {
     try {
       // Get Dataico config
+      dataicoClient.initialize()
       const config = dataicoClient.getConfig();
 
       if (!config.isConfigured) {
         return { success: false, message: "Dataico not configured" };
       }
 
+      // If no items exist, create a default item from the total amount
+      let invoiceItems = items;
+      if (!items || items.length === 0) {
+        console.log("No items found, creating default item from total amount");
+        const totalAmount = Number(invoice.totalAmount) || 0;
+        invoiceItems = [{
+          description: invoice.notes || "Servicio",
+          quantity: "1",
+          unitPrice: invoice.totalAmount,
+          subtotal: invoice.totalAmount,
+          total: invoice.totalAmount,
+          taxAmount: "0",
+          taxRate: "0",
+          measuringUnit: "UND",
+        }];
+      }
+
       // Map to Dataico format
-      const dataicoRequest = invoiceToDataico(invoice, items, {
+      const dataicoRequest = invoiceToDataico(invoice, invoiceItems, {
         accountId: config.accountId!,
         environment: config.environment,
         sendEmail: options.sendEmail,

@@ -3,6 +3,7 @@ import { InvoiceService as service } from "@/modules/invoices/services/invoiceSe
 import { updateInvoiceSchema } from "@/modules/invoices/validations/invoiceValidation"
 import { HTTP_STATUS } from "@/lib/http-status"
 import { requireApiAccess } from "@/lib/permissionManager"
+import { format } from "date-fns"
 
 /**
  * GET /api/invoices/[id]
@@ -39,9 +40,18 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       });
     }
 
-    const invoice = await service.update(Number.parseInt(id), result.data, { request, userId: (auth as any).userId });
+    // Format dates if present
+    const updateData: any = {
+      ...result.data,
+      dueDate: result.data.dueDate ? new Date(format(new Date(result.data.dueDate), 'yyyy-MM-dd')) : undefined,
+    };
 
-    return NextResponse.json(invoice[0], {
+    const invoice = await service.update(Number.parseInt(id), updateData, { request, userId: (auth as any).userId });
+
+    // If update returns empty array, fetch the updated invoice
+    const updatedInvoice = invoice && invoice.length > 0 ? invoice[0] : await service.show(Number.parseInt(id));
+
+    return NextResponse.json(updatedInvoice, {
       status: HTTP_STATUS.OK
     });
   } catch (e) {
@@ -57,14 +67,14 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
  * DELETE /api/invoices/[id]
  * Delete a invoice
  */
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "INVOICES");
   if (!auth.ok) return auth.response;
 
-  const id = Number.parseInt(params.id);
+  const { id } = await params;
 
   try {
-    const result = await service.destroy(id, { request, userId: (auth as any).userId });
+    const result = await service.destroy(Number.parseInt(id), { request, userId: (auth as any).userId });
     return NextResponse.json({
       result
     });

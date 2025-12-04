@@ -12,6 +12,18 @@ export const invoiceFormSchema = z.object({
   customerEmail: z.string().email("Email inválido").optional().or(z.literal("")),
   notes: z.string().optional(),
   prefix: z.string().optional(),
+  commercialUserId: z.number().optional(),
+  sendImmediately: z.boolean().optional(),
+  expenseId: z.number().optional(),
+  items: z.array(z.object({
+    description: z.string(),
+    quantity: z.number(),
+    unitPrice: z.number(),
+    sku: z.string().optional(),
+    taxRate: z.number().optional(),
+    discountRate: z.number().optional(),
+    measuringUnit: z.string().optional(),
+  })).optional(),
 });
 
 export type InvoiceFormData = z.infer<typeof invoiceFormSchema>;

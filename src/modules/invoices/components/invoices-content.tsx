@@ -14,6 +14,7 @@ import { useInvoicesQueries } from "../hooks/useInvoicesQueries";
 import { useInvoicesMutations } from "../hooks/useInvoicesMutations";
 import { invoiceColumns } from "./invoice-columns";
 import { InvoiceFormDialog } from "./invoice-form-dialog";
+import { InvoiceItemsDialog } from "./invoice-items-dialog";
 import { Send, FileCheck, PlusIcon, ScaleIcon } from "lucide-react";
 import {
   DropdownMenu,
@@ -28,6 +29,8 @@ import Link from "next/link";
 export default function InvoicesContent() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null)
+  const [isItemsDialogOpen, setIsItemsDialogOpen] = useState(false)
+  const [selectedInvoiceForItems, setSelectedInvoiceForItems] = useState<Invoice | null>(null)
   const permissions = usePermissions()
   const canEdit = permissions.hasPermission('edit_invoices')
   const canDelete = permissions.hasPermission('delete_invoices')
@@ -70,6 +73,9 @@ export default function InvoicesContent() {
         ...data,
         issueDate: data.issueDate.toISOString(),
         dueDate: data.dueDate?.toISOString(),
+        commercialUserId: data.commercialUserId,
+        sendImmediately: data.sendImmediately,
+        expenseId: data.expenseId,
       })
     } else {
       await updateInvoice.mutateAsync({
@@ -139,6 +145,11 @@ export default function InvoicesContent() {
     deleteInvoice.isPending ||
     sendToProvider.isPending
 
+  const handleManageItems = (invoice: Invoice) => {
+    setSelectedInvoiceForItems(invoice)
+    setIsItemsDialogOpen(true)
+  }
+
   // Custom actions for each row
   const customActions = (invoice: Invoice) => (
     <DropdownMenu>
@@ -150,6 +161,10 @@ export default function InvoicesContent() {
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>Acciones</DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => handleManageItems(invoice)}>
+          <FileCheck className="mr-2 h-4 w-4" />
+          Gestionar Items
+        </DropdownMenuItem>
         {invoice.status === 'draft' && (
           <DropdownMenuItem onClick={() => handleSendToProvider(invoice)}>
             <Send className="mr-2 h-4 w-4" />
@@ -238,6 +253,11 @@ export default function InvoicesContent() {
               onSubmit={onSubmit}
               selectedInvoice={selectedInvoice}
               onReset={handleReset}
+            />
+            <InvoiceItemsDialog
+              invoice={selectedInvoiceForItems}
+              isOpen={isItemsDialogOpen}
+              onOpenChange={setIsItemsDialogOpen}
             />
           </PermissionGuard>
         }

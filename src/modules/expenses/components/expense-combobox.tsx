@@ -1,0 +1,122 @@
+'use client'
+
+import * as React from "react"
+import { Check, ChevronsUpDown, Loader2 } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { useExpenses } from "../hooks/useExpensesQueries"
+import { Expense } from "../types/expenses"
+import { format } from "date-fns"
+
+interface ExpenseComboboxProps {
+  value?: number
+  onSelect: (expense: Expense | null) => void
+  disabled?: boolean
+}
+
+export function ExpenseCombobox({
+  value,
+  onSelect,
+  disabled = false
+}: ExpenseComboboxProps) {
+  const [open, setOpen] = React.useState(false)
+  const [search, setSearch] = React.useState("")
+
+  const { data, isLoading } = useExpenses({
+    search: search,
+    page: 1,
+    perPage: 20
+  })
+
+  const selectedExpense = data?.data.find((expense: Expense) => expense.id === value)
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          role="combobox"
+          aria-expanded={open}
+          className="w-full justify-between"
+          disabled={disabled}
+        >
+          {value
+            ? selectedExpense
+              ? `${selectedExpense.name} - $${selectedExpense.amount}`
+              : "Seleccionar gasto..."
+            : "Seleccionar gasto (opcional)..."}
+          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-[400px] p-0">
+        <Command shouldFilter={false}>
+          <CommandInput
+            placeholder="Buscar por nombre..."
+            value={search}
+            onValueChange={setSearch}
+          />
+          <CommandList>
+            {isLoading ? (
+              <div className="py-6 text-center text-sm text-muted-foreground">
+                <Loader2 className="mr-2 h-4 w-4 animate-spin inline" />
+                Cargando gastos...
+              </div>
+            ) : (
+              <>
+                <CommandEmpty>No se encontraron gastos.</CommandEmpty>
+                <CommandGroup>
+                  <CommandItem
+                    value="clear"
+                    onSelect={() => {
+                      onSelect(null)
+                      setOpen(false)
+                    }}
+                  >
+                    <span className="text-muted-foreground">Limpiar selección</span>
+                  </CommandItem>
+                  {data?.data.map((expense: Expense) => (
+                    <CommandItem
+                      key={expense.id}
+                      value={expense.id.toString()}
+                      onSelect={() => {
+                        onSelect(expense)
+                        setOpen(false)
+                      }}
+                    >
+                      <Check
+                        className={cn(
+                          "mr-2 h-4 w-4",
+                          value === expense.id ? "opacity-100" : "opacity-0"
+                        )}
+                      />
+                      <div className="flex flex-col flex-1">
+                        <span className="font-medium">{expense.name}</span>
+                        <span className="text-xs text-muted-foreground">
+                          ${expense.amount} - {format(new Date(expense.date), 'dd/MM/yyyy')}
+                          {expense.category && ` - ${expense.category.name}`}
+                        </span>
+                      </div>
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              </>
+            )}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  )
+}

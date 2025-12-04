@@ -11,7 +11,7 @@ import {
   DialogTrigger
 } from "@/components/ui/dialog";
 import { Plus } from "lucide-react";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { UseFormReturn } from "react-hook-form";
 import { Invoice } from "@/modules/invoices/types/invoices";
@@ -21,6 +21,7 @@ import PriceField from "@/components/forms/PriceField";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CommercialUserCombobox } from "@/modules/commercial-users/components/commercial-user-combobox";
+import { ExpenseCombobox } from "@/modules/expenses/components/expense-combobox";
 
 export interface InvoiceFormData {
   churchId?: number;
@@ -33,6 +34,16 @@ export interface InvoiceFormData {
   notes?: string;
   prefix?: string;
   commercialUserId?: number;
+  sendImmediately?: boolean;
+  items?: {
+    description: string;
+    quantity: number;
+    unitPrice: number;
+    sku?: string;
+    taxRate?: number;
+    discountRate?: number;
+    measuringUnit?: string;
+  }[];
 }
 
 interface InvoiceFormDialogProps {
@@ -52,6 +63,43 @@ export function InvoiceFormDialog({
   selectedInvoice,
   onReset
 }: InvoiceFormDialogProps) {
+  const items = form.watch("items") || [];
+
+  const handleAddExpense = (expense: any) => {
+    if (!expense) return;
+
+    const currentItems = form.getValues("items") || [];
+    const newItem = {
+      description: expense.name,
+      quantity: 1,
+      unitPrice: parseFloat(expense.amount),
+      measuringUnit: "UND",
+    };
+
+    const newItems = [...currentItems, newItem];
+    form.setValue("items", newItems);
+
+    // Calculate new total
+    const newTotal = newItems.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
+    form.setValue("totalAmount", newTotal);
+
+    // Update notes if empty
+    const currentNotes = form.getValues("notes");
+    if (!currentNotes) {
+      form.setValue("notes", `Factura generada desde gastos`);
+    }
+  };
+
+  const handleRemoveItem = (index: number) => {
+    const currentItems = form.getValues("items") || [];
+    const newItems = currentItems.filter((_, i) => i !== index);
+    form.setValue("items", newItems);
+
+    // Calculate new total
+    const newTotal = newItems.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
+    form.setValue("totalAmount", newTotal);
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
@@ -74,6 +122,48 @@ export function InvoiceFormDialog({
             <div className="space-y-4">
               <div className="mt-2">
                 <ChurchField form={form} name="churchId" label="Iglesia" placeholder={"Seleccionar Iglesia"} />
+              </div>
+
+              <div className="border-t pt-4">
+                <h4 className="text-sm font-medium mb-3">Generar desde Gastos (Opcional)</h4>
+                <div className="space-y-3">
+                  <FormItem>
+                    <FormLabel>Agregar Gasto como Item</FormLabel>
+                    <FormControl>
+                      <ExpenseCombobox
+                        value={undefined}
+                        onSelect={handleAddExpense}
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Selecciona un gasto para agregarlo como item a la factura.
+                    </FormDescription>
+                  </FormItem>
+
+                  {items.length > 0 && (
+                    <div className="border rounded-md p-2 space-y-2">
+                      <h5 className="text-xs font-semibold text-muted-foreground">Items Seleccionados</h5>
+                      {items.map((item, index) => (
+                        <div key={index} className="flex justify-between items-center text-sm bg-muted/50 p-2 rounded">
+                          <span>{item.description}</span>
+                          <div className="flex items-center gap-2">
+                            <span>${item.unitPrice.toLocaleString()}</span>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="h-6 w-6 p-0 text-destructive"
+                              onClick={() => handleRemoveItem(index)}
+                            >
+                              <span className="sr-only">Eliminar</span>
+                              <Plus className="h-4 w-4 rotate-45" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -175,6 +265,33 @@ export function InvoiceFormDialog({
                   name="totalAmount"
                   label="Monto Total"
                   placeholder="0.00"
+                />
+              </div>
+
+              <div className="border-t pt-4">
+                <FormField
+                  control={form.control}
+                  name="sendImmediately"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                      <FormControl>
+                        <input
+                          type="checkbox"
+                          checked={field.value}
+                          onChange={field.onChange}
+                          className="h-4 w-4 rounded border-gray-300"
+                        />
+                      </FormControl>
+                      <div className="space-y-1 leading-none">
+                        <FormLabel>
+                          Enviar a Dataico inmediatamente
+                        </FormLabel>
+                        <FormDescription>
+                          La factura se enviará automáticamente a Dataico después de crearla
+                        </FormDescription>
+                      </div>
+                    </FormItem>
+                  )}
                 />
               </div>
 

@@ -99,6 +99,7 @@ export interface CreateData {
   prefix?: string;
   applyRules?: boolean;
   sendImmediately?: boolean;
+  expenseId?: number;
 }
 
 export interface UpdateData {
