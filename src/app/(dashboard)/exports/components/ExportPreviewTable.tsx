@@ -42,7 +42,7 @@ export function ExportPreviewTable({
         // Formateo básico para previsualización
         if (field.type === 'date') {
           try {
-            return new Date(value).toLocaleDateString('es-CO');
+            return new Date(value as string | number | Date).toLocaleDateString('es-CO');
           } catch (e) {
             return String(value);
           }
@@ -50,7 +50,7 @@ export function ExportPreviewTable({
         
         if (field.key === 'salary' || field.key === 'acquisitionValue') {
           try {
-            return `$${parseFloat(value).toLocaleString('es-CO')}`;
+            return `$${parseFloat(String(value)).toLocaleString('es-CO')}`;
           } catch (e) {
             return String(value);
           }

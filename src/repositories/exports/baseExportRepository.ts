@@ -88,11 +88,16 @@ export abstract class BaseExportRepository implements ExportableRepository {
         || entityConfig.dateFields[0]; // Default to first date field
 
       if (dateFieldConfig) {
-        if (dateRange.startDate) {
-          conditions.push(gte(dateFieldConfig.dbField, dateRange.startDate));
-        }
-        if (dateRange.endDate) {
-          conditions.push(lte(dateFieldConfig.dbField, dateRange.endDate));
+        const dbField = this.getDbField(dateFieldConfig.key);
+        if (dbField) {
+          if (dateRange.startDate) {
+            conditions.push(gte(sql`DATE(${dbField})`, sql`DATE(${dateRange.startDate})`));
+          }
+          if (dateRange.endDate) {
+            // Para asegurar que incluimos todo el día de la fecha final si el campo tiene hora
+            // Usamos DATE() en la comparación de MySQL para comparar solo las partes de fecha
+            conditions.push(lte(sql`DATE(${dbField})`, sql`DATE(${dateRange.endDate})`));
+          }
         }
       }
     }

@@ -19,6 +19,17 @@ import {
   exportDataAction
 } from './actions';
 import {cn} from "@/lib/utils";
+import { z } from 'zod';
+
+const dateRangeSchema = z.object({
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+}).refine((data) => {
+  if (data.startDate && data.endDate) {
+    return new Date(data.startDate) <= new Date(data.endDate);
+  }
+  return true;
+});
 
 export default function ExportsPage() {
   const { toast } = useToast();
@@ -75,6 +86,10 @@ export default function ExportsPage() {
   const loadPreview = useCallback(async () => {
     if (!selectedEntity) return;
 
+    // Validar rango de fechas antes de cargar
+    const dateValidation = dateRangeSchema.safeParse(dateRange);
+    if (!dateValidation.success) return;
+
     setPreviewLoading(true);
     try {
       const [previewRes, statsRes] = await Promise.all([
@@ -122,6 +137,17 @@ export default function ExportsPage() {
 
   const handleExport = async (format: 'csv' | 'excel' | 'pdf') => {
     if (!selectedEntity) return;
+
+    // Validar rango de fechas antes de exportar
+    const dateValidation = dateRangeSchema.safeParse(dateRange);
+    if (!dateValidation.success) {
+      toast({
+        variant: 'destructive',
+        title: 'Error de validación',
+        description: "La fecha 'Desde' debe ser anterior o igual a 'Hasta'"
+      });
+      return;
+    }
 
     setExporting(format);
     try {

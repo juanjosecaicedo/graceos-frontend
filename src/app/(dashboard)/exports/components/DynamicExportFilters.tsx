@@ -11,6 +11,21 @@ import {
 import { ExportEntityConfig, ExportFilters, DateRangeFilter } from '@/types/export';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { z } from 'zod';
+import { useState, useEffect } from 'react';
+
+const dateRangeSchema = z.object({
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+}).refine((data) => {
+  if (data.startDate && data.endDate) {
+    return new Date(data.startDate) <= new Date(data.endDate);
+  }
+  return true;
+}, {
+  message: "La fecha 'Desde' debe ser anterior o igual a 'Hasta'",
+  path: ["endDate"],
+});
 
 interface DynamicExportFiltersProps {
   config: ExportEntityConfig;
@@ -29,6 +44,18 @@ export function DynamicExportFilters({
   onDateRangeChange,
   filterOptions
 }: DynamicExportFiltersProps) {
+  const [errors, setErrors] = useState<{ endDate?: string }>({});
+
+  useEffect(() => {
+    const result = dateRangeSchema.safeParse(dateRange);
+    if (!result.success) {
+      const fieldErrors = result.error.flatten().fieldErrors;
+      setErrors({ endDate: fieldErrors.endDate?.[0] });
+    } else {
+      setErrors({});
+    }
+  }, [dateRange]);
+
   if (!config.filterableFields && !config.dateFields) return null;
 
   return (
@@ -62,6 +89,7 @@ export function DynamicExportFilters({
               <Label>Desde</Label>
               <Input
                 type="date"
+
                 value={dateRange.startDate || ''}
                 onChange={(e) => onDateRangeChange({ ...dateRange, startDate: e.target.value })}
               />
@@ -70,9 +98,13 @@ export function DynamicExportFilters({
               <Label>Hasta</Label>
               <Input
                 type="date"
+                className={errors.endDate ? "border-destructive outline-red-100" : ""}
                 value={dateRange.endDate || ''}
                 onChange={(e) => onDateRangeChange({ ...dateRange, endDate: e.target.value })}
               />
+              {errors.endDate && (
+                <p className="text-xs text-destructive">{errors.endDate}</p>
+              )}
             </div>
           </>
         )}
@@ -92,7 +124,7 @@ export function DynamicExportFilters({
                 value={filters[field.key] || 'all'}
                 onValueChange={(v) => onFilterChange(field.key, v === 'all' ? undefined : v)}
               >
-                <SelectTrigger>
+                <SelectTrigger className="w-full">
                   <SelectValue placeholder="Todos" />
                 </SelectTrigger>
                 <SelectContent>
@@ -109,7 +141,7 @@ export function DynamicExportFilters({
                 value={filters[field.key] === undefined ? 'all' : String(filters[field.key])}
                 onValueChange={(v) => onFilterChange(field.key, v === 'all' ? undefined : v === 'true')}
               >
-                <SelectTrigger>
+                <SelectTrigger className="w-full">
                   <SelectValue placeholder="Todos" />
                 </SelectTrigger>
                 <SelectContent>
