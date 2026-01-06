@@ -178,7 +178,7 @@ export default function ExportsPage() {
     <LayoutPage
       title="Centro de Exportaciones"
       description="Exporta datos de la iglesia con filtros avanzados y previsualización en tiempo real."
-      permission_view="exports_view"
+      permission_view="view_exports"
       breadcrumbs={[{ label: 'Exportaciones', href: '/exports' }]}
     >
       <div className="grid grid-cols-1 gap-6">

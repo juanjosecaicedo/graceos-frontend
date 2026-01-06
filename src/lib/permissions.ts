@@ -299,9 +299,7 @@ export const PERMISSIONS = {
     DELETE: 'delete_invoices',
   },
   EXPORTS: {
-    VIEW: 'exports_view',
-    //EDIT: 'exports_edit',
-    //DELETE: 'exports_delete',
+    VIEW: 'view_exports',
   },
 
 } as const;

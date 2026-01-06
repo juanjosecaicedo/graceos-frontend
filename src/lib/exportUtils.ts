@@ -1,7 +1,7 @@
 // lib/exportUtils.ts
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import autoTable from 'jspdf-autotable';
 import { ExportFilters, DateRangeFilter } from '@/types/export';
 
 export class ExportUtils {
@@ -92,7 +92,7 @@ export class ExportUtils {
     );
 
     // Add table
-    (doc as any).autoTable({
+    autoTable(doc, {
       head: [tableHeaders],
       body: tableData,
       startY: 40,
