@@ -129,14 +129,38 @@ export class UniversalExportService {
   }
 
   /**
-   * Get preview data (first 10 rows)
+   * Get preview data with pagination and count
    */
-  async getPreview(filters?: ExportFilters, dateRange?: DateRangeFilter): Promise<any[]> {
+  async getPreview(
+    filters?: ExportFilters,
+    dateRange?: DateRangeFilter,
+    page: number = 1,
+    pageSize: number = 10
+  ): Promise<{
+    data: any[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  }> {
     const entityConfig = this.entityService.getEntityConfig();
     const repository = this.entityService.getRepository();
 
-    const data = await repository.getExportData(entityConfig, filters, dateRange);
-    return data.slice(0, 10);
+    const limit = pageSize;
+    const offset = (page - 1) * pageSize;
+
+    const [data, total] = await Promise.all([
+      repository.getExportData(entityConfig, filters, dateRange, undefined, limit, offset),
+      repository.getCount(entityConfig, filters, dateRange)
+    ]);
+
+    return {
+      data,
+      total,
+      page,
+      pageSize,
+      totalPages: Math.ceil(total / pageSize)
+    };
   }
 
   /**

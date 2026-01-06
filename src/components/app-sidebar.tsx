@@ -30,7 +30,8 @@ import {
   TrendingDown,
   ChartNetwork,
   Clock,
-  FileTextIcon
+  FileTextIcon,
+  Download
 } from "lucide-react"
 
 import {
@@ -129,14 +130,9 @@ const navigationItems = [
         icon: FolderOpenIcon,
         permissions: ['view_folders']
       },
-      {
-        title: "Cron Jobs",
-        url: "/jobs",
-        icon: Clock,
-        permissions: ["view_jobs"]
-      },
+      { title: "Cron Jobs", url: "/jobs", icon: Clock, permissions: ["view_jobs"] },
+      { title: "Exportaciones", url: "/exports", icon: Download, permissions: ["exports_view"] },
     ],
-
   },
   {
     title: "Administración",

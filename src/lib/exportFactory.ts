@@ -3,8 +3,14 @@ import { UniversalExportService } from '@/lib/baseExportService';
 import { EntityExportService } from '@/types/export';
 import { InventoryExportService } from '@/services/exports/inventoryExportService';
 import { MembersExportService } from '@/services/exports/membersExportService';
+import { ChurchesExportService } from '@/services/exports/churchesExportService';
+import { EventsExportService } from '@/services/exports/eventsExportService';
+import { IncomesExportService } from '@/services/exports/incomesExportService';
+import { ExpensesExportService } from '@/services/exports/expensesExportService';
+import { InvoicesExportService } from '@/services/exports/invoicesExportService';
+import { CoursesExportService } from '@/services/exports/coursesExportService';
 
-export type ExportableEntity = 'inventory' | 'members' | 'churches' | 'events' | 'finances';
+export type ExportableEntity = 'inventory' | 'members' | 'churches' | 'events' | 'incomes' | 'expenses' | 'invoices' | 'courses';
 
 export class ExportServiceFactory {
   private static services: Map<ExportableEntity, EntityExportService> = new Map();
@@ -30,16 +36,18 @@ export class ExportServiceFactory {
         return new InventoryExportService();
       case 'members':
         return new MembersExportService();
-      // Add more entities here as you create them
       case 'churches':
-        // return new ChurchesExportService();
-        throw new Error('Churches export service not implemented yet');
+        return new ChurchesExportService();
       case 'events':
-        // return new EventsExportService();
-        throw new Error('Events export service not implemented yet');
-      case 'finances':
-        // return new FinancesExportService();
-        throw new Error('Finances export service not implemented yet');
+        return new EventsExportService();
+      case 'incomes':
+        return new IncomesExportService();
+      case 'expenses':
+        return new ExpensesExportService();
+      case 'invoices':
+        return new InvoicesExportService();
+      case 'courses':
+        return new CoursesExportService();
       default:
         throw new Error(`Unknown entity: ${entity}`);
     }
@@ -54,7 +62,10 @@ export class ExportServiceFactory {
       { key: 'members', label: 'Miembros' },
       { key: 'churches', label: 'Iglesias' },
       { key: 'events', label: 'Eventos' },
-      { key: 'finances', label: 'Finanzas' }
+      { key: 'incomes', label: 'Ingresos' },
+      { key: 'expenses', label: 'Gastos' },
+      { key: 'invoices', label: 'Facturas' },
+      { key: 'courses', label: 'Cursos' }
     ];
   }
 

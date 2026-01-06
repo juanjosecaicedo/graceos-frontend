@@ -25,8 +25,7 @@ export class MembersExportService implements EntityExportService {
         {
           key: 'birthDate',
           label: 'Fecha de Nacimiento',
-          type: 'date',
-          format: (value) => value ? new Date(value).toLocaleDateString('es-CO') : ''
+          type: 'date'
         },
         { key: 'age', label: 'Edad', type: 'number' },
         { key: 'gender', label: 'Género', type: 'enum' },
@@ -34,27 +33,23 @@ export class MembersExportService implements EntityExportService {
         {
           key: 'membershipDate',
           label: 'Fecha de Membresía',
-          type: 'date',
-          format: (value) => value ? new Date(value).toLocaleDateString('es-CO') : ''
+          type: 'date'
         },
         {
           key: 'baptized',
           label: 'Bautizado',
-          type: 'boolean',
-          format: (value) => value ? 'Sí' : 'No'
+          type: 'boolean'
         },
         {
           key: 'baptismDate',
           label: 'Fecha de Bautismo',
-          type: 'date',
-          format: (value) => value ? new Date(value).toLocaleDateString('es-CO') : ''
+          type: 'date'
         },
         { key: 'spiritualLevel', label: 'Nivel Espiritual', type: 'string' },
         {
           key: 'isEmployee',
           label: 'Es Empleado',
-          type: 'boolean',
-          format: (value) => value ? 'Sí' : 'No'
+          type: 'boolean'
         },
         { key: 'employeeId', label: 'ID Empleado', type: 'string' },
         { key: 'position', label: 'Cargo', type: 'string' },
@@ -62,14 +57,12 @@ export class MembersExportService implements EntityExportService {
         {
           key: 'hireDate',
           label: 'Fecha de Contratación',
-          type: 'date',
-          format: (value) => value ? new Date(value).toLocaleDateString('es-CO') : ''
+          type: 'date'
         },
         {
           key: 'salary',
           label: 'Salario',
-          type: 'number',
-          format: (value) => value ? `${parseFloat(value).toLocaleString('es-CO')}` : ''
+          type: 'number'
         },
         { key: 'employmentStatus', label: 'Estado Laboral', type: 'enum' },
         { key: 'skills', label: 'Habilidades', type: 'string' },
@@ -80,14 +73,12 @@ export class MembersExportService implements EntityExportService {
         {
           key: 'createdAt',
           label: 'Fecha de Registro',
-          type: 'date',
-          format: (value) => value ? new Date(value).toLocaleString('es-CO') : ''
+          type: 'date'
         },
         {
           key: 'updatedAt',
           label: 'Última Actualización',
-          type: 'date',
-          format: (value) => value ? new Date(value).toLocaleString('es-CO') : ''
+          type: 'date'
         }
       ],
       defaultFields: ['fullName', 'email', 'phone', 'membershipDate', 'baptized', 'spiritualLevel', 'status'],
@@ -214,6 +205,13 @@ export class MembersExportService implements EntityExportService {
     // Apply custom formatting or data transformation
     return data.map(item => ({
       ...item,
+      // Format dates
+      birthDate: item.birthDate ? new Date(item.birthDate).toLocaleDateString('es-CO') : '',
+      membershipDate: item.membershipDate ? new Date(item.membershipDate).toLocaleDateString('es-CO') : '',
+      baptismDate: item.baptismDate ? new Date(item.baptismDate).toLocaleDateString('es-CO') : '',
+      hireDate: item.hireDate ? new Date(item.hireDate).toLocaleDateString('es-CO') : '',
+      createdAt: item.createdAt ? new Date(item.createdAt).toLocaleString('es-CO') : '',
+      updatedAt: item.updatedAt ? new Date(item.updatedAt).toLocaleString('es-CO') : '',
       // Format document type
       documentType: item.documentType ?
         this.formatDocumentType(item.documentType) : '',

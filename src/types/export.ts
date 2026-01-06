@@ -12,7 +12,7 @@ export interface ExportFieldConfig {
   key: string;
   label: string;
   type?: 'string' | 'number' | 'date' | 'boolean' | 'enum';
-  format?: (value: any) => string;
+  format?: string | ((value: any) => string);
 }
 
 export interface ExportEntityConfig {
@@ -68,8 +68,15 @@ export interface ExportableRepository {
     entityConfig: ExportEntityConfig,
     filters?: ExportFilters,
     dateRange?: DateRangeFilter,
-    customFields?: string[]
+    customFields?: string[],
+    limit?: number,
+    offset?: number
   ): Promise<any[]>;
+  getCount(
+    entityConfig: ExportEntityConfig,
+    filters?: ExportFilters,
+    dateRange?: DateRangeFilter
+  ): Promise<number>;
 }
 
 export interface EntityExportService {

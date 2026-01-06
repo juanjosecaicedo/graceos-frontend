@@ -13,7 +13,9 @@ export class MembersExportRepository extends BaseExportRepository {
     entityConfig: ExportEntityConfig,
     filters?: ExportFilters,
     dateRange?: DateRangeFilter,
-    customFields?: string[]
+    customFields?: string[],
+    limit?: number,
+    offset?: number
   ): Promise<any[]> {
     // Build select object
     const selectObject = this.buildSelectObject(entityConfig, customFields);
@@ -36,6 +38,14 @@ export class MembersExportRepository extends BaseExportRepository {
 
     // Add default ordering
     query = query.orderBy(members.lastName, members.firstName) as any;
+
+    // Add pagination
+    if (limit !== undefined) {
+      query = query.limit(limit) as any;
+    }
+    if (offset !== undefined) {
+      query = query.offset(offset) as any;
+    }
 
     return await query;
   }

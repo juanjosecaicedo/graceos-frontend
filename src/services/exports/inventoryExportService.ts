@@ -23,28 +23,24 @@ export class InventoryExportService implements EntityExportService {
         {
           key: 'acquisitionValue',
           label: 'Valor de Adquisición',
-          type: 'number',
-          format: (value) => `$${parseFloat(value || 0).toLocaleString('es-CO')}`
+          type: 'number'
         },
         {
           key: 'acquisitionDate',
           label: 'Fecha de Adquisición',
-          type: 'date',
-          format: (value) => value ? new Date(value).toLocaleDateString('es-CO') : ''
+          type: 'date'
         },
         { key: 'responsible', label: 'Responsable', type: 'string' },
         { key: 'notes', label: 'Notas', type: 'string' },
         {
           key: 'createdAt',
           label: 'Fecha de Creación',
-          type: 'date',
-          format: (value) => value ? new Date(value).toLocaleString('es-CO') : ''
+          type: 'date'
         },
         {
           key: 'updatedAt',
           label: 'Última Actualización',
-          type: 'date',
-          format: (value) => value ? new Date(value).toLocaleString('es-CO') : ''
+          type: 'date'
         }
       ],
       defaultFields: ['name', 'code', 'category', 'condition', 'location', 'acquisitionValue', 'responsible'],
@@ -126,6 +122,10 @@ export class InventoryExportService implements EntityExportService {
     // Apply custom formatting or data transformation
     return data.map(item => ({
       ...item,
+      // Format dates
+      acquisitionDate: item.acquisitionDate ? new Date(item.acquisitionDate).toLocaleDateString('es-CO') : '',
+      createdAt: item.createdAt ? new Date(item.createdAt).toLocaleString('es-CO') : '',
+      updatedAt: item.updatedAt ? new Date(item.updatedAt).toLocaleString('es-CO') : '',
       // Format currency values
       acquisitionValue: item.acquisitionValue ?
         `$${parseFloat(item.acquisitionValue).toLocaleString('es-CO')}` :

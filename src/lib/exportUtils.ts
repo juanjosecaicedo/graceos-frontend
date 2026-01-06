@@ -121,7 +121,8 @@ export class ExportUtils {
    */
   static generateFilename(baseName: string, format: string): string {
     const timestamp = new Date().toISOString().slice(0, 19).replace(/[:.]/g, '-');
-    return `${baseName}_${timestamp}.${format}`;
+    const extension = format === 'excel' ? 'xlsx' : format;
+    return `${baseName}_${timestamp}.${extension}`;
   }
 
   /**

@@ -11,8 +11,31 @@ export abstract class BaseExportRepository implements ExportableRepository {
     entityConfig: ExportEntityConfig,
     filters?: ExportFilters,
     dateRange?: DateRangeFilter,
-    customFields?: string[]
+    customFields?: string[],
+    limit?: number,
+    offset?: number
   ): Promise<any[]>;
+
+  /**
+   * Get total count for filters
+   */
+  async getCount(
+    entityConfig: ExportEntityConfig,
+    filters?: ExportFilters,
+    dateRange?: DateRangeFilter
+  ): Promise<number> {
+    const conditions = this.buildWhereConditions(entityConfig, filters, dateRange);
+    
+    const query = db.select({ count: sql<number>`count(*)` })
+      .from(this.table);
+
+    if (conditions.length > 0) {
+      query.where(and(...conditions));
+    }
+
+    const result = await query;
+    return result[0]?.count || 0;
+  }
 
   /**
    * Build where conditions based on filters and entity config
@@ -94,14 +117,8 @@ export abstract class BaseExportRepository implements ExportableRepository {
       if (fieldConfig) {
         const dbField = this.getDbField(fieldKey);
 
-        // Apply formatting if specified
-        if (fieldConfig.format && fieldConfig.type === 'date') {
-          selectObject[fieldKey] = sql`DATE_FORMAT(${dbField}, '%d/%m/%Y')`.as(fieldKey);
-        } else if (fieldConfig.format && fieldConfig.type === 'number') {
-          selectObject[fieldKey] = sql`FORMAT(${dbField}, 2)`.as(fieldKey);
-        } else {
-          selectObject[fieldKey] = dbField;
-        }
+        // Note: Formatting is now handled in beforeExport or Client-side
+        selectObject[fieldKey] = dbField;
       }
     });
 
