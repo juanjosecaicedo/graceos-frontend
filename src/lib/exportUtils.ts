@@ -2,7 +2,7 @@
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { ExportFilters, DateRangeFilter } from '@/types/export';
+import { DateRangeFilter } from '@/types/export';
 
 export class ExportUtils {
   /**
