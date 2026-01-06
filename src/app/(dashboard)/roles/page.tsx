@@ -160,6 +160,13 @@ export default function RolesPage() {
       'expense_categories': 'Categorías de Gastos',
       'courses': 'Cursos',
       'audit_logs': 'Registros de Auditoría',
+      'districts': 'Distritos',
+      'exports': 'Exportaciones',
+      'invoices': 'Facturación',
+      'files': 'Archivos',
+      'folders': 'Carpetas',
+      'communication': 'Plantillas de Comunicación',
+      'commercial': 'Usuarios Comerciales',
     }
 
     return `${actionMap[action] || action} ${entityMap[entity] || entity}`
@@ -194,6 +201,13 @@ export default function RolesPage() {
       'expense_categories': 'Categorías de Gastos',
       'courses': 'Cursos',
       'audit_logs': 'Auditoría',
+      'districts': 'Distritos',
+      'exports': 'Exportaciones',
+      'invoices': 'Facturación',
+      'files': 'Archivos',
+      'folders': 'Carpetas',
+      'communication': 'Plantillas de Comunicación',
+      'commercial': 'Usuarios Comerciales',
     }
 
     return categoryMap[entity] || 'General'
@@ -796,59 +810,69 @@ export default function RolesPage() {
           <CardDescription>Vista general de permisos por rol</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Permiso</TableHead>
+          <div className="border rounded-md">
+            <div className="max-h-[600px] overflow-auto">
+              <table className="w-full caption-bottom text-sm">
+                <thead className="[&_tr]:border-b sticky top-0 z-10 bg-background">
+                <tr className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
+                  <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground sticky left-0 z-20 bg-background border-r min-w-[250px]">
+                    Permiso
+                  </th>
                   {allRoles.map((role) => (
-                    <TableHead key={role.id} className="text-center min-w-[120px]">
+                    <th key={role.id} className="h-12 px-4 align-middle font-medium text-muted-foreground text-center min-w-[120px] bg-background">
                       <div className="flex items-center justify-center space-x-1">
                         <div className="w-3 h-3 rounded-full" style={{backgroundColor: role.color}}/>
                         <span className="text-xs">{role.name}</span>
                       </div>
-                    </TableHead>
+                    </th>
                   ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+                </tr>
+                </thead>
+                <tbody className="[&_tr:last-child]:border-0">
                 {Object.entries(groupedPermissions).map(([category, permissions], index) => (
                   <Fragment key={index}>
-                    <TableRow key={category} className="bg-muted/50">
-                      <TableCell colSpan={allRoles.length + 1} className="font-bold text-sm bg-primary/10">
+                    <tr className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted bg-muted/50">
+                      <td
+                        colSpan={allRoles.length + 1}
+                        className="p-4 align-middle font-bold text-sm bg-primary/10 sticky left-0"
+                      >
                         {category}
-                      </TableCell>
-                    </TableRow>
+                      </td>
+                    </tr>
                     {permissions.map((permission) => (
-                      <TableRow key={permission.id}>
-                        <TableCell className="font-medium">
+                      <tr key={permission.id} className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
+                        <td className="p-4 align-middle font-medium sticky left-0 bg-background border-r z-10">
                           <div>
                             <div className="text-sm">{permission.name}</div>
                             <div className="text-xs text-muted-foreground">{permission.id}</div>
                           </div>
-                        </TableCell>
+                        </td>
                         {allRoles.map((role) => {
                           const rolePermission = role.permissions.find(p => p.permission === permission.id)
                           const hasPermission = rolePermission?.allowed || false
 
                           return (
-                            <TableCell key={role.id} className="text-center">
+                            <td key={role.id} className="p-4 align-middle text-center">
                               <Badge
                                 variant={hasPermission ? "default" : "outline"}
-                                className={cn("text-xs cursor-pointer hover:opacity-80", loadingToggle && "pointer-events-none opacity-50")}
+                                className={cn(
+                                  "text-xs cursor-pointer hover:opacity-80 transition-opacity",
+                                  loadingToggle && "pointer-events-none opacity-50"
+                                )}
                                 onClick={() => togglePermission(role.id, permission.id)}
                               >
                                 {hasPermission ? "✓" : "✗"}
                               </Badge>
-                            </TableCell>
+                            </td>
                           )
                         })}
-                      </TableRow>
+                      </tr>
                     ))}
                   </Fragment>
                 ))}
-              </TableBody>
-            </Table>
+                </tbody>
+              </table>
+            </div>
           </div>
         </CardContent>
       </Card>

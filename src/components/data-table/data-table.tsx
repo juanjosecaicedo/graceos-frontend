@@ -45,6 +45,7 @@ export function DataTable<TData, TValue>(
     enableSelection = false,
     enableSorting = true,
     enableColumnVisibility = false,
+    enableSearch = true,
     emptyMessage = 'No se encontraron resultados.',
     showConfirmOnDelete = false,
     deleteConfirmTitle = '¿Estás seguro?',
@@ -206,6 +207,7 @@ export function DataTable<TData, TValue>(
         filters={filters}
         onRefresh={onRefresh}
         onChangeChurch={onChangeChurch}
+        enableSearch={enableSearch}
       >
 
         {enableColumnVisibility && (

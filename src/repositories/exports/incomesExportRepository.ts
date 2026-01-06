@@ -65,7 +65,8 @@ export class IncomesExportRepository extends BaseExportRepository {
       categoryId: incomes.categoryId,
       categoryName: incomeCategories.name,
       churchName: churches.name,
-      memberName: sql`CONCAT(${members.firstName}, ' ', ${members.lastName})`
+      memberName: sql`CONCAT(${members.firstName}, ' ', ${members.lastName})`,
+      search: sql`CONCAT(${incomes.name}, ' ', COALESCE(${incomes.donor}, ''))`
     };
 
     return fieldMap[key];

@@ -82,7 +82,8 @@ export class MembersExportRepository extends BaseExportRepository {
       status: members.status,
       notes: members.notes,
       createdAt: members.createdAt,
-      updatedAt: members.updatedAt
+      updatedAt: members.updatedAt,
+      search: sql`CONCAT(${members.firstName}, ' ', ${members.lastName}, ' ', ${members.email}, ' ', ${members.documentNumber})`
     };
 
     return fieldMap[key];

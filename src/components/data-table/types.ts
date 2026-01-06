@@ -23,6 +23,7 @@ export interface DataTableProps<TData, TValue> {
   enableSelection?: boolean
   enableSorting?: boolean
   enableColumnVisibility?: boolean
+  enableSearch?: boolean,
   emptyMessage?: string
   showConfirmOnDelete?: boolean
   deleteConfirmTitle?: string
@@ -48,6 +49,7 @@ export interface DataTableFilter {
 }
 
 export interface DataTableToolbarProps {
+  enableSearch: boolean,
   searchKey?: string
   searchValue: string
   onSearchChange?: (value: string) => void

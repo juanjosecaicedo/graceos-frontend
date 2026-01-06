@@ -60,7 +60,8 @@ export class InvoicesExportRepository extends BaseExportRepository {
       customerIdentification: invoices.customerIdentification,
       customerEmail: invoices.customerEmail,
       createdAt: invoices.createdAt,
-      churchName: churches.name
+      churchName: churches.name,
+      search: sql`CONCAT(${invoices.invoiceNumber}, ' ', ${invoices.customerName})`
     };
 
     return fieldMap[key];

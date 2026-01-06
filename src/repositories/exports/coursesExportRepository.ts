@@ -66,7 +66,8 @@ export class CoursesExportRepository extends BaseExportRepository {
       churchName: churches.name,
       enrolledMemberName: sql`CONCAT(${members.firstName}, ' ', ${members.lastName})`,
       enrollmentStatus: courseEnrollments.status,
-      progress: courseEnrollments.progress
+      progress: courseEnrollments.progress,
+      search: courses.title
     };
 
     return fieldMap[key];

@@ -57,7 +57,8 @@ export class ExpensesExportRepository extends BaseExportRepository {
       createdAt: expenses.createdAt,
       updatedAt: expenses.updatedAt,
       categoryName: expenseCategories.name,
-      churchName: churches.name
+      churchName: churches.name,
+      search: expenses.name
     };
 
     return fieldMap[key];

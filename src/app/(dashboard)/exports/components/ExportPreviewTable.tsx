@@ -77,6 +77,7 @@ export function ExportPreviewTable({
           onPageChange,
           onPageSizeChange
         }}
+        enableSearch={false}
         emptyMessage="No hay datos para mostrar con los filtros seleccionados."
       />
     </div>

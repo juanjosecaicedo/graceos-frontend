@@ -56,7 +56,8 @@ export class EventsExportRepository extends BaseExportRepository {
       expectedAttendees: events.expectedAttendees,
       createdAt: events.createdAt,
       updatedAt: events.updatedAt,
-      churchName: churches.name
+      churchName: churches.name,
+      search: events.title
     };
 
     return fieldMap[key];

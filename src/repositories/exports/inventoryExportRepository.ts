@@ -66,7 +66,8 @@ export class InventoryExportRepository extends BaseExportRepository {
       createdAt: inventory.createdAt,
       updatedAt: inventory.updatedAt,
       // Computed fields
-      responsible: sql`CONCAT(${members.firstName}, ' ', ${members.lastName})`
+      responsible: sql`CONCAT(${members.firstName}, ' ', ${members.lastName})`,
+      search: inventory.name
     };
 
     return fieldMap[key];

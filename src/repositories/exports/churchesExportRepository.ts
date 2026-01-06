@@ -71,7 +71,8 @@ export class ChurchesExportRepository extends BaseExportRepository {
       createdAt: churches.createdAt,
       updatedAt: churches.updatedAt,
       parentChurchName: parentChurches.name,
-      responsibleName: sql`CONCAT(${responsible.firstName}, ' ', ${responsible.lastName})`
+      responsibleName: sql`CONCAT(${responsible.firstName}, ' ', ${responsible.lastName})`,
+      search: churches.name
     };
 
     return fieldMap[key];
