@@ -3,8 +3,6 @@
 import { useRouter, useParams } from "next/navigation"
 import { useEffect, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { ArrowLeft } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import MemberFormStepper from "@/modules/members/components/MemberFormStepper"
 import { transformMemberFormToApiFormat, transformApiFormatToMemberForm } from "@/modules/members/utils/formTransformers"
@@ -84,13 +82,6 @@ export default function EditMemberPage() {
     return (
       <div className="space-y-6">
         <div className="flex items-center gap-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => router.push("/members")}
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Editar Miembro</h1>
             <p className="text-muted-foreground">Cargando información...</p>
@@ -107,7 +98,6 @@ export default function EditMemberPage() {
   }
 
   return (
-
     <LayoutPage
       breadcrumbs={[
         { label: 'Miembros' },
@@ -115,17 +105,12 @@ export default function EditMemberPage() {
       ]}
       permission_view={'edit_members'}
       title="Editar Miembro"
-      description="Actualiza la información del miembro en los siguientes pasos">
+      description="Actualiza la información del miembro en los siguientes pasos"
+      backUrl="/members"
+    >
       <Card>
         <CardHeader>
           <CardTitle>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => router.push("/members")}
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
             Información del Miembro</CardTitle>
           <CardDescription>
             Actualiza la información del miembro en los siguientes pasos

@@ -2,8 +2,6 @@
 
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { ArrowLeft } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import MemberFormStepper from "@/modules/members/components/MemberFormStepper"
 import { transformMemberFormToApiFormat } from "@/modules/members/utils/formTransformers"
@@ -37,25 +35,21 @@ export default function CreateMemberPage() {
 
   return (
     <LayoutPage
-      breadcrumbs={[{ label: 'Miembros' }]}
+      breadcrumbs={[{ href: '/members', label: 'Miembros' }, { label: 'Nuevo Miembro' }]}
       permission_view={'create_members'}
       title="Nuevo Miembro"
-      description="Registra un nuevo miembro de la iglesia">
+      description="Registra un nuevo miembro de la iglesia"
+      backUrl="/members">
       <Card>
         <CardHeader>
-          <CardTitle>Información del Miembro</CardTitle>
+          <CardTitle>
+            Información del Miembro
+          </CardTitle>
           <CardDescription>
             Complete todos los pasos para registrar el nuevo miembro
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => router.push("/members")}
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
           <MemberFormStepper
             onSubmit={handleSubmit}
             submitButtonText="Registrar Miembro"
