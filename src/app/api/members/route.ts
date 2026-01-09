@@ -1,16 +1,16 @@
-import {NextRequest, NextResponse} from "next/server";
-import {HTTP_STATUS, getStatusMessage} from "@/lib/http-status"
-import {MemberService} from "@/modules/members/services/memberService"
-import {memberSchema} from "@/lib/validations"
-import {parseDate} from "@/lib/utils";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { NextRequest, NextResponse } from "next/server";
+import { HTTP_STATUS, getStatusMessage } from "@/lib/http-status"
+import { MemberService } from "@/modules/members/services/memberService"
+import { memberSchema } from "@/lib/validations"
+import { parseDate } from "@/lib/utils";
+import { requireApiAccess } from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest) {
   const auth = await requireApiAccess(request, "MEMBERS");
   if (!auth.ok) return auth.response;
 
   try {
-    const {searchParams} = new URL(request.url)
+    const { searchParams } = new URL(request.url)
     const page = parseInt(searchParams.get('page') || '1')
     const perPage = parseInt(searchParams.get('perPage') || '10')
     const search = searchParams.get('search') || undefined
@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
     if (churchId && typeof churchId !== undefined) {
       filters.churchIds = [churchId]
     } else {
-      const {filters: scopedFilters} = await MemberService.withChurchScope(request, filters)
+      const { filters: scopedFilters } = await MemberService.withChurchScope(request, filters)
       filters = scopedFilters
     }
 
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
     if (!validationResult.success) {
       return NextResponse.json({
         error: "Datos de entrada inválidos",
-        details: validationResult.error.errors
+        details: validationResult.error
       }, {
         status: HTTP_STATUS.BAD_REQUEST,
         statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
       hireDate: memberData.hireDate ? parseDate(memberData.hireDate) : null,
     }
 
-    const newMember = await MemberService.store(processedData, {request, userId: (auth as any).userId})
+    const newMember = await MemberService.store(processedData, { request, userId: (auth as any).userId })
 
     return NextResponse.json({
       message: "Miembro creado exitosamente",

@@ -2,7 +2,7 @@ import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 import { format, Locale, parse, parseISO } from "date-fns";
 import { es } from 'date-fns/locale';
-import { DocumentTypes } from "@/types/members"
+import { DocumentTypes } from "@/modules/members/types/members"
 
 
 export function cn(...inputs: ClassValue[]) {

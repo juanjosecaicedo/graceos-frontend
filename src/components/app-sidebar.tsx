@@ -63,7 +63,7 @@ import { PermissionGuard } from "@/components/auth/permission-guard"
 import { LogoutButton } from "@/components/auth/logout-button"
 import { useSettings } from "@/context/settings-context";
 import { usePathname } from "next/navigation";
-import {cn} from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 const navigationItems = [
   {
@@ -79,8 +79,8 @@ const navigationItems = [
       { title: "Usuarios", url: "/users", icon: User, permissions: ["view_users"], color: 'green' },
       //{ title: "Finanzas", url: "/finances", icon: CreditCard, permissions: ["view_finances"] },
       { title: "Miembros", url: "/members", icon: Users, permissions: ["view_members"], color: 'blue' },
-      { title: "Equipos", url: "/teams", icon: Users, permissions: ["view_teams"], color: 'cyan' },
-      { title: "Eventos", url: "/events", icon: Calendar, permissions: ["view_events"], color: 'indigo' },
+      { title: "Equipos", url: "/teams", icon: Users, permissions: ["view_teams"], color: 'teal' },
+      { title: "Eventos", url: "/events", icon: Calendar, permissions: ["view_events"], color: 'blue' },
       { title: "Asistencia", url: "/attendance", icon: UserCheck, permissions: ["view_attendance"] },
       { title: "Inventario", url: "/inventory", icon: Package, permissions: ["view_inventory"] },
       { title: "Escuelas y Formación", url: "/schools-training", icon: Notebook, permissions: ["view_inventory"] },
@@ -140,7 +140,7 @@ const navigationItems = [
     items: [
       { title: "Roles y Permisos", url: "/roles", icon: Shield, permissions: ["view_roles"] },
       { title: "Audit Logs", url: "/audit-logs", icon: LogsIcon, permissions: ["view_audit_logs"] },
-      { title: "Configuración", url: "/settings", icon: Settings, permissions: ["view_settings"] },
+      { title: "Configuración", url: "/settings", icon: Settings, permissions: ["view_settings"], color: 'slate' },
     ],
   },
 ]

@@ -60,6 +60,10 @@ export const memberFormSchema = z.object({
   additional: additionalInfoSchema,
 })
 
+export const memberStatsQuerySchema = z.object({
+  churchId: z.coerce.number().optional(),
+})
+
 export type MemberFormValues = z.infer<typeof memberFormSchema>
 export type PersonalInfoFormData = z.infer<typeof personalInfoSchema>
 export type MinisterialInfoFormData = z.infer<typeof ministerialInfoSchema>

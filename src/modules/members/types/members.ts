@@ -1,4 +1,6 @@
-export interface Root {
+import { BaseFilters } from "@/types/Api";
+
+export interface MembersRoot {
   data: Member[]
   total: number
   page: number
@@ -42,12 +44,13 @@ export interface Member {
   updatedAt: string
   teams: Team[]
 }
+
 export type DocumentTypes = "cedula" | "pasaporte" | "cedula_extranjeria" | "tarjeta_identidad" | "otro"
 
 export interface Church {
   id: number
   name: string
-  email: string,
+  email: string
   address: string
   city: string
   state: string
@@ -62,4 +65,12 @@ export interface Team {
   updatedAt: string
 }
 
-export type CreateData = Omit<Member, 'id' | 'createdAt' | 'updatedAt' | 'teams' | 'church'>
+export interface Filters extends BaseFilters {
+  status?: string
+  spiritualLevel?: string
+  employee?: string
+  churchId?: number
+}
+
+export interface CreateData extends Omit<Member, 'id' | 'createdAt' | 'updatedAt' | 'teams' | 'church'> { }
+export interface UpdateData extends Partial<Omit<Member, 'id'>> { id: number }

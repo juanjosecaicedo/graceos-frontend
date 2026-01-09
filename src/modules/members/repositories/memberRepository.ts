@@ -1,10 +1,10 @@
-import {NewMember, members, memberTeams, teams, churches} from "@/drizzle/schema";
-import {BaseRepository} from "@/repositories/baseRepository";
-import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
-import {db} from "@/drizzle/db";
-import {and, eq, inArray, sql} from "drizzle-orm";
-import {MySqlColumn} from "drizzle-orm/mysql-core";
-import {PgColumn} from "drizzle-orm/pg-core";
+import { NewMember, members, memberTeams, teams, churches } from "@/drizzle/schema";
+import { BaseRepository } from "@/repositories/baseRepository";
+import { getTotalCount, SearchCriteriaBuilder, SortOptions } from "@/lib/searchCriteriaBuilder";
+import { db } from "@/drizzle/db";
+import { and, eq, inArray, sql } from "drizzle-orm";
+import { MySqlColumn } from "drizzle-orm/mysql-core";
+import { PgColumn } from "drizzle-orm/pg-core";
 
 class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, any> {
   constructor() {
@@ -26,7 +26,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
   ) {
 
     const criteria = SearchCriteriaBuilder.create(
-      {page, perPage},
+      { page, perPage },
       filters,
       filterConfig,
       sortOptions,
@@ -93,7 +93,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
     const total = await getTotalCount(db, this.table, criteria.where);
 
     if (membersResult.length === 0) {
-      return {data: [], total, page, perPage};
+      return { data: [], total, page, perPage };
     }
 
     // Obtener todos los teams de una sola vez
@@ -114,6 +114,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
       ...member,
       teams: teamsGrouped[member.id] || []
     }));
+
 
     return {
       data,
@@ -149,7 +150,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
    */
   async getTemasByMemberId(memberId: number) {
     const memberTeamsList = await db.query.memberTeams.findMany({
-      where: (memberTeams, {eq}) => eq(memberTeams.memberId, memberId),
+      where: (memberTeams, { eq }) => eq(memberTeams.memberId, memberId),
       with: {
         team: true
       }
@@ -179,7 +180,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
       sql`${members.status} = 'activo' AND MONTH(${members.createdAt}) = MONTH(CURDATE()) AND YEAR(${members.createdAt}) = YEAR(CURDATE())`
     ]
 
-    if (churchIds){
+    if (churchIds) {
       conditions.push(inArray(members.churchId, churchIds))
     }
 
@@ -199,7 +200,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
       sql`${members.status} = 'activo' AND MONTH(${members.createdAt}) = MONTH(DATE_SUB(CURDATE(), INTERVAL 1 MONTH)) AND YEAR(${members.createdAt}) = YEAR(DATE_SUB(CURDATE(), INTERVAL 1 MONTH))`
     ]
 
-    if (churchIds){
+    if (churchIds) {
       conditions.push(inArray(members.churchId, churchIds))
     }
 
@@ -328,7 +329,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
         sql`${members.status} = 'activo' AND DATE(${members.membershipDate}) BETWEEN ${firstDayOfMonth} AND ${endOfMonthStr}`
       ]
 
-      if (churchIds){
+      if (churchIds) {
         conditions.push(inArray(members.churchId, churchIds))
         conditions2.push(inArray(members.churchId, churchIds))
       }
@@ -368,14 +369,14 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
     page = 1,
     perPage = 10,
     filters: { search?: string, type?: string } = {},
-    filterConfig: Record<string, { field: any; type: 'search' | 'exact' |'in' }> = {},
+    filterConfig: Record<string, { field: any; type: 'search' | 'exact' | 'in' }> = {},
     sortOptions?: SortOptions,
     sortConfig?: Record<string, any>,
     defaultSort?: { field: any; direction: 'asc' | 'desc' }
   ) {
 
     const criteria = SearchCriteriaBuilder.create(
-      {page, perPage},
+      { page, perPage },
       filters,
       filterConfig,
       sortOptions,
@@ -480,7 +481,7 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
       if (!r.church) continue;
       const key = r.church.id;
       if (!map.has(key)) {
-        map.set(key, {church: r.church, members: []});
+        map.set(key, { church: r.church, members: [] });
       }
       map.get(key)!.members.push(r.member);
     }
