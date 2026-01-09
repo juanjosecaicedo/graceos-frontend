@@ -64,6 +64,16 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
     filters: Record<string, any> = {},
     sortOptions?: SortOptions
   ): Promise<PaginatedResponse<TSelect>> {
+    // Sanitize search filter if it exists to handle URL encoding and spaces
+    if (filters.search) {
+      try {
+        filters.search = decodeURIComponent(filters.search.replace(/\+/g, ' '));
+      } catch (e) {
+        // Fallback to original if decoding fails
+        console.warn('Failed to decode search filter:', e);
+      }
+    }
+
     return await this.repository.getAll(
       page,
       perPage,

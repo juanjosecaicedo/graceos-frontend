@@ -11,7 +11,7 @@ class Members extends CrudApi<{ data: Member }, MembersRoot, Filters, CreateData
   async getBirthdaysByDate(date: string) {
     const params = this.createQueryStringFromFilters({ dates: date });
     const queryString = params ? `?${params}` : ''
-    return this.request<ChurchBirthdayGroup[]>(`/members/birthdays/${queryString}`);
+    return this.request<ChurchBirthdayGroup[]>(`/members/birthdays${queryString}`);
   }
 
   async getStats(filters: { churchId?: number }) {

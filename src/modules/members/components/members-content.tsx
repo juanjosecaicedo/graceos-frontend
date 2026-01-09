@@ -21,6 +21,7 @@ export const MembersContent = () => {
     spiritualLevel: "all",
     employee: "all",
     churchId: undefined,
+    search: undefined
   })
 
   const { data, isLoading, refetch } = useMembers({
@@ -117,6 +118,7 @@ export const MembersContent = () => {
         enableColumnVisibility={true}
         onRefresh={refetch}
         onChangeChurch={(churchId) => setFilters(prev => ({ ...prev, churchId: churchId ? Number(churchId) : undefined }))}
+        onSearchChange={(search) => setFilters(prev => ({ ...prev, search }))}
         toolbar={
           <div className="flex gap-2">
             <Button onClick={() => router.push("/members/create")}>

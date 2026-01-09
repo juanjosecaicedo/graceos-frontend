@@ -63,7 +63,6 @@ import { PermissionGuard } from "@/components/auth/permission-guard"
 import { LogoutButton } from "@/components/auth/logout-button"
 import { useSettings } from "@/context/settings-context";
 import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
 
 const navigationItems = [
   {

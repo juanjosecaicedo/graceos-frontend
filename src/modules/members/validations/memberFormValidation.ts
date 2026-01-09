@@ -13,7 +13,7 @@ export const personalInfoSchema = z.object({
   lastName: z.string().min(2, "El apellido debe tener al menos 2 caracteres"),
   documentType: z.enum(["cedula", "pasaporte", "cedula_extranjeria", "tarjeta_identidad", "otro"]).optional(),
   documentNumber: z.string().default(""),
-  email: z.string().email("Email inválido").or(z.literal("")).default(""),
+  email: z.email("Correo electrónico inválido").or(z.literal("")).default(""),
   phone: z.string().default(""),
   address: z.string().default(""),
   birthDate: z.string().default(""),

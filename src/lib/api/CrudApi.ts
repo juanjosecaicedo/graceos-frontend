@@ -1,4 +1,4 @@
-import {BaseApi} from "@/lib/api/baseApi";
+import { BaseApi } from "@/lib/api/baseApi";
 
 /**
  * Abstract class that provides CRUD operations for a resource.
@@ -32,7 +32,8 @@ export abstract class CrudApi<
   async index(filters: TFilters): Promise<TList> {
     const params = this.createQueryStringFromFilters(filters)
     const queryString = params ? `?${params}` : ''
-    return await this.request<TList>(`${this.resourcePath}/${queryString}`, {
+    // Removed the extra slash before the query string to ensure cleaner URLs
+    return await this.request<TList>(`${this.resourcePath}${queryString}`, {
       method: 'GET',
     })
   }

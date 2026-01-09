@@ -44,7 +44,7 @@ export abstract class BaseApi {
           } catch {
             try {
               const text = await response.text()
-              parsedBody = {message: text}
+              parsedBody = { message: text }
             } catch {
               parsedBody = undefined
             }
@@ -52,7 +52,7 @@ export abstract class BaseApi {
         } else {
           try {
             const text = await response.text()
-            parsedBody = {message: text}
+            parsedBody = { message: text }
           } catch {
             parsedBody = undefined
           }
