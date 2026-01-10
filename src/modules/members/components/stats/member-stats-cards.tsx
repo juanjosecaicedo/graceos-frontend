@@ -51,10 +51,12 @@ export const MemberStatsCards = ({ churchId }: MemberStatsCardsProps) => {
           <Heart className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{stats?.baptizedMembers || 0}</div>
-          <p className="text-xs text-muted-foreground">
-            {stats?.baptizedPercentage || 0}% del total
-          </p>
+          <div className="text-2xl font-bold">{stats?.totalBaptized || 0}</div>
+          {stats?.totalBaptized && stats?.totalMembers && (
+            <p className="text-xs text-muted-foreground">
+              {((stats?.totalBaptized / stats?.totalMembers) * 100).toFixed(0) || 0}% del total
+            </p>
+          )}
         </CardContent>
       </Card>
       <Card>
@@ -63,8 +65,8 @@ export const MemberStatsCards = ({ churchId }: MemberStatsCardsProps) => {
           <Briefcase className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{stats?.employees || 0}</div>
-          <p className="text-xs text-muted-foreground">Personal de la iglesia</p>
+          <div className="text-2xl font-bold">{stats?.totalEmployees || 0}</div>
+          <p className="text-xs text-muted-foreground">Empleados de la iglesia</p>
         </CardContent>
       </Card>
       <Card>
@@ -73,7 +75,7 @@ export const MemberStatsCards = ({ churchId }: MemberStatsCardsProps) => {
           <UserCheck className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{stats?.newBelievers || 0}</div>
+          <div className="text-2xl font-bold">{stats?.totalNewBelievers || 0}</div>
           <p className="text-xs text-muted-foreground">En crecimiento</p>
         </CardContent>
       </Card>

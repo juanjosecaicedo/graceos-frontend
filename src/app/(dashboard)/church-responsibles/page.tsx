@@ -1,15 +1,15 @@
 "use client"
 
-import React, {useEffect, useState} from "react"
-import {Badge} from "@/components/ui/badge"
-import {Phone} from "lucide-react"
-import {churchSchema} from "@/lib/validations"
-import {useForm} from "react-hook-form";
-import {zodResolver} from "@hookform/resolvers/zod";
-import type {ColumnDef} from "@tanstack/react-table";
-import {DataTable, DataTableFilter} from "@/components/data-table";
-import {useToast} from "@/hooks/use-toast";
-import {Avatar, AvatarFallback} from "@/components/ui/avatar";
+import { useEffect, useState } from "react"
+import { Badge } from "@/components/ui/badge"
+import { Phone } from "lucide-react"
+import { churchSchema } from "@/lib/validations"
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { ColumnDef } from "@tanstack/react-table";
+import { DataTable, DataTableFilter } from "@/components/data-table";
+import { useToast } from "@/hooks/use-toast";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 interface Responsible {
   id: number
@@ -42,7 +42,7 @@ export default function ChurchesPage() {
   const [totalPages, setTotalPages] = useState(1)
   const [pageSize, setPageSize] = useState<number>(10)
 
-  const {toast} = useToast()
+  const { toast } = useToast()
 
   const form = useForm({
     resolver: zodResolver(churchSchema)
@@ -54,8 +54,8 @@ export default function ChurchesPage() {
       const params = new URLSearchParams({
         perPage: pageSize.toString(),
         page: currentPage.toString(),
-        ...(filterType !== "all" && {type: filterType}),
-        ...(filterStatus !== "all" && {status: filterStatus}),
+        ...(filterType !== "all" && { type: filterType }),
+        ...(filterStatus !== "all" && { status: filterStatus }),
       })
 
       const response = await fetch(`/api/churches/responsibles?${params}`, {
@@ -86,8 +86,8 @@ export default function ChurchesPage() {
     {
       accessorKey: "responsible",
       header: "Responsable",
-      cell: ({row}) => {
-        const {fullName, color, firstName, lastName} = row.original
+      cell: ({ row }) => {
+        const { fullName, color, firstName, lastName } = row.original
         return (
           <div className="flex items-center space-x-2">
             <Avatar>
@@ -106,8 +106,8 @@ export default function ChurchesPage() {
     {
       accessorKey: "churches",
       header: "Iglecias",
-      cell: ({row}) => {
-        const {churches} = row.original
+      cell: ({ row }) => {
+        const { churches } = row.original
         return (
           <div className="flex flex-col items-start">
             {churches.split(',').map((church, index) => (
@@ -124,11 +124,11 @@ export default function ChurchesPage() {
     {
       accessorKey: "phone",
       header: "Teléfono",
-      cell: ({row}) => {
-        const {phone} = row.original
+      cell: ({ row }) => {
+        const { phone } = row.original
         return (
           <div className="flex items-center gap-1">
-            <Phone className="h-3 w-3 text-muted-foreground"/>
+            <Phone className="h-3 w-3 text-muted-foreground" />
             <span>{phone}</span>
           </div>
         )
@@ -143,9 +143,9 @@ export default function ChurchesPage() {
       value: filterStatus,
       onChange: setFilterStatus,
       options: [
-        {label: "Todos los estados", value: "all"},
-        {label: "Activa", value: "activa"},
-        {label: "En Desarrollo", value: "en_desarrollo"},
+        { label: "Todos los estados", value: "all" },
+        { label: "Activa", value: "activa" },
+        { label: "En Desarrollo", value: "en_desarrollo" },
       ]
     },
     {
@@ -154,9 +154,9 @@ export default function ChurchesPage() {
       value: filterType,
       onChange: setFilterType,
       options: [
-        {label: "Todos los tipos", value: "all"},
-        {label: "Iglesia Hija", value: "iglesia_hija"},
-        {label: "Célula", value: "celula"},
+        { label: "Todos los tipos", value: "all" },
+        { label: "Iglesia Hija", value: "iglesia_hija" },
+        { label: "Célula", value: "celula" },
       ]
     }
   ]

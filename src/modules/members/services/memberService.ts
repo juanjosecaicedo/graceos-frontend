@@ -1,15 +1,15 @@
-import {NewMember, members, communicationTemplates} from "@/drizzle/schema";
-import {MemberRepository} from "@/modules/members/repositories/memberRepository";
-import {BaseService, ServiceContext} from "@/services/baseService";
-import {db} from "@/drizzle/db";
-import {and, count, eq, inArray} from "drizzle-orm";
-import {AuditLogService} from "@/services/auditLogService";
-import {PaginatedResponse, SortOptions} from "@/lib/searchCriteriaBuilder";
-import {ChurchService} from "@/modules/churches/services/churchService";
-import {CommunicationTemplateService} from "@/services/communicationTemplateService";
-import {CommunicationTemplate} from "@/types/communicationTemplates"
-import {TemplateProcessor} from "@/lib/templateProcessor";
-import {ChurchBirthdayGroup} from "@/modules/members/types";
+import { NewMember, members, communicationTemplates } from "@/drizzle/schema";
+import { MemberRepository } from "@/modules/members/repositories/memberRepository";
+import { BaseService, ServiceContext } from "@/services/baseService";
+import { db } from "@/drizzle/db";
+import { and, count, eq, inArray } from "drizzle-orm";
+import { AuditLogService } from "@/services/auditLogService";
+import { PaginatedResponse, SortOptions } from "@/lib/searchCriteriaBuilder";
+import { ChurchService } from "@/modules/churches/services/churchService";
+import { CommunicationTemplateService } from "@/services/communicationTemplateService";
+import { CommunicationTemplate } from "@/types/communicationTemplates"
+import { TemplateProcessor } from "@/lib/templateProcessor";
+import { ChurchBirthdayGroup } from "@/modules/members/types";
 
 class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember, any> {
   constructor() {
@@ -29,10 +29,10 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
    */
   protected getFilterConfig() {
     return {
-      search: {field: members.firstName, type: 'search' as const},
-      status: {field: members.status, type: 'exact' as const},
-      churchId: {field: members.churchId, type: 'exact' as const},
-      churchIds: {field: members.churchId, type: 'in' as const},
+      search: { field: members.firstName, type: 'search' as const },
+      status: { field: members.status, type: 'exact' as const },
+      churchId: { field: members.churchId, type: 'exact' as const },
+      churchIds: { field: members.churchId, type: 'in' as const },
     };
   }
 
@@ -71,7 +71,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
    * Define default sort configuration
    */
   protected getDefaultSort() {
-    return {field: members.createdAt, direction: 'desc' as const};
+    return { field: members.createdAt, direction: 'desc' as const };
   }
 
   /**
@@ -100,10 +100,21 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
       conditions.push(inArray(members.churchId, churchIds))
     }
 
-    const totalMembers = await this.repository.db.select({count: count()}).from(members).where(
+    const totalMembers = await this.repository.db.select({ count: count() }).from(members).where(
       and(...conditions)
     )
-    console.log(totalMembers)
+
+    const totalBaptizedMembers = await this.repository.db.select({ count: count() }).from(members).where(
+      and(...conditions, eq(members.baptized, true))
+    )
+
+    const totalEmployees = await this.repository.db.select({ count: count() }).from(members).where(
+      and(...conditions, eq(members.isEmployee, true))
+    )
+
+    const totalNewBelievers = await this.repository.db.select({ count: count() }).from(members).where(
+      and(...conditions, eq(members.spiritualLevel, 'new_believer'))
+    )
 
     const totalMembersCurrentMonth = await this.repository.getTotalMembersCurrentMonth(churchIds);
     const totalMembersPreviousMonth = await this.repository.getTotalMembersPreviousMonth(churchIds);
@@ -117,13 +128,15 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
       growthPercentage = ((totalMembersCurrentMonth - totalMembersPreviousMonth) / totalMembersPreviousMonth) * 100;
     }
 
-
     return {
       totalMembersCurrentMonth,
       totalMembersPreviousMonth,
       growthPercentage: Math.round(growthPercentage * 10) / 10,
       totalMembers: totalMembers[0]?.count || 0,
       memberGrowthChartData,
+      totalBaptized: totalBaptizedMembers[0]?.count || 0,
+      totalEmployees: totalEmployees[0]?.count || 0,
+      totalNewBelievers: totalNewBelievers[0]?.count || 0,
     }
   }
 
@@ -138,7 +151,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
     }).from(members).where(
       eq(members.status, 'activo')
     )
-    return {data}
+    return { data }
   }
 
   public async getMembersForChurch(churchIds: number[]) {
@@ -163,7 +176,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
           entity: "members",
           entityId: String(data.id),
           description: `Miembro creado: ${data.firstName ?? data.id}`,
-          metadata: {payload: data},
+          metadata: { payload: data },
           success: true,
           userId: ctx.userId,
         } as any)
@@ -185,7 +198,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
           entity: "members",
           entityId: String(id),
           description: `Miembro actualizado: ${data.firstName ?? id}`,
-          metadata: {payload: data},
+          metadata: { payload: data },
           userId: ctx.userId,
         })
       } catch (e) {
@@ -204,7 +217,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
           entity: "members",
           entityId: String(data.id),
           description: `Miembro eliminado: ${id}`,
-          metadata: {payload: data},
+          metadata: { payload: data },
         })
       } catch (e) {
         console.error("Audit log (afterDelete) failed:", e)
@@ -232,7 +245,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
           throw new Error("Template no encontrado")
         }
 
-        const {churches: churchesSchema} = await import("@/drizzle/schema");
+        const { churches: churchesSchema } = await import("@/drizzle/schema");
 
         const churches = await ChurchService.findBy(churchesSchema.id, member.churchId)
         if (!churches) {
@@ -240,7 +253,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
         }
 
         const template = templates[0]
-        const result = await TemplateProcessor.render({...template, entityType: 'member'}, {
+        const result = await TemplateProcessor.render({ ...template, entityType: 'member' }, {
           ...member,
           fullName: `${member.firstName} ${member.lastName}`,
           churchName: churches[0].name,
@@ -248,11 +261,11 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
         })
 
         const church = churches[0]
-        const {emailQueue} = await import("@/services/email/emailQueue");
+        const { emailQueue } = await import("@/services/email/emailQueue");
         await emailQueue.addToQueue('raw', {
           options: {
             from: `${church.name} <${church.email}>`,
-            subject: TemplateProcessor.replaceVariables(template.subject as string, {churchName: churches[0].name}, []),
+            subject: TemplateProcessor.replaceVariables(template.subject as string, { churchName: churches[0].name }, []),
             to: member.email,
             html: result.html,
           }
