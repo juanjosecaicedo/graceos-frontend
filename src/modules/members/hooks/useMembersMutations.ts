@@ -1,21 +1,23 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, QueryKey } from "@tanstack/react-query";
 import { MembersApi } from "@/modules/members/api-client/members";
 import { ApiError } from "@/types/Api";
 import { Member, CreateData, MembersRoot as Root, UpdateData } from "@/modules/members/types/members";
 import { toast } from "sonner";
 
 type CreateContext = {
-  previousLists: unknown
+  previousLists: [QueryKey, Root | undefined][] | undefined
   tempItem: Member
 }
 
 type UpdateContext = {
-  previousItem: unknown
-  previousLists: unknown
+  previousItem: { data: Member } | undefined
+  previousLists: [QueryKey, Root | undefined][] | undefined
   id: string | number
 }
 
-type DeleteContext = UpdateContext
+type DeleteContext = Omit<UpdateContext, 'previousItem'> & {
+  previousItem: Member | undefined
+}
 
 export const useMembersMutations = () => {
   const queryClient = useQueryClient();
@@ -24,12 +26,16 @@ export const useMembersMutations = () => {
     mutationFn: (data) => MembersApi.create(data),
     onMutate: async (newItem): Promise<CreateContext> => {
       await queryClient.cancelQueries({ queryKey: ['members'] })
-      const previousLists = queryClient.getQueryData<Root>(['members', 'index'])
+
+      // Store all previous lists that match ['members', 'index']
+      const previousLists = queryClient.getQueriesData<Root>({ queryKey: ['members', 'index'] }) as [QueryKey, Root | undefined][]
+
       const tempItem: any = {
         ...newItem,
         id: Date.now(),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
+        _isOptimistic: true
       }
 
       queryClient.setQueriesData(
@@ -47,8 +53,11 @@ export const useMembersMutations = () => {
       return { previousLists, tempItem }
     },
     onError: (error, newItem, context) => {
+      // Rollback all stored lists
       if (context?.previousLists) {
-        queryClient.setQueryData(['members', 'index'], context?.previousLists)
+        context.previousLists.forEach(([queryKey, data]) => {
+          queryClient.setQueryData(queryKey, data)
+        })
       }
       toast.error('Error al crear el miembro', {
         position: 'top-right',
@@ -60,7 +69,6 @@ export const useMembersMutations = () => {
         description: `Nombre: ${newItem.firstName} ${newItem.lastName}`,
         position: 'top-right',
       })
-
       queryClient.invalidateQueries({ queryKey: ['members'] })
     },
   })
@@ -70,8 +78,8 @@ export const useMembersMutations = () => {
     onMutate: async ({ id, ...data }: UpdateData): Promise<UpdateContext> => {
       await queryClient.cancelQueries({ queryKey: ['members'] })
 
-      const previousItem = queryClient.getQueryData<Member>(['members', id])
-      const previousLists = queryClient.getQueryData<Root>(['members', 'index'])
+      const previousItem = queryClient.getQueryData<{ data: Member }>(['members', 'show', id])
+      const previousLists = queryClient.getQueriesData<Root>({ queryKey: ['members', 'index'] }) as [QueryKey, Root | undefined][]
 
       queryClient.setQueriesData(
         { queryKey: ['members', 'index'], exact: false },
@@ -80,7 +88,7 @@ export const useMembersMutations = () => {
           return {
             ...oldData,
             data: oldData.data.map((item: Member) =>
-              item.id === id
+              String(item.id) === String(id)
                 ? {
                   ...item,
                   ...data,
@@ -92,11 +100,25 @@ export const useMembersMutations = () => {
           }
         }
       )
+
+      // Also update the single member query if it exists
+      if (previousItem) {
+        queryClient.setQueryData(['members', 'show', id], (old: any) => ({
+          ...old,
+          data: { ...old.data, ...data, _isOptimistic: true }
+        }))
+      }
+
       return { previousItem, previousLists, id: id! }
     },
     onError: (error, newItem, context) => {
       if (context?.previousLists) {
-        queryClient.setQueryData(['members', 'index'], context?.previousLists)
+        context.previousLists.forEach(([queryKey, data]) => {
+          queryClient.setQueryData(queryKey, data)
+        })
+      }
+      if (context?.previousItem) {
+        queryClient.setQueryData(['members', 'show', context.id], context.previousItem)
       }
       toast.error('Error al actualizar el miembro', {
         position: 'top-right',
@@ -116,8 +138,8 @@ export const useMembersMutations = () => {
     mutationFn: (id) => MembersApi.delete(id),
     onMutate: async (id): Promise<DeleteContext> => {
       await queryClient.cancelQueries({ queryKey: ['members'] })
-      const previousLists = queryClient.getQueryData<Root>(['members', 'index'])
-      const previousItem = queryClient.getQueryData<Member>(['members', id])
+      const previousLists = queryClient.getQueriesData<Root>({ queryKey: ['members', 'index'] }) as [QueryKey, Root | undefined][]
+      const previousItem = queryClient.getQueryData<Member>(['members', 'show', id])
 
       queryClient.setQueriesData(
         { queryKey: ['members', 'index'], exact: false },
@@ -125,7 +147,7 @@ export const useMembersMutations = () => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
-            data: oldData.data.filter((item: Member) => item.id !== id),
+            data: oldData.data.filter((item: Member) => String(item.id) !== String(id)),
             total: (oldData.total ?? 1) - 1
           }
         }
@@ -134,7 +156,9 @@ export const useMembersMutations = () => {
     },
     onError: (error, id, context) => {
       if (context?.previousLists) {
-        queryClient.setQueryData(['members', 'index'], context?.previousLists)
+        context.previousLists.forEach(([queryKey, data]) => {
+          queryClient.setQueryData(queryKey, data)
+        })
       }
       toast.error('Error al eliminar el miembro', {
         position: 'top-right',
