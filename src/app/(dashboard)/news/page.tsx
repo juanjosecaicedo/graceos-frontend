@@ -1,13 +1,13 @@
 "use client"
 
-import {useCallback, useEffect, useRef, useState} from "react"
-import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card"
-import {Button} from "@/components/ui/button"
-import {Input} from "@/components/ui/input"
-import {Label} from "@/components/ui/label"
-import {Badge} from "@/components/ui/badge"
-import {Avatar, AvatarFallback} from "@/components/ui/avatar"
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Badge } from "@/components/ui/badge"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
   Dialog,
   DialogContent,
@@ -17,19 +17,17 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import {Textarea} from "@/components/ui/textarea"
-import {Plus, Search, Edit, Trash2, Globe, Lock, CalendarIcon} from "lucide-react"
-import {useToast} from "@/hooks/use-toast"
+import { Textarea } from "@/components/ui/textarea"
+import { Plus, Search, Edit, Trash2, Globe, Lock, CalendarIcon } from "lucide-react"
+import { useToast } from "@/hooks/use-toast"
 
 // Importar validación con Zod
-import {useForm} from "react-hook-form"
-import {zodResolver} from "@hookform/resolvers/zod"
-import {newsSchema, type NewsFormData} from "@/lib/validations"
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
-import {cn, parseDate} from "@/lib/utils";
-import {format} from "date-fns";
-import {Calendar} from "@/components/ui/calendar";
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { newsSchema, type NewsFormData } from "@/lib/validations"
+import { Form } from "@/components/ui/form";
+import { parseDate } from "@/lib/utils";
+import DateField from "@/components/forms/DateField"
 
 
 interface News {
@@ -67,7 +65,7 @@ export default function NewsPage() {
   const [selectedNews, setSelectedNews] = useState<any>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [filterCategory, setFilterCategory] = useState("all")
-  const {toast} = useToast()
+  const { toast } = useToast()
   const [loading, setLoading] = useState(false)
   const [news, setNews] = useState<News[]>([])
 
@@ -115,8 +113,8 @@ export default function NewsPage() {
       const params = new URLSearchParams({
         page: pageToLoad.toString(),
         perPage: "10",
-        ...(filterCategory !== "all" && {category: filterCategory}),
-        ...searchTerm && {search: searchTerm},
+        ...(filterCategory !== "all" && { category: filterCategory }),
+        ...searchTerm && { search: searchTerm },
       })
       const response = await fetch(`/api/news?${params}`, {
         method: "GET",
@@ -294,7 +292,7 @@ export default function NewsPage() {
                 form.reset()
               }}
             >
-              <Plus className="mr-2 h-4 w-4"/>
+              <Plus className="mr-2 h-4 w-4" />
               Nueva Noticia
             </Button>
           </DialogTrigger>
@@ -334,46 +332,11 @@ export default function NewsPage() {
                     )}
                   </div>
                   <div className="flex items-center space-x-2">
-                    <FormField
-                      control={form.control}
+                    <DateField
+                      form={form}
                       name="date"
-                      render={({field}) => (
-                        <FormItem className="flex flex-col">
-                          <FormLabel>Fecha</FormLabel>
-                          <Popover>
-                            <PopoverTrigger asChild>
-                              <FormControl>
-                                <Button
-                                  variant={"outline"}
-                                  className={cn(
-                                    "w-[270px] pl-3 text-left font-normal",
-                                    !field.value && "text-muted-foreground"
-                                  )}
-                                >
-                                  {field.value ? (
-                                    format(field.value, "yyyy-MM-dd")
-                                  ) : (
-                                    <span>Fecha</span>
-                                  )}
-                                  <CalendarIcon className="ml-auto h-4 w-4 opacity-50"/>
-                                </Button>
-                              </FormControl>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
-                              <Calendar
-                                mode="single"
-                                selected={field.value}
-                                onSelect={field.onChange}
-                                disabled={(date) =>
-                                  date > new Date() || date < new Date("1900-01-01")
-                                }
-                                captionLayout="dropdown"
-                              />
-                            </PopoverContent>
-                          </Popover>
-                          <FormMessage/>
-                        </FormItem>
-                      )}
+                      label="Fecha"
+                      placeholder="Fecha"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
@@ -384,7 +347,7 @@ export default function NewsPage() {
                         onValueChange={(value) => form.setValue("category", value as any)}
                       >
                         <SelectTrigger className={form.formState.errors.category ? "border-red-500" : ""}>
-                          <SelectValue placeholder="Seleccionar categoría"/>
+                          <SelectValue placeholder="Seleccionar categoría" />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="anuncio">Anuncio</SelectItem>
@@ -405,7 +368,7 @@ export default function NewsPage() {
                         onValueChange={(value) => form.setValue("visibility", value as any)}
                       >
                         <SelectTrigger className={form.formState.errors.visibility ? "border-red-500" : ""}>
-                          <SelectValue placeholder="Seleccionar visibilidad"/>
+                          <SelectValue placeholder="Seleccionar visibilidad" />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="publico">Público</SelectItem>
@@ -456,7 +419,7 @@ export default function NewsPage() {
       {/* Filtros */}
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground"/>
+          <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Buscar noticias..."
             className="pl-8"
@@ -472,7 +435,7 @@ export default function NewsPage() {
           setIsActiveFilters(true);
         }}>
           <SelectTrigger className="w-[200px]">
-            <SelectValue placeholder="Filtrar por categoría"/>
+            <SelectValue placeholder="Filtrar por categoría" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todas las categorías</SelectItem>
@@ -514,9 +477,9 @@ export default function NewsPage() {
                       </Badge>
 
                       {item.visibility === "publico" ? (
-                        <Globe className="h-4 w-4 text-green-600"/>
+                        <Globe className="h-4 w-4 text-green-600" />
                       ) : (
-                        <Lock className="h-4 w-4 text-orange-600"/>
+                        <Lock className="h-4 w-4 text-orange-600" />
                       )}
                     </div>
                     <CardDescription className="mb-3">{item.content}</CardDescription>
@@ -527,27 +490,27 @@ export default function NewsPage() {
                             backgroundColor: item.color
                           }}>
                             <span className="text-[9px]">
-                            {item.author
-                              .split(" ")
-                              .map((n) => n[0])
-                              .join("")}
-                              </span>
+                              {item.author
+                                .split(" ")
+                                .map((n) => n[0])
+                                .join("")}
+                            </span>
                           </AvatarFallback>
                         </Avatar>
                         {item.author}
                       </div>
                       <div className="flex items-center">
-                        <CalendarIcon className="mr-1 h-3 w-3"/>
+                        <CalendarIcon className="mr-1 h-3 w-3" />
                         {item.date}
                       </div>
                     </div>
                   </div>
                   <div className="flex space-x-2">
                     <Button variant="ghost" size="sm" onClick={() => handleEdit(item)}>
-                      <Edit className="h-4 w-4"/>
+                      <Edit className="h-4 w-4" />
                     </Button>
                     <Button variant="ghost" size="sm" onClick={() => handleDelete(item.id)}>
-                      <Trash2 className="h-4 w-4"/>
+                      <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>

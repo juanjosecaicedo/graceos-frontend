@@ -1,12 +1,13 @@
-import type {FieldValues, Path, UseFormReturn} from "react-hook-form";
+import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
 import * as React from "react";
-import {FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
-import {Button} from "@/components/ui/button";
-import {cn} from "@/lib/utils";
-import {CalendarIcon} from "lucide-react";
-import {format} from "date-fns";
-import {Calendar} from "@/components/ui/calendar";
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { CalendarIcon } from "lucide-react";
+import { format } from "date-fns";
+import { Calendar } from "@/components/ui/calendar";
+import { es } from "react-day-picker/locale"
 
 interface FieldProps<T extends FieldValues> {
   form: UseFormReturn<T>;
@@ -29,7 +30,7 @@ export default function DateField<T extends FieldValues>(
     <FormField
       control={form.control}
       name={name}
-      render={({field}) => (
+      render={({ field }) => (
         <FormItem className="flex flex-col">
           <FormLabel>{label}</FormLabel>
           <Popover>
@@ -47,7 +48,7 @@ export default function DateField<T extends FieldValues>(
                   ) : (
                     <span>{placeholder}</span>
                   )}
-                  <CalendarIcon className="ml-auto h-4 w-4 opacity-50"/>
+                  <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                 </Button>
               </FormControl>
             </PopoverTrigger>
@@ -57,10 +58,11 @@ export default function DateField<T extends FieldValues>(
                 selected={field.value}
                 onSelect={field.onChange}
                 captionLayout="dropdown"
+                locale={es}
               />
             </PopoverContent>
           </Popover>
-          <FormMessage/>
+          <FormMessage />
         </FormItem>
       )}
     />

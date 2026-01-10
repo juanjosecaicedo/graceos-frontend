@@ -1,13 +1,13 @@
 "use client"
 
-import {useEffect, useState} from "react"
-import {Button} from "@/components/ui/button"
-import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card"
-import {Input} from "@/components/ui/input"
-import {Textarea} from "@/components/ui/textarea"
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select"
-import {Badge} from "@/components/ui/badge"
-import {Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger} from "@/components/ui/dialog"
+import { useEffect, useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Badge } from "@/components/ui/badge"
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import {
   Building,
   Plus,
@@ -16,23 +16,20 @@ import {
   Phone,
   CalendarIcon, ChurchIcon, SettingsIcon,
 } from "lucide-react"
-import {ChurchInput, churchSchema} from "@/lib/validations"
-import {useForm} from "react-hook-form";
-import {zodResolver} from "@hookform/resolvers/zod";
-import type {ColumnDef} from "@tanstack/react-table";
-import {DataTable, DataTableFilter} from "@/components/data-table";
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard";
-import {useToast} from "@/hooks/use-toast";
-import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
-import {cn} from "@/lib/utils";
-import {format} from "date-fns";
-import {Calendar} from "@/components/ui/calendar";
+import { ChurchInput, churchSchema } from "@/lib/validations"
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { ColumnDef } from "@tanstack/react-table";
+import { DataTable, DataTableFilter } from "@/components/data-table";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
+import { useToast } from "@/hooks/use-toast";
 import MemberField from "@/components/forms/MemberField";
 import ChurchField from "@/components/forms/ChurchField";
-import {useBreadcrumbs} from "@/context/BreadcrumbContext";
-import {Church, Statistics} from "@/modules/churches/types";
+import { useBreadcrumbs } from "@/context/BreadcrumbContext";
+import { Church, Statistics } from "@/modules/churches/types";
 import DialogConfig from "@/modules/churches/components/DialogConfig";
+import DateField from "@/components/forms/DateField"
 
 export default function ChurchesPage() {
   const [churches, setChurches] = useState<Church[]>([])
@@ -49,8 +46,8 @@ export default function ChurchesPage() {
 
   const [statistics, setStatistics] = useState<Statistics>()
 
-  const {hasPermission} = usePermissions()
-  const {toast} = useToast()
+  const { hasPermission } = usePermissions()
+  const { toast } = useToast()
 
   const form = useForm({
     resolver: zodResolver(churchSchema),
@@ -77,8 +74,8 @@ export default function ChurchesPage() {
       const params = new URLSearchParams({
         perPage: pageSize.toString(),
         page: currentPage.toString(),
-        ...(filterType !== "all" && {type: filterType}),
-        ...(filterStatus !== "all" && {status: filterStatus}),
+        ...(filterType !== "all" && { type: filterType }),
+        ...(filterStatus !== "all" && { status: filterStatus }),
       })
 
       const response = await fetch(`/api/churches?${params}`, {
@@ -197,8 +194,8 @@ export default function ChurchesPage() {
     {
       accessorKey: "name",
       header: "Nombre",
-      cell: ({row}) => {
-        const {name, foundationDate} = row.original
+      cell: ({ row }) => {
+        const { name, foundationDate } = row.original
         return (
           <div>
             <div className="font-semibold">{name}</div>
@@ -212,8 +209,8 @@ export default function ChurchesPage() {
     {
       accessorKey: "type",
       header: "Tipo",
-      cell: ({row}) => {
-        const {type} = row.original
+      cell: ({ row }) => {
+        const { type } = row.original
         const getTypeBadgeVariant = (type: string) => {
           return type === "iglesia_hija" ? "default" : "outline"
         }
@@ -228,11 +225,11 @@ export default function ChurchesPage() {
     {
       accessorKey: "location",
       header: "Ubicación",
-      cell: ({row}) => {
-        const {address, city, state} = row.original
+      cell: ({ row }) => {
+        const { address, city, state } = row.original
         return (
           <div className="flex items-center gap-1">
-            <MapPin className="h-3 w-3 text-muted-foreground"/>
+            <MapPin className="h-3 w-3 text-muted-foreground" />
             <div>
               <div className="text-sm">{city}</div>
               <div className="text-xs text-muted-foreground">{address}</div>
@@ -245,11 +242,11 @@ export default function ChurchesPage() {
     {
       accessorKey: "phone",
       header: "Teléfono",
-      cell: ({row}) => {
-        const {phone} = row.original
+      cell: ({ row }) => {
+        const { phone } = row.original
         return (
           <div className="flex items-center gap-1">
-            <Phone className="h-3 w-3 text-muted-foreground"/>
+            <Phone className="h-3 w-3 text-muted-foreground" />
             <span>{phone}</span>
           </div>
         )
@@ -258,8 +255,8 @@ export default function ChurchesPage() {
     {
       accessorKey: "responsible",
       header: "Responsables",
-      cell: ({row}) => {
-        const {assistant, responsible} = row.original
+      cell: ({ row }) => {
+        const { assistant, responsible } = row.original
         return (
           <>
             <div className="font-medium">{responsible ? responsible : 'No tiene'}</div>
@@ -271,12 +268,12 @@ export default function ChurchesPage() {
     {
       accessorKey: "parentChurch",
       header: "Iglesia Padre",
-      cell: ({row}) => {
-        const {parentChurch} = row.original
+      cell: ({ row }) => {
+        const { parentChurch } = row.original
         return parentChurch ? (
           <div className="flex items-center gap-1">
-            <div className="w-3 h-3 rounded-full" style={{backgroundColor: parentChurch.color}}/>
-            <ChurchIcon className="h-3 w-3 text-muted-foreground"/>
+            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: parentChurch.color }} />
+            <ChurchIcon className="h-3 w-3 text-muted-foreground" />
             <span className="font-medium">{parentChurch.name}</span>
           </div>
         ) : (
@@ -287,7 +284,7 @@ export default function ChurchesPage() {
     {
       accessorKey: "status",
       header: "Estado",
-      cell: ({row}) => {
+      cell: ({ row }) => {
         const getStatusBadgeVariant = (status: string) => {
           switch (status) {
             case "activa":
@@ -320,9 +317,9 @@ export default function ChurchesPage() {
       value: filterStatus,
       onChange: setFilterStatus,
       options: [
-        {label: "Todos los estados", value: "all"},
-        {label: "Activa", value: "activa"},
-        {label: "En Desarrollo", value: "en_desarrollo"},
+        { label: "Todos los estados", value: "all" },
+        { label: "Activa", value: "activa" },
+        { label: "En Desarrollo", value: "en_desarrollo" },
       ]
     },
     {
@@ -331,12 +328,12 @@ export default function ChurchesPage() {
       value: filterType,
       onChange: setFilterType,
       options: [
-        {label: "Todos los tipos", value: "all"},
-        {label: "Iglesia", value: "iglesia"},
-        {label: "Célula", value: "celula"},
-        {label: "Iglesia Hija", value: "iglesia_hija"},
-        {label: "Punto de predicación", value: "punto_predicacion"},
-        {label: "Campo misionero", value: "campo_misionero"}
+        { label: "Todos los tipos", value: "all" },
+        { label: "Iglesia", value: "iglesia" },
+        { label: "Célula", value: "celula" },
+        { label: "Iglesia Hija", value: "iglesia_hija" },
+        { label: "Punto de predicación", value: "punto_predicacion" },
+        { label: "Campo misionero", value: "campo_misionero" }
       ]
     }
   ]
@@ -405,7 +402,7 @@ export default function ChurchesPage() {
   }, [])
   // Obtener color del badge según el tipo
 
-  const {setBreadcrumbs} = useBreadcrumbs()
+  const { setBreadcrumbs } = useBreadcrumbs()
   useEffect(() => {
     setBreadcrumbs([{
       label: "Iglesias y Células",
@@ -430,7 +427,7 @@ export default function ChurchesPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Iglesias</CardTitle>
-              <Building className="h-4 w-4 text-muted-foreground"/>
+              <Building className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{statistics?.totalChurches}</div>
@@ -442,7 +439,7 @@ export default function ChurchesPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Células</CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground"/>
+              <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{statistics?.totalCells}</div>
@@ -454,7 +451,7 @@ export default function ChurchesPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Miembros</CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground"/>
+              <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{statistics?.totalMembers}</div>
@@ -464,7 +461,7 @@ export default function ChurchesPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">En Desarrollo</CardTitle>
-              <CalendarIcon className="h-4 w-4 text-muted-foreground"/>
+              <CalendarIcon className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{statistics?.inDevelopment}</div>
@@ -503,7 +500,7 @@ export default function ChurchesPage() {
                 setChurchDialog(row)
               }}
             >
-              <SettingsIcon/>
+              <SettingsIcon />
             </Button>
           </>
         )}
@@ -516,7 +513,7 @@ export default function ChurchesPage() {
                   setSelectedChurch(null)
                   handleReset()
                 }}>
-                  <Plus className="mr-2 h-4 w-4"/>
+                  <Plus className="mr-2 h-4 w-4" />
                   Nueva Iglesia/Célula
                 </Button>
               </DialogTrigger>
@@ -532,13 +529,13 @@ export default function ChurchesPage() {
                           <FormField
                             control={form.control}
                             name="name"
-                            render={({field}) => (
+                            render={({ field }) => (
                               <FormItem>
                                 <FormLabel>Nombre *</FormLabel>
                                 <FormControl>
                                   <Input placeholder="Nombre de la iglesia o célula" {...field} />
                                 </FormControl>
-                                <FormMessage/>
+                                <FormMessage />
                               </FormItem>
                             )}
                           />
@@ -547,13 +544,13 @@ export default function ChurchesPage() {
                           <FormField
                             control={form.control}
                             name="type"
-                            render={({field}) => (
+                            render={({ field }) => (
                               <FormItem>
                                 <FormLabel>Tipo *</FormLabel>
                                 <Select onValueChange={field.onChange} value={field.value ?? ''}>
                                   <FormControl>
                                     <SelectTrigger className="w-full">
-                                      <SelectValue placeholder="Seleccionar tipo"/>
+                                      <SelectValue placeholder="Seleccionar tipo" />
                                     </SelectTrigger>
                                   </FormControl>
                                   <SelectContent>
@@ -564,7 +561,7 @@ export default function ChurchesPage() {
                                     <SelectItem value="campo_misionero">Campo misionero</SelectItem>
                                   </SelectContent>
                                 </Select>
-                                <FormMessage/>
+                                <FormMessage />
                               </FormItem>
                             )}
                           />
@@ -575,13 +572,13 @@ export default function ChurchesPage() {
                         <FormField
                           control={form.control}
                           name="address"
-                          render={({field}) => (
+                          render={({ field }) => (
                             <FormItem>
                               <FormLabel>Dirección *</FormLabel>
                               <FormControl>
                                 <Input placeholder="Dirección completa" {...field} />
                               </FormControl>
-                              <FormMessage/>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />
@@ -592,13 +589,13 @@ export default function ChurchesPage() {
                           <FormField
                             control={form.control}
                             name="city"
-                            render={({field}) => (
+                            render={({ field }) => (
                               <FormItem>
                                 <FormLabel>Ciudad *</FormLabel>
                                 <FormControl>
                                   <Input placeholder="Ciudad" {...field} />
                                 </FormControl>
-                                <FormMessage/>
+                                <FormMessage />
                               </FormItem>
                             )}
                           />
@@ -608,13 +605,13 @@ export default function ChurchesPage() {
                           <FormField
                             control={form.control}
                             name="state"
-                            render={({field}) => (
+                            render={({ field }) => (
                               <FormItem>
                                 <FormLabel>Estado/Provincia</FormLabel>
                                 <FormControl>
                                   <Input placeholder="Estado/Provincia" {...field} />
                                 </FormControl>
-                                <FormMessage/>
+                                <FormMessage />
                               </FormItem>
                             )}
                           />
@@ -626,13 +623,13 @@ export default function ChurchesPage() {
                           <FormField
                             control={form.control}
                             name="phone"
-                            render={({field}) => (
+                            render={({ field }) => (
                               <FormItem>
                                 <FormLabel>Teléfono</FormLabel>
                                 <FormControl>
                                   <Input type="tel" placeholder="+1234567890" {...field} />
                                 </FormControl>
-                                <FormMessage/>
+                                <FormMessage />
                               </FormItem>
                             )}
                           />
@@ -642,13 +639,13 @@ export default function ChurchesPage() {
                           <FormField
                             control={form.control}
                             name="email"
-                            render={({field}) => (
+                            render={({ field }) => (
                               <FormItem>
                                 <FormLabel>Email</FormLabel>
                                 <FormControl>
                                   <Input type="email" placeholder="correo@iglesia.com" {...field} />
                                 </FormControl>
-                                <FormMessage/>
+                                <FormMessage />
                               </FormItem>
                             )}
                           />
@@ -657,59 +654,24 @@ export default function ChurchesPage() {
 
                       <div className="grid grid-cols-2 gap-4">
                         <div className="mt-2">
-                          <FormField
-                            control={form.control}
+                          <DateField
+                            form={form}
                             name="foundationDate"
-                            render={({field}) => (
-                              <FormItem className="flex flex-col">
-                                <FormLabel>Fecha de Fundación *</FormLabel>
-                                <Popover>
-                                  <PopoverTrigger asChild>
-                                    <FormControl>
-                                      <Button
-                                        variant={"outline"}
-                                        className={cn(
-                                          "w-[240px] pl-3 text-left font-normal",
-                                          !field.value && "text-muted-foreground"
-                                        )}
-                                      >
-                                        {field.value ? (
-                                          format(field.value, "yyy-MM-dd")
-                                        ) : (
-                                          <span>Fecha de Fundación *</span>
-                                        )}
-                                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50"/>
-                                      </Button>
-                                    </FormControl>
-                                  </PopoverTrigger>
-                                  <PopoverContent className="w-auto p-0" align="start">
-                                    <Calendar
-                                      mode="single"
-                                      selected={field.value}
-                                      onSelect={field.onChange}
-                                      disabled={(date) =>
-                                        date > new Date() || date < new Date("1900-01-01")
-                                      }
-                                      captionLayout="dropdown"
-                                    />
-                                  </PopoverContent>
-                                </Popover>
-                                <FormMessage/>
-                              </FormItem>
-                            )}
+                            label="Fecha de Fundación *"
+                            placeholder="Fecha de Fundación *"
                           />
                         </div>
                         <div className="space-y-2">
                           <FormField
                             control={form.control}
                             name="status"
-                            render={({field}) => (
+                            render={({ field }) => (
                               <FormItem>
                                 <FormLabel>Estado *</FormLabel>
                                 <Select onValueChange={field.onChange} value={field.value ?? ''}>
                                   <FormControl>
                                     <SelectTrigger>
-                                      <SelectValue placeholder="Seleccionar estado"/>
+                                      <SelectValue placeholder="Seleccionar estado" />
                                     </SelectTrigger>
                                   </FormControl>
                                   <SelectContent>
@@ -718,7 +680,7 @@ export default function ChurchesPage() {
                                     <SelectItem value="inactiva">Inactiva</SelectItem>
                                   </SelectContent>
                                 </Select>
-                                <FormMessage/>
+                                <FormMessage />
                               </FormItem>
                             )}
                           />
@@ -728,22 +690,22 @@ export default function ChurchesPage() {
                       <div className="grid grid-cols-2 gap-4">
                         <div className="mt-3">
                           <MemberField form={form} name="responsibleId" label="Responsable *"
-                                       placeholder="Seleccionar responsable"/>
+                            placeholder="Seleccionar responsable" />
                         </div>
                         <div className="mt-3">
                           <MemberField form={form} name="assistantId" label="Asistente *"
-                                       placeholder="Seleccionar asistente"/>
+                            placeholder="Seleccionar asistente" />
                         </div>
                       </div>
                       <div>
-                        <ChurchField form={form} name="parentChurchId" label="Iglesia Padre" inChurch={true}/>
+                        <ChurchField form={form} name="parentChurchId" label="Iglesia Padre" inChurch={true} />
                       </div>
 
                       <div className="space-y-2">
                         <FormField
                           control={form.control}
                           name="notes"
-                          render={({field}) => (
+                          render={({ field }) => (
                             <FormItem>
                               <FormLabel>Notas</FormLabel>
                               <FormControl>
@@ -753,7 +715,7 @@ export default function ChurchesPage() {
                                   {...field}
                                 />
                               </FormControl>
-                              <FormMessage/>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />

@@ -30,14 +30,18 @@ interface FormFieldProps extends BaseChruchComboboxFieldProps {
 interface OpenFieldProps extends BaseChruchComboboxFieldProps {
   type: 'openField'
   field?: any
+  value?: number | null
 }
 
 // Union type that discriminates based on 'type'
 type ChruchComboboxFieldProps = FormFieldProps | OpenFieldProps
 
 
-export default function ChruchComboboxField({ type, field, onChange, placeholder, emptyMessage = 'No hay iglesias', inChurch, name, enabledClearButton, className }: ChruchComboboxFieldProps) {
-  const [messageEmpty, setMessageEmpty] = useState(emptyMessage)
+export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
+  const { type, field, onChange, placeholder, emptyMessage = 'No hay iglesias', inChurch, name, enabledClearButton, className } = props
+  const messageEmptyProp = emptyMessage
+  const [messageEmpty, setMessageEmpty] = useState(messageEmptyProp)
+  const propsValue = type === 'openField' ? props.value : undefined
 
   const { data: dataChurches } = useChurchesFromField()
   const churches = useMemo(() => {
@@ -48,7 +52,8 @@ export default function ChruchComboboxField({ type, field, onChange, placeholder
     return dataChurches?.data || []
   }, [dataChurches])
 
-  const [value, setValue] = useState<number | undefined>(undefined)
+  const [internalValue, setInternalValue] = useState<number | undefined>(undefined)
+  const value = type === 'openField' ? (propsValue !== undefined ? propsValue : internalValue) : field.value
 
   return (
     <>
@@ -85,7 +90,7 @@ export default function ChruchComboboxField({ type, field, onChange, placeholder
             >
               {value
                 ? churches.find(
-                  (church) => church.id === value
+                  (church) => church.id === (value as number)
                 )?.name
                 : placeholder}
               <ChevronsUpDown className="opacity-50" />
@@ -106,9 +111,9 @@ export default function ChruchComboboxField({ type, field, onChange, placeholder
                     value={church.name}
                     key={church.id}
                     onSelect={() => {
-
-                      setValue(church.id)
-
+                      if (type === 'openField' && propsValue === undefined) {
+                        setInternalValue(church.id)
+                      }
                       onChange?.(church.id)
                     }}
                   >
@@ -138,7 +143,9 @@ export default function ChruchComboboxField({ type, field, onChange, placeholder
           className="border-none px-1"
           title="Limpiar"
           onClick={() => {
-            setValue(undefined)
+            if (type === 'openField' && propsValue === undefined) {
+              setInternalValue(undefined)
+            }
             // @ts-ignore
             onChange?.(undefined)
           }}
