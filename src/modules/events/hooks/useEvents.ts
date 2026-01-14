@@ -13,7 +13,7 @@ export const useEvents = (
     queryKey: eventKeys.list(filters),
     queryFn: () => eventsApi.index(filters),
     meta: {
-      tags: ['events', 'list'],
+      tags: ['events', 'lists'],
       errorMessage: 'Error al cargar los eventos',
     },
     // Only refetch when filters (queryKey) actually change. Avoid refetch on mount/focus with same filters.

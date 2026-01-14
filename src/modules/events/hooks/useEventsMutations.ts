@@ -27,7 +27,7 @@ export const useEventsMutations = () => {
     onMutate: async (newItem): Promise<CreateEventContext> => {
       await queryClient.cancelQueries({ queryKey: eventKeys.lists() })
 
-      const previousEvents = queryClient.getQueryData<{ data: AppEvent }[]>(eventKeys.lists())
+      const previousEvents = queryClient.getQueryData<{ data: AppEvent[] }>(eventKeys.lists())
       const tempItem = {
         ...newItem,
         id: Date.now(),
@@ -35,7 +35,7 @@ export const useEventsMutations = () => {
         updatedAt: new Date().toISOString(),
         start: parseISO(newItem.start).toISOString(),
         end: parseISO(newItem.end).toISOString(),
-      }
+      } as unknown as AppEvent
 
       queryClient.setQueriesData(
         { queryKey: eventKeys.lists(), exact: false },
@@ -44,11 +44,27 @@ export const useEventsMutations = () => {
           return {
             ...oldData,
             data: [tempItem, ...oldData.data],
-            total: oldData.total + 1
+            total: (oldData.total || 0) + 1
           }
         }
       )
       return { previousEvents, tempItem }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: eventKeys.lists() })
+      queryClient.invalidateQueries({ queryKey: eventKeys.statistics() })
+      toast.success('Evento creado', {
+        position: 'top-right',
+      })
+    },
+    onError: (error, variables, context) => {
+      if (context?.previousEvents) {
+        queryClient.setQueryData(eventKeys.lists(), context.previousEvents)
+      }
+      toast.error('Error al crear el evento', {
+        position: 'top-right',
+        description: error.message,
+      })
     }
   })
 
@@ -59,7 +75,7 @@ export const useEventsMutations = () => {
       await queryClient.cancelQueries({ queryKey: eventKeys.lists() })
 
       const previousItem = queryClient.getQueryData<{ data: AppEvent }>(eventKeys.detail(id))
-      const previousLists = queryClient.getQueryData<{ data: AppEvent }[]>(eventKeys.lists())
+      const previousLists = queryClient.getQueryData<{ data: AppEvent[] }>(eventKeys.lists())
 
       queryClient.setQueryData(eventKeys.detail(id), (old: AppEvent | undefined) => {
         if (!old) return old
@@ -124,7 +140,7 @@ export const useEventsMutations = () => {
     onMutate: async (id): Promise<DeleteEventContext> => {
       await queryClient.cancelQueries({ queryKey: eventKeys.lists() })
 
-      const previousLists = queryClient.getQueryData<AppEvent[]>(eventKeys.lists())
+      const previousLists = queryClient.getQueryData<{ data: AppEvent[] }>(eventKeys.lists())
       const previousItem = queryClient.getQueryData<AppEvent>(eventKeys.detail(id))
 
       queryClient.setQueriesData(

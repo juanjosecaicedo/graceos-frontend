@@ -6,15 +6,14 @@ export const eventSchema = z.object({
   title: z.string().min(3, { message: "El título debe tener al menos 3 caracteres." }),
   description: z.string().min(10, { message: "La descripción debe tener al menos 10 caracteres." }),
   category: z.enum(["culto", "reunión", "retiro", "conferencia", "evento_especial", "taller", "otro"], {
-    required_error: "Selecciona una categoría.",
+    message: "Selecciona una categoría.",
   }),
   start: z.string().refine((d) => !Number.isNaN(Date.parse(d)), { message: "Fecha inválida." }),
   end: z.string().refine((d) => !Number.isNaN(Date.parse(d)), { message: "Fecha inválida." }),
   location: z.string().min(2, { message: "La ubicación es requerida." }),
-  churchId: z.number().optional(),
+  churchId: z.number().min(1, { message: "Debe seleccionar una iglesia." }),
   expectedAttendees: z.number().optional(),
   notificationRecipients: z.object({
-    // shepherds in spanish is pastores
     option: z.enum(["districts", "district_coordinators", "members", "churches", "teams", "team_leaders", "church_leaders", "responsible", "shepherds", "local_church", "all"]),
     districtIds: z.array(z.number()).optional(),
     districtCoordinatorIds: z.array(z.number()).optional(),
@@ -90,7 +89,7 @@ export const eventSchema = z.object({
         path: ["notificationRecipients", "shepherdIds"]
       })
     }
-    return true
+    //return true
   }),
 })
 
