@@ -9,11 +9,15 @@ import {
   Calendar,
   DollarSign,
   TrendingUp,
-  Plus,
   UserPlus,
   CalendarPlus,
   FileText,
-  Heart
+  Heart,
+  Calendar1Icon,
+  ChurchIcon,
+  TrendingDown,
+  SquareArrowOutUpRightIcon,
+  LandPlotIcon
 } from "lucide-react"
 import {useAuth} from "@/context/auth-context"
 import {LogoutButton} from "@/components/auth/logout-button"
@@ -56,9 +60,41 @@ export default function DashboardPage() {
       description: "Crear contenido",
       icon: FileText,
       href: "/news",
-      permission: "view_posts",
+      permission: "view_news",
       color: "text-purple-600",
     },
+    {
+      title: "Gestionar Ingresos",
+      description: "Registrar nuevos ingresos",
+      icon: TrendingUp,
+      href: "/finances/incomes",
+      permission: "view_incomes",
+      color: "text-blue-600",
+    },
+    {
+      title: "Gestionar Servicios",
+      description: "Crear nuevos servicios",
+      icon: Calendar1Icon,
+      href: "/services",
+      permission: "view_services",
+      color: "text-blue-600",
+    },
+    {
+      title: "Gestionar Gastos",
+      description: "Registrar nuevos gastos",
+      icon: TrendingDown,
+      href: "/finances/expenses",
+      permission: "view_expenses",
+      color: "text-red-600",
+    },
+    {
+      title: "Iglesias",
+      description: "Gestionar las iglesias",
+      icon: ChurchIcon,
+      href: "/churches",
+      permission: "view_churches",
+      color: "text-green-600",
+    }
   ]
 
 
@@ -285,7 +321,7 @@ export default function DashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Plus className="h-5 w-5"/>
+              <LandPlotIcon className="h-5 w-5"/>
               Acciones Rápidas
             </CardTitle>
             <CardDescription>Tareas comunes que puedes realizar</CardDescription>
@@ -311,7 +347,7 @@ export default function DashboardPage() {
                     {canPerform && (
                       <Button asChild size="sm" variant="outline">
                         <Link href={action.href}>
-                          <Plus className="h-4 w-4"/>
+                          <SquareArrowOutUpRightIcon className="h-4 w-4"/>
                         </Link>
                       </Button>
                     )}
