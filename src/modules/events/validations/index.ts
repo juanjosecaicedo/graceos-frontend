@@ -11,7 +11,9 @@ export const eventSchema = z.object({
   start: z.string().refine((d) => !Number.isNaN(Date.parse(d)), { message: "Fecha inválida." }),
   end: z.string().refine((d) => !Number.isNaN(Date.parse(d)), { message: "Fecha inválida." }),
   location: z.string().min(2, { message: "La ubicación es requerida." }),
-  churchId: z.number().min(1, { message: "Debe seleccionar una iglesia." }),
+  churchId: z.number({
+    error: "Debe seleccionar una iglesia.",
+  }).min(1, { message: "Debe seleccionar una iglesia." }),
   expectedAttendees: z.number().optional(),
   notificationRecipients: z.object({
     option: z.enum(["districts", "district_coordinators", "members", "churches", "teams", "team_leaders", "church_leaders", "responsible", "shepherds", "local_church", "all"]),

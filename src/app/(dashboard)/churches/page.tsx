@@ -267,7 +267,7 @@ export default function ChurchesPage() {
     },
     {
       accessorKey: "parentChurch",
-      header: "Iglesia Padre",
+      header: "Iglesia Madre",
       cell: ({ row }) => {
         const { parentChurch } = row.original
         return parentChurch ? (
@@ -698,7 +698,7 @@ export default function ChurchesPage() {
                         </div>
                       </div>
                       <div>
-                        <ChurchField form={form} name="parentChurchId" label="Iglesia Padre" inChurch={true} />
+                        <ChurchField form={form} name="parentChurchId" label="Iglesia Madre" inChurch={true} />
                       </div>
 
                       <div className="space-y-2">

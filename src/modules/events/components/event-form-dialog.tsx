@@ -169,7 +169,7 @@ export function EventFormDialog({
                 </div>
 
                 <div className="space-y-2">
-                  <ChurchField form={form} name="churchId" label="Quien convoca" placeholder="Seleccione la iglesia" />
+                  <ChurchField form={form} name="churchId" label="Quien convoca *" placeholder="Seleccione la iglesia" />
                 </div>
                 <div className="space-y-2">
                   <NotificationRecipientsField form={form} />
