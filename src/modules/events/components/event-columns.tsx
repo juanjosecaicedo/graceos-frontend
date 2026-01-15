@@ -1,6 +1,6 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Users } from "lucide-react";
+import { ImageOff, MapPin, Users } from "lucide-react";
 import { Event as EventType } from "@/modules/events/types";
 import { formatDateTime } from "@/lib/utils";
 
@@ -12,7 +12,12 @@ export const eventColumns: ColumnDef<EventType>[] = [
     header: 'Imagen',
     cell: ({ row }) => {
       const file = row.original.file;
-      if (!file || !file.url) return null;
+      if (!file || !file.url) return (
+        <div className="flex flex-col items-center gap-2">
+          <ImageOff size={20} className="text-muted-foreground" />
+          <span className="text-muted-foreground text-sm">Sin imagen</span>
+        </div>
+      )
 
       return (
         <div className="size-10 overflow-hidden rounded-md border bg-muted">

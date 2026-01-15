@@ -22,12 +22,19 @@ export abstract class BaseApi {
   public async request<T = any>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const url = `${this.baseUrl}${endpoint}`
 
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      ...(options.headers as Record<string, string>),
+    }
+
+    // Remove Content-Type if explicitly set to undefined/null to allow browser to set it (e.g. for FormData)
+    if (options.headers && ('Content-Type' in options.headers) && !options.headers['Content-Type']) {
+      delete headers['Content-Type']
+    }
+
     const config: RequestInit = {
-      headers: {
-        'Content-Type': 'application/json',
-        ...options.headers,
-      },
       ...options,
+      headers,
     }
 
     try {
