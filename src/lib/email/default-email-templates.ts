@@ -204,7 +204,7 @@ export const EMAIL_TEMPLATES = [
           </Text>
         </Section>
         
-        <Img src="{{image}}" alt="Evento" style={{ maxWidth: '100%', height: 'auto' }} />
+        { "{{image}}" ? <Img src="{{image}}" alt="Evento" style={{ maxWidth: '100%', height: 'auto' }} /> : null }
 
         <Section style={{ marginBottom: '24px' }}>
           <Row>
@@ -228,23 +228,6 @@ export const EMAIL_TEMPLATES = [
               </Text>
             </Column>
           </Row>
-        </Section>
-
-        <Section style={{ textAlign: 'center', marginTop: '32px' }}>
-          <Button
-            href="{{eventUrl}}"
-            style={{
-              backgroundColor: '#2563eb',
-              color: '#ffffff',
-              padding: '14px 32px',
-              borderRadius: '8px',
-              textDecoration: 'none',
-              fontSize: '16px',
-              fontWeight: '600'
-            }}
-          >
-            Confirmar Asistencia
-          </Button>
         </Section>
 
         <Hr style={{ margin: '32px 0', borderColor: '#e5e7eb' }} />

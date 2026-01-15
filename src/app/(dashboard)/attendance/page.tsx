@@ -1,14 +1,15 @@
 "use client"
 
-import {useEffect, useState} from "react"
-import {useForm} from "react-hook-form"
-import {zodResolver} from "@hookform/resolvers/zod"
-import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card"
-import {Button} from "@/components/ui/button"
-import {Input} from "@/components/ui/input"
-import {Badge} from "@/components/ui/badge"
-import {Calendar} from "@/components/ui/calendar"
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select"
+import { useEffect, useState } from "react"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Badge } from "@/components/ui/badge"
+import { Calendar } from "@/components/ui/calendar"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Label } from "@/components/ui/label"
 import {
   Dialog,
   DialogContent,
@@ -18,15 +19,15 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form"
-import {Checkbox} from "@/components/ui/checkbox"
-import {Plus, CalendarIcon, UserCheck} from "lucide-react"
-import {useToast} from "@/hooks/use-toast"
-import {attendanceSchema, type AttendanceFormData} from "@/lib/validations"
-import {DataTable} from "@/components/data-table";
-import type {ColumnDef} from "@tanstack/react-table";
-import {format} from "date-fns";
-import {useBreadcrumbs} from "@/context/BreadcrumbContext";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Plus, CalendarIcon, UserCheck, Pencil } from "lucide-react"
+import { useToast } from "@/hooks/use-toast"
+import { attendanceSchema, type AttendanceFormData } from "@/lib/validations"
+import { DataTable } from "@/components/data-table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { format } from "date-fns";
+import { useBreadcrumbs } from "@/context/BreadcrumbContext";
 
 interface eventsAttendance {
   id: number
@@ -70,7 +71,7 @@ export default function AttendancePage() {
   const [services, setServices] = useState<{ id: number, name: string }[]>([])
   const [attendanceType, setAttendanceType] = useState<'event' | 'service'>('event')
   const [statistics, setStatistics] = useState<Statistics>()
-  const {toast} = useToast()
+  const { toast } = useToast()
 
   const form = useForm<AttendanceFormData>({
     resolver: zodResolver(attendanceSchema),
@@ -163,8 +164,8 @@ export default function AttendancePage() {
     {
       accessorKey: 'date',
       header: 'Fecha',
-      cell: ({row}) => {
-        const {date} = row.original
+      cell: ({ row }) => {
+        const { date } = row.original
         return (
           <span className="text-sm text-gray-500">
             {new Date(date).toLocaleDateString('es-ES', {
@@ -179,8 +180,8 @@ export default function AttendancePage() {
     {
       accessorKey: 'attendees',
       header: 'Asistentes',
-      cell: ({row}) => {
-        const {attendeesCount, expectedAttendees} = row.original
+      cell: ({ row }) => {
+        const { attendeesCount, expectedAttendees } = row.original
         return (
           <span>
             {attendeesCount}/{expectedAttendees}
@@ -191,14 +192,14 @@ export default function AttendancePage() {
     {
       accessorKey: 'percentage',
       header: 'Porcentaje',
-      cell: ({row}) => {
-        const {percentage} = row.original
+      cell: ({ row }) => {
+        const { percentage } = row.original
         return (
           <div className="flex items-center space-x-2">
             <div className="w-full bg-gray-200 rounded-full h-2">
               <div
                 className="bg-primary h-2 rounded-full"
-                style={{width: `${percentage}%`}}
+                style={{ width: `${percentage}%` }}
               ></div>
             </div>
             <span className="text-sm font-medium">{percentage}%</span>
@@ -209,9 +210,33 @@ export default function AttendancePage() {
     {
       accessorKey: 'type',
       header: 'Tipo',
-      cell: ({row}) => {
+      cell: ({ row }) => {
         return (
           <Badge variant="outline">{row.original.category}</Badge>
+        )
+      }
+    },
+    {
+      accessorKey: 'actions',
+      header: 'Acciones',
+      cell: ({ row }) => {
+        return (
+          <div className="flex items-center space-x-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsDialogOpen(true)
+                console.log(row.original)
+                setAttendanceType(row.original.category === 'Evento' ? 'event' : 'service')
+                form.reset({
+                  date: row.original.date,
+                })
+              }}
+            >
+              <Pencil className="mr-2 h-4 w-4" />
+              Marcar asistencia
+            </Button>
+          </div>
         )
       }
     }
@@ -287,7 +312,7 @@ export default function AttendancePage() {
       if (data.error) {
         throw new Error(data.error)
       }
-      setServices((data.data || []).map((s: any) => ({id: s.id, name: s.name})))
+      setServices((data.data || []).map((s: any) => ({ id: s.id, name: s.name })))
     } catch (e: any) {
       toast({
         title: "Error",
@@ -333,7 +358,7 @@ export default function AttendancePage() {
     fetchStatistics()
   }, []);
 
-  const {setBreadcrumbs} = useBreadcrumbs()
+  const { setBreadcrumbs } = useBreadcrumbs()
   useEffect(() => {
     setBreadcrumbs([{
       label: "Asistencia",
@@ -350,7 +375,7 @@ export default function AttendancePage() {
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
             <Button>
-              <Plus className="mr-2 h-4 w-4"/>
+              <Plus className="mr-2 h-4 w-4" />
               Registrar Asistencia
             </Button>
           </DialogTrigger>
@@ -363,37 +388,35 @@ export default function AttendancePage() {
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   {/* Tipo de asistencia */}
-                  <FormItem>
-                    <FormLabel>Tipo</FormLabel>
+                  <div className="space-y-2">
+                    <Label>Tipo</Label>
                     <Select onValueChange={(val) => {
                       setAttendanceType(val as 'event' | 'service')
                       // Clear both ids when switching type
                       form.setValue('eventId', '')
                       form.setValue('serviceId', '')
                     }} defaultValue={attendanceType}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Seleccionar tipo"/>
-                        </SelectTrigger>
-                      </FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Seleccionar tipo" />
+                      </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="event">Evento</SelectItem>
                         <SelectItem value="service">Servicio</SelectItem>
                       </SelectContent>
                     </Select>
-                  </FormItem>
+                  </div>
 
                   {/* Fecha */}
                   <FormField
                     control={form.control}
                     name="date"
-                    render={({field}) => (
+                    render={({ field }) => (
                       <FormItem>
                         <FormLabel>Fecha</FormLabel>
                         <FormControl>
                           <Input type="date" {...field} />
                         </FormControl>
-                        <FormMessage/>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
@@ -403,13 +426,13 @@ export default function AttendancePage() {
                     <FormField
                       control={form.control}
                       name="eventId"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem className="col-span-2">
                           <FormLabel>Evento</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
                               <SelectTrigger>
-                                <SelectValue placeholder="Seleccionar evento"/>
+                                <SelectValue placeholder="Seleccionar evento" />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
@@ -418,7 +441,7 @@ export default function AttendancePage() {
                               ))}
                             </SelectContent>
                           </Select>
-                          <FormMessage/>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
@@ -429,13 +452,13 @@ export default function AttendancePage() {
                     <FormField
                       control={form.control}
                       name="serviceId"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem className="col-span-2">
                           <FormLabel>Servicio</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
                               <SelectTrigger>
-                                <SelectValue placeholder="Seleccionar servicio"/>
+                                <SelectValue placeholder="Seleccionar servicio" />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
@@ -444,7 +467,7 @@ export default function AttendancePage() {
                               ))}
                             </SelectContent>
                           </Select>
-                          <FormMessage/>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
@@ -464,7 +487,7 @@ export default function AttendancePage() {
                           key={item.id}
                           control={form.control}
                           name="attendees"
-                          render={({field}) => {
+                          render={({ field }) => {
                             return (
                               <FormItem
                                 key={item.id}
@@ -472,7 +495,7 @@ export default function AttendancePage() {
                               >
                                 <FormControl>
                                   <Checkbox
-                                    checked={field.value.includes(item.id.toString())}
+                                    checked={field.value?.includes(item.id.toString())}
                                     onCheckedChange={(checked) => {
                                       return checked
                                         ? field.onChange([...field.value, item.id.toString()])
@@ -492,7 +515,7 @@ export default function AttendancePage() {
                           }}
                         />
                       ))}
-                      <FormMessage/>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -534,7 +557,7 @@ export default function AttendancePage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Eventos Registrados</CardTitle>
-            <CalendarIcon className="h-4 w-4 text-muted-foreground"/>
+            <CalendarIcon className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{statistics?.eventsByDateRange}</div>
@@ -544,7 +567,7 @@ export default function AttendancePage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Miembros Activos</CardTitle>
-            <UserCheck className="h-4 w-4 text-muted-foreground"/>
+            <UserCheck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{statistics?.activeMembers}</div>
@@ -563,18 +586,18 @@ export default function AttendancePage() {
             </div>
           </CardHeader>
           <CardContent className="flex">
-            <Calendar mode="single" selected={selectedDate} onSelect={setSelectedDate} className="rounded-md border"/>
+            <Calendar mode="single" selected={selectedDate} onSelect={setSelectedDate} className="rounded-md border" />
             {selectedDate && (
               <Button variant="ghost" title="Limpiar filtro" className="ml-auto"
-                      onClick={() => setSelectedDate(undefined)}>
+                onClick={() => setSelectedDate(undefined)}>
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                     className="lucide lucide-brush-cleaning-icon lucide-brush-cleaning">
-                  <path d="m16 22-1-4"/>
+                  stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+                  className="lucide lucide-brush-cleaning-icon lucide-brush-cleaning">
+                  <path d="m16 22-1-4" />
                   <path
-                    d="M19 13.99a1 1 0 0 0 1-1V12a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v5a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v.99a1 1 0 0 0 1 1"/>
-                  <path d="M5 14h14l1.973 6.767A1 1 0 0 1 20 22H4a1 1 0 0 1-.973-1.233z"/>
-                  <path d="m8 22 1-4"/>
+                    d="M19 13.99a1 1 0 0 0 1-1V12a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v5a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v.99a1 1 0 0 0 1 1" />
+                  <path d="M5 14h14l1.973 6.767A1 1 0 0 1 20 22H4a1 1 0 0 1-.973-1.233z" />
+                  <path d="m8 22 1-4" />
                 </svg>
               </Button>
             )}
