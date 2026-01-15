@@ -31,6 +31,7 @@ import { z } from "zod"
 import SmtpForm from "@/app/(dashboard)/settings/smtp-form";
 import TestSmtp from "@/app/(dashboard)/settings/test-smtp";
 import { Base64File, FileDropzone } from "@/components/forms/FileDropzone";
+import { FolderSelector } from "@/modules/storage-manager/components/folder-selector"
 
 // Esquemas de validación
 const churchSettingsSchema = z.object({
@@ -43,6 +44,7 @@ const churchSettingsSchema = z.object({
   'app_website': z.string().url("URL inválida").optional().or(z.literal("")),
   'system_timezone': z.string(),
   'system_language': z.string(),
+  'media_gallery_folder': z.number().min(1, "La carpeta de la galeria es requerida"),
 })
 
 const servicesSchema = z.object({
@@ -222,7 +224,8 @@ export default function SettingsPage() {
         'app_banner',
         'app_website',
         'system_timezone',
-        'system_language'
+        'system_language',
+        'media_gallery_folder'
       ]
       const churchConfig = await SettingApi.getMultiple(churchKeys)
       churchForm.reset(churchConfig.data)
@@ -703,6 +706,25 @@ export default function SettingsPage() {
                       />
                     </div>
                   </div>
+
+                  <FormField
+                    control={churchForm.control}
+                    name="media_gallery_folder"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Carpetas de medios *</FormLabel>
+                        <FormControl>
+                          <FolderSelector
+                            value={field.value ? field.value.toString() : ''}
+                            onValueChange={(value) => {
+                              field.onChange(parseInt(value))
+                            }}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
                   <Button type="submit" disabled={churchForm.formState.isSubmitting}>
                     {churchForm.formState.isSubmitting ? "Guardando..." : "Guardar Configuración"}

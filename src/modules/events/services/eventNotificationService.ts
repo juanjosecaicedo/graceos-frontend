@@ -1,11 +1,12 @@
 import { db } from "@/drizzle/db";
-import { members, districts, churches, teams, memberTeams, communicationTemplates, churchDistricts } from "@/drizzle/schema";
+import { members, districts, churches, teams, memberTeams, communicationTemplates, churchDistricts, files } from "@/drizzle/schema";
 import { eq, and, inArray } from "drizzle-orm";
 import { ChurchService } from "@/modules/churches/services/churchService";
 import { CommunicationTemplateService } from "@/services/communicationTemplateService";
 import { TemplateProcessor } from "@/lib/templateProcessor";
 import { NotificationRecipients } from "@/modules/events/types";
 import { CommunicationTemplate } from "@/types/communicationTemplates";
+import { getSignedDownloadUrl } from "@/lib/s3/client";
 
 interface EventData {
   id: number;
@@ -17,6 +18,7 @@ interface EventData {
   location: string;
   category: string;
   notificationRecipients: NotificationRecipients;
+  fileId?: number | null;
 }
 
 class EventNotificationServiceClass {
@@ -281,6 +283,22 @@ class EventNotificationServiceClass {
         minute: '2-digit'
       });
 
+      // Get file URL if exists
+      let fileUrl = '';
+      if (eventData.fileId) {
+        try {
+          const fileData = await db.select({ url: files.url }).from(files).where(eq(files.id, eventData.fileId));
+          if (fileData && fileData.length > 0 && fileData[0].url) {
+            const signedUrl = await getSignedDownloadUrl(fileData[0].url);
+            if (signedUrl) {
+              fileUrl = signedUrl;
+            }
+          }
+        } catch (error) {
+          console.error("Error retrieving file URL for notification:", error);
+        }
+      }
+
       // Send emails using queue
       const { emailQueue } = await import("@/services/email/emailQueue");
       let queued = 0;
@@ -311,6 +329,7 @@ class EventNotificationServiceClass {
             churchName: church.name,
             churchEmail: church.email,
             churchPhone: church.phone,
+            image: fileUrl,
           }
 
           const result = await TemplateProcessor.render(

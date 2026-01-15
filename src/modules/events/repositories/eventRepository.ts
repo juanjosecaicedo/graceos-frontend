@@ -1,10 +1,11 @@
-import {NewEvent, events, members, attendance} from "@/drizzle/schema";
-import {BaseRepository} from "@/repositories/baseRepository";
-import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
-import {and, avg, count, eq, gte, inArray, lt, lte, sql} from "drizzle-orm";
-import {db} from "@/drizzle/db";
-import {MySqlColumn} from "drizzle-orm/mysql-core";
-import {PgColumn} from "drizzle-orm/pg-core";
+import { NewEvent, events, members, attendance, churches, files } from "@/drizzle/schema";
+import { BaseRepository } from "@/repositories/baseRepository";
+import { getTotalCount, SearchCriteriaBuilder, SortOptions } from "@/lib/searchCriteriaBuilder";
+import { and, avg, count, eq, gte, inArray, lt, lte, sql } from "drizzle-orm";
+import { db } from "@/drizzle/db";
+import { MySqlColumn } from "drizzle-orm/mysql-core";
+import { PgColumn } from "drizzle-orm/pg-core";
+import { getSignedDownloadUrl } from "@/lib/s3/client";
 
 class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> {
   constructor() {
@@ -28,10 +29,10 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
       updatedAt: events.updatedAt
     };
 
-    const defaultSort = {field: events.createdAt, direction: 'desc' as const};
+    const defaultSort = { field: events.createdAt, direction: 'desc' as const };
 
     const criteria = SearchCriteriaBuilder.create(
-      {page, perPage},
+      { page, perPage },
       filters,
       filterConfig,
       sortOptions,
@@ -40,9 +41,80 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
     );
 
     // Build the query
-    let query = db.select({}).from(this.table);
 
-    return super.getAll(page, perPage, filters, filterConfig, sortOptions, sortConfig, defaultSort);
+    let query = this.db.select({
+      id: events.id,
+      title: events.title,
+      description: events.description,
+      date: sql`DATE(${events.start})`,
+      start: events.start,
+      end: events.end,
+      expectedAttendees: events.expectedAttendees,
+      category: events.category,
+      location: events.location,
+      attendeesCount: sql<number>`COUNT(${attendance.id})`.as("attendeesCount"),
+      percentage: sql<number>`ROUND((COUNT(${attendance.id}) / ${events.expectedAttendees}) * 100)`.as("percentage"),
+      fileId: events.fileId,
+      churchId: events.churchId,
+      church: {
+        name: churches.name,
+        phone: churches.phone,
+        address: churches.address,
+      },
+      file: {
+        url: files.url,
+        name: files.name,
+        type: files.fileType,
+        size: files.size,
+      }
+    }).from(events)
+      .leftJoin(attendance, eq(events.id, attendance.eventId))
+      .leftJoin(churches, eq(events.churchId, churches.id))
+      .leftJoin(files, eq(events.fileId, files.id))
+      .groupBy(
+        events.id,
+        events.title,
+        sql`DATE(${events.start})`,
+        events.expectedAttendees,
+        events.category,
+        churches.name,
+        files.url
+      )
+
+    if (criteria.where) {
+      query = query.where(criteria.where) as any;
+    }
+
+    // Add ordering from criteria
+    if (criteria.orderBy && criteria.orderBy.length > 0) {
+      query = query.orderBy(...criteria.orderBy) as any;
+    }
+
+    // Apply pagination
+    const finalQuery = query.limit(criteria.limit).offset(criteria.offset);
+    const rawData = await finalQuery;
+
+    const data = await Promise.all(rawData.map(async (event) => {
+      if (event.file && event.file.url) {
+        const signedUrl = await getSignedDownloadUrl(event.file.url);
+        if (signedUrl) {
+          event.file.url = signedUrl;
+        }
+      }
+      return event;
+    }));
+
+    // Get total count
+    const total = await getTotalCount(db, this.table, criteria.where);
+
+    return {
+      data,
+      total,
+      page,
+      perPage
+    }
+
+    //return super.getAll(page, perPage, filters, filterConfig, sortOptions, sortConfig, defaultSort);
   }
 
   async getCompletedEvents(now: Date, churchIds: number[] | undefined) {
@@ -75,7 +147,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
     }
 
     const [upcomingEventsThisWeek] = await this.db
-      .select({total: count()})
+      .select({ total: count() })
       .from(events)
       .where(
         and(...conditions)
@@ -94,7 +166,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
     }
 
     const [totalAttendance] = await this.db
-      .select({total: count()})
+      .select({ total: count() })
       .from(attendance)
       .innerJoin(events, eq(events.id, attendance.eventId))
       .where(and(...conditions));
@@ -135,7 +207,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
     }
 
     const [eventsOfMonth] = await this.db
-      .select({total: count()})
+      .select({ total: count() })
       .from(events)
       .where(
         and(...conditions)
@@ -150,7 +222,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
     sortOptions?: SortOptions
   ) {
     const filterConfig = {
-      search: {field: events.title, type: 'search' as const},
+      search: { field: events.title, type: 'search' as const },
       //date: {field: sql`DATE(${events.start})`, type: 'exact' as const},
     };
 
@@ -160,10 +232,10 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
       updatedAt: events.updatedAt
     };
 
-    const defaultSort = {field: events.createdAt, direction: 'desc' as const};
+    const defaultSort = { field: events.createdAt, direction: 'desc' as const };
 
     const criteria = SearchCriteriaBuilder.create(
-      {page, perPage},
+      { page, perPage },
       filters,
       filterConfig,
       sortOptions,
@@ -181,7 +253,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
       category: events.category,
       attendeesCount: sql<number>`COUNT(${attendance.id})`.as("attendeesCount"),
       percentage: sql<number>`ROUND((COUNT(${attendance.id}) / ${events.expectedAttendees}) * 100)`.as("percentage")
-   }).from(events)
+    }).from(events)
       .leftJoin(attendance, eq(events.id, attendance.eventId))
       .groupBy(
         events.id,
@@ -263,7 +335,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
     return result[0]?.eventsCount || 0
   }
 
-   async getEventsByDateRange(startDate: Date, endDate: Date) {
+  async getEventsByDateRange(startDate: Date, endDate: Date) {
     const result = await db
       .select({
         eventsCount: count()
@@ -279,7 +351,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
     return result[0]?.eventsCount || 0
   }
 
-  async  getActiveMembers() {
+  async getActiveMembers() {
     const result = await db
       .select({
         activeMembers: count()
@@ -291,7 +363,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
   }
 
 
-  async getTotalEventsCurrentMonth(churchIds: number[] | undefined){
+  async getTotalEventsCurrentMonth(churchIds: number[] | undefined) {
     const conditions = [
       sql`MONTH(${events.createdAt}) = MONTH(CURDATE()) AND YEAR(${events.createdAt}) = YEAR(CURDATE())`
     ];
@@ -332,7 +404,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
    * @param churchIds number[] | undefined
    * @param year - Año a consultar (default: año actual)
    */
-  async getEventsByMonthChart(churchIds: number[]|undefined,  year?: number ): Promise<Array<{
+  async getEventsByMonthChart(churchIds: number[] | undefined, year?: number): Promise<Array<{
     month: number;
     monthName: string;
     monthShort: string;

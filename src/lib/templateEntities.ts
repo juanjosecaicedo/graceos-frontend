@@ -62,7 +62,9 @@ export const TEMPLATE_ENTITIES: Record<string, TemplateEntity> = {
       'eventDate': 'eventDate',
       'eventTime': 'eventTime',
       'memberName': 'memberName',
-      'memberEmail': 'memberEmail'
+      'memberEmail': 'memberEmail',
+      'churchName': 'churchName',
+      'image': 'image',
     }
   },
   income: {

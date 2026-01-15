@@ -4,7 +4,30 @@ import { MapPin, Users } from "lucide-react";
 import { Event as EventType } from "@/modules/events/types";
 import { formatDateTime } from "@/lib/utils";
 
+import Image from "next/image";
+
 export const eventColumns: ColumnDef<EventType>[] = [
+  {
+    accessorKey: 'file',
+    header: 'Imagen',
+    cell: ({ row }) => {
+      const file = row.original.file;
+      if (!file || !file.url) return null;
+
+      return (
+        <div className="size-10 overflow-hidden rounded-md border bg-muted">
+          <Image
+            src={file.url}
+            alt={file.name}
+            width={40}
+            height={40}
+            className="h-full w-full object-cover"
+            unoptimized
+          />
+        </div>
+      )
+    }
+  },
   {
     accessorKey: 'title',
     header: 'Titulo',

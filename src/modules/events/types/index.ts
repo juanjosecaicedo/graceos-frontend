@@ -43,7 +43,16 @@ export interface Event {
   church?: {
     id: number
     name: string
-    email: string
+    phone: string
+    address: string
+  }
+  fileId?: number
+  file?: {
+    id: number
+    name: string
+    type: string
+    size: number
+    url: string
   }
   notificationRecipients: NotificationRecipients
   createdAt: string
@@ -51,7 +60,7 @@ export interface Event {
 }
 
 //Pick Alternativa - inversa a Omit
-export type EventCreateData = Omit<Event, 'id' | 'church' | 'createdAt' | 'updatedAt'>
+export type EventCreateData = Omit<Event, 'id' | 'church' | 'createdAt' | 'updatedAt' | 'file'>
 export interface EventUpdateData extends Partial<EventCreateData> {
   id: number
 }

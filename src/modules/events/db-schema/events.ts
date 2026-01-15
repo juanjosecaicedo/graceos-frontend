@@ -1,6 +1,7 @@
 import { mysqlTable, int, varchar, text, mysqlEnum, datetime, json } from "drizzle-orm/mysql-core"
 import { id, createdAt, updatedAt } from "@/drizzle/schemaHelpers";
 import { churches } from "@/modules/churches/db-schema/churches";
+import { files } from "@/modules/storage-manager/db-schema/files";
 
 export const events = mysqlTable("events", {
   id,
@@ -16,6 +17,9 @@ export const events = mysqlTable("events", {
   location: varchar("location", { length: 100 }).notNull(),
   expectedAttendees: int("expected_attendees"),
   notificationRecipients: json("notification_recipients"),
+  fileId: int("file_id").references(() => files.id, {
+    onDelete: "set null"
+  }),
   createdAt,
   updatedAt,
 })

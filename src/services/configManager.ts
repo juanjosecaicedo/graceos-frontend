@@ -81,6 +81,12 @@ export class ConfigManager {
       defaultValue: '',
       description: 'Sitio web de la iglesia'
     },
+    {
+      key: 'media_gallery_folder',
+      type: 'number',
+      defaultValue: null,
+      description: 'Carpeta de medios de la iglesia'
+    },
 
     // Configuración de servicios
     {

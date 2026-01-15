@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { eventSchema, type EventFormData } from "@/modules/events/validations"
 import { usePermissions } from "@/components/auth/permission-guard"
-import { EventFilters, EventCreateData } from "@/modules/events/types"
+import { Event, EventFilters, EventCreateData } from "@/modules/events/types"
 import { useEvents, useEventsStatistics } from "@/modules/events/hooks/useEvents"
 import Schedule from "@/modules/events/components/schedule"
 import Statistics from "@/modules/events/components/statistics"
@@ -127,13 +127,13 @@ export default function EventsContent() {
     form.reset()
   }
 
-  const handleEdit = (event: EventFormData) => {
+  const handleEdit = (event: Event) => {
     setSelectedEvent(event)
     form.reset({
       title: event.title,
       description: event.description,
-      start: format(event.start, "yyyy-MM-dd'T'HH:mm"),
-      end: format(event.end, "yyyy-MM-dd'T'HH:mm"),
+      start: format(new Date(event.start), "yyyy-MM-dd'T'HH:mm"),
+      end: format(new Date(event.end), "yyyy-MM-dd'T'HH:mm"),
       location: event.location,
       category: event.category,
       expectedAttendees: event.expectedAttendees || 0,
@@ -142,7 +142,8 @@ export default function EventsContent() {
           ? JSON.parse(event.notificationRecipients)
           : event.notificationRecipients)
         : { option: "all" },
-      churchId: event.churchId
+      churchId: event.churchId || -1,
+      fileId: event.fileId,
     })
     setIsDialogOpen(true)
   }

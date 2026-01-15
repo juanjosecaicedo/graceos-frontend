@@ -120,6 +120,20 @@
       "when": 1764731395930,
       "tag": "0016_romantic_proemial_gods",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "5",
+      "when": 1768510035255,
+      "tag": "0017_cynical_warbound",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "5",
+      "when": 1768515206654,
+      "tag": "0018_loud_sersi",
+      "breakpoints": true
     }
   ]
 }

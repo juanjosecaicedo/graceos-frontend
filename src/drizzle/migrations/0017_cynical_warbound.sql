@@ -1,0 +1,2 @@
+ALTER TABLE `events` ADD `file_id` int;--> statement-breakpoint
+ALTER TABLE `events` ADD CONSTRAINT `events_file_id_files_id_fk` FOREIGN KEY (`file_id`) REFERENCES `files`(`id`) ON DELETE no action ON UPDATE no action;

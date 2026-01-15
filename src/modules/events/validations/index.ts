@@ -15,6 +15,7 @@ export const eventSchema = z.object({
     error: "Debe seleccionar una iglesia.",
   }).min(1, { message: "Debe seleccionar una iglesia." }),
   expectedAttendees: z.number().optional(),
+  fileId: z.number().optional(),
   notificationRecipients: z.object({
     option: z.enum(["districts", "district_coordinators", "members", "churches", "teams", "team_leaders", "church_leaders", "responsible", "shepherds", "local_church", "all"]),
     districtIds: z.array(z.number()).optional(),

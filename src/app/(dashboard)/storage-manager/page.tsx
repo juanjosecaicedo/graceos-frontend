@@ -1,22 +1,20 @@
 'use client'
 
-import {PERMISSIONS} from "@/lib/permissions";
-import {LayoutPage} from "@/app/(dashboard)/layoutPage";
-import {useFolderBreadcrumbs} from "@/modules/storage-manager/hooks/useFolderQueries";
-import {useSearchParams} from "next/navigation";
-import {Button} from "@/components/ui/button";
-import {Upload} from "lucide-react";
-import {CreateFolderDialog} from "@/modules/storage-manager/components/create-folder-dialog";
-import {FileList} from "@/modules/storage-manager/components/file-list";
+import { PERMISSIONS } from "@/lib/permissions";
+import { LayoutPage } from "@/app/(dashboard)/layoutPage";
+import { useFolderBreadcrumbs } from "@/modules/storage-manager/hooks/useFolderQueries";
+import { useSearchParams } from "next/navigation";
+import { CreateFolderDialog } from "@/modules/storage-manager/components/create-folder-dialog";
+import { FileList } from "@/modules/storage-manager/components/file-list";
 
 export default function StorageManagerPage() {
   const searchParams = useSearchParams();
   const folderId = searchParams.get('id') || undefined;
 
-  const {data: folderPath} = useFolderBreadcrumbs(folderId)
+  const { data: folderPath } = useFolderBreadcrumbs(folderId)
 
   const breadcrumbs = [
-    {label: 'Inicio', href: '/storage-manager'},
+    { label: 'Inicio', href: '/storage-manager' },
   ]
 
   if (folderPath) {
@@ -32,10 +30,10 @@ export default function StorageManagerPage() {
     >
       <div className="flex justify-end">
         <div className="flex justify-end gap-2">
-          <CreateFolderDialog/>
+          <CreateFolderDialog />
         </div>
       </div>
-      <FileList folderId={folderId}/>
+      <FileList folderId={folderId} />
     </LayoutPage>
   )
 }
