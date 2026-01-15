@@ -284,14 +284,14 @@ class EventNotificationServiceClass {
       });
 
       // Get file URL if exists
-      let fileUrl = '';
+      let image = '';
       if (eventData.fileId) {
         try {
           const fileData = await db.select({ url: files.url }).from(files).where(eq(files.id, eventData.fileId));
           if (fileData && fileData.length > 0 && fileData[0].url) {
             const signedUrl = await getSignedDownloadUrl(fileData[0].url);
             if (signedUrl) {
-              fileUrl = signedUrl;
+              image = signedUrl;
             }
           }
         } catch (error) {
@@ -329,7 +329,7 @@ class EventNotificationServiceClass {
             churchName: church.name,
             churchEmail: church.email,
             churchPhone: church.phone,
-            image: fileUrl,
+            image: image,
           }
 
           const result = await TemplateProcessor.render(

@@ -3,7 +3,6 @@ import { Badge } from "@/components/ui/badge";
 import { ImageOff, MapPin, Users } from "lucide-react";
 import { Event as EventType } from "@/modules/events/types";
 import { formatDateTime } from "@/lib/utils";
-
 import Image from "next/image";
 
 export const eventColumns: ColumnDef<EventType>[] = [

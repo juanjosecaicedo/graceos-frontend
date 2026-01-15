@@ -1,6 +1,6 @@
-import {render} from '@react-email/render';
+import { render } from '@react-email/render';
 import * as EmailComponents from '@react-email/components';
-import {transform} from '@babel/standalone';
+import { transform } from '@babel/standalone';
 import React from 'react';
 
 export class DynamicEmailRenderer {

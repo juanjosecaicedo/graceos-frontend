@@ -204,7 +204,7 @@ export const EMAIL_TEMPLATES = [
           </Text>
         </Section>
         
-        <Image src="{{image}}" alt="Evento" style={{ maxWidth: '100%', height: 'auto' }} />
+        <Img src="{{image}}" alt="Evento" style={{ maxWidth: '100%', height: 'auto' }} />
 
         <Section style={{ marginBottom: '24px' }}>
           <Row>
