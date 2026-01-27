@@ -1,6 +1,6 @@
 import {NextResponse} from "next/server";
 import {HTTP_STATUS} from "@/lib/http-status";
-import {NewService as service} from "@/services/newService"
+import {NewsService as service} from "@/modules/news/services/newsService"
 
 export async function GET() {
   try {

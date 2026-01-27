@@ -5,7 +5,7 @@ import { expenses } from "@/modules/expenses/db-schema/expenses";
 import { donations } from "@/modules/donations/db-schema/donations";
 import { churches } from "@/modules/churches/db-schema/churches";
 import { events } from "@/modules/events/db-schema/events";
-import { news } from "@/drizzle/schema/news";
+import { news } from "@/modules/news/db-schema/news";
 import { notifications } from "@/drizzle/schema/notifications";
 import { services } from "@/drizzle/schema/services";
 
@@ -101,6 +101,10 @@ export const TEMPLATE_ENTITIES: Record<string, TemplateEntity> = {
     customVariables: {
       'churchName': 'churchName',
       'websiteUrl': 'websiteUrl',
+      'image': 'image',
+      'formattedDate': 'formattedDate',
+      'memberName': 'memberName',
+      'memberEmail': 'memberEmail',
     }
   },
   notification: {

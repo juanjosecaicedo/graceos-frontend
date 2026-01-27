@@ -245,7 +245,7 @@ export const EMAIL_TEMPLATES = [
     name: 'Boletín de Noticias',
     type: 'email' as const,
     entityType: 'new',
-    subject: '📰 Noticias de {{churchName}} - {{date}}',
+    subject: '📰 {{title}} - {{churchName}}',
     content: `
       <Container style={{ padding: '40px 20px', maxWidth: '600px' }}>
         <Section style={{ 
@@ -255,17 +255,16 @@ export const EMAIL_TEMPLATES = [
           textAlign: 'center'
         }}>
           <Heading style={{ color: '#ffffff', fontSize: '26px', margin: '0' }}>
-            📰 Boletín Semanal
+            📰 {{title}}
           </Heading>
           <Text style={{ color: '#cbd5e1', fontSize: '14px', marginTop: '8px' }}>
-            {{churchName}} - {{date}}
+            {{churchName}} - {{formattedDate}}
           </Text>
         </Section>
 
+        { "{{image}}" ? <Img src="{{image}}" alt="Imagen de la noticia" style={{ width: '100%', height: 'auto', display: 'block' }} /> : null }
+
         <Section style={{ backgroundColor: '#ffffff', padding: '32px', border: '1px solid #e5e7eb' }}>
-          <Heading style={{ fontSize: '20px', color: '#1a1a1a', marginBottom: '16px' }}>
-            🌟 Destacado de la Semana
-          </Heading>
           <Text style={{ fontSize: '16px', color: '#555', lineHeight: '1.6' }}>
             {{content}}
           </Text>
@@ -287,6 +286,12 @@ export const EMAIL_TEMPLATES = [
             Ver Más Noticias
           </Button>
         </Section>
+        
+        <Hr style={{ margin: '32px 0', borderColor: '#e5e7eb' }} />
+        
+        <Text style={{ fontSize: '12px', color: '#999', textAlign: 'center' }}>
+          Recibiste este correo porque estás suscrito a las noticias de {{churchName}}.
+        </Text>
       </Container>
     `,
     locale: 'es'

@@ -1,5 +1,5 @@
 import {NextRequest, NextResponse} from "next/server";
-import {NewService as service} from "@/services/newService";
+import {QRService as service} from "@/services/qRService";
 import {qrCodeSchema} from "@/lib/validations";
 import {HTTP_STATUS} from "@/lib/http-status";
 import {parseDate} from "@/lib/utils";

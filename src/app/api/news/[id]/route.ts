@@ -1,6 +1,6 @@
 import {NextRequest, NextResponse} from "next/server";
-import {NewService as service} from "@/services/newService";
-import {newsSchema} from "@/lib/validations";
+import {NewsService as service} from "@/modules/news/services/newsService";
+import {newsSchema} from "@/modules/news/validations";
 import {HTTP_STATUS} from "@/lib/http-status";
 import {parseDate} from "@/lib/utils";
 import {requireApiAccess} from "@/lib/permissionManager";

@@ -1,5 +1,6 @@
 import { number, z } from "zod"
 import { baseQuerySchema } from "@/lib/zod-validations/base";
+import { notificationRecipientsSchema } from "@/lib/zod-validations/notifications";
 
 export const COLOR = z.string().regex(/^#[0-9A-F]{6}$/i, "Debe ser un color hexadecimal válido").default("#3B82F6")
 
@@ -169,23 +170,6 @@ export const qrQuerySchema = baseQuerySchema.extend({
 export type QRCodeFormData = z.infer<typeof qrCodeSchema>
 export const updateQrCodeSchema = qrCodeSchema.partial()
 export type UpdateQRCodeInput = z.infer<typeof updateQrCodeSchema>
-
-/* -------------------------------------------------------------------------- */
-/*                                    NEWS                                    */
-/* -------------------------------------------------------------------------- */
-export const newsSchema = z.object({
-  title: z.string().min(5, "El título debe tener al menos 5 caracteres"),
-  content: z.string().min(20, "El contenido debe tener al menos 20 caracteres"),
-  category: z.enum(["anuncio", "evento", "interno", "campaña", "testimonio"]),
-  date: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
-  visibility: z.enum(["publico", "privado", "solo_lideres"]),
-})
-
-export const newsQuerySchema = baseQuerySchema.extend({
-  category: z.string().optional(),
-})
-
-export type NewsFormData = z.infer<typeof newsSchema>
 
 /* -------------------------------------------------------------------------- */
 /*                               VOLUNTARIADO                                 */

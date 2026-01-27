@@ -1,34 +1,38 @@
-import {churches, NewNew, news, users} from "@/drizzle/schema";
+import { news } from "@/modules/news/db-schema/news";
+import { users } from "@/drizzle/schema/users";
 import { BaseRepository } from "@/repositories/baseRepository";
-import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
-import {db} from "@/drizzle/db";
-import {eq, sql} from "drizzle-orm";
-import {createdAt, updatedAt} from "@/drizzle/schemaHelpers";
+import { getTotalCount, SearchCriteriaBuilder, SortOptions } from "@/lib/searchCriteriaBuilder";
+import { db } from "@/drizzle/db";
+import { eq, sql } from "drizzle-orm";
+import { News, NewsFilters } from "@/modules/news/types";
 
-class NewRepositoryClass extends BaseRepository<typeof news, NewNew, any> {
+export type NewNewsEntry = typeof news.$inferInsert;
+
+class NewsRepositoryClass extends BaseRepository<typeof news, NewNewsEntry, any> {
   constructor() {
     super(news, news.id);
   }
 
   /**
-   * Find new by name
+   * Find news by title
    */
-  async findByName(name: string) {
-    return super.findBy(news.title, name, 1);
+  async findByTitle(title: string) {
+    return super.findBy(news.title, title, 1);
   }
 
   /**
    * Get all news with specific filter configuration and dynamic sorting
    */
   async getAll(
-    page = 1, 
-    perPage = 10, 
-    filters: { search?: string, type?: string } = {},
+    page = 1,
+    perPage = 10,
+    filters: NewsFilters = {},
     sortOptions?: SortOptions
   ) {
     const filterConfig = {
       search: { field: news.title, type: 'search' as const },
-      category: { field: news.category, type: 'exact' as const }
+      category: { field: news.category, type: 'exact' as const },
+      churchId: { field: news.churchId, type: 'exact' as const }
     };
 
     const sortConfig = {
@@ -40,7 +44,7 @@ class NewRepositoryClass extends BaseRepository<typeof news, NewNew, any> {
     const defaultSort = { field: news.createdAt, direction: 'desc' as const };
 
     const criteria = SearchCriteriaBuilder.create(
-      {page, perPage},
+      { page, perPage },
       filters,
       filterConfig,
       sortOptions,
@@ -50,11 +54,14 @@ class NewRepositoryClass extends BaseRepository<typeof news, NewNew, any> {
 
     let query = db.select({
       id: news.id,
+      churchId: news.churchId,
       title: news.title,
       content: news.content,
       category: news.category,
       visibility: news.visibility,
       date: news.date,
+      fileId: news.fileId,
+      notificationRecipients: news.notificationRecipients,
       createdBy: news.createdBy,
       createdAt: news.createdAt,
       updatedAt: news.updatedAt,
@@ -84,4 +91,4 @@ class NewRepositoryClass extends BaseRepository<typeof news, NewNew, any> {
   }
 }
 
-export const NewRepository = new NewRepositoryClass();
+export const NewsRepository = new NewsRepositoryClass();
