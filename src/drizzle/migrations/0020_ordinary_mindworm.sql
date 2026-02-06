@@ -1,0 +1,2 @@
+ALTER TABLE `churches` ADD `district_id` int;--> statement-breakpoint
+ALTER TABLE `churches` ADD CONSTRAINT `churches_district_id_districts_id_fk` FOREIGN KEY (`district_id`) REFERENCES `districts`(`id`) ON DELETE set null ON UPDATE cascade;

@@ -2,8 +2,8 @@ import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import { jwtVerify } from "jose"
 import type { TokenPayload } from "@/services/authService" // Importamos el tipo del payload
-const publicRoutes = ["/", "/login", "/forgot-password"]
-const publicApiRoutes = ["/api/auth/login"]
+const publicRoutes = ["/", "/login", "/forgot-password", "/setup"]
+const publicApiRoutes = ["/api/auth/login", "/api/setup"]
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -19,6 +19,38 @@ export async function middleware(request: NextRequest) {
     pathname.includes(".")
   ) {
     return NextResponse.next()
+  }
+
+  // --- Setup Wizard Check ---
+  // Skip check for API routes and the setup page itself to avoid loops
+  if (!pathname.startsWith("/api/") && pathname !== "/setup") {
+    const setupCompleted = request.cookies.get("setup-completed")?.value === "true"
+
+    if (!setupCompleted) {
+      try {
+        // We use an internal fetch to check setup status
+        // Note: nextUrl.origin is used to ensure we hit the correct host
+        const statusRes = await fetch(`${request.nextUrl.origin}/api/setup/status`, {
+          next: { revalidate: 3600 } // Cache for 1 hour to avoid excessive DB hits
+        })
+        const { isConfigured } = await statusRes.json()
+
+        if (!isConfigured) {
+          console.log("🚀 Redireccionando a setup wizard...")
+          return NextResponse.redirect(new URL("/setup", request.url))
+        } else {
+          // Cache the configured state in a cookie to skip this check in future requests
+          const response = NextResponse.next()
+          response.cookies.set("setup-completed", "true", {
+            maxAge: 60 * 60 * 24 * 365, // 1 year
+            path: '/'
+          })
+          return response
+        }
+      } catch (error) {
+        console.error("Error checking setup status in middleware:", error)
+      }
+    }
   }
 
   // Obtener token de las cookies
