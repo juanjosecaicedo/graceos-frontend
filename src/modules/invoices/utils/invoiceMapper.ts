@@ -10,6 +10,14 @@ import {
   DataicoInvoiceItem,
   DataicoInvoice
 } from "../types/dataico.types";
+import {
+  SiigoInvoiceRequest,
+  SiigoItem,
+  SiigoPayment,
+  SiigoResponse,
+  SiigoPurchaseRequest,
+  SiigoVoucherRequest
+} from "../types/siigo.types";
 import { InvoiceData, InvoiceItemData } from "../types/rules.types";
 import { format } from "date-fns";
 
@@ -110,6 +118,143 @@ export function invoiceToDataico(
   };
 
   return request;
+}
+
+/**
+ * Convert internal invoice to Siigo format
+ */
+export function invoiceToSiigo(
+  invoice: Partial<InvoiceData>,
+  items: Partial<InvoiceItemData>[],
+  config?: {
+    documentId?: number;
+    sellerId?: number;
+  }
+): SiigoInvoiceRequest {
+  const siigoItems: SiigoItem[] = items.map(item => ({
+    code: item.sku || "SERV001", // Default code if SKU is missing
+    description: item.description || "Servicio",
+    quantity: Number(item.quantity) || 1,
+    price: Number(item.unitPrice) || 0,
+    tax: item.taxRate ? { id: 1234 } : undefined, // This ID should be dynamic in a real scenario
+  }));
+
+  const total = items.reduce((sum, item) => sum + (Number(item.total) || 0), 0);
+
+  const request: SiigoInvoiceRequest = {
+    document: { id: config?.documentId || 24446 }, // Default document ID
+    date: format(invoice.issueDate ? new Date(invoice.issueDate) : new Date(), "yyyy-MM-dd"),
+    customer: {
+      identification: invoice.customerIdentification || "222222222",
+    },
+    seller: config?.sellerId || 629,
+    items: siigoItems,
+    payments: [
+      {
+        id: 567, // Default payment method ID
+        value: total,
+      }
+    ],
+    observations: invoice.notes,
+  };
+
+  return request;
+}
+
+/**
+ * Convert internal data to Siigo Purchase (Expenses)
+ */
+export function expenseToSiigo(
+  expense: any,
+  items: any[],
+  config?: {
+    documentId?: number;
+  }
+): SiigoPurchaseRequest {
+  const siigoItems: SiigoItem[] = items.map(item => ({
+    code: item.sku || "GASTO001",
+    description: item.description || "Gasto",
+    quantity: Number(item.quantity) || 1,
+    price: Number(item.unitPrice) || 0,
+    tax: item.taxRate ? { id: 1234 } : undefined,
+  }));
+
+  const total = items.reduce((sum, item) => sum + (Number(item.total) || 0), 0);
+
+  const request: SiigoPurchaseRequest = {
+    document: { id: config?.documentId || 24446 },
+    date: format(expense.date ? new Date(expense.date) : new Date(), "yyyy-MM-dd"),
+    supplier: {
+      identification: expense.supplierIdentification || "987654321",
+    },
+    items: siigoItems,
+    payments: [
+      {
+        id: 567,
+        value: total,
+      }
+    ],
+    observations: expense.notes || `Gasto: ${expense.name || ''}`,
+  };
+
+  return request;
+}
+
+/**
+ * Convert internal data to Siigo Voucher (Incomes)
+ */
+export function incomeToSiigo(
+  income: any,
+  config?: {
+    documentId?: number;
+  }
+): SiigoVoucherRequest {
+  const request: SiigoVoucherRequest = {
+    document: { id: config?.documentId || 24446 },
+    date: format(income.date ? new Date(income.date) : new Date(), "yyyy-MM-dd"),
+    type: "AdvancePayment", // Or DebtPayment
+    customer: {
+      identification: income.customerIdentification || "123456789",
+    },
+    items: [
+      {
+        value: Number(income.amount) || 0,
+      }
+    ],
+    payment: {
+      id: 567,
+      value: Number(income.amount) || 0,
+    },
+    observations: income.notes || `Ingreso: ${income.name || ''}`,
+  };
+
+  return request;
+}
+
+/**
+ * Parse Siigo response to internal invoice format
+ */
+export function siigoToInvoice(
+  response: SiigoResponse,
+  originalInvoice: Partial<InvoiceData>
+): Partial<InvoiceData> {
+  if (response.errors && response.errors.length > 0) {
+    return {
+      ...originalInvoice,
+      status: "error",
+      errorMessage: response.errors[0].Message || "Error desconocido de Siigo",
+    };
+  }
+
+  return {
+    ...originalInvoice,
+    status: "sent",
+    providerInvoiceId: response.id,
+    invoiceNumber: response.name,
+    sentAt: new Date(),
+    providerResponse: response,
+    errorMessage: undefined,
+  };
 }
 
 /**

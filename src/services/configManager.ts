@@ -195,6 +195,17 @@ export class ConfigManager {
       defaultValue: 5242880, // 5MB
       description: 'Tamaño máximo de archivo en bytes'
     },
+    {
+      key: 'finance_siigo_config',
+      type: 'json',
+      defaultValue: {
+        username: '',
+        access_key: '',
+        environment: 'PRUEBAS',
+        partner_id: 'AntigravityIntegration'
+      },
+      description: 'Configuración de integración con Siigo'
+    },
 
   ];
 

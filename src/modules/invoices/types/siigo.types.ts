@@ -1,40 +1,95 @@
 /**
  * Siigo API Types
- * Placeholder for future Siigo integration
- * Based on Siigo API documentation
+ * Based on Siigo API v1 documentation
+ * https://siigoapi.docs.apiary.io/#
  */
 
 // ============================================================================
-// Request Types (Placeholder)
+// Authentication Types
+// ============================================================================
+
+export interface SiigoAuthRequest {
+  username: string;
+  access_key: string;
+}
+
+export interface SiigoAuthResponse {
+  access_token: string;
+  expires_in: number;
+  token_type: string;
+}
+
+// ============================================================================
+// Invoice (Factura de Venta) Types
 // ============================================================================
 
 export interface SiigoInvoiceRequest {
-  // TODO: Define based on Siigo API documentation
-  customer: SiigoCustomer;
-  items: SiigoInvoiceItem[];
+  document: { id: number };
+  date: string; // Format: YYYY-MM-DD
+  customer: {
+    identification: string;
+    branch_office?: number;
+  };
+  seller?: number;
+  items: SiigoItem[];
   payments: SiigoPayment[];
-  date: string;
   observations?: string;
 }
 
-export interface SiigoCustomer {
-  identification: string;
-  branch_office?: number;
+// ============================================================================
+// Purchase (Factura de Compra/Gasto) Types
+// ============================================================================
+
+export interface SiigoPurchaseRequest {
+  document: { id: number };
+  date: string; // Format: YYYY-MM-DD
+  supplier: {
+    identification: string;
+    branch_office?: number;
+  };
+  seller?: number;
+  items: SiigoItem[];
+  payments: SiigoPayment[];
+  observations?: string;
 }
 
-export interface SiigoInvoiceItem {
+// ============================================================================
+// Voucher (Recibo de Caja/Ingreso) Types
+// ============================================================================
+
+export interface SiigoVoucherRequest {
+  document: { id: number };
+  date: string; // Format: YYYY-MM-DD
+  type: "DebtPayment" | "AdvancePayment";
+  customer: {
+    identification: string;
+    branch_office?: number;
+  };
+  items: SiigoVoucherItem[];
+  payment: SiigoPayment;
+  observations?: string;
+}
+
+export interface SiigoVoucherItem {
+  due?: {
+    prefix: string;
+    consecutive: number;
+  };
+  value: number;
+}
+
+// ============================================================================
+// Common Utility Types
+// ============================================================================
+
+export interface SiigoItem {
   code: string;
   description: string;
   quantity: number;
   price: number;
-  discount?: number;
-  taxes?: SiigoTax[];
-}
-
-export interface SiigoTax {
-  id: number;
-  name?: string;
-  percentage?: number;
+  tax?: {
+    id: number;
+  };
 }
 
 export interface SiigoPayment {
@@ -43,31 +98,24 @@ export interface SiigoPayment {
   due_date?: string;
 }
 
-// ============================================================================
-// Response Types (Placeholder)
-// ============================================================================
-
-export interface SiigoInvoiceResponse {
-  id: string;
-  number: number;
-  name: string;
-  date: string;
-  customer: SiigoCustomer;
-  total: number;
-  balance: number;
-  status?: string;
+export interface SiigoResponse<T = any> {
+  id?: string;
+  name?: string;
+  errors?: SiigoError[];
+  status?: number;
+  [key: string]: any;
 }
 
-// ============================================================================
-// Helper Types
-// ============================================================================
+export interface SiigoError {
+  Code: string;
+  Message: string;
+  Params?: string[];
+  Detail?: string;
+}
 
-export type SiigoDocumentType =
-  | "FV" // Factura de Venta
-  | "NC" // Nota Crédito
-  | "ND"; // Nota Débito
-
-export type SiigoInvoiceStatus =
-  | "active"
-  | "cancelled"
-  | "draft";
+export interface SiigoConfig {
+  username: string;
+  access_key: string;
+  environment: "PRUEBAS" | "PRODUCCION";
+  partner_id?: string;
+}

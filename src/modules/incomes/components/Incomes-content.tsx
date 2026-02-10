@@ -15,6 +15,15 @@ import FormMultiple from "./form-multiple";
 import { IncomeStatsCards } from "./stats/income-stats-cards";
 import { incomeColumns } from "./income-columns";
 import { IncomeFormDialog } from "./income-form-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Send, MoreHorizontal } from "lucide-react";
 
 export default function IncomesContent() {
 
@@ -133,12 +142,55 @@ export default function IncomesContent() {
     setSelectedIncome(null)
   }
 
+  const handleSendToSiigo = async (income: Income) => {
+    try {
+      const response = await fetch(`/api/finances/incomes/${income.id}/send-siigo`, {
+        method: 'POST',
+      })
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Error al enviar a Siigo')
+      }
+
+      toast({
+        title: 'Éxito',
+        description: 'Ingreso enviado a Siigo correctamente',
+      })
+      refetch()
+    } catch (e) {
+      toast({
+        title: 'Error',
+        description: e instanceof Error ? e.message : 'Error desconocido al enviar a Siigo',
+        variant: 'destructive',
+      })
+    }
+  }
+
   const handleReset = () => {
     setSelectedIncome(null)
     form.reset()
   }
 
   const isLoadingData = incomesLoading || loading
+
+  const customActions = (income: Income) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="sm">
+          <MoreHorizontal className="h-4 w-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => handleSendToSiigo(income)}>
+          <Send className="mr-2 h-4 w-4" />
+          Enviar a Siigo
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
 
   return (
     <div>
@@ -182,6 +234,7 @@ export default function IncomesContent() {
             />
           </PermissionGuard>
         }
+        actions={customActions}
         enableSelection={false}
         enableSorting={true}
         emptyMessage="No se encontraron ingresos."

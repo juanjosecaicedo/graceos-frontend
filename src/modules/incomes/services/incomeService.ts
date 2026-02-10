@@ -2,6 +2,8 @@ import { NewIncome, incomes, incomeCategories } from "@/drizzle/schema";
 import { IncomeRepository } from "@/modules/incomes/repositories/incomeRepository";
 import { BaseService } from "@/services/baseService";
 import { endOfMonth, startOfMonth, startOfWeek, startOfYear, subMonths } from "date-fns";
+import { siigoClient } from "@/modules/invoices/services/siigoClient";
+import { incomeToSiigo } from "@/modules/invoices/utils/invoiceMapper";
 
 class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome, any> {
   constructor() {
@@ -105,6 +107,56 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
       growthPercentage: Math.round(growthPercentage * 10) / 10,
       vsPreviousMonth: totalLastMonth.totalAmount > 0 ? (totalMonth.totalCount - totalLastMonth.totalAmount) / totalLastMonth.totalAmount : 0,
     };
+  }
+
+  /**
+   * Send income to Siigo
+   */
+  async sendToSiigo(incomeId: number): Promise<{ success: boolean; message?: string; data?: any }> {
+    try {
+      // Get income
+      const results = await this.findBy(incomes.id, incomeId);
+      if (!results || results.length === 0) {
+        return { success: false, message: "Income not found" };
+      }
+      const income = results[0];
+
+      // Initialize Siigo client
+      await siigoClient.initialize();
+      const isConfigured = await siigoClient.isConfigured();
+
+      if (!isConfigured) {
+        return { success: false, message: "Siigo not configured" };
+      }
+
+      // Map to Siigo format
+      // Incomes in Siigo are "Vouchers"
+      const siigoRequest = incomeToSiigo(income);
+
+      // Send to Siigo
+      const response = await siigoClient.createVoucher(siigoRequest);
+
+      if (response.id) {
+        return {
+          success: true,
+          message: "Income sent to Siigo successfully",
+          data: response
+        };
+      } else {
+        const errorMessage = response.Errors?.[0]?.Message || response.message || "Unknown error from Siigo";
+        return {
+          success: false,
+          message: errorMessage,
+          data: response.Errors
+        };
+      }
+    } catch (error) {
+      console.error("Error sending income to Siigo:", error);
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : "Unknown error",
+      };
+    }
   }
 
 }

@@ -2,6 +2,8 @@ import { NewExpense, expenses } from "@/drizzle/schema";
 import { ExpenseRepository } from "@/modules/expenses/repositories/expenseRepository";
 import { BaseService } from "@/services/baseService";
 import { endOfMonth, startOfMonth, startOfWeek, startOfYear, subMonths } from "date-fns";
+import { siigoClient } from "@/modules/invoices/services/siigoClient";
+import { expenseToSiigo } from "@/modules/invoices/utils/invoiceMapper";
 
 class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpense, any> {
   constructor() {
@@ -92,6 +94,64 @@ class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpen
       lastMonth: totalLastMonth.totalAmount || 0,
       vsPreviousMonth: totalLastMonth.totalAmount > 0 ? (totalMonth.totalCount - totalLastMonth.totalAmount) / totalLastMonth.totalAmount : 0,
     };
+  }
+
+  /**
+   * Send expense to Siigo
+   */
+  async sendToSiigo(expenseId: number): Promise<{ success: boolean; message?: string; data?: any }> {
+    try {
+      // Get expense
+      const results = await this.findBy(expenses.id, expenseId);
+      if (!results || results.length === 0) {
+        return { success: false, message: "Expense not found" };
+      }
+      const expense = results[0];
+
+      // Initialize Siigo client
+      await siigoClient.initialize();
+      const isConfigured = await siigoClient.isConfigured();
+
+      if (!isConfigured) {
+        return { success: false, message: "Siigo not configured" };
+      }
+
+      // Map to Siigo format
+      // Expenses in Siigo are "Purchases"
+      // We'll create a single item from the expense
+      const item = {
+        description: expense.name,
+        quantity: 1,
+        unitPrice: Number(expense.amount),
+        total: Number(expense.amount),
+      };
+
+      const siigoRequest = expenseToSiigo(expense, [item]);
+
+      // Send to Siigo
+      const response = await siigoClient.createPurchase(siigoRequest);
+
+      if (response.id) {
+        return {
+          success: true,
+          message: "Expense sent to Siigo successfully",
+          data: response
+        };
+      } else {
+        const errorMessage = response.Errors?.[0]?.Message || response.message || "Unknown error from Siigo";
+        return {
+          success: false,
+          message: errorMessage,
+          data: response.Errors
+        };
+      }
+    } catch (error) {
+      console.error("Error sending expense to Siigo:", error);
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : "Unknown error",
+      };
+    }
   }
 }
 

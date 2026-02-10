@@ -116,12 +116,12 @@ export default function InvoicesContent() {
     refetch()
   }
 
-  const handleSendToProvider = async (invoice: Invoice) => {
+  const handleSendToProvider = async (invoice: Invoice, provider: 'dataico' | 'siigo' = 'dataico') => {
     try {
       await sendToProvider.mutateAsync({
         id: invoice.id,
         data: {
-          provider: 'dataico',
+          provider: provider,
           sendEmail: true,
         }
       })
@@ -166,15 +166,21 @@ export default function InvoicesContent() {
           Gestionar Items
         </DropdownMenuItem>
         {invoice.status === 'draft' && (
-          <DropdownMenuItem onClick={() => handleSendToProvider(invoice)}>
-            <Send className="mr-2 h-4 w-4" />
-            Enviar a Dataico
-          </DropdownMenuItem>
+          <>
+            <DropdownMenuItem onClick={() => handleSendToProvider(invoice, 'dataico')}>
+              <Send className="mr-2 h-4 w-4" />
+              Enviar a Dataico
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => handleSendToProvider(invoice, 'siigo')}>
+              <Send className="mr-2 h-4 w-4" />
+              Enviar a Siigo
+            </DropdownMenuItem>
+          </>
         )}
-        {invoice.status === 'sent' && invoice.providerInvoiceId && (
+        {invoice.status === 'sent' && (
           <DropdownMenuItem>
             <FileCheck className="mr-2 h-4 w-4" />
-            Ver en Dataico
+            Ver en Proveedor ({invoice.provider})
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>

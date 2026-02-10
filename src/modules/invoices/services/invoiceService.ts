@@ -9,9 +9,12 @@ import {
   expenseToInvoice,
   invoiceToDataico,
   dataicoToInvoice,
+  invoiceToSiigo,
+  siigoToInvoice,
   calculateInvoiceTotals,
   generateInvoiceNumber
 } from "../utils/invoiceMapper";
+import { siigoClient } from "./siigoClient";
 import {
   InvoiceGenerationRequest,
   InvoiceData,
@@ -224,7 +227,7 @@ class InvoiceServiceClass extends BaseService<typeof InvoiceRepository, NewInvoi
       if (provider === BillingProvider.DATAICO) {
         return await this.sendToDataico(invoice, items, options);
       } else if (provider === BillingProvider.SIIGO) {
-        return { success: false, message: "Siigo integration not yet implemented" };
+        return await this.sendToSiigo(invoice, items, options);
       }
 
       return { success: false, message: "Unknown provider" };
@@ -317,6 +320,70 @@ class InvoiceServiceClass extends BaseService<typeof InvoiceRepository, NewInvoi
       }
     } catch (error) {
       console.error("Error sending to Dataico:", error);
+
+      // Update invoice with error
+      await this.update(invoice.id, {
+        status: InvoiceStatus.ERROR,
+        errorMessage: error instanceof Error ? error.message : "Unknown error",
+      } as any);
+
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : "Unknown error",
+      };
+    }
+  }
+
+  /**
+   * Send invoice to Siigo
+   */
+  private async sendToSiigo(
+    invoice: any,
+    items: any[],
+    options: { sendEmail?: boolean; emailAddresses?: string[] }
+  ): Promise<{ success: boolean; message?: string; data?: any }> {
+    try {
+      // Initialize Siigo client
+      await siigoClient.initialize();
+      const isConfigured = await siigoClient.isConfigured();
+
+      if (!isConfigured) {
+        return { success: false, message: "Siigo not configured" };
+      }
+
+      // Map to Siigo format
+      const siigoRequest = invoiceToSiigo(invoice, items);
+
+      // Send to Siigo
+      const response = await siigoClient.createInvoice(siigoRequest);
+
+      if (response.id) {
+        // Update invoice with response
+        const updatedInvoice = siigoToInvoice(response, invoice);
+        await this.update(invoice.id, updatedInvoice as any);
+
+        return {
+          success: true,
+          message: "Invoice sent to Siigo successfully",
+          data: response
+        };
+      } else {
+        const errorMessage = response.errors?.[0]?.Message || response.message || "Unknown error from Siigo";
+
+        // Update invoice with error
+        await this.update(invoice.id, {
+          status: InvoiceStatus.ERROR,
+          errorMessage: errorMessage,
+        } as any);
+
+        return {
+          success: false,
+          message: errorMessage,
+          data: response.errors
+        };
+      }
+    } catch (error) {
+      console.error("Error sending to Siigo:", error);
 
       // Update invoice with error
       await this.update(invoice.id, {

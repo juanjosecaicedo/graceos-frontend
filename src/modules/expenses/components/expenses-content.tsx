@@ -16,6 +16,15 @@ import { useExpensesMutations } from "../hooks/useExpensesMutations";
 import { ExpenseStatsCards } from "./stats/expense-stats-cards";
 import { expenseColumns } from "./expense-columns";
 import { ExpenseFormDialog } from "./expense-form-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Send, MoreHorizontal } from "lucide-react";
 
 export default function ExpensesContent() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -113,12 +122,55 @@ export default function ExpensesContent() {
     refetch()
   }
 
+  const handleSendToSiigo = async (expense: Expense) => {
+    try {
+      const response = await fetch(`/api/finances/expenses/${expense.id}/send-siigo`, {
+        method: 'POST',
+      })
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Error al enviar a Siigo')
+      }
+
+      toast({
+        title: 'Éxito',
+        description: 'Gasto enviado a Siigo correctamente',
+      })
+      refetch()
+    } catch (e) {
+      toast({
+        title: 'Error',
+        description: e instanceof Error ? e.message : 'Error desconocido al enviar a Siigo',
+        variant: 'destructive',
+      })
+    }
+  }
+
   const handleReset = () => {
     setSelectedExpense(null)
     form.reset({})
   }
 
   const isLoading = loadingExpenses || isLoadingExpensesMutations
+
+  const customActions = (expense: Expense) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="sm">
+          <MoreHorizontal className="h-4 w-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => handleSendToSiigo(expense)}>
+          <Send className="mr-2 h-4 w-4" />
+          Enviar a Siigo
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
 
   return (
     <>
@@ -161,6 +213,7 @@ export default function ExpensesContent() {
             />
           </PermissionGuard>
         }
+        actions={customActions}
         enableSelection={false}
         enableSorting={true}
         emptyMessage="No se encontraron gastos."
