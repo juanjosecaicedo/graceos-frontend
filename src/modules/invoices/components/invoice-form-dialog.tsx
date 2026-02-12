@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Plus } from "lucide-react";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
+import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { UseFormReturn } from "react-hook-form";
 import { Invoice } from "@/modules/invoices/types/invoices";
@@ -127,18 +128,18 @@ export function InvoiceFormDialog({
               <div className="border-t pt-4">
                 <h4 className="text-sm font-medium mb-3">Generar desde Gastos (Opcional)</h4>
                 <div className="space-y-3">
-                  <FormItem>
-                    <FormLabel>Agregar Gasto como Item</FormLabel>
-                    <FormControl>
+                  <div className="space-y-2">
+                    <Label>Agregar Gasto como Item</Label>
+                    <div className="flex flex-col gap-2">
                       <ExpenseCombobox
                         value={undefined}
                         onSelect={handleAddExpense}
                       />
-                    </FormControl>
-                    <FormDescription>
-                      Selecciona un gasto para agregarlo como item a la factura.
-                    </FormDescription>
-                  </FormItem>
+                      <p className="text-[0.8rem] text-muted-foreground">
+                        Selecciona un gasto para agregarlo como item a la factura.
+                      </p>
+                    </div>
+                  </div>
 
                   {items.length > 0 && (
                     <div className="border rounded-md p-2 space-y-2">

@@ -126,7 +126,22 @@ class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpen
         total: Number(expense.amount),
       };
 
-      const siigoRequest = expenseToSiigo(expense, [item]);
+      // Get Siigo configuration
+      const siigoConfig = siigoClient.getConfig();
+
+      if (!siigoConfig?.purchase_document_id || !siigoConfig?.payment_id) {
+        return {
+          success: false,
+          message: "Configuración de Siigo incompleta para Gastos. Por favor configure el Tipo de Documento de Gasto y Método de Pago en Ajustes > Finanzas."
+        };
+      }
+
+      const siigoRequest = expenseToSiigo(expense, [item], {
+        documentId: siigoConfig.purchase_document_id,
+        sellerId: siigoConfig.seller_id,
+        paymentId: siigoConfig.payment_id,
+        taxId: siigoConfig.tax_id,
+      });
 
       // Send to Siigo
       const response = await siigoClient.createPurchase(siigoRequest);

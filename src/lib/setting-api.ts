@@ -73,4 +73,14 @@ export class SettingApi {
   static async getAllDefinitions() {
     return this.request('/api/settings')
   }
+
+  // Siigo Metadata
+  static async getSiigoMetadata(type?: string, params?: Record<string, string>) {
+    let url = `/api/siigo/metadata?type=${type || ''}`;
+    if (params) {
+      const queryParams = new URLSearchParams(params).toString();
+      url += `&${queryParams}`;
+    }
+    return this.request(url);
+  }
 }

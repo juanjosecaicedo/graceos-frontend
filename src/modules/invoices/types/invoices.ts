@@ -107,6 +107,7 @@ export interface UpdateData {
   customerName?: string;
   customerIdentification?: string;
   customerEmail?: string;
+  commercialUserId?: number;
   notes?: string;
   internalNotes?: string;
   dueDate?: string | Date;

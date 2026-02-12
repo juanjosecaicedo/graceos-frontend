@@ -84,6 +84,7 @@ export default function InvoicesContent() {
           customerName: data.customerName,
           customerIdentification: data.customerIdentification,
           customerEmail: data.customerEmail,
+          commercialUserId: data.commercialUserId,
           notes: data.notes,
           dueDate: data.dueDate?.toISOString(),
         }

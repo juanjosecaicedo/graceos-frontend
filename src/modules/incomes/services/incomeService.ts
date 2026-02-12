@@ -129,9 +129,24 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
         return { success: false, message: "Siigo not configured" };
       }
 
+      // Get Siigo configuration
+      const siigoConfig = siigoClient.getConfig();
+
+      if (!siigoConfig?.voucher_document_id || !siigoConfig?.payment_id) {
+        return {
+          success: false,
+          message: "Configuración de Siigo incompleta para Ingresos. Por favor configure el Tipo de Documento de Ingreso y Método de Pago en Ajustes > Finanzas."
+        };
+      }
+
       // Map to Siigo format
       // Incomes in Siigo are "Vouchers"
-      const siigoRequest = incomeToSiigo(income);
+      const siigoRequest = incomeToSiigo(income, {
+        documentId: siigoConfig.voucher_document_id,
+        sellerId: siigoConfig.seller_id,
+        paymentId: siigoConfig.payment_id,
+        taxId: siigoConfig.tax_id,
+      });
 
       // Send to Siigo
       const response = await siigoClient.createVoucher(siigoRequest);

@@ -30,6 +30,7 @@ export interface SiigoInvoiceRequest {
     identification: string;
     branch_office?: number;
   };
+  cost_center?: number;
   seller?: number;
   items: SiigoItem[];
   payments: SiigoPayment[];
@@ -47,6 +48,7 @@ export interface SiigoPurchaseRequest {
     identification: string;
     branch_office?: number;
   };
+  cost_center?: number;
   seller?: number;
   items: SiigoItem[];
   payments: SiigoPayment[];
@@ -65,6 +67,7 @@ export interface SiigoVoucherRequest {
     identification: string;
     branch_office?: number;
   };
+  cost_center?: number;
   items: SiigoVoucherItem[];
   payment: SiigoPayment;
   observations?: string;
@@ -76,6 +79,51 @@ export interface SiigoVoucherItem {
     consecutive: number;
   };
   value: number;
+}
+
+// ============================================================================
+// Customer (Terceros) Types
+// ============================================================================
+
+export interface SiigoCustomerRequest {
+  type: "Customer" | "Supplier" | "Other";
+  person_type: "Person" | "Company";
+  id_type: string;
+  identification: string;
+  check_digit?: string;
+  name: string[]; // [firstName, lastName] for Person, [name] for Company
+  commercial_name?: string;
+  active?: boolean;
+  vat_responsible?: boolean;
+  fiscal_responsibilities?: Array<{ code: string }>;
+  address?: {
+    address: string;
+    city: {
+      country_code: string;
+      state_code: string;
+      city_code: string;
+    };
+  };
+  phones?: Array<{
+    indicative?: string;
+    number: string;
+    extension?: string;
+  }>;
+  contacts?: Array<{
+    first_name: string;
+    last_name: string;
+    email: string;
+    phone?: {
+      indicative?: string;
+      number: string;
+      extension?: string;
+    };
+  }>;
+}
+
+export interface SiigoCustomerResponse extends SiigoResponse {
+  identification: string;
+  name: string[];
 }
 
 // ============================================================================
@@ -100,7 +148,7 @@ export interface SiigoPayment {
 
 export interface SiigoResponse<T = any> {
   id?: string;
-  name?: string;
+  name?: string | string[];
   errors?: SiigoError[];
   status?: number;
   [key: string]: any;
@@ -118,4 +166,17 @@ export interface SiigoConfig {
   access_key: string;
   environment: "PRUEBAS" | "PRODUCCION";
   partner_id?: string;
+  invoice_document_id?: number;
+  purchase_document_id?: number;
+  voucher_document_id?: number;
+  seller_id?: number;
+  cost_center_id?: number;
+  payment_id?: number;
+  tax_id?: number;
+  product_code?: string;
+}
+
+export interface SiigoIdentification {
+  code: string;
+  name: string;
 }

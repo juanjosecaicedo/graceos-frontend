@@ -129,29 +129,36 @@ export function invoiceToSiigo(
   config?: {
     documentId?: number;
     sellerId?: number;
+    costCenterId?: number;
+    paymentId?: number;
+    taxId?: number;
+    productCode?: string;
   }
 ): SiigoInvoiceRequest {
   const siigoItems: SiigoItem[] = items.map(item => ({
-    code: item.sku || "SERV001", // Default code if SKU is missing
+    code: item.sku || config?.productCode || "SERV001", // Default code if SKU is missing
     description: item.description || "Servicio",
     quantity: Number(item.quantity) || 1,
     price: Number(item.unitPrice) || 0,
-    tax: item.taxRate ? { id: 1234 } : undefined, // This ID should be dynamic in a real scenario
+    tax: item.taxRate ? { id: config?.taxId || 1234 } : undefined,
   }));
 
   const total = items.reduce((sum, item) => sum + (Number(item.total) || 0), 0);
 
+  console.log('Mapping to Siigo Invoice with config:', config);
+
   const request: SiigoInvoiceRequest = {
-    document: { id: config?.documentId || 24446 }, // Default document ID
+    document: { id: config?.documentId || 0 },
     date: format(invoice.issueDate ? new Date(invoice.issueDate) : new Date(), "yyyy-MM-dd"),
     customer: {
-      identification: invoice.customerIdentification || "222222222",
+      identification: (invoice as any).customer?.documentNumber || (invoice as any).customer?.document || invoice.customerIdentification || "0",
     },
-    seller: config?.sellerId || 629,
+    cost_center: config?.costCenterId,
+    seller: config?.sellerId || 0,
     items: siigoItems,
     payments: [
       {
-        id: 567, // Default payment method ID
+        id: config?.paymentId || 0,
         value: total,
       }
     ],
@@ -169,6 +176,10 @@ export function expenseToSiigo(
   items: any[],
   config?: {
     documentId?: number;
+    sellerId?: number;
+    costCenterId?: number;
+    paymentId?: number;
+    taxId?: number;
   }
 ): SiigoPurchaseRequest {
   const siigoItems: SiigoItem[] = items.map(item => ({
@@ -176,21 +187,24 @@ export function expenseToSiigo(
     description: item.description || "Gasto",
     quantity: Number(item.quantity) || 1,
     price: Number(item.unitPrice) || 0,
-    tax: item.taxRate ? { id: 1234 } : undefined,
+    tax: item.taxRate ? { id: config?.taxId || 1234 } : undefined,
   }));
 
   const total = items.reduce((sum, item) => sum + (Number(item.total) || 0), 0);
 
+  console.log('Mapping to Siigo Purchase with config:', config);
+
   const request: SiigoPurchaseRequest = {
-    document: { id: config?.documentId || 24446 },
+    document: { id: config?.documentId || 0 },
     date: format(expense.date ? new Date(expense.date) : new Date(), "yyyy-MM-dd"),
     supplier: {
-      identification: expense.supplierIdentification || "987654321",
+      identification: (expense as any).supplier?.document || (expense as any).supplier?.documentNumber || expense.supplierIdentification || "0",
     },
+    cost_center: config?.costCenterId,
     items: siigoItems,
     payments: [
       {
-        id: 567,
+        id: config?.paymentId || 0,
         value: total,
       }
     ],
@@ -207,22 +221,29 @@ export function incomeToSiigo(
   income: any,
   config?: {
     documentId?: number;
+    sellerId?: number;
+    costCenterId?: number;
+    paymentId?: number;
+    taxId?: number;
   }
 ): SiigoVoucherRequest {
+  console.log('Mapping to Siigo Voucher with config:', config);
+
   const request: SiigoVoucherRequest = {
-    document: { id: config?.documentId || 24446 },
+    document: { id: config?.documentId || 0 },
     date: format(income.date ? new Date(income.date) : new Date(), "yyyy-MM-dd"),
     type: "AdvancePayment", // Or DebtPayment
     customer: {
-      identification: income.customerIdentification || "123456789",
+      identification: (income as any).member?.documentNumber || (income as any).member?.document || income.customerIdentification || "0",
     },
+    cost_center: config?.costCenterId,
     items: [
       {
         value: Number(income.amount) || 0,
       }
     ],
     payment: {
-      id: 567,
+      id: config?.paymentId || 0,
       value: Number(income.amount) || 0,
     },
     observations: income.notes || `Ingreso: ${income.name || ''}`,
@@ -250,7 +271,7 @@ export function siigoToInvoice(
     ...originalInvoice,
     status: "sent",
     providerInvoiceId: response.id,
-    invoiceNumber: response.name,
+    invoiceNumber: Array.isArray(response.name) ? response.name.join(" ") : response.name,
     sentAt: new Date(),
     providerResponse: response,
     errorMessage: undefined,

@@ -68,6 +68,7 @@ export const updateInvoiceSchema = z.object({
   customerName: z.string().optional(),
   customerIdentification: z.string().optional(),
   customerEmail: z.string().email().optional(),
+  commercialUserId: z.number().optional(),
   notes: z.string().optional(),
   internalNotes: z.string().optional(),
   dueDate: z.string().or(z.date()).optional(),

@@ -218,10 +218,11 @@ class InvoiceServiceClass extends BaseService<typeof InvoiceRepository, NewInvoi
   ): Promise<{ success: boolean; message?: string; data?: any }> {
     try {
       // Get invoice with items
-      const invoice = await this.findBy(invoices.id, invoiceId);
-      if (!invoice) {
+      const results = await this.findBy(invoices.id, invoiceId);
+      if (!results || results.length === 0) {
         return { success: false, message: "Invoice not found" };
       }
+      const invoice = results[0];
 
       const items = await InvoiceItemsRepository.findByInvoiceId(invoiceId);
       if (provider === BillingProvider.DATAICO) {
@@ -351,8 +352,52 @@ class InvoiceServiceClass extends BaseService<typeof InvoiceRepository, NewInvoi
         return { success: false, message: "Siigo not configured" };
       }
 
+      // Get Siigo configuration
+      const siigoConfig = siigoClient.getConfig();
+
+      // Validate config
+      if (!siigoConfig?.invoice_document_id || !siigoConfig?.seller_id || !siigoConfig?.payment_id) {
+        return {
+          success: false,
+          message: "Configuración de Siigo incompleta. Por favor configure el Tipo de Documento, Vendedor y Método de Pago en Ajustes > Finanzas."
+        };
+      }
+
+      // Validate customer data
+      const customerIdentification = (invoice as any).customer?.documentNumber || (invoice as any).customer?.document || invoice.customerIdentification;
+      if (!customerIdentification) {
+        return {
+          success: false,
+          message: "La factura no tiene identificación del cliente. Por favor edite la factura y asegúrese de que el cliente tenga un número de documento."
+        };
+      }
+
+      // If no items exist, create a default item from the total amount
+      let invoiceItems = items;
+      if (!items || items.length === 0) {
+        console.log("DEBUG: No items found for Invoice ID:", invoice.id, ". Creating default item.");
+        const totalAmount = Number(invoice.totalAmount) || 0;
+        invoiceItems = [{
+          description: invoice.notes || "Servicio",
+          quantity: 1,
+          unitPrice: totalAmount,
+          total: totalAmount,
+        }];
+      }
+
+      console.log("DEBUG: Final items to be sent to Siigo mapper:", JSON.stringify(invoiceItems, null, 2));
+
       // Map to Siigo format
-      const siigoRequest = invoiceToSiigo(invoice, items);
+      const siigoRequest = invoiceToSiigo(invoice, invoiceItems, {
+        documentId: siigoConfig.invoice_document_id,
+        sellerId: siigoConfig.seller_id,
+        costCenterId: siigoConfig.cost_center_id,
+        paymentId: siigoConfig.payment_id,
+        taxId: siigoConfig.tax_id,
+        productCode: siigoConfig.product_code,
+      });
+
+      console.log("DEBUG: siigoRequest items:", JSON.stringify(siigoRequest.items, null, 2));
 
       // Send to Siigo
       const response = await siigoClient.createInvoice(siigoRequest);

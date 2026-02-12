@@ -10,7 +10,10 @@ import {
   SiigoPurchaseRequest,
   SiigoVoucherRequest,
   SiigoResponse,
-  SiigoConfig
+  SiigoConfig,
+  SiigoCustomerRequest,
+  SiigoCustomerResponse,
+  SiigoIdentification
 } from "../types/siigo.types";
 import { configManager } from "@/services/configManager";
 
@@ -23,20 +26,14 @@ export class SiigoClientService {
   private config: SiigoConfig | null = null;
 
   /**
-   * Initialize the client with configuration from settings
+   * Initialize the service with configuration from the database
    */
-  async initialize(): Promise<void> {
-    try {
-      const configValue = await configManager.get("finance_siigo_config", 'json');
-
-      if (configValue) {
-        this.config = configValue as SiigoConfig;
-      } else {
-        throw new Error("Siigo configuration not found in settings");
-      }
-    } catch (error) {
-      console.error("Failed to initialize Siigo client:", error);
-      throw new Error("Failed to initialize Siigo client. Please configure Siigo settings.");
+  async initialize() {
+    // We always try to get the latest config from configManager.
+    // configManager has its own 5-min cache, but it's updated when settings are saved.
+    const config = await configManager.getJson('finance_siigo_config');
+    if (config) {
+      this.config = config as SiigoConfig;
     }
   }
 
@@ -187,6 +184,60 @@ export class SiigoClientService {
   }
 
   /**
+   * Get document types
+   */
+  async getDocumentTypes(type?: "FV" | "FC" | "RC"): Promise<any[]> {
+    if (type) {
+      const endpoint = `/document-types?type=${type}`;
+      return this.makeRequest<any[]>(endpoint, "GET");
+    }
+
+    // Siigo requires type, so we fetch the most common ones for this app
+    const types: ("FV" | "FC" | "RC")[] = ["FV", "FC", "RC"];
+    const results = await Promise.all(
+      types.map(t => this.makeRequest<any[]>(`/document-types?type=${t}`, "GET").catch(() => []))
+    );
+
+    return results.flat();
+  }
+
+  /**
+   * Get users (sellers)
+   */
+  async getUsers(): Promise<any[]> {
+    const data = await this.makeRequest<any>("/users?page=1&page_size=100", "GET");
+    return data.results || [];
+  }
+
+  /**
+   * Get taxes
+   */
+  async getTaxes(): Promise<any[]> {
+    return this.makeRequest<any[]>("/taxes", "GET");
+  }
+
+  /**
+   * Get cost centers
+   */
+  async getCostCenters(): Promise<any[]> {
+    return this.makeRequest<any[]>("/cost-centers", "GET");
+  }
+
+  /**
+   * Get payment types
+   */
+  async getPaymentTypes(documentId: string): Promise<any[]> {
+    return this.makeRequest<any[]>(`/payment-types?document_type=${documentId}`, "GET");
+  }
+
+  /**
+   * Get current configuration
+   */
+  getConfig(): SiigoConfig | null {
+    return this.config;
+  }
+
+  /**
    * Get invoice details
    */
   async getInvoice(id: string): Promise<SiigoResponse> {
@@ -201,6 +252,46 @@ export class SiigoClientService {
       await this.initialize().catch(() => { });
     }
     return !!(this.config?.username && this.config?.access_key);
+  }
+
+  /**
+   * Get customers (Terceros)
+   */
+  async getCustomers(page = 1, pageSize = 20, identification?: string): Promise<{ results: any[], total: number }> {
+    let endpoint = `/customers?page=${page}&page_size=${pageSize}`;
+    if (identification) endpoint += `&identification=${identification}`;
+    return this.makeRequest<{ results: any[], total: number }>(endpoint, "GET");
+  }
+
+  /**
+   * Get items (Productos/Servicios)
+   */
+  async getItems(page = 1, pageSize = 20): Promise<{ results: any[], total: number }> {
+    return this.makeRequest<{ results: any[], total: number }>(`/products?page=${page}&page_size=${pageSize}`, "GET");
+  }
+
+  /**
+   * Create a customer (Tercero)
+   */
+  async createCustomer(request: SiigoCustomerRequest): Promise<SiigoCustomerResponse> {
+    try {
+      console.log("Creating Siigo customer:", JSON.stringify(request, null, 2));
+      return await this.makeRequest<SiigoCustomerResponse>("/customers", "POST", request);
+    } catch (error) {
+      return {
+        id: undefined,
+        identification: request.identification,
+        name: request.name,
+        errors: [{ Code: "error", Message: error instanceof Error ? error.message : "Unknown error" }]
+      } as any;
+    }
+  }
+
+  /**
+   * Get identification types
+   */
+  async getIdentifications(): Promise<SiigoIdentification[]> {
+    return this.makeRequest<SiigoIdentification[]>("/identifications", "GET");
   }
 }
 

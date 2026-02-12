@@ -72,6 +72,14 @@ const financeSchema = z.object({
   'finance_siigo_config': z.object({
     username: z.string().optional(),
     access_key: z.string().optional(),
+    invoice_document_id: z.number().optional(),
+    purchase_document_id: z.number().optional(),
+    voucher_document_id: z.number().optional(),
+    seller_id: z.number().optional(),
+    cost_center_id: z.number().optional(),
+    payment_id: z.number().optional(),
+    tax_id: z.number().optional(),
+    product_code: z.string().optional(),
   }).optional(),
 
 }).superRefine((data, ctx) => {
@@ -185,6 +193,14 @@ export default function SettingsPage() {
       finance_siigo_config: {
         username: '',
         access_key: '',
+        invoice_document_id: 24446,
+        purchase_document_id: 24446,
+        voucher_document_id: 24446,
+        seller_id: 629,
+        cost_center_id: undefined,
+        payment_id: 567,
+        tax_id: 1234,
+        product_code: 'SERV001',
       }
     },
   })
@@ -203,6 +219,24 @@ export default function SettingsPage() {
     loginAttempts: 5,
     auditLog: true,
   })
+  // Estados para metadata de Siigo
+  const [siigoMetadata, setSiigoMetadata] = useState<{
+    documentTypes: any[];
+    users: any[];
+    taxes: any[];
+    paymentTypes: any[];
+    items: any[];
+    costCenters: any[];
+  }>({
+    documentTypes: [],
+    users: [],
+    taxes: [],
+    paymentTypes: [],
+    items: [],
+    costCenters: [],
+  });
+
+  const [loadingSiigoMetadata, setLoadingSiigoMetadata] = useState(false)
 
   // Cargar configuraciones al inicializar
   useEffect(() => {
@@ -247,8 +281,9 @@ export default function SettingsPage() {
         'finance_billing_software', 'finance_dataico_config', 'finance_siigo_config',
       ]
       const financeConfig = await SettingApi.getMultiple(financeKeys)
-      const finance_dataico_config = JSON.parse(financeConfig.data?.finance_dataico_config || '{}')
-      const finance_siigo_config = JSON.parse(financeConfig.data?.finance_siigo_config || '{}')
+      const finance_dataico_config = financeConfig.data?.finance_dataico_config || {}
+      const finance_siigo_config = financeConfig.data?.finance_siigo_config || {}
+
       financeForm.reset({
         ...financeConfig.data,
         finance_dataico_config: {
@@ -259,8 +294,21 @@ export default function SettingsPage() {
         finance_siigo_config: {
           username: finance_siigo_config?.username || '',
           access_key: finance_siigo_config?.access_key || '',
+          invoice_document_id: finance_siigo_config?.invoice_document_id || 24446,
+          purchase_document_id: finance_siigo_config?.purchase_document_id || 24446,
+          voucher_document_id: finance_siigo_config?.voucher_document_id || 24446,
+          seller_id: finance_siigo_config?.seller_id || 629,
+          cost_center_id: finance_siigo_config?.cost_center_id,
+          payment_id: finance_siigo_config?.payment_id || 567,
+          tax_id: finance_siigo_config?.tax_id || 1234,
+          product_code: finance_siigo_config?.product_code || 'SERV001',
         },
       })
+
+      // Si Siigo está configurado, cargar metadata
+      if (finance_siigo_config?.username && finance_siigo_config?.access_key) {
+        loadSiigoMetadata(finance_siigo_config?.purchase_document_id ? "FC" : "FV");
+      }
 
       // Cargar configuraciones de notificaciones
       const notificationKeys = [
@@ -278,6 +326,51 @@ export default function SettingsPage() {
       })
     } finally {
       setLoading(false)
+    }
+  }
+  const loadSiigoMetadata = async (docType: string) => {
+    try {
+      setLoadingSiigoMetadata(true)
+      const metadata = await SettingApi.getSiigoMetadata()
+
+      let payments = []
+      // Si no viene documentId, intentamos obtenerlo del form
+      const currentDocId = docType
+
+      if (currentDocId) {
+        try {
+          payments = await SettingApi.getSiigoMetadata('payment-types', { documentId: docType })
+        } catch (e) {
+          console.error('Error fetching initial payment types:', e)
+        }
+      }
+
+      setSiigoMetadata({
+        documentTypes: metadata.documentTypes || [],
+        users: metadata.users || [],
+        taxes: metadata.taxes || [],
+        paymentTypes: payments || [],
+        items: metadata.items || [],
+        costCenters: metadata.costCenters || [],
+      })
+    } catch (error) {
+      console.error('Error loading Siigo metadata:', error)
+    } finally {
+      setLoadingSiigoMetadata(false)
+    }
+  }
+
+  // Wrapper para el botón que ignora el evento de click
+  const handleLoadMetadataClick = () => {
+    loadSiigoMetadata("FC")
+  }
+
+  const loadSiigoPaymentTypes = async (documentId: number) => {
+    try {
+      const payments = await SettingApi.getSiigoMetadata('payment-types', { documentId: documentId.toString() })
+      setSiigoMetadata(prev => ({ ...prev, paymentTypes: payments }))
+    } catch (error) {
+      console.error('Error loading Siigo payment types:', error)
     }
   }
 
@@ -1015,40 +1108,279 @@ export default function SettingsPage() {
                         </CardDescription>
                       </CardHeader>
                       <CardContent className="space-y-4">
-                        <FormField
-                          control={financeForm.control}
-                          name="finance_siigo_config.username"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Usuario *</FormLabel>
-                              <FormControl>
-                                <Input
-                                  placeholder="Ingrese su Usuario de Siigo"
-                                  {...field}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
+                        <div className="grid gap-4 md:grid-cols-2">
+                          <FormField
+                            control={financeForm.control}
+                            name="finance_siigo_config.username"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Usuario *</FormLabel>
+                                <FormControl>
+                                  <Input
+                                    placeholder="Ingrese su Usuario de Siigo"
+                                    {...field}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
 
-                        <FormField
-                          control={financeForm.control}
-                          name="finance_siigo_config.access_key"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Clave de Acceso *</FormLabel>
-                              <FormControl>
-                                <Input
-                                  type="password"
-                                  placeholder="Ingrese su Clave de Acceso de Siigo"
-                                  {...field}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
+                          <FormField
+                            control={financeForm.control}
+                            name="finance_siigo_config.access_key"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Clave de Acceso *</FormLabel>
+                                <FormControl>
+                                  <Input
+                                    type="password"
+                                    placeholder="Ingrese su Clave de Acceso de Siigo"
+                                    {...field}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+
+                        <div className="flex justify-end">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={handleLoadMetadataClick}
+                            disabled={loadingSiigoMetadata || !financeForm.watch('finance_siigo_config.username') || !financeForm.watch('finance_siigo_config.access_key')}
+                          >
+                            {loadingSiigoMetadata ? "Cargando..." : "Cargar opciones de Siigo"}
+                          </Button>
+                        </div>
+
+                        {siigoMetadata.documentTypes.length > 0 && (
+                          <>
+                            <Separator />
+                            <div className="grid gap-4 md:grid-cols-3">
+                              <FormField
+                                control={financeForm.control}
+                                name="finance_siigo_config.invoice_document_id"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel>Doc. Facturas (Ventas)</FormLabel>
+                                    <Select
+                                      onValueChange={(val) => {
+                                        field.onChange(parseInt(val));
+                                        loadSiigoPaymentTypes(parseInt(val));
+                                      }}
+                                      value={field.value?.toString()}
+                                    >
+                                      <FormControl>
+                                        <SelectTrigger>
+                                          <SelectValue placeholder="Doc. Facturas" />
+                                        </SelectTrigger>
+                                      </FormControl>
+                                      <SelectContent>
+                                        {siigoMetadata.documentTypes.filter(d => d.type === 'FV').map(doc => (
+                                          <SelectItem key={doc.id} value={doc.id.toString()}>
+                                            {doc.name} ({doc.id})
+                                          </SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+
+                              <FormField
+                                control={financeForm.control}
+                                name="finance_siigo_config.purchase_document_id"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel>Doc. Gastos (Compras)</FormLabel>
+                                    <Select onValueChange={(val) => field.onChange(parseInt(val))} value={field.value?.toString()}>
+                                      <FormControl>
+                                        <SelectTrigger>
+                                          <SelectValue placeholder="Doc. Gastos" />
+                                        </SelectTrigger>
+                                      </FormControl>
+                                      <SelectContent>
+                                        {siigoMetadata.documentTypes.filter(d => d.type === 'FC').map(doc => (
+                                          <SelectItem key={doc.id} value={doc.id.toString()}>
+                                            {doc.name} ({doc.id})
+                                          </SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+
+                              <FormField
+                                control={financeForm.control}
+                                name="finance_siigo_config.voucher_document_id"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel>Doc. Ingresos (Recibos)</FormLabel>
+                                    <Select onValueChange={(val) => field.onChange(parseInt(val))} value={field.value?.toString()}>
+                                      <FormControl>
+                                        <SelectTrigger>
+                                          <SelectValue placeholder="Doc. Ingresos" />
+                                        </SelectTrigger>
+                                      </FormControl>
+                                      <SelectContent>
+                                        {siigoMetadata.documentTypes.filter(d => d.type === 'RC').map(doc => (
+                                          <SelectItem key={doc.id} value={doc.id.toString()}>
+                                            {doc.name} ({doc.id})
+                                          </SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+                            </div>
+
+                            <div className="grid gap-4 md:grid-cols-3">
+                              <FormField
+                                control={financeForm.control}
+                                name="finance_siigo_config.seller_id"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel>Vendedor</FormLabel>
+                                    <Select onValueChange={(val) => field.onChange(parseInt(val))} value={field.value?.toString()}>
+                                      <FormControl>
+                                        <SelectTrigger>
+                                          <SelectValue placeholder="Seleccione Vendedor" />
+                                        </SelectTrigger>
+                                      </FormControl>
+                                      <SelectContent>
+                                        {siigoMetadata.users.map(user => (
+                                          <SelectItem key={user.id} value={user.id.toString()}>
+                                            {user.first_name} {user.last_name}
+                                          </SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+
+                              <FormField
+                                control={financeForm.control}
+                                name="finance_siigo_config.payment_id"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel>Método de Pago</FormLabel>
+                                    <Select onValueChange={(val) => field.onChange(parseInt(val))} value={field.value?.toString()}>
+                                      <FormControl>
+                                        <SelectTrigger>
+                                          <SelectValue placeholder="Seleccione Pago" />
+                                        </SelectTrigger>
+                                      </FormControl>
+                                      <SelectContent>
+                                        {siigoMetadata.paymentTypes.map(p => (
+                                          <SelectItem key={p.id} value={p.id.toString()}>
+                                            {p.name}
+                                          </SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+
+                              <FormField
+                                control={financeForm.control}
+                                name="finance_siigo_config.tax_id"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel>Impuesto por Defecto</FormLabel>
+                                    <Select onValueChange={(val) => field.onChange(parseInt(val))} value={field.value?.toString()}>
+                                      <FormControl>
+                                        <SelectTrigger>
+                                          <SelectValue placeholder="Seleccione Impuesto" />
+                                        </SelectTrigger>
+                                      </FormControl>
+                                      <SelectContent>
+                                        {siigoMetadata.taxes.map(t => (
+                                          <SelectItem key={t.id} value={t.id.toString()}>
+                                            {t.name} ({t.percentage}%)
+                                          </SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+                            </div>
+
+                            <div className="grid gap-4 md:grid-cols-3">
+                              <FormField
+                                control={financeForm.control}
+                                name="finance_siigo_config.product_code"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel>Producto/Servicio por Defecto</FormLabel>
+                                    <Select onValueChange={field.onChange} value={field.value}>
+                                      <FormControl>
+                                        <SelectTrigger>
+                                          <SelectValue placeholder="Seleccione Item" />
+                                        </SelectTrigger>
+                                      </FormControl>
+                                      <SelectContent>
+                                        {siigoMetadata.items.map(item => (
+                                          <SelectItem key={item.code} value={item.code}>
+                                            {item.name} ({item.code})
+                                          </SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                    <FormDescription>
+                                      Este código se usará para los ítems de la factura si no tienen un SKU específico.
+                                    </FormDescription>
+                                  </FormItem>
+                                )}
+                              />
+                            </div>
+
+                            <div className="grid gap-4 md:grid-cols-2">
+                              <FormField
+                                control={financeForm.control}
+                                name="finance_siigo_config.cost_center_id"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel>Centro de Costo</FormLabel>
+                                    <Select onValueChange={(val) => field.onChange(parseInt(val))} value={field.value?.toString()}>
+                                      <FormControl>
+                                        <SelectTrigger>
+                                          <SelectValue placeholder="Seleccione Centro de Costo" />
+                                        </SelectTrigger>
+                                      </FormControl>
+                                      <SelectContent>
+                                        {siigoMetadata.costCenters.map(cc => (
+                                          <SelectItem key={cc.id} value={cc.id.toString()}>
+                                            {cc.name} ({cc.code})
+                                          </SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                    <FormDescription>
+                                      Centro de costo para las facturas enviadas a Siigo.
+                                    </FormDescription>
+                                  </FormItem>
+                                )}
+                              />
+                            </div>
+                          </>
+                        )}
                       </CardContent>
                     </Card>
                   )}
