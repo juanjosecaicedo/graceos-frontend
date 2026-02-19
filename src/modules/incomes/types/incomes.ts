@@ -48,6 +48,7 @@ export interface Member {
 
 export interface Filters extends BaseFilters {
   churchId?: number
+  uninvoiced?: boolean
 }
 
 export interface CreateData extends Omit<Income, 'id' | 'category' | 'church' | 'member' | 'createdAt' | 'updatedAt'> { }

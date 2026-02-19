@@ -469,6 +469,7 @@ class InvoiceServiceClass extends BaseService<typeof InvoiceRepository, NewInvoi
       search: { field: invoices.customerName, type: 'search' as const },
       status: { field: invoices.status, type: 'exact' as const },
       provider: { field: invoices.provider, type: 'exact' as const },
+      invoiceType: { field: invoices.invoiceType, type: 'exact' as const },
       churchId: { field: invoices.churchId, type: 'exact' as const },
     };
   }

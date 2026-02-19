@@ -5,7 +5,7 @@
 
 import { db } from "@/drizzle/db";
 import { invoiceItems, NewInvoiceItem, InvoiceItems } from "../db-schema/invoiceItems";
-import { eq, and, inArray } from "drizzle-orm";
+import { eq, and, inArray, isNotNull } from "drizzle-orm";
 
 export class InvoiceItemsRepository {
   /**
@@ -72,6 +72,22 @@ export class InvoiceItemsRepository {
   static async deleteByInvoiceId(invoiceId: number): Promise<boolean> {
     const result = await db.delete(invoiceItems).where(eq(invoiceItems.invoiceId, invoiceId));
     return result.length > 0;
+  }
+
+  /**
+   * Get all source IDs that have been invoiced for a given source type
+   */
+  static async getInvoicedSourceIds(sourceType: 'expense' | 'income'): Promise<number[]> {
+    const results = await db
+      .select({ sourceId: invoiceItems.sourceId })
+      .from(invoiceItems)
+      .where(
+        and(
+          eq(invoiceItems.sourceType, sourceType),
+          isNotNull(invoiceItems.sourceId)
+        )
+      );
+    return results.map(r => r.sourceId!);
   }
 
   /**

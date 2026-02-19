@@ -29,6 +29,7 @@ export interface Expense {
 export interface Filters extends BaseFilters {
   categoryId?: number
   churchId?: number
+  uninvoiced?: boolean
 }
 
 export type CreateData = Omit<Expense, 'id' | 'createdAt' | 'updatedAt' | 'category' | 'church'>

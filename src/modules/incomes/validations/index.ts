@@ -10,7 +10,7 @@ const AMOUNT = z
   }, "Debe ser un número mayor a 0")
 
 const AMOUNT_NUMBER = z
-  .number({ required_error: "El monto es requerido" })
+  .number({ message: "El monto es requerido" })
   .positive("El monto debe ser mayor a 0")
 
 export const incomeCategorySchema = z.object({
@@ -62,6 +62,7 @@ export const incomeMultipleSchema = z.object({
 export const incomeQuerySchema = baseQuerySchema.extend({
   memberId: z.string().optional(),
   churchId: z.string().optional(),
+  uninvoiced: z.string().optional(),
 })
 
 export const financeCategoriesQuerySchema = baseQuerySchema.extend({

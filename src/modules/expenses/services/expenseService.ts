@@ -26,6 +26,7 @@ class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpen
       type: { field: expenses.name, type: 'exact' as const },
       churchId: { field: expenses.churchId, type: 'exact' as const },
       churchIds: { field: expenses.churchId, type: 'in' as const },
+      excludeIds: { field: expenses.id, type: 'notIn' as const },
     };
   }
 

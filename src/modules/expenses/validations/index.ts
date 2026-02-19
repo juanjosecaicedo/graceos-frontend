@@ -26,6 +26,7 @@ export const expenseQuerySchema = baseQuerySchema.extend({
   memberId: z.number().optional(),
   search: z.string().optional(),
   churchId: z.string().optional(),
+  uninvoiced: z.string().optional(),
 })
 
 export const expenseStatsQuerySchema = baseQuerySchema.extend({

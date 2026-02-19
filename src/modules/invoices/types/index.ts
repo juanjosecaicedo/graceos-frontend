@@ -89,6 +89,8 @@ export interface InvoiceWithItems {
 export interface InvoiceItemWithDetails {
   id: number;
   invoiceId: number;
+  sourceType?: string;
+  sourceId?: number;
   sku?: string;
   description: string;
   quantity: number;

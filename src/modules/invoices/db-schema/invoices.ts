@@ -45,6 +45,7 @@ export const invoices = mysqlTable("invoices", {
   customerEmail: varchar("customer_email", { length: 255 }),
 
   // Additional data
+  invoiceType: varchar("invoice_type", { length: 50 }), // sale, purchase
   notes: text("notes"),
   internalNotes: text("internal_notes"), // Private notes not sent to provider
   data: json("data"), // Flexible JSON field for additional data

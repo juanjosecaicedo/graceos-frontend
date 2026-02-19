@@ -1,9 +1,12 @@
 import { z } from "zod";
 
 export const invoiceFormSchema = z.object({
+  invoiceType: z.enum(["sale", "purchase"], {
+    message: "El tipo de factura es requerido",
+  }),
   churchId: z.number().optional(),
   issueDate: z.date({
-    required_error: "La fecha de emisión es requerida",
+    message: "La fecha de emisión es requerida",
   }),
   dueDate: z.date().optional(),
   totalAmount: z.number().positive("El monto debe ser mayor a 0"),
@@ -23,6 +26,8 @@ export const invoiceFormSchema = z.object({
     taxRate: z.number().optional(),
     discountRate: z.number().optional(),
     measuringUnit: z.string().optional(),
+    sourceType: z.string().optional(),
+    sourceId: z.number().optional(),
   })).optional(),
 });
 

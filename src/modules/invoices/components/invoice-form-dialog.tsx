@@ -23,8 +23,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CommercialUserCombobox } from "@/modules/commercial-users/components/commercial-user-combobox";
 import { ExpenseCombobox } from "@/modules/expenses/components/expense-combobox";
+import { IncomeCombobox } from "@/modules/incomes/components/income-combobox";
 
 export interface InvoiceFormData {
+  invoiceType: "sale" | "purchase";
   churchId?: number;
   issueDate: Date;
   dueDate?: Date;
@@ -44,6 +46,8 @@ export interface InvoiceFormData {
     taxRate?: number;
     discountRate?: number;
     measuringUnit?: string;
+    sourceType?: string;
+    sourceId?: number;
   }[];
 }
 
@@ -65,16 +69,26 @@ export function InvoiceFormDialog({
   onReset
 }: InvoiceFormDialogProps) {
   const items = form.watch("items") || [];
+  const invoiceType = form.watch("invoiceType");
 
   const handleAddExpense = (expense: any) => {
     if (!expense) return;
 
     const currentItems = form.getValues("items") || [];
+
+    // Check for duplicates
+    const isDuplicate = currentItems.some(
+      (item) => item.sourceType === 'expense' && item.sourceId === expense.id
+    );
+    if (isDuplicate) return;
+
     const newItem = {
       description: expense.name,
       quantity: 1,
       unitPrice: parseFloat(expense.amount),
       measuringUnit: "UND",
+      sourceType: 'expense' as const,
+      sourceId: expense.id,
     };
 
     const newItems = [...currentItems, newItem];
@@ -88,6 +102,40 @@ export function InvoiceFormDialog({
     const currentNotes = form.getValues("notes");
     if (!currentNotes) {
       form.setValue("notes", `Factura generada desde gastos`);
+    }
+  };
+
+  const handleAddIncome = (income: any) => {
+    if (!income) return;
+
+    const currentItems = form.getValues("items") || [];
+
+    // Check for duplicates
+    const isDuplicate = currentItems.some(
+      (item) => item.sourceType === 'income' && item.sourceId === income.id
+    );
+    if (isDuplicate) return;
+
+    const newItem = {
+      description: income.name,
+      quantity: 1,
+      unitPrice: parseFloat(income.amount),
+      measuringUnit: "UND",
+      sourceType: 'income' as const,
+      sourceId: income.id,
+    };
+
+    const newItems = [...currentItems, newItem];
+    form.setValue("items", newItems);
+
+    // Calculate new total
+    const newTotal = newItems.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
+    form.setValue("totalAmount", newTotal);
+
+    // Update notes if empty
+    const currentNotes = form.getValues("notes");
+    if (!currentNotes) {
+      form.setValue("notes", `Factura generada desde ingresos`);
     }
   };
 
@@ -121,22 +169,64 @@ export function InvoiceFormDialog({
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <div className="space-y-4">
+              <FormField
+                control={form.control}
+                name="invoiceType"
+                render={({ field }) => (
+                  <FormItem className="mt-2">
+                    <FormLabel>Tipo de Factura</FormLabel>
+                    <Select onValueChange={(value) => {
+                      field.onChange(value);
+                      // Clear items when switching invoice type
+                      form.setValue("items", []);
+                      form.setValue("totalAmount", 0);
+                    }} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Seleccionar tipo de factura" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="sale">Factura de Ventas</SelectItem>
+                        <SelectItem value="purchase">Factura de Compras</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
               <div className="mt-2">
                 <ChurchField form={form} name="churchId" label="Iglesia" placeholder={"Seleccionar Iglesia"} />
               </div>
 
               <div className="border-t pt-4">
-                <h4 className="text-sm font-medium mb-3">Generar desde Gastos (Opcional)</h4>
+                <h4 className="text-sm font-medium mb-3">
+                  {invoiceType === 'sale' ? 'Agregar desde Ingresos' : 'Agregar desde Gastos'} (Opcional)
+                </h4>
                 <div className="space-y-3">
                   <div className="space-y-2">
-                    <Label>Agregar Gasto como Item</Label>
+                    <Label>
+                      {invoiceType === 'sale' ? 'Agregar Ingreso como Item' : 'Agregar Gasto como Item'}
+                    </Label>
                     <div className="flex flex-col gap-2">
-                      <ExpenseCombobox
-                        value={undefined}
-                        onSelect={handleAddExpense}
-                      />
+                      {invoiceType === 'sale' ? (
+                        <IncomeCombobox
+                          value={undefined}
+                          onSelect={handleAddIncome}
+                          uninvoiced
+                        />
+                      ) : (
+                        <ExpenseCombobox
+                          value={undefined}
+                          onSelect={handleAddExpense}
+                          uninvoiced
+                        />
+                      )}
                       <p className="text-[0.8rem] text-muted-foreground">
-                        Selecciona un gasto para agregarlo como item a la factura.
+                        {invoiceType === 'sale'
+                          ? 'Selecciona un ingreso para agregarlo como item a la factura.'
+                          : 'Selecciona un gasto para agregarlo como item a la factura.'}
                       </p>
                     </div>
                   </div>

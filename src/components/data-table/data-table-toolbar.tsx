@@ -1,6 +1,6 @@
 'use client'
 
-import { Search, RefreshCw } from 'lucide-react'
+import { Search, RefreshCw, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -17,6 +17,7 @@ import {
 import { cn } from '@/lib/utils'
 import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
+import { useChurchesFromField } from '@/modules/churches/hooks/useChurchesQueries'
 
 export function DataTableToolbar({
   enableSearch = true,
@@ -28,9 +29,10 @@ export function DataTableToolbar({
   children,
   onChangeChurch
 }: DataTableToolbarProps) {
+  const { data: dataChurches } = useChurchesFromField()
   const [church, setChurch] = useState<number | null>(null);
 
-  const isFiltered = searchValue.length > 0 || filters.some((f) => f.value && f.value !== "all" && f.value !== "") || church;
+  const isFiltered = !!searchValue || filters.some((f) => f.value && f.value !== "all" && f.value !== "") || !!church;
 
   const handleReset = () => {
     onSearchChange?.("");
@@ -42,8 +44,7 @@ export function DataTableToolbar({
     onChangeChurch?.(undefined);
   };
 
-  const hasFilters = filters.length > 0 || onChangeChurch;
-
+  const hasFilters = filters.length > 0 || !!onChangeChurch;
   return (
     <div className={cn("flex items-center justify-between ", hasFilters && "bg-gray-50 px-2 py-4 rounded-lg")}>
       <div className="flex flex-1 items-center space-x-2">
@@ -139,29 +140,47 @@ export function DataTableToolbar({
           </Button>
         )}
 
+        {filters.filter((filter) => filter.value && filter.value !== 'all' && filter.value !== "").map((filter) => (
+          <Badge
+            key={filter.key}
+            variant="secondary"
+            className="rounded-sm px-1 font-normal"
+          >
+            {filter.label}: {filter.options.find((option) => option.value === filter.value)?.label}
+            <X
+              className="ml-1 h-3 w-3 cursor-pointer text-muted-foreground hover:text-foreground"
+              onClick={() => {
+                const hasAll = filter.options.some(opt => opt.value === 'all');
+                filter.onChange(hasAll ? 'all' : '');
+              }}
+            />
+          </Badge>
+        ))}
+
+        {church && (
+          <Badge
+            variant="secondary"
+            className="rounded-sm px-1 font-normal"
+          >
+            Iglesia: {dataChurches?.data?.find((c) => c.id === church)?.name}
+            <X
+              className="ml-1 h-3 w-3 cursor-pointer text-muted-foreground hover:text-foreground"
+              onClick={() => {
+                setChurch(null);
+                onChangeChurch?.(undefined);
+              }}
+            />
+          </Badge>
+        )}
+
         {isFiltered && (
           <Button
             variant="ghost"
             onClick={handleReset}
-            className="text-red-500 hover:text-red-700 hover:bg-red-50"
-            title="Limpiar filtros"
-            size="icon"
+            className="h-8 px-2 lg:px-3"
           >
-            <svg xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-4 w-4">
-              <path d="m16 22-1-4" />
-              <path d="M19 14a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v5a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v1a1 1 0 0 0 1 1" />
-              <path d="M19 14H5l-1.973 6.767A1 1 0 0 0 4 22h16a1 1 0 0 0 .973-1.233z" />
-              <path d="m8 22 1-4" />
-            </svg>
+            Limpiar
+            <X className="ml-2 h-4 w-4" />
           </Button>
         )}
       </div>

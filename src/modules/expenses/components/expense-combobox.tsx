@@ -25,12 +25,14 @@ interface ExpenseComboboxProps {
   value?: number
   onSelect: (expense: Expense | null) => void
   disabled?: boolean
+  uninvoiced?: boolean
 }
 
 export function ExpenseCombobox({
   value,
   onSelect,
-  disabled = false
+  disabled = false,
+  uninvoiced = false
 }: ExpenseComboboxProps) {
   const [open, setOpen] = React.useState(false)
   const [search, setSearch] = React.useState("")
@@ -38,7 +40,8 @@ export function ExpenseCombobox({
   const { data, isLoading } = useExpenses({
     search: search,
     page: 1,
-    perPage: 20
+    perPage: 20,
+    ...(uninvoiced ? { uninvoiced: true } : {}),
   })
 
   const selectedExpense = data?.data.find((expense: Expense) => expense.id === value)

@@ -74,6 +74,7 @@ export async function POST(request: NextRequest) {
     let finalInvoiceData = {
       churchId: result.data.churchId,
       commercialUserId: result.data.commercialUserId,
+      invoiceType: result.data.invoiceType,
       issueDate: format(new Date(result.data.issueDate), 'yyyy-MM-dd'),
       dueDate: result.data.dueDate ? format(new Date(result.data.dueDate), 'yyyy-MM-dd') : undefined,
       totalAmount: result.data.totalAmount,
@@ -168,6 +169,23 @@ export async function POST(request: NextRequest) {
 
     // Ensure items have all required fields calculated and formatted as strings
     if (finalItems.length > 0) {
+      // Server-side validation: check for duplicate source items
+      const sourceItems = finalItems.filter((item: any) => item.sourceType && item.sourceId) as Array<{ sourceType: 'expense' | 'income'; sourceId: number; [key: string]: any }>;
+      if (sourceItems.length > 0) {
+        const { InvoiceItemsRepository } = await import("@/modules/invoices/repositories/invoiceItemsRepository");
+        for (const item of sourceItems) {
+          const invoicedIds = await InvoiceItemsRepository.getInvoicedSourceIds(item.sourceType);
+          if (invoicedIds.includes(item.sourceId)) {
+            const sourceLabel = item.sourceType === 'expense' ? 'gasto' : 'ingreso';
+            return NextResponse.json({
+              error: `El ${sourceLabel} con ID ${item.sourceId} ya ha sido facturado.`,
+            }, {
+              status: HTTP_STATUS.BAD_REQUEST,
+            });
+          }
+        }
+      }
+
       finalItems = finalItems.map((item: any) => {
         const quantity = Number(item.quantity);
         const unitPrice = Number(item.unitPrice);
@@ -187,8 +205,10 @@ export async function POST(request: NextRequest) {
           discountAmount: item.discountAmount ? String(item.discountAmount) : "0",
           measuringUnit: item.measuringUnit || "UND",
           taxCategory: item.taxCategory,
+          sourceType: item.sourceType || null,
+          sourceId: item.sourceId || null,
         };
-      });
+      }) as any;
 
       invoice = await InvoiceService.createWithItems(finalInvoiceData as any, finalItems as any);
     } else {
@@ -244,12 +264,13 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  const { page, perPage, search, status, provider, churchId } = result.data;
+  const { page, perPage, search, status, provider, invoiceType, churchId } = result.data;
 
   const filters: Record<string, any> = {};
   if (search) filters.search = search;
   if (status) filters.status = status;
   if (provider) filters.provider = provider;
+  if (invoiceType) filters.invoiceType = invoiceType;
   if (churchId) filters.churchId = churchId;
 
   try {

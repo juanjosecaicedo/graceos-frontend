@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const { page, perPage, search, memberId, categoryId } = result.data
+    const { page, perPage, search, memberId, categoryId, uninvoiced } = result.data
     const filters: Record<string, any> = {};
     if (search) filters.search = search;
     if (memberId) filters.memberId = memberId;
@@ -30,6 +30,15 @@ export async function GET(request: NextRequest) {
 
     if (result.data.churchId) {
       scopedFilters.churchIds = [Number(result.data.churchId)]
+    }
+
+    // Filter out already invoiced expenses
+    if (uninvoiced === 'true') {
+      const { InvoiceItemsRepository } = await import("@/modules/invoices/repositories/invoiceItemsRepository");
+      const invoicedIds = await InvoiceItemsRepository.getInvoicedSourceIds('expense');
+      if (invoicedIds.length > 0) {
+        scopedFilters.excludeIds = invoicedIds;
+      }
     }
 
     const data = await service.index(page, perPage, scopedFilters)

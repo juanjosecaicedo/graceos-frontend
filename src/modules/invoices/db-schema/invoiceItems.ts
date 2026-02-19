@@ -11,6 +11,10 @@ export const invoiceItems = mysqlTable("invoice_items", {
     onUpdate: 'cascade',
   }),
 
+  // Source tracking (expense/income linked to this item)
+  sourceType: varchar("source_type", { length: 20 }), // 'expense' | 'income'
+  sourceId: int("source_id"), // FK to expense or income id
+
   // Item details
   sku: varchar("sku", { length: 100 }),
   description: text("description").notNull(),

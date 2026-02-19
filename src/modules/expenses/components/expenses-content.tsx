@@ -25,8 +25,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Send, MoreHorizontal } from "lucide-react";
+import { useConfigValue } from "@/hooks/useChurchConfig";
 
 export default function ExpensesContent() {
+  const { value: billingSoftware } = useConfigValue<string>('finance_billing_software', 'string');
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [expenseCategories, setExpenseCategories] = useState<{ id: number, name: string }[]>([])
   const [selectedExpense, setSelectedExpense] = useState<Expense | null>(null)
@@ -164,10 +166,12 @@ export default function ExpensesContent() {
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>Acciones</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => handleSendToSiigo(expense)}>
-          <Send className="mr-2 h-4 w-4" />
-          Enviar a Siigo
-        </DropdownMenuItem>
+        {billingSoftware === 'siigo' && (
+          <DropdownMenuItem onClick={() => handleSendToSiigo(expense)}>
+            <Send className="mr-2 h-4 w-4" />
+            Enviar a Siigo
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )

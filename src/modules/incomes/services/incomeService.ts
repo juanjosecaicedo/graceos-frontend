@@ -25,6 +25,7 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
       search: { field: incomes.name, type: 'search' as const },
       churchId: { field: incomes.churchId, type: 'exact' as const },
       churchIds: { field: incomes.churchId, type: 'in' as const },
+      excludeIds: { field: incomes.id, type: 'notIn' as const },
     };
   }
 

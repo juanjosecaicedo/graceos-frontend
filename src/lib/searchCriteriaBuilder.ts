@@ -1,4 +1,4 @@
-import {SQL, and, like, eq, desc, asc, sql, inArray, isNull, isNotNull} from 'drizzle-orm';
+import {SQL, and, like, eq, desc, asc, sql, inArray, notInArray, isNull, isNotNull} from 'drizzle-orm';
 import {PgColumn, PgTable} from 'drizzle-orm/pg-core';
 import {MySqlColumn, MySqlTable} from 'drizzle-orm/mysql-core';
 
@@ -40,7 +40,7 @@ export interface SearchCriteria {
   orderBy?: SQL[];
 }
 
-export type FilterRecordType = 'search' | 'exact' | 'in' | 'isNull' | 'isNotNull'
+export type FilterRecordType = 'search' | 'exact' | 'in' | 'notIn' | 'isNull' | 'isNotNull'
 
 export class SearchCriteriaBuilder {
   private whereConditions: SQL[] = [];
@@ -82,6 +82,16 @@ export class SearchCriteriaBuilder {
         // Empty array should yield no results
         this.whereConditions.push(sql`1=0`);
       }
+    }
+    return this;
+  }
+
+  /**
+   * Add a NOT IN filter (exclude values)
+   */
+  addNotInFilter(field: MySqlColumn | PgColumn, values: any[]): this {
+    if (Array.isArray(values) && values.length > 0) {
+      this.whereConditions.push(notInArray(field as any, values));
     }
     return this;
   }
@@ -151,7 +161,7 @@ export class SearchCriteriaBuilder {
     filters: Record<string, any>,
     filterConfig: Record<string, {
       field: MySqlColumn | PgColumn;
-      type: 'search' | 'exact' | 'in' | 'isNull' | 'isNotNull'
+      type: 'search' | 'exact' | 'in' | 'notIn' | 'isNull' | 'isNotNull'
     }>,
     sortOptions?: SortOptions,
     sortConfig?: Record<string, MySqlColumn | PgColumn>,
@@ -169,6 +179,8 @@ export class SearchCriteriaBuilder {
           builder.addExactFilter(config.field, value);
         } else if (config.type === 'in' && value !== undefined && value !== null && value !== '') {
           builder.addInFilter(config.field, value);
+        } else if (config.type === 'notIn' && Array.isArray(value) && value.length > 0) {
+          builder.addNotInFilter(config.field, value);
         } else if (config.type === 'isNull' && value === true) {
           builder.addIsNullFilter(config.field);
         } else if (config.type === 'isNotNull' && value === true) {

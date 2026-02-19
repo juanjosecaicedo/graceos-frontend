@@ -11,12 +11,15 @@ export const invoiceItemSchema = z.object({
   taxRate: z.number().min(0).max(100).optional(),
   discountRate: z.number().min(0).max(100).optional(),
   measuringUnit: z.string().optional(),
+  sourceType: z.enum(["expense", "income"]).optional(),
+  sourceId: z.number().optional(),
 });
 
 /**
  * Schema for creating a new invoice
  */
 export const createInvoiceSchema = z.object({
+  invoiceType: z.enum(["sale", "purchase"]).optional(),
   churchId: z.number().optional(),
   commercialUserId: z.number().optional(),
   issueDate: z.string().or(z.date()),
@@ -83,6 +86,7 @@ export const invoicesQuerySchema = z.object({
   search: z.string().optional(),
   status: z.string().optional(),
   provider: z.string().optional(),
+  invoiceType: z.string().optional(),
   churchId: z.coerce.number().optional(),
 });
 

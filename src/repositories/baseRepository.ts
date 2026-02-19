@@ -42,7 +42,7 @@ export abstract class BaseRepository<TTable extends MySqlTable, TInsert, TSelect
     page = 1,
     perPage = 10,
     filters: Record<string, any> = {},
-    filterConfig: Record<string, { field: any; type: 'search' | 'exact'| 'in' |'isNull' | 'isNotNull' }> = {},
+    filterConfig: Record<string, { field: any; type: 'search' | 'exact'| 'in' | 'notIn' |'isNull' | 'isNotNull' }> = {},
     sortOptions?: SortOptions,
     sortConfig?: Record<string, any>,
     defaultSort?: { field: any; direction: 'asc' | 'desc' }

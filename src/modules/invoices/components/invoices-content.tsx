@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { InvoiceFormData, invoiceFormSchema } from "@/modules/invoices/validations";
-import { useToast } from "@/hooks/use-toast";
 import { clearPrice, handleGenericFilterChange } from "@/lib/utils";
 import { Invoice, Filters } from "@/modules/invoices/types/invoices";
 import { useInvoicesQueries } from "../hooks/useInvoicesQueries";
@@ -15,7 +14,7 @@ import { useInvoicesMutations } from "../hooks/useInvoicesMutations";
 import { invoiceColumns } from "./invoice-columns";
 import { InvoiceFormDialog } from "./invoice-form-dialog";
 import { InvoiceItemsDialog } from "./invoice-items-dialog";
-import { Send, FileCheck, PlusIcon, ScaleIcon } from "lucide-react";
+import { Send, FileCheck, ScaleIcon } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,8 +24,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import Link from "next/link";
+import { useConfigValue } from "@/hooks/useChurchConfig";
 
 export default function InvoicesContent() {
+  const { value: billingSoftware } = useConfigValue<string>('finance_billing_software', 'string');
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null)
   const [isItemsDialogOpen, setIsItemsDialogOpen] = useState(false)
@@ -34,8 +35,6 @@ export default function InvoicesContent() {
   const permissions = usePermissions()
   const canEdit = permissions.hasPermission('edit_invoices')
   const canDelete = permissions.hasPermission('delete_invoices')
-
-  const { toast } = useToast()
 
   const [filtersData, setFiltersData] = useState<Filters>({
     search: '',
@@ -62,6 +61,7 @@ export default function InvoicesContent() {
   const form = useForm<InvoiceFormData>({
     resolver: zodResolver(invoiceFormSchema),
     defaultValues: {
+      invoiceType: "sale",
       issueDate: new Date(),
       totalAmount: 0,
     }
@@ -71,6 +71,7 @@ export default function InvoicesContent() {
     if (!selectedInvoice) {
       await createInvoice.mutateAsync({
         ...data,
+        invoiceType: data.invoiceType,
         issueDate: data.issueDate.toISOString(),
         dueDate: data.dueDate?.toISOString(),
         commercialUserId: data.commercialUserId,
@@ -99,6 +100,7 @@ export default function InvoicesContent() {
   const handleEdit = (invoice: Invoice) => {
     setSelectedInvoice(invoice)
     form.reset({
+      invoiceType: (invoice.invoiceType as "sale" | "purchase") || "sale",
       churchId: invoice.churchId,
       issueDate: new Date(invoice.issueDate),
       dueDate: invoice.dueDate ? new Date(invoice.dueDate) : undefined,
@@ -135,6 +137,7 @@ export default function InvoicesContent() {
   const handleReset = () => {
     setSelectedInvoice(null)
     form.reset({
+      invoiceType: "sale",
       issueDate: new Date(),
       totalAmount: 0,
     })
@@ -168,14 +171,18 @@ export default function InvoicesContent() {
         </DropdownMenuItem>
         {invoice.status === 'draft' && (
           <>
-            <DropdownMenuItem onClick={() => handleSendToProvider(invoice, 'dataico')}>
-              <Send className="mr-2 h-4 w-4" />
-              Enviar a Dataico
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => handleSendToProvider(invoice, 'siigo')}>
-              <Send className="mr-2 h-4 w-4" />
-              Enviar a Siigo
-            </DropdownMenuItem>
+            {billingSoftware === 'dataico' && (
+              <DropdownMenuItem onClick={() => handleSendToProvider(invoice, 'dataico')}>
+                <Send className="mr-2 h-4 w-4" />
+                Enviar a Dataico
+              </DropdownMenuItem>
+            )}
+            {billingSoftware === 'siigo' && (
+              <DropdownMenuItem onClick={() => handleSendToProvider(invoice, 'siigo')}>
+                <Send className="mr-2 h-4 w-4" />
+                Enviar a Siigo
+              </DropdownMenuItem>
+            )}
           </>
         )}
         {invoice.status === 'sent' && (
@@ -197,6 +204,19 @@ export default function InvoicesContent() {
         searchPlaceholder="Buscar por cliente..."
         filters={[
           {
+            key: "invoiceType",
+            label: "Tipo",
+            options: [
+              { label: "Todos", value: "all" },
+              { label: "Factura de Ventas", value: "sale" },
+              { label: "Factura de Compras", value: "purchase" },
+            ],
+            value: filtersData.invoiceType || "all",
+            onChange: (value) => {
+              handleGenericFilterChange('invoiceType', value, setFiltersData)
+            },
+          },
+          {
             key: "status",
             label: "Estado",
             options: [
@@ -207,7 +227,7 @@ export default function InvoicesContent() {
               { label: "Cancelada", value: "cancelled" },
               { label: "Error", value: "error" },
             ],
-            value: "all",
+            value: filtersData.status || "all",
             onChange: (value) => {
               handleGenericFilterChange('status', value, setFiltersData)
             },
@@ -220,7 +240,7 @@ export default function InvoicesContent() {
               { label: "Dataico", value: "dataico" },
               { label: "Siigo", value: "siigo" },
             ],
-            value: "all",
+            value: filtersData.provider || "all",
             onChange: (value) => {
               handleGenericFilterChange('provider', value, setFiltersData)
             },

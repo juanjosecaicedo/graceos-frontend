@@ -25,6 +25,7 @@ export interface Invoice {
   customerName?: string;
   customerIdentification?: string;
   customerEmail?: string;
+  invoiceType?: string;
   notes?: string;
   internalNotes?: string;
   errorMessage?: string;
@@ -40,6 +41,8 @@ export interface Invoice {
 export interface InvoiceItem {
   id: number;
   invoiceId: number;
+  sourceType?: string;
+  sourceId?: number;
   sku?: string;
   description: string;
   quantity: string;
@@ -73,10 +76,12 @@ export interface Filters extends BaseFilters {
   search?: string;
   status?: string;
   provider?: string;
+  invoiceType?: string;
   churchId?: number;
 }
 
 export interface CreateData {
+  invoiceType?: string;
   churchId?: number;
   commercialUserId?: number;
   issueDate: string | Date;
@@ -93,6 +98,8 @@ export interface CreateData {
     taxRate?: number;
     discountRate?: number;
     measuringUnit?: string;
+    sourceType?: string;
+    sourceId?: number;
   }[];
   notes?: string;
   internalNotes?: string;

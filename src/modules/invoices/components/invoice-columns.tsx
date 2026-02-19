@@ -8,7 +8,9 @@ import {
   XCircle,
   Send,
   FileText,
-  AlertCircle
+  AlertCircle,
+  ShoppingCart,
+  Receipt
 } from "lucide-react";
 
 const statusConfig = {
@@ -44,6 +46,19 @@ const statusConfig = {
   },
 };
 
+const invoiceTypeConfig = {
+  sale: {
+    label: "Venta",
+    icon: Receipt,
+    variant: "default" as const,
+  },
+  purchase: {
+    label: "Compra",
+    icon: ShoppingCart,
+    variant: "secondary" as const,
+  },
+};
+
 export const invoiceColumns: ColumnDef<Invoice>[] = [
   {
     accessorKey: 'invoiceNumber',
@@ -55,6 +70,23 @@ export const invoiceColumns: ColumnDef<Invoice>[] = [
           {prefix && <span className="text-muted-foreground">{prefix}</span>}
           {invoiceNumber || 'Sin número'}
         </div>
+      );
+    }
+  },
+  {
+    accessorKey: 'invoiceType',
+    header: 'Tipo',
+    cell: ({ row }) => {
+      const invoiceType = row.getValue('invoiceType') as keyof typeof invoiceTypeConfig;
+      if (!invoiceType) return <span className="text-muted-foreground text-sm">-</span>;
+      const config = invoiceTypeConfig[invoiceType];
+      if (!config) return <span className="text-muted-foreground text-sm">{invoiceType}</span>;
+      const Icon = config.icon;
+      return (
+        <Badge variant={config.variant} className="gap-1">
+          <Icon className="h-3 w-3" />
+          {config.label}
+        </Badge>
       );
     }
   },
