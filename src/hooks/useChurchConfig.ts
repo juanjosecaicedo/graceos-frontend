@@ -1,5 +1,15 @@
 import { useState, useEffect, useCallback } from 'react';
-import { configManager } from '@/services/configManager';
+import {
+  getChurchConfigAction,
+  getServicesConfigAction,
+  getSystemConfigAction,
+  getConfigValueAction,
+  getMultipleConfigsAction,
+  setMultipleConfigsAction,
+  setConfigValueAction,
+  clearConfigCacheAction,
+  validateChurchSetupAction
+} from '@/actions/config';
 
 export interface ConfigHookResult {
   config: Record<string, any> | null;
@@ -22,7 +32,7 @@ export function useChurchConfig(): ConfigHookResult {
     try {
       setLoading(true);
       setError(null);
-      const churchConfig = await configManager.getChurchConfig();
+      const churchConfig = await getChurchConfigAction();
       setConfig(churchConfig);
     } catch (err) {
       console.error('Error loading church config:', err);
@@ -35,7 +45,7 @@ export function useChurchConfig(): ConfigHookResult {
   const updateConfig = useCallback(async (newConfig: Record<string, any>): Promise<boolean> => {
     try {
       setError(null);
-      const success = await configManager.setMultiple(newConfig);
+      const success = await setMultipleConfigsAction(newConfig);
       if (success) {
         setConfig(prev => ({ ...prev, ...newConfig }));
         return true;
@@ -49,7 +59,7 @@ export function useChurchConfig(): ConfigHookResult {
   }, []);
 
   const clearCache = useCallback(() => {
-    configManager.clearCache();
+    clearConfigCacheAction();
   }, []);
 
   useEffect(() => {
@@ -78,7 +88,7 @@ export function useServicesConfig(): ConfigHookResult {
     try {
       setLoading(true);
       setError(null);
-      const servicesConfig = await configManager.getServicesConfig();
+      const servicesConfig = await getServicesConfigAction();
       setConfig(servicesConfig);
     } catch (err) {
       console.error('Error loading services config:', err);
@@ -91,7 +101,7 @@ export function useServicesConfig(): ConfigHookResult {
   const updateConfig = useCallback(async (newConfig: Record<string, any>): Promise<boolean> => {
     try {
       setError(null);
-      const success = await configManager.setMultiple(newConfig);
+      const success = await setMultipleConfigsAction(newConfig);
       if (success) {
         setConfig(prev => ({ ...prev, ...newConfig }));
         return true;
@@ -114,7 +124,7 @@ export function useServicesConfig(): ConfigHookResult {
     error,
     updateConfig,
     reload: loadConfig,
-    clearCache: () => configManager.clearCache()
+    clearCache: () => clearConfigCacheAction()
   };
 }
 
@@ -130,7 +140,7 @@ export function useSystemConfig(): ConfigHookResult {
     try {
       setLoading(true);
       setError(null);
-      const systemConfig = await configManager.getSystemConfig();
+      const systemConfig = await getSystemConfigAction();
       setConfig(systemConfig);
     } catch (err) {
       console.error('Error loading system config:', err);
@@ -143,7 +153,7 @@ export function useSystemConfig(): ConfigHookResult {
   const updateConfig = useCallback(async (newConfig: Record<string, any>): Promise<boolean> => {
     try {
       setError(null);
-      const success = await configManager.setMultiple(newConfig);
+      const success = await setMultipleConfigsAction(newConfig);
       if (success) {
         setConfig(prev => ({ ...prev, ...newConfig }));
         return true;
@@ -166,7 +176,7 @@ export function useSystemConfig(): ConfigHookResult {
     error,
     updateConfig,
     reload: loadConfig,
-    clearCache: () => configManager.clearCache()
+    clearCache: () => clearConfigCacheAction()
   };
 }
 
@@ -191,24 +201,7 @@ export function useConfigValue<T>(
     try {
       setLoading(true);
       setError(null);
-      let configValue;
-
-      switch (type) {
-        case 'string':
-          configValue = await configManager.getString(key);
-          break;
-        case 'number':
-          configValue = await configManager.getNumber(key);
-          break;
-        case 'boolean':
-          configValue = await configManager.getBoolean(key);
-          break;
-        case 'json':
-          configValue = await configManager.getJson(key);
-          break;
-        default:
-          configValue = await configManager.getString(key);
-      }
+      let configValue = await getConfigValueAction(key, type);
 
       setValue(configValue as T);
     } catch (err) {
@@ -222,7 +215,7 @@ export function useConfigValue<T>(
   const updateValue = useCallback(async (newValue: T): Promise<boolean> => {
     try {
       setError(null);
-      const success = await configManager.set(key, newValue);
+      const success = await setConfigValueAction(key, newValue);
       if (success) {
         setValue(newValue);
         return true;
@@ -260,7 +253,7 @@ export function useMultipleConfigs(keys: string[]): ConfigHookResult {
     try {
       setLoading(true);
       setError(null);
-      const configurations = await configManager.getMultiple(keys);
+      const configurations = await getMultipleConfigsAction(keys);
       setConfig(configurations);
     } catch (err) {
       console.error('Error loading multiple configs:', err);
@@ -273,7 +266,7 @@ export function useMultipleConfigs(keys: string[]): ConfigHookResult {
   const updateConfig = useCallback(async (newConfig: Record<string, any>): Promise<boolean> => {
     try {
       setError(null);
-      const success = await configManager.setMultiple(newConfig);
+      const success = await setMultipleConfigsAction(newConfig);
       if (success) {
         setConfig(prev => ({ ...prev, ...newConfig }));
         return true;
@@ -296,7 +289,7 @@ export function useMultipleConfigs(keys: string[]): ConfigHookResult {
     error,
     updateConfig,
     reload: loadConfig,
-    clearCache: () => configManager.clearCache()
+    clearCache: () => clearConfigCacheAction()
   };
 }
 
@@ -314,9 +307,7 @@ export function useConfigWithValidation() {
   const validateConfiguration = useCallback(async () => {
     setValidationLoading(true);
     try {
-      // Importar dinámicamente para evitar dependencias circulares
-      const { ChurchConfigUtils } = await import('@/services/churchConfigUtils');
-      const result = await ChurchConfigUtils.validateChurchSetup();
+      const result = await validateChurchSetupAction();
       setValidation(result);
       return result;
     } catch (error) {

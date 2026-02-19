@@ -1,7 +1,7 @@
-import {ChurchEmailUtils} from "@/lib/churchEmailUtils";
-import {useCallback, useEffect, useState} from "react";
-import {SMTPConfig} from "@/services/emailManager";
-import {configManager} from "@/services/configManager";
+import { useCallback, useEffect, useState } from "react";
+import type { SMTPConfig } from "@/services/emailManager";
+import { getSMTPSettingsAction, testSMTPConnectionAction } from "@/actions/email";
+import { setMultipleConfigsAction } from "@/actions/config";
 
 export function useSMTPConfig() {
   const [config, setConfig] = useState<SMTPConfig | null>(null);
@@ -14,11 +14,11 @@ export function useSMTPConfig() {
       setIsLoading(true);
       setError(null);
 
-      const smtpConfig = await ChurchEmailUtils.getSMTPSettings();
+      const smtpConfig = await getSMTPSettingsAction();
       setConfig(smtpConfig);
 
       // Probar conexión
-      const testResult = await ChurchEmailUtils.testSMTPConnection();
+      const testResult = await testSMTPConnectionAction();
       setConnectionStatus(testResult.configStatus as any);
 
       if (!testResult.success && testResult.error) {
@@ -46,7 +46,7 @@ export function useSMTPConfig() {
       if (updates.from !== undefined) configUpdates['smtp.from_email'] = updates.from;
       if (updates.fromName !== undefined) configUpdates['smtp.from_name'] = updates.fromName;
 
-      await configManager.setMultiple(configUpdates);
+      await setMultipleConfigsAction(configUpdates);
       await loadConfig(); // Recargar configuración
 
       return { success: true };
@@ -64,7 +64,7 @@ export function useSMTPConfig() {
       setIsLoading(true);
       setError(null);
 
-      const result = await ChurchEmailUtils.testSMTPConnection();
+      const result = await testSMTPConnectionAction();
       setConnectionStatus(result.configStatus as any);
 
       if (!result.success) {
