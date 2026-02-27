@@ -1,16 +1,14 @@
 "use client"
 
-import { useFormContext, Controller } from "react-hook-form"
+import { useFormContext, Controller, type Control } from "react-hook-form"
 import { FormField, FormItem, FormLabel, FormControl, FormMessage, FormDescription } from "@/components/ui/form"
 import { Checkbox } from "@/components/ui/checkbox"
 import { type ChurchConfigFormValues } from "@/modules/churches/validations/churcheValidation"
 
-export default function MessagingSettingsForm() {
-  const form = useFormContext<ChurchConfigFormValues>()
-
-  const BoolField = ({ name, label, description }: { name: keyof ChurchConfigFormValues["messaging"]; label: string; description?: string }) => (
+function BoolField({ control, name, label, description }: { control: Control<ChurchConfigFormValues>; name: keyof ChurchConfigFormValues["messaging"]; label: string; description?: string }) {
+  return (
     <FormField
-      control={form.control}
+      control={control}
       name={`messaging.${name}` as any}
       render={({ field }) => (
         <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
@@ -26,14 +24,18 @@ export default function MessagingSettingsForm() {
       )}
     />
   )
+}
+
+export default function MessagingSettingsForm() {
+  const form = useFormContext<ChurchConfigFormValues>()
 
   return (
     <div className="space-y-3 w-full">
-      <BoolField name="enable_donation_receipt_sending" label="Enviar recibos de donación automáticamente" />
-      <BoolField name="enable_sending_happy_birthday_messages" label="Enviar mensajes de cumpleaños" />
-      <BoolField name="enable_sending_service_reminder_messages" label="Recordatorios de servicio" />
-      <BoolField name="enable_public_registration" label="Registro público de nuevos miembros" />
-      <BoolField name="enable_welcome_message_sending" label="Mensaje de bienvenida al nuevo miembro" />
+      <BoolField control={form.control} name="enable_donation_receipt_sending" label="Enviar recibos de donación automáticamente" />
+      <BoolField control={form.control} name="enable_sending_happy_birthday_messages" label="Enviar mensajes de cumpleaños" />
+      <BoolField control={form.control} name="enable_sending_service_reminder_messages" label="Recordatorios de servicio" />
+      <BoolField control={form.control} name="enable_public_registration" label="Registro público de nuevos miembros" />
+      <BoolField control={form.control} name="enable_welcome_message_sending" label="Mensaje de bienvenida al nuevo miembro" />
     </div>
   )
 }

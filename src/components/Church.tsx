@@ -7,7 +7,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useChurchesFromField } from "@/modules/churches/hooks/useChurchesQueries";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 
 // Base properties shared by both types
 interface BaseChruchComboboxFieldProps {
@@ -52,18 +52,22 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
     return dataChurches?.data || []
   }, [dataChurches])
 
+  const comboboxId = useId()
+  const [open, setOpen] = useState(false)
   const [internalValue, setInternalValue] = useState<number | undefined>(undefined)
   const value = type === 'openField' ? (propsValue !== undefined ? propsValue : internalValue) : field.value
 
   return (
     <>
-      <Popover>
+      <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           {type === 'formField' ? (
             <FormControl>
               <Button
                 variant="outline"
                 role="combobox"
+                aria-expanded={open}
+                aria-controls={comboboxId}
                 className={cn(
                   "justify-between",
                   !field.value && "text-muted-foreground",
@@ -82,6 +86,8 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
             <Button
               variant="outline"
               role="combobox"
+              aria-expanded={open}
+              aria-controls={comboboxId}
               className={cn(
                 "justify-between",
                 !value && "text-muted-foreground",
@@ -97,7 +103,7 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
             </Button>
           )}
         </PopoverTrigger>
-        <PopoverContent className="p-0">
+        <PopoverContent id={comboboxId} className="p-0">
           <Command>
             <CommandInput
               placeholder={placeholder}

@@ -44,20 +44,20 @@ export default function AssignChurches(
     } | null>>
   }
 ) {
-  if (!userToAssignChurch) {
-    return <></>;
-  }
-
   const [loading, setLoading] = useState(false);
   const queryClient = useQueryClient();
-  const fullName = `${userToAssignChurch.user.firstName} ${userToAssignChurch.user.lastName}`
-
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
       churchIds: []
     }
   })
+
+  if (!userToAssignChurch) {
+    return <></>;
+  }
+
+  const fullName = `${userToAssignChurch.user.firstName} ${userToAssignChurch.user.lastName}`
 
   const onSubmit = async (data: z.infer<typeof FormSchema>) => {
     try {

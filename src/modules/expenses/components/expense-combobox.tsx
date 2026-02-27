@@ -38,6 +38,7 @@ export function ExpenseCombobox({
 }: ExpenseComboboxProps) {
   const [open, setOpen] = React.useState(false)
   const [search, setSearch] = React.useState("")
+  const comboboxId = React.useId()
 
   const { data, isLoading } = useExpenses({
     search: search,
@@ -56,6 +57,7 @@ export function ExpenseCombobox({
           variant="outline"
           role="combobox"
           aria-expanded={open}
+          aria-controls={comboboxId}
           className="w-full justify-between"
           disabled={disabled}
         >
@@ -67,7 +69,7 @@ export function ExpenseCombobox({
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[400px] p-0">
+      <PopoverContent id={comboboxId} className="w-[400px] p-0">
         <Command shouldFilter={false}>
           <CommandInput
             placeholder="Buscar por nombre..."

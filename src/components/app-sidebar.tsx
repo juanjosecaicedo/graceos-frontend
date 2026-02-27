@@ -146,14 +146,12 @@ const navigationItems = [
 
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   const { user } = useAuth()
-  if (!user) return null
-
   const { get } = useSettings()
+  const pathname = usePathname()
+  if (!user) return null
 
   const name = get<string>('app_name')
   const logo = get<string>('app_logo')
-
-  const pathname = usePathname()
 
   return (
     <Sidebar variant="inset" {...props}>

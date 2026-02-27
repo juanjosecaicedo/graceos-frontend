@@ -55,27 +55,14 @@ export default function ChurchMultiSelect<T extends FieldValues>(
 
   const {hasPermission} = usePermissions()
   const cantAssignChurches = hasPermission(PERMISSIONS.USERS.ASSIGN_CHURCHES)
-  if (!cantAssignChurches) {
-    return (
-      <UnauthorizedAlert
-        requiredPermissions={[PERMISSIONS.USERS.ASSIGN_CHURCHES]}
-        description="No tienes permisos para asignar iglesias"/>
-    )
-  }
 
   const [churches, setChurches] = useState<Church[]>([]);
   const [open, setOpen] = useState(false);
   const id = useId()
+  const popoverId = useId()
   const [expanded, setExpanded] = useState(false)
-
   const [selectedValues, setSelectedValues] = useState<number[]>(defaultValue)
-  const toggleSelection = (value: number) => {
-    setSelectedValues(prev => (prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value]))
-  }
-
-  const removeSelection = (value: number) => {
-    setSelectedValues(prev => prev.filter(v => v !== value))
-  }
+  const firstFetch = useRef(true);
 
   const fetchChurches = async () => {
     try {
@@ -90,15 +77,12 @@ export default function ChurchMultiSelect<T extends FieldValues>(
     }
   };
 
-  const firstFetch = useRef(true);
   useEffect(() => {
     if (firstFetch.current) {
       fetchChurches();
       firstFetch.current = false;
     }
   }, []);
-  const visibleItems = expanded ? selectedValues : selectedValues.slice(0, maxShownItems)
-  const hiddenCount = selectedValues.length - visibleItems.length
 
   // USO DEL NUEVO NOMBRE DEL PROP
   useEffect(() => {
@@ -107,6 +91,25 @@ export default function ChurchMultiSelect<T extends FieldValues>(
     form.setValue(name, selectedValues)
 
   }, [selectedValues, onSelectAction, form, name]); // Añadido 'onSelectAction' a las dependencias por buenas prácticas
+
+  if (!cantAssignChurches) {
+    return (
+      <UnauthorizedAlert
+        requiredPermissions={[PERMISSIONS.USERS.ASSIGN_CHURCHES]}
+        description="No tienes permisos para asignar iglesias"/>
+    )
+  }
+
+  const toggleSelection = (value: number) => {
+    setSelectedValues(prev => (prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value]))
+  }
+
+  const removeSelection = (value: number) => {
+    setSelectedValues(prev => prev.filter(v => v !== value))
+  }
+
+  const visibleItems = expanded ? selectedValues : selectedValues.slice(0, maxShownItems)
+  const hiddenCount = selectedValues.length - visibleItems.length
 
   return (
     <FormField
@@ -123,6 +126,7 @@ export default function ChurchMultiSelect<T extends FieldValues>(
                   variant='outline'
                   role='combobox'
                   aria-expanded={open}
+                  aria-controls={popoverId}
                   className='h-auto min-h-8 w-full justify-between hover:bg-transparent'
                 >
                   <div className='flex flex-wrap items-center gap-1 pr-2.5'>
@@ -171,7 +175,7 @@ export default function ChurchMultiSelect<T extends FieldValues>(
                 </Button>
               </FormControl>
             </PopoverTrigger>
-            <PopoverContent className='w-[--radix-popper-anchor-width] p-0'>
+            <PopoverContent id={popoverId} className='w-[--radix-popper-anchor-width] p-0'>
               <Command>
                 <CommandInput placeholder={placeholder}/>
                 <CommandList>

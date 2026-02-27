@@ -20,7 +20,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { Check, ChevronsUpDown } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { useEffect, useState } from "react"
+import { useEffect, useId, useState } from "react"
 import { useToast } from "@/hooks/use-toast"
 import DateField from "@/components/forms/DateField"
 import ChurchField from "@/components/forms/ChurchField"
@@ -32,6 +32,8 @@ import { useIncomesMutations } from "@/modules/incomes/hooks/useIncomesMutations
 export default function FormMultiple() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [incomeCategories, setIncomeCategories] = useState<{ id: number, name: string }[]>([])
+  const [categoryOpen, setCategoryOpen] = useState(false)
+  const comboboxId = useId()
   const [loading, setLoading] = useState<boolean>(false)
   const { toast } = useToast()
   const { createMultiple } = useIncomesMutations()
@@ -147,12 +149,14 @@ export default function FormMultiple() {
                   render={({ field }) => (
                     <FormItem className="flex flex-col justify-between">
                       <FormLabel>Categoría</FormLabel>
-                      <Popover>
+                      <Popover open={categoryOpen} onOpenChange={setCategoryOpen}>
                         <PopoverTrigger asChild>
                           <FormControl>
                             <Button
                               variant="outline"
                               role="combobox"
+                              aria-expanded={categoryOpen}
+                              aria-controls={comboboxId}
                               className={cn(
                                 "w-full justify-between",
                                 !field.value && "text-muted-foreground"
@@ -167,7 +171,7 @@ export default function FormMultiple() {
                             </Button>
                           </FormControl>
                         </PopoverTrigger>
-                        <PopoverContent className="w-[220px] p-0">
+                        <PopoverContent id={comboboxId} className="w-[220px] p-0">
                           <Command>
                             <CommandInput
                               placeholder="Buscar categoria..."

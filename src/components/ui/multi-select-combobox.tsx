@@ -37,6 +37,7 @@ export function MultiSelectCombobox({
   className
 }: MultiSelectComboboxProps) {
   const [open, setOpen] = React.useState(false)
+  const comboboxId = React.useId()
 
   const handleSelect = (value: number) => {
     const newSelected = selected.includes(value)
@@ -59,6 +60,7 @@ export function MultiSelectCombobox({
           variant="outline"
           role="combobox"
           aria-expanded={open}
+          aria-controls={comboboxId}
           className={cn("w-full justify-between min-h-10 h-auto", className)}
         >
           <div className="flex gap-1 flex-wrap">
@@ -98,7 +100,7 @@ export function MultiSelectCombobox({
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-full p-0" align="start">
+      <PopoverContent id={comboboxId} className="w-full p-0" align="start">
         <Command>
           <CommandInput placeholder={`Buscar...`} className="h-9" />
           <CommandList>

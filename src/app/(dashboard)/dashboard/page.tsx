@@ -36,6 +36,7 @@ import TodaysBirthdays from "@/modules/members/components/todaysBirthdays";
 
 export default function DashboardPage() {
   const {user, hasPermission} = useAuth()
+  const {data, isLoading: loading} = useStatistics({})
   if (!user) return <div></div>
 
   const quickActions = [
@@ -97,10 +98,7 @@ export default function DashboardPage() {
     }
   ]
 
-
-  const {data, isLoading: loading} = useStatistics({})
   const {data: statistics} = data || {}
-
 
   const stats = [
     {

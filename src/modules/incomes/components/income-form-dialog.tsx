@@ -10,6 +10,7 @@ import {
   DialogTitle,
   DialogTrigger
 } from "@/components/ui/dialog";
+import { useId, useState } from "react";
 import { Plus, Check, ChevronsUpDown } from "lucide-react";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -44,6 +45,8 @@ export function IncomeFormDialog({
   onReset,
   incomeCategories
 }: IncomeFormDialogProps) {
+  const comboboxId = useId()
+  const [categoryOpen, setCategoryOpen] = useState(false)
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
@@ -88,12 +91,14 @@ export function IncomeFormDialog({
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
                     <FormLabel>Categoria</FormLabel>
-                    <Popover>
+                    <Popover open={categoryOpen} onOpenChange={setCategoryOpen}>
                       <PopoverTrigger asChild>
                         <FormControl>
                           <Button
                             variant="outline"
                             role="combobox"
+                            aria-expanded={categoryOpen}
+                            aria-controls={comboboxId}
                             className={cn(
                               "w-full justify-between",
                               !field.value && "text-muted-foreground"
@@ -108,7 +113,7 @@ export function IncomeFormDialog({
                           </Button>
                         </FormControl>
                       </PopoverTrigger>
-                      <PopoverContent className="w-[220px] p-0">
+                      <PopoverContent id={comboboxId} className="w-[220px] p-0">
                         <Command>
                           <CommandInput
                             placeholder="Buscar categoria..."

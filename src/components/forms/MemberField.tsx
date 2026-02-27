@@ -1,5 +1,5 @@
 import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
@@ -42,6 +42,8 @@ export default function MemberField<T extends FieldValues>(
     className
   }: MemberFieldProps<T>) {
   const [members, setMembers] = useState<Member[]>([])
+  const [open, setOpen] = useState(false)
+  const comboboxId = useId()
 
   const fetchMembers = async () => {
     try {
@@ -90,12 +92,14 @@ export default function MemberField<T extends FieldValues>(
       render={({ field }) => (
         <FormItem className={cn("flex flex-col", className)}>
           <FormLabel>{label}</FormLabel>
-          <Popover>
+          <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
               <FormControl>
                 <Button
                   variant="outline"
                   role="combobox"
+                  aria-expanded={open}
+                  aria-controls={comboboxId}
                   className={cn(
                     "justify-between",
                     !field.value && "text-muted-foreground"
@@ -110,7 +114,7 @@ export default function MemberField<T extends FieldValues>(
                 </Button>
               </FormControl>
             </PopoverTrigger>
-            <PopoverContent className=" p-0">
+            <PopoverContent id={comboboxId} className=" p-0">
               <Command>
                 <CommandInput
                   placeholder={placeholder}
