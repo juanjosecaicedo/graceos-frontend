@@ -1,9 +1,11 @@
-import { NewExpense, expenses } from "@/drizzle/schema";
+import { NewExpense, expenses, churchMeta } from "@/drizzle/schema";
 import { ExpenseRepository } from "@/modules/expenses/repositories/expenseRepository";
 import { BaseService } from "@/services/baseService";
 import { endOfMonth, startOfMonth, startOfWeek, startOfYear, subMonths } from "date-fns";
 import { siigoClient } from "@/modules/invoices/services/siigoClient";
 import { expenseToSiigo } from "@/modules/invoices/utils/invoiceMapper";
+import { db } from "@/drizzle/db";
+import { eq, and } from "drizzle-orm";
 
 class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpense, any> {
   constructor() {
@@ -130,6 +132,17 @@ class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpen
       // Get Siigo configuration
       const siigoConfig = siigoClient.getConfig();
 
+      // Fetch church meta for cost_center_id
+      const metaDoc = await db.select()
+        .from(churchMeta)
+        .where(and(
+          eq(churchMeta.churchId, expense.churchId),
+          eq(churchMeta.name, 'siigo_cost_center_id')
+        ))
+        .limit(1);
+
+      const costCenterId = metaDoc.length > 0 && metaDoc[0].value ? parseInt(metaDoc[0].value) : undefined;
+
       if (!siigoConfig?.purchase_document_id || !siigoConfig?.payment_id) {
         return {
           success: false,
@@ -140,6 +153,7 @@ class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpen
       const siigoRequest = expenseToSiigo(expense, [item], {
         documentId: siigoConfig.purchase_document_id,
         sellerId: siigoConfig.seller_id,
+        costCenterId: costCenterId,
         paymentId: siigoConfig.payment_id,
         taxId: siigoConfig.tax_id,
       });

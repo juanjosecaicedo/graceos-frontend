@@ -168,9 +168,7 @@ export interface SiigoConfig {
   partner_id?: string;
   invoice_document_id?: number;
   purchase_document_id?: number;
-  voucher_document_id?: number;
   seller_id?: number;
-  cost_center_id?: number;
   payment_id?: number;
   tax_id?: number;
   product_code?: string;

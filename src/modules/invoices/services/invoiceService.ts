@@ -25,7 +25,8 @@ import {
 import { RuleContext } from "../types/rules.types";
 import { Expenses, expenses } from "@/modules/expenses/db-schema/expenses";
 import { db } from "@/drizzle/db";
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
+import { churchMeta } from "@/drizzle/schema";
 
 class InvoiceServiceClass extends BaseService<typeof InvoiceRepository, NewInvoice, any> {
   constructor() {
@@ -387,11 +388,22 @@ class InvoiceServiceClass extends BaseService<typeof InvoiceRepository, NewInvoi
 
       console.log("DEBUG: Final items to be sent to Siigo mapper:", JSON.stringify(invoiceItems, null, 2));
 
+      // Fetch church meta for cost_center_id
+      const metaDoc = await db.select()
+        .from(churchMeta)
+        .where(and(
+          eq(churchMeta.churchId, invoice.churchId),
+          eq(churchMeta.name, 'siigo_cost_center_id')
+        ))
+        .limit(1);
+
+      const costCenterId = metaDoc.length > 0 && metaDoc[0].value ? parseInt(metaDoc[0].value) : undefined;
+
       // Map to Siigo format
       const siigoRequest = invoiceToSiigo(invoice, invoiceItems, {
         documentId: siigoConfig.invoice_document_id,
         sellerId: siigoConfig.seller_id,
-        costCenterId: siigoConfig.cost_center_id,
+        costCenterId: costCenterId,
         paymentId: siigoConfig.payment_id,
         taxId: siigoConfig.tax_id,
         productCode: siigoConfig.product_code,

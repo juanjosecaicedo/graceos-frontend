@@ -70,6 +70,7 @@ export function InvoiceFormDialog({
 }: InvoiceFormDialogProps) {
   const items = form.watch("items") || [];
   const invoiceType = form.watch("invoiceType");
+  const selectedChurchId = form.watch("churchId");
 
   const handleAddExpense = (expense: any) => {
     if (!expense) return;
@@ -215,12 +216,14 @@ export function InvoiceFormDialog({
                           value={undefined}
                           onSelect={handleAddIncome}
                           uninvoiced
+                          churchId={selectedChurchId}
                         />
                       ) : (
                         <ExpenseCombobox
                           value={undefined}
                           onSelect={handleAddExpense}
                           uninvoiced
+                          churchId={selectedChurchId}
                         />
                       )}
                       <p className="text-[0.8rem] text-muted-foreground">

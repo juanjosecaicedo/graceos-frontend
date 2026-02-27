@@ -1,9 +1,11 @@
-import { NewIncome, incomes, incomeCategories } from "@/drizzle/schema";
+import { NewIncome, incomes, incomeCategories, churchMeta } from "@/drizzle/schema";
 import { IncomeRepository } from "@/modules/incomes/repositories/incomeRepository";
 import { BaseService } from "@/services/baseService";
 import { endOfMonth, startOfMonth, startOfWeek, startOfYear, subMonths } from "date-fns";
 import { siigoClient } from "@/modules/invoices/services/siigoClient";
 import { incomeToSiigo } from "@/modules/invoices/utils/invoiceMapper";
+import { db } from "@/drizzle/db";
+import { eq, and, or } from "drizzle-orm";
 
 class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome, any> {
   constructor() {
@@ -133,18 +135,36 @@ class IncomeServiceClass extends BaseService<typeof IncomeRepository, NewIncome,
       // Get Siigo configuration
       const siigoConfig = siigoClient.getConfig();
 
-      if (!siigoConfig?.voucher_document_id || !siigoConfig?.payment_id) {
+      // Fetch church meta for voucher_document_id and cost_center_id
+      const metaDocs = await db.select()
+        .from(churchMeta)
+        .where(and(
+          eq(churchMeta.churchId, income.churchId),
+          or(
+            eq(churchMeta.name, 'siigo_voucher_document_id'),
+            eq(churchMeta.name, 'siigo_cost_center_id')
+          )
+        ));
+
+      const docMeta = metaDocs.find(m => m.name === 'siigo_voucher_document_id');
+      const ccMeta = metaDocs.find(m => m.name === 'siigo_cost_center_id');
+
+      const voucherDocumentId = docMeta?.value ? parseInt(docMeta.value) : undefined;
+      const costCenterId = ccMeta?.value ? parseInt(ccMeta.value) : undefined;
+
+      if (!voucherDocumentId || !siigoConfig?.payment_id) {
         return {
           success: false,
-          message: "Configuración de Siigo incompleta para Ingresos. Por favor configure el Tipo de Documento de Ingreso y Método de Pago en Ajustes > Finanzas."
+          message: "Configuración de Siigo incompleta para Ingresos. Por favor configure el Tipo de Documento de Ingreso y Método de Pago en la configuración de la iglesia."
         };
       }
 
       // Map to Siigo format
       // Incomes in Siigo are "Vouchers"
       const siigoRequest = incomeToSiigo(income, {
-        documentId: siigoConfig.voucher_document_id,
+        documentId: voucherDocumentId,
         sellerId: siigoConfig.seller_id,
+        costCenterId: costCenterId,
         paymentId: siigoConfig.payment_id,
         taxId: siigoConfig.tax_id,
       });

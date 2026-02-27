@@ -20,18 +20,18 @@ import {
   StepperTitle,
   StepperTrigger,
 } from '@/components/ui/stepper';
-import {Church} from "@/modules/churches/types";
-import {useEffect, useMemo, useState} from "react";
-import {Button} from "@/components/ui/button";
+import { Church } from "@/modules/churches/types";
+import { useEffect, useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
 
-import {Filters} from "@/types/communicationTemplates";
-import {useCommunicationTemplates} from "@/hooks/queries/useCommunicationTemplates";
-import {FormProvider, useForm} from "react-hook-form";
-import {zodResolver} from "@hookform/resolvers/zod"
+import { Filters } from "@/types/communicationTemplates";
+import { useCommunicationTemplates } from "@/hooks/queries/useCommunicationTemplates";
+import { FormProvider, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod"
 import {
   Form,
 } from "@/components/ui/form"
-import {useSaveChurchMetasMutation} from "@/modules/churches/hooks/useChurchConfigMutations";
+import { useSaveChurchMetasMutation } from "@/modules/churches/hooks/useChurchConfigMutations";
 import {
   churchConfigSchema,
   type ChurchConfigFormValues,
@@ -39,12 +39,12 @@ import {
 import GeneralFinancialForm from "@/modules/churches/components/forms/GeneralFinancialForm";
 import MessagingSettingsForm from "@/modules/churches/components/forms/MessagingSettingsForm";
 import EmailTemplatesForm from "@/modules/churches/components/forms/EmailTemplatesForm";
-import {toast} from "sonner";
+import { toast } from "sonner";
 
 const steps = [
-  {key: 'general', title: 'Generales y Financieras'},
-  {key: 'messaging', title: 'Funcionalidad y Mensajería'},
-  {key: 'emails', title: 'Plantillas de Correo Electrónico'}
+  { key: 'general', title: 'Generales y Financieras' },
+  { key: 'messaging', title: 'Funcionalidad y Mensajería' },
+  { key: 'emails', title: 'Plantillas de Correo Electrónico' }
 ] as const;
 
 type StepKey = typeof steps[number]['key']
@@ -75,12 +75,12 @@ export default function DialogConfig(
     setFiltersData((prevState) => {
       return {
         ...prevState,
-        churchId: church?.id.toString() ?? undefined,
+        churchId: church?.id ?? undefined,
       }
     })
   }, [church])
 
-  const {data: templateData, isLoading: isLoadingTemplates} = useCommunicationTemplates(filtersData)
+  const { data: templateData, isLoading: isLoadingTemplates } = useCommunicationTemplates(filtersData)
   const templates = useMemo(() => templateData?.data || [], [templateData])
 
   // Build defaults from church.meta
@@ -100,6 +100,8 @@ export default function DialogConfig(
         church_website_url: getStr('church_website_url'),
         default_currency: getStr('default_currency'),
         online_donation_link: getStr('online_donation_link'),
+        siigo_cost_center_id: getStr('siigo_cost_center_id'),
+        siigo_voucher_document_id: getStr('siigo_voucher_document_id'),
       },
       messaging: {
         enable_donation_receipt_sending: getBool('enable_donation_receipt_sending'),
@@ -131,7 +133,7 @@ export default function DialogConfig(
     form.reset(defaultValues);
   }, [defaultValues]);
 
-  const {mutateAsync: saveMetas, isPending} = useSaveChurchMetasMutation()
+  const { mutateAsync: saveMetas, isPending } = useSaveChurchMetasMutation()
 
   const getCurrentStepKey = (): StepKey => steps[currentStep - 1].key as StepKey
 
@@ -140,7 +142,7 @@ export default function DialogConfig(
     // Trigger only fields of the active step
     const fields = Object.keys(form.getValues(key as any)).map((n) => `${key}.${n}`)
     const ok = await form.trigger(fields as any)
-    setStepErrors((prev) => ({...prev, [currentStep]: !ok}))
+    setStepErrors((prev) => ({ ...prev, [currentStep]: !ok }))
     return ok
   }
 
@@ -161,7 +163,7 @@ export default function DialogConfig(
         if (value === undefined || value === null || value === '') return
         let v = value
         if (typeof value === 'boolean') v = value ? '1' : '0'
-        metas.push({name, value: String(v), visible: 1})
+        metas.push({ name, value: String(v), visible: 1 })
       })
     }
 
@@ -174,7 +176,7 @@ export default function DialogConfig(
       return
     }
 
-    await saveMetas({churchId: church?.id, metas})
+    await saveMetas({ churchId: church?.id, metas })
     setShowDialogAction(false)
   }
 
@@ -196,7 +198,7 @@ export default function DialogConfig(
                       const hasError = !!stepErrors[stepIndex]
                       return (
                         <StepperItem key={index} step={stepIndex} disabled={stepIndex > currentStep}
-                                     className="relative flex-1 items-start">
+                          className="relative flex-1 items-start">
                           <StepperTrigger className="flex flex-col items-start justify-center gap-2 grow">
                             <StepperIndicator
                               className={`${hasError ? 'bg-destructive data-[state=active]:bg-destructive' : 'bg-border data-[state=active]:bg-primary'} rounded-full h-1 w-full`}
@@ -215,18 +217,18 @@ export default function DialogConfig(
                   </StepperNav>
                   <StepperPanel className="text-sm">
                     <StepperContent value={1} className="w-full">
-                      <GeneralFinancialForm/>
+                      <GeneralFinancialForm />
                     </StepperContent>
                     <StepperContent value={2} className="w-full">
-                      <MessagingSettingsForm/>
+                      <MessagingSettingsForm />
                     </StepperContent>
                     <StepperContent value={3} className="w-full">
-                      <EmailTemplatesForm templates={templates} isLoading={isLoadingTemplates}/>
+                      <EmailTemplatesForm templates={templates} isLoading={isLoadingTemplates} />
                     </StepperContent>
                   </StepperPanel>
                   <DialogFooter className="pt-4">
                     <DialogClose type="button">Cancelar</DialogClose>
-                    <div className="flex-1"/>
+                    <div className="flex-1" />
                     {currentStep > 1 && (
                       <Button type="button" variant="secondary" onClick={goPrev}>Atrás</Button>
                     )}

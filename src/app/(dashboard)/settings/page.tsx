@@ -74,9 +74,7 @@ const financeSchema = z.object({
     access_key: z.string().optional(),
     invoice_document_id: z.number().optional(),
     purchase_document_id: z.number().optional(),
-    voucher_document_id: z.number().optional(),
     seller_id: z.number().optional(),
-    cost_center_id: z.number().optional(),
     payment_id: z.number().optional(),
     tax_id: z.number().optional(),
     product_code: z.string().optional(),
@@ -195,9 +193,7 @@ export default function SettingsPage() {
         access_key: '',
         invoice_document_id: 24446,
         purchase_document_id: 24446,
-        voucher_document_id: 24446,
         seller_id: 629,
-        cost_center_id: undefined,
         payment_id: 567,
         tax_id: 1234,
         product_code: 'SERV001',
@@ -296,9 +292,7 @@ export default function SettingsPage() {
           access_key: finance_siigo_config?.access_key || '',
           invoice_document_id: finance_siigo_config?.invoice_document_id || 24446,
           purchase_document_id: finance_siigo_config?.purchase_document_id || 24446,
-          voucher_document_id: finance_siigo_config?.voucher_document_id || 24446,
           seller_id: finance_siigo_config?.seller_id || 629,
-          cost_center_id: finance_siigo_config?.cost_center_id,
           payment_id: finance_siigo_config?.payment_id || 567,
           tax_id: finance_siigo_config?.tax_id || 1234,
           product_code: finance_siigo_config?.product_code || 'SERV001',
@@ -1217,30 +1211,6 @@ export default function SettingsPage() {
                                 )}
                               />
 
-                              <FormField
-                                control={financeForm.control}
-                                name="finance_siigo_config.voucher_document_id"
-                                render={({ field }) => (
-                                  <FormItem>
-                                    <FormLabel>Doc. Ingresos (Recibos)</FormLabel>
-                                    <Select onValueChange={(val) => field.onChange(parseInt(val))} value={field.value?.toString()}>
-                                      <FormControl>
-                                        <SelectTrigger>
-                                          <SelectValue placeholder="Doc. Ingresos" />
-                                        </SelectTrigger>
-                                      </FormControl>
-                                      <SelectContent>
-                                        {siigoMetadata.documentTypes.filter(d => d.type === 'RC').map(doc => (
-                                          <SelectItem key={doc.id} value={doc.id.toString()}>
-                                            {doc.name} ({doc.id})
-                                          </SelectItem>
-                                        ))}
-                                      </SelectContent>
-                                    </Select>
-                                    <FormMessage />
-                                  </FormItem>
-                                )}
-                              />
                             </div>
 
                             <div className="grid gap-4 md:grid-cols-3">
@@ -1344,36 +1314,6 @@ export default function SettingsPage() {
                                     <FormMessage />
                                     <FormDescription>
                                       Este código se usará para los ítems de la factura si no tienen un SKU específico.
-                                    </FormDescription>
-                                  </FormItem>
-                                )}
-                              />
-                            </div>
-
-                            <div className="grid gap-4 md:grid-cols-2">
-                              <FormField
-                                control={financeForm.control}
-                                name="finance_siigo_config.cost_center_id"
-                                render={({ field }) => (
-                                  <FormItem>
-                                    <FormLabel>Centro de Costo</FormLabel>
-                                    <Select onValueChange={(val) => field.onChange(parseInt(val))} value={field.value?.toString()}>
-                                      <FormControl>
-                                        <SelectTrigger>
-                                          <SelectValue placeholder="Seleccione Centro de Costo" />
-                                        </SelectTrigger>
-                                      </FormControl>
-                                      <SelectContent>
-                                        {siigoMetadata.costCenters.map(cc => (
-                                          <SelectItem key={cc.id} value={cc.id.toString()}>
-                                            {cc.name} ({cc.code})
-                                          </SelectItem>
-                                        ))}
-                                      </SelectContent>
-                                    </Select>
-                                    <FormMessage />
-                                    <FormDescription>
-                                      Centro de costo para las facturas enviadas a Siigo.
                                     </FormDescription>
                                   </FormItem>
                                 )}

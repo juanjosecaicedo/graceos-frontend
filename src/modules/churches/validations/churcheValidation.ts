@@ -23,6 +23,8 @@ export const generalFinancialSchema = z.object({
     .trim()
     .max(15, { message: "Máximo 15 caracteres" })
     .optional(),
+  siigo_cost_center_id: z.string().optional(),
+  siigo_voucher_document_id: z.string().optional(),
 });
 
 export const messagingSettingsSchema = z.object({

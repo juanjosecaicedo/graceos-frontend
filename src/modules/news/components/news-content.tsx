@@ -112,7 +112,7 @@ export default function NewsContent() {
       if (!response.ok) throw new Error("Error al obtener las noticias")
       const json = await response.json() as ResponseJson
       if (json.error) throw new Error(json.details)
-      
+
       if (pageToLoad === 1) {
         setNews(json.data)
       } else {
@@ -161,12 +161,12 @@ export default function NewsContent() {
     try {
       const url = selectedNews ? `/api/news/${selectedNews.id}` : "/api/news"
       const method = selectedNews ? "PUT" : "POST"
-      
+
       const response = await fetch(url, {
         method,
         body: JSON.stringify(data),
       })
-      
+
       const json = await response.json()
       if (json.error) throw new Error(json.details || "Error en la operación")
 
@@ -176,7 +176,7 @@ export default function NewsContent() {
           ? "La noticia ha sido actualizada exitosamente."
           : "La nueva noticia ha sido creada exitosamente.",
       })
-      
+
       setIsDialogOpen(false)
       setSelectedNews(null)
       form.reset()
@@ -228,11 +228,7 @@ export default function NewsContent() {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Noticias</h1>
-          <p className="text-muted-foreground">Gestión de noticias y anuncios de la iglesia</p>
-        </div>
-        <NewsFormDialog 
+        <NewsFormDialog
           isOpen={isDialogOpen}
           onOpenChange={setIsDialogOpen}
           form={form}
