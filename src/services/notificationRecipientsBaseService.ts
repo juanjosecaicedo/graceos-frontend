@@ -1,5 +1,5 @@
 import { db } from "@/drizzle/db";
-import { members, churchDistricts } from "@/drizzle/schema";
+import { members, churches } from "@/drizzle/schema";
 import { eq, and, inArray } from "drizzle-orm";
 import { NotificationRecipients } from "@/modules/events/types";
 
@@ -42,13 +42,12 @@ export class NotificationRecipientsBaseService {
         // Get all members from churches in selected districts
         if (!notificationRecipients.districtIds?.length) break;
 
-        // Get churches that belong to the selected districts through church_districts table
         const churchesInDistricts = await db
           .select({
-            churchId: churchDistricts.churchId,
+            churchId: churches.id,
           })
-          .from(churchDistricts)
-          .where(inArray(churchDistricts.districtId, notificationRecipients.districtIds));
+          .from(churches)
+          .where(inArray(churches.districtId, notificationRecipients.districtIds));
 
         const churchIdsInDistricts = churchesInDistricts.map(c => c.churchId);
 

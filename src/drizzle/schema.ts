@@ -30,7 +30,6 @@ export * from "@/modules/commercial-users/db-schema/commercialuserscontactinform
 export * from "@/modules/commercial-users/db-schema/responsibilities"
 export * from "@/modules/commercial-users/db-schema/usersResponsibilities"
 export * from "@/drizzle/schema/districts"
-export * from "@/drizzle/schema/churchDistricts"
 export * from "@/drizzle/schema/communicationtemplates"
 export * from "@/modules/storage-manager/db-schema/folders"
 export * from "@/modules/storage-manager/db-schema/files"

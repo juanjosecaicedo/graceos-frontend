@@ -5,7 +5,6 @@ import {LayoutPage} from "@/app/(dashboard)/layoutPage";
 import {ColumnDef} from "@tanstack/react-table";
 import {District} from "@/types/districts";
 import {Badge} from "@/components/ui/badge";
-import {Tooltip, TooltipContent, TooltipTrigger} from "@/components/ui/tooltip";
 import {Button} from "@/components/ui/button";
 import {Plus} from "lucide-react";
 import {DataTable} from "@/components/data-table";
@@ -36,7 +35,6 @@ import {DistrictsFormData, districtsSchema} from "@/lib/zod-validations/district
 import {zodResolver} from "@hookform/resolvers/zod";
 import {Textarea} from "@/components/ui/textarea";
 import {useDistrictsMutations} from "@/hooks/mutations/useDistrictsMutations";
-import {AssignChurchesDialog} from "@/components/districts/AssignChurchesDialog";
 
 export default function DistrictsPage() {
 
@@ -79,10 +77,6 @@ export default function DistrictsPage() {
     }
   }
 
-  // Assign churches dialog state
-  const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false)
-  const [assignDistrict, setAssignDistrict] = useState<District | null>(null)
-
   const {data: districtsData, isLoading} = useDistricts(filtersData)
   const districts = useMemo(() => districtsData?.data || [], [districtsData])
 
@@ -105,8 +99,7 @@ export default function DistrictsPage() {
       accessorKey: "church",
       header: "Iglesias asignadas",
       cell: ({row}) => {
-        const district = row.original
-        const {assignedChurches} = district
+        const {assignedChurches} = row.original
 
         return (
           <div className="flex flex-wrap gap-2 items-center">
@@ -119,25 +112,6 @@ export default function DistrictsPage() {
                 {church.name}
               </Badge>
             ))}
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="link"
-                  size="sm"
-                  onClick={() => {
-                    setAssignDistrict(district)
-                    setIsAssignDialogOpen(true)
-                  }}
-                  disabled={!canEdit}
-                >
-                  <Plus/>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Asignar iglesias</p>
-              </TooltipContent>
-            </Tooltip>
           </div>
         )
       }
@@ -272,13 +246,6 @@ export default function DistrictsPage() {
             </Dialog>
           </PermissionGuard>
         }
-      />
-
-      <AssignChurchesDialog
-        open={isAssignDialogOpen}
-        onOpenChange={setIsAssignDialogOpen}
-        district={assignDistrict ? { id: Number(assignDistrict.id), name: assignDistrict.name } : null}
-        defaultSelectedChurchIds={assignDistrict?.assignedChurches?.map(c => c.id) || []}
       />
 
     </LayoutPage>

@@ -411,6 +411,7 @@ export const churchSchema = z.object({
   responsibleId: z.number().int("El responsable es requerido"),
   assistantId: z.number().int("El asistente es requerido"),
   parentChurchId: z.number().optional().nullable(),
+  districtId: z.number().optional().nullable(),
   notes: z.string().optional(),
 })
 

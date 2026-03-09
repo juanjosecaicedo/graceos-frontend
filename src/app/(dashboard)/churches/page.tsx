@@ -26,6 +26,7 @@ import { PermissionGuard, usePermissions } from "@/components/auth/permission-gu
 import { useToast } from "@/hooks/use-toast";
 import MemberField from "@/components/forms/MemberField";
 import ChurchField from "@/components/forms/ChurchField";
+import DistrictField from "@/components/forms/DistrictField";
 import { useBreadcrumbs } from "@/context/BreadcrumbContext";
 import { Church, Statistics } from "@/modules/churches/types";
 import DialogConfig from "@/modules/churches/components/DialogConfig";
@@ -64,6 +65,7 @@ export default function ChurchesPage() {
       responsibleId: 0,
       assistantId: 0,
       parentChurchId: 0,
+      districtId: null,
       notes: "",
     }
   })
@@ -353,6 +355,7 @@ export default function ChurchesPage() {
       responsibleId: church.responsibleId,
       assistantId: church.assistantId || 0,
       parentChurchId: church.parentChurchId || 0,
+      districtId: church.districtId || null,
       notes: church.notes,
     })
     setIsDialogOpen(true)
@@ -375,6 +378,7 @@ export default function ChurchesPage() {
       status: "activa",
       responsibleId: 0,
       assistantId: 0,
+      districtId: null,
       notes: "",
     })
   }
@@ -699,6 +703,10 @@ export default function ChurchesPage() {
                       </div>
                       <div>
                         <ChurchField form={form} name="parentChurchId" label="Iglesia Madre" inChurch={true} />
+                      </div>
+
+                      <div>
+                        <DistrictField form={form} name="districtId" label="Distrito" />
                       </div>
 
                       <div className="space-y-2">

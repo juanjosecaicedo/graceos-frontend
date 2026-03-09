@@ -1,7 +1,7 @@
-import {NewDistrict, districts, churches, churchDistricts} from "@/drizzle/schema";
+import {NewDistrict, districts, churches} from "@/drizzle/schema";
 import { BaseRepository } from "@/repositories/baseRepository";
 import {getTotalCount, SearchCriteriaBuilder, SortOptions} from "@/lib/searchCriteriaBuilder";
-import {eq, sql} from "drizzle-orm";
+import {eq, isNotNull, sql} from "drizzle-orm";
 import {db} from "@/drizzle/db";
 
 class DistrictRepositoryClass extends BaseRepository<typeof districts, NewDistrict, any> {
@@ -24,7 +24,7 @@ class DistrictRepositoryClass extends BaseRepository<typeof districts, NewDistri
 
     const assignedChurchesSubquery = this.db
       .select({
-        districtId: churchDistricts.districtId,
+        districtId: churches.districtId,
         churches: sql`JSON_ARRAYAGG(
         JSON_OBJECT(
           'id', ${churches.id},
@@ -33,9 +33,9 @@ class DistrictRepositoryClass extends BaseRepository<typeof districts, NewDistri
         )
       )`.as('churches')
       })
-      .from(churchDistricts)
-      .innerJoin(churches, eq(churchDistricts.churchId, churches.id))
-      .groupBy(churchDistricts.districtId)
+      .from(churches)
+      .where(isNotNull(churches.districtId))
+      .groupBy(churches.districtId)
       .as('assigned_churches');
 
     const criteria = SearchCriteriaBuilder.create(
@@ -62,7 +62,6 @@ class DistrictRepositoryClass extends BaseRepository<typeof districts, NewDistri
       query = query.where(criteria.where) as any;
     }
 
-    // Add ordering from criteria
     if (criteria.orderBy && criteria.orderBy.length > 0) {
       query = query.orderBy(...criteria.orderBy) as any;
     }

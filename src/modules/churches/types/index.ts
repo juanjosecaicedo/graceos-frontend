@@ -21,6 +21,7 @@ export interface Church {
   responsible: string
   assistantId: number
   assistant: string
+  districtId: number | null
   notes: string
   meta: Meta,
   createdAt: string

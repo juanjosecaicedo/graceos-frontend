@@ -140,6 +140,7 @@ export function invoiceToSiigo(
     description: item.description || "Servicio",
     quantity: Number(item.quantity) || 1,
     price: Number(item.unitPrice) || 0,
+    type: "Product",
     tax: item.taxRate ? { id: config?.taxId || 1234 } : undefined,
   }));
 
@@ -187,6 +188,7 @@ export function expenseToSiigo(
     description: item.description || "Gasto",
     quantity: Number(item.quantity) || 1,
     price: Number(item.unitPrice) || 0,
+    type: "Product",
     tax: item.taxRate ? { id: config?.taxId || 1234 } : undefined,
   }));
 

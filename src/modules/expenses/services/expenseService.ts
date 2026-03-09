@@ -119,6 +119,9 @@ class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpen
         return { success: false, message: "Siigo not configured" };
       }
 
+      // Get Siigo configuration
+      const siigoConfig = siigoClient.getConfig();
+
       // Map to Siigo format
       // Expenses in Siigo are "Purchases"
       // We'll create a single item from the expense
@@ -127,10 +130,8 @@ class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpen
         quantity: 1,
         unitPrice: Number(expense.amount),
         total: Number(expense.amount),
+        sku: siigoConfig?.purchase_product_code || siigoConfig?.product_code || "GASTO001",
       };
-
-      // Get Siigo configuration
-      const siigoConfig = siigoClient.getConfig();
 
       // Fetch church meta for cost_center_id
       const metaDoc = await db.select()
@@ -143,7 +144,7 @@ class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpen
 
       const costCenterId = metaDoc.length > 0 && metaDoc[0].value ? parseInt(metaDoc[0].value) : undefined;
 
-      if (!siigoConfig?.purchase_document_id || !siigoConfig?.payment_id) {
+      if (!siigoConfig?.purchase_document_id || (!siigoConfig?.purchase_payment_id && !siigoConfig?.payment_id)) {
         return {
           success: false,
           message: "Configuración de Siigo incompleta para Gastos. Por favor configure el Tipo de Documento de Gasto y Método de Pago en Ajustes > Finanzas."
@@ -152,10 +153,10 @@ class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpen
 
       const siigoRequest = expenseToSiigo(expense, [item], {
         documentId: siigoConfig.purchase_document_id,
-        sellerId: siigoConfig.seller_id,
-        costCenterId: costCenterId,
-        paymentId: siigoConfig.payment_id,
-        taxId: siigoConfig.tax_id,
+        sellerId: siigoConfig.purchase_seller_id || siigoConfig.seller_id,
+        costCenterId: costCenterId || siigoConfig.cost_center_id,
+        paymentId: siigoConfig.purchase_payment_id || siigoConfig.payment_id,
+        taxId: siigoConfig.purchase_tax_id || siigoConfig.tax_id,
       });
 
       // Send to Siigo

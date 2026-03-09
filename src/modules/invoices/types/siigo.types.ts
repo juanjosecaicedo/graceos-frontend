@@ -135,6 +135,7 @@ export interface SiigoItem {
   description: string;
   quantity: number;
   price: number;
+  type?: "Product" | "FixedAsset" | "Account";
   tax?: {
     id: number;
   };
@@ -172,6 +173,11 @@ export interface SiigoConfig {
   payment_id?: number;
   tax_id?: number;
   product_code?: string;
+  cost_center_id?: number;
+  purchase_payment_id?: number;
+  purchase_seller_id?: number;
+  purchase_tax_id?: number;
+  purchase_product_code?: string;
 }
 
 export interface SiigoIdentification {
