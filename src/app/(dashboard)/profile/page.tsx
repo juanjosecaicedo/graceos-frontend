@@ -1,15 +1,15 @@
 "use client"
 
-import {useState, useEffect} from "react"
-import {useForm} from "react-hook-form"
-import {zodResolver} from "@hookform/resolvers/zod"
-import {Button} from "@/components/ui/button"
-import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card"
-import {Input} from "@/components/ui/input"
-import {Label} from "@/components/ui/label"
-import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar"
-import {Badge} from "@/components/ui/badge"
-import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs"
+import { useState, useEffect } from "react"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   Dialog,
   DialogContent,
@@ -19,27 +19,25 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import {Separator} from "@/components/ui/separator"
-import {User, Mail, Phone, MapPin, Calendar, Shield, Camera, Key, Bell, Palette} from "lucide-react"
-import {useToast} from "@/hooks/use-toast"
+import { Separator } from "@/components/ui/separator"
+import { User, Mail, Phone, Shield, Camera, Key, Palette } from "lucide-react"
+import { useToast } from "@/hooks/use-toast"
 import {
   profileSchema,
   changePasswordSchema,
   type ProfileFormData,
   type ChangePasswordFormData,
 } from "@/lib/validations"
-import {ColorSelectField} from "@/components/forms/ColorSelectField"
-import {Textarea} from "@/components/ui/textarea"
-import {useAuth} from "@/context/auth-context";
-import {Form} from "@/components/ui/form";
+import { ColorSelectField } from "@/components/forms/ColorSelectField"
+import { useAuth } from "@/context/auth-context";
+import { Form } from "@/components/ui/form";
 
-// NOTA: Se eliminan datos mock. La información vendrá del contexto de autenticación (useAuth).
 
 export default function ProfilePage() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false)
   const [isAvatarDialogOpen, setIsAvatarDialogOpen] = useState(false)
-  const {toast} = useToast()
+  const { toast } = useToast()
 
   const profileForm = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
@@ -48,6 +46,7 @@ export default function ProfilePage() {
       lastName: "",
       email: "",
       phone: "",
+      status: "activo",
       color: "#3B82F6",
     },
   })
@@ -66,7 +65,7 @@ export default function ProfilePage() {
     try {
       const res = await fetch(`/api/users/${user.id}`, {
         method: "PUT",
-        headers: {"Content-Type": "application/json"},
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       })
       if (!res.ok) {
@@ -95,7 +94,7 @@ export default function ProfilePage() {
     try {
       const res = await fetch("/api/auth/change-password", {
         method: "POST",
-        headers: {"Content-Type": "application/json"},
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       })
       if (!res.ok) {
@@ -125,7 +124,7 @@ export default function ProfilePage() {
     setIsAvatarDialogOpen(false)
   }
 
-  const {user} = useAuth()
+  const { user } = useAuth()
 
   // Cargar datos del usuario en el formulario cuando estén disponibles
   useEffect(() => {
@@ -182,7 +181,7 @@ export default function ProfilePage() {
                         variant="outline"
                         className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full p-0"
                       >
-                        <Camera className="h-4 w-4"/>
+                        <Camera className="h-4 w-4" />
                       </Button>
                     </DialogTrigger>
                     <DialogContent className="sm:max-w-[425px]">
@@ -193,7 +192,7 @@ export default function ProfilePage() {
                       <div className="grid gap-4 py-4">
                         <div className="grid gap-2">
                           <Label htmlFor="avatar">Seleccionar imagen</Label>
-                          <Input id="avatar" type="file" accept="image/*"/>
+                          <Input id="avatar" type="file" accept="image/*" />
                         </div>
                       </div>
                       <DialogFooter>
@@ -206,7 +205,7 @@ export default function ProfilePage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <div className="flex items-center space-x-2">
-                        <User className="h-4 w-4 text-muted-foreground"/>
+                        <User className="h-4 w-4 text-muted-foreground" />
                         <span className="text-sm font-medium">Nombre completo</span>
                       </div>
                       <p className="text-lg font-semibold">
@@ -215,21 +214,21 @@ export default function ProfilePage() {
                     </div>
                     <div className="space-y-2">
                       <div className="flex items-center space-x-2">
-                        <Shield className="h-4 w-4 text-muted-foreground"/>
+                        <Shield className="h-4 w-4 text-muted-foreground" />
                         <span className="text-sm font-medium">Rol</span>
                       </div>
                       <Badge variant="default">{user?.role.name}</Badge>
                     </div>
                     <div className="space-y-2">
                       <div className="flex items-center space-x-2">
-                        <Mail className="h-4 w-4 text-muted-foreground"/>
+                        <Mail className="h-4 w-4 text-muted-foreground" />
                         <span className="text-sm font-medium">Correo electrónico</span>
                       </div>
                       <p>{user?.email}</p>
                     </div>
                     <div className="space-y-2">
                       <div className="flex items-center space-x-2">
-                        <Phone className="h-4 w-4 text-muted-foreground"/>
+                        <Phone className="h-4 w-4 text-muted-foreground" />
                         <span className="text-sm font-medium">Teléfono</span>
                       </div>
                       <p>{user?.phone || "—"}</p>
@@ -237,7 +236,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
               </div>
-              <Separator className="my-6"/>
+              <Separator className="my-6" />
               <div className="flex justify-end">
                 <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
                   <DialogTrigger asChild>
@@ -295,8 +294,8 @@ export default function ProfilePage() {
                             <div className="space-y-2">
                               <Label htmlFor="color">Color</Label>
                               <ColorSelectField control={profileForm.control} name="color" label=""
-                                                onColorChange={() => {
-                                                }}/>
+                                onColorChange={() => {
+                                }} />
                             </div>
                           </div>
                         </div>
@@ -331,7 +330,7 @@ export default function ProfilePage() {
                   <Dialog open={isPasswordDialogOpen} onOpenChange={setIsPasswordDialogOpen}>
                     <DialogTrigger asChild>
                       <Button variant="outline">
-                        <Key className="mr-2 h-4 w-4"/>
+                        <Key className="mr-2 h-4 w-4" />
                         Cambiar Contraseña
                       </Button>
                     </DialogTrigger>
@@ -435,11 +434,11 @@ export default function ProfilePage() {
                     <p className="text-sm text-muted-foreground">Elige entre tema claro u oscuro</p>
                   </div>
                   <Button variant="outline" size="sm">
-                    <Palette className="mr-2 h-4 w-4"/>
+                    <Palette className="mr-2 h-4 w-4" />
                     Cambiar Tema
                   </Button>
                 </div>
-                <Separator/>
+                <Separator />
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <h4 className="font-medium">Idioma</h4>
@@ -447,7 +446,7 @@ export default function ProfilePage() {
                   </div>
                   <Badge variant="outline">Español</Badge>
                 </div>
-                <Separator/>
+                <Separator />
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <h4 className="font-medium">Zona horaria</h4>

@@ -53,30 +53,31 @@ class NewsServiceClass extends BaseService<typeof NewsRepository, NewNewsEntry, 
     const now = new Date()
     const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
 
-    const totalQuery = this.repository.db.select({ total: sql<number>`COUNT(*)` }).from(news)
-    const publishedQuery = this.repository.db
-      .select({ published: sql<number>`COUNT(*)` })
-      .from(news)
-      .where(eq(news.visibility, "publico"))
-
-    const thisMonthQuery = this.repository.db
-      .select({ thisMonth: sql<number>`COUNT(*)` })
-      .from(news)
-      .where(gte(news.createdAt, firstDayOfMonth))
-
+    const baseConditions = []
     if (churchId) {
-      (totalQuery as any).where(eq(news.churchId, churchId));
-      (publishedQuery as any).where(sql`${publishedQuery.config.where} AND ${eq(news.churchId, churchId)}`);
-      (thisMonthQuery as any).where(sql`${thisMonthQuery.config.where} AND ${eq(news.churchId, churchId)}`);
+      baseConditions.push(eq(news.churchId, churchId))
     }
 
-    const [totalResult] = await totalQuery;
-    const [publishedResult] = await publishedQuery;
-    const [thisMonthResult] = await thisMonthQuery;
+    const { and } = await import("drizzle-orm")
 
-    const total = totalResult.total
-    const published = publishedResult.published
-    const thisMonth = thisMonthResult.thisMonth
+    const totalResult = await this.repository.db
+      .select({ total: sql<number>`COUNT(*)` })
+      .from(news)
+      .where(and(...baseConditions))
+
+    const publishedResult = await this.repository.db
+      .select({ published: sql<number>`COUNT(*)` })
+      .from(news)
+      .where(and(...baseConditions, eq(news.visibility, "publico")))
+
+    const thisMonthResult = await this.repository.db
+      .select({ thisMonth: sql<number>`COUNT(*)` })
+      .from(news)
+      .where(and(...baseConditions, gte(news.createdAt, firstDayOfMonth)))
+
+    const total = totalResult[0]?.total ?? 0
+    const published = publishedResult[0]?.published ?? 0
+    const thisMonth = thisMonthResult[0]?.thisMonth ?? 0
 
     const percentagePublished = total > 0 ? Math.round((published / total) * 100) : 0
     return {

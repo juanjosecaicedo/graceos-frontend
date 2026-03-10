@@ -2,7 +2,8 @@ import { number, z } from "zod"
 import { baseQuerySchema } from "@/lib/zod-validations/base";
 import { notificationRecipientsSchema } from "@/lib/zod-validations/notifications";
 
-export const COLOR = z.string().regex(/^#[0-9A-F]{6}$/i, "Debe ser un color hexadecimal válido").default("#3B82F6")
+export const COLOR_VALIDATION = z.string().regex(/^#[0-9A-F]{6}$/i, "Debe ser un color hexadecimal válido")
+export const COLOR = COLOR_VALIDATION.default("#3B82F6")
 
 /* -------------------------------------------------------------------------- */
 /*                             ROLES PERSONALIZADOS                           */
@@ -286,9 +287,10 @@ export type SpiritualTrackingFormData = z.infer<typeof spiritualTrackingSchema>
 export const profileSchema = z.object({
   firstName: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
   lastName: z.string().min(2, "El apellido debe tener al menos 2 caracteres"),
-  email: z.string().email("Email inválido"),
+  email: z.email("Email inválido"),
   phone: z.string().optional(),
-  color: COLOR,
+  color: COLOR_VALIDATION,
+  status: z.enum(["activo", "inactivo", "pendiente"]).optional(),
 })
 export type ProfileFormData = z.infer<typeof profileSchema>
 
