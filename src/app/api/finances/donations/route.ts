@@ -1,4 +1,5 @@
 import {NextRequest, NextResponse} from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
 import {incomeQuerySchema, donationSchema} from "@/lib/validations";
 import {DonationService as service} from "@/services/donationService";
@@ -34,13 +35,7 @@ export async function GET(request: NextRequest) {
       statusText: getStatusMessage(HTTP_STATUS.OK)
     });
   } catch (e) {
-    return NextResponse.json({
-      error: "Error al obtener los donativos",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    });
+    return handleApiError(e, "finances/donations")
   }
 }
 
@@ -72,12 +67,6 @@ export async function POST(request: NextRequest) {
       statusText: getStatusMessage(HTTP_STATUS.CREATED)
     });
   } catch (e) {
-    return NextResponse.json({
-      error: "Error al crear el donativos",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    })
+    return handleApiError(e, "finances/donations")
   }
 }

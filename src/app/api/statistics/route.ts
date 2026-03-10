@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HTTP_STATUS } from "@/lib/http-status";
-import { UserService } from "@/services/userService";
 import { requireApiAccess } from "@/lib/permissionManager";
 
 
@@ -10,36 +9,16 @@ export async function GET(request: NextRequest) {
 
   try {
     const { EventService } = await import('@/modules/events/services/eventService');
-    const { TeamService } = await import('@/services/teamService');
     const { MemberService } = await import('@/modules/members/services/memberService');
-    const { ExpenseService } = await import('@/modules/expenses/services/expenseService');
     const { IncomeService } = await import('@/modules/incomes/services/incomeService');
     const { DonationService } = await import('@/services/donationService');
     const { AttendanceService } = await import('@/services/attendanceService')
     const { FinancialService } = await import('@/services/financialService');
 
     const params = new URL(request.url).searchParams;
-    let churchIdsParam = params.get('churchIds')
-    const churchId = params.get('churchId')
     const yearParam = params.get('year')
-    const startDate = params.get('startDate')
-    const endDate = params.get('endDate')
 
-    const authUser = await UserService.auth(request)
-    let churchIds: number[] | undefined = undefined;
-
-    if (!authUser.isGlobal && authUser.churchIds && !churchIds) {
-      churchIds = authUser.churchIds
-    }
-
-    if (churchIdsParam?.length) {
-      churchIds = churchIdsParam.split(',').map(Number)
-    }
-
-    if (churchId) {
-      churchIds = [Number(churchId)]
-    }
-
+    const churchIds = await EventService.getChurchIds(request);
     const year = yearParam ? Number(yearParam) : new Date().getFullYear();
 
     return NextResponse.json({

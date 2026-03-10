@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import { getStatusMessage, HTTP_STATUS } from "@/lib/http-status";
 import { incomeMultipleSchema } from "@/modules/incomes/validations";
 import { IncomeService as service } from "@/modules/incomes/services/incomeService";
@@ -55,12 +56,6 @@ export async function POST(request: NextRequest) {
             statusText: getStatusMessage(HTTP_STATUS.CREATED)
         });
     } catch (e) {
-        return NextResponse.json({
-            error: "Error al crear los ingresos múltiples",
-            details: e instanceof Error ? e.message : 'Error desconocido'
-        }, {
-            status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-            statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-        });
+    return handleApiError(e, "finances/incomes/multiple")
     }
 }

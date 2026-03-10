@@ -8,11 +8,14 @@ import { createElement } from "react"
 import { configManager } from "@/services/configManager"
 import { MemberService } from "@/modules/members/services/memberService"
 import { ChurchService } from "@/modules/churches/services/churchService"
-import { AuditLogService } from "@/services/auditLogService"
 
 class AppointmentsServiceClass extends BaseService<typeof AppointmentsRepository, NewAppointment, any> {
   constructor() {
     super(AppointmentsRepository as any)
+  }
+
+  protected getEntityName(): string {
+    return "Citas";
   }
 
   async getByTitle(title: string) {
@@ -198,20 +201,6 @@ class AppointmentsServiceClass extends BaseService<typeof AppointmentsRepository
   }
 
   protected async afterCreate(data: any, ctx?: ServiceContext): Promise<any> {
-    if (ctx?.request && ctx?.userId) {
-      try {
-        await AuditLogService.record(ctx.request, {
-          action: "CREATE",
-          entity: "appointments",
-          entityId: String(data.id),
-          description: `Cita creada: ${data.title}`,
-          metadata: { payload: { ...data, password: undefined } },
-          success: true,
-        })
-      } catch (e) {
-        console.error("Audit log (afterCreate) failed:", e)
-      }
-    }
     // Send appointment email
     this.sendEmail(data)
     return data

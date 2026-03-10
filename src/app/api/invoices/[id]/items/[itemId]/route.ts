@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { handleApiError } from "@/lib/api-error-handler"
 import { InvoiceItemsRepository } from "@/modules/invoices/repositories/invoiceItemsRepository"
 import { invoiceItemSchema } from "@/modules/invoices/validations/invoiceItemValidation"
 import { HTTP_STATUS } from "@/lib/http-status"
@@ -78,12 +79,7 @@ export async function PUT(
       status: HTTP_STATUS.OK
     });
   } catch (e) {
-    console.error("Error updating invoice item:", e);
-    return NextResponse.json({
-      error: "Failed to update invoice item",
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    });
+    return handleApiError(e, "invoices/[id]/items/[itemId]")
   }
 }
 
@@ -135,11 +131,6 @@ export async function DELETE(
       status: HTTP_STATUS.OK
     });
   } catch (e) {
-    console.error("Error deleting invoice item:", e);
-    return NextResponse.json({
-      error: "Failed to delete invoice item",
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    });
+    return handleApiError(e, "invoices/[id]/items/[itemId]")
   }
 }

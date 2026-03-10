@@ -1,12 +1,13 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { handleApiError } from "@/lib/api-error-handler"
 import { HTTP_STATUS } from "@/lib/http-status"
 import { AttendanceService as service } from "@/services/attendanceService"
 import { eventQuerySchema } from "@/modules/events/validations";
-import { parseDate } from "@/lib/utils";
 import { db } from "@/drizzle/db";
 import { attendance, events, services } from "@/drizzle/schema";
 import { and, eq, sql } from "drizzle-orm";
 import { attendanceSchema } from "@/lib/validations";
+import { parseDate } from "@/lib/utils";
 
 export async function GET(request: NextRequest) {
   try {
@@ -63,9 +64,7 @@ export async function GET(request: NextRequest) {
       .from(attendance)
       .innerJoin(services, eq(attendance.serviceId, services.id))
       .where(and(
-        // asegurar que es asistencia de servicio
         sql`1 = 1`,
-        // filtros dinámicos
         ...(date ? [eq(attendance.attendanceDate, date as any)] : [])
       ))
       .groupBy(
@@ -77,7 +76,6 @@ export async function GET(request: NextRequest) {
 
     const servicesData = await servicesQuery;
 
-    // Unir y paginar en memoria por simplicidad (volumen esperado razonable)
     const combined = [...eventsData, ...servicesData].sort((a: any, b: any) => {
       const da = new Date(a.date as any).getTime();
       const dbb = new Date(b.date as any).getTime();
@@ -99,11 +97,7 @@ export async function GET(request: NextRequest) {
     })
 
   } catch (e) {
-    return NextResponse.json({
-      error: e
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return handleApiError(e, "attendance")
   }
 }
 
@@ -113,41 +107,29 @@ export async function POST(request: NextRequest) {
     const result = attendanceSchema.safeParse(body)
     if (!result.success) {
       return NextResponse.json({
-        error: "Error validando los datos del formulario de asistencia.",
+        error: "Datos inválidos",
         details: result.error.format()
-      }, { status: HTTP_STATUS.BAD_REQUEST })
+      }, {
+        status: HTTP_STATUS.BAD_REQUEST
+      })
     }
 
     const date = parseDate(result.data.date)
-    const errors: Record<string, string>[] = []
-
     const isEvent = !!result.data.eventId && result.data.eventId !== ""
     const isService = !!result.data.serviceId && result.data.serviceId !== ""
 
-    for (const i in result.data.attendees) {
-      try {
-        await service.store({
-          attendanceDate: date,
-          eventId: isEvent ? parseInt(result.data.eventId!) : undefined,
-          serviceId: isService ? parseInt(result.data.serviceId!) : undefined,
-          memberId: parseInt(result.data.attendees[i]),
-          status: 'present',
-        } as any)
-      } catch (e) {
-        errors.push({
-          error: e instanceof Error ? e.message : 'Error desconocido',
-        })
-      }
+    for (const memberId of result.data.attendees) {
+      await service.store({
+        attendanceDate: date,
+        eventId: isEvent ? parseInt(result.data.eventId!) : undefined,
+        serviceId: isService ? parseInt(result.data.serviceId!) : undefined,
+        memberId: parseInt(memberId),
+        status: 'present',
+      } as any)
     }
 
-    return NextResponse.json({
-      data: {
-        errors: errors.length > 0 ? errors : undefined,
-      }
-    })
+    return NextResponse.json({ message: "Asistencia registrada" }, { status: HTTP_STATUS.OK })
   } catch (e) {
-    return NextResponse.json({
-      error: e
-    }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+    return handleApiError(e, "attendance")
   }
 }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import { HTTP_STATUS } from "@/lib/http-status";
 import { CourseService } from "@/services/courseService";
 import { requireApiAccess } from "@/lib/permissionManager";
@@ -13,7 +14,6 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     const deleted = await CourseService.deleteEnrollment(enrollmentId);
     return NextResponse.json({ message: 'Inscripción eliminada', data: deleted }, { status: HTTP_STATUS.OK });
   } catch (e) {
-    console.error('Error deleting enrollment:', e);
-    return NextResponse.json({ error: 'Error al eliminar la inscripción' }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR });
+    return handleApiError(e, "courses/[id]/enrollments/[enrollmentId]")
   }
 }

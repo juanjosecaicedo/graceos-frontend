@@ -1,4 +1,5 @@
 import {type NextRequest, NextResponse} from "next/server"
+import { handleApiError } from "@/lib/api-error-handler"
 import {roleQuerySchema, roleSchema} from "@/lib/validations";
 import {RoleService as service} from "@/services/roleService";
 import {requireApiAccess} from "@/lib/permissionManager";
@@ -20,7 +21,7 @@ export async function POST(request: NextRequest) {
       status: 201
     })
   } catch (e) {
-    return NextResponse.json({error: "Error interno del servidor"}, {status: 500})
+    return handleApiError(e, "roles")
   }
 }
 

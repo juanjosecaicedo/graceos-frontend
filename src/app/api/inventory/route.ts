@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import { InventoryService as service } from "@/services/inventoryService"
 import { inventoryQuerySchema, inventorySchema } from "@/lib/validations";
 import { HTTP_STATUS } from "@/lib/http-status";
@@ -42,51 +43,6 @@ export async function GET(request: NextRequest) {
       status: HTTP_STATUS.OK
     });
   } catch (e) {
-    return NextResponse.json({
-      error: e
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
-  }
-}
-
-export async function POST(request: NextRequest) {
-  const auth = await requireApiAccess(request, "INVENTORY");
-  if (!auth.ok) return auth.response;
-
-  try {
-    const body = await request.json();
-
-    if (body.acquisitionDate) {
-      body.acquisitionDate = parseDate(body.acquisitionDate)
-    }
-
-    const result = inventorySchema.safeParse(body);
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format()
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
-      })
-    }
-
-    const formattedData = {
-      ...result.data,
-      acquisitionValue: Number.parseFloat(result.data.acquisitionValue)
-    };
-
-    const inventory = await service.store(formattedData, { request, userId: (auth as any).userId })
-    return NextResponse.json({
-      data: inventory
-    }, {
-      status: HTTP_STATUS.CREATED
-    });
-
-  } catch (e) {
-    return NextResponse.json({
-      error: e
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return handleApiError(e, "inventory")
   }
 }

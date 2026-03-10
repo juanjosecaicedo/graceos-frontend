@@ -1,5 +1,6 @@
 import { getStatusMessage, HTTP_STATUS } from "@/lib/http-status";
 import { NextRequest, NextResponse } from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import { DonationCampaignsCategoryService as service } from "@/services/donationCampaignsCategoryService";
 import { incomeCategorySchema } from "@/modules/incomes/validations";
 import { requireApiAccess } from "@/lib/permissionManager";
@@ -39,13 +40,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       statusText: "OK"
     })
   } catch (e) {
-    return NextResponse.json({
-      error: "Error al obtener la categoría de donaciones",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: "Internal Server Error"
-    })
+    return handleApiError(e, "finances/donations/categories/[id]")
   }
 }
 
@@ -86,13 +81,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     })
 
   } catch (e) {
-    return NextResponse.json({
-      error: "Error al actualizar la categoría de donaciones",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    })
+    return handleApiError(e, "finances/donations/categories/[id]")
   }
 }
 
@@ -130,13 +119,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     })
 
   } catch (e) {
-    return NextResponse.json({
-      error: "Error al eliminar la categoría de donaciones",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    })
+    return handleApiError(e, "finances/donations/categories/[id]")
   }
 
 }

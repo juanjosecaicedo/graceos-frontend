@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { handleApiError } from "@/lib/api-error-handler"
 import { CommunicationTemplateService as service } from "@/services/communicationTemplateService";
 import { communicationTemplatesSchema } from "@/lib/zod-validations/communicationTemplates";
 import { HTTP_STATUS } from "@/lib/http-status";
@@ -48,12 +49,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     })
 
   } catch (e) {
-    return NextResponse.json({
-      error: "Error al actualizar el registro",
-      details: e instanceof Error ? e.message : "Error desconocido"
-    }, {
-      status: HTTP_STATUS.BAD_REQUEST
-    })
+    return handleApiError(e, "communication-templates/[id]")
   }
 }
 
@@ -77,11 +73,6 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
       result
     })
   } catch (e) {
-    return NextResponse.json({
-      error: "Error al eliminar el registro",
-      details: e instanceof Error ? e.message : "Error desconocido"
-    }, {
-      status: HTTP_STATUS.BAD_REQUEST
-    })
+    return handleApiError(e, "communication-templates/[id]")
   }
 }

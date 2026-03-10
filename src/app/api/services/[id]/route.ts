@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import { ServiceService as service } from "@/modules/services/services/serviceService";
 import { serviceSchema } from "@/modules/services/validations";
 import { HTTP_STATUS } from "@/lib/http-status";
-import { DrizzleQueryError } from "drizzle-orm/errors";
 import { requireApiAccess } from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -17,10 +17,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       status: HTTP_STATUS.OK
     })
   } catch (e) {
-    return NextResponse.json({
-      error: "Error",
-      details: e instanceof Error ? e.message : "Error desconocido"
-    })
+    return handleApiError(e, "services/[id]")
   }
 }
 
@@ -52,36 +49,12 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       })
     }
 
-    try {
-      const event = await service.update(id, result.data, { request, userId: (auth as any).userId })
-      return NextResponse.json(event, {
-        status: HTTP_STATUS.OK
-      })
-    } catch (e) {
-      if (e instanceof DrizzleQueryError) {
-        // @ts-ignore
-        if (e.cause?.code === "ER_DUP_ENTRY") {
-          return NextResponse.json({
-            error: "Ya existe un servicio con esa combinación de nombre, hora, día e iglesia"
-          }, {
-            status: HTTP_STATUS.CONFLICT
-          });
-        }
-
-        // Otros errores de base de datos
-        return NextResponse.json({
-          error: "Error en la base de datos"
-        }, {
-          status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-        });
-      }
-    }
-  } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
+    const event = await service.update(id, result.data, { request, userId: (auth as any).userId })
+    return NextResponse.json(event, {
+      status: HTTP_STATUS.OK
     })
+  } catch (e) {
+    return handleApiError(e, "services/[id]")
   }
 }
 
@@ -89,18 +62,14 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   const auth = await requireApiAccess(request, "SERVICES");
   if (!auth.ok) return auth.response;
 
-  const { id: ID } = await params
-  const id = Number.parseInt(ID)
   try {
-    const event = await service.destroy(id, { request, userId: (auth as any).userId })
-    return NextResponse.json(event, {
+    const { id } = await params
+    const userId = Number.parseInt(id)
+    const result = await service.destroy(userId, { request, userId: (auth as any).userId })
+    return NextResponse.json(result, {
       status: HTTP_STATUS.OK
     })
   } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return handleApiError(e, "services/[id]")
   }
 }

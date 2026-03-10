@@ -2,6 +2,7 @@ import {paymentMethodSchema} from "@/lib/validations";
 import {PaymentMethodService as service} from "@/services/paymentMethodService";
 import {HTTP_STATUS} from "@/lib/http-status";
 import {NextRequest, NextResponse} from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import {requireApiAccess} from "@/lib/permissionManager";
 
 export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
@@ -36,12 +37,7 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
       status: HTTP_STATUS.OK,
     });
   } catch (e) {
-    return NextResponse.json({
-      error: "Error al actualizar el metodo de pago",
-      details: e instanceof Error ? e.message : "Error desconocido",
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-    })
+    return handleApiError(e, "payment-methods/[id]")
   }
 }
 
@@ -53,11 +49,7 @@ export async function DELETE(request: NextRequest, {params}: { params: Promise<{
     const {id: ID} = await params;
     const id = parseInt(ID);
     if (isNaN(id)) {
-      return new Response(JSON.stringify({
-        error: "ID inválido",
-      }), {
-        status: HTTP_STATUS.BAD_REQUEST,
-      });
+        return NextResponse.json({ error: "ID inválido" }, { status: HTTP_STATUS.BAD_REQUEST })
     }
 
     await service.destroy(id, {request, userId: (auth as any).userId});
@@ -67,12 +59,6 @@ export async function DELETE(request: NextRequest, {params}: { params: Promise<{
       status: HTTP_STATUS.OK,
     })
   } catch (e) {
-    return NextResponse.json({
-      error: "Error al eliminar el metodo de pago",
-      details: e instanceof Error ? e.message : "Error desconocido",
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      headers: {'Content-Type': 'application/json'},
-    })
+    return handleApiError(e, "payment-methods/[id]")
   }
 }

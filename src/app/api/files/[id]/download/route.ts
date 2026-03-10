@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import { requireApiAccess } from "@/lib/permissionManager";
 import { FileService as service } from "@/modules/storage-manager/services/fileService";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
@@ -55,7 +56,6 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const url = await getSignedUrl(s3, cmd, { expiresIn: 60 });
     return NextResponse.redirect(url, { status: 302 });
   } catch (e) {
-    const message = e instanceof Error ? e.message : "Unknown error";
-    return NextResponse.json({ error: "Internal server error", details: message }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR });
+    return handleApiError(e, "files/[id]/download")
   }
 }

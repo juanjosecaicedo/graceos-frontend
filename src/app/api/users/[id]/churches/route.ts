@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import { db } from "@/drizzle/db";
 import { churches, userChurches } from "@/drizzle/schema";
 import { and, eq, inArray } from "drizzle-orm";
@@ -36,8 +37,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       churchIds: links.map((l) => l.churchId).filter((v): v is number => typeof v === "number"),
     });
   } catch (e) {
-    console.error("Error fetching user churches:", e);
-    return NextResponse.json({ error: "Error al obtener las iglesias del usuario" }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR });
+    return handleApiError(e, "users/[id]/churches")
   }
 }
 
@@ -65,7 +65,6 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 
     return NextResponse.json({ message: "Iglesias asignadas actualizadas" }, { status: HTTP_STATUS.OK });
   } catch (e) {
-    console.error("Error updating user churches:", e);
-    return NextResponse.json({ error: "Error al actualizar las iglesias del usuario" }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR });
+    return handleApiError(e, "users/[id]/churches")
   }
 }

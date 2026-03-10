@@ -1,4 +1,5 @@
 import {NextRequest, NextResponse} from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import {HTTP_STATUS, getStatusMessage} from "@/lib/http-status"
 import {TeamService} from "@/services/teamService"
 import {teamSchema} from "@/lib/validations"
@@ -28,14 +29,7 @@ export async function GET(request: NextRequest) {
       statusText: getStatusMessage(HTTP_STATUS.OK)
     })
   } catch (e) {
-    console.error('Error fetching teams:', e)
-    return NextResponse.json({
-      error: "Error al obtener los equipos",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    })
+    return handleApiError(e, "teams")
   }
 }
 
@@ -69,13 +63,6 @@ export async function POST(request: NextRequest) {
       statusText: getStatusMessage(HTTP_STATUS.CREATED)
     })
   } catch (e) {
-    console.error('Error creating team:', e)
-    return NextResponse.json({
-      error: "Error al crear el equipo",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    })
+    return handleApiError(e, "teams")
   }
 }

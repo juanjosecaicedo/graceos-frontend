@@ -1,4 +1,5 @@
 import {NextRequest, NextResponse} from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import {HTTP_STATUS, getStatusMessage} from "@/lib/http-status"
 import {TeamService} from "@/services/teamService"
 import {updateTeamSchema} from "@/lib/validations"
@@ -39,14 +40,7 @@ export async function GET(request: NextRequest, {params}: { params: Promise<{ id
       statusText: getStatusMessage(HTTP_STATUS.OK)
     })
   } catch (e) {
-    console.error('Error fetching team:', e)
-    return NextResponse.json({
-      error: "Error al obtener el equipo",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    })
+    return handleApiError(e, "teams/[id]")
   }
 }
 
@@ -103,13 +97,7 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
       statusText: getStatusMessage(HTTP_STATUS.OK)
     })
   } catch (e) {
-    return NextResponse.json({
-      error: "Error al actualizar el equipo",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    })
+    return handleApiError(e, "teams/[id]")
   }
 }
 
@@ -150,13 +138,6 @@ export async function DELETE(request: NextRequest, {params}: { params: Promise<{
       statusText: getStatusMessage(HTTP_STATUS.OK)
     })
   } catch (e) {
-    console.error('Error deleting team:', e)
-    return NextResponse.json({
-      error: "Error al eliminar el equipo",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    })
+    return handleApiError(e, "teams/[id]")
   }
 }

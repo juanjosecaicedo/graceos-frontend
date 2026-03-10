@@ -1,4 +1,5 @@
 import {NextRequest, NextResponse} from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import {requireApiAccess} from "@/lib/permissionManager";
 import {
   communicationTemplatesSchema,
@@ -11,9 +12,8 @@ export async function POST(request: NextRequest) {
   const auth = await requireApiAccess(request, "COMMUNICATION_TEMPLATES");
   if (!auth.ok) return auth.response;
 
-  const body = await request.json();
-
   try {
+    const body = await request.json();
     const result = communicationTemplatesSchema.safeParse(body);
     if (!result.success) {
       return NextResponse.json({
@@ -31,11 +31,7 @@ export async function POST(request: NextRequest) {
       status: HTTP_STATUS.CREATED
     });
   } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return handleApiError(e, "communication-templates")
   }
 }
 
@@ -45,15 +41,10 @@ export async function GET(request: NextRequest) {
 
   try {
     const {searchParams} = new URL(request.url)
-    const query = Object.fromEntries(searchParams.entries());
-    const result = communicationTemplatesSchemaQuerySchema.safeParse(query);
+    const query = Object.fromEntries(searchParams.entries())
+    const result = communicationTemplatesSchemaQuerySchema.safeParse(query)
     if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format(),
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
-      });
+       return NextResponse.json({ error: result.error.format() }, { status: HTTP_STATUS.BAD_REQUEST })
     }
 
     const {page, perPage, search} = result.data
@@ -73,12 +64,6 @@ export async function GET(request: NextRequest) {
       statusText: getStatusMessage(HTTP_STATUS.OK)
     });
   } catch (e) {
-    return NextResponse.json({
-      error: "Error al obtener las plantillas de comunicación",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    });
+    return handleApiError(e, "communication-templates")
   }
 }

@@ -2,12 +2,14 @@ import {NewUser, users} from "@/drizzle/schema";
 import {UserRepository} from "@/repositories/userRepository";
 import {BaseService, ServiceContext} from "@/services/baseService";
 import * as bcrypt from "bcrypt";
-import { AuditLogService } from "@/services/auditLogService";
-import {id} from "date-fns/locale";
 
 class UserServiceClass extends BaseService<typeof UserRepository, NewUser, any> {
   constructor() {
     super(UserRepository);
+  }
+
+  protected getEntityName(): string {
+    return "Usuarios";
   }
 
   /**
@@ -66,53 +68,17 @@ class UserServiceClass extends BaseService<typeof UserRepository, NewUser, any> 
     return data;
   }
 
-
   // @ts-ignore
   protected async afterCreate(user: any, ctx?: ServiceContext): Promise<NewUser & { id: number }> {
+    // Remove password from result before returning
     if (user && (user as any).password) {
       delete (user as any).password
-    }
-
-    // Audit log via event
-    if (ctx?.request && ctx?.userId) {
-      try {
-        const fullName = `${user.firstName} ${user.lastName}`
-        await AuditLogService.record(ctx.request, {
-          action: "CREATE",
-          entity: "users",
-          entityId: String(user.id),
-          description: `Usuario creado: ${fullName.includes("undefined") ? id : fullName}`,
-          metadata: { payload: { ...user, password: undefined } },
-          success: true,
-          userId: ctx.userId,
-        } as any)
-      } catch (e) {
-        console.error("Audit log (afterCreate) failed:", e)
-      }
     }
     return user;
   }
 
   protected async afterUpdate(id: number, result: any, ctx?: ServiceContext): Promise<any> {
-    const sanitized = this.hidePassword(result)
-
-    if (ctx?.request && ctx?.userId) {
-      try {
-        const fullName = `${result.firstName} ${result.lastName}`
-        await AuditLogService.record(ctx.request, {
-          action: "UPDATE",
-          entity: "users",
-          entityId: String(id),
-          description: `Usuario actualizado: ${fullName.includes("undefined") ? id : fullName}`,
-          metadata: { result: sanitized },
-          success: true,
-          userId: ctx.userId,
-        } as any)
-      } catch (e) {
-        console.error("Audit log (afterUpdate) failed:", e)
-      }
-    }
-    return sanitized
+    return this.hidePassword(result);
   }
 
   private hidePassword(result: any) {
@@ -123,25 +89,6 @@ class UserServiceClass extends BaseService<typeof UserRepository, NewUser, any> 
       result[0] = data
     }
     return result;
-  }
-
-  protected async afterDelete(id: number, result: any, ctx?: ServiceContext): Promise<any> {
-    if (ctx?.request && ctx?.userId) {
-      try {
-        await AuditLogService.record(ctx.request, {
-          action: "DELETE",
-          entity: "users",
-          entityId: String(id),
-          description: `Usuario eliminado: ${id}`,
-          metadata: { result },
-          success: true,
-          userId: ctx.userId,
-        } as any)
-      } catch (e) {
-        console.error("Audit log (afterDelete) failed:", e)
-      }
-    }
-    return result
   }
 }
 

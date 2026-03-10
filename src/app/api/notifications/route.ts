@@ -52,15 +52,17 @@ export async function POST(request: NextRequest) {
   if (!auth.ok) return auth.response
 
   try {
-    const body = await request.json()
     const userId = (auth as any).userId
+    const churchIds = await NotificationsService.getChurchIds(request)
+
+    const body = await request.json()
 
     // Validar datos de entrada
     const validation = notificationSchema.safeParse(body)
     if (!validation.success) {
       return NextResponse.json({
         error: "Datos inválidos",
-        details: validation.error.errors
+        details: validation.error
       }, { status: HTTP_STATUS.BAD_REQUEST })
     }
 
@@ -78,19 +80,19 @@ export async function POST(request: NextRequest) {
 
     switch (notificationData.recipients) {
       case "todos":
-        recipients = await NotificationsService.getAllActiveUsers()
+        recipients = await NotificationsService.getAllActiveUsers(churchIds)
         break
       case "lideres":
-        recipients = await NotificationsService.getLeaderUsers()
+        recipients = await NotificationsService.getLeaderUsers(churchIds)
         break
       case "administradores":
-        recipients = await NotificationsService.getAdminUsers()
+        recipients = await NotificationsService.getAdminUsers(churchIds)
         break
       default:
         // Si es un equipo específico
         if (notificationData.recipients.startsWith("team_")) {
           const teamId = parseInt(notificationData.recipients.replace("team_", ""))
-          recipients = await NotificationsService.getTeamMembers(teamId)
+          recipients = await NotificationsService.getTeamMembers(teamId, churchIds)
         }
         break
     }

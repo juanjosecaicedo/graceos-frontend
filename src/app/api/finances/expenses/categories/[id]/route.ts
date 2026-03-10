@@ -1,5 +1,6 @@
 import { getStatusMessage, HTTP_STATUS } from "@/lib/http-status";
 import { NextRequest, NextResponse } from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import { ExpenseCategoryService as service } from "@/modules/expenses/services/expenseCategoryService";
 import { expenseCategorySchema } from "@/modules/expenses/validations";
 
@@ -35,13 +36,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       statusText: "OK"
     })
   } catch (e) {
-    return NextResponse.json({
-      error: "Error al obtener la categoría de gastos",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: "Internal Server Error"
-    })
+    return handleApiError(e, "finances/expenses/categories/[id]")
   }
 }
 
@@ -79,13 +74,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     })
 
   } catch (e) {
-    return NextResponse.json({
-      error: "Error al actualizar la categoría de gastos",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    })
+    return handleApiError(e, "finances/expenses/categories/[id]")
   }
 }
 
@@ -123,13 +112,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     })
 
   } catch (e) {
-    return NextResponse.json({
-      error: "Error al eliminar la categoría de gastos",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    })
+    return handleApiError(e, "finances/expenses/categories/[id]")
   }
 
 }

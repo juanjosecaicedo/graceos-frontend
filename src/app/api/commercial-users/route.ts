@@ -1,5 +1,5 @@
-
 import {NextRequest, NextResponse} from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import {requireApiAccess} from "@/lib/permissionManager";
 import {HTTP_STATUS} from "@/lib/http-status";
 import {CommercialUserService as userService} from "@/modules/commercial-users/services/commercialUserService";
@@ -36,7 +36,6 @@ export async function GET(request: NextRequest) {
 
     const list = await userService.index(page, perPage, filters, sort)
 
-    // Enriquecer con información de contacto
     const enrichedData = await Promise.all(list.data.map(async (u: any) => {
       const ci = await contactService.findBy(commercialUsersContactInformation.commercialUserId, u.id, 1)
       const contact = (ci && (ci as any)[0]) || {}
@@ -62,12 +61,7 @@ export async function GET(request: NextRequest) {
       status: HTTP_STATUS.OK
     })
   } catch (e) {
-    return NextResponse.json({
-      error: 'Internal server error',
-      details: e instanceof Error ? e.message : 'Unknown error',
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return handleApiError(e, "commercial-users")
   }
 }
 
@@ -83,7 +77,7 @@ export async function POST(request: NextRequest) {
         error: result.error.format()
       }, {
         status: HTTP_STATUS.BAD_REQUEST
-      });
+      })
     }
 
     const step1 = {
@@ -122,11 +116,6 @@ export async function POST(request: NextRequest) {
       status: HTTP_STATUS.CREATED
     })
   } catch (e) {
-    return NextResponse.json({
-      error: 'Internal server error',
-      details: e instanceof Error ? e.message : 'Unknown error',
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return handleApiError(e, "commercial-users")
   }
 }

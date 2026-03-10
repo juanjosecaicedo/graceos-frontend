@@ -3,7 +3,6 @@ import { MemberRepository } from "@/modules/members/repositories/memberRepositor
 import { BaseService, ServiceContext } from "@/services/baseService";
 import { db } from "@/drizzle/db";
 import { and, count, eq, inArray } from "drizzle-orm";
-import { AuditLogService } from "@/services/auditLogService";
 import { PaginatedResponse, SortOptions } from "@/lib/searchCriteriaBuilder";
 import { ChurchService } from "@/modules/churches/services/churchService";
 import { CommunicationTemplateService } from "@/services/communicationTemplateService";
@@ -16,6 +15,9 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
     super(MemberRepository);
   }
 
+  protected getEntityName(): string {
+    return "Miembros";
+  }
 
   /**
    * Get member by name
@@ -72,22 +74,6 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
    */
   protected getDefaultSort() {
     return { field: members.createdAt, direction: 'desc' as const };
-  }
-
-  /**
-   * Pre-process data before creating
-   */
-  protected async beforeCreate(data: NewMember): Promise<NewMember> {
-    // Add any pre-processing logic here
-    return data;
-  }
-
-  /**
-   * Pre-process data before updating
-   */
-  protected async beforeUpdate(id: number, data: Partial<NewMember>): Promise<Partial<NewMember>> {
-    // Add any pre-processing logic here
-    return data;
   }
 
   public async getStatistics(churchIds: number[] | undefined, year?: number) {
@@ -167,63 +153,8 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
     );
   }
 
-
   protected async afterCreate(data: any, ctx?: ServiceContext): Promise<NewMember & { id: number }> {
-    // Audit log via event
-    if (ctx?.request && ctx?.userId) {
-      try {
-        await AuditLogService.record(ctx.request, {
-          action: "CREATE",
-          entity: "members",
-          entityId: String(data.id),
-          description: `Miembro creado: ${data.firstName ?? data.id}`,
-          metadata: { payload: data },
-          success: true,
-          userId: ctx.userId,
-        } as any)
-      } catch (e) {
-        console.error("Audit log (afterCreate) failed:", e)
-      }
-    }
-    await this.sentWelcomeEmail(data)
-
-    return data;
-  }
-
-  protected async afterUpdate(id: number, data: any, ctx?: ServiceContext): Promise<NewMember & { id: number }> {
-    // Audit log via event
-    if (ctx?.request && ctx?.userId) {
-      try {
-        await AuditLogService.record(ctx.request, {
-          action: "UPDATE",
-          entity: "members",
-          entityId: String(id),
-          description: `Miembro actualizado: ${data.firstName ?? id}`,
-          metadata: { payload: data },
-          userId: ctx.userId,
-        })
-      } catch (e) {
-        console.error("Audit log (afterUpdate) failed:", e)
-      }
-    }
-    return data;
-  }
-
-  protected async afterDelete(id: number, data: any, ctx?: ServiceContext): Promise<any> {
-    // Audit log via event
-    if (ctx?.request && ctx?.userId) {
-      try {
-        await AuditLogService.record(ctx.request, {
-          action: "DELETE",
-          entity: "members",
-          entityId: String(data.id),
-          description: `Miembro eliminado: ${id}`,
-          metadata: { payload: data },
-        })
-      } catch (e) {
-        console.error("Audit log (afterDelete) failed:", e)
-      }
-    }
+    await this.sentWelcomeEmail(data);
     return data;
   }
 

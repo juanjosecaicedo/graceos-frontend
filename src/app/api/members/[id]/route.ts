@@ -1,4 +1,5 @@
 import {NextRequest, NextResponse} from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import {HTTP_STATUS, getStatusMessage} from "@/lib/http-status"
 import {MemberService} from "@/modules/members/services/memberService"
 import {updateMemberSchema} from "@/lib/validations"
@@ -41,14 +42,7 @@ export async function GET(request: NextRequest, {params}: { params: Promise<{ id
       statusText: getStatusMessage(HTTP_STATUS.OK)
     })
   } catch (e) {
-    console.error('Error fetching member:', e)
-    return NextResponse.json({
-      error: "Error al obtener el miembro",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    })
+    return handleApiError(e, "members/[id]")
   }
 }
 
@@ -116,14 +110,7 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
       statusText: getStatusMessage(HTTP_STATUS.OK)
     })
   } catch (e) {
-    console.error('Error updating member:', e)
-    return NextResponse.json({
-      error: "Error al actualizar el miembro",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    })
+    return handleApiError(e, "members/[id]")
   }
 }
 
@@ -164,13 +151,6 @@ export async function DELETE(request: NextRequest, {params}: { params: Promise<{
       statusText: getStatusMessage(HTTP_STATUS.OK)
     })
   } catch (e) {
-    console.error('Error deleting member:', e)
-    return NextResponse.json({
-      error: "Error al eliminar el miembro",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    })
+    return handleApiError(e, "members/[id]")
   }
 }

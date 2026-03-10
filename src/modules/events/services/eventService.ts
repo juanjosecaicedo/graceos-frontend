@@ -3,14 +3,16 @@ import { EventRepository } from "@/modules/events/repositories/eventRepository";
 import { BaseService, ServiceContext } from "@/services/baseService";
 import { endOfMonth, endOfWeek, startOfMonth, startOfWeek } from "date-fns";
 import { SortOptions } from "@/lib/searchCriteriaBuilder";
-import { AuditLogService } from "@/services/auditLogService";
 import { EventNotificationService } from "@/modules/events/services/eventNotificationService";
 
 class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, any> {
-  private ENTITY = "Eventos"
 
   constructor() {
     super(EventRepository);
+  }
+
+  protected getEntityName(): string {
+    return "Eventos";
   }
 
   /**
@@ -48,22 +50,6 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
    */
   protected getDefaultSort() {
     return { field: events.createdAt, direction: 'desc' as const };
-  }
-
-  /**
-   * Pre-process data before creating
-   */
-  protected async beforeCreate(data: NewEvent): Promise<NewEvent> {
-    // Add any pre-processing logic here
-    return data;
-  }
-
-  /**
-   * Pre-process data before updating
-   */
-  protected async beforeUpdate(id: number, data: Partial<NewEvent>): Promise<Partial<NewEvent>> {
-    // Add any pre-processing logic here
-    return data;
   }
 
   public async getStatistics(churchIds: number[] | undefined, year?: number) {
@@ -130,22 +116,6 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
   }
 
   protected async afterCreate(data: any, ctx?: ServiceContext): Promise<any> {
-    if (ctx?.request && ctx?.userId) {
-      try {
-        await AuditLogService.record(ctx.request, {
-          action: "CREATE",
-          entity: this.ENTITY,
-          entityId: String(data.id),
-          description: `Evento creado: ${data.title}`,
-          metadata: { payload: { ...data, password: undefined } },
-          userId: ctx.userId,
-          success: true,
-        })
-      } catch (e) {
-        console.error("Audit log (afterCreate) failed:", e)
-      }
-    }
-
     // Send event notifications using the new notification service
     if (data.notificationRecipients) {
       console.log('Sending event notifications...', data);
@@ -159,45 +129,6 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
 
     return data;
   }
-
-  protected async afterUpdate(id: number, result: any, ctx?: ServiceContext): Promise<any> {
-    if (ctx?.request && ctx?.userId) {
-      try {
-        await AuditLogService.record(ctx.request, {
-          action: "UPDATE",
-          entity: this.ENTITY,
-          entityId: String(id),
-          description: `Evento actualizado: ${result.title ?? id}`,
-          metadata: { result },
-          userId: ctx.userId,
-          success: true,
-        })
-      } catch (e) {
-        console.error("Audit log (afterUpdate) failed:", e)
-      }
-    }
-    return result;
-  }
-
-  protected async afterDelete(id: number, result: any, ctx?: ServiceContext): Promise<any> {
-    if (ctx?.request && ctx?.userId) {
-      try {
-        await AuditLogService.record(ctx.request, {
-          action: "DELETE",
-          entity: this.ENTITY,
-          entityId: String(id),
-          description: `Evento eliminado: ${id}`,
-          metadata: { result },
-          success: true,
-          userId: ctx.userId,
-        } as any)
-      } catch (e) {
-        console.error("Audit log (afterDelete) failed:", e)
-      }
-    }
-    return result
-  }
-
 }
 
 export const EventService = new EventServiceClass();

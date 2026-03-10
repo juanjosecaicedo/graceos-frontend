@@ -1,4 +1,5 @@
 import {NextRequest, NextResponse} from "next/server"
+import { handleApiError } from "@/lib/api-error-handler"
 import {AppointmentsService as service} from "@/services/appointmentsService"
 import {HTTP_STATUS} from "@/lib/http-status"
 import {requireApiAccess} from "@/lib/permissionManager"
@@ -25,6 +26,6 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
     const updated = await service.update(id, {status})
     return NextResponse.json({data: updated}, {status: HTTP_STATUS.OK})
   } catch (e) {
-    return NextResponse.json({error: e}, {status: HTTP_STATUS.INTERNAL_SERVER_ERROR})
+    return handleApiError(e, "appointments/[id]")
   }
 }

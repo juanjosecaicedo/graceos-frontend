@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import { EventService as service } from "@/modules/events/services/eventService"
 import { eventSchema } from "@/modules/events/validations"
 import { HTTP_STATUS } from "@/lib/http-status";
@@ -24,10 +25,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       status: HTTP_STATUS.OK
     })
   } catch (e) {
-    return NextResponse.json({
-      error: "Ha ocurrido un error ",
-      details: e instanceof Error ? e.message : "Error desconocido"
-    })
+    return handleApiError(e, "events/[id]")
   }
 }
 
@@ -68,19 +66,16 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       status: HTTP_STATUS.OK
     })
   } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return handleApiError(e, "events/[id]")
   }
 }
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "EVENTS");
   if (!auth.ok) return auth.response;
-  const { id: ID } = await params
-  const id = Number.parseInt(ID)
+
+  const p = await params
+  const id = Number.parseInt(p.id)
   if (isNaN(id)) {
     return NextResponse.json({
       error: "Invalid id",
@@ -89,17 +84,12 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
       status: HTTP_STATUS.BAD_REQUEST
     })
   }
-
   try {
     const event = await service.destroy(id, { request, userId: (auth as any).userId })
     return NextResponse.json(event, {
       status: HTTP_STATUS.OK
     })
   } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return handleApiError(e, "events/[id]")
   }
 }

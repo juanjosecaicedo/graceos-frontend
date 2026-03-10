@@ -62,7 +62,8 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
     page: number,
     perPage: number,
     filters: Record<string, any> = {},
-    sortOptions?: SortOptions
+    sortOptions?: SortOptions,
+    ctx?: ServiceContext
   ): Promise<PaginatedResponse<TSelect>> {
     // Sanitize search filter if it exists to handle URL encoding and spaces
     if (filters.search) {
@@ -74,11 +75,24 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
       }
     }
 
+    let finalFilters = filters;
+    if (ctx?.request) {
+      const { filters: scopedFilters } = await this.withChurchScope(ctx.request, filters);
+      finalFilters = scopedFilters;
+    }
+
+    const filterConfig = this.getFilterConfig();
+    const churchIdField = (this.repository as any).getChurchIdField?.();
+    if (churchIdField && !filterConfig.churchIds) {
+      // @ts-ignore
+      filterConfig.churchIds = { field: churchIdField, type: 'in' };
+    }
+
     return await this.repository.getAll(
       page,
       perPage,
-      filters,
-      this.getFilterConfig(),
+      finalFilters,
+      filterConfig,
       sortOptions,
       this.getSortConfig(),
       this.getDefaultSort()
@@ -90,9 +104,38 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
    */
   async store(data: TInsert, ctx?: ServiceContext): Promise<TInsert & { id: number }> {
     // Allow for pre-processing in child classes
-    const processedData = await this.beforeCreate(data, ctx);
+    let processedData = await this.beforeCreate(data, ctx);
+
+    // Automatically inject churchId if available in context and missing in data
+    if (ctx?.request && (processedData as any).churchId === undefined) {
+      const churchIds = await this.getChurchIds(ctx.request);
+      if (churchIds && churchIds.length === 1) {
+        (processedData as any).churchId = churchIds[0];
+      }
+    }
+
     const result = await this.repository.create(processedData);
-    return await this.afterCreate(result, ctx);
+    const finalResult = await this.afterCreate(result, ctx);
+
+    // Automatic audit log
+    if (ctx?.request) {
+      try {
+        const { AuditLogService } = await import('@/services/auditLogService');
+        await AuditLogService.record(ctx.request, {
+          action: 'CREATE',
+          entity: this.getEntityName(),
+          entityId: String((finalResult as any).id ?? (result as any).id),
+          description: `${this.getEntityName()} creado: ${(finalResult as any).id ?? (result as any).id}`,
+          metadata: { payload: finalResult },
+          success: true,
+          userId: ctx.userId,
+        } as any);
+      } catch (e) {
+        console.error('Audit log (CREATE) failed:', e);
+      }
+    }
+
+    return finalResult;
   }
 
   /**
@@ -110,7 +153,27 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
     const processedData = await this.beforeUpdate(id, data, ctx);
     let result = await this.repository.update(id, processedData);
     if (Array.isArray(result)) result = result[0];
-    return await this.afterUpdate(id, result, ctx);
+    const finalResult = await this.afterUpdate(id, result, ctx);
+
+    // Automatic audit log
+    if (ctx?.request) {
+      try {
+        const { AuditLogService } = await import('@/services/auditLogService');
+        await AuditLogService.record(ctx.request, {
+          action: 'UPDATE',
+          entity: this.getEntityName(),
+          entityId: String(id),
+          description: `${this.getEntityName()} actualizado: ${id}`,
+          metadata: { payload: finalResult },
+          success: true,
+          userId: ctx.userId,
+        } as any);
+      } catch (e) {
+        console.error('Audit log (UPDATE) failed:', e);
+      }
+    }
+
+    return finalResult;
   }
 
   /**
@@ -120,8 +183,27 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
     // Allow for pre-validation in child classes
     await this.beforeDelete(id, ctx);
     const result = await this.repository.delete(id);
-    await this.afterDelete(id, result, ctx);
-    return result;
+    const finalResult = await this.afterDelete(id, result, ctx);
+
+    // Automatic audit log
+    if (ctx?.request) {
+      try {
+        const { AuditLogService } = await import('@/services/auditLogService');
+        await AuditLogService.record(ctx.request, {
+          action: 'DELETE',
+          entity: this.getEntityName(),
+          entityId: String(id),
+          description: `${this.getEntityName()} eliminado: ${id}`,
+          metadata: { result },
+          success: true,
+          userId: ctx.userId,
+        } as any);
+      } catch (e) {
+        console.error('Audit log (DELETE) failed:', e);
+      }
+    }
+
+    return finalResult;
   }
 
   /**
@@ -151,6 +233,14 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
   protected abstract getSortConfig(): Record<string, any>;
 
   protected abstract getDefaultSort(): { field: any; direction: 'asc' | 'desc' };
+
+  /**
+   * Returns a human-readable entity name used in audit logs.
+   * Override in subclasses to provide a more descriptive name.
+   */
+  protected getEntityName(): string {
+    return this.constructor.name.replace(/ServiceClass$/, '').replace(/Service$/, '');
+  }
 
   // --- HOOKS (BEFORE) ---
   // Hook methods that child classes can override
@@ -193,7 +283,10 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
    * @return {Promise<AuthUser>} Returns a promise that resolves to the authenticated user object.
    * @throws {Error} Throws an "Unauthorized" error if no token is found or if the token verification fails.
    */
-  public async auth(request: NextRequest): Promise<AuthUser> {
+  /**
+   * Authenticates a user based on the provided token.
+   */
+  public static async auth(request: NextRequest): Promise<AuthUser> {
     const cookieToken = request.cookies.get("auth-token")?.value
     const headerToken = request.headers.get("authorization")?.replace("Bearer ", "")
     const xAuthToken = request.headers.get("x-auth-token")
@@ -213,44 +306,52 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
 
   /**
    * Returns filters scoped by church based on authenticated user.
-   * - If user.isGlobal is false, ensures filters include churchId = user.churchId
-   * - Returns both the scoped filters and the authenticated user for convenience
    */
-  public async withChurchScope(request: NextRequest, filters: Record<string, any> = {}) {
-    const user: any = await this.auth(request)
+  public static async withChurchScope(request: NextRequest, filters: Record<string, any> = {}) {
+    const user: any = await BaseService.auth(request)
     const scoped: Record<string, any> = { ...filters }
+
+    // If churchId or churchIds are in the URL, prioritize them but validate
+    const { searchParams } = new URL(request.url);
+    const urlChurchId = searchParams.get('churchId');
+    const urlChurchIds = searchParams.get('churchIds');
+
+    if (!scoped.churchIds && urlChurchIds) scoped.churchIds = urlChurchIds.split(',').map(Number);
+    if (!scoped.churchIds && scoped.churchId) scoped.churchIds = [Number(scoped.churchId)];
+    if (!scoped.churchIds && urlChurchId) scoped.churchIds = [Number(urlChurchId)];
 
     if (!user.isGlobal) {
       const allowed: number[] = Array.isArray(user.churchIds)
         ? user.churchIds
         : (user.churchId ? [user.churchId] : [])
 
-      const requested = scoped.churchIds
-      if (requested !== undefined && requested !== null && requested !== '') {
-        const requestedIds: number[] = Array.isArray(requested)
-          ? requested.map((v: any) => Number(v)).filter((v: any) => !Number.isNaN(v))
-          : [Number(requested)].filter((v) => !Number.isNaN(v))
-
-        scoped.churchIds = requestedIds.filter((id) => allowed.includes(id))
+      if (scoped.churchIds) {
+        const requestedIds = Array.isArray(scoped.churchIds) ? scoped.churchIds : [Number(scoped.churchIds)];
+        scoped.churchIds = requestedIds.filter((id: any) => allowed.includes(Number(id)));
+        
+        if (scoped.churchIds.length === 0 && requestedIds.length > 0) {
+          scoped.churchIds = [-1]; 
+        }
       } else {
         scoped.churchIds = allowed
       }
+    } else if (scoped.churchIds) {
+      scoped.churchIds = Array.isArray(scoped.churchIds) ? scoped.churchIds : [Number(scoped.churchIds)];
     }
 
     return { filters: scoped, user }
   }
 
-  public async getChurchIds(request: NextRequest, data?: Record<string, any>): Promise<number[] | undefined> {
-    const user: any = await this.auth(request)
-
-    let churchIds: number[] | undefined = undefined;
-    if (!user.isGlobal && user.churchIds) {
-      churchIds = user.churchIds
-    }
-
-    if (data?.churchId) {
-      churchIds = [Number(data.churchId)]
-    }
-    return churchIds
+  /**
+   * Securely retrieves allowed church IDs for the current request context.
+   */
+  public static async getChurchIds(request: NextRequest, data?: Record<string, any>): Promise<number[] | undefined> {
+    const { filters } = await BaseService.withChurchScope(request, data || {});
+    return filters.churchIds;
   }
+
+  // Instance wrappers for backward compatibility if needed, though most things are using index/store
+  public async auth(request: NextRequest) { return BaseService.auth(request); }
+  public async withChurchScope(request: NextRequest, filters: Record<string, any> = {}) { return BaseService.withChurchScope(request, filters); }
+  public async getChurchIds(request: NextRequest, data?: Record<string, any>) { return BaseService.getChurchIds(request, data); }
 }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import { HTTP_STATUS } from "@/lib/http-status";
 import { CourseService } from "@/services/courseService";
 import { courseLessonSchema } from "@/lib/validations";
@@ -19,7 +20,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const created = await CourseService.addLesson(courseId, parsed.data as any)
     return NextResponse.json({ message: 'Lección agregada', data: created }, { status: HTTP_STATUS.CREATED })
   } catch (e) {
-    console.error('Error adding lesson:', e)
-    return NextResponse.json({ error: 'Error al agregar la lección' }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+    return handleApiError(e, "courses/[id]/lessons")
   }
 }

@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { handleApiError } from "@/lib/api-error-handler"
 import { ExpenseService } from "@/modules/expenses/services/expenseService"
 import { HTTP_STATUS } from "@/lib/http-status"
 import { requireApiAccess } from "@/lib/permissionManager"
@@ -36,11 +37,6 @@ export async function POST(
       status: HTTP_STATUS.OK
     });
   } catch (e) {
-    console.error("Error sending expense to Siigo:", e);
-    return NextResponse.json({
-      error: e instanceof Error ? e.message : "Internal server error",
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    });
+    return handleApiError(e, "finances/expenses/[id]/send-siigo")
   }
 }

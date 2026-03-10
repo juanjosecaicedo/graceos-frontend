@@ -1,4 +1,5 @@
 import {NextRequest, NextResponse} from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import {InventoryService as service} from "@/services/inventoryService";
 import {inventorySchema} from "@/lib/validations";
 import {HTTP_STATUS} from "@/lib/http-status";
@@ -17,10 +18,7 @@ export async function GET(request: NextRequest, {params}: { params: Promise<{ id
       status: HTTP_STATUS.OK
     })
   } catch (e) {
-    return NextResponse.json({
-      error: "Ha ",
-      details: e instanceof Error ? e.message : "Error desconocido"
-    })
+    return handleApiError(e, "inventory/[id]")
   }
 }
 
@@ -28,9 +26,8 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
   const auth = await requireApiAccess(request, "INVENTORY");
   if (!auth.ok) return auth.response;
 
-  const {id} = await params
-
   try {
+    const {id} = await params
     const body = await request.json()
     if (body.acquisitionDate) {
       body.acquisitionDate = parseDate(body.acquisitionDate)
@@ -56,29 +53,22 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
       status: HTTP_STATUS.OK
     })
   } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return handleApiError(e, "inventory/[id]")
   }
 }
 
 export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "INVENTORY");
   if (!auth.ok) return auth.response;
-  const {id: ID} = await params;
-  const id = Number.parseInt(ID)
+
   try {
-    const event = await service.destroy(id, {request, userId: (auth as any).userId})
-    return NextResponse.json(event, {
+    const {id} = await params
+    const userId = Number.parseInt(id)
+    const result = await service.destroy(userId, {request, userId: (auth as any).userId})
+    return NextResponse.json(result, {
       status: HTTP_STATUS.OK
     })
   } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return handleApiError(e, "inventory/[id]")
   }
 }

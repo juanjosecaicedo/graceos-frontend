@@ -28,11 +28,23 @@ export abstract class BaseRepository<TTable extends MySqlTable, TInsert, TSelect
     $client: AnyMySql2Connection
   };
 
+  protected churchIdField: any;
+
   constructor(table: TTable, idField: any, metaConfig?: MetaConfig) {
     this.table = table;
     this.idField = idField;
     this.metaConfig = metaConfig;
     this.db = db;
+    
+    // Auto-detect churchId field
+    const columns = (table as any)[(table as any).Symbol ? (table as any).Symbol.for('drizzle:Columns') : '_columns'] || (table as any)._columns;
+    if (columns) {
+      this.churchIdField = Object.values(columns).find((col: any) => col.name === 'church_id' || col.name === 'churchId');
+    }
+  }
+
+  public getChurchIdField() {
+    return this.churchIdField;
   }
 
   /**

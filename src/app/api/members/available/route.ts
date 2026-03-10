@@ -1,4 +1,5 @@
 import {NextRequest, NextResponse} from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import {HTTP_STATUS, getStatusMessage} from "@/lib/http-status"
 import {MemberService} from "@/modules/members/services/memberService"
 
@@ -68,13 +69,6 @@ export async function GET(request: NextRequest) {
       statusText: getStatusMessage(HTTP_STATUS.OK)
     })
   } catch (e) {
-    console.error('Error fetching available members:', e)
-    return NextResponse.json({
-      error: "Error al obtener los miembros disponibles",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    })
+    return handleApiError(e, "members/available")
   }
 }

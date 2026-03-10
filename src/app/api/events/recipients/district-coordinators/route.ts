@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import { HTTP_STATUS } from "@/lib/http-status";
 import { EventRecipientsService } from "@/modules/events/services/eventRecipientsService";
 
@@ -9,10 +10,6 @@ export async function GET(request: NextRequest) {
       status: HTTP_STATUS.OK
     });
   } catch (e) {
-    return NextResponse.json({
-      error: e instanceof Error ? e.message : 'Error al obtener los coordinadores de distrito'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    });
+    return handleApiError(e, "events/recipients/district-coordinators")
   }
 }

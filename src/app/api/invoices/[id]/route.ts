@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { handleApiError } from "@/lib/api-error-handler"
 import { InvoiceService as service } from "@/modules/invoices/services/invoiceService"
 import { updateInvoiceSchema } from "@/modules/invoices/validations/invoiceValidation"
 import { HTTP_STATUS } from "@/lib/http-status"
@@ -55,11 +56,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       status: HTTP_STATUS.OK
     });
   } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.BAD_REQUEST
-    });
+    return handleApiError(e, "invoices/[id]")
   }
 }
 
@@ -79,10 +76,6 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
       result
     });
   } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.BAD_REQUEST
-    });
+    return handleApiError(e, "invoices/[id]")
   }
 }

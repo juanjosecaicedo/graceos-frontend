@@ -1,4 +1,5 @@
 import {NextRequest, NextResponse} from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import {requireApiAccess} from "@/lib/permissionManager";
 import {HTTP_STATUS} from "@/lib/http-status";
 import {FileVisibilityService} from "@/modules/storage-manager/services/fileVisibilityService";
@@ -21,11 +22,7 @@ export async function GET(request: NextRequest, {params}: { params: Promise<{ id
     const ids = await FileVisibilityService.listChurchIdsByFile(fileId);
     return NextResponse.json({data: ids}, {status: HTTP_STATUS.OK});
   } catch (e) {
-    const message = e instanceof Error ? e.message : "Unknown error";
-    return NextResponse.json({
-      error: "Internal server error",
-      details: message
-    }, {status: HTTP_STATUS.INTERNAL_SERVER_ERROR});
+    return handleApiError(e, "files/[id]/visibility")
   }
 }
 
@@ -57,10 +54,6 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
     await FileVisibilityService.replaceForFile(fileId, churchIds);
     return NextResponse.json({success: true}, {status: HTTP_STATUS.OK});
   } catch (e) {
-    const message = e instanceof Error ? e.message : "Unknown error";
-    return NextResponse.json({
-      error: "Internal server error",
-      details: message
-    }, {status: HTTP_STATUS.INTERNAL_SERVER_ERROR});
+    return handleApiError(e, "files/[id]/visibility")
   }
 }

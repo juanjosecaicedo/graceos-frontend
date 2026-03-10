@@ -1,4 +1,5 @@
 import {NextRequest, NextResponse} from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import {requireApiAccess} from "@/lib/permissionManager";
 import {HTTP_STATUS} from "@/lib/http-status";
 import {CommercialUserService as userService} from "@/modules/commercial-users/services/commercialUserService";
@@ -39,12 +40,7 @@ export async function GET(request: NextRequest, {params}: { params: Promise<{ id
       status: HTTP_STATUS.OK
     })
   } catch (e) {
-    return NextResponse.json({
-      error: 'Internal server error',
-      details: e instanceof Error ? e.message : 'Unknown error',
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return handleApiError(e, "commercial-users/[id]")
   }
 }
 
@@ -123,12 +119,7 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
       }
     }, {status: HTTP_STATUS.OK})
   } catch (e) {
-    return NextResponse.json({
-      error: 'Internal server error',
-      details: e instanceof Error ? e.message : 'Unknown error',
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return handleApiError(e, "commercial-users/[id]")
   }
 }
 
@@ -147,11 +138,6 @@ export async function DELETE(request: NextRequest, {params}: { params: Promise<{
     const data = await userService.destroy(Number(ID), {request, userId: (auth as any).userId})
     return NextResponse.json({data}, {status: HTTP_STATUS.OK})
   } catch (e) {
-    return NextResponse.json({
-      error: 'Internal server error',
-      details: e instanceof Error ? e.message : 'Unknown error',
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return handleApiError(e, "commercial-users/[id]")
   }
 }

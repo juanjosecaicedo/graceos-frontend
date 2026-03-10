@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import { ExpenseCategoryService as service } from "@/modules/expenses/services/expenseCategoryService";
 import { HTTP_STATUS } from "@/lib/http-status";
 import { financeCategoriesQuerySchema, incomeCategorySchema } from "@/modules/incomes/validations";
@@ -26,12 +27,7 @@ export async function GET(request: NextRequest) {
       status: HTTP_STATUS.OK
     })
   } catch (e) {
-    return NextResponse.json({
-      error: "Error al obtener las categorías de gastos",
-      details: e instanceof Error ? e.message : "Error desconocido",
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-    })
+    return handleApiError(e, "finances/expenses/categories")
   }
 
 }
@@ -55,11 +51,6 @@ export async function POST(request: NextRequest) {
       status: HTTP_STATUS.CREATED,
     })
   } catch (e) {
-    return NextResponse.json({
-      error: "Error al crear la categoría de gastos",
-      details: e instanceof Error ? e.message : "Error desconocido",
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-    })
+    return handleApiError(e, "finances/expenses/categories")
   }
 }

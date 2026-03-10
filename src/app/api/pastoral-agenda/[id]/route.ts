@@ -1,4 +1,5 @@
 import {NextRequest, NextResponse} from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import {PastoralAgendaService as service} from "@/services/pastoralAgendaService";
 import {pastoralAppointmentSchema} from "@/lib/validations";
 import {HTTP_STATUS} from "@/lib/http-status";
@@ -17,10 +18,7 @@ export async function GET(request: NextRequest, {params}: { params: Promise<{ id
       status: HTTP_STATUS.OK
     })
   } catch (e) {
-    return NextResponse.json({
-      error: "Ha ocurrido un error",
-      details: e instanceof Error ? e.message : "Error desconocido"
-    })
+    return handleApiError(e, "pastoral-agenda/[id]")
   }
 }
 
@@ -50,12 +48,7 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
       status: HTTP_STATUS.OK
     })
   } catch (e) {
-    return NextResponse.json({
-      error: "Ha ocurrido un error",
-      details: e instanceof Error ? e.message : "Error desconocido"
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return handleApiError(e, "pastoral-agenda/[id]")
   }
 }
 
@@ -71,10 +64,6 @@ export async function DELETE(request: NextRequest, {params}: { params: Promise<{
       status: HTTP_STATUS.OK
     })
   } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return handleApiError(e, "pastoral-agenda/[id]")
   }
 }

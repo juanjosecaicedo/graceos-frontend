@@ -1,4 +1,5 @@
 import {NextRequest, NextResponse} from "next/server"
+import { handleApiError } from "@/lib/api-error-handler"
 import {HTTP_STATUS} from "@/lib/http-status"
 import {requireApiAccess} from "@/lib/permissionManager"
 import {ChurchService as service} from "@/modules/churches/services/churchService"
@@ -35,6 +36,6 @@ export async function GET(request: NextRequest) {
     const data = await service.fieldData(page, perPage, scopedFilters)
     return NextResponse.json({data: data.data}, {status: HTTP_STATUS.OK})
   } catch (e) {
-    return NextResponse.json({error: e}, {status: HTTP_STATUS.INTERNAL_SERVER_ERROR})
+    return handleApiError(e, "churches/field")
   }
 }

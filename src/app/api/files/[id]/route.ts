@@ -1,4 +1,5 @@
 import {type NextRequest, NextResponse} from "next/server"
+import { handleApiError } from "@/lib/api-error-handler"
 import {FileService as service} from "@/modules/storage-manager/services/fileService"
 import {HTTP_STATUS} from "@/lib/http-status"
 import {requireApiAccess} from "@/lib/permissionManager"
@@ -17,39 +18,7 @@ export async function GET(request: NextRequest, {params}: { params: Promise<{ id
     const data = await service.show(id);
     return NextResponse.json(data[0]);
   } catch (e) {
-    return NextResponse.json({
-      error: 'Internal server error',
-      details: e instanceof Error ? e.message : 'Unknown error',
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-    })
-  }
-}
-
-/**
- * PUT /api/files/[id]
- * Update a file
- */
-export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "FILES");
-  if (!auth.ok) return auth.response;
-
-  const {id} = await params;
-  const body = await request.json();
-
-  try {
-    // Remove body validation as requested; pass body directly to service
-    const data = await service.update(Number.parseInt(id), body as any, {request, userId: (auth as any).userId});
-
-    return NextResponse.json(data, {
-      status: HTTP_STATUS.OK
-    });
-  } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.BAD_REQUEST
-    });
+    return handleApiError(e, "files/[id]")
   }
 }
 
@@ -69,11 +38,6 @@ export async function DELETE(request: NextRequest, {params}: { params: { id: str
       result
     });
   } catch (e) {
-    return NextResponse.json({
-      error: 'Internal server error',
-      details: e instanceof Error ? e.message : 'Unknown error',
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    });
+    return handleApiError(e, "files/[id]")
   }
 }

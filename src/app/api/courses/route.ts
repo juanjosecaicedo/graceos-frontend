@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import { HTTP_STATUS, getStatusMessage } from "@/lib/http-status";
 import { CourseService } from "@/services/courseService";
 import { courseQuerySchema, courseSchema } from "@/lib/validations";
@@ -30,8 +31,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(result, { status: HTTP_STATUS.OK, statusText: getStatusMessage(HTTP_STATUS.OK) })
   } catch (e) {
-    console.error("Error fetching courses:", e)
-    return NextResponse.json({ error: "Error al obtener los cursos" }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+    return handleApiError(e, "courses")
   }
 }
 
@@ -63,7 +63,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ message: "Curso creado exitosamente", data: created }, { status: HTTP_STATUS.CREATED })
   } catch (e) {
-    console.error("Error creating course:", e)
-    return NextResponse.json({ error: "Error al crear el curso" }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+    return handleApiError(e, "courses")
   }
 }

@@ -1,4 +1,5 @@
 import {type NextRequest, NextResponse} from "next/server"
+import { handleApiError } from "@/lib/api-error-handler"
 import {RoleService as service} from "@/services/roleService";
 import {roleSchema} from "@/lib/validations";
 import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
@@ -38,12 +39,7 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
     return NextResponse.json(user)
 
   } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    })
+    return handleApiError(e, "roles/[id]")
   }
 }
 
@@ -55,10 +51,6 @@ export async function DELETE(request: NextRequest, {params}: { params: Promise<{
     const {id} = await params
     return await service.destroy(Number.parseInt(id), {request, userId: (auth as any).userId})
   } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: 400
-    })
+    return handleApiError(e, "roles/[id]")
   }
 }

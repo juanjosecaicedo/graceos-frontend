@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
+import { handleApiError } from "@/lib/api-error-handler"
 import { AppointmentsService as service } from "@/services/appointmentsService"
 import { pastoralAgendaQuerySchema, pastoralAppointmentSchema } from "@/lib/validations"
 import { HTTP_STATUS } from "@/lib/http-status"
-import { parseDate } from "@/lib/utils"
 import { getCurrentUser } from "@/lib/server-auth"
 import { requireApiAccess } from "@/lib/permissionManager"
 
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
     const data = await service.index(page, perPage, filters)
     return NextResponse.json(data, { status: HTTP_STATUS.OK })
   } catch (e) {
-    return NextResponse.json({ error: e }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+    return handleApiError(e, "appointments")
   }
 }
 
@@ -40,10 +40,6 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json()
-
-    if (body.date) {
-      body.date = parseDate(body.date)
-    }
     const result = pastoralAppointmentSchema.safeParse(body)
     if (!result.success) {
       return NextResponse.json({ error: result.error.format() }, { status: HTTP_STATUS.BAD_REQUEST })
@@ -68,6 +64,6 @@ export async function POST(request: NextRequest) {
     // Envío de email se maneja en AppointmentsService.afterCreate
     return NextResponse.json({ data: appointment }, { status: HTTP_STATUS.CREATED })
   } catch (e) {
-    return NextResponse.json({ error: e }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+    return handleApiError(e, "appointments")
   }
 }

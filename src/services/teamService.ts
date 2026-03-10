@@ -1,13 +1,16 @@
 import {members, memberTeams, NewMemberTeam, NewTeam, teams} from "@/drizzle/schema";
 import {TeamRepository} from "@/repositories/teamRepository";
-import {BaseService, ServiceContext} from "@/services/baseService";
+import {BaseService} from "@/services/baseService";
 import {db} from "@/drizzle/db";
 import {eq, sql} from "drizzle-orm";
-import {AuditLogService} from "@/services/auditLogService";
 
 class TeamServiceClass extends BaseService<typeof TeamRepository, NewTeam, any> {
   constructor() {
     super(TeamRepository);
+  }
+
+  protected getEntityName(): string {
+    return "Equipos";
   }
 
   /**
@@ -44,22 +47,6 @@ class TeamServiceClass extends BaseService<typeof TeamRepository, NewTeam, any> 
    */
   protected getDefaultSort() {
     return {field: teams.createdAt, direction: 'desc' as const};
-  }
-
-  /**
-   * Pre-process data before creating
-   */
-  protected async beforeCreate(data: NewTeam): Promise<NewTeam> {
-    // Add any pre-processing logic here
-    return data;
-  }
-
-  /**
-   * Pre-process data before updating
-   */
-  protected async beforeUpdate(id: number, data: Partial<NewTeam>): Promise<Partial<NewTeam>> {
-    // Add any pre-processing logic here
-    return data;
   }
 
   async getMembers(teamId: number) {
@@ -108,7 +95,6 @@ class TeamServiceClass extends BaseService<typeof TeamRepository, NewTeam, any> 
     }
   }
 
-
   async getMemberTeams(teamId: number) {
     try {
       return await db.select({
@@ -127,65 +113,6 @@ class TeamServiceClass extends BaseService<typeof TeamRepository, NewTeam, any> 
       throw new Error("Failed to fetch team members");
     }
   }
-
-  protected async afterCreate(data: any, ctx?: ServiceContext): Promise<NewTeam & { id: number }> {
-    // Audit log via event
-    if (ctx?.request && ctx?.userId) {
-      try {
-        await AuditLogService.record(ctx.request, {
-          action: "CREATE",
-          entity: "teams",
-          entityId: String(data.id),
-          description: `Equipo creado: ${data.name ?? data.id}`,
-          metadata: {payload: data},
-          success: true,
-          userId: ctx.userId,
-        } as any)
-      } catch (e) {
-        console.error("Audit log (afterCreate) failed:", e)
-      }
-    }
-    return data;
-  }
-
-  protected async afterUpdate(id: number, data: any, ctx?: ServiceContext): Promise<NewTeam & { id: number }> {
-    // Audit log via event
-    if (ctx?.request && ctx?.userId) {
-      try {
-        await AuditLogService.record(ctx.request, {
-          action: "UPDATE",
-          entity: "teams",
-          entityId: String(data.id),
-          description: `Equipo actualizado: ${data[0].name ?? data.id}`,
-          metadata: {payload: data},
-          userId: ctx.userId,
-        })
-      } catch (e) {
-        console.error("Audit log (afterUpdate) failed:", e)
-      }
-    }
-    return data;
-  }
-
-  protected async afterDelete(id: number, data: any, ctx?: ServiceContext): Promise<any> {
-    // Audit log via event
-    if (ctx?.request && ctx?.userId) {
-      try {
-        await AuditLogService.record(ctx.request, {
-          action: "DELETE",
-          entity: "teams",
-          entityId: String(data.id),
-          description: `Equipo eliminado: ${id}`,
-          metadata: {payload: data},
-          userId: ctx.userId,
-        })
-      } catch (e) {
-        console.error("Audit log (afterDelete) failed:", e)
-      }
-    }
-    return data;
-  }
-
 }
 
 export const TeamService = new TeamServiceClass();

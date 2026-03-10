@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { handleApiError } from "@/lib/api-error-handler"
 import {
   createInvoiceSchema,
   invoicesQuerySchema,
@@ -234,12 +235,7 @@ export async function POST(request: NextRequest) {
       status: HTTP_STATUS.CREATED
     });
   } catch (e) {
-    console.error("Error creating invoice:", e);
-    return NextResponse.json({
-      error: e instanceof Error ? e.message : "Internal server error",
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    });
+    return handleApiError(e, "invoices")
   }
 }
 
@@ -277,11 +273,6 @@ export async function GET(request: NextRequest) {
     const invoices = await InvoiceService.index(page, perPage, filters);
     return NextResponse.json(invoices, { status: HTTP_STATUS.OK });
   } catch (e) {
-    console.error("Error fetching invoices:", e);
-    return NextResponse.json({
-      error: e instanceof Error ? e.message : "Internal server error",
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    });
+    return handleApiError(e, "invoices")
   }
 }

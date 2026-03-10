@@ -1,4 +1,5 @@
 import {type NextRequest, NextResponse} from "next/server"
+import { handleApiError } from "@/lib/api-error-handler"
 import {fileQuerySchema} from "@/modules/storage-manager/validations/file"
 import {FileService as service} from "@/modules/storage-manager/services/fileService"
 import {HTTP_STATUS} from "@/lib/http-status"
@@ -75,12 +76,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({data: created}, {status: HTTP_STATUS.CREATED});
   } catch (e) {
-    return NextResponse.json({
-      error: 'Internal server error',
-      details: e instanceof Error ? e.message : 'Unknown error',
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    });
+    return handleApiError(e, "files")
   }
 }
 
@@ -122,11 +118,6 @@ export async function GET(request: NextRequest) {
     const data = await service.index(page, perPage, filters);
     return NextResponse.json(data, {status: HTTP_STATUS.OK});
   } catch (e) {
-    return NextResponse.json({
-      error: "Internal server error",
-      details: e instanceof Error ? e.message : 'Unknown error',
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-    })
+    return handleApiError(e, "files")
   }
 }

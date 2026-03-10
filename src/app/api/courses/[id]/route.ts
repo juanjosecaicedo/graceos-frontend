@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import { HTTP_STATUS, getStatusMessage } from "@/lib/http-status";
 import { CourseService } from "@/services/courseService";
 import { courseSchema } from "@/lib/validations";
@@ -19,8 +20,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const enriched = await CourseService.getCourseWithLessons(id)
     return NextResponse.json({ data: enriched }, { status: HTTP_STATUS.OK })
   } catch (e) {
-    console.error('Error fetching course:', e)
-    return NextResponse.json({ error: 'Error al obtener el curso' }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+    return handleApiError(e, "courses/[id]")
   }
 }
 
@@ -41,8 +41,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     const updated = await CourseService.update(id, validation.data as any, { request, userId: (auth as any).userId })
     return NextResponse.json({ message: 'Curso actualizado', data: updated }, { status: HTTP_STATUS.OK })
   } catch (e) {
-    console.error('Error updating course:', e)
-    return NextResponse.json({ error: 'Error al actualizar el curso' }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+    return handleApiError(e, "courses/[id]")
   }
 }
 
@@ -56,7 +55,6 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     const deleted = await CourseService.destroy(id, { request, userId: (auth as any).userId })
     return NextResponse.json({ message: 'Curso eliminado', data: deleted }, { status: HTTP_STATUS.OK })
   } catch (e) {
-    console.error('Error deleting course:', e)
-    return NextResponse.json({ error: 'Error al eliminar el curso' }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+    return handleApiError(e, "courses/[id]")
   }
 }

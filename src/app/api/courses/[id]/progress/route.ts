@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import { HTTP_STATUS } from "@/lib/http-status";
 import { CourseService } from "@/services/courseService";
 import { lessonProgressSchema } from "@/lib/validations";
@@ -22,8 +23,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     }
     return NextResponse.json({ data }, { status: HTTP_STATUS.OK })
   } catch (e) {
-    console.error('Error fetching progress:', e)
-    return NextResponse.json({ error: 'Error al obtener el progreso' }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+    return handleApiError(e, "courses/[id]/progress")
   }
 }
 
@@ -43,7 +43,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     return NextResponse.json({ message: 'Progreso actualizado' }, { status: HTTP_STATUS.OK })
   } catch (e) {
-    console.error('Error updating progress:', e)
-    return NextResponse.json({ error: 'Error al actualizar el progreso' }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+    return handleApiError(e, "courses/[id]/progress")
   }
 }

@@ -1,5 +1,6 @@
 import {DistrictService as service} from "@/services/districtService"
 import {NextRequest, NextResponse} from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import {HTTP_STATUS} from "@/lib/http-status";
 import {districtsQuerySchema, districtsSchema} from "@/lib/zod-validations/districts";
 import {requireApiAccess} from "@/lib/permissionManager";
@@ -30,13 +31,7 @@ export async function GET(request: NextRequest) {
     });
 
   } catch (e) {
-    console.log(e)
-    return NextResponse.json({
-      error: 'Invalid request',
-      details: e instanceof Error ? e.message : 'Unknown error',
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-    })
+    return handleApiError(e, "districts")
   }
 }
 
@@ -46,7 +41,6 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-
     const result = districtsSchema.safeParse(body);
     if (!result.success) {
       return NextResponse.json({
@@ -63,11 +57,6 @@ export async function POST(request: NextRequest) {
       status: HTTP_STATUS.CREATED,
     });
   } catch (e) {
-    return NextResponse.json({
-      error: 'Internal server error',
-      details: e instanceof Error ? e.message : 'Unknown error',
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-    })
+    return handleApiError(e, "districts")
   }
 }

@@ -1,4 +1,5 @@
 import {NextRequest, NextResponse} from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import {HTTP_STATUS} from "@/lib/http-status";
 import {requireApiAccess} from "@/lib/permissionManager";
 import {LoadDefaultTemplatesSchema} from "@/lib/zod-validations";
@@ -43,10 +44,6 @@ export async function POST(request: NextRequest) {
     })
 
   } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return handleApiError(e, "communication-templates/load-default")
   }
 }

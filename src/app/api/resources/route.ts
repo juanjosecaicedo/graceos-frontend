@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { handleApiError } from "@/lib/api-error-handler"
 import { ResourceService as service } from "@/services/resourceService"
 import { resourceQuerySchema, resourceSchema } from "@/lib/validations"
 import { HTTP_STATUS } from "@/lib/http-status"
@@ -30,7 +31,7 @@ export async function GET(request: NextRequest) {
     const data = await service.index(page, perPage, scopedFilters)
     return NextResponse.json(data, { status: HTTP_STATUS.OK })
   } catch (e) {
-    return NextResponse.json({ error: e }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+    return handleApiError(e, "resources")
   }
 }
 
@@ -42,7 +43,10 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const result = resourceSchema.safeParse(body)
     if (!result.success) {
-      return NextResponse.json({ error: result.error.format() }, { status: HTTP_STATUS.BAD_REQUEST })
+      return NextResponse.json({
+        error: "Error en la validación",
+        details: result.error.format()
+      }, { status: HTTP_STATUS.BAD_REQUEST })
     }
 
     const user = await service.auth(request)
@@ -64,6 +68,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ data: created }, { status: HTTP_STATUS.CREATED })
   } catch (e) {
-    return NextResponse.json({ error: e }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+    return handleApiError(e, "resources")
   }
 }

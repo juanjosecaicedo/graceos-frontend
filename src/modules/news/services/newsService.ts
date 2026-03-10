@@ -2,14 +2,15 @@ import { news } from "@/modules/news/db-schema/news";
 import { NewsRepository, NewNewsEntry } from "@/modules/news/repositories/newsRepository";
 import { BaseService, ServiceContext } from "@/services/baseService";
 import { eq, gte, sql } from "drizzle-orm";
-import { AuditLogService } from "@/services/auditLogService";
 import { NewsNotificationService } from "@/modules/news/services/newsNotificationService";
 
 class NewsServiceClass extends BaseService<typeof NewsRepository, NewNewsEntry, any> {
-  private ENTITY = "news";
-
   constructor() {
     super(NewsRepository);
+  }
+
+  protected getEntityName(): string {
+    return "Noticias";
   }
 
   /**
@@ -46,20 +47,6 @@ class NewsServiceClass extends BaseService<typeof NewsRepository, NewNewsEntry, 
    */
   protected getDefaultSort() {
     return { field: news.createdAt, direction: 'desc' as const };
-  }
-
-  /**
-   * Pre-process data before creating
-   */
-  protected async beforeCreate(data: NewNewsEntry): Promise<NewNewsEntry> {
-    return data;
-  }
-
-  /**
-   * Pre-process data before updating
-   */
-  protected async beforeUpdate(id: number, data: Partial<NewNewsEntry>): Promise<Partial<NewNewsEntry>> {
-    return data;
   }
 
   public async getStatistics(churchId?: number) {
@@ -101,22 +88,6 @@ class NewsServiceClass extends BaseService<typeof NewsRepository, NewNewsEntry, 
   }
 
   protected async afterCreate(data: any, ctx?: ServiceContext): Promise<any> {
-    if (ctx?.request && ctx?.userId) {
-      try {
-        await AuditLogService.record(ctx.request, {
-          action: "CREATE",
-          entity: this.ENTITY,
-          entityId: String(data.id),
-          description: `Noticia creada: ${data.title ?? data.id}`,
-          metadata: { payload: data },
-          success: true,
-          userId: ctx.userId,
-        })
-      } catch (e) {
-        console.error("Audit log (afterCreate) failed:", e)
-      }
-    }
-
     // Send news notifications
     if (data.notificationRecipients) {
       console.log('Sending news notifications...', data);
@@ -129,44 +100,6 @@ class NewsServiceClass extends BaseService<typeof NewsRepository, NewNewsEntry, 
     }
 
     return data;
-  }
-
-  protected async afterUpdate(id: number, data: any, ctx?: ServiceContext): Promise<any> {
-    if (ctx?.request && ctx?.userId) {
-      try {
-        await AuditLogService.record(ctx.request, {
-          action: "UPDATE",
-          entity: this.ENTITY,
-          entityId: String(id),
-          description: `Noticia actualizada: ${data.title ?? id}`,
-          metadata: { payload: data },
-          userId: ctx.userId,
-          success: true,
-        })
-      } catch (e) {
-        console.error("Audit log (afterUpdate) failed:", e)
-      }
-    }
-    return data;
-  }
-
-  protected async afterDelete(id: number, result: any, ctx?: ServiceContext): Promise<any> {
-    if (ctx?.request && ctx?.userId) {
-      try {
-        await AuditLogService.record(ctx.request, {
-          action: "DELETE",
-          entity: this.ENTITY,
-          entityId: String(id),
-          description: `Noticia eliminada: ${id}`,
-          metadata: { result },
-          userId: ctx.userId,
-          success: true,
-        })
-      } catch (e) {
-        console.error("Audit log (afterDelete) failed:", e)
-      }
-    }
-    return result;
   }
 }
 

@@ -1,12 +1,15 @@
 import { NewCourse, courses } from "@/drizzle/schema";
 import { CourseRepository } from "@/repositories/courseRepository";
-import { BaseService, ServiceContext } from "@/services/baseService";
-import { AuditLogService } from "@/services/auditLogService";
+import { BaseService } from "@/services/baseService";
 import { SortOptions } from "@/lib/searchCriteriaBuilder";
 
 class CourseServiceClass extends BaseService<typeof CourseRepository, NewCourse, any> {
   constructor() {
     super(CourseRepository);
+  }
+
+  protected getEntityName(): string {
+    return "Cursos";
   }
 
   protected getFilterConfig() {
@@ -61,63 +64,6 @@ class CourseServiceClass extends BaseService<typeof CourseRepository, NewCourse,
 
   async deleteEnrollment(enrollmentId: number) {
     return this.repository.deleteEnrollment(enrollmentId);
-  }
-
-  protected async afterCreate(data: any, ctx?: ServiceContext): Promise<NewCourse & { id: number }> {
-    if (ctx?.request && ctx?.userId) {
-      try {
-        await AuditLogService.record(ctx.request, {
-          action: "CREATE",
-          entity: "courses",
-          entityId: String(data.id),
-          description: `Curso creado: ${data.title ?? data.id}`,
-          metadata: { payload: data },
-          success: true,
-          userId: ctx.userId,
-        } as any)
-      } catch (e) {
-        console.error("Audit log (afterCreate) failed:", e)
-      }
-    }
-    return data;
-  }
-
-  protected async afterUpdate(id: number, data: any, ctx?: ServiceContext): Promise<any> {
-    if (ctx?.request && ctx?.userId) {
-      try {
-        await AuditLogService.record(ctx.request, {
-          action: "UPDATE",
-          entity: "courses",
-          entityId: String(id),
-          description: `Curso actualizado: ${data?.[0]?.title ?? id}`,
-          metadata: { payload: data },
-          success: true,
-          userId: ctx.userId,
-        } as any)
-      } catch (e) {
-        console.error("Audit log (afterUpdate) failed:", e)
-      }
-    }
-    return data;
-  }
-
-  protected async afterDelete(id: number, data: any, ctx?: ServiceContext): Promise<any> {
-    if (ctx?.request && ctx?.userId) {
-      try {
-        await AuditLogService.record(ctx.request, {
-          action: "DELETE",
-          entity: "courses",
-          entityId: String(id),
-          description: `Curso eliminado: ${id}`,
-          metadata: { payload: data },
-          success: true,
-          userId: ctx.userId,
-        } as any)
-      } catch (e) {
-        console.error("Audit log (afterDelete) failed:", e)
-      }
-    }
-    return data;
   }
 }
 

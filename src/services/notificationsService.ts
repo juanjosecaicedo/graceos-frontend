@@ -1,4 +1,4 @@
-import { notifications, users, teams, members, memberTeams, roles, NewNotification, notificationReads } from "@/drizzle/schema"
+import { notifications, users, teams, members, memberTeams, roles, NewNotification, notificationReads, userChurches } from "@/drizzle/schema"
 import { eq, and, or, like, sql, count, inArray } from "drizzle-orm"
 import { BaseService } from "@/services/baseService"
 import { NotificationsRepository } from "@/repositories/notificationsRepository"
@@ -233,9 +233,29 @@ class NotificationsServiceClass extends BaseService<typeof NotificationsReposito
 
 
   /**
-   * Obtiene todos los usuarios activos
+   * Obtiene todos los usuarios activos (con filtro opcional de iglesias)
    */
-  async getAllActiveUsers() {
+  async getAllActiveUsers(churchIds?: number[]) {
+    const conditions = [eq(users.status, "activo")];
+    
+    if (churchIds && churchIds.length > 0) {
+      // Necesitamos unir con userChurches si queremos filtrar con precisión
+      // O si el usuario tiene churchIds en su tabla (depende del schema)
+      // En este proyecto, los usuarios tienen acceso vía userChurches
+      return await db.selectDistinct({
+        id: users.id,
+        email: users.email,
+        firstName: users.firstName,
+        lastName: users.lastName
+      })
+      .from(users)
+      .innerJoin(userChurches, eq(users.id, userChurches.userId))
+      .where(and(
+        eq(users.status, "activo"),
+        inArray(userChurches.churchId, churchIds)
+      ))
+    }
+
     return await db.select({
       id: users.id,
       email: users.email,
@@ -247,10 +267,31 @@ class NotificationsServiceClass extends BaseService<typeof NotificationsReposito
   }
 
   /**
-   * Obtiene usuarios con rol de líder
-   * CORREGIDO: Usa relación directa users.roleId -> roles.id
+   * Obtiene usuarios con rol de líder (con filtro opcional de iglesias)
    */
-  async getLeaderUsers() {
+  async getLeaderUsers(churchIds?: number[]) {
+    const conditions = [
+      eq(users.status, "activo"),
+      or(
+        like(roles.name, "%líder%"),
+        like(roles.name, "%pastor%"),
+        like(roles.name, "%coordinador%")
+      )
+    ];
+
+    if (churchIds && churchIds.length > 0) {
+      return await db.selectDistinct({
+        id: users.id,
+        email: users.email,
+        firstName: users.firstName,
+        lastName: users.lastName
+      })
+      .from(users)
+      .innerJoin(roles, eq(users.roleId, roles.id))
+      .innerJoin(userChurches, eq(users.id, userChurches.userId))
+      .where(and(...conditions, inArray(userChurches.churchId, churchIds)))
+    }
+
     return await db.select({
       id: users.id,
       email: users.email,
@@ -259,23 +300,34 @@ class NotificationsServiceClass extends BaseService<typeof NotificationsReposito
     })
       .from(users)
       .innerJoin(roles, eq(users.roleId, roles.id))
-      .where(
-        and(
-          eq(users.status, "activo"),
-          or(
-            like(roles.name, "%líder%"),
-            like(roles.name, "%pastor%"),
-            like(roles.name, "%coordinador%")
-          )
-        )
-      )
+      .where(and(...conditions))
   }
 
   /**
-   * Obtiene usuarios administradores
-   * CORREGIDO: Usa relación directa users.roleId -> roles.id
+   * Obtiene usuarios administradores (con filtro opcional de iglesias)
    */
-  async getAdminUsers() {
+  async getAdminUsers(churchIds?: number[]) {
+    const conditions = [
+      eq(users.status, "activo"),
+      or(
+        like(roles.name, "%admin%"),
+        like(roles.name, "%administrador%")
+      )
+    ];
+
+    if (churchIds && churchIds.length > 0) {
+      return await db.selectDistinct({
+        id: users.id,
+        email: users.email,
+        firstName: users.firstName,
+        lastName: users.lastName
+      })
+      .from(users)
+      .innerJoin(roles, eq(users.roleId, roles.id))
+      .innerJoin(userChurches, eq(users.id, userChurches.userId))
+      .where(and(...conditions, inArray(userChurches.churchId, churchIds)))
+    }
+
     return await db.select({
       id: users.id,
       email: users.email,
@@ -284,21 +336,23 @@ class NotificationsServiceClass extends BaseService<typeof NotificationsReposito
     })
       .from(users)
       .innerJoin(roles, eq(users.roleId, roles.id))
-      .where(
-        and(
-          eq(users.status, "activo"),
-          or(
-            like(roles.name, "%admin%"),
-            like(roles.name, "%administrador%")
-          )
-        )
-      )
+      .where(and(...conditions))
   }
 
   /**
    * Obtiene miembros de un equipo específico
    */
-  async getTeamMembers(teamId: number) {
+  async getTeamMembers(teamId: number, churchIds?: number[]) {
+    const conditions = [
+      eq(memberTeams.teamId, teamId),
+      eq(users.status, "activo"),
+      eq(members.status, "activo")
+    ];
+
+    if (churchIds && churchIds.length > 0) {
+      conditions.push(inArray(members.churchId, churchIds));
+    }
+
     return await db.select({
       id: users.id,
       email: users.email,
@@ -309,13 +363,7 @@ class NotificationsServiceClass extends BaseService<typeof NotificationsReposito
       .from(memberTeams)
       .innerJoin(members, eq(memberTeams.memberId, members.id))
       .innerJoin(users, eq(members.email, users.email))
-      .where(
-        and(
-          eq(memberTeams.teamId, teamId),
-          eq(users.status, "activo"),
-          eq(members.status, "activo")
-        )
-      )
+      .where(and(...conditions))
   }
 
   /**

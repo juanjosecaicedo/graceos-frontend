@@ -1,4 +1,5 @@
 import {type NextRequest, NextResponse} from "next/server"
+import { handleApiError } from "@/lib/api-error-handler"
 import {folderQuerySchema, folderSchema} from "@/modules/storage-manager/validations/folder"
 import {FolderService as service} from "@/modules/storage-manager/services/folderService"
 import {HTTP_STATUS} from "@/lib/http-status"
@@ -32,11 +33,7 @@ export async function POST(request: NextRequest) {
       status: HTTP_STATUS.CREATED
     });
   } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    });
+    return handleApiError(e, "folders")
   }
 }
 
@@ -77,11 +74,6 @@ export async function GET(request: NextRequest) {
     const data = await service.index(page, perPage, filters);
     return NextResponse.json(data, {status: HTTP_STATUS.OK});
   } catch (e) {
-    return NextResponse.json({
-      error: "Internal server error",
-      details: e instanceof Error ? e.message : 'Unknown error',
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-    })
+    return handleApiError(e, "folders")
   }
 }

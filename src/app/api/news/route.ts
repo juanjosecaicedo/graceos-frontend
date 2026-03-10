@@ -1,4 +1,5 @@
 import {NextRequest, NextResponse} from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import {NewsService as service} from "@/modules/news/services/newsService"
 import {newsQuerySchema, newsSchema} from "@/modules/news/validations";
 import {HTTP_STATUS} from "@/lib/http-status";
@@ -33,55 +34,6 @@ export async function GET(request: NextRequest) {
       status: HTTP_STATUS.OK
     });
   } catch (e) {
-    return NextResponse.json({
-      error: e
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
-  }
-}
-
-export async function POST(request: NextRequest) {
-  const auth = await requireApiAccess(request, "NEWS");
-  if (!auth.ok) return auth.response;
-
-  try {
-    const body = await request.json();
-
-    if (body.date) {
-      body.date = parseDate(body.date)
-    }
-    const result = newsSchema.safeParse(body);
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format()
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
-      })
-    }
-
-    const user = await getCurrentUser()
-    if (!user) {
-      throw new Error("No hay usuario autenticado")
-    }
-
-    const formatedData = {
-      ...result.data,
-      createdBy: parseInt(user.userId),
-    }
-
-    const event = await service.store(formatedData, {request, userId: (auth as any).userId})
-    return NextResponse.json({
-      data: event
-    }, {
-      status: HTTP_STATUS.CREATED
-    });
-
-  } catch (e) {
-    return NextResponse.json({
-      error: e
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return handleApiError(e, "news")
   }
 }

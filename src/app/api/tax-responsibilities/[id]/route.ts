@@ -1,4 +1,5 @@
 import {NextRequest, NextResponse} from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import {requireApiAccess} from "@/lib/permissionManager";
 import {HTTP_STATUS} from "@/lib/http-status";
 import {ResponsibilityService as service} from "@/modules/commercial-users/services/responsibilityService";
@@ -19,12 +20,7 @@ export async function GET(request: NextRequest, {params}: { params: Promise<{ id
       status: HTTP_STATUS.OK
     })
   } catch (e) {
-    return NextResponse.json({
-      error: 'Internal server error',
-      details: e instanceof Error ? e.message : 'Unknown error',
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return handleApiError(e, "tax-responsibilities/[id]")
   }
 }
 
@@ -55,12 +51,7 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
     })
 
   } catch (e) {
-    return NextResponse.json({
-      error: 'Internal server error',
-      details: e instanceof Error ? e.message : 'Unknown error',
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return handleApiError(e, "tax-responsibilities/[id]")
   }
 }
 
@@ -85,11 +76,6 @@ export async function DELETE(request: NextRequest, {params}: { params: Promise<{
 
 
   } catch (e) {
-    return NextResponse.json({
-      error: 'Internal server error',
-      details: e instanceof Error ? e.message : 'Unknown error',
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return handleApiError(e, "tax-responsibilities/[id]")
   }
 }

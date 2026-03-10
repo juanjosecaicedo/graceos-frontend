@@ -1,4 +1,5 @@
 import {NextRequest, NextResponse} from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import {TeamService as service} from "@/services/teamService"
 import {HTTP_STATUS} from "@/lib/http-status";
 import {formMembersTeamSchema} from "@/lib/validations";
@@ -9,7 +10,7 @@ export async function GET(request: Request, {params}: { params: Promise<{ id: st
     const data = await service.getMembers(parseInt(id, 10))
     return NextResponse.json({data}, {status: HTTP_STATUS.OK});
   } catch (e) {
-    return NextResponse.json({error: "Failed to fetch team members"}, {status: HTTP_STATUS.INTERNAL_SERVER_ERROR});
+    return handleApiError(e, "member-teams/members/[id]")
   }
 }
 
@@ -45,7 +46,7 @@ export async function POST(request: NextRequest, {params}: { params: Promise<{ i
       data: members
     }, {status: HTTP_STATUS.OK});
   } catch (e) {
-    return NextResponse.json({error: "Failed to fetch team members"}, {status: HTTP_STATUS.INTERNAL_SERVER_ERROR});
+    return handleApiError(e, "member-teams/members/[id]")
   }
 }
 

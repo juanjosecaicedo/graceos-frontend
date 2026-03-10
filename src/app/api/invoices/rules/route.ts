@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { handleApiError } from "@/lib/api-error-handler"
 import { InvoiceRulesRepository } from "@/modules/invoices/repositories/invoiceRulesRepository"
 import { HTTP_STATUS } from "@/lib/http-status"
 import { requireApiAccess } from "@/lib/permissionManager"
@@ -29,12 +30,7 @@ export async function GET(request: NextRequest) {
       status: HTTP_STATUS.OK
     });
   } catch (e) {
-    console.error("Error fetching rules:", e);
-    return NextResponse.json({
-      error: e instanceof Error ? e.message : "Internal server error",
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    });
+    return handleApiError(e, "invoices/rules")
   }
 }
 
@@ -67,11 +63,6 @@ export async function POST(request: NextRequest) {
       status: HTTP_STATUS.CREATED
     });
   } catch (e) {
-    console.error("Error creating rule:", e);
-    return NextResponse.json({
-      error: e instanceof Error ? e.message : "Internal server error",
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    });
+    return handleApiError(e, "invoices/rules")
   }
 }

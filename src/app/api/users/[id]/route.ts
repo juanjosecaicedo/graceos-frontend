@@ -1,4 +1,5 @@
 import {type NextRequest, NextResponse} from "next/server"
+import { handleApiError } from "@/lib/api-error-handler"
 import bcrypt from "bcrypt"
 import {UserService as service} from "@/services/userService";
 import {userSchema} from "@/lib/validations";
@@ -49,11 +50,7 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
     })
 
   } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.BAD_REQUEST
-    })
+    return handleApiError(e, "users/[id]")
   }
 }
 
@@ -69,10 +66,6 @@ export async function DELETE(request: NextRequest, {params}: { params: Promise<{
       result
     })
   } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.BAD_REQUEST
-    })
+    return handleApiError(e, "users/[id]")
   }
 }

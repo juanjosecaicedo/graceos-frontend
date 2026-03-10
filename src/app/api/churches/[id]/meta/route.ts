@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { handleApiError } from "@/lib/api-error-handler"
 import { z } from "zod"
 import { requireApiAccess } from "@/lib/permissionManager"
 import { ChurchService as service } from "@/modules/churches/services/churchService"
@@ -39,7 +40,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
     const metas = await service.listMeta(churchId)
     return NextResponse.json({ data: metas }, { status: HTTP_STATUS.OK })
   } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : "Error" }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+    return handleApiError(e, "churches/[id]/meta")
   }
 }
 
@@ -73,6 +74,6 @@ export async function PUT(request: NextRequest, context: { params: Promise<{ id:
 
     return NextResponse.json({ ok: true }, { status: HTTP_STATUS.OK })
   } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : "Error" }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+    return handleApiError(e, "churches/[id]/meta")
   }
 }

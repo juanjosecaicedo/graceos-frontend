@@ -1,4 +1,5 @@
 import {NextRequest, NextResponse} from "next/server";
+import { handleApiError } from "@/lib/api-error-handler"
 import {loginSchema} from "@/lib/zod-validations";
 import {HTTP_STATUS} from "@/lib/http-status";
 import {AuthService} from "@/services/authService"
@@ -39,9 +40,6 @@ export async function POST(request: NextRequest) {
     }, {status: HTTP_STATUS.OK})
 
   } catch (e) {
-    return NextResponse.json({
-      error: "Error",
-      details: e instanceof Error ? e.message : "Error desconocido"
-    }, {status: HTTP_STATUS.INTERNAL_SERVER_ERROR})
+    return handleApiError(e, "auth/token")
   }
 }

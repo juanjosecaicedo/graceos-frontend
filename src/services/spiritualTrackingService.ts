@@ -33,13 +33,21 @@ class SpiritualTrackingServiceClass {
    * - Team memberships
    * - Attendance (distinct days marked as 'present' within the last `daysWindow` days)
    */
-  async getTracking(daysWindow = 90, churchId: number | null = null): Promise<SpiritualTrackingItem[]> {
+  async getTracking(daysWindow = 90, requestOrChurchId?: any): Promise<SpiritualTrackingItem[]> {
     // 1) Load members (basic fields)
+    let churchIds: number[] | undefined = undefined;
+
+    if (typeof requestOrChurchId === 'number') {
+      churchIds = [requestOrChurchId];
+    } else if (requestOrChurchId) {
+      const { BaseService } = await import("@/services/baseService");
+      churchIds = await (BaseService as any).getChurchIds(requestOrChurchId);
+    }
 
     const conditions = []
-    if (churchId) {
-      conditions.push(eq(churches.id, churchId))
-    }
+    if (churchIds && churchIds.length > 0) {
+      conditions.push(inArray(members.churchId, churchIds))
+}
 
     const allMembers = await db
       .select({id: members.id, firstName: members.firstName, lastName: members.lastName, baptized: members.baptized})
