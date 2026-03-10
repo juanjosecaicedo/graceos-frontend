@@ -1,24 +1,23 @@
-import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card";
-import {Bell, FileText, PencilRulerIcon, TrashIcon, UserPlus} from "lucide-react";
-import {getTimeAgo} from "@/lib/time-utils";
-import {Button} from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Bell, FileText, PencilRulerIcon, TrashIcon, UserPlus } from "lucide-react";
+import { getTimeAgo } from "@/lib/time-utils";
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import type * as React from "react";
-import {useRecentActivities} from "@/hooks/queries/useStatistics";
-import {Daum} from "@/types/auditLgs";
+import { useRecentActivities } from "@/hooks/queries/useStatistics";
+import { Daum } from "@/types/auditLgs";
 import LoadingSpinner from "@/components/loading-spinner";
 
 export default function RecentActivities() {
-  const {data, isLoading} = useRecentActivities()
+  const { data, isLoading } = useRecentActivities()
   const activities = data?.data || []
 
   return (
     <div>
-      <LoadingSpinner title="Cargando actividades..." isLoading={isLoading}/>
+      <LoadingSpinner title="Cargando actividades..." isLoading={isLoading} />
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Bell className="h-5 w-5"/>
+            <Bell className="h-5 w-5" />
             Acciones en el sistema
           </CardTitle>
           <CardDescription>Últimas acciones realizadas en el sistema</CardDescription>
@@ -30,14 +29,14 @@ export default function RecentActivities() {
                 locale: "es",
                 showSeconds: true
               })
-              let icon = <FileText className="h-4 w-4 text-gray-600"/> // Ícono por defecto
+              let icon = <FileText className="h-4 w-4 text-gray-600" /> // Ícono por defecto
 
               if (activity.action === "CREATE") {
-                icon = <UserPlus className="h-4 w-4 text-green-600"/>
+                icon = <UserPlus className="h-4 w-4 text-green-600" />
               } else if (activity.action === "UPDATE") {
-                icon = <PencilRulerIcon className="h-4 w-4 text-blue-600"/>
+                icon = <PencilRulerIcon className="h-4 w-4 text-blue-600" />
               } else if (activity.action === "DELETE") {
-                icon = <TrashIcon className="h-4 w-4 text-red-600"/>
+                icon = <TrashIcon className="h-4 w-4 text-red-600" />
               }
 
               return (

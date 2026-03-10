@@ -1,6 +1,6 @@
 "use client"
 
-import * as React from "react"
+import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import {
@@ -48,9 +48,9 @@ export default function DashboardPage() {
   const { user, hasPermission } = useAuth()
 
   // States for filters
-  const [selectedChurch, setSelectedChurch] = React.useState<string>("all")
-  const [selectedYear, setSelectedYear] = React.useState<string>(new Date().getFullYear().toString())
-  const [dateRange, setDateRange] = React.useState<DateRange | undefined>()
+  const [selectedChurch, setSelectedChurch] = useState<string>("all")
+  const [selectedYear, setSelectedYear] = useState<string>(new Date().getFullYear().toString())
+  const [dateRange, setDateRange] = useState<DateRange | undefined>()
 
   const { data, isLoading: loading } = useStatistics({
     churchIds: selectedChurch === "all" ? undefined : selectedChurch,

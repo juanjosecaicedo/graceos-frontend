@@ -7,7 +7,7 @@ import { DynamicExportFilters } from './components/DynamicExportFilters';
 import { ExportPreviewTable } from './components/ExportPreviewTable';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Download, FileText, FileSpreadsheet, FileIcon as FilePdf, Loader2, RefreshCw } from 'lucide-react';
+import { FileText, FileSpreadsheet, FileIcon as FilePdf, Loader2, RefreshCw } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ExportableEntity } from '@/lib/exportFactory';
 import { ExportEntityConfig, ExportFilters, DateRangeFilter } from '@/types/export';
@@ -18,7 +18,7 @@ import {
   getExportStatsAction,
   exportDataAction
 } from './actions';
-import {cn} from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { z } from 'zod';
 
 const dateRangeSchema = z.object({
@@ -39,12 +39,12 @@ export default function ExportsPage() {
   const [filterOptions, setFilterOptions] = useState<Record<string, any>>({});
   const [filters, setFilters] = useState<ExportFilters>({});
   const [dateRange, setDateRange] = useState<DateRangeFilter>({});
-  
+
   const [previewData, setPreviewData] = useState<any[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  
+
   const [loading, setLoading] = useState(false);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [exporting, setExporting] = useState<string | null>(null);
@@ -167,7 +167,7 @@ export default function ExportsPage() {
         }
         const byteArray = new Uint8Array(byteNumbers);
         const blob = new Blob([byteArray], { type: result.mimeType });
-        
+
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -276,10 +276,10 @@ export default function ExportsPage() {
                     <RefreshCw className={cn("mr-2 h-4 w-4", previewLoading && "animate-spin")} />
                     Actualizar previsualización
                   </Button>
-                  
+
                   <div className="pt-4 space-y-2">
                     <p className="text-sm font-medium text-muted-foreground mb-2">Descargar en formato:</p>
-                    
+
                     <Button
                       className="w-full justify-start"
                       onClick={() => handleExport('excel')}
