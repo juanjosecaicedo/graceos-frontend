@@ -21,14 +21,27 @@ export interface Events {
   growthPercentage: number
   averageAttendancePerEvent: number
   attendanceRate: number
-  eventsByMonthChart: EventsByMonthChart[]
+  eventsByMonthChart: EventsChartData
 }
 
-export interface EventsByMonthChart {
-  month: number
-  monthName: string
-  monthShort: string
+export interface EventsChartData {
+  labels: string[]
+  datasets: Dataset[]
+  chartData: ChartDataEvent[]
+  summary: EventSummary
+}
+
+export interface ChartDataEvent {
+  month: string
   events: number
+}
+
+export interface EventSummary {
+  totalEvents: number
+  averagePerMonth: number
+  mostActiveMonth: string
+  leastActiveMonth: string
+  year: number
 }
 
 export interface Donations {
@@ -80,6 +93,7 @@ export interface Dataset {
 export interface ChartDaum {
   month: string
   members: number
+  newMembers: number
 }
 
 export interface Summary {

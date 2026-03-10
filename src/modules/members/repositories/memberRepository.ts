@@ -272,7 +272,8 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
       }],
       chartData: growthData.map(item => ({
         month: item.month,
-        members: item.members
+        members: item.members,
+        newMembers: item.newMembers
       })),
       summary: {
         currentTotal,
@@ -299,10 +300,14 @@ class MemberRepositoryClass extends BaseRepository<typeof members, NewMember, an
     date: string;
   }>> {
     const targetYear = year || new Date().getFullYear();
-    const currentDate = new Date();
-
-    // Calcular la fecha de inicio (X meses atrás)
-    const startDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - (months - 1), 1);
+    const isCurrentYear = targetYear === new Date().getFullYear();
+    
+    // Si es el año actual, mostramos los últimos 'months' meses
+    // Si es un año pasado, mostramos los primeros 'months' meses (o podríamos mostrar todo el año)
+    // Para mantener consistencia con el dashboard que pide "últimos 6 meses", usaremos targetYear
+    const startDate = isCurrentYear 
+      ? new Date(new Date().getFullYear(), new Date().getMonth() - (months - 1), 1)
+      : new Date(targetYear, 0, 1); // Empezar desde Enero si es un año pasado
 
     const monthNames = [
       'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',

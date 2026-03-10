@@ -102,7 +102,7 @@
     "katex": "^0.16.27",
     "lexical": "^0.34.0",
     "lodash-es": "^4.17.22",
-    "lucide-react": "^0.454.0",
+    "lucide-react": "^0.554.0",
     "mysql2": "latest",
     "next": "16.0.10",
     "next-themes": "latest",

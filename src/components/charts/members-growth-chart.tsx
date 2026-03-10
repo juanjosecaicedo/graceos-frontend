@@ -1,39 +1,92 @@
 "use client"
 
-import {Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis} from "recharts"
-import {MemberGrowthChartData} from "@/types/statistics";
+import { TrendingUp } from "lucide-react"
+import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from "recharts"
 
-const data = [
-  {month: "Enero", members: 320},
-  {month: "Febrero", members: 335},
-  {month: "Marzo", members: 350},
-  {month: "Abril", members: 368},
-  {month: "Mayo", members: 382},
-  {month: "Junio", members: 400},
-]
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart"
+import { MemberGrowthChartData } from "@/types/statistics"
 
 interface Props {
   memberGrowthChartData: MemberGrowthChartData
 }
 
-export function MembersGrowthChart({memberGrowthChartData}: Props) {
+const chartConfig = {
+  members: {
+    label: "Total Miembros",
+    color: "hsl(var(--chart-2))",
+  },
+  label: {
+    color: "hsl(var(--background))",
+  },
+} satisfies ChartConfig
+
+export function MembersGrowthChart({ memberGrowthChartData }: Props) {
+  const { chartData, summary } = memberGrowthChartData
+
   return (
-    <div className="h-[300px] w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={memberGrowthChartData.chartData} margin={{top: 20, right: 30, left: 20, bottom: 5}}>
-          <defs>
-            <linearGradient id="colorMembers" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.8}/>
-              <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0}/>
-            </linearGradient>
-          </defs>
-          <CartesianGrid strokeDasharray="3 3"/>
-          <XAxis dataKey="month"/>
-          <YAxis/>
-          <Tooltip formatter={(value) => [`${value} miembros`, "Total"]}/>
-          <Area type="monotone" dataKey="members" stroke="#8B5CF6" fillOpacity={1} fill="url(#colorMembers)"/>
-        </AreaChart>
-      </ResponsiveContainer>
+    <div className="w-full h-full flex flex-col">
+      <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
+        <BarChart
+          accessibilityLayer
+          data={chartData}
+          layout="vertical"
+          margin={{
+            right: 32,
+            left: 16
+          }}
+        >
+          <CartesianGrid horizontal={false} />
+          <YAxis
+            dataKey="month"
+            type="category"
+            tickLine={false}
+            tickMargin={10}
+            axisLine={false}
+            tickFormatter={(value) => value.slice(0, 3)}
+            hide
+          />
+          <XAxis dataKey="members" type="number" hide />
+          <ChartTooltip
+            cursor={false}
+            content={<ChartTooltipContent indicator="line" />}
+          />
+          <Bar
+            dataKey="members"
+            layout="vertical"
+            fill="var(--color-members)"
+            radius={4}
+          >
+            <LabelList
+              dataKey="month"
+              position="insideLeft"
+              offset={8}
+              className="fill-[--color-label] font-medium"
+              fontSize={12}
+            />
+            <LabelList
+              dataKey="members"
+              position="right"
+              offset={8}
+              className="fill-foreground font-bold"
+              fontSize={12}
+            />
+          </Bar>
+        </BarChart>
+      </ChartContainer>
+
+      <div className="flex-col items-start gap-2 text-sm mt-4 p-4 border-t bg-muted/10 rounded-b-xl border-dashed">
+        <div className="flex gap-2 leading-none font-semibold text-foreground">
+          Crecimiento del {summary.growthPercentage}% <TrendingUp className="h-4 w-4 text-green-600" />
+        </div>
+        <div className="leading-none text-muted-foreground mt-1">
+          Periodo: {summary.period}
+        </div>
+      </div>
     </div>
   )
 }

@@ -90,7 +90,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
     return data;
   }
 
-  public async getStatistics(churchIds: number[] | undefined) {
+  public async getStatistics(churchIds: number[] | undefined, year?: number) {
 
     const conditions = [
       eq(members.status, 'activo'),
@@ -118,7 +118,8 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
 
     const totalMembersCurrentMonth = await this.repository.getTotalMembersCurrentMonth(churchIds);
     const totalMembersPreviousMonth = await this.repository.getTotalMembersPreviousMonth(churchIds);
-    const memberGrowthChartData = await this.repository.getMemberGrowthChartData(new Date().getFullYear(), 6, churchIds);
+    const actualYear = year || new Date().getFullYear();
+    const memberGrowthChartData = await this.repository.getMemberGrowthChartData(actualYear, 6, churchIds);
 
     let growthPercentage = 0;
 

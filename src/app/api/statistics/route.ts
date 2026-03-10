@@ -21,6 +21,9 @@ export async function GET(request: NextRequest) {
     const params = new URL(request.url).searchParams;
     let churchIdsParam = params.get('churchIds')
     const churchId = params.get('churchId')
+    const yearParam = params.get('year')
+    const startDate = params.get('startDate')
+    const endDate = params.get('endDate')
 
     const authUser = await UserService.auth(request)
     let churchIds: number[] | undefined = undefined;
@@ -37,14 +40,16 @@ export async function GET(request: NextRequest) {
       churchIds = [Number(churchId)]
     }
 
+    const year = yearParam ? Number(yearParam) : new Date().getFullYear();
+
     return NextResponse.json({
       data: {
-        events: await EventService.getStatistics(churchIds),
+        events: await EventService.getStatistics(churchIds, year),
         donations: await DonationService.getStatistics(churchIds),
         incomes: await IncomeService.getStatistics(churchIds),
-        members: await MemberService.getStatistics(churchIds),
+        members: await MemberService.getStatistics(churchIds, year),
         eventAttendance: await AttendanceService.getStatistics(churchIds),
-        financial: await FinancialService.getStatistics(churchIds),
+        financial: await FinancialService.getStatistics(churchIds, year),
       }
     }, {
       status: HTTP_STATUS.OK,

@@ -2,10 +2,17 @@ import {useQuery, UseQueryOptions} from '@tanstack/react-query'
 import {statisticsKeys} from "@/lib/cache/statistics-keys";
 import {statisticsApi} from "@/lib/api/statistics";
 
-export const useStatistics = ({}, options?: Omit<UseQueryOptions<any, any, any>, 'queryKey' | 'queryFn'>) => {
+export interface StatisticsFilters {
+  churchIds?: string;
+  year?: string;
+  startDate?: string;
+  endDate?: string;
+}
+
+export const useStatistics = (params: StatisticsFilters, options?: Omit<UseQueryOptions<any, any, any>, 'queryKey' | 'queryFn'>) => {
   return useQuery({
-    queryKey: statisticsKeys.all,
-    queryFn: () => statisticsApi.getAllStatistics(),
+    queryKey: [...statisticsKeys.all, params],
+    queryFn: () => statisticsApi.getAllStatistics(params),
     meta: {
       tags: ['statistics'],
       errorMessage: 'Error al cargar las estadísticas'

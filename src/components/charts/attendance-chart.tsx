@@ -1,32 +1,60 @@
 "use client"
 
-import {Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis} from "recharts"
+import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart"
 import {WeeklyAttendanceStat} from "@/types/statistics";
 
-export function AttendanceChart(
-  {
-    weeklyAttendanceStats
-  }: {
-    weeklyAttendanceStats: WeeklyAttendanceStat[]
-  }) {
+interface Props {
+  weeklyAttendanceStats: WeeklyAttendanceStat[]
+}
+
+export function AttendanceChart({weeklyAttendanceStats}: Props) {
+  const chartConfig = {
+    attendees: {
+      label: "Asistentes",
+      color: "#10b981",
+    },
+  } satisfies ChartConfig
+
   return (
-    <div className="h-[300px] w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={weeklyAttendanceStats} margin={{top: 20, right: 30, left: 20, bottom: 5}}>
-          <defs>
-            <linearGradient id="colorAttendees" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.8}/>
-              <stop offset="95%" stopColor="#3B82F6" stopOpacity={0}/>
-            </linearGradient>
-          </defs>
-          <CartesianGrid strokeDasharray="3 3"/>
-          <XAxis dataKey="service"/>
-          <YAxis/>
-          <Tooltip formatter={(value) => [`${value} personas`, "Asistentes"]}/>
-          <Area type="monotone" dataKey="attendees" stroke="#3B82F6" fillOpacity={1} fill="url(#colorAttendees)"/>
-        </AreaChart>
-      </ResponsiveContainer>
-    </div>
+    <Card className="border-none shadow-none p-0">
+      <CardHeader className="px-0">
+        <CardTitle>Asistencia Semanal</CardTitle>
+        <CardDescription>Promedio de asistencia por servicio</CardDescription>
+      </CardHeader>
+      <CardContent className="px-0">
+        <ChartContainer config={chartConfig}>
+          <BarChart accessibilityLayer data={weeklyAttendanceStats}>
+            <CartesianGrid vertical={false} />
+            <XAxis
+              dataKey="service"
+              tickLine={false}
+              tickMargin={10}
+              axisLine={false}
+              tickFormatter={(value) => value.slice(0, 3)}
+            />
+            <ChartTooltip
+              cursor={false}
+              content={<ChartTooltipContent hideLabel />}
+            />
+            <Bar dataKey="attendees" fill="var(--color-attendees)" radius={8} />
+          </BarChart>
+        </ChartContainer>
+      </CardContent>
+    </Card>
   )
 }
 

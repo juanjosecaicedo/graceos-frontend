@@ -66,13 +66,14 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
     return data;
   }
 
-  public async getStatistics(churchIds: number[] | undefined) {
+  public async getStatistics(churchIds: number[] | undefined, year?: number) {
     const now = new Date();
     const weekStart = startOfWeek(now, { weekStartsOn: 1 });
     const weekEnd = endOfWeek(now, { weekStartsOn: 1 });
 
     const monthStart = startOfMonth(now);
     const monthEnd = endOfMonth(now);
+    const actualYear = year || now.getFullYear();
 
     const completedEvents = await this.repository.getCompletedEvents(now, churchIds);
     const upcomingEventsThisWeek = await this.repository.getUpcomingEventsThisWeek(weekStart, weekEnd, churchIds);
@@ -82,7 +83,7 @@ class EventServiceClass extends BaseService<typeof EventRepository, NewEvent, an
 
     const totalEventsCurrentMonth = await this.repository.getTotalEventsCurrentMonth(churchIds);
     const totalEventsPreviousMonth = await this.repository.getTotalEventsPreviousMonth(churchIds);
-    const eventsByMonthChart = await this.repository.getEventsByMonthChart(churchIds);
+    const eventsByMonthChart = await this.repository.getEventsChartData(churchIds, actualYear);
 
 
     const averageAttendancePerEvent = completedEvents.total > 0

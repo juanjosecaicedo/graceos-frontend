@@ -412,21 +412,21 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
   }>> {
     const targetYear = year || new Date().getFullYear();
     const conditions = [
-      sql`YEAR(${sql`DATE(${events.start})`}) = ${targetYear}`
+      sql`YEAR(${events.start}) = ${targetYear}`
     ];
 
-    if (churchIds) {
+    if (churchIds && churchIds.length > 0) {
       conditions.push(inArray(events.churchId, churchIds))
     }
 
     const result = await db.select({
-      month: sql`MONTH(${sql`DATE(${events.start})`})`.as('month'),
+      month: sql`MONTH(${events.start})`.as('month'),
       events: sql`COUNT(*)`.as('events')
     })
       .from(this.table)
       .where(and(...conditions))
-      .groupBy(sql`MONTH(${sql`DATE(${events.start})`})`)
-      .orderBy(sql`MONTH(${sql`DATE(${events.start})`})`);
+      .groupBy(sql`MONTH(${events.start})`)
+      .orderBy(sql`MONTH(${events.start})`);
 
     const monthNames = [
       'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -460,7 +460,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
    * @param churchIds
    * @param year - Año a consultar (default: año actual)
    */
-  async getEventsChartData(churchId: number | null, churchIds: number[], year?: number): Promise<{
+  async getEventsChartData(churchIds: number[] | undefined, year?: number): Promise<{
     labels: string[];
     datasets: Array<{
       label: string;
@@ -481,7 +481,7 @@ class EventRepositoryClass extends BaseRepository<typeof events, NewEvent, any> 
       year: number;
     };
   }> {
-    const monthlyData = await this.getEventsByMonthChart(churchIds)
+    const monthlyData = await this.getEventsByMonthChart(churchIds, year)
 
     // Filtrar solo meses con datos para el resumen
     const monthsWithData = monthlyData.filter(item => item.events > 0);

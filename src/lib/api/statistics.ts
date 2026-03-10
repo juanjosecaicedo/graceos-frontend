@@ -4,8 +4,14 @@ import {Root as RootAuditLogs} from "@/types/auditLgs";
 
 class Statistics extends BaseApi {
 
-  async getAllStatistics() {
-    return this.request<Root>(`/statistics/`, {method: 'GET'})
+  async getAllStatistics(params?: { churchIds?: string, year?: string, startDate?: string, endDate?: string }) {
+    const searchParams = new URLSearchParams();
+    if (params?.churchIds) searchParams.append('churchIds', params.churchIds);
+    if (params?.year) searchParams.append('year', params.year);
+    if (params?.startDate) searchParams.append('startDate', params.startDate);
+    if (params?.endDate) searchParams.append('endDate', params.endDate);
+
+    return this.request<Root>(`/statistics?${searchParams.toString()}`, {method: 'GET'})
   }
 
   async getRecentActivities() {
