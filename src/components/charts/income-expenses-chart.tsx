@@ -25,13 +25,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import {IncomeVsExpenses} from "@/types/statistics";
+import { IncomeVsExpenses } from "@/types/statistics";
 
 interface Props {
   incomeVsExpenses: IncomeVsExpenses
 }
 
-export function IncomeExpensesChart({incomeVsExpenses}: Props) {
+export function IncomeExpensesChart({ incomeVsExpenses }: Props) {
   const [timeRange, setTimeRange] = React.useState("full")
 
   const chartConfig = {
@@ -60,7 +60,7 @@ export function IncomeExpensesChart({incomeVsExpenses}: Props) {
   }, [data, timeRange])
 
   return (
-    <Card className="border-none shadow-none p-0">
+    <Card className="border-none shadow-none p-0 h-full flex flex-col justify-between">
       <CardHeader className="flex items-center gap-2 space-y-0 border-b py-5 sm:flex-row px-0">
         <div className="grid flex-1 gap-1">
           <CardTitle>Ingresos vs Gastos</CardTitle>
@@ -88,7 +88,7 @@ export function IncomeExpensesChart({incomeVsExpenses}: Props) {
           </SelectContent>
         </Select>
       </CardHeader>
-      <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
+      <CardContent className="p-0">
         <ChartContainer
           config={chartConfig}
           className="aspect-auto h-[250px] w-full"

@@ -15,13 +15,13 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart"
-import {WeeklyAttendanceStat} from "@/types/statistics";
+import { WeeklyAttendanceStat } from "@/types/statistics";
 
 interface Props {
   weeklyAttendanceStats: WeeklyAttendanceStat[]
 }
 
-export function AttendanceChart({weeklyAttendanceStats}: Props) {
+export function AttendanceChart({ weeklyAttendanceStats }: Props) {
   const chartConfig = {
     attendees: {
       label: "Asistentes",
@@ -30,12 +30,12 @@ export function AttendanceChart({weeklyAttendanceStats}: Props) {
   } satisfies ChartConfig
 
   return (
-    <Card className="border-none shadow-none p-0">
+    <Card className="border-none shadow-none p-0 h-full flex flex-col justify-between">
       <CardHeader className="px-0">
         <CardTitle>Asistencia Semanal</CardTitle>
         <CardDescription>Promedio de asistencia por servicio</CardDescription>
       </CardHeader>
-      <CardContent className="px-0">
+      <CardContent className="p-0">
         <ChartContainer config={chartConfig}>
           <BarChart accessibilityLayer data={weeklyAttendanceStats}>
             <CartesianGrid vertical={false} />

@@ -19,7 +19,7 @@ import {
   CalendarPlus,
   FileText,
   Heart,
-  Calendar1Icon,
+  CalendarsIcon,
   ChurchIcon,
   TrendingDown,
   SquareArrowOutUpRightIcon,
@@ -101,7 +101,7 @@ export default function DashboardPage() {
     {
       title: "Gestionar Servicios",
       description: "Crear nuevos servicios",
-      icon: Calendar1Icon,
+      icon: CalendarsIcon,
       href: "/services",
       permission: "view_services",
       color: "text-blue-600",
@@ -266,10 +266,10 @@ export default function DashboardPage() {
       </div>
 
       {/* Charts Section */}
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-3">
         {/* Ingresos vs Gastos */}
-        <Card className="col-span-1 shadow-sm border-muted-foreground/10">
-          <CardContent className="pt-6">
+        <Card className="col-span-2 shadow-sm border-muted-foreground/10">
+          <CardContent className="pt-6 h-full">
             {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
             {statistics && (
               <IncomeExpensesChart incomeVsExpenses={statistics.financial.incomeVsExpenses} />
@@ -278,7 +278,7 @@ export default function DashboardPage() {
         </Card>
         {/* Asistencia Semanal */}
         <Card className="col-span-1 shadow-sm border-muted-foreground/10">
-          <CardContent className="pt-6">
+          <CardContent className="pt-6 h-full">
             {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
             {statistics && (
               <AttendanceChart weeklyAttendanceStats={statistics.eventAttendance.weeklyAttendanceStats} />
@@ -290,7 +290,7 @@ export default function DashboardPage() {
       {/* Segunda fila de gráficos */}
       <div className="grid gap-6 md:grid-cols-3">
         {/* Tipos de Donaciones */}
-        <Card className="shadow-sm border-muted-foreground/10">
+        <Card className="shadow-sm border-muted-foreground/10 flex flex-col justify-between">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Heart className="h-5 w-5 text-red-600" />
@@ -307,7 +307,7 @@ export default function DashboardPage() {
         </Card>
 
         {/* Crecimiento de Miembros */}
-        <Card className="shadow-sm border-muted-foreground/10">
+        <Card className="shadow-sm border-muted-foreground/10 flex flex-col justify-between">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-purple-600" />
@@ -324,10 +324,10 @@ export default function DashboardPage() {
         </Card>
 
         {/* Eventos por Mes */}
-        <Card className="shadow-sm border-muted-foreground/10">
+        <Card className="shadow-sm border-muted-foreground/10 flex flex-col justify-between">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-orange-600" />
+              <CalendarsIcon className="h-5 w-5 text-green-600" />
               Eventos por Mes
             </CardTitle>
             <CardDescription>Actividades programadas</CardDescription>
