@@ -20,6 +20,9 @@ import {
 } from "../types/siigo.types";
 import { InvoiceData, InvoiceItemData } from "../types/rules.types";
 import { format } from "date-fns";
+import { churchMeta } from "@/drizzle/schema";
+import { and, eq } from "drizzle-orm";
+import { db } from "@/drizzle/db";
 
 /**
  * Convert expense to invoice structure
@@ -140,8 +143,9 @@ export function invoiceToSiigo(
     description: item.description || "Servicio",
     quantity: Number(item.quantity) || 1,
     price: Number(item.unitPrice) || 0,
+    discount: item.discountAmount ? Number(item.discountAmount) : 0,
     type: "Product",
-    tax: item.taxRate ? { id: config?.taxId || 1234 } : undefined,
+    taxes: item.taxRate ? [{ id: config?.taxId || 1234 }] : undefined,
   }));
 
   const total = items.reduce((sum, item) => sum + (Number(item.total) || 0), 0);
@@ -153,6 +157,7 @@ export function invoiceToSiigo(
     date: format(invoice.issueDate ? new Date(invoice.issueDate) : new Date(), "yyyy-MM-dd"),
     customer: {
       identification: (invoice as any).customer?.documentNumber || (invoice as any).customer?.document || invoice.customerIdentification || "0",
+      branch_office: 0,
     },
     cost_center: config?.costCenterId,
     seller: config?.sellerId || 0,
@@ -161,9 +166,16 @@ export function invoiceToSiigo(
       {
         id: config?.paymentId || 0,
         value: total,
+        due_date: invoice.dueDate ? format(new Date(invoice.dueDate), "yyyy-MM-dd") : undefined,
       }
     ],
     observations: invoice.notes,
+    stamp: {
+      send: true,
+    },
+    mail: {
+      send: true,
+    }
   };
 
   return request;
@@ -172,9 +184,9 @@ export function invoiceToSiigo(
 /**
  * Convert internal data to Siigo Purchase (Expenses)
  */
-export function expenseToSiigo(
-  expense: any,
-  items: any[],
+export async function invoiceToSiigoPurchase(
+  invoice: Partial<InvoiceData>,
+  items: Partial<InvoiceItemData>[],
   config?: {
     documentId?: number;
     sellerId?: number;
@@ -182,14 +194,15 @@ export function expenseToSiigo(
     paymentId?: number;
     taxId?: number;
   }
-): SiigoPurchaseRequest {
+): Promise<SiigoPurchaseRequest> {
   const siigoItems: SiigoItem[] = items.map(item => ({
     code: item.sku || "GASTO001",
     description: item.description || "Gasto",
     quantity: Number(item.quantity) || 1,
     price: Number(item.unitPrice) || 0,
+    discount: item.discountAmount ? Number(item.discountAmount) : 0,
     type: "Product",
-    tax: item.taxRate ? { id: config?.taxId || 1234 } : undefined,
+    taxes: item.taxRate ? [{ id: config?.taxId || 1234 }] : undefined,
   }));
 
   const total = items.reduce((sum, item) => sum + (Number(item.total) || 0), 0);
@@ -198,9 +211,10 @@ export function expenseToSiigo(
 
   const request: SiigoPurchaseRequest = {
     document: { id: config?.documentId || 0 },
-    date: format(expense.date ? new Date(expense.date) : new Date(), "yyyy-MM-dd"),
+    date: format(invoice.issueDate ? new Date(invoice.issueDate) : new Date(), "yyyy-MM-dd"),
     supplier: {
-      identification: (expense as any).supplier?.document || (expense as any).supplier?.documentNumber || expense.supplierIdentification || "0",
+      identification: (invoice as any).supplier?.document || (invoice as any).supplier?.documentNumber || (invoice as any).customer?.identification || invoice.customerIdentification || "0",
+      branch_office: 0,
     },
     cost_center: config?.costCenterId,
     items: siigoItems,
@@ -208,9 +222,10 @@ export function expenseToSiigo(
       {
         id: config?.paymentId || 0,
         value: total,
+        due_date: invoice.dueDate ? format(new Date(invoice.dueDate), "yyyy-MM-dd") : undefined,
       }
     ],
-    observations: expense.notes || `Gasto: ${expense.name || ''}`,
+    observations: invoice.notes || (invoice as any).name ? `Gasto: ${(invoice as any).name}` : undefined,
   };
 
   return request;

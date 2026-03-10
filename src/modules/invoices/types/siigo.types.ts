@@ -24,17 +24,32 @@ export interface SiigoAuthResponse {
 // ============================================================================
 
 export interface SiigoInvoiceRequest {
-  document: { id: number };
+  document: {
+    id: number // Identificador del comprobante https://api.siigo.com/v1/document-types?type=FV
+  };
   date: string; // Format: YYYY-MM-DD
   customer: {
     identification: string;
     branch_office?: number;
+    person_type?: "Person" | "Company";
+    id_type?: string;
+    name?: string[];
   };
   cost_center?: number;
+  currency?: {
+    code: string;
+    exchange_rate?: number;
+  };
   seller?: number;
   items: SiigoItem[];
   payments: SiigoPayment[];
   observations?: string;
+  stamp?: {
+    send: boolean;
+  };
+  mail?: {
+    send: boolean;
+  };
 }
 
 // ============================================================================
@@ -42,13 +57,23 @@ export interface SiigoInvoiceRequest {
 // ============================================================================
 
 export interface SiigoPurchaseRequest {
-  document: { id: number };
+  document: {
+    id: number // Identificador del comprobante https://api.siigo.com/v1/document-types?type=FC
+  };
   date: string; // Format: YYYY-MM-DD
   supplier: {
     identification: string;
     branch_office?: number;
   };
   cost_center?: number;
+  currency?: {
+    code: string;
+    exchange_rate?: number;
+  };
+  provider_invoice?: {
+    prefix?: string;
+    number: string;
+  };
   seller?: number;
   items: SiigoItem[];
   payments: SiigoPayment[];
@@ -135,10 +160,14 @@ export interface SiigoItem {
   description: string;
   quantity: number;
   price: number;
+  discount?: number;
   type?: "Product" | "FixedAsset" | "Account";
   tax?: {
     id: number;
   };
+  taxes?: Array<{
+    id: number;
+  }>;
 }
 
 export interface SiigoPayment {
@@ -173,7 +202,6 @@ export interface SiigoConfig {
   payment_id?: number;
   tax_id?: number;
   product_code?: string;
-  cost_center_id?: number;
   purchase_payment_id?: number;
   purchase_seller_id?: number;
   purchase_tax_id?: number;

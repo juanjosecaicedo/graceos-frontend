@@ -3,7 +3,7 @@ import { ExpenseRepository } from "@/modules/expenses/repositories/expenseReposi
 import { BaseService } from "@/services/baseService";
 import { endOfMonth, startOfMonth, startOfWeek, startOfYear, subMonths } from "date-fns";
 import { siigoClient } from "@/modules/invoices/services/siigoClient";
-import { expenseToSiigo } from "@/modules/invoices/utils/invoiceMapper";
+import { invoiceToSiigoPurchase } from "@/modules/invoices/utils/invoiceMapper";
 import { db } from "@/drizzle/db";
 import { eq, and } from "drizzle-orm";
 
@@ -151,13 +151,22 @@ class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpen
         };
       }
 
-      const siigoRequest = expenseToSiigo(expense, [item], {
-        documentId: siigoConfig.purchase_document_id,
-        sellerId: siigoConfig.purchase_seller_id || siigoConfig.seller_id,
-        costCenterId: costCenterId || siigoConfig.cost_center_id,
-        paymentId: siigoConfig.purchase_payment_id || siigoConfig.payment_id,
-        taxId: siigoConfig.purchase_tax_id || siigoConfig.tax_id,
-      });
+
+      const siigoRequest = await invoiceToSiigoPurchase(
+        {
+          issueDate: expense.date ? new Date(expense.date).toISOString() : new Date().toISOString(),
+          customerIdentification: (expense as any).supplier?.document || (expense as any).supplier?.documentNumber || (expense as any).supplierIdentification || "0",
+          notes: expense.notes,
+        },
+        [item as any],
+        {
+          documentId: siigoConfig.purchase_document_id,
+          sellerId: siigoConfig.purchase_seller_id || siigoConfig.seller_id,
+          costCenterId: costCenterId,
+          paymentId: siigoConfig.purchase_payment_id || siigoConfig.payment_id,
+          taxId: siigoConfig.purchase_tax_id || siigoConfig.tax_id,
+        }
+      );
 
       // Send to Siigo
       const response = await siigoClient.createPurchase(siigoRequest);

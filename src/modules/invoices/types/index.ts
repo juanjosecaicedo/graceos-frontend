@@ -65,6 +65,7 @@ export interface InvoiceWithItems {
   prefix?: string;
   status: string;
   provider?: string;
+  invoiceType: "sale" | "purchase";
   subtotalAmount?: number;
   taxAmount?: number;
   totalAmount: number;

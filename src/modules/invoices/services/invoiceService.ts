@@ -10,6 +10,7 @@ import {
   invoiceToDataico,
   dataicoToInvoice,
   invoiceToSiigo,
+  invoiceToSiigoPurchase,
   siigoToInvoice,
   calculateInvoiceTotals,
   generateInvoiceNumber
@@ -20,7 +21,8 @@ import {
   InvoiceData,
   InvoiceItemData,
   BillingProvider,
-  InvoiceStatus
+  InvoiceStatus,
+  SiigoResponse
 } from "../types";
 import { RuleContext } from "../types/rules.types";
 import { Expenses, expenses } from "@/modules/expenses/db-schema/expenses";
@@ -350,43 +352,50 @@ class InvoiceServiceClass extends BaseService<typeof InvoiceRepository, NewInvoi
       const isConfigured = await siigoClient.isConfigured();
 
       if (!isConfigured) {
-        return { success: false, message: "Siigo not configured" };
+        return { success: false, message: "Siigo no está configurado." };
       }
 
       // Get Siigo configuration
       const siigoConfig = siigoClient.getConfig();
+      const isPurchase = invoice.invoiceType === 'purchase';
 
-      // Validate config
-      if (!siigoConfig?.invoice_document_id || !siigoConfig?.seller_id || !siigoConfig?.payment_id) {
-        return {
-          success: false,
-          message: "Configuración de Siigo incompleta. Por favor configure el Tipo de Documento, Vendedor y Método de Pago en Ajustes > Finanzas."
-        };
+      // Validate config based on invoice type
+      if (isPurchase) {
+        if (!siigoConfig?.purchase_document_id || !siigoConfig?.purchase_payment_id) {
+          return {
+            success: false,
+            message: "Configuración de Siigo incompleta para Compras. Por favor configure el Tipo de Comprobante y Método de Pago en Ajustes > Finanzas."
+          };
+        }
+      } else {
+        if (!siigoConfig?.invoice_document_id || !siigoConfig?.seller_id || !siigoConfig?.payment_id) {
+          return {
+            success: false,
+            message: "Configuración de Siigo incompleta para Ventas. Por favor configure el Tipo de Comprobante, Vendedor y Método de Pago en Ajustes > Finanzas."
+          };
+        }
       }
 
-      // Validate customer data
-      const customerIdentification = (invoice as any).customer?.documentNumber || (invoice as any).customer?.document || invoice.customerIdentification;
-      if (!customerIdentification) {
+      // Validate identification
+      const identification = (invoice as any).customer?.documentNumber || (invoice as any).customer?.document || invoice.customerIdentification;
+      if (!identification) {
         return {
           success: false,
-          message: "La factura no tiene identificación del cliente. Por favor edite la factura y asegúrese de que el cliente tenga un número de documento."
+          message: `La factura no tiene identificación del ${isPurchase ? 'proveedor' : 'cliente'}. Por favor edite la factura.`
         };
       }
 
       // If no items exist, create a default item from the total amount
       let invoiceItems = items;
       if (!items || items.length === 0) {
-        console.log("DEBUG: No items found for Invoice ID:", invoice.id, ". Creating default item.");
         const totalAmount = Number(invoice.totalAmount) || 0;
         invoiceItems = [{
-          description: invoice.notes || "Servicio",
+          description: invoice.notes || (isPurchase ? "Gasto" : "Servicio"),
           quantity: 1,
           unitPrice: totalAmount,
           total: totalAmount,
         }];
       }
-
-      console.log("DEBUG: Final items to be sent to Siigo mapper:", JSON.stringify(invoiceItems, null, 2));
 
       // Fetch church meta for cost_center_id
       const metaDoc = await db.select()
@@ -399,33 +408,42 @@ class InvoiceServiceClass extends BaseService<typeof InvoiceRepository, NewInvoi
 
       const costCenterId = metaDoc.length > 0 && metaDoc[0].value ? parseInt(metaDoc[0].value) : undefined;
 
-      // Map to Siigo format
-      const siigoRequest = invoiceToSiigo(invoice, invoiceItems, {
-        documentId: siigoConfig.invoice_document_id,
-        sellerId: siigoConfig.seller_id,
-        costCenterId: costCenterId,
-        paymentId: siigoConfig.payment_id,
-        taxId: siigoConfig.tax_id,
-        productCode: siigoConfig.product_code,
-      });
+      let response: SiigoResponse;
 
-      console.log("DEBUG: siigoRequest items:", JSON.stringify(siigoRequest.items, null, 2));
+      if (isPurchase) {
+        // Map to Siigo Purchase format
+        const siigoRequest = await invoiceToSiigoPurchase(invoice, invoiceItems, {
+          documentId: siigoConfig.purchase_document_id,
+          costCenterId: costCenterId,
+          paymentId: siigoConfig.purchase_payment_id,
+          taxId: siigoConfig.purchase_tax_id,
+        });
+        response = await siigoClient.createPurchase(siigoRequest);
+      } else {
+        // Map to Siigo Invoice format
+        const siigoRequest = invoiceToSiigo(invoice, invoiceItems, {
+          documentId: siigoConfig.invoice_document_id,
+          sellerId: siigoConfig.seller_id,
+          costCenterId: costCenterId,
+          paymentId: siigoConfig.payment_id,
+          taxId: siigoConfig.tax_id,
+          productCode: siigoConfig.product_code,
+        });
+        response = await siigoClient.createInvoice(siigoRequest);
+      }
 
-      // Send to Siigo
-      const response = await siigoClient.createInvoice(siigoRequest);
-
-      if (response.id) {
+      if (response.id || (response as any).metadata?.id) {
         // Update invoice with response
         const updatedInvoice = siigoToInvoice(response, invoice);
         await this.update(invoice.id, updatedInvoice as any);
 
         return {
           success: true,
-          message: "Invoice sent to Siigo successfully",
+          message: `Factura enviada a Siigo (${isPurchase ? 'Compra' : 'Venta'}) correctamente`,
           data: response
         };
       } else {
-        const errorMessage = response.errors?.[0]?.Message || response.message || "Unknown error from Siigo";
+        const errorMessage = response.errors?.[0]?.Message || response.message || "Error desconocido de Siigo";
 
         // Update invoice with error
         await this.update(invoice.id, {
@@ -445,12 +463,12 @@ class InvoiceServiceClass extends BaseService<typeof InvoiceRepository, NewInvoi
       // Update invoice with error
       await this.update(invoice.id, {
         status: InvoiceStatus.ERROR,
-        errorMessage: error instanceof Error ? error.message : "Unknown error",
+        errorMessage: error instanceof Error ? error.message : "Error desconocido",
       } as any);
 
       return {
         success: false,
-        message: error instanceof Error ? error.message : "Unknown error",
+        message: error instanceof Error ? error.message : "Error desconocido",
       };
     }
   }
