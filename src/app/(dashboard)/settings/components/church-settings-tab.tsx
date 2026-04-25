@@ -8,9 +8,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { Church } from "lucide-react"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { Separator } from "@/components/ui/separator"
 import { Base64File, FileDropzone } from "@/components/forms/FileDropzone"
 import { FolderSelector } from "@/modules/storage-manager/components/folder-selector"
 import { ChurchSettingsFormData } from "../schemas"
+import { ColorPicker } from "./color-picker"
 
 // Hoisted to module level — rerender-no-inline-components / rendering-hoist-jsx
 const TIMEZONES = [
@@ -213,6 +215,28 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
                     <FolderSelector
                       value={field.value ? field.value.toString() : ''}
                       onValueChange={(value) => field.onChange(parseInt(value))}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <Separator />
+
+            <FormField
+              control={form.control}
+              name="app_primary_color"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Color primario de la aplicación</FormLabel>
+                  <p className="text-sm text-muted-foreground mb-3">
+                    Este color se aplica en botones, enlaces y elementos de acción del sistema
+                  </p>
+                  <FormControl>
+                    <ColorPicker
+                      value={field.value ?? '#32832d'}
+                      onChange={field.onChange}
                     />
                   </FormControl>
                   <FormMessage />

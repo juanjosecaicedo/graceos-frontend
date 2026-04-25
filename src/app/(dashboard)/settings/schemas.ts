@@ -11,6 +11,7 @@ export const churchSettingsSchema = z.object({
   'system_timezone': z.string(),
   'system_language': z.string(),
   'media_gallery_folder': z.number().min(1, "La carpeta de la galeria es requerida"),
+  'app_primary_color': z.string().regex(/^#[0-9a-fA-F]{6}$/, "Color inválido").optional(),
 })
 
 export const servicesSchema = z.object({

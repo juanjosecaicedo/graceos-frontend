@@ -19,6 +19,7 @@ import {
   type NotificationSettings,
   type SecuritySettings,
 } from "./schemas"
+import { applyPrimaryColor, DEFAULT_PRIMARY_COLOR, LOCAL_STORAGE_COLOR_KEY } from "@/lib/color-utils"
 import { ChurchSettingsTab } from "./components/church-settings-tab"
 import { MembershipSettingsTab } from "./components/membership-settings-tab"
 import { FinanceSettingsTab } from "./components/finance-settings-tab"
@@ -44,6 +45,7 @@ export default function SettingsPage() {
       app_banner: '',
       system_timezone: 'America/Bogota',
       system_language: 'es',
+      app_primary_color: DEFAULT_PRIMARY_COLOR,
     },
   })
 
@@ -128,7 +130,8 @@ export default function SettingsPage() {
       const [churchConfig, servicesConfig, membershipConfig, financeConfig, notifConfig, secConfig] = await Promise.all([
         SettingApi.getMultiple([
           'app_name', 'app_address', 'app_phone', 'app_email', 'app_favicon',
-          'app_logo', 'app_banner', 'app_website', 'system_timezone', 'system_language', 'media_gallery_folder',
+          'app_logo', 'app_banner', 'app_website', 'system_timezone', 'system_language',
+          'media_gallery_folder', 'app_primary_color',
         ]),
         SettingApi.getServicesConfig(),
         SettingApi.getMultiple(['membership_auto_approve', 'membership_require_baptism', 'membership_min_age']),
@@ -145,7 +148,10 @@ export default function SettingsPage() {
         ]),
       ])
 
-      churchForm.reset(churchConfig.data)
+      const savedColor = churchConfig.data?.app_primary_color ?? DEFAULT_PRIMARY_COLOR
+      applyPrimaryColor(savedColor)
+      localStorage.setItem(LOCAL_STORAGE_COLOR_KEY, savedColor)
+      churchForm.reset({ ...churchConfig.data, app_primary_color: savedColor })
       servicesForm.reset(servicesConfig.data)
       membershipForm.reset(membershipConfig.data)
       setNotificationSettings(notifConfig.data)
@@ -238,6 +244,9 @@ export default function SettingsPage() {
     try {
       const result = await SettingApi.setMultiple(data)
       if (!result.success) throw new Error('Failed to save')
+      const color = data.app_primary_color ?? DEFAULT_PRIMARY_COLOR
+      applyPrimaryColor(color)
+      localStorage.setItem(LOCAL_STORAGE_COLOR_KEY, color)
       toast({ title: "Configuración guardada", description: "La información de la iglesia ha sido actualizada." })
     } catch (error) {
       toast({ title: "Error", description: "Hubo un problema al guardar la configuración: " + (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
