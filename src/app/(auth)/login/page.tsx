@@ -1,18 +1,19 @@
 "use client"
 
-import {useState} from "react"
-import {Button} from "@/components/ui/button"
-import {Input} from "@/components/ui/input"
-import {Alert, AlertDescription} from "@/components/ui/alert"
-import {Loader2} from "lucide-react"
-import {useForm} from "react-hook-form";
-import {zodResolver} from "@hookform/resolvers/zod";
-import {loginSchema} from "@/lib/validations";
-import {z} from "zod";
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import AuthLayout from "@/components/auth/layout";
-import Link from "next/link";
-import PasswordField from "@/components/forms/PasswordField";
+import { useState } from "react"
+import { signIn } from "next-auth/react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Loader2 } from "lucide-react"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { loginSchema } from "@/lib/validations"
+import { z } from "zod"
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import AuthLayout from "@/components/auth/layout"
+import Link from "next/link"
+import PasswordField from "@/components/forms/PasswordField"
 
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false)
@@ -23,29 +24,25 @@ export default function LoginPage() {
     defaultValues: {
       email: "",
       password: "",
-    }
+    },
   })
 
   const onSubmit = async (data: z.infer<typeof loginSchema>) => {
     setIsLoading(true)
     setError("")
     try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-        credentials: "include"
+      const result = await signIn("credentials", {
+        email: data.email,
+        password: data.password,
+        redirect: false,
       })
-      const jsonData = await response.json()
-      if (!response.ok) {
-        throw new Error(jsonData.error || "Error de autenticación desconocido")
+      if (!result?.ok) {
+        setError("Correo o contraseña incorrectos")
+        return
       }
-      // Espera un pequeño tiempo antes de redirigir y refrescar
       window.location.href = "/dashboard"
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Error de conexión")
+    } catch {
+      setError("Error de conexión")
     } finally {
       setIsLoading(false)
     }
@@ -59,13 +56,13 @@ export default function LoginPage() {
             <FormField
               control={form.control}
               name="email"
-              render={({field}) => (
+              render={({ field }) => (
                 <FormItem>
                   <FormLabel>Correo Electrónico</FormLabel>
                   <FormControl>
                     <Input placeholder="correo@iglesia.com" autoComplete="email" {...field} />
                   </FormControl>
-                  <FormMessage/>
+                  <FormMessage />
                 </FormItem>
               )}
             />
@@ -89,7 +86,7 @@ export default function LoginPage() {
           <Button type="submit" className="w-full mt-4" disabled={isLoading}>
             {isLoading ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin"/>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 Iniciando sesión...
               </>
             ) : (

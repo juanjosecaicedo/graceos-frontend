@@ -1,7 +1,8 @@
 import { BaseRepository } from '@/repositories/baseRepository';
 import { PaginatedResponse, SortOptions } from '@/lib/searchCriteriaBuilder';
 import { NextRequest } from "next/server";
-import { AuthService, AuthUser } from "@/services/authService";
+import { AuthUser } from "@/services/authService";
+import { auth } from "@/auth";
 
 export interface ServiceContext {
   request?: NextRequest;
@@ -286,22 +287,31 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
   /**
    * Authenticates a user based on the provided token.
    */
-  public static async auth(request: NextRequest): Promise<AuthUser> {
-    const cookieToken = request.cookies.get("auth-token")?.value
-    const headerToken = request.headers.get("authorization")?.replace("Bearer ", "")
-    const xAuthToken = request.headers.get("x-auth-token")
-
-    const token = cookieToken || headerToken || xAuthToken
-    if (!token) {
+  public static async auth(_request: NextRequest): Promise<AuthUser> {
+    const session = await auth()
+    if (!session?.user) {
       throw new Error("Unauthorized")
     }
-
-    const user = await AuthService.verifyToken(token)
-
-    if (!user) {
-      throw new Error("Unauthorized")
+    const { user } = session
+    return {
+      id: user.userId,
+      email: user.email ?? "",
+      firstName: user.firstName,
+      lastName: user.lastName,
+      status: user.status,
+      roleId: user.roleId,
+      color: user.color,
+      requestNewPassword: user.requestNewPassword,
+      isGlobal: user.isGlobal,
+      churchIds: user.churchIds ?? [],
+      phone: user.phone,
+      role: {
+        id: user.role.id,
+        name: user.role.name,
+        color: user.role.color,
+        permissions: user.permissions ?? [],
+      },
     }
-    return user
   }
 
   /**

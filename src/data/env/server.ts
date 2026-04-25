@@ -3,6 +3,7 @@ import {z} from "zod"
 
 export const env = createEnv({
   server: {
+    AUTH_SECRET: z.string().min(1),
     DATABASE_URL: z.string().optional(),
     DB_PASSWORD: z.string().optional(),
     DB_ROOT_PASSWORD: z.string().optional(),

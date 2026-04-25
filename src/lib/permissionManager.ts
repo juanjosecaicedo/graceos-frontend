@@ -2,7 +2,7 @@ import {db} from "@/drizzle/db";
 import {rolesPermissions, users} from "@/drizzle/schema";
 import {eq, and} from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
-import { AuthService } from "@/services/authService";
+import { auth } from "@/auth";
 import {PERMISSIONS} from "@/lib/permissions";
 
 
@@ -289,7 +289,7 @@ const defaultMethodMap: Record<HttpMethod, keyof CrudPermissions | undefined> = 
 
 /**
  * Guard for Next.js App Router API routes.
- * - Verifies user authentication (via cookie `auth-token` or `Authorization: Bearer`).
+ * - Verifies user authentication via NextAuth session.
  * - Maps HTTP method to entity permission and checks authorization.
  * - Returns a typed result for easy consumption inside route handlers.
  */
@@ -306,36 +306,27 @@ export async function requireApiAccess(
     ...(options.messages || {}),
   };
 
-  // 1) Extract token from cookie or Authorization header
-  const cookieToken = request.cookies.get("auth-token")?.value;
-  const headerAuth = request.headers.get("authorization") || request.headers.get("Authorization");
-  const bearerToken = headerAuth?.startsWith("Bearer ") ? headerAuth.slice(7) : null;
-  const token = cookieToken || bearerToken;
+  // 1) Get session from NextAuth
+  const session = await auth();
 
-  if (!token) {
+  if (!session?.user) {
     return {
       ok: false,
       response: NextResponse.json({ error: msgs.unauthenticated }, { status: 401 }),
     };
   }
 
-  // 2) Verify token and get fresh user from DB (ensures role/permissions are up-to-date)
-  const user = await AuthService.verifyToken(token);
-  if (!user) {
-    // Cleanup invalid cookie if present
-    const res = NextResponse.json({ error: msgs.unauthenticated }, { status: 401 });
-    res.cookies.delete("auth-token");
-    return { ok: false, response: res };
+  const { userId, status, permissions } = session.user;
+
+  // 2) Validate active status
+  if (status !== "activo") {
+    return {
+      ok: false,
+      response: NextResponse.json({ error: msgs.inactive }, { status: 403 }),
+    };
   }
 
-  // 3) Validate active status
-  if (user.status !== "activo") {
-    const res = NextResponse.json({ error: msgs.inactive }, { status: 403 });
-    res.cookies.delete("auth-token");
-    return { ok: false, response: res };
-  }
-
-  // 4) Map HTTP method to permission
+  // 3) Map HTTP method to permission
   const method = (request.method || "GET").toUpperCase() as HttpMethod;
   const map = { ...defaultMethodMap, ...(options.methodMap || {}) };
 
@@ -348,15 +339,12 @@ export async function requireApiAccess(
     const entityPermissions = PERMISSIONS[entity] as CrudPermissions;
 
     if (!crudKey) {
-      // If method is not mapped (e.g., OPTIONS), allow pass-through
-      return { ok: true, userId: user.id, permissionChecked: null };
+      return { ok: true, userId, permissionChecked: null };
     }
 
-    // Some entities like DASHBOARD may only have VIEW
     permissionToCheck = (entityPermissions?.[crudKey] as string) || null;
 
     if (!permissionToCheck) {
-      // If we cannot resolve a permission for this method, treat as 405
       return {
         ok: false,
         response: NextResponse.json({ error: msgs.methodNotAllowed }, { status: 405 }),
@@ -364,14 +352,15 @@ export async function requireApiAccess(
     }
   }
 
-  // 5) Check authorization
-  const allowed = permissionToCheck
-    ? await PermissionManager.userHasPermission(user.id, permissionToCheck)
-    : true;
+  // 4) Check authorization using session permissions (from JWT)
+  const allowed =
+    !permissionToCheck ||
+    permissions.includes(permissionToCheck) ||
+    permissions.includes("*");
 
   if (!allowed) {
     return { ok: false, response: NextResponse.json({ error: msgs.forbidden }, { status: 403 }) };
   }
 
-  return { ok: true, userId: user.id, permissionChecked: permissionToCheck };
+  return { ok: true, userId, permissionChecked: permissionToCheck };
 }
