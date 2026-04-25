@@ -36,8 +36,22 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       })
     }
 
-    const data = await service.update(id, result.data);
-    return new Response(JSON.stringify({ data }), {
+
+    const updateData: any = { ...result.data };
+    
+    // Map categoryId to campaignId if present
+    if (updateData.categoryId) {
+      updateData.campaignId = updateData.categoryId;
+      delete updateData.categoryId;
+    }
+
+    // Convert amount to string if present (Drizzle decimal expects string)
+    if (updateData.amount !== undefined) {
+      updateData.amount = updateData.amount.toString();
+    }
+
+    const data = await service.update(id, updateData);
+    return NextResponse.json({ data }, {
       status: HTTP_STATUS.OK,
     });
   } catch (e) {
@@ -53,7 +67,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     const { id: ID } = await params;
     const id = parseInt(ID);
     if (isNaN(id)) {
-        return NextResponse.json({ error: "ID inválido" }, { status: HTTP_STATUS.BAD_REQUEST })
+      return NextResponse.json({ error: "ID inválido" }, { status: HTTP_STATUS.BAD_REQUEST })
     }
 
     await service.destroy(id);
