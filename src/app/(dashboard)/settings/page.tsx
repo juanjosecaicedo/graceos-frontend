@@ -125,7 +125,7 @@ export default function SettingsPage() {
       setLoading(true)
 
       // async-parallel: fire all requests in parallel to avoid waterfalls
-      const [churchConfig, servicesConfig, membershipConfig, financeConfig, notifConfig] = await Promise.all([
+      const [churchConfig, servicesConfig, membershipConfig, financeConfig, notifConfig, secConfig] = await Promise.all([
         SettingApi.getMultiple([
           'app_name', 'app_address', 'app_phone', 'app_email', 'app_favicon',
           'app_logo', 'app_banner', 'app_website', 'system_timezone', 'system_language', 'media_gallery_folder',
@@ -139,12 +139,23 @@ export default function SettingsPage() {
         SettingApi.getMultiple([
           'notifications_email_enabled', 'notifications_sms_enabled', 'notifications_whatsapp_enabled',
         ]),
+        SettingApi.getMultiple([
+          'security_two_factor_auth', 'security_session_timeout', 'security_password_expiry',
+          'security_login_attempts', 'security_audit_log',
+        ]),
       ])
 
       churchForm.reset(churchConfig.data)
       servicesForm.reset(servicesConfig.data)
       membershipForm.reset(membershipConfig.data)
       setNotificationSettings(notifConfig.data)
+      setSecuritySettings({
+        twoFactorAuth: secConfig.data.security_two_factor_auth ?? false,
+        sessionTimeout: secConfig.data.security_session_timeout ?? 30,
+        passwordExpiry: secConfig.data.security_password_expiry ?? 90,
+        loginAttempts: secConfig.data.security_login_attempts ?? 5,
+        auditLog: secConfig.data.security_audit_log ?? true,
+      })
 
       const dataico = financeConfig.data?.finance_dataico_config ?? {}
       const siigo = financeConfig.data?.finance_siigo_config ?? {}
@@ -273,8 +284,20 @@ export default function SettingsPage() {
     }
   }
 
-  const handleSaveSecuritySettings = () => {
-    toast({ title: "Configuración de seguridad guardada", description: "Las configuraciones de seguridad han sido actualizadas." })
+  const handleSaveSecuritySettings = async () => {
+    try {
+      const result = await SettingApi.setMultiple({
+        security_two_factor_auth: securitySettings.twoFactorAuth,
+        security_session_timeout: securitySettings.sessionTimeout,
+        security_password_expiry: securitySettings.passwordExpiry,
+        security_login_attempts: securitySettings.loginAttempts,
+        security_audit_log: securitySettings.auditLog,
+      })
+      if (!result.success) throw new Error('Failed to save')
+      toast({ title: "Configuración de seguridad guardada", description: "Las configuraciones de seguridad han sido actualizadas." })
+    } catch (error) {
+      toast({ title: "Error", description: "Error al guardar la configuración de seguridad: " + (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
+    }
   }
 
   const handleBackupData = async () => {

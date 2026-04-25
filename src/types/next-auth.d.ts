@@ -34,6 +34,7 @@ declare module "next-auth" {
     churchIds?: number[]
     permissions?: string[]
     phone?: string | null
+    sessionTimeoutMinutes?: number
     role?: {
       id: number
       name: string

@@ -207,6 +207,41 @@ export class ConfigManager {
       description: 'Configuración de integración con Siigo'
     },
 
+    // Configuración de seguridad
+    {
+      key: 'security_two_factor_auth',
+      type: 'boolean',
+      defaultValue: false,
+      description: 'Habilitar autenticación de dos factores'
+    },
+    {
+      key: 'security_session_timeout',
+      type: 'number',
+      defaultValue: 30,
+      description: 'Tiempo de sesión en minutos',
+      validation: (value) => value >= 1 && value <= 1440
+    },
+    {
+      key: 'security_password_expiry',
+      type: 'number',
+      defaultValue: 90,
+      description: 'Días hasta expiración de contraseña',
+      validation: (value) => value >= 0 && value <= 365
+    },
+    {
+      key: 'security_login_attempts',
+      type: 'number',
+      defaultValue: 5,
+      description: 'Intentos de login permitidos antes de bloqueo',
+      validation: (value) => value >= 1 && value <= 20
+    },
+    {
+      key: 'security_audit_log',
+      type: 'boolean',
+      defaultValue: true,
+      description: 'Habilitar registro de auditoría'
+    },
+
   ];
 
   /**

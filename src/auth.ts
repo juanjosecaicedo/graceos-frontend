@@ -6,11 +6,16 @@ import { eq } from "drizzle-orm"
 import { db } from "@/drizzle/db"
 import { users, userChurches } from "@/drizzle/schema"
 import { authConfig } from "@/auth.config"
+import { configManager } from "@/services/configManager"
 
 const credentialsSchema = z.object({
   email: z.string().email(),
   password: z.string().min(1),
 })
+
+// Track failed login attempts per email: { count, lockedUntil }
+const failedAttempts = new Map<string, { count: number; lockedUntil: number }>()
+const LOCK_DURATION_MS = 15 * 60 * 1000 // 15 minutes
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -26,6 +31,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         const { email, password } = parsed.data
 
+        const [maxAttempts, sessionTimeoutMinutes] = await Promise.all([
+          configManager.getNumber('security_login_attempts'),
+          configManager.getNumber('security_session_timeout'),
+        ])
+        const allowedAttempts = maxAttempts ?? 5
+        const timeoutMinutes = sessionTimeoutMinutes ?? 30
+
+        const attempt = failedAttempts.get(email)
+        if (attempt && Date.now() < attempt.lockedUntil) return null
+        if (attempt && Date.now() >= attempt.lockedUntil) failedAttempts.delete(email)
+
         const user = await db.query.users.findFirst({
           where: eq(users.email, email),
           with: {
@@ -33,12 +49,30 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           },
         })
 
-        if (!user?.role) return null
+        if (!user?.role) {
+          const current = failedAttempts.get(email) ?? { count: 0, lockedUntil: 0 }
+          const count = current.count + 1
+          failedAttempts.set(email, {
+            count,
+            lockedUntil: count >= allowedAttempts ? Date.now() + LOCK_DURATION_MS : 0,
+          })
+          return null
+        }
 
         const validPassword = await bcrypt.compare(password, user.password)
-        if (!validPassword) return null
+        if (!validPassword) {
+          const current = failedAttempts.get(email) ?? { count: 0, lockedUntil: 0 }
+          const count = current.count + 1
+          failedAttempts.set(email, {
+            count,
+            lockedUntil: count >= allowedAttempts ? Date.now() + LOCK_DURATION_MS : 0,
+          })
+          return null
+        }
 
         if (user.status !== "activo") return null
+
+        failedAttempts.delete(email)
 
         const permissions = user.role.permissions
           .filter((rp) => rp.allowed)
@@ -66,6 +100,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           phone: user.phone,
           churchIds,
           permissions,
+          sessionTimeoutMinutes: timeoutMinutes,
           role: { id: user.role.id, name: user.role.name, color: user.role.color },
         }
       },

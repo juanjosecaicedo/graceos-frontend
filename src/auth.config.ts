@@ -24,6 +24,9 @@ export const authConfig = {
         token.permissions = user.permissions
         token.role = user.role
         token.phone = user.phone
+        if (user.sessionTimeoutMinutes) {
+          token.exp = Math.floor(Date.now() / 1000) + user.sessionTimeoutMinutes * 60
+        }
       }
       return token
     },
