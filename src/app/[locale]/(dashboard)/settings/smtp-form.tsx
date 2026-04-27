@@ -14,21 +14,14 @@ import { useTranslation } from "@/context/i18n-context";
 
 const getSmtpSchema = (t: any) => z.object({
   smtp_host: z.string().min(1, t("settings.validation.smtp_host_required")),
-  smtp_port: z.coerce.number().min(1, t("settings.validation.smtp_port_required")),
+  smtp_port: z.number().min(1, t("settings.validation.smtp_port_required")),
   smtp_user: z.string().optional(),
   smtp_password: z.string().optional(),
   smtp_from_email: z.string().email(t("settings.validation.invalid_email")),
   smtp_from_name: z.string().min(1, t("settings.validation.smtp_name_required")),
 })
 
-type SmtpFormValues = {
-  smtp_host: string;
-  smtp_port: number;
-  smtp_user?: string;
-  smtp_password?: string;
-  smtp_from_email: string;
-  smtp_from_name: string;
-}
+type SmtpFormValues = z.infer<ReturnType<typeof getSmtpSchema>>
 
 export default function SmtpForm() {
   const { t } = useTranslation()
@@ -52,8 +45,8 @@ export default function SmtpForm() {
       const result = await SettingApi.setMultiple(data)
       if (result.success) {
         toast({
-          title: t("messages.save_success"),
-          description: t("messages.smtp_save_success"),
+          title: t("settings.messages.save_success"),
+          description: t("settings.messages.smtp_save_success"),
         })
       } else {
         throw new Error('Failed to save')
@@ -61,7 +54,7 @@ export default function SmtpForm() {
     } catch (e) {
       toast({
         title: "Error",
-        description: e instanceof Error ? e.message : t("messages.save_error"),
+        description: e instanceof Error ? e.message : t("settings.messages.save_error"),
         variant: "destructive"
       })
     }

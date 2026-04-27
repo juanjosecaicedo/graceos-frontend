@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext } from "react";
 
 interface I18nContextType {
   locale: string;
@@ -31,7 +31,11 @@ export function I18nProvider({
 
     let result = value;
     for (const [param, val] of Object.entries(params)) {
-      result = result.replace(new RegExp(`:${param}`, "g"), String(val));
+      const stringVal = String(val);
+      // Support :param style
+      result = result.replace(new RegExp(`:${param}`, "g"), stringVal);
+      // Support {param} style
+      result = result.replace(new RegExp(`\\{${param}\\}`, "g"), stringVal);
     }
 
     return result;

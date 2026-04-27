@@ -1,9 +1,109 @@
 {
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome back, {name}",
+    "filters": {
+      "church": "Church",
+      "all_churches": "All churches",
+      "date_range": "Date Range",
+      "year": "Year",
+      "select_year": "Select year",
+      "updating": "Updating..."
+    },
+    "stats": {
+      "total_members": "Total Members",
+      "events_this_month": "Events This Month",
+      "monthly_income": "Monthly Income",
+      "average_attendance": "Average Attendance",
+      "since_last_month": "since last month"
+    },
+    "charts": {
+      "donation_types": "Donation Types",
+      "income_distribution": "Income distribution",
+      "member_growth": "Member Growth",
+      "last_6_months": "Last 6 months",
+      "monthly_events": "Monthly Events",
+      "scheduled_activities": "Scheduled activities",
+      "income_expenses_title": "Income vs Expenses",
+      "income_expenses_description": "Monthly cash flow comparison",
+      "period": "Period",
+      "full_year": "Full year",
+      "last_3_months": "Last 3 months",
+      "no_data": "No data",
+      "try_another_filter": "Try another filter or year",
+      "total_collected": "Total Collected",
+      "incomes": "Incomes",
+      "expenses": "Expenses",
+      "attendance_title": "Weekly Attendance",
+      "attendance_description": "Average attendance per service",
+      "attendees": "Attendees",
+      "growth_of": "Growth of",
+      "period_label": "Period",
+      "events": "Events",
+      "most_active_month": "Most active month",
+      "total_events_yearly": "Total of {total} events in the year {year}"
+    },
+    "birthdays": {
+      "title": "Today's Birthdays 🥳",
+      "view_by_date": "View birthdays by date:",
+      "loading": "Loading birthdays...",
+      "error": "An error occurred while loading birthdays.",
+      "no_birthdays": "No birthdays for the selected date.",
+      "birthday_count": "{count} birthday(s)",
+      "age_celebration": "Turns {age} years old 🎂 • Born on {date}"
+    },
+    "quick_actions": {
+      "title": "Quick Actions",
+      "description": "Common tasks you can perform",
+      "add_member": {
+        "title": "Add Member",
+        "description": "Register new member"
+      },
+      "create_event": {
+        "title": "Create Event",
+        "description": "Schedule new event"
+      },
+      "new_news": {
+        "title": "New News",
+        "description": "Create content"
+      },
+      "manage_incomes": {
+        "title": "Manage Incomes",
+        "description": "Register new incomes"
+      },
+      "manage_services": {
+        "title": "Manage Services",
+        "description": "Create new services"
+      },
+      "manage_expenses": {
+        "title": "Manage Expenses",
+        "description": "Register new expenses"
+      },
+      "churches": {
+        "title": "Churches",
+        "description": "Manage churches"
+      }
+    },
+    "recent_activities": {
+      "loading": "Loading activities...",
+      "title": "System Actions",
+      "description": "Latest actions performed in the system",
+      "action": "Action",
+      "by": "by",
+      "view_more": "View more activity"
+    }
+  },
   "common": {
     "save": "Save",
     "cancel": "Cancel",
     "settings": "Settings",
-    "language": "Language"
+    "language": "Language",
+    "error": "Error",
+    "unknown_error": "Unknown error",
+    "select_date_range": "Select date range",
+    "previous": "Previous",
+    "next": "Next",
+    "page_x_of_y": "Page {current} of {total}"
   },
   "settings": {
     "page_title": "System Settings",
@@ -184,6 +284,18 @@
       "cache_button": "Clear Cache",
       "system_management_description": "Manage system configuration and default values"
     },
+    "config_validation": {
+      "title": "Configuration Status",
+      "status_complete": "Complete",
+      "status_incomplete": "Incomplete",
+      "missing_fields": "Missing Required Fields:",
+      "warnings": "Warnings:",
+      "success_message": "Configuration is complete and without issues",
+      "validate_button": "Validate Configuration",
+      "revalidate_button": "Revalidate",
+      "loading": "Validating configuration...",
+      "error": "Error validating configuration"
+    },
     "validation": {
       "church_name_required": "Church name is required",
       "invalid_email": "Invalid email",
@@ -201,6 +313,12 @@
       "smtp_name_required": "Name is mandatory",
       "smtp_subject_required": "Subject required",
       "smtp_message_required": "Message required"
+    },
+    "color_picker": {
+      "aria_label": "Primary Color",
+      "custom_label": "Custom Color",
+      "custom_button": "Select custom color",
+      "click_to_select": "Click to select"
     },
     "messages": {
       "save_success": "Settings saved",
@@ -324,8 +442,85 @@
   },
   "notifications": {
     "title": "Notifications",
+    "description": "Manage and send notifications to members and teams",
+    "new_notification": "New Notification",
+    "edit_notification": "Edit Notification",
+    "edit_description": "Modify notification details.",
+    "new_description": "Create a new notification to send to members.",
     "mark_all_as_read": "Mark all as read",
-    "no_notifications": "No notifications"
+    "form": {
+      "title": "Title",
+      "title_placeholder": "Notification title",
+      "message": "Message",
+      "message_placeholder": "Notification content",
+      "type": "Type",
+      "type_placeholder": "Select type",
+      "priority": "Priority",
+      "priority_placeholder": "Select priority",
+      "recipients": "Recipients",
+      "recipients_placeholder": "Select recipients",
+      "send_now": "Send now",
+      "send_now_description": "Send the notification immediately or save it as a draft",
+      "processing": "Processing...",
+      "update": "Update",
+      "send": "Send Notification"
+    },
+    "stats": {
+      "total": "Total Notifications",
+      "sent": "Sent",
+      "read_rate": "Read Rate",
+      "active_users": "Active Users",
+      "this_month": "This month: {count}",
+      "of_total": "{percentage}% of total",
+      "average": "Average",
+      "receive_notifications": "Receive notifications"
+    },
+    "filters": {
+      "search_placeholder": "Search notifications...",
+      "filter_type": "Filter by type",
+      "all_types": "All types"
+    },
+    "history": {
+      "title": "Notification History",
+      "description": "Manage all sent and scheduled notifications",
+      "no_notifications": "No notifications found"
+    },
+    "types": {
+      "general": "General",
+      "member": "Member",
+      "event": "Event",
+      "finance": "Finance",
+      "meeting": "Meeting"
+    },
+    "priorities": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "status": {
+      "sent": "Sent",
+      "scheduled": "Scheduled",
+      "error": "Error",
+      "draft": "Draft"
+    },
+    "messages": {
+      "load_error": "Error loading notifications",
+      "load_error_desc": "Notifications could not be loaded",
+      "updated": "Notification updated",
+      "updated_desc": "The notification has been successfully updated.",
+      "sent": "Notification sent",
+      "sent_desc": "Notification sent to {count} recipients.",
+      "process_error": "There was a problem processing the notification.",
+      "confirm_delete": "Are you sure you want to delete this notification?",
+      "deleted": "Notification deleted",
+      "deleted_desc": "The notification has been successfully deleted.",
+      "delete_error": "The notification could not be deleted."
+    },
+    "recipients_groups": {
+      "general": "General",
+      "teams": "Teams"
+    }
   },
   "auth": {
     "auth_layout": {

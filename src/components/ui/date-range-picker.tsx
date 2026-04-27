@@ -1,7 +1,7 @@
 "use client"
 
 import { format } from "date-fns"
-import { es } from "date-fns/locale"
+import { es, enUS } from "date-fns/locale"
 import { Calendar as CalendarIcon } from "lucide-react"
 import { DateRange } from "react-day-picker"
 
@@ -13,6 +13,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { useTranslation } from "@/context/i18n-context"
 
 export function DatePickerWithRange({
   className,
@@ -23,6 +24,9 @@ export function DatePickerWithRange({
   date: DateRange | undefined
   setDate: (date: DateRange | undefined) => void
 }) {
+  const { t, locale } = useTranslation()
+  const dateLocale = locale === "es" ? es : enUS
+
   return (
     <div className={cn("grid gap-2", className)}>
       <Popover>
@@ -39,14 +43,14 @@ export function DatePickerWithRange({
             {date?.from ? (
               date.to ? (
                 <>
-                  {format(date.from, "LLL dd, y", { locale: es })} -{" "}
-                  {format(date.to, "LLL dd, y", { locale: es })}
+                  {format(date.from, "LLL dd, y", { locale: dateLocale })} -{" "}
+                  {format(date.to, "LLL dd, y", { locale: dateLocale })}
                 </>
               ) : (
-                format(date.from, "LLL dd, y", { locale: es })
+                format(date.from, "LLL dd, y", { locale: dateLocale })
               )
             ) : (
-              <span>Seleccionar rango de fechas</span>
+              <span>{t("common.select_date_range")}</span>
             )}
           </Button>
         </PopoverTrigger>
@@ -58,7 +62,7 @@ export function DatePickerWithRange({
             selected={date}
             onSelect={setDate}
             numberOfMonths={2}
-            locale={es}
+            locale={dateLocale}
           />
         </PopoverContent>
       </Popover>

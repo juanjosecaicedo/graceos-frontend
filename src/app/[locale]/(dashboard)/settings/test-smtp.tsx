@@ -73,9 +73,9 @@ export default function TestSmtp() {
               name="to"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("settings.smtp.to_label")}</FormLabel>
+                  <FormLabel>{t("settings.smtp.test_destination_label")}</FormLabel>
                   <FormControl>
-                    <Input placeholder={t("settings.smtp.to_placeholder")} {...field} />
+                    <Input placeholder={t("settings.smtp.test_destination_placeholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -87,9 +87,9 @@ export default function TestSmtp() {
               name="subject"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("settings.smtp.subject_label")}</FormLabel>
+                  <FormLabel>{t("settings.smtp.test_subject_label")}</FormLabel>
                   <FormControl>
-                    <Input placeholder={t("settings.smtp.subject_placeholder")} {...field} />
+                    <Input placeholder={t("settings.smtp.test_subject_placeholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -101,9 +101,9 @@ export default function TestSmtp() {
               name="message"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("settings.smtp.message_label")}</FormLabel>
+                  <FormLabel>{t("settings.smtp.test_message_label")}</FormLabel>
                   <FormControl>
-                    <Textarea placeholder={t("settings.smtp.message_placeholder")} {...field} />
+                    <Textarea placeholder={t("settings.smtp.test_message_placeholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -111,7 +111,7 @@ export default function TestSmtp() {
             />
 
             <Button type="submit" className="w-full" disabled={sending}>
-              {sending ? t("settings.smtp.sending") : t("settings.smtp.send_test")}
+              {sending ? t("settings.smtp.test_sending") : t("settings.smtp.test_send_button")}
             </Button>
 
             {response && <p className="text-sm text-center mt-2">{response}</p>}

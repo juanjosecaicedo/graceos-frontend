@@ -17,14 +17,17 @@ import {
 } from "@/components/ui/chart"
 import { WeeklyAttendanceStat } from "@/types/statistics";
 
+import { useTranslation } from "@/context/i18n-context"
+
 interface Props {
   weeklyAttendanceStats: WeeklyAttendanceStat[]
 }
 
 export function AttendanceChart({ weeklyAttendanceStats }: Props) {
+  const { t } = useTranslation()
   const chartConfig = {
     attendees: {
-      label: "Asistentes",
+      label: t("dashboard.charts.attendees"),
       color: "#10b981",
     },
   } satisfies ChartConfig
@@ -32,8 +35,8 @@ export function AttendanceChart({ weeklyAttendanceStats }: Props) {
   return (
     <Card className="border-none shadow-none p-0 h-full flex flex-col justify-between">
       <CardHeader className="px-0">
-        <CardTitle>Asistencia Semanal</CardTitle>
-        <CardDescription>Promedio de asistencia por servicio</CardDescription>
+        <CardTitle>{t("dashboard.charts.attendance_title")}</CardTitle>
+        <CardDescription>{t("dashboard.charts.attendance_description")}</CardDescription>
       </CardHeader>
       <CardContent className="p-0">
         <ChartContainer config={chartConfig}>

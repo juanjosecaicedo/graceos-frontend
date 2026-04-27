@@ -3,6 +3,7 @@
 import { useRef } from "react"
 import { Check, Pipette } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { useTranslation } from "@/context/i18n-context"
 
 // Hoisted to module level — rendering-hoist-jsx
 const PRESET_COLORS = [
@@ -24,6 +25,7 @@ interface ColorPickerProps {
 }
 
 export function ColorPicker({ value, onChange }: ColorPickerProps) {
+  const { t } = useTranslation()
   const customInputRef = useRef<HTMLInputElement>(null)
   const normalizedValue = value?.slice(0, 7).toLowerCase() ?? '#32832d'
   const isPreset = PRESET_COLORS.some(c => c.hex === normalizedValue)
@@ -33,7 +35,7 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
       {/* Preset swatches */}
       <div
         role="radiogroup"
-        aria-label="Color primario"
+        aria-label={t("settings.color_picker.aria_label")}
         className="flex flex-wrap gap-3"
       >
         {PRESET_COLORS.map(({ name, hex }) => {
@@ -72,8 +74,8 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
       <div className="flex items-center gap-3">
         <button
           type="button"
-          aria-label="Seleccionar color personalizado"
-          title="Color personalizado"
+          aria-label={t("settings.color_picker.custom_button")}
+          title={t("settings.color_picker.custom_label")}
           onClick={() => customInputRef.current?.click()}
           className={cn(
             "relative flex h-10 w-10 items-center justify-center rounded-full border-2 border-dashed transition-all duration-150",
@@ -93,7 +95,7 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
         <input
           ref={customInputRef}
           type="color"
-          aria-label="Seleccionar color personalizado"
+          aria-label={t("settings.color_picker.custom_button")}
           value={normalizedValue}
           onChange={(e) => onChange(e.target.value)}
           className="sr-only"
@@ -101,9 +103,9 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
         />
 
         <div className="space-y-0.5">
-          <p className="text-sm font-medium">Color personalizado</p>
+          <p className="text-sm font-medium">{t("settings.color_picker.custom_label")}</p>
           <p className="text-xs text-muted-foreground">
-            {!isPreset && value ? normalizedValue : 'Haz clic para seleccionar'}
+            {!isPreset && value ? normalizedValue : t("settings.color_picker.click_to_select")}
           </p>
         </div>
       </div>

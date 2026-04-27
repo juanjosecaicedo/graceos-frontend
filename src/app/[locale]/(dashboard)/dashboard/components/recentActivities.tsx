@@ -9,26 +9,26 @@ import LoadingSpinner from "@/components/loading-spinner";
 import { useTranslation } from "@/context/i18n-context";
 
 export default function RecentActivities() {
-  const { locale } = useTranslation()
+  const { t, locale } = useTranslation()
   const { data, isLoading } = useRecentActivities()
   const activities = data?.data || []
 
   return (
     <div>
-      <LoadingSpinner title="Cargando actividades..." isLoading={isLoading} />
+      <LoadingSpinner title={t("dashboard.recent_activities.loading")} isLoading={isLoading} />
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Bell className="h-5 w-5" />
-            Acciones en el sistema
+            {t("dashboard.recent_activities.title")}
           </CardTitle>
-          <CardDescription>Últimas acciones realizadas en el sistema</CardDescription>
+          <CardDescription>{t("dashboard.recent_activities.description")}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
             {activities.map((activity: Daum) => {
               let time = getTimeAgo(new Date(activity.createdAt), {
-                locale: "es",
+                locale: locale as any,
                 showSeconds: true
               })
               let icon = <FileText className="h-4 w-4 text-gray-600" /> // Ícono por defecto
@@ -50,15 +50,15 @@ export default function RecentActivities() {
                   </div>
                   <div className="flex-1 space-y-1">
                     <p className="text-sm font-medium leading-none">{activity.description}</p>
-                    <p className="text-sm text-muted-foreground">Acción: {activity.action}</p>
-                    <p className="text-sm text-muted-foreground">por: {activity.user?.fullName}</p>
+                    <p className="text-sm text-muted-foreground">{t("dashboard.recent_activities.action")}: {activity.action}</p>
+                    <p className="text-sm text-muted-foreground">{t("dashboard.recent_activities.by")}: {activity.user?.fullName}</p>
                     <p className="text-xs text-muted-foreground">{time}</p>
                   </div>
                 </div>
               )
             })}
             <Button variant="link" asChild className="text-sm text-muted-foreground">
-              <Link href={`/${locale}/audit-logs`}>Ver más actividad</Link>
+              <Link href={`/${locale}/audit-logs`}>{t("dashboard.recent_activities.view_more")}</Link>
             </Button>
           </div>
         </CardContent>

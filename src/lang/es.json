@@ -1,9 +1,109 @@
 {
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Bienvenido de vuelta, {name}",
+    "filters": {
+      "church": "Iglesia",
+      "all_churches": "Todas las iglesias",
+      "date_range": "Rango de Fechas",
+      "year": "Año",
+      "select_year": "Seleccionar año",
+      "updating": "Actualizando..."
+    },
+    "stats": {
+      "total_members": "Total Miembros",
+      "events_this_month": "Eventos Este Mes",
+      "monthly_income": "Ingresos del Mes",
+      "average_attendance": "Asistencia Promedio",
+      "since_last_month": "desde el mes pasado"
+    },
+    "charts": {
+      "donation_types": "Tipos de Donaciones",
+      "income_distribution": "Distribución de ingresos",
+      "member_growth": "Crecimiento de Miembros",
+      "last_6_months": "Últimos 6 meses",
+      "monthly_events": "Eventos por Mes",
+      "scheduled_activities": "Actividades programadas",
+      "income_expenses_title": "Ingresos vs Gastos",
+      "income_expenses_description": "Comparación de flujo de caja mensual",
+      "period": "Periodo",
+      "full_year": "Todo el año",
+      "last_3_months": "Últimos 3 meses",
+      "no_data": "No hay datos",
+      "try_another_filter": "Intenta con otro filtro o año",
+      "total_collected": "Total Recaudado",
+      "incomes": "Ingresos",
+      "expenses": "Gastos",
+      "attendance_title": "Asistencia Semanal",
+      "attendance_description": "Promedio de asistencia por servicio",
+      "attendees": "Asistentes",
+      "growth_of": "Crecimiento del",
+      "period_label": "Periodo",
+      "events": "Eventos",
+      "most_active_month": "Mes más activo",
+      "total_events_yearly": "Total de {total} eventos en el año {year}"
+    },
+    "birthdays": {
+      "title": "Cumpleaños de hoy 🥳",
+      "view_by_date": "Ver cumpleaños por fecha:",
+      "loading": "Cargando cumpleaños...",
+      "error": "Ocurrió un error al cargar los cumpleaños.",
+      "no_birthdays": "No hay cumpleaños para la fecha seleccionada.",
+      "birthday_count": "{count} cumpleañero(s)",
+      "age_celebration": "Cumple {age} años 🎂 • Nació el {date}"
+    },
+    "quick_actions": {
+      "title": "Acciones Rápidas",
+      "description": "Tareas comunes que puedes realizar",
+      "add_member": {
+        "title": "Agregar Miembro",
+        "description": "Registrar nuevo miembro"
+      },
+      "create_event": {
+        "title": "Crear Evento",
+        "description": "Programar nuevo evento"
+      },
+      "new_news": {
+        "title": "Nueva Noticia",
+        "description": "Crear contenido"
+      },
+      "manage_incomes": {
+        "title": "Gestionar Ingresos",
+        "description": "Registrar nuevos ingresos"
+      },
+      "manage_services": {
+        "title": "Gestionar Servicios",
+        "description": "Crear nuevos servicios"
+      },
+      "manage_expenses": {
+        "title": "Gestionar Gastos",
+        "description": "Registrar nuevos gastos"
+      },
+      "churches": {
+        "title": "Iglesias",
+        "description": "Gestionar las iglesias"
+      }
+    },
+    "recent_activities": {
+      "loading": "Cargando actividades...",
+      "title": "Acciones en el sistema",
+      "description": "Últimas acciones realizadas en el sistema",
+      "action": "Acción",
+      "by": "por",
+      "view_more": "Ver más actividad"
+    }
+  },
   "common": {
     "save": "Guardar",
     "cancel": "Cancelar",
     "settings": "Configuración",
-    "language": "Idioma"
+    "language": "Idioma",
+    "error": "Error",
+    "unknown_error": "Error desconocido",
+    "select_date_range": "Seleccionar rango de fechas",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "page_x_of_y": "Página {current} de {total}"
   },
   "settings": {
     "page_title": "Configuración del Sistema",
@@ -184,6 +284,18 @@
       "cache_button": "Limpiar Cache",
       "system_management_description": "Gestiona la configuración del sistema y valores por defecto"
     },
+    "config_validation": {
+      "title": "Estado de la Configuración",
+      "status_complete": "Completa",
+      "status_incomplete": "Incompleta",
+      "missing_fields": "Campos Requeridos Faltantes:",
+      "warnings": "Advertencias:",
+      "success_message": "La configuración está completa y sin problemas",
+      "validate_button": "Validar Configuración",
+      "revalidate_button": "Volver a Validar",
+      "loading": "Validando configuración...",
+      "error": "Error al validar configuración"
+    },
     "validation": {
       "church_name_required": "El nombre de la iglesia es requerido",
       "invalid_email": "Email inválido",
@@ -201,6 +313,12 @@
       "smtp_name_required": "El nombre es obligatorio",
       "smtp_subject_required": "Asunto requerido",
       "smtp_message_required": "Mensaje requerido"
+    },
+    "color_picker": {
+      "aria_label": "Color primario",
+      "custom_label": "Color personalizado",
+      "custom_button": "Seleccionar color personalizado",
+      "click_to_select": "Haz clic para seleccionar"
     },
     "messages": {
       "save_success": "Configuración guardada",
@@ -351,8 +469,85 @@
   },
   "notifications": {
     "title": "Notificaciones",
+    "description": "Gestiona y envía notificaciones a miembros y equipos",
+    "new_notification": "Nueva Notificación",
+    "edit_notification": "Editar Notificación",
+    "edit_description": "Modifica los detalles de la notificación.",
+    "new_description": "Crea una nueva notificación para enviar a los miembros.",
     "mark_all_as_read": "Marcar todas como leídas",
-    "no_notifications": "No hay notificaciones"
+    "form": {
+      "title": "Título",
+      "title_placeholder": "Título de la notificación",
+      "message": "Mensaje",
+      "message_placeholder": "Contenido de la notificación",
+      "type": "Tipo",
+      "type_placeholder": "Seleccionar tipo",
+      "priority": "Prioridad",
+      "priority_placeholder": "Seleccionar prioridad",
+      "recipients": "Destinatarios",
+      "recipients_placeholder": "Seleccionar destinatarios",
+      "send_now": "Enviar ahora",
+      "send_now_description": "Envía la notificación inmediatamente o guárdala como borrador",
+      "processing": "Procesando...",
+      "update": "Actualizar",
+      "send": "Enviar Notificación"
+    },
+    "stats": {
+      "total": "Total Notificaciones",
+      "sent": "Enviadas",
+      "read_rate": "Tasa de Lectura",
+      "active_users": "Usuarios Activos",
+      "this_month": "Este mes: {count}",
+      "of_total": "{percentage}% del total",
+      "average": "Promedio",
+      "receive_notifications": "Reciben notificaciones"
+    },
+    "filters": {
+      "search_placeholder": "Buscar notificaciones...",
+      "filter_type": "Filtrar por tipo",
+      "all_types": "Todos los tipos"
+    },
+    "history": {
+      "title": "Historial de Notificaciones",
+      "description": "Gestiona todas las notificaciones enviadas y programadas",
+      "no_notifications": "No se encontraron notificaciones"
+    },
+    "types": {
+      "general": "General",
+      "member": "Miembro",
+      "event": "Evento",
+      "finance": "Finanzas",
+      "meeting": "Reunión"
+    },
+    "priorities": {
+      "low": "Baja",
+      "normal": "Normal",
+      "high": "Alta",
+      "urgent": "Urgente"
+    },
+    "status": {
+      "sent": "Enviado",
+      "scheduled": "Programado",
+      "error": "Error",
+      "draft": "Borrador"
+    },
+    "messages": {
+      "load_error": "Error al cargar notificaciones",
+      "load_error_desc": "No se pudieron cargar las notificaciones",
+      "updated": "Notificación actualizada",
+      "updated_desc": "La notificación ha sido actualizada exitosamente.",
+      "sent": "Notificación enviada",
+      "sent_desc": "Notificación enviada a {count} destinatarios.",
+      "process_error": "Hubo un problema al procesar la notificación.",
+      "confirm_delete": "¿Estás seguro de eliminar esta notificación?",
+      "deleted": "Notificación eliminada",
+      "deleted_desc": "La notificación ha sido eliminada exitosamente.",
+      "delete_error": "No se pudo eliminar la notificación."
+    },
+    "recipients_groups": {
+      "general": "General",
+      "teams": "Equipos"
+    }
   },
   "unauthorized": {
     "title": "Acceso Denegado",

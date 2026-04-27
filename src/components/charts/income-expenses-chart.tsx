@@ -27,20 +27,23 @@ import {
 } from "@/components/ui/select"
 import { IncomeVsExpenses } from "@/types/statistics";
 
+import { useTranslation } from "@/context/i18n-context"
+
 interface Props {
   incomeVsExpenses: IncomeVsExpenses
 }
 
 export function IncomeExpensesChart({ incomeVsExpenses }: Props) {
+  const { t } = useTranslation()
   const [timeRange, setTimeRange] = React.useState("full")
 
   const chartConfig = {
     incomes: {
-      label: "Ingresos",
+      label: t("dashboard.charts.incomes"),
       color: "#10b981",
     },
     expenses: {
-      label: "Gastos",
+      label: t("dashboard.charts.expenses"),
       color: "#ef4444",
     },
   } satisfies ChartConfig
@@ -63,9 +66,9 @@ export function IncomeExpensesChart({ incomeVsExpenses }: Props) {
     <Card className="border-none shadow-none p-0 h-full flex flex-col justify-between">
       <CardHeader className="flex items-center gap-2 space-y-0 border-b py-5 sm:flex-row px-0">
         <div className="grid flex-1 gap-1">
-          <CardTitle>Ingresos vs Gastos</CardTitle>
+          <CardTitle>{t("dashboard.charts.income_expenses_title")}</CardTitle>
           <CardDescription>
-            Comparación de flujo de caja mensual
+            {t("dashboard.charts.income_expenses_description")}
           </CardDescription>
         </div>
         <Select value={timeRange} onValueChange={setTimeRange}>
@@ -73,17 +76,17 @@ export function IncomeExpensesChart({ incomeVsExpenses }: Props) {
             className="w-[160px] rounded-lg sm:ml-auto"
             aria-label="Select a value"
           >
-            <SelectValue placeholder="Periodo" />
+            <SelectValue placeholder={t("dashboard.charts.period")} />
           </SelectTrigger>
           <SelectContent className="rounded-xl">
             <SelectItem value="full" className="rounded-lg">
-              Todo el año
+              {t("dashboard.charts.full_year")}
             </SelectItem>
             <SelectItem value="6" className="rounded-lg">
-              Últimos 6 meses
+              {t("dashboard.charts.last_6_months")}
             </SelectItem>
             <SelectItem value="3" className="rounded-lg">
-              Últimos 3 meses
+              {t("dashboard.charts.last_3_months")}
             </SelectItem>
           </SelectContent>
         </Select>

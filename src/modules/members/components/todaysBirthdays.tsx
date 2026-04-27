@@ -9,7 +9,10 @@ import {ChurchBirthdayGroup} from "@/modules/members/types";
 import {Avatar, AvatarFallback} from "@/components/ui/avatar";
 import confetti from "canvas-confetti"
 
+import { useTranslation } from "@/context/i18n-context"
+
 export default function TodaysBirthdays() {
+  const { t } = useTranslation()
   const id = useId()
   const currentDate = format(new Date(), 'yyyy-MM-dd')
   const [today, setToday] = useState(currentDate)
@@ -61,22 +64,22 @@ export default function TodaysBirthdays() {
       </div>
 
       <div className="relative p-6 bg-white rounded-[7px] h-full w-full">
-        <h2 className="text-2xl font-bold tracking-tight mb-5">Cumpleaños de hoy 🥳</h2>
+        <h2 className="text-2xl font-bold tracking-tight mb-5">{t("dashboard.birthdays.title")}</h2>
         <div className='w-full max-w-xs space-y-2'>
           <div className="relative">
-            <Label htmlFor={id}>Ver cumpleaños por fecha:</Label>
+            <Label htmlFor={id}>{t("dashboard.birthdays.view_by_date")}</Label>
             <Input defaultValue={today} id={id} type="date" onChange={(e) => setToday(e.target.value)}/>
           </div>
         </div>
         <hr className="my-5"/>
         <div className="">
           {isLoading || isFetching ? (
-            <div className="text-sm text-muted-foreground">Cargando cumpleaños...</div>
+            <div className="text-sm text-muted-foreground">{t("dashboard.birthdays.loading")}</div>
           ) : isError ? (
             <div
-              className="text-sm text-red-600">{(error as any)?.message || 'Ocurrió un error al cargar los cumpleaños.'}</div>
+              className="text-sm text-red-600">{(error as any)?.message || t("dashboard.birthdays.error")}</div>
           ) : !data || data.length === 0 ? (
-            <div className="text-sm text-muted-foreground">No hay cumpleaños para la fecha seleccionada.</div>
+            <div className="text-sm text-muted-foreground">{t("dashboard.birthdays.no_birthdays")}</div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 items-start gap-5">
               {data.map((group: ChurchBirthdayGroup) => (
@@ -86,7 +89,7 @@ export default function TodaysBirthdays() {
                       <h3 className="font-semibold">{group.church.name}</h3>
                       <p className="text-xs text-muted-foreground">{group.church.city} • {group.church.email}</p>
                     </div>
-                    <span className="text-xs text-muted-foreground">{group.members.length} cumpleañero(s)</span>
+                    <span className="text-xs text-muted-foreground">{t("dashboard.birthdays.birthday_count", { count: group.members.length })}</span>
                   </div>
                   <ul className="divide-y">
                     {group.members.map(member => (
@@ -104,7 +107,7 @@ export default function TodaysBirthdays() {
                             {member.firstName} {member.lastName}
                           </p>
                           <p className="text-xs text-muted-foreground">
-                            Cumple {member.age} años 🎂 • Nació el {member.birthDate}
+                            {t("dashboard.birthdays.age_celebration", { age: member.age, date: member.birthDate })}
                           </p>
                         </div>
                       </li>

@@ -28,6 +28,7 @@ import {
 import { useAuth } from "@/context/auth-context"
 import { LogoutButton } from "@/components/auth/logout-button"
 import Link from "next/link"
+import { useTranslation } from "@/context/i18n-context"
 
 import { IncomeExpensesChart } from "@/components/charts/income-expenses-chart"
 import { AttendanceChart } from "@/components/charts/attendance-chart"
@@ -46,6 +47,7 @@ import { format } from "date-fns";
 
 export default function DashboardPage() {
   const { user, hasPermission } = useAuth()
+  const { t } = useTranslation()
 
   // States for filters
   const [selectedChurch, setSelectedChurch] = useState<string>("all")
@@ -67,56 +69,56 @@ export default function DashboardPage() {
 
   const quickActions = [
     {
-      title: "Agregar Miembro",
-      description: "Registrar nuevo miembro",
+      title: t("dashboard.quick_actions.add_member.title"),
+      description: t("dashboard.quick_actions.add_member.description"),
       icon: UserPlus,
       href: "/members",
       permission: "view_members",
       color: "text-blue-600",
     },
     {
-      title: "Crear Evento",
-      description: "Programar nuevo evento",
+      title: t("dashboard.quick_actions.create_event.title"),
+      description: t("dashboard.quick_actions.create_event.description"),
       icon: CalendarPlus,
       href: "/events",
       permission: "create_events",
       color: "text-green-600",
     },
     {
-      title: "Nueva Noticia",
-      description: "Crear contenido",
+      title: t("dashboard.quick_actions.new_news.title"),
+      description: t("dashboard.quick_actions.new_news.description"),
       icon: FileText,
       href: "/news",
       permission: "view_news",
       color: "text-purple-600",
     },
     {
-      title: "Gestionar Ingresos",
-      description: "Registrar nuevos ingresos",
+      title: t("dashboard.quick_actions.manage_incomes.title"),
+      description: t("dashboard.quick_actions.manage_incomes.description"),
       icon: TrendingUp,
       href: "/finances/incomes",
       permission: "view_incomes",
       color: "text-blue-600",
     },
     {
-      title: "Gestionar Servicios",
-      description: "Crear nuevos servicios",
+      title: t("dashboard.quick_actions.manage_services.title"),
+      description: t("dashboard.quick_actions.manage_services.description"),
       icon: CalendarsIcon,
       href: "/services",
       permission: "view_services",
       color: "text-blue-600",
     },
     {
-      title: "Gestionar Gastos",
-      description: "Registrar nuevos gastos",
+      title: t("dashboard.quick_actions.manage_expenses.title"),
+      description: t("dashboard.quick_actions.manage_expenses.description"),
       icon: TrendingDown,
       href: "/finances/expenses",
       permission: "view_expenses",
       color: "text-red-600",
     },
     {
-      title: "Iglesias",
-      description: "Gestionar las iglesias",
+      title: t("dashboard.quick_actions.churches.title"),
+      description: t("dashboard.quick_actions.churches.description"),
       icon: ChurchIcon,
       href: "/churches",
       permission: "view_churches",
@@ -128,7 +130,7 @@ export default function DashboardPage() {
 
   const stats = [
     {
-      title: "Total Miembros",
+      title: t("dashboard.stats.total_members"),
       value: statistics?.members.totalMembers || 0,
       change: statistics?.members.growthPercentage,
       changeType: ((statistics?.members.totalMembersCurrentMonth ?? 0) > (statistics?.members.totalMembersPreviousMonth ?? 0))
@@ -139,7 +141,7 @@ export default function DashboardPage() {
       bgColor: "bg-blue-100",
     },
     {
-      title: "Eventos Este Mes",
+      title: t("dashboard.stats.events_this_month"),
       value: statistics?.events.eventsOfMonth || 0,
       change: statistics?.events.growthPercentage,
       changeType: ((statistics?.events.totalEventsCurrentMonth ?? 0) > (statistics?.events.totalEventsPreviousMonth ?? 0))
@@ -150,7 +152,7 @@ export default function DashboardPage() {
       bgColor: "bg-green-100",
     },
     {
-      title: "Ingresos del Mes",
+      title: t("dashboard.stats.monthly_income"),
       value: formatPrice(statistics?.incomes.totalIncomesCurrentMonth || 0),
       change: statistics?.incomes.growthPercentage,
       changeType: ((statistics?.incomes.totalIncomesCurrentMonth ?? 0) > (statistics?.incomes.totalIncomesPreviousMonth ?? 0))
@@ -161,7 +163,7 @@ export default function DashboardPage() {
       bgColor: "bg-yellow-100",
     },
     {
-      title: "Asistencia Promedio",
+      title: t("dashboard.stats.average_attendance"),
       value: statistics?.eventAttendance.overallAverageAttendance || 0,
       change: statistics?.eventAttendance.growthPercentage || 0,
       changeType: ((statistics?.eventAttendance.currentMonthAverageAttendance ?? 0) > (statistics?.eventAttendance.previousMonthAverageAttendance ?? 0))
@@ -178,9 +180,9 @@ export default function DashboardPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
+          <h2 className="text-3xl font-bold tracking-tight">{t("dashboard.title")}</h2>
           <p className="text-muted-foreground">
-            Bienvenido de vuelta, {user.firstName} {user.lastName}
+            {t("dashboard.welcome", { name: `${user.firstName} ${user.lastName}` })}
           </p>
         </div>
         <div className="flex items-center space-x-2">
@@ -192,13 +194,13 @@ export default function DashboardPage() {
       <div className="flex flex-wrap items-center gap-4 bg-muted/40 p-4 rounded-xl border shadow-sm">
         {user?.isGlobal && (
           <div className="flex flex-col gap-1.5 min-w-[200px]">
-            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider ml-1">Iglesia</span>
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider ml-1">{t("dashboard.filters.church")}</span>
             <Select value={selectedChurch} onValueChange={setSelectedChurch}>
               <SelectTrigger className="bg-background border-muted-foreground/20">
-                <SelectValue placeholder="Todas las iglesias" />
+                <SelectValue placeholder={t("dashboard.filters.all_churches")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todas las iglesias</SelectItem>
+                <SelectItem value="all">{t("dashboard.filters.all_churches")}</SelectItem>
                 {churchesData?.data?.map((church: any) => (
                   <SelectItem key={church.id} value={church.id.toString()}>
                     {church.name}
@@ -210,12 +212,12 @@ export default function DashboardPage() {
         )}
 
         <div className="flex flex-col gap-1.5 min-w-[260px]">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider ml-1">Rango de Fechas</span>
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider ml-1">{t("dashboard.filters.date_range")}</span>
           <DatePickerWithRange date={dateRange} setDate={setDateRange} />
         </div>
 
         <div className="flex flex-col gap-1.5 min-w-[120px]">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider ml-1">Año</span>
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider ml-1">{t("dashboard.filters.year")}</span>
           <Select
             value={selectedYear}
             onValueChange={(val) => {
@@ -224,7 +226,7 @@ export default function DashboardPage() {
             }}
           >
             <SelectTrigger className="bg-background border-muted-foreground/20">
-              <SelectValue placeholder="Seleccionar año" />
+              <SelectValue placeholder={t("dashboard.filters.select_year")} />
             </SelectTrigger>
             <SelectContent>
               {Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i).map(y => (
@@ -235,7 +237,7 @@ export default function DashboardPage() {
         </div>
 
         {loading && <div className="ml-auto flex items-center gap-2 text-sm text-muted-foreground animate-pulse">
-          <Spinner className="h-4 w-4" /> Actualizando...
+          <Spinner className="h-4 w-4" /> {t("dashboard.filters.updating")}
         </div>}
       </div>
 
@@ -258,7 +260,7 @@ export default function DashboardPage() {
                 <span className={stat.changeType === "positive" ? "text-green-600" : "text-red-600"}>
                   {stat.change}%
                 </span>
-                <span className="ml-1">desde el mes pasado</span>
+                <span className="ml-1">{t("dashboard.stats.since_last_month")}</span>
               </p>
             </CardContent>
           </Card>
@@ -294,9 +296,9 @@ export default function DashboardPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Heart className="h-5 w-5 text-red-600" />
-              Tipos de Donaciones
+              {t("dashboard.charts.donation_types")}
             </CardTitle>
-            <CardDescription>Distribución de ingresos</CardDescription>
+            <CardDescription>{t("dashboard.charts.income_distribution")}</CardDescription>
           </CardHeader>
           <CardContent>
             {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
@@ -311,9 +313,9 @@ export default function DashboardPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-purple-600" />
-              Crecimiento de Miembros
+              {t("dashboard.charts.member_growth")}
             </CardTitle>
-            <CardDescription>Últimos 6 meses</CardDescription>
+            <CardDescription>{t("dashboard.charts.last_6_months")}</CardDescription>
           </CardHeader>
           <CardContent>
             {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
@@ -328,9 +330,9 @@ export default function DashboardPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <CalendarsIcon className="h-5 w-5 text-green-600" />
-              Eventos por Mes
+              {t("dashboard.charts.monthly_events")}
             </CardTitle>
-            <CardDescription>Actividades programadas</CardDescription>
+            <CardDescription>{t("dashboard.charts.scheduled_activities")}</CardDescription>
           </CardHeader>
           <CardContent>
             {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
@@ -348,9 +350,9 @@ export default function DashboardPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <LandPlotIcon className="h-5 w-5" />
-              Acciones Rápidas
+              {t("dashboard.quick_actions.title")}
             </CardTitle>
-            <CardDescription>Tareas comunes que puedes realizar</CardDescription>
+            <CardDescription>{t("dashboard.quick_actions.description")}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid gap-3">

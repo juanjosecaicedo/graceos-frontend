@@ -11,19 +11,22 @@ import {
 } from "@/components/ui/chart"
 import { EventsChartData } from "@/types/statistics"
 
+import { useTranslation } from "@/context/i18n-context"
+
 interface Props {
   eventsByMonthChart: EventsChartData
 }
 
-const chartConfig = {
-  events: {
-    label: "Eventos",
-    color: "hsl(var(--chart-1))",
-  },
-} satisfies ChartConfig
-
 export function EventsChart({ eventsByMonthChart }: Props) {
+  const { t } = useTranslation()
   const { chartData, summary } = eventsByMonthChart
+
+  const chartConfig = {
+    events: {
+      label: t("dashboard.charts.events"),
+      color: "hsl(var(--chart-1))",
+    },
+  } satisfies ChartConfig
 
   return (
     <div className="w-full flex flex-col h-full">
@@ -47,11 +50,11 @@ export function EventsChart({ eventsByMonthChart }: Props) {
 
       <div className="mt-4 pt-4 border-t border-dashed flex flex-col gap-2">
         <div className="flex gap-2 leading-none font-semibold text-foreground items-center text-sm">
-          <span>Mes más activo: {summary.mostActiveMonth}</span>
+          <span>{t("dashboard.charts.most_active_month")}: {summary.mostActiveMonth}</span>
           {summary.totalEvents > 0 && <TrendingUp className="h-4 w-4 text-green-600" />}
         </div>
         <div className="leading-none text-muted-foreground text-xs">
-          Total de {summary.totalEvents} eventos en el año {summary.year}
+          {t("dashboard.charts.total_events_yearly", { total: summary.totalEvents, year: summary.year })}
         </div>
       </div>
     </div>

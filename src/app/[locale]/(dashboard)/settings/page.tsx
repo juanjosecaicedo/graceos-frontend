@@ -198,7 +198,7 @@ export default function SettingsPage() {
     } catch (error) {
       toast({
         title: t("settings.messages.save_error"),
-        description: t("settings.messages.load_error") + ": " + (error instanceof Error ? error.message : 'Error desconocido'),
+        description: t("settings.messages.load_error") + ": " + (error instanceof Error ? error.message : t("common.unknown_error")),
         variant: "destructive",
       })
     } finally {
@@ -251,7 +251,7 @@ export default function SettingsPage() {
       localStorage.setItem(LOCAL_STORAGE_COLOR_KEY, color)
       toast({ title: t("settings.messages.save_success"), description: t("settings.messages.church_updated") })
     } catch (error) {
-      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
+      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
     }
   }
 
@@ -261,7 +261,7 @@ export default function SettingsPage() {
       if (!result.success) throw new Error('Failed to save')
       toast({ title: t("settings.messages.save_success"), description: t("settings.messages.services_updated") })
     } catch (error) {
-      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
+      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
     }
   }
 
@@ -271,7 +271,7 @@ export default function SettingsPage() {
       if (!result.success) throw new Error('Failed to save')
       toast({ title: t("settings.messages.save_success"), description: t("settings.messages.membership_updated") })
     } catch (error) {
-      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
+      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
     }
   }
 
@@ -281,7 +281,7 @@ export default function SettingsPage() {
       if (!result.success) throw new Error('Failed to save')
       toast({ title: t("settings.messages.save_success"), description: t("settings.messages.finance_updated") })
     } catch (error) {
-      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
+      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
     }
   }
 
@@ -291,7 +291,7 @@ export default function SettingsPage() {
       if (!result.success) throw new Error('Failed to save')
       toast({ title: t("settings.messages.save_success"), description: t("settings.messages.notifications_updated") })
     } catch (error) {
-      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
+      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
     }
   }
 
@@ -307,7 +307,7 @@ export default function SettingsPage() {
       if (!result.success) throw new Error('Failed to save')
       toast({ title: t("settings.messages.save_success"), description: t("settings.messages.security_updated") })
     } catch (error) {
-      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
+      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
     }
   }
 
@@ -325,7 +325,7 @@ export default function SettingsPage() {
       URL.revokeObjectURL(url)
       toast({ title: t("settings.messages.backup_created"), description: t("settings.messages.backup_downloaded") })
     } catch (error) {
-      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
+      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
     }
   }
 
@@ -339,7 +339,7 @@ export default function SettingsPage() {
       toast({ title: t("settings.messages.restore_success"), description: result.message ?? t("settings.messages.restore_message") })
       await loadAllConfigurations()
     } catch (error) {
-      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
+      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
     }
   }
 
@@ -351,7 +351,7 @@ export default function SettingsPage() {
         await loadAllConfigurations()
       }
     } catch (error) {
-      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
+      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
     }
   }
 
@@ -362,7 +362,7 @@ export default function SettingsPage() {
         toast({ title: t("settings.messages.cache_cleared"), description: t("settings.messages.cache_success") })
       }
     } catch (error) {
-      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
+      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
     }
   }
 

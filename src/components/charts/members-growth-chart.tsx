@@ -11,22 +11,25 @@ import {
 } from "@/components/ui/chart"
 import { MemberGrowthChartData } from "@/types/statistics"
 
+import { useTranslation } from "@/context/i18n-context"
+
 interface Props {
   memberGrowthChartData: MemberGrowthChartData
 }
 
-const chartConfig = {
-  members: {
-    label: "Total Miembros",
-    color: "hsl(var(--chart-2))",
-  },
-  label: {
-    color: "hsl(var(--background))",
-  },
-} satisfies ChartConfig
-
 export function MembersGrowthChart({ memberGrowthChartData }: Props) {
+  const { t } = useTranslation()
   const { chartData, summary } = memberGrowthChartData
+
+  const chartConfig = {
+    members: {
+      label: t("dashboard.stats.total_members"),
+      color: "hsl(var(--chart-2))",
+    },
+    label: {
+      color: "hsl(var(--background))",
+    },
+  } satisfies ChartConfig
 
   return (
     <div className="w-full h-full flex flex-col">
@@ -81,10 +84,10 @@ export function MembersGrowthChart({ memberGrowthChartData }: Props) {
 
       <div className="flex-col items-start gap-2 text-sm mt-4 p-4 border-t bg-muted/10 rounded-b-xl border-dashed">
         <div className="flex gap-2 leading-none font-semibold text-foreground">
-          Crecimiento del {summary.growthPercentage}% <TrendingUp className="h-4 w-4 text-green-600" />
+          {t("dashboard.charts.growth_of")} {summary.growthPercentage}% <TrendingUp className="h-4 w-4 text-green-600" />
         </div>
         <div className="leading-none text-muted-foreground mt-1">
-          Periodo: {summary.period}
+          {t("dashboard.charts.period_label")}: {summary.period}
         </div>
       </div>
     </div>
