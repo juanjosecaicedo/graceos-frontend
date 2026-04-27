@@ -29,6 +29,7 @@ import type {ColumnDef} from "@tanstack/react-table"
 import {useForm} from "react-hook-form"
 import {zodResolver} from "@hookform/resolvers/zod"
 import {userPasswordSchema, userSchema} from "@/lib/validations"
+import {useTranslation} from "@/context/i18n-context";
 import {handleGenericFilterChange, STATUS} from "@/lib/utils";
 import PasswordField from "@/components/forms/PasswordField";
 import {Form} from "@/components/ui/form";
@@ -60,6 +61,7 @@ interface PaginatedResponse<T> {
 }
 
 function UsersPageContent() {
+  const {t} = useTranslation()
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [isDialogPasswordOpen, setIsDialogPasswordOpen] = useState(false)
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
@@ -83,12 +85,21 @@ function UsersPageContent() {
     churchIds: number[]
   } | null>(null)
 
+  const getStatusLabel = (status: string) => {
+    const statuses: Record<string, string> = {
+      activo: t("users.status.active"),
+      inactivo: t("users.status.inactive"),
+      pendiente: t("users.status.pending"),
+    }
+    return statuses[status] || status
+  }
+
   // Column definitions for the DataTable
   const {user} = useAuth()
   const columns: ColumnDef<User>[] = [
     {
       accessorKey: "firstName",
-      header: "Usuario",
+      header: t("users.columns.user"),
       cell: ({row}) => {
         const user = row.original
         return (
@@ -117,7 +128,7 @@ function UsersPageContent() {
     },
     {
       accessorKey: "email",
-      header: "Contacto",
+      header: t("users.columns.contact"),
       cell: ({row}) => {
         const user = row.original
         return (
@@ -136,7 +147,7 @@ function UsersPageContent() {
     },
     {
       accessorKey: "roleId",
-      header: "Rol",
+      header: t("users.columns.role"),
       cell: ({row}) => {
         const {role} = row.original
         return (
@@ -155,7 +166,7 @@ function UsersPageContent() {
     },
     {
       accessorKey: "church",
-      header: "Iglesias asignadas",
+      header: t("users.columns.assigned_churches"),
       cell: ({row}) => {
         const {assignedChurches, isGlobal} = row.original
         if (isGlobal) {
@@ -164,7 +175,7 @@ function UsersPageContent() {
               variant="default"
               className="text-nowrap"
             >
-              Todas las iglesias
+              {t("users.columns.all_churches")}
             </Badge>
           )
         }
@@ -192,7 +203,7 @@ function UsersPageContent() {
                 }}><Plus/></Button>
               </TooltipTrigger>
               <TooltipContent>
-                <p>Asignar iglesias</p>
+                <p>{t("users.columns.assign_churches")}</p>
               </TooltipContent>
             </Tooltip>
           </div>
@@ -201,7 +212,7 @@ function UsersPageContent() {
     },
     {
       accessorKey: "status",
-      header: "Estado",
+      header: t("users.columns.status"),
       cell: ({row}) => {
         const user = row.original
         return (
@@ -221,7 +232,7 @@ function UsersPageContent() {
     },
     {
       accessorKey: "isGlobal",
-      header: "Global",
+      header: t("users.columns.global"),
       cell: ({row}) => {
         const {isGlobal} = row.original
         return (
@@ -232,7 +243,7 @@ function UsersPageContent() {
                 : "secondary"
             }
           >
-            {isGlobal ? 'SI' : 'NO'}
+            {isGlobal ? t("users.columns.yes") : t("users.columns.no")}
           </Badge>
         )
       }
@@ -243,13 +254,13 @@ function UsersPageContent() {
   const filters: DataTableFilter[] = [
     {
       key: "role",
-      label: "Filtrar por rol",
+      label: t("users.filters.role"),
       value: filtersData.roleId || "all",
       onChange: (value) => {
         handleGenericFilterChange('roleId', value, setFiltersData)
       },
       options: [
-        {label: "Todos los roles", value: "all"},
+        {label: t("users.filters.all_roles"), value: "all"},
         ...roles.map((role) => ({
           label: role.name,
           value: role.id.toString()
@@ -258,14 +269,14 @@ function UsersPageContent() {
     },
     {
       key: "status",
-      label: "Filtrar por estado",
+      label: t("users.filters.status"),
       value: filtersData.status || "all",
       onChange: (value) => {
         handleGenericFilterChange('status', value, setFiltersData)
       },
       options: [
-        {label: "Todos los estados", value: "all"},
-        ...STATUS
+        {label: t("users.filters.all_statuses"), value: "all"},
+        ...STATUS.map(s => ({ ...s, label: getStatusLabel(s.value) }))
       ]
     }
   ]
@@ -291,8 +302,8 @@ function UsersPageContent() {
       setRoles(data.data)
     } catch (error) {
       toast({
-        title: "Error",
-        description: "No se pudieron cargar los roles",
+        title: t("common.error"),
+        description: t("users.messages.fetch_roles_error"),
         variant: "destructive",
       })
     }
@@ -373,15 +384,6 @@ function UsersPageContent() {
     }
   }
 
-  const getStatusLabel = (status: string) => {
-    const statuses: Record<string, string> = {
-      activo: "Activo",
-      inactivo: "Inactivo",
-      pendiente: "Pendiente",
-    }
-    return statuses[status] || status
-  }
-
   const formPassword = useForm<z.infer<typeof userPasswordSchema>>({
     resolver: zodResolver(userPasswordSchema),
     defaultValues: {
@@ -407,8 +409,8 @@ function UsersPageContent() {
       if (!response.ok) throw new Error('Failed to update password')
 
       toast({
-        title: "Contraseña actualizado",
-        description: "La contraseña del usuario han sido actualizados exitosamente.",
+        title: t("users.messages.password_updated"),
+        description: t("users.messages.password_updated_desc"),
       })
 
       setIsDialogPasswordOpen(false)
@@ -419,8 +421,8 @@ function UsersPageContent() {
       })
     } catch (e) {
       toast({
-        title: "Error",
-        description: "No se pudo actualizar la contraseña",
+        title: t("common.error"),
+        description: t("users.messages.password_update_error"),
         variant: "destructive",
       })
     }
@@ -442,9 +444,9 @@ function UsersPageContent() {
   const {setBreadcrumbs} = useBreadcrumbs()
   useEffect(() => {
     setBreadcrumbs([{
-      label: "Usuarios",
+      label: t("users.title"),
     }])
-  }, []);
+  }, [t]);
 
 
 const handleManualRefresh = async () => {
@@ -459,8 +461,8 @@ const handleManualRefresh = async () => {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Usuarios</h1>
-          <p className="text-muted-foreground">Gestión de usuarios con roles personalizables</p>
+          <h1 className="text-3xl font-bold tracking-tight">{t("users.title")}</h1>
+          <p className="text-muted-foreground">{t("users.description")}</p>
         </div>
       </div>
 
@@ -468,44 +470,42 @@ const handleManualRefresh = async () => {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Usuarios</CardTitle>
+            <CardTitle className="text-sm font-medium">{t("users.stats.total_users")}</CardTitle>
             <UserIcon className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalUsers}</div>
-            <p className="text-xs text-muted-foreground">Total de usuarios registrados</p>
+            <p className="text-xs text-muted-foreground">{t("users.stats.total_users_desc")}</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Roles del Sistema</CardTitle>
+            <CardTitle className="text-sm font-medium">{t("users.stats.system_roles")}</CardTitle>
             <Crown className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{roles.filter((role) => role.systemRole).length}</div>
-            <p className="text-xs text-muted-foreground">Roles predefinidos</p>
+            <p className="text-xs text-muted-foreground">{t("users.stats.system_roles_desc")}</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Roles Personalizados</CardTitle>
+            <CardTitle className="text-sm font-medium">{t("users.stats.custom_roles")}</CardTitle>
             <Settings className="h-4 w-4 text-muted-foreground"/>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{roles.filter((role) => !role.systemRole).length}</div>
-            <p className="text-xs text-muted-foreground">Creados por la organización</p>
+            <p className="text-xs text-muted-foreground">{t("users.stats.custom_roles_desc")}</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Usuarios Activos</CardTitle>
+            <CardTitle className="text-sm font-medium">{t("users.stats.active_users")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{users.filter((user) => user.status === "activo").length}</div>
             <p className="text-xs text-muted-foreground">
-              {totalUsers > 0 ? Math.round((users.filter((user) => user.status === "activo").length / totalUsers) * 100) : 0}%
-              del
-              total
+              {t("users.stats.active_users_desc", { percentage: totalUsers > 0 ? Math.round((users.filter((user) => user.status === "activo").length / totalUsers) * 100) : 0 })}
             </p>
           </CardContent>
         </Card>
@@ -516,7 +516,7 @@ const handleManualRefresh = async () => {
         columns={columns}
         data={users}
         searchKey="firstName"
-        searchPlaceholder="Buscar usuarios..."
+        searchPlaceholder={t("users.filters.search")}
         filters={filters}
         loading={loading}
         onEdit={canEdit ? handleEdit : undefined}
@@ -547,16 +547,16 @@ const handleManualRefresh = async () => {
                   }}
                 >
                   <Plus className="mr-2 h-4 w-4"/>
-                  Nuevo Usuario
+                  {t("users.actions.new_user")}
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle>{selectedUser ? "Editar Usuario" : "Crear Nuevo Usuario"}</DialogTitle>
+                  <DialogTitle>{selectedUser ? t("users.form.edit_title") : t("users.form.create_title")}</DialogTitle>
                   <DialogDescription>
                     {selectedUser
-                      ? "Actualiza los datos del usuario seleccionado."
-                      : "Ingresa los datos del nuevo usuario del sistema."}
+                      ? t("users.form.edit_description")
+                      : t("users.form.create_description")}
                   </DialogDescription>
                 </DialogHeader>
                 <Form {...form}>
@@ -564,10 +564,10 @@ const handleManualRefresh = async () => {
                     <div className="grid gap-4 py-4">
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label htmlFor="firstName">Nombre</Label>
+                          <Label htmlFor="firstName">{t("users.form.first_name")}</Label>
                           <Input
                             id="firstName"
-                            placeholder="Juan"
+                            placeholder={t("users.form.first_name_placeholder")}
                             {...form.register("firstName")}
                             className={form.formState.errors.firstName ? "border-red-500" : ""}
                           />
@@ -576,10 +576,10 @@ const handleManualRefresh = async () => {
                           )}
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="lastName">Apellido</Label>
+                          <Label htmlFor="lastName">{t("users.form.last_name")}</Label>
                           <Input
                             id="lastName"
-                            placeholder="Pérez"
+                            placeholder={t("users.form.last_name_placeholder")}
                             {...form.register("lastName")}
                             className={form.formState.errors.lastName ? "border-red-500" : ""}
                           />
@@ -590,11 +590,11 @@ const handleManualRefresh = async () => {
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label htmlFor="email">Correo electrónico</Label>
+                          <Label htmlFor="email">{t("users.form.email")}</Label>
                           <Input
                             id="email"
                             type="email"
-                            placeholder="juan@iglesia.com"
+                            placeholder={t("users.form.email_placeholder")}
                             {...form.register("email")}
                             className={form.formState.errors.email ? "border-red-500" : ""}
                           />
@@ -603,11 +603,11 @@ const handleManualRefresh = async () => {
                           )}
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="phone">Teléfono</Label>
+                          <Label htmlFor="phone">{t("users.form.phone")}</Label>
                           <Input
                             id="phone"
                             type="tel"
-                            placeholder="+1 234 567 8900"
+                            placeholder={t("users.form.phone_placeholder")}
                             {...form.register("phone")}
                             className={form.formState.errors.phone ? "border-red-500" : ""}
                           />
@@ -618,12 +618,12 @@ const handleManualRefresh = async () => {
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div className="col-span-1 space-y-2">
-                          <Label htmlFor="roleId">Rol</Label>
+                          <Label htmlFor="roleId">{t("users.form.role")}</Label>
                           { /* @ts-ignore */}
                           <Select value={form.watch("roleId")}
                                   onValueChange={(value) => form.setValue("roleId", value)}>
                             <SelectTrigger className={form.formState.errors.roleId ? "border-red-500" : ""}>
-                              <SelectValue placeholder="Seleccionar rol"/>
+                              <SelectValue placeholder={t("users.form.select_role")}/>
                             </SelectTrigger>
                             <SelectContent>
                               {roles.map((role) => (
@@ -642,13 +642,13 @@ const handleManualRefresh = async () => {
                           )}
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="status">Estado</Label>
+                          <Label htmlFor="status">{t("users.form.status")}</Label>
                           <Select
                             value={form.watch("status")}
                             onValueChange={(value) => form.setValue("status", value as any)}
                           >
                             <SelectTrigger className={form.formState.errors.status ? "border-red-500" : ""}>
-                              <SelectValue placeholder="Seleccionar estado"/>
+                              <SelectValue placeholder={t("users.form.select_status")}/>
                             </SelectTrigger>
                             <SelectContent>
                               {STATUS.map((status, index) => (
@@ -665,10 +665,10 @@ const handleManualRefresh = async () => {
                       </div>
                       {!selectedUser && (
                         <div className="space-y-2">
-                          <Label htmlFor="password">Contraseña</Label>
+                          <Label htmlFor="password">{t("users.form.password")}</Label>
                           <div className='relative'>
                             <Input autoComplete="current-password" id="password" type={isVisible ? 'text' : 'password'}
-                                   placeholder='Contraseña' className='pe-9' {...form.register("password")}/>
+                                   placeholder={t("users.form.password")} className='pe-9' {...form.register("password")}/>
                             <Button
                               variant='ghost'
                               size='icon'
@@ -684,15 +684,15 @@ const handleManualRefresh = async () => {
                       )}
 
                       <div className="space-y-2">
-                        <ColorSelectField control={form.control} name="color" label="Color" onColorChange={(color) => {
+                        <ColorSelectField control={form.control} name="color" label={t("users.form.color")} onColorChange={(color) => {
                         }}/>
                       </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="notes">Notas adicionales</Label>
+                        <Label htmlFor="notes">{t("users.form.notes")}</Label>
                         <Textarea
                           id="notes"
-                          placeholder="Información adicional sobre el usuario..."
+                          placeholder={t("users.form.notes_placeholder")}
                           rows={3}
                           {...form.register("notes")}
                         />
@@ -712,10 +712,10 @@ const handleManualRefresh = async () => {
                             />
                             <div className="grid gap-1.5 font-normal">
                               <p className="text-sm leading-none font-medium">
-                                Usuario Global
+                                {t("users.form.global_user")}
                               </p>
                               <p className="text-muted-foreground text-sm">
-                                Los usuario globales son aquellos que tienen acceso a ver todas las iglesias
+                                {t("users.form.global_user_desc")}
                               </p>
                             </div>
                           </Label>
@@ -730,14 +730,14 @@ const handleManualRefresh = async () => {
                         <Button variant="outline" type="button" onClick={() => {
                           setIsDialogOpen(false)
                           setIsDialogPasswordOpen(true)
-                        }}>Cambiar contraseña</Button>
+                        }}>{t("users.actions.change_password")}</Button>
                       )}
                       <Button type="submit" disabled={form.formState.isSubmitting}>
                         {form.formState.isSubmitting
-                          ? "Guardando..."
+                          ? t("users.form.saving")
                           : selectedUser
-                            ? "Actualizar Usuario"
-                            : "Crear Usuario"}
+                            ? t("users.form.update_button")
+                            : t("users.form.create_button")}
                       </Button>
                     </DialogFooter>
                   </form>
@@ -749,24 +749,24 @@ const handleManualRefresh = async () => {
             <Dialog open={isDialogPasswordOpen} onOpenChange={setIsDialogPasswordOpen}>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>Actualiza contraseña</DialogTitle>
+                  <DialogTitle>{t("users.password_dialog.title")}</DialogTitle>
                 </DialogHeader>
                 <Form {...formPassword}>
                   <form onSubmit={formPassword.handleSubmit(onSubmitPassword)} className="space-y-6">
                     <div className="space-y-2">
-                      <PasswordField control={formPassword.control} name="password" label="Contraseña"
+                      <PasswordField control={formPassword.control} name="password" label={t("users.password_dialog.password")}
                                      autoComplete="new-password"/>
 
                     </div>
                     <div className="space-y-2">
-                      <PasswordField control={formPassword.control} name="confirmPassword" label="Consfirmar contraseña"
+                      <PasswordField control={formPassword.control} name="confirmPassword" label={t("users.password_dialog.confirm_password")}
                                      autoComplete="new-password"/>
                     </div>
                     <DialogFooter>
                       <Button type="submit" disabled={formPassword.formState.isSubmitting}>
                         {formPassword.formState.isSubmitting
-                          ? "Guardando..."
-                          : "Cambiar contraseña"}
+                          ? t("users.form.saving")
+                          : t("users.password_dialog.change_button")}
                       </Button>
                     </DialogFooter>
                   </form>
@@ -781,7 +781,7 @@ const handleManualRefresh = async () => {
         enableSelection={false}
         enableSorting={true}
         showConfirmOnDelete={true}
-        emptyMessage="No se encontraron usuarios."></DataTable>
+        emptyMessage={t("users.messages.empty_message")}></DataTable>
     </div>
   )
 }

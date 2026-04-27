@@ -1,4 +1,4 @@
-'use client'
+"use client"
 
 import { useState, useMemo } from "react"
 import { useForm, FormProvider } from "react-hook-form"
@@ -19,17 +19,13 @@ import PersonalInfoForm from "./forms/PersonalInfoForm"
 import MinisterialInfoForm from "./forms/MinisterialInfoForm"
 import EmploymentInfoForm from "./forms/EmploymentInfoForm"
 import AdditionalInfoForm from "./forms/AdditionalInfoForm"
-import { memberFormSchema, type MemberFormValues } from "../validations/memberFormValidation"
+import { getMemberFormSchema, type MemberFormValues } from "../validations/memberFormValidation"
 import { DEFAULT_COLOR } from "@/lib/utils"
+import { useTranslation } from "@/context/i18n-context"
 
-const steps = [
-  { key: 'personal', title: 'Información Personal' },
-  { key: 'ministerial', title: 'Información Ministerial' },
-  { key: 'employment', title: 'Información de Empleo' },
-  { key: 'additional', title: 'Información Adicional' }
-] as const
+const stepsKeys = ['personal', 'ministerial', 'employment', 'additional'] as const
 
-type StepKey = typeof steps[number]['key']
+type StepKey = typeof stepsKeys[number]
 
 interface MemberFormStepperProps {
   initialData?: Partial<MemberFormValues>
@@ -42,10 +38,18 @@ export default function MemberFormStepper({
   initialData,
   onSubmit,
   isSubmitting = false,
-  submitButtonText = "Guardar Miembro"
+  submitButtonText
 }: MemberFormStepperProps) {
+  const { t } = useTranslation()
   const [currentStep, setCurrentStep] = useState(1)
   const [stepErrors, setStepErrors] = useState<Record<number, boolean>>({})
+
+  const steps = [
+    { key: 'personal', title: t("members.form_stepper.personal") },
+    { key: 'ministerial', title: t("members.form_stepper.ministerial") },
+    { key: 'employment', title: t("members.form_stepper.employment") },
+    { key: 'additional', title: t("members.form_stepper.additional") }
+  ] as const
 
   // Build default values
   const defaultValues = useMemo(() => ({
@@ -88,8 +92,10 @@ export default function MemberFormStepper({
     },
   }), [initialData])
 
+  const formSchema = useMemo(() => getMemberFormSchema(t), [t])
+
   const form = useForm<MemberFormValues>({
-    resolver: zodResolver(memberFormSchema) as any,
+    resolver: zodResolver(formSchema) as any,
     defaultValues,
     mode: 'onChange'
   })
@@ -163,17 +169,17 @@ export default function MemberFormStepper({
               <div className="flex-1" />
               {currentStep > 1 && (
                 <Button type="button" variant="secondary" onClick={goPrev} className="mr-2">
-                  Atrás
+                  {t("members.form_stepper.back")}
                 </Button>
               )}
               {currentStep < steps.length && (
                 <Button type="button" onClick={goNext}>
-                  Continuar
+                  {t("members.form_stepper.next")}
                 </Button>
               )}
               {currentStep === steps.length && (
                 <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting ? 'Guardando...' : submitButtonText}
+                  {isSubmitting ? t("members.form_stepper.saving") : (submitButtonText || t("members.form_stepper.save_member"))}
                 </Button>
               )}
             </div>

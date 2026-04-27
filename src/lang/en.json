@@ -440,6 +440,276 @@
       "settings": "Settings"
     }
   },
+  "members": {
+    "title": "Members",
+    "description": "Complete church member management",
+    "create": {
+      "title": "New Member",
+      "description": "Add a new member to the congregation",
+      "success": "Member created",
+      "success_desc": "The member has been registered correctly."
+    },
+    "edit": {
+      "title": "Edit Member",
+      "description": "Update member information",
+      "success": "Member updated",
+      "success_desc": "Member information has been updated.",
+      "not_found": "Member not found",
+      "loading": "Loading member data..."
+    },
+    "form": {
+      "title": "Member Information",
+      "create_description": "Complete all steps to register the new member",
+      "edit_description": "Update member information in the following steps"
+    },
+    "stats": {
+      "total": "Total Members",
+      "total_desc": "Registered members",
+      "baptized": "Baptized",
+      "baptized_desc": "{percentage}% of total",
+      "employees": "Employees",
+      "employees_desc": "Church employees",
+      "new_believers": "New Believers",
+      "new_believers_desc": "In growth"
+    },
+    "columns": {
+      "member": "Member",
+      "member_since": "Member since {date}",
+      "document": "Document",
+      "no_document": "No document",
+      "contact": "Contact",
+      "ministerial_info": "Ministerial Information",
+      "baptized": "Baptized",
+      "not_baptized": "Not Baptized",
+      "pastor": "Pastor",
+      "only_member": "Member",
+      "baptized_date": "Baptized: {date}",
+      "teams": "Teams",
+      "no_team": "No team",
+      "status": "Status",
+      "employment": "Employment",
+      "employee": "Employee",
+      "only_member_badge": "Member Only"
+    },
+    "filters": {
+      "search": "Search members...",
+      "status": "Status",
+      "all_status": "All",
+      "active": "Active",
+      "inactive": "Inactive",
+      "transferred": "Transferred",
+      "spiritual_level": "Spiritual Level",
+      "all_levels": "All levels",
+      "new_believer": "New Believer",
+      "growing": "Growing",
+      "mature": "Mature",
+      "leader": "Leader",
+      "type": "Type",
+      "all_types": "All",
+      "employees": "Employees",
+      "only_members": "Members Only"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "transferred": "Transferred",
+      "terminated": "Terminated",
+      "on_leave": "On Leave"
+    },
+    "document_type": {
+      "cedula": "ID Card",
+      "pasaporte": "Passport",
+      "cedula_extranjeria": "Foreigner ID",
+      "tarjeta_identidad": "Identity Card",
+      "otro": "Other"
+    },
+    "form_stepper": {
+      "personal": "Personal Information",
+      "ministerial": "Ministerial Information",
+      "employment": "Employment Information",
+      "additional": "Additional Information",
+      "back": "Back",
+      "next": "Continue",
+      "saving": "Saving...",
+      "save_member": "Save Member",
+      "update_member": "Update Member",
+      "register_member": "Register Member"
+    },
+    "actions": {
+      "new_member": "New Member"
+    },
+    "messages": {
+      "empty_message": "No members found.",
+      "create_error": "Error creating member",
+      "create_success": "Member created successfully",
+      "update_error": "Error updating member",
+      "update_success": "Member updated successfully",
+      "delete_error": "Error deleting member",
+      "delete_success": "Member deleted successfully",
+      "name_desc": "Name: {name}"
+    },
+    "form_fields": {
+      "personal": {
+        "first_name": "First Name *",
+        "last_name": "Last Name *",
+        "document_type": "Document Type",
+        "select_type": "Select type",
+        "document_number": "Document Number",
+        "document_placeholder": "Ex: 12345678",
+        "email": "Email",
+        "phone": "Phone",
+        "address": "Address",
+        "birth_date": "Birth Date",
+        "gender": "Gender",
+        "select_gender": "Select",
+        "gender_male": "Male",
+        "gender_female": "Female",
+        "gender_other": "Other",
+        "marital_status": "Marital Status",
+        "select_marital": "Select",
+        "marital_single": "Single",
+        "marital_married": "Married",
+        "marital_divorced": "Divorced",
+        "marital_widowed": "Widowed",
+        "color": "Color",
+        "church": "Select the church"
+      },
+      "ministerial": {
+        "membership_date": "Membership Date",
+        "spiritual_level": "Spiritual Level *",
+        "select_level": "Select level",
+        "is_baptized": "Is baptized?",
+        "baptism_date": "Baptism Date",
+        "is_pastor": "Is pastor?",
+        "skills": "Skills and Talents",
+        "skills_placeholder": "Ex: Guitar, Singing, Organization, Leadership...",
+        "availability": "Availability",
+        "availability_placeholder": "Ex: Sundays, Wednesday nights, Saturdays..."
+      },
+      "employment": {
+        "is_employee": "Is a church employee?",
+        "employee_id": "Employee ID",
+        "employee_id_placeholder": "EMP001",
+        "hire_date": "Hire Date",
+        "position": "Position",
+        "position_placeholder": "Music Coordinator",
+        "department": "Department",
+        "department_placeholder": "Worship Ministry",
+        "salary": "Salary",
+        "salary_placeholder": "2500.00",
+        "employment_status": "Employment Status",
+        "select_status": "Select status",
+        "not_employee": "This member is not a church employee.",
+        "not_employee_desc": "Check the box above if you want to add employment information."
+      },
+      "additional": {
+        "emergency_contact": "Emergency Contact *",
+        "emergency_placeholder": "Name - Phone - Relationship",
+        "member_status": "Member Status",
+        "select_status": "Select status",
+        "notes": "Additional Notes",
+        "notes_placeholder": "Additional information about the member..."
+      }
+    },
+    "validation": {
+      "invalid_color": "Must be a valid hex color",
+      "first_name_min": "First name must be at least 2 characters",
+      "last_name_min": "Last name must be at least 2 characters",
+      "invalid_email": "Invalid email",
+      "emergency_contact_required": "Emergency contact is required"
+    }
+  },
+  "users": {
+    "title": "Users",
+    "description": "User management with customizable roles",
+    "stats": {
+      "total_users": "Total Users",
+      "total_users_desc": "Total registered users",
+      "system_roles": "System Roles",
+      "system_roles_desc": "Predefined roles",
+      "custom_roles": "Custom Roles",
+      "custom_roles_desc": "Created by the organization",
+      "active_users": "Active Users",
+      "active_users_desc": "{percentage}% of total"
+    },
+    "columns": {
+      "user": "User",
+      "contact": "Contact",
+      "role": "Role",
+      "assigned_churches": "Assigned churches",
+      "status": "Status",
+      "global": "Global",
+      "all_churches": "All churches",
+      "assign_churches": "Assign churches",
+      "yes": "YES",
+      "no": "NO"
+    },
+    "filters": {
+      "role": "Filter by role",
+      "all_roles": "All roles",
+      "status": "Filter by status",
+      "all_statuses": "All statuses",
+      "search": "Search users..."
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "pending": "Pending"
+    },
+    "actions": {
+      "new_user": "New User",
+      "edit_user": "Edit User",
+      "change_password": "Change password"
+    },
+    "form": {
+      "create_title": "Create New User",
+      "edit_title": "Edit User",
+      "create_description": "Enter the details for the new system user.",
+      "edit_description": "Update the details of the selected user.",
+      "first_name": "First Name",
+      "first_name_placeholder": "John",
+      "last_name": "Last Name",
+      "last_name_placeholder": "Doe",
+      "email": "Email",
+      "email_placeholder": "john@church.com",
+      "phone": "Phone",
+      "phone_placeholder": "+1 234 567 8900",
+      "role": "Role",
+      "select_role": "Select role",
+      "status": "Status",
+      "select_status": "Select status",
+      "password": "Password",
+      "color": "Color",
+      "notes": "Additional notes",
+      "notes_placeholder": "Additional information about the user...",
+      "global_user": "Global User",
+      "global_user_desc": "Global users have access to view all churches",
+      "saving": "Saving...",
+      "create_button": "Create User",
+      "update_button": "Update User"
+    },
+    "password_dialog": {
+      "title": "Update password",
+      "password": "Password",
+      "confirm_password": "Confirm password",
+      "change_button": "Change password"
+    },
+    "assign_churches": {
+      "title": "Assign churches to {fullName}",
+      "description": "By assigning a church to {fullName}, {fullName} will be able to access all church functions.",
+      "select_churches": "Select churches",
+      "assigning": "Assigning...",
+      "assign": "Assign"
+    },
+    "messages": {
+      "fetch_roles_error": "Could not load roles",
+      "password_updated": "Password updated",
+      "password_updated_desc": "The user's password has been updated successfully.",
+      "password_update_error": "Could not update the password",
+      "empty_message": "No users found.",
+      "select_at_least_one_church": "You must select at least one church"
+    }
+  },
   "notifications": {
     "title": "Notifications",
     "description": "Manage and send notifications to members and teams",

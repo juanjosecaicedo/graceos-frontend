@@ -20,9 +20,12 @@ import {Spinner} from "@/components/ui/spinner";
 import {useQueryClient} from "@tanstack/react-query";
 import {userKeys} from "@/lib/cache/user-keys";
 
-const FormSchema = z.object({
-  churchIds: z.array(z.number()).nonempty("Debe seleccionar al menos una iglesia"),
-})
+import {useTranslation} from "@/context/i18n-context";
+
+// As FormSchema is defined outside component, we need a way to translate its errors.
+// We can update the validation inside the component or pass t function. 
+// For now, let's keep it simple or redefine it inside the component.
+
 
 export default function AssignChurches(
   {
@@ -46,6 +49,12 @@ export default function AssignChurches(
 ) {
   const [loading, setLoading] = useState(false);
   const queryClient = useQueryClient();
+  const {t} = useTranslation();
+
+  const FormSchema = z.object({
+    churchIds: z.array(z.number()).nonempty(t("users.messages.select_at_least_one_church")),
+  })
+
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -91,9 +100,9 @@ export default function AssignChurches(
     }}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Asignar iglesias a {fullName}</DialogTitle>
+          <DialogTitle>{t("users.assign_churches.title", { fullName })}</DialogTitle>
           <DialogDescription>
-            Al asignar una iglesia {fullName}, {fullName} podrá acceder a todas las funciones de la iglesia.
+            {t("users.assign_churches.description", { fullName })}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -101,18 +110,18 @@ export default function AssignChurches(
             <ChurchMultiSelect
               form={form}
               name={"churchIds"}
-              label={"Seleccione las iglesias"}
+              label={t("users.assign_churches.select_churches")}
               defaultValue={userToAssignChurch.churchIds}
             />
             <DialogFooter>
               <DialogClose asChild>
-                <Button variant="outline">Cancelar</Button>
+                <Button variant="outline">{t("common.cancel")}</Button>
               </DialogClose>
               <Button type="submit" disabled={loading}>
                 {loading && (
                   <Spinner/>
                 )}
-                {loading ? "Asignando..." : "Asignar"}
+                {loading ? t("users.assign_churches.assigning") : t("users.assign_churches.assign")}
               </Button>
             </DialogFooter>
           </form>

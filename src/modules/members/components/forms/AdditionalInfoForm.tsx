@@ -6,19 +6,21 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import type { MemberFormValues } from "../../validations/memberFormValidation"
+import { useTranslation } from "@/context/i18n-context"
 
 export default function AdditionalInfoForm() {
   const form = useFormContext<MemberFormValues>()
   const errors = form.formState.errors.additional
+  const { t } = useTranslation()
 
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="emergencyContact">Contacto de Emergencia *</Label>
+        <Label htmlFor="emergencyContact">{t("members.form_fields.additional.emergency_contact")}</Label>
         <Input
           id="emergencyContact"
           {...form.register("additional.emergencyContact")}
-          placeholder="Nombre - Teléfono - Relación"
+          placeholder={t("members.form_fields.additional.emergency_placeholder")}
           className={errors?.emergencyContact ? "border-red-500" : ""}
         />
         {errors?.emergencyContact && (
@@ -27,27 +29,27 @@ export default function AdditionalInfoForm() {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="status">Estado del Miembro</Label>
+        <Label htmlFor="status">{t("members.form_fields.additional.member_status")}</Label>
         <Select
           value={form.watch("additional.status")}
           onValueChange={(value) => form.setValue("additional.status", value as any)}
         >
           <SelectTrigger>
-            <SelectValue placeholder="Seleccionar estado" />
+            <SelectValue placeholder={t("members.form_fields.additional.select_status")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="activo">Activo</SelectItem>
-            <SelectItem value="inactivo">Inactivo</SelectItem>
-            <SelectItem value="transferido">Transferido</SelectItem>
+            <SelectItem value="activo">{t("members.member_status.activo")}</SelectItem>
+            <SelectItem value="inactivo">{t("members.member_status.inactivo")}</SelectItem>
+            <SelectItem value="transferido">{t("members.member_status.transferido")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="notes">Notas Adicionales</Label>
+        <Label htmlFor="notes">{t("members.form_fields.additional.notes")}</Label>
         <Textarea
           id="notes"
-          placeholder="Información adicional sobre el miembro..."
+          placeholder={t("members.form_fields.additional.notes_placeholder")}
           rows={4}
           {...form.register("additional.notes")}
         />

@@ -6,10 +6,12 @@ import MemberFormStepper from "@/modules/members/components/MemberFormStepper"
 import { transformMemberFormToApiFormat } from "@/modules/members/utils/formTransformers"
 import type { MemberFormValues } from "@/modules/members/validations/memberFormValidation"
 import { useMembersMutations } from "@/modules/members/hooks/useMembersMutations"
+import { useTranslation } from "@/context/i18n-context"
 
 export const MemberCreateContent = () => {
   const router = useRouter()
   const { create } = useMembersMutations()
+  const { t } = useTranslation()
 
   const handleSubmit = async (data: MemberFormValues) => {
     const apiData = transformMemberFormToApiFormat(data)
@@ -20,13 +22,13 @@ export const MemberCreateContent = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Información del Miembro</CardTitle>
-        <CardDescription>Complete todos los pasos para registrar el nuevo miembro</CardDescription>
+        <CardTitle>{t("members.form.title")}</CardTitle>
+        <CardDescription>{t("members.form.create_description")}</CardDescription>
       </CardHeader>
       <CardContent>
         <MemberFormStepper
           onSubmit={handleSubmit}
-          submitButtonText="Registrar Miembro"
+          submitButtonText={t("members.form_stepper.register_member")}
           isSubmitting={create.isPending}
         />
       </CardContent>

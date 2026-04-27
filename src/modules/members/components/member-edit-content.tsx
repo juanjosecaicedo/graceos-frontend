@@ -8,6 +8,7 @@ import type { MemberFormValues } from "@/modules/members/validations/memberFormV
 import { useMembersMutations } from "@/modules/members/hooks/useMembersMutations"
 import { useMember } from "@/modules/members/hooks/useMembersQueries"
 import { formatToDateInput } from "@/lib/utils"
+import { useTranslation } from "@/context/i18n-context"
 
 interface MemberEditContentProps {
   memberId: string | number
@@ -17,6 +18,7 @@ export const MemberEditContent = ({ memberId }: MemberEditContentProps) => {
   const router = useRouter()
   const { update } = useMembersMutations()
   const { data, isLoading } = useMember(memberId)
+  const { t } = useTranslation()
 
   const member = data?.data
 
@@ -39,22 +41,22 @@ export const MemberEditContent = ({ memberId }: MemberEditContentProps) => {
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Cargando datos del miembro...</p>
+          <p className="text-muted-foreground">{t("members.edit.loading")}</p>
         </div>
       </div>
     )
   }
 
   if (!member) {
-    return <div>No se encontró el miembro</div>
+    return <div>{t("members.edit.not_found")}</div>
   }
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Información del Miembro</CardTitle>
+        <CardTitle>{t("members.form.title")}</CardTitle>
         <CardDescription>
-          Actualiza la información del miembro en los siguientes pasos
+          {t("members.form.edit_description")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -63,7 +65,7 @@ export const MemberEditContent = ({ memberId }: MemberEditContentProps) => {
             key={String(memberId)}
             initialData={initialData}
             onSubmit={handleSubmit}
-            submitButtonText="Actualizar Miembro"
+            submitButtonText={t("members.form_stepper.update_member")}
             isSubmitting={update.isPending}
           />
         )}

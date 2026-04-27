@@ -3,6 +3,7 @@ import { MembersApi } from "@/modules/members/api-client/members";
 import { ApiError } from "@/types/Api";
 import { Member, CreateData, MembersRoot as Root, UpdateData } from "@/modules/members/types/members";
 import { toast } from "sonner";
+import { useTranslation } from "@/context/i18n-context";
 
 type CreateContext = {
   previousLists: [QueryKey, Root | undefined][] | undefined
@@ -21,6 +22,7 @@ type DeleteContext = Omit<UpdateContext, 'previousItem'> & {
 
 export const useMembersMutations = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const create = useMutation<{ data: Member }, ApiError, CreateData, CreateContext>({
     mutationFn: (data) => MembersApi.create(data),
@@ -59,14 +61,14 @@ export const useMembersMutations = () => {
           queryClient.setQueryData(queryKey, data)
         })
       }
-      toast.error('Error al crear el miembro', {
+      toast.error(t("members.messages.create_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: (data, newItem) => {
-      toast.success('Miembro creado correctamente', {
-        description: `Nombre: ${newItem.firstName} ${newItem.lastName}`,
+      toast.success(t("members.messages.create_success"), {
+        description: t("members.messages.name_desc", { name: `${newItem.firstName} ${newItem.lastName}` }),
         position: 'top-right',
       })
       queryClient.invalidateQueries({ queryKey: ['members'] })
@@ -120,14 +122,14 @@ export const useMembersMutations = () => {
       if (context?.previousItem) {
         queryClient.setQueryData(['members', 'show', context.id], context.previousItem)
       }
-      toast.error('Error al actualizar el miembro', {
+      toast.error(t("members.messages.update_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: (data, newItem) => {
-      toast.success('Miembro actualizado correctamente', {
-        description: `Nombre: ${newItem.firstName ?? ''} ${newItem.lastName ?? ''}`,
+      toast.success(t("members.messages.update_success"), {
+        description: t("members.messages.name_desc", { name: `${newItem.firstName ?? ''} ${newItem.lastName ?? ''}` }),
         position: 'top-right',
       })
       queryClient.invalidateQueries({ queryKey: ['members'] })
@@ -160,7 +162,7 @@ export const useMembersMutations = () => {
           queryClient.setQueryData(queryKey, data)
         })
       }
-      toast.error('Error al eliminar el miembro', {
+      toast.error(t("members.messages.delete_error"), {
         position: 'top-right',
         description: error.message,
       })
@@ -168,7 +170,7 @@ export const useMembersMutations = () => {
     onSuccess: (data, id) => {
       queryClient.removeQueries({ queryKey: ['members', id] })
       queryClient.invalidateQueries({ queryKey: ['members'] })
-      toast.success('Miembro eliminado correctamente', {
+      toast.success(t("members.messages.delete_success"), {
         position: 'top-right',
       })
     }

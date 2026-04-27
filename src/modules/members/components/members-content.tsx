@@ -8,13 +8,15 @@ import { Plus } from "lucide-react"
 import { usePermissions } from "@/components/auth/permission-guard"
 import { useMembers } from "@/modules/members/hooks/useMembersQueries"
 import { useMembersMutations } from "@/modules/members/hooks/useMembersMutations"
-import { columns } from "./member-columns"
+import { getColumns } from "./member-columns"
 import { MemberStatsCards } from "./stats/member-stats-cards"
 import { Filters } from "@/modules/members/types/members"
+import { useTranslation } from "@/context/i18n-context"
 
 export const MembersContent = () => {
   const router = useRouter()
   const { hasPermission } = usePermissions()
+  const { t } = useTranslation()
 
   const [filters, setFilters] = useState<Filters>({
     status: "all",
@@ -50,38 +52,38 @@ export const MembersContent = () => {
   const dataTableFilters: DataTableFilter[] = [
     {
       key: "status",
-      label: "Estado",
+      label: t("members.filters.status"),
       value: filters.status || "all",
       onChange: (value) => setFilters(prev => ({ ...prev, status: value })),
       options: [
-        { label: "Todos", value: "all" },
-        { label: "Activos", value: "activo" },
-        { label: "Inactivos", value: "inactivo" },
-        { label: "Transferidos", value: "transferido" }
+        { label: t("members.filters.all_status"), value: "all" },
+        { label: t("members.filters.active"), value: "activo" },
+        { label: t("members.filters.inactive"), value: "inactivo" },
+        { label: t("members.filters.transferred"), value: "transferido" }
       ]
     },
     {
       key: "spiritualLevel",
-      label: "Nivel Espiritual",
+      label: t("members.filters.spiritual_level"),
       value: filters.spiritualLevel || "all",
       onChange: (value) => setFilters(prev => ({ ...prev, spiritualLevel: value })),
       options: [
-        { label: "Todos los niveles", value: "all" },
-        { label: "Nuevo Creyente", value: "new_believer" },
-        { label: "Creciendo", value: "growing" },
-        { label: "Maduro", value: "mature" },
-        { label: "Líder", value: "leader" }
+        { label: t("members.filters.all_levels"), value: "all" },
+        { label: t("members.filters.new_believer"), value: "new_believer" },
+        { label: t("members.filters.growing"), value: "growing" },
+        { label: t("members.filters.mature"), value: "mature" },
+        { label: t("members.filters.leader"), value: "leader" }
       ]
     },
     {
       key: "employee",
-      label: "Tipo",
+      label: t("members.filters.type"),
       value: filters.employee || "all",
       onChange: (value) => setFilters(prev => ({ ...prev, employee: value })),
       options: [
-        { label: "Todos", value: "all" },
-        { label: "Empleados", value: "employee" },
-        { label: "Solo Miembros", value: "member" }
+        { label: t("members.filters.all_types"), value: "all" },
+        { label: t("members.filters.employees"), value: "employee" },
+        { label: t("members.filters.only_members"), value: "member" }
       ]
     }
   ]
@@ -106,10 +108,10 @@ export const MembersContent = () => {
       <MemberStatsCards churchId={filters.churchId} />
 
       <DataTable
-        columns={columns}
+        columns={getColumns(t)}
         data={filteredMembers}
         searchKey="firstName"
-        searchPlaceholder="Buscar miembros..."
+        searchPlaceholder={t("members.filters.search")}
         filters={dataTableFilters}
         loading={isLoading}
         onEdit={canEdit ? handleEdit : undefined}
@@ -123,13 +125,13 @@ export const MembersContent = () => {
           <div className="flex gap-2">
             <Button onClick={() => router.push("/members/create")}>
               <Plus className="mr-2 h-4 w-4" />
-              Nuevo Miembro
+              {t("members.actions.new_member")}
             </Button>
           </div>
         }
         enableSelection={false}
         enableSorting={true}
-        emptyMessage="No se encontraron miembros."
+        emptyMessage={t("members.messages.empty_message")}
       />
     </div>
   )

@@ -6,50 +6,50 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Calendar, Briefcase, FileText, Mail, Phone, MapPin } from "lucide-react"
 import { Member } from "@/modules/members/types/members"
 
-const getLevelLabel = (level: string) => {
+const getLevelLabel = (level: string, t: any) => {
   const levels: Record<string, string> = {
-    new_believer: "Nuevo Creyente",
-    growing: "Creciendo",
-    mature: "Maduro",
-    leader: "Líder",
+    new_believer: t("members.filters.new_believer"),
+    growing: t("members.filters.growing"),
+    mature: t("members.filters.mature"),
+    leader: t("members.filters.leader"),
   }
   return levels[level] || level
 }
 
-const getStatusLabel = (status: string) => {
+const getStatusLabel = (status: string, t: any) => {
   const statuses: Record<string, string> = {
-    activo: "Activo",
-    inactivo: "Inactivo",
-    transferido: "Transferido",
+    activo: t("members.filters.active"),
+    inactivo: t("members.filters.inactive"),
+    transferido: t("members.filters.transferred"),
   }
   return statuses[status] || status
 }
 
-const getEmploymentStatusLabel = (status: string) => {
+const getEmploymentStatusLabel = (status: string, t: any) => {
   const statuses: Record<string, string> = {
-    active: "Activo",
-    inactive: "Inactivo",
-    terminated: "Terminado",
-    on_leave: "En Licencia",
+    active: t("members.status.active"),
+    inactive: t("members.status.inactive"),
+    terminated: t("members.status.terminated"),
+    on_leave: t("members.status.on_leave"),
   }
   return statuses[status] || status
 }
 
-const getDocumentTypeLabel = (type: string) => {
+const getDocumentTypeLabel = (type: string, t: any) => {
   const types: Record<string, string> = {
-    cedula: "Cédula",
-    pasaporte: "Pasaporte",
-    cedula_extranjeria: "Cédula de Extranjería",
-    tarjeta_identidad: "Tarjeta de Identidad",
-    otro: "Otro",
+    cedula: t("members.document_type.cedula"),
+    pasaporte: t("members.document_type.pasaporte"),
+    cedula_extranjeria: t("members.document_type.cedula_extranjeria"),
+    tarjeta_identidad: t("members.document_type.tarjeta_identidad"),
+    otro: t("members.document_type.otro"),
   }
   return types[type] || type
 }
 
-export const columns: ColumnDef<Member>[] = [
+export const getColumns = (t: any): ColumnDef<Member>[] => [
   {
     accessorKey: "firstName",
-    header: "Miembro",
+    header: t("members.columns.member"),
     cell: ({ row }) => {
       const member = row.original
       return (
@@ -68,7 +68,7 @@ export const columns: ColumnDef<Member>[] = [
             </div>
             <div className="text-sm text-muted-foreground flex items-center text-nowrap">
               <Calendar className="mr-1 h-3 w-3" />
-              Miembro desde {member.membershipDate}
+              {t("members.columns.member_since", { date: member.membershipDate })}
             </div>
             {member.isEmployee && member.employeeId && (
               <div className="text-sm text-blue-600 flex items-center">
@@ -83,25 +83,25 @@ export const columns: ColumnDef<Member>[] = [
   },
   {
     accessorKey: "documentType",
-    header: "Documento",
+    header: t("members.columns.document"),
     cell: ({ row }) => {
       const member = row.original
       return member.documentType && member.documentNumber ? (
         <div className="space-y-1">
           <div className="flex items-center text-sm">
             <FileText className="mr-1 h-3 w-3" />
-            {getDocumentTypeLabel(member.documentType)}
+            {getDocumentTypeLabel(member.documentType, t)}
           </div>
           <div className="text-sm font-mono text-muted-foreground">{member.documentNumber}</div>
         </div>
       ) : (
-        <span className="text-sm text-muted-foreground">Sin documento</span>
+        <span className="text-sm text-muted-foreground">{t("members.columns.no_document")}</span>
       )
     }
   },
   {
     accessorKey: "email",
-    header: "Contacto",
+    header: t("members.columns.contact"),
     cell: ({ row }) => {
       const member = row.original
       return (
@@ -130,7 +130,7 @@ export const columns: ColumnDef<Member>[] = [
   },
   {
     accessorKey: "spiritualLevel",
-    header: "Información Ministerial",
+    header: t("members.columns.ministerial_info"),
     cell: ({ row }) => {
       const member = row.original
       return (
@@ -144,18 +144,20 @@ export const columns: ColumnDef<Member>[] = [
                   : "outline"
             }
           >
-            {getLevelLabel(member.spiritualLevel)}
+            {getLevelLabel(member.spiritualLevel, t)}
           </Badge>
           <div className="flex items-center gap-2">
             <Badge variant={member.baptized ? "default" : "outline"}>
-              {member.baptized ? "Bautizado" : "No Bautizado"}
+              {member.baptized ? t("members.columns.baptized") : t("members.columns.not_baptized")}
             </Badge>
           </div>
           <div>
-            <Badge variant={member.isPastor ? "default" : "outline"}>{member.isPastor ? 'Pastor' : 'Miembro'}</Badge>
+            <Badge variant={member.isPastor ? "default" : "outline"}>{member.isPastor ? t("members.columns.pastor") : t("members.columns.only_member")}</Badge>
           </div>
           {member.baptized && member.baptismDate && (
-            <div className="text-xs text-muted-foreground text-nowrap">Bautizado: {member.baptismDate}</div>
+            <div className="text-xs text-muted-foreground text-nowrap">
+              {t("members.columns.baptized_date", { date: member.baptismDate })}
+            </div>
           )}
         </div>
       )
@@ -163,7 +165,7 @@ export const columns: ColumnDef<Member>[] = [
   },
   {
     accessorKey: "teams",
-    header: "Equipos",
+    header: t("members.columns.teams"),
     cell: ({ row }) => {
       const member = row.original
       return (
@@ -179,7 +181,7 @@ export const columns: ColumnDef<Member>[] = [
               </div>
             ))
           ) : (
-            <span className="text-sm text-muted-foreground">Sin equipo</span>
+            <span className="text-sm text-muted-foreground">{t("members.columns.no_team")}</span>
           )}
         </div>
       )
@@ -187,7 +189,7 @@ export const columns: ColumnDef<Member>[] = [
   },
   {
     accessorKey: "status",
-    header: "Estado",
+    header: t("members.columns.status"),
     cell: ({ row }) => {
       const member = row.original
       return (
@@ -196,20 +198,20 @@ export const columns: ColumnDef<Member>[] = [
             member.status === "activo" ? "default" : member.status === "inactivo" ? "secondary" : "outline"
           }
         >
-          {getStatusLabel(member.status)}
+          {getStatusLabel(member.status, t)}
         </Badge>
       )
     }
   },
   {
     accessorKey: "isEmployee",
-    header: "Empleo",
+    header: t("members.columns.employment"),
     cell: ({ row }) => {
       const member = row.original
       return member.isEmployee ? (
         <div className="space-y-1">
           <Badge variant="default" className="bg-blue-600">
-            Empleado
+            {t("members.columns.employee")}
           </Badge>
           {member.position && <div className="text-xs text-muted-foreground">{member.position}</div>}
           {member.department && <div className="text-xs text-muted-foreground">{member.department}</div>}
@@ -218,12 +220,12 @@ export const columns: ColumnDef<Member>[] = [
               variant={member.employmentStatus === "active" ? "default" : "outline"}
               className="text-xs"
             >
-              {getEmploymentStatusLabel(member.employmentStatus)}
+              {getEmploymentStatusLabel(member.employmentStatus, t)}
             </Badge>
           )}
         </div>
       ) : (
-        <Badge variant="outline" className="text-nowrap">Solo Miembro</Badge>
+        <Badge variant="outline" className="text-nowrap">{t("members.columns.only_member_badge")}</Badge>
       )
     }
   },

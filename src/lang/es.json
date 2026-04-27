@@ -93,6 +93,276 @@
       "view_more": "Ver más actividad"
     }
   },
+  "members": {
+    "title": "Miembros",
+    "description": "Gestión completa de miembros de la iglesia",
+    "create": {
+      "title": "Nuevo Miembro",
+      "description": "Añade un nuevo miembro a la congregación",
+      "success": "Miembro creado",
+      "success_desc": "El miembro ha sido registrado correctamente."
+    },
+    "edit": {
+      "title": "Editar Miembro",
+      "description": "Actualiza la información del miembro",
+      "success": "Miembro actualizado",
+      "success_desc": "La información del miembro ha sido actualizada.",
+      "not_found": "No se encontró el miembro",
+      "loading": "Cargando datos del miembro..."
+    },
+    "form": {
+      "title": "Información del Miembro",
+      "create_description": "Complete todos los pasos para registrar el nuevo miembro",
+      "edit_description": "Actualiza la información del miembro en los siguientes pasos"
+    },
+    "stats": {
+      "total": "Total Miembros",
+      "total_desc": "Miembros registrados",
+      "baptized": "Bautizados",
+      "baptized_desc": "{percentage}% del total",
+      "employees": "Empleados",
+      "employees_desc": "Empleados de la iglesia",
+      "new_believers": "Nuevos Creyentes",
+      "new_believers_desc": "En crecimiento"
+    },
+    "columns": {
+      "member": "Miembro",
+      "member_since": "Miembro desde {date}",
+      "document": "Documento",
+      "no_document": "Sin documento",
+      "contact": "Contacto",
+      "ministerial_info": "Información Ministerial",
+      "baptized": "Bautizado",
+      "not_baptized": "No Bautizado",
+      "pastor": "Pastor",
+      "only_member": "Miembro",
+      "baptized_date": "Bautizado: {date}",
+      "teams": "Equipos",
+      "no_team": "Sin equipo",
+      "status": "Estado",
+      "employment": "Empleo",
+      "employee": "Empleado",
+      "only_member_badge": "Solo Miembro"
+    },
+    "filters": {
+      "search": "Buscar miembros...",
+      "status": "Estado",
+      "all_status": "Todos",
+      "active": "Activos",
+      "inactive": "Inactivos",
+      "transferred": "Transferidos",
+      "spiritual_level": "Nivel Espiritual",
+      "all_levels": "Todos los niveles",
+      "new_believer": "Nuevo Creyente",
+      "growing": "Creciendo",
+      "mature": "Maduro",
+      "leader": "Líder",
+      "type": "Tipo",
+      "all_types": "Todos",
+      "employees": "Empleados",
+      "only_members": "Solo Miembros"
+    },
+    "status": {
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "transferred": "Transferido",
+      "terminated": "Terminado",
+      "on_leave": "En Licencia"
+    },
+    "document_type": {
+      "cedula": "Cédula",
+      "pasaporte": "Pasaporte",
+      "cedula_extranjeria": "Cédula de Extranjería",
+      "tarjeta_identidad": "Tarjeta de Identidad",
+      "otro": "Otro"
+    },
+    "form_stepper": {
+      "personal": "Información Personal",
+      "ministerial": "Información Ministerial",
+      "employment": "Información de Empleo",
+      "additional": "Información Adicional",
+      "back": "Atrás",
+      "next": "Continuar",
+      "saving": "Guardando...",
+      "save_member": "Guardar Miembro",
+      "update_member": "Actualizar Miembro",
+      "register_member": "Registrar Miembro"
+    },
+    "actions": {
+      "new_member": "Nuevo Miembro"
+    },
+    "messages": {
+      "empty_message": "No se encontraron miembros.",
+      "create_error": "Error al crear el miembro",
+      "create_success": "Miembro creado correctamente",
+      "update_error": "Error al actualizar el miembro",
+      "update_success": "Miembro actualizado correctamente",
+      "delete_error": "Error al eliminar el miembro",
+      "delete_success": "Miembro eliminado correctamente",
+      "name_desc": "Nombre: {name}"
+    },
+    "form_fields": {
+      "personal": {
+        "first_name": "Nombre *",
+        "last_name": "Apellido *",
+        "document_type": "Tipo de Documento",
+        "select_type": "Seleccionar tipo",
+        "document_number": "Número de Documento",
+        "document_placeholder": "Ej: 12345678",
+        "email": "Email",
+        "phone": "Teléfono",
+        "address": "Dirección",
+        "birth_date": "Fecha de Nacimiento",
+        "gender": "Género",
+        "select_gender": "Seleccionar",
+        "gender_male": "Masculino",
+        "gender_female": "Femenino",
+        "gender_other": "Otro",
+        "marital_status": "Estado Civil",
+        "select_marital": "Seleccionar",
+        "marital_single": "Soltero",
+        "marital_married": "Casado",
+        "marital_divorced": "Divorciado",
+        "marital_widowed": "Viudo",
+        "color": "Color",
+        "church": "Seleccione la iglesia"
+      },
+      "ministerial": {
+        "membership_date": "Fecha de Membresía",
+        "spiritual_level": "Nivel Espiritual *",
+        "select_level": "Seleccionar nivel",
+        "is_baptized": "¿Está bautizado?",
+        "baptism_date": "Fecha de Bautismo",
+        "is_pastor": "¿Es pastor?",
+        "skills": "Habilidades y Talentos",
+        "skills_placeholder": "Ej: Guitarra, Canto, Organización, Liderazgo...",
+        "availability": "Disponibilidad",
+        "availability_placeholder": "Ej: Domingos, Miércoles por la noche, Sábados..."
+      },
+      "employment": {
+        "is_employee": "¿Es empleado de la iglesia?",
+        "employee_id": "ID de Empleado",
+        "employee_id_placeholder": "EMP001",
+        "hire_date": "Fecha de Contratación",
+        "position": "Posición",
+        "position_placeholder": "Coordinador de Música",
+        "department": "Departamento",
+        "department_placeholder": "Ministerio de Alabanza",
+        "salary": "Salario",
+        "salary_placeholder": "2500.00",
+        "employment_status": "Estado Laboral",
+        "select_status": "Seleccionar estado",
+        "not_employee": "Este miembro no es empleado de la iglesia.",
+        "not_employee_desc": "Marca la casilla superior si deseas agregar información laboral."
+      },
+      "additional": {
+        "emergency_contact": "Contacto de Emergencia *",
+        "emergency_placeholder": "Nombre - Teléfono - Relación",
+        "member_status": "Estado del Miembro",
+        "select_status": "Seleccionar estado",
+        "notes": "Notas Adicionales",
+        "notes_placeholder": "Información adicional sobre el miembro..."
+      }
+    },
+    "validation": {
+      "invalid_color": "Debe ser un color hexadecimal válido",
+      "first_name_min": "El nombre debe tener al menos 2 caracteres",
+      "last_name_min": "El apellido debe tener al menos 2 caracteres",
+      "invalid_email": "Correo electrónico inválido",
+      "emergency_contact_required": "El contacto de emergencia es requerido"
+    }
+  },
+  "users": {
+    "title": "Usuarios",
+    "description": "Gestión de usuarios con roles personalizables",
+    "stats": {
+      "total_users": "Total Usuarios",
+      "total_users_desc": "Total de usuarios registrados",
+      "system_roles": "Roles del Sistema",
+      "system_roles_desc": "Roles predefinidos",
+      "custom_roles": "Roles Personalizados",
+      "custom_roles_desc": "Creados por la organización",
+      "active_users": "Usuarios Activos",
+      "active_users_desc": "{percentage}% del total"
+    },
+    "columns": {
+      "user": "Usuario",
+      "contact": "Contacto",
+      "role": "Rol",
+      "assigned_churches": "Iglesias asignadas",
+      "status": "Estado",
+      "global": "Global",
+      "all_churches": "Todas las iglesias",
+      "assign_churches": "Asignar iglesias",
+      "yes": "SI",
+      "no": "NO"
+    },
+    "filters": {
+      "role": "Filtrar por rol",
+      "all_roles": "Todos los roles",
+      "status": "Filtrar por estado",
+      "all_statuses": "Todos los estados",
+      "search": "Buscar usuarios..."
+    },
+    "status": {
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "pending": "Pendiente"
+    },
+    "actions": {
+      "new_user": "Nuevo Usuario",
+      "edit_user": "Editar Usuario",
+      "change_password": "Cambiar contraseña"
+    },
+    "form": {
+      "create_title": "Crear Nuevo Usuario",
+      "edit_title": "Editar Usuario",
+      "create_description": "Ingresa los datos del nuevo usuario del sistema.",
+      "edit_description": "Actualiza los datos del usuario seleccionado.",
+      "first_name": "Nombre",
+      "first_name_placeholder": "Juan",
+      "last_name": "Apellido",
+      "last_name_placeholder": "Pérez",
+      "email": "Correo electrónico",
+      "email_placeholder": "juan@iglesia.com",
+      "phone": "Teléfono",
+      "phone_placeholder": "+1 234 567 8900",
+      "role": "Rol",
+      "select_role": "Seleccionar rol",
+      "status": "Estado",
+      "select_status": "Seleccionar estado",
+      "password": "Contraseña",
+      "color": "Color",
+      "notes": "Notas adicionales",
+      "notes_placeholder": "Información adicional sobre el usuario...",
+      "global_user": "Usuario Global",
+      "global_user_desc": "Los usuario globales son aquellos que tienen acceso a ver todas las iglesias",
+      "saving": "Guardando...",
+      "create_button": "Crear Usuario",
+      "update_button": "Actualizar Usuario"
+    },
+    "password_dialog": {
+      "title": "Actualiza contraseña",
+      "password": "Contraseña",
+      "confirm_password": "Confirmar contraseña",
+      "change_button": "Cambiar contraseña"
+    },
+    "assign_churches": {
+      "title": "Asignar iglesias a {fullName}",
+      "description": "Al asignar una iglesia a {fullName}, {fullName} podrá acceder a todas las funciones de la iglesia.",
+      "select_churches": "Seleccione las iglesias",
+      "assigning": "Asignando...",
+      "assign": "Asignar"
+    },
+    "messages": {
+      "fetch_roles_error": "No se pudieron cargar los roles",
+      "password_updated": "Contraseña actualizada",
+      "password_updated_desc": "La contraseña del usuario ha sido actualizada exitosamente.",
+      "password_update_error": "No se pudo actualizar la contraseña",
+      "empty_message": "No se encontraron usuarios.",
+      "select_at_least_one_church": "Debe seleccionar al menos una iglesia"
+    }
+  },
   "common": {
     "save": "Guardar",
     "cancel": "Cancelar",
