@@ -302,4 +302,12 @@ export const PERMISSIONS = {
     VIEW: 'view_exports',
   },
 
+  // Feedback entity — any authenticated user can create; admins can view/edit
+  FEEDBACKS: {
+    CREATE: 'create_feedbacks',
+    VIEW: 'view_feedbacks',
+    EDIT: 'edit_feedbacks',
+    DELETE: 'delete_feedbacks',
+  },
+
 } as const;

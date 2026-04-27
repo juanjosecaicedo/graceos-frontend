@@ -169,6 +169,13 @@
       "when": 1772212729262,
       "tag": "0023_legal_menace",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "5",
+      "when": 1777314424801,
+      "tag": "0024_free_thor",
+      "breakpoints": true
     }
   ]
 }
