@@ -8,7 +8,16 @@ export const proxy = auth(async (req) => {
 
   // 1. Handle root path immediately
   if (pathname === "/") {
-    return NextResponse.redirect(new URL(`/${defaultLocale}`, req.url))
+    try {
+      const statusRes = await fetch(`${req.nextUrl.origin}/api/setup/status`, {
+        next: { revalidate: 3600 },
+      })
+      const { language } = await statusRes.json()
+      const targetLocale = (locales as readonly string[]).includes(language) ? language : defaultLocale
+      return NextResponse.redirect(new URL(`/${targetLocale}`, req.url))
+    } catch {
+      return NextResponse.redirect(new URL(`/${defaultLocale}`, req.url))
+    }
   }
 
   // 2. Skip internal and static files
@@ -22,7 +31,19 @@ export const proxy = auth(async (req) => {
   const isValidLocale = (locales as readonly string[]).includes(locale)
 
   if (!isValidLocale) {
-    const redirectUrl = new URL(`/${defaultLocale}${pathname}`, req.url)
+    let targetLocale = defaultLocale
+    try {
+      const statusRes = await fetch(`${req.nextUrl.origin}/api/setup/status`, {
+        next: { revalidate: 3600 },
+      })
+      const { language } = await statusRes.json()
+      if ((locales as readonly string[]).includes(language)) {
+        targetLocale = language
+      }
+    } catch {
+      // fallback to defaultLocale
+    }
+    const redirectUrl = new URL(`/${targetLocale}${pathname}`, req.url)
     return NextResponse.redirect(redirectUrl)
   }
 
