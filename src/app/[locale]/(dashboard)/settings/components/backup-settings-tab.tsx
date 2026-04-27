@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input"
 import { Database, Download } from "lucide-react"
 import { ConfigValidation } from "./config-validation"
 
+import { useTranslation } from "@/context/i18n-context"
+
 interface BackupSettingsTabProps {
   onBackup: () => Promise<void>
   onRestore: (event: React.ChangeEvent<HTMLInputElement>) => Promise<void>
@@ -14,39 +16,41 @@ interface BackupSettingsTabProps {
 }
 
 export function BackupSettingsTab({ onBackup, onRestore, onInitializeDefaults, onClearCache }: BackupSettingsTabProps) {
+  const { t } = useTranslation()
+
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center space-x-2">
           <Database className="h-5 w-5" />
-          <span>Respaldo y Recuperación</span>
+          <span>{t("settings.backups.title")}</span>
         </CardTitle>
-        <CardDescription>Gestiona los respaldos de datos del sistema</CardDescription>
+        <CardDescription>{t("settings.backups.description")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="grid gap-6 md:grid-cols-2">
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Crear Respaldo</CardTitle>
-              <CardDescription>Genera un respaldo completo de todas las configuraciones</CardDescription>
+              <CardTitle className="text-lg">{t("settings.backups.backup_card_title")}</CardTitle>
+              <CardDescription>{t("settings.backups.backup_card_description")}</CardDescription>
             </CardHeader>
             <CardContent>
               <Button onClick={onBackup} className="w-full">
                 <Download className="mr-2 h-4 w-4" />
-                Crear Respaldo de Configuraciones
+                {t("settings.backups.backup_button_label")}
               </Button>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Restaurar Configuraciones</CardTitle>
-              <CardDescription>Restaura configuraciones desde un archivo de respaldo</CardDescription>
+              <CardTitle className="text-lg">{t("settings.backups.restore_card_title")}</CardTitle>
+              <CardDescription>{t("settings.backups.restore_card_description")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <Input type="file" accept=".json" onChange={onRestore} />
               <p className="text-sm text-muted-foreground">
-                Selecciona un archivo de respaldo JSON para restaurar las configuraciones
+                {t("settings.backups.restore_file_placeholder")}
               </p>
             </CardContent>
           </Card>
@@ -54,8 +58,8 @@ export function BackupSettingsTab({ onBackup, onRestore, onInitializeDefaults, o
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Validación de Configuración</CardTitle>
-            <CardDescription>Estado actual de la configuración del sistema</CardDescription>
+            <CardTitle className="text-lg">{t("settings.backups.validation_title")}</CardTitle>
+            <CardDescription>{t("settings.backups.validation_description")}</CardDescription>
           </CardHeader>
           <CardContent>
             <ConfigValidation />
@@ -64,20 +68,20 @@ export function BackupSettingsTab({ onBackup, onRestore, onInitializeDefaults, o
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Configuraciones Predefinidas</CardTitle>
-            <CardDescription>Gestiona las configuraciones del sistema</CardDescription>
+            <CardTitle className="text-lg">{t("settings.backups.defaults_title")}</CardTitle>
+            <CardDescription>{t("settings.backups.defaults_description")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" size="sm" onClick={onInitializeDefaults}>
-                Restaurar Valores por Defecto
+                {t("settings.backups.defaults_button")}
               </Button>
               <Button variant="outline" size="sm" onClick={onClearCache}>
-                Limpiar Cache
+                {t("settings.backups.cache_button")}
               </Button>
             </div>
             <p className="text-sm text-muted-foreground">
-              Gestiona la configuración del sistema y valores por defecto
+              {t("settings.backups.system_management_description")}
             </p>
           </CardContent>
         </Card>

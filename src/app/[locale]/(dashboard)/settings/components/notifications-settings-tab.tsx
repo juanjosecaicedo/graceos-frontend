@@ -8,6 +8,8 @@ import { Separator } from "@/components/ui/separator"
 import { Bell } from "lucide-react"
 import { NotificationSettings } from "../schemas"
 
+import { useTranslation } from "@/context/i18n-context"
+
 interface NotificationsSettingsTabProps {
   settings: NotificationSettings
   onChange: (settings: NotificationSettings) => void
@@ -15,22 +17,24 @@ interface NotificationsSettingsTabProps {
 }
 
 export function NotificationsSettingsTab({ settings, onChange, onSave }: NotificationsSettingsTabProps) {
+  const { t } = useTranslation()
+
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center space-x-2">
           <Bell className="h-5 w-5" />
-          <span>Configuración de Notificaciones</span>
+          <span>{t("settings.notifications.title")}</span>
         </CardTitle>
-        <CardDescription>Personaliza cómo y cuándo recibir notificaciones</CardDescription>
+        <CardDescription>{t("settings.notifications.description")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label>Notificaciones por Email</Label>
+              <Label>{t("settings.notifications.email_label")}</Label>
               <p className="text-sm text-muted-foreground">
-                Recibe notificaciones importantes por correo electrónico
+                {t("settings.notifications.email_description")}
               </p>
             </div>
             <Switch
@@ -43,8 +47,8 @@ export function NotificationsSettingsTab({ settings, onChange, onSave }: Notific
 
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label>Notificaciones SMS</Label>
-              <p className="text-sm text-muted-foreground">Recibe mensajes de texto para eventos importantes</p>
+              <Label>{t("settings.notifications.sms_label")}</Label>
+              <p className="text-sm text-muted-foreground">{t("settings.notifications.sms_description")}</p>
             </div>
             <Switch
               checked={settings.notifications_sms_enabled}
@@ -56,9 +60,9 @@ export function NotificationsSettingsTab({ settings, onChange, onSave }: Notific
 
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label>Notificaciones WhatsApp</Label>
+              <Label>{t("settings.notifications.whatsapp_label")}</Label>
               <p className="text-sm text-muted-foreground">
-                Recibe notificaciones a través de WhatsApp
+                {t("settings.notifications.whatsapp_description")}
               </p>
             </div>
             <Switch
@@ -68,7 +72,7 @@ export function NotificationsSettingsTab({ settings, onChange, onSave }: Notific
           </div>
         </div>
 
-        <Button onClick={onSave}>Guardar Configuración</Button>
+        <Button onClick={onSave}>{t("common.save")}</Button>
       </CardContent>
     </Card>
   )

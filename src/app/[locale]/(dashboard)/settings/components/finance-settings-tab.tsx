@@ -13,17 +13,12 @@ import { FinanceFormData, SiigoMetadata } from "../schemas"
 import { DataicoConfigCard } from "./dataico-config-card"
 import { SiigoConfigCard } from "./siigo-config-card"
 
+import { useTranslation } from "@/context/i18n-context"
+
 // Hoisted to module level — rendering-hoist-jsx
 const FINANCE_SOFTWARE_OPTIONS = [
   { label: 'Dataico', value: 'dataico', imageUrl: "https://app.dataico.com/svg/dataico-logo.svg" },
   { label: 'Siigo', value: 'siigo', imageUrl: "https://www.siigo.com/_next/static/media/logo-slogan.0859d43c.webp" },
-]
-
-const CURRENCY_OPTIONS = [
-  { value: 'COP', label: 'Peso Colombiano (COP)' },
-  { value: 'USD', label: 'Dólar Americano (USD)' },
-  { value: 'MXN', label: 'Peso Mexicano (MXN)' },
-  { value: 'EUR', label: 'Euro (EUR)' },
 ]
 
 interface FinanceSettingsTabProps {
@@ -43,16 +38,24 @@ export function FinanceSettingsTab({
   onLoadSiigoMetadata,
   onLoadSiigoPaymentTypes,
 }: FinanceSettingsTabProps) {
+  const { t } = useTranslation()
   const billingSoftware = form.watch('finance_billing_software')
+
+  const CURRENCY_OPTIONS = [
+    { value: 'COP', label: t('settings.finance.currency_placeholder') + ' (COP)' },
+    { value: 'USD', label: t('settings.finance.currency_placeholder') + ' (USD)' },
+    { value: 'MXN', label: t('settings.finance.currency_placeholder') + ' (MXN)' },
+    { value: 'EUR', label: t('settings.finance.currency_placeholder') + ' (EUR)' },
+  ]
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center space-x-2">
           <DollarSign className="h-5 w-5" />
-          <span>Configuración Financiera</span>
+          <span>{t("settings.finance.title")}</span>
         </CardTitle>
-        <CardDescription>Configura las opciones financieras y de donación</CardDescription>
+        <CardDescription>{t("settings.finance.description")}</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -63,11 +66,11 @@ export function FinanceSettingsTab({
                 name="finance_currency"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Moneda</FormLabel>
+                    <FormLabel>{t("settings.finance.currency_label")}</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Seleccionar Moneda" />
+                          <SelectValue placeholder={t("settings.finance.currency_placeholder")} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -85,7 +88,7 @@ export function FinanceSettingsTab({
                 name="finance_tithe_percentage"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Porcentaje de Diezmo Sugerido (%)</FormLabel>
+                    <FormLabel>{t("settings.finance.tithe_label")}</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
@@ -109,9 +112,9 @@ export function FinanceSettingsTab({
               render={({ field }) => (
                 <FormItem className="flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <FormLabel>Habilitar Donaciones en Línea</FormLabel>
+                    <FormLabel>{t("settings.finance.online_donations_label")}</FormLabel>
                     <p className="text-sm text-muted-foreground">
-                      Permitir que los miembros realicen donaciones a través del sistema
+                      {t("settings.finance.online_donations_description")}
                     </p>
                   </div>
                   <FormControl>
@@ -122,7 +125,7 @@ export function FinanceSettingsTab({
             />
 
             <Separator />
-            <h2>Configuracion de facturación</h2>
+            <h2 className="text-sm font-semibold">{t("settings.finance.billing_config_title")}</h2>
 
             <FormField
               control={form.control}
@@ -130,12 +133,12 @@ export function FinanceSettingsTab({
               render={({ field }) => (
                 <FormItem>
                   <div className="space-y-0.5">
-                    <FormLabel>Software de Facturación</FormLabel>
+                    <FormLabel>{t("settings.finance.software_label")}</FormLabel>
                   </div>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Seleccionar Software" />
+                        <SelectValue placeholder={t("settings.finance.billing_software_placeholder")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -149,7 +152,7 @@ export function FinanceSettingsTab({
                   </Select>
                   <FormMessage />
                   <FormDescription>
-                    Seleccione el software de facturación que desea utilizar
+                    {t("settings.finance.billing_software_description")}
                   </FormDescription>
                 </FormItem>
               )}
@@ -168,7 +171,7 @@ export function FinanceSettingsTab({
             )}
 
             <Button type="submit" disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting ? "Guardando..." : "Guardar Configuración"}
+              {form.formState.isSubmitting ? t("common.save") + "..." : t("common.save")}
             </Button>
           </form>
         </Form>

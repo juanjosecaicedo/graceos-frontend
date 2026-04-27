@@ -9,6 +9,8 @@ import { Separator } from "@/components/ui/separator"
 import { Shield } from "lucide-react"
 import { SecuritySettings } from "../schemas"
 
+import { useTranslation } from "@/context/i18n-context"
+
 interface SecuritySettingsTabProps {
   settings: SecuritySettings
   onChange: (settings: SecuritySettings) => void
@@ -16,21 +18,23 @@ interface SecuritySettingsTabProps {
 }
 
 export function SecuritySettingsTab({ settings, onChange, onSave }: SecuritySettingsTabProps) {
+  const { t } = useTranslation()
+
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center space-x-2">
           <Shield className="h-5 w-5" />
-          <span>Configuración de Seguridad</span>
+          <span>{t("settings.security.title")}</span>
         </CardTitle>
-        <CardDescription>Configura las opciones de seguridad del sistema</CardDescription>
+        <CardDescription>{t("settings.security.description")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label>Autenticación de Dos Factores</Label>
-              <p className="text-sm text-muted-foreground">Añade una capa extra de seguridad a tu cuenta</p>
+              <Label>{t("settings.security.two_factor_label")}</Label>
+              <p className="text-sm text-muted-foreground">{t("settings.security.two_factor_description")}</p>
             </div>
             <Switch
               checked={settings.twoFactorAuth}
@@ -42,7 +46,7 @@ export function SecuritySettingsTab({ settings, onChange, onSave }: SecuritySett
 
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="sessionTimeout">Tiempo de Sesión (minutos)</Label>
+              <Label htmlFor="sessionTimeout">{t("settings.security.session_timeout_label")}</Label>
               <Input
                 id="sessionTimeout"
                 type="number"
@@ -51,7 +55,7 @@ export function SecuritySettingsTab({ settings, onChange, onSave }: SecuritySett
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="passwordExpiry">Expiración de Contraseña (días)</Label>
+              <Label htmlFor="passwordExpiry">{t("settings.security.password_expiry_label")}</Label>
               <Input
                 id="passwordExpiry"
                 type="number"
@@ -62,7 +66,7 @@ export function SecuritySettingsTab({ settings, onChange, onSave }: SecuritySett
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="loginAttempts">Intentos de Login Permitidos</Label>
+            <Label htmlFor="loginAttempts">{t("settings.security.login_attempts_label")}</Label>
             <Input
               id="loginAttempts"
               type="number"
@@ -76,9 +80,9 @@ export function SecuritySettingsTab({ settings, onChange, onSave }: SecuritySett
 
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label>Registro de Auditoría</Label>
+              <Label>{t("settings.security.audit_log_label")}</Label>
               <p className="text-sm text-muted-foreground">
-                Mantener un registro de todas las actividades del sistema
+                {t("settings.security.audit_log_description")}
               </p>
             </div>
             <Switch
@@ -88,7 +92,7 @@ export function SecuritySettingsTab({ settings, onChange, onSave }: SecuritySett
           </div>
         </div>
 
-        <Button onClick={onSave}>Guardar Configuración</Button>
+        <Button onClick={onSave}>{t("common.save")}</Button>
       </CardContent>
     </Card>
   )

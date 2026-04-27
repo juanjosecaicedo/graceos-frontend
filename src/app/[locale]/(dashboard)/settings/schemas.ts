@@ -1,40 +1,40 @@
 import { z } from "zod"
 
-export const churchSettingsSchema = z.object({
-  'app_name': z.string().min(1, "El nombre de la iglesia es requerido"),
+export const getChurchSettingsSchema = (t: (key: string) => string) => z.object({
+  'app_name': z.string().min(1, t("settings.validation.church_name_required")),
   'app_address': z.string().optional(),
   'app_phone': z.string().optional(),
   'app_logo': z.string().optional(),
   'app_banner': z.string().optional(),
-  'app_email': z.string().email("Email inválido").optional().or(z.literal("")),
-  'app_website': z.string().url("URL inválida").optional().or(z.literal("")),
+  'app_email': z.string().email(t("settings.validation.invalid_email")).optional().or(z.literal("")),
+  'app_website': z.string().url(t("settings.validation.invalid_url")).optional().or(z.literal("")),
   'system_timezone': z.string(),
   'system_language': z.string(),
-  'media_gallery_folder': z.number().min(1, "La carpeta de la galeria es requerida"),
-  'app_primary_color': z.string().regex(/^#[0-9a-fA-F]{6}$/, "Color inválido").optional(),
+  'media_gallery_folder': z.number().min(1, t("settings.validation.media_folder_required")),
+  'app_primary_color': z.string().regex(/^#[0-9a-fA-F]{6}$/, t("settings.validation.invalid_color")).optional(),
 })
 
-export const servicesSchema = z.object({
+export const servicesSchema = (t: any) => z.object({
   'services_sunday_time': z.string(),
   'services_midweek_time': z.string(),
   'services_prayer_time': z.string(),
 })
 
-export const membershipSchema = z.object({
+export const membershipSchema = (t: any) => z.object({
   'membership_auto_approve': z.boolean(),
   'membership_require_baptism': z.boolean(),
-  'membership_min_age': z.number().min(0).max(100),
+  'membership_min_age': z.number().min(0, t("settings.validation.min_age")).max(100, t("settings.validation.max_age")),
 })
 
-export const financeSchema = z.object({
+export const getFinanceSchema = (t: (key: string) => string) => z.object({
   'finance_currency': z.string(),
-  'finance_tithe_percentage': z.number().min(0).max(100, 'Porcentaje de diezmo debe estar entre 0 y 100'),
+  'finance_tithe_percentage': z.number().min(0).max(100, t("settings.validation.tithe_range")),
   'finance_enable_online_donations': z.boolean(),
   'finance_billing_software': z.string(),
   'finance_dataico_config': z.object({
     account_id: z.string().optional(),
     auth_token: z.string().optional(),
-    user_email: z.string().email().optional().or(z.literal("")),
+    user_email: z.string().email(t("settings.validation.invalid_email")).optional().or(z.literal("")),
   }).optional(),
   finance_siigo_config: z.object({
     username: z.string().optional(),
@@ -56,21 +56,21 @@ export const financeSchema = z.object({
     if (!data.finance_dataico_config?.account_id || data.finance_dataico_config.account_id.trim() === '') {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "El Account ID es requerido para Dataico",
+        message: t("settings.validation.dataico_account_required"),
         path: ["finance_dataico_config", "account_id"],
       })
     }
     if (!data.finance_dataico_config?.auth_token || data.finance_dataico_config.auth_token.trim() === '') {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "El Auth Token es requerido para Dataico",
+        message: t("settings.validation.dataico_token_required"),
         path: ["finance_dataico_config", "auth_token"],
       })
     }
     if (!data.finance_dataico_config?.user_email || data.finance_dataico_config.user_email.trim() === '') {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "El Email es requerido para Dataico",
+        message: t("settings.validation.dataico_email_required"),
         path: ["finance_dataico_config", "user_email"],
       })
     }
@@ -79,24 +79,24 @@ export const financeSchema = z.object({
     if (!data.finance_siigo_config?.username || data.finance_siigo_config.username.trim() === '') {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "El Username es requerido para Siigo",
+        message: t("settings.validation.siigo_username_required"),
         path: ["finance_siigo_config", "username"],
       })
     }
     if (!data.finance_siigo_config?.access_key || data.finance_siigo_config.access_key.trim() === '') {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "El Access Key es requerido para Siigo",
+        message: t("settings.validation.siigo_key_required"),
         path: ["finance_siigo_config", "access_key"],
       })
     }
   }
 })
 
-export type ChurchSettingsFormData = z.infer<typeof churchSettingsSchema>
-export type ServicesFormData = z.infer<typeof servicesSchema>
-export type MembershipFormData = z.infer<typeof membershipSchema>
-export type FinanceFormData = z.infer<typeof financeSchema>
+export type ChurchSettingsFormData = z.infer<ReturnType<typeof getChurchSettingsSchema>>
+export type ServicesFormData = z.infer<ReturnType<typeof servicesSchema>>
+export type MembershipFormData = z.infer<ReturnType<typeof membershipSchema>>
+export type FinanceFormData = z.infer<ReturnType<typeof getFinanceSchema>>
 
 export type SiigoMetadata = {
   documentTypes: any[]

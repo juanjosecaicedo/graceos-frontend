@@ -27,7 +27,7 @@ export function ProtectedRoute(
     redirectTo: customRedirectTo,
   }: ProtectedRouteProps) {
   const { user, isLoading, hasAnyPermission, hasAllPermissions } = useAuth()
-  const { locale } = useTranslation()
+  const { locale, t } = useTranslation()
   const router = useRouter()
 
   const redirectTo = customRedirectTo || `/${locale}/login`
@@ -54,6 +54,10 @@ export function ProtectedRoute(
 
   // Verificar estado del usuario
   if (user.status !== "activo") {
+    const statusText = user.status === "pendiente"
+      ? t('auth.protected_route.status_pending')
+      : t('auth.protected_route.status_inactive')
+
     return (
       <div className="flex items-center justify-center min-h-screen p-4" suppressHydrationWarning>
         <Card className="w-full max-w-md">
@@ -61,24 +65,21 @@ export function ProtectedRoute(
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-yellow-100">
               <AlertTriangle className="h-6 w-6 text-yellow-600" />
             </div>
-            <CardTitle>Cuenta Pendiente</CardTitle>
-            <CardDescription>Tu cuenta está pendiente de activación</CardDescription>
+            <CardTitle>{t('auth.protected_route.pending_account_title')}</CardTitle>
+            <CardDescription>{t('auth.protected_route.pending_account_description')}</CardDescription>
           </CardHeader>
           <CardContent className="text-center space-y-4">
             <p className="text-sm text-muted-foreground">
-              Tu cuenta como{" "}
-              <strong>
-                {user.firstName} {user.lastName}
-              </strong>{" "}
-              está
-              {user.status === "pendiente" ? " pendiente de activación" : " inactiva"}. Contacta al administrador para
-              activar tu cuenta.
+              {t('auth.protected_route.status_message', {
+                name: `${user.firstName} ${user.lastName}`,
+                status: statusText
+              })}
             </p>
             <div className="flex justify-center space-x-2">
               <Button asChild variant="outline">
                 <Link href={`/${locale}/login`}>
                   <ArrowLeft className="mr-2 h-4 w-4" />
-                  Volver al Login
+                  {t('auth.protected_route.back_to_login')}
                 </Link>
               </Button>
             </div>
@@ -99,13 +100,13 @@ export function ProtectedRoute(
               <Button asChild variant="outline">
                 <Link href={`/${locale}/dashboard`}>
                   <Home className="mr-2 h-4 w-4" />
-                  Ir al Dashboard
+                  {t('auth.protected_route.go_to_dashboard')}
                 </Link>
               </Button>
               <Button asChild>
                 <Link href="javascript:history.back()">
                   <ArrowLeft className="mr-2 h-4 w-4" />
-                  Volver
+                  {t('auth.protected_route.go_back')}
                 </Link>
               </Button>
             </div>

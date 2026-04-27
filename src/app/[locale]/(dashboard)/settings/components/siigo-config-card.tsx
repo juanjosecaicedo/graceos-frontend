@@ -9,6 +9,8 @@ import { Separator } from "@/components/ui/separator"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { FinanceFormData, SiigoMetadata } from "../schemas"
 
+import { useTranslation } from "@/context/i18n-context"
+
 interface SiigoConfigCardProps {
   form: UseFormReturn<FinanceFormData>
   metadata: SiigoMetadata
@@ -24,6 +26,7 @@ export function SiigoConfigCard({
   onLoadMetadata,
   onLoadPaymentTypes,
 }: SiigoConfigCardProps) {
+  const { t } = useTranslation()
   const username = form.watch('finance_siigo_config.username')
   const accessKey = form.watch('finance_siigo_config.access_key')
   const hasMetadata = metadata.documentTypes.length > 0
@@ -31,8 +34,8 @@ export function SiigoConfigCard({
   return (
     <Card className="border-blue-200 bg-blue-50/50">
       <CardHeader>
-        <CardTitle className="text-base">Configuración de Siigo</CardTitle>
-        <CardDescription>Complete los datos de su cuenta Siigo</CardDescription>
+        <CardTitle className="text-base">{t("settings.finance.siigo_title")}</CardTitle>
+        <CardDescription>{t("settings.finance.siigo_description")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid gap-4 md:grid-cols-2">
@@ -41,9 +44,9 @@ export function SiigoConfigCard({
             name="finance_siigo_config.username"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Usuario *</FormLabel>
+                <FormLabel>{t("settings.finance.siigo_username_label")}</FormLabel>
                 <FormControl>
-                  <Input placeholder="Ingrese su Usuario de Siigo" {...field} />
+                  <Input placeholder={t("settings.finance.siigo_username_placeholder")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -54,9 +57,9 @@ export function SiigoConfigCard({
             name="finance_siigo_config.access_key"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Clave de Acceso *</FormLabel>
+                <FormLabel>{t("settings.finance.siigo_access_key_label")}</FormLabel>
                 <FormControl>
-                  <Input type="password" placeholder="Ingrese su Clave de Acceso de Siigo" {...field} />
+                  <Input type="password" placeholder={t("settings.finance.siigo_access_key_placeholder")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -72,7 +75,7 @@ export function SiigoConfigCard({
             onClick={onLoadMetadata}
             disabled={loadingMetadata || !username || !accessKey}
           >
-            {loadingMetadata ? "Cargando..." : "Cargar opciones de Siigo"}
+            {loadingMetadata ? t("settings.finance.siigo_loading") : t("settings.finance.siigo_load_button")}
           </Button>
         </div>
 
@@ -98,6 +101,7 @@ interface SiigoSectionProps {
 }
 
 function SiigoCostCenterField({ form, metadata }: { form: UseFormReturn<FinanceFormData>; metadata: SiigoMetadata }) {
+  const { t } = useTranslation()
   return (
     <div className="grid gap-4 md:grid-cols-2 mt-2">
       <FormField
@@ -105,11 +109,11 @@ function SiigoCostCenterField({ form, metadata }: { form: UseFormReturn<FinanceF
         name="finance_siigo_config.cost_center_id"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Centro de Costo (General)</FormLabel>
+            <FormLabel>{t("settings.finance.siigo_cost_center_label")}</FormLabel>
             <Select onValueChange={(val) => field.onChange(parseInt(val))} value={field.value?.toString()}>
               <FormControl>
                 <SelectTrigger>
-                  <SelectValue placeholder="Seleccione Centro de Costo" />
+                  <SelectValue placeholder={t("settings.finance.siigo_cost_center_placeholder")} />
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
@@ -129,10 +133,11 @@ function SiigoCostCenterField({ form, metadata }: { form: UseFormReturn<FinanceF
 }
 
 function SiigoSalesSection({ form, metadata, onLoadPaymentTypes }: SiigoSectionProps) {
+  const { t } = useTranslation()
   return (
     <div className="space-y-4 pt-2">
       <h3 className="text-sm font-semibold text-blue-800 border-b border-blue-100 pb-1">
-        Configuración para Facturación (Ventas)
+        {t("settings.finance.siigo_sales_title")}
       </h3>
       <div className="grid gap-4 md:grid-cols-3">
         <FormField
@@ -140,7 +145,7 @@ function SiigoSalesSection({ form, metadata, onLoadPaymentTypes }: SiigoSectionP
           name="finance_siigo_config.invoice_document_id"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Doc. Facturas (Ventas)</FormLabel>
+              <FormLabel>{t("settings.finance.siigo_invoice_doc_label")}</FormLabel>
               <Select
                 onValueChange={(val) => {
                   field.onChange(parseInt(val))
@@ -150,7 +155,7 @@ function SiigoSalesSection({ form, metadata, onLoadPaymentTypes }: SiigoSectionP
               >
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Doc. Facturas" />
+                    <SelectValue placeholder={t("settings.finance.siigo_invoice_doc_placeholder")} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -170,11 +175,11 @@ function SiigoSalesSection({ form, metadata, onLoadPaymentTypes }: SiigoSectionP
           name="finance_siigo_config.seller_id"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Vendedor</FormLabel>
+              <FormLabel>{t("settings.finance.siigo_seller_label")}</FormLabel>
               <Select onValueChange={(val) => field.onChange(parseInt(val))} value={field.value?.toString()}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Seleccione Vendedor" />
+                    <SelectValue placeholder={t("settings.finance.siigo_seller_placeholder")} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -194,11 +199,11 @@ function SiigoSalesSection({ form, metadata, onLoadPaymentTypes }: SiigoSectionP
           name="finance_siigo_config.payment_id"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Método de Pago</FormLabel>
+              <FormLabel>{t("settings.finance.siigo_payment_label")}</FormLabel>
               <Select onValueChange={(val) => field.onChange(parseInt(val))} value={field.value?.toString()}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Seleccione Pago" />
+                    <SelectValue placeholder={t("settings.finance.siigo_payment_placeholder")} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -218,11 +223,11 @@ function SiigoSalesSection({ form, metadata, onLoadPaymentTypes }: SiigoSectionP
           name="finance_siigo_config.tax_id"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Impuesto por Defecto (Ventas)</FormLabel>
+              <FormLabel>{t("settings.finance.siigo_tax_label")}</FormLabel>
               <Select onValueChange={(val) => field.onChange(parseInt(val))} value={field.value?.toString()}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Seleccione Impuesto" />
+                    <SelectValue placeholder={t("settings.finance.siigo_tax_placeholder")} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -242,11 +247,11 @@ function SiigoSalesSection({ form, metadata, onLoadPaymentTypes }: SiigoSectionP
           name="finance_siigo_config.product_code"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Producto/Servicio (Ventas)</FormLabel>
+              <FormLabel>{t("settings.finance.siigo_product_label")}</FormLabel>
               <Select onValueChange={field.onChange} value={field.value}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Seleccione Item" />
+                    <SelectValue placeholder={t("settings.finance.siigo_product_placeholder")} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -267,10 +272,11 @@ function SiigoSalesSection({ form, metadata, onLoadPaymentTypes }: SiigoSectionP
 }
 
 function SiigoPurchasesSection({ form, metadata, onLoadPaymentTypes }: SiigoSectionProps) {
+  const { t } = useTranslation()
   return (
     <div className="space-y-4 pt-2">
       <h3 className="text-sm font-semibold text-blue-800 border-b border-blue-100 pb-1">
-        Configuración para Gastos (Compras)
+        {t("settings.finance.siigo_purchases_title")}
       </h3>
       <div className="grid gap-4 md:grid-cols-3">
         <FormField
@@ -278,7 +284,7 @@ function SiigoPurchasesSection({ form, metadata, onLoadPaymentTypes }: SiigoSect
           name="finance_siigo_config.purchase_document_id"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Doc. Facturas (Compras)</FormLabel>
+              <FormLabel>{t("settings.finance.siigo_purchase_doc_label")}</FormLabel>
               <Select
                 onValueChange={(val) => {
                   field.onChange(parseInt(val))
@@ -288,7 +294,7 @@ function SiigoPurchasesSection({ form, metadata, onLoadPaymentTypes }: SiigoSect
               >
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Doc. Compras" />
+                    <SelectValue placeholder={t("settings.finance.siigo_purchase_doc_placeholder")} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -308,11 +314,11 @@ function SiigoPurchasesSection({ form, metadata, onLoadPaymentTypes }: SiigoSect
           name="finance_siigo_config.purchase_seller_id"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Responsable (Compras)</FormLabel>
+              <FormLabel>{t("settings.finance.siigo_responsible_label")}</FormLabel>
               <Select onValueChange={(val) => field.onChange(parseInt(val))} value={field.value?.toString()}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Seleccione Responsable" />
+                    <SelectValue placeholder={t("settings.finance.siigo_responsible_placeholder")} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -332,11 +338,11 @@ function SiigoPurchasesSection({ form, metadata, onLoadPaymentTypes }: SiigoSect
           name="finance_siigo_config.purchase_payment_id"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Método de Pago (Compras)</FormLabel>
+              <FormLabel>{t("settings.finance.siigo_purchase_payment_label")}</FormLabel>
               <Select onValueChange={(val) => field.onChange(parseInt(val))} value={field.value?.toString()}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Seleccione Pago" />
+                    <SelectValue placeholder={t("settings.finance.siigo_purchase_payment_placeholder")} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -356,11 +362,11 @@ function SiigoPurchasesSection({ form, metadata, onLoadPaymentTypes }: SiigoSect
           name="finance_siigo_config.purchase_tax_id"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Impuesto por Defecto (Compras)</FormLabel>
+              <FormLabel>{t("settings.finance.siigo_purchase_tax_label")}</FormLabel>
               <Select onValueChange={(val) => field.onChange(parseInt(val))} value={field.value?.toString()}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Seleccione Impuesto" />
+                    <SelectValue placeholder={t("settings.finance.siigo_purchase_tax_placeholder")} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -380,11 +386,11 @@ function SiigoPurchasesSection({ form, metadata, onLoadPaymentTypes }: SiigoSect
           name="finance_siigo_config.purchase_product_code"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Producto/Servicio (Compras)</FormLabel>
+              <FormLabel>{t("settings.finance.siigo_purchase_product_label")}</FormLabel>
               <Select onValueChange={field.onChange} value={field.value}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Seleccione Item" />
+                    <SelectValue placeholder={t("settings.finance.siigo_purchase_product_placeholder")} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>

@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { useTranslation } from "@/context/i18n-context"
 
 interface ApiNotification {
   id: number
@@ -27,6 +28,7 @@ interface ApiNotification {
 }
 
 export function NotificationCenter() {
+  const { t } = useTranslation()
   const [notificationList, setNotificationList] = useState<ApiNotification[]>([])
   const [open, setOpen] = useState(false)
   const unreadCount = notificationList.filter((n) => !n.read).length
@@ -93,10 +95,10 @@ export function NotificationCenter() {
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-80" align="end">
         <DropdownMenuLabel className="flex items-center justify-between">
-          Notificaciones
+          {t('notifications.title')}
           {unreadCount > 0 && (
             <Button variant="ghost" size="sm" onClick={markAllAsRead} className="h-auto p-0 text-xs">
-              Marcar todas como leídas
+              {t('notifications.mark_all_as_read')}
             </Button>
           )}
         </DropdownMenuLabel>
@@ -124,9 +126,10 @@ export function NotificationCenter() {
           ))}
         </ScrollArea>
         {notificationList.length === 0 && (
-          <div className="p-4 text-center text-sm text-muted-foreground">No hay notificaciones</div>
+          <div className="p-4 text-center text-sm text-muted-foreground">{t('notifications.no_notifications')}</div>
         )}
       </DropdownMenuContent>
     </DropdownMenu>
   )
 }
+

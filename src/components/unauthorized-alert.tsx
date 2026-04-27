@@ -1,7 +1,10 @@
+"use client"
+
 import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card";
-import {ShieldOff} from "lucide-react"; // Importamos ShieldOff como alternativa
+import {ShieldOff} from "lucide-react";
 import {Badge} from "@/components/ui/badge";
 import {ReactNode} from "react";
+import {useTranslation} from "@/context/i18n-context";
 
 // 1. Definición de la Interfaz de Props para claridad
 interface UnauthorizedAlertProps {
@@ -19,25 +22,30 @@ interface UnauthorizedAlertProps {
 
 export default function UnauthorizedAlert(
   {
-    title = 'Acceso Denegado',
-    description = 'No tienes permisos para realizar esta acción o acceder a esta página.',
+    title,
+    description,
     requiredPermissions = [],
     children, // Nuevo nombre para children
     icon = <ShieldOff className="h-6 w-6 text-red-600"/>
   }: UnauthorizedAlertProps) {
+  const { t } = useTranslation();
+
+  const displayTitle = title || t('unauthorized.title');
+  const displayDescription = description || t('unauthorized.description');
+
   return (
     <Card className="w-full max-w-md">
       <CardHeader className="text-center">
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
           {icon}
         </div>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
+        <CardTitle>{displayTitle}</CardTitle>
+        <CardDescription>{displayDescription}</CardDescription>
       </CardHeader>
       <CardContent className="text-center space-y-4">
         {requiredPermissions.length > 0 && (
           <div className="space-y-2">
-            <p className="text-sm text-muted-foreground">Permisos requeridos:</p>
+            <p className="text-sm text-muted-foreground">{t('unauthorized.required_permissions')}</p>
             <div className="flex flex-wrap gap-1 justify-center">
               {requiredPermissions.map((permission) => (
                 <Badge key={permission} variant="outline" className="text-xs">
@@ -49,7 +57,7 @@ export default function UnauthorizedAlert(
         )}
 
         <p className="text-sm text-muted-foreground">
-          Contacta al administrador del sistema si crees que esto es un error.
+          {t('unauthorized.contact_admin')}
         </p>
         {children}
       </CardContent>

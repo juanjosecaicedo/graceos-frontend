@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { toast } from "@/hooks/use-toast"
+import { useTranslation } from "@/context/i18n-context"
 
 interface LogoutButtonProps {
   variant?: "dropdown" | "button"
@@ -28,6 +29,7 @@ interface LogoutButtonProps {
 export function LogoutButton({ variant = "dropdown", className, onLogoutStart }: LogoutButtonProps) {
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const { logout, user } = useAuth()
+  const { t, locale } = useTranslation()
   const router = useRouter()
 
   const handleLogout = async () => {
@@ -38,24 +40,28 @@ export function LogoutButton({ variant = "dropdown", className, onLogoutStart }:
       await logout()
 
       toast({
-        title: "Sesión cerrada",
-        description: "Has cerrado sesión exitosamente.",
+        title: t('auth.logout.success_title'),
+        description: t('auth.logout.success_description'),
       })
 
       // Redirigir al login
-      router.push("/login")
+      router.push(`/${locale}/login`)
       router.refresh()
     } catch (error) {
       console.error("Error during logout:", error)
       toast({
-        title: "Error",
-        description: "Hubo un problema al cerrar sesión. Inténtalo de nuevo.",
+        title: t('auth.logout.error_title'),
+        description: t('auth.logout.error_description'),
         variant: "destructive",
       })
     } finally {
       setIsLoggingOut(false)
     }
   }
+
+  const confirmDescription = t('auth.logout.confirm_description', {
+    name: `${user?.firstName || ''} ${user?.lastName || ''}`.trim()
+  })
 
   if (variant === "dropdown") {
     return (
@@ -68,28 +74,24 @@ export function LogoutButton({ variant = "dropdown", className, onLogoutStart }:
             }}
           >
             <LogOut className="mr-2 h-4 w-4" />
-            Cerrar Sesión
+            {t('auth.logout.button')}
           </DropdownMenuItem>
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>¿Cerrar sesión?</AlertDialogTitle>
+            <AlertDialogTitle>{t('auth.logout.confirm_title')}</AlertDialogTitle>
             <AlertDialogDescription>
-              ¿Estás seguro de que quieres cerrar tu sesión como{" "}
-              <strong>
-                {user?.firstName} {user?.lastName}
-              </strong>
-              ? Tendrás que volver a iniciar sesión para acceder al sistema.
+              {confirmDescription}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isLoggingOut}>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel disabled={isLoggingOut}>{t('auth.logout.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleLogout}
               disabled={isLoggingOut}
               className="bg-red-600 hover:bg-red-700 focus:ring-red-600"
             >
-              {isLoggingOut ? "Cerrando..." : "Cerrar Sesión"}
+              {isLoggingOut ? t('auth.logout.loading') : t('auth.logout.button')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -102,28 +104,24 @@ export function LogoutButton({ variant = "dropdown", className, onLogoutStart }:
       <AlertDialogTrigger asChild>
         <Button variant="outline" disabled={isLoggingOut} className={className}>
           <LogOut className="mr-2 h-4 w-4" />
-          {isLoggingOut ? "Cerrando..." : "Cerrar Sesión"}
+          {isLoggingOut ? t('auth.logout.loading') : t('auth.logout.button')}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>¿Cerrar sesión?</AlertDialogTitle>
+          <AlertDialogTitle>{t('auth.logout.confirm_title')}</AlertDialogTitle>
           <AlertDialogDescription>
-            ¿Estás seguro de que quieres cerrar tu sesión como{" "}
-            <strong>
-              {user?.firstName} {user?.lastName}
-            </strong>
-            ? Tendrás que volver a iniciar sesión para acceder al sistema.
+            {confirmDescription}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isLoggingOut}>Cancelar</AlertDialogCancel>
+          <AlertDialogCancel disabled={isLoggingOut}>{t('auth.logout.cancel')}</AlertDialogCancel>
           <AlertDialogAction
             onClick={handleLogout}
             disabled={isLoggingOut}
             className="bg-red-600 hover:bg-red-700 focus:ring-red-600"
           >
-            {isLoggingOut ? "Cerrando..." : "Cerrar Sesión"}
+            {isLoggingOut ? t('auth.logout.loading') : t('auth.logout.button')}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

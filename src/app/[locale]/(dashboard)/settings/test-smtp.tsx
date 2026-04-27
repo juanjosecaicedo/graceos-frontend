@@ -1,3 +1,4 @@
+"use client";
 
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -13,23 +14,25 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import {z} from "zod";
-import {useState} from "react";
+import { z } from "zod";
+import { useState } from "react";
+import { useTranslation } from "@/context/i18n-context";
 
-export const smtpTestSchema = z.object({
-  to: z.string().email("Correo de destino inválido"),
-  subject: z.string().min(1, "Asunto requerido"),
-  message: z.string().min(1, "Mensaje requerido"),
+export const smtpTestSchema = (t: any) => z.object({
+  to: z.string().email(t("settings.validation.invalid_email")),
+  subject: z.string().min(1, t("settings.validation.subject_required")),
+  message: z.string().min(1, t("settings.validation.message_required")),
 })
 
-export type SmtpTestFormData = z.infer<typeof smtpTestSchema>
+export type SmtpTestFormData = z.infer<ReturnType<typeof smtpTestSchema>>
 
-export default function TestSmtp(){
+export default function TestSmtp() {
+  const { t } = useTranslation()
   const [sending, setSending] = useState(false)
   const [response, setResponse] = useState<string | null>(null)
 
   const form = useForm<SmtpTestFormData>({
-    resolver: zodResolver(smtpTestSchema),
+    resolver: zodResolver(smtpTestSchema(t)),
     defaultValues: {
       to: "",
       subject: "",
@@ -51,9 +54,9 @@ export default function TestSmtp(){
       })
 
       const result = await res.json()
-      setResponse(result.message || "Correo enviado con éxito")
+      setResponse(result.message || t("settings.smtp.test_success"))
     } catch (error) {
-      setResponse("Error al enviar el correo de prueba")
+      setResponse(t("settings.smtp.test_error"))
     } finally {
       setSending(false)
     }
@@ -70,9 +73,9 @@ export default function TestSmtp(){
               name="to"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Correo de destino</FormLabel>
+                  <FormLabel>{t("settings.smtp.to_label")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="destinatario@correo.com" {...field} />
+                    <Input placeholder={t("settings.smtp.to_placeholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -84,9 +87,9 @@ export default function TestSmtp(){
               name="subject"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Asunto</FormLabel>
+                  <FormLabel>{t("settings.smtp.subject_label")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Correo de prueba" {...field} />
+                    <Input placeholder={t("settings.smtp.subject_placeholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -98,9 +101,9 @@ export default function TestSmtp(){
               name="message"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Mensaje</FormLabel>
+                  <FormLabel>{t("settings.smtp.message_label")}</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Este es un mensaje de prueba SMTP." {...field} />
+                    <Textarea placeholder={t("settings.smtp.message_placeholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -108,7 +111,7 @@ export default function TestSmtp(){
             />
 
             <Button type="submit" className="w-full" disabled={sending}>
-              {sending ? "Enviando..." : "Enviar prueba"}
+              {sending ? t("settings.smtp.sending") : t("settings.smtp.send_test")}
             </Button>
 
             {response && <p className="text-sm text-center mt-2">{response}</p>}

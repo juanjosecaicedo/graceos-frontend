@@ -90,9 +90,9 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
                 name="app_name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nombre de la Iglesia</FormLabel>
+                    <FormLabel>{t("settings.church.name_label")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Nombre de la iglesia" {...field} />
+                      <Input placeholder={t("settings.church.name_placeholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -103,9 +103,9 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
                 name="app_email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email de Contacto</FormLabel>
+                    <FormLabel>{t("settings.church.email_label")}</FormLabel>
                     <FormControl>
-                      <Input type="email" placeholder="correo@iglesia.org" {...field} />
+                      <Input type="email" placeholder={t("settings.church.email_placeholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -118,9 +118,9 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
               name="app_address"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Dirección</FormLabel>
+                  <FormLabel>{t("settings.church.address_label")}</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Dirección completa de la iglesia..." rows={3} {...field} />
+                    <Textarea placeholder={t("settings.church.address_placeholder")} rows={3} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -133,9 +133,9 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
                 name="app_phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Teléfono</FormLabel>
+                    <FormLabel>{t("settings.church.phone_label")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Número de teléfono" {...field} />
+                      <Input placeholder={t("settings.church.phone_placeholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -146,9 +146,9 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
                 name="app_website"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Sitio Web</FormLabel>
+                    <FormLabel>{t("settings.church.website_label")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="https://www.iglesia.org" {...field} />
+                      <Input placeholder={t("settings.church.website_placeholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -162,7 +162,7 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
                 name="system_timezone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Zona Horaria</FormLabel>
+                    <FormLabel>{t("settings.church.timezone_label")}</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
@@ -188,13 +188,13 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
                     <Select onValueChange={handleLanguageChange} value={field.value} disabled={isPending}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder={isPending ? "Cargando..." : undefined} />
+                          <SelectValue placeholder={isPending ? t("settings.stats.loading") : undefined} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         {locales.map((loc) => (
                           <SelectItem key={loc} value={loc}>
-                            {loc === "es" ? "Español" : "English"}
+                            {loc === "es" ? t("settings.stats.spanish") : t("settings.stats.english")}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -218,9 +218,9 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
                 </div>
                 <div className="space-y-3">
                   <div>
-                    <h3 className="text-lg font-medium">Logo</h3>
+                    <h3 className="text-lg font-medium">{t("settings.church.logo_title")}</h3>
                     <p className="text-sm text-muted-foreground">
-                      El logo de tu iglesia aparece en la barra lateral y en los reportes exportados. Tamaño recomendado: 200×200px.
+                      {t("settings.church.logo_description")}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -231,7 +231,7 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
                       className="cursor-pointer"
                       onClick={() => document.getElementById('logo-upload')?.click()}
                     >
-                      Subir Imagen
+                      {t("settings.church.upload_button")}
                     </Button>
                     {form.watch('app_logo') && (
                       <Button
@@ -269,10 +269,10 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
                 name="app_banner"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Banner de la Iglesia</FormLabel>
+                    <FormLabel>{t("settings.church.banner_label")}</FormLabel>
                     <FormControl>
                       <FileDropzone
-                        label="Selecciona un banner"
+                        label={t("settings.church.banner_placeholder")}
                         accept="image/png,image/jpeg"
                         maxSizeMB={100}
                         value={field.value}
@@ -292,7 +292,7 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
               name="media_gallery_folder"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Carpetas de medios *</FormLabel>
+                  <FormLabel>{t("settings.church.media_folder_label")}</FormLabel>
                   <FormControl>
                     <FolderSelector
                       value={field.value ? field.value.toString() : ''}
@@ -311,9 +311,9 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
               name="app_primary_color"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Color primario de la aplicación</FormLabel>
+                  <FormLabel>{t("settings.church.primary_color_label")}</FormLabel>
                   <p className="text-sm text-muted-foreground mb-3">
-                    Este color se aplica en botones, enlaces y elementos de acción del sistema
+                    {t("settings.church.primary_color_description")}
                   </p>
                   <FormControl>
                     <ColorPicker

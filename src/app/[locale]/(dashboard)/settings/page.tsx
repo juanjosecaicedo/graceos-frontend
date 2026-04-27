@@ -7,10 +7,10 @@ import { SettingApi } from "@/lib/setting-api"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import {
-  churchSettingsSchema,
+  getChurchSettingsSchema,
   servicesSchema,
   membershipSchema,
-  financeSchema,
+  getFinanceSchema,
   type ChurchSettingsFormData,
   type ServicesFormData,
   type MembershipFormData,
@@ -28,14 +28,16 @@ import { NotificationsSettingsTab } from "./components/notifications-settings-ta
 import { SmtpSettingsTab } from "./components/smtp-settings-tab"
 import { SecuritySettingsTab } from "./components/security-settings-tab"
 import { BackupSettingsTab } from "./components/backup-settings-tab"
+import { useTranslation } from "@/context/i18n-context"
 
 export default function SettingsPage() {
+  const { t, locale } = useTranslation()
   const { toast } = useToast()
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState("church")
 
   const churchForm = useForm<ChurchSettingsFormData>({
-    resolver: zodResolver(churchSettingsSchema),
+    resolver: zodResolver(getChurchSettingsSchema(t)),
     defaultValues: {
       app_name: '',
       app_address: '',
@@ -45,13 +47,13 @@ export default function SettingsPage() {
       app_logo: '',
       app_banner: '',
       system_timezone: 'America/Bogota',
-      system_language: 'es',
+      system_language: locale,
       app_primary_color: DEFAULT_PRIMARY_COLOR,
     },
   })
 
   const servicesForm = useForm<ServicesFormData>({
-    resolver: zodResolver(servicesSchema),
+    resolver: zodResolver(servicesSchema(t)),
     defaultValues: {
       services_sunday_time: '10:00',
       services_midweek_time: '19:00',
@@ -60,7 +62,7 @@ export default function SettingsPage() {
   })
 
   const membershipForm = useForm<MembershipFormData>({
-    resolver: zodResolver(membershipSchema),
+    resolver: zodResolver(membershipSchema(t)),
     defaultValues: {
       membership_auto_approve: false,
       membership_require_baptism: true,
@@ -69,7 +71,7 @@ export default function SettingsPage() {
   })
 
   const financeForm = useForm<FinanceFormData>({
-    resolver: zodResolver(financeSchema),
+    resolver: zodResolver(getFinanceSchema(t)),
     defaultValues: {
       finance_currency: 'COP',
       finance_tithe_percentage: 10,
@@ -127,7 +129,6 @@ export default function SettingsPage() {
     try {
       setLoading(true)
 
-      // async-parallel: fire all requests in parallel to avoid waterfalls
       const [churchConfig, servicesConfig, membershipConfig, financeConfig, notifConfig, secConfig] = await Promise.all([
         SettingApi.getMultiple([
           'app_name', 'app_address', 'app_phone', 'app_email', 'app_favicon',
@@ -196,8 +197,8 @@ export default function SettingsPage() {
       }
     } catch (error) {
       toast({
-        title: "Error",
-        description: "No se pudieron cargar las configuraciones: " + (error instanceof Error ? error.message : 'Error desconocido'),
+        title: t("settings.messages.save_error"),
+        description: t("settings.messages.load_error") + ": " + (error instanceof Error ? error.message : 'Error desconocido'),
         variant: "destructive",
       })
     } finally {
@@ -248,9 +249,9 @@ export default function SettingsPage() {
       const color = data.app_primary_color ?? DEFAULT_PRIMARY_COLOR
       applyPrimaryColor(color)
       localStorage.setItem(LOCAL_STORAGE_COLOR_KEY, color)
-      toast({ title: "Configuración guardada", description: "La información de la iglesia ha sido actualizada." })
+      toast({ title: t("settings.messages.save_success"), description: t("settings.messages.church_updated") })
     } catch (error) {
-      toast({ title: "Error", description: "Hubo un problema al guardar la configuración: " + (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
+      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
     }
   }
 
@@ -258,9 +259,9 @@ export default function SettingsPage() {
     try {
       const result = await SettingApi.setMultiple(data)
       if (!result.success) throw new Error('Failed to save')
-      toast({ title: "Horarios actualizados", description: "Los horarios de servicios han sido guardados." })
+      toast({ title: t("settings.messages.save_success"), description: t("settings.messages.services_updated") })
     } catch (error) {
-      toast({ title: "Error", description: "Error al guardar los horarios de servicios: " + (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
+      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
     }
   }
 
@@ -268,9 +269,9 @@ export default function SettingsPage() {
     try {
       const result = await SettingApi.setMultiple(data)
       if (!result.success) throw new Error('Failed to save')
-      toast({ title: "Configuración de membresía actualizada", description: "Las configuraciones de membresía han sido guardadas." })
+      toast({ title: t("settings.messages.save_success"), description: t("settings.messages.membership_updated") })
     } catch (error) {
-      toast({ title: "Error", description: "Error al guardar la configuración de membresía: " + (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
+      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
     }
   }
 
@@ -278,9 +279,9 @@ export default function SettingsPage() {
     try {
       const result = await SettingApi.setMultiple(data)
       if (!result.success) throw new Error('Failed to save')
-      toast({ title: "Configuración financiera actualizada", description: "Las configuraciones financieras han sido guardadas." })
+      toast({ title: t("settings.messages.save_success"), description: t("settings.messages.finance_updated") })
     } catch (error) {
-      toast({ title: "Error", description: "Error al guardar la configuración financiera: " + (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
+      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
     }
   }
 
@@ -288,9 +289,9 @@ export default function SettingsPage() {
     try {
       const result = await SettingApi.setMultiple(notificationSettings)
       if (!result.success) throw new Error('Failed to save')
-      toast({ title: "Notificaciones configuradas", description: "La configuración de notificaciones ha sido guardada." })
+      toast({ title: t("settings.messages.save_success"), description: t("settings.messages.notifications_updated") })
     } catch (error) {
-      toast({ title: "Error", description: "Error al guardar la configuración de notificaciones: " + (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
+      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
     }
   }
 
@@ -304,9 +305,9 @@ export default function SettingsPage() {
         security_audit_log: securitySettings.auditLog,
       })
       if (!result.success) throw new Error('Failed to save')
-      toast({ title: "Configuración de seguridad guardada", description: "Las configuraciones de seguridad han sido actualizadas." })
+      toast({ title: t("settings.messages.save_success"), description: t("settings.messages.security_updated") })
     } catch (error) {
-      toast({ title: "Error", description: "Error al guardar la configuración de seguridad: " + (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
+      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
     }
   }
 
@@ -322,9 +323,9 @@ export default function SettingsPage() {
       a.click()
       document.body.removeChild(a)
       URL.revokeObjectURL(url)
-      toast({ title: "Backup creado", description: "El respaldo ha sido descargado exitosamente." })
+      toast({ title: t("settings.messages.backup_created"), description: t("settings.messages.backup_downloaded") })
     } catch (error) {
-      toast({ title: "Error", description: "Error al crear el respaldo: " + (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
+      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
     }
   }
 
@@ -335,10 +336,10 @@ export default function SettingsPage() {
       const backup = JSON.parse(await file.text())
       const result = await SettingApi.restoreBackup(backup)
       if (!result.success) throw new Error(result.message ?? 'Error al restaurar')
-      toast({ title: "Restauración exitosa", description: result.message ?? "Las configuraciones han sido restauradas." })
+      toast({ title: t("settings.messages.restore_success"), description: result.message ?? t("settings.messages.restore_message") })
       await loadAllConfigurations()
     } catch (error) {
-      toast({ title: "Error", description: "Error al restaurar el respaldo: " + (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
+      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
     }
   }
 
@@ -346,11 +347,11 @@ export default function SettingsPage() {
     try {
       const result = await SettingApi.initializeDefaults()
       if (result.success) {
-        toast({ title: "Valores restaurados", description: "Los valores por defecto han sido restaurados." })
+        toast({ title: t("settings.messages.defaults_restored"), description: t("settings.messages.restore_message") })
         await loadAllConfigurations()
       }
     } catch (error) {
-      toast({ title: "Error", description: "Error al restaurar valores por defecto: " + (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
+      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
     }
   }
 
@@ -358,10 +359,10 @@ export default function SettingsPage() {
     try {
       const result = await SettingApi.clearCache()
       if (result.success) {
-        toast({ title: "Cache limpiado", description: "El cache ha sido limpiado exitosamente." })
+        toast({ title: t("settings.messages.cache_cleared"), description: t("settings.messages.cache_success") })
       }
     } catch (error) {
-      toast({ title: "Error", description: "Error al limpiar el cache: " + (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
+      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : 'Error desconocido'), variant: "destructive" })
     }
   }
 
@@ -370,7 +371,7 @@ export default function SettingsPage() {
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4" />
-          <p>Cargando configuraciones...</p>
+          <p>{t("settings.loading_config")}</p>
         </div>
       </div>
     )
@@ -379,9 +380,9 @@ export default function SettingsPage() {
   return (
     <div className="flex flex-col space-y-8 pb-10">
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold tracking-tight">Configuración del Sistema</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{t("settings.page_title")}</h1>
         <p className="text-muted-foreground">
-          Gestiona la configuración general de la iglesia, membresía, finanzas y seguridad del sistema.
+          {t("settings.page_description")}
         </p>
       </div>
 
@@ -391,7 +392,7 @@ export default function SettingsPage() {
             <div className="flex flex-col space-y-6">
               <div>
                 <h2 className="mb-3 px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
-                  General
+                  {t("settings.groups.general")}
                 </h2>
                 <TabsList className="flex flex-col h-auto w-full items-stretch justify-start bg-transparent p-0 space-y-1">
                   <TabsTrigger
@@ -399,21 +400,21 @@ export default function SettingsPage() {
                     className="group justify-start px-4 py-2.5 h-auto w-full data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none hover:bg-muted transition-all border-l-2 border-transparent data-[state=active]:border-primary rounded-none rounded-r-md"
                   >
                     <Church className="mr-3 h-4 w-4 transition-colors group-data-[state=active]:text-primary" />
-                    <span className="font-medium">Iglesia</span>
+                    <span className="font-medium">{t("settings.tabs.church")}</span>
                   </TabsTrigger>
                   <TabsTrigger
                     value="membership"
                     className="group justify-start px-4 py-2.5 h-auto w-full data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none hover:bg-muted transition-all border-l-2 border-transparent data-[state=active]:border-primary rounded-none rounded-r-md"
                   >
                     <Users className="mr-3 h-4 w-4 transition-colors group-data-[state=active]:text-primary" />
-                    <span className="font-medium">Membresía</span>
+                    <span className="font-medium">{t("settings.tabs.membership")}</span>
                   </TabsTrigger>
                 </TabsList>
               </div>
 
               <div>
                 <h2 className="mb-3 px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
-                  Finanzas
+                  {t("settings.groups.finances")}
                 </h2>
                 <TabsList className="flex flex-col h-auto w-full items-stretch justify-start bg-transparent p-0 space-y-1">
                   <TabsTrigger
@@ -421,14 +422,14 @@ export default function SettingsPage() {
                     className="group justify-start px-4 py-2.5 h-auto w-full data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none hover:bg-muted transition-all border-l-2 border-transparent data-[state=active]:border-primary rounded-none rounded-r-md"
                   >
                     <CreditCard className="mr-3 h-4 w-4 transition-colors group-data-[state=active]:text-primary" />
-                    <span className="font-medium">Facturación</span>
+                    <span className="font-medium">{t("settings.tabs.billing")}</span>
                   </TabsTrigger>
                 </TabsList>
               </div>
 
               <div>
                 <h2 className="mb-3 px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
-                  Comunicación
+                  {t("settings.groups.communication")}
                 </h2>
                 <TabsList className="flex flex-col h-auto w-full items-stretch justify-start bg-transparent p-0 space-y-1">
                   <TabsTrigger
@@ -436,21 +437,21 @@ export default function SettingsPage() {
                     className="group justify-start px-4 py-2.5 h-auto w-full data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none hover:bg-muted transition-all border-l-2 border-transparent data-[state=active]:border-primary rounded-none rounded-r-md"
                   >
                     <Bell className="mr-3 h-4 w-4 transition-colors group-data-[state=active]:text-primary" />
-                    <span className="font-medium">Notificaciones</span>
+                    <span className="font-medium">{t("settings.tabs.notifications")}</span>
                   </TabsTrigger>
                   <TabsTrigger
                     value="smtp"
                     className="group justify-start px-4 py-2.5 h-auto w-full data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none hover:bg-muted transition-all border-l-2 border-transparent data-[state=active]:border-primary rounded-none rounded-r-md"
                   >
                     <Mail className="mr-3 h-4 w-4 transition-colors group-data-[state=active]:text-primary" />
-                    <span className="font-medium">Correo (SMTP)</span>
+                    <span className="font-medium">{t("settings.tabs.smtp")}</span>
                   </TabsTrigger>
                 </TabsList>
               </div>
 
               <div>
                 <h2 className="mb-3 px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
-                  Seguridad y Datos
+                  {t("settings.groups.security_data")}
                 </h2>
                 <TabsList className="flex flex-col h-auto w-full items-stretch justify-start bg-transparent p-0 space-y-1">
                   <TabsTrigger
@@ -458,14 +459,14 @@ export default function SettingsPage() {
                     className="group justify-start px-4 py-2.5 h-auto w-full data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none hover:bg-muted transition-all border-l-2 border-transparent data-[state=active]:border-primary rounded-none rounded-r-md"
                   >
                     <Shield className="mr-3 h-4 w-4 transition-colors group-data-[state=active]:text-primary" />
-                    <span className="font-medium">Seguridad</span>
+                    <span className="font-medium">{t("settings.tabs.security")}</span>
                   </TabsTrigger>
                   <TabsTrigger
                     value="backup"
                     className="group justify-start px-4 py-2.5 h-auto w-full data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none hover:bg-muted transition-all border-l-2 border-transparent data-[state=active]:border-primary rounded-none rounded-r-md"
                   >
                     <Database className="mr-3 h-4 w-4 transition-colors group-data-[state=active]:text-primary" />
-                    <span className="font-medium">Respaldos</span>
+                    <span className="font-medium">{t("settings.tabs.backups")}</span>
                   </TabsTrigger>
                 </TabsList>
               </div>
@@ -477,19 +478,19 @@ export default function SettingsPage() {
           {/* Quick Stats Cards */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md">
-              <span className="text-xs font-medium text-muted-foreground uppercase">Iglesia</span>
-              <span className="text-lg font-bold truncate mt-1">{churchForm.watch('app_name') || 'Cargando...'}</span>
+              <span className="text-xs font-medium text-muted-foreground uppercase">{t("settings.stats.church")}</span>
+              <span className="text-lg font-bold truncate mt-1">{churchForm.watch('app_name') || t("settings.stats.loading")}</span>
             </div>
             <div className="flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md">
-              <span className="text-xs font-medium text-muted-foreground uppercase">Plan</span>
+              <span className="text-xs font-medium text-muted-foreground uppercase">{t("settings.stats.plan")}</span>
               <span className="text-lg font-bold mt-1">Enterprise v1</span>
             </div>
             <div className="flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md">
-              <span className="text-xs font-medium text-muted-foreground uppercase">Idioma</span>
-              <span className="text-lg font-bold mt-1">{churchForm.watch('system_language') === 'es' ? 'Español' : 'Inglés'}</span>
+              <span className="text-xs font-medium text-muted-foreground uppercase">{t("settings.stats.language")}</span>
+              <span className="text-lg font-bold mt-1">{churchForm.watch('system_language') === 'es' ? t("settings.stats.spanish") : t("settings.stats.english")}</span>
             </div>
             <div className="flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md">
-              <span className="text-xs font-medium text-muted-foreground uppercase">Timezone</span>
+              <span className="text-xs font-medium text-muted-foreground uppercase">{t("settings.stats.timezone")}</span>
               <span className="text-sm font-bold mt-1.5 truncate">{churchForm.watch('system_timezone')}</span>
             </div>
           </div>

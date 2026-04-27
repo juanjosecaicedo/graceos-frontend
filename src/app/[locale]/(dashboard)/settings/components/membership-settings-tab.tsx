@@ -9,6 +9,7 @@ import { Separator } from "@/components/ui/separator"
 import { Users } from "lucide-react"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { MembershipFormData } from "../schemas"
+import { useTranslation } from "@/context/i18n-context"
 
 interface MembershipSettingsTabProps {
   form: UseFormReturn<MembershipFormData>
@@ -16,14 +17,16 @@ interface MembershipSettingsTabProps {
 }
 
 export function MembershipSettingsTab({ form, onSubmit }: MembershipSettingsTabProps) {
+  const { t } = useTranslation()
+
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center space-x-2">
           <Users className="h-5 w-5" />
-          <span>Configuración de Membresía</span>
+          <span>{t("settings.membership.title")}</span>
         </CardTitle>
-        <CardDescription>Configura las reglas y políticas de membresía</CardDescription>
+        <CardDescription>{t("settings.membership.description")}</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -35,9 +38,9 @@ export function MembershipSettingsTab({ form, onSubmit }: MembershipSettingsTabP
                 render={({ field }) => (
                   <FormItem className="flex items-center justify-between">
                     <div className="space-y-0.5">
-                      <FormLabel>Aprobación Automática de Miembros</FormLabel>
+                      <FormLabel>{t("settings.membership.auto_approve_label")}</FormLabel>
                       <p className="text-sm text-muted-foreground">
-                        Los nuevos miembros serán aprobados automáticamente
+                        {t("settings.membership.auto_approve_description")}
                       </p>
                     </div>
                     <FormControl>
@@ -55,9 +58,9 @@ export function MembershipSettingsTab({ form, onSubmit }: MembershipSettingsTabP
                 render={({ field }) => (
                   <FormItem className="flex items-center justify-between">
                     <div className="space-y-0.5">
-                      <FormLabel>Requerir Bautismo</FormLabel>
+                      <FormLabel>{t("settings.membership.require_baptism_label")}</FormLabel>
                       <p className="text-sm text-muted-foreground">
-                        El bautismo es requerido para membresía completa
+                        {t("settings.membership.require_baptism_description")}
                       </p>
                     </div>
                     <FormControl>
@@ -74,7 +77,7 @@ export function MembershipSettingsTab({ form, onSubmit }: MembershipSettingsTabP
                 name="membership_min_age"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Edad Mínima para Membresía</FormLabel>
+                    <FormLabel>{t("settings.membership.min_age_label")}</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
@@ -91,7 +94,7 @@ export function MembershipSettingsTab({ form, onSubmit }: MembershipSettingsTabP
             </div>
 
             <Button type="submit" disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting ? "Guardando..." : "Guardar Configuración"}
+              {form.formState.isSubmitting ? t("common.save") + "..." : t("common.save")}
             </Button>
           </form>
         </Form>

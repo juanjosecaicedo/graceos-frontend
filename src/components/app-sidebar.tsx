@@ -67,80 +67,79 @@ import { useTranslation } from "@/context/i18n-context";
 
 const navigationItems = [
   {
-    title: "Principal",
+    title: "sidebar.sections.main",
     items: [
-      { title: "Dashboard", url: "/dashboard", icon: Home, permissions: ["view_dashboard"], color: 'sky' },
-      { title: "Notificaciones", url: "/notifications", icon: Bell, permissions: ["view_notifications"], color: 'red' },
+      { title: "sidebar.items.dashboard", url: "/dashboard", icon: Home, permissions: ["view_dashboard"], color: 'sky' },
+      { title: "sidebar.items.notifications", url: "/notifications", icon: Bell, permissions: ["view_notifications"], color: 'red' },
     ],
   },
   {
-    title: "Gestión",
+    title: "sidebar.sections.management",
     items: [
-      { title: "Usuarios", url: "/users", icon: User, permissions: ["view_users"], color: 'green' },
-      //{ title: "Finanzas", url: "/finances", icon: CreditCard, permissions: ["view_finances"] },
-      { title: "Miembros", url: "/members", icon: Users, permissions: ["view_members"], color: 'blue' },
-      { title: "Equipos", url: "/teams", icon: Users, permissions: ["view_teams"], color: 'teal' },
-      { title: "Eventos", url: "/events", icon: Calendar, permissions: ["view_events"], color: 'blue' },
-      { title: "Asistencia", url: "/attendance", icon: UserCheck, permissions: ["view_attendance"] },
-      { title: "Inventario", url: "/inventory", icon: Package, permissions: ["view_inventory"] },
-      { title: "Escuelas y Formación", url: "/schools-training", icon: Notebook, permissions: ["view_inventory"] },
+      { title: "sidebar.items.users", url: "/users", icon: User, permissions: ["view_users"], color: 'green' },
+      { title: "sidebar.items.members", url: "/members", icon: Users, permissions: ["view_members"], color: 'blue' },
+      { title: "sidebar.items.teams", url: "/teams", icon: Users, permissions: ["view_teams"], color: 'teal' },
+      { title: "sidebar.items.events", url: "/events", icon: Calendar, permissions: ["view_events"], color: 'blue' },
+      { title: "sidebar.items.attendance", url: "/attendance", icon: UserCheck, permissions: ["view_attendance"] },
+      { title: "sidebar.items.inventory", url: "/inventory", icon: Package, permissions: ["view_inventory"] },
+      { title: "sidebar.items.schools_training", url: "/schools-training", icon: Notebook, permissions: ["view_inventory"] },
     ],
   },
   {
-    title: "Red de Iglesias",
+    title: "sidebar.sections.church_network",
     items: [
-      { title: "Iglesias y Células", url: "/churches", icon: Building, permissions: ["view_churches"] },
-      { title: 'Distritos', url: '/districts', icon: Building, permissions: ['view_districts'] },
-      { title: "Responsables", url: "/church-responsibles", icon: UserCog, permissions: ["view_church_responsibles"] },
-      { title: "Servicios", url: "/services", icon: CalendarCog, permissions: ["view_inventory"] },
-      { title: "Noticias", url: "/news", icon: Newspaper, permissions: ["view_news"] },
+      { title: "sidebar.items.churches", url: "/churches", icon: Building, permissions: ["view_churches"] },
+      { title: 'sidebar.items.districts', url: '/districts', icon: Building, permissions: ['view_districts'] },
+      { title: "sidebar.items.responsibles", url: "/church-responsibles", icon: UserCog, permissions: ["view_church_responsibles"] },
+      { title: "sidebar.items.services", url: "/services", icon: CalendarCog, permissions: ["view_inventory"] },
+      { title: "sidebar.items.news", url: "/news", icon: Newspaper, permissions: ["view_news"] },
     ],
   },
   {
-    title: 'Finanzas',
+    title: 'sidebar.sections.finances',
     items: [
-      { title: "Responsabilidades", url: "/finances/responsibilities", icon: UserCog, permissions: ["view_finances"] },
-      { title: "Usuario Comercial", url: "/finances/commercial-users", icon: Building2, permissions: ["view_finances"] },
-      { title: 'Ingresos', url: '/finances/incomes', icon: TrendingUp, permissions: ['view_finances'] },
-      { title: 'Gastos', url: '/finances/expenses', icon: TrendingDown, permissions: ['view_finances'] },
-      { title: 'Estadisticas', url: '/finances/stats', icon: ChartNetwork, permissions: ['view_finances'] },
-      { title: 'Facturas', url: '/finances/invoices', icon: FileTextIcon, permissions: ['view_finances'] },
+      { title: "sidebar.items.responsibilities", url: "/finances/responsibilities", icon: UserCog, permissions: ["view_finances"] },
+      { title: "sidebar.items.commercial_users", url: "/finances/commercial-users", icon: Building2, permissions: ["view_finances"] },
+      { title: 'sidebar.items.incomes', url: '/finances/incomes', icon: TrendingUp, permissions: ['view_finances'] },
+      { title: 'sidebar.items.expenses', url: '/finances/expenses', icon: TrendingDown, permissions: ['view_finances'] },
+      { title: 'sidebar.items.stats', url: '/finances/stats', icon: ChartNetwork, permissions: ['view_finances'] },
+      { title: 'sidebar.items.invoices', url: '/finances/invoices', icon: FileTextIcon, permissions: ['view_finances'] },
     ],
   },
   {
-    title: "Pastoral",
+    title: "sidebar.sections.pastoral",
     items: [
-      { title: "Agenda de Citas", url: "/pastoral-agenda", icon: CalendarDays, permissions: ["view_pastoral_agenda"] },
-      { title: "Seguimiento", url: "/spiritual-tracking", icon: Heart, permissions: ["view_spiritual_tracking"] },
-      { title: "Voluntariado", url: "/volunteering", icon: HeartHandshake, permissions: ["view_volunteering"] },
+      { title: "sidebar.items.pastoral_agenda", url: "/pastoral-agenda", icon: CalendarDays, permissions: ["view_pastoral_agenda"] },
+      { title: "sidebar.items.spiritual_tracking", url: "/spiritual-tracking", icon: Heart, permissions: ["view_spiritual_tracking"] },
+      { title: "sidebar.items.volunteering", url: "/volunteering", icon: HeartHandshake, permissions: ["view_volunteering"] },
     ],
   },
   {
-    title: "Herramientas",
+    title: "sidebar.sections.tools",
     items: [
-      { title: "Generador QR", url: "/qr-generator", icon: QrCode, permissions: ["view_qr_codes"] },
+      { title: "sidebar.items.qr_generator", url: "/qr-generator", icon: QrCode, permissions: ["view_qr_codes"] },
       {
-        title: "Plantillas de Comunicación",
+        title: "sidebar.items.communication_templates",
         url: "/communication-templates",
         icon: Newspaper,
         permissions: ["view_communication_templates"]
       },
       {
-        title: "Carpetas y Archivos",
+        title: "sidebar.items.storage_manager",
         url: "/storage-manager",
         icon: FolderOpenIcon,
         permissions: ['view_folders']
       },
-      { title: "Cron Jobs", url: "/jobs", icon: Clock, permissions: ["view_jobs"] },
-      { title: "Exportaciones", url: "/exports", icon: Download, permissions: ["view_exports"], color: 'yellow' },
+      { title: "sidebar.items.jobs", url: "/jobs", icon: Clock, permissions: ["view_jobs"] },
+      { title: "sidebar.items.exports", url: "/exports", icon: Download, permissions: ["view_exports"], color: 'yellow' },
     ],
   },
   {
-    title: "Administración",
+    title: "sidebar.sections.administration",
     items: [
-      { title: "Roles y Permisos", url: "/roles", icon: Shield, permissions: ["view_roles"] },
-      { title: "Audit Logs", url: "/audit-logs", icon: LogsIcon, permissions: ["view_audit_logs"] },
-      { title: "Configuración", url: "/settings", icon: Settings, permissions: ["view_settings"], color: 'slate' },
+      { title: "sidebar.items.roles", url: "/roles", icon: Shield, permissions: ["view_roles"] },
+      { title: "sidebar.items.audit_logs", url: "/audit-logs", icon: LogsIcon, permissions: ["view_audit_logs"] },
+      { title: "sidebar.items.settings", url: "/settings", icon: Settings, permissions: ["view_settings"], color: 'slate' },
     ],
   },
 ]
@@ -148,7 +147,7 @@ const navigationItems = [
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   const { user } = useAuth()
   const { get } = useSettings()
-  const { locale } = useTranslation()
+  const { locale, t } = useTranslation()
   const pathname = usePathname()
   if (!user) return null
 
@@ -173,7 +172,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-semibold">{name || ''}</span>
-                  <span className="truncate text-xs">Sistema de Gestión</span>
+                  <span className="truncate text-xs">{t('sidebar.system_management')}</span>
                 </div>
               </Link>
             </SidebarMenuButton>
@@ -194,7 +193,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
 
           return (
             <SidebarGroup key={section.title}>
-              <SidebarGroupLabel>{section.title}</SidebarGroupLabel>
+              <SidebarGroupLabel>{t(section.title)}</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {visibleItems.map((item) => {
@@ -206,7 +205,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                             className={isActive ? "border-l-2 border-primary bg-sidebar-accent text-sidebar-accent-foreground" : ""}>
                             <Link href={l(item.url)}>
                               <item.icon />
-                              <span>{item.title}</span>
+                              <span>{t(item.title)}</span>
                             </Link>
                           </SidebarMenuButton>
                         </PermissionGuard>
@@ -247,7 +246,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                       <span className="truncate text-xs">{user.role?.name}</span>
                       {user.status === "pendiente" && (
                         <Badge variant="secondary" className="text-xs">
-                          Pendiente
+                          {t('sidebar.status_pending')}
                         </Badge>
                       )}
                     </div>
@@ -281,13 +280,13 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                 <DropdownMenuItem asChild>
                   <Link href={l("/profile")} className="cursor-pointer">
                     <UserCircle className="mr-2 h-4 w-4" />
-                    Mi Perfil
+                    {t('sidebar.my_profile')}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href={l("/settings")} className="cursor-pointer">
                     <Settings className="mr-2 h-4 w-4" />
-                    Configuración
+                    {t('common.settings')}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
@@ -301,3 +300,4 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
     </Sidebar>
   )
 }
+
