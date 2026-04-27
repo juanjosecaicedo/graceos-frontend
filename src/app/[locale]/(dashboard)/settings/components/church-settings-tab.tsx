@@ -1,5 +1,5 @@
 "use client"
- 
+
 import React from "react"
 import { UseFormReturn } from "react-hook-form"
 import { Button } from "@/components/ui/button"
@@ -66,7 +66,7 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
       const pathParts = pathname.split("/")
       pathParts[1] = newLocale
       const newPath = pathParts.join("/")
-      
+
       form.setValue("system_language", newLocale)
       router.push(newPath)
     })
@@ -77,9 +77,9 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
       <CardHeader>
         <CardTitle className="flex items-center space-x-2">
           <Church className="h-5 w-5" />
-          <span>{t("settings.title")}</span>
+          <span>{t("settings.church.title")}</span>
         </CardTitle>
-        <CardDescription>{t("settings.description")}</CardDescription>
+        <CardDescription>{t("settings.church.description")}</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
