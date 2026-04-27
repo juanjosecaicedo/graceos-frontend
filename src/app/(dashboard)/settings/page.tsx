@@ -20,6 +20,7 @@ import {
   type SecuritySettings,
 } from "./schemas"
 import { applyPrimaryColor, DEFAULT_PRIMARY_COLOR, LOCAL_STORAGE_COLOR_KEY } from "@/lib/color-utils"
+import { Church, Users, CreditCard, Bell, Mail, Shield, Database } from "lucide-react"
 import { ChurchSettingsTab } from "./components/church-settings-tab"
 import { MembershipSettingsTab } from "./components/membership-settings-tab"
 import { FinanceSettingsTab } from "./components/finance-settings-tab"
@@ -376,71 +377,174 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Configuración del Sistema</h1>
-        <p className="text-muted-foreground">Gestiona la configuración general de la iglesia y el sistema</p>
+    <div className="flex flex-col space-y-8 pb-10">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-3xl font-bold tracking-tight">Configuración del Sistema</h1>
+        <p className="text-muted-foreground">
+          Gestiona la configuración general de la iglesia, membresía, finanzas y seguridad del sistema.
+        </p>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-9">
-          <TabsTrigger value="church">Iglesia</TabsTrigger>
-          <TabsTrigger value="membership">Membresía</TabsTrigger>
-          <TabsTrigger value="finance">Finanzas</TabsTrigger>
-          <TabsTrigger value="notifications">Notificaciones</TabsTrigger>
-          <TabsTrigger value="smtp">SMTP</TabsTrigger>
-          <TabsTrigger value="security">Seguridad</TabsTrigger>
-          <TabsTrigger value="backup">Respaldo</TabsTrigger>
-        </TabsList>
+      <div className="flex flex-col space-y-8 lg:flex-row lg:space-x-12 lg:space-y-0">
+        <aside className="lg:w-1/4 xl:w-1/5">
+          <Tabs value={activeTab} onValueChange={setActiveTab} orientation="vertical" className="w-full">
+            <div className="flex flex-col space-y-6">
+              <div>
+                <h2 className="mb-3 px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+                  General
+                </h2>
+                <TabsList className="flex flex-col h-auto w-full items-stretch justify-start bg-transparent p-0 space-y-1">
+                  <TabsTrigger
+                    value="church"
+                    className="group justify-start px-4 py-2.5 h-auto w-full data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none hover:bg-muted transition-all border-l-2 border-transparent data-[state=active]:border-primary rounded-none rounded-r-md"
+                  >
+                    <Church className="mr-3 h-4 w-4 transition-colors group-data-[state=active]:text-primary" />
+                    <span className="font-medium">Iglesia</span>
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="membership"
+                    className="group justify-start px-4 py-2.5 h-auto w-full data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none hover:bg-muted transition-all border-l-2 border-transparent data-[state=active]:border-primary rounded-none rounded-r-md"
+                  >
+                    <Users className="mr-3 h-4 w-4 transition-colors group-data-[state=active]:text-primary" />
+                    <span className="font-medium">Membresía</span>
+                  </TabsTrigger>
+                </TabsList>
+              </div>
 
-        <TabsContent value="church" className="space-y-6">
-          <ChurchSettingsTab form={churchForm} onSubmit={onSubmitChurchSettings} />
-        </TabsContent>
+              <div>
+                <h2 className="mb-3 px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+                  Finanzas
+                </h2>
+                <TabsList className="flex flex-col h-auto w-full items-stretch justify-start bg-transparent p-0 space-y-1">
+                  <TabsTrigger
+                    value="finance"
+                    className="group justify-start px-4 py-2.5 h-auto w-full data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none hover:bg-muted transition-all border-l-2 border-transparent data-[state=active]:border-primary rounded-none rounded-r-md"
+                  >
+                    <CreditCard className="mr-3 h-4 w-4 transition-colors group-data-[state=active]:text-primary" />
+                    <span className="font-medium">Facturación</span>
+                  </TabsTrigger>
+                </TabsList>
+              </div>
 
-        <TabsContent value="membership" className="space-y-6">
-          <MembershipSettingsTab form={membershipForm} onSubmit={onSubmitMembershipSettings} />
-        </TabsContent>
+              <div>
+                <h2 className="mb-3 px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+                  Comunicación
+                </h2>
+                <TabsList className="flex flex-col h-auto w-full items-stretch justify-start bg-transparent p-0 space-y-1">
+                  <TabsTrigger
+                    value="notifications"
+                    className="group justify-start px-4 py-2.5 h-auto w-full data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none hover:bg-muted transition-all border-l-2 border-transparent data-[state=active]:border-primary rounded-none rounded-r-md"
+                  >
+                    <Bell className="mr-3 h-4 w-4 transition-colors group-data-[state=active]:text-primary" />
+                    <span className="font-medium">Notificaciones</span>
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="smtp"
+                    className="group justify-start px-4 py-2.5 h-auto w-full data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none hover:bg-muted transition-all border-l-2 border-transparent data-[state=active]:border-primary rounded-none rounded-r-md"
+                  >
+                    <Mail className="mr-3 h-4 w-4 transition-colors group-data-[state=active]:text-primary" />
+                    <span className="font-medium">Correo (SMTP)</span>
+                  </TabsTrigger>
+                </TabsList>
+              </div>
 
-        <TabsContent value="finance" className="space-y-6">
-          <FinanceSettingsTab
-            form={financeForm}
-            onSubmit={onSubmitFinanceSettings}
-            siigoMetadata={siigoMetadata}
-            loadingSiigoMetadata={loadingSiigoMetadata}
-            onLoadSiigoMetadata={() => loadSiigoMetadata("FC")}
-            onLoadSiigoPaymentTypes={loadSiigoPaymentTypes}
-          />
-        </TabsContent>
+              <div>
+                <h2 className="mb-3 px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+                  Seguridad y Datos
+                </h2>
+                <TabsList className="flex flex-col h-auto w-full items-stretch justify-start bg-transparent p-0 space-y-1">
+                  <TabsTrigger
+                    value="security"
+                    className="group justify-start px-4 py-2.5 h-auto w-full data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none hover:bg-muted transition-all border-l-2 border-transparent data-[state=active]:border-primary rounded-none rounded-r-md"
+                  >
+                    <Shield className="mr-3 h-4 w-4 transition-colors group-data-[state=active]:text-primary" />
+                    <span className="font-medium">Seguridad</span>
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="backup"
+                    className="group justify-start px-4 py-2.5 h-auto w-full data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none hover:bg-muted transition-all border-l-2 border-transparent data-[state=active]:border-primary rounded-none rounded-r-md"
+                  >
+                    <Database className="mr-3 h-4 w-4 transition-colors group-data-[state=active]:text-primary" />
+                    <span className="font-medium">Respaldos</span>
+                  </TabsTrigger>
+                </TabsList>
+              </div>
+            </div>
+          </Tabs>
+        </aside>
 
-        <TabsContent value="notifications" className="space-y-6">
-          <NotificationsSettingsTab
-            settings={notificationSettings}
-            onChange={setNotificationSettings}
-            onSave={handleSaveNotificationSettings}
-          />
-        </TabsContent>
+        <main className="flex-1 lg:max-w-4xl space-y-8">
+          {/* Quick Stats Cards */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md">
+              <span className="text-xs font-medium text-muted-foreground uppercase">Iglesia</span>
+              <span className="text-lg font-bold truncate mt-1">{churchForm.watch('app_name') || 'Cargando...'}</span>
+            </div>
+            <div className="flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md">
+              <span className="text-xs font-medium text-muted-foreground uppercase">Plan</span>
+              <span className="text-lg font-bold mt-1">Enterprise v1</span>
+            </div>
+            <div className="flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md">
+              <span className="text-xs font-medium text-muted-foreground uppercase">Idioma</span>
+              <span className="text-lg font-bold mt-1">{churchForm.watch('system_language') === 'es' ? 'Español' : 'Inglés'}</span>
+            </div>
+            <div className="flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md">
+              <span className="text-xs font-medium text-muted-foreground uppercase">Timezone</span>
+              <span className="text-sm font-bold mt-1.5 truncate">{churchForm.watch('system_timezone')}</span>
+            </div>
+          </div>
 
-        <TabsContent value="smtp" className="space-y-6">
-          <SmtpSettingsTab />
-        </TabsContent>
+          <Tabs value={activeTab} className="w-full border-none p-0 shadow-none">
+            <TabsContent value="church" className="mt-0 outline-none">
+              <ChurchSettingsTab form={churchForm} onSubmit={onSubmitChurchSettings} />
+            </TabsContent>
 
-        <TabsContent value="security" className="space-y-6">
-          <SecuritySettingsTab
-            settings={securitySettings}
-            onChange={setSecuritySettings}
-            onSave={handleSaveSecuritySettings}
-          />
-        </TabsContent>
+            <TabsContent value="membership" className="mt-0 outline-none">
+              <MembershipSettingsTab form={membershipForm} onSubmit={onSubmitMembershipSettings} />
+            </TabsContent>
 
-        <TabsContent value="backup" className="space-y-6">
-          <BackupSettingsTab
-            onBackup={handleBackupData}
-            onRestore={handleRestoreData}
-            onInitializeDefaults={handleInitializeDefaults}
-            onClearCache={handleClearCache}
-          />
-        </TabsContent>
-      </Tabs>
+            <TabsContent value="finance" className="mt-0 outline-none">
+              <FinanceSettingsTab
+                form={financeForm}
+                onSubmit={onSubmitFinanceSettings}
+                siigoMetadata={siigoMetadata}
+                loadingSiigoMetadata={loadingSiigoMetadata}
+                onLoadSiigoMetadata={() => loadSiigoMetadata("FC")}
+                onLoadSiigoPaymentTypes={loadSiigoPaymentTypes}
+              />
+            </TabsContent>
+
+            <TabsContent value="notifications" className="mt-0 outline-none">
+              <NotificationsSettingsTab
+                settings={notificationSettings}
+                onChange={setNotificationSettings}
+                onSave={handleSaveNotificationSettings}
+              />
+            </TabsContent>
+
+            <TabsContent value="smtp" className="mt-0 outline-none">
+              <SmtpSettingsTab />
+            </TabsContent>
+
+            <TabsContent value="security" className="mt-0 outline-none">
+              <SecuritySettingsTab
+                settings={securitySettings}
+                onChange={setSecuritySettings}
+                onSave={handleSaveSecuritySettings}
+              />
+            </TabsContent>
+
+            <TabsContent value="backup" className="mt-0 outline-none">
+              <BackupSettingsTab
+                onBackup={handleBackupData}
+                onRestore={handleRestoreData}
+                onInitializeDefaults={handleInitializeDefaults}
+                onClearCache={handleClearCache}
+              />
+            </TabsContent>
+          </Tabs>
+        </main>
+      </div>
     </div>
   )
 }

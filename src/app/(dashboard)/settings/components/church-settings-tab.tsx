@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { Church } from "lucide-react"
+import { Church, Trash2 } from "lucide-react"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Separator } from "@/components/ui/separator"
 import { Base64File, FileDropzone } from "@/components/forms/FileDropzone"
@@ -180,29 +180,86 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
               />
             </div>
 
-            <div className="grid gap-4 md:grid-cols-3">
-              <div>
-                <FileDropzone
-                  label="Selecione un logo"
-                  accept="image/png,image/jpeg"
-                  maxSizeMB={100}
-                  value={form.getValues('app_logo')}
-                  onFileSelect={(file: Base64File | null) => {
-                    form.setValue('app_logo', file ? file.base64 : '')
-                  }}
-                />
+            <div className="space-y-6">
+              <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+                <div className="relative flex h-32 w-32 shrink-0 items-center justify-center rounded-full bg-secondary overflow-hidden border-4 border-background shadow-sm">
+                  {form.watch('app_logo') ? (
+                    <img src={form.watch('app_logo')} alt="Logo" className="h-full w-full object-cover" />
+                  ) : (
+                    <div className="text-4xl font-bold text-muted-foreground">
+                      {form.watch('app_name')?.[0]?.toUpperCase() || 'CH'}
+                    </div>
+                  )}
+                </div>
+                <div className="space-y-3">
+                  <div>
+                    <h3 className="text-lg font-medium">Logo</h3>
+                    <p className="text-sm text-muted-foreground">
+                      El logo de tu iglesia aparece en la barra lateral y en los reportes exportados. Tamaño recomendado: 200×200px.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="cursor-pointer"
+                      onClick={() => document.getElementById('logo-upload')?.click()}
+                    >
+                      Subir Imagen
+                    </Button>
+                    {form.watch('app_logo') && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        className="h-9 w-9 text-destructive hover:bg-destructive/10"
+                        onClick={() => form.setValue('app_logo', '')}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    )}
+                    <input
+                      id="logo-upload"
+                      type="file"
+                      className="sr-only"
+                      accept="image/png,image/jpeg"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0]
+                        if (file) {
+                          const reader = new FileReader()
+                          reader.readAsDataURL(file)
+                          reader.onload = () => {
+                            form.setValue('app_logo', reader.result as string)
+                          }
+                        }
+                      }}
+                    />
+                  </div>
+                </div>
               </div>
-              <div className="col-span-2">
-                <FileDropzone
-                  label="Selecione un banner"
-                  accept="image/png,image/jpeg"
-                  maxSizeMB={100}
-                  value={form.getValues('app_banner')}
-                  onFileSelect={(file: Base64File | null) => {
-                    form.setValue('app_banner', file ? file.base64 : '')
-                  }}
-                />
-              </div>
+
+              <FormField
+                control={form.control}
+                name="app_banner"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Banner de la Iglesia</FormLabel>
+                    <FormControl>
+                      <FileDropzone
+                        label="Selecciona un banner"
+                        accept="image/png,image/jpeg"
+                        maxSizeMB={100}
+                        value={field.value}
+                        onFileSelect={(file: Base64File | null) => {
+                          field.onChange(file ? file.base64 : '')
+                        }}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
 
             <FormField
