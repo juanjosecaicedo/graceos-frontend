@@ -6,17 +6,17 @@ import {
   DialogHeader,
   DialogTitle
 } from "@/components/ui/dialog";
-import React, {Dispatch, SetStateAction, useEffect, useState} from "react";
-import {useToast} from "@/components/ui/use-toast";
-import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
-import {Loader2, MessageCircleWarning, PopcornIcon, Terminal, Trash, Trash2, TriangleAlert} from "lucide-react";
-import {Form} from "@/components/ui/form";
-import {Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
-import {Label} from "@/components/ui/label";
-import {Checkbox} from "@/components/ui/checkbox";
-import {Button} from "@/components/ui/button";
-import {Separator} from "@/components/ui/separator";
-import {Avatar, AvatarFallback} from "@/components/ui/avatar";
+import { Dispatch, SetStateAction, useEffect, useState } from "react";
+import { useToast } from "@/components/ui/use-toast";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Loader2, MessageCircleWarning, PopcornIcon, Trash2, TriangleAlert } from "lucide-react";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { useTranslation } from "@/context/i18n-context";
 
 interface Props {
   isDialogOpenMember: boolean
@@ -52,7 +52,8 @@ export default function FormMemberTeams(
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedMembers, setSelectedMembers] = useState<MemberTeams[]>([]);
-  const {toast} = useToast();
+  const { toast } = useToast();
+  const { t } = useTranslation();
 
   const fetchMembers = async () => {
     try {
@@ -64,13 +65,13 @@ export default function FormMemberTeams(
         }
       })
       if (!response.ok) {
-        throw new Error('Error al cargar los miembros.')
+        throw new Error(t("teams.members_form.error_load_members"))
       }
       const data = await response.json()
       setMembers(data.data || [])
 
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Error al cargar los miembros.");
+      setError(e instanceof Error ? e.message : t("teams.members_form.error_load_members"));
     } finally {
       setLoading(false);
     }
@@ -86,7 +87,7 @@ export default function FormMemberTeams(
         }
       })
       if (!response.ok) {
-        throw new Error('Error al cargar los miembros del equipo.')
+        throw new Error(t("teams.members_form.error_load_team_members"))
       }
 
       const data = await response.json()
@@ -97,7 +98,7 @@ export default function FormMemberTeams(
       });
 
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Error al cargar los miembros del equipo.");
+      setError(e instanceof Error ? e.message : t("teams.members_form.error_load_team_members"));
     } finally {
       setLoading(false)
     }
@@ -116,7 +117,7 @@ export default function FormMemberTeams(
     }
 
     if (!selectedMembers.length) {
-      setError("Debe seleccionar al menos un miembro.");
+      setError(t("teams.members_form.error_select_one"));
       return;
     }
     setLoading(true);
@@ -133,12 +134,12 @@ export default function FormMemberTeams(
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || "Error al guardar los miembros del equipo.");
+        throw new Error(errorData.error || t("teams.members_form.error_save_members"));
       }
 
       toast({
-        title: "Miembros guardados",
-        description: "Los miembros del equipo se han guardado correctamente.",
+        title: t("teams.members_form.success_save"),
+        description: t("teams.members_form.success_save_desc"),
       })
 
       setOnReload((prev) => prev + 1)
@@ -162,17 +163,17 @@ export default function FormMemberTeams(
     }}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>Miembros del equipo</DialogTitle>
+          <DialogTitle>{t("teams.members_form.title")}</DialogTitle>
           {!error && (
             <DialogDescription>
-              Aquí puedes administrar los miembros del equipo seleccionado.
+              {t("teams.members_form.desc")}
             </DialogDescription>
           )}
         </DialogHeader>
         {error && (
           <Alert variant="destructive">
-            <TriangleAlert/>
-            <AlertTitle>¡Aviso!</AlertTitle>
+            <TriangleAlert />
+            <AlertTitle>{t("teams.members_form.warning")}</AlertTitle>
             <AlertDescription>
               {error}
             </AlertDescription>
@@ -180,7 +181,7 @@ export default function FormMemberTeams(
         )}
         <div className="flex justify-center h-5">
           {loading && (
-            <Loader2 className="h-5 w-5 animate-spin mr-2"/>
+            <Loader2 className="h-5 w-5 animate-spin mr-2" />
           )}
         </div>
         <Select onValueChange={(value) => {
@@ -191,7 +192,7 @@ export default function FormMemberTeams(
             if (isAlreadySelected) {
               return prev.filter((m) => m.id !== member.id);
             } else {
-              return [...prev, {...member, teamLead: false, memberTeamId: null}];
+              return [...prev, { ...member, teamLead: false, memberTeamId: null }];
             }
           });
           setMembers((prev) => {
@@ -199,7 +200,7 @@ export default function FormMemberTeams(
           })
         }}>
           <SelectTrigger className="">
-            <SelectValue placeholder="Seleccione un miembro..."/>
+            <SelectValue placeholder={t("teams.members_form.select_placeholder")} />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
@@ -215,20 +216,20 @@ export default function FormMemberTeams(
         {(!members.length && !selectedMembers.length) ? (
           <div className="flex items-center justify-center mt-4">
             <Alert variant="default">
-              <PopcornIcon/>
+              <PopcornIcon />
               <AlertTitle>
-                No hay miembros disponibles para agregar.
+                {t("teams.members_form.no_members")}
               </AlertTitle>
               <AlertDescription>
-                Todos los miembros ya están asignados a este equipo.
+                {t("teams.members_form.no_members_desc")}
               </AlertDescription>
             </Alert>
           </div>
         ) : (
           <Alert>
-            <MessageCircleWarning/>
+            <MessageCircleWarning />
             <AlertTitle>
-              Los miembros seleccionados o resaltados son líderes de equipo.
+              {t("teams.members_form.leaders_info")}
             </AlertTitle>
           </Alert>
         )}
@@ -245,7 +246,7 @@ export default function FormMemberTeams(
                   onCheckedChange={(value) => {
                     setSelectedMembers((prev) => {
                       return prev.map(m => {
-                        return m.id === member.id ? {...m, teamLead: value === true} : m
+                        return m.id === member.id ? { ...m, teamLead: value === true } : m
                       })
                     });
                   }}
@@ -280,14 +281,14 @@ export default function FormMemberTeams(
                     })
 
                     if (!response.ok) {
-                      throw new Error('Error al eliminar el miembro del equipo.');
+                      throw new Error(t("teams.members_form.error_delete_member"));
                     }
 
                     setSelectedMembers((prev) => prev.filter(m => m.id !== member.id));
                     setMembers((prev) => [...prev, member]);
 
                   } catch (e) {
-                    setError(e instanceof Error ? e.message : "Error al eliminar el miembro del equipo.");
+                    setError(e instanceof Error ? e.message : t("teams.members_form.error_delete_member"));
                   } finally {
                     setLoading(false);
                     setIsDialogOpenMember(false);
@@ -297,17 +298,17 @@ export default function FormMemberTeams(
                   setMembers((prev) => [...prev, member]);
                 }
               }}>
-                <Trash2/>
+                <Trash2 />
               </Button>
             </div>
-            <Separator className="mt-2"/>
+            <Separator className="mt-2" />
           </div>
         ))}
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="outline">Cancelar</Button>
+            <Button variant="outline">{t("teams.members_form.cancel")}</Button>
           </DialogClose>
-          <Button type="button" onClick={onSave} disabled={!selectedMembers.length}>Guardar</Button>
+          <Button type="button" onClick={onSave} disabled={!selectedMembers.length}>{t("teams.members_form.save")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

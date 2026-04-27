@@ -1,10 +1,10 @@
 "use client"
 
-import {useState, useEffect} from "react"
-import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card"
-import {Button} from "@/components/ui/button"
-import {Input} from "@/components/ui/input"
-import {Avatar, AvatarFallback} from "@/components/ui/avatar"
+import { useState, useEffect, useMemo } from "react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
   Dialog,
   DialogContent,
@@ -14,25 +14,26 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import {Plus, Users, Download, UserPen} from "lucide-react"
-import {useToast} from "@/hooks/use-toast"
+import { Plus, Users, Download, UserPen } from "lucide-react"
+import { useToast } from "@/hooks/use-toast"
 
 // Importar validación con Zod
-import {useForm} from "react-hook-form"
-import {zodResolver} from "@hookform/resolvers/zod"
-import {teamSchema, type TeamFormData} from "@/lib/validations"
-import {apiClient} from "@/lib/api-client"
-import {Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {ColorSelectField} from "@/components/forms/ColorSelectField";
-import {ProtectedRoute} from "@/components/auth/protected-route";
-import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard";
-import {ColumnDef} from "@tanstack/react-table";
-import {DataTable} from "@/components/data-table";
-import {PaginatedResponse} from "@/lib/searchCriteriaBuilder";
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { teamSchema, type TeamFormData } from "@/lib/validations"
+import { apiClient } from "@/lib/api-client"
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { ColorSelectField } from "@/components/forms/ColorSelectField";
+import { ProtectedRoute } from "@/components/auth/protected-route";
+import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
+import { ColumnDef } from "@tanstack/react-table";
+import { DataTable } from "@/components/data-table";
+import { PaginatedResponse } from "@/lib/searchCriteriaBuilder";
 import FormMemberTeams from "@/app/[locale]/(dashboard)/teams/form-member-teams";
-import {Tooltip, TooltipContent, TooltipTrigger} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import ChurchField from "@/components/forms/ChurchField";
-import {useBreadcrumbs} from "@/context/BreadcrumbContext";
+import { useBreadcrumbs } from "@/context/BreadcrumbContext";
+import { useTranslation } from "@/context/i18n-context";
 
 
 interface Teams {
@@ -68,7 +69,8 @@ function TeamsPageContent() {
   const [searchTerm, setSearchTerm] = useState("")
 
   const [error, setError] = useState<string | null>(null)
-  const {toast} = useToast()
+  const { toast } = useToast()
+  const { t } = useTranslation()
   const permission = usePermissions()
 
   const canEdit = permission.hasPermission('edit_teams')
@@ -87,12 +89,11 @@ function TeamsPageContent() {
     },
   })
 
-  // Column definitions for the DataTable
-  const columns: ColumnDef<Teams>[] = [
+  const columns: ColumnDef<Teams>[] = useMemo(() => [
     {
       accessorKey: 'name',
-      header: 'Nombre del equipo',
-      cell: ({row}) => {
+      header: t("teams.table.name"),
+      cell: ({ row }: { row: any }) => {
         return (
           <div className="space-y-1">
             {row.original.name}
@@ -102,15 +103,15 @@ function TeamsPageContent() {
     },
     {
       accessorKey: "members",
-      header: "Miembros",
-      cell: ({row}) => {
+      header: t("teams.table.members"),
+      cell: ({ row }: { row: any }) => {
         return (
           <div className="flex">
-            {row.original.members.map((member: MembersTeam, index) => (
+            {row.original.members.map((member: MembersTeam, index: number) => (
               <Tooltip key={index}>
                 <TooltipTrigger asChild>
                   <Avatar className='ring-background ring-2 transition-all duration-300 ease-in-out'>
-                    <AvatarFallback className='text-xs' style={{backgroundColor: member.member.color}}>
+                    <AvatarFallback className='text-xs' style={{ backgroundColor: member.member.color }}>
                       {member.member.firstName[0]}
                       {member.member.lastName[0]}
                     </AvatarFallback>
@@ -120,18 +121,18 @@ function TeamsPageContent() {
               </Tooltip>
             ))}
             <div>
-              <Button className="rounded-full h-10 w-10" title="Agregar miembro" variant="outline" onClick={() => {
+              <Button className="rounded-full h-10 w-10" title={t("teams.table.add_member")} variant="outline" onClick={() => {
                 setSelectedTeamId(row.original.id)
                 setIsDialogOpenMember(true)
               }}>
-                {row.original.members.length > 0 ? <UserPen/> : <Plus/>}
+                {row.original.members.length > 0 ? <UserPen /> : <Plus />}
               </Button>
             </div>
           </div>
         )
       }
     }
-  ]
+  ], [t])
 
   // API Functions
   const fetchTeams = async () => {
@@ -142,11 +143,11 @@ function TeamsPageContent() {
       const params = new URLSearchParams({
         page: currentPage.toString(),
         perPage: pageSize.toString(),
-        ...(searchTerm && {search: searchTerm})
+        ...(searchTerm && { search: searchTerm })
       })
 
       const response = await fetch(`/api/teams?${params}`)
-      if (!response.ok) throw new Error('Error al cargar los equipos')
+      if (!response.ok) throw new Error(t("teams.messages.load_error"))
 
       const data: PaginatedResponse<Teams> = await response.json()
       setTeams(data.data)
@@ -156,7 +157,7 @@ function TeamsPageContent() {
     } catch (err) {
       toast({
         title: "Error",
-        description: "No se pudieron cargar los equipos",
+        description: t("teams.messages.load_error_desc"),
         variant: "destructive",
       })
     } finally {
@@ -178,15 +179,15 @@ function TeamsPageContent() {
         // Update existing team
         await apiClient.teams.update(selectedTeam.id, data)
         toast({
-          title: "Equipo actualizado",
-          description: "El equipo ha sido actualizado exitosamente.",
+          title: t("teams.messages.update_success"),
+          description: t("teams.messages.update_success_desc"),
         })
       } else {
         // Create new team
         await apiClient.teams.create(data)
         toast({
-          title: "Equipo creado",
-          description: "El nuevo equipo ha sido creado exitosamente.",
+          title: t("teams.messages.create_success"),
+          description: t("teams.messages.create_success_desc"),
         })
       }
 
@@ -223,19 +224,19 @@ function TeamsPageContent() {
         method: 'DELETE'
       })
       if (!response.ok) {
-        throw new Error('Error al eliminar el equipo')
+        throw new Error(t("teams.messages.delete_error"))
       }
 
       toast({
-        title: "Equipo eliminado",
-        description: "El equipo ha sido eliminado del sistema.",
+        title: t("teams.messages.delete_success"),
+        description: t("teams.messages.delete_success_desc"),
         variant: "destructive",
       })
       await fetchTeams() // Reload the teams list
     } catch (err) {
       toast({
         title: "Error",
-        description: err instanceof Error ? err.message : "Error al eliminar el equipo",
+        description: err instanceof Error ? err.message : t("teams.messages.delete_error"),
         variant: "destructive",
       })
     } finally {
@@ -247,31 +248,32 @@ function TeamsPageContent() {
     if (url) {
       window.open(url, "_blank")
       toast({
-        title: "Descarga iniciada",
-        description: `Descargando APK de ${teamName}`,
+        title: t("teams.messages.download_start"),
+        description: t("teams.messages.download_desc", { teamName }),
       })
     } else {
       toast({
-        title: "APK no disponible",
-        description: "Este equipo no tiene una aplicación disponible para descargar.",
+        title: t("teams.messages.apk_not_available"),
+        description: t("teams.messages.apk_not_available_desc"),
         variant: "destructive",
       })
     }
   }
 
-  const {setBreadcrumbs} = useBreadcrumbs()
+  const { setBreadcrumbs } = useBreadcrumbs()
   useEffect(() => {
     setBreadcrumbs([{
-      label: "Equipos y Ministerios",
+      label: t("teams.page.breadcrumbs"),
     }])
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setBreadcrumbs]);
 
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Equipos y Ministerios</h1>
-          <p className="text-muted-foreground">Gestión de equipos de trabajo y ministerios de la iglesia</p>
+          <h1 className="text-3xl font-bold tracking-tight">{t("teams.page.title")}</h1>
+          <p className="text-muted-foreground">{t("teams.page.description")}</p>
         </div>
       </div>
 
@@ -279,42 +281,42 @@ function TeamsPageContent() {
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Equipos</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground"/>
+            <CardTitle className="text-sm font-medium">{t("teams.stats.total_teams")}</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{teams.length}</div>
-            <p className="text-xs text-muted-foreground">Equipos registrados</p>
+            <p className="text-xs text-muted-foreground">{t("teams.stats.total_desc")}</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Equipos Activos</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground"/>
+            <CardTitle className="text-sm font-medium">{t("teams.stats.active_teams")}</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{teams.filter(t => t.isActive !== false).length}</div>
-            <p className="text-xs text-muted-foreground">Equipos en funcionamiento</p>
+            <p className="text-xs text-muted-foreground">{t("teams.stats.active_desc")}</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Con Líder</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground"/>
+            <CardTitle className="text-sm font-medium">{t("teams.stats.with_leader")}</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{teams.filter(t => t.leaderId).length}</div>
-            <p className="text-xs text-muted-foreground">Equipos con líder asignado</p>
+            <p className="text-xs text-muted-foreground">{t("teams.stats.leader_desc")}</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Apps Disponibles</CardTitle>
-            <Download className="h-4 w-4 text-muted-foreground"/>
+            <CardTitle className="text-sm font-medium">{t("teams.stats.apps")}</CardTitle>
+            <Download className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{teams.filter(t => t.apkDownloadUrl).length}</div>
-            <p className="text-xs text-muted-foreground">Aplicaciones móviles</p>
+            <p className="text-xs text-muted-foreground">{t("teams.stats.apps_desc")}</p>
           </CardContent>
         </Card>
       </div>
@@ -327,7 +329,7 @@ function TeamsPageContent() {
         filters={[]}
         loading={loading}
         searchKey="name"
-        searchPlaceholder="Buscar equipos..."
+        searchPlaceholder={t("teams.table.search")}
         onEdit={canEdit ? handleEdit : undefined}
         onDelete={canDelete ? handleDelete : undefined}
         onRefresh={fetchTeams}
@@ -350,15 +352,15 @@ function TeamsPageContent() {
                     form.reset()
                   }}
                 >
-                  <Plus className="mr-2 h-4 w-4"/>
-                  Nuevo Equipo
+                  <Plus className="mr-2 h-4 w-4" />
+                  {t("teams.table.new_team")}
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader>
-                  <DialogTitle>{selectedTeam ? "Editar Equipo" : "Crear Nuevo Equipo"}</DialogTitle>
+                  <DialogTitle>{selectedTeam ? t("teams.form.edit_title") : t("teams.form.create_title")}</DialogTitle>
                   <DialogDescription>
-                    {selectedTeam ? "Actualiza la información del equipo." : "Crea un nuevo equipo o ministerio."}
+                    {selectedTeam ? t("teams.form.edit_desc") : t("teams.form.create_desc")}
                   </DialogDescription>
                 </DialogHeader>
                 <Form {...form}>
@@ -368,39 +370,39 @@ function TeamsPageContent() {
                         <FormField
                           control={form.control}
                           name="name"
-                          render={({field}) => (
+                          render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Nombre del equipo*</FormLabel>
+                              <FormLabel>{t("teams.form.name_label")}</FormLabel>
                               <FormControl>
-                                <Input placeholder="Nombre del equipo"
-                                       className={form.formState.errors.name ? "border-red-500" : ""} {...field} />
+                                <Input placeholder={t("teams.form.name_placeholder")}
+                                  className={form.formState.errors.name ? "border-red-500" : ""} {...field} />
                               </FormControl>
-                              <FormMessage/>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />
                       </div>
                       <div className="space-y-2">
-                        <ColorSelectField control={form.control} name="color" label="Color*"/>
+                        <ColorSelectField control={form.control} name="color" label={t("teams.form.color_label")} />
                       </div>
                       <div className="space-y-2">
-                        <ChurchField form={form} name="churchId" label="Iglesia*"/>
+                        <ChurchField form={form} name="churchId" label={t("teams.form.church_label")} />
                       </div>
                       <div className="space-y-2">
                         <FormField
                           control={form.control}
                           name="apkDownloadUrl"
-                          render={({field}) => (
+                          render={({ field }) => (
                             <FormItem>
-                              <FormLabel>URL de descarga APK (opcional)</FormLabel>
+                              <FormLabel>{t("teams.form.apk_label")}</FormLabel>
                               <FormControl>
-                                <Input placeholder="https://example.com/app.apk"
-                                       className={form.formState.errors.apkDownloadUrl ? "border-red-500" : ""}  {...field} />
+                                <Input placeholder={t("teams.form.apk_placeholder")}
+                                  className={form.formState.errors.apkDownloadUrl ? "border-red-500" : ""}  {...field} />
                               </FormControl>
                               <FormDescription>
-                                Proporciona un enlace directo para descargar la aplicación móvil del equipo
+                                {t("teams.form.apk_desc")}
                               </FormDescription>
-                              <FormMessage/>
+                              <FormMessage />
                             </FormItem>
                           )}
                         />
@@ -408,7 +410,7 @@ function TeamsPageContent() {
                     </div>
                     <DialogFooter>
                       <Button type="submit" disabled={form.formState.isSubmitting}>
-                        {form.formState.isSubmitting ? "Guardando..." : selectedTeam ? "Actualizar Equipo" : "Crear Equipo"}
+                        {form.formState.isSubmitting ? t("teams.form.submitting") : selectedTeam ? t("teams.form.submit_edit") : t("teams.form.submit_create")}
                       </Button>
                     </DialogFooter>
                   </form>
@@ -437,7 +439,7 @@ function TeamsPageContent() {
 export default function TeamsPage() {
   return (
     <ProtectedRoute requiredPermissions={['view_teams']}>
-      <TeamsPageContent/>
+      <TeamsPageContent />
     </ProtectedRoute>
   )
 }

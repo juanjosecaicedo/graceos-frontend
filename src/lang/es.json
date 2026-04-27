@@ -824,5 +824,173 @@
     "description": "No tienes permisos para realizar esta acción o acceder a esta página.",
     "required_permissions": "Permisos requeridos:",
     "contact_admin": "Contacta al administrador del sistema si crees que esto es un error."
+  },
+  "teams": {
+    "page": {
+      "title": "Equipos y Ministerios",
+      "description": "Gestión de equipos de trabajo y ministerios de la iglesia",
+      "breadcrumbs": "Equipos y Ministerios"
+    },
+    "stats": {
+      "total_teams": "Total Equipos",
+      "total_desc": "Equipos registrados",
+      "active_teams": "Equipos Activos",
+      "active_desc": "Equipos en funcionamiento",
+      "with_leader": "Con Líder",
+      "leader_desc": "Equipos con líder asignado",
+      "apps": "Apps Disponibles",
+      "apps_desc": "Aplicaciones móviles"
+    },
+    "table": {
+      "name": "Nombre del equipo",
+      "members": "Miembros",
+      "add_member": "Agregar miembro",
+      "search": "Buscar equipos...",
+      "new_team": "Nuevo Equipo"
+    },
+    "form": {
+      "create_title": "Crear Nuevo Equipo",
+      "edit_title": "Editar Equipo",
+      "create_desc": "Crea un nuevo equipo o ministerio.",
+      "edit_desc": "Actualiza la información del equipo.",
+      "name_label": "Nombre del equipo*",
+      "name_placeholder": "Nombre del equipo",
+      "color_label": "Color*",
+      "church_label": "Iglesia*",
+      "apk_label": "URL de descarga APK (opcional)",
+      "apk_placeholder": "https://example.com/app.apk",
+      "apk_desc": "Proporciona un enlace directo para descargar la aplicación móvil del equipo",
+      "submit_create": "Crear Equipo",
+      "submit_edit": "Actualizar Equipo",
+      "submitting": "Guardando..."
+    },
+    "messages": {
+      "load_error": "Error al cargar los equipos",
+      "load_error_desc": "No se pudieron cargar los equipos",
+      "create_success": "Equipo creado",
+      "create_success_desc": "El nuevo equipo ha sido creado exitosamente.",
+      "update_success": "Equipo actualizado",
+      "update_success_desc": "El equipo ha sido actualizado exitosamente.",
+      "delete_success": "Equipo eliminado",
+      "delete_success_desc": "El equipo ha sido eliminado del sistema.",
+      "delete_error": "Error al eliminar el equipo",
+      "download_start": "Descarga iniciada",
+      "download_desc": "Descargando APK de {teamName}",
+      "apk_not_available": "APK no disponible",
+      "apk_not_available_desc": "Este equipo no tiene una aplicación disponible para descargar."
+    },
+    "members_form": {
+      "title": "Miembros del equipo",
+      "desc": "Aquí puedes administrar los miembros del equipo seleccionado.",
+      "warning": "¡Aviso!",
+      "select_placeholder": "Seleccione un miembro...",
+      "no_members": "No hay miembros disponibles para agregar.",
+      "no_members_desc": "Todos los miembros ya están asignados a este equipo.",
+      "leaders_info": "Los miembros seleccionados o resaltados son líderes de equipo.",
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "error_load_members": "Error al cargar los miembros.",
+      "error_load_team_members": "Error al cargar los miembros del equipo.",
+      "error_save_members": "Error al guardar los miembros del equipo.",
+      "error_select_one": "Debe seleccionar al menos un miembro.",
+      "error_delete_member": "Error al eliminar el miembro del equipo.",
+      "success_save": "Miembros guardados",
+      "success_save_desc": "Los miembros del equipo se han guardado correctamente."
+    }
+  },
+  "events": {
+    "page": {
+      "title": "Eventos",
+      "description": "Gestión de eventos de la iglesia",
+      "breadcrumbs": "Eventos"
+    },
+    "stats": {
+      "month": "Eventos del Mes",
+      "month_desc": "+3 vs mes anterior",
+      "attendance": "Asistencia Total",
+      "attendance_desc": "Promedio: {avg} por evento",
+      "completed": "Eventos Completados",
+      "completed_desc": "67% de cumplimiento",
+      "upcoming": "Próximos Eventos",
+      "upcoming_desc": "Esta semana"
+    },
+    "schedule_x": {
+      "today": "Hoy",
+      "view": "Ver",
+      "week": "Semana",
+      "month": "Mes",
+      "day": "Día",
+      "date": "Fecha",
+      "month_grid": "Cuadrícula de mes",
+      "month_agenda": "Agenda de mes",
+      "add_event": "Agregar evento",
+      "event_title": "Título del evento",
+      "event_desc": "Descripción del evento",
+      "event_start": "Fecha de inicio del evento",
+      "event_end": "Fecha de finalización del evento",
+      "event_time": "Hora del evento"
+    },
+    "table": {
+      "search": "Buscar eventos...",
+      "columns": {
+        "title": "Título",
+        "date": "Fecha",
+        "location": "Ubicación",
+        "category": "Categoría"
+      }
+    },
+    "form": {
+      "create": "Crear Nuevo Evento",
+      "create_desc": "Ingresa los detalles del nuevo evento.",
+      "edit": "Editar Evento",
+      "edit_desc": "Actualiza los detalles del evento seleccionado.",
+      "title_label": "Título del evento*",
+      "title_placeholder": "Nombre del evento",
+      "desc_label": "Descripción",
+      "desc_placeholder": "Descripción del evento...",
+      "start_label": "Fecha y hora de inicio*",
+      "end_label": "Fecha y Hora de finalización*",
+      "location_label": "Ubicación",
+      "location_placeholder": "Lugar del evento",
+      "category_label": "Tipo de evento",
+      "category_placeholder": "Seleccionar tipo",
+      "attendees_label": "Asistentes esperados",
+      "attendees_placeholder": "Número estimado de asistentes",
+      "church_label": "Quien convoca *",
+      "church_placeholder": "Seleccione la iglesia",
+      "upload_title": "Subir imagen",
+      "upload_desc": "Sube imágenes del evento",
+      "upload_warning_title": "¡Advertencia!",
+      "upload_warning_desc": "No se ha configurado una carpeta para subir imágenes, por favor configure una carpeta en la configuración del sistema.",
+      "btn_saving": "Guardando...",
+      "btn_update": "Actualizar Evento",
+      "btn_create": "Crear Evento",
+      "btn_new": "Nuevo Evento"
+    },
+    "messages": {
+      "load_error": "Error al cargar los eventos",
+      "create_success": "Evento creado exitosamente",
+      "update_success": "Evento actualizado exitosamente",
+      "delete_success": "Evento eliminado",
+      "delete_success_desc": "El evento ha sido eliminado correctamente",
+      "delete_error": "Error al eliminar el evento",
+      "upload_error": "No se ha configurado una carpeta para la galería multimedia.",
+      "upload_church_error": "Por favor seleccione una iglesia antes de subir archivos.",
+      "upload_success": "Imagen subida correctamente.",
+      "upload_delete_success": "La imagen ha sido eliminada correctamente.",
+      "upload_delete_error": "No se pudo eliminar la imagen del servidor."
+    },
+    "validation": {
+      "title_min": "El título debe tener al menos 3 caracteres.",
+      "desc_min": "La descripción debe tener al menos 10 caracteres.",
+      "category_required": "Selecciona una categoría.",
+      "date_invalid": "Fecha inválida.",
+      "location_required": "La ubicación es requerida.",
+      "church_required": "Debe seleccionar una iglesia."
+    },
+    "schedule": {
+      "title": "Cronograma de Actividades",
+      "no_events": "No hay eventos programados para esta fecha"
+    }
   }
 }

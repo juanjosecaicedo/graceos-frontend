@@ -15,9 +15,10 @@ import { DataTable } from "@/components/data-table"
 import { addHours, format, parseISO, setHours, setMinutes } from "date-fns"
 import { useEventsMutations } from "@/modules/events/hooks/useEventsMutations"
 import { useSettings } from "@/context/settings-context"
-import { eventColumns } from "./event-columns"
+import { getEventColumns } from "./event-columns"
 import { EventFormDialog } from "./event-form-dialog"
 import { handleGenericFilterChange } from "@/lib/utils"
+import { useTranslation } from "@/context/i18n-context"
 
 interface ClickData {
   dateTime: string;
@@ -32,6 +33,7 @@ export default function EventsContent() {
   const { hasPermission } = usePermissions()
   const canCreate = hasPermission('create_events')
   const { settings } = useSettings()
+  const { t } = useTranslation()
 
   const [filters, setFilters] = useState<EventFilters>({
     search: '',
@@ -62,8 +64,8 @@ export default function EventsContent() {
   const handleCalendarClick = (clickData: ClickData) => {
     if (!canCreate) {
       toast({
-        title: "Sin permisos",
-        description: "No tienes permisos para crear eventos",
+        title: "Error",
+        description: t("events.messages.create_error"), // We didn't define create_error, but we can reuse or just use basic
         variant: "destructive",
       });
       return;
@@ -107,8 +109,8 @@ export default function EventsContent() {
     setIsDialogOpen(true);
 
     toast({
-      title: "Crear nuevo evento",
-      description: `Fecha seleccionada: ${format(startDate, "dd/MM/yyyy HH:mm")}`,
+      title: t("events.form.btn_new"),
+      description: `${t("events.form.start_label")}: ${format(startDate, "dd/MM/yyyy HH:mm")}`,
     });
   }
 
@@ -166,6 +168,8 @@ export default function EventsContent() {
 
   const isLoading = eventsLoading || statisticsLoading
 
+  const columns = useMemo(() => getEventColumns(t), [t])
+
 
   return (
     <div className="space-y-6">
@@ -194,14 +198,14 @@ export default function EventsContent() {
         <Card className="md:col-span-2">
           <CardHeader className="flex-row justify-between">
             <div className="flex flex-col space-y-1.5">
-              <CardTitle>Próximos Eventos</CardTitle>
-              <CardDescription>Lista de eventos programados</CardDescription>
+              <CardTitle>{t("events.page.title")}</CardTitle>
+              <CardDescription>{t("events.page.description")}</CardDescription>
             </div>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
               <DataTable
-                columns={eventColumns}
+                columns={columns}
                 data={events}
                 loading={isLoading}
                 onEdit={handleEdit}

@@ -824,5 +824,173 @@
     "description": "You do not have permission to perform this action or access this page.",
     "required_permissions": "Required permissions:",
     "contact_admin": "Contact the system administrator if you believe this is an error."
+  },
+  "teams": {
+    "page": {
+      "title": "Teams and Ministries",
+      "description": "Management of work teams and church ministries",
+      "breadcrumbs": "Teams and Ministries"
+    },
+    "stats": {
+      "total_teams": "Total Teams",
+      "total_desc": "Registered teams",
+      "active_teams": "Active Teams",
+      "active_desc": "Functioning teams",
+      "with_leader": "With Leader",
+      "leader_desc": "Teams with assigned leader",
+      "apps": "Available Apps",
+      "apps_desc": "Mobile applications"
+    },
+    "table": {
+      "name": "Team Name",
+      "members": "Members",
+      "add_member": "Add member",
+      "search": "Search teams...",
+      "new_team": "New Team"
+    },
+    "form": {
+      "create_title": "Create New Team",
+      "edit_title": "Edit Team",
+      "create_desc": "Create a new team or ministry.",
+      "edit_desc": "Update the team information.",
+      "name_label": "Team name*",
+      "name_placeholder": "Team name",
+      "color_label": "Color*",
+      "church_label": "Church*",
+      "apk_label": "APK download URL (optional)",
+      "apk_placeholder": "https://example.com/app.apk",
+      "apk_desc": "Provide a direct link to download the team's mobile application",
+      "submit_create": "Create Team",
+      "submit_edit": "Update Team",
+      "submitting": "Saving..."
+    },
+    "messages": {
+      "load_error": "Error loading teams",
+      "load_error_desc": "Teams could not be loaded",
+      "create_success": "Team created",
+      "create_success_desc": "The new team has been successfully created.",
+      "update_success": "Team updated",
+      "update_success_desc": "The team has been successfully updated.",
+      "delete_success": "Team deleted",
+      "delete_success_desc": "The team has been removed from the system.",
+      "delete_error": "Error deleting the team",
+      "download_start": "Download started",
+      "download_desc": "Downloading APK for {teamName}",
+      "apk_not_available": "APK not available",
+      "apk_not_available_desc": "This team does not have an application available to download."
+    },
+    "members_form": {
+      "title": "Team members",
+      "desc": "Here you can manage the members of the selected team.",
+      "warning": "Warning!",
+      "select_placeholder": "Select a member...",
+      "no_members": "No members available to add.",
+      "no_members_desc": "All members are already assigned to this team.",
+      "leaders_info": "Selected or highlighted members are team leaders.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "error_load_members": "Error loading members.",
+      "error_load_team_members": "Error loading team members.",
+      "error_save_members": "Error saving team members.",
+      "error_select_one": "You must select at least one member.",
+      "error_delete_member": "Error removing team member.",
+      "success_save": "Members saved",
+      "success_save_desc": "The team members have been successfully saved."
+    }
+  },
+  "events": {
+    "page": {
+      "title": "Events",
+      "description": "Church events management",
+      "breadcrumbs": "Events"
+    },
+    "stats": {
+      "month": "Events of the Month",
+      "month_desc": "+3 vs last month",
+      "attendance": "Total Attendance",
+      "attendance_desc": "Average: {avg} per event",
+      "completed": "Completed Events",
+      "completed_desc": "67% compliance",
+      "upcoming": "Upcoming Events",
+      "upcoming_desc": "This week"
+    },
+    "schedule_x": {
+      "today": "Today",
+      "view": "View",
+      "week": "Week",
+      "month": "Month",
+      "day": "Day",
+      "date": "Date",
+      "month_grid": "Month Grid",
+      "month_agenda": "Month Agenda",
+      "add_event": "Add Event",
+      "event_title": "Event Title",
+      "event_desc": "Event Description",
+      "event_start": "Event Start Date",
+      "event_end": "Event End Date",
+      "event_time": "Event Time"
+    },
+    "table": {
+      "search": "Search events...",
+      "columns": {
+        "title": "Title",
+        "date": "Date",
+        "location": "Location",
+        "category": "Category"
+      }
+    },
+    "form": {
+      "create": "Create New Event",
+      "create_desc": "Enter the details of the new event.",
+      "edit": "Edit Event",
+      "edit_desc": "Update the details of the selected event.",
+      "title_label": "Event Title*",
+      "title_placeholder": "Event Name",
+      "desc_label": "Description",
+      "desc_placeholder": "Event description...",
+      "start_label": "Start date and time*",
+      "end_label": "End date and time*",
+      "location_label": "Location",
+      "location_placeholder": "Event location",
+      "category_label": "Event Type",
+      "category_placeholder": "Select type",
+      "attendees_label": "Expected attendees",
+      "attendees_placeholder": "Estimated number of attendees",
+      "church_label": "Who convenes *",
+      "church_placeholder": "Select church",
+      "upload_title": "Upload Image",
+      "upload_desc": "Upload event images",
+      "upload_warning_title": "Warning!",
+      "upload_warning_desc": "No folder has been configured to upload images, please configure a folder in system settings.",
+      "btn_saving": "Saving...",
+      "btn_update": "Update Event",
+      "btn_create": "Create Event",
+      "btn_new": "New Event"
+    },
+    "messages": {
+      "load_error": "Error loading events",
+      "create_success": "Event created successfully",
+      "update_success": "Event updated successfully",
+      "delete_success": "Event deleted",
+      "delete_success_desc": "The event has been successfully deleted",
+      "delete_error": "Error deleting the event",
+      "upload_error": "No folder has been configured for the media gallery.",
+      "upload_church_error": "Please select a church before uploading files.",
+      "upload_success": "Image uploaded successfully.",
+      "upload_delete_success": "The image has been successfully deleted.",
+      "upload_delete_error": "Could not delete image from server."
+    },
+    "validation": {
+      "title_min": "The title must be at least 3 characters.",
+      "desc_min": "The description must be at least 10 characters.",
+      "category_required": "Select a category.",
+      "date_invalid": "Invalid date.",
+      "location_required": "Location is required.",
+      "church_required": "Must select a church."
+    },
+    "schedule": {
+      "title": "Activity Schedule",
+      "no_events": "No events scheduled for this date"
+    }
   }
 }

@@ -18,7 +18,7 @@ export function I18nProvider({
   locale: string;
   dictionary: any;
 }) {
-  const t = (key: string, params: Record<string, string | number> = {}) => {
+  const t = React.useCallback((key: string, params: Record<string, string | number> = {}) => {
     const keys = key.split(".");
     let value = dictionary;
 
@@ -39,7 +39,7 @@ export function I18nProvider({
     }
 
     return result;
-  };
+  }, [dictionary]);
 
   return (
     <I18nContext.Provider value={{ locale, t }}>

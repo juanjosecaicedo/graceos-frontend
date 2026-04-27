@@ -30,6 +30,8 @@ import { useToast } from "@/hooks/use-toast";
 import { filesApi } from "@/modules/storage-manager/api/files";
 
 
+import { useTranslation } from "@/context/i18n-context";
+
 interface EventFormDialogProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
@@ -52,6 +54,7 @@ export function EventFormDialog({
 
 
   const { toast } = useToast()
+  const { t } = useTranslation()
   const [files, setFiles] = useState<UploadedFile[]>([]);
 
   const { get } = useSettings()
@@ -80,14 +83,14 @@ export function EventFormDialog({
       try {
         await filesApi.delete(currentFileId);
         toast({
-          title: "Archivo eliminado",
-          description: "La imagen ha sido eliminada correctamente.",
+          title: t("events.messages.upload_delete_success"),
+          description: t("events.messages.upload_delete_success"),
         })
       } catch (error) {
         console.error("Error deleting file:", error);
         toast({
           title: "Error",
-          description: "No se pudo eliminar la imagen del servidor.",
+          description: t("events.messages.upload_delete_error"),
           variant: "destructive"
         })
       }
@@ -103,8 +106,8 @@ export function EventFormDialog({
 
     if (!isFolderIdValid) {
       toast({
-        title: "Error de configuración",
-        description: "No se ha configurado una carpeta para la galería multimedia.",
+        title: "Error",
+        description: t("events.messages.upload_error"),
         variant: "destructive"
       })
       return
@@ -114,12 +117,10 @@ export function EventFormDialog({
 
     if (!churchId) {
       toast({
-        title: "Requerido",
-        description: "Por favor seleccione una iglesia antes de subir archivos.",
+        title: "Error",
+        description: t("events.messages.upload_church_error"),
         variant: "destructive"
       })
-      // Remove the file from the UI if possible, or just fail silently regarding UI removal since AIFileUpload handles its own state for now. 
-      // Ideally we would return false or error to AIFileUpload but the interface is void.
       return
     }
 
@@ -145,16 +146,16 @@ export function EventFormDialog({
         setFiles([newUploadedFile])
 
         toast({
-          title: "Éxito",
-          description: "Imagen subida correctamente.",
+          title: "Ok",
+          description: t("events.messages.upload_success"),
         })
       }
 
     } catch (error) {
       console.error("Upload error:", error)
       toast({
-        title: "Error al subir",
-        description: error instanceof Error ? error.message : "No se pudo subir la imagen.",
+        title: "Error",
+        description: error instanceof Error ? error.message : t("events.messages.upload_delete_error"),
         variant: "destructive"
       })
     }
@@ -165,18 +166,18 @@ export function EventFormDialog({
         {canCreate && (
           <Button onClick={onReset}>
             <Plus className="mr-2 h-4 w-4" />
-            Nuevo Evento
+            {t("events.form.btn_new")}
           </Button>
         )}
       </DialogTrigger>
       <DialogContent className="sm:max-w-[600px] max-h-[calc(100vh-5rem)] overflow-y-auto">
         <ScrollArea className="flex max-h-full flex-col">
           <DialogHeader>
-            <DialogTitle>{selectedEvent ? "Editar Evento" : "Crear Nuevo Evento"}</DialogTitle>
+            <DialogTitle>{selectedEvent ? t("events.form.edit") : t("events.form.create")}</DialogTitle>
             <DialogDescription>
               {selectedEvent
-                ? "Actualiza los detalles del evento seleccionado."
-                : "Ingresa los detalles del nuevo evento."}
+                ? t("events.form.edit_desc")
+                : t("events.form.create_desc")}
             </DialogDescription>
           </DialogHeader>
           <Form {...form}>
@@ -188,9 +189,9 @@ export function EventFormDialog({
                     name="title"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Título del evento*</FormLabel>
+                        <FormLabel>{t("events.form.title_label")}</FormLabel>
                         <FormControl>
-                          <Input placeholder="Nombre del evento" {...field} />
+                          <Input placeholder={t("events.form.title_placeholder")} {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -198,10 +199,10 @@ export function EventFormDialog({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="description">Descripción</Label>
+                  <Label htmlFor="description">{t("events.form.desc_label")}</Label>
                   <Textarea
                     id="description"
-                    placeholder="Descripción del evento..."
+                    placeholder={t("events.form.desc_placeholder")}
                     rows={3}
                     {...form.register("description")}
                   />
@@ -211,7 +212,7 @@ export function EventFormDialog({
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="date">Fecha y hora de inicio*</Label>
+                    <Label htmlFor="date">{t("events.form.start_label")}</Label>
                     <Input
                       id="start"
                       type="datetime-local"
@@ -223,7 +224,7 @@ export function EventFormDialog({
                     )}
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="time">Fecha y Hora de finalización*</Label>
+                    <Label htmlFor="time">{t("events.form.end_label")}</Label>
                     <Input
                       id="end"
                       type="datetime-local"
@@ -236,10 +237,10 @@ export function EventFormDialog({
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="location">Ubicación</Label>
+                  <Label htmlFor="location">{t("events.form.location_label")}</Label>
                   <Input
                     id="location"
-                    placeholder="Lugar del evento"
+                    placeholder={t("events.form.location_placeholder")}
                     {...form.register("location")}
                     className={form.formState.errors.location ? "border-red-500" : ""}
                   />
@@ -249,11 +250,11 @@ export function EventFormDialog({
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="type">Tipo de evento</Label>
+                    <Label htmlFor="type">{t("events.form.category_label")}</Label>
                     <Select value={form.watch("category")}
                       onValueChange={(value) => form.setValue("category", value as any)}>
                       <SelectTrigger className={cn("w-full", form.formState.errors.category && "border-red-500")}>
-                        <SelectValue placeholder="Seleccionar tipo" />
+                        <SelectValue placeholder={t("events.form.category_placeholder")} />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="culto">Culto</SelectItem>
@@ -268,11 +269,11 @@ export function EventFormDialog({
                     )}
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="expectedAttendees">Asistentes esperados</Label>
+                    <Label htmlFor="expectedAttendees">{t("events.form.attendees_label")}</Label>
                     <Input
                       id="expectedAttendees"
                       type="number"
-                      placeholder="Número estimado de asistentes"
+                      placeholder={t("events.form.attendees_placeholder")}
                       onChange={(e) => {
                         var value = e.target.value
                         if (!value) true
@@ -286,7 +287,7 @@ export function EventFormDialog({
                 </div>
 
                 <div className="space-y-2">
-                  <ChurchField form={form} name="churchId" label="Quien convoca *" placeholder="Seleccione la iglesia" />
+                  <ChurchField form={form} name="churchId" label={t("events.form.church_label")} placeholder={t("events.form.church_placeholder")} />
                 </div>
                 <div>
                   {(isFolderIdValid && form.watch('churchId')) && (
@@ -294,8 +295,8 @@ export function EventFormDialog({
                       uploadedFiles={files}
                       onFileRemove={handleRemove}
                       acceptedTypes={["image/*"]}
-                      title="Subir imágen"
-                      description="Sube imágenes del evento"
+                      title={t("events.form.upload_title")}
+                      description={t("events.form.upload_desc")}
                       maxFiles={1}
                       onFilesSelected={handleUpload}
                     />
@@ -303,9 +304,9 @@ export function EventFormDialog({
                   {!isFolderIdValid && (
                     <Alert variant="destructive">
                       <TerminalIcon />
-                      <AlertTitle>Advertencia!</AlertTitle>
+                      <AlertTitle>{t("events.form.upload_warning_title")}</AlertTitle>
                       <AlertDescription>
-                        No se ha configurado una carpeta para subir imágenes, por favor configure una carpeta en la configuración del sistema.
+                        {t("events.form.upload_warning_desc")}
                       </AlertDescription>
                     </Alert>
                   )}
@@ -316,7 +317,7 @@ export function EventFormDialog({
               </div>
               <DialogFooter>
                 <Button type="submit" disabled={form.formState.isSubmitting}>
-                  {form.formState.isSubmitting ? "Guardando..." : selectedEvent ? "Actualizar Evento" : "Crear Evento"}
+                  {form.formState.isSubmitting ? t("events.form.btn_saving") : selectedEvent ? t("events.form.btn_update") : t("events.form.btn_create")}
                 </Button>
               </DialogFooter>
             </form>

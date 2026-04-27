@@ -5,10 +5,10 @@ import { Event as EventType } from "@/modules/events/types";
 import { formatDateTime } from "@/lib/utils";
 import Image from "next/image";
 
-export const eventColumns: ColumnDef<EventType>[] = [
+export const getEventColumns = (t: (key: string) => string): ColumnDef<EventType>[] => [
   {
     accessorKey: 'file',
-    header: 'Imagen',
+    header: t("events.table.columns.image") || 'Imagen',
     cell: ({ row }) => {
       const file = row.original.file;
       if (!file || !file.url) return (
@@ -34,7 +34,7 @@ export const eventColumns: ColumnDef<EventType>[] = [
   },
   {
     accessorKey: 'title',
-    header: 'Titulo',
+    header: t("events.table.columns.title"),
     cell: ({ row }) => {
       return (
         <div className="flex items-center space-x-2">
@@ -45,7 +45,7 @@ export const eventColumns: ColumnDef<EventType>[] = [
   },
   {
     accessorKey: 'description',
-    header: 'Description',
+    header: t("events.form.desc_label"),
     cell: ({ row }) => {
       return (
         <span className="flex items-center space-x-2">
@@ -56,7 +56,7 @@ export const eventColumns: ColumnDef<EventType>[] = [
   },
   {
     accessorKey: 'start',
-    header: 'Inicio',
+    header: t("events.form.start_label").replace('*',''),
     cell: ({ row }) => {
       return (
         <span>{formatDateTime(row.getValue('start'))}</span>
@@ -65,7 +65,7 @@ export const eventColumns: ColumnDef<EventType>[] = [
   },
   {
     accessorKey: 'end',
-    header: 'Final',
+    header: t("events.form.end_label").replace('*',''),
     cell: ({ row }) => {
       return (
         <span>{formatDateTime(row.getValue('end'))}</span>
@@ -74,7 +74,7 @@ export const eventColumns: ColumnDef<EventType>[] = [
   },
   {
     accessorKey: 'location',
-    header: 'Ubicación',
+    header: t("events.table.columns.location"),
     cell: ({ row }) => {
       return (
         <div className="flex gap-1 items-center">
@@ -85,7 +85,7 @@ export const eventColumns: ColumnDef<EventType>[] = [
   },
   {
     accessorKey: 'category',
-    header: "Categoria",
+    header: t("events.table.columns.category"),
     cell: ({ row }) => {
       const event = row.original
       return (
@@ -109,7 +109,7 @@ export const eventColumns: ColumnDef<EventType>[] = [
   },
   {
     accessorKey: 'expectedAttendees',
-    header: 'Asistentes esperados',
+    header: t("events.form.attendees_label"),
     cell: ({ row }) => {
       return (
         <div className="flex items-center">
