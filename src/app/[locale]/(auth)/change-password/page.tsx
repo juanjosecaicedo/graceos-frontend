@@ -1,77 +1,117 @@
 "use client"
-import {useState} from "react"
+
+import {useState, useMemo} from "react"
+import {useTranslation} from "@/context/i18n-context"
+import AuthLayout from "@/components/auth/layout"
+import {z} from "zod"
+import {useForm} from "react-hook-form"
+import {zodResolver} from "@hookform/resolvers/zod"
+import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form"
+import {Input} from "@/components/ui/input"
+import {Button} from "@/components/ui/button"
+import {Loader2} from "lucide-react"
+import {toast} from "sonner"
 
 export default function ChangePasswordPage() {
-  const [currentPassword, setCurrentPassword] = useState("")
-  const [newPassword, setNewPassword] = useState("")
-  const [confirmPassword, setConfirmPassword] = useState("")
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<string | null>(null)
+  const { t, locale } = useTranslation()
+  const [isLoading, setIsLoading] = useState(false)
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError(null)
-    setSuccess(null)
-    setLoading(true)
-    const res = await fetch("/api/auth/change-password", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({currentPassword, newPassword, confirmPassword})
-    })
-    const data = await res.json()
-    setLoading(false)
-    if (!res.ok) {
-      setError(data.error || "Error al cambiar la contraseña")
-    } else {
-      setSuccess("Contraseña cambiada correctamente")
-      setCurrentPassword("")
-      setNewPassword("")
-      setConfirmPassword("")
-      window.location.href = "/dashboard"
+  const FormSchema = useMemo(() => z.object({
+    currentPassword: z.string().min(1, t('change_password.current_password_required')),
+    newPassword: z.string().min(6, t('change_password.new_password_min')),
+    confirmPassword: z.string().min(1, t('change_password.confirm_password_required'))
+  }).refine((data) => data.newPassword === data.confirmPassword, {
+    message: t('change_password.passwords_dont_match'),
+    path: ["confirmPassword"],
+  }), [t])
+
+  const form = useForm<z.infer<typeof FormSchema>>({
+    resolver: zodResolver(FormSchema),
+    defaultValues: {
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: ""
+    }
+  })
+
+  const onSubmit = async (data: z.infer<typeof FormSchema>) => {
+    setIsLoading(true)
+    try {
+      const res = await fetch("/api/auth/change-password", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+      })
+      const result = await res.json()
+      if (!res.ok) {
+        toast.error(result.error || t('change_password.error_changing'))
+      } else {
+        toast.success(t('change_password.success_message'))
+        form.reset()
+        window.location.href = `/${locale}/dashboard`
+      }
+    } catch (error) {
+      toast.error(t('forgot_password.error_connection'))
+    } finally {
+      setIsLoading(false)
     }
   }
 
   return (
-    <div style={{maxWidth: 400, margin: "40px auto"}}>
-      <h2>Cambiar contraseña</h2>
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label>Contraseña actual</label>
-          <input
-            type="password"
-            value={currentPassword}
-            onChange={e => setCurrentPassword(e.target.value)}
-            required
-            autoComplete="current-password"
+    <AuthLayout title="change_password.title">
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 w-full max-w-xs">
+          <FormField
+            control={form.control}
+            name="currentPassword"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("change_password.current_password_label")}</FormLabel>
+                <FormControl>
+                  <Input type="password" {...field} autoComplete="current-password" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
           />
-        </div>
-        <div>
-          <label>Nueva contraseña</label>
-          <input
-            type="password"
-            value={newPassword}
-            onChange={e => setNewPassword(e.target.value)}
-            required
-            autoComplete="new-password"
+          <FormField
+            control={form.control}
+            name="newPassword"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("change_password.new_password_label")}</FormLabel>
+                <FormControl>
+                  <Input type="password" {...field} autoComplete="new-password" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
           />
-        </div>
-        <div>
-          <label>Confirmar nueva contraseña</label>
-          <input
-            type="password"
-            value={confirmPassword}
-            onChange={e => setConfirmPassword(e.target.value)}
-            required
-            autoComplete="new-password"
+          <FormField
+            control={form.control}
+            name="confirmPassword"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("change_password.confirm_password_label")}</FormLabel>
+                <FormControl>
+                  <Input type="password" {...field} autoComplete="new-password" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
           />
-        </div>
-        <button type="submit" disabled={loading}>
-          {loading ? "Cambiando..." : "Cambiar contraseña"}
-        </button>
-        {error && <div style={{color: "red", marginTop: 8}}>{error}</div>}
-        {success && <div style={{color: "green", marginTop: 8}}>{success}</div>}
-      </form>
-    </div>
+          <Button type="submit" className="w-full" disabled={isLoading}>
+            {isLoading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                {t("change_password.changing")}
+              </>
+            ) : (
+              t("change_password.submit_button")
+            )}
+          </Button>
+        </form>
+      </Form>
+    </AuthLayout>
   )
 }

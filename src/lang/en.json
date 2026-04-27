@@ -8,5 +8,58 @@
   "settings": {
     "title": "Church Settings",
     "description": "Manage your church information and settings."
+  },
+  "login": {
+    "title": "Login",
+    "description": "Enter your email and password to access your account.",
+    "email_label": "Email",
+    "password_label": "Password",
+    "submit_button": "Login",
+    "signin_loading": "Logging in...",
+    "forgot_password": "Forgot password?"
+  },
+  "forgot_password": {
+    "title": "Reset your password",
+    "email_label": "Reset your password",
+    "email_placeholder": "Email address",
+    "description": "Enter your email address to receive a reset link.",
+    "submit_button": "Send link",
+    "sending": "Sending...",
+    "error_sending": "Error sending reset link",
+    "error_connection": "Connection error. Please try again.",
+    "email_required": "Email is required",
+    "email_invalid": "Please enter a valid email"
+  },
+  "change_password": {
+    "title": "Change password",
+    "current_password_label": "Current password",
+    "new_password_label": "New password",
+    "confirm_password_label": "Confirm new password",
+    "submit_button": "Change password",
+    "changing": "Changing...",
+    "error_changing": "Error changing password",
+    "success_message": "Password changed successfully",
+    "current_password_required": "Current password is required",
+    "new_password_min": "New password must be at least 6 characters",
+    "confirm_password_required": "Please confirm your new password",
+    "passwords_dont_match": "Passwords do not match"
+  },
+  "reset_password": {
+    "title": "Reset password",
+    "validating_token": "Validating token...",
+    "invalid_token_title": "Invalid Token",
+    "token_not_found": "Reset token not found.",
+    "error_validating": "Error validating token.",
+    "request_new_link": "Request new link",
+    "valid_token_title": "Valid Token",
+    "valid_token_description": "You can proceed to change your password.",
+    "new_password_label": "New password",
+    "confirm_password_label": "Confirm new password",
+    "save_button": "Save password",
+    "saving": "Saving...",
+    "error_changing": "Error changing password",
+    "password_min": "Password must be at least 6 characters",
+    "confirm_password_min": "Password confirmation must be at least 6 characters",
+    "passwords_dont_match": "Passwords do not match"
   }
 }

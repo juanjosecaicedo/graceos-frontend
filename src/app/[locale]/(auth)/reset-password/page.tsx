@@ -6,22 +6,17 @@ import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {Form} from "@/components/ui/form";
 import {Button} from "@/components/ui/button";
-import {SaveIcon} from "lucide-react";
+import {SaveIcon, Loader2} from "lucide-react";
 import PasswordField from "@/components/forms/PasswordField";
-import {useEffect, useState} from "react";
+import {useEffect, useState, useMemo} from "react";
 import {useSearchParams, useRouter} from "next/navigation";
 import {toast} from "sonner";
 import {Alert, AlertTitle, AlertDescription} from "@/components/ui/alert";
 import {AlertCircle, CheckCircle2} from "lucide-react";
+import { useTranslation } from "@/context/i18n-context"
 
-const FormSchema = z.object({
-  password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres'),
-  passwordConfirm: z.string().min(6, 'La confirmación de contraseña debe tener al menos 6 caracteres')
-}).refine((data) => data.password === data.passwordConfirm, {
-  message: 'Las contraseñas no coinciden',
-  path: ['passwordConfirm']
-})
 export default function ResetPasswordPage() {
+  const { t, locale } = useTranslation();
   const [isLoading, setIsLoading] = useState(false);
   const [tokenValid, setTokenValid] = useState<boolean | null>(null);
   const [tokenMessage, setTokenMessage] = useState('');
@@ -30,6 +25,14 @@ export default function ResetPasswordPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const token = searchParams.get('token');
+
+  const FormSchema = useMemo(() => z.object({
+    password: z.string().min(6, t('reset_password.password_min')),
+    passwordConfirm: z.string().min(6, t('reset_password.confirm_password_min'))
+  }).refine((data) => data.password === data.passwordConfirm, {
+    message: t('reset_password.passwords_dont_match'),
+    path: ['passwordConfirm']
+  }), [t])
 
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
@@ -40,7 +43,7 @@ export default function ResetPasswordPage() {
     const validateToken = async () => {
       if (!token) {
         setTokenValid(false);
-        setTokenMessage('Token de restablecimiento no encontrado.');
+        setTokenMessage(t('reset_password.token_not_found'));
         setIsValidating(false);
         return;
       }
@@ -54,14 +57,14 @@ export default function ResetPasswordPage() {
       } catch (error) {
         console.error('Error validating token:', error);
         setTokenValid(false);
-        setTokenMessage('Error al validar el token.');
+        setTokenMessage(t('reset_password.error_validating'));
       } finally {
         setIsValidating(false);
       }
     };
 
     validateToken();
-  }, [token]);
+  }, [token, t]);
 
   const onSubmit = async (data: z.infer<typeof FormSchema>) => {
     if (!token) return;
@@ -87,14 +90,14 @@ export default function ResetPasswordPage() {
         toast.success(result.message);
         // Redirect to login after successful password reset
         setTimeout(() => {
-          router.push('/login');
+          router.push(`/${locale}/login`);
         }, 1000);
       } else {
-        toast.error(result.error || 'Error al cambiar la contraseña');
+        toast.error(result.error || t('reset_password.error_changing'));
       }
     } catch (error) {
       console.error('Error:', error);
-      toast.error('Error de conexión. Por favor, intenta nuevamente.');
+      toast.error(t('forgot_password.error_connection'));
     } finally {
       setIsLoading(false);
     }
@@ -102,9 +105,9 @@ export default function ResetPasswordPage() {
 
   if (isValidating) {
     return (
-      <AuthLayout title="Validando Token">
+      <AuthLayout title="reset_password.validating_token">
         <div className="w-full max-w-xs text-center">
-          <p className="text-gray-600">Validando token de restablecimiento...</p>
+          <p className="text-gray-600">{t('reset_password.validating_token')}</p>
         </div>
       </AuthLayout>
     );
@@ -112,20 +115,20 @@ export default function ResetPasswordPage() {
 
   if (tokenValid === false) {
     return (
-      <AuthLayout title="Token Inválido">
+      <AuthLayout title="reset_password.invalid_token_title">
         <div className="w-full max-w-xs space-y-4">
           <Alert className="border-red-200 bg-red-50">
             <AlertCircle className="h-4 w-4 text-red-600" />
-            <AlertTitle className="text-red-800">Token Inválido</AlertTitle>
+            <AlertTitle className="text-red-800">{t('reset_password.invalid_token_title')}</AlertTitle>
             <AlertDescription className="text-red-700">
               {tokenMessage}
             </AlertDescription>
           </Alert>
           <Button 
             className="w-full" 
-            onClick={() => router.push('/forgot-password')}
+            onClick={() => router.push(`/${locale}/forgot-password`)}
           >
-            Solicitar Nuevo Enlace
+            {t('reset_password.request_new_link')}
           </Button>
         </div>
       </AuthLayout>
@@ -133,23 +136,32 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <AuthLayout title="Cambiar Contraseña">
+    <AuthLayout title="reset_password.title">
       <div className="w-full max-w-xs space-y-6">
         <Alert className="border-green-200 bg-green-50">
           <CheckCircle2 className="h-4 w-4 text-green-600" />
-          <AlertTitle className="text-green-800">Token Válido</AlertTitle>
+          <AlertTitle className="text-green-800">{t('reset_password.valid_token_title')}</AlertTitle>
           <AlertDescription className="text-green-700">
-            Puedes proceder a cambiar tu contraseña.
+            {t('reset_password.valid_token_description')}
           </AlertDescription>
         </Alert>
         
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className='w-full space-y-6'>
-            <PasswordField control={form.control} name='password' label='Nueva Contraseña' />
-            <PasswordField control={form.control} name='passwordConfirm' label='Confirmar Nueva Contraseña' />
+            <PasswordField control={form.control} name='password' label={t('reset_password.new_password_label')} />
+            <PasswordField control={form.control} name='passwordConfirm' label={t('reset_password.confirm_password_label')} />
             <Button className="w-full" type='submit' disabled={isLoading}>
-              <span>{isLoading ? 'Guardando...' : 'Guardar contraseña'}</span>
-              <SaveIcon className='ml-1 h-4 w-4'/>
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  {t('reset_password.saving')}
+                </>
+              ) : (
+                <>
+                  <span>{t('reset_password.save_button')}</span>
+                  <SaveIcon className='ml-1 h-4 w-4'/>
+                </>
+              )}
             </Button>
           </form>
         </Form>

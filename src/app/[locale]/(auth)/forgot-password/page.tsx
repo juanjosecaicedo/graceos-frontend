@@ -7,7 +7,7 @@ import {zodResolver} from '@hookform/resolvers/zod'
 import {useForm} from 'react-hook-form'
 import {toast} from 'sonner'
 import {z} from 'zod'
-import {useState} from 'react'
+import {useState, useMemo} from 'react'
 
 import {Alert, AlertTitle} from '@/components/ui/alert'
 import {Button} from '@/components/ui/button'
@@ -22,12 +22,15 @@ import {
 } from '@/components/ui/form'
 import {Input} from "@/components/ui/input";
 import {cn} from "@/lib/utils";
+import { useTranslation } from "@/context/i18n-context"
 
-const FormSchema = z.object({
-  email: z.string().min(1, 'El correo es requerido').email({message: 'Por favor ingrese un correo válido'})
-})
 export default function ForgotPasswordPage() {
+  const { t } = useTranslation();
   const [isLoading, setIsLoading] = useState(false);
+
+  const FormSchema = useMemo(() => z.object({
+    email: z.string().min(1, t('forgot_password.email_required')).email({message: t('forgot_password.email_invalid')})
+  }), [t])
 
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
@@ -59,18 +62,18 @@ export default function ForgotPasswordPage() {
         ));
         form.reset();
       } else {
-        toast.error(result.error || 'Error al enviar el enlace de restablecimiento');
+        toast.error(result.error || t('forgot_password.error_sending'));
       }
     } catch (error) {
       console.error('Error:', error);
-      toast.error('Error de conexión. Por favor, intenta nuevamente.');
+      toast.error(t('forgot_password.error_connection'));
     } finally {
       setIsLoading(false);
     }
   }
 
   return (
-    <AuthLayout title="Restablecer su Contraseña">
+    <AuthLayout title="forgot_password.title">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className='w-full max-w-xs space-y-6'>
           <FormField
@@ -78,21 +81,20 @@ export default function ForgotPasswordPage() {
             name='email'
             render={({field}) => (
               <FormItem>
-                <FormLabel>Restablecer su contraseña</FormLabel>
+                <FormLabel>{t('forgot_password.email_label')}</FormLabel>
                 <FormControl>
                   <Input
-                    placeholder='Email address'
+                    placeholder={t('forgot_password.email_placeholder')}
                     className={cn(`${form.formState.errors.email ? 'border-red-500' : ''}`)}
                     {...field} />
                 </FormControl>
-                <FormDescription>Introduzca su dirección de correo electrónico para recibir un enlace de
-                  restablecimiento.</FormDescription>
+                <FormDescription>{t('forgot_password.description')}</FormDescription>
                 <FormMessage/>
               </FormItem>
             )}
           />
           <Button className="w-full" type='submit' disabled={isLoading}>
-            <span>{isLoading ? 'Enviando...' : 'Enviar enlace'}</span>
+            <span>{isLoading ? t('forgot_password.sending') : t('forgot_password.submit_button')}</span>
             <SendIcon className='ml-1 h-4 w-4'/>
           </Button>
         </form>

@@ -20,6 +20,7 @@ export default function LoginPage() {
   const { locale } = useTranslation()
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState("")
+  const { t } = useTranslation();
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -51,7 +52,7 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthLayout title="Login">
+    <AuthLayout title="login.title">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
@@ -60,7 +61,7 @@ export default function LoginPage() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Correo Electrónico</FormLabel>
+                  <FormLabel>{t("login.email_label")}</FormLabel>
                   <FormControl>
                     <Input placeholder="correo@iglesia.com" autoComplete="email" {...field} />
                   </FormControl>
@@ -71,7 +72,7 @@ export default function LoginPage() {
           </div>
 
           <div className="space-y-2">
-            <PasswordField control={form.control} name="password" label="Contraseña" placeholder="Contraseña" />
+            <PasswordField control={form.control} name="password" label={t("login.password_label")} placeholder="Contraseña" />
           </div>
 
           {error && (
@@ -81,7 +82,7 @@ export default function LoginPage() {
           )}
           <div className="flex justify-end">
             <Link href="/forgot-password" className="text-sm text-muted-foreground hover:text-primary">
-              ¿Olvidaste tu contraseña?
+              {t('login.forgot_password')}
             </Link>
           </div>
 
@@ -89,10 +90,10 @@ export default function LoginPage() {
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Iniciando sesión...
+                {t("login.signin_loading")}
               </>
             ) : (
-              "Iniciar Sesión"
+              t("login.submit_button")
             )}
           </Button>
         </form>

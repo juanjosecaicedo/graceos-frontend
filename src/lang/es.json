@@ -8,5 +8,58 @@
   "settings": {
     "title": "Configuración de la Iglesia",
     "description": "Administre la información y configuración de su iglesia."
+  },
+  "login": {
+    "title": "Inicio de Sesión",
+    "description": "Ingrese su correo electrónico y contraseña para acceder a su cuenta.",
+    "email_label": "Correo Electrónico",
+    "password_label": "Contraseña",
+    "submit_button": "Iniciar Sesión",
+    "signin_loading": "Iniciando sesión...",
+    "forgot_password": "¿Olvidó su contraseña?"
+  },
+  "forgot_password": {
+    "title": "Restablecer su Contraseña",
+    "email_label": "Restablecer su contraseña",
+    "email_placeholder": "Dirección de correo electrónico",
+    "description": "Introduzca su dirección de correo electrónico para recibir un enlace de restablecimiento.",
+    "submit_button": "Enviar enlace",
+    "sending": "Enviando...",
+    "error_sending": "Error al enviar el enlace de restablecimiento",
+    "error_connection": "Error de conexión. Por favor, intenta nuevamente.",
+    "email_required": "El correo es requerido",
+    "email_invalid": "Por favor ingrese un correo válido"
+  },
+  "change_password": {
+    "title": "Cambiar contraseña",
+    "current_password_label": "Contraseña actual",
+    "new_password_label": "Nueva contraseña",
+    "confirm_password_label": "Confirmar nueva contraseña",
+    "submit_button": "Cambiar contraseña",
+    "changing": "Cambiando...",
+    "error_changing": "Error al cambiar la contraseña",
+    "success_message": "Contraseña cambiada correctamente",
+    "current_password_required": "La contraseña actual es requerida",
+    "new_password_min": "La nueva contraseña debe tener al menos 6 caracteres",
+    "confirm_password_required": "Confirme su nueva contraseña",
+    "passwords_dont_match": "Las contraseñas no coinciden"
+  },
+  "reset_password": {
+    "title": "Restablecer contraseña",
+    "validating_token": "Validando token...",
+    "invalid_token_title": "Token Inválido",
+    "token_not_found": "Token de restablecimiento no encontrado.",
+    "error_validating": "Error al validar el token.",
+    "request_new_link": "Solicitar nuevo enlace",
+    "valid_token_title": "Token Válido",
+    "valid_token_description": "Puedes proceder a cambiar tu contraseña.",
+    "new_password_label": "Nueva contraseña",
+    "confirm_password_label": "Confirmar nueva contraseña",
+    "save_button": "Guardar contraseña",
+    "saving": "Guardando...",
+    "error_changing": "Error al cambiar la contraseña",
+    "password_min": "La contraseña debe tener al menos 6 caracteres",
+    "confirm_password_min": "La confirmación de contraseña debe tener al menos 6 caracteres",
+    "passwords_dont_match": "Las contraseñas no coinciden"
   }
 }
