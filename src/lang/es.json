@@ -1,0 +1,12 @@
+{
+  "common": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "settings": "Configuración",
+    "language": "Idioma"
+  },
+  "settings": {
+    "title": "Configuración de la Iglesia",
+    "description": "Administre la información y configuración de su iglesia."
+  }
+}

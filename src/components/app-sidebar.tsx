@@ -63,6 +63,7 @@ import { PermissionGuard } from "@/components/auth/permission-guard"
 import { LogoutButton } from "@/components/auth/logout-button"
 import { useSettings } from "@/context/settings-context";
 import { usePathname } from "next/navigation";
+import { useTranslation } from "@/context/i18n-context";
 
 const navigationItems = [
   {
@@ -147,11 +148,15 @@ const navigationItems = [
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   const { user } = useAuth()
   const { get } = useSettings()
+  const { locale } = useTranslation()
   const pathname = usePathname()
   if (!user) return null
 
   const name = get<string>('app_name')
   const logo = get<string>('app_logo')
+
+  // Helper to prefix URLs with locale
+  const l = (url: string) => `/${locale}${url}`
 
   return (
     <Sidebar variant="inset" {...props}>
@@ -159,7 +164,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
-              <Link href="/dashboard">
+              <Link href={l("/dashboard")}>
                 <div
                   className="flex aspect-square size-8 items-center justify-center rounded-lg">
                   {logo && (
@@ -193,13 +198,13 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
               <SidebarGroupContent>
                 <SidebarMenu>
                   {visibleItems.map((item) => {
-                    const isActive = pathname === item.url.split('?')[0]
+                    const isActive = pathname === l(item.url).split('?')[0]
                     return (
                       <SidebarMenuItem key={item.title}>
                         <PermissionGuard permissions={item.permissions}>
                           <SidebarMenuButton asChild
                             className={isActive ? "border-l-2 border-primary bg-sidebar-accent text-sidebar-accent-foreground" : ""}>
-                            <Link href={item.url}>
+                            <Link href={l(item.url)}>
                               <item.icon />
                               <span>{item.title}</span>
                             </Link>
@@ -274,13 +279,13 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link href="/profile" className="cursor-pointer">
+                  <Link href={l("/profile")} className="cursor-pointer">
                     <UserCircle className="mr-2 h-4 w-4" />
                     Mi Perfil
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href="/settings" className="cursor-pointer">
+                  <Link href={l("/settings")} className="cursor-pointer">
                     <Settings className="mr-2 h-4 w-4" />
                     Configuración
                   </Link>

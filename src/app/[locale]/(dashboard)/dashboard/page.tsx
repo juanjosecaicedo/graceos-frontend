@@ -1,0 +1,391 @@
+"use client"
+
+import { useState } from "react"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import {
+  Users,
+  Calendar,
+  DollarSign,
+  TrendingUp,
+  UserPlus,
+  CalendarPlus,
+  FileText,
+  Heart,
+  CalendarsIcon,
+  ChurchIcon,
+  TrendingDown,
+  SquareArrowOutUpRightIcon,
+  LandPlotIcon
+} from "lucide-react"
+import { useAuth } from "@/context/auth-context"
+import { LogoutButton } from "@/components/auth/logout-button"
+import Link from "next/link"
+
+import { IncomeExpensesChart } from "@/components/charts/income-expenses-chart"
+import { AttendanceChart } from "@/components/charts/attendance-chart"
+import { DonationsPieChart } from "@/components/charts/donations-pie-chart"
+import { MembersGrowthChart } from "@/components/charts/members-growth-chart"
+import { EventsChart } from "@/components/charts/events-chart"
+import { formatPrice } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
+import { useStatistics } from "@/hooks/queries/useStatistics";
+import RecentActivities from "./components/recentActivities";
+import TodaysBirthdays from "@/modules/members/components/todaysBirthdays";
+import { useChurchesFromField } from "@/modules/churches/hooks/useChurchesQueries";
+import { DatePickerWithRange } from "@/components/ui/date-range-picker";
+import { DateRange } from "react-day-picker";
+import { format } from "date-fns";
+
+export default function DashboardPage() {
+  const { user, hasPermission } = useAuth()
+
+  // States for filters
+  const [selectedChurch, setSelectedChurch] = useState<string>("all")
+  const [selectedYear, setSelectedYear] = useState<string>(new Date().getFullYear().toString())
+  const [dateRange, setDateRange] = useState<DateRange | undefined>()
+
+  const { data, isLoading: loading } = useStatistics({
+    churchIds: selectedChurch === "all" ? undefined : selectedChurch,
+    year: selectedYear,
+    startDate: dateRange?.from ? format(dateRange.from, "yyyy-MM-dd") : undefined,
+    endDate: dateRange?.to ? format(dateRange.to, "yyyy-MM-dd") : undefined,
+  })
+
+  const { data: churchesData } = useChurchesFromField({
+    enabled: !!user?.isGlobal
+  })
+
+  if (!user) return <div></div>
+
+  const quickActions = [
+    {
+      title: "Agregar Miembro",
+      description: "Registrar nuevo miembro",
+      icon: UserPlus,
+      href: "/members",
+      permission: "view_members",
+      color: "text-blue-600",
+    },
+    {
+      title: "Crear Evento",
+      description: "Programar nuevo evento",
+      icon: CalendarPlus,
+      href: "/events",
+      permission: "create_events",
+      color: "text-green-600",
+    },
+    {
+      title: "Nueva Noticia",
+      description: "Crear contenido",
+      icon: FileText,
+      href: "/news",
+      permission: "view_news",
+      color: "text-purple-600",
+    },
+    {
+      title: "Gestionar Ingresos",
+      description: "Registrar nuevos ingresos",
+      icon: TrendingUp,
+      href: "/finances/incomes",
+      permission: "view_incomes",
+      color: "text-blue-600",
+    },
+    {
+      title: "Gestionar Servicios",
+      description: "Crear nuevos servicios",
+      icon: CalendarsIcon,
+      href: "/services",
+      permission: "view_services",
+      color: "text-blue-600",
+    },
+    {
+      title: "Gestionar Gastos",
+      description: "Registrar nuevos gastos",
+      icon: TrendingDown,
+      href: "/finances/expenses",
+      permission: "view_expenses",
+      color: "text-red-600",
+    },
+    {
+      title: "Iglesias",
+      description: "Gestionar las iglesias",
+      icon: ChurchIcon,
+      href: "/churches",
+      permission: "view_churches",
+      color: "text-green-600",
+    }
+  ]
+
+  const { data: statistics } = data || {}
+
+  const stats = [
+    {
+      title: "Total Miembros",
+      value: statistics?.members.totalMembers || 0,
+      change: statistics?.members.growthPercentage,
+      changeType: ((statistics?.members.totalMembersCurrentMonth ?? 0) > (statistics?.members.totalMembersPreviousMonth ?? 0))
+        ? "positive"
+        : "negative",
+      icon: Users,
+      color: "text-blue-600",
+      bgColor: "bg-blue-100",
+    },
+    {
+      title: "Eventos Este Mes",
+      value: statistics?.events.eventsOfMonth || 0,
+      change: statistics?.events.growthPercentage,
+      changeType: ((statistics?.events.totalEventsCurrentMonth ?? 0) > (statistics?.events.totalEventsPreviousMonth ?? 0))
+        ? "positive"
+        : "negative",
+      icon: Calendar,
+      color: "text-green-600",
+      bgColor: "bg-green-100",
+    },
+    {
+      title: "Ingresos del Mes",
+      value: formatPrice(statistics?.incomes.totalIncomesCurrentMonth || 0),
+      change: statistics?.incomes.growthPercentage,
+      changeType: ((statistics?.incomes.totalIncomesCurrentMonth ?? 0) > (statistics?.incomes.totalIncomesPreviousMonth ?? 0))
+        ? "positive"
+        : "negative",
+      icon: DollarSign,
+      color: "text-yellow-600",
+      bgColor: "bg-yellow-100",
+    },
+    {
+      title: "Asistencia Promedio",
+      value: statistics?.eventAttendance.overallAverageAttendance || 0,
+      change: statistics?.eventAttendance.growthPercentage || 0,
+      changeType: ((statistics?.eventAttendance.currentMonthAverageAttendance ?? 0) > (statistics?.eventAttendance.previousMonthAverageAttendance ?? 0))
+        ? "positive"
+        : "negative",
+      icon: TrendingUp,
+      color: "text-purple-600",
+      bgColor: "bg-purple-100",
+    },
+  ]
+
+  return (
+    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
+          <p className="text-muted-foreground">
+            Bienvenido de vuelta, {user.firstName} {user.lastName}
+          </p>
+        </div>
+        <div className="flex items-center space-x-2">
+          <LogoutButton variant="button" />
+        </div>
+      </div>
+
+      {/* Filters Section */}
+      <div className="flex flex-wrap items-center gap-4 bg-muted/40 p-4 rounded-xl border shadow-sm">
+        {user?.isGlobal && (
+          <div className="flex flex-col gap-1.5 min-w-[200px]">
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider ml-1">Iglesia</span>
+            <Select value={selectedChurch} onValueChange={setSelectedChurch}>
+              <SelectTrigger className="bg-background border-muted-foreground/20">
+                <SelectValue placeholder="Todas las iglesias" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas las iglesias</SelectItem>
+                {churchesData?.data?.map((church: any) => (
+                  <SelectItem key={church.id} value={church.id.toString()}>
+                    {church.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+
+        <div className="flex flex-col gap-1.5 min-w-[260px]">
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider ml-1">Rango de Fechas</span>
+          <DatePickerWithRange date={dateRange} setDate={setDateRange} />
+        </div>
+
+        <div className="flex flex-col gap-1.5 min-w-[120px]">
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider ml-1">Año</span>
+          <Select
+            value={selectedYear}
+            onValueChange={(val) => {
+              setSelectedYear(val)
+              setDateRange(undefined) // Clear date range when year changes
+            }}
+          >
+            <SelectTrigger className="bg-background border-muted-foreground/20">
+              <SelectValue placeholder="Seleccionar año" />
+            </SelectTrigger>
+            <SelectContent>
+              {Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i).map(y => (
+                <SelectItem key={y} value={y.toString()}>{y}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {loading && <div className="ml-auto flex items-center gap-2 text-sm text-muted-foreground animate-pulse">
+          <Spinner className="h-4 w-4" /> Actualizando...
+        </div>}
+      </div>
+
+      <TodaysBirthdays />
+
+      {/* Stats Grid */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {stats.map((stat) => (
+          <Card key={stat.title} className="relative overflow-hidden group hover:shadow-md transition-shadow">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
+              <div className={`p-2 rounded-full ${stat.bgColor} group-hover:scale-110 transition-transform`}>
+                <stat.icon className={`h-4 w-4 ${stat.color}`} />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stat.value}</div>
+              <p className="text-xs text-muted-foreground flex items-center mt-1">
+                <TrendingUp className={`h-3 w-3 mr-1 ${stat.changeType === "positive" ? "text-green-600" : "text-red-600"}`} />
+                <span className={stat.changeType === "positive" ? "text-green-600" : "text-red-600"}>
+                  {stat.change}%
+                </span>
+                <span className="ml-1">desde el mes pasado</span>
+              </p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Charts Section */}
+      <div className="grid gap-6 md:grid-cols-3">
+        {/* Ingresos vs Gastos */}
+        <Card className="col-span-2 shadow-sm border-muted-foreground/10">
+          <CardContent className="pt-6 h-full">
+            {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
+            {statistics && (
+              <IncomeExpensesChart incomeVsExpenses={statistics.financial.incomeVsExpenses} />
+            )}
+          </CardContent>
+        </Card>
+        {/* Asistencia Semanal */}
+        <Card className="col-span-1 shadow-sm border-muted-foreground/10">
+          <CardContent className="pt-6 h-full">
+            {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
+            {statistics && (
+              <AttendanceChart weeklyAttendanceStats={statistics.eventAttendance.weeklyAttendanceStats} />
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Segunda fila de gráficos */}
+      <div className="grid gap-6 md:grid-cols-3">
+        {/* Tipos de Donaciones */}
+        <Card className="shadow-sm border-muted-foreground/10 flex flex-col justify-between">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Heart className="h-5 w-5 text-red-600" />
+              Tipos de Donaciones
+            </CardTitle>
+            <CardDescription>Distribución de ingresos</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
+            {statistics && (
+              <DonationsPieChart donationTypes={statistics?.financial.donationTypes} />
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Crecimiento de Miembros */}
+        <Card className="shadow-sm border-muted-foreground/10 flex flex-col justify-between">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <TrendingUp className="h-5 w-5 text-purple-600" />
+              Crecimiento de Miembros
+            </CardTitle>
+            <CardDescription>Últimos 6 meses</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
+            {statistics && (
+              <MembersGrowthChart memberGrowthChartData={statistics?.members.memberGrowthChartData} />
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Eventos por Mes */}
+        <Card className="shadow-sm border-muted-foreground/10 flex flex-col justify-between">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <CalendarsIcon className="h-5 w-5 text-green-600" />
+              Eventos por Mes
+            </CardTitle>
+            <CardDescription>Actividades programadas</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
+            {statistics?.events.eventsByMonthChart && (
+              <EventsChart eventsByMonthChart={statistics.events.eventsByMonthChart} />
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+
+      <div className="grid gap-6 md:grid-cols-2">
+        {/* Quick Actions */}
+        <Card className="shadow-sm border-muted-foreground/10">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <LandPlotIcon className="h-5 w-5" />
+              Acciones Rápidas
+            </CardTitle>
+            <CardDescription>Tareas comunes que puedes realizar</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-3">
+              {quickActions.map((action) => {
+                const canPerform = hasPermission(action.permission)
+                return (
+                  <div
+                    key={action.title}
+                    className={`flex items-center space-x-4 rounded-lg border p-3 transition-colors ${canPerform ? "hover:bg-accent cursor-pointer" : "opacity-50"
+                      }`}
+                  >
+                    <div className="p-2 rounded-full bg-muted">
+                      <action.icon className={`h-5 w-5 ${action.color}`} />
+                    </div>
+                    <div className="flex-1 space-y-1">
+                      <p className="text-sm font-medium leading-none">{action.title}</p>
+                      <p className="text-xs text-muted-foreground">{action.description}</p>
+                    </div>
+                    {canPerform && (
+                      <Button asChild size="sm" variant="outline">
+                        <Link href={action.href}>
+                          <SquareArrowOutUpRightIcon className="h-4 w-4" />
+                        </Link>
+                      </Button>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Recent Activity */}
+        <RecentActivities />
+      </div>
+    </div>
+  )
+}

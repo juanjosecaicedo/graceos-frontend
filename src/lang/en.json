@@ -1,0 +1,12 @@
+{
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "settings": "Settings",
+    "language": "Language"
+  },
+  "settings": {
+    "title": "Church Settings",
+    "description": "Manage your church information and settings."
+  }
+}

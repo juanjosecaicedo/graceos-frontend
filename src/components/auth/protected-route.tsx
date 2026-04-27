@@ -2,16 +2,15 @@
 
 import type React from "react"
 
-import {useAuth} from "@/context/auth-context"
-import {useRouter} from "next/navigation"
-import {useEffect} from "react"
-import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card"
-import {Button} from "@/components/ui/button"
-import {Badge} from "@/components/ui/badge"
-import {Shield, ArrowLeft, Home, AlertTriangle} from "lucide-react"
+import { useAuth } from "@/context/auth-context"
+import { useRouter } from "next/navigation"
+import { useEffect } from "react"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { ArrowLeft, Home, AlertTriangle } from "lucide-react"
 import Link from "next/link"
-import Unauthorized from "next/dist/client/components/unauthorized-error";
 import UnauthorizedAlert from "@/components/unauthorized-alert";
+import { useTranslation } from "@/context/i18n-context"
 
 interface ProtectedRouteProps {
   children: React.ReactNode
@@ -25,11 +24,13 @@ export function ProtectedRoute(
     children,
     requiredPermissions = [],
     requireAll = false,
-    redirectTo = "/login",
+    redirectTo: customRedirectTo,
   }: ProtectedRouteProps) {
-  // CAMBIO: Se ha eliminado `role` de la desestructuración porque ya no existe en el contexto.
-  const {user, isLoading, hasAnyPermission, hasAllPermissions} = useAuth()
+  const { user, isLoading, hasAnyPermission, hasAllPermissions } = useAuth()
+  const { locale } = useTranslation()
   const router = useRouter()
+
+  const redirectTo = customRedirectTo || `/${locale}/login`
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -58,7 +59,7 @@ export function ProtectedRoute(
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-yellow-100">
-              <AlertTriangle className="h-6 w-6 text-yellow-600"/>
+              <AlertTriangle className="h-6 w-6 text-yellow-600" />
             </div>
             <CardTitle>Cuenta Pendiente</CardTitle>
             <CardDescription>Tu cuenta está pendiente de activación</CardDescription>
@@ -75,8 +76,8 @@ export function ProtectedRoute(
             </p>
             <div className="flex justify-center space-x-2">
               <Button asChild variant="outline">
-                <Link href="/login">
-                  <ArrowLeft className="mr-2 h-4 w-4"/>
+                <Link href={`/${locale}/login`}>
+                  <ArrowLeft className="mr-2 h-4 w-4" />
                   Volver al Login
                 </Link>
               </Button>
@@ -96,14 +97,14 @@ export function ProtectedRoute(
           <UnauthorizedAlert>
             <div className="flex justify-center space-x-2">
               <Button asChild variant="outline">
-                <Link href="/dashboard">
-                  <Home className="mr-2 h-4 w-4"/>
+                <Link href={`/${locale}/dashboard`}>
+                  <Home className="mr-2 h-4 w-4" />
                   Ir al Dashboard
                 </Link>
               </Button>
               <Button asChild>
                 <Link href="javascript:history.back()">
-                  <ArrowLeft className="mr-2 h-4 w-4"/>
+                  <ArrowLeft className="mr-2 h-4 w-4" />
                   Volver
                 </Link>
               </Button>

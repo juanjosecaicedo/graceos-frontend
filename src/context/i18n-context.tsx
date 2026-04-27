@@ -1,0 +1,64 @@
+"use client";
+
+import React, { createContext, useContext, useEffect, useState } from "react";
+
+interface I18nContextType {
+  locale: string;
+  t: (key: string, params?: Record<string, string | number>) => string;
+}
+
+const I18nContext = createContext<I18nContextType | undefined>(undefined);
+
+export function I18nProvider({
+  children,
+  locale,
+  dictionary,
+}: {
+  children: React.ReactNode;
+  locale: string;
+  dictionary: any;
+}) {
+  const t = (key: string, params: Record<string, string | number> = {}) => {
+    const keys = key.split(".");
+    let value = dictionary;
+
+    for (const k of keys) {
+      value = value?.[k];
+      if (value === undefined) return key;
+    }
+
+    if (typeof value !== "string") return key;
+
+    let result = value;
+    for (const [param, val] of Object.entries(params)) {
+      result = result.replace(new RegExp(`:${param}`, "g"), String(val));
+    }
+
+    return result;
+  };
+
+  return (
+    <I18nContext.Provider value={{ locale, t }}>
+      {children}
+    </I18nContext.Provider>
+  );
+}
+
+export function useTranslation() {
+  const context = useContext(I18nContext);
+  if (context === undefined) {
+    throw new Error("useTranslation must be used within an I18nProvider");
+  }
+  return context;
+}
+
+/**
+ * Global-like helper for client components.
+ * Note: This requires the context to be initialized.
+ */
+export const __ = (key: string, params?: Record<string, string | number>) => {
+  // This is a bit tricky for a global function in React.
+  // Usually we'd use the hook.
+  // But we can expose a singleton if needed, or just encourage using the hook.
+  return key; // Placeholder, real logic is in the hook.
+};
