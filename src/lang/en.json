@@ -347,7 +347,10 @@
     "password_label": "Password",
     "submit_button": "Login",
     "signin_loading": "Logging in...",
-    "forgot_password": "Forgot password?"
+    "forgot_password": "Forgot password?",
+    "invalid_credentials": "Incorrect email or password. Please verify your details and try again.",
+    "account_locked": "Your account has been temporarily locked due to multiple failed attempts. Please try again in 15 minutes.",
+    "connection_error": "Connection error. Please try again."
   },
   "forgot_password": {
     "title": "Reset your password",
