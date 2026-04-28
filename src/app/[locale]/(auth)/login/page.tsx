@@ -45,10 +45,7 @@ export default function LoginPage() {
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
-    defaultValues: {
-      email: "",
-      password: "",
-    },
+    defaultValues: { email: "", password: "" },
   })
 
   const onSubmit = async (data: z.infer<typeof loginSchema>) => {
@@ -78,41 +75,57 @@ export default function LoginPage() {
   return (
     <AuthLayout title="login.title">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-          <div className="space-y-2">
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("login.email_label")}</FormLabel>
-                  <FormControl>
-                    <Input placeholder="correo@iglesia.com" autoComplete="email" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="text-sm font-medium">
+                  {t("login.email_label")}
+                </FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder="correo@iglesia.com"
+                    autoComplete="email"
+                    className="h-11"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-          <div className="space-y-2">
-            <PasswordField control={form.control} name="password" label={t("login.password_label")} placeholder="Contraseña" />
-          </div>
+          <PasswordField
+            control={form.control}
+            name="password"
+            label={t("login.password_label")}
+            placeholder="••••••••"
+            className="h-11"
+          />
 
           {error && (
-            <Alert variant="destructive" role="alert" aria-live="polite">
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{error}</AlertDescription>
+            <Alert variant="destructive" role="alert" aria-live="polite" className="py-3">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <AlertDescription className="text-sm">{error}</AlertDescription>
             </Alert>
           )}
 
           <div className="flex justify-end">
-            <Link href="/forgot-password" className="text-sm text-muted-foreground hover:text-primary">
-              {t('login.forgot_password')}
+            <Link
+              href="/forgot-password"
+              className="text-xs text-muted-foreground transition-colors hover:text-primary"
+            >
+              {t("login.forgot_password")}
             </Link>
           </div>
 
-          <Button type="submit" className="w-full mt-4" disabled={isLoading}>
+          <Button
+            type="submit"
+            className="h-11 w-full text-sm font-semibold"
+            disabled={isLoading}
+          >
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />

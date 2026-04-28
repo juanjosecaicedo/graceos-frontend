@@ -348,9 +348,12 @@
     "submit_button": "Login",
     "signin_loading": "Logging in...",
     "forgot_password": "Forgot password?",
+    "description": "Enter your credentials to access the administration panel.",
     "invalid_credentials": "Incorrect email or password. Please verify your details and try again.",
     "account_locked": "Your account has been temporarily locked due to multiple failed attempts. Please try again in 15 minutes.",
-    "connection_error": "Connection error. Please try again."
+    "connection_error": "Connection error. Please try again.",
+    "panel_quote": "Manage your church with clarity, serve your community with purpose.",
+    "panel_features": ["Members & attendance", "Finances & donations", "Events & teams"]
   },
   "forgot_password": {
     "title": "Reset your password",
