@@ -310,4 +310,11 @@ export const PERMISSIONS = {
     DELETE: 'delete_feedbacks',
   },
 
+  EVENT_COLLECTIONS: {
+    CREATE: 'create_event_collections',
+    VIEW: 'view_event_collections',
+    EDIT: 'edit_event_collections',
+    DELETE: 'delete_event_collections',
+  },
+
 } as const;

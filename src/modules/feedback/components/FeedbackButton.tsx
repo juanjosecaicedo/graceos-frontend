@@ -71,7 +71,7 @@ export function FeedbackButton() {
 
   const handleSubmit = () => {
     if (!canSubmit) return
-    
+
     create.mutate({ type, message }, {
       onSuccess: () => {
         setSent(true)
@@ -100,7 +100,7 @@ export function FeedbackButton() {
   }
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+    <div className="fixed bottom-6 right-6 z-20 flex flex-col items-end gap-3 pointer-events-none">
       {/* ── Panel ── */}
       <div
         className={cn(
@@ -226,7 +226,7 @@ export function FeedbackButton() {
       <Button
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "h-auto gap-2.5 rounded-full px-5 py-3 shadow-lg",
+          "h-auto gap-2.5 rounded-full px-5 py-3 shadow-lg pointer-events-auto",
           "transition-all duration-200",
           open ? "bg-muted text-foreground hover:bg-muted/80 border" : ""
         )}

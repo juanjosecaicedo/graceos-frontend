@@ -1,12 +1,12 @@
 "use client"
 
-import {Fragment, useState, useEffect} from "react"
-import {useForm} from "react-hook-form"
-import {zodResolver} from "@hookform/resolvers/zod"
-import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card"
-import {Button} from "@/components/ui/button"
-import {Input} from "@/components/ui/input"
-import {Badge} from "@/components/ui/badge"
+import { Fragment, useState, useEffect } from "react"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Badge } from "@/components/ui/badge"
 import {
   Dialog,
   DialogContent,
@@ -27,15 +27,15 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form"
-import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table"
-import {Plus, Shield, Users, Edit, Trash2, Key, Copy, Crown, Settings, AlertTriangle} from "lucide-react"
-import {useToast} from "@/hooks/use-toast"
-import {roleSchema} from "@/lib/validations"
-import {z} from "zod"
-import {ColorSelectField} from "@/components/forms/ColorSelectField";
-import {cn} from "@/lib/utils";
-import {usePermissions} from "@/components/auth/permission-guard";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Plus, Shield, Users, Edit, Trash2, Key, Copy, Crown, Settings, AlertTriangle } from "lucide-react"
+import { useToast } from "@/hooks/use-toast"
+import { roleSchema } from "@/lib/validations"
+import { z } from "zod"
+import { ColorSelectField } from "@/components/forms/ColorSelectField";
+import { cn } from "@/lib/utils";
+import { usePermissions } from "@/components/auth/permission-guard";
 
 // Types for roles and permissions
 interface RolePermission {
@@ -72,8 +72,8 @@ export default function RolesPage() {
   const [loading, setLoading] = useState(true)
   const [loadingToggle, setLoadingToggle] = useState(false)
   const [expandedRoles, setExpandedRoles] = useState<Set<number>>(new Set())
-  const {toast} = useToast()
-  const {hasPermission} = usePermissions()
+  const { toast } = useToast()
+  const { hasPermission } = usePermissions()
 
   const canEditRoles = hasPermission('edit_roles')
   const canDeleteRoles = hasPermission('delete_roles')
@@ -246,7 +246,7 @@ export default function RolesPage() {
                 ...updatedPermissions[existingPermIndex],
                 allowed: result.allowed
               }
-              return {...role, permissions: updatedPermissions}
+              return { ...role, permissions: updatedPermissions }
             } else {
               // Add new permission
               return {
@@ -472,7 +472,7 @@ export default function RolesPage() {
           <DialogTrigger asChild>
             {canCreateRoles ? (
               <Button onClick={handleNewRole}>
-                <Plus className="mr-2 h-4 w-4"/>
+                <Plus className="mr-2 h-4 w-4" />
                 Crear Rol Personalizado
               </Button>
             ) : <></>}
@@ -492,13 +492,13 @@ export default function RolesPage() {
                   <FormField
                     control={form.control}
                     name="name"
-                    render={({field}) => (
+                    render={({ field }) => (
                       <FormItem>
                         <FormLabel>Nombre del rol</FormLabel>
                         <FormControl>
                           <Input placeholder="Ej: Líder de Alabanza" {...field} />
                         </FormControl>
-                        <FormMessage/>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
@@ -527,7 +527,7 @@ export default function RolesPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Roles</CardTitle>
-            <Shield className="h-4 w-4 text-muted-foreground"/>
+            <Shield className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{allRoles.length}</div>
@@ -539,7 +539,7 @@ export default function RolesPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Usuarios Asignados</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground"/>
+            <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
 
@@ -552,7 +552,7 @@ export default function RolesPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Permisos Disponibles</CardTitle>
-            <Key className="h-4 w-4 text-muted-foreground"/>
+            <Key className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{availablePermissions.length}</div>
@@ -562,7 +562,7 @@ export default function RolesPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Roles Personalizados</CardTitle>
-            <Settings className="h-4 w-4 text-muted-foreground"/>
+            <Settings className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{customRoles.length}</div>
@@ -575,7 +575,7 @@ export default function RolesPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center space-x-2">
-            <Crown className="h-5 w-5"/>
+            <Crown className="h-5 w-5" />
             <span>Roles del Sistema</span>
           </CardTitle>
           <CardDescription>Roles predefinidos que no pueden ser modificados ni eliminados</CardDescription>
@@ -587,8 +587,8 @@ export default function RolesPage() {
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
-                      <div className="p-2 rounded-lg text-white" style={{backgroundColor: role.color}}>
-                        <Shield className="h-5 w-5"/>
+                      <div className="p-2 rounded-lg text-white" style={{ backgroundColor: role.color }}>
+                        <Shield className="h-5 w-5" />
                       </div>
                       <div>
                         <CardTitle className="text-lg flex items-center space-x-2">
@@ -602,7 +602,7 @@ export default function RolesPage() {
                     </div>
                     <div className="flex space-x-1">
                       <Button variant="ghost" size="sm" onClick={() => handleDuplicateRole(role)}>
-                        <Copy className="h-4 w-4"/>
+                        <Copy className="h-4 w-4" />
                       </Button>
                     </div>
                   </div>
@@ -665,7 +665,7 @@ export default function RolesPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center space-x-2">
-            <Settings className="h-5 w-5"/>
+            <Settings className="h-5 w-5" />
             <span>Roles Personalizados</span>
           </CardTitle>
           <CardDescription>Roles creados específicamente para tu organización</CardDescription>
@@ -673,11 +673,11 @@ export default function RolesPage() {
         <CardContent>
           {customRoles.length === 0 ? (
             <div className="text-center py-8">
-              <Settings className="h-12 w-12 text-muted-foreground mx-auto mb-4"/>
+              <Settings className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
               <h3 className="text-lg font-medium mb-2">No hay roles personalizados</h3>
               <p className="text-muted-foreground mb-4">Crea roles específicos para las necesidades de tu iglesia</p>
               <Button onClick={handleNewRole}>
-                <Plus className="mr-2 h-4 w-4"/>
+                <Plus className="mr-2 h-4 w-4" />
                 Crear Primer Rol
               </Button>
             </div>
@@ -688,8 +688,8 @@ export default function RolesPage() {
                   <CardHeader>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
-                        <div className="p-2 rounded-lg text-white" style={{backgroundColor: role.color}}>
-                          <Shield className="h-5 w-5"/>
+                        <div className="p-2 rounded-lg text-white" style={{ backgroundColor: role.color }}>
+                          <Shield className="h-5 w-5" />
                         </div>
                         <div>
                           <CardTitle className="text-lg flex items-center space-x-2">
@@ -704,25 +704,25 @@ export default function RolesPage() {
                       <div className="flex space-x-1">
                         {canCreateRoles && (
                           <Button variant="ghost" size="sm" onClick={() => handleDuplicateRole(role)}>
-                            <Copy className="h-4 w-4"/>
+                            <Copy className="h-4 w-4" />
                           </Button>
                         )}
                         {canEditRoles && (
                           <Button variant="ghost" size="sm" onClick={() => handleEditRole(role)}>
-                            <Edit className="h-4 w-4"/>
+                            <Edit className="h-4 w-4" />
                           </Button>
                         )}
                         {canDeleteRoles && (
                           <AlertDialog>
                             <AlertDialogTrigger asChild>
                               <Button variant="ghost" size="sm">
-                                <Trash2 className="h-4 w-4"/>
+                                <Trash2 className="h-4 w-4" />
                               </Button>
                             </AlertDialogTrigger>
                             <AlertDialogContent>
                               <AlertDialogHeader>
                                 <AlertDialogTitle className="flex items-center space-x-2">
-                                  <AlertTriangle className="h-5 w-5 text-destructive"/>
+                                  <AlertTriangle className="h-5 w-5 text-destructive" />
                                   <span>¿Eliminar rol personalizado?</span>
                                 </AlertDialogTitle>
                                 <AlertDialogDescription>
@@ -813,63 +813,63 @@ export default function RolesPage() {
           <div className="border rounded-md">
             <div className="max-h-[600px] overflow-auto">
               <table className="w-full caption-bottom text-sm">
-                <thead className="[&_tr]:border-b sticky top-0 z-10 bg-background">
-                <tr className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
-                  <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground sticky left-0 z-20 bg-background border-r min-w-[250px]">
-                    Permiso
-                  </th>
-                  {allRoles.map((role) => (
-                    <th key={role.id} className="h-12 px-4 align-middle font-medium text-muted-foreground text-center min-w-[120px] bg-background">
-                      <div className="flex items-center justify-center space-x-1">
-                        <div className="w-3 h-3 rounded-full" style={{backgroundColor: role.color}}/>
-                        <span className="text-xs">{role.name}</span>
-                      </div>
+                <thead className="[&_tr]:border-b sticky top-0 bg-background z-50">
+                  <tr className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
+                    <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground sticky left-0 z-20 bg-background border-r min-w-[250px]">
+                      Permiso
                     </th>
-                  ))}
-                </tr>
+                    {allRoles.map((role) => (
+                      <th key={role.id} className="h-12 px-4 align-middle font-medium text-muted-foreground text-center min-w-[120px] bg-background">
+                        <div className="flex items-center justify-center space-x-1">
+                          <div className="w-3 h-3 rounded-full" style={{ backgroundColor: role.color }} />
+                          <span className="text-xs">{role.name}</span>
+                        </div>
+                      </th>
+                    ))}
+                  </tr>
                 </thead>
                 <tbody className="[&_tr:last-child]:border-0">
-                {Object.entries(groupedPermissions).map(([category, permissions], index) => (
-                  <Fragment key={index}>
-                    <tr className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted bg-muted/50">
-                      <td
-                        colSpan={allRoles.length + 1}
-                        className="p-4 align-middle font-bold text-sm bg-primary/10 sticky left-0"
-                      >
-                        {category}
-                      </td>
-                    </tr>
-                    {permissions.map((permission) => (
-                      <tr key={permission.id} className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
-                        <td className="p-4 align-middle font-medium sticky left-0 bg-background border-r z-10">
-                          <div>
-                            <div className="text-sm">{permission.name}</div>
-                            <div className="text-xs text-muted-foreground">{permission.id}</div>
-                          </div>
+                  {Object.entries(groupedPermissions).map(([category, permissions], index) => (
+                    <Fragment key={index}>
+                      <tr className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted bg-muted/50">
+                        <td
+                          colSpan={allRoles.length + 1}
+                          className="p-4 align-middle font-bold text-sm bg-primary/10 sticky left-0"
+                        >
+                          {category}
                         </td>
-                        {allRoles.map((role) => {
-                          const rolePermission = role.permissions.find(p => p.permission === permission.id)
-                          const hasPermission = rolePermission?.allowed || false
-
-                          return (
-                            <td key={role.id} className="p-4 align-middle text-center">
-                              <Badge
-                                variant={hasPermission ? "default" : "outline"}
-                                className={cn(
-                                  "text-xs cursor-pointer hover:opacity-80 transition-opacity",
-                                  loadingToggle && "pointer-events-none opacity-50"
-                                )}
-                                onClick={() => togglePermission(role.id, permission.id)}
-                              >
-                                {hasPermission ? "✓" : "✗"}
-                              </Badge>
-                            </td>
-                          )
-                        })}
                       </tr>
-                    ))}
-                  </Fragment>
-                ))}
+                      {permissions.map((permission) => (
+                        <tr key={permission.id} className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
+                          <td className="p-4 align-middle font-medium sticky left-0 bg-background border-r z-10">
+                            <div>
+                              <div className="text-sm">{permission.name}</div>
+                              <div className="text-xs text-muted-foreground">{permission.id}</div>
+                            </div>
+                          </td>
+                          {allRoles.map((role) => {
+                            const rolePermission = role.permissions.find(p => p.permission === permission.id)
+                            const hasPermission = rolePermission?.allowed || false
+
+                            return (
+                              <td key={role.id} className="p-4 align-middle text-center">
+                                <Badge
+                                  variant={hasPermission ? "default" : "outline"}
+                                  className={cn(
+                                    "text-xs cursor-pointer hover:opacity-80 transition-opacity",
+                                    loadingToggle && "pointer-events-none opacity-50"
+                                  )}
+                                  onClick={() => togglePermission(role.id, permission.id)}
+                                >
+                                  {hasPermission ? "✓" : "✗"}
+                                </Badge>
+                              </td>
+                            )
+                          })}
+                        </tr>
+                      ))}
+                    </Fragment>
+                  ))}
                 </tbody>
               </table>
             </div>

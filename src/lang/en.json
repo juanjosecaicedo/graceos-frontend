@@ -348,7 +348,6 @@
     "submit_button": "Login",
     "signin_loading": "Logging in...",
     "forgot_password": "Forgot password?",
-    "description": "Enter your credentials to access the administration panel.",
     "invalid_credentials": "Incorrect email or password. Please verify your details and try again.",
     "account_locked": "Your account has been temporarily locked due to multiple failed attempts. Please try again in 15 minutes.",
     "connection_error": "Connection error. Please try again.",
@@ -419,6 +418,7 @@
       "members": "Members",
       "teams": "Teams",
       "events": "Events",
+      "eventCollections": "Collections",
       "attendance": "Attendance",
       "inventory": "Inventory",
       "schools_training": "Schools & Training",
@@ -997,6 +997,78 @@
     "schedule": {
       "title": "Activity Schedule",
       "no_events": "No events scheduled for this date"
+    }
+  },
+  "eventCollections": {
+    "page": {
+      "title": "Event Collections",
+      "description": "Manage payments, registrations, and product sales for your events.",
+      "breadcrumbs": "Collections"
+    },
+    "list": {
+      "total_goal": "Total Goal",
+      "created": "Created",
+      "allow_installments": "Allows installments",
+      "payments": "Payments",
+      "sales": "Sales",
+      "new_eventCollection": "New Collection",
+      "new_eventCollection_desc": "Set up a new collection for an event",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "form": {
+      "event": "Event",
+      "select_event": "Select an event",
+      "title": "Collection Title",
+      "description": "Description",
+      "total_amount": "Total Amount",
+      "allow_installments": "Allow Installments",
+      "submit_create": "Create Collection",
+      "submit_update": "Update Collection",
+      "success_create": "Collection created successfully",
+      "success_update": "Collection updated successfully",
+      "error_save": "Error saving collection"
+    },
+    "payment": {
+      "member": "Member (Optional)",
+      "select_member": "Select a member",
+      "external_person": "External Person Name (If not a member)",
+      "amount": "Amount to Pay",
+      "method": "Payment Method",
+      "select": "Select",
+      "cash": "Cash",
+      "transfer": "Transfer",
+      "card": "Card",
+      "date": "Date",
+      "submit": "Record Payment",
+      "success": "Payment recorded successfully",
+      "error": "Error recording payment"
+    },
+    "details": {
+      "collection_goal": "Collection Goal",
+      "total_collected": "Total Collected",
+      "sales_income": "Sales Income",
+      "completed": "Completed",
+      "contributions": "registered contributions",
+      "items_sold": "items sold",
+      "payments": "Payments",
+      "inventory": "Inventory",
+      "sales": "Sales",
+      "payment_history": "Payment History",
+      "payment_history_desc": "Tracking contributions and installments received",
+      "register_payment": "Register Payment",
+      "new_payment": "New Payment",
+      "new_payment_desc": "Enter the details of the payment received for this event.",
+      "person": "Person",
+      "amount": "Amount",
+      "method": "Method",
+      "date": "Date",
+      "status": "Status",
+      "no_payments": "No payments have been recorded yet.",
+      "items_soon": "Item management coming soon",
+      "sales_soon": "Sales registration coming soon",
+      "options": "Options",
+      "financial_management": "Event financial management"
     }
   }
 }

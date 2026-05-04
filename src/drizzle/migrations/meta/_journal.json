@@ -176,6 +176,13 @@
       "when": 1777314424801,
       "tag": "0024_free_thor",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "5",
+      "when": 1777850938212,
+      "tag": "0025_fluffy_kylun",
+      "breakpoints": true
     }
   ]
 }
