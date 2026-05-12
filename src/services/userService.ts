@@ -1,7 +1,7 @@
-import {NewUser, users} from "@/drizzle/schema";
-import {UserRepository} from "@/repositories/userRepository";
-import {BaseService, ServiceContext} from "@/services/baseService";
-import * as bcrypt from "bcrypt";
+import { NewUser, users } from "@/drizzle/schema";
+import { UserRepository } from "@/repositories/userRepository";
+import { BaseService, ServiceContext } from "@/services/baseService";
+import bcrypt from "bcrypt";
 
 class UserServiceClass extends BaseService<typeof UserRepository, NewUser, any> {
   constructor() {
@@ -24,9 +24,9 @@ class UserServiceClass extends BaseService<typeof UserRepository, NewUser, any> 
    */
   protected getFilterConfig() {
     return {
-      search: {field: users.email, type: 'search' as const},
-      status: {field: users.status, type: 'exact' as const},
-      roleId: {field: users.roleId, type: 'exact' as const},
+      search: { field: users.email, type: 'search' as const },
+      status: { field: users.status, type: 'exact' as const },
+      roleId: { field: users.roleId, type: 'exact' as const },
     };
   }
 
@@ -46,7 +46,7 @@ class UserServiceClass extends BaseService<typeof UserRepository, NewUser, any> 
    * Define default sort configuration
    */
   protected getDefaultSort() {
-    return {field: users.createdAt, direction: 'desc' as const};
+    return { field: users.createdAt, direction: 'desc' as const };
   }
 
   /**
@@ -61,9 +61,11 @@ class UserServiceClass extends BaseService<typeof UserRepository, NewUser, any> 
    * Hash password before updating user if password is provided
    */
   protected async beforeUpdate(id: number, data: Partial<NewUser>, ctx?: ServiceContext): Promise<Partial<NewUser>> {
-    console.log(data)
-    if (data.password) {
+    if (data.password && data.password.trim() !== "") {
       data.password = await bcrypt.hash(data.password, 12);
+    } else {
+      // Prevent overwriting password with empty string if not provided or empty
+      delete data.password;
     }
     return data;
   }

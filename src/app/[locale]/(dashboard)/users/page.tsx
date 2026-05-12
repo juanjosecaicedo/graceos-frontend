@@ -335,10 +335,15 @@ function UsersPageContent() {
   const handleSubmit = async (data: any) => {
     try {
       if (selectedUser) {
-        // Update existing user
+        // Update existing user - only include password if it's truthy
+        const updateData = { ...data };
+        if (!updateData.password || updateData.password.trim() === "") {
+          delete updateData.password;
+        }
+        
         await update.mutateAsync({
           id: selectedUser.id,
-          ...data
+          ...updateData
         })
       } else {
         // Create new user
@@ -367,6 +372,8 @@ function UsersPageContent() {
       color: user.color,
       notes: user.notes || "",
       isGlobal: user.isGlobal || false,
+      // @ts-ignore
+      password: undefined, // Reset password field to avoid validation issues
     })
     setIsDialogOpen(true)
   }

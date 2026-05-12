@@ -25,7 +25,6 @@ export async function POST(request: NextRequest) {
     const formatedData = {
       ...result.data,
       roleId: parseInt(result.data.roleId),
-      password: await bcrypt.hash(result.data.password, 12)
     }
 
     const user = await service.store(formatedData, {request, userId: (auth as any).userId})

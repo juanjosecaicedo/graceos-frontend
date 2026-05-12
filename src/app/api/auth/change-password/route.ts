@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
     const validation = schema.safeParse(body)
     if (!validation.success) {
       return NextResponse.json(
-        { error: "Datos inválidos", details: validation.error.errors },
+        { error: "Datos inválidos", details: validation.error },
         { status: 400 }
       )
     }

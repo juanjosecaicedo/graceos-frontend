@@ -1,13 +1,9 @@
 import {type NextRequest, NextResponse} from "next/server"
 import { handleApiError } from "@/lib/api-error-handler"
-import bcrypt from "bcrypt"
 import {UserService as service} from "@/services/userService";
 import {userSchema} from "@/lib/validations";
 import {HTTP_STATUS} from "@/lib/http-status";
 import {requireApiAccess} from "@/lib/permissionManager";
-import {db} from "@/drizzle/db";
-import {churches, userChurches} from "@/drizzle/schema";
-import {inArray, eq} from "drizzle-orm";
 
 export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
   const auth = await requireApiAccess(request, "USERS");
@@ -27,8 +23,7 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
   const body = await request.json();
 
   try {
-    const partial = userSchema.partial();
-    const result = partial.safeParse(body);
+    const result = userSchema.partial().safeParse(body);
 
     if (!result.success) {
       return NextResponse.json({
@@ -38,9 +33,12 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
       })
     }
 
-    const formattedData = {
-      ...result.data,
-      roleId: result.data.roleId ? Number.parseInt(result.data.roleId) : undefined,
+    const formattedData: any = { ...result.data };
+    
+    if (formattedData.roleId) {
+      formattedData.roleId = Number.parseInt(formattedData.roleId);
+    } else {
+      delete formattedData.roleId;
     }
 
     const user = await service.update(Number.parseInt(id), formattedData, {request, userId: (auth as any).userId})
