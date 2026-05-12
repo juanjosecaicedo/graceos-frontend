@@ -1,2 +1,1 @@
-ignoredBuiltDependencies:
-  - '@prisma/client'
+# Empty pnpm-workspace.yaml to avoid configuration conflicts

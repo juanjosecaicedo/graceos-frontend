@@ -4,12 +4,15 @@ FROM node:22-alpine AS base
 RUN apk add --no-cache libc6-compat tzdata
 WORKDIR /app
 
-RUN corepack enable && corepack prepare pnpm@11.1.1 --activate
+RUN corepack enable && corepack prepare pnpm@10.30.3 --activate
 
 # === STAGE 1: Dependencies ===
 FROM base AS deps
 
 COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml* .npmrc* ./
+
+# Variables para permitir builds de dependencias nativas
+ENV PNPM_CONFIG_ONLY_BUILT_DEPENDENCIES_LIST=@prisma/client,prisma,bcrypt,better-sqlite3,bufferutil,core-js,esbuild,msgpackr-extract,sharp,sqlite3,unrs-resolver
 
 RUN pnpm install --frozen-lockfile
 
