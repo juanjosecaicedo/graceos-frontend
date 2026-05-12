@@ -11,7 +11,8 @@ FROM base AS deps
 
 COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml* .npmrc* ./
 
-RUN pnpm config set okay--ignored-builds true && \ pnpm install --frozen-lockfile
+RUN pnpm config set okay--ignored-builds true && \
+  pnpm install --frozen-lockfile
 
 # === STAGE 2: Builder ===
 FROM base AS builder
