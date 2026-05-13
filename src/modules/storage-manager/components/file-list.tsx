@@ -1,9 +1,9 @@
 'use client';
 
-import {Folder, FileText, MoreVertical} from 'lucide-react';
-import {useRouter} from 'next/navigation';
-import {formatDistanceToNow} from 'date-fns';
-import {es} from 'date-fns/locale';
+import { Folder, FileText, MoreVertical } from 'lucide-react';
+import { useParams, useRouter } from 'next/navigation';
+import { formatDistanceToNow } from 'date-fns';
+import { es } from 'date-fns/locale';
 import React from 'react';
 import {
   DropdownMenu,
@@ -11,13 +11,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {Button} from '@/components/ui/button';
-import {useFolderContents} from '../hooks/useFolderQueries'
-import {AlertConfirm} from '@/components/alert-confirm';
-import {useQueryClient} from '@tanstack/react-query';
-import {foldersApi} from '@/modules/storage-manager/api/folders';
-import {filesApi} from '@/modules/storage-manager/api/files';
-import {RenameItemDialog} from '@/modules/storage-manager/components/rename-item-dialog';
+import { Button } from '@/components/ui/button';
+import { useFolderContents } from '../hooks/useFolderQueries'
+import { AlertConfirm } from '@/components/alert-confirm';
+import { useQueryClient } from '@tanstack/react-query';
+import { foldersApi } from '@/modules/storage-manager/api/folders';
+import { filesApi } from '@/modules/storage-manager/api/files';
+import { RenameItemDialog } from '@/modules/storage-manager/components/rename-item-dialog';
 import TableUpload from "@/modules/storage-manager/components/file-upload/table-upload";
 
 interface FileListProps {
@@ -36,10 +36,12 @@ function formatFileSize(bytes: number): string {
   return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
 }
 
-export function FileList({folderId}: FileListProps) {
+export function FileList({ folderId }: FileListProps) {
   const router = useRouter();
+  const params = useParams();
+  const locale = params.locale as string;
   const queryClient = useQueryClient();
-  const {data, isLoading} = useFolderContents(folderId);
+  const { data, isLoading } = useFolderContents(folderId);
 
   const [confirmOpen, setConfirmOpen] = React.useState(false);
   const [selectedItem, setSelectedItem] = React.useState<Item | null>(null);
@@ -57,7 +59,7 @@ export function FileList({folderId}: FileListProps) {
   }
 
   const handleFolderClick = (id: number) => {
-    router.push(`/storage-manager?id=${id}`);
+    router.push(`/${locale}/storage-manager?id=${id}`);
   };
 
   const items: Item[] = [
@@ -72,7 +74,7 @@ export function FileList({folderId}: FileListProps) {
   ];
 
   const refresh = async () => {
-    await queryClient.invalidateQueries({queryKey: ['folder-contents', folderId]});
+    await queryClient.invalidateQueries({ queryKey: ['folder-contents', folderId] });
   }
 
   const onRename = (item: Item) => {
@@ -91,9 +93,9 @@ export function FileList({folderId}: FileListProps) {
         return;
       }
       if (renameTarget.type === 'folder') {
-        await foldersApi.update(renameTarget.id, {name: trimmed});
+        await foldersApi.update(renameTarget.id, { name: trimmed });
       } else {
-        await filesApi.update(renameTarget.id, {name: trimmed});
+        await filesApi.update(renameTarget.id, { name: trimmed });
       }
       await refresh();
       setRenameOpen(false);
@@ -162,10 +164,10 @@ export function FileList({folderId}: FileListProps) {
               {item.type === 'folder' ? (
                 <Folder
                   className="h-5 w-5 flex-shrink-0"
-                  style={{color: (item as any).color || '#3b82f6'}}
+                  style={{ color: (item as any).color || '#3b82f6' }}
                 />
               ) : (
-                <FileText className="h-5 w-5 text-gray-500 flex-shrink-0"/>
+                <FileText className="h-5 w-5 text-gray-500 flex-shrink-0" />
               )}
               <span className="font-medium truncate">{item.name}</span>
             </div>
@@ -190,9 +192,9 @@ export function FileList({folderId}: FileListProps) {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className=" transition-opacity"
+                    className="transition-opacity"
                   >
-                    <MoreVertical className="h-4 w-4"/>
+                    <MoreVertical className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
@@ -208,7 +210,7 @@ export function FileList({folderId}: FileListProps) {
       </div>
       {folderId && (
         <div className="mt-2 px-2">
-          <TableUpload folderId={folderId}/>
+          <TableUpload folderId={folderId} />
         </div>
       )}
       <RenameItemDialog

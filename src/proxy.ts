@@ -43,6 +43,8 @@ export const proxy = auth(async (req) => {
       // fallback to defaultLocale
     }
     const redirectUrl = new URL(`/${targetLocale}${pathname}`, req.url)
+    // Preserve query params (e.g. ?id=... for folder navigation)
+    redirectUrl.search = req.nextUrl.search
     return NextResponse.redirect(redirectUrl)
   }
 

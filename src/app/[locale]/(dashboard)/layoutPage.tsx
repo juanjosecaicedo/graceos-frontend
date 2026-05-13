@@ -29,9 +29,12 @@ export function LayoutPage(
   const { setBreadcrumbs } = useBreadcrumbs()
 
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     setBreadcrumbs(breadcrumbs)
-  }, [breadcrumbs])
+  // JSON.stringify evita re-renders por cambio de referencia del array
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [JSON.stringify(breadcrumbs)])
 
   return (
     <PermissionGuard permissions={[permission_view]}>

@@ -20,6 +20,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import {
   CloudUpload,
   Download,
+  Eye,
   FileArchiveIcon,
   FileSpreadsheetIcon,
   FileTextIcon,
@@ -38,6 +39,7 @@ import { cn } from '@/lib/utils';
 import { useQueryClient } from '@tanstack/react-query';
 import { useFolderContents } from '@/modules/storage-manager/hooks/useFolderQueries';
 import { FilePrivacyDialog } from '@/modules/storage-manager/components/file-upload/file-privacy-dialog';
+import { FilePreviewDialog, type PreviewFile } from '@/modules/storage-manager/components/file-preview-dialog';
 import {
   Select,
   SelectContent,
@@ -279,6 +281,14 @@ export default function TableUpload(
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [privacyFileId, setPrivacyFileId] = useState<number | null>(null);
 
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewFile, setPreviewFile] = useState<PreviewFile | null>(null);
+
+  const openPreview = (f: PreviewFile) => {
+    setPreviewFile(f);
+    setPreviewOpen(true);
+  };
+
   return (
     <div className={cn('w-full space-y-6', className)}>
       {/* Guard: require folder selection for uploads */}
@@ -407,6 +417,11 @@ export default function TableUpload(
                       <TableCell className="py-2 text-sm text-muted-foreground">{formatBytes(f.size)}</TableCell>
                       <TableCell className="py-2 pe-1">
                         <div className="flex items-center justify-end gap-1">
+                          <Button variant="ghost" size="icon" className="size-8" onClick={() =>
+                            openPreview({ id: f.id, name: f.name, type: f.type, url: f.url })
+                          } title="Vista previa">
+                            <Eye className="size-3.5" />
+                          </Button>
                           <Button variant="outline" size="icon" className="size-8" onClick={() => {
                             setPrivacyFileId(Number(f.id));
                             setPrivacyOpen(true);
@@ -473,6 +488,15 @@ export default function TableUpload(
         }}
         onSaved={async () => {
           await queryClient.invalidateQueries({ queryKey: ['folder-contents', effectiveFolderId] });
+        }}
+      />
+
+      <FilePreviewDialog
+        open={previewOpen}
+        file={previewFile}
+        onOpenChange={(o) => {
+          setPreviewOpen(o);
+          if (!o) setPreviewFile(null);
         }}
       />
 
