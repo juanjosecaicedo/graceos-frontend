@@ -27,8 +27,9 @@ export default function ChurchField<T extends FieldValues>(
     filters = {},
     placeholder = "Seleccione un Iglesia",
     emptyMessage = "No hay iglesias",
-    inChurch = false
-  }: FieldProps<T>) {
+    inChurch = false,
+    isPublic = false
+  }: FieldProps<T> & { isPublic?: boolean }) {
 
   return (
     <FormField
@@ -44,6 +45,7 @@ export default function ChurchField<T extends FieldValues>(
             emptyMessage={emptyMessage}
             inChurch={inChurch}
             name={name}
+            isPublic={isPublic}
             onChange={(value) => form.setValue(name, value as any)}
           />
           <FormMessage />

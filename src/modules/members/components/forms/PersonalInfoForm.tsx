@@ -9,7 +9,7 @@ import ChurchField from "@/components/forms/ChurchField"
 import type { MemberFormValues } from "../../validations/memberFormValidation"
 import { useTranslation } from "@/context/i18n-context"
 
-export default function PersonalInfoForm() {
+export default function PersonalInfoForm({ isPublic = false }: { isPublic?: boolean }) {
   const form = useFormContext<MemberFormValues>()
   const errors = form.formState.errors.personal
   const { t } = useTranslation()
@@ -131,7 +131,7 @@ export default function PersonalInfoForm() {
 
       <div className="grid grid-cols-2 gap-4">
         <ColorSelectField control={form.control} name="personal.color" label={t("members.form_fields.personal.color")} />
-        <ChurchField form={form} name="personal.churchId" label={t("members.form_fields.personal.church")} />
+        <ChurchField form={form} name="personal.churchId" label={t("members.form_fields.personal.church")} isPublic={isPublic} />
       </div>
     </div>
   )

@@ -20,6 +20,13 @@ class Members extends CrudApi<{ data: Member }, MembersRoot, Filters, CreateData
       method: 'GET'
     });
   }
+
+  async publicRegister(data: CreateData) {
+    return this.request<{ data: Member }>(`/public/members/register`, {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+  }
 }
 
 export const MembersApi = new Members();

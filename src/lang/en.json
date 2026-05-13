@@ -522,6 +522,17 @@
       "terminated": "Terminated",
       "on_leave": "On Leave"
     },
+    "member_status": {
+      "activo": "Active",
+      "inactivo": "Inactive",
+      "transferido": "Transferred"
+    },
+    "ministerial_level": {
+      "new_believer": "New Believer",
+      "growing": "Growing",
+      "mature": "Mature",
+      "leader": "Leader"
+    },
     "document_type": {
       "cedula": "ID Card",
       "pasaporte": "Passport",

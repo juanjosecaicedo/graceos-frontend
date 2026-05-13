@@ -6,7 +6,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useChurchesFromField } from "@/modules/churches/hooks/useChurchesQueries";
+import { useChurchesFromField, usePublicChurches } from "@/modules/churches/hooks/useChurchesQueries";
 import { useId, useMemo, useState } from "react";
 
 // Base properties shared by both types
@@ -18,6 +18,7 @@ interface BaseChruchComboboxFieldProps {
   enabledClearButton?: boolean
   onChange?: (value: number) => void
   className?: string
+  isPublic?: boolean
 }
 
 // When type is 'formField', field and form are required
@@ -38,12 +39,15 @@ type ChruchComboboxFieldProps = FormFieldProps | OpenFieldProps
 
 
 export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
-  const { type, field, onChange, placeholder, emptyMessage = 'No hay iglesias', inChurch, name, enabledClearButton, className } = props
+  const { type, field, onChange, placeholder, emptyMessage = 'No hay iglesias', inChurch, name, enabledClearButton, className, isPublic } = props
   const messageEmptyProp = emptyMessage
   const [messageEmpty, setMessageEmpty] = useState(messageEmptyProp)
   const propsValue = type === 'openField' ? props.value : undefined
 
-  const { data: dataChurches } = useChurchesFromField()
+  const churchesFromField = useChurchesFromField({ enabled: !isPublic })
+  const publicChurches = usePublicChurches({ enabled: isPublic })
+
+  const dataChurches = isPublic ? publicChurches.data : churchesFromField.data
   const churches = useMemo(() => {
     if (dataChurches?.data.length === 1 && inChurch) {
       setMessageEmpty("No hay otras iglesias")

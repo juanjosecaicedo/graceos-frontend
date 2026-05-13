@@ -32,13 +32,15 @@ interface MemberFormStepperProps {
   onSubmit: (data: MemberFormValues) => Promise<void>
   isSubmitting?: boolean
   submitButtonText?: string
+  isPublic?: boolean
 }
 
 export default function MemberFormStepper({
   initialData,
   onSubmit,
   isSubmitting = false,
-  submitButtonText
+  submitButtonText,
+  isPublic = false
 }: MemberFormStepperProps) {
   const { t } = useTranslation()
   const [currentStep, setCurrentStep] = useState(1)
@@ -153,7 +155,7 @@ export default function MemberFormStepper({
             </StepperNav>
             <StepperPanel className="text-sm">
               <StepperContent value={1} className="w-full">
-                <PersonalInfoForm />
+                <PersonalInfoForm isPublic={isPublic} />
               </StepperContent>
               <StepperContent value={2} className="w-full">
                 <MinisterialInfoForm />

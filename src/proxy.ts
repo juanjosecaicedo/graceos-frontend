@@ -1,7 +1,6 @@
 import { auth } from "@/auth"
 import { NextResponse } from "next/server"
 import { locales, defaultLocale } from "@/config/i18n"
-const publicRoutes = ["/", "/login", "/forgot-password", "/reset-password", "/setup"]
 
 export const proxy = auth(async (req) => {
   const { pathname } = req.nextUrl
@@ -54,6 +53,7 @@ export const proxy = auth(async (req) => {
 
   if (
     publicRoutes.includes(pathnameWithoutLocale) ||
+    pathnameWithoutLocale.startsWith("/register") ||
     pathname.startsWith("/api/")
   ) {
     const response = NextResponse.next()

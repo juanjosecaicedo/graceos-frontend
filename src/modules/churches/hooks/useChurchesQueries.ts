@@ -18,3 +18,17 @@ export const useChurchesFromField = (
     ...options
   })
 }
+
+export const usePublicChurches = (
+  options?: Omit<UseQueryOptions<ChurchesFromField, ApiError>, 'queryKey'>
+) => {
+  return useQuery({
+    queryKey: ['public-churches'],
+    queryFn: () => ChurchApi.getPublicChurches(),
+    meta: {
+      tags: ['public-churches'],
+      errorMessage: 'Error al obtener las iglesias'
+    },
+    ...options
+  })
+}

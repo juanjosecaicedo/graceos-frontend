@@ -241,6 +241,17 @@
       "terminated": "Terminado",
       "on_leave": "En Licencia"
     },
+    "member_status": {
+      "activo": "Activo",
+      "inactivo": "Inactivo",
+      "transferido": "Transferido"
+    },
+    "ministerial_level": {
+      "new_believer": "Nuevo Creyente",
+      "growing": "Creciendo",
+      "mature": "Maduro",
+      "leader": "Líder"
+    },
     "document_type": {
       "cedula": "Cédula",
       "pasaporte": "Pasaporte",
