@@ -100,7 +100,7 @@ export const proxy = auth(async (req) => {
     return NextResponse.redirect(new URL(`/${locale}/login`, req.url))
   }
 
-  if (session.user.requestNewPassword && pathnameWithoutLocale !== "/change-password") {
+  if (session.user.request_new_password && pathnameWithoutLocale !== "/change-password") {
     return NextResponse.redirect(new URL(`/${locale}/change-password`, req.url))
   }
 

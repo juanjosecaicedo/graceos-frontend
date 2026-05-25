@@ -17,6 +17,8 @@ import Link from "next/link"
 import PasswordField from "@/components/forms/PasswordField"
 import { useTranslation } from "@/context/i18n-context"
 
+import { getDeviceName } from "@/lib/utils"
+
 function getErrorMessage(t: (key: string) => string, errorCode?: string | null): string {
   switch (errorCode) {
     case "CredentialsSignin":
@@ -55,6 +57,7 @@ export default function LoginPage() {
       const result = await signIn("credentials", {
         email: data.email,
         password: data.password,
+        device_name: getDeviceName(),
         redirect: false,
       })
 

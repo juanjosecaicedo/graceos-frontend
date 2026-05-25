@@ -3,17 +3,18 @@ import type { DefaultSession } from "next-auth"
 declare module "next-auth" {
   interface Session {
     user: {
-      userId: number
-      firstName: string | null
-      lastName: string | null
+      user_id: number
+      first_name: string | null
+      last_name: string | null
       status: string
-      roleId: number
+      role_id: number
       color: string
-      requestNewPassword: boolean
-      isGlobal: boolean
-      churchIds: number[]
+      request_new_password: boolean
+      is_global: boolean
+      church_ids: number[]
       permissions: string[]
       phone: string | null
+      access_token?: string
       role: {
         id: number
         name: string
@@ -23,18 +24,19 @@ declare module "next-auth" {
   }
 
   interface User {
-    userId?: number
-    firstName?: string | null
-    lastName?: string | null
+    user_id?: number
+    first_name?: string | null
+    last_name?: string | null
     status?: string
-    roleId?: number
+    role_id?: number
     color?: string
-    requestNewPassword?: boolean
-    isGlobal?: boolean
-    churchIds?: number[]
+    request_new_password?: boolean
+    is_global?: boolean
+    church_ids?: number[]
     permissions?: string[]
     phone?: string | null
-    sessionTimeoutMinutes?: number
+    session_timeout_minutes?: number
+    access_token?: string
     role?: {
       id: number
       name: string
@@ -45,17 +47,18 @@ declare module "next-auth" {
 
 declare module "next-auth/jwt" {
   interface JWT {
-    userId?: number
-    firstName?: string | null
-    lastName?: string | null
+    user_id?: number
+    first_name?: string | null
+    last_name?: string | null
     status?: string
-    roleId?: number
+    role_id?: number
     color?: string
-    requestNewPassword?: boolean
-    isGlobal?: boolean
-    churchIds?: number[]
+    request_new_password?: boolean
+    is_global?: boolean
+    church_ids?: number[]
     permissions?: string[]
     phone?: string | null
+    access_token?: string
     role?: {
       id: number
       name: string

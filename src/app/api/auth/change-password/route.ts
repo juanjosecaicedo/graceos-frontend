@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
     }
 
     const ok = await AuthService.changePassword({
-      userId: session.user.userId,
+      userId: session.user.user_id,
       currentPassword: validation.data.currentPassword,
       newPassword: validation.data.newPassword,
     })

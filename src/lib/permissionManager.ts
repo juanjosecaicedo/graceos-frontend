@@ -316,7 +316,7 @@ export async function requireApiAccess(
     };
   }
 
-  const { userId, status, permissions } = session.user;
+  const { user_id: userId, status, permissions } = session.user;
 
   // 2) Validate active status
   if (status !== "activo") {

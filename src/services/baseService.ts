@@ -294,16 +294,16 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
     }
     const { user } = session
     return {
-      id: user.userId,
+      id: user.user_id,
       email: user.email ?? "",
-      firstName: user.firstName,
-      lastName: user.lastName,
+      firstName: user.first_name,
+      lastName: user.last_name,
       status: user.status,
-      roleId: user.roleId,
+      roleId: user.role_id,
       color: user.color,
-      requestNewPassword: user.requestNewPassword,
-      isGlobal: user.isGlobal,
-      churchIds: user.churchIds ?? [],
+      requestNewPassword: user.request_new_password,
+      isGlobal: user.is_global,
+      churchIds: user.church_ids ?? [],
       phone: user.phone,
       role: {
         id: user.role.id,

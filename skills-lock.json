@@ -25,6 +25,11 @@
       "source": "vercel-labs/agent-skills",
       "sourceType": "github",
       "computedHash": "ca7b0c0c6e5f2750043f7f0cd72d16ac4e2abc48f9b5500d047a4b77a2506212"
+    },
+    "laravel-migration-proxy": {
+      "source": "https://github.com/nextlevelbuilder/laravel-migration-proxy",
+      "sourceType": "github",
+      "computedHash": "472c4d3fc44e165491714dd477e43a7db5e17eb23954982391b7b880ab0e2816"
     }
   }
 }

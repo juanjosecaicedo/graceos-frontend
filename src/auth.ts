@@ -1,16 +1,13 @@
 import NextAuth from "next-auth"
 import Credentials from "next-auth/providers/credentials"
-import bcrypt from "bcrypt"
 import { z } from "zod"
-import { eq } from "drizzle-orm"
-import { db } from "@/drizzle/db"
-import { users, userChurches } from "@/drizzle/schema"
 import { authConfig } from "@/auth.config"
 import { configManager } from "@/services/configManager"
 
 const credentialsSchema = z.object({
   email: z.string().email(),
   password: z.string().min(1),
+  device_name: z.string().optional(),
 })
 
 // Track failed login attempts per email: { count, lockedUntil }
@@ -24,84 +21,100 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       credentials: {
         email: { label: "Correo", type: "email" },
         password: { label: "Contraseña", type: "password" },
+        device_name: { label: "Dispositivo", type: "text" },
       },
       authorize: async (credentials) => {
         const parsed = credentialsSchema.safeParse(credentials)
         if (!parsed.success) return null
 
-        const { email, password } = parsed.data
+        const { email, password, device_name } = parsed.data
 
         const [maxAttempts, sessionTimeoutMinutes] = await Promise.all([
           configManager.getNumber('security_login_attempts'),
           configManager.getNumber('security_session_timeout'),
         ])
-        const allowedAttempts = maxAttempts ?? 5
         const timeoutMinutes = sessionTimeoutMinutes ?? 30
 
-        const attempt = failedAttempts.get(email)
-        if (attempt && Date.now() < attempt.lockedUntil) return null
-        if (attempt && Date.now() >= attempt.lockedUntil) failedAttempts.delete(email)
-
-        const user = await db.query.users.findFirst({
-          where: eq(users.email, email),
-          with: {
-            role: { with: { permissions: true } },
-          },
-        })
-
-        if (!user?.role) {
-          const current = failedAttempts.get(email) ?? { count: 0, lockedUntil: 0 }
-          const count = current.count + 1
-          failedAttempts.set(email, {
-            count,
-            lockedUntil: count >= allowedAttempts ? Date.now() + LOCK_DURATION_MS : 0,
+        const apiUrl = process.env.NEXT_PUBLIC_LARAVEL_API_URL || "http://localhost/api/v1"
+        try {
+          const response = await fetch(`${apiUrl}/auth/login`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify({
+              email,
+              password,
+              device_name: device_name || "web",
+            }),
           })
+
+          if (!response.ok) {
+            return null
+          }
+
+          const data = await response.json()
+          if (!data || !data.token || !data.user) {
+            return null
+          }
+
+          const apiUser = data.user
+          const attrs = apiUser.attributes || {}
+
+          const nameParts = (attrs.name || "").trim().split(/\s+/)
+          const firstName = nameParts[0] || ""
+          const lastName = nameParts.slice(1).join(" ") || ""
+
+          const firstRole = attrs.roles?.[0]
+          const role = firstRole ? {
+            id: Number(firstRole.id),
+            name: firstRole.name || "",
+            color: attrs.color || "#000000"
+          } : {
+            id: 0,
+            name: "User",
+            color: "#000000"
+          }
+
+          let permissions: string[] = []
+          const rawPermissions = attrs.permissions
+          if (Array.isArray(rawPermissions)) {
+            permissions = rawPermissions.map((p: any) => {
+              if (typeof p === 'string') return p
+              if (typeof p === 'object' && p !== null) {
+                return p.name || p.slug || p.permission || Object.keys(p)[0]
+              }
+              return String(p)
+            }).filter(Boolean)
+          } else if (typeof rawPermissions === 'object' && rawPermissions !== null) {
+            permissions = Object.keys(rawPermissions)
+          }
+
+          const userId = Number(apiUser.id)
+
+          return {
+            id: apiUser.id,
+            email: attrs.email || email,
+            name: attrs.name || "",
+            user_id: userId,
+            first_name: firstName,
+            last_name: lastName,
+            status: "activo",
+            role_id: role.id,
+            color: attrs.color || "#000000",
+            request_new_password: attrs.request_new_password ?? false,
+            is_global: attrs.is_system ?? false,
+            phone: attrs.phone || "",
+            church_ids: [],
+            permissions,
+            session_timeout_minutes: timeoutMinutes,
+            role,
+            access_token: data.token,
+          }
+        } catch (error) {
+          console.error("Laravel login error:", error)
           return null
-        }
-
-        const validPassword = await bcrypt.compare(password, user.password)
-        if (!validPassword) {
-          const current = failedAttempts.get(email) ?? { count: 0, lockedUntil: 0 }
-          const count = current.count + 1
-          failedAttempts.set(email, {
-            count,
-            lockedUntil: count >= allowedAttempts ? Date.now() + LOCK_DURATION_MS : 0,
-          })
-          return null
-        }
-
-        if (user.status !== "activo") return null
-
-        failedAttempts.delete(email)
-
-        const permissions = user.role.permissions
-          .filter((rp) => rp.allowed)
-          .map((rp) => rp.permission)
-
-        const links = await db.query.userChurches.findMany({
-          where: eq(userChurches.userId, user.id),
-        })
-        const churchIds = links
-          .map((l) => l.churchId)
-          .filter((v): v is number => v !== null)
-
-        return {
-          id: user.id.toString(),
-          email: user.email,
-          name: [user.firstName, user.lastName].filter(Boolean).join(" "),
-          userId: user.id,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          status: user.status,
-          roleId: user.roleId,
-          color: user.color,
-          requestNewPassword: user.requestNewPassword ?? false,
-          isGlobal: user.isGlobal ?? false,
-          phone: user.phone,
-          churchIds,
-          permissions,
-          sessionTimeoutMinutes: timeoutMinutes,
-          role: { id: user.role.id, name: user.role.name, color: user.role.color },
         }
       },
     }),

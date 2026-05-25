@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: result.error.format() }, { status: HTTP_STATUS.BAD_REQUEST });
     }
 
-    const userId = session.user.userId;
+    const userId = session.user.user_id;
     const feedback = await service.store(
       { ...result.data, userId },
       { request, userId }

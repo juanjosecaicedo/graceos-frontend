@@ -154,3 +154,47 @@ export function handleGenericFilterChange<
     }
   })
 }
+
+export function getDeviceName(): string {
+  if (typeof window === "undefined" || !window.navigator) return "Web";
+  
+  const ua = window.navigator.userAgent;
+  let os = "Web";
+  
+  if (ua.indexOf("Windows NT 10.0") !== -1) {
+    os = "Windows 10/11";
+  } else if (ua.indexOf("Windows NT 6.3") !== -1) {
+    os = "Windows 8.1";
+  } else if (ua.indexOf("Windows NT 6.2") !== -1) {
+    os = "Windows 8";
+  } else if (ua.indexOf("Windows NT 6.1") !== -1) {
+    os = "Windows 7";
+  } else if (ua.indexOf("Macintosh") !== -1) {
+    os = "macOS";
+  } else if (ua.indexOf("iPhone") !== -1) {
+    os = "iPhone";
+  } else if (ua.indexOf("iPad") !== -1) {
+    os = "iPad";
+  } else if (ua.indexOf("Android") !== -1) {
+    os = "Android";
+  } else if (ua.indexOf("Linux") !== -1) {
+    os = "Linux";
+  }
+
+  let browser = "Browser";
+  if (ua.indexOf("Chrome") !== -1 && ua.indexOf("Edg") !== -1) {
+    browser = "Edge";
+  } else if (ua.indexOf("Chrome") !== -1 && ua.indexOf("OPR") !== -1) {
+    browser = "Opera";
+  } else if (ua.indexOf("Chrome") !== -1) {
+    browser = "Chrome";
+  } else if (ua.indexOf("Firefox") !== -1) {
+    browser = "Firefox";
+  } else if (ua.indexOf("Safari") !== -1) {
+    browser = "Safari";
+  } else if (ua.indexOf("Trident") !== -1) {
+    browser = "IE";
+  }
+
+  return `${browser} (${os})`;
+}
