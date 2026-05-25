@@ -1,8 +1,8 @@
-import {mysqlTable, int, varchar, text, boolean, decimal, date, foreignKey} from "drizzle-orm/mysql-core"
-import {id, createdAt, updatedAt, color} from "@/drizzle/schemaHelpers";
-import {members} from "@/modules/members/db-schema/members";
-import {paymentMethods} from "@/drizzle/schema/paymentMethods";
-import {churches} from "@/modules/churches/db-schema/churches";
+import { mysqlTable, int, varchar, text, boolean, decimal, date, foreignKey } from "drizzle-orm/mysql-core"
+import { id, createdAt, updatedAt, color } from "@/drizzle/schemaHelpers";
+import { members } from "@/modules/members/db-schema/members";
+import { paymentMethods } from "@/drizzle/schema/paymentMethods";
+import { churches } from "@/modules/churches/db-schema/churches";
 
 export const donationCampaignCategories = mysqlTable("donation_campaign_categories", {
   id,
@@ -10,7 +10,7 @@ export const donationCampaignCategories = mysqlTable("donation_campaign_categori
     onUpdate: "cascade",
     onDelete: "set null"
   }),
-  name: varchar("name", {length: 150}).notNull(),
+  name: varchar("name", { length: 150 }).notNull(),
   description: text("description"),
   color,
   visible: boolean("visible").default(true),
@@ -25,7 +25,7 @@ export const donationCampaigns = mysqlTable("donation_campaigns", {
     onUpdate: "cascade",
     onDelete: "set null"
   }),
-  name: varchar("name", {length: 150}).notNull(),
+  name: varchar("name", { length: 150 }).notNull(),
   description: text("description"),
   goal: decimal("goal", {
     precision: 10,
@@ -54,14 +54,14 @@ export const donations = mysqlTable("donations", {
     onUpdate: "cascade"
   }),
   date: date("date").notNull(),
-  amount: decimal("amount", {precision: 10, scale: 2}).notNull(),
-  donor: varchar("donor", {length: 150}).default(""),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  donor: varchar("donor", { length: 150 }).default(""),
   note: text("note"),
   paymentMethodId: int("payment_method_id").references(() => paymentMethods.id, {
     onDelete: "set null",
     onUpdate: "cascade"
   }),
-  transactionCode: varchar("transaction_code", {length: 100}), // opcional para transferencias
+  transactionCode: varchar("transaction_code", { length: 100 }), // opcional para transferencias
   createdAt,
   updatedAt,
 })
