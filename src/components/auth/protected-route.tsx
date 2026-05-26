@@ -53,10 +53,8 @@ export function ProtectedRoute(
   }
 
   // Verificar estado del usuario
-  if (user.status !== "activo") {
-    const statusText = user.status === "pendiente"
-      ? t('auth.protected_route.status_pending')
-      : t('auth.protected_route.status_inactive')
+  if (user.is_active !== true) {
+    const statusText = t('auth.protected_route.status_inactive')
 
     return (
       <div className="flex items-center justify-center min-h-screen p-4" suppressHydrationWarning>
@@ -65,13 +63,13 @@ export function ProtectedRoute(
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-yellow-100">
               <AlertTriangle className="h-6 w-6 text-yellow-600" />
             </div>
-            <CardTitle>{t('auth.protected_route.pending_account_title')}</CardTitle>
-            <CardDescription>{t('auth.protected_route.pending_account_description')}</CardDescription>
+            <CardTitle>{t('auth.protected_route.inactive_account_title')}</CardTitle>
+            <CardDescription>{t('auth.protected_route.inactive_account_description')}</CardDescription>
           </CardHeader>
           <CardContent className="text-center space-y-4">
             <p className="text-sm text-muted-foreground">
               {t('auth.protected_route.status_message', {
-                name: `${user.firstName} ${user.lastName}`,
+                name: `${user.name}`,
                 status: statusText
               })}
             </p>

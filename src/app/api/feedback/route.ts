@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Autenticación requerida" }, { status: HTTP_STATUS.UNAUTHORIZED });
   }
 
-  if (session.user.status !== "activo") {
+  if (!session.user.is_active) {
     return NextResponse.json({ error: "La cuenta no está activa" }, { status: HTTP_STATUS.FORBIDDEN });
   }
 

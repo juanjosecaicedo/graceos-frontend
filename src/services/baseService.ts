@@ -296,9 +296,8 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
     return {
       id: user.user_id,
       email: user.email ?? "",
-      firstName: user.first_name,
-      lastName: user.last_name,
-      status: user.status,
+      name: user.name,
+      is_active: user.is_active,
       roleId: user.role_id,
       color: user.color,
       requestNewPassword: user.request_new_password,
@@ -338,9 +337,9 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
       if (scoped.churchIds) {
         const requestedIds = Array.isArray(scoped.churchIds) ? scoped.churchIds : [Number(scoped.churchIds)];
         scoped.churchIds = requestedIds.filter((id: any) => allowed.includes(Number(id)));
-        
+
         if (scoped.churchIds.length === 0 && requestedIds.length > 0) {
-          scoped.churchIds = [-1]; 
+          scoped.churchIds = [-1];
         }
       } else {
         scoped.churchIds = allowed

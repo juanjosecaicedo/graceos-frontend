@@ -1,6 +1,6 @@
-import {db} from "@/drizzle/db"
-import {users, userChurches} from "@/drizzle/schema"
-import {eq} from "drizzle-orm"
+import { db } from "@/drizzle/db"
+import { users, userChurches } from "@/drizzle/schema"
+import { eq } from "drizzle-orm"
 import bcrypt from "bcrypt"
 import * as jwt from "jsonwebtoken"
 
@@ -12,9 +12,7 @@ export interface LoginCredentials {
 export interface AuthUser {
   id: number
   email: string
-  firstName: string | null
-  lastName: string | null
-  status: string
+  is_active: boolean
   roleId: number
   color: string
   requestNewPassword: boolean
@@ -88,9 +86,7 @@ export class AuthService {
         id: user.id,
         churchIds,
         email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        status: user.status,
+
         roleId: user.roleId,
         color: user.color,
         requestNewPassword: user.requestNewPassword || false,
@@ -109,7 +105,7 @@ export class AuthService {
         userId: user.id.toString(),
         email: user.email,
         roleId: user.roleId.toString(),
-        status: user.status,
+
         requestNewPassword: user.requestNewPassword || false
       }
 
@@ -117,7 +113,7 @@ export class AuthService {
         expiresIn: this.JWT_EXPIRES_IN
       })
 
-      return {user: authUser, token}
+      return { user: authUser, token }
     } catch (error) {
       return null
     }
@@ -161,9 +157,6 @@ export class AuthService {
         id: user.id,
         churchIds,
         email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        status: user.status,
         roleId: user.roleId,
         color: user.color,
         requestNewPassword: user.requestNewPassword || false,
@@ -217,9 +210,6 @@ export class AuthService {
         id: user.id,
         churchIds,
         email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        status: user.status,
         roleId: user.roleId,
         requestNewPassword: user.requestNewPassword || false,
         isGlobal: user.isGlobal || false,
@@ -266,7 +256,7 @@ export class AuthService {
   static async userHasPermission(userId: number, permission: string): Promise<boolean> {
     try {
       const user = await this.getUserById(userId)
-      if (!user || user.status !== "activo") {
+      if (!user?.is_active) {
         return false
       }
 
@@ -283,7 +273,7 @@ export class AuthService {
   static async getUserPermissions(userId: number): Promise<string[]> {
     try {
       const user = await this.getUserById(userId)
-      if (!user || user.status !== "activo") {
+      if (!user || !user.is_active) {
         return []
       }
 
@@ -294,7 +284,7 @@ export class AuthService {
     }
   }
 
-  static async changePassword({userId, currentPassword, newPassword}: {
+  static async changePassword({ userId, currentPassword, newPassword }: {
     userId: number
     currentPassword: string
     newPassword: string

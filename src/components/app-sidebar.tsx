@@ -190,6 +190,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
               return user.additional_permissions.includes(p)
             })
           })
+
           if (visibleItems.length === 0) return null
 
           return (
@@ -244,9 +245,9 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                     </span>
                     <div className="flex items-center space-x-1">
                       <span className="truncate text-xs">{user.role?.name}</span>
-                      {user.status === "pendiente" && (
+                      {!user.is_active && (
                         <Badge variant="secondary" className="text-xs">
-                          {t('sidebar.status_pending')}
+                          {t('sidebar.status_inactivo')}
                         </Badge>
                       )}
                     </div>

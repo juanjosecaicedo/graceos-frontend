@@ -96,7 +96,7 @@ export const proxy = auth(async (req) => {
     return NextResponse.redirect(new URL(`/${locale}/login`, req.url))
   }
 
-  if (session.user.is_active) {
+  if (!session.user.is_active) {
     return NextResponse.redirect(new URL(`/${locale}/login`, req.url))
   }
 

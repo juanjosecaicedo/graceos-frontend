@@ -60,7 +60,7 @@ export function LogoutButton({ variant = "dropdown", className, onLogoutStart }:
   }
 
   const confirmDescription = t('auth.logout.confirm_description', {
-    name: `${user?.firstName || ''} ${user?.lastName || ''}`.trim()
+    name: `${user?.name}`
   })
 
   if (variant === "dropdown") {

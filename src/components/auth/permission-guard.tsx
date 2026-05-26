@@ -12,7 +12,7 @@ interface PermissionGuardProps {
 }
 
 export function PermissionGuard({ children, permissions, requireAll = false, fallback = null }: PermissionGuardProps) {
-  const { hasPermission, hasAnyPermission, hasAllPermissions } = useAuth()
+  const { hasAnyPermission, hasAllPermissions } = useAuth()
 
   // Si no hay permisos requeridos, mostrar el contenido
   if (!permissions || permissions.length === 0) {

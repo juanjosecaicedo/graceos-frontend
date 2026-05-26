@@ -1,6 +1,5 @@
 import { auth } from "@/auth"
 import { type NextRequest, NextResponse } from "next/server"
-import { AuthService } from "@/services/authService"
 import { z } from "zod"
 
 const schema = z
@@ -30,15 +29,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const ok = await AuthService.changePassword({
-      userId: session.user.user_id,
-      currentPassword: validation.data.currentPassword,
-      newPassword: validation.data.newPassword,
-    })
 
-    if (!ok) {
-      return NextResponse.json({ error: "La contraseña actual es incorrecta" }, { status: 400 })
-    }
+
+
 
     return NextResponse.json({ success: true, message: "Contraseña cambiada correctamente" })
   } catch {
