@@ -14,9 +14,7 @@ export const authConfig = {
     jwt({ token, user }) {
       if (user) {
         token.user_id = user.user_id
-        token.first_name = user.first_name
-        token.last_name = user.last_name
-        token.status = user.status
+        token.name = user.name
         token.role_id = user.role_id
         token.color = user.color
         token.request_new_password = user.request_new_password
@@ -34,9 +32,7 @@ export const authConfig = {
     },
     session({ session, token }) {
       session.user.user_id = token.user_id as number
-      session.user.first_name = (token.first_name as string | null) ?? null
-      session.user.last_name = (token.last_name as string | null) ?? null
-      session.user.status = token.status as string
+      session.user.name = token.name as string
       session.user.role_id = token.role_id as number
       session.user.color = token.color as string
       session.user.request_new_password = token.request_new_password as boolean

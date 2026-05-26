@@ -1,23 +1,23 @@
-// app/api/settings/route.ts
-import { NextResponse } from "next/server";
-import { configManager } from "@/services/configManager"; // Asegúrate de que el path sea correcto
+import { NextResponse } from "next/server"
+
+const LARAVEL_API = process.env.NEXT_PUBLIC_LARAVEL_API_URL ?? "http://localhost/api/v1"
 
 export async function GET() {
   try {
-    const definitions = configManager.getAllDefinitions();
-    const keys = definitions.map(def => def.key);
-    const settings = await configManager.getMultiple(keys);
+    const response = await fetch(`${LARAVEL_API}/configurations`, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      next: { revalidate: 300 }, // cache 5 minutes on the server
+    })
 
-    return NextResponse.json({
-      data: {
-        settings
-      }
-    });
+    if (!response.ok) {
+      return NextResponse.json({ error: "Error fetching configurations" }, { status: response.status })
+    }
+
+    const data = await response.json()
+    return NextResponse.json(data)
   } catch (error) {
-    console.error("Error fetching settings:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch settings" },
-      { status: 500 }
-    );
+    console.error("Error fetching configurations from Laravel:", error)
+    return NextResponse.json({ error: "Error interno" }, { status: 500 })
   }
 }

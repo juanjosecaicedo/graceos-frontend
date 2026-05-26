@@ -33,7 +33,12 @@ export interface ApiMeta {
 export interface ApiCollection<T> {
   data: ApiResource<T>[]
   links: ApiLinks
-  meta: ApiMeta
+  meta: ApiMeta & {
+    active_users: number
+    inactive_users: number
+    roles: number
+    roles_assign: number
+  }
 }
 
 export interface ApiError {

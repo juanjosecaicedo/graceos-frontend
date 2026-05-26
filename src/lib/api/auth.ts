@@ -15,6 +15,7 @@ export interface AuthUser {
   id: number
   name: string
   email: string
+  status: string
   role_id: number
   color: string
   role: RoleInfo

@@ -56,7 +56,7 @@ interface Role {
 interface PaginatedResponse<T> {
   data: T[]
   page: number
-  perPage: number
+  per_page: number
   total: number
 }
 
@@ -66,14 +66,13 @@ function UsersPageContent() {
   const [isDialogPasswordOpen, setIsDialogPasswordOpen] = useState(false)
   const [selectedUser, setSelectedUser] = useState<UserResource | null>(null)
   const [roles, setRoles] = useState<Role[]>([])
-  const [totalUsers, setTotalUsers] = useState(0)
   const { toast } = useToast()
   const [isVisible, setIsVisible] = useState(false)
   const [filtersData, setFiltersData] = useState<Filters>({
     search: '',
-    roleId: 'all',
+    role_id: 'all',
     page: 1,
-    perPage: 10,
+    per_page: 10,
   })
 
   const permissions = usePermissions()
@@ -87,9 +86,8 @@ function UsersPageContent() {
 
   const getStatusLabel = (status: string) => {
     const statuses: Record<string, string> = {
-      activo: t("users.status.active"),
-      inactivo: t("users.status.inactive"),
-      pendiente: t("users.status.pending"),
+      1: t("users.status.active"),
+      0: t("users.status.inactive"),
     }
     return statuses[status] || status
   }
@@ -176,6 +174,7 @@ function UsersPageContent() {
         }
         return (
 
+
           <div className="flex flex-wrap gap-2">
             {row.original.attributes.user_churches?.map((userChurch, key) => (
               <Badge
@@ -183,7 +182,7 @@ function UsersPageContent() {
                 variant="secondary"
                 className="text-nowrap"
               >
-                {userChurch.church.attributes.name}
+                {userChurch?.attributes.church?.data?.attributes?.name}
               </Badge>
             ))}
 
@@ -193,7 +192,7 @@ function UsersPageContent() {
                   setUserToAssignChurch({
                     user: row.original,
                     showDialog: true,
-                    churchIds: assignedChurches?.map((church) => church.id) || []
+                    churchIds: row.original.attributes.user_churches?.map((church) => church.attributes.id) || []
                   })
                 }}><Plus /></Button>
               </TooltipTrigger>
@@ -224,9 +223,9 @@ function UsersPageContent() {
     {
       key: "role",
       label: t("users.filters.role"),
-      value: filtersData.roleId || "all",
+      value: filtersData.role_id || "all",
       onChange: (value) => {
-        handleGenericFilterChange('roleId', value, setFiltersData)
+        handleGenericFilterChange('role_id', value, setFiltersData)
       },
       options: [
         { label: t("users.filters.all_roles"), value: "all" },
@@ -239,9 +238,9 @@ function UsersPageContent() {
     {
       key: "status",
       label: t("users.filters.status"),
-      value: filtersData.status || "all",
+      value: filtersData.is_active || "all",
       onChange: (value) => {
-        handleGenericFilterChange('status', value, setFiltersData)
+        handleGenericFilterChange('is_active', value, setFiltersData)
       },
       options: [
         { label: t("users.filters.all_statuses"), value: "all" },
@@ -445,7 +444,7 @@ function UsersPageContent() {
             <UserIcon className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalUsers}</div>
+            <div className="text-2xl font-bold">{usersData?.meta?.total}</div>
             <p className="text-xs text-muted-foreground">{t("users.stats.total_users_desc")}</p>
           </CardContent>
         </Card>
@@ -455,18 +454,18 @@ function UsersPageContent() {
             <Crown className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{roles.filter((role) => role.systemRole).length}</div>
+            <div className="text-2xl font-bold">{usersData?.meta?.roles}</div>
             <p className="text-xs text-muted-foreground">{t("users.stats.system_roles_desc")}</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">{t("users.stats.custom_roles")}</CardTitle>
+            <CardTitle className="text-sm font-medium">{t("users.stats.roles_assign")}</CardTitle>
             <Settings className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{roles.filter((role) => !role.systemRole).length}</div>
-            <p className="text-xs text-muted-foreground">{t("users.stats.custom_roles_desc")}</p>
+            <div className="text-2xl font-bold">{usersData?.meta?.roles_assign}</div>
+            <p className="text-xs text-muted-foreground">{t("users.stats.roles_assign_desc")}</p>
           </CardContent>
         </Card>
         <Card>
@@ -474,9 +473,11 @@ function UsersPageContent() {
             <CardTitle className="text-sm font-medium">{t("users.stats.active_users")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{users.filter((user) => user.status === "activo").length}</div>
+            <div className="text-2xl font-bold">{usersData?.meta?.active_users}</div>
             <p className="text-xs text-muted-foreground">
-              {t("users.stats.active_users_desc", { percentage: totalUsers > 0 ? Math.round((users.filter((user) => user.status === "activo").length / totalUsers) * 100) : 0 })}
+              {usersData?.meta && (
+                <span>{t("users.stats.active_users_desc", { percentage: usersData?.meta.total > 0 ? Math.round((usersData?.meta?.active_users / usersData?.meta?.total) * 100) : 0 })}</span>
+              )}
             </p>
           </CardContent>
         </Card>
@@ -501,7 +502,7 @@ function UsersPageContent() {
             handleGenericFilterChange('page', page, setFiltersData)
           },
           onPageSizeChange: (pageSize) => {
-            handleGenericFilterChange('perPage', pageSize, setFiltersData)
+            handleGenericFilterChange('per_page', pageSize, setFiltersData)
           }
         }}
         onSearchChange={(value) => {

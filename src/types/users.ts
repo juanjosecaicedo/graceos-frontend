@@ -30,7 +30,8 @@ export interface Filters {
   page?: number
   per_page?: number
   search?: string
-  status?: string
+  is_active?: string
+  role_id?: string
   "fields[users]"?: string[]
   "fields[user_churches]"?: string[]
 }
@@ -63,26 +64,38 @@ export interface UpdateUserData {
 }
 
 export interface UserChurch {
-  id: number
-  user_id: number
-  church_id: number
-  church: ChurchResource
-  created_at: string
-  updated_at: string
+  attributes: {
+    id: number
+    user_id: number
+    church_id: number
+    church: {
+      data: {
+
+
+        attributes: {
+          id: string,
+          name: string
+        }
+
+
+      }
+
+    }
+    created_at: string
+    updated_at: string
+  }
 }
 
-export interface UserChurchesCollection {
-  data: UserChurch[]
-  page: number
-  per_page: number
-  total: number
-}
 
-export interface ChurchAttributes {
-  id: number
-  name: string
-  created_at: string
-  updated_at: string
+export type ChurchResource = {
+  attributes: {
+    church: {
+      data: {
+        attributes: {
+          id: string,
+          name: string
+        }
+      }
+    }
+  }
 }
-
-export type ChurchResource = ApiResource<ChurchAttributes>

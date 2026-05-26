@@ -63,7 +63,7 @@ export const proxy = auth(async (req) => {
     return response
   }
 
-  if (!pathname.startsWith("/api/")) {
+  /*if (!pathname.startsWith("/api/")) {
     const setupCompleted = req.cookies.get("setup-completed")?.value === "true"
 
     if (!setupCompleted) {
@@ -88,7 +88,7 @@ export const proxy = auth(async (req) => {
         // continue if setup check fails
       }
     }
-  }
+  }*/
 
   const session = req.auth
 
@@ -96,7 +96,7 @@ export const proxy = auth(async (req) => {
     return NextResponse.redirect(new URL(`/${locale}/login`, req.url))
   }
 
-  if (session.user.status !== "activo") {
+  if (session.user.is_active) {
     return NextResponse.redirect(new URL(`/${locale}/login`, req.url))
   }
 

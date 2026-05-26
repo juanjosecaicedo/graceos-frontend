@@ -10,9 +10,6 @@ const credentialsSchema = z.object({
   device_name: z.string().optional(),
 })
 
-// Track failed login attempts per email: { count, lockedUntil }
-const failedAttempts = new Map<string, { count: number; lockedUntil: number }>()
-const LOCK_DURATION_MS = 15 * 60 * 1000 // 15 minutes
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -59,8 +56,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             return null
           }
 
-          const apiUser = data.user
-          const attrs = apiUser.attributes || {}
+          // Login returns: { token, user: { data: { id, type, attributes } } }
+          const apiUser = data.user?.data ?? data.user
+          const attrs = apiUser?.attributes ?? {}
+
+          const userId = parseInt(String(apiUser?.id), 10)
+          if (!userId || isNaN(userId)) {
+            console.error("Laravel login: missing or invalid user id", { user: data.user })
+            return null
+          }
 
           const nameParts = (attrs.name || "").trim().split(/\s+/)
           const firstName = nameParts[0] || ""
@@ -91,10 +95,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             permissions = Object.keys(rawPermissions)
           }
 
-          const userId = Number(apiUser.id)
-
           return {
-            id: apiUser.id,
+            id: String(userId),
             email: attrs.email || email,
             name: attrs.name || "",
             user_id: userId,

@@ -363,10 +363,10 @@
       "total_users_desc": "Total de usuarios registrados",
       "system_roles": "Roles del Sistema",
       "system_roles_desc": "Roles predefinidos",
-      "custom_roles": "Roles Personalizados",
-      "custom_roles_desc": "Creados por la organización",
       "active_users": "Usuarios Activos",
-      "active_users_desc": "{percentage}% del total"
+      "active_users_desc": "{percentage}% del total",
+      "roles_assign": "Roles Asignados",
+      "roles_assign_desc": "Total de roles asignados"
     },
     "columns": {
       "user": "Usuario",

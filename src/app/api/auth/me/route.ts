@@ -1,109 +1,96 @@
-import { auth } from "@/auth"
-import { NextResponse } from "next/server"
+import { getToken } from "next-auth/jwt"
+import { type NextRequest, NextResponse } from "next/server"
 
-function mapLaravelUser(laravelUser: any) {
-  if (!laravelUser) return null
-  const attrs = laravelUser.attributes || {}
-  
-  const nameParts = (attrs.name || "").trim().split(/\s+/)
-  const firstName = nameParts[0] || ""
-  const lastName = nameParts.slice(1).join(" ") || ""
+function mapLaravelUser(resource: any) {
+  if (!resource || typeof resource !== "object") return null
+
+  const id = parseInt(String(resource.id), 10)
+  if (!id || isNaN(id)) return null
+
+  const attrs = resource.attributes ?? {}
 
   const firstRole = attrs.roles?.[0]
-  const role = firstRole ? {
-    id: Number(firstRole.id),
-    name: firstRole.name || "",
-    color: attrs.color || "#000000"
-  } : {
-    id: 0,
-    name: "User",
-    color: "#000000"
-  }
+  const role = firstRole
+    ? { id: Number(firstRole.id), name: firstRole.name ?? "", color: attrs.color ?? "#000000" }
+    : { id: 0, name: "User", color: "#000000" }
 
-  let permissions: string[] = []
   const rawPermissions = attrs.permissions
+  let permissions: string[] = []
   if (Array.isArray(rawPermissions)) {
-    permissions = rawPermissions.map((p: any) => {
-      if (typeof p === 'string') return p
-      if (typeof p === 'object' && p !== null) {
-        return p.name || p.slug || p.permission || Object.keys(p)[0]
-      }
-      return String(p)
-    }).filter(Boolean)
-  } else if (typeof rawPermissions === 'object' && rawPermissions !== null) {
-    permissions = Object.keys(rawPermissions)
+    permissions = rawPermissions
+      .map((p: any) => (typeof p === "string" ? p : p?.name ?? ""))
+      .filter(Boolean)
   }
 
   return {
-    id: Number(laravelUser.id),
-    name: attrs.name || `${firstName} ${lastName}`.trim(),
-    email: attrs.email,
+    id,
+    name: attrs.name ?? "",
+    email: attrs.email ?? "",
     status: "activo",
     role_id: role.id,
     request_new_password: attrs.request_new_password ?? false,
-    color: attrs.color || "#000000",
+    color: attrs.color ?? "#000000",
     is_system: attrs.is_system ?? false,
     church_id: null,
-    phone: attrs.phone || "",
-    avatar: attrs.avatar || null,
+    phone: attrs.phone ?? "",
+    avatar: attrs.avatar ?? null,
     role,
     permissions,
     additional_permissions: permissions,
   }
 }
 
-export async function GET() {
-  const session = await auth()
+export async function GET(request: NextRequest) {
+  const token = await getToken({ req: request, secret: process.env.AUTH_SECRET })
 
-  if (!session?.user) {
+  if (!token) {
     return NextResponse.json({ error: "No autenticado", code: "NO_SESSION" }, { status: 401 })
   }
 
-  const { user } = session
-  const token = user.access_token
-
-  if (token) {
-    const apiUrl = process.env.NEXT_PUBLIC_LARAVEL_API_URL || "http://localhost/api/v1"
+  if (token.access_token) {
+    const apiUrl = process.env.NEXT_PUBLIC_LARAVEL_API_URL ?? "http://localhost/api/v1"
     try {
       const response = await fetch(`${apiUrl}/me`, {
         method: "GET",
         headers: {
-          "Accept": "application/vnd.api+json, application/json",
-          "Authorization": `Bearer ${token}`,
+          Accept: "application/vnd.api+json, application/json",
+          Authorization: `Bearer ${token.access_token}`,
         },
       })
 
       if (response.ok) {
-        const resData = await response.json()
-        const apiUser = resData.data || resData.user
-        if (apiUser) {
-          const mapped = mapLaravelUser(apiUser)
-          if (mapped) {
-            return NextResponse.json({ user: mapped })
-          }
+        const body = await response.json()
+        // /me returns { data: { id, type, attributes } }
+        const resource = body.data ?? body.user?.data
+        const mapped = mapLaravelUser(resource)
+        if (mapped) {
+          return NextResponse.json({ user: mapped })
         }
       }
-    } catch (error) {
-      console.error("Error fetching me from Laravel API:", error)
+    } catch {
+      // Fall through to session data
     }
   }
 
+  // Fallback: usar datos del token JWT (stored during login in jwt callback)
+  const id = (token.user_id as number) ?? (token.sub ? parseInt(token.sub, 10) : null)
+
   return NextResponse.json({
     user: {
-      id: user.user_id,
-      name: user.name || `${user.first_name || ""} ${user.last_name || ""}`.trim(),
-      email: user.email,
-      status: user.status,
-      role_id: user.role_id,
-      request_new_password: user.request_new_password,
-      color: user.color,
-      is_system: user.is_system,
+      id,
+      name: (token.name as string) ?? "",
+      email: (token.email as string) ?? "",
+      status: (token.status as string) ?? "activo",
+      role_id: (token.role_id as number) ?? 0,
+      request_new_password: (token.request_new_password as boolean) ?? false,
+      color: (token.color as string) ?? "#000000",
+      is_system: (token.is_system as boolean) ?? false,
       church_id: null,
-      phone: user.phone,
-      avatar: (user as any).avatar || null,
-      role: user.role,
-      permissions: user.permissions ?? [],
-      additional_permissions: user.permissions ?? [],
+      phone: (token.phone as string) ?? "",
+      avatar: null,
+      role: (token.role as any) ?? { id: 0, name: "User", color: "#000000" },
+      permissions: (token.permissions as string[]) ?? [],
+      additional_permissions: (token.permissions as string[]) ?? [],
     },
   })
 }

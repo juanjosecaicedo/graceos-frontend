@@ -1,8 +1,9 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { signIn } from "next-auth/react"
-import { useSearchParams } from "next/navigation"
+import { useRouter } from "next/navigation"
+import { useQueryClient } from "@tanstack/react-query"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -16,34 +17,16 @@ import AuthLayout from "@/components/auth/layout"
 import Link from "next/link"
 import PasswordField from "@/components/forms/PasswordField"
 import { useTranslation } from "@/context/i18n-context"
-
 import { getDeviceName } from "@/lib/utils"
-
-function getErrorMessage(t: (key: string) => string, errorCode?: string | null): string {
-  switch (errorCode) {
-    case "CredentialsSignin":
-    case "credentials":
-      return t("login.invalid_credentials")
-    case "AccountLocked":
-      return t("login.account_locked")
-    default:
-      return t("login.invalid_credentials")
-  }
-}
+import { authApi } from "@/lib/api/auth"
+import { authKeys } from "@/lib/cache/auth-keys"
 
 export default function LoginPage() {
   const { locale, t } = useTranslation()
-  const searchParams = useSearchParams()
+  const router = useRouter()
+  const queryClient = useQueryClient()
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState("")
-
-  // Detect errors injected by next-auth via URL params (e.g. ?error=CredentialsSignin)
-  useEffect(() => {
-    const urlError = searchParams.get("error")
-    if (urlError) {
-      setError(getErrorMessage(t, urlError))
-    }
-  }, [searchParams, t])
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -61,13 +44,21 @@ export default function LoginPage() {
         redirect: false,
       })
 
-      // next-auth v5 beta can return ok:true even on failure; also check result.error
-      if (!result || result.error || !result.ok) {
-        setError(getErrorMessage(t, result?.error))
+      if (!result?.ok || result.error) {
+        setError(t("login.invalid_credentials"))
         return
       }
 
-      window.location.href = `/${locale}/dashboard`
+      // Warm up the cache before navigating so ProtectedRoute finds the user immediately
+      try {
+        const meData = await authApi.me()
+        queryClient.setQueryData(authKeys.me(), meData)
+      } catch {
+        // If /me fails here, invalidate so the dashboard fetches fresh on mount
+        await queryClient.invalidateQueries({ queryKey: authKeys.me() })
+      }
+
+      router.push(`/${locale}/dashboard`)
     } catch {
       setError(t("login.connection_error"))
     } finally {
