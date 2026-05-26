@@ -33,6 +33,7 @@ api.interceptors.request.use(async (config) => {
     try {
       const { auth } = await import("@/auth");
       const session = await auth();
+      console.log(session?.user?.access_token);
       if (session?.user?.access_token) {
         config.headers.Authorization = `Bearer ${session.user.access_token}`;
       }
