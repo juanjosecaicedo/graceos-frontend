@@ -66,10 +66,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             return null
           }
 
-          const nameParts = (attrs.name || "").trim().split(/\s+/)
-          const firstName = nameParts[0] || ""
-          const lastName = nameParts.slice(1).join(" ") || ""
-
           const firstRole = attrs.roles?.[0]
           const role = firstRole ? {
             id: Number(firstRole.id),
@@ -100,13 +96,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             email: attrs.email || email,
             name: attrs.name || "",
             user_id: userId,
-            first_name: firstName,
-            last_name: lastName,
-            status: "activo",
             role_id: role.id,
             color: attrs.color || "#000000",
             request_new_password: attrs.request_new_password ?? false,
             is_system: attrs.is_system ?? false,
+            is_active: attrs.is_active,
             phone: attrs.phone || "",
             church_ids: [],
             permissions,

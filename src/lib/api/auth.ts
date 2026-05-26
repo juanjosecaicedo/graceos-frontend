@@ -15,12 +15,11 @@ export interface AuthUser {
   id: number
   name: string
   email: string
-  status: string
   role_id: number
   color: string
   role: RoleInfo
-  church_id: number | null
   is_system: boolean
+  is_active: boolean
   phone: string
   permissions?: string[]
   additional_permissions?: string[]

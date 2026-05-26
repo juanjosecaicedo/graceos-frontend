@@ -40,6 +40,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       additional_permissions: u.additional_permissions || u.permissions || [],
     }
   }, [data])
+  console.log(user)
 
   const permissions = React.useMemo(() => {
     if (!user) return []
@@ -47,17 +48,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [user])
 
   const hasPermission = (permission: string): boolean => {
-    if (!user || user.status !== "activo") return false
+    if (!user || user.is_active) return false
     return permissions.includes(permission)
   }
 
   const hasAnyPermission = (requiredPermissions: string[]): boolean => {
-    if (!user || user.status !== "activo") return false
+    if (!user || user.is_active) return false
     return requiredPermissions.some((p) => permissions.includes(p))
   }
 
   const hasAllPermissions = (requiredPermissions: string[]): boolean => {
-    if (!user || user.status !== "activo") return false
+    if (!user || user.is_active) return false
     return requiredPermissions.every((p) => permissions.includes(p))
   }
 
