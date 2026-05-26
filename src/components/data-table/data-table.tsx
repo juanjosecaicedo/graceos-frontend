@@ -72,13 +72,13 @@ export function DataTable<TData, TValue>(
       setPendingDeleteId(id)
       setDeleteDialogOpen(true)
     } else {
-      onDelete?.(id)
+      onDelete?.(String(id))
     }
   }
 
   const handleConfirmDelete = () => {
     if (pendingDeleteId && onDelete) {
-      onDelete(pendingDeleteId)
+      onDelete(String(pendingDeleteId))
     }
     setDeleteDialogOpen(false)
     setPendingDeleteId(null)
@@ -162,14 +162,6 @@ export function DataTable<TData, TValue>(
     ]
     : tableColumns
 
-  // Filter data based on search if searchKey is provided
-  const filteredData = searchKey && searchValue
-    ? data.filter((item) => {
-      const value = (item as any)[searchKey]
-      return value?.toString().toLowerCase().includes(searchValue.toLowerCase())
-    })
-    : data
-
   const [columnVisibility, setColumnVisibility] = useState({})
   const table = useReactTable({
     data: data,
@@ -192,9 +184,9 @@ export function DataTable<TData, TValue>(
     pageCount: pagination ? Math.ceil(pagination.total / pagination.pageSize) : undefined
   })
   useEffect(() => {
-    if (onSearchChange) {
-      onSearchChange(searchValue)
-    }
+    if (!onSearchChange) return
+    const timer = setTimeout(() => onSearchChange(searchValue), 400)
+    return () => clearTimeout(timer)
   }, [searchValue])
 
   return (

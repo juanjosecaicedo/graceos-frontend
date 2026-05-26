@@ -31,7 +31,6 @@ function mapLaravelUser(resource: any) {
     color: attrs.color ?? "#000000",
     is_system: attrs.is_system ?? false,
     is_active: attrs.is_active,
-    church_id: null,
     phone: attrs.phone ?? "",
     avatar: attrs.avatar ?? null,
     role,
@@ -44,7 +43,7 @@ export async function GET(request: NextRequest) {
   const token = await getToken({ req: request, secret: process.env.AUTH_SECRET })
 
   if (!token) {
-    return NextResponse.json({ error: "No autenticado", code: "NO_SESSION" }, { status: 401 })
+    return NextResponse.json({ user: null })
   }
 
   if (token.access_token) {
@@ -57,6 +56,10 @@ export async function GET(request: NextRequest) {
           Authorization: `Bearer ${token.access_token}`,
         },
       })
+
+      if (response.status === 401) {
+        return NextResponse.json({ error: "Session expired", code: "TOKEN_EXPIRED" }, { status: 401 })
+      }
 
       if (response.ok) {
         const body = await response.json()
@@ -80,12 +83,11 @@ export async function GET(request: NextRequest) {
       id,
       name: (token.name as string) ?? "",
       email: (token.email as string) ?? "",
-      status: (token.status as string) ?? "activo",
+      is_active: (token.is_active as boolean) ?? false,
       role_id: (token.role_id as number) ?? 0,
       request_new_password: (token.request_new_password as boolean) ?? false,
       color: (token.color as string) ?? "#000000",
       is_system: (token.is_system as boolean) ?? false,
-      church_id: null,
       phone: (token.phone as string) ?? "",
       avatar: null,
       role: (token.role as any) ?? { id: 0, name: "User", color: "#000000" },

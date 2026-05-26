@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { HTTP_STATUS } from "@/lib/http-status";
-import { UserService } from "@/services/userService";
 
 export async function GET(request: NextRequest) {
   try {
@@ -9,13 +8,12 @@ export async function GET(request: NextRequest) {
     const { DonationService } = await import('@/services/donationService');
 
     const params = new URL(request.url).searchParams;
-    let churchIds = await UserService.getChurchIds(request, Object.fromEntries(params.entries()))
 
     return NextResponse.json({
       data: {
-        incomes: await IncomeService.getStatistics(churchIds),
-        expenses: await ExpenseService.getStatistics(churchIds),
-        donations: await DonationService.getStatistics(churchIds),
+        incomes: await IncomeService.getStatistics(),
+        expenses: await ExpenseService.getStatistics(),
+        donations: await DonationService.getStatistics(),
       },
     }, {
       status: HTTP_STATUS.OK,

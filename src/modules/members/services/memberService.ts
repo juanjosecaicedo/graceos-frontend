@@ -76,7 +76,7 @@ class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember,
     return { field: members.createdAt, direction: 'desc' as const };
   }
 
-  public async getStatistics(churchIds: number[] | undefined, year?: number) {
+  public async getStatistics(churchIds?: number[] | undefined, year?: number) {
 
     const conditions = [
       eq(members.status, 'activo'),

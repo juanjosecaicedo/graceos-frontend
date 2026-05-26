@@ -371,14 +371,15 @@
     "columns": {
       "user": "Usuario",
       "contact": "Contacto",
-      "role": "Rol",
+      "roles": "Roles",
       "assigned_churches": "Iglesias asignadas",
       "status": "Estado",
       "global": "Global",
       "all_churches": "Todas las iglesias",
       "assign_churches": "Asignar iglesias",
       "yes": "SI",
-      "no": "NO"
+      "no": "NO",
+      "active": "Activo"
     },
     "filters": {
       "role": "Filtrar por rol",
@@ -443,7 +444,10 @@
       "password_updated_desc": "La contraseña del usuario ha sido actualizada exitosamente.",
       "password_update_error": "No se pudo actualizar la contraseña",
       "empty_message": "No se encontraron usuarios.",
-      "select_at_least_one_church": "Debe seleccionar al menos una iglesia"
+      "select_at_least_one_church": "Debe seleccionar al menos una iglesia",
+      "status_updated": "Estado actualizado",
+      "status_updated_desc": "El estado del usuario ha sido actualizado exitosamente.",
+      "status_update_error": "No se pudo actualizar el estado del usuario"
     }
   },
   "common": {
@@ -712,12 +716,10 @@
     "protected_route": {
       "pending_account_title": "Cuenta Pendiente",
       "pending_account_description": "Tu cuenta está pendiente de activación",
-      "status_message": "Tu cuenta como :name está :status. Contacta al administrador para activar tu cuenta.",
-      "status_pending": "pendiente de activación",
-      "status_inactive": "inactiva",
       "back_to_login": "Volver al Login",
       "go_to_dashboard": "Ir al Dashboard",
-      "go_back": "Volver"
+      "go_back": "Volver",
+      "inactive_account_title": "Cuenta Inactiva"
     }
   },
   "login": {
@@ -732,7 +734,11 @@
     "account_locked": "Su cuenta ha sido bloqueada temporalmente por múltiples intentos fallidos. Intente en 15 minutos.",
     "connection_error": "Error de conexión. Por favor, intente nuevamente.",
     "panel_quote": "Administra tu iglesia con claridad, sirve a tu comunidad con propósito.",
-    "panel_features": ["Miembros y asistencia", "Finanzas y donaciones", "Eventos y equipos"]
+    "panel_features": [
+      "Miembros y asistencia",
+      "Finanzas y donaciones",
+      "Eventos y equipos"
+    ]
   },
   "forgot_password": {
     "title": "Restablecer su Contraseña",

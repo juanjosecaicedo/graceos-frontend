@@ -3,7 +3,6 @@ import { ExpenseStatsService } from "@/modules/expenses/services/ExpenseStatsSer
 import { requireApiAccess } from "@/lib/permissionManager";
 import { getStatusMessage, HTTP_STATUS } from "@/lib/http-status";
 import { expenseStatsQuerySchema } from "@/modules/expenses/validations";
-import { UserService } from "@/services/userService";
 
 export async function GET(request: NextRequest) {
   const auth = await requireApiAccess(request, "EXPENSES");
@@ -22,18 +21,7 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const authUser = await UserService.auth(request)
-    let churchIds: number[] | undefined = undefined;
-
-    if (!authUser.isGlobal && authUser.churchIds) {
-      churchIds = authUser.churchIds
-    }
-
-    if (result.data.churchId) {
-      churchIds = [Number(result.data.churchId)]
-    }
-
-    const data = await ExpenseStatsService.getCompleteDashboard(churchIds)
+    const data = await ExpenseStatsService.getCompleteDashboard()
 
     return NextResponse.json({ data }, {
       status: HTTP_STATUS.OK,

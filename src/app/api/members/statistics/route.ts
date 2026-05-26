@@ -3,7 +3,6 @@ import { MemberService } from "@/modules/members/services/memberService";
 import { requireApiAccess } from "@/lib/permissionManager";
 import { getStatusMessage, HTTP_STATUS } from "@/lib/http-status";
 import { memberStatsQuerySchema } from "@/modules/members/validations/memberFormValidation";
-import { UserService } from "@/services/userService";
 
 export async function GET(request: NextRequest) {
   const auth = await requireApiAccess(request, "MEMBERS");
@@ -23,9 +22,8 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    let churchIds = await UserService.getChurchIds(request, result.data)
 
-    const data = await MemberService.getStatistics(churchIds)
+    const data = await MemberService.getStatistics()
 
     return NextResponse.json({ data }, {
       status: HTTP_STATUS.OK,

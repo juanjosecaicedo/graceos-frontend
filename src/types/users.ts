@@ -19,12 +19,18 @@ export interface UserAttributes {
   roles: UserRole[]
   permissions: string[]
   user_churches: UserChurch[]
+  is_active: boolean
   created_at: string
   updated_at: string
 }
 
 export type UserResource = ApiResource<UserAttributes>
-export type UsersCollection = ApiCollection<UserAttributes>
+export type UsersCollection = ApiCollection<UserAttributes, {
+  active_users: number
+  inactive_users: number
+  roles: number
+  roles_assign: number
+}>
 
 export interface Filters {
   page?: number
@@ -46,6 +52,7 @@ export interface CreateUserData {
   color?: string
   request_new_password?: boolean
   is_system?: boolean
+  roles?: string[]
 }
 
 export interface UpdateUserData {
@@ -60,7 +67,7 @@ export interface UpdateUserData {
   request_new_password?: boolean
   is_system?: boolean
   roles?: string[]
-  user_churches: [UserChurch]
+  user_churches?: UserChurch[]
 }
 
 export interface UserChurch {

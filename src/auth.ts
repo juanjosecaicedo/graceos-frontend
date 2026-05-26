@@ -56,6 +56,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             return null
           }
 
+          const expiresInMinutes: number = data.expires_in_minutes ?? timeoutMinutes
+
           // Login returns: { token, user: { data: { id, type, attributes } } }
           const apiUser = data.user?.data ?? data.user
           const attrs = apiUser?.attributes ?? {}
@@ -104,7 +106,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             phone: attrs.phone || "",
             church_ids: [],
             permissions,
-            session_timeout_minutes: timeoutMinutes,
+            session_timeout_minutes: expiresInMinutes,
             role,
             access_token: data.token,
           }

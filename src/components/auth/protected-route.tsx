@@ -53,7 +53,7 @@ export function ProtectedRoute(
   }
 
   // Verificar estado del usuario
-  if (user.is_active !== true) {
+  if (!user.is_active) {
     const statusText = t('auth.protected_route.status_inactive')
 
     return (

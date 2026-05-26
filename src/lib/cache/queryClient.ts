@@ -1,10 +1,12 @@
 import {QueryClient} from '@tanstack/react-query';
+import { ApiRequestError } from '@/lib/api/baseApi';
 
 export const createQueryClient = () => new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 1000 * 60 * 5,
-      retry: (failureCount) => {
+      retry: (failureCount, error) => {
+        if (error instanceof ApiRequestError && error.status === 401) return false;
         return failureCount < 2;
       },
       refetchOnWindowFocus: false,
@@ -12,7 +14,8 @@ export const createQueryClient = () => new QueryClient({
       refetchOnMount: true,
     },
     mutations: {
-      retry: (failureCount) => {
+      retry: (failureCount, error) => {
+        if (error instanceof ApiRequestError && error.status === 401) return false;
         return failureCount < 3;
       },
     },

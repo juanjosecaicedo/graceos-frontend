@@ -66,7 +66,7 @@ class ExpenseServiceClass extends BaseService<typeof ExpenseRepository, NewExpen
     return data;
   }
 
-  async getStatistics(churchIds: number[] | undefined) {
+  async getStatistics(churchIds?: number[] | undefined) {
     const now = new Date();
 
     const weekStart = startOfWeek(now, { weekStartsOn: 1 }); // lunes

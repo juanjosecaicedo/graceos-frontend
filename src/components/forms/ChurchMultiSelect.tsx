@@ -1,11 +1,11 @@
 "use client";
 
-import type {FieldValues, Path, UseFormReturn} from "react-hook-form";
-import {useEffect, useId, useRef, useState} from "react";
-import {FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form";
-import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
-import {Button} from "@/components/ui/button";
-import {CheckIcon, ChevronsUpDownIcon, XIcon} from "lucide-react";
+import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
+import { useEffect, useId, useRef, useState } from "react";
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
+import { CheckIcon, ChevronsUpDownIcon, XIcon } from "lucide-react";
 import {
   Command,
   CommandEmpty,
@@ -14,11 +14,11 @@ import {
   CommandItem,
   CommandList
 } from '@/components/ui/command'
-import {toast} from "@/hooks/use-toast";
-import {apiClient} from "@/lib/api-client";
-import {Badge} from "@/components/ui/badge";
-import {usePermissions} from "@/components/auth/permission-guard";
-import {PERMISSIONS} from "@/lib/permissions"
+import { toast } from "@/hooks/use-toast";
+import { apiClient } from "@/lib/api-client";
+import { Badge } from "@/components/ui/badge";
+import { usePermissions } from "@/components/auth/permission-guard";
+import { PERMISSIONS } from "@/lib/permissions"
 import UnauthorizedAlert from "@/components/unauthorized-alert";
 
 interface FieldProps<T extends FieldValues> {
@@ -34,10 +34,14 @@ interface FieldProps<T extends FieldValues> {
 }
 
 interface Church {
-  id: number;
-  name: string;
-  email: string;
-  color: string;
+  id: string;
+  type: string;
+  attributes: {
+    name: string;
+    address: string;
+    email: string | null;
+    district_id: number;
+  }
 }
 
 export default function ChurchMultiSelect<T extends FieldValues>(
@@ -50,10 +54,10 @@ export default function ChurchMultiSelect<T extends FieldValues>(
     defaultValue = [],
     maxShownItems = 3,
     // RENOMBRADO: 'onSelect' a 'onSelectAction'
-    onSelectAction = () => {}
+    onSelectAction = () => { }
   }: FieldProps<T>) {
 
-  const {hasPermission} = usePermissions()
+  const { hasPermission } = usePermissions()
   const cantAssignChurches = hasPermission(PERMISSIONS.USERS.ASSIGN_CHURCHES)
 
   const [churches, setChurches] = useState<Church[]>([]);
@@ -96,7 +100,7 @@ export default function ChurchMultiSelect<T extends FieldValues>(
     return (
       <UnauthorizedAlert
         requiredPermissions={[PERMISSIONS.USERS.ASSIGN_CHURCHES]}
-        description="No tienes permisos para asignar iglesias"/>
+        description="No tienes permisos para asignar iglesias" />
     )
   }
 
@@ -133,11 +137,11 @@ export default function ChurchMultiSelect<T extends FieldValues>(
                     {selectedValues.length > 0 ? (
                       <>
                         {visibleItems.map(val => {
-                          const church = churches.find(c => c.id === val)
+                          const church = churches.find(c => c.id === String(val))
 
                           return church ? (
                             <Badge key={val} variant='outline'>
-                              {church.name}
+                              {church.attributes.name}
                               <Button
                                 variant='ghost'
                                 size='icon'
@@ -148,9 +152,9 @@ export default function ChurchMultiSelect<T extends FieldValues>(
                                 }}
                                 asChild
                               >
-                          <span>
-                            <XIcon className='size-3'/>
-                          </span>
+                                <span>
+                                  <XIcon className='size-3' />
+                                </span>
                               </Button>
                             </Badge>
                           ) : null
@@ -171,13 +175,13 @@ export default function ChurchMultiSelect<T extends FieldValues>(
                       <span className='text-muted-foreground'>{placeholder}</span>
                     )}
                   </div>
-                  <ChevronsUpDownIcon size={16} className='text-muted-foreground/80 shrink-0' aria-hidden='true'/>
+                  <ChevronsUpDownIcon size={16} className='text-muted-foreground/80 shrink-0' aria-hidden='true' />
                 </Button>
               </FormControl>
             </PopoverTrigger>
             <PopoverContent id={popoverId} className='w-[--radix-popper-anchor-width] p-0'>
               <Command>
-                <CommandInput placeholder={placeholder}/>
+                <CommandInput placeholder={placeholder} />
                 <CommandList>
                   <CommandEmpty>{emptyMessage}</CommandEmpty>
                   <CommandGroup>
@@ -185,10 +189,10 @@ export default function ChurchMultiSelect<T extends FieldValues>(
                       <CommandItem
                         key={item.id}
                         value={item.id as any}
-                        onSelect={() => toggleSelection(item.id)}
+                        onSelect={() => toggleSelection(Number(item.id))}
                       >
-                        <span className='truncate'>{item.name}</span>
-                        {selectedValues.includes(item.id) && <CheckIcon size={16} className='ml-auto'/>}
+                        <span className='truncate'>{item.attributes.name}</span>
+                        {selectedValues.includes(Number(item.id)) && <CheckIcon size={16} className='ml-auto' />}
                       </CommandItem>
                     ))}
                   </CommandGroup>
@@ -196,7 +200,7 @@ export default function ChurchMultiSelect<T extends FieldValues>(
               </Command>
             </PopoverContent>
           </Popover>
-          <FormMessage/>
+          <FormMessage />
         </FormItem>
       )}
     />

@@ -1,8 +1,6 @@
 import { BaseRepository } from '@/repositories/baseRepository';
 import { PaginatedResponse, SortOptions } from '@/lib/searchCriteriaBuilder';
 import { NextRequest } from "next/server";
-import { AuthUser } from "@/services/authService";
-import { auth } from "@/auth";
 
 export interface ServiceContext {
   request?: NextRequest;
@@ -76,12 +74,6 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
       }
     }
 
-    let finalFilters = filters;
-    if (ctx?.request) {
-      const { filters: scopedFilters } = await this.withChurchScope(ctx.request, filters);
-      finalFilters = scopedFilters;
-    }
-
     const filterConfig = this.getFilterConfig();
     const churchIdField = (this.repository as any).getChurchIdField?.();
     if (churchIdField && !filterConfig.churchIds) {
@@ -92,7 +84,7 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
     return await this.repository.getAll(
       page,
       perPage,
-      finalFilters,
+      filters,
       filterConfig,
       sortOptions,
       this.getSortConfig(),
@@ -106,14 +98,6 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
   async store(data: TInsert, ctx?: ServiceContext): Promise<TInsert & { id: number }> {
     // Allow for pre-processing in child classes
     let processedData = await this.beforeCreate(data, ctx);
-
-    // Automatically inject churchId if available in context and missing in data
-    if (ctx?.request && (processedData as any).churchId === undefined) {
-      const churchIds = await this.getChurchIds(ctx.request);
-      if (churchIds && churchIds.length === 1) {
-        (processedData as any).churchId = churchIds[0];
-      }
-    }
 
     const result = await this.repository.create(processedData);
     const finalResult = await this.afterCreate(result, ctx);
@@ -273,94 +257,4 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
     // Default implementation does nothing
     return result;
   }
-
-  /**
-   * Authenticates a user based on the provided token.
-   * The token is extracted from cookies, authorization headers, or x-auth-token headers in the request.
-   * The token is then verified, and the corresponding user is returned.
-   * Throws an error if no token is found or if verification fails.
-   *
-   * @param {NextRequest} request The HTTP request object containing the possible token sources.
-   * @return {Promise<AuthUser>} Returns a promise that resolves to the authenticated user object.
-   * @throws {Error} Throws an "Unauthorized" error if no token is found or if the token verification fails.
-   */
-  /**
-   * Authenticates a user based on the provided token.
-   */
-  public static async auth(_request: NextRequest): Promise<AuthUser> {
-    const session = await auth()
-    if (!session?.user) {
-      throw new Error("Unauthorized")
-    }
-    const { user } = session
-    return {
-      id: user.user_id,
-      email: user.email ?? "",
-      name: user.name,
-      is_active: user.is_active,
-      roleId: user.role_id,
-      color: user.color,
-      requestNewPassword: user.request_new_password,
-      isGlobal: user.is_system,
-      churchIds: user.church_ids ?? [],
-      phone: user.phone,
-      role: {
-        id: user.role.id,
-        name: user.role.name,
-        color: user.role.color,
-        permissions: user.permissions ?? [],
-      },
-    }
-  }
-
-  /**
-   * Returns filters scoped by church based on authenticated user.
-   */
-  public static async withChurchScope(request: NextRequest, filters: Record<string, any> = {}) {
-    const user: any = await BaseService.auth(request)
-    const scoped: Record<string, any> = { ...filters }
-
-    // If churchId or churchIds are in the URL, prioritize them but validate
-    const { searchParams } = new URL(request.url);
-    const urlChurchId = searchParams.get('churchId');
-    const urlChurchIds = searchParams.get('churchIds');
-
-    if (!scoped.churchIds && urlChurchIds) scoped.churchIds = urlChurchIds.split(',').map(Number);
-    if (!scoped.churchIds && scoped.churchId) scoped.churchIds = [Number(scoped.churchId)];
-    if (!scoped.churchIds && urlChurchId) scoped.churchIds = [Number(urlChurchId)];
-
-    if (!user.isGlobal) {
-      const allowed: number[] = Array.isArray(user.churchIds)
-        ? user.churchIds
-        : (user.churchId ? [user.churchId] : [])
-
-      if (scoped.churchIds) {
-        const requestedIds = Array.isArray(scoped.churchIds) ? scoped.churchIds : [Number(scoped.churchIds)];
-        scoped.churchIds = requestedIds.filter((id: any) => allowed.includes(Number(id)));
-
-        if (scoped.churchIds.length === 0 && requestedIds.length > 0) {
-          scoped.churchIds = [-1];
-        }
-      } else {
-        scoped.churchIds = allowed
-      }
-    } else if (scoped.churchIds) {
-      scoped.churchIds = Array.isArray(scoped.churchIds) ? scoped.churchIds : [Number(scoped.churchIds)];
-    }
-
-    return { filters: scoped, user }
-  }
-
-  /**
-   * Securely retrieves allowed church IDs for the current request context.
-   */
-  public static async getChurchIds(request: NextRequest, data?: Record<string, any>): Promise<number[] | undefined> {
-    const { filters } = await BaseService.withChurchScope(request, data || {});
-    return filters.churchIds;
-  }
-
-  // Instance wrappers for backward compatibility if needed, though most things are using index/store
-  public async auth(request: NextRequest) { return BaseService.auth(request); }
-  public async withChurchScope(request: NextRequest, filters: Record<string, any> = {}) { return BaseService.withChurchScope(request, filters); }
-  public async getChurchIds(request: NextRequest, data?: Record<string, any>) { return BaseService.getChurchIds(request, data); }
 }

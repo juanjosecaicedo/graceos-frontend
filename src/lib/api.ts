@@ -7,6 +7,25 @@ const api = axios.create({
     "Content-Type": "application/json",
     Accept: "application/json",
   },
+  paramsSerializer: (params) => {
+    const parts: string[] = [];
+    for (const [key, value] of Object.entries(params)) {
+      if (value === undefined || value === null) continue;
+      if (Array.isArray(value)) {
+        // JSON:API sparse fieldsets (fields[type]) usan comma-separated
+        if (key.startsWith("fields[")) {
+          parts.push(`${key}=${encodeURIComponent(value.join(","))}`);
+        } else {
+          for (const v of value) {
+            parts.push(`${key}[]=${encodeURIComponent(v)}`);
+          }
+        }
+      } else {
+        parts.push(`${key}=${encodeURIComponent(value)}`);
+      }
+    }
+    return parts.join("&");
+  },
 });
 
 api.interceptors.request.use(async (config) => {

@@ -3,7 +3,6 @@ import { IncomeStatsService } from "@/modules/incomes/services/IncomeStatsServic
 import { requireApiAccess } from "@/lib/permissionManager";
 import { getStatusMessage, HTTP_STATUS } from "@/lib/http-status";
 import { incomeStatsQuerySchema } from "@/modules/incomes/validations";
-import { UserService } from "@/services/userService";
 
 export async function GET(request: NextRequest) {
   const auth = await requireApiAccess(request, "INCOMES");
@@ -22,9 +21,9 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    let churchIds = await UserService.getChurchIds(request, result.data)
 
-    const data = await IncomeStatsService.getCompleteDashboard(churchIds)
+
+    const data = await IncomeStatsService.getCompleteDashboard()
 
     return NextResponse.json({ data }, {
       status: HTTP_STATUS.OK,

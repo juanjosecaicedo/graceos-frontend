@@ -8,9 +8,12 @@ export async function GET(request: NextRequest) {
   const params: Record<string, any> = {};
   if (searchParams.get("page")) params.page = searchParams.get("page");
   if (searchParams.get("per_page")) params.per_page = searchParams.get("per_page");
+  if (searchParams.has("is_active")) params.is_active = searchParams.get("is_active") === "true" ? 1 : 0;
+  if (searchParams.has("search")) params.search = searchParams.get("search");
 
   const fields = searchParams.getAll("fields[users]");
   if (fields.length) params["fields[users]"] = fields;
+
 
   try {
     const { data } = await api.get("/users", { params });
@@ -21,7 +24,7 @@ export async function GET(request: NextRequest) {
         status: error.response?.status ?? 500,
       });
     }
-    return NextResponse.json({ message: "Error interno" }, { status: 500 });
+    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
   }
 }
 

@@ -18,7 +18,7 @@ export interface ApiLinks {
   next: string | null
 }
 
-export interface ApiMeta {
+export type ApiMeta<T = {}> = {
   current_page: number
   from: number | null
   last_page: number
@@ -27,18 +27,12 @@ export interface ApiMeta {
   total: number
   path: string
   links: PaginationLink[]
-  [key: string]: unknown
-}
+} & T
 
-export interface ApiCollection<T> {
+export interface ApiCollection<T, M = {}> {
   data: ApiResource<T>[]
   links: ApiLinks
-  meta: ApiMeta & {
-    active_users: number
-    inactive_users: number
-    roles: number
-    roles_assign: number
-  }
+  meta: ApiMeta<M>
 }
 
 export interface ApiError {

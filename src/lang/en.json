@@ -352,7 +352,11 @@
     "account_locked": "Your account has been temporarily locked due to multiple failed attempts. Please try again in 15 minutes.",
     "connection_error": "Connection error. Please try again.",
     "panel_quote": "Manage your church with clarity, serve your community with purpose.",
-    "panel_features": ["Members & attendance", "Finances & donations", "Events & teams"]
+    "panel_features": [
+      "Members & attendance",
+      "Finances & donations",
+      "Events & teams"
+    ]
   },
   "forgot_password": {
     "title": "Reset your password",
@@ -652,14 +656,15 @@
     "columns": {
       "user": "User",
       "contact": "Contact",
-      "role": "Role",
+      "roles": "Roles",
       "assigned_churches": "Assigned churches",
       "status": "Status",
       "global": "Global",
       "all_churches": "All churches",
       "assign_churches": "Assign churches",
       "yes": "YES",
-      "no": "NO"
+      "no": "NO",
+      "active": "Active"
     },
     "filters": {
       "role": "Filter by role",
@@ -724,7 +729,10 @@
       "password_updated_desc": "The user's password has been updated successfully.",
       "password_update_error": "Could not update the password",
       "empty_message": "No users found.",
-      "select_at_least_one_church": "You must select at least one church"
+      "select_at_least_one_church": "You must select at least one church",
+      "status_updated": "Status updated",
+      "status_updated_desc": "The user status has been updated successfully.",
+      "status_update_error": "Could not update the user status"
     }
   },
   "notifications": {
@@ -828,12 +836,10 @@
     "protected_route": {
       "pending_account_title": "Pending Account",
       "pending_account_description": "Your account is pending activation",
-      "status_message": "Your account as :name is :status. Contact the administrator to activate your account.",
-      "status_pending": "pending activation",
-      "status_inactive": "inactive",
       "back_to_login": "Back to Login",
       "go_to_dashboard": "Go to Dashboard",
-      "go_back": "Go Back"
+      "go_back": "Go Back",
+      "inactive_account_title": "Inactive Account"
     }
   },
   "unauthorized": {
