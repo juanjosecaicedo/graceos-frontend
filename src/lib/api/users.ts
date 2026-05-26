@@ -1,16 +1,42 @@
-import type { Filters, Root, User, CreateData, UpdateData } from '@/types/users'
-import {CrudApi} from "@/lib/api/CrudApi";
+import type { Filters, UsersCollection, UserResource, CreateUserData, UpdateUserData } from '@/types/users'
+import { BaseApi } from '@/lib/api/baseApi'
 
-class Users extends CrudApi<User, Root, Filters, CreateData, UpdateData> {
-  constructor(baseUrl: string) {
-    super(baseUrl, '/users')
+class UsersApi extends BaseApi {
+  constructor() {
+    super('/api')
   }
 
-  // Solo métodos específicos de usuarios
-  async statistics() {
-    return await this.request('/users/statistics', { method: 'GET' })
+  index(filters?: Filters): Promise<UsersCollection> {
+    const params = new URLSearchParams()
+    if (filters?.page) params.set('page', String(filters.page))
+    if (filters?.per_page) params.set('per_page', String(filters.per_page))
+    if (filters?.search) params.set('search', filters.search)
+    if (filters?.status) params.set('status', filters.status)
+    const qs = params.toString()
+    return this.request<UsersCollection>(`/users${qs ? `?${qs}` : ''}`)
+  }
+
+  get(id: string | number): Promise<UserResource> {
+    return this.request<UserResource>(`/users/${id}`)
+  }
+
+  create(data: CreateUserData): Promise<UserResource> {
+    return this.request<UserResource>('/users', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  }
+
+  update(id: string | number, data: Omit<UpdateUserData, 'id'>): Promise<UserResource> {
+    return this.request<UserResource>(`/users/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    })
+  }
+
+  delete(id: string | number): Promise<void> {
+    return this.request<void>(`/users/${id}`, { method: 'DELETE' })
   }
 }
 
-
-export const userApi = new Users('/api')
+export const userApi = new UsersApi()

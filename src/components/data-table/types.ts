@@ -7,7 +7,7 @@ export interface DataTableProps<TData, TValue> {
   searchKey?: string
   searchPlaceholder?: string
   onEdit?: (item: TData) => void
-  onDelete?: (id: string | number) => void
+  onDelete?: (id: string) => void
   onRefresh?: () => void
   filters?: DataTableFilter[]
   loading?: boolean

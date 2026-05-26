@@ -104,7 +104,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             role_id: role.id,
             color: attrs.color || "#000000",
             request_new_password: attrs.request_new_password ?? false,
-            is_global: attrs.is_system ?? false,
+            is_system: attrs.is_system ?? false,
             phone: attrs.phone || "",
             church_ids: [],
             permissions,

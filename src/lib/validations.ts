@@ -23,8 +23,7 @@ export type CustomRoleFormData = z.infer<typeof customRoleSchema>
 /*                                   USUARIOS                                 */
 /* -------------------------------------------------------------------------- */
 export const userSchema = z.object({
-  firstName: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
-  lastName: z.string().min(2, "El apellido debe tener al menos 2 caracteres"),
+  name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
   email: z.string().email("Email inválido"),
   phone: z.string().optional(),
   avatar: z.string().optional(),
@@ -32,8 +31,8 @@ export const userSchema = z.object({
   roleId: z.string().min(1, "Debe seleccionar un rol"),
   status: z.enum(["activo", "inactivo", "pendiente"]).default("pendiente"),
   password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
-  requestNewPassword: z.boolean().default(false),
-  isGlobal: z.boolean().default(false),
+  request_new_password: z.boolean().default(false),
+  is_system: z.boolean().default(false),
   notes: z.string().optional(),
 })
 

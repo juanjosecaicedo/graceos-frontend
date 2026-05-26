@@ -62,7 +62,7 @@ export default function DashboardPage() {
   })
 
   const { data: churchesData } = useChurchesFromField({
-    enabled: !!user?.isGlobal
+    enabled: !!user?.is_system
   })
 
   if (!user) return <div></div>
@@ -192,7 +192,7 @@ export default function DashboardPage() {
 
       {/* Filters Section */}
       <div className="flex flex-wrap items-center gap-4 bg-muted/40 p-4 rounded-xl border shadow-sm">
-        {user?.isGlobal && (
+        {user?.is_system && (
           <div className="flex flex-col gap-1.5 min-w-[200px]">
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider ml-1">{t("dashboard.filters.church")}</span>
             <Select value={selectedChurch} onValueChange={setSelectedChurch}>

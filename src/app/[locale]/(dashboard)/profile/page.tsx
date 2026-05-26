@@ -406,8 +406,8 @@ export default function ProfilePage() {
             </CardHeader>
             <CardContent>
               <div className="flex flex-wrap gap-2">
-                {user?.additionalPermissions?.length ? (
-                  user.additionalPermissions.map((permission) => (
+                {user?.additional_permissions?.length ? (
+                  user.additional_permissions.map((permission) => (
                     <Badge key={permission} variant="secondary">
                       {permission}
                     </Badge>

@@ -302,7 +302,7 @@ export abstract class BaseService<TRepository extends BaseRepository<any, any, a
       roleId: user.role_id,
       color: user.color,
       requestNewPassword: user.request_new_password,
-      isGlobal: user.is_global,
+      isGlobal: user.is_system,
       churchIds: user.church_ids ?? [],
       phone: user.phone,
       role: {

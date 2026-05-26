@@ -1,13 +1,13 @@
 "use client"
 
-import {useState, useEffect, useMemo} from "react"
-import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card"
-import {Button} from "@/components/ui/button"
-import {Input} from "@/components/ui/input"
-import {Label} from "@/components/ui/label"
-import {Badge} from "@/components/ui/badge"
-import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar"
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select"
+import { useState, useEffect, useMemo } from "react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Badge } from "@/components/ui/badge"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
   Dialog,
   DialogContent,
@@ -17,34 +17,34 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import {Textarea} from "@/components/ui/textarea"
-import {Plus, Mail, Phone, UserIcon, Crown, Settings, EyeOffIcon, EyeIcon} from "lucide-react"
-import {useToast} from "@/hooks/use-toast"
-import {ProtectedRoute} from "@/components/auth/protected-route"
-import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard"
-import {DataTable, type DataTableFilter} from "@/components/data-table"
-import type {ColumnDef} from "@tanstack/react-table"
+import { Textarea } from "@/components/ui/textarea"
+import { Plus, Mail, Phone, UserIcon, Crown, Settings, EyeOffIcon, EyeIcon } from "lucide-react"
+import { useToast } from "@/hooks/use-toast"
+import { ProtectedRoute } from "@/components/auth/protected-route"
+import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard"
+import { DataTable, type DataTableFilter } from "@/components/data-table"
+import type { ColumnDef } from "@tanstack/react-table"
 
 // Importar validación con Zod
-import {useForm} from "react-hook-form"
-import {zodResolver} from "@hookform/resolvers/zod"
-import {userPasswordSchema, userSchema} from "@/lib/validations"
-import {useTranslation} from "@/context/i18n-context";
-import {handleGenericFilterChange, STATUS} from "@/lib/utils";
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { userPasswordSchema, userSchema } from "@/lib/validations"
+import { useTranslation } from "@/context/i18n-context";
+import { handleGenericFilterChange, STATUS } from "@/lib/utils";
 import PasswordField from "@/components/forms/PasswordField";
-import {Form} from "@/components/ui/form";
-import {z} from "zod";
-import {ColorSelectField} from "@/components/forms/ColorSelectField";
-import {Checkbox} from "@/components/ui/checkbox";
-import {useBreadcrumbs} from "@/context/BreadcrumbContext";
-import {useAuth} from "@/context/auth-context";
-import {useUsers} from "@/hooks/queries/useUsers";
-import {Filters, User} from "@/types/users";
-import {useUsersMutations} from "@/hooks/mutations/useUsersMutations";
-import {Tooltip, TooltipContent, TooltipTrigger} from "@/components/ui/tooltip";
+import { Form } from "@/components/ui/form";
+import { z } from "zod";
+import { ColorSelectField } from "@/components/forms/ColorSelectField";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useBreadcrumbs } from "@/context/BreadcrumbContext";
+import { useAuth } from "@/context/auth-context";
+import { useUsers } from "@/hooks/queries/useUsers";
+import { Filters, UserResource } from "@/types/users";
+import { useUsersMutations } from "@/hooks/mutations/useUsersMutations";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import AssignChurches from "@/app/[locale]/(dashboard)/users/components/assign-churches";
-import {queryClient} from "@/lib/cache/queryClient";
-import {userKeys} from "@/lib/cache/user-keys";
+import { queryClient } from "@/lib/cache/queryClient";
+import { userKeys } from "@/lib/cache/user-keys";
 
 interface Role {
   id: number
@@ -61,13 +61,13 @@ interface PaginatedResponse<T> {
 }
 
 function UsersPageContent() {
-  const {t} = useTranslation()
+  const { t } = useTranslation()
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [isDialogPasswordOpen, setIsDialogPasswordOpen] = useState(false)
-  const [selectedUser, setSelectedUser] = useState<User | null>(null)
+  const [selectedUser, setSelectedUser] = useState<UserResource | null>(null)
   const [roles, setRoles] = useState<Role[]>([])
   const [totalUsers, setTotalUsers] = useState(0)
-  const {toast} = useToast()
+  const { toast } = useToast()
   const [isVisible, setIsVisible] = useState(false)
   const [filtersData, setFiltersData] = useState<Filters>({
     search: '',
@@ -80,7 +80,7 @@ function UsersPageContent() {
   const canEdit = permissions.hasPermission("edit_users")
   const canDelete = permissions.hasPermission("delete_users")
   const [userToAssignChurch, setUserToAssignChurch] = useState<{
-    user: User,
+    user: UserResource,
     showDialog: boolean,
     churchIds: number[]
   } | null>(null)
@@ -95,31 +95,30 @@ function UsersPageContent() {
   }
 
   // Column definitions for the DataTable
-  const {user} = useAuth()
-  const columns: ColumnDef<User>[] = [
+  const { user } = useAuth()
+  const columns: ColumnDef<UserResource>[] = [
     {
-      accessorKey: "firstName",
+      accessorKey: "attributes.name",
       header: t("users.columns.user"),
-      cell: ({row}) => {
-        const user = row.original
+      cell: ({ row }) => {
+        const { attributes } = row.original
         return (
           <div className="flex items-center space-x-3">
             <Avatar>
-              {user.avatar ? (
+              {attributes.avatar ? (
                 <AvatarImage
-                  src={user.avatar || "/placeholder.svg"}
-                  alt={`${user.firstName} ${user.lastName}`}
+                  src={attributes.avatar}
+                  alt={attributes.name}
                 />
               ) : (
-                <AvatarFallback style={{backgroundColor: user.color}}>
-                  {user.firstName[0]}
-                  {user.lastName[0]}
+                <AvatarFallback style={{ backgroundColor: attributes.color }}>
+                  {attributes.name?.substring(0, 2).toUpperCase()}
                 </AvatarFallback>
               )}
             </Avatar>
             <div>
               <div className="text-nowrap font-medium">
-                {user.firstName} {user.lastName}
+                {attributes.name}
               </div>
             </div>
           </div>
@@ -127,38 +126,34 @@ function UsersPageContent() {
       }
     },
     {
-      accessorKey: "email",
+      accessorKey: "attributes.email",
       header: t("users.columns.contact"),
-      cell: ({row}) => {
-        const user = row.original
+      cell: ({ row }) => {
+        const { attributes } = row.original
         return (
           <div className="space-y-1">
             <div className="flex items-center text-sm">
-              <Mail className="mr-1 h-3 w-3"/>
-              {user.email}
+              <Mail className="mr-1 h-3 w-3" />
+              {attributes.email}
             </div>
             <div className="flex items-center text-sm text-muted-foreground">
-              <Phone className="mr-1 h-3 w-3"/>
-              {user.phone}
+              <Phone className="mr-1 h-3 w-3" />
+              {attributes.phone}
             </div>
           </div>
         )
       }
     },
     {
-      accessorKey: "roleId",
+      accessorKey: "attributes.roles",
       header: t("users.columns.role"),
-      cell: ({row}) => {
-        const {role} = row.original
+      cell: ({ row }) => {
+        const role = row.original.attributes.roles?.[0]
         return (
           <div className="flex items-center space-x-2">
-            <div className="w-3 h-3 rounded-full" style={{backgroundColor: role?.color}}/>
-            <Badge
-              variant={role?.systemRole ? "default" : "secondary"}
-              className="flex items-center space-x-1"
-            >
-              {role?.systemRole ? <Crown className="h-3 w-3"/> : <Settings className="h-3 w-3"/>}
-              <span className="text-nowrap">{role?.name}</span>
+            <Badge variant="secondary" className="flex items-center space-x-1">
+              <Settings className="h-3 w-3" />
+              <span className="text-nowrap">{role?.name ?? "—"}</span>
             </Badge>
           </div>
         )
@@ -167,9 +162,9 @@ function UsersPageContent() {
     {
       accessorKey: "church",
       header: t("users.columns.assigned_churches"),
-      cell: ({row}) => {
-        const {assignedChurches, isGlobal} = row.original
-        if (isGlobal) {
+      cell: ({ row }) => {
+        const { is_system } = row.original.attributes
+        if (is_system) {
           return (
             <Badge
               variant="default"
@@ -182,13 +177,13 @@ function UsersPageContent() {
         return (
 
           <div className="flex flex-wrap gap-2">
-            {assignedChurches?.map((church, key) => (
+            {row.original.attributes.user_churches?.map((userChurch, key) => (
               <Badge
                 key={key}
                 variant="secondary"
                 className="text-nowrap"
               >
-                {church.name}
+                {userChurch.church.attributes.name}
               </Badge>
             ))}
 
@@ -200,7 +195,7 @@ function UsersPageContent() {
                     showDialog: true,
                     churchIds: assignedChurches?.map((church) => church.id) || []
                   })
-                }}><Plus/></Button>
+                }}><Plus /></Button>
               </TooltipTrigger>
               <TooltipContent>
                 <p>{t("users.columns.assign_churches")}</p>
@@ -211,39 +206,13 @@ function UsersPageContent() {
       }
     },
     {
-      accessorKey: "status",
-      header: t("users.columns.status"),
-      cell: ({row}) => {
-        const user = row.original
-        return (
-          <Badge
-            variant={
-              user.status === "activo"
-                ? "default"
-                : user.status === "inactivo"
-                  ? "destructive"
-                  : "secondary"
-            }
-          >
-            {getStatusLabel(user.status)}
-          </Badge>
-        )
-      }
-    },
-    {
-      accessorKey: "isGlobal",
+      accessorKey: "attributes.is_system",
       header: t("users.columns.global"),
-      cell: ({row}) => {
-        const {isGlobal} = row.original
+      cell: ({ row }) => {
+        const { is_system } = row.original.attributes
         return (
-          <Badge
-            variant={
-              isGlobal
-                ? "default"
-                : "secondary"
-            }
-          >
-            {isGlobal ? t("users.columns.yes") : t("users.columns.no")}
+          <Badge variant={is_system ? "default" : "secondary"}>
+            {is_system ? t("users.columns.yes") : t("users.columns.no")}
           </Badge>
         )
       }
@@ -260,7 +229,7 @@ function UsersPageContent() {
         handleGenericFilterChange('roleId', value, setFiltersData)
       },
       options: [
-        {label: t("users.filters.all_roles"), value: "all"},
+        { label: t("users.filters.all_roles"), value: "all" },
         ...roles.map((role) => ({
           label: role.name,
           value: role.id.toString()
@@ -275,7 +244,7 @@ function UsersPageContent() {
         handleGenericFilterChange('status', value, setFiltersData)
       },
       options: [
-        {label: t("users.filters.all_statuses"), value: "all"},
+        { label: t("users.filters.all_statuses"), value: "all" },
         ...STATUS.map(s => ({ ...s, label: getStatusLabel(s.value) }))
       ]
     }
@@ -283,15 +252,15 @@ function UsersPageContent() {
 
   // API Functions
 
-  const {data: usersData, isLoading: loadingUsers} = useUsers(filtersData)
-  const {create, update, destroy, isLoading: mutationLoading} = useUsersMutations()
+  const { data: usersData, isLoading: loadingUsers } = useUsers(filtersData)
+  const { create, update, destroy, isLoading: mutationLoading } = useUsersMutations()
 
   const users = useMemo(() => usersData?.data || [], [usersData])
   const pagination = useMemo(() => ({
-    page: usersData?.page || 1,
-    pageSize: usersData?.perPage || 10,
-    total: usersData?.total || 0,
-  }), [users])
+    page: usersData?.meta.current_page || 1,
+    pageSize: usersData?.meta.per_page || 10,
+    total: usersData?.meta.total || 0,
+  }), [usersData])
 
   const fetchRoles = async () => {
     try {
@@ -318,8 +287,7 @@ function UsersPageContent() {
   const form = useForm({
     resolver: zodResolver(!selectedUser ? userSchema : userSchema.partial()),
     defaultValues: {
-      firstName: "",
-      lastName: "",
+      name: "",
       email: "",
       phone: "",
       roleId: "",
@@ -327,7 +295,7 @@ function UsersPageContent() {
       color: "#3B82F6",
       notes: "",
       password: selectedUser ? undefined : "",
-      requestNewPassword: selectedUser ? undefined : false,
+      request_new_password: selectedUser ? undefined : false,
     }
   })
 
@@ -340,7 +308,7 @@ function UsersPageContent() {
         if (!updateData.password || updateData.password.trim() === "") {
           delete updateData.password;
         }
-        
+
         await update.mutateAsync({
           id: selectedUser.id,
           ...updateData
@@ -359,21 +327,18 @@ function UsersPageContent() {
     }
   }
 
-  const handleEdit = (user: User) => {
-
+  const handleEdit = (user: UserResource) => {
     setSelectedUser(user)
     form.reset({
-      firstName: user.firstName,
-      lastName: user.lastName,
-      email: user.email,
-      phone: user.phone || "",
-      roleId: user.roleId.toString(),
-      status: user.status || "pendiente",
-      color: user.color,
-      notes: user.notes || "",
-      isGlobal: user.isGlobal || false,
+      name: user.attributes.name,
+      email: user.attributes.email,
+      phone: user.attributes.phone || "",
+      roleId: user.attributes.roles?.[0]?.id?.toString() || "",
+      color: user.attributes.color || "#3B82F6",
+      notes: "",
+      is_system: user.attributes.is_system || false,
       // @ts-ignore
-      password: undefined, // Reset password field to avoid validation issues
+      password: undefined,
     })
     setIsDialogOpen(true)
   }
@@ -383,9 +348,9 @@ function UsersPageContent() {
   }, [form.formState.errors]);
 
 
-  const handleDelete = async (id: number | string) => {
+  const handleDelete = async (id: string) => {
     try {
-      await destroy.mutateAsync(id as string)
+      await destroy.mutateAsync(id)
     } catch (error) {
       console.error("Error deleting user:", error)
     }
@@ -437,18 +402,17 @@ function UsersPageContent() {
 
   const resetForm = () => {
     form.reset({
-      firstName: "",
-      lastName: "",
+      name: "",
       email: "",
       phone: "",
       roleId: "",
       status: "activo" as const,
       notes: "",
-      isGlobal: false,
+      is_system: false,
     })
   }
 
-  const {setBreadcrumbs} = useBreadcrumbs()
+  const { setBreadcrumbs } = useBreadcrumbs()
   useEffect(() => {
     setBreadcrumbs([{
       label: t("users.title"),
@@ -456,11 +420,11 @@ function UsersPageContent() {
   }, [t]);
 
 
-const handleManualRefresh = async () => {
-  await queryClient.invalidateQueries({
-    queryKey: userKeys.list(filtersData),
-  })
-}
+  const handleManualRefresh = async () => {
+    await queryClient.invalidateQueries({
+      queryKey: userKeys.list(filtersData),
+    })
+  }
 
   const loading = loadingUsers || mutationLoading
 
@@ -478,7 +442,7 @@ const handleManualRefresh = async () => {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">{t("users.stats.total_users")}</CardTitle>
-            <UserIcon className="h-4 w-4 text-muted-foreground"/>
+            <UserIcon className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalUsers}</div>
@@ -488,7 +452,7 @@ const handleManualRefresh = async () => {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">{t("users.stats.system_roles")}</CardTitle>
-            <Crown className="h-4 w-4 text-muted-foreground"/>
+            <Crown className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{roles.filter((role) => role.systemRole).length}</div>
@@ -498,7 +462,7 @@ const handleManualRefresh = async () => {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">{t("users.stats.custom_roles")}</CardTitle>
-            <Settings className="h-4 w-4 text-muted-foreground"/>
+            <Settings className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{roles.filter((role) => !role.systemRole).length}</div>
@@ -522,7 +486,7 @@ const handleManualRefresh = async () => {
       <DataTable
         columns={columns}
         data={users}
-        searchKey="firstName"
+        searchKey="name"
         searchPlaceholder={t("users.filters.search")}
         filters={filters}
         loading={loading}
@@ -553,7 +517,7 @@ const handleManualRefresh = async () => {
                     resetForm()
                   }}
                 >
-                  <Plus className="mr-2 h-4 w-4"/>
+                  <Plus className="mr-2 h-4 w-4" />
                   {t("users.actions.new_user")}
                 </Button>
               </DialogTrigger>
@@ -569,31 +533,17 @@ const handleManualRefresh = async () => {
                 <Form {...form}>
                   <form onSubmit={form.handleSubmit(handleSubmit)}>
                     <div className="grid gap-4 py-4">
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label htmlFor="firstName">{t("users.form.first_name")}</Label>
-                          <Input
-                            id="firstName"
-                            placeholder={t("users.form.first_name_placeholder")}
-                            {...form.register("firstName")}
-                            className={form.formState.errors.firstName ? "border-red-500" : ""}
-                          />
-                          {form.formState.errors.firstName && (
-                            <p className="text-sm text-red-500">{form.formState.errors.firstName.message}</p>
-                          )}
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="lastName">{t("users.form.last_name")}</Label>
-                          <Input
-                            id="lastName"
-                            placeholder={t("users.form.last_name_placeholder")}
-                            {...form.register("lastName")}
-                            className={form.formState.errors.lastName ? "border-red-500" : ""}
-                          />
-                          {form.formState.errors.lastName && (
-                            <p className="text-sm text-red-500">{form.formState.errors.lastName.message}</p>
-                          )}
-                        </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="name">{t("users.form.first_name")}</Label>
+                        <Input
+                          id="name"
+                          placeholder={t("users.form.first_name_placeholder")}
+                          {...form.register("name")}
+                          className={form.formState.errors.name ? "border-red-500" : ""}
+                        />
+                        {form.formState.errors.name && (
+                          <p className="text-sm text-red-500">{form.formState.errors.name.message}</p>
+                        )}
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
@@ -628,17 +578,17 @@ const handleManualRefresh = async () => {
                           <Label htmlFor="roleId">{t("users.form.role")}</Label>
                           { /* @ts-ignore */}
                           <Select value={form.watch("roleId")}
-                                  onValueChange={(value) => form.setValue("roleId", value)}>
+                            onValueChange={(value) => form.setValue("roleId", value)}>
                             <SelectTrigger className={form.formState.errors.roleId ? "border-red-500" : ""}>
-                              <SelectValue placeholder={t("users.form.select_role")}/>
+                              <SelectValue placeholder={t("users.form.select_role")} />
                             </SelectTrigger>
                             <SelectContent>
                               {roles.map((role) => (
                                 <SelectItem key={role.id} value={role.id.toString()}>
                                   <div className="flex items-center space-x-2">
-                                    <div className="w-3 h-3 rounded-full" style={{backgroundColor: role.color}}/>
+                                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: role.color }} />
                                     <span>{role.name}</span>
-                                    {role.systemRole ? <Crown className="h-3 w-3"/> : <Settings className="h-3 w-3"/>}
+                                    {role.systemRole ? <Crown className="h-3 w-3" /> : <Settings className="h-3 w-3" />}
                                   </div>
                                 </SelectItem>
                               ))}
@@ -655,7 +605,7 @@ const handleManualRefresh = async () => {
                             onValueChange={(value) => form.setValue("status", value as any)}
                           >
                             <SelectTrigger className={form.formState.errors.status ? "border-red-500" : ""}>
-                              <SelectValue placeholder={t("users.form.select_status")}/>
+                              <SelectValue placeholder={t("users.form.select_status")} />
                             </SelectTrigger>
                             <SelectContent>
                               {STATUS.map((status, index) => (
@@ -675,7 +625,7 @@ const handleManualRefresh = async () => {
                           <Label htmlFor="password">{t("users.form.password")}</Label>
                           <div className='relative'>
                             <Input autoComplete="current-password" id="password" type={isVisible ? 'text' : 'password'}
-                                   placeholder={t("users.form.password")} className='pe-9' {...form.register("password")}/>
+                              placeholder={t("users.form.password")} className='pe-9' {...form.register("password")} />
                             <Button
                               variant='ghost'
                               size='icon'
@@ -683,7 +633,7 @@ const handleManualRefresh = async () => {
                               className='text-muted-foreground focus-visible:ring-ring/50 absolute inset-y-0 end-0 rounded-s-none hover:bg-transparent'
                               type="button"
                             >
-                              {isVisible ? <EyeOffIcon/> : <EyeIcon/>}
+                              {isVisible ? <EyeOffIcon /> : <EyeIcon />}
                               <span className='sr-only'>{isVisible ? 'Hide password' : 'Show password'}</span>
                             </Button>
                           </div>
@@ -692,7 +642,7 @@ const handleManualRefresh = async () => {
 
                       <div className="space-y-2">
                         <ColorSelectField control={form.control} name="color" label={t("users.form.color")} onColorChange={(color) => {
-                        }}/>
+                        }} />
                       </div>
 
                       <div className="space-y-2">
@@ -704,17 +654,17 @@ const handleManualRefresh = async () => {
                           {...form.register("notes")}
                         />
                       </div>
-                      {user?.isGlobal && (
+                      {user?.is_system && (
                         <div>
                           <Label
                             className="hover:bg-accent/50 flex items-start gap-3 rounded-lg border p-3 has-[[aria-checked=true]]:border-primary has-[[aria-checked=true]]:bg-blue-50 dark:has-[[aria-checked=true]]:border-blue-900 dark:has-[[aria-checked=true]]:bg-blue-950">
                             <Checkbox
                               id="toggle-2"
                               className="data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-white dark:data-[state=checked]:border-blue-700 dark:data-[state=checked]:bg-blue-700"
-                              {...form.register("isGlobal")}
-                              checked={form.watch("isGlobal")}
+                              {...form.register("is_system")}
+                              checked={form.watch("is_system")}
                               onCheckedChange={(checked: boolean) => {
-                                form.setValue("isGlobal", checked)
+                                form.setValue("is_system", checked)
                               }}
                             />
                             <div className="grid gap-1.5 font-normal">
@@ -762,12 +712,12 @@ const handleManualRefresh = async () => {
                   <form onSubmit={formPassword.handleSubmit(onSubmitPassword)} className="space-y-6">
                     <div className="space-y-2">
                       <PasswordField control={formPassword.control} name="password" label={t("users.password_dialog.password")}
-                                     autoComplete="new-password"/>
+                        autoComplete="new-password" />
 
                     </div>
                     <div className="space-y-2">
                       <PasswordField control={formPassword.control} name="confirmPassword" label={t("users.password_dialog.confirm_password")}
-                                     autoComplete="new-password"/>
+                        autoComplete="new-password" />
                     </div>
                     <DialogFooter>
                       <Button type="submit" disabled={formPassword.formState.isSubmitting}>
@@ -781,7 +731,7 @@ const handleManualRefresh = async () => {
               </DialogContent>
             </Dialog>
 
-            <AssignChurches userToAssignChurch={userToAssignChurch} setUserToAssignChurchAction={setUserToAssignChurch}/>
+            <AssignChurches userToAssignChurch={userToAssignChurch} setUserToAssignChurchAction={setUserToAssignChurch} />
           </PermissionGuard>
         }
         enableColumnVisibility={true}
@@ -796,7 +746,7 @@ const handleManualRefresh = async () => {
 export default function UsersPage() {
   return (
     <ProtectedRoute requiredPermissions={["view_users"]}>
-      <UsersPageContent/>
+      <UsersPageContent />
     </ProtectedRoute>
   )
 }

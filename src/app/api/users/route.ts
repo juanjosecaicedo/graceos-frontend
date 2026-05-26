@@ -1,80 +1,42 @@
-import {type NextRequest, NextResponse} from "next/server"
-import { handleApiError } from "@/lib/api-error-handler"
-import {userSchema, usersQuerySchema} from "@/lib/validations"
-import {UserService as service} from "@/services/userService"
-import {HTTP_STATUS} from "@/lib/http-status"
-import bcrypt from "bcrypt";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { type NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
-export async function POST(request: NextRequest) {
-  const auth = await requireApiAccess(request, "USERS");
-  if (!auth.ok) return auth.response;
+export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
 
-  const body = await request.json();
+  const params: Record<string, any> = {};
+  if (searchParams.get("page")) params.page = searchParams.get("page");
+  if (searchParams.get("per_page")) params.per_page = searchParams.get("per_page");
+
+  const fields = searchParams.getAll("fields[users]");
+  if (fields.length) params["fields[users]"] = fields;
 
   try {
-    const result = userSchema.safeParse(body);
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format(),
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
+    const { data } = await api.get("/users", { params });
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
       });
     }
-
-    const formatedData = {
-      ...result.data,
-      roleId: parseInt(result.data.roleId),
-    }
-
-    const user = await service.store(formatedData, {request, userId: (auth as any).userId})
-
-    return NextResponse.json({
-      data: user,
-    }, {
-      status: HTTP_STATUS.CREATED
-    });
-  } catch (e) {
-    return handleApiError(e, "users")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
-export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "USERS");
-  if (!auth.ok) return auth.response;
+export async function POST(request: NextRequest) {
+  const body = await request.json();
 
   try {
-    const {searchParams} = new URL(request.url)
-
-    const query = Object.fromEntries(searchParams.entries())
-    if (query.roleId) {
-      const roleIdNumber = parseInt(query.roleId, 10)
-      if (!isNaN(roleIdNumber)) {
-        (query as any).roleId = roleIdNumber;
-      }
-    }
-
-    const result = usersQuerySchema.safeParse(query);
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format(),
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
+    const { data } = await api.post("/users", body);
+    return NextResponse.json(data, { status: 201 });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
       });
     }
-
-    const {page, perPage, search, status, roleId} = result.data
-
-    const filters: Record<string, any> = {};
-    if (search) filters.search = search
-    if (status) filters.status = status
-    if (roleId) filters.roleId = roleId
-
-    const {filters: scopedFilters} = await service.withChurchScope(request, filters)
-
-    const users = await service.index(page, perPage, scopedFilters)
-    return NextResponse.json(users, {status: HTTP_STATUS.OK});
-  } catch (e) {
-    return handleApiError(e, "users")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

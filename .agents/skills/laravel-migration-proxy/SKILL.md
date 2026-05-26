@@ -262,3 +262,186 @@ interface User {
   created_at: string;
 }
 ```
+
+---
+
+## Estructura de respuesta de la API Laravel
+
+### Listados (colecciones paginadas)
+
+**TODOS** los endpoints de listado devuelven esta estructura JSON:API. Úsala como referencia al consumir o tipar cualquier endpoint de colección.
+
+```json
+{
+  "data": [
+    {
+      "id": "1",
+      "type": "users",
+      "attributes": {
+        "name": "...",
+        "email": "...",
+        "created_at": "...",
+        "updated_at": "..."
+      }
+    }
+  ],
+  "links": {
+    "first": "http://...?page=1",
+    "last": "http://...?page=1",
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "current_page": 1,
+    "from": 1,
+    "last_page": 1,
+    "per_page": 15,
+    "to": 7,
+    "total": 7,
+    "links": [
+      { "url": null, "label": "Anterior", "page": null, "active": false },
+      { "url": "...", "label": "1", "page": 1, "active": true },
+      { "url": null, "label": "Siguiente", "page": null, "active": false }
+    ],
+    "path": "http://..."
+  }
+}
+```
+
+> **Nota:** `meta` puede incluir campos adicionales específicos de cada entidad  
+> (ej: `active_users`, `inactive_users`, `roles`, `roles_assign` en el endpoint `/users`).  
+> Estos campos extra son estadísticas del listado y varían por endpoint.
+
+---
+
+### Reglas de acceso a datos de listados
+
+**NUNCA** accedas a los atributos de un item directamente desde `data[n]`.  
+**SIEMPRE** accede a través de `data[n].attributes`.
+
+```typescript
+// ❌ PROHIBIDO — los atributos no están en la raíz del item
+const name = users[0].name;
+const email = users[0].email;
+
+// ✅ CORRECTO — los atributos están dentro de .attributes
+const name = users[0].attributes.name;
+const email = users[0].attributes.email;
+```
+
+El `id` es la única propiedad que vive fuera de `attributes`:
+
+```typescript
+// ✅ CORRECTO — id en la raíz, todo lo demás en attributes
+const id = item.id; // "1" (string)
+const type = item.type; // "users"
+const name = item.attributes.name;
+const roles = item.attributes.roles;
+```
+
+---
+
+### Tipos TypeScript base para respuestas de listado
+
+Usa estas interfaces genéricas como base y extiéndelas por entidad:
+
+```typescript
+// src/types/api.ts
+
+export interface ApiResource<T> {
+  id: string;
+  type: string;
+  attributes: T;
+}
+
+export interface PaginationLink {
+  url: string | null;
+  label: string;
+  page: number | null;
+  active: boolean;
+}
+
+export interface ApiLinks {
+  first: string | null;
+  last: string | null;
+  prev: string | null;
+  next: string | null;
+}
+
+export interface ApiMeta {
+  current_page: number;
+  from: number;
+  last_page: number;
+  per_page: number;
+  to: number;
+  total: number;
+  path: string;
+  links: PaginationLink[];
+  [key: string]: unknown; // campos extra por entidad (active_users, roles, etc.)
+}
+
+export interface ApiCollection<T> {
+  data: ApiResource<T>[];
+  links: ApiLinks;
+  meta: ApiMeta;
+}
+```
+
+Ejemplo de uso para la entidad `User`:
+
+```typescript
+// src/types/user.ts
+import type { ApiCollection, ApiResource } from "@/types/api";
+
+export interface UserRole {
+  id: number;
+  name: string;
+  guard_name: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface UserAttributes {
+  name: string;
+  email: string;
+  phone: string | null;
+  avatar: string | null;
+  color: string;
+  request_new_password: boolean;
+  is_system: boolean;
+  roles: UserRole[];
+  created_at: string;
+  updated_at: string;
+}
+
+export type UserResource = ApiResource<UserAttributes>;
+export type UsersCollection = ApiCollection<UserAttributes>;
+```
+
+---
+
+### Patrón E — Consumir un listado paginado en un componente React
+
+```typescript
+// Tipado correcto al desestructurar la respuesta
+const { data: response } = await api.get<UsersCollection>("/users");
+
+// Acceso a la lista
+const users = response.data;          // ApiResource<UserAttributes>[]
+
+// Acceso a paginación
+const total        = response.meta.total;
+const current_page = response.meta.current_page;
+const last_page    = response.meta.last_page;
+const per_page     = response.meta.per_page;
+
+// Renderizado — SIEMPRE via .attributes
+{users.map((user) => (
+  <tr key={user.id}>
+    <td>{user.attributes.name}</td>
+    <td>{user.attributes.email}</td>
+    <td>{user.attributes.roles.map(r => r.name).join(", ")}</td>
+    <td>{user.attributes.created_at}</td>
+  </tr>
+))}
+```

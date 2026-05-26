@@ -1,69 +1,57 @@
-import {type NextRequest, NextResponse} from "next/server"
-import { handleApiError } from "@/lib/api-error-handler"
-import {UserService as service} from "@/services/userService";
-import {userSchema} from "@/lib/validations";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { type NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
-export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "USERS");
-  if (!auth.ok) return auth.response;
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { searchParams } = new URL(request.url);
 
-  const {id: ID} = await params;
-  const id = Number.parseInt(ID)
-  const user = await service.show(id)
-  return NextResponse.json(user)
-}
-
-export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "USERS");
-  if (!auth.ok) return auth.response;
-
-  const {id} = await params;
-  const body = await request.json();
+  const queryParams: Record<string, any> = {};
+  const fields = searchParams.getAll("fields[users]");
+  if (fields.length) queryParams["fields[users]"] = fields;
 
   try {
-    const result = userSchema.partial().safeParse(body);
-
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format()
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
-      })
+    const { data } = await api.get(`/users/${id}`, { params: queryParams });
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    const formattedData: any = { ...result.data };
-    
-    if (formattedData.roleId) {
-      formattedData.roleId = Number.parseInt(formattedData.roleId);
-    } else {
-      delete formattedData.roleId;
-    }
-
-    const user = await service.update(Number.parseInt(id), formattedData, {request, userId: (auth as any).userId})
-
-    return NextResponse.json(user, {
-      status: HTTP_STATUS.OK
-    })
-
-  } catch (e) {
-    return handleApiError(e, "users/[id]")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
-export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "USERS");
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const body = await request.json();
 
-  if (!auth.ok) return auth.response;
-  const {id: ID} = await params;
-  const id = Number.parseInt(ID)
   try {
-    const result = await service.destroy(id, {request, userId: (auth as any).userId})
-    return NextResponse.json({
-      result
-    })
-  } catch (e) {
-    return handleApiError(e, "users/[id]")
+    const { data } = await api.put(`/users/${id}`, body);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
+  }
+}
+
+export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+
+  try {
+    const { data } = await api.delete(`/users/${id}`);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

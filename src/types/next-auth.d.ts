@@ -10,7 +10,7 @@ declare module "next-auth" {
       role_id: number
       color: string
       request_new_password: boolean
-      is_global: boolean
+      is_system: boolean
       church_ids: number[]
       permissions: string[]
       phone: string | null
@@ -31,7 +31,7 @@ declare module "next-auth" {
     role_id?: number
     color?: string
     request_new_password?: boolean
-    is_global?: boolean
+    is_system?: boolean
     church_ids?: number[]
     permissions?: string[]
     phone?: string | null
@@ -54,7 +54,7 @@ declare module "next-auth/jwt" {
     role_id?: number
     color?: string
     request_new_password?: boolean
-    is_global?: boolean
+    is_system?: boolean
     church_ids?: number[]
     permissions?: string[]
     phone?: string | null

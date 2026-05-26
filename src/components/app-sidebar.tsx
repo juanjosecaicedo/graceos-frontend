@@ -186,8 +186,8 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
           const visibleItems = section.items.filter((item) => {
             if (!item.permissions?.length) return true
             return item.permissions.some((p) => {
-              if (user.additionalPermissions.includes(p)) return true
-              return user.additionalPermissions.includes(p)
+              if (user.additional_permissions.includes(p)) return true
+              return user.additional_permissions.includes(p)
             })
           })
           if (visibleItems.length === 0) return null
@@ -231,17 +231,16 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                 >
                   <Avatar className="h-8 w-8 rounded-lg">
                     {user.avatar ? (
-                      <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.firstName} />
+                      <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.name} />
                     ) : (
                       <AvatarFallback className="rounded-lg" style={{ backgroundColor: user.color }}>
-                        {user.firstName[0]}
-                        {user.lastName[0]}
+                        {user.name.substring(0, 2).toUpperCase()}
                       </AvatarFallback>
                     )}
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
                     <span className="truncate font-semibold">
-                      {user.firstName} {user.lastName}
+                      {user.name}
                     </span>
                     <div className="flex items-center space-x-1">
                       <span className="truncate text-xs">{user.role?.name}</span>
@@ -261,17 +260,16 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                   <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                     <Avatar className="h-8 w-8 rounded-lg">
                       {user.avatar ? (
-                        <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.firstName} />
+                        <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.name} />
                       ) : (
                         <AvatarFallback className="rounded-lg" style={{ backgroundColor: user.color }}>
-                          {user.firstName[0]}
-                          {user.lastName[0]}
+                          {user.name?.substring(0, 2).toUpperCase()}
                         </AvatarFallback>
                       )}
                     </Avatar>
                     <div className="grid flex-1 text-left text-sm leading-tight">
                       <span className="truncate font-semibold">
-                        {user.firstName} {user.lastName}
+                        {user.name}
                       </span>
                       <span className="truncate text-xs">{user.email}</span>
                     </div>

@@ -7,7 +7,7 @@ import { authApi, type AuthUser } from "@/lib/api/auth"
 import { authKeys } from "@/lib/cache/auth-keys"
 
 interface User extends AuthUser {
-  additionalPermissions: string[]
+  additional_permissions: string[]
 }
 
 interface AuthContextType {
@@ -37,13 +37,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!u) return null
     return {
       ...u,
-      additionalPermissions: u.additionalPermissions || u.permissions || [],
+      additional_permissions: u.additional_permissions || u.permissions || [],
     }
   }, [data])
 
   const permissions = React.useMemo(() => {
     if (!user) return []
-    return user.additionalPermissions
+    return user.additional_permissions
   }, [user])
 
   const hasPermission = (permission: string): boolean => {
