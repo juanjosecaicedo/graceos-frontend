@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "next build && node scripts/build-worker.js",
-    "dev": "next dev --turbopack",
+    "dev": "NODE_OPTIONS='--max-old-space-size=512' next dev --turbopack",
     "lint": "next lint",
     "start": "next start",
     "db:generate": "drizzle-kit generate",
