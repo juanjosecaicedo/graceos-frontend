@@ -24,12 +24,11 @@ export const COLORS = [
 export const DEFAULT_COLOR = "#3B82F6" // Azul
 
 export const STATUS = [
-  { value: "activo", label: "Activo" },
-  { value: "inactivo", label: "Inactivo" },
-  { value: "pendiente", label: "Pendiente" }
+  { value: "1", label: "Activo" },
+  { value: "0", label: "Inactivo" },
 ]
 
-export const DEFAULT_STATUS = "activo"
+export const DEFAULT_STATUS = "1"
 
 export const DAYS_OF_WEEK = [
   { label: "Lunes", value: 1 },
@@ -157,10 +156,10 @@ export function handleGenericFilterChange<
 
 export function getDeviceName(): string {
   if (typeof window === "undefined" || !window.navigator) return "Web";
-  
+
   const ua = window.navigator.userAgent;
   let os = "Web";
-  
+
   if (ua.indexOf("Windows NT 10.0") !== -1) {
     os = "Windows 10/11";
   } else if (ua.indexOf("Windows NT 6.3") !== -1) {

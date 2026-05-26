@@ -11,7 +11,8 @@ class UsersApi extends BaseApi {
     if (filters?.page) params.set('page', String(filters.page))
     if (filters?.per_page) params.set('per_page', String(filters.per_page))
     if (filters?.search) params.set('search', filters.search)
-    if (filters?.status) params.set('status', filters.status)
+    if (filters?.is_active && filters?.is_active !== 'all') params.set('is_active', filters.is_active)
+
     const qs = params.toString()
     return this.request<UsersCollection>(`/users${qs ? `?${qs}` : ''}`)
   }

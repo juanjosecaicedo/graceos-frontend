@@ -71,6 +71,7 @@ function UsersPageContent() {
   const [filtersData, setFiltersData] = useState<Filters>({
     search: '',
     role_id: 'all',
+    is_active: 'all',
     page: 1,
     per_page: 10,
   })
