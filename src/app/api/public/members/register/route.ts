@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { handleApiError } from "@/lib/api-error-handler"
 import { HTTP_STATUS, getStatusMessage } from "@/lib/http-status"
-import { MemberService } from "@/modules/members/services/memberService"
 import { memberSchema } from "@/lib/validations"
 import { parseDate } from "@/lib/utils";
 
@@ -34,11 +33,10 @@ export async function POST(request: NextRequest) {
     }
 
     // We don't pass context to store() to avoid auth checks in BaseService
-    const newMember = await MemberService.store(processedData as any)
 
     return NextResponse.json({
       message: "Registro exitoso",
-      data: newMember
+      data: {}
     }, {
       status: HTTP_STATUS.CREATED,
       statusText: getStatusMessage(HTTP_STATUS.CREATED)

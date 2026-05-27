@@ -1,16 +1,14 @@
-import {NextRequest, NextResponse} from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api-error-handler"
-import {requireApiAccess} from "@/lib/permissionManager";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {ResponsibilityService as service} from "@/modules/commercial-users/services/responsibilityService";
-import {taxResponsibilityQuerySchema, taxResponsibilitySchema} from "@/modules/commercial-users/validations/tax-responsibilities"
+import { HTTP_STATUS } from "@/lib/http-status";
+import { ResponsibilityService as service } from "@/modules/commercial-users/services/responsibilityService";
+import { taxResponsibilityQuerySchema, taxResponsibilitySchema } from "@/modules/commercial-users/validations/tax-responsibilities"
 
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "RESPONSIBILITIES");
-  if (!auth.ok) return auth.response;
+
 
   try {
-    const {searchParams} = new URL(request.url)
+    const { searchParams } = new URL(request.url)
     const query = Object.fromEntries(searchParams.entries())
 
     const result = taxResponsibilityQuerySchema.safeParse(query);
@@ -22,13 +20,12 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const {page, perPage, search} = result.data;
+    const { page, perPage, search } = result.data;
 
     const filters: Record<string, any> = {};
     if (search) filters.search = search
 
-    const data = await service.index(page, perPage, filters)
-    return NextResponse.json(data, {
+    return NextResponse.json({}, {
       status: HTTP_STATUS.OK
     });
 
@@ -37,10 +34,8 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST(request: NextRequest) {
-  const auth = await requireApiAccess(request, "RESPONSIBILITIES");
-  if (!auth.ok) return auth.response;
 
+export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const result = taxResponsibilitySchema.safeParse(body);
@@ -52,10 +47,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const data = await service.store(result.data, {request, userId: (auth as any).userId})
-    return NextResponse.json({
-      data
-    }, {
+    return NextResponse.json({}, {
       status: HTTP_STATUS.CREATED
     });
   } catch (e) {

@@ -1,20 +1,16 @@
-import {NextRequest, NextResponse} from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api-error-handler"
-import {QRService as service} from "@/services/qRService";
-import {qrCodeSchema} from "@/lib/validations";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {parseDate} from "@/lib/utils";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { qrCodeSchema } from "@/lib/validations";
+import { HTTP_STATUS } from "@/lib/http-status";
+import { parseDate } from "@/lib/utils";
 
-export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "QR_CODES");
-  if (!auth.ok) return auth.response;
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+
 
   try {
-    const {id} = await params
+    const { id } = await params
     const userId = Number.parseInt(id)
-    const qrs = await service.show(userId)
-    return NextResponse.json(qrs, {
+    return NextResponse.json({}, {
       status: HTTP_STATUS.OK
     })
   } catch (e) {
@@ -22,11 +18,10 @@ export async function GET(request: NextRequest, {params}: { params: Promise<{ id
   }
 }
 
-export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "QR_CODES");
-  if (!auth.ok) return auth.response;
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
 
-  const {id: ID} = await params
+
+  const { id: ID } = await params
   const id = Number.parseInt(ID)
 
   try {
@@ -43,7 +38,6 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
       })
     }
 
-    const event = await service.update(id, result.data, {request, userId: (auth as any).userId})
     return NextResponse.json(event, {
       status: HTTP_STATUS.OK
     })
@@ -52,16 +46,12 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
   }
 }
 
-export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "QR_CODES");
-  if (!auth.ok) return auth.response;
-
-  const {id: ID} = await params
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id: ID } = await params
   const id = Number.parseInt(ID)
   try {
-    const event = await service.destroy(id, {request, userId: (auth as any).userId})
 
-    return NextResponse.json(event, {
+    return NextResponse.json({}, {
       status: HTTP_STATUS.OK
     })
   } catch (e) {

@@ -1,12 +1,10 @@
-import {NextRequest, NextResponse} from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api-error-handler"
-import {HTTP_STATUS} from "@/lib/http-status";
-import {MemberService as service} from "@/modules/members/services/memberService"
+import { HTTP_STATUS } from "@/lib/http-status";
 
 export async function GET(request: NextRequest) {
   try {
-    const data = await service.getMembersForField()
-    return NextResponse.json(data, {
+    return NextResponse.json({}, {
       status: HTTP_STATUS.OK
     })
   } catch (e) {

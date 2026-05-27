@@ -1,16 +1,12 @@
-import {paymentMethodSchema} from "@/lib/validations";
-import {PaymentMethodService as service} from "@/services/paymentMethodService";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {NextRequest, NextResponse} from "next/server";
+import { paymentMethodSchema } from "@/lib/validations";
+import { HTTP_STATUS } from "@/lib/http-status";
+import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api-error-handler"
-import {requireApiAccess} from "@/lib/permissionManager";
 
-export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "PASTORAL_AGENDA");
-  if (!auth.ok) return auth.response;
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
 
   try {
-    const {id: ID} = await params;
+    const { id: ID } = await params;
     const id = parseInt(ID);
     if (isNaN(id)) {
       return new Response(JSON.stringify({
@@ -32,27 +28,25 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
       })
     }
 
-    const data = await service.update(id, result.data, {request, userId: (auth as any).userId});
-    return new Response(JSON.stringify({data}), {
+    return NextResponse.json({}, {
       status: HTTP_STATUS.OK,
-    });
+    })
   } catch (e) {
     return handleApiError(e, "payment-methods/[id]")
   }
 }
 
-export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "PASTORAL_AGENDA");
-  if (!auth.ok) return auth.response;
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+
 
   try {
-    const {id: ID} = await params;
+    const { id: ID } = await params;
     const id = parseInt(ID);
     if (isNaN(id)) {
-        return NextResponse.json({ error: "ID inválido" }, { status: HTTP_STATUS.BAD_REQUEST })
+      return NextResponse.json({ error: "ID inválido" }, { status: HTTP_STATUS.BAD_REQUEST })
     }
 
-    await service.destroy(id, {request, userId: (auth as any).userId});
+
     return NextResponse.json({
       message: "Metodo de pago eliminado correctamente",
     }, {

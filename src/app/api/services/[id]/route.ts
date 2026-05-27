@@ -1,19 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api-error-handler"
-import { ServiceService as service } from "@/modules/services/services/serviceService";
 import { serviceSchema } from "@/modules/services/validations";
 import { HTTP_STATUS } from "@/lib/http-status";
-import { requireApiAccess } from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "SERVICES");
-  if (!auth.ok) return auth.response;
+
 
   try {
     const { id } = await params
     const userId = Number.parseInt(id)
-    const event = await service.show(userId)
-    return NextResponse.json(event, {
+    return NextResponse.json({}, {
       status: HTTP_STATUS.OK
     })
   } catch (e) {
@@ -22,8 +18,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 }
 
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "SERVICES");
-  if (!auth.ok) return auth.response;
+
   const { id: ID } = await params
   const id = Number.parseInt(ID)
 
@@ -40,17 +35,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       })
     }
 
-    const user = await service.auth(request)
-    if (!user) {
-      return NextResponse.json({
-        error: "No hay usuario autenticado"
-      }, {
-        status: HTTP_STATUS.UNAUTHORIZED
-      })
-    }
-
-    const event = await service.update(id, result.data, { request, userId: (auth as any).userId })
-    return NextResponse.json(event, {
+    return NextResponse.json({}, {
       status: HTTP_STATUS.OK
     })
   } catch (e) {
@@ -59,14 +44,10 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 }
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "SERVICES");
-  if (!auth.ok) return auth.response;
-
   try {
     const { id } = await params
     const userId = Number.parseInt(id)
-    const result = await service.destroy(userId, { request, userId: (auth as any).userId })
-    return NextResponse.json(result, {
+    return NextResponse.json({}, {
       status: HTTP_STATUS.OK
     })
   } catch (e) {

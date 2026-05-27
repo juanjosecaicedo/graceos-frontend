@@ -1,22 +1,19 @@
-import {NextRequest, NextResponse} from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api-error-handler"
-import {requireApiAccess} from "@/lib/permissionManager";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {ResponsibilityService as service} from "@/modules/commercial-users/services/responsibilityService";
-import {taxResponsibilitySchema} from "@/modules/commercial-users/validations/tax-responsibilities";
+import { HTTP_STATUS } from "@/lib/http-status";
+import { ResponsibilityService as service } from "@/modules/commercial-users/services/responsibilityService";
+import { taxResponsibilitySchema } from "@/modules/commercial-users/validations/tax-responsibilities";
 
-export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "RESPONSIBILITIES");
-  if (!auth.ok) return auth.response;
-  const {id: ID} = await params;
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+
+  const { id: ID } = await params;
   if (isNaN(Number(ID))) return NextResponse.json(
-    {error: "Invalid id"},
-    {status: HTTP_STATUS.BAD_REQUEST}
+    { error: "Invalid id" },
+    { status: HTTP_STATUS.BAD_REQUEST }
   )
 
   try {
-    const data = await service.show(Number(ID))
-    return NextResponse.json({data: data[0] || null}, {
+    return NextResponse.json({ data: {} }, {
       status: HTTP_STATUS.OK
     })
   } catch (e) {
@@ -24,13 +21,11 @@ export async function GET(request: NextRequest, {params}: { params: Promise<{ id
   }
 }
 
-export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "RESPONSIBILITIES");
-  if (!auth.ok) return auth.response;
-  const {id: ID} = await params;
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id: ID } = await params;
   if (isNaN(Number(ID))) return NextResponse.json(
-    {error: "Invalid id"},
-    {status: HTTP_STATUS.BAD_REQUEST}
+    { error: "Invalid id" },
+    { status: HTTP_STATUS.BAD_REQUEST }
   )
 
   try {
@@ -45,8 +40,7 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
       })
     }
 
-    const data = await service.update(Number(ID), result.data, {request, userId: (auth as any).userId})
-    return NextResponse.json({data}, {
+    return NextResponse.json({}, {
       status: HTTP_STATUS.OK
     })
 
@@ -55,22 +49,18 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
   }
 }
 
-export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "RESPONSIBILITIES");
-  if (!auth.ok) return auth.response;
-  const {id: ID} = await params;
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id: ID } = await params;
   if (isNaN(Number(ID))) return NextResponse.json(
-    {error: "Invalid id"},
-    {status: HTTP_STATUS.BAD_REQUEST}
+    { error: "Invalid id" },
+    { status: HTTP_STATUS.BAD_REQUEST }
   )
 
   try {
-    const user = await service.show(Number(ID))
-    if (!user[0]) return NextResponse.json({error: "No se encontró el registro"}, {status: HTTP_STATUS.NOT_FOUND})
 
-    console.log(ID)
-    const data = await service.destroy(Number(ID), {request, userId: (auth as any).userId})
-    return NextResponse.json({data}, {
+
+
+    return NextResponse.json({}, {
       status: HTTP_STATUS.OK
     })
 

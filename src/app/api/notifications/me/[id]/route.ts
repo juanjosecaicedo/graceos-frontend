@@ -1,6 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { HTTP_STATUS } from "@/lib/http-status"
-import { requireApiAccess } from "@/lib/permissionManager"
 import api from "@/lib/api"
 import axios from "axios"
 
@@ -57,8 +56,7 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireApiAccess(request, "NOTIFICATIONS")
-  if (!auth.ok) return auth.response
+
 
   try {
     const { id } = await params;

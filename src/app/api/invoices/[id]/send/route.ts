@@ -1,8 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { handleApiError } from "@/lib/api-error-handler"
-import { InvoiceService } from "@/modules/invoices/services/invoiceService"
 import { HTTP_STATUS } from "@/lib/http-status"
-import { requireApiAccess } from "@/lib/permissionManager"
 import { sendInvoiceSchema } from "@/modules/invoices/validations/invoiceValidation"
 import { BillingProvider } from "@/modules/invoices/types"
 
@@ -14,8 +12,7 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireApiAccess(request, "INVOICES");
-  if (!auth.ok) return auth.response;
+
 
   const body = await request.json();
 
@@ -33,24 +30,8 @@ export async function POST(
     const invoiceId = parseInt(id);
     const provider = (result.data.provider || "dataico") as BillingProvider;
 
-    const sendResult = await InvoiceService.sendToProvider(invoiceId, provider, {
-      sendEmail: result.data.sendEmail,
-      emailAddresses: result.data.emailAddresses,
-    });
 
-    if (!sendResult.success) {
-      return NextResponse.json({
-        error: sendResult.message,
-        data: sendResult.data,
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-      });
-    }
-
-    return NextResponse.json({
-      message: sendResult.message,
-      data: sendResult.data,
-    }, {
+    return NextResponse.json({}, {
       status: HTTP_STATUS.OK
     });
   } catch (e) {

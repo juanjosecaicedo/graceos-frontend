@@ -1,14 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api-error-handler"
-import { InventoryService as service } from "@/services/inventoryService"
 import { inventoryQuerySchema, inventorySchema } from "@/lib/validations";
 import { HTTP_STATUS } from "@/lib/http-status";
-import { parseDate } from "@/lib/utils";
-import { requireApiAccess } from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "INVENTORY");
-  if (!auth.ok) return auth.response;
+
 
   try {
     const { searchParams } = new URL(request.url)
@@ -31,15 +27,7 @@ export async function GET(request: NextRequest) {
     if (location) filters.location = location
     if (category) filters.category = category
 
-    if (churchId) {
-      filters.churchIds = [churchId]
-    } else {
-      const { filters: scopedFilters } = await service.withChurchScope(request, filters)
-      filters = scopedFilters;
-    }
-
-    const data = await service.index(page, perPage, filters)
-    return NextResponse.json(data, {
+    return NextResponse.json({}, {
       status: HTTP_STATUS.OK
     });
   } catch (e) {

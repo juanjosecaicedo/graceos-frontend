@@ -2,13 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api-error-handler"
 import { getStatusMessage, HTTP_STATUS } from "@/lib/http-status";
 import { incomeMultipleSchema } from "@/modules/incomes/validations";
-import { IncomeService as service } from "@/modules/incomes/services/incomeService";
 import { parseDate } from "@/lib/utils";
-import { requireApiAccess } from "@/lib/permissionManager";
 
 export async function POST(request: NextRequest) {
-    const auth = await requireApiAccess(request, "INCOMES");
-    if (!auth.ok) return auth.response;
+
 
     try {
         const body = await request.json();
@@ -45,17 +42,16 @@ export async function POST(request: NextRequest) {
                     date: income.date,
                     churchId: churchId
                 };
-                return await service.store(incomeData);
             })
         );
 
         return NextResponse.json({
-            data: createdIncomes
+            data: {}
         }, {
             status: HTTP_STATUS.CREATED,
             statusText: getStatusMessage(HTTP_STATUS.CREATED)
         });
     } catch (e) {
-    return handleApiError(e, "finances/incomes/multiple")
+        return handleApiError(e, "finances/incomes/multiple")
     }
 }

@@ -1,12 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { IncomeStatsService } from "@/modules/incomes/services/IncomeStatsService";
-import { requireApiAccess } from "@/lib/permissionManager";
 import { getStatusMessage, HTTP_STATUS } from "@/lib/http-status";
 import { incomeStatsQuerySchema } from "@/modules/incomes/validations";
 
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "INCOMES");
-  if (!auth.ok) return auth.response;
+
 
   try {
     const { searchParams } = new URL(request.url)
@@ -23,9 +20,8 @@ export async function GET(request: NextRequest) {
 
 
 
-    const data = await IncomeStatsService.getCompleteDashboard()
 
-    return NextResponse.json({ data }, {
+    return NextResponse.json({}, {
       status: HTTP_STATUS.OK,
       statusText: getStatusMessage(HTTP_STATUS.OK)
     });

@@ -1,13 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api-error-handler"
-import { QRService as service } from "@/services/qRService"
 import { qrQuerySchema, qrCodeSchema } from "@/lib/validations";
 import { HTTP_STATUS } from "@/lib/http-status";
-import { requireApiAccess } from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "QR_CODES");
-  if (!auth.ok) return auth.response;
+
 
   try {
     const { searchParams } = new URL(request.url)
@@ -26,8 +23,7 @@ export async function GET(request: NextRequest) {
     const filters: Record<string, any> = {};
     if (search) filters.search = search
 
-    const data = await service.index(page, perPage, filters)
-    return NextResponse.json(data, {
+    return NextResponse.json({}, {
       status: HTTP_STATUS.OK
     });
   } catch (e) {
@@ -36,8 +32,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await requireApiAccess(request, "QR_CODES");
-  if (!auth.ok) return auth.response;
+
 
   try {
     const body = await request.json()
@@ -51,8 +46,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const data = await service.store(result.data, { request, userId: auth.userId })
-    return NextResponse.json(data, {
+    return NextResponse.json({}, {
       status: HTTP_STATUS.CREATED
     });
   } catch (e) {
