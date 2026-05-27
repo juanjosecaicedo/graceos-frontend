@@ -6,7 +6,6 @@ import { eq, and, gt } from "drizzle-orm";
 import { render } from "@react-email/render";
 import ForgotPasswordEmail from "@/emails/forgot-password";
 import { createElement } from "react";
-import { configManager } from "@/services/configManager";
 import * as crypto from "crypto";
 import * as bcrypt from "bcrypt";
 
@@ -78,11 +77,9 @@ class PasswordResetTokenServiceClass extends BaseService<typeof PasswordResetTok
    */
   private async sendResetEmail(user: User, token: string) {
     try {
-      const logo = await configManager.getString('app_logo');
-      
+
       // Create email element
       const emailElement = createElement(ForgotPasswordEmail, {
-        logo: logo,
         userName: user.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : user.email,
         resetToken: token,
         resetUrl: `${process.env.FRONTEND_URL || 'https://iglesia.com'}/reset-password?token=${token}`,
@@ -128,11 +125,11 @@ class PasswordResetTokenServiceClass extends BaseService<typeof PasswordResetTok
       }
 
       const record = tokenRecord[0];
-      
+
       // Check if token is expired (1 hour expiration)
       const tokenAge = Date.now() - new Date(record.createdAt).getTime();
       const oneHour = 60 * 60 * 1000; // 1 hour in milliseconds
-      
+
       if (tokenAge > oneHour) {
         // Clean up expired token
         await db.delete(passwordResetTokens).where(eq(passwordResetTokens.id, record.id));
@@ -176,7 +173,7 @@ class PasswordResetTokenServiceClass extends BaseService<typeof PasswordResetTok
       // Update user password
       await db
         .update(users)
-        .set({ 
+        .set({
           password: hashedPassword,
           updatedAt: new Date()
         })

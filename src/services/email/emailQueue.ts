@@ -1,4 +1,3 @@
-import { emailManager, EmailOptions } from "@/services/emailManager";
 import { Queue, Worker, QueueEvents, Job, JobsOptions } from "bullmq";
 import RedisClient from "@/lib/redis/client";
 
@@ -144,62 +143,33 @@ class EmailQueue {
       switch (type) {
         case 'welcome': {
           const { email, name } = data;
-          const res = await emailManager.sendWelcomeEmail(email, name);
-          if (!res.success) throw new Error(res.error);
+
+
           break;
         }
 
         case 'receipt': {
           const { donorEmail, donorName, amount, type: donationType } = data;
-          const res = await emailManager.sendDonationReceipt(
-            donorEmail,
-            donorName,
-            amount,
-            donationType
-          );
-          if (!res.success) throw new Error(res.error);
+
           break;
         }
 
         case 'reminder': {
           const { recipients, eventName, eventDate, eventDetails } = data;
-          const res = await emailManager.sendEventReminder(
-            recipients,
-            eventName,
-            new Date(eventDate),
-            eventDetails
-          );
-          if (!res.success) throw new Error(res.error);
+
           break;
         }
 
         case 'bulk': {
           const { recipientsList, subject, htmlContent, textContent } = data;
-          const res = await emailManager.sendBulkEmail(
-            recipientsList,
-            subject,
-            htmlContent,
-            textContent
-          );
 
-          if (res.failed > 0) {
-            console.warn(
-              `[EmailQueue] Envío bulk parcial - ` +
-              `exitosos: ${res.successful}, fallidos: ${res.failed}`
-            );
-          }
 
-          // No lanzar error si al menos algunos correos se enviaron
-          if (res.successful === 0 && res.failed > 0) {
-            throw new Error(`Todos los correos fallaron (${res.failed})`);
-          }
+
           break;
         }
 
         case 'raw': {
-          const options: EmailOptions = data.options;
-          const res = await emailManager.sendEmail(options);
-          if (!res.success) throw new Error(res.error);
+
           break;
         }
 

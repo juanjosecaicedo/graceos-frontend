@@ -1,6 +1,5 @@
-import {NextRequest, NextResponse} from "next/server";
-import {ChurchEmailUtils} from "@/lib/churchEmailUtils";
-import {emailManager} from "@/services/emailManager";
+import { NextRequest, NextResponse } from "next/server";
+
 
 export async function POST(req: NextRequest) {
   try {
@@ -12,21 +11,9 @@ export async function POST(req: NextRequest) {
     }
 
     // Enviar email de prueba
-    const result = await emailManager.sendEmail({
-      to,
-      subject,
-      text: message,
-      html: `<p>${message}</p>`,
-    })
 
-    if (!result.success) {
-      return NextResponse.json(
-        { message: "Error al enviar el correo", error: result.error },
-        { status: 500 }
-      )
-    }
 
-    return NextResponse.json({ message: "Correo enviado con éxito", messageId: result.messageId })
+    return NextResponse.json({})
   } catch (error: any) {
     return NextResponse.json({ message: "Error inesperado", error: error.message }, { status: 500 })
   }

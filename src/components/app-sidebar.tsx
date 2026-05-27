@@ -131,7 +131,6 @@ const navigationItems = [
         icon: FolderOpenIcon,
         permissions: ['view_folders']
       },
-      { title: "sidebar.items.jobs", url: "/jobs", icon: Clock, permissions: ["view_jobs"] },
       { title: "sidebar.items.exports", url: "/exports", icon: Download, permissions: ["view_exports"], color: 'yellow' },
     ],
   },

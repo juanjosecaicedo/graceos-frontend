@@ -7,7 +7,6 @@ import { getAllPermissions } from "@/lib/permissionManager"
 import { UserService } from "@/services/userService"
 import { ChurchService } from "@/modules/churches/services/churchService"
 import { PaymentMethodService } from "@/services/paymentMethodService"
-import { configManager } from "@/services/configManager"
 import type { SetupFormValues } from "@/modules/setup/validations/setupFormValidation"
 
 export const SetupService = {
@@ -101,7 +100,6 @@ export const SetupService = {
     }
 
     // 6. Save Detalle Config (Core Config Data)
-    await configManager.setMultiple(data.churchDetails)
 
     return { success: true }
   }

@@ -5,7 +5,6 @@ import { eq, gte, sql } from "drizzle-orm"
 import { render } from "@react-email/render"
 import EmailAppointment from "@/emails/new-appointment"
 import { createElement } from "react"
-import { configManager } from "@/services/configManager"
 import { MemberService } from "@/modules/members/services/memberService"
 import { ChurchService } from "@/modules/churches/services/churchService"
 
@@ -162,10 +161,10 @@ class AppointmentsServiceClass extends BaseService<typeof AppointmentsRepository
         day: 'numeric'
       })
 
-      const logo = await configManager.getString('app_logo')
+
 
       const emailElement = createElement(EmailAppointment, {
-        logo,
+
         title: data.title,
         date: formattedDate,
         time: data.time,

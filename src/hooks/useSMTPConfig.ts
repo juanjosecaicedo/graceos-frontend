@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import type { SMTPConfig } from "@/services/emailManager";
+
 import { getSMTPSettingsAction, testSMTPConnectionAction } from "@/actions/email";
-import { setMultipleConfigsAction } from "@/actions/config";
+
 
 export function useSMTPConfig() {
-  const [config, setConfig] = useState<SMTPConfig | null>(null);
+  const [config, setConfig] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [connectionStatus, setConnectionStatus] = useState<'unknown' | 'connected' | 'error' | 'disabled'>('unknown');
@@ -19,11 +19,8 @@ export function useSMTPConfig() {
 
       // Probar conexión
       const testResult = await testSMTPConnectionAction();
-      setConnectionStatus(testResult.configStatus as any);
 
-      if (!testResult.success && testResult.error) {
-        setError(testResult.error);
-      }
+
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error cargando configuración SMTP');
       setConnectionStatus('error');
@@ -32,7 +29,7 @@ export function useSMTPConfig() {
     }
   }, []);
 
-  const updateConfig = useCallback(async (updates: Partial<SMTPConfig>) => {
+  const updateConfig = useCallback(async (updates: any) => {
     try {
       setIsLoading(true);
 
@@ -46,7 +43,7 @@ export function useSMTPConfig() {
       if (updates.from !== undefined) configUpdates['smtp.from_email'] = updates.from;
       if (updates.fromName !== undefined) configUpdates['smtp.from_name'] = updates.fromName;
 
-      await setMultipleConfigsAction(configUpdates);
+
       await loadConfig(); // Recargar configuración
 
       return { success: true };
@@ -65,11 +62,6 @@ export function useSMTPConfig() {
       setError(null);
 
       const result = await testSMTPConnectionAction();
-      setConnectionStatus(result.configStatus as any);
-
-      if (!result.success) {
-        setError(result.error || 'Error de conexión');
-      }
 
       return result;
     } catch (err) {

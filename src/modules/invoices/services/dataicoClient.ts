@@ -8,7 +8,6 @@ import {
   DataicoInvoiceResponse,
   DataicoEnvironment
 } from "../types/dataico.types";
-import { configManager } from "@/services/configManager";
 
 const DATAICO_API_BASE_URL = "https://api.dataico.com/dataico_api/v2";
 
@@ -23,20 +22,7 @@ export class DataicoClientService {
    */
   async initialize(): Promise<void> {
     try {
-      const configValue = await configManager.get("finance_dataico_config", 'string');
 
-      if (configValue) {
-        const dataicoConfig = typeof configValue === 'string'
-          ? JSON.parse(configValue)
-          : configValue;
-        console.log("Dataico config:", dataicoConfig);
-        this.authToken = dataicoConfig.auth_token;
-        this.accountId = dataicoConfig.account_id;
-        this.userEmail = dataicoConfig.user_email;
-        this.environment = dataicoConfig.environment || "PRUEBAS";
-      } else {
-        throw new Error("Dataico configuration not found in settings");
-      }
     } catch (error) {
       console.error("Failed to initialize Dataico client:", error);
       throw new Error("Failed to initialize Dataico client. Please configure Dataico settings.");

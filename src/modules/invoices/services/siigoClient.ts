@@ -15,7 +15,6 @@ import {
   SiigoCustomerResponse,
   SiigoIdentification
 } from "../types/siigo.types";
-import { configManager } from "@/services/configManager";
 
 const SIIGO_API_BASE_URL = "https://api.siigo.com/v1";
 const SIIGO_AUTH_URL = "https://api.siigo.com/auth";
@@ -31,10 +30,8 @@ export class SiigoClientService {
   async initialize() {
     // We always try to get the latest config from configManager.
     // configManager has its own 5-min cache, but it's updated when settings are saved.
-    const config = await configManager.getJson('finance_siigo_config');
-    if (config) {
-      this.config = config as SiigoConfig;
-    }
+
+
   }
 
   /**

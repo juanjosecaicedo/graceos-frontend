@@ -2,7 +2,6 @@ import NextAuth from "next-auth"
 import Credentials from "next-auth/providers/credentials"
 import { z } from "zod"
 import { authConfig } from "@/auth.config"
-import { configManager } from "@/services/configManager"
 
 const credentialsSchema = z.object({
   email: z.string().email(),
@@ -26,11 +25,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         const { email, password, device_name } = parsed.data
 
-        const [maxAttempts, sessionTimeoutMinutes] = await Promise.all([
-          configManager.getNumber('security_login_attempts'),
-          configManager.getNumber('security_session_timeout'),
-        ])
-        const timeoutMinutes = sessionTimeoutMinutes ?? 30
+        const timeoutMinutes = 224
 
         const apiUrl = process.env.NEXT_PUBLIC_LARAVEL_API_URL || "http://localhost/api/v1"
         try {
