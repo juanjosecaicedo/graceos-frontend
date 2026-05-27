@@ -475,6 +475,8 @@
     "stats": {
       "total": "Total Members",
       "total_desc": "Registered members",
+      "active": "Active Members",
+      "active_desc": "{percentage}% of total",
       "baptized": "Baptized",
       "baptized_desc": "{percentage}% of total",
       "employees": "Employees",

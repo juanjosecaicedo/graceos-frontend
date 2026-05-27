@@ -190,6 +190,8 @@
     "stats": {
       "total": "Total Miembros",
       "total_desc": "Miembros registrados",
+      "active": "Miembros Activos",
+      "active_desc": "{percentage}% del total",
       "baptized": "Bautizados",
       "baptized_desc": "{percentage}% del total",
       "employees": "Empleados",
