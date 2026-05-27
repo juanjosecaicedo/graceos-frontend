@@ -18,297 +18,281 @@ import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useTranslation } from "@/context/i18n-context";
 
+export interface TeamMember {
+  team_member_id: string | null
+  id: string
+  first_name: string
+  last_name: string
+  email: string | null
+  color: string
+  is_leader: boolean
+}
+
+interface AvailableMember {
+  id: string
+  first_name: string
+  last_name: string
+  email: string | null
+  color?: string
+}
+
 interface Props {
   isDialogOpenMember: boolean
   setIsDialogOpenMember: Dispatch<SetStateAction<boolean>>
   selectedTeamId: number | null
   setSelectedTeamId: Dispatch<SetStateAction<number | null>>
+  initialTeamMembers: TeamMember[]
   setOnReload: Dispatch<SetStateAction<number>>
 }
 
-interface Member {
-  id: number
-  email: string
-  firstName: string
-  lastName: string
-}
-
-interface MemberTeams extends Member {
-  teamLead: boolean
-  memberTeamId: number | null
-  color: string
-}
-
-export default function FormMemberTeams(
-  {
-    isDialogOpenMember,
-    setIsDialogOpenMember,
-    selectedTeamId,
-    setSelectedTeamId,
-    setOnReload
-  }: Props) {
-
-  const [members, setMembers] = useState<any[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
-  const [selectedMembers, setSelectedMembers] = useState<MemberTeams[]>([]);
-  const { toast } = useToast();
-  const { t } = useTranslation();
-
-  const fetchMembers = async () => {
-    try {
-      setLoading(true);
-      const response = await fetch(`/api/member-teams/members/${selectedTeamId}`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      })
-      if (!response.ok) {
-        throw new Error(t("teams.members_form.error_load_members"))
-      }
-      const data = await response.json()
-      setMembers(data.data || [])
-
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t("teams.members_form.error_load_members"));
-    } finally {
-      setLoading(false);
-    }
-  }
-  const fetchMembersOnTeam = async () => {
-    if (!selectedTeamId) return
-    try {
-      setLoading(true)
-      const response = await fetch(`/api/teams/members/${selectedTeamId}`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      })
-      if (!response.ok) {
-        throw new Error(t("teams.members_form.error_load_team_members"))
-      }
-
-      const data = await response.json()
-      setSelectedMembers((prev) => {
-        const existingMembers = prev.map(m => m.id);
-        const newMembers = data.data.filter((m: MemberTeams) => !existingMembers.includes(m.id));
-        return [...prev, ...newMembers || []];
-      });
-
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t("teams.members_form.error_load_team_members"));
-    } finally {
-      setLoading(false)
-    }
-  }
+export default function FormMemberTeams({
+  isDialogOpenMember,
+  setIsDialogOpenMember,
+  selectedTeamId,
+  setSelectedTeamId,
+  initialTeamMembers,
+  setOnReload,
+}: Props) {
+  const [availableMembers, setAvailableMembers] = useState<AvailableMember[]>([])
+  const [teamMembers, setTeamMembers] = useState<TeamMember[]>([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const { toast } = useToast()
+  const { t } = useTranslation()
 
   useEffect(() => {
-    if (!isDialogOpenMember) return
-    fetchMembers()
-    fetchMembersOnTeam()
-  }, [isDialogOpenMember]);
+    if (!isDialogOpenMember || !selectedTeamId) return
 
+    const load = async () => {
+      setLoading(true)
+      setError(null)
+      try {
+        const response = await fetch(`/api/members/available`)
+        if (!response.ok) throw new Error(t("teams.members_form.error_load_members"))
+        const data = await response.json()
+        const all = (data.data ?? []) as AvailableMember[]
+
+        const currentIds = new Set(initialTeamMembers.map(m => m.id))
+        setTeamMembers(initialTeamMembers)
+        setAvailableMembers(all.filter(m => !currentIds.has(m.id)))
+      } catch (e) {
+        setError(e instanceof Error ? e.message : t("teams.members_form.error_load_members"))
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    load()
+  }, [isDialogOpenMember, selectedTeamId])
+
+  const handleSelectMember = (value: string) => {
+    const member = availableMembers.find(m => m.id === value)
+    if (!member) return
+    setTeamMembers(prev => [
+      ...prev,
+      {
+        team_member_id: null,
+        id: member.id,
+        first_name: member.first_name,
+        last_name: member.last_name,
+        email: member.email,
+        color: member.color ?? "#ccc",
+        is_leader: false,
+      },
+    ])
+    setAvailableMembers(prev => prev.filter(m => m.id !== member.id))
+  }
+
+  const handleRemoveMember = async (member: TeamMember) => {
+    if (member.team_member_id) {
+      setLoading(true)
+      try {
+        const response = await fetch(`/api/team-members/${member.team_member_id}`, {
+          method: 'DELETE',
+        })
+        if (!response.ok) {
+          const err = await response.json()
+          throw new Error(err.message || t("teams.members_form.error_delete_member"))
+        }
+        setTeamMembers(prev => prev.filter(m => m.id !== member.id))
+        setAvailableMembers(prev => [...prev, {
+          id: member.id,
+          first_name: member.first_name,
+          last_name: member.last_name,
+          email: member.email,
+          color: member.color,
+        }])
+        setOnReload(prev => prev + 1)
+      } catch (e) {
+        setError(e instanceof Error ? e.message : t("teams.members_form.error_delete_member"))
+      } finally {
+        setLoading(false)
+        setIsDialogOpenMember(false)
+      }
+    } else {
+      setTeamMembers(prev => prev.filter(m => m.id !== member.id))
+      setAvailableMembers(prev => [...prev, {
+        id: member.id,
+        first_name: member.first_name,
+        last_name: member.last_name,
+        email: member.email,
+        color: member.color,
+      }])
+    }
+  }
+
+  const handleToggleLeader = (memberId: string, value: boolean) => {
+    setTeamMembers(prev => prev.map(m => m.id === memberId ? { ...m, is_leader: value } : m))
+  }
 
   const onSave = async () => {
-    if (!selectedTeamId) {
-      return;
+    if (!selectedTeamId) return
+    if (!teamMembers.length) {
+      setError(t("teams.members_form.error_select_one"))
+      return
     }
 
-    if (!selectedMembers.length) {
-      setError(t("teams.members_form.error_select_one"));
-      return;
-    }
-    setLoading(true);
+    setLoading(true)
     try {
-      const response = await fetch(`/api/member-teams/members/${selectedTeamId}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          members: selectedMembers
-        })
-      })
+      const newMembers = teamMembers.filter(m => !m.team_member_id)
+      const existingMembers = teamMembers.filter(m => m.team_member_id)
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || t("teams.members_form.error_save_members"));
+      if (newMembers.length > 0) {
+        const response = await fetch('/api/team-members/bulk', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            team_id: selectedTeamId,
+            member_ids: newMembers.map(m => Number(m.id)),
+            is_leader: false,
+          }),
+        })
+        if (!response.ok) {
+          const err = await response.json()
+          throw new Error(err.message || t("teams.members_form.error_save_members"))
+        }
       }
+
+      await Promise.all(
+        existingMembers.map(m =>
+          fetch(`/api/team-members/${m.team_member_id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ is_leader: m.is_leader }),
+          })
+        )
+      )
 
       toast({
         title: t("teams.members_form.success_save"),
         description: t("teams.members_form.success_save_desc"),
       })
-
-      setOnReload((prev) => prev + 1)
-
+      setOnReload(prev => prev + 1)
     } catch (e) {
-
+      setError(e instanceof Error ? e.message : t("teams.members_form.error_save_members"))
     } finally {
-      setLoading(false);
-      setIsDialogOpenMember(false);
+      setLoading(false)
+      setIsDialogOpenMember(false)
     }
   }
 
-
   return (
     <Dialog open={isDialogOpenMember} onOpenChange={(value) => {
-      setSelectedTeamId(null);
+      setSelectedTeamId(null)
       if (!value) {
-        setIsDialogOpenMember(value);
-        setSelectedMembers([])
+        setIsDialogOpenMember(false)
+        setTeamMembers([])
+        setAvailableMembers([])
+        setError(null)
       }
     }}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>{t("teams.members_form.title")}</DialogTitle>
           {!error && (
-            <DialogDescription>
-              {t("teams.members_form.desc")}
-            </DialogDescription>
+            <DialogDescription>{t("teams.members_form.desc")}</DialogDescription>
           )}
         </DialogHeader>
+
         {error && (
           <Alert variant="destructive">
             <TriangleAlert />
             <AlertTitle>{t("teams.members_form.warning")}</AlertTitle>
-            <AlertDescription>
-              {error}
-            </AlertDescription>
+            <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
+
         <div className="flex justify-center h-5">
-          {loading && (
-            <Loader2 className="h-5 w-5 animate-spin mr-2" />
-          )}
+          {loading && <Loader2 className="h-5 w-5 animate-spin mr-2" />}
         </div>
-        <Select onValueChange={(value) => {
-          const member = members.find((m: Member) => m.id.toString() === value);
-          if (!member) return
-          setSelectedMembers((prev) => {
-            const isAlreadySelected = prev.some((m) => m.id === member.id);
-            if (isAlreadySelected) {
-              return prev.filter((m) => m.id !== member.id);
-            } else {
-              return [...prev, { ...member, teamLead: false, memberTeamId: null }];
-            }
-          });
-          setMembers((prev) => {
-            return prev.filter((m) => m.id !== member.id);
-          })
-        }}>
-          <SelectTrigger className="">
+
+        <Select onValueChange={handleSelectMember}>
+          <SelectTrigger>
             <SelectValue placeholder={t("teams.members_form.select_placeholder")} />
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              {members.map((member: Member, index) => (
-                <SelectItem key={`${index}-${member.id}`} value={member.id.toString()}>
-                  {member.firstName} {member.lastName}
+              {availableMembers.map(member => (
+                <SelectItem key={member.id} value={member.id}>
+                  {member.first_name} {member.last_name}
                 </SelectItem>
               ))}
             </SelectGroup>
           </SelectContent>
         </Select>
 
-        {(!members.length && !selectedMembers.length) ? (
-          <div className="flex items-center justify-center mt-4">
-            <Alert variant="default">
-              <PopcornIcon />
-              <AlertTitle>
-                {t("teams.members_form.no_members")}
-              </AlertTitle>
-              <AlertDescription>
-                {t("teams.members_form.no_members_desc")}
-              </AlertDescription>
-            </Alert>
-          </div>
+        {!availableMembers.length && !teamMembers.length ? (
+          <Alert variant="default">
+            <PopcornIcon />
+            <AlertTitle>{t("teams.members_form.no_members")}</AlertTitle>
+            <AlertDescription>{t("teams.members_form.no_members_desc")}</AlertDescription>
+          </Alert>
         ) : (
           <Alert>
             <MessageCircleWarning />
-            <AlertTitle>
-              {t("teams.members_form.leaders_info")}
-            </AlertTitle>
+            <AlertTitle>{t("teams.members_form.leaders_info")}</AlertTitle>
           </Alert>
         )}
 
-        {selectedMembers.map((member, index) => (
-          <div key={index}>
+        {teamMembers.map((member, index) => (
+          <div key={`${member.id}-${index}`}>
             <div className="flex gap-2">
-              <Label
-                className="hover:bg-accent/50 w-full flex items-center gap-3 rounded-lg border p-3 has-[[aria-checked=true]]:border-blue-600 has-[[aria-checked=true]]:bg-blue-50 dark:has-[[aria-checked=true]]:border-blue-900 dark:has-[[aria-checked=true]]:bg-blue-950">
+              <Label className="hover:bg-accent/50 w-full flex items-center gap-3 rounded-lg border p-3 has-[[aria-checked=true]]:border-blue-600 has-[[aria-checked=true]]:bg-blue-50 dark:has-[[aria-checked=true]]:border-blue-900 dark:has-[[aria-checked=true]]:bg-blue-950">
                 <Checkbox
-                  id="toggle-2"
-                  checked={member.teamLead}
+                  checked={member.is_leader}
                   className="data-[state=checked]:border-blue-600 data-[state=checked]:bg-blue-600 data-[state=checked]:text-white dark:data-[state=checked]:border-blue-700 dark:data-[state=checked]:bg-blue-700"
-                  onCheckedChange={(value) => {
-                    setSelectedMembers((prev) => {
-                      return prev.map(m => {
-                        return m.id === member.id ? { ...m, teamLead: value === true } : m
-                      })
-                    });
-                  }}
+                  onCheckedChange={(value) => handleToggleLeader(member.id, value === true)}
                 />
                 <div className="flex">
                   <Avatar className="mr-2">
-                    <AvatarFallback style={{
-                      backgroundColor: member.color,
-                    }}>
-                      {member.firstName[0]}
-                      {member.lastName[0]}
+                    <AvatarFallback style={{ backgroundColor: member.color }}>
+                      {member.first_name[0]}
+                      {member.last_name[0]}
                     </AvatarFallback>
                   </Avatar>
                   <div className="grid gap-1.1 font-normal">
                     <p className="text-sm leading-none font-medium">
-                      {member.firstName} {member.lastName}
+                      {member.first_name} {member.last_name}
                     </p>
-                    <p className="text-muted-foreground text-sm">
-                      {member.email}
-                    </p>
+                    <p className="text-muted-foreground text-sm">{member.email}</p>
                   </div>
                 </div>
               </Label>
-              <Button variant="outline" onClick={async () => {
-                if (member.memberTeamId) {
-                  try {
-                    const response = await fetch(`/api/member-teams/members/${member.memberTeamId}`, {
-                      method: 'DELETE',
-                      headers: {
-                        'Content-Type': 'application/json'
-                      }
-                    })
-
-                    if (!response.ok) {
-                      throw new Error(t("teams.members_form.error_delete_member"));
-                    }
-
-                    setSelectedMembers((prev) => prev.filter(m => m.id !== member.id));
-                    setMembers((prev) => [...prev, member]);
-
-                  } catch (e) {
-                    setError(e instanceof Error ? e.message : t("teams.members_form.error_delete_member"));
-                  } finally {
-                    setLoading(false);
-                    setIsDialogOpenMember(false);
-                  }
-                } else {
-                  setSelectedMembers((prev) => prev.filter(m => m.id !== member.id));
-                  setMembers((prev) => [...prev, member]);
-                }
-              }}>
+              <Button variant="outline" onClick={() => handleRemoveMember(member)}>
                 <Trash2 />
               </Button>
             </div>
             <Separator className="mt-2" />
           </div>
         ))}
+
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="outline">{t("teams.members_form.cancel")}</Button>
           </DialogClose>
-          <Button type="button" onClick={onSave} disabled={!selectedMembers.length}>{t("teams.members_form.save")}</Button>
+          <Button type="button" onClick={onSave} disabled={!teamMembers.length || loading}>
+            {t("teams.members_form.save")}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -1,143 +1,49 @@
-import {NextRequest, NextResponse} from "next/server";
-import { handleApiError } from "@/lib/api-error-handler"
-import {HTTP_STATUS, getStatusMessage} from "@/lib/http-status"
-import {TeamService} from "@/services/teamService"
-import {updateTeamSchema} from "@/lib/validations"
-import {requireApiAccess} from "@/lib/permissionManager";
+import { NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
-export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "TEAMS");
-  if (!auth.ok) return auth.response;
-
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const {id: ID} = await params
-    const id = parseInt(ID)
-    
-    if (isNaN(id)) {
-      return NextResponse.json({
-        error: "ID inválido"
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
-      })
+    const { id } = await params;
+    const { data } = await api.get(`/teams/${id}`);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    const team = await TeamService.show(id)
-    
-    if (!team || team.length === 0) {
-      return NextResponse.json({
-        error: "Equipo no encontrado"
-      }, {
-        status: HTTP_STATUS.NOT_FOUND,
-        statusText: getStatusMessage(HTTP_STATUS.NOT_FOUND)
-      })
-    }
-
-    return NextResponse.json({
-      data: team[0]
-    }, {
-      status: HTTP_STATUS.OK,
-      statusText: getStatusMessage(HTTP_STATUS.OK)
-    })
-  } catch (e) {
-    return handleApiError(e, "teams/[id]")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
-export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "TEAMS");
-  if (!auth.ok) return auth.response;
-
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const {id: ID} = await params
-    const id = parseInt(ID)
-    
-    if (isNaN(id)) {
-      return NextResponse.json({
-        error: "ID inválido"
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
-      })
+    const { id } = await params;
+    const body = await request.json();
+    const { data } = await api.put(`/teams/${id}`, body);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    // Check if team exists
-    const existingTeam = await TeamService.show(id)
-    if (!existingTeam || existingTeam.length === 0) {
-      return NextResponse.json({
-        error: "Equipo no encontrado"
-      }, {
-        status: HTTP_STATUS.NOT_FOUND,
-        statusText: getStatusMessage(HTTP_STATUS.NOT_FOUND)
-      })
-    }
-
-    const body = await request.json()
-    
-    // Validate the request body
-    const validationResult = updateTeamSchema.safeParse(body)
-    if (!validationResult.success) {
-      return NextResponse.json({
-        error: "Datos de entrada inválidos",
-        details: validationResult.error.errors
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
-      })
-    }
-
-    const teamData = validationResult.data
-    const updatedTeam = await TeamService.update(id, teamData, {request, userId: (auth as any).userId})
-
-    return NextResponse.json({
-      message: "Equipo actualizado exitosamente",
-      data: updatedTeam
-    }, {
-      status: HTTP_STATUS.OK,
-      statusText: getStatusMessage(HTTP_STATUS.OK)
-    })
-  } catch (e) {
-    return handleApiError(e, "teams/[id]")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
-export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "TEAMS");
-  if (!auth.ok) return auth.response;
-
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const {id: ID} = await params
-    const id = parseInt(ID)
-    
-    if (isNaN(id)) {
-      return NextResponse.json({
-        error: "ID inválido"
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
-      })
+    const { id } = await params;
+    const { data } = await api.delete(`/teams/${id}`);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    // Check if team exists
-    const existingTeam = await TeamService.show(id)
-    if (!existingTeam || existingTeam.length === 0) {
-      return NextResponse.json({
-        error: "Equipo no encontrado"
-      }, {
-        status: HTTP_STATUS.NOT_FOUND,
-        statusText: getStatusMessage(HTTP_STATUS.NOT_FOUND)
-      })
-    }
-
-    await TeamService.destroy(id, {request, userId: (auth as any).userId})
-
-    return NextResponse.json({
-      message: "Equipo eliminado exitosamente"
-    }, {
-      status: HTTP_STATUS.OK,
-      statusText: getStatusMessage(HTTP_STATUS.OK)
-    })
-  } catch (e) {
-    return handleApiError(e, "teams/[id]")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

@@ -1,68 +1,43 @@
-import {NextRequest, NextResponse} from "next/server";
-import { handleApiError } from "@/lib/api-error-handler"
-import {HTTP_STATUS, getStatusMessage} from "@/lib/http-status"
-import {TeamService} from "@/services/teamService"
-import {teamSchema} from "@/lib/validations"
-import {requireApiAccess} from "@/lib/permissionManager";
+import { NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "TEAMS");
-  if (!auth.ok) return auth.response;
-
   try {
-    const { searchParams } = new URL(request.url)
-    const page = parseInt(searchParams.get('page') || '1')
-    const perPage = parseInt(searchParams.get('perPage') || '10')
-    const search = searchParams.get('search') || undefined
-    const category = searchParams.get('category') || undefined
+    const { searchParams } = new URL(request.url);
+    const params: Record<string, any> = {};
 
-    const filters: Record<string, any> = {}
-    if (search) filters.search = search
-    if (category) filters.category = category
+    const page = searchParams.get("page");
+    const per_page = searchParams.get("per_page");
+    const search = searchParams.get("search");
 
-    const { filters: scopedFilters } = await TeamService.withChurchScope(request, filters)
+    if (page) params.page = page;
+    if (per_page) params.per_page = per_page;
+    if (search) params.search = search;
 
-    const result = await TeamService.index(page, perPage, scopedFilters)
-
-    return NextResponse.json(result, {
-      status: HTTP_STATUS.OK,
-      statusText: getStatusMessage(HTTP_STATUS.OK)
-    })
-  } catch (e) {
-    return handleApiError(e, "teams")
+    const { data } = await api.get("/teams", { params });
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await requireApiAccess(request, "TEAMS");
-  if (!auth.ok) return auth.response;
-
   try {
-    const body = await request.json()
-    
-    // Validate the request body
-    const validationResult = teamSchema.safeParse(body)
-    if (!validationResult.success) {
-      return NextResponse.json({
-        error: "Datos de entrada inválidos",
-        details: validationResult.error.errors
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
-      })
+    const body = await request.json();
+    const { data } = await api.post("/teams", body);
+    return NextResponse.json(data, { status: 201 });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    const teamData = validationResult.data
-    const newTeam = await TeamService.store(teamData, {request, userId: (auth as any).userId})
-
-    return NextResponse.json({
-      message: "Equipo creado exitosamente",
-      data: newTeam
-    }, {
-      status: HTTP_STATUS.CREATED,
-      statusText: getStatusMessage(HTTP_STATUS.CREATED)
-    })
-  } catch (e) {
-    return handleApiError(e, "teams")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
