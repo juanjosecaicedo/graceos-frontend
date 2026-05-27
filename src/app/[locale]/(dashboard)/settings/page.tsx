@@ -20,19 +20,20 @@ import {
   type SecuritySettings,
 } from "./schemas"
 import { applyPrimaryColor, DEFAULT_PRIMARY_COLOR, LOCAL_STORAGE_COLOR_KEY } from "@/lib/color-utils"
-import { Church, Users, CreditCard, Bell, Mail, Shield, Database } from "lucide-react"
+import { Church, Users, CreditCard, Bell, Mail, Shield } from "lucide-react"
 import { ChurchSettingsTab } from "./components/church-settings-tab"
 import { MembershipSettingsTab } from "./components/membership-settings-tab"
 import { FinanceSettingsTab } from "./components/finance-settings-tab"
 import { NotificationsSettingsTab } from "./components/notifications-settings-tab"
 import { SmtpSettingsTab } from "./components/smtp-settings-tab"
 import { SecuritySettingsTab } from "./components/security-settings-tab"
-import { BackupSettingsTab } from "./components/backup-settings-tab"
 import { useTranslation } from "@/context/i18n-context"
+import { useSettings } from "@/context/settings-context"
 
 export default function SettingsPage() {
   const { t, locale } = useTranslation()
   const { toast } = useToast()
+  const { refreshSettings } = useSettings()
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState("church")
 
@@ -249,6 +250,7 @@ export default function SettingsPage() {
       const color = data.app_primary_color ?? DEFAULT_PRIMARY_COLOR
       applyPrimaryColor(color)
       localStorage.setItem(LOCAL_STORAGE_COLOR_KEY, color)
+      await refreshSettings()
       toast({ title: t("settings.messages.save_success"), description: t("settings.messages.church_updated") })
     } catch (error) {
       toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
@@ -259,6 +261,7 @@ export default function SettingsPage() {
     try {
       const result = await SettingApi.setMultiple(data)
       if (!result.success) throw new Error('Failed to save')
+      await refreshSettings()
       toast({ title: t("settings.messages.save_success"), description: t("settings.messages.services_updated") })
     } catch (error) {
       toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
@@ -269,6 +272,7 @@ export default function SettingsPage() {
     try {
       const result = await SettingApi.setMultiple(data)
       if (!result.success) throw new Error('Failed to save')
+      await refreshSettings()
       toast({ title: t("settings.messages.save_success"), description: t("settings.messages.membership_updated") })
     } catch (error) {
       toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
@@ -279,6 +283,7 @@ export default function SettingsPage() {
     try {
       const result = await SettingApi.setMultiple(data)
       if (!result.success) throw new Error('Failed to save')
+      await refreshSettings()
       toast({ title: t("settings.messages.save_success"), description: t("settings.messages.finance_updated") })
     } catch (error) {
       toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
@@ -289,6 +294,7 @@ export default function SettingsPage() {
     try {
       const result = await SettingApi.setMultiple(notificationSettings)
       if (!result.success) throw new Error('Failed to save')
+      await refreshSettings()
       toast({ title: t("settings.messages.save_success"), description: t("settings.messages.notifications_updated") })
     } catch (error) {
       toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
@@ -305,62 +311,8 @@ export default function SettingsPage() {
         security_audit_log: securitySettings.auditLog,
       })
       if (!result.success) throw new Error('Failed to save')
+      await refreshSettings()
       toast({ title: t("settings.messages.save_success"), description: t("settings.messages.security_updated") })
-    } catch (error) {
-      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
-    }
-  }
-
-  const handleBackupData = async () => {
-    try {
-      const backup = await SettingApi.createBackup()
-      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `church-backup-${new Date().toISOString().split('T')[0]}.json`
-      document.body.appendChild(a)
-      a.click()
-      document.body.removeChild(a)
-      URL.revokeObjectURL(url)
-      toast({ title: t("settings.messages.backup_created"), description: t("settings.messages.backup_downloaded") })
-    } catch (error) {
-      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
-    }
-  }
-
-  const handleRestoreData = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (!file) return
-    try {
-      const backup = JSON.parse(await file.text())
-      const result = await SettingApi.restoreBackup(backup)
-      if (!result.success) throw new Error(result.message ?? 'Error al restaurar')
-      toast({ title: t("settings.messages.restore_success"), description: result.message ?? t("settings.messages.restore_message") })
-      await loadAllConfigurations()
-    } catch (error) {
-      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
-    }
-  }
-
-  const handleInitializeDefaults = async () => {
-    try {
-      const result = await SettingApi.initializeDefaults()
-      if (result.success) {
-        toast({ title: t("settings.messages.defaults_restored"), description: t("settings.messages.restore_message") })
-        await loadAllConfigurations()
-      }
-    } catch (error) {
-      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
-    }
-  }
-
-  const handleClearCache = async () => {
-    try {
-      const result = await SettingApi.clearCache()
-      if (result.success) {
-        toast({ title: t("settings.messages.cache_cleared"), description: t("settings.messages.cache_success") })
-      }
     } catch (error) {
       toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
     }
@@ -461,13 +413,6 @@ export default function SettingsPage() {
                     <Shield className="mr-3 h-4 w-4 transition-colors group-data-[state=active]:text-primary" />
                     <span className="font-medium">{t("settings.tabs.security")}</span>
                   </TabsTrigger>
-                  <TabsTrigger
-                    value="backup"
-                    className="group justify-start px-4 py-2.5 h-auto w-full data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none hover:bg-muted transition-all border-l-2 border-transparent data-[state=active]:border-primary rounded-none rounded-r-md"
-                  >
-                    <Database className="mr-3 h-4 w-4 transition-colors group-data-[state=active]:text-primary" />
-                    <span className="font-medium">{t("settings.tabs.backups")}</span>
-                  </TabsTrigger>
                 </TabsList>
               </div>
             </div>
@@ -532,15 +477,6 @@ export default function SettingsPage() {
                 settings={securitySettings}
                 onChange={setSecuritySettings}
                 onSave={handleSaveSecuritySettings}
-              />
-            </TabsContent>
-
-            <TabsContent value="backup" className="mt-0 outline-none">
-              <BackupSettingsTab
-                onBackup={handleBackupData}
-                onRestore={handleRestoreData}
-                onInitializeDefaults={handleInitializeDefaults}
-                onClearCache={handleClearCache}
               />
             </TabsContent>
           </Tabs>

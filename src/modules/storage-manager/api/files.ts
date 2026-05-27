@@ -1,8 +1,8 @@
 import { CrudApi } from "@/lib/api/CrudApi";
 
 class FilesApi extends CrudApi<any, any, any, any, any> {
-  constructor(baseUrl: string) {
-    super(baseUrl, "/files");
+  constructor() {
+    super('/api', '/files');
   }
 
   async getVisibility(fileId: number): Promise<number[]> {
@@ -18,16 +18,6 @@ class FilesApi extends CrudApi<any, any, any, any, any> {
       body: JSON.stringify({ churchIds }),
     });
   }
-
-  async upload(formData: FormData): Promise<any> {
-    return await this.request(this.resourcePath, {
-      method: 'POST',
-      body: formData,
-      headers: {
-        'Content-Type': undefined as any
-      }
-    });
-  }
 }
 
-export const filesApi = new FilesApi('/api');
+export const filesApi = new FilesApi();

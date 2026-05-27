@@ -162,7 +162,7 @@ export function DataTableToolbar({
             variant="secondary"
             className="rounded-sm px-1 font-normal"
           >
-            Iglesia: {dataChurches?.data?.find((c) => c.id === church)?.name}
+            Iglesia: {dataChurches?.data?.find((c) => Number(c.id) === church)?.attributes.name}
             <X
               className="ml-1 h-3 w-3 cursor-pointer text-muted-foreground hover:text-foreground"
               onClick={() => {

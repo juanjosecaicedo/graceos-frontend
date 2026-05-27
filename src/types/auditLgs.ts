@@ -1,30 +1,36 @@
-export interface Root {
-  data: Daum[]
-  total: number
-  page: number
-  perPage: number
+import type { ApiCollection, ApiResource } from "@/types/Api"
+
+export interface AuditLogUserAttributes {
+  name: string
+  email: string
 }
 
-export interface Daum {
-  id: number
-  userId?: number
-  user?: User
+export interface AuditLogUser {
+  data: ApiResource<AuditLogUserAttributes> | null
+}
+
+export interface AuditLogMetadata {
+  before?: Record<string, unknown>
+  after?: Record<string, unknown>
+  [key: string]: unknown
+}
+
+export interface AuditLogAttributes {
   action: string
   entity: string
-  entityId: string
-  description: string
-  metadata: Metadata
-  ip: string
-  userAgent: string
+  entity_id: string | null
+  description: string | null
+  metadata: AuditLogMetadata | null
+  ip: string | null
+  user_agent: string | null
   success: boolean
-  createdAt: string
+  user_id: number | null
+  church_id: number | null
+  user: AuditLogUser | null
+  church: unknown | null
+  created_at: string
+  updated_at: string
 }
 
-export interface User {
-  email: string
-  fullName: string
-}
-
-export interface Metadata {
-  payload: any
-}
+export type AuditLogResource = ApiResource<AuditLogAttributes>
+export type AuditLogsCollection = ApiCollection<AuditLogAttributes>

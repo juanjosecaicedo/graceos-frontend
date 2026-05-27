@@ -1,6 +1,6 @@
 import {BaseApi} from "@/lib/api/baseApi";
 import {Root} from "@/types/statistics"
-import {Root as RootAuditLogs} from "@/types/auditLgs";
+import {AuditLogsCollection} from "@/types/auditLgs";
 
 class Statistics extends BaseApi {
 
@@ -15,7 +15,7 @@ class Statistics extends BaseApi {
   }
 
   async getRecentActivities() {
-    return this.request<RootAuditLogs>('/audit-logs?perPage=5')
+    return this.request<AuditLogsCollection>('/audit-logs?per_page=5&fields[users]=name,email')
   }
 }
 

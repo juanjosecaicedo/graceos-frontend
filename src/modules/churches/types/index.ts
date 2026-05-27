@@ -112,11 +112,19 @@ export interface Statistics {
   totalMembers: number
 }
 
+export interface ChurchFromFieldAttributes {
+  name: string;
+  address: string;
+  email: string | null;
+  district_id: number;
+}
+
+export interface ChurchFromFieldResource {
+  id: string;
+  type: string;
+  attributes: ChurchFromFieldAttributes;
+}
+
 export interface ChurchesFromField {
-  data: {
-    id: number
-    name: string
-    email: string
-    color: string
-  }[]
+  data: ChurchFromFieldResource[];
 }

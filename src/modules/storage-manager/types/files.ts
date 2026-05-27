@@ -1,16 +1,19 @@
-export interface Root {
-  data: File[]
-  total: number
-  page: number
-  perPage: number
+export interface FileAttributes {
+  name: string;
+  original_name: string;
+  file_type: string;
+  file_extension: string;
+  size: number;
+  path: string;
+  url: string;
+  folder_id: number;
+  owner_church_id: number;
+  created_at: string;
+  updated_at: string;
 }
 
-export interface File {
-  id: number
-  name: string
-  type: string
-  size: number
-  fileExtension: string
-  updatedAt: string
-  createdAt: string
+export interface FileResource {
+  id: string;
+  type: string;
+  attributes: FileAttributes;
 }

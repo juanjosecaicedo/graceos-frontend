@@ -40,7 +40,7 @@ export function CreateFolderDialog() {
     resolver: zodResolver(folderSchema),
     defaultValues: {
       name: '',
-      parentId: folderId ? parseInt(folderId) : undefined,
+      parent_id: folderId ? parseInt(folderId) : undefined,
       color: '#3b82f6'
     }
   })
@@ -111,7 +111,7 @@ export function CreateFolderDialog() {
 
             <FormField
               control={form.control}
-              name="parentId"
+              name="parent_id"
               render={({field}) => (
                 <FormItem>
                   <FormLabel>Carpeta padre</FormLabel>
@@ -119,7 +119,7 @@ export function CreateFolderDialog() {
                     <FolderSelector
                       value={parentId}
                       onValueChange={(value) => {
-                        form.setValue('parentId', value ? parseInt(value) : undefined);
+                        form.setValue('parent_id', value ? parseInt(value) : undefined);
                         setParentId(value);
                       }}
                       placeholder="Selecciona una carpeta"

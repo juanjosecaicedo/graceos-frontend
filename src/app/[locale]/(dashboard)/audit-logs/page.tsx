@@ -1,141 +1,94 @@
 "use client"
 
-import {useEffect, useMemo, useState} from "react"
-import {ProtectedRoute} from "@/components/auth/protected-route"
-import {DataTable, type DataTableFilter} from "@/components/data-table"
-import type {ColumnDef} from "@tanstack/react-table"
-import {Badge} from "@/components/ui/badge"
-import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card"
-import {Input} from "@/components/ui/input"
-import {Label} from "@/components/ui/label"
-import {useToast} from "@/hooks/use-toast"
-import {useBreadcrumbs} from "@/context/BreadcrumbContext";
-import {dateToString, getTimeAgo} from "@/lib/time-utils";
-
-export interface AuditLog {
-  id: number
-  userId?: number | null
-  user?: {
-    email?: string | null
-    fullName?: string | null
-  } | null
-  action: "CREATE" | "UPDATE" | "DELETE"
-  entity: string
-  entityId?: string | null
-  description?: string | null
-  metadata?: unknown
-  ip?: string | null
-  userAgent?: string | null
-  success: boolean
-  createdAt: string
-}
-
-interface PaginatedResponse<T> {
-  data: T[]
-  page: number
-  perPage: number
-  total: number
-}
-
-function formatDate(dateStr?: string) {
-  if (!dateStr) return ""
-  try {
-    const d = new Date(dateStr)
-    return new Intl.DateTimeFormat("es-ES", {
-      dateStyle: "medium",
-      timeStyle: "short",
-    }).format(d)
-  } catch {
-    return dateStr
-  }
-}
+import { useEffect, useMemo, useState } from "react"
+import { ProtectedRoute } from "@/components/auth/protected-route"
+import { DataTable, type DataTableFilter } from "@/components/data-table"
+import type { ColumnDef } from "@tanstack/react-table"
+import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { useToast } from "@/hooks/use-toast"
+import { useBreadcrumbs } from "@/context/BreadcrumbContext";
+import { dateToString } from "@/lib/time-utils";
+import type { AuditLogResource, AuditLogsCollection } from "@/types/auditLgs";
 
 function AuditLogsPageContent() {
-  const [logs, setLogs] = useState<AuditLog[]>([])
+  const [logs, setLogs] = useState<AuditLogResource[]>([])
   const [loading, setLoading] = useState(false)
   const [total, setTotal] = useState(0)
 
-  // Query state
-  const [search, setSearch] = useState("")
   const [action, setAction] = useState("all")
   const [entity, setEntity] = useState("all")
   const [success, setSuccess] = useState("all")
   const [dateFrom, setDateFrom] = useState("")
   const [dateTo, setDateTo] = useState("")
 
-  // Pagination
   const [page, setPage] = useState(1)
   const [perPage, setPerPage] = useState(10)
 
-  const {toast} = useToast()
+  const { toast } = useToast()
 
-  const columns: ColumnDef<AuditLog>[] = useMemo(() => [
+  const columns: ColumnDef<AuditLogResource>[] = useMemo(() => [
     {
-      accessorKey: "action",
+      accessorKey: "attributes.action",
       header: "Acción",
-      cell: ({row}) => {
-        const value = row.original.action
-        if (value == "CREATE") return <Badge variant="default">CREÓ</Badge>
-        if (value == "UPDATE") return <Badge variant="secondary">ACTUALIZÓ</Badge>
-        if (value == "DELETE") return <Badge variant="destructive">ELIMINÓ</Badge>
+      cell: ({ row }) => {
+        const value = row.original.attributes.action
+        if (value === "CREATED") return <Badge variant="default">CREÓ</Badge>
+        if (value === "UPDATED") return <Badge variant="secondary">ACTUALIZÓ</Badge>
+        if (value === "DELETED") return <Badge variant="destructive">ELIMINÓ</Badge>
         return <Badge variant="default">{value}</Badge>
       },
     },
     {
-      accessorKey: "entity",
+      accessorKey: "attributes.entity",
       header: "Entidad",
-      cell: ({row}) => {
-        const v = row.original
+      cell: ({ row }) => {
+        const { entity, entity_id } = row.original.attributes
         return (
           <div className="space-y-0.5">
-            <div className="font-medium">{v.entity}</div>
-            {v.entityId ? (
-              <div className="text-xs text-muted-foreground">ID: {v.entityId}</div>
+            <div className="font-medium">{entity}</div>
+            {entity_id ? (
+              <div className="text-xs text-muted-foreground">ID: {entity_id}</div>
             ) : null}
           </div>
         )
       },
     },
     {
-      accessorKey: "user",
+      accessorKey: "attributes.user",
       header: "Usuario",
-      cell: ({row}) => {
-        const email = row.original.user?.email || (row.original.userId ? `#${row.original.userId}` : "—")
-        const fullName = row.original.user?.fullName || "—"
+      cell: ({ row }) => {
+        const { user, user_id } = row.original.attributes
+        const name = user?.data?.attributes?.name || (user_id ? `#${user_id}` : "—")
+        const email = user?.data?.attributes?.email || "—"
         return (
           <div>
-            <div className="font-medium">{fullName}</div>
+            <div className="font-medium">{name}</div>
             <span className="text-xs text-muted-foreground">{email}</span>
           </div>
         )
       },
     },
     {
-      accessorKey: "description",
-      header: "Descripción",
-      cell: ({row}) => {
-        const v = row.original.description
-        return <span className="text-sm text-muted-foreground">{v || ""}</span>
-      },
-    },
-    {
-      accessorKey: "success",
+      accessorKey: "attributes.success",
       header: "Resultado",
-      cell: ({row}) => (
-        <Badge variant={row.original.success ? "default" : "destructive"}>
-          {row.original.success ? "Éxito" : "Fallo"}
+      cell: ({ row }) => (
+        <Badge variant={row.original.attributes.success ? "default" : "destructive"}>
+          {row.original.attributes.success ? "Éxito" : "Fallo"}
         </Badge>
       ),
     },
     {
-      accessorKey: "createdAt",
+      accessorKey: "attributes.created_at",
       header: "Fecha",
-      cell: ({row}) => {
-        const {createdAt} = row.original
+      cell: ({ row }) => {
+        const { created_at, updated_at } = row.original.attributes
         return (
           <div className="flex-col">
-            <div className="text-sm">{dateToString(createdAt)}</div>
-            <div className="text-muted-foreground text-xs">{getTimeAgo(new Date(createdAt))}</div>
+            <div className="text-sm">{dateToString(updated_at)}</div>
+            <div className="text-muted-foreground text-xs">{created_at}</div>
           </div>
         )
       },
@@ -149,10 +102,10 @@ function AuditLogsPageContent() {
       value: action,
       onChange: setAction,
       options: [
-        {label: "Todas las acciones", value: "all"},
-        {label: "CREATE", value: "CREATE"},
-        {label: "UPDATE", value: "UPDATE"},
-        {label: "DELETE", value: "DELETE"},
+        { label: "Todas las acciones", value: "all" },
+        { label: "Creó", value: "CREATED" },
+        { label: "Actualizó", value: "UPDATED" },
+        { label: "Eliminó", value: "DELETED" },
       ],
     },
     {
@@ -160,13 +113,11 @@ function AuditLogsPageContent() {
       label: "Entidad",
       value: entity,
       onChange: setEntity,
-      // Entities commonly used; user can still search free text
       options: [
-        {label: "Todas las entidades", value: "all"},
-        {label: "Usuarios", value: "users"},
-        {label: "Eventos", value: "events"},
-        {label: "Miembros", value: "members"},
-        {label: "Roles", value: "roles"},
+        { label: "Todas las entidades", value: "all" },
+        { label: "Usuarios", value: "User" },
+        { label: "Eventos", value: "Event" },
+        { label: "Roles", value: "Role" },
       ],
     },
     {
@@ -175,9 +126,9 @@ function AuditLogsPageContent() {
       value: success,
       onChange: setSuccess,
       options: [
-        {label: "Todos los casos", value: "all"},
-        {label: "Éxito", value: "true"},
-        {label: "Fallo", value: "false"},
+        { label: "Todos los casos", value: "all" },
+        { label: "Éxito", value: "true" },
+        { label: "Fallo", value: "false" },
       ],
     },
   ]
@@ -187,20 +138,20 @@ function AuditLogsPageContent() {
       setLoading(true)
       const params = new URLSearchParams({
         page: String(page),
-        perPage: String(perPage),
+        per_page: String(perPage),
       })
-      if (search) params.set("search", search)
       if (action !== "all") params.set("action", action)
       if (entity !== "all") params.set("entity", entity)
       if (success !== "all") params.set("success", success)
-      if (dateFrom) params.set("dateFrom", dateFrom)
-      if (dateTo) params.set("dateTo", dateTo)
+      if (dateFrom) params.set("date_from", dateFrom)
+      if (dateTo) params.set("date_to", dateTo)
+      params.set("fields[users]", "name,email")
 
       const res = await fetch(`/api/audit-logs?${params.toString()}`)
       if (!res.ok) throw new Error("No se pudo obtener los registros")
-      const data: PaginatedResponse<AuditLog> = await res.json()
-      setLogs(data.data)
-      setTotal(data.total)
+      const json: AuditLogsCollection = await res.json()
+      setLogs(json.data)
+      setTotal(json.meta.total)
     } catch (e: any) {
       toast({
         title: "Error",
@@ -217,17 +168,7 @@ function AuditLogsPageContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, perPage, action, entity, success, dateFrom, dateTo])
 
-  // Note: search will debounce through DataTable's search input; but we can also watch it
-  useEffect(() => {
-    const t = setTimeout(() => {
-      setPage(1)
-      fetchLogs()
-    }, 400)
-    return () => clearTimeout(t)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search])
-
-  const {setBreadcrumbs} = useBreadcrumbs()
+  const { setBreadcrumbs } = useBreadcrumbs()
   useEffect(() => {
     setBreadcrumbs([{
       label: "Auditoría",
@@ -260,11 +201,11 @@ function AuditLogsPageContent() {
           <CardContent className="grid grid-cols-2 gap-2">
             <div className="space-y-1">
               <Label htmlFor="dateFrom">Desde</Label>
-              <Input id="dateFrom" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)}/>
+              <Input id="dateFrom" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
             </div>
             <div className="space-y-1">
               <Label htmlFor="dateTo">Hasta</Label>
-              <Input id="dateTo" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)}/>
+              <Input id="dateTo" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
             </div>
           </CardContent>
         </Card>
@@ -274,8 +215,6 @@ function AuditLogsPageContent() {
         columns={columns}
         data={logs}
         loading={loading}
-        searchKey="description"
-        searchPlaceholder="Buscar por descripción..."
         onRefresh={fetchLogs}
         filters={filters}
         pagination={{
@@ -296,7 +235,7 @@ function AuditLogsPageContent() {
 export default function AuditLogsPage() {
   return (
     <ProtectedRoute requiredPermissions={["view_audit_logs"]}>
-      <AuditLogsPageContent/>
+      <AuditLogsPageContent />
     </ProtectedRoute>
   )
 }

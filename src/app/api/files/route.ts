@@ -1,123 +1,47 @@
-import {type NextRequest, NextResponse} from "next/server"
-import { handleApiError } from "@/lib/api-error-handler"
-import {fileQuerySchema} from "@/modules/storage-manager/validations/file"
-import {FileService as service} from "@/modules/storage-manager/services/fileService"
-import {HTTP_STATUS} from "@/lib/http-status"
-import {requireApiAccess} from "@/lib/permissionManager"
-import {s3, bucketName, buildObjectKey} from "@/lib/s3/client"
-import {PutObjectCommand} from "@aws-sdk/client-s3"
+import { type NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
-/**
- * POST /api/files
- * Subir archivo directamente al servidor, subir a S3 y registrar en BD
- */
 export async function POST(request: NextRequest) {
-  const auth = await requireApiAccess(request, "FILES");
-  if (!auth.ok) return auth.response;
-
   try {
     const form = await request.formData();
-    const file = form.get('file');
-    const folderIdRaw = form.get('folderId');
-    const nameOverride = form.get('name');
-    const ownerChurchId = form.get('ownerChurchId');
+    const file = form.get('file') as File | null;
+    const folder_id = form.get('folder_id');
+    const owner_church_id = form.get('owner_church_id');
 
-    if (!(file instanceof Blob)) {
-      return NextResponse.json({error: 'Archivo no proporcionado (campo "file")'}, {status: HTTP_STATUS.BAD_REQUEST});
-    }
-    if (!folderIdRaw) {
-      return NextResponse.json({error: 'folderId es requerido'}, {status: HTTP_STATUS.BAD_REQUEST});
-    }
+    const forwardForm = new FormData();
+    if (file) forwardForm.append('file', file);
+    if (folder_id !== null) forwardForm.append('folder_id', String(folder_id));
+    if (owner_church_id !== null) forwardForm.append('owner_church_id', String(owner_church_id));
 
-    const folderId = Number(folderIdRaw);
-    if (!Number.isFinite(folderId)) {
-      return NextResponse.json({error: 'folderId inválido'}, {status: HTTP_STATUS.BAD_REQUEST});
-    }
-
-    if (!Number(ownerChurchId)) {
-      return NextResponse.json({error: 'ownerChurchId inválido'}, {status: HTTP_STATUS.BAD_REQUEST});
-    }
-
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-
-    const originalName = (file as any).name || 'archivo';
-    const fileType = file.type || 'application/octet-stream';
-    const size = buffer.byteLength;
-    const ext = originalName.includes('.') ? originalName.split('.').pop() as string : '';
-    const baseName = (nameOverride?.toString()?.trim()) || originalName;
-
-    // Generar key único dentro del bucket
-    const key = buildObjectKey(originalName);
-
-    // Subir a S3
-    const putCmd = new PutObjectCommand({
-      Bucket: bucketName,
-      Key: key,
-      Body: buffer,
-      ContentType: fileType,
-      ContentLength: size,
+    const { data } = await api.post('/files', forwardForm, {
+      headers: { 'Content-Type': 'multipart/form-data' },
     });
-    await s3.send(putCmd);
-
-    // Registrar en BD
-    const payload = {
-      name: baseName,
-      originalName,
-      url: key, // guardamos la key; la resolución pública puede hacerse aparte
-      fileType,
-      fileExtension: ext,
-      size,
-      folderId,
-      ownerChurchId,
-    } as any;
-
-    const created = await service.store(payload, {request, userId: (auth as any).userId});
-
-    return NextResponse.json({data: created}, {status: HTTP_STATUS.CREATED});
-  } catch (e) {
-    return handleApiError(e, "files")
+    return NextResponse.json(data, { status: 201 });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 });
+    }
+    return NextResponse.json({ message: 'Error interno' }, { status: 500 });
   }
 }
 
-/**
- * GET /api/files
- * Get all files with pagination and filters
- */
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "FILES");
-  if (!auth.ok) return auth.response;
+  const { searchParams } = new URL(request.url);
+
+  const params: Record<string, any> = {};
+  if (searchParams.get('folder_id')) params.folder_id = searchParams.get('folder_id');
+  if (searchParams.get('page')) params.page = searchParams.get('page');
+  if (searchParams.get('per_page')) params.per_page = searchParams.get('per_page');
+  if (searchParams.get('search')) params.search = searchParams.get('search');
 
   try {
-    const {searchParams} = new URL(request.url);
-
-    const query = Object.fromEntries(searchParams.entries());
-    const result = fileQuerySchema.safeParse(query);
-
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format(),
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
-      });
+    const { data } = await api.get('/files', { params });
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 });
     }
-
-    const {page, perPage, search, parentId, ownerChurchId} = result.data;
-
-    let filters: Record<string, any> = {};
-    if (search) filters.search = search;
-    if (parentId) filters.folderId = parentId;
-
-    if (ownerChurchId) {
-      filters.churchIds = [ownerChurchId]
-    } else {
-      const {filters: scopedFilters} = await service.withChurchScope(request, filters)
-      filters = scopedFilters
-    }
-
-    const data = await service.index(page, perPage, filters);
-    return NextResponse.json(data, {status: HTTP_STATUS.OK});
-  } catch (e) {
-    return handleApiError(e, "files")
+    return NextResponse.json({ message: 'Error interno' }, { status: 500 });
   }
 }

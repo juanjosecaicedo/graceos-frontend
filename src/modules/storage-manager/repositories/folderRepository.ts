@@ -1,7 +1,14 @@
 import {NewFolder, folders} from "@/modules/storage-manager/db-schema/folders";
 import {BaseRepository} from "@/repositories/baseRepository";
 import {FilterRecordType, SortOptions} from "@/lib/searchCriteriaBuilder";
-import {FolderTree} from "@/modules/storage-manager/types/folders";
+interface FolderTree {
+  id: number;
+  name: string;
+  parentId: number | null;
+  color: string | null;
+  level: number;
+  children: FolderTree[];
+}
 
 class FolderRepositoryClass extends BaseRepository<typeof folders, NewFolder, any> {
   constructor() {

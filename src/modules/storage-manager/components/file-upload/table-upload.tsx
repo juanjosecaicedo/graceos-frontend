@@ -37,7 +37,7 @@ import { AlertConfirm } from '@/components/alert-confirm';
 import { filesApi } from '@/modules/storage-manager/api/files';
 import { cn } from '@/lib/utils';
 import { useQueryClient } from '@tanstack/react-query';
-import { useFolderContents } from '@/modules/storage-manager/hooks/useFolderQueries';
+import { useFolderDetails } from '@/modules/storage-manager/hooks/useFolderQueries';
 import { FilePrivacyDialog } from '@/modules/storage-manager/components/file-upload/file-privacy-dialog';
 import { FilePreviewDialog, type PreviewFile } from '@/modules/storage-manager/components/file-preview-dialog';
 import {
@@ -86,22 +86,23 @@ export default function TableUpload(
   const [ownerChurchId, setOwnerChurchId] = useState<string | null>(null)
   const { data: dataChurches } = useChurchesFromField()
 
+
   const churches = useMemo(() => {
     return dataChurches?.data || []
   }, [dataChurches])
 
-  // Existing files from current folder
-  const { data: folderData } = useFolderContents(effectiveFolderId);
+  // Existing files from current folder (embedded in folder attributes)
+  const { data: folderDetails } = useFolderDetails(effectiveFolderId);
   const existingFiles: FileMetadata[] = useMemo(() => {
-    const apiFiles = folderData?.files?.data || [];
+    const apiFiles = (folderDetails as any)?.data?.attributes?.files || [];
     return apiFiles.map((f: any) => ({
       id: String(f.id),
-      name: f.name,
-      size: Number(f.size) || 0,
-      type: f.fileType || f.type || 'application/octet-stream',
-      url: `/api/files/${f.id}/view`, // use view redirect endpoint for previews
+      name: f.attributes?.name ?? f.name,
+      size: Number(f.attributes?.size ?? f.size) || 0,
+      type: f.attributes?.file_type ?? f.type ?? 'application/octet-stream',
+      url: `/api/files/${f.id}/view`,
     }));
-  }, [folderData]);
+  }, [folderDetails]);
 
   const [uploadFiles, setUploadFiles] = useState<FileUploadItem[]>([]);
 
@@ -149,7 +150,7 @@ export default function TableUpload(
   // Upload directly to our API route which will send to S3 and persist DB
   const uploadViaApi = useCallback(async (file: File, folderId?: string, ownerChurchId?: string | null, onProgress?: (p: number) => void) => {
     if (!folderId) {
-      throw new Error('{"error":"folderId es requerido"}');
+      throw new Error('{"error":"folder_id es requerido"}');
     }
     if (!ownerChurchId) {
       throw new Error('{"error":"La iglesia es requerida"}');
@@ -157,8 +158,8 @@ export default function TableUpload(
 
     const form = new FormData();
     form.append('file', file);
-    form.append('folderId', folderId);
-    form.append('ownerChurchId', ownerChurchId)
+    form.append('folder_id', folderId);
+    form.append('owner_church_id', ownerChurchId)
 
     const res = await new Promise<Response>((resolve, reject) => {
       const xhr = new XMLHttpRequest();
@@ -214,8 +215,11 @@ export default function TableUpload(
               progress: 100,
               status: 'completed'
             } : f));
-            // refresh folder contents list
-            await queryClient.invalidateQueries({ queryKey: ['folder-contents', effectiveFolderId] });
+            // refresh folder contents and details (files list)
+            await Promise.all([
+              queryClient.invalidateQueries({ queryKey: ['folder-contents', effectiveFolderId] }),
+              queryClient.invalidateQueries({ queryKey: ['folder-details', effectiveFolderId] }),
+            ]);
           } catch (err: any) {
             console.error(err);
             setUploadFiles((prev) => prev.map((f) => f.id === item.id ? {
@@ -303,7 +307,7 @@ export default function TableUpload(
       )}
       {/* Upload Area */}
       <div className="border border-dashed p-2 rounded-md">
-        <Select defaultValue={churches[0]?.id.toString() || ''} onValueChange={(value) => {
+        <Select defaultValue={churches[0]?.id || ''} onValueChange={(value) => {
           setOwnerChurchId(value)
         }}>
           <SelectTrigger className="w-[210px]">
@@ -313,7 +317,7 @@ export default function TableUpload(
             <SelectGroup>
               <SelectLabel>Seleccione una iglesia</SelectLabel>
               {churches.map((church) => (
-                <SelectItem key={church.id} value={church.id.toString()}>{church.name}</SelectItem>
+                <SelectItem key={church.id} value={church.id}>{church.attributes.name}</SelectItem>
               ))}
             </SelectGroup>
           </SelectContent>

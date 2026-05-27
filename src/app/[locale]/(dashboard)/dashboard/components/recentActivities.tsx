@@ -1,17 +1,16 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Bell, FileText, PencilRulerIcon, TrashIcon, UserPlus } from "lucide-react";
-import { getTimeAgo } from "@/lib/time-utils";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useRecentActivities } from "@/hooks/queries/useStatistics";
-import { Daum } from "@/types/auditLgs";
+import type { AuditLogResource } from "@/types/auditLgs";
 import LoadingSpinner from "@/components/loading-spinner";
 import { useTranslation } from "@/context/i18n-context";
 
 export default function RecentActivities() {
   const { t, locale } = useTranslation()
   const { data, isLoading } = useRecentActivities()
-  const activities = data?.data || []
+  const activities: AuditLogResource[] = data?.data || []
 
   return (
     <div>
@@ -26,20 +25,20 @@ export default function RecentActivities() {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {activities.map((activity: Daum) => {
-              let time = getTimeAgo(new Date(activity.createdAt), {
-                locale: locale as any,
-                showSeconds: true
-              })
-              let icon = <FileText className="h-4 w-4 text-gray-600" /> // Ícono por defecto
+            {activities.map((activity) => {
+              const { action, description, user, user_id, created_at } = activity.attributes
+              const time = created_at
 
-              if (activity.action === "CREATE") {
+              let icon = <FileText className="h-4 w-4 text-gray-600" />
+              if (action === "CREATED") {
                 icon = <UserPlus className="h-4 w-4 text-green-600" />
-              } else if (activity.action === "UPDATE") {
+              } else if (action === "UPDATED") {
                 icon = <PencilRulerIcon className="h-4 w-4 text-blue-600" />
-              } else if (activity.action === "DELETE") {
+              } else if (action === "DELETED") {
                 icon = <TrashIcon className="h-4 w-4 text-red-600" />
               }
+
+              const userName = user?.data?.attributes?.name || (user_id ? `#${user_id}` : "—")
 
               return (
                 <div key={activity.id} className="flex items-start space-x-3">
@@ -49,9 +48,9 @@ export default function RecentActivities() {
                     </div>
                   </div>
                   <div className="flex-1 space-y-1">
-                    <p className="text-sm font-medium leading-none">{activity.description}</p>
-                    <p className="text-sm text-muted-foreground">{t("dashboard.recent_activities.action")}: {activity.action}</p>
-                    <p className="text-sm text-muted-foreground">{t("dashboard.recent_activities.by")}: {activity.user?.fullName}</p>
+                    <p className="text-sm font-medium leading-none">{description}</p>
+                    <p className="text-sm text-muted-foreground">{t("dashboard.recent_activities.action")}: {action}</p>
+                    <p className="text-sm text-muted-foreground">{t("dashboard.recent_activities.by")}: {userName}</p>
                     <p className="text-xs text-muted-foreground">{time}</p>
                   </div>
                 </div>

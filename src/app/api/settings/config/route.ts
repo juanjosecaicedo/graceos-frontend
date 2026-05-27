@@ -1,23 +1,23 @@
 import { NextResponse } from "next/server"
-
-const LARAVEL_API = process.env.NEXT_PUBLIC_LARAVEL_API_URL ?? "http://localhost/api/v1"
+import api from "@/lib/api"
+import axios from "axios"
 
 export async function GET() {
   try {
-    const response = await fetch(`${LARAVEL_API}/configurations`, {
-      method: "GET",
-      headers: { Accept: "application/json" },
-      next: { revalidate: 300 }, // cache 5 minutes on the server
-    })
-
-    if (!response.ok) {
-      return NextResponse.json({ error: "Error fetching configurations" }, { status: response.status })
+    const { data } = await api.get("/configurations")
+    // Laravel devuelve configuraciones agrupadas por tipo — aplanar a { key: value }
+    const grouped = data?.data ?? data
+    const flat: Record<string, any> = {}
+    for (const group of Object.values(grouped)) {
+      if (group && typeof group === 'object') {
+        Object.assign(flat, group)
+      }
     }
-
-    const data = await response.json()
-    return NextResponse.json(data)
+    return NextResponse.json(flat)
   } catch (error) {
-    console.error("Error fetching configurations from Laravel:", error)
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
+    }
     return NextResponse.json({ error: "Error interno" }, { status: 500 })
   }
 }

@@ -202,8 +202,8 @@ export default function DashboardPage() {
               <SelectContent>
                 <SelectItem value="all">{t("dashboard.filters.all_churches")}</SelectItem>
                 {churchesData?.data?.map((church: any) => (
-                  <SelectItem key={church.id} value={church.id.toString()}>
-                    {church.name}
+                  <SelectItem key={church.id} value={church.id}>
+                    {church.attributes.name}
                   </SelectItem>
                 ))}
               </SelectContent>

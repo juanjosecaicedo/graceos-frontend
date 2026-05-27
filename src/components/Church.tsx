@@ -80,8 +80,8 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
               >
                 {field.value
                   ? churches.find(
-                    (church) => church.id === field.value
-                  )?.name
+                    (church) => Number(church.id) === field.value
+                  )?.attributes.name
                   : placeholder}
                 <ChevronsUpDown className="opacity-50" />
               </Button>
@@ -100,8 +100,8 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
             >
               {value
                 ? churches.find(
-                  (church) => church.id === (value as number)
-                )?.name
+                  (church) => Number(church.id) === (value as number)
+                )?.attributes.name
                 : placeholder}
               <ChevronsUpDown className="opacity-50" />
             </Button>
@@ -118,24 +118,21 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
               <CommandGroup>
                 {churches.map((church) => (
                   <CommandItem
-                    value={church.name}
+                    value={church.attributes.name}
                     key={church.id}
                     onSelect={() => {
                       if (type === 'openField' && propsValue === undefined) {
-                        setInternalValue(church.id)
+                        setInternalValue(Number(church.id))
                       }
-                      onChange?.(church.id)
+                      onChange?.(Number(church.id))
                     }}
                   >
-                    <span className="w-3 h-3 rounded-full" style={{
-                      backgroundColor: church.color
-                    }}></span>
-                    {church.name}
+                    {church.attributes.name}
 
                     <Check
                       className={cn(
                         "ml-auto",
-                        church.id === value
+                        Number(church.id) === value
                           ? "opacity-100"
                           : "opacity-0"
                       )}

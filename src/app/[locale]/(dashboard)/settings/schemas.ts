@@ -10,7 +10,7 @@ export const getChurchSettingsSchema = (t: (key: string) => string) => z.object(
   'app_website': z.string().url(t("settings.validation.invalid_url")).optional().or(z.literal("")),
   'system_timezone': z.string(),
   'system_language': z.string(),
-  'media_gallery_folder': z.number().min(1, t("settings.validation.media_folder_required")),
+  'media_gallery_folder': z.number().min(1).optional().nullable(),
   'app_primary_color': z.string().regex(/^#[0-9a-fA-F]{6}$/, t("settings.validation.invalid_color")).optional(),
 })
 

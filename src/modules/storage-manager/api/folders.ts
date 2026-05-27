@@ -1,38 +1,22 @@
-import {CrudApi} from "@/lib/api/CrudApi";
-import {FolderTreFlat, FolderWithFIles} from "@/modules/storage-manager/types/folders";
-import {Root as RootFiles} from "@/modules/storage-manager/types/files"
+import { CrudApi } from "@/lib/api/CrudApi";
+import type { FolderTreFlat, FolderCollection, BreadcrumbItem } from "@/modules/storage-manager/types/folders";
 
-class Folders extends CrudApi<any, any, any, any, any> {
-
-  constructor(baseUrl: string) {
-    const resourcePath = "/folders";
-    super(baseUrl, resourcePath);
+class Folders extends CrudApi<any, FolderCollection, Record<string, any>, any, any> {
+  constructor() {
+    super('/api', '/folders');
   }
 
-  async getFolderPath(parentId: string) {
-    const endpoint = `${this.resourcePath}/${parentId}/path`;
-    return this.request(endpoint, {method: 'GET'});
+  async getFolderPath(folderId: string): Promise<BreadcrumbItem[]> {
+    return this.request(`${this.resourcePath}/${folderId}/path`, { method: 'GET' });
   }
 
-  async getSubfolders(parentId: string) {
-    return this.request(`/folders?${parentId}`, {method: 'GET'});
-  }
-
-  async getFolderContents(parentId: string): Promise<FolderWithFIles> {
-    const subfoldersPromise = await this.getSubfolders(parentId);
-    const filesPromise = await this.request(`/files?${parentId}`, {
-      method: 'GET'
-    });
-
-    return {
-      folders: subfoldersPromise || {},
-      files: filesPromise || {},
-    };
+  async getFolderContents(params: string): Promise<FolderCollection> {
+    return this.request(`${this.resourcePath}?${params}`, { method: 'GET' });
   }
 
   async getFolderTree(): Promise<{ data: FolderTreFlat[] }> {
-    return await this.request('/folders/tree?flat=true', {method: 'GET'});
+    return this.request('/folders/tree', { method: 'GET' });
   }
 }
 
-export const foldersApi = new Folders('/api');
+export const foldersApi = new Folders();
