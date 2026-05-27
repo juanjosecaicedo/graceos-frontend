@@ -49,7 +49,7 @@ export function IncomeExpensesChart({ incomeVsExpenses }: Props) {
   } satisfies ChartConfig
 
   const data = React.useMemo(() => {
-    return incomeVsExpenses.tooltipData.map(stat => ({
+    return incomeVsExpenses?.tooltipData.map(stat => ({
       month: stat.month,
       incomes: stat.incomes,
       expenses: stat.expenses,

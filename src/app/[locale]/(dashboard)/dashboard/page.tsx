@@ -319,7 +319,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
-            {statistics && (
+            {(statistics && statistics?.members.memberGrowthChartData) && (
               <MembersGrowthChart memberGrowthChartData={statistics?.members.memberGrowthChartData} />
             )}
           </CardContent>
