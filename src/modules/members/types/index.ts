@@ -1,7 +1,7 @@
 export interface Church {
   id: number
   name: string
-  email: string,
+  email: string
   address: string
   city: string
   state: string
@@ -9,11 +9,11 @@ export interface Church {
 
 export interface BirthdayMember {
   id: number
-  firstName: string
-  lastName: string
+  first_name: string
+  last_name: string
   email: string
   color: string
-  birthDate: string
+  birth_date: string
   age: number
 }
 

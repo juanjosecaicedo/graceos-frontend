@@ -1,12 +1,12 @@
 'use client'
 
-import {useEffect, useId, useState} from 'react'
-import {Input} from "@/components/ui/input";
-import {Label} from '@/components/ui/label'
-import {useBirthdays} from "@/modules/members/hooks/useMembersQueries";
-import {format} from "date-fns";
-import {ChurchBirthdayGroup} from "@/modules/members/types";
-import {Avatar, AvatarFallback} from "@/components/ui/avatar";
+import { useEffect, useId, useState } from 'react'
+import { Input } from "@/components/ui/input";
+import { Label } from '@/components/ui/label'
+import { useBirthdays } from "@/modules/members/hooks/useMembersQueries";
+import { format } from "date-fns";
+import { ChurchBirthdayGroup } from "@/modules/members/types";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import confetti from "canvas-confetti"
 
 import { useTranslation } from "@/context/i18n-context"
@@ -17,12 +17,12 @@ export default function TodaysBirthdays() {
   const currentDate = format(new Date(), 'yyyy-MM-dd')
   const [today, setToday] = useState(currentDate)
 
-  const {data, isLoading, isError, error, isFetching} = useBirthdays(today)
+  const { data, isLoading, isError, error, isFetching } = useBirthdays(today)
 
   const showConfetti = () => {
     const duration = 5 * 1000
     const animationEnd = Date.now() + duration
-    const defaults = {startVelocity: 30, spread: 360, ticks: 60, zIndex: 0}
+    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 }
     const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min
 
     const interval = window.setInterval(() => {
@@ -34,12 +34,12 @@ export default function TodaysBirthdays() {
       confetti({
         ...defaults,
         particleCount,
-        origin: {x: randomInRange(0.1, 0.3), y: Math.random() - 0.2},
+        origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
       })
       confetti({
         ...defaults,
         particleCount,
-        origin: {x: randomInRange(0.7, 0.9), y: Math.random() - 0.2},
+        origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
       })
     }, 250)
   }
@@ -68,10 +68,10 @@ export default function TodaysBirthdays() {
         <div className='w-full max-w-xs space-y-2'>
           <div className="relative">
             <Label htmlFor={id}>{t("dashboard.birthdays.view_by_date")}</Label>
-            <Input defaultValue={today} id={id} type="date" onChange={(e) => setToday(e.target.value)}/>
+            <Input defaultValue={today} id={id} type="date" onChange={(e) => setToday(e.target.value)} />
           </div>
         </div>
-        <hr className="my-5"/>
+        <hr className="my-5" />
         <div className="">
           {isLoading || isFetching ? (
             <div className="text-sm text-muted-foreground">{t("dashboard.birthdays.loading")}</div>
@@ -98,16 +98,16 @@ export default function TodaysBirthdays() {
                           <AvatarFallback style={{
                             backgroundColor: member.color || "#ccc",
                           }}>
-                            {member.firstName[0]}
-                            {member.lastName[0]}
+                            {member.first_name[0]}
+                            {member.last_name[0]}
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex-1">
                           <p className="font-medium leading-tight">
-                            {member.firstName} {member.lastName}
+                            {member.first_name} {member.last_name}
                           </p>
                           <p className="text-xs text-muted-foreground">
-                            {t("dashboard.birthdays.age_celebration", { age: member.age, date: member.birthDate })}
+                            {t("dashboard.birthdays.age_celebration", { age: member.age, date: member.birth_date })}
                           </p>
                         </div>
                       </li>

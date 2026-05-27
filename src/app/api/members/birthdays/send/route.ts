@@ -1,10 +1,9 @@
-import {NextRequest, NextResponse} from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api-error-handler"
-import {requireApiAccess} from "@/lib/permissionManager";
-import {HTTP_STATUS, getStatusMessage} from "@/lib/http-status";
-import {MemberService} from "@/modules/members/services/memberService";
-import {z} from "zod";
-import {format} from "date-fns";
+import { HTTP_STATUS, getStatusMessage } from "@/lib/http-status";
+import { MemberService } from "@/modules/members/services/memberService";
+import { z } from "zod";
+import { format } from "date-fns";
 
 const bodySchema = z.object({
   dates: z.array(z.string()).optional().default([format(new Date(), 'yyyy-MM-dd')]),
@@ -12,8 +11,6 @@ const bodySchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
-  const auth = await requireApiAccess(request, "MEMBERS");
-  if (!auth.ok) return auth.response;
 
   try {
     const json = await request.json();
@@ -28,8 +25,8 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    let {dates} = parsed.data;
-    let {churchIds} = parsed.data;
+    let { dates } = parsed.data;
+    let { churchIds } = parsed.data;
 
     // Si no se proveen churchIds explícitos, aplicar el scope por permisos
     if (!churchIds || churchIds.length === 0) {

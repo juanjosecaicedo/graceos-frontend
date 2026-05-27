@@ -1,85 +1,47 @@
 import { NextRequest, NextResponse } from "next/server";
-import { handleApiError } from "@/lib/api-error-handler"
-import { HTTP_STATUS, getStatusMessage } from "@/lib/http-status"
-import { MemberService } from "@/modules/members/services/memberService"
-import { memberSchema } from "@/lib/validations"
-import { parseDate } from "@/lib/utils";
-import { requireApiAccess } from "@/lib/permissionManager";
+import api from "@/lib/api";
+import axios from "axios";
 
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "MEMBERS");
-  if (!auth.ok) return auth.response;
-
   try {
-    const { searchParams } = new URL(request.url)
-    const page = parseInt(searchParams.get('page') || '1')
-    const perPage = parseInt(searchParams.get('perPage') || '10')
-    const search = searchParams.get('search') || undefined
-    const status = searchParams.get('status') || undefined
-    const churchId = searchParams.get('churchId') || undefined
+    const { searchParams } = new URL(request.url);
+    const params: Record<string, any> = {};
 
-    let filters: Record<string, any> = {}
-    if (search) filters.search = search
-    if (status) filters.status = status
+    const page = searchParams.get("page");
+    const per_page = searchParams.get("perPage") || searchParams.get("per_page");
+    const search = searchParams.get("search");
+    const status = searchParams.get("status");
+    const church_id = searchParams.get("churchId") || searchParams.get("church_id");
 
-    if (churchId && typeof churchId !== undefined) {
-      filters.churchIds = [churchId]
-    } else {
-      const { filters: scopedFilters } = await MemberService.withChurchScope(request, filters)
-      filters = scopedFilters
+    if (page) params.page = page;
+    if (per_page) params.per_page = per_page;
+    if (search) params.search = search;
+    if (status && status !== "all") params.status = status;
+    if (church_id) params.church_id = church_id;
+
+    const { data } = await api.get("/members", { params });
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    const result = await MemberService.index(page, perPage, filters)
-
-    return NextResponse.json(result, {
-      status: HTTP_STATUS.OK,
-      statusText: getStatusMessage(HTTP_STATUS.OK)
-    })
-  } catch (e) {
-    return handleApiError(e, "members")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await requireApiAccess(request, "MEMBERS");
-  if (!auth.ok) return auth.response;
-
   try {
-    const body = await request.json()
-
-    // Validate the request body
-    const validationResult = memberSchema.safeParse(body)
-    if (!validationResult.success) {
-      return NextResponse.json({
-        error: "Datos de entrada inválidos",
-        details: validationResult.error
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
-      })
+    const body = await request.json();
+    const { data } = await api.post("/members", body);
+    return NextResponse.json(data, { status: 201 });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    const memberData = validationResult.data
-
-    // Convert date strings to Date objects if they exist
-    const processedData = {
-      ...memberData,
-      birthDate: memberData.birthDate ? parseDate(memberData.birthDate) : null,
-      membershipDate: memberData.membershipDate ? parseDate(memberData.membershipDate) : new Date(),
-      baptismDate: memberData.baptismDate ? parseDate(memberData.baptismDate) : null,
-      hireDate: memberData.hireDate ? parseDate(memberData.hireDate) : null,
-    }
-
-    const newMember = await MemberService.store(processedData, { request, userId: (auth as any).userId })
-
-    return NextResponse.json({
-      message: "Miembro creado exitosamente",
-      data: newMember
-    }, {
-      status: HTTP_STATUS.CREATED,
-      statusText: getStatusMessage(HTTP_STATUS.CREATED)
-    })
-  } catch (e) {
-    return handleApiError(e, "members")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

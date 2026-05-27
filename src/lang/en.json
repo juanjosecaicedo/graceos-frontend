@@ -624,8 +624,14 @@
         "not_employee_desc": "Check the box above if you want to add employment information."
       },
       "additional": {
-        "emergency_contact": "Emergency Contact *",
+        "emergency_contact": "Emergency Contact",
         "emergency_placeholder": "Name - Phone - Relationship",
+        "emergency_name": "Name",
+        "emergency_name_placeholder": "E.g. María Rodríguez",
+        "emergency_phone": "Phone",
+        "emergency_phone_placeholder": "E.g. 3209876543",
+        "emergency_relationship": "Relationship",
+        "emergency_relationship_placeholder": "E.g. Spouse, Child",
         "member_status": "Member Status",
         "select_status": "Select status",
         "notes": "Additional Notes",

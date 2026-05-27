@@ -1,16 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { handleApiError } from "@/lib/api-error-handler"
+import api from "@/lib/api";
+import axios from "axios";
 import { requireApiAccess } from "@/lib/permissionManager";
-import { HTTP_STATUS, getStatusMessage } from "@/lib/http-status";
-import { MemberService } from "@/modules/members/services/memberService";
-
-function parseMultiParam(value: string | null): string[] {
-  if (!value) return [];
-  return value
-    .split(",")
-    .map(v => v.trim())
-    .filter(Boolean);
-}
 
 export async function GET(request: NextRequest) {
   const auth = await requireApiAccess(request, "MEMBERS");
@@ -18,48 +9,24 @@ export async function GET(request: NextRequest) {
 
   try {
     const { searchParams } = new URL(request.url);
+    const params: Record<string, any> = {};
 
-    // dates puede venir como repetido (?dates=11-12&dates=11-13) o CSV (?dates=11-12,11-13)
-    const datesParams = searchParams.getAll("dates");
-    let dates: string[] = [];
-    if (datesParams.length > 0) {
-      dates = datesParams.flatMap(d => parseMultiParam(d));
-    } else {
-      dates = parseMultiParam(searchParams.get("dates"));
-    }
+    const per_page = searchParams.get("per_page") || searchParams.get("perPage");
+    const church_id = searchParams.get("churchId") || searchParams.get("church_id");
+    const dates = searchParams.getAll("dates");
 
-    // churchId(s) opcional
-    const churchIdParams = searchParams.getAll("churchId");
-    let churchIds: number[] | undefined = undefined;
-    if (churchIdParams.length > 0) {
-      const list = churchIdParams.flatMap(d => parseMultiParam(d));
-      churchIds = list.map(v => Number(v)).filter(n => !Number.isNaN(n));
-    }
+    if (per_page) params.per_page = per_page;
+    if (church_id) params.church_id = church_id;
+    if (dates.length > 0) params.dates = dates;
 
-    // Si no se proveen churchIds explícitos, aplicar el scope por permisos
-    if (!churchIds || churchIds.length === 0) {
-      const scoped = await (MemberService as any).withChurchScope(request, {});
-      if (scoped?.filters?.churchIds?.length) {
-        churchIds = scoped.filters.churchIds as number[];
-      }
-    }
-
-    if (!dates || dates.length === 0) {
-      return NextResponse.json({
-        error: "Debe proporcionar al menos una fecha en el parámetro 'dates'",
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
+    const { data } = await api.get("/members/birthdays", { params });
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
       });
     }
-
-    const data = await MemberService.getBirthdayMembersByChurch(dates, churchIds);
-
-    return NextResponse.json(data, {
-      status: HTTP_STATUS.OK,
-      statusText: getStatusMessage(HTTP_STATUS.OK)
-    });
-  } catch (e) {
-    return handleApiError(e, "members/birthdays")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

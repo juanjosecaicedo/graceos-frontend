@@ -2,7 +2,7 @@ import { useQuery, UseQueryOptions } from "@tanstack/react-query";
 import { ApiError } from "@/types/Api";
 import { MembersApi } from "@/modules/members/api-client/members";
 import { ChurchBirthdayGroup } from "@/modules/members/types";
-import { Member, MembersRoot, Filters } from "@/modules/members/types/members";
+import { MemberResource, MembersCollection, Filters } from "@/modules/members/types/members";
 import { MemberStats } from "@/modules/members/types/stats";
 
 export const useMemberStats = (
@@ -22,7 +22,7 @@ export const useMemberStats = (
 
 export const useMember = (
   id: string | number,
-  options?: Omit<UseQueryOptions<{ data: Member }, ApiError>, 'queryKey'>
+  options?: Omit<UseQueryOptions<{ data: MemberResource }, ApiError>, 'queryKey'>
 ) => {
   return useQuery({
     queryKey: ['members', 'show', id],
@@ -37,7 +37,7 @@ export const useMember = (
 
 export const useMembers = (
   filters: Filters,
-  options?: Omit<UseQueryOptions<MembersRoot, ApiError>, 'queryKey'>
+  options?: Omit<UseQueryOptions<MembersCollection, ApiError>, 'queryKey'>
 ) => {
   return useQuery({
     queryKey: ['members', 'index', filters],

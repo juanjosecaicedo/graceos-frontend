@@ -339,8 +339,14 @@
         "not_employee_desc": "Marca la casilla superior si deseas agregar información laboral."
       },
       "additional": {
-        "emergency_contact": "Contacto de Emergencia *",
+        "emergency_contact": "Contacto de Emergencia",
         "emergency_placeholder": "Nombre - Teléfono - Relación",
+        "emergency_name": "Nombre",
+        "emergency_name_placeholder": "Ej. María Rodríguez",
+        "emergency_phone": "Teléfono",
+        "emergency_phone_placeholder": "Ej. 3209876543",
+        "emergency_relationship": "Parentesco",
+        "emergency_relationship_placeholder": "Ej. Esposo/a, Hijo/a",
         "member_status": "Estado del Miembro",
         "select_status": "Seleccionar estado",
         "notes": "Notas Adicionales",

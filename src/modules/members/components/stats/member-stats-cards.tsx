@@ -1,7 +1,7 @@
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Users, Heart, Briefcase, UserCheck } from "lucide-react"
+import { Users, UserCheck, Briefcase, Heart } from "lucide-react"
 import { useMemberStats } from "@/modules/members/hooks/useMembersQueries"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useTranslation } from "@/context/i18n-context"
@@ -43,20 +43,20 @@ export const MemberStatsCards = ({ churchId }: MemberStatsCardsProps) => {
           <Users className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{stats?.totalMembers || 0}</div>
+          <div className="text-2xl font-bold">{stats?.total_members || 0}</div>
           <p className="text-xs text-muted-foreground">{t("members.stats.total_desc")}</p>
         </CardContent>
       </Card>
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">{t("members.stats.baptized")}</CardTitle>
+          <CardTitle className="text-sm font-medium">{t("members.stats.active") || "Activos"}</CardTitle>
           <Heart className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{stats?.totalBaptized || 0}</div>
-          {stats?.totalBaptized && stats?.totalMembers ? (
+          <div className="text-2xl font-bold">{stats?.active_members || 0}</div>
+          {stats?.active_members && stats?.total_members ? (
             <p className="text-xs text-muted-foreground">
-              {t("members.stats.baptized_desc", { percentage: ((stats?.totalBaptized / stats?.totalMembers) * 100).toFixed(0) || 0 })}
+              {t("members.stats.baptized_desc", { percentage: ((stats.active_members / stats.total_members) * 100).toFixed(0) || 0 })}
             </p>
           ) : null}
         </CardContent>
@@ -67,7 +67,7 @@ export const MemberStatsCards = ({ churchId }: MemberStatsCardsProps) => {
           <Briefcase className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{stats?.totalEmployees || 0}</div>
+          <div className="text-2xl font-bold">{stats?.total_employees || 0}</div>
           <p className="text-xs text-muted-foreground">{t("members.stats.employees_desc")}</p>
         </CardContent>
       </Card>
@@ -77,7 +77,7 @@ export const MemberStatsCards = ({ churchId }: MemberStatsCardsProps) => {
           <UserCheck className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{stats?.totalNewBelievers || 0}</div>
+          <div className="text-2xl font-bold">{stats?.new_believers || 0}</div>
           <p className="text-xs text-muted-foreground">{t("members.stats.new_believers_desc")}</p>
         </CardContent>
       </Card>

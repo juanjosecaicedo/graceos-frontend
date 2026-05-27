@@ -1,156 +1,50 @@
-import {NextRequest, NextResponse} from "next/server";
-import { handleApiError } from "@/lib/api-error-handler"
-import {HTTP_STATUS, getStatusMessage} from "@/lib/http-status"
-import {MemberService} from "@/modules/members/services/memberService"
-import {updateMemberSchema} from "@/lib/validations"
-import {parse} from "date-fns";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
+import { requireApiAccess } from "@/lib/permissionManager";
 
-
-export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "MEMBERS");
-  if (!auth.ok) return auth.response;
-
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const {id: ID} = await params
-    const id = parseInt(ID)
-
-    if (isNaN(id)) {
-      return NextResponse.json({
-        error: "ID inválido"
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
-      })
+    const { id } = await params;
+    const { data } = await api.get(`/members/${id}`);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    const member = await MemberService.show(id)
-
-    if (!member || member.length === 0) {
-      return NextResponse.json({
-        error: "Miembro no encontrado"
-      }, {
-        status: HTTP_STATUS.NOT_FOUND,
-        statusText: getStatusMessage(HTTP_STATUS.NOT_FOUND)
-      })
-    }
-
-    return NextResponse.json({
-      data: member[0]
-    }, {
-      status: HTTP_STATUS.OK,
-      statusText: getStatusMessage(HTTP_STATUS.OK)
-    })
-  } catch (e) {
-    return handleApiError(e, "members/[id]")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
-
-export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "MEMBERS");
-  if (!auth.ok) return auth.response;
-
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const {id: ID} = await params
-
-    const id = parseInt(ID)
-
-    if (isNaN(id)) {
-      return NextResponse.json({
-        error: "ID inválido"
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
-      })
+    const { id } = await params;
+    const body = await request.json();
+    const { data } = await api.put(`/members/${id}`, body);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    // Check if member exists
-    const existingMember = await MemberService.show(id)
-    if (!existingMember || existingMember.length === 0) {
-      return NextResponse.json({
-        error: "Miembro no encontrado"
-      }, {
-        status: HTTP_STATUS.NOT_FOUND,
-        statusText: getStatusMessage(HTTP_STATUS.NOT_FOUND)
-      })
-    }
-
-    const body = await request.json()
-
-    // Validate the request body
-    const partial = updateMemberSchema.partial()
-    const validationResult = partial.safeParse(body)
-    if (!validationResult.success) {
-      return NextResponse.json({
-        error: "Datos de entrada inválidos",
-        details: validationResult.error.errors
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
-      })
-    }
-
-    const memberData = validationResult.data
-
-    // Convert date strings to Date objects if they exist
-    const processedData: any = {...memberData}
-    if (memberData.birthDate) processedData.birthDate = parse(memberData.birthDate, "yyyy-MM-dd", new Date())
-    if (memberData.membershipDate) processedData.membershipDate = parse(memberData.membershipDate, "yyyy-MM-dd", new Date())
-    if (memberData.baptismDate) processedData.baptismDate = parse(memberData.baptismDate, "yyyy-MM-dd", new Date())
-    if (memberData.hireDate) processedData.hireDate = parse(memberData.hireDate, "yyyy-MM-dd", new Date())
-
-    const updatedMember = await MemberService.update(id, processedData, {request, userId: (auth as any).userId})
-
-    return NextResponse.json({
-      message: "Miembro actualizado exitosamente",
-      data: updatedMember
-    }, {
-      status: HTTP_STATUS.OK,
-      statusText: getStatusMessage(HTTP_STATUS.OK)
-    })
-  } catch (e) {
-    return handleApiError(e, "members/[id]")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
-export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "MEMBERS");
-  if (!auth.ok) return auth.response;
-
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const {id: ID} = await params
-    const id = Number.parseInt(ID)
-
-    if (isNaN(id)) {
-      return NextResponse.json({
-        error: "ID inválido"
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
-      })
+    const { id } = await params;
+    await api.delete(`/members/${id}`);
+    return NextResponse.json({ message: "Miembro eliminado exitosamente" });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    // Check if member exists
-    const existingMember = await MemberService.show(id)
-    if (!existingMember || existingMember.length === 0) {
-      return NextResponse.json({
-        error: "Miembro no encontrado"
-      }, {
-        status: HTTP_STATUS.NOT_FOUND,
-        statusText: getStatusMessage(HTTP_STATUS.NOT_FOUND)
-      })
-    }
-
-    await MemberService.destroy(id, {request, userId: (auth as any).userId})
-
-    return NextResponse.json({
-      message: "Miembro eliminado exitosamente"
-    }, {
-      status: HTTP_STATUS.OK,
-      statusText: getStatusMessage(HTTP_STATUS.OK)
-    })
-  } catch (e) {
-    return handleApiError(e, "members/[id]")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

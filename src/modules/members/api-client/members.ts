@@ -1,9 +1,9 @@
 import { CrudApi } from "@/lib/api/CrudApi";
 import { ChurchBirthdayGroup } from "@/modules/members/types";
-import { Member, MembersRoot, Filters, CreateData, UpdateData } from "@/modules/members/types/members";
+import { MemberResource, MembersCollection, Filters, CreateData, UpdateData } from "@/modules/members/types/members";
 import { MemberStats } from "@/modules/members/types/stats";
 
-class Members extends CrudApi<{ data: Member }, MembersRoot, Filters, CreateData, UpdateData> {
+class Members extends CrudApi<{ data: MemberResource }, MembersCollection, Filters, CreateData, UpdateData> {
   constructor() {
     super('/api', '/members');
   }
@@ -22,7 +22,7 @@ class Members extends CrudApi<{ data: Member }, MembersRoot, Filters, CreateData
   }
 
   async publicRegister(data: CreateData) {
-    return this.request<{ data: Member }>(`/public/members/register`, {
+    return this.request<{ data: MemberResource }>(`/public/members/register`, {
       method: 'POST',
       body: JSON.stringify(data)
     });

@@ -1,24 +1,21 @@
 import { z } from "zod"
 
-// Helper schemas
 const getColorSchema = (t: any) => z.string()
   .regex(/^#[0-9A-F]{6}$/i, t("members.validation.invalid_color") || "Debe ser un color hexadecimal válido")
   .default("#3B82F6")
-
-const OPTIONAL_STRING = z.string().optional().or(z.literal(""))
 
 export const getMemberFormSchema = (t: any) => {
   const personalInfoSchema = z.object({
     firstName: z.string().min(2, t("members.validation.first_name_min") || "El nombre debe tener al menos 2 caracteres"),
     lastName: z.string().min(2, t("members.validation.last_name_min") || "El apellido debe tener al menos 2 caracteres"),
-    documentType: z.enum(["cedula", "pasaporte", "cedula_extranjeria", "tarjeta_identidad", "otro"]).optional(),
+    documentType: z.enum(["national_id", "passport", "foreign_id", "identity_card", "other"]).optional(),
     documentNumber: z.string().default(""),
     email: z.email(t("members.validation.invalid_email") || "Correo electrónico inválido").or(z.literal("")).default(""),
     phone: z.string().default(""),
     address: z.string().default(""),
     birthDate: z.string().default(""),
-    gender: z.enum(["masculino", "femenino", "otro"]).optional(),
-    maritalStatus: z.enum(["soltero", "casado", "divorciado", "viudo"]).optional(),
+    gender: z.enum(["male", "female", "other"]).optional(),
+    maritalStatus: z.enum(["single", "married", "divorced", "widowed"]).optional(),
     color: getColorSchema(t),
     churchId: z.number().nullable().default(null),
   })
@@ -40,12 +37,16 @@ export const getMemberFormSchema = (t: any) => {
     department: z.string().default(""),
     hireDate: z.string().default(""),
     salary: z.string().default(""),
-    employmentStatus: z.enum(["activo", "inactivo", "terminado", "en_licencia"]).optional(),
+    employmentStatus: z.enum(["active", "inactive", "terminated", "on_leave"]).optional(),
   })
 
   const additionalInfoSchema = z.object({
-    emergencyContact: z.string().min(1, t("members.validation.emergency_contact_required") || "El contacto de emergencia es requerido"),
-    status: z.enum(["activo", "inactivo", "transferido"]).default("activo"),
+    emergencyContact: z.object({
+      name: z.string().min(1, t("members.validation.emergency_contact_required") || "El nombre del contacto es requerido"),
+      phone: z.string().default(""),
+      relationship: z.string().default(""),
+    }),
+    status: z.enum(["active", "inactive", "transferred"]).default("active"),
     notes: z.string().default(""),
   })
 
@@ -62,14 +63,14 @@ export const memberFormSchema = z.object({
   personal: z.object({
     firstName: z.string(),
     lastName: z.string(),
-    documentType: z.enum(["cedula", "pasaporte", "cedula_extranjeria", "tarjeta_identidad", "otro"]).optional(),
+    documentType: z.enum(["national_id", "passport", "foreign_id", "identity_card", "other"]).optional(),
     documentNumber: z.string(),
     email: z.string(),
     phone: z.string(),
     address: z.string(),
     birthDate: z.string(),
-    gender: z.enum(["masculino", "femenino", "otro"]).optional(),
-    maritalStatus: z.enum(["soltero", "casado", "divorciado", "viudo"]).optional(),
+    gender: z.enum(["male", "female", "other"]).optional(),
+    maritalStatus: z.enum(["single", "married", "divorced", "widowed"]).optional(),
     color: z.string(),
     churchId: z.number().nullable(),
   }),
@@ -89,11 +90,15 @@ export const memberFormSchema = z.object({
     department: z.string(),
     hireDate: z.string(),
     salary: z.string(),
-    employmentStatus: z.enum(["activo", "inactivo", "terminado", "en_licencia"]).optional(),
+    employmentStatus: z.enum(["active", "inactive", "terminated", "on_leave"]).optional(),
   }),
   additional: z.object({
-    emergencyContact: z.string(),
-    status: z.enum(["activo", "inactivo", "transferido"]),
+    emergencyContact: z.object({
+      name: z.string(),
+      phone: z.string(),
+      relationship: z.string(),
+    }),
+    status: z.enum(["active", "inactive", "transferred"]),
     notes: z.string(),
   }),
 })

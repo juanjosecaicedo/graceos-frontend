@@ -10,7 +10,7 @@ import { useMembers } from "@/modules/members/hooks/useMembersQueries"
 import { useMembersMutations } from "@/modules/members/hooks/useMembersMutations"
 import { getColumns } from "./member-columns"
 import { MemberStatsCards } from "./stats/member-stats-cards"
-import { Filters } from "@/modules/members/types/members"
+import { Filters, MemberResource } from "@/modules/members/types/members"
 import { useTranslation } from "@/context/i18n-context"
 
 export const MembersContent = () => {
@@ -20,16 +20,16 @@ export const MembersContent = () => {
 
   const [filters, setFilters] = useState<Filters>({
     status: "all",
-    spiritualLevel: "all",
+    spiritual_level: "all",
     employee: "all",
-    churchId: undefined,
-    search: undefined
+    church_id: undefined,
+    search: undefined,
   })
 
   const { data, isLoading, refetch } = useMembers({
     ...filters,
     page: 1,
-    perPage: 100, // Matching current logic or increasing for better UX
+    perPage: 100,
   })
 
   const { destroy } = useMembersMutations()
@@ -39,7 +39,6 @@ export const MembersContent = () => {
 
   const members = data?.data || []
 
-  // Handlers
   const handleEdit = (member: any) => {
     router.push(`/members/${member.id}/edit`)
   }
@@ -48,7 +47,6 @@ export const MembersContent = () => {
     await destroy.mutateAsync(memberId)
   }
 
-  // Filter options for DataTable
   const dataTableFilters: DataTableFilter[] = [
     {
       key: "status",
@@ -57,16 +55,16 @@ export const MembersContent = () => {
       onChange: (value) => setFilters(prev => ({ ...prev, status: value })),
       options: [
         { label: t("members.filters.all_status"), value: "all" },
-        { label: t("members.filters.active"), value: "activo" },
-        { label: t("members.filters.inactive"), value: "inactivo" },
-        { label: t("members.filters.transferred"), value: "transferido" }
+        { label: t("members.filters.active"), value: "active" },
+        { label: t("members.filters.inactive"), value: "inactive" },
+        { label: t("members.filters.transferred"), value: "transferred" }
       ]
     },
     {
-      key: "spiritualLevel",
+      key: "spiritual_level",
       label: t("members.filters.spiritual_level"),
-      value: filters.spiritualLevel || "all",
-      onChange: (value) => setFilters(prev => ({ ...prev, spiritualLevel: value })),
+      value: filters.spiritual_level || "all",
+      onChange: (value) => setFilters(prev => ({ ...prev, spiritual_level: value })),
       options: [
         { label: t("members.filters.all_levels"), value: "all" },
         { label: t("members.filters.new_believer"), value: "new_believer" },
@@ -88,29 +86,27 @@ export const MembersContent = () => {
     }
   ]
 
-  // The client-side filtering logic from the original page is kept here
-  // because the API might not support all these filters yet or for backward compatibility
-  // with how the app was working.
   const filteredMembers = useMemo(() => {
-    return members.filter((member) => {
-      const matchesStatus = filters.status === "all" || member.status === filters.status
-      const matchesLevel = filters.spiritualLevel === "all" || member.spiritualLevel === filters.spiritualLevel
+    return members.filter((member: MemberResource) => {
+      const attrs = member.attributes
+      const matchesStatus = filters.status === "all" || attrs.status === filters.status
+      const matchesLevel = filters.spiritual_level === "all" || attrs.spiritual_level === filters.spiritual_level
       const matchesEmployee =
         filters.employee === "all" ||
-        (filters.employee === "employee" && member.isEmployee) ||
-        (filters.employee === "member" && !member.isEmployee)
+        (filters.employee === "employee" && attrs.is_employee) ||
+        (filters.employee === "member" && !attrs.is_employee)
       return matchesStatus && matchesLevel && matchesEmployee
     })
   }, [members, filters])
 
   return (
     <div className="space-y-6">
-      <MemberStatsCards churchId={filters.churchId} />
+      <MemberStatsCards churchId={filters.church_id} />
 
       <DataTable
         columns={getColumns(t)}
         data={filteredMembers}
-        searchKey="firstName"
+        searchKey="id"
         searchPlaceholder={t("members.filters.search")}
         filters={dataTableFilters}
         loading={isLoading}
@@ -119,7 +115,7 @@ export const MembersContent = () => {
         showConfirmOnDelete={true}
         enableColumnVisibility={true}
         onRefresh={refetch}
-        onChangeChurch={(churchId) => setFilters(prev => ({ ...prev, churchId: churchId ? Number(churchId) : undefined }))}
+        onChangeChurch={(churchId) => setFilters(prev => ({ ...prev, church_id: churchId ? Number(churchId) : undefined }))}
         onSearchChange={(search) => setFilters(prev => ({ ...prev, search }))}
         toolbar={
           <div className="flex gap-2">

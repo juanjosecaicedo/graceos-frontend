@@ -1,76 +1,91 @@
-import { BaseFilters } from "@/types/Api";
+import { ApiCollection, ApiResource, BaseFilters } from "@/types/Api";
 
-export interface MembersRoot {
-  data: Member[]
-  total: number
-  page: number
-  perPage: number
-}
-
-export interface Member {
-  id: number
-  firstName: string
-  lastName: string
-  documentType: DocumentTypes
-  documentNumber: string
-  email: string
-  phone: string
-  address: string
-  birthDate: string
-  age: number
-  gender: string
-  maritalStatus: string
-  membershipDate: string
+export interface MemberAttributes {
+  first_name: string
+  last_name: string
+  document_type: string | null
+  document_number: string | null
+  email: string | null
+  phone: string | null
+  address: string | null
+  birth_date: string | null
+  gender: string | null
+  marital_status: string | null
+  membership_date: string
   baptized: boolean
-  baptismDate: string
-  spiritualLevel: string
-  isPastor: boolean
-  isEmployee: boolean
-  employeeId: string
-  position: string
-  department: string
-  hireDate: any
-  salary: any
-  employmentStatus: string
-  skills: string
-  availability: string
-  emergencyContact: string
+  baptism_date: string | null
+  is_pastor: boolean
+  spiritual_level: string
+  is_employee: boolean
+  employee_id: string | null
+  position: string | null
+  department: string | null
+  hire_date: string | null
+  salary: string | null
+  employment_status: string | null
+  skills: string[] | string | null
+  availability: string[] | string | null
+  emergency_contact: string | Record<string, string> | null
   status: string
-  notes: string
+  notes: string | null
   color: string
-  churchId: number
-  church: Church
-  createdAt: string
-  updatedAt: string
-  teams: Team[]
+  church_id: number | null
+  created_at: string
+  updated_at: string
 }
 
-export type DocumentTypes = "cedula" | "pasaporte" | "cedula_extranjeria" | "tarjeta_identidad" | "otro"
-
-export interface Church {
-  id: number
-  name: string
-  email: string
-  address: string
-  city: string
-  state: string
+export interface MembersMeta {
+  total_members: number
+  active_members: number
+  inactive_members: number
+  total_employees: number
+  new_believers: number
 }
 
-export interface Team {
-  id: number
-  name: string
-  color: string
-  apkDownloadUrl: string
-  createdAt: string
-  updatedAt: string
-}
+export type MemberResource = ApiResource<MemberAttributes>
+export type MembersCollection = ApiCollection<MemberAttributes, MembersMeta>
+
+export type DocumentTypes = "national_id" | "passport" | "foreign_id" | "identity_card" | "other"
 
 export interface Filters extends BaseFilters {
   status?: string
-  spiritualLevel?: string
+  spiritual_level?: string
   employee?: string
-  churchId?: number
+  church_id?: number
 }
 
-export interface CreateData extends Omit<Member, 'id' | 'createdAt' | 'updatedAt' | 'teams' | 'church'> { }
-export interface UpdateData extends Partial<Omit<Member, 'id'>> { id: number }
+export interface CreateData {
+  first_name: string
+  last_name: string
+  membership_date: string
+  document_type?: string
+  document_number?: string
+  email?: string
+  phone?: string
+  address?: string
+  birth_date?: string
+  gender?: string
+  marital_status?: string
+  baptized?: boolean
+  baptism_date?: string
+  is_pastor?: boolean
+  spiritual_level?: string
+  is_employee?: boolean
+  employee_id?: string
+  position?: string
+  department?: string
+  hire_date?: string
+  salary?: string | number
+  employment_status?: string
+  skills?: string | string[]
+  availability?: string | string[]
+  emergency_contact?: string | Record<string, string>
+  status?: string
+  notes?: string
+  color?: string
+  church_id?: number | null
+}
+
+export interface UpdateData extends Partial<CreateData> {
+  id: string | number
+}

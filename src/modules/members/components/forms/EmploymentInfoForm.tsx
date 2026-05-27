@@ -77,10 +77,10 @@ export default function EmploymentInfoForm() {
                   <SelectValue placeholder={t("members.form_fields.employment.select_status")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="activo">{t("members.employment_status.activo")}</SelectItem>
-                  <SelectItem value="inactivo">{t("members.employment_status.inactivo")}</SelectItem>
-                  <SelectItem value="terminado">{t("members.employment_status.terminado")}</SelectItem>
-                  <SelectItem value="en_licencia">{t("members.employment_status.en_licencia")}</SelectItem>
+                  <SelectItem value="active">{t("members.status.active")}</SelectItem>
+                  <SelectItem value="inactive">{t("members.status.inactive")}</SelectItem>
+                  <SelectItem value="terminated">{t("members.status.terminated")}</SelectItem>
+                  <SelectItem value="on_leave">{t("members.status.on_leave")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>

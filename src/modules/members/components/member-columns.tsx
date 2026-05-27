@@ -4,7 +4,7 @@ import { ColumnDef } from "@tanstack/react-table"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Calendar, Briefcase, FileText, Mail, Phone, MapPin } from "lucide-react"
-import { Member } from "@/modules/members/types/members"
+import { MemberResource } from "@/modules/members/types/members"
 
 const getLevelLabel = (level: string, t: any) => {
   const levels: Record<string, string> = {
@@ -21,6 +21,9 @@ const getStatusLabel = (status: string, t: any) => {
     activo: t("members.filters.active"),
     inactivo: t("members.filters.inactive"),
     transferido: t("members.filters.transferred"),
+    active: t("members.filters.active"),
+    inactive: t("members.filters.inactive"),
+    transferred: t("members.filters.transferred"),
   }
   return statuses[status] || status
 }
@@ -37,6 +40,11 @@ const getEmploymentStatusLabel = (status: string, t: any) => {
 
 const getDocumentTypeLabel = (type: string, t: any) => {
   const types: Record<string, string> = {
+    national_id: t("members.document_type.cedula"),
+    passport: t("members.document_type.pasaporte"),
+    foreign_id: t("members.document_type.cedula_extranjeria"),
+    identity_card: t("members.document_type.tarjeta_identidad"),
+    other: t("members.document_type.otro"),
     cedula: t("members.document_type.cedula"),
     pasaporte: t("members.document_type.pasaporte"),
     cedula_extranjeria: t("members.document_type.cedula_extranjeria"),
@@ -46,34 +54,34 @@ const getDocumentTypeLabel = (type: string, t: any) => {
   return types[type] || type
 }
 
-export const getColumns = (t: any): ColumnDef<Member>[] => [
+export const getColumns = (t: any): ColumnDef<MemberResource>[] => [
   {
-    accessorKey: "firstName",
+    accessorKey: "attributes.first_name",
     header: t("members.columns.member"),
     cell: ({ row }) => {
-      const member = row.original
+      const attrs = row.original.attributes
       return (
         <div className="flex items-center space-x-3">
           <Avatar>
             <AvatarFallback style={{
-              backgroundColor: member.color || "#ccc",
+              backgroundColor: attrs.color || "#ccc",
             }}>
-              {member.firstName?.[0]}
-              {member.lastName?.[0]}
+              {attrs.first_name?.[0]}
+              {attrs.last_name?.[0]}
             </AvatarFallback>
           </Avatar>
           <div>
             <div className="font-medium text-nowrap">
-              {member.firstName} {member.lastName}
+              {attrs.first_name} {attrs.last_name}
             </div>
             <div className="text-sm text-muted-foreground flex items-center text-nowrap">
               <Calendar className="mr-1 h-3 w-3" />
-              {t("members.columns.member_since", { date: member.membershipDate })}
+              {t("members.columns.member_since", { date: attrs.membership_date })}
             </div>
-            {member.isEmployee && member.employeeId && (
+            {attrs.is_employee && attrs.employee_id && (
               <div className="text-sm text-blue-600 flex items-center">
                 <Briefcase className="mr-1 h-3 w-3" />
-                {member.employeeId}
+                {attrs.employee_id}
               </div>
             )}
           </div>
@@ -82,17 +90,17 @@ export const getColumns = (t: any): ColumnDef<Member>[] => [
     }
   },
   {
-    accessorKey: "documentType",
+    accessorKey: "attributes.document_type",
     header: t("members.columns.document"),
     cell: ({ row }) => {
-      const member = row.original
-      return member.documentType && member.documentNumber ? (
+      const attrs = row.original.attributes
+      return attrs.document_type && attrs.document_number ? (
         <div className="space-y-1">
           <div className="flex items-center text-sm">
             <FileText className="mr-1 h-3 w-3" />
-            {getDocumentTypeLabel(member.documentType, t)}
+            {getDocumentTypeLabel(attrs.document_type, t)}
           </div>
-          <div className="text-sm font-mono text-muted-foreground">{member.documentNumber}</div>
+          <div className="text-sm font-mono text-muted-foreground">{attrs.document_number}</div>
         </div>
       ) : (
         <span className="text-sm text-muted-foreground">{t("members.columns.no_document")}</span>
@@ -100,28 +108,28 @@ export const getColumns = (t: any): ColumnDef<Member>[] => [
     }
   },
   {
-    accessorKey: "email",
+    accessorKey: "attributes.email",
     header: t("members.columns.contact"),
     cell: ({ row }) => {
-      const member = row.original
+      const attrs = row.original.attributes
       return (
         <div className="space-y-1">
-          {member.email && (
+          {attrs.email && (
             <div className="flex items-center text-sm">
               <Mail className="mr-1 h-3 w-3" />
-              {member.email}
+              {attrs.email}
             </div>
           )}
-          {member.phone && (
+          {attrs.phone && (
             <div className="flex items-center text-sm text-muted-foreground">
               <Phone className="mr-1 h-3 w-3" />
-              {member.phone}
+              {attrs.phone}
             </div>
           )}
-          {member.address && (
+          {attrs.address && (
             <div className="flex items-center text-sm text-muted-foreground">
               <MapPin className="mr-1 h-3 w-3" />
-              {member.address}
+              {attrs.address}
             </div>
           )}
         </div>
@@ -129,34 +137,36 @@ export const getColumns = (t: any): ColumnDef<Member>[] => [
     }
   },
   {
-    accessorKey: "spiritualLevel",
+    accessorKey: "attributes.spiritual_level",
     header: t("members.columns.ministerial_info"),
     cell: ({ row }) => {
-      const member = row.original
+      const attrs = row.original.attributes
       return (
         <div className="space-y-1">
           <Badge
             variant={
-              member.spiritualLevel === "leader"
+              attrs.spiritual_level === "leader"
                 ? "default"
-                : member.spiritualLevel === "mature"
+                : attrs.spiritual_level === "mature"
                   ? "secondary"
                   : "outline"
             }
           >
-            {getLevelLabel(member.spiritualLevel, t)}
+            {getLevelLabel(attrs.spiritual_level, t)}
           </Badge>
           <div className="flex items-center gap-2">
-            <Badge variant={member.baptized ? "default" : "outline"}>
-              {member.baptized ? t("members.columns.baptized") : t("members.columns.not_baptized")}
+            <Badge variant={attrs.baptized ? "default" : "outline"}>
+              {attrs.baptized ? t("members.columns.baptized") : t("members.columns.not_baptized")}
             </Badge>
           </div>
           <div>
-            <Badge variant={member.isPastor ? "default" : "outline"}>{member.isPastor ? t("members.columns.pastor") : t("members.columns.only_member")}</Badge>
+            <Badge variant={attrs.is_pastor ? "default" : "outline"}>
+              {attrs.is_pastor ? t("members.columns.pastor") : t("members.columns.only_member")}
+            </Badge>
           </div>
-          {member.baptized && member.baptismDate && (
+          {attrs.baptized && attrs.baptism_date && (
             <div className="text-xs text-muted-foreground text-nowrap">
-              {t("members.columns.baptized_date", { date: member.baptismDate })}
+              {t("members.columns.baptized_date", { date: attrs.baptism_date })}
             </div>
           )}
         </div>
@@ -164,63 +174,43 @@ export const getColumns = (t: any): ColumnDef<Member>[] => [
     }
   },
   {
-    accessorKey: "teams",
-    header: t("members.columns.teams"),
-    cell: ({ row }) => {
-      const member = row.original
-      return (
-        <div className="space-y-1">
-          {member.teams && member.teams.length > 0 ? (
-            member.teams.map((team: any, index: number) => (
-              <div key={index} className="flex items-center gap-1">
-                <Badge variant="outline" className="text-xs text-nowrap">
-                  <span className="w-3 h-3 rounded-full mr-2" style={{
-                    backgroundColor: team.color || "#ccc",
-                  }}></span> {team.name}
-                </Badge>
-              </div>
-            ))
-          ) : (
-            <span className="text-sm text-muted-foreground">{t("members.columns.no_team")}</span>
-          )}
-        </div>
-      )
-    }
-  },
-  {
-    accessorKey: "status",
+    accessorKey: "id",
     header: t("members.columns.status"),
     cell: ({ row }) => {
-      const member = row.original
+      const attrs = row.original.attributes
       return (
         <Badge
           variant={
-            member.status === "activo" ? "default" : member.status === "inactivo" ? "secondary" : "outline"
+            attrs.status === "active" || attrs.status === "activo"
+              ? "default"
+              : attrs.status === "inactive" || attrs.status === "inactivo"
+                ? "secondary"
+                : "outline"
           }
         >
-          {getStatusLabel(member.status, t)}
+          {getStatusLabel(attrs.status, t)}
         </Badge>
       )
     }
   },
   {
-    accessorKey: "isEmployee",
+    accessorKey: "attributes.is_employee",
     header: t("members.columns.employment"),
     cell: ({ row }) => {
-      const member = row.original
-      return member.isEmployee ? (
+      const attrs = row.original.attributes
+      return attrs.is_employee ? (
         <div className="space-y-1">
           <Badge variant="default" className="bg-blue-600">
             {t("members.columns.employee")}
           </Badge>
-          {member.position && <div className="text-xs text-muted-foreground">{member.position}</div>}
-          {member.department && <div className="text-xs text-muted-foreground">{member.department}</div>}
-          {member.employmentStatus && (
+          {attrs.position && <div className="text-xs text-muted-foreground">{attrs.position}</div>}
+          {attrs.department && <div className="text-xs text-muted-foreground">{attrs.department}</div>}
+          {attrs.employment_status && (
             <Badge
-              variant={member.employmentStatus === "active" ? "default" : "outline"}
+              variant={attrs.employment_status === "active" ? "default" : "outline"}
               className="text-xs"
             >
-              {getEmploymentStatusLabel(member.employmentStatus, t)}
+              {getEmploymentStatusLabel(attrs.employment_status, t)}
             </Badge>
           )}
         </div>

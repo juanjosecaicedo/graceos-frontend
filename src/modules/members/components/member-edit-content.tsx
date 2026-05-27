@@ -20,19 +20,19 @@ export const MemberEditContent = ({ memberId }: MemberEditContentProps) => {
   const { data, isLoading } = useMember(memberId)
   const { t } = useTranslation()
 
-  const member = data?.data
+  const attrs = data?.data?.attributes
 
-  const initialData = member ? transformApiFormatToMemberForm({
-    ...member,
-    birthDate: formatToDateInput(member.birthDate),
-    membershipDate: formatToDateInput(member.membershipDate),
-    baptismDate: formatToDateInput(member.baptismDate),
-    hireDate: formatToDateInput(member.hireDate),
+  const initialData = attrs ? transformApiFormatToMemberForm({
+    ...attrs,
+    birth_date: formatToDateInput(attrs.birth_date),
+    membership_date: formatToDateInput(attrs.membership_date),
+    baptism_date: formatToDateInput(attrs.baptism_date),
+    hire_date: formatToDateInput(attrs.hire_date),
   }) : null
 
   const handleSubmit = async (formData: MemberFormValues) => {
     const apiData = transformMemberFormToApiFormat(formData)
-    await update.mutateAsync({ id: memberId, ...apiData } as any)
+    await update.mutateAsync({ id: memberId, ...apiData })
     router.push("/members")
   }
 
@@ -47,7 +47,7 @@ export const MemberEditContent = ({ memberId }: MemberEditContentProps) => {
     )
   }
 
-  if (!member) {
+  if (!attrs) {
     return <div>{t("members.edit.not_found")}</div>
   }
 

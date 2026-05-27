@@ -21,13 +21,13 @@ interface MemberFieldProps<T extends FieldValues> {
 
 interface Member {
   id: number
-  fullName: string
-  firstName: string
-  lastName: string
+  full_name: string
+  first_name: string
+  last_name: string
   email: string
   color: string
-  documentType: "cedula" | "pasaporte" | "cedula_extranjeria" | "tarjeta_identidad" | "otro",
-  documentNumber: string
+  document_type: string | null
+  document_number: string | null
 }
 
 export default function MemberField<T extends FieldValues>(
@@ -108,7 +108,7 @@ export default function MemberField<T extends FieldValues>(
                   {field.value
                     ? members.find(
                       (member) => member.id === field.value
-                    )?.fullName
+                    )?.full_name
                     : placeholder}
                   <ChevronsUpDown className="opacity-50" />
                 </Button>
@@ -125,7 +125,7 @@ export default function MemberField<T extends FieldValues>(
                   <CommandGroup>
                     {members.map((member) => (
                       <CommandItem
-                        value={member.fullName}
+                        value={member.full_name}
                         key={member.id}
                         onSelect={() => {
                           form.setValue(name, member.id as any)
@@ -135,8 +135,8 @@ export default function MemberField<T extends FieldValues>(
                           backgroundColor: member.color
                         }}></span>
                         <div className="flex flex-col">
-                          <span>{member.fullName}</span>
-                          <span className="text-xs">{getAcronym(member.documentType)}: {member.documentNumber}</span>
+                          <span>{member.full_name}</span>
+                          <span className="text-xs">{member.document_type ? getAcronym(member.document_type) : ""}: {member.document_number}</span>
                         </div>
                         <Check
                           className={cn(

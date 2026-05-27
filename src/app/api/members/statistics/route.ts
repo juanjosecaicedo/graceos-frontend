@@ -1,42 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
-import { MemberService } from "@/modules/members/services/memberService";
-import { requireApiAccess } from "@/lib/permissionManager";
-import { getStatusMessage, HTTP_STATUS } from "@/lib/http-status";
-import { memberStatsQuerySchema } from "@/modules/members/validations/memberFormValidation";
+import api from "@/lib/api";
+import axios from "axios";
 
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "MEMBERS");
-  if (!auth.ok) return auth.response;
-
   try {
-    const { searchParams } = new URL(request.url)
-    const query = Object.fromEntries(searchParams.entries());
-    const result = memberStatsQuerySchema.safeParse(query);
+    const { searchParams } = new URL(request.url);
+    const params: Record<string, any> = { per_page: 1 };
 
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format(),
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
+    const church_id = searchParams.get("churchId") || searchParams.get("church_id");
+    if (church_id) params.church_id = church_id;
+
+    const { data } = await api.get("/members", { params });
+    const { total_members, active_members, inactive_members, total_employees, new_believers } = data.meta;
+
+    return NextResponse.json({
+      data: { total_members, active_members, inactive_members, total_employees, new_believers },
+    });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
       });
     }
-
-
-    const data = await MemberService.getStatistics()
-
-    return NextResponse.json({ data }, {
-      status: HTTP_STATUS.OK,
-      statusText: getStatusMessage(HTTP_STATUS.OK)
-    });
-
-  } catch (error) {
-    return NextResponse.json({
-      error: "Error al obtener las estadísticas de miembros",
-      details: error instanceof Error ? error.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    })
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

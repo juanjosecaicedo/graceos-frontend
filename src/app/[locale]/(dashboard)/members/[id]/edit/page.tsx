@@ -11,7 +11,7 @@ export default function EditMemberPage() {
   const { data } = useMember(memberId)
   const member = data?.data
 
-  const memberName = member ? `${member.firstName} ${member.lastName}` : "Editar Miembro"
+  const memberName = member ? `${member.attributes.first_name} ${member.attributes.last_name}` : "Editar Miembro"
 
   return (
     <LayoutPage

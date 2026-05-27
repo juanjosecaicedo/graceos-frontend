@@ -1,37 +1,43 @@
 import { NextRequest, NextResponse } from "next/server";
-import { handleApiError } from "@/lib/api-error-handler"
-import { HTTP_STATUS } from "@/lib/http-status";
-import { MemberService, MemberService as service } from "@/modules/members/services/memberService"
-import { requireApiAccess } from "@/lib/permissionManager";
+import api from "@/lib/api";
+import axios from "axios";
+import { MemberResource } from "@/modules/members/types/members";
 
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "MEMBERS");
-  if (!auth.ok) return auth.response;
-
   try {
+    const { searchParams } = new URL(request.url);
+    const params: Record<string, any> = { per_page: 50 };
 
-    const { searchParams } = new URL(request.url)
-    const page = parseInt(searchParams.get('page') || '1')
-    const perPage = parseInt(searchParams.get('perPage') || '50')
-    const churchId = parseInt(searchParams.get('churchId') || '0')
+    const page = searchParams.get("page");
+    const search = searchParams.get("search");
+    const status = searchParams.get("status");
+    const church_id = searchParams.get("churchId") || searchParams.get("church_id");
 
-    let filters: Record<string, any> = {};
-    if (searchParams.get('search')) filters.search = searchParams.get('search')
-    if (searchParams.get('status')) filters.status = searchParams.get('status')
+    if (page) params.page = page;
+    if (search) params.search = search;
+    if (status) params.status = status;
+    if (church_id) params.church_id = church_id;
 
-    if (churchId && churchId > 0) {
-      filters.churchIds = [churchId]
-    } else {
-      const { filters: scopedFilters } = await MemberService.withChurchScope(request, filters)
-      filters = scopedFilters
+    const { data } = await api.get("/members", { params });
+
+    const formattedMembers = data.data.map((member: MemberResource) => ({
+      id: Number(member.id),
+      full_name: `${member.attributes.first_name} ${member.attributes.last_name}`,
+      first_name: member.attributes.first_name,
+      last_name: member.attributes.last_name,
+      email: member.attributes.email,
+      color: member.attributes.color,
+      document_type: member.attributes.document_type,
+      document_number: member.attributes.document_number,
+    }));
+
+    return NextResponse.json({ data: formattedMembers });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    const data = await service.fieldData(page, perPage, filters)
-
-    return NextResponse.json(data, {
-      status: HTTP_STATUS.OK,
-    })
-  } catch (e) {
-    return handleApiError(e, "members/field")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

@@ -52,11 +52,11 @@ export default function PersonalInfoForm({ isPublic = false }: { isPublic?: bool
               <SelectValue placeholder={t("members.form_fields.personal.select_type")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="cedula">{t("members.document_type.cedula")}</SelectItem>
-              <SelectItem value="pasaporte">{t("members.document_type.pasaporte")}</SelectItem>
-              <SelectItem value="cedula_extranjeria">{t("members.document_type.cedula_extranjeria")}</SelectItem>
-              <SelectItem value="tarjeta_identidad">{t("members.document_type.tarjeta_identidad")}</SelectItem>
-              <SelectItem value="otro">{t("members.document_type.otro")}</SelectItem>
+              <SelectItem value="national_id">{t("members.document_type.cedula")}</SelectItem>
+              <SelectItem value="passport">{t("members.document_type.pasaporte")}</SelectItem>
+              <SelectItem value="foreign_id">{t("members.document_type.cedula_extranjeria")}</SelectItem>
+              <SelectItem value="identity_card">{t("members.document_type.tarjeta_identidad")}</SelectItem>
+              <SelectItem value="other">{t("members.document_type.otro")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -104,9 +104,9 @@ export default function PersonalInfoForm({ isPublic = false }: { isPublic?: bool
               <SelectValue placeholder={t("members.form_fields.personal.select_gender")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="masculino">{t("members.form_fields.personal.gender_male")}</SelectItem>
-              <SelectItem value="femenino">{t("members.form_fields.personal.gender_female")}</SelectItem>
-              <SelectItem value="otro">{t("members.form_fields.personal.gender_other")}</SelectItem>
+              <SelectItem value="male">{t("members.form_fields.personal.gender_male")}</SelectItem>
+              <SelectItem value="female">{t("members.form_fields.personal.gender_female")}</SelectItem>
+              <SelectItem value="other">{t("members.form_fields.personal.gender_other")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -120,10 +120,10 @@ export default function PersonalInfoForm({ isPublic = false }: { isPublic?: bool
               <SelectValue placeholder={t("members.form_fields.personal.select_marital")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="soltero">{t("members.form_fields.personal.marital_single")}</SelectItem>
-              <SelectItem value="casado">{t("members.form_fields.personal.marital_married")}</SelectItem>
-              <SelectItem value="divorciado">{t("members.form_fields.personal.marital_divorced")}</SelectItem>
-              <SelectItem value="viudo">{t("members.form_fields.personal.marital_widowed")}</SelectItem>
+              <SelectItem value="single">{t("members.form_fields.personal.marital_single")}</SelectItem>
+              <SelectItem value="married">{t("members.form_fields.personal.marital_married")}</SelectItem>
+              <SelectItem value="divorced">{t("members.form_fields.personal.marital_divorced")}</SelectItem>
+              <SelectItem value="widowed">{t("members.form_fields.personal.marital_widowed")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
