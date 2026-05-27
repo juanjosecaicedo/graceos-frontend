@@ -1,23 +1,13 @@
-export interface Church {
-  id: number
-  name: string
-  email: string
-  address: string
-  city: string
-  state: string
-}
-
-export interface BirthdayMember {
-  id: number
+export interface MemberBirthdayAttributes {
   first_name: string
   last_name: string
+  full_name: string
   email: string
-  color: string
+  phone: string
   birth_date: string
-  age: number
-}
-
-export interface ChurchBirthdayGroup {
-  church: Church
-  members: BirthdayMember[]
+  years_old: number
+  is_today: boolean
+  birthday_diff: string
+  status: string
+  color: string
 }

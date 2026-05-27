@@ -50,7 +50,10 @@
       "error": "An error occurred while loading birthdays.",
       "no_birthdays": "No birthdays for the selected date.",
       "birthday_count": "{count} birthday(s)",
-      "age_celebration": "Turns {age} years old 🎂 • Born on {date}"
+      "age_celebration": "Turns {age} years old 🎂 • Born on {date}",
+      "today": "Today",
+      "upcoming": "Upcoming",
+      "years": "years old"
     },
     "quick_actions": {
       "title": "Quick Actions",

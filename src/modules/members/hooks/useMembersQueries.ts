@@ -1,7 +1,7 @@
 import { useQuery, UseQueryOptions } from "@tanstack/react-query";
-import { ApiError } from "@/types/Api";
+import { ApiError, ApiCollection } from "@/types/Api";
 import { MembersApi } from "@/modules/members/api-client/members";
-import { ChurchBirthdayGroup } from "@/modules/members/types";
+import { MemberBirthdayAttributes } from "@/modules/members/types";
 import { MemberResource, MembersCollection, Filters } from "@/modules/members/types/members";
 import { MemberStats } from "@/modules/members/types/stats";
 
@@ -51,12 +51,11 @@ export const useMembers = (
 }
 
 export const useBirthdays = (
-  date: string,
-  options?: Omit<UseQueryOptions<ChurchBirthdayGroup[], ApiError>, 'queryKey'>
+  options?: Omit<UseQueryOptions<ApiCollection<MemberBirthdayAttributes>, ApiError>, 'queryKey'>
 ) => {
   return useQuery({
-    queryKey: ['members-birthdays', date],
-    queryFn: () => MembersApi.getBirthdaysByDate(date),
+    queryKey: ['members-birthdays'],
+    queryFn: () => MembersApi.getBirthdays(),
     meta: {
       tags: ['members', 'birthdays'],
       errorMessage: 'Error al obtener los cumpleaños del día'

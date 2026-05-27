@@ -8,7 +8,10 @@ import { ChurchService } from "@/modules/churches/services/churchService";
 import { CommunicationTemplateService } from "@/services/communicationTemplateService";
 import { CommunicationTemplate } from "@/types/communicationTemplates"
 import { TemplateProcessor } from "@/lib/templateProcessor";
-import { ChurchBirthdayGroup } from "@/modules/members/types";
+interface ChurchBirthdayGroup {
+  church: { id: number; name: string; email: string; address: string; city: string; state: string }
+  members: { id: number; first_name: string; last_name: string; email: string; color: string; birth_date: string; age: number }[]
+}
 
 class MemberServiceClass extends BaseService<typeof MemberRepository, NewMember, any> {
   constructor() {

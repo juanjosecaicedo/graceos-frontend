@@ -1,17 +1,16 @@
 import { CrudApi } from "@/lib/api/CrudApi";
-import { ChurchBirthdayGroup } from "@/modules/members/types";
+import { MemberBirthdayAttributes } from "@/modules/members/types";
 import { MemberResource, MembersCollection, Filters, CreateData, UpdateData } from "@/modules/members/types/members";
 import { MemberStats } from "@/modules/members/types/stats";
+import { ApiCollection } from "@/types/Api";
 
 class Members extends CrudApi<{ data: MemberResource }, MembersCollection, Filters, CreateData, UpdateData> {
   constructor() {
     super('/api', '/members');
   }
 
-  async getBirthdaysByDate(date: string) {
-    const params = this.createQueryStringFromFilters({ dates: date });
-    const queryString = params ? `?${params}` : ''
-    return this.request<ChurchBirthdayGroup[]>(`/members/birthdays${queryString}`);
+  async getBirthdays() {
+    return this.request<ApiCollection<MemberBirthdayAttributes>>(`/members/birthdays`);
   }
 
   async getStats(filters: { churchId?: number }) {

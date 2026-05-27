@@ -50,7 +50,10 @@
       "error": "Ocurrió un error al cargar los cumpleaños.",
       "no_birthdays": "No hay cumpleaños para la fecha seleccionada.",
       "birthday_count": "{count} cumpleañero(s)",
-      "age_celebration": "Cumple {age} años 🎂 • Nació el {date}"
+      "age_celebration": "Cumple {age} años 🎂 • Nació el {date}",
+      "today": "Hoy",
+      "upcoming": "Próximos",
+      "years": "años"
     },
     "quick_actions": {
       "title": "Acciones Rápidas",
