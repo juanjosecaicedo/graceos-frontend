@@ -9,18 +9,6 @@ export const PERMISSIONS = {
     VIEW: 'view_dashboard'
   },
 
-  //Settings
-  SETTINGS: {
-    VIEW: 'view_settings',
-    EDIT: 'edit_settings',
-  },
-
-  JOBS: {
-    VIEW: 'view_jobs',
-    EDIT: 'edit_jobs',
-    DELETE: 'delete_jobs',
-  },
-
   // Users entity
   USERS: {
     CREATE: 'create_users',
@@ -252,13 +240,6 @@ export const PERMISSIONS = {
     DELETE: 'delete_responsibilities',
   },
 
-  COMMERCIAL_USERS: {
-    CREATE: 'create_commercial_users',
-    VIEW: 'view_commercial_users',
-    EDIT: 'edit_commercial_users',
-    DELETE: 'delete_commercial_users',
-  },
-
   AUDITS: {
     CREATE: 'create_audits',
     VIEW: 'view_audits',
@@ -292,29 +273,4 @@ export const PERMISSIONS = {
     EDIT: 'edit_files',
     DELETE: 'delete_files',
   },
-  INVOICES: {
-    CREATE: 'create_invoices',
-    VIEW: 'view_invoices',
-    EDIT: 'edit_invoices',
-    DELETE: 'delete_invoices',
-  },
-  EXPORTS: {
-    VIEW: 'view_exports',
-  },
-
-  // Feedback entity — any authenticated user can create; admins can view/edit
-  FEEDBACKS: {
-    CREATE: 'create_feedbacks',
-    VIEW: 'view_feedbacks',
-    EDIT: 'edit_feedbacks',
-    DELETE: 'delete_feedbacks',
-  },
-
-  EVENT_COLLECTIONS: {
-    CREATE: 'create_event_collections',
-    VIEW: 'view_event_collections',
-    EDIT: 'edit_event_collections',
-    DELETE: 'delete_event_collections',
-  },
-
 } as const;

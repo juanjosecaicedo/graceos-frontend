@@ -1,14 +1,12 @@
-import {NextRequest, NextResponse} from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api-error-handler"
-import {HTTP_STATUS} from "@/lib/http-status";
-import {TeamService as service} from "@/services/teamService";
+import { HTTP_STATUS } from "@/lib/http-status";
 
 
-export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const {id} = await params
-    const data = await service.getMemberTeams(parseInt(id, 10))
-    return NextResponse.json({data}, {
+    const { id } = await params
+    return NextResponse.json({}, {
       status: HTTP_STATUS.OK,
       statusText: "OK"
     })

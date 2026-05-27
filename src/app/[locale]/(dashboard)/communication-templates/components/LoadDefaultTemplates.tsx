@@ -11,7 +11,6 @@ import {
   AlertDialogTrigger
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
-import { EMAIL_TEMPLATES } from '@/lib/email/default-email-templates'
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoadDefaultTemplatesFormData, LoadDefaultTemplatesSchema } from "@/lib/zod-validations";
@@ -83,9 +82,7 @@ export default function LoadDefaultTemplates() {
             Cargar plantillas por defecto para el sistema. Estas plantillas incluirán:
           </AlertDialogDescription>
           <ol className='text-muted-foreground mt-4 flex list-decimal flex-col gap-2 pl-6 text-sm'>
-            {EMAIL_TEMPLATES.map((template, index) => (
-              <li key={index}>{template.name}</li>
-            ))}
+
           </ol>
         </AlertDialogHeader>
         <Form {...form}>

@@ -9,15 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { FileText, FileSpreadsheet, FileIcon as FilePdf, Loader2, RefreshCw } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { ExportableEntity } from '@/lib/exportFactory';
 import { ExportEntityConfig, ExportFilters, DateRangeFilter } from '@/types/export';
-import {
-  getAvailableEntitiesAction,
-  getEntityConfigAction,
-  getPreviewAction,
-  getExportStatsAction,
-  exportDataAction
-} from './actions';
+
 import { cn } from "@/lib/utils";
 import { z } from 'zod';
 
@@ -33,8 +26,8 @@ const dateRangeSchema = z.object({
 
 export default function ExportsPage() {
   const { toast } = useToast();
-  const [entities, setEntities] = useState<{ key: ExportableEntity; label: string }[]>([]);
-  const [selectedEntity, setSelectedEntity] = useState<ExportableEntity | ''>('');
+  const [entities, setEntities] = useState<{ key: any; label: string }[]>([]);
+  const [selectedEntity, setSelectedEntity] = useState<''>('');
   const [config, setConfig] = useState<ExportEntityConfig | null>(null);
   const [filterOptions, setFilterOptions] = useState<Record<string, any>>({});
   const [filters, setFilters] = useState<ExportFilters>({});
@@ -51,35 +44,11 @@ export default function ExportsPage() {
   const [stats, setStats] = useState<{ totalRecords: number; estimatedSizes: Record<string, string> } | null>(null);
 
   // Cargar entidades disponibles
-  useEffect(() => {
-    getAvailableEntitiesAction().then(setEntities);
-  }, []);
+
 
   // Cargar configuración cuando cambia la entidad
   useEffect(() => {
-    if (selectedEntity) {
-      setLoading(true);
-      getEntityConfigAction(selectedEntity as ExportableEntity).then((res) => {
-        if (res.success && res.config) {
-          setConfig(res.config);
-          setFilterOptions(res.filterOptions || {});
-          setFilters({});
-          setDateRange({});
-          setPage(1);
-        } else {
-          toast({
-            variant: 'destructive',
-            title: 'Error',
-            description: res.error || 'No se pudo cargar la configuración de la entidad'
-          });
-        }
-        setLoading(false);
-      });
-    } else {
-      setConfig(null);
-      setPreviewData([]);
-      setTotal(0);
-    }
+
   }, [selectedEntity, toast]);
 
   // Cargar previsualización y estadísticas
@@ -92,28 +61,7 @@ export default function ExportsPage() {
 
     setPreviewLoading(true);
     try {
-      const [previewRes, statsRes] = await Promise.all([
-        getPreviewAction(selectedEntity as ExportableEntity, filters, dateRange, page, pageSize),
-        getExportStatsAction(selectedEntity as ExportableEntity, filters, dateRange)
-      ]);
 
-      if (previewRes.success && previewRes.data !== undefined) {
-        setPreviewData(previewRes.data);
-        setTotal(previewRes.total || 0);
-      } else {
-        toast({
-          variant: 'destructive',
-          title: 'Error de previsualización',
-          description: previewRes.error || 'Error desconocido'
-        });
-      }
-
-      if (statsRes.success && statsRes.totalRecords !== undefined && statsRes.estimatedSizes !== undefined) {
-        setStats({
-          totalRecords: statsRes.totalRecords,
-          estimatedSizes: statsRes.estimatedSizes
-        });
-      }
     } catch (error) {
       console.error('Error loading preview:', error);
     } finally {
@@ -151,44 +99,9 @@ export default function ExportsPage() {
 
     setExporting(format);
     try {
-      const result = await exportDataAction(
-        selectedEntity as ExportableEntity,
-        format,
-        filters,
-        dateRange
-      );
 
-      if (result.success && result.data) {
-        // Descargar el archivo
-        const byteCharacters = atob(result.data);
-        const byteNumbers = new Array(byteCharacters.length);
-        for (let i = 0; i < byteCharacters.length; i++) {
-          byteNumbers[i] = byteCharacters.charCodeAt(i);
-        }
-        const byteArray = new Uint8Array(byteNumbers);
-        const blob = new Blob([byteArray], { type: result.mimeType });
 
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        const extension = format === 'excel' ? 'xlsx' : format;
-        a.download = result.filename || `export.${extension}`;
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-        document.body.removeChild(a);
 
-        toast({
-          title: 'Exportación completada',
-          description: `El archivo ${result.filename} ha sido generado con éxito.`
-        });
-      } else {
-        toast({
-          variant: 'destructive',
-          title: 'Error en la exportación',
-          description: result.error
-        });
-      }
     } catch (error) {
       toast({
         variant: 'destructive',

@@ -46,7 +46,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Textarea } from "@/components/ui/textarea";
 import { useCommunicationTemplateMutations } from "@/hooks/mutations/useCommunicationTemplateMutations";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { TemplateProcessor } from "@/lib/templateProcessor";
 import { useCommunicationTemplates } from "@/hooks/queries/useCommunicationTemplates";
 import ChurchField from "@/components/forms/ChurchField";
 import { Badge } from "@/components/ui/badge";
@@ -118,7 +117,6 @@ export default function CommunicationTemplates() {
     total: templateData?.total || 0,
   }), [templateData])
 
-  const entitiesInfo = TemplateProcessor.getAllEntitiesInfo()
   const columns: ColumnDef<CommunicationTemplate>[] = [
     {
       accessorKey: "name",
@@ -203,9 +201,7 @@ export default function CommunicationTemplates() {
         return (
           <div className="flex flex-wrap gap-2 items-center">
             <Badge variant="secondary">
-              {entitiesInfo.find(e => e.entityType === entityType)?.label || (
-                <span className="text-destructive">No definido</span>
-              )}
+
             </Badge>
           </div>
         )
@@ -262,12 +258,7 @@ export default function CommunicationTemplates() {
       return
     }
 
-    const entity = TemplateProcessor.getAllEntitiesInfo().find(e => e.entityType === form.getValues('entityType'))
-    if (entity) {
-      const variables = [...entity.columns, ...entity.variables]
-      setEntity(entity.label)
-      setAvailableVariables(variables)
-    }
+
   }, [entityType])
 
 
@@ -410,9 +401,6 @@ export default function CommunicationTemplates() {
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                  {entitiesInfo.map((entity, key) => (
-                                    <SelectItem key={key} value={entity.entityType}>{entity.label}</SelectItem>
-                                  ))}
                                 </SelectContent>
                               </Select>
                               <FormDescription>
