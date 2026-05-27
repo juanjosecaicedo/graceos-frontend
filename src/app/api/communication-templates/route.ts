@@ -1,16 +1,14 @@
-import {NextRequest, NextResponse} from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api-error-handler"
-import {requireApiAccess} from "@/lib/permissionManager";
 import {
   communicationTemplatesSchema,
   communicationTemplatesSchemaQuerySchema
 } from "@/lib/zod-validations";
-import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
-import {CommunicationTemplateService as service} from "@/services/communicationTemplateService";
+import { getStatusMessage, HTTP_STATUS } from "@/lib/http-status";
+
 
 export async function POST(request: NextRequest) {
-  const auth = await requireApiAccess(request, "COMMUNICATION_TEMPLATES");
-  if (!auth.ok) return auth.response;
+
 
   try {
     const body = await request.json();
@@ -23,10 +21,9 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const data = await service.store(result.data, {request, userId: (auth as any).userId})
 
     return NextResponse.json({
-      data: data,
+      data: {},
     }, {
       status: HTTP_STATUS.CREATED
     });
@@ -36,30 +33,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "COMMUNICATION_TEMPLATES");
-  if (!auth.ok) return auth.response;
-
   try {
-    const {searchParams} = new URL(request.url)
-    const query = Object.fromEntries(searchParams.entries())
-    const result = communicationTemplatesSchemaQuerySchema.safeParse(query)
-    if (!result.success) {
-       return NextResponse.json({ error: result.error.format() }, { status: HTTP_STATUS.BAD_REQUEST })
-    }
-
-    const {page, perPage, search} = result.data
-    let filters: Record<string, any> = {};
-    if (search) filters.search = search;
-
-    if (result.data.churchId && result.data.churchId !== '') {
-      filters.churchIds = [Number.parseInt(result.data.churchId)]
-    } else {
-      const {filters: scopedFilters} = await service.withChurchScope(request, filters)
-      filters = scopedFilters;
-    }
-
-    const data = await service.index(page, perPage, filters)
-    return NextResponse.json(data, {
+    return NextResponse.json({}, {
       status: HTTP_STATUS.OK,
       statusText: getStatusMessage(HTTP_STATUS.OK)
     });

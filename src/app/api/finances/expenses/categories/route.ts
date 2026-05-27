@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api-error-handler"
-import { ExpenseCategoryService as service } from "@/modules/expenses/services/expenseCategoryService";
 import { HTTP_STATUS } from "@/lib/http-status";
 import { financeCategoriesQuerySchema, incomeCategorySchema } from "@/modules/incomes/validations";
 
@@ -22,8 +21,7 @@ export async function GET(request: NextRequest) {
     if (visible) filters.visible = visible === 'true'
     if (search) filters.search = search
 
-    const data = await service.index(page, perPage, filters)
-    return NextResponse.json(data, {
+    return NextResponse.json({}, {
       status: HTTP_STATUS.OK
     })
   } catch (e) {
@@ -44,9 +42,8 @@ export async function POST(request: NextRequest) {
         status: HTTP_STATUS.BAD_REQUEST,
       })
     }
-    const data = service.store(result.data)
     return NextResponse.json({
-      data,
+
     }, {
       status: HTTP_STATUS.CREATED,
     })

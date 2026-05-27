@@ -20,10 +20,10 @@ class FilesApi extends CrudApi<any, any, any, any, any> {
   }
 
   async upload(formData: FormData): Promise<{ data: { id: number; url: string; name: string; type: string; size: number } }> {
-    return await this.request(`${this.resourcePath}/upload`, {
+    return await this.request(`${this.resourcePath}`, {
       method: 'POST',
       body: formData,
-      headers: { 'Content-Type': '' },
+      headers: { 'Content-Type': 'multipart/form-data' },
     });
   }
 }

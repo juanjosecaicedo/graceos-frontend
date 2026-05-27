@@ -1,1 +1,0 @@
-ALTER TABLE `invoices` ADD `invoice_type` varchar(50);

@@ -1,17 +1,15 @@
-import {NextRequest, NextResponse} from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api-error-handler"
-import {ChurchService as service} from "@/modules/churches/services/churchService";
-import {updateChurchSchema} from "@/lib/validations";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {parseDate} from "@/lib/utils";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { updateChurchSchema } from "@/lib/validations";
+import { HTTP_STATUS } from "@/lib/http-status";
+import { parseDate } from "@/lib/utils";
 
-export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "CHURCHES");
-  if (!auth.ok) return auth.response;
+
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+
 
   try {
-    const {id} = await params
+    const { id } = await params
 
     const userId = Number.parseInt(id)
     if (isNaN(userId)) return NextResponse.json({
@@ -19,8 +17,8 @@ export async function GET(request: NextRequest, {params}: { params: Promise<{ id
     }, {
       status: HTTP_STATUS.BAD_REQUEST
     })
-    const event = await service.show(userId)
-    return NextResponse.json(event, {
+
+    return NextResponse.json({}, {
       status: HTTP_STATUS.OK
     })
   } catch (e) {
@@ -28,10 +26,9 @@ export async function GET(request: NextRequest, {params}: { params: Promise<{ id
   }
 }
 
-export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "CHURCHES");
-  if (!auth.ok) return auth.response;
-  const {id: ID} = await params
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+
+  const { id: ID } = await params
   const id = Number.parseInt(ID)
 
   try {
@@ -47,8 +44,7 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
       })
     }
 
-    const event = await service.update(id, result.data, {request, userId: (auth as any).userId})
-    return NextResponse.json(event, {
+    return NextResponse.json({}, {
       status: HTTP_STATUS.OK
     })
   } catch (e) {

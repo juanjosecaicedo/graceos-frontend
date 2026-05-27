@@ -1,27 +1,25 @@
-import {NextRequest, NextResponse} from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api-error-handler"
-import {DistrictService as service} from "@/services/districtService"
-import {requireApiAccess} from "@/lib/permissionManager";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {districtsSchema} from "@/lib/zod-validations";
 
-export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "DISTRICTS");
-  if (!auth.ok) return auth.response;
+import { HTTP_STATUS } from "@/lib/http-status";
+import { districtsSchema } from "@/lib/zod-validations";
+
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+
 
   try {
     const p = await params
     const id = Number.parseInt(p.id)
 
     if (isNaN(id)) return NextResponse.json({
-        error: "Invalid id",
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
-      }
+      error: "Invalid id",
+    }, {
+      status: HTTP_STATUS.BAD_REQUEST
+    }
     )
 
-    const district = await service.show(id)
-    return NextResponse.json(district, {
+
+    return NextResponse.json({ data: {} }, {
       status: HTTP_STATUS.OK
     })
   } catch (e) {
@@ -29,9 +27,8 @@ export async function GET(request: NextRequest, {params}: { params: Promise<{ id
   }
 }
 
-export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "DISTRICTS");
-  if (!auth.ok) return auth.response;
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+
 
   try {
     const p = await params
@@ -48,8 +45,7 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
       })
     }
 
-    const district = await service.update(id, result.data, {request, userId: (auth as any).userId})
-    return NextResponse.json(district[0], {
+    return NextResponse.json({ data: {} }, {
       status: HTTP_STATUS.OK
     })
   } catch (e) {
@@ -57,16 +53,14 @@ export async function PUT(request: NextRequest, {params}: { params: Promise<{ id
   }
 }
 
-export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "DISTRICTS");
-  if (!auth.ok) return auth.response;
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+
 
   try {
     const p = await params
     const id = Number.parseInt(p.id)
 
-    const district = await service.destroy(id, {request, userId: (auth as any).userId})
-    return NextResponse.json(district, {
+    return NextResponse.json({ data: {} }, {
       status: HTTP_STATUS.OK
     })
   } catch (e) {

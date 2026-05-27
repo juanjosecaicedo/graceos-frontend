@@ -1,7 +1,6 @@
 import { getStatusMessage, HTTP_STATUS } from "@/lib/http-status";
 import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api-error-handler"
-import { ExpenseCategoryService as service } from "@/modules/expenses/services/expenseCategoryService";
 import { expenseCategorySchema } from "@/modules/expenses/validations";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -18,19 +17,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       })
     }
 
-    const category = await service.show(id)
 
-    if (!category || category.length === 0) {
-      return NextResponse.json({
-        error: "Categoría no encontrada"
-      }, {
-        status: HTTP_STATUS.NOT_FOUND,
-        statusText: "Not Found"
-      })
-    }
 
     return NextResponse.json({
-      data: category[0]
+      data: {}
     }, {
       status: HTTP_STATUS.OK,
       statusText: "OK"
@@ -65,9 +55,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       })
     }
 
-    const updatedCategory = await service.update(id, result.data)
     return NextResponse.json({
-      data: updatedCategory
+      data: {}
     }, {
       status: HTTP_STATUS.OK,
       statusText: getStatusMessage(HTTP_STATUS.OK)
@@ -92,20 +81,10 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
       })
     }
 
-    const category = await service.show(id)
-    if (!category || category.length === 0) {
-      return NextResponse.json({
-        error: "Categoría no encontrada"
-      }, {
-        status: HTTP_STATUS.NOT_FOUND,
-        statusText: getStatusMessage(HTTP_STATUS.NOT_FOUND)
-      })
-    }
 
-    const deleted = await service.destroy(id)
     return NextResponse.json({
       message: "Categoría de gastos eliminada correctamente",
-      data: deleted
+      data: {}
     }, {
       status: HTTP_STATUS.OK,
       statusText: getStatusMessage(HTTP_STATUS.OK)

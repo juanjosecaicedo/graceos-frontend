@@ -1,15 +1,11 @@
 import { NextRequest, NextResponse } from "next/server"
 import { handleApiError } from "@/lib/api-error-handler"
-import { AppointmentsService as service } from "@/services/appointmentsService"
 import { pastoralAgendaQuerySchema, pastoralAppointmentSchema } from "@/lib/validations"
 import { HTTP_STATUS } from "@/lib/http-status"
 import { getCurrentUser } from "@/lib/server-auth"
-import { requireApiAccess } from "@/lib/permissionManager"
+
 
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "PASTORAL_AGENDA")
-  if (!auth.ok) return auth.response
-
   try {
     const { searchParams } = new URL(request.url)
 
@@ -27,17 +23,14 @@ export async function GET(request: NextRequest) {
     if (priority) filters.priority = priority
     if (date) filters.date = date
 
-    const data = await service.index(page, perPage, filters)
-    return NextResponse.json(data, { status: HTTP_STATUS.OK })
+    return NextResponse.json({}, { status: HTTP_STATUS.OK })
   } catch (e) {
     return handleApiError(e, "appointments")
   }
+
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await requireApiAccess(request, "PASTORAL_AGENDA")
-  if (!auth.ok) return auth.response
-
   try {
     const body = await request.json()
     const result = pastoralAppointmentSchema.safeParse(body)
@@ -59,10 +52,9 @@ export async function POST(request: NextRequest) {
       color: result.data.color || "#2D9CDB",
     }
 
-    const appointment = await service.store(formatedData as any, { request, userId: (auth as any).userId })
 
     // Envío de email se maneja en AppointmentsService.afterCreate
-    return NextResponse.json({ data: appointment }, { status: HTTP_STATUS.CREATED })
+    return NextResponse.json({ data: {} }, { status: HTTP_STATUS.CREATED })
   } catch (e) {
     return handleApiError(e, "appointments")
   }

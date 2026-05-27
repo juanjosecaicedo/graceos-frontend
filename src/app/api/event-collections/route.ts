@@ -1,16 +1,13 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createEventCollectionSchema, eventCollectionsQuerySchema } from "@/modules/event-collections/validations/eventCollectionValidation"
-import { EventCollectionService as service } from "@/modules/event-collections/services/eventCollectionService"
 import { HTTP_STATUS } from "@/lib/http-status"
-import { requireApiAccess } from "@/lib/permissionManager"
 
 /**
  * POST /api/event-collections
  * Create a new eventCollection
  */
 export async function POST(request: NextRequest) {
-  const auth = await requireApiAccess(request, "EVENT_COLLECTIONS");
-  if (!auth.ok) return auth.response;
+
 
   const body = await request.json();
 
@@ -29,10 +26,8 @@ export async function POST(request: NextRequest) {
       totalAmount: result.data.totalAmount.toString(),
     };
 
-    const eventCollection = await service.store(eventCollectionData as any, { request, userId: (auth as any).userId });
-
     return NextResponse.json({
-      data: eventCollection,
+      data: {},
     }, {
       status: HTTP_STATUS.CREATED
     });
@@ -50,8 +45,6 @@ export async function POST(request: NextRequest) {
  * Get all eventCollections with pagination and filters
  */
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "EVENT_COLLECTIONS");
-  if (!auth.ok) return auth.response;
 
   const { searchParams } = new URL(request.url);
 
@@ -72,6 +65,5 @@ export async function GET(request: NextRequest) {
   if (search) filters.search = search;
   if (eventId) filters.eventId = eventId;
 
-  const eventCollections = await service.index(page, perPage, filters);
-  return NextResponse.json(eventCollections, { status: HTTP_STATUS.OK });
+  return NextResponse.json({}, { status: HTTP_STATUS.OK });
 }

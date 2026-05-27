@@ -1,24 +1,19 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { handleApiError } from "@/lib/api-error-handler"
-import { CommunicationTemplateService as service } from "@/services/communicationTemplateService";
 import { communicationTemplatesSchema } from "@/lib/zod-validations/communicationTemplates";
 import { HTTP_STATUS } from "@/lib/http-status";
-import { requireApiAccess } from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "COMMUNICATION_TEMPLATES");
-  if (!auth.ok) return auth.response;
+
 
   const { id: ID } = await params;
 
   const id = Number.parseInt(ID)
-  const user = await service.show(id)
-  return NextResponse.json(user)
+  return NextResponse.json({})
 }
 
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "COMMUNICATION_TEMPLATES");
-  if (!auth.ok) return auth.response;
+
 
   const { id: ID } = await params;
   const id = Number.parseInt(ID)
@@ -42,9 +37,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       })
     }
 
-    const data = await service.update(id, result.data, { request, userId: (auth as any).userId })
 
-    return NextResponse.json(data, {
+    return NextResponse.json({}, {
       status: HTTP_STATUS.OK
     })
 
@@ -54,9 +48,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 }
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "COMMUNICATION_TEMPLATES");
 
-  if (!auth.ok) return auth.response;
 
   const { id: ID } = await params;
 
@@ -68,9 +60,8 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   })
 
   try {
-    const result = await service.destroy(id, { request, userId: (auth as any).userId })
-    return NextResponse.json({
-      result
+    return NextResponse.json({}, {
+      status: HTTP_STATUS.OK
     })
   } catch (e) {
     return handleApiError(e, "communication-templates/[id]")

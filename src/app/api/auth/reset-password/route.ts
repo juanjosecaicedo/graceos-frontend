@@ -2,13 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import api from "@/lib/api";
 import { AxiosError } from "axios";
 
-/**
- * POST /api/auth/reset-password
- * Proxy → POST /auth/password/reset en Laravel.
- *
- * Body esperado (snake_case):
- *   token, email, password, password_confirmation, logout_other_sessions?
- */
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();

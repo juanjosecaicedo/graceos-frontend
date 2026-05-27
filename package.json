@@ -3,19 +3,10 @@
   "version": "0.1.1",
   "private": true,
   "scripts": {
-    "build": "next build && node scripts/build-worker.js",
+    "build": "next build",
     "dev": "NODE_OPTIONS='--max-old-space-size=512' next dev --turbopack",
     "lint": "next lint",
-    "start": "next start",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
-    "migrate:prod": "dotenv -e .env -- npx tsx src/drizzle/migrate.ts",
-    "db:studio": "drizzle-kit studio",
-    "generate:entity": "npx tsx scripts/generate-entity.ts",
-    "generate:module": "npx tsx scripts/generate-module.ts",
-    "test-template": "dotenv -e .env -- npx tsx scripts/test.ts",
-    "cron:worker": "dotenv -e .env -- npx tsx scripts/cron-worker.ts",
-    "cron:setup": "dotenv -e .env -- npx tsx scripts/setup-cron-jobs.ts"
+    "start": "next start"
   },
   "dependencies": {
     "@aws-sdk/client-rds-data": "latest",

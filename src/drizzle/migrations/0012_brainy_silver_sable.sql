@@ -1,1 +1,0 @@
-ALTER TABLE `commercial_users` DROP COLUMN `phone`;

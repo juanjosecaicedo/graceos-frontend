@@ -1,13 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api-error-handler"
-import { DonationCampaignsCategoryService as service } from "@/services/donationCampaignsCategoryService";
 import { HTTP_STATUS } from "@/lib/http-status";
 import { financeCategoriesQuerySchema, incomeCategorySchema } from "@/modules/incomes/validations";
-import { requireApiAccess } from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "DONATIONS_CATEGORIES");
-  if (!auth.ok) return auth.response;
+
   try {
     const { searchParams } = new URL(request.url)
     const query = Object.fromEntries(searchParams.entries())
@@ -25,8 +22,7 @@ export async function GET(request: NextRequest) {
     if (visible) filters.visible = visible === 'true'
     if (search) filters.search = search
 
-    const data = await service.index(page, perPage, filters)
-    return NextResponse.json(data, {
+    return NextResponse.json({}, {
       status: HTTP_STATUS.OK
     })
   } catch (e) {
@@ -37,8 +33,6 @@ export async function GET(request: NextRequest) {
 
 
 export async function POST(request: NextRequest) {
-  const auth = await requireApiAccess(request, "DONATIONS_CATEGORIES");
-  if (!auth.ok) return auth.response;
 
   try {
     const body = await request.json()
@@ -50,9 +44,9 @@ export async function POST(request: NextRequest) {
         status: HTTP_STATUS.BAD_REQUEST,
       })
     }
-    const data = service.store(result.data)
+
     return NextResponse.json({
-      data,
+      data: {},
     }, {
       status: HTTP_STATUS.CREATED,
     })
