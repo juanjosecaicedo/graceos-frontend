@@ -42,6 +42,7 @@ interface Props {
   selectedTeamId: number | null
   setSelectedTeamId: Dispatch<SetStateAction<number | null>>
   initialTeamMembers: TeamMember[]
+  teamChurchId: number | null
   setOnReload: Dispatch<SetStateAction<number>>
 }
 
@@ -51,6 +52,7 @@ export default function FormMemberTeams({
   selectedTeamId,
   setSelectedTeamId,
   initialTeamMembers,
+  teamChurchId,
   setOnReload,
 }: Props) {
   const [availableMembers, setAvailableMembers] = useState<AvailableMember[]>([])
@@ -67,7 +69,8 @@ export default function FormMemberTeams({
       setLoading(true)
       setError(null)
       try {
-        const response = await fetch(`/api/members/available`)
+        const qs = teamChurchId ? `?church_id=${teamChurchId}` : ''
+        const response = await fetch(`/api/members/available${qs}`)
         if (!response.ok) throw new Error(t("teams.members_form.error_load_members"))
         const data = await response.json()
         const all = (data.data ?? []) as AvailableMember[]

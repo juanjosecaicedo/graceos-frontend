@@ -89,3 +89,11 @@ export interface CreateData {
 export interface UpdateData extends Partial<CreateData> {
   id: string | number
 }
+
+export interface AvailableMember {
+  id: string
+  first_name: string
+  last_name: string
+  email: string | null
+  color?: string
+}

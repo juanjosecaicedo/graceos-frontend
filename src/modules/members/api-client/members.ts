@@ -1,6 +1,6 @@
 import { CrudApi } from "@/lib/api/CrudApi";
 import { MemberBirthdayAttributes } from "@/modules/members/types";
-import { MemberResource, MembersCollection, Filters, CreateData, UpdateData } from "@/modules/members/types/members";
+import { AvailableMember, MemberResource, MembersCollection, Filters, CreateData, UpdateData } from "@/modules/members/types/members";
 import { MemberStats } from "@/modules/members/types/stats";
 import { ApiCollection } from "@/types/Api";
 
@@ -18,6 +18,11 @@ class Members extends CrudApi<{ data: MemberResource }, MembersCollection, Filte
     return this.request<MemberStats>(`${this.resourcePath}/statistics?${queryString}`, {
       method: 'GET'
     });
+  }
+
+  async getAvailable(churchId?: number | null) {
+    const qs = churchId ? `?church_id=${churchId}` : ''
+    return this.request<{ data: AvailableMember[] }>(`${this.resourcePath}/available${qs}`)
   }
 
   async publicRegister(data: CreateData) {
