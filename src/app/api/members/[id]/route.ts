@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import api from "@/lib/api";
 import axios from "axios";
-import { requireApiAccess } from "@/lib/permissionManager";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -30,7 +29,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         status: error.response?.status ?? 500,
       });
     }
-    return NextResponse.json({ message: "Error interno" }, { status: 500 });
+    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
   }
 }
 
@@ -38,13 +37,13 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   try {
     const { id } = await params;
     await api.delete(`/members/${id}`);
-    return NextResponse.json({ message: "Miembro eliminado exitosamente" });
+    return NextResponse.json({ message: "Member deleted successfully" });
   } catch (error) {
     if (axios.isAxiosError(error)) {
       return NextResponse.json(error.response?.data, {
         status: error.response?.status ?? 500,
       });
     }
-    return NextResponse.json({ message: "Error interno" }, { status: 500 });
+    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
   }
 }

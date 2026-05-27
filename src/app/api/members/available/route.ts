@@ -34,6 +34,6 @@ export async function GET(request: NextRequest) {
         status: error.response?.status ?? 500,
       });
     }
-    return NextResponse.json({ message: "Error interno" }, { status: 500 });
+    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
   }
 }
