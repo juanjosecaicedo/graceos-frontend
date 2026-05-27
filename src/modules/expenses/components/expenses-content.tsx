@@ -25,10 +25,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Send, MoreHorizontal } from "lucide-react";
-import { useConfigValue } from "@/hooks/useChurchConfig";
+
+import { useSettings } from "@/context/settings-context";
+
 
 export default function ExpensesContent() {
-  const { value: billingSoftware } = useConfigValue<string>('finance_billing_software', 'string');
+  const { get } = useSettings();
+
+  const billingSoftware = get<string>('finance_billing_software');
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [expenseCategories, setExpenseCategories] = useState<{ id: number, name: string }[]>([])
   const [selectedExpense, setSelectedExpense] = useState<Expense | null>(null)

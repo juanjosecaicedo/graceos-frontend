@@ -24,10 +24,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import Link from "next/link";
-import { useConfigValue } from "@/hooks/useChurchConfig";
+import { useSettings } from "@/context/settings-context";
 
 export default function InvoicesContent() {
-  const { value: billingSoftware } = useConfigValue<string>('finance_billing_software', 'string');
+  const { get } = useSettings();
+  const billingSoftware = get<string>('finance_billing_software');
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null)
   const [isItemsDialogOpen, setIsItemsDialogOpen] = useState(false)

@@ -1,7 +1,6 @@
 import { format as formatFns, addDays as addDaysFns, subDays as subDaysFns, startOfDay as startOfDayFns, endOfDay as endOfDayFns, startOfWeek as startOfWeekFns, endOfWeek as endOfWeekFns, startOfMonth as startOfMonthFns, endOfMonth as endOfMonthFns, isBefore, isAfter, isEqual, parseISO, differenceInDays, differenceInHours, differenceInMinutes, Locale } from 'date-fns';
 import { toZonedTime, fromZonedTime, formatInTimeZone } from 'date-fns-tz';
 import { es } from 'date-fns/locale';
-import { ChurchConfigUtils } from '@/services/churchConfigUtils';
 
 /**
  * Centralized Date Service with Timezone Support
@@ -29,17 +28,8 @@ class DateServiceClass {
   /**
    * Get the configured timezone with caching
    */
-  private async getTimezone(): Promise<string> {
-    const now = Date.now();
-
-    if (this.cachedTimezone && now < this.cacheExpiry) {
-      return this.cachedTimezone;
-    }
-
-    this.cachedTimezone = await ChurchConfigUtils.getTimezone();
-    this.cacheExpiry = now + this.CACHE_TTL;
-
-    return this.cachedTimezone;
+  private getTimezone(): string {
+    return "America/Bogota"
   }
 
   /**
