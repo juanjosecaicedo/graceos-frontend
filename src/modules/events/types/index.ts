@@ -1,4 +1,4 @@
-import { BaseFilters, BaseRootResponse } from "@/types/Api";
+import { ApiCollection, ApiResource } from "@/types/Api";
 
 export type NotificationRecipientOption =
   | "all"
@@ -15,59 +15,59 @@ export type NotificationRecipientOption =
 
 export interface NotificationRecipients {
   option: NotificationRecipientOption
-  districtIds?: number[]
-  districtCoordinatorIds?: number[]
-  memberIds?: number[]
-  churchIds?: number[]
-  teamIds?: number[]
-  teamLeaderIds?: number[]
-  churchLeaderIds?: number[]
-  responsibleIds?: number[]
-  shepherdIds?: number[]
+  district_ids?: number[]
+  district_coordinator_ids?: number[]
+  member_ids?: number[]
+  church_ids?: number[]
+  team_ids?: number[]
+  team_leader_ids?: number[]
+  church_leader_ids?: number[]
+  responsible_ids?: number[]
+  shepherd_ids?: number[]
 }
 
-export interface Root extends BaseRootResponse {
-  data: Event[]
-}
-
-export interface Event {
-  id: number | string
-  churchId?: number
+export interface EventAttributes {
   title: string
   description: string
-  category: "culto" | "reunión" | "retiro" | "conferencia" | "evento_especial" | "taller" | "otro"
-  start: string
-  end: string
+  category: string | null
+  start_date: string
+  end_date: string
+  status: string
   location: string
-  expectedAttendees: number
-  church?: {
-    id: number
-    name: string
-    phone: string
-    address: string
-  }
-  fileId?: number
-  file?: {
-    id: number
-    name: string
-    type: string
-    size: number
-    url: string
-  }
-  notificationRecipients: NotificationRecipients
-  createdAt: string
-  updatedAt: string
+  expected_attendees: number | null
+  notification_recipients: NotificationRecipients
+  file_id: number | null
+  church_id: number
+  created_at: string
+  updated_at: string
 }
 
-//Pick Alternativa - inversa a Omit
-export type EventCreateData = Omit<Event, 'id' | 'church' | 'createdAt' | 'updatedAt' | 'file'>
+export type EventResource = ApiResource<EventAttributes>
+export type EventsCollection = ApiCollection<EventAttributes>
+
+export interface EventCreateData {
+  title: string
+  description: string
+  category?: string
+  start_date: string
+  end_date: string
+  status?: string
+  location: string
+  expected_attendees?: number
+  file_id?: number
+  church_id: number
+  notification_recipients: NotificationRecipients
+}
+
 export interface EventUpdateData extends Partial<EventCreateData> {
-  id: number
+  id: number | string
 }
 
-export interface EventFilters extends BaseFilters {
+export interface EventFilters {
   search?: string
-  churchId?: number
+  church_id?: number
+  page?: number
+  per_page?: number
 }
 
 export interface RootStatistics {

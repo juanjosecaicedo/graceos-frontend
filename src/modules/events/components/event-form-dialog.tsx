@@ -28,8 +28,6 @@ import { useSettings } from "@/context/settings-context";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { useToast } from "@/hooks/use-toast";
 import { filesApi } from "@/modules/storage-manager/api/files";
-
-
 import { useTranslation } from "@/context/i18n-context";
 
 interface EventFormDialogProps {
@@ -52,7 +50,6 @@ export function EventFormDialog({
   canCreate
 }: EventFormDialogProps) {
 
-
   const { toast } = useToast()
   const { t } = useTranslation()
   const [files, setFiles] = useState<UploadedFile[]>([]);
@@ -62,11 +59,11 @@ export function EventFormDialog({
   const isFolderIdValid = folderId && parseInt(folderId) > 0
 
   useEffect(() => {
-    if (selectedEvent?.file && selectedEvent.file.url) {
+    if (selectedEvent?.attributes?.file_id) {
       setFiles([{
-        id: String(selectedEvent.fileId || 'existing'),
-        file: { name: selectedEvent.file.name, type: selectedEvent.file.type || 'image/jpeg', size: selectedEvent.file.size || 0 } as File,
-        preview: selectedEvent.file.url,
+        id: String(selectedEvent.attributes.file_id),
+        file: { name: 'archivo', type: 'image/jpeg', size: 0 } as File,
+        preview: '',
         status: "completed",
         progress: 100,
       }]);
@@ -76,9 +73,7 @@ export function EventFormDialog({
   }, [selectedEvent]);
 
   const handleRemove = async (fileId: string) => {
-    // If the file being removed has a numeric ID (meaning it's from DB), delete it via API
-    // If it's the one currently in form value
-    const currentFileId = form.getValues('fileId');
+    const currentFileId = form.getValues('file_id');
     if (currentFileId && String(currentFileId) === fileId) {
       try {
         await filesApi.delete(currentFileId);
@@ -96,9 +91,8 @@ export function EventFormDialog({
       }
     }
     setFiles([]);
-    form.setValue('fileId', undefined);
+    form.setValue('file_id', undefined);
   };
-
 
   const handleUpload = async (files: File[]) => {
     const file = files[0];
@@ -113,9 +107,9 @@ export function EventFormDialog({
       return
     }
 
-    const churchId = form.getValues('churchId');
+    const church_id = form.getValues('church_id');
 
-    if (!churchId) {
+    if (!church_id) {
       toast({
         title: "Error",
         description: t("events.messages.upload_church_error"),
@@ -128,18 +122,18 @@ export function EventFormDialog({
       const formData = new FormData()
       formData.append('file', file)
       formData.append('folderId', folderId)
-      formData.append('ownerChurchId', String(churchId))
-      formData.append('name', file.name) // Optional name override
+      formData.append('ownerChurchId', String(church_id))
+      formData.append('name', file.name)
 
       const data = await filesApi.upload(formData);
 
       if (data.data?.id) {
-        form.setValue('fileId', data.data.id)
+        form.setValue('file_id', data.data.id)
 
         const newUploadedFile: UploadedFile = {
           id: String(data.data.id),
           file: file,
-          preview: URL.createObjectURL(file), // We can use local preview
+          preview: URL.createObjectURL(file),
           status: 'completed',
           progress: 100
         }
@@ -160,6 +154,7 @@ export function EventFormDialog({
       })
     }
   }
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
@@ -212,27 +207,27 @@ export function EventFormDialog({
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="date">{t("events.form.start_label")}</Label>
+                    <Label htmlFor="start_date">{t("events.form.start_label")}</Label>
                     <Input
-                      id="start"
+                      id="start_date"
                       type="datetime-local"
-                      {...form.register("start")}
-                      className={form.formState.errors.start ? "border-red-500" : ""}
+                      {...form.register("start_date")}
+                      className={form.formState.errors.start_date ? "border-red-500" : ""}
                     />
-                    {form.formState.errors.start && (
-                      <p className="text-sm text-red-500">{form.formState.errors.start.message}</p>
+                    {form.formState.errors.start_date && (
+                      <p className="text-sm text-red-500">{form.formState.errors.start_date.message}</p>
                     )}
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="time">{t("events.form.end_label")}</Label>
+                    <Label htmlFor="end_date">{t("events.form.end_label")}</Label>
                     <Input
-                      id="end"
+                      id="end_date"
                       type="datetime-local"
-                      {...form.register("end")}
-                      className={form.formState.errors.end ? "border-red-500" : ""}
+                      {...form.register("end_date")}
+                      className={form.formState.errors.end_date ? "border-red-500" : ""}
                     />
-                    {form.formState.errors.end && (
-                      <p className="text-sm text-red-500">{form.formState.errors.end.message}</p>
+                    {form.formState.errors.end_date && (
+                      <p className="text-sm text-red-500">{form.formState.errors.end_date.message}</p>
                     )}
                   </div>
                 </div>
@@ -250,7 +245,7 @@ export function EventFormDialog({
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="type">{t("events.form.category_label")}</Label>
+                    <Label htmlFor="category">{t("events.form.category_label")}</Label>
                     <Select value={form.watch("category")}
                       onValueChange={(value) => form.setValue("category", value as any)}>
                       <SelectTrigger className={cn("w-full", form.formState.errors.category && "border-red-500")}>
@@ -269,28 +264,28 @@ export function EventFormDialog({
                     )}
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="expectedAttendees">{t("events.form.attendees_label")}</Label>
+                    <Label htmlFor="expected_attendees">{t("events.form.attendees_label")}</Label>
                     <Input
-                      id="expectedAttendees"
+                      id="expected_attendees"
                       type="number"
                       placeholder={t("events.form.attendees_placeholder")}
                       onChange={(e) => {
-                        var value = e.target.value
-                        if (!value) true
-                        form.setValue("expectedAttendees", parseInt(value))
+                        const value = e.target.value
+                        if (!value) return
+                        form.setValue("expected_attendees", parseInt(value))
                       }}
                     />
-                    {form.formState.errors.expectedAttendees && (
-                      <p className="text-sm text-red-500">{form.formState.errors.expectedAttendees.message}</p>
+                    {form.formState.errors.expected_attendees && (
+                      <p className="text-sm text-red-500">{form.formState.errors.expected_attendees.message}</p>
                     )}
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <ChurchField form={form} name="churchId" label={t("events.form.church_label")} placeholder={t("events.form.church_placeholder")} />
+                  <ChurchField form={form} name="church_id" label={t("events.form.church_label")} placeholder={t("events.form.church_placeholder")} />
                 </div>
                 <div>
-                  {(isFolderIdValid && form.watch('churchId')) && (
+                  {(isFolderIdValid && form.watch('church_id')) && (
                     <AIFileUpload
                       uploadedFiles={files}
                       onFileRemove={handleRemove}

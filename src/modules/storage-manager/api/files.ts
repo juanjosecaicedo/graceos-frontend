@@ -18,6 +18,14 @@ class FilesApi extends CrudApi<any, any, any, any, any> {
       body: JSON.stringify({ churchIds }),
     });
   }
+
+  async upload(formData: FormData): Promise<{ data: { id: number; url: string; name: string; type: string; size: number } }> {
+    return await this.request(`${this.resourcePath}/upload`, {
+      method: 'POST',
+      body: formData,
+      headers: { 'Content-Type': '' },
+    });
+  }
 }
 
 export const filesApi = new FilesApi();

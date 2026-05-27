@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { eventSchema, type EventFormData } from "@/modules/events/validations"
 import { usePermissions } from "@/components/auth/permission-guard"
-import { Event, EventFilters, EventCreateData } from "@/modules/events/types"
+import { EventResource, EventFilters, EventCreateData } from "@/modules/events/types"
 import { useEvents, useEventsStatistics } from "@/modules/events/hooks/useEvents"
 import Schedule from "@/modules/events/components/schedule"
 import Statistics from "@/modules/events/components/statistics"
@@ -38,7 +38,7 @@ export default function EventsContent() {
   const [filters, setFilters] = useState<EventFilters>({
     search: '',
     page: 1,
-    perPage: 10,
+    per_page: 10,
   })
   const { data: eventsData, isLoading: eventsLoading } = useEvents(filters)
   const { data: evetStatisticsData, isLoading: statisticsLoading } = useEventsStatistics()
@@ -48,12 +48,12 @@ export default function EventsContent() {
     defaultValues: {
       title: "",
       description: "",
-      start: "",
-      end: "",
+      start_date: "",
+      end_date: "",
       location: "",
       category: "culto",
-      expectedAttendees: 0,
-      notificationRecipients: {
+      expected_attendees: 0,
+      notification_recipients: {
         option: "all",
       },
     },
@@ -65,7 +65,7 @@ export default function EventsContent() {
     if (!canCreate) {
       toast({
         title: "Error",
-        description: t("events.messages.create_error"), // We didn't define create_error, but we can reuse or just use basic
+        description: t("events.messages.create_error"),
         variant: "destructive",
       });
       return;
@@ -89,19 +89,19 @@ export default function EventsContent() {
       endDate = addHours(startDate, 1);
     }
 
-    const startDateTime = format(startDate, "yyyy-MM-dd'T'HH:mm");
-    const endDateTime = format(endDate, "yyyy-MM-dd'T'HH:mm");
+    const start_date = format(startDate, "yyyy-MM-dd'T'HH:mm");
+    const end_date = format(endDate, "yyyy-MM-dd'T'HH:mm");
 
     setSelectedEvent(null);
     form.reset({
       title: "",
       description: "",
-      start: startDateTime,
-      end: endDateTime,
+      start_date,
+      end_date,
       location: "",
       category: "culto",
-      expectedAttendees: 0,
-      notificationRecipients: {
+      expected_attendees: 0,
+      notification_recipients: {
         option: "all",
       },
     });
@@ -129,23 +129,24 @@ export default function EventsContent() {
     form.reset()
   }
 
-  const handleEdit = (event: Event) => {
+  const handleEdit = (event: EventResource) => {
     setSelectedEvent(event)
+    const attrs = event.attributes
     form.reset({
-      title: event.title,
-      description: event.description,
-      start: format(new Date(event.start), "yyyy-MM-dd'T'HH:mm"),
-      end: format(new Date(event.end), "yyyy-MM-dd'T'HH:mm"),
-      location: event.location,
-      category: event.category,
-      expectedAttendees: event.expectedAttendees || 0,
-      notificationRecipients: event.notificationRecipients
-        ? (typeof event.notificationRecipients === 'string'
-          ? JSON.parse(event.notificationRecipients)
-          : event.notificationRecipients)
+      title: attrs.title,
+      description: attrs.description,
+      start_date: format(new Date(attrs.start_date.replace(' ', 'T')), "yyyy-MM-dd'T'HH:mm"),
+      end_date: format(new Date(attrs.end_date.replace(' ', 'T')), "yyyy-MM-dd'T'HH:mm"),
+      location: attrs.location,
+      category: (attrs.category as any) || "culto",
+      expected_attendees: attrs.expected_attendees ?? 0,
+      notification_recipients: attrs.notification_recipients
+        ? (typeof attrs.notification_recipients === 'string'
+          ? JSON.parse(attrs.notification_recipients)
+          : attrs.notification_recipients)
         : { option: "all" },
-      churchId: event.churchId || -1,
-      fileId: event.fileId,
+      church_id: attrs.church_id || -1,
+      file_id: attrs.file_id ?? undefined,
     })
     setIsDialogOpen(true)
   }
@@ -161,15 +162,14 @@ export default function EventsContent() {
 
   const events = useMemo(() => eventsData?.data || [], [eventsData])
   const pagination = useMemo(() => ({
-    page: eventsData?.page || 1,
-    pageSize: eventsData?.perPage || 10,
-    total: eventsData?.total || 0,
+    page: eventsData?.meta?.current_page || 1,
+    pageSize: eventsData?.meta?.per_page || 10,
+    total: eventsData?.meta?.total || 0,
   }), [eventsData])
 
   const isLoading = eventsLoading || statisticsLoading
 
   const columns = useMemo(() => getEventColumns(t), [t])
-
 
   return (
     <div className="space-y-6">
@@ -215,9 +215,9 @@ export default function EventsContent() {
                   pageSize: pagination.pageSize,
                   total: pagination.total,
                   onPageChange: (page) => handleGenericFilterChange('page', page, setFilters),
-                  onPageSizeChange: (pageSize) => handleGenericFilterChange('perPage', pageSize, setFilters),
+                  onPageSizeChange: (pageSize) => handleGenericFilterChange('per_page', pageSize, setFilters),
                 }}
-                onChangeChurch={(value) => handleGenericFilterChange('churchId', value, setFilters)}
+                onChangeChurch={(value) => handleGenericFilterChange('church_id', value, setFilters)}
                 onSearchChange={(value) => handleGenericFilterChange('search', value, setFilters)}
                 showConfirmOnDelete={true}
               />
@@ -227,4 +227,4 @@ export default function EventsContent() {
       </div>
     </div>
   )
-} 
+}

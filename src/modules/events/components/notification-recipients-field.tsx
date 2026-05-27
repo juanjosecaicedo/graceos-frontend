@@ -1,6 +1,5 @@
 "use client"
 
-
 import { UseFormReturn } from "react-hook-form"
 import { EventFormData } from "@/modules/events/validations"
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
@@ -22,9 +21,8 @@ interface NotificationRecipientsFieldProps {
 }
 
 export function NotificationRecipientsField({ form }: NotificationRecipientsFieldProps) {
-  const selectedOption = form.watch("notificationRecipients.option")
+  const selectedOption = form.watch("notification_recipients.option")
 
-  // Fetch data for all recipient types
   const { data: districts } = useEventDistricts()
   const { data: districtCoordinators } = useEventDistrictCoordinators()
   const { data: members } = useEventMembers()
@@ -34,59 +32,58 @@ export function NotificationRecipientsField({ form }: NotificationRecipientsFiel
   const { data: churchLeaders } = useEventChurchLeaders()
   const { data: shepherds } = useEventShepherds()
 
-  // Transform data for combobox
-  const districtOptions = districts?.data.map((d: any) => ({
-    value: d.id,
-    label: d.name,
+  const districtOptions = districts?.data.map((d) => ({
+    value: Number(d.id),
+    label: d.attributes.name,
   })) || []
 
-  const districtCoordinatorOptions = districtCoordinators?.data.map((d: any) => ({
-    value: d.id,
-    label: `${d.firstName} ${d.lastName}`,
-    color: d.color
+  const districtCoordinatorOptions = districtCoordinators?.data.map((d) => ({
+    value: Number(d.id),
+    label: `${d.attributes.first_name} ${d.attributes.last_name}`,
+    color: d.attributes.color,
   })) || []
 
-  const memberOptions = members?.data.map((m: any) => ({
-    value: m.id,
-    label: `${m.firstName} ${m.lastName}`,
-    color: m.color
+  const memberOptions = members?.data.map((m) => ({
+    value: Number(m.id),
+    label: `${m.attributes.first_name} ${m.attributes.last_name}`,
+    color: m.attributes.color,
   })) || []
 
-  const churchOptions = churches?.data.map((c: any) => ({
-    value: c.id,
-    label: c.name,
-    color: c.color
+  const churchOptions = churches?.data.map((c) => ({
+    value: Number(c.id),
+    label: c.attributes.name,
+    color: c.attributes.color,
   })) || []
 
-  const teamOptions = teams?.data.map((t: any) => ({
-    value: t.id,
-    label: t.name,
-    color: t.color
+  const teamOptions = teams?.data.map((t) => ({
+    value: Number(t.id),
+    label: t.attributes.name,
+    color: t.attributes.color,
   })) || []
 
-  const teamLeaderOptions = teamLeaders?.data.map((t: any) => ({
-    value: t.id,
-    label: `${t.firstName} ${t.lastName}`,
-    color: t.color
+  const teamLeaderOptions = teamLeaders?.data.map((t) => ({
+    value: Number(t.id),
+    label: `${t.attributes.first_name} ${t.attributes.last_name}`,
+    color: t.attributes.color,
   })) || []
 
-  const churchLeaderOptions = churchLeaders?.data.map((c: any) => ({
-    value: c.id,
-    label: `${c.firstName} ${c.lastName}`,
-    color: c.color
+  const churchLeaderOptions = churchLeaders?.data.map((c) => ({
+    value: Number(c.id),
+    label: `${c.attributes.first_name} ${c.attributes.last_name}`,
+    color: c.attributes.color,
   })) || []
 
-  const shepherdOptions = shepherds?.data.map((s: any) => ({
-    value: s.id,
-    label: `${s.firstName} ${s.lastName}`,
-    color: s.color
+  const shepherdOptions = shepherds?.data.map((s) => ({
+    value: Number(s.id),
+    label: `${s.attributes.first_name} ${s.attributes.last_name}`,
+    color: s.attributes.color,
   })) || []
 
   return (
     <div className="space-y-4">
       <FormField
         control={form.control}
-        name="notificationRecipients.option"
+        name="notification_recipients.option"
         render={({ field }) => (
           <FormItem>
             <FormLabel>Destinatarios de notificación</FormLabel>
@@ -115,11 +112,10 @@ export function NotificationRecipientsField({ form }: NotificationRecipientsFiel
         )}
       />
 
-      {/* Conditional fields based on selected option */}
       {selectedOption === "districts" && (
         <FormField
           control={form.control}
-          name="notificationRecipients.districtIds"
+          name="notification_recipients.district_ids"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Seleccionar distritos</FormLabel>
@@ -141,7 +137,7 @@ export function NotificationRecipientsField({ form }: NotificationRecipientsFiel
       {selectedOption === "district_coordinators" && (
         <FormField
           control={form.control}
-          name="notificationRecipients.districtCoordinatorIds"
+          name="notification_recipients.district_coordinator_ids"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Seleccionar coordinadores de distrito</FormLabel>
@@ -163,7 +159,7 @@ export function NotificationRecipientsField({ form }: NotificationRecipientsFiel
       {selectedOption === "members" && (
         <FormField
           control={form.control}
-          name="notificationRecipients.memberIds"
+          name="notification_recipients.member_ids"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Seleccionar miembros</FormLabel>
@@ -185,7 +181,7 @@ export function NotificationRecipientsField({ form }: NotificationRecipientsFiel
       {selectedOption === "churches" && (
         <FormField
           control={form.control}
-          name="notificationRecipients.churchIds"
+          name="notification_recipients.church_ids"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Seleccionar iglesias</FormLabel>
@@ -207,7 +203,7 @@ export function NotificationRecipientsField({ form }: NotificationRecipientsFiel
       {selectedOption === "teams" && (
         <FormField
           control={form.control}
-          name="notificationRecipients.teamIds"
+          name="notification_recipients.team_ids"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Seleccionar equipos</FormLabel>
@@ -229,7 +225,7 @@ export function NotificationRecipientsField({ form }: NotificationRecipientsFiel
       {selectedOption === "team_leaders" && (
         <FormField
           control={form.control}
-          name="notificationRecipients.teamLeaderIds"
+          name="notification_recipients.team_leader_ids"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Seleccionar líderes de equipo</FormLabel>
@@ -251,7 +247,7 @@ export function NotificationRecipientsField({ form }: NotificationRecipientsFiel
       {selectedOption === "church_leaders" && (
         <FormField
           control={form.control}
-          name="notificationRecipients.churchLeaderIds"
+          name="notification_recipients.church_leader_ids"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Seleccionar líderes de iglesia</FormLabel>
@@ -273,7 +269,7 @@ export function NotificationRecipientsField({ form }: NotificationRecipientsFiel
       {selectedOption === "responsible" && (
         <FormField
           control={form.control}
-          name="notificationRecipients.responsibleIds"
+          name="notification_recipients.responsible_ids"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Seleccionar responsables</FormLabel>
@@ -295,7 +291,7 @@ export function NotificationRecipientsField({ form }: NotificationRecipientsFiel
       {selectedOption === "shepherds" && (
         <FormField
           control={form.control}
-          name="notificationRecipients.shepherdIds"
+          name="notification_recipients.shepherd_ids"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Seleccionar pastores</FormLabel>

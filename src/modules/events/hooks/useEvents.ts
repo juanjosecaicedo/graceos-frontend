@@ -1,13 +1,20 @@
-import { EventFilters, Root, RootStatistics } from "@/modules/events/types";
+import { EventFilters, EventsCollection, RootStatistics } from "@/modules/events/types";
 import { useQuery, UseQueryOptions } from "@tanstack/react-query";
 import { ApiError } from "@/types/Api";
 import { eventKeys } from "@/modules/events/types/event-keys";
-import { eventsApi } from "@/modules/events/api-client/events";
+import {
+  eventsApi,
+  RecipientsResponse,
+  DistrictAttributes,
+  RecipientMemberAttributes,
+  RecipientChurchAttributes,
+  RecipientTeamAttributes,
+} from "@/modules/events/api-client/events";
 
 
 export const useEvents = (
   filters: EventFilters,
-  options?: Omit<UseQueryOptions<Root, ApiError>, 'queryKey' | 'queryFn'>
+  options?: Omit<UseQueryOptions<EventsCollection, ApiError>, 'queryKey' | 'queryFn'>
 ) => {
   return useQuery({
     queryKey: eventKeys.list(filters),
@@ -16,7 +23,6 @@ export const useEvents = (
       tags: ['events', 'lists'],
       errorMessage: 'Error al cargar los eventos',
     },
-    // Only refetch when filters (queryKey) actually change. Avoid refetch on mount/focus with same filters.
     staleTime: 0,
     refetchOnMount: false,
     refetchOnWindowFocus: false,
@@ -39,122 +45,97 @@ export const useEventsStatistics = (
   })
 }
 
-// Notification Recipients Hooks
 export const useEventDistricts = (
-  options?: Omit<UseQueryOptions<{ data: any[] }, ApiError>, 'queryKey' | 'queryFn'>
+  options?: Omit<UseQueryOptions<RecipientsResponse<DistrictAttributes>, ApiError>, 'queryKey' | 'queryFn'>
 ) => {
   return useQuery({
-    queryKey: ['events', 'recipients', 'districts'],
+    queryKey: ['recipients', 'districts'],
     queryFn: () => eventsApi.getDistricts(),
-    meta: {
-      tags: ['events', 'recipients', 'districts'],
-      errorMessage: 'Error al cargar los distritos',
-    },
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    meta: { errorMessage: 'Error al cargar los distritos' },
+    staleTime: 5 * 60 * 1000,
     ...options
   })
 }
 
 export const useEventDistrictCoordinators = (
-  options?: Omit<UseQueryOptions<{ data: any[] }, ApiError>, 'queryKey' | 'queryFn'>
+  options?: Omit<UseQueryOptions<RecipientsResponse<RecipientMemberAttributes>, ApiError>, 'queryKey' | 'queryFn'>
 ) => {
   return useQuery({
-    queryKey: ['events', 'recipients', 'district-coordinators'],
+    queryKey: ['recipients', 'district-coordinators'],
     queryFn: () => eventsApi.getDistrictCoordinators(),
-    meta: {
-      tags: ['events', 'recipients', 'coordinators'],
-      errorMessage: 'Error al cargar los coordinadores de distrito',
-    },
+    meta: { errorMessage: 'Error al cargar los coordinadores de distrito' },
     staleTime: 5 * 60 * 1000,
     ...options
   })
 }
 
 export const useEventMembers = (
-  options?: Omit<UseQueryOptions<{ data: any[] }, ApiError>, 'queryKey' | 'queryFn'>
+  options?: Omit<UseQueryOptions<RecipientsResponse<RecipientMemberAttributes>, ApiError>, 'queryKey' | 'queryFn'>
 ) => {
   return useQuery({
-    queryKey: ['events', 'recipients', 'members'],
+    queryKey: ['recipients', 'members'],
     queryFn: () => eventsApi.getMembers(),
-    meta: {
-      tags: ['events', 'recipients', 'members'],
-      errorMessage: 'Error al cargar los miembros',
-    },
+    meta: { errorMessage: 'Error al cargar los miembros' },
     staleTime: 5 * 60 * 1000,
     ...options
   })
 }
 
 export const useEventChurches = (
-  options?: Omit<UseQueryOptions<{ data: any[] }, ApiError>, 'queryKey' | 'queryFn'>
+  options?: Omit<UseQueryOptions<RecipientsResponse<RecipientChurchAttributes>, ApiError>, 'queryKey' | 'queryFn'>
 ) => {
   return useQuery({
-    queryKey: ['events', 'recipients', 'churches'],
+    queryKey: ['recipients', 'churches'],
     queryFn: () => eventsApi.getChurches(),
-    meta: {
-      tags: ['events', 'recipients', 'churches'],
-      errorMessage: 'Error al cargar las iglesias',
-    },
+    meta: { errorMessage: 'Error al cargar las iglesias' },
     staleTime: 5 * 60 * 1000,
     ...options
   })
 }
 
 export const useEventTeams = (
-  options?: Omit<UseQueryOptions<{ data: any[] }, ApiError>, 'queryKey' | 'queryFn'>
+  options?: Omit<UseQueryOptions<RecipientsResponse<RecipientTeamAttributes>, ApiError>, 'queryKey' | 'queryFn'>
 ) => {
   return useQuery({
-    queryKey: ['events', 'recipients', 'teams'],
+    queryKey: ['recipients', 'teams'],
     queryFn: () => eventsApi.getTeams(),
-    meta: {
-      tags: ['events', 'recipients', 'teams'],
-      errorMessage: 'Error al cargar los equipos',
-    },
+    meta: { errorMessage: 'Error al cargar los equipos' },
     staleTime: 5 * 60 * 1000,
     ...options
   })
 }
 
 export const useEventTeamLeaders = (
-  options?: Omit<UseQueryOptions<{ data: any[] }, ApiError>, 'queryKey' | 'queryFn'>
+  options?: Omit<UseQueryOptions<RecipientsResponse<RecipientMemberAttributes>, ApiError>, 'queryKey' | 'queryFn'>
 ) => {
   return useQuery({
-    queryKey: ['events', 'recipients', 'team-leaders'],
+    queryKey: ['recipients', 'team-leaders'],
     queryFn: () => eventsApi.getTeamLeaders(),
-    meta: {
-      tags: ['events', 'recipients', 'team-leaders'],
-      errorMessage: 'Error al cargar los líderes de equipo',
-    },
+    meta: { errorMessage: 'Error al cargar los líderes de equipo' },
     staleTime: 5 * 60 * 1000,
     ...options
   })
 }
 
 export const useEventChurchLeaders = (
-  options?: Omit<UseQueryOptions<{ data: any[] }, ApiError>, 'queryKey' | 'queryFn'>
+  options?: Omit<UseQueryOptions<RecipientsResponse<RecipientMemberAttributes>, ApiError>, 'queryKey' | 'queryFn'>
 ) => {
   return useQuery({
-    queryKey: ['events', 'recipients', 'church-leaders'],
+    queryKey: ['recipients', 'church-leaders'],
     queryFn: () => eventsApi.getChurchLeaders(),
-    meta: {
-      tags: ['events', 'recipients', 'church-leaders'],
-      errorMessage: 'Error al cargar los líderes de iglesia',
-    },
+    meta: { errorMessage: 'Error al cargar los líderes de iglesia' },
     staleTime: 5 * 60 * 1000,
     ...options
   })
 }
 
 export const useEventShepherds = (
-  options?: Omit<UseQueryOptions<{ data: any[] }, ApiError>, 'queryKey' | 'queryFn'>
+  options?: Omit<UseQueryOptions<RecipientsResponse<RecipientMemberAttributes>, ApiError>, 'queryKey' | 'queryFn'>
 ) => {
   return useQuery({
-    queryKey: ['events', 'recipients', 'shepherds'],
+    queryKey: ['recipients', 'shepherds'],
     queryFn: () => eventsApi.getShepherds(),
-    meta: {
-      tags: ['events', 'recipients', 'shepherds'],
-      errorMessage: 'Error al cargar los pastores',
-    },
+    meta: { errorMessage: 'Error al cargar los pastores' },
     staleTime: 5 * 60 * 1000,
     ...options
   })

@@ -15,7 +15,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createDragAndDropPlugin } from "@schedule-x/drag-and-drop";
 import { createEventModalPlugin } from "@schedule-x/event-modal";
 import { translations, mergeLocales } from '@schedule-x/translations'
-import { Event, EventUpdateData } from "@/modules/events/types";
+import { EventResource, EventUpdateData } from "@/modules/events/types";
 import { type Settings as SettingsType } from "@/lib/api/settings";
 import { UseMutationResult } from "@tanstack/react-query";
 
@@ -42,13 +42,16 @@ interface ClickData {
   clickType: 'date' | 'dateTime' | 'agendaDate';
 }
 
+function toInstant(dateStr: string): string {
+  return dateStr.replace(' ', 'T') + (dateStr.includes('T') ? '' : 'Z')
+}
+
 export default function Schedule(
   { events, settings, updateEventMutation, onDateTimeClick }: {
-    events: Event[],
+    events: EventResource[],
     settings?: SettingsType,
     updateEventMutation: UseMutationResult<any, any, EventUpdateData, any>,
     onDateTimeClick?: (clickData: ClickData) => void
-
   }) {
 
   const config = useMemo(() => {
@@ -59,17 +62,17 @@ export default function Schedule(
   }, [settings])
 
   const eventsService = useState(() => createEventsServicePlugin())[0]
-  const pendingUpdates = useRef(new Set<string | number>()) // ← IDs de eventos siendo actualizados
-  const lastSyncedEvents = useRef<Event[]>([]) // ← Última versión sincronizada
+  const pendingUpdates = useRef(new Set<string | number>())
+  const lastSyncedEvents = useRef<EventResource[]>([])
 
   const calendarEvents: CalendarEventExternal[] = useMemo(() => {
     return events.map(event => ({
       id: event.id,
-      title: event.title,
-      start: Temporal.Instant.from(event.start).toZonedDateTimeISO('America/Bogota'),
-      end: Temporal.Instant.from(event.end).toZonedDateTimeISO('America/Bogota'),
-      location: event.location,
-      description: event.description,
+      title: event.attributes.title,
+      start: Temporal.Instant.from(toInstant(event.attributes.start_date)).toZonedDateTimeISO('America/Bogota'),
+      end: Temporal.Instant.from(toInstant(event.attributes.end_date)).toZonedDateTimeISO('America/Bogota'),
+      location: event.attributes.location,
+      description: event.attributes.description,
     }));
   }, [events]);
 
@@ -79,18 +82,17 @@ export default function Schedule(
   }, [events]);
 
   const handleEventUpdate = useCallback(async (updatedEvent: CalendarEventExternal) => {
-    const start = updatedEvent.start.toPlainDateTime().toString().slice(0, 16);
-    const end = updatedEvent.end.toPlainDateTime().toString().slice(0, 16);
+    const start_date = updatedEvent.start.toPlainDateTime().toString().slice(0, 16);
+    const end_date = updatedEvent.end.toPlainDateTime().toString().slice(0, 16);
 
     const originalEventFromProps = eventsRef.current.find((e) => e.id === updatedEvent.id)
     if (!originalEventFromProps) return
 
     pendingUpdates.current.add(updatedEvent.id)
     const payload: EventUpdateData = {
-      ...originalEventFromProps,
-      id: originalEventFromProps.id as number,
-      start: start,
-      end: end,
+      id: originalEventFromProps.id,
+      start_date,
+      end_date,
     };
     try {
       await updateEventMutation.mutateAsync(payload);
@@ -98,11 +100,11 @@ export default function Schedule(
     } catch (e) {
       const originalCalendarEvent: CalendarEventExternal = {
         id: originalEventFromProps.id,
-        title: originalEventFromProps.title,
-        start: Temporal.Instant.from(originalEventFromProps.start).toZonedDateTimeISO('America/Bogota'),
-        end: Temporal.Instant.from(originalEventFromProps.end).toZonedDateTimeISO('America/Bogota'),
-        location: originalEventFromProps.location,
-        description: originalEventFromProps.description,
+        title: originalEventFromProps.attributes.title,
+        start: Temporal.Instant.from(toInstant(originalEventFromProps.attributes.start_date)).toZonedDateTimeISO('America/Bogota'),
+        end: Temporal.Instant.from(toInstant(originalEventFromProps.attributes.end_date)).toZonedDateTimeISO('America/Bogota'),
+        location: originalEventFromProps.attributes.location,
+        description: originalEventFromProps.attributes.description,
       };
       eventsService.update(originalCalendarEvent);
     }
@@ -131,8 +133,7 @@ export default function Schedule(
       }),
     callbacks: {
       onEventUpdate: handleEventUpdate,
-      //Para vista de mes (month grid)
-      onDoubleClickDate: (date, e) => {
+      onDoubleClickDate: (date) => {
         const clickData: ClickData = {
           dateTime: date.toString(),
           view: 'month-grid',
@@ -142,9 +143,7 @@ export default function Schedule(
           onDateTimeClick(clickData);
         }
       },
-
-      // ← Handler para clicks en tiempo (vistas semana/día)
-      onDoubleClickDateTime: (dateTime, e) => {
+      onDoubleClickDateTime: (dateTime) => {
         const clickData: ClickData = {
           dateTime: dateTime.toString(),
           view: 'week',

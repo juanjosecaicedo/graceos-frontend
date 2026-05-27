@@ -39,15 +39,14 @@ export class NotificationRecipientsBaseService {
         break;
 
       case "districts":
-        // Get all members from churches in selected districts
-        if (!notificationRecipients.districtIds?.length) break;
+        if (!notificationRecipients.district_ids?.length) break;
 
         const churchesInDistricts = await db
           .select({
             churchId: churches.id,
           })
           .from(churches)
-          .where(inArray(churches.districtId, notificationRecipients.districtIds));
+          .where(inArray(churches.districtId, notificationRecipients.district_ids));
 
         const churchIdsInDistricts = churchesInDistricts.map(c => c.churchId);
 
@@ -67,8 +66,7 @@ export class NotificationRecipientsBaseService {
         break;
 
       case "district_coordinators":
-        // Get coordinators of selected districts
-        if (!notificationRecipients.districtCoordinatorIds?.length) break;
+        if (!notificationRecipients.district_coordinator_ids?.length) break;
         recipients = await db.select({
           id: members.id,
           email: members.email,
@@ -76,15 +74,14 @@ export class NotificationRecipientsBaseService {
           lastName: members.lastName,
         }).from(members).where(
           and(
-            inArray(members.id, notificationRecipients.districtCoordinatorIds),
+            inArray(members.id, notificationRecipients.district_coordinator_ids),
             eq(members.status, 'activo')
           )
         );
         break;
 
       case "members":
-        // Get specific members
-        if (!notificationRecipients.memberIds?.length) break;
+        if (!notificationRecipients.member_ids?.length) break;
         recipients = await db.select({
           id: members.id,
           email: members.email,
@@ -92,15 +89,14 @@ export class NotificationRecipientsBaseService {
           lastName: members.lastName,
         }).from(members).where(
           and(
-            inArray(members.id, notificationRecipients.memberIds),
+            inArray(members.id, notificationRecipients.member_ids),
             eq(members.status, 'activo')
           )
         );
         break;
 
       case "churches":
-        // Get all members from selected churches
-        if (!notificationRecipients.churchIds?.length) break;
+        if (!notificationRecipients.church_ids?.length) break;
         recipients = await db.select({
           id: members.id,
           email: members.email,
@@ -108,15 +104,14 @@ export class NotificationRecipientsBaseService {
           lastName: members.lastName,
         }).from(members).where(
           and(
-            inArray(members.churchId, notificationRecipients.churchIds),
+            inArray(members.churchId, notificationRecipients.church_ids),
             eq(members.status, 'activo')
           )
         );
         break;
 
       case "teams":
-        // Get all members from selected teams
-        if (!notificationRecipients.teamIds?.length) break;
+        if (!notificationRecipients.team_ids?.length) break;
         const { memberTeams } = await import("@/drizzle/schema");
         const teamMembers = await db.select({
           id: members.id,
@@ -127,7 +122,7 @@ export class NotificationRecipientsBaseService {
           .innerJoin(members, eq(memberTeams.memberId, members.id))
           .where(
             and(
-              inArray(memberTeams.teamId, notificationRecipients.teamIds),
+              inArray(memberTeams.teamId, notificationRecipients.team_ids),
               eq(members.status, 'activo')
             )
           );
@@ -135,8 +130,7 @@ export class NotificationRecipientsBaseService {
         break;
 
       case "team_leaders":
-        // Get team leaders
-        if (!notificationRecipients.teamLeaderIds?.length) break;
+        if (!notificationRecipients.team_leader_ids?.length) break;
         recipients = await db.select({
           id: members.id,
           email: members.email,
@@ -144,15 +138,14 @@ export class NotificationRecipientsBaseService {
           lastName: members.lastName,
         }).from(members).where(
           and(
-            inArray(members.id, notificationRecipients.teamLeaderIds),
+            inArray(members.id, notificationRecipients.team_leader_ids),
             eq(members.status, 'activo')
           )
         );
         break;
 
       case "church_leaders":
-        // Get church leaders (responsible and assistants)
-        if (!notificationRecipients.churchLeaderIds?.length) break;
+        if (!notificationRecipients.church_leader_ids?.length) break;
         recipients = await db.select({
           id: members.id,
           email: members.email,
@@ -160,15 +153,14 @@ export class NotificationRecipientsBaseService {
           lastName: members.lastName,
         }).from(members).where(
           and(
-            inArray(members.id, notificationRecipients.churchLeaderIds),
+            inArray(members.id, notificationRecipients.church_leader_ids),
             eq(members.status, 'activo')
           )
         );
         break;
 
       case "responsible":
-        // Get responsible members
-        if (!notificationRecipients.responsibleIds?.length) break;
+        if (!notificationRecipients.responsible_ids?.length) break;
         recipients = await db.select({
           id: members.id,
           email: members.email,
@@ -176,15 +168,14 @@ export class NotificationRecipientsBaseService {
           lastName: members.lastName,
         }).from(members).where(
           and(
-            inArray(members.id, notificationRecipients.responsibleIds),
+            inArray(members.id, notificationRecipients.responsible_ids),
             eq(members.status, 'activo')
           )
         );
         break;
 
       case "shepherds":
-        // Get pastors/shepherds
-        if (!notificationRecipients.shepherdIds?.length) break;
+        if (!notificationRecipients.shepherd_ids?.length) break;
         recipients = await db.select({
           id: members.id,
           email: members.email,
@@ -192,7 +183,7 @@ export class NotificationRecipientsBaseService {
           lastName: members.lastName,
         }).from(members).where(
           and(
-            inArray(members.id, notificationRecipients.shepherdIds),
+            inArray(members.id, notificationRecipients.shepherd_ids),
             eq(members.status, 'activo')
           )
         );
