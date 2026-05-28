@@ -3,6 +3,9 @@ const nextConfig: import('next').NextConfig = {
     typescript: {
         ignoreBuildErrors: true,
     },
+    experimental: {
+        optimizePackageImports: ['lucide-react', 'date-fns', 'recharts', 'lodash-es'],
+    },
     images: {
         unoptimized: true,
         remotePatterns: [

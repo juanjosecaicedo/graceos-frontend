@@ -31,6 +31,7 @@ COPY . .
 # Variables de entorno para build
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
+ENV NODE_OPTIONS="--max-old-space-size=768"
 
 # DATABASE_URL para migraciones
 ARG DATABASE_URL
