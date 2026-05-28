@@ -9,7 +9,6 @@ const credentialsSchema = z.object({
   device_name: z.string().optional(),
 })
 
-
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   providers: [
@@ -47,6 +46,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           }
 
           const data = await response.json()
+          console.log("response auth", data)
           if (!data || !data.token || !data.user) {
             return null
           }

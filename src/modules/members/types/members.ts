@@ -66,6 +66,8 @@ export interface CreateData {
   birth_date?: string
   gender?: string
   marital_status?: string
+  made_decision?: boolean
+  decision_date?: string
   baptized?: boolean
   baptism_date?: string
   is_pastor?: boolean

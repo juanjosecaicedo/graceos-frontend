@@ -1,6 +1,6 @@
 // src/components/forms/ColorSelectField.tsx
 
-import {Control} from "react-hook-form"
+import { Control, FieldValues, Path } from "react-hook-form"
 import {
   FormControl,
   FormField,
@@ -18,22 +18,21 @@ import {
 import {COLORS} from "@/lib/utils" // Asegúrate que la ruta a tus colores sea correcta
 
 // Definimos las props que nuestro componente aceptará
-interface ColorSelectFieldProps {
-  control: Control<any> // El control del formulario de react-hook-form
-  name: string // El nombre del campo en el formulario
-  label: string // La etiqueta que se mostrará sobre el selector
-  placeholder?: string // El texto a mostrar cuando no hay nada seleccionado
-  onColorChange?: (color: string) => void // Callback opcional para efectos secundarios
+interface ColorSelectFieldProps<T extends FieldValues = FieldValues> {
+  control: Control<T>
+  name: Path<T>
+  label: string
+  placeholder?: string
+  onColorChange?: (color: string) => void
 }
 
-export function ColorSelectField(
-  {
-    control,
-    name,
-    label,
-    placeholder = "Seleccionar color",
-    onColorChange,
-  }: ColorSelectFieldProps) {
+export function ColorSelectField<T extends FieldValues = FieldValues>({
+  control,
+  name,
+  label,
+  placeholder = "Seleccionar color",
+  onColorChange,
+}: ColorSelectFieldProps<T>) {
   return (
     <FormField
       control={control}

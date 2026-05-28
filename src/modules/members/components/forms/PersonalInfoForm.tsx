@@ -73,7 +73,7 @@ export default function PersonalInfoForm({ isPublic = false }: { isPublic?: bool
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="email">{t("members.form_fields.personal.email")}</Label>
-          <Input id="email" type="email" {...form.register("personal.email")} />
+          <Input id="email" type="email" {...form.register("personal.email")} className={errors?.email ? "border-red-500" : ""} />
           {errors?.email && (
             <p className="text-sm text-red-500">{errors.email.message}</p>
           )}

@@ -1,4 +1,4 @@
-import { getToken } from "next-auth/jwt"
+import { auth } from "@/auth"
 import { type NextRequest, NextResponse } from "next/server"
 
 function mapLaravelUser(resource: any) {
@@ -40,20 +40,22 @@ function mapLaravelUser(resource: any) {
 }
 
 export async function GET(request: NextRequest) {
-  const token = await getToken({ req: request, secret: process.env.AUTH_SECRET })
+  const session = await auth()
 
-  if (!token) {
+  if (!session || !session.user) {
     return NextResponse.json({ user: null })
   }
 
-  if (token.access_token) {
+  const user = session.user
+
+  if (user.access_token) {
     const apiUrl = process.env.NEXT_PUBLIC_LARAVEL_API_URL ?? "http://localhost/api/v1"
     try {
       const response = await fetch(`${apiUrl}/me`, {
         method: "GET",
         headers: {
           Accept: "application/vnd.api+json, application/json",
-          Authorization: `Bearer ${token.access_token}`,
+          Authorization: `Bearer ${user.access_token}`,
         },
       })
 
@@ -70,29 +72,30 @@ export async function GET(request: NextRequest) {
           return NextResponse.json({ user: mapped })
         }
       }
-    } catch {
+    } catch (e) {
+      console.error("Error fetching user from Laravel API /me:", e)
       // Fall through to session data
     }
   }
 
-  // Fallback: usar datos del token JWT (stored during login in jwt callback)
-  const id = (token.user_id as number) ?? (token.sub ? parseInt(token.sub, 10) : null)
+  // Fallback: usar datos de la sesión
+  const id = user.user_id ?? (user.id ? parseInt(user.id, 10) : null)
 
   return NextResponse.json({
     user: {
       id,
-      name: (token.name as string) ?? "",
-      email: (token.email as string) ?? "",
-      is_active: (token.is_active as boolean) ?? false,
-      role_id: (token.role_id as number) ?? 0,
-      request_new_password: (token.request_new_password as boolean) ?? false,
-      color: (token.color as string) ?? "#000000",
-      is_system: (token.is_system as boolean) ?? false,
-      phone: (token.phone as string) ?? "",
+      name: user.name ?? "",
+      email: user.email ?? "",
+      is_active: user.is_active ?? false,
+      role_id: user.role_id ?? 0,
+      request_new_password: user.request_new_password ?? false,
+      color: user.color ?? "#000000",
+      is_system: user.is_system ?? false,
+      phone: user.phone ?? "",
       avatar: null,
-      role: (token.role as any) ?? { id: 0, name: "User", color: "#000000" },
-      permissions: (token.permissions as string[]) ?? [],
-      additional_permissions: (token.permissions as string[]) ?? [],
+      role: user.role ?? { id: 0, name: "User", color: "#000000" },
+      permissions: user.permissions ?? [],
+      additional_permissions: user.permissions ?? [],
     },
   })
 }

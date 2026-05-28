@@ -1,96 +1,107 @@
 import type { MemberFormValues } from "../validations/memberFormValidation"
-import type { MemberFormData } from "@/lib/validations"
+import type { CreateData } from "@/modules/members/types/members"
 
-/**
- * Transforma los datos del formulario por steps al formato plano que espera la API
- */
-export function transformMemberFormToApiFormat(formData: MemberFormValues): MemberFormData {
-  // Helper function to convert empty strings to undefined
-  const emptyToUndefined = (value: string | undefined) => {
-    return value === "" ? undefined : value
-  }
+const toStringArray = (value: string | undefined): string[] | undefined => {
+  if (!value) return undefined
+  const arr = value.split(',').map(s => s.trim()).filter(Boolean)
+  return arr.length > 0 ? arr : undefined
+}
+
+export function transformMemberFormToApiFormat(formData: MemberFormValues): CreateData {
+  const emptyToUndefined = (value: string | undefined) =>
+    value === "" ? undefined : value
 
   return {
-    // Personal info
-    firstName: formData.personal.firstName,
-    lastName: formData.personal.lastName,
-    documentType: formData.personal.documentType,
-    documentNumber: emptyToUndefined(formData.personal.documentNumber),
+    // Personal
+    first_name: formData.personal.firstName,
+    last_name: formData.personal.lastName,
+    document_type: formData.personal.documentType,
+    document_number: emptyToUndefined(formData.personal.documentNumber),
     email: emptyToUndefined(formData.personal.email),
     phone: emptyToUndefined(formData.personal.phone),
     address: emptyToUndefined(formData.personal.address),
-    birthDate: emptyToUndefined(formData.personal.birthDate),
+    birth_date: emptyToUndefined(formData.personal.birthDate),
     gender: formData.personal.gender,
-    maritalStatus: formData.personal.maritalStatus,
+    marital_status: formData.personal.maritalStatus,
     color: formData.personal.color,
-    churchId: formData.personal.churchId,
+    church_id: formData.personal.churchId,
 
-    // Ministerial info
-    membershipDate: emptyToUndefined(formData.ministerial.membershipDate),
+    // Ministerial
+    membership_date: formData.ministerial.membershipDate || new Date().toISOString().split("T")[0],
     baptized: formData.ministerial.baptized,
-    baptismDate: emptyToUndefined(formData.ministerial.baptismDate),
-    spiritualLevel: formData.ministerial.spiritualLevel,
-    isPastor: formData.ministerial.isPastor,
-    skills: emptyToUndefined(formData.ministerial.skills),
-    availability: emptyToUndefined(formData.ministerial.availability),
+    baptism_date: emptyToUndefined(formData.ministerial.baptismDate),
+    spiritual_level: formData.ministerial.spiritualLevel,
+    is_pastor: formData.ministerial.isPastor,
+    skills: toStringArray(formData.ministerial.skills),
+    availability: toStringArray(formData.ministerial.availability),
 
-    // Employment info - only include if isEmployee is true
-    isEmployee: formData.employment.isEmployee,
-    employeeId: formData.employment.isEmployee ? emptyToUndefined(formData.employment.employeeId) : undefined,
+    // Employment
+    is_employee: formData.employment.isEmployee,
+    employee_id: formData.employment.isEmployee ? emptyToUndefined(formData.employment.employeeId) : undefined,
     position: formData.employment.isEmployee ? emptyToUndefined(formData.employment.position) : undefined,
     department: formData.employment.isEmployee ? emptyToUndefined(formData.employment.department) : undefined,
-    hireDate: formData.employment.isEmployee ? emptyToUndefined(formData.employment.hireDate) : undefined,
-    salary: formData.employment.isEmployee ? emptyToUndefined(formData.employment.salary) : undefined,
-    employmentStatus: formData.employment.isEmployee ? formData.employment.employmentStatus : undefined,
+    hire_date: formData.employment.isEmployee ? emptyToUndefined(formData.employment.hireDate) : undefined,
+    salary: formData.employment.isEmployee && formData.employment.salary
+      ? parseFloat(formData.employment.salary)
+      : undefined,
+    employment_status: formData.employment.isEmployee ? formData.employment.employmentStatus : undefined,
 
-    // Additional info
-    emergencyContact: formData.additional.emergencyContact,
+    // Additional
+    emergency_contact: formData.additional.emergencyContact,
     status: formData.additional.status,
     notes: emptyToUndefined(formData.additional.notes),
   }
 }
 
-/**
- * Transforma los datos de la API al formato del formulario por steps
- * Maneja tanto camelCase como snake_case de la API
- */
 export function transformApiFormatToMemberForm(apiData: any): Partial<MemberFormValues> {
+  const arrayToString = (value: string | string[] | null | undefined): string => {
+    if (!value) return ""
+    if (Array.isArray(value)) return value.join(',')
+    return value
+  }
+
+  const emergencyContact = apiData.emergency_contact || apiData.emergencyContact
+  const parsedEmergencyContact =
+    emergencyContact && typeof emergencyContact === 'object' && !Array.isArray(emergencyContact)
+      ? emergencyContact
+      : { name: "", phone: "", relationship: "" }
+
   return {
     personal: {
-      firstName: apiData.firstName || apiData.first_name || "",
-      lastName: apiData.lastName || apiData.last_name || "",
-      documentType: apiData.documentType || apiData.document_type,
-      documentNumber: apiData.documentNumber || apiData.document_number || "",
+      firstName: apiData.first_name || apiData.firstName || "",
+      lastName: apiData.last_name || apiData.lastName || "",
+      documentType: apiData.document_type || apiData.documentType,
+      documentNumber: apiData.document_number || apiData.documentNumber || "",
       email: apiData.email || "",
       phone: apiData.phone || "",
       address: apiData.address || "",
-      birthDate: apiData.birthDate || apiData.birth_date || "",
+      birthDate: apiData.birth_date || apiData.birthDate || "",
       gender: apiData.gender,
-      maritalStatus: apiData.maritalStatus || apiData.marital_status,
+      maritalStatus: apiData.marital_status || apiData.maritalStatus,
       color: apiData.color || "#3B82F6",
-      churchId: apiData.churchId || apiData.church_id || null,
+      churchId: apiData.church_id ?? apiData.churchId ?? null,
     },
     ministerial: {
-      membershipDate: apiData.membershipDate || apiData.membership_date || "",
+      membershipDate: apiData.membership_date || apiData.membershipDate || "",
       baptized: apiData.baptized || false,
-      baptismDate: apiData.baptismDate || apiData.baptism_date || "",
-      spiritualLevel: apiData.spiritualLevel || apiData.spiritual_level || "new_believer",
-      isPastor: apiData.isPastor || apiData.is_pastor || false,
-      skills: apiData.skills || "",
-      availability: apiData.availability || "",
+      baptismDate: apiData.baptism_date || apiData.baptismDate || "",
+      spiritualLevel: apiData.spiritual_level || apiData.spiritualLevel || "new_believer",
+      isPastor: apiData.is_pastor || apiData.isPastor || false,
+      skills: arrayToString(apiData.skills),
+      availability: arrayToString(apiData.availability),
     },
     employment: {
-      isEmployee: apiData.isEmployee || apiData.is_employee || false,
-      employeeId: apiData.employeeId || apiData.employee_id || "",
+      isEmployee: apiData.is_employee || apiData.isEmployee || false,
+      employeeId: apiData.employee_id || apiData.employeeId || "",
       position: apiData.position || "",
       department: apiData.department || "",
-      hireDate: apiData.hireDate || apiData.hire_date || "",
-      salary: apiData.salary || "",
-      employmentStatus: apiData.employmentStatus || apiData.employment_status,
+      hireDate: apiData.hire_date || apiData.hireDate || "",
+      salary: apiData.salary != null ? String(apiData.salary) : "",
+      employmentStatus: apiData.employment_status || apiData.employmentStatus,
     },
     additional: {
-      emergencyContact: apiData.emergencyContact || apiData.emergency_contact || "",
-      status: apiData.status || "activo",
+      emergencyContact: parsedEmergencyContact,
+      status: apiData.status || "active",
       notes: apiData.notes || "",
     },
   }

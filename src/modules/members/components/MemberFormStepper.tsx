@@ -88,8 +88,8 @@ export default function MemberFormStepper({
       employmentStatus: initialData?.employment?.employmentStatus,
     },
     additional: {
-      emergencyContact: initialData?.additional?.emergencyContact || "",
-      status: initialData?.additional?.status || "activo",
+      emergencyContact: initialData?.additional?.emergencyContact || { name: "", phone: "", relationship: "" },
+      status: initialData?.additional?.status || "active",
       notes: initialData?.additional?.notes || "",
     },
   }), [initialData])
@@ -104,10 +104,19 @@ export default function MemberFormStepper({
 
   const getCurrentStepKey = (): StepKey => steps[currentStep - 1].key as StepKey
 
+  const flattenFieldKeys = (obj: Record<string, unknown>, prefix: string): string[] =>
+    Object.keys(obj).flatMap((key) => {
+      const val = obj[key]
+      const fullKey = `${prefix}.${key}`
+      if (val !== null && typeof val === 'object' && !Array.isArray(val)) {
+        return flattenFieldKeys(val as Record<string, unknown>, fullKey)
+      }
+      return [fullKey]
+    })
+
   const validateCurrentStep = async () => {
     const key = getCurrentStepKey()
-    // Trigger only fields of the active step
-    const fields = Object.keys(form.getValues(key as any)).map((n) => `${key}.${n}`)
+    const fields = flattenFieldKeys(form.getValues(key as any) as Record<string, unknown>, key)
     const ok = await form.trigger(fields as any)
     setStepErrors((prev) => ({ ...prev, [currentStep]: !ok }))
     return ok
