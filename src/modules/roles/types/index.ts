@@ -15,9 +15,15 @@ export interface RoleAttributes {
   updated_at: string;
 }
 
+type RolesMeta = {
+  total: number;
+  permissions: number;
+  assign_to_user: number;
+}
+
 export type PermissionResource = ApiResource<PermissionAttributes>;
 export type RoleResource = ApiResource<RoleAttributes>;
-export type RolesCollection = ApiCollection<RoleAttributes>;
+export type RolesCollection = ApiCollection<RoleAttributes, RolesMeta>;
 
 export interface RoleFilters {
   page?: number;

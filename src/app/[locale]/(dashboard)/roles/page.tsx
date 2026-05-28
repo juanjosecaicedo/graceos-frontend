@@ -78,13 +78,10 @@ export default function RolesPage() {
   const { data: matrixData, isLoading: matrixLoading } = usePermissionsMatrix();
   const togglePermission = useTogglePermission();
 
+  console.log(data)
   const roles = data?.data ?? [];
-  const total = data?.meta?.total ?? roles.length;
 
-  const totalPermissions = roles.reduce(
-    (sum, role) => sum + (role.attributes.permissions?.length ?? 0),
-    0
-  );
+
 
   const form = useForm<RoleFormValues>({
     defaultValues: { name: "", guard_name: "web" },
@@ -181,7 +178,7 @@ export default function RolesPage() {
             <Shield className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{total}</div>
+            <div className="text-2xl font-bold">{data?.meta?.total}</div>
             <p className="text-xs text-muted-foreground">Roles registrados</p>
           </CardContent>
         </Card>
@@ -191,7 +188,7 @@ export default function RolesPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">—</div>
+            <div className="text-2xl font-bold">{data?.meta?.assign_to_user}</div>
             <p className="text-xs text-muted-foreground">Total usuarios con roles</p>
           </CardContent>
         </Card>
@@ -201,18 +198,8 @@ export default function RolesPage() {
             <Key className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalPermissions}</div>
+            <div className="text-2xl font-bold">{data?.meta?.permissions}</div>
             <p className="text-xs text-muted-foreground">Permisos granulares</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Roles Personalizados</CardTitle>
-            <Settings className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{total}</div>
-            <p className="text-xs text-muted-foreground">Creados por la organización</p>
           </CardContent>
         </Card>
       </div>
