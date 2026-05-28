@@ -3,16 +3,13 @@
 import { useState, useEffect } from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useToast } from "@/hooks/use-toast"
-import { SettingApi } from "@/lib/setting-api"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import {
   getChurchSettingsSchema,
-  servicesSchema,
   membershipSchema,
   getFinanceSchema,
   type ChurchSettingsFormData,
-  type ServicesFormData,
   type MembershipFormData,
   type FinanceFormData,
   type SiigoMetadata,
@@ -29,6 +26,24 @@ import { SmtpSettingsTab } from "./components/smtp-settings-tab"
 import { SecuritySettingsTab } from "./components/security-settings-tab"
 import { useTranslation } from "@/context/i18n-context"
 import { useSettings } from "@/context/settings-context"
+
+async function getSettings(keys: string[]): Promise<Record<string, any>> {
+  const res = await fetch(`/api/settings?keys=${encodeURIComponent(keys.join(','))}`)
+  if (!res.ok) throw new Error('Error al obtener configuración')
+  const { data } = await res.json()
+  return data ?? {}
+}
+
+async function saveSettings(data: Record<string, any>): Promise<void> {
+  const res = await fetch('/api/settings', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'setMultiple', data }),
+  })
+  if (!res.ok) throw new Error('Error al guardar configuración')
+  const json = await res.json()
+  if (!json.success) throw new Error('Error al guardar configuración')
+}
 
 export default function SettingsPage() {
   const { t, locale } = useTranslation()
@@ -50,15 +65,6 @@ export default function SettingsPage() {
       system_timezone: 'America/Bogota',
       system_language: locale,
       app_primary_color: DEFAULT_PRIMARY_COLOR,
-    },
-  })
-
-  const servicesForm = useForm<ServicesFormData>({
-    resolver: zodResolver(servicesSchema(t)),
-    defaultValues: {
-      services_sunday_time: '10:00',
-      services_midweek_time: '19:00',
-      services_prayer_time: '06:00',
     },
   })
 
@@ -130,47 +136,45 @@ export default function SettingsPage() {
     try {
       setLoading(true)
 
-      const [churchConfig, servicesConfig, membershipConfig, financeConfig, notifConfig, secConfig] = await Promise.all([
-        SettingApi.getMultiple([
+      const [churchConfig, membershipConfig, financeConfig, notifConfig, secConfig] = await Promise.all([
+        getSettings([
           'app_name', 'app_address', 'app_phone', 'app_email', 'app_favicon',
           'app_logo', 'app_banner', 'app_website', 'system_timezone', 'system_language',
           'media_gallery_folder', 'app_primary_color',
         ]),
-        SettingApi.getServicesConfig(),
-        SettingApi.getMultiple(['membership_auto_approve', 'membership_require_baptism', 'membership_min_age']),
-        SettingApi.getMultiple([
+        getSettings(['membership_auto_approve', 'membership_require_baptism', 'membership_min_age']),
+        getSettings([
           'finance_currency', 'finance_tithe_percentage', 'finance_enable_online_donations',
           'finance_billing_software', 'finance_dataico_config', 'finance_siigo_config',
         ]),
-        SettingApi.getMultiple([
+        getSettings([
           'notifications_email_enabled', 'notifications_sms_enabled', 'notifications_whatsapp_enabled',
         ]),
-        SettingApi.getMultiple([
+        getSettings([
           'security_two_factor_auth', 'security_session_timeout', 'security_password_expiry',
           'security_login_attempts', 'security_audit_log',
         ]),
       ])
 
-      const savedColor = churchConfig.data?.app_primary_color ?? DEFAULT_PRIMARY_COLOR
+      const savedColor = churchConfig.app_primary_color ?? DEFAULT_PRIMARY_COLOR
       applyPrimaryColor(savedColor)
       localStorage.setItem(LOCAL_STORAGE_COLOR_KEY, savedColor)
-      churchForm.reset({ ...churchConfig.data, app_primary_color: savedColor })
-      servicesForm.reset(servicesConfig.data)
-      membershipForm.reset(membershipConfig.data)
-      setNotificationSettings(notifConfig.data)
+      churchForm.reset({ ...churchConfig, app_primary_color: savedColor })
+      membershipForm.reset(membershipConfig)
+      setNotificationSettings(notifConfig as NotificationSettings)
       setSecuritySettings({
-        twoFactorAuth: secConfig.data.security_two_factor_auth ?? false,
-        sessionTimeout: secConfig.data.security_session_timeout ?? 30,
-        passwordExpiry: secConfig.data.security_password_expiry ?? 90,
-        loginAttempts: secConfig.data.security_login_attempts ?? 5,
-        auditLog: secConfig.data.security_audit_log ?? true,
+        twoFactorAuth: secConfig.security_two_factor_auth ?? false,
+        sessionTimeout: secConfig.security_session_timeout ?? 30,
+        passwordExpiry: secConfig.security_password_expiry ?? 90,
+        loginAttempts: secConfig.security_login_attempts ?? 5,
+        auditLog: secConfig.security_audit_log ?? true,
       })
 
-      const dataico = financeConfig.data?.finance_dataico_config ?? {}
-      const siigo = financeConfig.data?.finance_siigo_config ?? {}
+      const dataico = financeConfig.finance_dataico_config ?? {}
+      const siigo = financeConfig.finance_siigo_config ?? {}
 
       financeForm.reset({
-        ...financeConfig.data,
+        ...financeConfig,
         finance_dataico_config: {
           account_id: dataico.account_id ?? '',
           auth_token: dataico.auth_token ?? '',
@@ -210,15 +214,19 @@ export default function SettingsPage() {
   const loadSiigoMetadata = async (docType: string) => {
     try {
       setLoadingSiigoMetadata(true)
-      const metadata = await SettingApi.getSiigoMetadata()
+      const metaRes = await fetch('/api/siigo/metadata?type=')
+      const metadata = metaRes.ok ? await metaRes.json() : {}
+
       let payments = []
       if (docType) {
         try {
-          payments = await SettingApi.getSiigoMetadata('payment-types', { documentId: docType })
+          const payRes = await fetch(`/api/siigo/metadata?type=payment-types&documentId=${docType}`)
+          if (payRes.ok) payments = await payRes.json()
         } catch (e) {
           console.error('Error fetching initial payment types:', e)
         }
       }
+
       setSiigoMetadata({
         documentTypes: metadata.documentTypes ?? [],
         users: metadata.users ?? [],
@@ -236,7 +244,8 @@ export default function SettingsPage() {
 
   const loadSiigoPaymentTypes = async (documentId: number) => {
     try {
-      const payments = await SettingApi.getSiigoMetadata('payment-types', { documentId: documentId.toString() })
+      const res = await fetch(`/api/siigo/metadata?type=payment-types&documentId=${documentId}`)
+      const payments = res.ok ? await res.json() : []
       setSiigoMetadata(prev => ({ ...prev, paymentTypes: payments }))
     } catch (error) {
       console.error('Error loading Siigo payment types:', error)
@@ -245,8 +254,7 @@ export default function SettingsPage() {
 
   const onSubmitChurchSettings = async (data: ChurchSettingsFormData) => {
     try {
-      const result = await SettingApi.setMultiple(data)
-      if (!result.success) throw new Error('Failed to save')
+      await saveSettings(data)
       const color = data.app_primary_color ?? DEFAULT_PRIMARY_COLOR
       applyPrimaryColor(color)
       localStorage.setItem(LOCAL_STORAGE_COLOR_KEY, color)
@@ -257,21 +265,9 @@ export default function SettingsPage() {
     }
   }
 
-  const onSubmitServicesSettings = async (data: ServicesFormData) => {
-    try {
-      const result = await SettingApi.setMultiple(data)
-      if (!result.success) throw new Error('Failed to save')
-      await refreshSettings()
-      toast({ title: t("settings.messages.save_success"), description: t("settings.messages.services_updated") })
-    } catch (error) {
-      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
-    }
-  }
-
   const onSubmitMembershipSettings = async (data: MembershipFormData) => {
     try {
-      const result = await SettingApi.setMultiple(data)
-      if (!result.success) throw new Error('Failed to save')
+      await saveSettings(data)
       await refreshSettings()
       toast({ title: t("settings.messages.save_success"), description: t("settings.messages.membership_updated") })
     } catch (error) {
@@ -281,8 +277,7 @@ export default function SettingsPage() {
 
   const onSubmitFinanceSettings = async (data: FinanceFormData) => {
     try {
-      const result = await SettingApi.setMultiple(data)
-      if (!result.success) throw new Error('Failed to save')
+      await saveSettings(data)
       await refreshSettings()
       toast({ title: t("settings.messages.save_success"), description: t("settings.messages.finance_updated") })
     } catch (error) {
@@ -292,8 +287,7 @@ export default function SettingsPage() {
 
   const handleSaveNotificationSettings = async () => {
     try {
-      const result = await SettingApi.setMultiple(notificationSettings)
-      if (!result.success) throw new Error('Failed to save')
+      await saveSettings(notificationSettings)
       await refreshSettings()
       toast({ title: t("settings.messages.save_success"), description: t("settings.messages.notifications_updated") })
     } catch (error) {
@@ -303,14 +297,13 @@ export default function SettingsPage() {
 
   const handleSaveSecuritySettings = async () => {
     try {
-      const result = await SettingApi.setMultiple({
+      await saveSettings({
         security_two_factor_auth: securitySettings.twoFactorAuth,
         security_session_timeout: securitySettings.sessionTimeout,
         security_password_expiry: securitySettings.passwordExpiry,
         security_login_attempts: securitySettings.loginAttempts,
         security_audit_log: securitySettings.auditLog,
       })
-      if (!result.success) throw new Error('Failed to save')
       await refreshSettings()
       toast({ title: t("settings.messages.save_success"), description: t("settings.messages.security_updated") })
     } catch (error) {
@@ -420,7 +413,6 @@ export default function SettingsPage() {
         </aside>
 
         <main className="flex-1 space-y-8">
-          {/* Quick Stats Cards */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md">
               <span className="text-xs font-medium text-muted-foreground uppercase">{t("settings.stats.church")}</span>

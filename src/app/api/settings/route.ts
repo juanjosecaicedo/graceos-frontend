@@ -2,17 +2,27 @@ import { NextRequest, NextResponse } from 'next/server'
 import api from '@/lib/api'
 import axios from 'axios'
 
+function parseValue(value: unknown): unknown {
+  if (typeof value !== 'string') return value
+  if (value === 'true') return true
+  if (value === 'false') return false
+  if (value.startsWith('{') || value.startsWith('[')) {
+    try { return JSON.parse(value) } catch {}
+  }
+  return value
+}
+
 async function fetchFlatConfigurations(): Promise<Record<string, any>> {
   const { data } = await api.get('/configurations')
-  // Laravel devuelve las configuraciones agrupadas por tipo
-  // { data: { church: { app_name: "..." }, security: {...} } }
-  // o sin wrapper: { church: { app_name: "..." }, ... }
   const grouped = data?.data ?? data
   const flat: Record<string, any> = {}
   for (const group of Object.values(grouped)) {
     if (group && typeof group === 'object') {
       Object.assign(flat, group)
     }
+  }
+  for (const key of Object.keys(flat)) {
+    flat[key] = parseValue(flat[key])
   }
   return flat
 }
@@ -28,7 +38,10 @@ export async function GET(request: NextRequest) {
       const keyArray = keys.split(',').map(k => k.trim())
       const filtered: Record<string, any> = {}
       for (const key of keyArray) {
-        filtered[key] = flat[key] ?? null
+        const value = flat[key]
+        if (value !== null && value !== undefined) {
+          filtered[key] = value
+        }
       }
       return NextResponse.json({ data: filtered })
     }

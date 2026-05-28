@@ -22,11 +22,6 @@ export class SettingApi {
     return this.request(`/api/settings?keys=${encodeURIComponent(keysParam)}`)
   }
 
-  // Obtener configuración de servicios
-  static async getServicesConfig() {
-    return this.request('/api/settings/services')
-  }
-
   // Establecer múltiples configuraciones
   static async setMultiple(data: Record<string, any>) {
     return this.request('/api/settings', {
