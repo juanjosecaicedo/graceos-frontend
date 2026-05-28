@@ -78,10 +78,7 @@ export default function RolesPage() {
   const { data: matrixData, isLoading: matrixLoading } = usePermissionsMatrix();
   const togglePermission = useTogglePermission();
 
-  console.log(data)
   const roles = data?.data ?? [];
-
-
 
   const form = useForm<RoleFormValues>({
     defaultValues: { name: "", guard_name: "web" },
