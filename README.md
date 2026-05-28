@@ -194,9 +194,6 @@ Este sistema proporciona herramientas digitales integrales para facilitar la org
 │   ├── notification-center.tsx   # Centro de notificaciones
 │   └── theme-provider.tsx        # Gestión de temas
 ├── hooks/                        # Custom React hooks
-├── middleware.ts                 # Middleware de Next.js (auth, permisos)
-├── docker-compose.yml            # Configuración Docker para MySQL
-├── drizzle.config.ts             # Configuración de Drizzle ORM
 └── tailwind.config.ts            # Configuración de Tailwind CSS
 ```
 
