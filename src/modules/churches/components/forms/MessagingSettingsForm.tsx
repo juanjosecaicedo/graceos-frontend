@@ -1,6 +1,6 @@
 "use client"
 
-import { useFormContext, Controller, type Control } from "react-hook-form"
+import { useFormContext, type Control } from "react-hook-form"
 import { FormField, FormItem, FormLabel, FormControl, FormMessage, FormDescription } from "@/components/ui/form"
 import { Checkbox } from "@/components/ui/checkbox"
 import { type ChurchConfigFormValues } from "@/modules/churches/validations/churcheValidation"
@@ -31,11 +31,12 @@ export default function MessagingSettingsForm() {
 
   return (
     <div className="space-y-3 w-full">
-      <BoolField control={form.control} name="enable_donation_receipt_sending" label="Enviar recibos de donación automáticamente" />
-      <BoolField control={form.control} name="enable_sending_happy_birthday_messages" label="Enviar mensajes de cumpleaños" />
-      <BoolField control={form.control} name="enable_sending_service_reminder_messages" label="Recordatorios de servicio" />
-      <BoolField control={form.control} name="enable_public_registration" label="Registro público de nuevos miembros" />
-      <BoolField control={form.control} name="enable_welcome_message_sending" label="Mensaje de bienvenida al nuevo miembro" />
+      <BoolField control={form.control} name="enable_birthday_messages" label="Enviar mensajes de cumpleaños" />
+      <BoolField control={form.control} name="enable_service_reminders" label="Recordatorios de servicio" />
+      <BoolField control={form.control} name="enable_public_registration_members" label="Registro público de nuevos miembros" />
+      <BoolField control={form.control} name="enable_welcome_message_new_members" label="Mensaje de bienvenida al nuevo miembro" />
+      <BoolField control={form.control} name="enable_event_notifications" label="Notificaciones de eventos" />
+      <BoolField control={form.control} name="enable_news_notifications" label="Notificaciones de noticias" />
     </div>
   )
 }

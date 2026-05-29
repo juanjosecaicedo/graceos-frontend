@@ -1,521 +1,322 @@
-"use client"
+'use client'
 
-import { useEffect, useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { PERMISSIONS } from "@/lib/permissions";
+import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage";
+import { ColumnDef } from "@tanstack/react-table";
+import { Button } from "@/components/ui/button";
+import { Plus, MapPin, SettingsIcon } from "lucide-react";
+import { COLORS } from "@/lib/utils";
+import { DataTable, DataTableFilter } from "@/components/data-table";
+import { useChurches } from "@/modules/churches/hooks/useChurchesQueries";
+import { useMemo, useState } from "react";
+import { Filters, ChurchResource } from "@/modules/churches/types";
+import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import {
-  Building,
-  Plus,
-  MapPin,
-  Users,
-  Phone,
-  CalendarIcon, ChurchIcon, SettingsIcon,
-} from "lucide-react"
-import { ChurchInput, churchSchema } from "@/lib/validations"
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import type { ColumnDef } from "@tanstack/react-table";
-import { DataTable, DataTableFilter } from "@/components/data-table";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
-import { useToast } from "@/hooks/use-toast";
+import { useChurchesMutations } from "@/modules/churches/hooks/useChurchesMutations";
+import { CreateData } from "@/modules/churches/types";
 import MemberField from "@/components/forms/MemberField";
 import ChurchField from "@/components/forms/ChurchField";
 import DistrictField from "@/components/forms/DistrictField";
-import { useBreadcrumbs } from "@/context/BreadcrumbContext";
-import { Church, Statistics } from "@/modules/churches/types";
+import DateField from "@/components/forms/DateField";
 import DialogConfig from "@/modules/churches/components/DialogConfig";
-import DateField from "@/components/forms/DateField"
+
+type ChurchFormData = Omit<CreateData, 'id'>
+
+const TYPE_LABELS: Record<string, string> = {
+  church: 'Iglesia',
+  child_church: 'Iglesia Hija',
+  cell: 'Célula',
+  preaching_point: 'Punto de predicación',
+  mission_field: 'Campo misionero',
+}
+
+const STATUS_LABELS: Record<string, string> = {
+  active: 'Activa',
+  development: 'En Desarrollo',
+  inactive: 'Inactiva',
+  closed: 'Cerrada',
+}
+
+const STATUS_VARIANTS: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+  active: 'default',
+  development: 'secondary',
+  inactive: 'destructive',
+  closed: 'outline',
+}
 
 export default function ChurchesPage() {
-  const [churches, setChurches] = useState<Church[]>([])
+  const [filtersData, setFiltersData] = useState<Filters>({
+    search: '',
+    page: 1,
+    perPage: 10,
+  })
 
-  const [filterType, setFilterType] = useState("all")
-  const [filterStatus, setFilterStatus] = useState("all")
   const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [selectedChurch, setSelectedChurch] = useState<any>(null)
-  const [loading, setLoading] = useState(false)
+  const [selectedChurch, setSelectedChurch] = useState<ChurchResource | null>(null)
+  const [showDialogConfig, setShowDialogConfig] = useState(false)
+  const [churchDialog, setChurchDialog] = useState<ChurchResource | null>(null)
 
-  const [currentPage, setCurrentPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(1)
-  const [pageSize, setPageSize] = useState<number>(10)
+  const permissions = usePermissions()
+  const canEdit = permissions.hasPermission(PERMISSIONS.CHURCHES.EDIT)
+  const canDelete = permissions.hasPermission(PERMISSIONS.CHURCHES.DELETE)
 
-  const [statistics, setStatistics] = useState<Statistics>()
-
-  const { hasPermission } = usePermissions()
-  const { toast } = useToast()
-
-  const form = useForm({
-    resolver: zodResolver(churchSchema),
+  const form = useForm<ChurchFormData>({
     defaultValues: {
-      name: "",
-      type: "iglesia",
-      address: "",
-      city: "",
-      state: "",
-      phone: "",
-      email: "",
-      foundationDate: new Date(),
-      status: "activa",
-      responsibleId: 0,
-      assistantId: 0,
-      parentChurchId: 0,
-      districtId: null,
-      notes: "",
+      name: '',
+      type: 'church',
+      city: '',
+      address: '',
+      state: '',
+      email: '',
+      foundation_date: '',
+      status: 'active',
+      color: '',
+      district_id: null,
+      parent_id: null,
+      responsible_id: null,
+      assistant_id: null,
     }
   })
 
-  const fetchChurches = async () => {
+  const { create, update, destroy, isLoading: mutationLoading } = useChurchesMutations()
+
+  const { data: churchesData, isLoading } = useChurches(filtersData)
+  const churches = useMemo(() => churchesData?.data || [], [churchesData])
+
+  const handleEdit = (church: ChurchResource) => {
+    setSelectedChurch(church)
+    const { attributes } = church
+    form.reset({
+      name: attributes.name,
+      type: attributes.type,
+      city: attributes.city,
+      address: attributes.address,
+      state: attributes.state,
+      email: attributes.email ?? '',
+      foundation_date: attributes.foundation_date ?? '',
+      status: attributes.status,
+      color: attributes.color ?? '',
+      district_id: attributes.district_id,
+      parent_id: attributes.parent_id,
+    })
+    setIsDialogOpen(true)
+  }
+
+  const handleDelete = async (id: number | string) => {
     try {
-      setLoading(true)
-      const params = new URLSearchParams({
-        perPage: pageSize.toString(),
-        page: currentPage.toString(),
-        ...(filterType !== "all" && { type: filterType }),
-        ...(filterStatus !== "all" && { status: filterStatus }),
-      })
-
-      const response = await fetch(`/api/churches?${params}`, {
-        method: 'GET'
-      })
-      if (!response.ok) {
-        throw new Error('Error al obtener las iglesias')
-      }
-      const json = await response.json()
-      if (json.error) {
-        throw new Error(json.details)
-      }
-      setChurches(json.data || [])
-      setTotalPages(json.total)
-
+      await destroy.mutateAsync(id)
     } catch (e) {
-      toast({
-        title: "Error al obtener las iglesias",
-        description: e instanceof Error ? e.message : "Error desconocido",
-        variant: "destructive"
-      })
-    } finally {
-      setLoading(false)
-      setSelectedChurch(null)
+      console.error(e)
     }
   }
 
-  const fetchStatistics = async () => {
-    try {
-      setLoading(true)
-      const response = await fetch("/api/churches/statistics", {
-        method: "GET",
-      })
-      if (!response.ok) {
-        throw new Error("Error al obtener las estadísticas")
-      }
-
-      const statistics = await response.json()
-      if (statistics.error) {
-        throw new Error(statistics.error)
-      }
-
-      setStatistics(statistics.data || [])
-
-    } catch (e: any) {
-      toast({
-        title: "Error al obtener las estadísticas",
-        description: e.message,
-        variant: "destructive",
-      })
-
-    } finally {
-      setLoading(false)
-    }
+  const resetForm = () => {
+    form.reset({
+      name: '',
+      type: 'church',
+      city: '',
+      address: '',
+      state: '',
+      email: '',
+      foundation_date: '',
+      status: 'active',
+      color: '',
+      district_id: null,
+      parent_id: null,
+      responsible_id: null,
+      assistant_id: null,
+    })
   }
 
-  const onSubmit = async (data: ChurchInput) => {
-
+  const handleSubmit = async (data: ChurchFormData) => {
     try {
-      setLoading(true)
-      if (!selectedChurch) {
-        const response = await fetch('/api/churches', {
-          method: 'POST',
-          body: JSON.stringify(data),
-        })
-
-        const json = await response.json()
-        if (json.error) {
-          throw new Error(json.details)
-        }
+      if (selectedChurch) {
+        await update.mutateAsync({ id: selectedChurch.id, ...data })
       } else {
-        const response = await fetch(`/api/churches/${selectedChurch.id}`, {
-          method: 'PUT',
-          body: JSON.stringify(data),
-        })
-        if (!response.ok) {
-          throw new Error('Error al actualizar')
-        }
-
-        const json = await response.json()
-        if (json.error) {
-          throw new Error(json.error)
-        }
+        await create.mutateAsync(data)
       }
-
-      toast({
-        title: "Éxito",
-        description: "Iglesia/Célula guardada con éxito."
-      })
-
       form.reset()
-      setSelectedChurch(null)
       setIsDialogOpen(false)
-      await fetchChurches()
-      await fetchStatistics()
+      setSelectedChurch(null)
     } catch (e) {
-
-    } finally {
-      setLoading(false)
+      console.error(e)
     }
   }
 
-  const getTypeLabel = (type: string) => {
-    const types = {
-      iglesia: "Iglesia",
-      iglesia_hija: "Programado",
-      celula: "Célula",
-      punto_predicacion: "Punto de predicación",
-      campo_misionero: "Campo misionero"
-    }
-    return types[type as keyof typeof types] || types.iglesia
-  }
-
-
-  const columns: ColumnDef<Church>[] = [
+  const columns: ColumnDef<ChurchResource>[] = [
     {
-      accessorKey: "name",
+      accessorFn: (row) => row.attributes.name,
+      id: "name",
       header: "Nombre",
       cell: ({ row }) => {
-        const { name, foundationDate } = row.original
+        const { name, foundation_date, color } = row.original.attributes
         return (
-          <div>
-            <div className="font-semibold">{name}</div>
-            <div className="text-sm text-muted-foreground">
-              Fundada: {new Date(foundationDate).toLocaleDateString()}
+          <div className="flex items-center gap-2">
+            {color && (
+              <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: color }} />
+            )}
+            <div>
+              <div className="font-semibold">{name}</div>
+              {foundation_date && (
+                <div className="text-xs text-muted-foreground">
+                  Fundada: {new Date(foundation_date).toLocaleDateString()}
+                </div>
+              )}
             </div>
           </div>
         )
       }
     },
     {
-      accessorKey: "type",
+      accessorFn: (row) => row.attributes.type,
+      id: "type",
       header: "Tipo",
-      cell: ({ row }) => {
-        const { type } = row.original
-        const getTypeBadgeVariant = (type: string) => {
-          return type === "iglesia_hija" ? "default" : "outline"
-        }
-
-        return (
-          <Badge variant={getTypeBadgeVariant(type)}>
-            {getTypeLabel(type)}
-          </Badge>
-        )
-      }
+      cell: ({ row }) => (
+        <Badge variant="outline">
+          {TYPE_LABELS[row.original.attributes.type] ?? row.original.attributes.type}
+        </Badge>
+      )
     },
     {
-      accessorKey: "location",
+      accessorFn: (row) => row.attributes.city,
+      id: "location",
       header: "Ubicación",
       cell: ({ row }) => {
-        const { address, city, state } = row.original
+        const { city, address, state } = row.original.attributes
         return (
           <div className="flex items-center gap-1">
-            <MapPin className="h-3 w-3 text-muted-foreground" />
+            <MapPin className="h-3 w-3 text-muted-foreground flex-shrink-0" />
             <div>
               <div className="text-sm">{city}</div>
-              <div className="text-xs text-muted-foreground">{address}</div>
-              <div className="text-xs text-muted-foreground">{state}</div>
+              {address && <div className="text-xs text-muted-foreground">{address}</div>}
+              {state && <div className="text-xs text-muted-foreground">{state}</div>}
             </div>
           </div>
         )
       }
     },
     {
-      accessorKey: "phone",
-      header: "Teléfono",
-      cell: ({ row }) => {
-        const { phone } = row.original
-        return (
-          <div className="flex items-center gap-1">
-            <Phone className="h-3 w-3 text-muted-foreground" />
-            <span>{phone}</span>
-          </div>
-        )
-      }
-    },
-    {
-      accessorKey: "responsible",
-      header: "Responsables",
-      cell: ({ row }) => {
-        const { assistant, responsible } = row.original
-        return (
-          <>
-            <div className="font-medium">{responsible ? responsible : 'No tiene'}</div>
-            <div className="text-sm text-muted-foreground">Asist: {assistant ? assistant : 'No tiene'}</div>
-          </>
-        )
-      }
-    },
-    {
-      accessorKey: "parentChurch",
-      header: "Iglesia Madre",
-      cell: ({ row }) => {
-        const { parentChurch } = row.original
-        return parentChurch ? (
-          <div className="flex items-center gap-1">
-            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: parentChurch.color }} />
-            <ChurchIcon className="h-3 w-3 text-muted-foreground" />
-            <span className="font-medium">{parentChurch.name}</span>
-          </div>
-        ) : (
-          <span className="text-sm">No tiene</span>
-        )
-      }
-    },
-    {
-      accessorKey: "status",
+      accessorFn: (row) => row.attributes.status,
+      id: "status",
       header: "Estado",
       cell: ({ row }) => {
-        const getStatusBadgeVariant = (status: string) => {
-          switch (status) {
-            case "activa":
-              return "default"
-            case "en_desarrollo":
-              return "secondary"
-            case "inactiva":
-              return "destructive"
-            default:
-              return "outline"
-          }
-        }
+        const status = row.original.attributes.status
         return (
-          <Badge variant={getStatusBadgeVariant(row.original.status)}>
-            {row.original.status === "activa"
-              ? "Activa"
-              : row.original.status === "en_desarrollo"
-                ? "En Desarrollo"
-                : "Inactiva"}
+          <Badge variant={STATUS_VARIANTS[status] ?? 'outline'}>
+            {STATUS_LABELS[status] ?? status}
           </Badge>
         )
       }
-    }
+    },
   ]
 
   const filters: DataTableFilter[] = [
     {
       key: "status",
       label: "Estado",
-      value: filterStatus,
-      onChange: setFilterStatus,
+      value: (filtersData.status as string) ?? 'all',
+      onChange: (value) => setFiltersData(prev => ({
+        ...prev,
+        status: value === 'all' ? undefined : value,
+        page: 1,
+      })),
       options: [
         { label: "Todos los estados", value: "all" },
-        { label: "Activa", value: "activa" },
-        { label: "En Desarrollo", value: "en_desarrollo" },
+        { label: "Activa", value: "active" },
+        { label: "En Desarrollo", value: "development" },
+        { label: "Inactiva", value: "inactive" },
+        { label: "Cerrada", value: "closed" },
       ]
     },
     {
       key: "type",
       label: "Tipo",
-      value: filterType,
-      onChange: setFilterType,
+      value: (filtersData.type as string) ?? 'all',
+      onChange: (value) => setFiltersData(prev => ({
+        ...prev,
+        type: value === 'all' ? undefined : value,
+        page: 1,
+      })),
       options: [
         { label: "Todos los tipos", value: "all" },
-        { label: "Iglesia", value: "iglesia" },
-        { label: "Célula", value: "celula" },
-        { label: "Iglesia Hija", value: "iglesia_hija" },
-        { label: "Punto de predicación", value: "punto_predicacion" },
-        { label: "Campo misionero", value: "campo_misionero" }
+        { label: "Iglesia", value: "church" },
+        { label: "Iglesia Hija", value: "child_church" },
+        { label: "Célula", value: "cell" },
+        { label: "Punto de predicación", value: "preaching_point" },
+        { label: "Campo misionero", value: "mission_field" },
       ]
     }
   ]
 
-  const handleEdit = (church: Church) => {
-    setSelectedChurch(church)
-    form.reset({
-      name: church.name,
-      type: church.type,
-      address: church.address,
-      city: church.city,
-      state: church.state,
-      phone: church.phone,
-      email: church.email,
-      foundationDate: new Date(church.foundationDate),
-      status: church.status,
-      responsibleId: church.responsibleId,
-      assistantId: church.assistantId || 0,
-      parentChurchId: church.parentChurchId || 0,
-      districtId: church.districtId || null,
-      notes: church.notes,
-    })
-    setIsDialogOpen(true)
-  }
-
-  const handleDelete = async (id: number | string) => {
-  }
-
-
-  const handleReset = () => {
-    form.reset({
-      name: "",
-      type: "iglesia",
-      address: "",
-      city: "",
-      state: "",
-      phone: "",
-      email: "",
-      foundationDate: new Date(),
-      status: "activa",
-      responsibleId: 0,
-      assistantId: 0,
-      districtId: null,
-      notes: "",
-    })
-  }
-
-  // Obtener color del badge según el estado
-  const getStatusBadgeVariant = (status: string) => {
-    switch (status) {
-      case "activa":
-        return "default"
-      case "en_desarrollo":
-        return "secondary"
-      case "inactiva":
-        return "destructive"
-      default:
-        return "outline"
-    }
-  }
-
-  useEffect(() => {
-    fetchChurches()
-  }, [currentPage, pageSize, filterType, filterStatus])
-
-  useEffect(() => {
-    fetchStatistics()
-  }, [])
-  // Obtener color del badge según el tipo
-
-  const { setBreadcrumbs } = useBreadcrumbs()
-  useEffect(() => {
-    setBreadcrumbs([{
-      label: "Iglesias y Células",
-    }])
-  }, []);
-
-  const [showDialogConfig, setShowDialogConfig] = useState(false)
-  const [churchDialog, setChurchDialog] = useState<Church | null>(null)
+  const loading = mutationLoading || isLoading
 
   return (
-    <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
-      <div className="flex items-center justify-between space-y-2">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight">Iglesias y Células</h2>
-          <p className="text-muted-foreground">Gestiona la red de iglesias hijas y células</p>
-        </div>
-      </div>
-
-      {/* Estadísticas */}
-      <div className="hidden">
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Iglesias</CardTitle>
-              <Building className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{statistics?.totalChurches}</div>
-              <p className="text-xs text-muted-foreground">
-                {statistics?.activeChurches} activas
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Células</CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{statistics?.totalCells}</div>
-              <p className="text-xs text-muted-foreground">
-                {statistics?.activeCells} activas
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Miembros</CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{statistics?.totalMembers}</div>
-              <p className="text-xs text-muted-foreground">En toda la red</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">En Desarrollo</CardTitle>
-              <CalendarIcon className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{statistics?.inDevelopment}</div>
-              <p className="text-xs text-muted-foreground">Necesitan atención</p>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-
+    <LayoutPage
+      permission_view={PERMISSIONS.CHURCHES.VIEW}
+      breadcrumbs={[{ label: "Iglesias y Células" }]}
+      title="Iglesias y Células"
+      description="Gestiona la red de iglesias hijas y células"
+    >
       <DataTable
         columns={columns}
         data={churches}
         filters={filters}
-        searchKey="name"
         searchPlaceholder="Buscar por nombre..."
+        onSearchChange={(value) => setFiltersData(prev => ({ ...prev, search: value, page: 1 }))}
         loading={loading}
-        onEdit={hasPermission('edit_churches') ? handleEdit : undefined}
-        onDelete={hasPermission('delete_churches') ? handleDelete : undefined}
-        onRefresh={fetchChurches}
+        onEdit={canEdit ? handleEdit : undefined}
+        onDelete={canDelete ? handleDelete : undefined}
+        onRefresh={() => setFiltersData(prev => ({ ...prev }))}
+        showConfirmOnDelete={true}
+        enableSelection={false}
+        enableSorting={true}
         pagination={{
-          page: currentPage,
-          pageSize: pageSize,
-          total: totalPages,
-          onPageChange: setCurrentPage,
-          onPageSizeChange: (pageSize) => setPageSize(pageSize),
+          page: filtersData.page ?? 1,
+          pageSize: filtersData.perPage ?? 10,
+          total: churchesData?.meta?.total ?? 0,
+          onPageChange: (page) => setFiltersData(prev => ({ ...prev, page })),
+          onPageSizeChange: (perPage) => setFiltersData(prev => ({ ...prev, perPage, page: 1 })),
         }}
         actions={(row) => (
-          <>
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-label="Configurar"
-              title={`Configurar ${row.name}`}
-              onClick={() => {
-                setShowDialogConfig(true)
-                setChurchDialog(row)
-              }}
-            >
-              <SettingsIcon />
-            </Button>
-          </>
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label="Configurar"
+            title={`Configurar ${row.attributes.name}`}
+            onClick={() => {
+              setShowDialogConfig(true)
+              setChurchDialog(row)
+            }}
+          >
+            <SettingsIcon />
+          </Button>
         )}
-
         toolbar={
-          <PermissionGuard permissions={["create_inventory"]}>
+          <PermissionGuard permissions={[PERMISSIONS.CHURCHES.CREATE]}>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
                 <Button onClick={() => {
                   setSelectedChurch(null)
-                  handleReset()
+                  resetForm()
                 }}>
                   <Plus className="mr-2 h-4 w-4" />
                   Nueva Iglesia/Célula
@@ -523,64 +324,89 @@ export default function ChurchesPage() {
               </DialogTrigger>
               <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle>{selectedChurch ? "Editar" : "Nueva"} Iglesia/Célula</DialogTitle>
+                  <DialogTitle>
+                    {selectedChurch ? "Editar" : "Nueva"} Iglesia/Célula
+                  </DialogTitle>
                 </DialogHeader>
                 <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)}>
+                  <form onSubmit={form.handleSubmit(handleSubmit)}>
                     <div className="grid gap-4 py-4">
                       <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <FormField
-                            control={form.control}
-                            name="name"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Nombre *</FormLabel>
-                                <FormControl>
-                                  <Input placeholder="Nombre de la iglesia o célula" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <FormField
-                            control={form.control}
-                            name="type"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Tipo *</FormLabel>
-                                <Select onValueChange={field.onChange} value={field.value ?? ''}>
-                                  <FormControl>
-                                    <SelectTrigger className="w-full">
-                                      <SelectValue placeholder="Seleccionar tipo" />
-                                    </SelectTrigger>
-                                  </FormControl>
-                                  <SelectContent>
-                                    <SelectItem value="iglesia">Iglesia</SelectItem>
-                                    <SelectItem value="iglesia_hija">Iglesia Hija</SelectItem>
-                                    <SelectItem value="celula">Célula</SelectItem>
-                                    <SelectItem value="punto_predicacion">Punto de predicación</SelectItem>
-                                    <SelectItem value="campo_misionero">Campo misionero</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="space-y-2">
                         <FormField
                           control={form.control}
-                          name="address"
+                          name="name"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Dirección *</FormLabel>
+                              <FormLabel>Nombre *</FormLabel>
                               <FormControl>
-                                <Input placeholder="Dirección completa" {...field} />
+                                <Input placeholder="Nombre de la iglesia o célula" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="type"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Tipo *</FormLabel>
+                              <Select onValueChange={field.onChange} value={field.value ?? ''}>
+                                <FormControl>
+                                  <SelectTrigger className="w-full">
+                                    <SelectValue placeholder="Seleccionar tipo" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="church">Iglesia</SelectItem>
+                                  <SelectItem value="child_church">Iglesia Hija</SelectItem>
+                                  <SelectItem value="cell">Célula</SelectItem>
+                                  <SelectItem value="preaching_point">Punto de predicación</SelectItem>
+                                  <SelectItem value="mission_field">Campo misionero</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <FormField
+                        control={form.control}
+                        name="address"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Dirección *</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Dirección completa" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="city"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Ciudad *</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Ciudad" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="state"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Estado/Provincia</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Estado/Provincia" {...field} />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -589,152 +415,96 @@ export default function ChurchesPage() {
                       </div>
 
                       <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <FormField
-                            control={form.control}
-                            name="city"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Ciudad *</FormLabel>
-                                <FormControl>
-                                  <Input placeholder="Ciudad" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-
-                        </div>
-                        <div className="space-y-2">
-                          <FormField
-                            control={form.control}
-                            name="state"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Estado/Provincia</FormLabel>
-                                <FormControl>
-                                  <Input placeholder="Estado/Provincia" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <FormField
-                            control={form.control}
-                            name="phone"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Teléfono</FormLabel>
-                                <FormControl>
-                                  <Input type="tel" placeholder="+1234567890" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-
-                        <div className="space-y-2">
-                          <FormField
-                            control={form.control}
-                            name="email"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Email</FormLabel>
-                                <FormControl>
-                                  <Input type="email" placeholder="correo@iglesia.com" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="mt-2">
-                          <DateField
-                            form={form}
-                            name="foundationDate"
-                            label="Fecha de Fundación *"
-                            placeholder="Fecha de Fundación *"
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <FormField
-                            control={form.control}
-                            name="status"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Estado *</FormLabel>
-                                <Select onValueChange={field.onChange} value={field.value ?? ''}>
-                                  <FormControl>
-                                    <SelectTrigger>
-                                      <SelectValue placeholder="Seleccionar estado" />
-                                    </SelectTrigger>
-                                  </FormControl>
-                                  <SelectContent>
-                                    <SelectItem value="activa">Activa</SelectItem>
-                                    <SelectItem value="en_desarrollo">En Desarrollo</SelectItem>
-                                    <SelectItem value="inactiva">Inactiva</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="mt-3">
-                          <MemberField form={form} name="responsibleId" label="Responsable *"
-                            placeholder="Seleccionar responsable" />
-                        </div>
-                        <div className="mt-3">
-                          <MemberField form={form} name="assistantId" label="Asistente *"
-                            placeholder="Seleccionar asistente" />
-                        </div>
-                      </div>
-                      <div>
-                        <ChurchField form={form} name="parentChurchId" label="Iglesia Madre" inChurch={true} />
-                      </div>
-
-                      <div>
-                        <DistrictField form={form} name="districtId" label="Distrito" />
-                      </div>
-
-                      <div className="space-y-2">
                         <FormField
                           control={form.control}
-                          name="notes"
+                          name="email"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Notas</FormLabel>
+                              <FormLabel>Email</FormLabel>
                               <FormControl>
-                                <Textarea
-                                  placeholder="Notas adicionales..."
-                                  className="resize-none"
-                                  {...field}
-                                />
+                                <Input type="email" placeholder="correo@iglesia.com" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="color"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Color</FormLabel>
+                              <FormControl>
+                                <div className="flex flex-wrap gap-2 pt-1">
+                                  {COLORS.map((c) => (
+                                    <button
+                                      key={c.value}
+                                      type="button"
+                                      title={c.label}
+                                      className={`w-7 h-7 rounded-full border-2 transition-transform hover:scale-110 ${field.value === c.value ? 'border-foreground scale-110' : 'border-transparent'}`}
+                                      style={{ backgroundColor: c.value }}
+                                      onClick={() => field.onChange(c.value)}
+                                    />
+                                  ))}
+                                </div>
                               </FormControl>
                               <FormMessage />
                             </FormItem>
                           )}
                         />
                       </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <DateField
+                          form={form}
+                          name="foundation_date"
+                          label="Fecha de Fundación"
+                          placeholder="Fecha de Fundación"
+                        />
+                        <FormField
+                          control={form.control}
+                          name="status"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Estado *</FormLabel>
+                              <Select onValueChange={field.onChange} value={field.value ?? ''}>
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Seleccionar estado" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="active">Activa</SelectItem>
+                                  <SelectItem value="development">En Desarrollo</SelectItem>
+                                  <SelectItem value="inactive">Inactiva</SelectItem>
+                                  <SelectItem value="closed">Cerrada</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <MemberField form={form} name="responsible_id" label="Responsable" placeholder="Seleccionar responsable" />
+                        <MemberField form={form} name="assistant_id" label="Asistente" placeholder="Seleccionar asistente" />
+                      </div>
+
+                      <ChurchField form={form} name="parent_id" label="Iglesia Madre" inChurch={true} />
+                      <DistrictField form={form} name="district_id" label="Distrito" />
                     </div>
+
                     <DialogFooter>
                       <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                         Cancelar
                       </Button>
                       <Button type="submit" disabled={form.formState.isSubmitting}>
-                        {form.formState.isSubmitting ? "Guardando..." : selectedChurch ? "Actualizar Iglesia/Célula" : "Agregar Iglesia/Célula"}
+                        {form.formState.isSubmitting
+                          ? "Guardando..."
+                          : selectedChurch
+                            ? "Actualizar Iglesia/Célula"
+                            : "Agregar Iglesia/Célula"}
                       </Button>
                     </DialogFooter>
                   </form>
@@ -743,18 +513,13 @@ export default function ChurchesPage() {
             </Dialog>
           </PermissionGuard>
         }
-        showConfirmOnDelete={true}
-        enableSelection={false}
-        enableSorting={true}
       />
 
-      {/* Dialogo de configuración */}
       <DialogConfig
         showDialog={showDialogConfig}
         setShowDialogAction={setShowDialogConfig}
         church={churchDialog}
       />
-
-    </div>
+    </LayoutPage>
   )
 }

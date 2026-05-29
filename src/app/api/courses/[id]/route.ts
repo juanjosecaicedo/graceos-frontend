@@ -1,44 +1,49 @@
 import { NextRequest, NextResponse } from "next/server";
-import { handleApiError } from "@/lib/api-error-handler"
-import { HTTP_STATUS, getStatusMessage } from "@/lib/http-status";
+import api from "@/lib/api";
+import axios from "axios";
 
-
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-
-
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { id: ID } = await params
-    const id = Number(ID)
-
-    return NextResponse.json({ data: {} }, { status: HTTP_STATUS.OK })
-  } catch (e) {
-    return handleApiError(e, "courses/[id]")
+    const { id } = await params;
+    const { data } = await api.get(`/courses/${id}`);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-
-
   try {
-    const { id: ID } = await params
-    const id = Number(ID)
-    const body = await request.json()
-
-    return NextResponse.json({ message: 'Curso actualizado', data: {} }, { status: HTTP_STATUS.OK })
-  } catch (e) {
-    return handleApiError(e, "courses/[id]")
+    const { id } = await params;
+    const body = await request.json();
+    const { data } = await api.put(`/courses/${id}`, body);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-
-
+export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { id: ID } = await params
-    const id = Number(ID)
-
-    return NextResponse.json({ message: 'Curso eliminado', data: {} }, { status: HTTP_STATUS.OK })
-  } catch (e) {
-    return handleApiError(e, "courses/[id]")
+    const { id } = await params;
+    await api.delete(`/courses/${id}`);
+    return NextResponse.json({ message: "Curso eliminado correctamente" });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

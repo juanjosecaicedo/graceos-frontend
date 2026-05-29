@@ -41,13 +41,14 @@ export default function EmailTemplatesForm({ templates, isLoading }: { templates
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-      <SelectField control={form.control} name="birthday_email_template" label="Cumpleaños" templates={templates} isLoading={isLoading} />
-      <SelectField control={form.control} name="service_reminder_email_template" label="Recordatorio de servicio" templates={templates} isLoading={isLoading} />
-      <SelectField control={form.control} name="church_welcome_email_template" label="Bienvenida a la iglesia" templates={templates} isLoading={isLoading} />
-      <SelectField control={form.control} name="event_invitation_email_template" label="Invitación a evento" templates={templates} isLoading={isLoading} />
-      <SelectField control={form.control} name="general_notification_email_template" label="Notificación general" templates={templates} isLoading={isLoading} />
-      <SelectField control={form.control} name="newsletter_email_template" label="Boletín (newsletter)" templates={templates} isLoading={isLoading} />
-      <SelectField control={form.control} name="donation_receipt_email_template" label="Recibo de donación" templates={templates} isLoading={isLoading} />
+      <SelectField control={form.control} name="birthday_mail_template" label="Cumpleaños" templates={templates} isLoading={isLoading} />
+      <SelectField control={form.control} name="service_reminders_mail_template" label="Recordatorio de servicio" templates={templates} isLoading={isLoading} />
+      <SelectField control={form.control} name="welcome_new_members_mail_template" label="Bienvenida a nuevos miembros" templates={templates} isLoading={isLoading} />
+      <SelectField control={form.control} name="new_event_mail_template" label="Nuevo evento" templates={templates} isLoading={isLoading} />
+      <SelectField control={form.control} name="update_event_mail_template" label="Actualización de evento" templates={templates} isLoading={isLoading} />
+      <SelectField control={form.control} name="cancelled_event_mail_template" label="Evento cancelado" templates={templates} isLoading={isLoading} />
+      <SelectField control={form.control} name="reminder_event_mail_template" label="Recordatorio de evento" templates={templates} isLoading={isLoading} />
+      <SelectField control={form.control} name="news_mail_template" label="Noticias" templates={templates} isLoading={isLoading} />
     </div>
   )
 }

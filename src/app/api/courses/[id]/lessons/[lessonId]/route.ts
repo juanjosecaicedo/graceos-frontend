@@ -1,20 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
-import { handleApiError } from "@/lib/api-error-handler"
-import { HTTP_STATUS } from "@/lib/http-status";
+import api from "@/lib/api";
+import axios from "axios";
 
-import { courseLessonSchema } from "@/lib/validations";
-
-
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string, lessonId: string }> }) {
-
-
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string; lessonId: string }> }) {
   try {
+    const { lessonId } = await params;
     const body = await request.json();
+    const { data } = await api.put(`/course-lessons/${lessonId}`, body);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
+  }
+}
 
-    const p = await params
-    const lessonId = Number(p.lessonId);
-    return NextResponse.json({ message: 'Lección actualizada', data: {} }, { status: HTTP_STATUS.OK });
-  } catch (e) {
-    return handleApiError(e, "courses/[id]/lessons/[lessonId]")
+export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string; lessonId: string }> }) {
+  try {
+    const { lessonId } = await params;
+    await api.delete(`/course-lessons/${lessonId}`);
+    return NextResponse.json({ message: "Lección eliminada correctamente" });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

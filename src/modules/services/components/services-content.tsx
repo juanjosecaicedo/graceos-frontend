@@ -7,7 +7,7 @@ import { DataTable, DataTableFilter } from "@/components/data-table";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { serviceSchema, ServiceFormData } from "@/modules/services/validations";
-import { Filters, Service } from "@/modules/services/types";
+import { Filters, ServiceResource } from "@/modules/services/types";
 import { useServices } from "../hooks/useServicesQueries";
 import { useServicesMutations } from "../hooks/useServicesMutations";
 import { serviceColumns } from "./service-columns";
@@ -16,8 +16,7 @@ import { ServiceFormDialog } from "./service-form-dialog";
 
 export default function ServicesContent() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [selected, setSelected] = useState<Service | null>(null)
-  const [dayFilter, setDayFilter] = useState<string>('all')
+  const [selected, setSelected] = useState<ServiceResource | null>(null)
 
   const { hasPermission } = usePermissions()
   const canEdit = hasPermission('edit_services')
@@ -32,9 +31,9 @@ export default function ServicesContent() {
   const { data, isLoading, refetch } = useServices(filtersData)
   const services = useMemo(() => data?.data || [], [data])
   const pagination = useMemo(() => ({
-    page: data?.page || 1,
-    pageSize: data?.perPage || 10,
-    total: data?.total || 0,
+    page: data?.meta?.current_page || 1,
+    pageSize: data?.meta?.per_page || 10,
+    total: data?.meta?.total || 0,
   }), [data])
 
   const { create, update, destroy, isLoading: isMutationLoading } = useServicesMutations()
@@ -46,7 +45,7 @@ export default function ServicesContent() {
       onChange: (value) => {
         handleGenericFilterChange('day', value === 'all' ? undefined : Number(value), setFiltersData)
       },
-      value: dayFilter,
+      value: filtersData.day?.toString() ?? 'all',
       options: [
         { label: 'Todos', value: 'all' },
         ...DAYS_OF_WEEK.map(day => ({ label: day.label, value: day.value.toString() })),
@@ -54,37 +53,36 @@ export default function ServicesContent() {
     }
   ]
 
-  const form = useForm({
+  const form = useForm<ServiceFormData>({
     resolver: zodResolver(serviceSchema),
   })
 
-  const onSubmit = async (data: ServiceFormData) => {
-    console.log(data)
+  const onSubmit = async (formData: ServiceFormData) => {
     if (!selected) {
-      create.mutateAsync(data)
+      await create.mutateAsync(formData)
     } else {
-      update.mutateAsync({ id: selected.id, ...data })
+      await update.mutateAsync({ id: selected.id, ...formData })
     }
     setIsDialogOpen(false)
     form.reset()
     setSelected(null)
   }
 
-  const handleEdit = (service: Service) => {
+  const handleEdit = (service: ServiceResource) => {
     setSelected(service)
     setIsDialogOpen(true)
     form.reset({
-      name: service.name,
-      description: service.description || "",
-      day: service.day,
-      churchId: service.churchId,
-      time: service.time,
-      expectedAttendees: service.expectedAttendees || 0
+      name: service.attributes.name,
+      description: service.attributes.description ?? "",
+      day: service.attributes.day,
+      start_time: service.attributes.start_time,
+      end_time: service.attributes.end_time,
+      expected_attendees: service.attributes.expected_attendees ?? 0,
     })
   }
 
   const handleDelete = async (id: string | number) => {
-    destroy.mutateAsync(id)
+    await destroy.mutateAsync(id)
   }
 
   const handleReset = () => {
@@ -96,8 +94,8 @@ export default function ServicesContent() {
     <DataTable
       columns={serviceColumns}
       data={services}
-      searchKey="name"
-      searchPlaceholder="Buscar por nombre del gasto..."
+      searchKey="attributes.name"
+      searchPlaceholder="Buscar por nombre del servicio..."
       filters={filters}
       loading={isLoading || isMutationLoading}
       onEdit={canEdit ? handleEdit : undefined}
@@ -113,10 +111,10 @@ export default function ServicesContent() {
         }
       }}
       onChangeChurch={(churchId) => {
-        handleGenericFilterChange('churchId', churchId, setFiltersData)
+        handleGenericFilterChange('church_id', churchId, setFiltersData)
       }}
       toolbar={
-        <PermissionGuard permissions={["create_expenses"]}>
+        <PermissionGuard permissions={["create_services"]}>
           <ServiceFormDialog
             isOpen={isDialogOpen}
             onOpenChange={setIsDialogOpen}

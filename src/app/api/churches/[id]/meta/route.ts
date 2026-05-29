@@ -1,49 +1,34 @@
-import { NextRequest, NextResponse } from "next/server"
-import { handleApiError } from "@/lib/api-error-handler"
-import { z } from "zod"
-import { HTTP_STATUS } from "@/lib/http-status"
-
-const metaItemSchema = z.object({
-  name: z.string().min(1),
-  value: z.union([z.string(), z.number(), z.boolean()]).transform((v) => String(v)),
-  visible: z.number().int().min(0).max(1).optional(),
-})
-
-const setMetasSchema = z.object({
-  metas: z.array(metaItemSchema).min(1),
-  mode: z.enum(["merge", "replace"]).optional(),
-})
+import { NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
 export async function GET(request: NextRequest, context: { params: Promise<{ id: string }> }) {
-
-  const { id: ID } = await context.params
-
   try {
-    const churchId = Number(ID)
-    if (!Number.isFinite(churchId) || churchId <= 0) {
-      return NextResponse.json({ error: "ID inválido" }, { status: HTTP_STATUS.BAD_REQUEST })
+    const { id } = await context.params;
+    const { data } = await api.get(`/churches/${id}/metas`);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-
-  } catch (e) {
-    return handleApiError(e, "churches/[id]/meta")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
-export async function PUT(request: NextRequest, context: { params: Promise<{ id: string }> }) {
-
-  const { id: ID } = await context.params
-
+export async function POST(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
-    const churchId = Number(ID)
-    if (!Number.isFinite(churchId) || churchId <= 0) {
-      return NextResponse.json({ error: "ID inválido" }, { status: HTTP_STATUS.BAD_REQUEST })
+    const { id } = await context.params;
+    const body = await request.json();
+    const { data } = await api.post(`/churches/${id}/metas`, body);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-
-
-    return NextResponse.json({ ok: true }, { status: HTTP_STATUS.OK })
-  } catch (e) {
-    return handleApiError(e, "churches/[id]/meta")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

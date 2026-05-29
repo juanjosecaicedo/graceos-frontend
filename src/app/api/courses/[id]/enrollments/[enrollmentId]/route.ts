@@ -1,14 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import { handleApiError } from "@/lib/api-error-handler"
-import { HTTP_STATUS } from "@/lib/http-status";
+import api from "@/lib/api";
+import axios from "axios";
 
-
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string, enrollmentId: string }> }) {
+export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string; enrollmentId: string }> }) {
   try {
-    const p = await params
-    const enrollmentId = Number(p.enrollmentId);
-    return NextResponse.json({ message: 'Inscripción eliminada', data: {} }, { status: HTTP_STATUS.OK });
-  } catch (e) {
-    return handleApiError(e, "courses/[id]/enrollments/[enrollmentId]")
+    const { enrollmentId } = await params;
+    await api.delete(`/course-enrollments/${enrollmentId}`);
+    return NextResponse.json({ message: "Inscripción eliminada correctamente" });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

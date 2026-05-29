@@ -1,32 +1,34 @@
-import { BaseFilters, BaseRootResponse } from "@/types/Api"
+import { ApiCollection, ApiResource, BaseFilters } from "@/types/Api";
 
-
-export interface Root extends BaseRootResponse {
-  data: Service[]
-}
-
-
-export interface Service {
-  id: number
+export interface ServiceAttributes {
   name: string
-  description?: string
-  time: string
+  start_time: string
+  end_time: string
   day: number
-  churchId?: number
-  church?: {
-    name: string
-    type: string
-    color: string
-  }
-  expectedAttendees?: number
-  createdAt: string
-  updatedAt: string
+  description?: string
+  expected_attendees?: number
+  created_at: string
+  updated_at: string
 }
+
+export type ServiceResource = ApiResource<ServiceAttributes>
+export type ServicesCollection = ApiCollection<ServiceAttributes>
 
 export interface Filters extends BaseFilters {
-  churchId?: number
+  church_id?: number
   day?: number
 }
 
-export interface CreateData extends Omit<Service, 'id' | 'church' | 'createdAt' | 'updatedAt'> { }
-export interface UpdateData extends Partial<Omit<Service, 'church' | 'createdAt' | 'updatedAt'>> { id: number }
+export interface CreateData {
+  name: string
+  start_time: string
+  end_time: string
+  day: number
+  church_id: number
+  description?: string
+  expected_attendees?: number
+}
+
+export interface UpdateData extends Partial<CreateData> {
+  id: string | number
+}

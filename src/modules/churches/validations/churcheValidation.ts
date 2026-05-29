@@ -1,49 +1,38 @@
 import { z } from "zod";
 
-// Zod schemas for Church Configuration steps
-
 export const generalFinancialSchema = z.object({
-  church_website_url: z
+  website_url: z
     .string()
     .url({ message: "Debe ser una URL válida" })
     .optional()
     .or(z.literal("").transform(() => undefined)),
-  default_currency: z
+  currency: z
     .string()
     .trim()
     .min(1, { message: "La moneda es requerida" })
     .max(10),
-  online_donation_link: z
-    .string()
-    .url({ message: "Debe ser una URL válida" })
-    .optional()
-    .or(z.literal("").transform(() => undefined)),
-  member_id_prefix: z
-    .string()
-    .trim()
-    .max(15, { message: "Máximo 15 caracteres" })
-    .optional(),
-  siigo_cost_center_id: z.string().optional(),
-  siigo_voucher_document_id: z.string().optional(),
+  cost_center: z.string().optional(),
+  income_document: z.string().optional(),
 });
 
 export const messagingSettingsSchema = z.object({
-  enable_donation_receipt_sending: z.boolean().optional(),
-  enable_sending_happy_birthday_messages: z.boolean().optional(),
-  enable_sending_service_reminder_messages: z.boolean().optional(),
-  enable_public_registration: z.boolean().optional(),
-  enable_welcome_message_sending: z.boolean().optional(),
+  enable_birthday_messages: z.boolean().optional(),
+  enable_service_reminders: z.boolean().optional(),
+  enable_public_registration_members: z.boolean().optional(),
+  enable_welcome_message_new_members: z.boolean().optional(),
+  enable_event_notifications: z.boolean().optional(),
+  enable_news_notifications: z.boolean().optional(),
 });
 
 export const emailTemplatesSchema = z.object({
-  birthday_email_template: z.string().optional(),
-  service_reminder_email_template: z.string().optional(),
-  church_welcome_email_template: z.string().optional(),
-  password_recovery_template: z.string().optional(),
-  event_invitation_email_template: z.string().optional(),
-  general_notification_email_template: z.string().optional(),
-  newsletter_email_template: z.string().optional(),
-  donation_receipt_email_template: z.string().optional(),
+  birthday_mail_template: z.string().optional(),
+  service_reminders_mail_template: z.string().optional(),
+  welcome_new_members_mail_template: z.string().optional(),
+  new_event_mail_template: z.string().optional(),
+  update_event_mail_template: z.string().optional(),
+  cancelled_event_mail_template: z.string().optional(),
+  reminder_event_mail_template: z.string().optional(),
+  news_mail_template: z.string().optional(),
 });
 
 export const churchConfigSchema = z.object({
@@ -56,5 +45,3 @@ export type GeneralFinancialFormValues = z.infer<typeof generalFinancialSchema>;
 export type MessagingSettingsFormValues = z.infer<typeof messagingSettingsSchema>;
 export type EmailTemplatesFormValues = z.infer<typeof emailTemplatesSchema>;
 export type ChurchConfigFormValues = z.infer<typeof churchConfigSchema>;
-
-

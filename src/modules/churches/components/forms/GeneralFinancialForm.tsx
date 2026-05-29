@@ -42,7 +42,7 @@ export default function GeneralFinancialForm() {
     <div className="space-y-4 w-full">
       <FormField
         control={form.control}
-        name={"general.church_website_url" as any}
+        name={"general.website_url" as any}
         render={({ field }) => (
           <FormItem>
             <FormLabel>Sitio web de la iglesia</FormLabel>
@@ -57,7 +57,7 @@ export default function GeneralFinancialForm() {
 
       <FormField
         control={form.control}
-        name={"general.default_currency" as any}
+        name={"general.currency" as any}
         render={({ field }) => (
           <FormItem>
             <FormLabel>Moneda predeterminada</FormLabel>
@@ -70,27 +70,13 @@ export default function GeneralFinancialForm() {
         )}
       />
 
-      <FormField
-        control={form.control}
-        name={"general.online_donation_link" as any}
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Enlace de donación en línea</FormLabel>
-            <FormControl>
-              <Input placeholder="https://donar.ejemplo.org" {...field} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-
       <Separator className="my-6" />
       <h3 className="text-lg font-medium leading-none mb-4">Configuración de facturación (Siigo)</h3>
 
       <div className="grid gap-4 md:grid-cols-2">
         <FormField
           control={form.control}
-          name={"general.siigo_cost_center_id" as any}
+          name={"general.cost_center" as any}
           render={({ field }) => (
             <FormItem>
               <FormLabel>Centro de Costo</FormLabel>
@@ -118,7 +104,7 @@ export default function GeneralFinancialForm() {
 
         <FormField
           control={form.control}
-          name={"general.siigo_voucher_document_id" as any}
+          name={"general.income_document" as any}
           render={({ field }) => (
             <FormItem>
               <FormLabel>Doc. Ingresos (Recibos)</FormLabel>
@@ -141,7 +127,6 @@ export default function GeneralFinancialForm() {
           )}
         />
       </div>
-
     </div>
   )
 }

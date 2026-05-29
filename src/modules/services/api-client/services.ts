@@ -1,7 +1,7 @@
 import { CrudApi } from "@/lib/api/CrudApi";
-import { Service, Root, Filters, CreateData, UpdateData } from "../types";
+import { ServiceResource, ServicesCollection, Filters, CreateData, UpdateData } from "../types";
 
-class Services extends CrudApi<{ data: Service }, Root, Filters, CreateData, UpdateData> {
+class Services extends CrudApi<{ data: ServiceResource }, ServicesCollection, Filters, CreateData, UpdateData> {
   constructor() {
     super('/api/', 'services')
   }

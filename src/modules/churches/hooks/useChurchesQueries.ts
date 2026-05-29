@@ -1,13 +1,38 @@
 import { useQuery, UseQueryOptions } from "@tanstack/react-query"
-import { ChurchesFromField } from "../types"
-import { ApiError } from "next/dist/server/api-utils"
+import { ChurchesCollection, ChurchesFromField, ChurchMetasResponse, Filters } from "../types"
+import { ApiError } from "@/types/Api"
 import { ChurchApi } from "../api-client/church"
 
+export const useChurches = (
+  filters: Filters,
+  options?: Omit<UseQueryOptions<ChurchesCollection, ApiError>, 'queryKey'>
+) => {
+  return useQuery({
+    queryKey: ['churches', 'index', filters],
+    queryFn: () => ChurchApi.index(filters),
+    meta: {
+      tags: ['churches'],
+      errorMessage: 'Error al obtener las iglesias'
+    },
+    ...options
+  })
+}
+
+export const useChurchMetas = (
+  churchId?: number | string,
+  options?: Omit<UseQueryOptions<ChurchMetasResponse, ApiError>, 'queryKey'>
+) => {
+  return useQuery({
+    queryKey: ['churches', churchId, 'meta'],
+    queryFn: () => ChurchApi.getMetas(churchId!),
+    enabled: !!churchId,
+    ...options
+  })
+}
 
 export const useChurchesFromField = (
   options?: Omit<UseQueryOptions<ChurchesFromField, ApiError>, 'queryKey'>
 ) => {
-
   return useQuery({
     queryKey: ['churches', 'from-field'],
     queryFn: () => ChurchApi.getChurchesFromField(),

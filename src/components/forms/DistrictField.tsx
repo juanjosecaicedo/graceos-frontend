@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { toast } from "@/hooks/use-toast";
+import { DistrictsCollection } from "@/modules/districts/types";
 
 interface DistrictFieldProps<T extends FieldValues> {
   form: UseFormReturn<T>;
@@ -16,8 +17,8 @@ interface DistrictFieldProps<T extends FieldValues> {
   emptyMessage?: string;
 }
 
-interface District {
-  id: number;
+interface DistrictOption {
+  id: string;
   name: string;
 }
 
@@ -28,18 +29,21 @@ export default function DistrictField<T extends FieldValues>({
   placeholder = "Seleccione un distrito",
   emptyMessage = "No hay distritos",
 }: DistrictFieldProps<T>) {
-  const [districts, setDistricts] = useState<District[]>([])
+  const [districts, setDistricts] = useState<DistrictOption[]>([])
   const [open, setOpen] = useState(false)
   const comboboxId = useId()
   const firstFetch = useRef(true)
 
   const fetchDistricts = async () => {
     try {
-      const response = await fetch("/api/districts?perPage=100", { method: "GET" })
+      const response = await fetch("/api/districts?per_page=100", { method: "GET" })
       if (!response.ok) throw new Error("Error al obtener los distritos")
-      const data = await response.json()
-      if (data.error) throw new Error(data.error)
-      setDistricts(data.data || [])
+      const json: DistrictsCollection = await response.json()
+      const options = json.data.map((item) => ({
+        id: item.id,
+        name: item.attributes.name,
+      }))
+      setDistricts(options)
     } catch (e) {
       toast({
         title: "Error",

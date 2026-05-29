@@ -1,57 +1,47 @@
 import { NextRequest, NextResponse } from "next/server";
-import { handleApiError } from "@/lib/api-error-handler"
-import { serviceQuerySchema, serviceSchema } from "@/modules/services/validations";
-import { HTTP_STATUS } from "@/lib/http-status";
+import api from "@/lib/api";
+import axios from "axios";
 
 export async function GET(request: NextRequest) {
-
-
   try {
-    const { searchParams } = new URL(request.url)
+    const { searchParams } = new URL(request.url);
+    const params: Record<string, any> = {};
 
-    const query = Object.fromEntries(searchParams.entries())
-    const result = serviceQuerySchema.safeParse(query);
-    if (!result.success) {
-      return NextResponse.json({
-        error: "Error en la validación de los parámetros de la consulta",
-        details: result.error.format()
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
+    const page = searchParams.get("page");
+    const per_page = searchParams.get("perPage") || searchParams.get("per_page");
+    const search = searchParams.get("search");
+    const day = searchParams.get("day");
+    const church_id = searchParams.get("churchId") || searchParams.get("church_id");
+
+    if (page) params.page = page;
+    if (per_page) params.per_page = per_page;
+    if (search) params.search = search;
+    if (day) params.day = day;
+    if (church_id) params.church_id = church_id;
+
+    const { data } = await api.get("/services", { params });
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
       });
     }
-
-    const { page, perPage, ...filters } = result.data
-
-    return NextResponse.json({}, {
-      status: HTTP_STATUS.OK
-    });
-  } catch (e) {
-    return handleApiError(e, "services")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
 export async function POST(request: NextRequest) {
-
-
   try {
     const body = await request.json();
-    const result = serviceSchema.safeParse(body);
-    if (!result.success) {
-      return NextResponse.json({
-        error: "Error en la validación",
-        details: result.error.format()
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
+    const { data } = await api.post("/services", body);
+    return NextResponse.json(data, { status: 201 });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
       });
     }
-
-
-    return NextResponse.json({
-      data: {},
-    }, {
-      status: HTTP_STATUS.CREATED
-    });
-  } catch (e) {
-    return handleApiError(e, "services")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

@@ -20,7 +20,7 @@ import {
   StepperTitle,
   StepperTrigger,
 } from '@/components/ui/stepper';
-import { Church } from "@/modules/churches/types";
+import { ChurchResource } from "@/modules/churches/types";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -32,6 +32,7 @@ import {
   Form,
 } from "@/components/ui/form"
 import { useSaveChurchMetasMutation } from "@/modules/churches/hooks/useChurchConfigMutations";
+import { useChurchMetas } from "@/modules/churches/hooks/useChurchesQueries";
 import {
   churchConfigSchema,
   type ChurchConfigFormValues,
@@ -57,9 +58,8 @@ export default function DialogConfig(
   }: {
     showDialog: boolean,
     setShowDialogAction: (showDialog: boolean) => void,
-    church: Church | null,
+    church: ChurchResource | null,
   }) {
-
 
   const [currentStep, setCurrentStep] = useState(1);
   const [stepErrors, setStepErrors] = useState<Record<number, boolean>>({});
@@ -75,7 +75,7 @@ export default function DialogConfig(
     setFiltersData((prevState) => {
       return {
         ...prevState,
-        churchId: church?.id ?? undefined,
+        churchId: church ? Number(church.id) : undefined,
       }
     })
   }, [church])
@@ -83,44 +83,40 @@ export default function DialogConfig(
   const { data: templateData, isLoading: isLoadingTemplates } = useCommunicationTemplates(filtersData)
   const templates = useMemo(() => templateData?.data || [], [templateData])
 
-  // Build defaults from church.meta
+  const { data: metasData } = useChurchMetas(church?.id)
+  const metas = metasData?.metas ?? {}
+
   const defaultValues: ChurchConfigFormValues = useMemo(() => {
-
-    const meta = church?.meta || ({} as any);
-
-    const get = (k: string) => (meta?.[k]?.value ?? '') as string;
-    const getStr = (k: string) => {
-      const v = get(k);
-      return typeof v === 'string' ? v : '';
-    };
-    const getBool = (k: string) => (meta?.[k]?.value === 'true' || meta?.[k]?.value === '1');
+    const getStr = (k: string): string => (metas[k] as string) ?? ''
+    const getBool = (k: string): boolean => metas[k] === 'true' || metas[k] === '1'
 
     return {
       general: {
-        church_website_url: getStr('church_website_url'),
-        default_currency: getStr('default_currency'),
-        online_donation_link: getStr('online_donation_link'),
-        siigo_cost_center_id: getStr('siigo_cost_center_id'),
-        siigo_voucher_document_id: getStr('siigo_voucher_document_id'),
+        website_url: getStr('website_url'),
+        currency: getStr('currency') || 'COP',
+        cost_center: getStr('cost_center'),
+        income_document: getStr('income_document'),
       },
       messaging: {
-        enable_donation_receipt_sending: getBool('enable_donation_receipt_sending'),
-        enable_sending_happy_birthday_messages: getBool('enable_sending_happy_birthday_messages'),
-        enable_sending_service_reminder_messages: getBool('enable_sending_service_reminder_messages'),
-        enable_public_registration: getBool('enable_public_registration'),
-        enable_welcome_message_sending: getBool('enable_welcome_message_sending'),
+        enable_birthday_messages: getBool('enable_birthday_messages'),
+        enable_service_reminders: getBool('enable_service_reminders'),
+        enable_public_registration_members: getBool('enable_public_registration_members'),
+        enable_welcome_message_new_members: getBool('enable_welcome_message_new_members'),
+        enable_event_notifications: getBool('enable_event_notifications'),
+        enable_news_notifications: getBool('enable_news_notifications'),
       },
       emails: {
-        birthday_email_template: getStr('birthday_email_template'),
-        service_reminder_email_template: getStr('service_reminder_email_template'),
-        church_welcome_email_template: getStr('church_welcome_email_template'),
-        event_invitation_email_template: getStr('event_invitation_email_template'),
-        general_notification_email_template: getStr('general_notification_email_template'),
-        newsletter_email_template: getStr('newsletter_email_template'),
-        donation_receipt_email_template: getStr('donation_receipt_email_template'),
+        birthday_mail_template: getStr('birthday_mail_template'),
+        service_reminders_mail_template: getStr('service_reminders_mail_template'),
+        welcome_new_members_mail_template: getStr('welcome_new_members_mail_template'),
+        new_event_mail_template: getStr('new_event_mail_template'),
+        update_event_mail_template: getStr('update_event_mail_template'),
+        cancelled_event_mail_template: getStr('cancelled_event_mail_template'),
+        reminder_event_mail_template: getStr('reminder_event_mail_template'),
+        news_mail_template: getStr('news_mail_template'),
       }
     }
-  }, [church])
+  }, [metas])
 
   const form = useForm<ChurchConfigFormValues>({
     resolver: zodResolver(churchConfigSchema),
@@ -129,9 +125,9 @@ export default function DialogConfig(
   })
 
   useEffect(() => {
-    // Mantener el formulario controlado cuando cambie la iglesia/valores por defecto
     form.reset(defaultValues);
-  }, [defaultValues]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [church?.id, metasData]);
 
   const { mutateAsync: saveMetas, isPending } = useSaveChurchMetasMutation()
 
@@ -139,7 +135,6 @@ export default function DialogConfig(
 
   const validateCurrentStep = async () => {
     const key = getCurrentStepKey()
-    // Trigger only fields of the active step
     const fields = Object.keys(form.getValues(key as any)).map((n) => `${key}.${n}`)
     const ok = await form.trigger(fields as any)
     setStepErrors((prev) => ({ ...prev, [currentStep]: !ok }))
@@ -155,15 +150,17 @@ export default function DialogConfig(
   const goPrev = () => setCurrentStep((s) => Math.max(1, s - 1))
 
   const onSubmit = async (values: ChurchConfigFormValues) => {
-    // Flatten values to metas array
-    const metas: Array<{ name: string; value: string; visible?: number }> = []
+    if (!church) {
+      toast.error('No se encontró la iglesia seleccionada')
+      return
+    }
+
+    const metas: Record<string, string> = {}
 
     const pushEntries = (obj: Record<string, any>) => {
       Object.entries(obj).forEach(([name, value]) => {
         if (value === undefined || value === null || value === '') return
-        let v = value
-        if (typeof value === 'boolean') v = value ? '1' : '0'
-        metas.push({ name, value: String(v), visible: 1 })
+        metas[name] = typeof value === 'boolean' ? (value ? '1' : '0') : String(value)
       })
     }
 
@@ -171,12 +168,7 @@ export default function DialogConfig(
     pushEntries(values.messaging as any)
     pushEntries(values.emails as any)
 
-    if (!church) {
-      toast.error('No se encontró la iglesia seleccionada')
-      return
-    }
-
-    await saveMetas({ churchId: church?.id, metas })
+    await saveMetas({ churchId: church.id, metas })
     setShowDialogAction(false)
   }
 
@@ -186,7 +178,7 @@ export default function DialogConfig(
         <DialogHeader>
           <DialogTitle>Configuración de tu Iglesia</DialogTitle>
           <DialogDescription>
-            {church?.name}
+            {church?.attributes.name}
           </DialogDescription>
           <FormProvider {...form}>
             <Form {...form}>

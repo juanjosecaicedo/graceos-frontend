@@ -1,17 +1,15 @@
 'use client'
 
-import {PERMISSIONS} from "@/lib/permissions";
-import {LayoutPage} from "@/app/[locale]/(dashboard)/layoutPage";
-import {ColumnDef} from "@tanstack/react-table";
-import {District} from "@/types/districts";
-import {Badge} from "@/components/ui/badge";
-import {Button} from "@/components/ui/button";
-import {Plus} from "lucide-react";
-import {DataTable} from "@/components/data-table";
-import {useDistricts} from "@/hooks/queries/useDistricts";
-import {useMemo, useState} from "react";
-import {Filters} from "@/types/districts";
-import {PermissionGuard, usePermissions} from "@/components/auth/permission-guard";
+import { PERMISSIONS } from "@/lib/permissions";
+import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage";
+import { ColumnDef } from "@tanstack/react-table";
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
+import { DataTable } from "@/components/data-table";
+import { useDistricts } from "@/modules/districts/hooks/useDistrictsQueries";
+import { useMemo, useState } from "react";
+import { Filters, DistrictResource } from "@/modules/districts/types";
+import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
 import {
   Dialog,
   DialogContent,
@@ -29,12 +27,15 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form"
-import {Input} from "@/components/ui/input"
-import {useForm} from "react-hook-form";
-import {DistrictsFormData, districtsSchema} from "@/lib/zod-validations/districts";
-import {zodResolver} from "@hookform/resolvers/zod";
-import {Textarea} from "@/components/ui/textarea";
-import {useDistrictsMutations} from "@/hooks/mutations/useDistrictsMutations";
+import { Input } from "@/components/ui/input"
+import { useForm } from "react-hook-form";
+import { Textarea } from "@/components/ui/textarea";
+import { useDistrictsMutations } from "@/modules/districts/hooks/useDistrictsMutations";
+
+interface DistrictFormData {
+  name: string
+  description: string
+}
 
 export default function DistrictsPage() {
 
@@ -48,27 +49,27 @@ export default function DistrictsPage() {
   const canEdit = permissions.hasPermission(PERMISSIONS.DISTRICTS.EDIT)
   const canDelete = permissions.hasPermission(PERMISSIONS.DISTRICTS.DELETE)
 
-
   const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [selectedDistrict, setSelectedDistrict] = useState<District | null>(null)
+  const [selectedDistrict, setSelectedDistrict] = useState<DistrictResource | null>(null)
 
-  const form = useForm<DistrictsFormData>({
-    resolver: zodResolver(districtsSchema),
+  const form = useForm<DistrictFormData>({
     defaultValues: {
       name: '',
       description: '',
     },
   })
 
-  const {create, update, destroy, isLoading: mutationLoading} = useDistrictsMutations()
-  const handleEdit = async (district: District) => {
+  const { create, update, destroy, isLoading: mutationLoading } = useDistrictsMutations()
+
+  const handleEdit = async (district: DistrictResource) => {
     setSelectedDistrict(district)
     setIsDialogOpen(true)
     form.reset({
-      name: district.name,
-      description: district.description || '',
+      name: district.attributes.name,
+      description: district.attributes.description || '',
     })
   }
+
   const handleDelete = async (id: number | string) => {
     try {
       await destroy.mutateAsync(id)
@@ -77,47 +78,32 @@ export default function DistrictsPage() {
     }
   }
 
-  const {data: districtsData, isLoading} = useDistricts(filtersData)
+  const { data: districtsData, isLoading } = useDistricts(filtersData)
   const districts = useMemo(() => districtsData?.data || [], [districtsData])
 
-  const columns: ColumnDef<District>[] = [
+  const columns: ColumnDef<DistrictResource>[] = [
     {
-      accessorKey: "name",
+      accessorFn: (row) => row.attributes.name,
+      id: "name",
       header: "Nombre",
     },
     {
-      accessorKey: "description",
+      accessorFn: (row) => row.attributes.description,
+      id: "description",
       header: "Descripción",
-      cell: ({row}) => {
-        const {description} = row.original
-        return (
-          <div>{description}</div>
-        )
-      }
+      cell: ({ row }) => (
+        <div>{row.original.attributes.description}</div>
+      )
     },
     {
-      accessorKey: "church",
-      header: "Iglesias asignadas",
-      cell: ({row}) => {
-        const {assignedChurches} = row.original
-
-        return (
-          <div className="flex flex-wrap gap-2 items-center">
-            {assignedChurches?.map((church, key) => (
-              <Badge
-                key={key}
-                variant="secondary"
-                className="text-nowrap"
-              >
-                {church.name}
-              </Badge>
-            ))}
-          </div>
-        )
-      }
+      accessorFn: (row) => row.attributes.created_at,
+      id: "created_at",
+      header: "Creado",
+      cell: ({ row }) => (
+        <div>{row.original.attributes.created_at}</div>
+      )
     },
   ]
-
 
   const resetForm = () => {
     form.reset({
@@ -126,14 +112,13 @@ export default function DistrictsPage() {
     })
   }
 
-  const handleSubmit = async (data: DistrictsFormData) => {
+  const handleSubmit = async (data: DistrictFormData) => {
     try {
       if (selectedDistrict) {
         await update.mutateAsync({
           id: selectedDistrict.id,
           ...data
         })
-
       } else {
         await create.mutateAsync(data)
       }
@@ -150,7 +135,7 @@ export default function DistrictsPage() {
     <LayoutPage
       permission_view={PERMISSIONS.DISTRICTS.VIEW}
       breadcrumbs={[
-        {label: "Dístritos"},
+        { label: "Dístritos" },
       ]}
       title="Distritos"
       description="Gestión districtos de las iglesias"
@@ -181,7 +166,7 @@ export default function DistrictsPage() {
                     resetForm()
                   }}
                 >
-                  <Plus className="mr-2 h-4 w-4"/>
+                  <Plus className="mr-2 h-4 w-4" />
                   Nuevo Distrito
                 </Button>
               </DialogTrigger>
@@ -199,7 +184,7 @@ export default function DistrictsPage() {
                     <FormField
                       control={form.control}
                       name="name"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem>
                           <FormLabel>Nombre</FormLabel>
                           <FormControl>
@@ -208,14 +193,14 @@ export default function DistrictsPage() {
                           <FormDescription>
                             Nombre del distrito.
                           </FormDescription>
-                          <FormMessage/>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
                     <FormField
                       control={form.control}
                       name="description"
-                      render={({field}) => (
+                      render={({ field }) => (
                         <FormItem>
                           <FormLabel>Descripción</FormLabel>
                           <FormControl>
@@ -227,7 +212,7 @@ export default function DistrictsPage() {
                           <FormDescription>
                             (opcional) Agrega una descripción detallada del distrito.
                           </FormDescription>
-                          <FormMessage/>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />

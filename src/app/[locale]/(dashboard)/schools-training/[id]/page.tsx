@@ -1,53 +1,99 @@
 "use client"
 
-import {useEffect, useMemo, useState} from "react"
-import {useParams, useRouter} from "next/navigation"
-import {useBreadcrumbs} from "@/context/BreadcrumbContext"
-import {useToast} from "@/hooks/use-toast"
-import {apiClient} from "@/lib/api-client"
-import {Form} from "@/components/ui/form"
-import {useForm} from "react-hook-form"
-import {zodResolver} from "@hookform/resolvers/zod"
-import {Button} from "@/components/ui/button"
-import {Input} from "@/components/ui/input"
-import {Label} from "@/components/ui/label"
-import {Textarea} from "@/components/ui/textarea"
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select"
-import {BookOpenCheck, ChevronLeft, GraduationCap, ListPlus, Users as UsersIcon, Edit, Trash2, X} from "lucide-react"
-import {courseLessonSchema, CourseLessonFormData, courseEnrollmentSchema, CourseEnrollmentFormData} from "@/lib/validations"
-import LoadingSpinner from "@/components/loading-spinner";
-import {Checkbox} from "@/components/ui/checkbox";
+import { useEffect, useState } from "react"
+import { useParams, useRouter } from "next/navigation"
+import { useBreadcrumbs } from "@/context/BreadcrumbContext"
+import { useToast } from "@/hooks/use-toast"
+import { Form } from "@/components/ui/form"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { ChevronLeft, ChevronDown, ChevronUp, GraduationCap, ListPlus, Users as UsersIcon, Edit, Trash2, X } from "lucide-react"
+import { Checkbox } from "@/components/ui/checkbox"
+import { lessonSchema, LessonFormData } from "@/modules/schools-training/validations"
+import LoadingSpinner from "@/components/loading-spinner"
+import { useTranslation } from "@/context/i18n-context"
+
+interface Member {
+  id: number
+  full_name: string
+  first_name: string
+  last_name: string
+  color: string
+}
+
+interface LessonAttrs {
+  name: string
+  content: string | null
+  order: number
+  duration_minutes: number
+  is_published: boolean
+  video_url: string | null
+  course_id: number
+}
+
+interface EnrollmentAttrs {
+  enrolled_at: string
+  status: string
+  progress: string
+  completed_at: string | null
+  course_id: number
+  member_id: number
+  member?: {
+    data: {
+      first_name?: string
+      last_name?: string
+      email?: string
+    }
+  }
+}
+
+interface LessonProgressAttrs {
+  enrollment_id: number
+  lesson_id: number
+  completed: boolean
+  completed_at: string | null
+}
+
+interface ApiResource<T> {
+  id: string
+  type: string
+  attributes: T
+}
 
 export default function CourseDetailPage() {
   const params = useParams<{ id: string }>()
   const router = useRouter()
+  const { locale } = useTranslation()
   const courseId = Number(params.id)
-  const {setBreadcrumbs} = useBreadcrumbs()
-  const {toast} = useToast()
+  const { setBreadcrumbs } = useBreadcrumbs()
+  const { toast } = useToast()
 
-  const [courseDetails, setCourseDetails] = useState<{course:any, lessons:any[]} | null>(null)
-  const [loading, setLoading] = useState<boolean>(true)
-  const [enrollments, setEnrollments] = useState<any[]>([])
-  const [membersOptions, setMembersOptions] = useState<any[]>([])
-  const [selectedEnrollment, setSelectedEnrollment] = useState<any | null>(null)
-  const [progressLessons, setProgressLessons] = useState<any[] | null>(null)
-  const [editingLessonId, setEditingLessonId] = useState<number | null>(null)
-  const [loadingProgress, setLoadingProgress] = useState<boolean>(false)
+  const [course, setCourse] = useState<ApiResource<any> | null>(null)
+  const [lessons, setLessons] = useState<ApiResource<LessonAttrs>[]>([])
+  const [enrollments, setEnrollments] = useState<ApiResource<EnrollmentAttrs>[]>([])
+  const [membersOptions, setMembersOptions] = useState<Member[]>([])
+  const [loading, setLoading] = useState(true)
+  const [editingLessonId, setEditingLessonId] = useState<string | null>(null)
+  const [enrollMemberId, setEnrollMemberId] = useState<number>(0)
+  const [enrolling, setEnrolling] = useState(false)
+  const [expandedEnrollmentId, setExpandedEnrollmentId] = useState<string | null>(null)
+  const [lessonProgress, setLessonProgress] = useState<Record<string, ApiResource<LessonProgressAttrs>[]>>({})
+  const [savingLesson, setSavingLesson] = useState<Set<string>>(new Set())
 
-  const lessonForm = useForm<CourseLessonFormData>({
-    resolver: zodResolver(courseLessonSchema),
-    defaultValues: { title: "", content: "", order: undefined, durationMinutes: undefined, isPublished: true }
-  })
-
-  const enrollForm = useForm<CourseEnrollmentFormData>({
-    resolver: zodResolver(courseEnrollmentSchema),
-    defaultValues: { memberId: 0 }
+  const lessonForm = useForm<LessonFormData>({
+    resolver: zodResolver(lessonSchema),
+    defaultValues: { name: "", content: "", order: undefined as any, duration_minutes: undefined as any, is_published: true },
   })
 
   useEffect(() => {
     if (!Number.isFinite(courseId)) {
-      toast({title: "Curso inválido", description: "El identificador del curso no es válido", variant: "destructive"})
-      router.push("/schools-training")
+      toast({ title: "Curso inválido", description: "El identificador del curso no es válido", variant: "destructive" })
+      router.push(`/${locale}/schools-training`)
       return
     }
     loadAll()
@@ -56,162 +102,271 @@ export default function CourseDetailPage() {
   async function loadAll() {
     try {
       setLoading(true)
-      const res = await apiClient.courses.getById(courseId)
-      const data = (res as any).data?.data || (res as any).data
-      setCourseDetails(data)
 
-      // Breadcrumbs
-      const title = data?.course?.title || `Curso #${courseId}`
-      setBreadcrumbs([
-        { label: "Escuelas y formación", href: "/schools-training" },
-        { label: title },
+      // Cargar el curso primero para obtener church_id
+      const courseRes = await fetch(`/api/courses/${courseId}`).then(r => r.json())
+      const courseData: ApiResource<any> = courseRes?.data ?? null
+      setCourse(courseData)
+
+      const churchId: number | undefined = courseData?.attributes?.church_id
+
+      // Cargar el resto en paralelo, filtrando miembros por la iglesia del curso
+      const membersUrl = churchId
+        ? `/api/members/field?churchId=${churchId}`
+        : `/api/members/field`
+
+      const [lessonsRes, enrollmentsRes, membersRes] = await Promise.all([
+        fetch(`/api/courses/${courseId}/lessons`).then(r => r.json()),
+        fetch(`/api/courses/${courseId}/enrollments`).then(r => r.json()),
+        fetch(membersUrl).then(r => r.json()),
       ])
 
-      // Enrollments
-      const enr = await apiClient.courses.getEnrollments(courseId)
-      const enrollData = (enr as any).data?.data || (enr as any).data || []
-      setEnrollments(Array.isArray(enrollData) ? enrollData : [])
+      const lessonsData: ApiResource<LessonAttrs>[] = lessonsRes?.data ?? []
+      setLessons(lessonsData)
 
-      // Members options
-      const fieldRes = await apiClient.fields.members({ page: '1', perPage: '200', status: 'activo' })
-      const membersData = (fieldRes as any).data?.data || (fieldRes as any).data || []
+      const enrollmentsData: ApiResource<EnrollmentAttrs>[] = enrollmentsRes?.data ?? []
+      setEnrollments(enrollmentsData)
+
+      const membersData: Member[] = membersRes?.data ?? []
       setMembersOptions(membersData)
-    } catch (e) {
-      toast({ title: 'Error', description: 'No se pudieron cargar los detalles del curso', variant: 'destructive' })
+
+      setBreadcrumbs([
+        { label: "Escuelas y formación", href: "/schools-training" },
+        { label: courseData?.attributes?.name ?? `Curso #${courseId}` },
+      ])
+    } catch {
+      toast({ title: "Error", description: "No se pudieron cargar los detalles del curso", variant: "destructive" })
     } finally {
       setLoading(false)
     }
   }
 
-  const saveLesson = async (data: CourseLessonFormData) => {
-    try {
-      if (editingLessonId) {
-        await apiClient.courses.updateLesson(courseId, editingLessonId, data)
-        toast({ title: 'Lección actualizada' })
-      } else {
-        await apiClient.courses.addLesson(courseId, data)
-        toast({ title: 'Lección agregada' })
+  function getMemberName(member_id: number, embeddedMember?: EnrollmentAttrs["member"]): string {
+    const d = embeddedMember?.data
+    if (d?.first_name || d?.last_name) {
+      return `${d.first_name ?? ""} ${d.last_name ?? ""}`.trim()
+    }
+    const m = membersOptions.find(m => m.id === member_id)
+    if (!m) return `Miembro #${member_id}`
+    return m.full_name || `${m.first_name ?? ""} ${m.last_name ?? ""}`.trim()
+  }
+
+  async function loadLessonProgress(enrollmentId: string) {
+    const res = await fetch(`/api/course-lesson-progress?enrollment_id=${enrollmentId}&per_page=100`).then(r => r.json())
+    const records: ApiResource<LessonProgressAttrs>[] = res?.data ?? []
+    setLessonProgress(prev => ({ ...prev, [enrollmentId]: records }))
+  }
+
+  async function reloadEnrollments() {
+    const res = await fetch(`/api/courses/${courseId}/enrollments`).then(r => r.json())
+    setEnrollments(res?.data ?? [])
+  }
+
+  async function toggleEnrollment(enrollmentId: string) {
+    if (expandedEnrollmentId === enrollmentId) {
+      setExpandedEnrollmentId(null)
+    } else {
+      setExpandedEnrollmentId(enrollmentId)
+      if (!lessonProgress[enrollmentId]) {
+        await loadLessonProgress(enrollmentId)
       }
-      await loadAll()
-      lessonForm.reset({ title: '', content: '', order: undefined, durationMinutes: undefined, isPublished: true })
-      setEditingLessonId(null)
-    } catch (e) {
-      toast({ title: 'Error', description: 'No se pudo guardar la lección', variant: 'destructive' })
     }
   }
 
-  const startEditLesson = (lesson: any) => {
+  async function toggleLessonProgress(
+    enrollmentId: number,
+    lessonId: number,
+    completed: boolean,
+    existingRecord?: ApiResource<LessonProgressAttrs>
+  ) {
+    const saveKey = `${enrollmentId}-${lessonId}`
+    setSavingLesson(prev => new Set(prev).add(saveKey))
+    try {
+      const payload = {
+        enrollment_id: enrollmentId,
+        lesson_id: lessonId,
+        completed,
+        completed_at: completed ? new Date().toISOString().split("T")[0] : null,
+      }
+      if (existingRecord) {
+        await fetch(`/api/course-lesson-progress/${existingRecord.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        })
+      } else {
+        await fetch("/api/course-lesson-progress", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        })
+      }
+
+      // Recalculate progress and update the enrollment
+      const progressRes = await fetch(`/api/course-lesson-progress?enrollment_id=${enrollmentId}&per_page=100`).then(r => r.json())
+      const updatedRecords: ApiResource<LessonProgressAttrs>[] = progressRes?.data ?? []
+      setLessonProgress(prev => ({ ...prev, [String(enrollmentId)]: updatedRecords }))
+
+      const completedCount = updatedRecords.filter(r => r.attributes.completed).length
+      const progressPercent = lessons.length > 0 ? Math.round((completedCount / lessons.length) * 100) : 0
+
+      const enrollment = enrollments.find(e => Number(e.id) === enrollmentId)
+      if (enrollment) {
+        await fetch(`/api/course-enrollments/${enrollment.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            enrolled_at: enrollment.attributes.enrolled_at,
+            status: enrollment.attributes.status,
+            progress: progressPercent,
+            completed_at: enrollment.attributes.completed_at,
+            course_id: enrollment.attributes.course_id,
+            member_id: enrollment.attributes.member_id,
+          }),
+        })
+      }
+
+      await reloadEnrollments()
+    } catch {
+      toast({ title: "Error", description: "No se pudo guardar el progreso", variant: "destructive" })
+    } finally {
+      setSavingLesson(prev => { const s = new Set(prev); s.delete(saveKey); return s })
+    }
+  }
+
+  const saveLesson = async (data: LessonFormData) => {
+    try {
+      if (editingLessonId) {
+        const res = await fetch(`/api/courses/${courseId}/lessons/${editingLessonId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        })
+        if (!res.ok) throw new Error("Error al actualizar la lección")
+        toast({ title: "Lección actualizada" })
+      } else {
+        const res = await fetch(`/api/courses/${courseId}/lessons`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        })
+        if (!res.ok) throw new Error("Error al agregar la lección")
+        toast({ title: "Lección agregada" })
+      }
+      await loadAll()
+      lessonForm.reset({ name: "", content: "", order: undefined as any, duration_minutes: undefined as any, is_published: true })
+      setEditingLessonId(null)
+    } catch {
+      toast({ title: "Error", description: "No se pudo guardar la lección", variant: "destructive" })
+    }
+  }
+
+  const startEditLesson = (lesson: ApiResource<LessonAttrs>) => {
     setEditingLessonId(lesson.id)
     lessonForm.reset({
-      title: lesson.title ?? '',
-      content: lesson.content ?? '',
-      order: lesson.order ?? undefined,
-      durationMinutes: lesson.durationMinutes ?? undefined,
-      isPublished: lesson.isPublished ?? true,
+      name: lesson.attributes.name,
+      content: lesson.attributes.content ?? "",
+      order: lesson.attributes.order,
+      duration_minutes: lesson.attributes.duration_minutes,
+      is_published: lesson.attributes.is_published,
+      video_url: lesson.attributes.video_url ?? "",
+      course_id: lesson.attributes.course_id,
     })
   }
 
   const cancelEditLesson = () => {
     setEditingLessonId(null)
-    lessonForm.reset({ title: '', content: '', order: undefined, durationMinutes: undefined, isPublished: true })
+    lessonForm.reset({ name: "", content: "", order: undefined as any, duration_minutes: undefined as any, is_published: true })
   }
 
-  const deleteEnrollment = async (enrollmentId: number) => {
+  const enrollMember = async () => {
+    if (!enrollMemberId) return
     try {
-      if (typeof window !== 'undefined' && !confirm('¿Eliminar esta inscripción?')) return
-      await apiClient.courses.deleteEnrollment(courseId, enrollmentId)
-      toast({ title: 'Inscripción eliminada', variant: 'destructive' })
-      if (selectedEnrollment?.enrollmentId === enrollmentId) {
-        setSelectedEnrollment(null)
-        setProgressLessons(null)
-      }
-      await loadAll()
-    } catch (e) {
-      toast({ title: 'Error', description: 'No se pudo eliminar la inscripción', variant: 'destructive' })
-    }
-  }
-
-  const enrollMember = async (data: CourseEnrollmentFormData) => {
-    try {
-      await apiClient.courses.enroll(courseId, data.memberId)
-      toast({ title: 'Miembro inscrito' })
-      await loadAll()
-      enrollForm.reset({ memberId: 0 })
-    } catch (e) {
-      toast({ title: 'Error', description: 'No se pudo inscribir el miembro', variant: 'destructive' })
-    }
-  }
-
-  const selectEnrollment = async (enrollment: any) => {
-    setSelectedEnrollment(enrollment)
-    try {
-      const res = await apiClient.courses.getProgress(courseId, enrollment.memberId)
-      const payload = (res as any).data?.data || (res as any).data
-      setProgressLessons(payload?.lessons || [])
-    } catch (e) {
-      toast({ title: 'Error', description: 'No se pudo cargar el progreso', variant: 'destructive' })
-    }
-  }
-
-
-  const toggleLesson = async (lessonId: number, completed: boolean) => {
-    if (!selectedEnrollment) return
-    setLoadingProgress(true)
-    try {
-      await apiClient.courses.updateProgress(courseId, {
-        enrollmentId: selectedEnrollment.enrollmentId,
-        lessonId,
-        completed,
+      setEnrolling(true)
+      const res = await fetch(`/api/courses/${courseId}/enrollments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          member_id: enrollMemberId,
+          enrolled_at: new Date().toISOString().split("T")[0],
+          status: "active",
+          progress: 0,
+        }),
       })
-      setProgressLessons((prev) => (prev || []).map(l => l.id === lessonId ? { ...l, completed } : l))
-      const enr = await apiClient.courses.getEnrollments(courseId)
-      const enrollData = (enr as any).data?.data || (enr as any).data || []
-      setEnrollments(Array.isArray(enrollData) ? enrollData : [])
-    } catch (e) {
-      toast({ title: 'Error', description: 'No se pudo actualizar el progreso', variant: 'destructive' })
+      if (!res.ok) {
+        const err = await res.json()
+        throw new Error(err?.message ?? "Error al inscribir")
+      }
+      toast({ title: "Miembro inscrito" })
+      setEnrollMemberId(0)
+      await loadAll()
+    } catch (e: any) {
+      toast({ title: "Error", description: e.message, variant: "destructive" })
     } finally {
-      setLoadingProgress(false)
+      setEnrolling(false)
+    }
+  }
+
+  const deleteEnrollment = async (enrollmentId: string) => {
+    try {
+      if (typeof window !== "undefined" && !confirm("¿Eliminar esta inscripción?")) return
+      const res = await fetch(`/api/courses/${courseId}/enrollments/${enrollmentId}`, { method: "DELETE" })
+      if (!res.ok) throw new Error("Error al eliminar la inscripción")
+      toast({ title: "Inscripción eliminada", variant: "destructive" })
+      await loadAll()
+    } catch {
+      toast({ title: "Error", description: "No se pudo eliminar la inscripción", variant: "destructive" })
     }
   }
 
   if (loading) {
-    return (
-     <LoadingSpinner title="Detalle del curso" />
-    )
+    return <LoadingSpinner title="Detalle del curso" />
   }
+
+  const sortedLessons = [...lessons].sort((a, b) => a.attributes.order - b.attributes.order)
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <Button variant="outline" className="mb-2" size="sm" onClick={()=>router.push('/schools-training')}>
-            <ChevronLeft className="mr-1 h-4 w-4"/> Volver
+          <Button variant="outline" className="mb-2" size="sm" onClick={() => router.push(`/${locale}/schools-training`)}>
+            <ChevronLeft className="mr-1 h-4 w-4" /> Volver
           </Button>
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold tracking-tight">{courseDetails?.course?.title || `Curso #${courseId}`}</h1>
+            <h1 className="text-3xl font-bold tracking-tight">
+              {course?.attributes?.name ?? `Curso #${courseId}`}
+            </h1>
           </div>
-          {courseDetails?.course?.description && (
-            <p className="text-muted-foreground mt-1">{courseDetails.course.description}</p>
+          {course?.attributes?.description && (
+            <p className="text-muted-foreground mt-1">{course.attributes.description}</p>
           )}
         </div>
-        <Button variant="outline" onClick={loadAll}><GraduationCap className="mr-2 h-4 w-4"/> Refrescar</Button>
+        <Button variant="outline" onClick={loadAll}>
+          <GraduationCap className="mr-2 h-4 w-4" /> Refrescar
+        </Button>
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">
         {/* Lessons */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <h3 className="font-semibold flex items-center"><ListPlus className="h-4 w-4 mr-2"/>Lecciones</h3>
+            <h3 className="font-semibold flex items-center">
+              <ListPlus className="h-4 w-4 mr-2" />Lecciones
+            </h3>
           </div>
           <div className="space-y-2 mb-4">
-            {(courseDetails?.lessons || []).length === 0 && <p className="text-sm text-muted-foreground">Sin lecciones.</p>}
-            {(courseDetails?.lessons || []).map((l:any)=> (
+            {sortedLessons.length === 0 && (
+              <p className="text-sm text-muted-foreground">Sin lecciones.</p>
+            )}
+            {sortedLessons.map((l) => (
               <div key={l.id} className="p-3 border rounded-md">
                 <div className="flex items-center justify-between">
-                  <div className="font-medium">{l.order ? `${l.order}. `: ''}{l.title}</div>
+                  <div className="font-medium">
+                    {l.attributes.order ? `${l.attributes.order}. ` : ""}{l.attributes.name}
+                  </div>
                   <div className="flex items-center gap-1">
-                    <Button variant="ghost" size="icon" onClick={()=>startEditLesson(l)} aria-label="Editar lección">
-                      <Edit className="h-4 w-4"/>
+                    <Button variant="ghost" size="icon" onClick={() => startEditLesson(l)} aria-label="Editar lección">
+                      <Edit className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
@@ -221,33 +376,37 @@ export default function CourseDetailPage() {
           <Form {...lessonForm}>
             <form onSubmit={lessonForm.handleSubmit(saveLesson)} className="space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="font-medium">{editingLessonId ? 'Editar lección' : 'Agregar lección'}</h4>
+                <h4 className="font-medium">{editingLessonId ? "Editar lección" : "Agregar lección"}</h4>
                 {editingLessonId && (
                   <Button type="button" variant="outline" size="sm" onClick={cancelEditLesson}>
-                    <X className="h-4 w-4 mr-1"/>Cancelar edición
+                    <X className="h-4 w-4 mr-1" />Cancelar edición
                   </Button>
                 )}
               </div>
               <div className="space-y-2">
                 <Label>Título</Label>
-                <Input {...lessonForm.register('title')} />
+                <Input {...lessonForm.register("name")} />
+                {lessonForm.formState.errors.name && (
+                  <p className="text-sm text-red-500">{lessonForm.formState.errors.name.message}</p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label>Contenido</Label>
-                <Textarea {...lessonForm.register('content')} />
+                <Textarea {...lessonForm.register("content")} />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
                   <Label>Orden</Label>
-                  <Input type="number" {...lessonForm.register('order', { valueAsNumber: true })} />
+                  <Input type="number" {...lessonForm.register("order", { valueAsNumber: true })} />
                 </div>
                 <div className="space-y-2">
                   <Label>Duración (min)</Label>
-                  <Input type="number" {...lessonForm.register('durationMinutes', { valueAsNumber: true })} />
+                  <Input type="number" {...lessonForm.register("duration_minutes", { valueAsNumber: true })} />
                 </div>
               </div>
               <Button type="submit" disabled={lessonForm.formState.isSubmitting}>
-                <BookOpenCheck className="mr-2 h-4 w-4"/>{editingLessonId ? 'Guardar cambios' : 'Agregar Lección'}
+                <ListPlus className="mr-2 h-4 w-4" />
+                {editingLessonId ? "Guardar cambios" : "Agregar Lección"}
               </Button>
             </form>
           </Form>
@@ -255,89 +414,99 @@ export default function CourseDetailPage() {
 
         {/* Enrollments */}
         <div>
-          <h3 className="font-semibold mb-2 flex items-center"><UsersIcon className="h-4 w-4 mr-2"/>Inscripciones</h3>
-          <Form {...enrollForm}>
-            <form onSubmit={enrollForm.handleSubmit(enrollMember)} className="space-y-3">
-              <div className="space-y-2">
-                <Label>Miembro</Label>
-                <Select
-                  value={enrollForm.watch('memberId') ? String(enrollForm.watch('memberId')) : ''}
-                  onValueChange={(v)=>enrollForm.setValue('memberId', Number(v))}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Seleccionar miembro" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {membersOptions.map((m:any)=> (
-                      <SelectItem key={m.id} value={String(m.id)}>
-                        {m.fullName ? m.fullName : `${m.firstName ?? ''} ${m.lastName ?? ''}`}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <Button type="submit" disabled={enrollForm.formState.isSubmitting}>Inscribir</Button>
-            </form>
-          </Form>
-          <div className="mt-4 space-y-3">
+          <h3 className="font-semibold mb-2 flex items-center">
+            <UsersIcon className="h-4 w-4 mr-2" />Inscripciones
+          </h3>
+          <div className="space-y-3">
+            <div className="space-y-2">
+              <Label>Miembro</Label>
+              <Select
+                value={enrollMemberId ? String(enrollMemberId) : ""}
+                onValueChange={(v) => setEnrollMemberId(Number(v))}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Seleccionar miembro" />
+                </SelectTrigger>
+                <SelectContent>
+                  {membersOptions.map((m) => (
+                    <SelectItem key={m.id} value={String(m.id)}>
+                      {m.full_name || `${m.first_name ?? ""} ${m.last_name ?? ""}`.trim()}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <Button onClick={enrollMember} disabled={!enrollMemberId || enrolling}>
+              {enrolling ? "Inscribiendo..." : "Inscribir"}
+            </Button>
+          </div>
+          <div className="mt-4 space-y-2">
             {enrollments.length === 0 ? (
               <p className="text-sm text-muted-foreground">No hay inscripciones.</p>
             ) : (
-              <div className="space-y-2">
-                {enrollments.map((e:any)=> (
-                  <div
-                    key={e.enrollmentId}
-                    className={`p-3 border rounded-md cursor-pointer ${selectedEnrollment?.enrollmentId===e.enrollmentId? 'bg-muted':''}`}
-                    onClick={()=>selectEnrollment(e)}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <div className="font-medium">{e.firstName} {e.lastName}</div>
-                        <div className="text-xs text-muted-foreground">Estado: {e.status}</div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="text-sm">{e.progress}%</div>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          aria-label="Eliminar inscripción"
-                          onClick={(ev)=>{ev.stopPropagation(); deleteEnrollment(e.enrollmentId)}}
-                        >
-                          <Trash2 className="h-4 w-4"/>
-                        </Button>
+              enrollments.map((e) => (
+                <div key={e.id} className="p-3 border rounded-md">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="font-medium">{getMemberName(e.attributes.member_id, e.attributes.member)}</div>
+                      <div className="text-xs text-muted-foreground">
+                        Estado: {e.attributes.status === "active" ? "activo" : "completado"}
                       </div>
                     </div>
+                    <div className="flex items-center gap-2">
+                      <div className="text-sm">{e.attributes.progress}%</div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={expandedEnrollmentId === e.id ? "Ocultar progreso" : "Ver progreso por lección"}
+                        onClick={() => toggleEnrollment(e.id)}
+                      >
+                        {expandedEnrollmentId === e.id
+                          ? <ChevronUp className="h-4 w-4" />
+                          : <ChevronDown className="h-4 w-4" />}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Eliminar inscripción"
+                        onClick={() => deleteEnrollment(e.id)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
-                ))}
-              </div>
-            )}
-            {selectedEnrollment && (
-              <div className="mt-4">
-                <h4 className="font-semibold mb-2">Progreso de {selectedEnrollment.firstName} {selectedEnrollment.lastName}</h4>
-                {(!progressLessons || progressLessons.length === 0) ? (
-                  <p className="text-sm text-muted-foreground">Sin lecciones.</p>
-                ) : (
-                  <div className="space-y-2">
-                    {progressLessons.map((l:any)=> (
-                      <Label key={l.id} className="hover:bg-accent/50 flex items-start gap-3 rounded-lg border p-3 has-[[aria-checked=true]]:border-green-600 has-[[aria-checked=true]]:bg-green-50 dark:has-[[aria-checked=true]]:border-green-900 dark:has-[[aria-checked=true]]:bg-green-950">
-                        <Checkbox
-                          id="toggle-2"
-                          checked={!!l.completed}
-                          onCheckedChange={(checked)=>toggleLesson(l.id, checked as boolean)}
-                          aria-checked={l.completed}
-                          disabled={loadingProgress}
-                          className="data-[state=checked]:border-green-600 data-[state=checked]:bg-green-600 data-[state=checked]:text-white dark:data-[state=checked]:border-green-700 dark:data-[state=checked]:bg-green-700"
-                        />
-                        <div className="grid gap-1.5 font-normal">
-                          <p className="text-sm leading-none font-medium">
-                            <span>{l.order ? `${l.order}. `: ''}{l.title}</span>
-                          </p>
-                        </div>
-                      </Label>
-                    ))}
-                  </div>
-                )}
-              </div>
+                  {expandedEnrollmentId === e.id && (
+                    <div className="mt-3 border-t pt-3 space-y-2">
+                      {sortedLessons.length === 0 ? (
+                        <p className="text-xs text-muted-foreground">Este curso no tiene lecciones.</p>
+                      ) : (
+                        sortedLessons.map((l) => {
+                          const progressRecord = lessonProgress[e.id]?.find(
+                            p => p.attributes.lesson_id === Number(l.id)
+                          )
+                          const isCompleted = progressRecord?.attributes.completed ?? false
+                          const saveKey = `${e.id}-${l.id}`
+                          return (
+                            <div key={l.id} className="flex items-center gap-2">
+                              <Checkbox
+                                id={`prog-${e.id}-${l.id}`}
+                                checked={isCompleted}
+                                disabled={savingLesson.has(saveKey)}
+                                onCheckedChange={(checked) =>
+                                  toggleLessonProgress(Number(e.id), Number(l.id), checked === true, progressRecord)
+                                }
+                              />
+                              <label htmlFor={`prog-${e.id}-${l.id}`} className="text-sm cursor-pointer">
+                                {l.attributes.order ? `${l.attributes.order}. ` : ""}{l.attributes.name}
+                              </label>
+                            </div>
+                          )
+                        })
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))
             )}
           </div>
         </div>

@@ -1,53 +1,49 @@
 import { NextRequest, NextResponse } from "next/server";
-import { handleApiError } from "@/lib/api-error-handler"
-import { updateChurchSchema } from "@/lib/validations";
-import { HTTP_STATUS } from "@/lib/http-status";
-import { parseDate } from "@/lib/utils";
-
+import api from "@/lib/api";
+import axios from "axios";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-
-
   try {
-    const { id } = await params
-
-    const userId = Number.parseInt(id)
-    if (isNaN(userId)) return NextResponse.json({
-      error: "Invalid id",
-    }, {
-      status: HTTP_STATUS.BAD_REQUEST
-    })
-
-    return NextResponse.json({}, {
-      status: HTTP_STATUS.OK
-    })
-  } catch (e) {
-    return handleApiError(e, "churches/[id]")
+    const { id } = await params;
+    const { data } = await api.get(`/churches/${id}`);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-
-  const { id: ID } = await params
-  const id = Number.parseInt(ID)
-
   try {
-    const body = await request.json()
-    if (body.foundationDate) body.foundationDate = parseDate(body.foundationDate)
-
-    const result = updateChurchSchema.safeParse(body);
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format(),
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
-      })
+    const { id } = await params;
+    const body = await request.json();
+    const { data } = await api.put(`/churches/${id}`, body);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
+  }
+}
 
-    return NextResponse.json({}, {
-      status: HTTP_STATUS.OK
-    })
-  } catch (e) {
-    return handleApiError(e, "churches/[id]")
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const { id } = await params;
+    await api.delete(`/churches/${id}`);
+    return NextResponse.json({ message: "Iglesia eliminada correctamente" });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

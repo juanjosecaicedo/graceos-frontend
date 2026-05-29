@@ -1,68 +1,59 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { DAYS_OF_WEEK } from "@/lib/utils";
-import { Service } from "@/modules/services/types";
+import { ServiceResource } from "@/modules/services/types";
 
-export const serviceColumns: ColumnDef<Service>[] = [
+export const serviceColumns: ColumnDef<ServiceResource>[] = [
   {
-    accessorKey: 'name',
+    accessorKey: 'attributes.name',
     header: 'Nombre del Servicio',
+    cell: ({ row }) => row.original.attributes.name,
   },
   {
-    accessorKey: 'description',
+    accessorKey: 'attributes.description',
     header: 'Descripción',
-    cell: ({ row }) => {
-      return (
-        <p className="text-sm text-gray-500">
-          {row.original.description}
-        </p>
-      )
-    }
+    cell: ({ row }) => (
+      <p className="text-sm text-gray-500">
+        {row.original.attributes.description ?? '—'}
+      </p>
+    )
   },
   {
-    accessorKey: 'day',
+    accessorKey: 'attributes.day',
     header: 'Día',
-    cell: ({ row }) => {
-      return (
-        <Badge variant="outline">
-          {DAYS_OF_WEEK.find(day => day.value === row.original.day)?.label}
-        </Badge>
-      )
-    }
+    cell: ({ row }) => (
+      <Badge variant="outline">
+        {DAYS_OF_WEEK.find(day => day.value === row.original.attributes.day)?.label}
+      </Badge>
+    )
   },
   {
-    accessorKey: 'time',
-    header: 'Hora',
-    cell: ({ row }) => {
-      return (
-        <span className="text-sm text-gray-500">
-          {row.original.time}
-        </span>
-      )
-    }
+    accessorKey: 'attributes.start_time',
+    header: 'Hora Inicio',
+    cell: ({ row }) => (
+      <span className="text-sm text-gray-500">
+        {row.original.attributes.start_time}
+      </span>
+    )
   },
   {
-    accessorKey: "church",
-    header: "Iglesia",
-    cell: ({ row }) => {
-      const { church } = row.original
-      return (
-        <div className="flex gap-2 items-center">
-          <span className="w-3 h-3 rounded-full" style={{ backgroundColor: church?.color }} />
-          <span>{church?.name}</span>
-        </div>
-      )
-    }
+    accessorKey: 'attributes.end_time',
+    header: 'Hora Fin',
+    cell: ({ row }) => (
+      <span className="text-sm text-gray-500">
+        {row.original.attributes.end_time}
+      </span>
+    )
   },
   {
-    accessorKey: 'metadata',
+    id: 'metadata',
     header: 'Metadatos',
     cell: ({ row }) => {
-      const { createdAt, updatedAt } = row.original
+      const { created_at, updated_at } = row.original.attributes
       return (
         <div className="text-xs text-gray-500">
-          <div>Creado: {new Date(createdAt).toLocaleDateString('es-ES')}</div>
-          <div>Actualizado: {new Date(updatedAt).toLocaleDateString('es-ES')}</div>
+          <div>Creado: {created_at}</div>
+          <div>Actualizado: {updated_at}</div>
         </div>
       )
     }
