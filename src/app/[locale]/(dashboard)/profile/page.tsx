@@ -1,15 +1,22 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
+import { useQueryClient } from "@tanstack/react-query"
+import { signOut } from "next-auth/react"
+
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   Dialog,
   DialogContent,
@@ -19,446 +26,601 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { Separator } from "@/components/ui/separator"
-import { User, Mail, Phone, Shield, Camera, Key, Palette } from "lucide-react"
-import { useToast } from "@/hooks/use-toast"
 import {
-  profileSchema,
-  changePasswordSchema,
-  type ProfileFormData,
-  type ChangePasswordFormData,
-} from "@/lib/validations"
-import { ColorSelectField } from "@/components/forms/ColorSelectField"
-import { useAuth } from "@/context/auth-context";
-import { Form } from "@/components/ui/form";
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { Separator } from "@/components/ui/separator"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Spinner } from "@/components/ui/spinner"
+import {
+  User,
+  Mail,
+  Phone,
+  Shield,
+  Key,
+  Monitor,
+  Smartphone,
+  Trash2,
+  LogOut,
+  CheckCircle,
+  Clock,
+  AlertTriangle,
+  Pencil,
+} from "lucide-react"
 
+import { useAuth } from "@/context/auth-context"
+import { useProfileQuery } from "@/modules/profile/hooks/useProfileQuery"
+import { useSessionsQuery } from "@/modules/profile/hooks/useSessionsQuery"
+import { useProfileMutations } from "@/modules/profile/hooks/useProfileMutations"
+import { ColorSelectField } from "@/components/forms/ColorSelectField"
+import { Form } from "@/components/ui/form"
+import { authKeys } from "@/lib/cache/auth-keys"
+import { profileKeys } from "@/lib/cache/profile-keys"
+import type { UpdateProfileData, ChangePasswordData } from "@/types/profile"
+
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .slice(0, 2)
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+}
+
+function DeviceIcon({ device_name }: { device_name: string }) {
+  const lower = device_name.toLowerCase()
+  if (lower.includes("mobile") || lower.includes("android") || lower.includes("iphone")) {
+    return <Smartphone className="size-4 text-muted-foreground" />
+  }
+  return <Monitor className="size-4 text-muted-foreground" />
+}
+
+function formatDate(dateStr: string) {
+  return new Date(dateStr).toLocaleDateString("es-CO", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  })
+}
 
 export default function ProfilePage() {
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
-  const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false)
-  const [isAvatarDialogOpen, setIsAvatarDialogOpen] = useState(false)
-  const { toast } = useToast()
+  const { user: authUser, isLoading: authLoading } = useAuth()
+  const { data: profile, isLoading: profileLoading } = useProfileQuery()
+  const { data: sessionsData, isLoading: sessionsLoading } = useSessionsQuery()
+  const { updateProfile, changePassword, revokeSession, revokeAllSessions, deleteAccount } =
+    useProfileMutations()
+  const queryClient = useQueryClient()
 
-  const profileForm = useForm<ProfileFormData>({
-    resolver: zodResolver(profileSchema),
+  const [isEditOpen, setIsEditOpen] = useState(false)
+  const [isPasswordOpen, setIsPasswordOpen] = useState(false)
+
+  // Use fresh profile data when available, fall back to auth session data
+  const name = profile?.name ?? authUser?.name ?? ""
+  const email = profile?.email ?? authUser?.email ?? ""
+  const phone = profile?.phone ?? authUser?.phone ?? ""
+  const color = profile?.color ?? authUser?.color ?? "#3B82F6"
+  const avatar = profile?.avatar ?? authUser?.avatar ?? undefined
+  const is_active = profile?.is_active ?? authUser?.is_active ?? false
+  const is_system = authUser?.is_system ?? false
+  const role = authUser?.role
+  const role_name = profile?.roles?.[0]?.name ?? role?.name ?? "—"
+
+  const profileForm = useForm<UpdateProfileData>({
+    defaultValues: { name, email, phone, color },
+  })
+
+  const passwordForm = useForm<ChangePasswordData>({
     defaultValues: {
-      firstName: "",
-      lastName: "",
-      email: "",
-      phone: "",
-      status: "activo",
-      color: "#3B82F6",
+      current_password: "",
+      new_password: "",
+      new_password_confirmation: "",
     },
   })
 
-  const passwordForm = useForm<ChangePasswordFormData>({
-    resolver: zodResolver(changePasswordSchema),
-    defaultValues: {
-      currentPassword: "",
-      newPassword: "",
-      confirmPassword: "",
-    },
-  })
-
-  const onProfileSubmit = async (data: ProfileFormData) => {
-    if (!user) return
-    try {
-      const res = await fetch(`/api/users/${user.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      })
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}))
-        throw new Error(err?.error ? JSON.stringify(err.error) : "No se pudo actualizar el perfil")
-      }
-      toast({
-        title: "Perfil actualizado",
-        description: "Tu información personal ha sido actualizada exitosamente.",
-      })
-      setIsEditDialogOpen(false)
-      // Recargar para reflejar cambios del usuario en el contexto
-      if (typeof window !== "undefined") {
-        window.location.reload()
-      }
-    } catch (e: any) {
-      toast({
-        title: "Error al actualizar",
-        description: e?.message || "Ocurrió un error al actualizar tu perfil",
-        variant: "destructive" as any,
-      })
-    }
+  const onProfileSubmit = async (data: UpdateProfileData) => {
+    await updateProfile.mutateAsync(data)
+    setIsEditOpen(false)
+    queryClient.invalidateQueries({ queryKey: authKeys.me() })
+    queryClient.invalidateQueries({ queryKey: profileKeys.detail() })
   }
 
-  const onPasswordSubmit = async (data: ChangePasswordFormData) => {
-    try {
-      const res = await fetch("/api/auth/change-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      })
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}))
-        throw new Error(err?.error || "No se pudo cambiar la contraseña")
-      }
-      toast({
-        title: "Contraseña actualizada",
-        description: "Tu contraseña ha sido cambiada exitosamente.",
-      })
-      setIsPasswordDialogOpen(false)
-      passwordForm.reset()
-    } catch (e: any) {
-      toast({
-        title: "Error al cambiar la contraseña",
-        description: e?.message || "Ocurrió un error al cambiar tu contraseña",
-        variant: "destructive" as any,
-      })
-    }
+  const onPasswordSubmit = async (data: ChangePasswordData) => {
+    await changePassword.mutateAsync(data)
+    setIsPasswordOpen(false)
+    passwordForm.reset()
   }
 
-  const handleAvatarUpload = () => {
-    toast({
-      title: "Foto actualizada",
-      description: "Tu foto de perfil ha sido actualizada exitosamente.",
-    })
-    setIsAvatarDialogOpen(false)
+  const handleDeleteAccount = async () => {
+    await deleteAccount.mutateAsync()
+    await signOut({ callbackUrl: "/" })
   }
 
-  const { user } = useAuth()
+  const sessions = sessionsData?.data ?? []
 
-  // Cargar datos del usuario en el formulario cuando estén disponibles
-  useEffect(() => {
-    if (user) {
-      profileForm.reset({
-        firstName: user.firstName || "",
-        lastName: user.lastName || "",
-        email: user.email || "",
-        phone: user.phone || "",
-        color: user.color || "#3B82F6",
-      })
-    }
-  }, [user])
+  if (authLoading || profileLoading) {
+    return <ProfileSkeleton />
+  }
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold">Mi Perfil</h1>
-          <p className="text-muted-foreground">Gestiona tu información personal y configuración de cuenta</p>
-        </div>
+    <div className="flex flex-col gap-6">
+      {/* Header */}
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">Mi Perfil</h1>
+        <p className="text-muted-foreground text-sm">
+          Gestiona tu información personal y configuración de cuenta
+        </p>
       </div>
 
-      <Tabs defaultValue="profile" className="">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="profile">Perfil</TabsTrigger>
-          <TabsTrigger value="security">Seguridad</TabsTrigger>
-        </TabsList>
+      {/* Hero card */}
+      <Card>
+        <CardContent className="pt-6">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
+            <div className="relative shrink-0">
+              <Avatar className="size-24 ring-2 ring-border ring-offset-2">
+                <AvatarImage src={avatar} alt={name} />
+                <AvatarFallback
+                  className="text-xl font-semibold"
+                  style={{ backgroundColor: color, color: "#fff" }}
+                >
+                  {name ? getInitials(name) : "?"}
+                </AvatarFallback>
+              </Avatar>
+              {is_active && (
+                <span className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full bg-emerald-500 ring-2 ring-background">
+                  <span className="sr-only">Activo</span>
+                </span>
+              )}
+            </div>
 
-        <TabsContent value="profile" className="space-y-6">
-          {/* Información básica */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Información Personal</CardTitle>
-              <CardDescription>Tu información básica y datos de contacto</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-start space-x-6">
-                <div className="relative">
-                  <Avatar className="h-24 w-24">
-                    <AvatarImage
-                      src={user?.avatar || "/placeholder.svg"}
-                      alt={`${user?.firstName ?? ""} ${user?.lastName ?? ""}`}
-                    />
-                    <AvatarFallback className="text-lg">
-                      {(user?.firstName ?? "?")[0]}
-                      {(user?.lastName ?? "?")[0]}
-                    </AvatarFallback>
-                  </Avatar>
-                  <Dialog open={isAvatarDialogOpen} onOpenChange={setIsAvatarDialogOpen}>
-                    <DialogTrigger asChild>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full p-0"
-                      >
-                        <Camera className="h-4 w-4" />
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="sm:max-w-[425px]">
-                      <DialogHeader>
-                        <DialogTitle>Cambiar Foto de Perfil</DialogTitle>
-                        <DialogDescription>Sube una nueva foto para tu perfil</DialogDescription>
-                      </DialogHeader>
-                      <div className="grid gap-4 py-4">
-                        <div className="grid gap-2">
-                          <Label htmlFor="avatar">Seleccionar imagen</Label>
-                          <Input id="avatar" type="file" accept="image/*" />
-                        </div>
-                      </div>
-                      <DialogFooter>
-                        <Button onClick={handleAvatarUpload}>Actualizar Foto</Button>
-                      </DialogFooter>
-                    </DialogContent>
-                  </Dialog>
-                </div>
-                <div className="flex-1 space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <div className="flex items-center space-x-2">
-                        <User className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-sm font-medium">Nombre completo</span>
-                      </div>
-                      <p className="text-lg font-semibold">
-                        {user?.firstName} {user?.lastName}
-                      </p>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="flex items-center space-x-2">
-                        <Shield className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-sm font-medium">Rol</span>
-                      </div>
-                      <Badge variant="default">{user?.role.name}</Badge>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="flex items-center space-x-2">
-                        <Mail className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-sm font-medium">Correo electrónico</span>
-                      </div>
-                      <p>{user?.email}</p>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="flex items-center space-x-2">
-                        <Phone className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-sm font-medium">Teléfono</span>
-                      </div>
-                      <p>{user?.phone || "—"}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <Separator className="my-6" />
-              <div className="flex justify-end">
-                <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-                  <DialogTrigger asChild>
-                    <Button>Editar Información</Button>
-                  </DialogTrigger>
-                  <DialogContent className="sm:max-w-[600px]">
-                    <Form {...profileForm}>
-                      <form onSubmit={profileForm.handleSubmit(onProfileSubmit)}>
-                        <DialogHeader>
-                          <DialogTitle>Editar Perfil</DialogTitle>
-                          <DialogDescription>Actualiza tu información personal</DialogDescription>
-                        </DialogHeader>
-                        <div className="grid gap-4 py-4">
-                          <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                              <Label htmlFor="firstName">Nombre</Label>
-                              <Input
-                                id="firstName"
-                                {...profileForm.register("firstName")}
-                                className={profileForm.formState.errors.firstName ? "border-red-500" : ""}
-                              />
-                              {profileForm.formState.errors.firstName && (
-                                <p className="text-sm text-red-500">{profileForm.formState.errors.firstName.message}</p>
-                              )}
-                            </div>
-                            <div className="space-y-2">
-                              <Label htmlFor="lastName">Apellido</Label>
-                              <Input
-                                id="lastName"
-                                {...profileForm.register("lastName")}
-                                className={profileForm.formState.errors.lastName ? "border-red-500" : ""}
-                              />
-                              {profileForm.formState.errors.lastName && (
-                                <p className="text-sm text-red-500">{profileForm.formState.errors.lastName.message}</p>
-                              )}
-                            </div>
-                          </div>
-                          <div className="space-y-2">
-                            <Label htmlFor="email">Correo electrónico</Label>
-                            <Input
-                              id="email"
-                              type="email"
-                              {...profileForm.register("email")}
-                              className={profileForm.formState.errors.email ? "border-red-500" : ""}
-                            />
-                            {profileForm.formState.errors.email && (
-                              <p className="text-sm text-red-500">{profileForm.formState.errors.email.message}</p>
-                            )}
-                          </div>
-                          <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                              <Label htmlFor="phone">Teléfono</Label>
-                              <Input id="phone" {...profileForm.register("phone")} />
-                            </div>
-                            <div className="space-y-2">
-                              <Label htmlFor="color">Color</Label>
-                              <ColorSelectField control={profileForm.control} name="color" label=""
-                                onColorChange={() => {
-                                }} />
-                            </div>
-                          </div>
-                        </div>
-                        <DialogFooter>
-                          <Button type="submit" disabled={profileForm.formState.isSubmitting}>
-                            {profileForm.formState.isSubmitting ? "Guardando..." : "Guardar Cambios"}
-                          </Button>
-                        </DialogFooter>
-                      </form>
-                    </Form>
-                  </DialogContent>
-                </Dialog>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="security" className="space-y-6">
-          {/* Información de seguridad */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Seguridad de la Cuenta</CardTitle>
-              <CardDescription>Gestiona la seguridad de tu cuenta</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="font-medium">Contraseña</h4>
-                    <p className="text-sm text-muted-foreground">Última actualización: hace 3 meses</p>
-                  </div>
-                  <Dialog open={isPasswordDialogOpen} onOpenChange={setIsPasswordDialogOpen}>
-                    <DialogTrigger asChild>
-                      <Button variant="outline">
-                        <Key className="mr-2 h-4 w-4" />
-                        Cambiar Contraseña
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="sm:max-w-[425px]">
-                      <form onSubmit={passwordForm.handleSubmit(onPasswordSubmit)}>
-                        <DialogHeader>
-                          <DialogTitle>Cambiar Contraseña</DialogTitle>
-                          <DialogDescription>Ingresa tu contraseña actual y la nueva contraseña</DialogDescription>
-                        </DialogHeader>
-                        <div className="grid gap-4 py-4">
-                          <div className="space-y-2">
-                            <Label htmlFor="currentPassword">Contraseña actual</Label>
-                            <Input
-                              id="currentPassword"
-                              type="password"
-                              {...passwordForm.register("currentPassword")}
-                              className={passwordForm.formState.errors.currentPassword ? "border-red-500" : ""}
-                            />
-                            {passwordForm.formState.errors.currentPassword && (
-                              <p className="text-sm text-red-500">
-                                {passwordForm.formState.errors.currentPassword.message}
-                              </p>
-                            )}
-                          </div>
-                          <div className="space-y-2">
-                            <Label htmlFor="newPassword">Nueva contraseña</Label>
-                            <Input
-                              id="newPassword"
-                              type="password"
-                              {...passwordForm.register("newPassword")}
-                              className={passwordForm.formState.errors.newPassword ? "border-red-500" : ""}
-                            />
-                            {passwordForm.formState.errors.newPassword && (
-                              <p className="text-sm text-red-500">
-                                {passwordForm.formState.errors.newPassword.message}
-                              </p>
-                            )}
-                          </div>
-                          <div className="space-y-2">
-                            <Label htmlFor="confirmPassword">Confirmar nueva contraseña</Label>
-                            <Input
-                              id="confirmPassword"
-                              type="password"
-                              {...passwordForm.register("confirmPassword")}
-                              className={passwordForm.formState.errors.confirmPassword ? "border-red-500" : ""}
-                            />
-                            {passwordForm.formState.errors.confirmPassword && (
-                              <p className="text-sm text-red-500">
-                                {passwordForm.formState.errors.confirmPassword.message}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                        <DialogFooter>
-                          <Button type="submit" disabled={passwordForm.formState.isSubmitting}>
-                            {passwordForm.formState.isSubmitting ? "Cambiando..." : "Cambiar Contraseña"}
-                          </Button>
-                        </DialogFooter>
-                      </form>
-                    </DialogContent>
-                  </Dialog>
-                </div>
-                {/* Información de la cuenta removida por falta de datos reales en el contexto */}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Permisos */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Permisos de Usuario</CardTitle>
-              <CardDescription>Los permisos asignados a tu cuenta</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-wrap gap-2">
-                {user?.additional_permissions?.length ? (
-                  user.additional_permissions.map((permission) => (
-                    <Badge key={permission} variant="secondary">
-                      {permission}
-                    </Badge>
-                  ))
-                ) : (
-                  <span className="text-sm text-muted-foreground">No hay permisos adicionales disponibles</span>
+            <div className="flex flex-1 flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-xl font-semibold">{name}</h2>
+                {is_system && (
+                  <Badge variant="default">
+                    <Shield className="mr-1 size-3" data-icon="inline-start" />
+                    Sistema
+                  </Badge>
                 )}
               </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="preferences" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Preferencias del Sistema</CardTitle>
-              <CardDescription>Personaliza tu experiencia en el sistema</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <h4 className="font-medium">Tema de la interfaz</h4>
-                    <p className="text-sm text-muted-foreground">Elige entre tema claro u oscuro</p>
-                  </div>
-                  <Button variant="outline" size="sm">
-                    <Palette className="mr-2 h-4 w-4" />
-                    Cambiar Tema
-                  </Button>
-                </div>
-                <Separator />
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <h4 className="font-medium">Idioma</h4>
-                    <p className="text-sm text-muted-foreground">Idioma de la interfaz</p>
-                  </div>
-                  <Badge variant="outline">Español</Badge>
-                </div>
-                <Separator />
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <h4 className="font-medium">Zona horaria</h4>
-                    <p className="text-sm text-muted-foreground">Tu zona horaria local</p>
-                  </div>
-                  <Badge variant="outline">GMT-5 (América/Bogotá)</Badge>
-                </div>
+              <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+                <span className="flex items-center gap-1.5">
+                  <Mail className="size-3.5" />
+                  {email}
+                </span>
+                {phone && (
+                  <span className="flex items-center gap-1.5">
+                    <Phone className="size-3.5" />
+                    {phone}
+                  </span>
+                )}
               </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+            </div>
+
+            <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => profileForm.reset({ name, email, phone, color })}
+                >
+                  <Pencil data-icon="inline-start" />
+                  Editar perfil
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-lg">
+                <Form {...profileForm}>
+                  <form onSubmit={profileForm.handleSubmit(onProfileSubmit)}>
+                    <DialogHeader>
+                      <DialogTitle>Editar perfil</DialogTitle>
+                      <DialogDescription>Actualiza tu información personal</DialogDescription>
+                    </DialogHeader>
+                    <div className="flex flex-col gap-4 py-4">
+                      <div className="flex flex-col gap-2">
+                        <Label htmlFor="name">Nombre completo</Label>
+                        <Input
+                          id="name"
+                          {...profileForm.register("name")}
+                          placeholder="Tu nombre completo"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <Label htmlFor="email">Correo electrónico</Label>
+                        <Input
+                          id="email"
+                          type="email"
+                          {...profileForm.register("email")}
+                          placeholder="correo@ejemplo.com"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <Label htmlFor="phone">Teléfono</Label>
+                        <Input
+                          id="phone"
+                          {...profileForm.register("phone")}
+                          placeholder="+57 300 000 0000"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <Label>Color de perfil</Label>
+                        <ColorSelectField
+                          control={profileForm.control}
+                          name="color"
+                          label=""
+                        />
+                      </div>
+                    </div>
+                    <DialogFooter>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setIsEditOpen(false)}
+                      >
+                        Cancelar
+                      </Button>
+                      <Button type="submit" disabled={updateProfile.isPending}>
+                        {updateProfile.isPending && <Spinner className="mr-2 size-4" />}
+                        Guardar cambios
+                      </Button>
+                    </DialogFooter>
+                  </form>
+                </Form>
+              </DialogContent>
+            </Dialog>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Información personal */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Información personal</CardTitle>
+          <CardDescription>Tus datos básicos de perfil</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div className="flex flex-col gap-1">
+              <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                <User className="size-3.5" />
+                Nombre
+              </span>
+              <span className="font-medium">{name || "—"}</span>
+            </div>
+            <div className="flex flex-col gap-1">
+              <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                <Mail className="size-3.5" />
+                Correo electrónico
+              </span>
+              <span className="font-medium">{email || "—"}</span>
+            </div>
+            <div className="flex flex-col gap-1">
+              <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                <Phone className="size-3.5" />
+                Teléfono
+              </span>
+              <span className="font-medium">{phone || "—"}</span>
+            </div>
+            <div className="flex flex-col gap-1">
+              <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                <Shield className="size-3.5" />
+                Rol
+              </span>
+              <span className="font-medium">{role_name}</span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Contraseña */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Contraseña</CardTitle>
+          <CardDescription>Cambia tu contraseña de acceso al sistema</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 items-center justify-center rounded-full bg-muted">
+                <Key className="size-4 text-muted-foreground" />
+              </div>
+              <div>
+                <p className="text-sm font-medium">Contraseña</p>
+                <p className="text-xs text-muted-foreground">••••••••••••</p>
+              </div>
+            </div>
+            <Dialog open={isPasswordOpen} onOpenChange={setIsPasswordOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" size="sm">
+                  <Key data-icon="inline-start" />
+                  Cambiar
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-md">
+                <form onSubmit={passwordForm.handleSubmit(onPasswordSubmit)}>
+                  <DialogHeader>
+                    <DialogTitle>Cambiar contraseña</DialogTitle>
+                    <DialogDescription>
+                      Ingresa tu contraseña actual y luego la nueva contraseña
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="flex flex-col gap-4 py-4">
+                    <div className="flex flex-col gap-2">
+                      <Label htmlFor="current_password">Contraseña actual</Label>
+                      <Input
+                        id="current_password"
+                        type="password"
+                        {...passwordForm.register("current_password")}
+                        placeholder="Tu contraseña actual"
+                      />
+                    </div>
+                    <Separator />
+                    <div className="flex flex-col gap-2">
+                      <Label htmlFor="new_password">Nueva contraseña</Label>
+                      <Input
+                        id="new_password"
+                        type="password"
+                        {...passwordForm.register("new_password")}
+                        placeholder="Mínimo 8 caracteres"
+                      />
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      <Label htmlFor="new_password_confirmation">
+                        Confirmar nueva contraseña
+                      </Label>
+                      <Input
+                        id="new_password_confirmation"
+                        type="password"
+                        {...passwordForm.register("new_password_confirmation")}
+                        placeholder="Repite la nueva contraseña"
+                      />
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setIsPasswordOpen(false)}
+                    >
+                      Cancelar
+                    </Button>
+                    <Button type="submit" disabled={changePassword.isPending}>
+                      {changePassword.isPending && <Spinner className="mr-2 size-4" />}
+                      Cambiar contraseña
+                    </Button>
+                  </DialogFooter>
+                </form>
+              </DialogContent>
+            </Dialog>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Sesiones activas */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-start justify-between">
+            <div>
+              <CardTitle>Sesiones activas</CardTitle>
+              <CardDescription>Dispositivos con sesión iniciada en tu cuenta</CardDescription>
+            </div>
+            {sessions.filter((s) => !s.is_current).length > 0 && (
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline" size="sm" disabled={revokeAllSessions.isPending}>
+                    {revokeAllSessions.isPending ? (
+                      <Spinner className="mr-2 size-4" />
+                    ) : (
+                      <LogOut data-icon="inline-start" />
+                    )}
+                    Cerrar otras sesiones
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>¿Cerrar todas las otras sesiones?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Todos los dispositivos excepto el actual serán desconectados.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => revokeAllSessions.mutate()}>
+                      Sí, cerrar sesiones
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
+          </div>
+        </CardHeader>
+        <CardContent>
+          {sessionsLoading ? (
+            <div className="flex flex-col gap-3">
+              {[1, 2].map((i) => (
+                <div key={i} className="flex items-center gap-4 rounded-lg border p-4">
+                  <Skeleton className="size-10 rounded-full" />
+                  <div className="flex flex-1 flex-col gap-1.5">
+                    <Skeleton className="h-4 w-40" />
+                    <Skeleton className="h-3 w-56" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : sessions.length === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-6">
+              No hay sesiones activas
+            </p>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {sessions.map((session) => (
+                <div
+                  key={session.id}
+                  className="flex items-center gap-4 rounded-lg border p-4"
+                >
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted">
+                    <DeviceIcon device_name={session.device_name} />
+                  </div>
+                  <div className="flex flex-1 flex-col gap-0.5 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium truncate">
+                        {session.device_name}
+                      </span>
+                      {session.is_current && (
+                        <Badge variant="default" className="shrink-0 text-xs">
+                          <CheckCircle className="mr-1 size-3" data-icon="inline-start" />
+                          Actual
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+                      <span className="flex items-center gap-1">
+                        <Clock className="size-3" />
+                        {session.last_used_at_human
+                          ? `Última actividad ${session.last_used_at_human}`
+                          : "Sin actividad reciente"}
+                      </span>
+                      <span>Creada {formatDate(session.created_at)}</span>
+                    </div>
+                  </div>
+                  {!session.is_current && (
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="shrink-0 text-muted-foreground hover:text-destructive"
+                          disabled={revokeSession.isPending}
+                        >
+                          <LogOut className="size-4" />
+                          <span className="sr-only">Cerrar sesión</span>
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>¿Cerrar esta sesión?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            El dispositivo &quot;{session.device_name}&quot; será desconectado.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => revokeSession.mutate(session.id)}>
+                            Cerrar sesión
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Zona peligrosa */}
+      <Card className="border-destructive/30 bg-destructive/5">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-destructive">
+            <AlertTriangle className="size-5" />
+            Zona peligrosa
+          </CardTitle>
+          <CardDescription>Acciones irreversibles sobre tu cuenta</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium">Desactivar cuenta</p>
+              <p className="text-xs text-muted-foreground">
+                Tu cuenta será desactivada y todas las sesiones serán revocadas
+              </p>
+            </div>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive" size="sm" disabled={deleteAccount.isPending}>
+                  {deleteAccount.isPending ? (
+                    <Spinner className="mr-2 size-4" />
+                  ) : (
+                    <Trash2 data-icon="inline-start" />
+                  )}
+                  Desactivar
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>¿Desactivar tu cuenta?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Esta acción desactivará tu cuenta y revocará todas las sesiones activas.
+                    Perderás acceso al sistema inmediatamente.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                  <AlertDialogAction
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    onClick={handleDeleteAccount}
+                  >
+                    Sí, desactivar cuenta
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+
+function ProfileSkeleton() {
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <Skeleton className="h-7 w-32" />
+        <Skeleton className="h-4 w-64" />
+      </div>
+      <Card>
+        <CardContent className="pt-6">
+          <div className="flex items-center gap-8">
+            <Skeleton className="size-24 rounded-full" />
+            <div className="flex flex-col gap-2 flex-1">
+              <Skeleton className="h-6 w-48" />
+              <Skeleton className="h-4 w-64" />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <Skeleton className="h-5 w-40" />
+          <Skeleton className="h-4 w-56" />
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-6 sm:grid-cols-2">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="flex flex-col gap-1.5">
+                <Skeleton className="h-3 w-20" />
+                <Skeleton className="h-5 w-36" />
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <Skeleton className="h-5 w-32" />
+        </CardHeader>
+        <CardContent>
+          <Skeleton className="h-14 w-full rounded-lg" />
+        </CardContent>
+      </Card>
     </div>
   )
 }
