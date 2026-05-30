@@ -1,7 +1,6 @@
 import { UploadIcon } from 'lucide-react'
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -19,50 +18,42 @@ import ChurchField from "@/components/forms/ChurchField";
 import { useState } from "react";
 import { toast } from "sonner"
 import { useQueryClient } from "@tanstack/react-query";
-import { communicationTemplatesKeys as keys } from "@/lib/cache/communication-templates-keys";
-import { Filters } from "@/types/communicationTemplates";
 
 export default function LoadDefaultTemplates() {
   const form = useForm<LoadDefaultTemplatesFormData>({
     resolver: zodResolver(LoadDefaultTemplatesSchema),
     defaultValues: {
-      churchId: undefined
+      church_id: undefined,
+      locale: 'es',
     }
   })
 
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false)
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
 
   const onSubmit = async (data: LoadDefaultTemplatesFormData) => {
     try {
       setLoading(true)
       const response = await fetch('/api/communication-templates/load-default', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       })
       if (!response.ok) {
-        throw new Error('Error al cargar las plantillas por defecto')
+        const err = await response.json().catch(() => ({}))
+        throw new Error(err?.message || 'Error al cargar las plantillas por defecto')
       }
       toast.success('Plantillas cargadas con éxito')
-      queryClient.invalidateQueries({ queryKey: keys.lists() })
+      queryClient.invalidateQueries({ queryKey: ['communication-templates', 'list'] })
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Error al cargar las plantillas por defecto')
-      console.error(
-        'Error al cargar las plantillas por defecto:',
-        e instanceof Error ? e.message : 'Error desconocido')
-      queryClient.invalidateQueries({ queryKey: keys.lists() })
-
     } finally {
       setIsDialogOpen(false)
       form.reset()
       setLoading(false)
     }
   }
-
-  const [isDialogOpen, setIsDialogOpen] = useState(false)
 
   return (
     <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -72,34 +63,26 @@ export default function LoadDefaultTemplates() {
       <AlertDialogContent>
         <AlertDialogHeader>
           <div className="flex justify-center">
-            <div
-              className='mb-4 flex size-9 items-center justify-center rounded-full bg-primary/10 sm:mx-0 dark:bg-primary/10'>
+            <div className='mb-4 flex size-9 items-center justify-center rounded-full bg-primary/10 sm:mx-0 dark:bg-primary/10'>
               <UploadIcon className='size-4.5 text-primary dark:text-sky-400' />
             </div>
           </div>
           <AlertDialogTitle>Cargar plantillas por defecto</AlertDialogTitle>
           <AlertDialogDescription>
-            Cargar plantillas por defecto para el sistema. Estas plantillas incluirán:
+            Cargar plantillas predefinidas del sistema para la iglesia seleccionada.
           </AlertDialogDescription>
-          <ol className='text-muted-foreground mt-4 flex list-decimal flex-col gap-2 pl-6 text-sm'>
-
-          </ol>
         </AlertDialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-2">
-            <ChurchField form={form} name="churchId" label="Selecione un iglesia" />
+            <ChurchField form={form} name="church_id" label="Seleccione una iglesia" />
             <AlertDialogFooter>
               <AlertDialogCancel type="button">Cancelar</AlertDialogCancel>
-              <Button
-                type='submit'
-                disabled={loading}
-              >
+              <Button type='submit' disabled={loading}>
                 {loading ? 'Cargando...' : 'Cargar plantillas'}
               </Button>
             </AlertDialogFooter>
           </form>
         </Form>
-
       </AlertDialogContent>
     </AlertDialog>
   )

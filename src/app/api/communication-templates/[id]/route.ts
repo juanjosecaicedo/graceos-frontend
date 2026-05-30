@@ -1,69 +1,49 @@
-import { type NextRequest, NextResponse } from "next/server"
-import { handleApiError } from "@/lib/api-error-handler"
-import { communicationTemplatesSchema } from "@/lib/zod-validations/communicationTemplates";
-import { HTTP_STATUS } from "@/lib/http-status";
+import { NextRequest, NextResponse } from "next/server"
+import api from "@/lib/api"
+import axios from "axios"
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-
-
-  const { id: ID } = await params;
-
-  const id = Number.parseInt(ID)
-  return NextResponse.json({})
+  try {
+    const { id } = await params
+    const { data } = await api.get(`/communication-templates/${id}`)
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      })
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 })
+  }
 }
 
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-
-
-  const { id: ID } = await params;
-  const id = Number.parseInt(ID)
-
-  if (isNaN(id)) return NextResponse.json({
-    error: "Invalid id",
-  }, {
-    status: HTTP_STATUS.BAD_REQUEST
-  })
-
   try {
-    const body = await request.json();
-    const partial = communicationTemplatesSchema.partial();
-    const result = partial.safeParse(body);
-
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format()
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
+    const { id } = await params
+    const body = await request.json()
+    const { data } = await api.put(`/communication-templates/${id}`, body)
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
       })
     }
-
-
-    return NextResponse.json({}, {
-      status: HTTP_STATUS.OK
-    })
-
-  } catch (e) {
-    return handleApiError(e, "communication-templates/[id]")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 })
   }
 }
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-
-
-  const { id: ID } = await params;
-
-  const id = Number.parseInt(ID)
-  if (isNaN(id)) return NextResponse.json({
-    error: "Invalid id",
-  }, {
-    status: HTTP_STATUS.BAD_REQUEST
-  })
-
   try {
-    return NextResponse.json({}, {
-      status: HTTP_STATUS.OK
-    })
-  } catch (e) {
-    return handleApiError(e, "communication-templates/[id]")
+    const { id } = await params
+    await api.delete(`/communication-templates/${id}`)
+    return NextResponse.json({ message: "Plantilla eliminada correctamente" })
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      })
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 })
   }
 }

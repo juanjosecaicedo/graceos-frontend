@@ -1,17 +1,18 @@
-import { NextRequest, NextResponse } from "next/server";
-import { handleApiError } from "@/lib/api-error-handler"
-import { HTTP_STATUS } from "@/lib/http-status";
+import { NextRequest, NextResponse } from "next/server"
+import api from "@/lib/api"
+import axios from "axios"
 
 export async function POST(request: NextRequest) {
   try {
-    return NextResponse.json({
-      data: {},
-      message: 'Plantillas cargadas correctamente',
-    }, {
-      status: HTTP_STATUS.CREATED,
-    })
-
-  } catch (e) {
-    return handleApiError(e, "communication-templates/load-default")
+    const body = await request.json()
+    const { data } = await api.post("/communication-templates/assign-preloaded", body)
+    return NextResponse.json(data, { status: 201 })
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      })
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 })
   }
 }
