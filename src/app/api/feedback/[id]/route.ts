@@ -1,64 +1,52 @@
-import { type NextRequest, NextResponse } from "next/server"
-import { updateFeedbackSchema } from "@/modules/feedback/validations/feedbackValidation"
-import { HTTP_STATUS } from "@/lib/http-status"
+import { type NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
-/**
- * GET /api/feedback/[id]
- * Get a single feedback by ID
- */
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
 
-  const id = Number.parseInt(params.id);
-  return NextResponse.json({ data: {} });
+  try {
+    const { data } = await api.get(`/feedbacks/${id}`);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
+  }
 }
 
-/**
- * PUT /api/feedback/[id]
- * Update a feedback
- */
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-
   const { id } = await params;
   const body = await request.json();
 
   try {
-    const result = updateFeedbackSchema.safeParse(body);
-
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format()
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
+    const { data } = await api.put(`/feedbacks/${id}`, body);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
       });
     }
-
-    return NextResponse.json({ data: {} }, {
-      status: HTTP_STATUS.OK
-    });
-  } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.BAD_REQUEST
-    });
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
-/**
- * DELETE /api/feedback/[id]
- * Delete a feedback
- */
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
-
-  const id = Number.parseInt(params.id);
+export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
 
   try {
-    return NextResponse.json({});
-  } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.BAD_REQUEST
-    });
+    const { data } = await api.delete(`/feedbacks/${id}`);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

@@ -185,46 +185,33 @@ export default function CourseDetailPage() {
       const payload = {
         enrollment_id: enrollmentId,
         lesson_id: lessonId,
-        completed,
-        completed_at: completed ? new Date().toISOString().split("T")[0] : null,
+        completed: true,
+        completed_at: new Date().toISOString().split("T")[0],
       }
-      if (existingRecord) {
-        await fetch(`/api/course-lesson-progress/${existingRecord.id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        })
-      } else {
-        await fetch("/api/course-lesson-progress", {
+      if (completed) {
+        const res = await fetch("/api/course-lesson-progress", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         })
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}))
+          throw new Error(errData?.message ?? "Error al guardar el progreso")
+        }
+      } else if (existingRecord) {
+        const res = await fetch(`/api/course-lesson-progress/${existingRecord.id}`, {
+          method: "DELETE",
+        })
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}))
+          throw new Error(errData?.message ?? "Error al eliminar el progreso")
+        }
       }
 
       // Recalculate progress and update the enrollment
       const progressRes = await fetch(`/api/course-lesson-progress?enrollment_id=${enrollmentId}&per_page=100`).then(r => r.json())
       const updatedRecords: ApiResource<LessonProgressAttrs>[] = progressRes?.data ?? []
       setLessonProgress(prev => ({ ...prev, [String(enrollmentId)]: updatedRecords }))
-
-      const completedCount = updatedRecords.filter(r => r.attributes.completed).length
-      const progressPercent = lessons.length > 0 ? Math.round((completedCount / lessons.length) * 100) : 0
-
-      const enrollment = enrollments.find(e => Number(e.id) === enrollmentId)
-      if (enrollment) {
-        await fetch(`/api/course-enrollments/${enrollment.id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            enrolled_at: enrollment.attributes.enrolled_at,
-            status: enrollment.attributes.status,
-            progress: progressPercent,
-            completed_at: enrollment.attributes.completed_at,
-            course_id: enrollment.attributes.course_id,
-            member_id: enrollment.attributes.member_id,
-          }),
-        })
-      }
 
       await reloadEnrollments()
     } catch {
@@ -398,11 +385,28 @@ export default function CourseDetailPage() {
                 <div className="space-y-2">
                   <Label>Orden</Label>
                   <Input type="number" {...lessonForm.register("order", { valueAsNumber: true })} />
+                  {lessonForm.formState.errors.order && (
+                    <p className="text-sm text-red-500">{lessonForm.formState.errors.order.message}</p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label>Duración (min)</Label>
                   <Input type="number" {...lessonForm.register("duration_minutes", { valueAsNumber: true })} />
+                  {lessonForm.formState.errors.duration_minutes && (
+                    <p className="text-sm text-red-500">{lessonForm.formState.errors.duration_minutes.message}</p>
+                  )}
                 </div>
+              </div>
+              <div className="space-y-2">
+                <Label>URL del video (opcional)</Label>
+                <Input
+                  type="url"
+                  placeholder="https://youtube.com/..."
+                  {...lessonForm.register("video_url")}
+                />
+                {lessonForm.formState.errors.video_url && (
+                  <p className="text-sm text-red-500">{lessonForm.formState.errors.video_url.message}</p>
+                )}
               </div>
               <Button type="submit" disabled={lessonForm.formState.isSubmitting}>
                 <ListPlus className="mr-2 h-4 w-4" />

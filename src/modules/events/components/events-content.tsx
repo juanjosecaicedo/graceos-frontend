@@ -114,13 +114,23 @@ export default function EventsContent() {
     });
   }
 
+  const toSqlDateTime = (value: string) => {
+    const withSpace = value.replace('T', ' ')
+    return withSpace.length === 16 ? `${withSpace}:00` : withSpace
+  }
+
   const onSubmit = async (data: EventFormData) => {
+    const payload = {
+      ...data,
+      start_date: toSqlDateTime(data.start_date),
+      end_date: toSqlDateTime(data.end_date),
+    }
     if (!selectedEvent) {
-      await createEvent.mutateAsync(data as EventCreateData)
+      await createEvent.mutateAsync(payload as EventCreateData)
     } else {
       await updateEvent.mutateAsync({
         id: selectedEvent.id,
-        ...data,
+        ...payload,
       })
     }
 

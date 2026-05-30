@@ -1,24 +1,28 @@
-import { Feedback } from "../db-schema/feedbacks";
-import { CreateFeedbackInput, UpdateFeedbackInput, FeedbackQueryInput } from "../validations/feedbackValidation";
+import { ApiResource } from "@/types/Api";
 
-/**
- * List response type for feedbacks
- */
-export interface FeedbackListResponse {
-  data: Feedback[];
-  total: number;
-  page: number;
-  perPage: number;
+export interface FeedbackAttributes {
+  message: string;
+  type: "bug_report" | "feature_idea" | "general";
+  status: "pending" | "reviewed" | "resolved";
+  user_id: number;
+  created_at: string;
+  updated_at: string;
 }
 
-/**
- * Single item response wrapper (matches standard API response)
- */
-export interface FeedbackItemResponse {
-  data: Feedback;
+export type FeedbackResource = ApiResource<FeedbackAttributes>;
+
+export interface FeedbackResponse {
+  message: string | null;
+  feedback: FeedbackResource;
 }
 
-/**
- * Re-exporting validation types for convenience
- */
-export type { CreateFeedbackInput, UpdateFeedbackInput, FeedbackQueryInput };
+export interface CreateFeedbackInput {
+  message: string;
+  type: "bug_report" | "feature_idea" | "general";
+}
+
+export interface UpdateFeedbackInput {
+  message?: string;
+  type?: "bug_report" | "feature_idea" | "general";
+  status?: "pending" | "reviewed" | "resolved";
+}

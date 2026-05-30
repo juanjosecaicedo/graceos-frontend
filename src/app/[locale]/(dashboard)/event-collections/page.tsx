@@ -44,7 +44,7 @@ export default function EventCollectionsPage() {
       }
     >
       <div className="mt-8">
-        <EventCollectionList />
+        <EventCollectionList onNew={() => setOpen(true)} />
       </div>
     </LayoutPage>
   )

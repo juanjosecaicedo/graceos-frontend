@@ -1,18 +1,17 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { feedbackApi } from "../api-client/feedbackApi";
-import { CreateFeedbackInput, FeedbackItemResponse } from "../types";
+import { CreateFeedbackInput, FeedbackResponse } from "../types";
 import { toast } from "sonner";
 
 export const useFeedbackMutations = () => {
   const queryClient = useQueryClient();
 
-  const create = useMutation<FeedbackItemResponse, Error, CreateFeedbackInput>({
-    mutationFn: (data: CreateFeedbackInput) => feedbackApi.create(data),
+  const create = useMutation<FeedbackResponse, Error, CreateFeedbackInput>({
+    mutationFn: (data) => feedbackApi.create(data),
     onSuccess: () => {
-      // Invalidate feedbacks list if it exists in cache
       queryClient.invalidateQueries({ queryKey: ["feedbacks"] });
     },
-    onError: (error: Error) => {
+    onError: (error) => {
       toast.error("No se pudo enviar el feedback", {
         description: error.message,
       });

@@ -1,79 +1,50 @@
-import { BaseFilters, BaseRootResponse } from "@/types/Api";
+import { ApiCollection, ApiResource } from "@/types/Api";
 
-export interface EventCollection {
-  id: number;
-  eventId: number;
+export interface NestedEventAttributes {
   title: string;
-  description?: string;
-  totalAmount: number;
-  collectedAmount: number;
-  allowInstallments: boolean;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-  event?: {
-    id: number;
-    title: string;
-  };
+  description: string;
+  category: string | null;
+  start_date: string;
+  end_date: string;
+  status: string;
+  location: string;
+  expected_attendees: number | null;
+  church_id: number;
+  created_at: string;
+  updated_at: string;
 }
 
-export interface RootEventCollections extends BaseRootResponse {
-  data: EventCollection[];
+export interface EventCollectionAttributes {
+  name: string;
+  description: string | null;
+  total_amount: string;
+  allow_installments: number;
+  is_active: boolean;
+  event_id: number;
+  event: {
+    data: ApiResource<NestedEventAttributes>;
+  } | null;
+  created_at: string;
+  updated_at: string;
 }
 
-export interface EventCollectionFilters extends BaseFilters {
+export type EventCollectionResource = ApiResource<EventCollectionAttributes>;
+export type EventCollectionCollection = ApiCollection<EventCollectionAttributes>;
+
+export interface EventCollectionFilters {
   search?: string;
-  eventId?: number;
+  event_id?: number;
+  page?: number;
+  per_page?: number;
 }
 
-export type CreateEventCollectionData = {
-  eventId: number;
-  title: string;
-  description?: string;
-  totalAmount: number;
-  allowInstallments?: boolean;
-  isActive?: boolean;
-};
-
-export interface UpdateEventCollectionData extends Partial<CreateEventCollectionData> {
-  id: number;
-}
-
-export interface EventCollectionFinancials {
-  payments: any[];
-  items: any[];
-  sales: any[];
-  summary: {
-    totalPayments: number;
-    totalSales: number;
-  };
-}
-
-export interface PaymentData {
-  eventCollectionId: number;
-  memberId?: number;
-  personName?: string;
-  amount: number;
-  paymentDate?: string | Date;
-  paymentMethod?: string;
-  status?: string;
-  notes?: string;
-}
-
-export interface ItemData {
-  eventCollectionId: number;
+export interface EventCollectionCreateData {
   name: string;
   description?: string;
-  price: number;
-  stock: number;
+  total_amount: number;
+  allow_installments: number;
+  is_active: boolean;
+  event_id: number;
 }
 
-export interface SaleData {
-  eventCollectionId: number;
-  itemId: number;
-  memberId?: number;
-  personName?: string;
-  quantity: number;
-  totalPrice: number;
-  saleDate?: string | Date;
-}
+export type EventCollectionUpdateData = Partial<EventCollectionCreateData>;

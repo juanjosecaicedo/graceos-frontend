@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { DataTable } from "@/components/data-table";
 import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
 import { Button } from "@/components/ui/button";
@@ -8,9 +8,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ExpenseFormData, expenseSchema } from "@/modules/expenses/validations";
 import Link from "next/link";
-import { useToast } from "@/hooks/use-toast";
-import { clearPrice, handleGenericFilterChange } from "@/lib/utils";
-import { Expense, Filters } from "@/modules/expenses/types/expenses";
+import { handleGenericFilterChange } from "@/lib/utils";
+import { ExpenseResource, Filters } from "@/modules/expenses/types/expenses";
 import { useExpenses } from "../hooks/useExpensesQueries";
 import { useExpensesMutations } from "../hooks/useExpensesMutations";
 import { ExpenseStatsCards } from "./stats/expense-stats-cards";
@@ -25,142 +24,115 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Send, MoreHorizontal } from "lucide-react";
-
 import { useSettings } from "@/context/settings-context";
+import { useExpenseCategories } from "@/modules/expense-categories/hooks/useExpenseCategoriesQueries";
+import { toast } from "sonner";
 
 
 export default function ExpensesContent() {
   const { get } = useSettings();
-
-  const billingSoftware = get<string>('finance_billing_software');
-  const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [expenseCategories, setExpenseCategories] = useState<{ id: number, name: string }[]>([])
-  const [selectedExpense, setSelectedExpense] = useState<Expense | null>(null)
-  const permissions = usePermissions()
-  const canEdit = permissions.hasPermission('edit_expenses')
-  const canDelete = permissions.hasPermission('delete_expenses')
-
-  const { toast } = useToast()
+  const billingSoftware = get<string>("finance_billing_software");
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedExpense, setSelectedExpense] = useState<ExpenseResource | null>(null);
+  const permissions = usePermissions();
+  const canEdit = permissions.hasPermission("edit_expenses");
+  const canDelete = permissions.hasPermission("delete_expenses");
 
   const [filtersData, setFiltersData] = useState<Filters>({
-    search: '',
+    search: "",
     page: 1,
     perPage: 10,
-  })
+  });
 
-  const { data, isLoading: loadingExpenses, refetch } = useExpenses(filtersData)
-  const expenses = useMemo(() => data?.data || [], [data])
-  const pagination = useMemo(() => ({
-    page: data?.page || 1,
-    pageSize: data?.perPage || 10,
-    total: data?.total || 0,
-  }), [data])
+  const { data, isLoading: loadingExpenses, refetch } = useExpenses(filtersData);
+  const { data: categoriesData } = useExpenseCategories({ perPage: 100 });
 
-  const { create, update, destroy, isLoading: isLoadingExpensesMutations } = useExpensesMutations()
+  const expenses = useMemo(() => data?.data ?? [], [data]);
 
-  const fetchExpenseCategories = async () => {
-    try {
-      const params = new URLSearchParams({
-        perPage: "100",
-      })
+  const expenseCategories = useMemo(
+    () =>
+      categoriesData?.data.map((c) => ({
+        id: Number(c.id),
+        name: c.attributes.name,
+      })) ?? [],
+    [categoriesData]
+  );
 
-      const response = await fetch(`/api/finances/expenses/categories?${params}`)
-      if (!response.ok) {
-        throw new Error('Error al obtener las categorías de gastos')
-      }
-      const data = await response.json()
-      if (data.error) {
-        throw new Error(data.error)
-      }
-      setExpenseCategories(data.data)
-    } catch (e) {
-      toast({
-        title: 'Error',
-        description: e instanceof Error ? e.message : 'Error desconocido al obtener las categorías de gastos',
-        variant: 'destructive',
-      })
-    } finally {
-    }
-  }
+  const pagination = useMemo(
+    () => ({
+      page: data?.meta?.current_page ?? 1,
+      pageSize: data?.meta?.per_page ?? 10,
+      total: data?.meta?.total ?? 0,
+    }),
+    [data]
+  );
 
-  useEffect(() => {
-    fetchExpenseCategories()
-  }, []);
+  const { create, update, destroy, isLoading: isLoadingExpensesMutations } = useExpensesMutations();
 
   const form = useForm({
     resolver: zodResolver(expenseSchema),
     defaultValues: {
-      name: '',
+      name: "",
       amount: 0,
-      date: new Date(),// Default to today
-    }
-  })
+      date: new Date(),
+    },
+  });
 
-  const onSubmit = async (data: ExpenseFormData) => {
+  const onSubmit = async (formData: ExpenseFormData) => {
     if (!selectedExpense) {
-      create.mutateAsync(data)
+      create.mutate(formData);
     } else {
-      update.mutateAsync({
-        id: selectedExpense.id,
-        ...data
-      })
+      update.mutate({ id: selectedExpense.id, ...formData });
     }
+    form.reset();
+    setIsDialogOpen(false);
+    setSelectedExpense(null);
+  };
 
-    form.reset()
-    setIsDialogOpen(false)
-    setSelectedExpense(null)
-  }
-
-  const handleEdit = (expense: Expense) => {
-    setSelectedExpense(expense)
+  const handleEdit = (expense: ExpenseResource) => {
+    setSelectedExpense(expense);
     form.reset({
-      name: expense.name,
-      amount: clearPrice(expense.amount),
-      date: new Date(expense.date),
-      categoryId: expense.categoryId,
-      churchId: expense.churchId,
-    })
-    setIsDialogOpen(true)
-  }
+      name: expense.attributes.name,
+      amount: Number(expense.attributes.amount),
+      date: new Date(expense.attributes.date),
+      categoryId: expense.attributes.category_id,
+      churchId: expense.attributes.church_id,
+    });
+    setIsDialogOpen(true);
+  };
 
   const handleDelete = async (id: string | number) => {
-    destroy.mutateAsync(id)
-    refetch()
-  }
+    destroy.mutate(id);
+  };
 
-  const handleSendToSiigo = async (expense: Expense) => {
+  const handleSendToSiigo = async (expense: ExpenseResource) => {
     try {
       const response = await fetch(`/api/finances/expenses/${expense.id}/send-siigo`, {
-        method: 'POST',
-      })
-      const result = await response.json()
+        method: "POST",
+      });
+      const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || 'Error al enviar a Siigo')
+        throw new Error(result.error || "Error al enviar a Siigo");
       }
 
-      toast({
-        title: 'Éxito',
-        description: 'Gasto enviado a Siigo correctamente',
-      })
-      refetch()
+      toast.success("Gasto enviado a Siigo correctamente");
+      refetch();
     } catch (e) {
-      toast({
-        title: 'Error',
-        description: e instanceof Error ? e.message : 'Error desconocido al enviar a Siigo',
-        variant: 'destructive',
-      })
+      toast.error("Error al enviar a Siigo", {
+        description: e instanceof Error ? e.message : "Error desconocido",
+      });
     }
-  }
+  };
 
   const handleReset = () => {
-    setSelectedExpense(null)
-    form.reset({})
-  }
+    setSelectedExpense(null);
+    form.reset({});
+  };
 
-  const isLoading = loadingExpenses || isLoadingExpensesMutations
+  const isLoading = loadingExpenses || isLoadingExpensesMutations;
 
-  const customActions = (expense: Expense) => (
+  const customActions = (expense: ExpenseResource) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="sm">
@@ -170,7 +142,7 @@ export default function ExpensesContent() {
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>Acciones</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {billingSoftware === 'siigo' && (
+        {billingSoftware === "siigo" && (
           <DropdownMenuItem onClick={() => handleSendToSiigo(expense)}>
             <Send className="mr-2 h-4 w-4" />
             Enviar a Siigo
@@ -178,15 +150,20 @@ export default function ExpensesContent() {
         )}
       </DropdownMenuContent>
     </DropdownMenu>
-  )
+  );
 
   return (
     <>
-      <ExpenseStatsCards />
+      <ExpenseStatsCards
+        totalExpenses={data?.meta?.total_expenses}
+        currentMonth={data?.meta?.current_month}
+        recordsOfTheMonth={data?.meta?.records_of_the_month}
+        isLoading={loadingExpenses}
+      />
       <DataTable
         columns={expenseColumns}
         data={expenses}
-        searchKey="name"
+        searchKey="attributes.name"
         searchPlaceholder="Buscar por nombre del gasto..."
         filters={[]}
         loading={isLoading}
@@ -196,14 +173,14 @@ export default function ExpensesContent() {
         pagination={{
           ...pagination,
           onPageChange: (page) => {
-            handleGenericFilterChange('page', page, setFiltersData)
+            handleGenericFilterChange("page", page, setFiltersData);
           },
           onPageSizeChange: (pageSize) => {
-            handleGenericFilterChange('perPage', pageSize, setFiltersData)
-          }
+            handleGenericFilterChange("perPage", pageSize, setFiltersData);
+          },
         }}
         onChangeChurch={(churchId) => {
-          handleGenericFilterChange('churchId', churchId, setFiltersData)
+          handleGenericFilterChange("church_id", churchId, setFiltersData);
         }}
         toolbar={
           <PermissionGuard permissions={["create_expenses"]}>
@@ -228,5 +205,5 @@ export default function ExpensesContent() {
         showConfirmOnDelete={true}
       />
     </>
-  )
+  );
 }

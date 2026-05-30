@@ -1,36 +1,51 @@
-import { BaseFilters, BaseRootResponse } from "@/types/Api"
+import { ApiCollection, ApiResource, BaseFilters } from "@/types/Api";
 
-export interface ExpensesRoot extends BaseRootResponse {
-  data: Expense[]
+export interface ExpenseChurchData {
+  name: string;
+  address: string;
 }
 
-export interface Expense {
-  id: number
-  categoryId: number
-  name: string
-  amount: number,
-  memberId?: number
-  date: Date
-  category: {
-    id: number
-    name: string
-    color: string
-  }
-  churchId?: number
-  church?: {
-    id: number
-    name: string
-    color: string
-  }
-  createdAt: string
-  updatedAt: string
+export interface ExpenseCategoryData {
+  name: string;
+  color: string;
 }
+
+export interface ExpenseAttributes {
+  name: string;
+  amount: string;
+  date: string;
+  category_id: number;
+  church_id: number;
+  provider_expense_id: string | null;
+  church: { data: ExpenseChurchData };
+  category: { data: ExpenseCategoryData };
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ExpensesMeta {
+  total_expenses: string;
+  current_month: string;
+  records_of_the_month: number;
+}
+
+export type ExpenseResource = ApiResource<ExpenseAttributes>;
+export type ExpensesCollection = ApiCollection<ExpenseAttributes, ExpensesMeta>;
 
 export interface Filters extends BaseFilters {
-  categoryId?: number
-  churchId?: number
-  uninvoiced?: boolean
+  church_id?: number;
+  category_id?: number;
+  uninvoiced?: boolean;
 }
 
-export type CreateData = Omit<Expense, 'id' | 'createdAt' | 'updatedAt' | 'category' | 'church'>
-export interface UpdateData extends Partial<Omit<Expense, 'createdAt' | 'updatedAt' | 'category' | 'church'>> { id: number }
+export interface CreateData {
+  name: string;
+  amount: number;
+  date: string;
+  category_id: number;
+  church_id: number;
+}
+
+export interface UpdateData extends Partial<CreateData> {
+  id: string | number;
+}

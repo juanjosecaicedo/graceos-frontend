@@ -18,12 +18,12 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { useIncomes } from "../hooks/useIncomeQueries"
-import { Income } from "../types/incomes"
+import { IncomeResource } from "../types/incomes"
 import { format } from "date-fns"
 
 interface IncomeComboboxProps {
-  value?: number
-  onSelect: (income: Income | null) => void
+  value?: string | number
+  onSelect: (income: IncomeResource | null) => void
   disabled?: boolean
   uninvoiced?: boolean
   churchId?: number
@@ -41,14 +41,16 @@ export function IncomeCombobox({
   const comboboxId = React.useId()
 
   const { data, isLoading } = useIncomes({
-    search: search,
+    search,
     page: 1,
     perPage: 20,
-    churchId: churchId,
+    church_id: churchId,
     ...(uninvoiced ? { uninvoiced: true } : {}),
   })
 
-  const selectedIncome = data?.data.find((income: Income) => income.id === value)
+  const selectedIncome = data?.data.find(
+    (income: IncomeResource) => income.id === String(value)
+  )
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -63,7 +65,7 @@ export function IncomeCombobox({
         >
           {value
             ? selectedIncome
-              ? `${selectedIncome.name} - $${selectedIncome.amount}`
+              ? `${selectedIncome.attributes.name} - $${selectedIncome.attributes.amount}`
               : "Seleccionar ingreso..."
             : "Seleccionar ingreso (opcional)..."}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -95,10 +97,10 @@ export function IncomeCombobox({
                   >
                     <span className="text-muted-foreground">Limpiar selección</span>
                   </CommandItem>
-                  {data?.data.map((income: Income) => (
+                  {data?.data.map((income: IncomeResource) => (
                     <CommandItem
                       key={income.id}
-                      value={income.id.toString()}
+                      value={income.id}
                       onSelect={() => {
                         onSelect(income)
                         setOpen(false)
@@ -107,15 +109,17 @@ export function IncomeCombobox({
                       <Check
                         className={cn(
                           "mr-2 h-4 w-4",
-                          value === income.id ? "opacity-100" : "opacity-0"
+                          String(value) === income.id ? "opacity-100" : "opacity-0"
                         )}
                       />
                       <div className="flex flex-col flex-1">
-                        <span className="font-medium">{income.name}</span>
+                        <span className="font-medium">{income.attributes.name}</span>
                         <span className="text-xs text-muted-foreground">
-                          ${income.amount} - {format(new Date(income.date), 'dd/MM/yyyy')}
-                          {income.category && ` - ${income.category.name}`}
-                          {income.donor && ` - ${income.donor}`}
+                          ${income.attributes.amount} -{" "}
+                          {format(new Date(income.attributes.date), "dd/MM/yyyy")}
+                          {income.attributes.category?.data?.attributes?.name &&
+                            ` - ${income.attributes.category.data.attributes.name}`}
+                          {income.attributes.donor && ` - ${income.attributes.donor}`}
                         </span>
                       </div>
                     </CommandItem>

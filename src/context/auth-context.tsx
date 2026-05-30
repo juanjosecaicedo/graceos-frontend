@@ -48,16 +48,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const hasPermission = (permission: string): boolean => {
     if (!user || !user.is_active) return false
+    if (user.is_system) return true
     return permissions.includes(permission)
   }
 
   const hasAnyPermission = (requiredPermissions: string[]): boolean => {
     if (!user || !user.is_active) return false
+    if (user.is_system) return true
     return requiredPermissions.some((p) => permissions.includes(p))
   }
 
   const hasAllPermissions = (requiredPermissions: string[]): boolean => {
     if (!user || !user.is_active) return false
+    if (user.is_system) return true
     return requiredPermissions.every((p) => permissions.includes(p))
   }
 

@@ -16,7 +16,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { UseFormReturn } from "react-hook-form";
 import { ExpenseFormData } from "@/modules/expenses/validations";
-import { Expense } from "@/modules/expenses/types/expenses";
+import { ExpenseResource } from "@/modules/expenses/types/expenses";
 import DateField from "@/components/forms/DateField";
 import ChurchField from "@/components/forms/ChurchField";
 import PriceField from "@/components/forms/PriceField";
@@ -30,7 +30,7 @@ interface ExpenseFormDialogProps {
   onOpenChange: (open: boolean) => void;
   form: UseFormReturn<ExpenseFormData>;
   onSubmit: (data: ExpenseFormData) => Promise<void>;
-  selectedExpense: Expense | null;
+  selectedExpense: ExpenseResource | null;
   onReset: () => void;
   expenseCategories: { id: number; name: string }[];
 }

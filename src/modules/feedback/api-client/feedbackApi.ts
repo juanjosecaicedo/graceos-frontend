@@ -1,21 +1,15 @@
 import { CrudApi } from "@/lib/api/CrudApi";
-import { 
-  FeedbackItemResponse, 
-  FeedbackListResponse, 
-  FeedbackQueryInput, 
-  CreateFeedbackInput, 
-  UpdateFeedbackInput 
-} from "../types";
+import { FeedbackResponse, CreateFeedbackInput, UpdateFeedbackInput } from "../types";
 
 class FeedbackApi extends CrudApi<
-  FeedbackItemResponse, 
-  FeedbackListResponse, 
-  FeedbackQueryInput, 
-  CreateFeedbackInput, 
+  FeedbackResponse,
+  unknown,
+  Record<string, never>,
+  CreateFeedbackInput,
   UpdateFeedbackInput
 > {
   constructor() {
-    super('/api/', 'feedback')
+    super("/api", "/feedback");
   }
 }
 

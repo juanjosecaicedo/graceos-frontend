@@ -16,7 +16,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { UseFormReturn } from "react-hook-form";
 import { IncomeFormData } from "@/modules/incomes/validations";
-import { Income } from "@/modules/incomes/types/incomes";
+import { IncomeResource } from "@/modules/incomes/types/incomes";
 import DateField from "@/components/forms/DateField";
 import MemberField from "@/components/forms/MemberField";
 import ChurchField from "@/components/forms/ChurchField";
@@ -31,7 +31,7 @@ interface IncomeFormDialogProps {
   onOpenChange: (open: boolean) => void;
   form: UseFormReturn<IncomeFormData>;
   onSubmit: (data: IncomeFormData) => Promise<void>;
-  selectedIncome: Income | null;
+  selectedIncome: IncomeResource | null;
   onReset: () => void;
   incomeCategories: { id: number; name: string }[];
 }

@@ -18,12 +18,12 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { useExpenses } from "../hooks/useExpensesQueries"
-import { Expense } from "../types/expenses"
+import { ExpenseResource } from "../types/expenses"
 import { format } from "date-fns"
 
 interface ExpenseComboboxProps {
-  value?: number
-  onSelect: (expense: Expense | null) => void
+  value?: string
+  onSelect: (expense: ExpenseResource | null) => void
   disabled?: boolean
   uninvoiced?: boolean
   churchId?: number
@@ -44,11 +44,11 @@ export function ExpenseCombobox({
     search: search,
     page: 1,
     perPage: 20,
-    churchId: churchId,
+    church_id: churchId,
     ...(uninvoiced ? { uninvoiced: true } : {}),
   })
 
-  const selectedExpense = data?.data.find((expense: Expense) => expense.id === value)
+  const selectedExpense = data?.data.find((expense: ExpenseResource) => expense.id === value)
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -63,7 +63,7 @@ export function ExpenseCombobox({
         >
           {value
             ? selectedExpense
-              ? `${selectedExpense.name} - $${selectedExpense.amount}`
+              ? `${selectedExpense.attributes.name} - $${selectedExpense.attributes.amount}`
               : "Seleccionar gasto..."
             : "Seleccionar gasto (opcional)..."}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -95,10 +95,10 @@ export function ExpenseCombobox({
                   >
                     <span className="text-muted-foreground">Limpiar selección</span>
                   </CommandItem>
-                  {data?.data.map((expense: Expense) => (
+                  {data?.data.map((expense: ExpenseResource) => (
                     <CommandItem
                       key={expense.id}
-                      value={expense.id.toString()}
+                      value={expense.id}
                       onSelect={() => {
                         onSelect(expense)
                         setOpen(false)
@@ -111,10 +111,10 @@ export function ExpenseCombobox({
                         )}
                       />
                       <div className="flex flex-col flex-1">
-                        <span className="font-medium">{expense.name}</span>
+                        <span className="font-medium">{expense.attributes.name}</span>
                         <span className="text-xs text-muted-foreground">
-                          ${expense.amount} - {format(new Date(expense.date), 'dd/MM/yyyy')}
-                          {expense.category && ` - ${expense.category.name}`}
+                          ${expense.attributes.amount} - {format(new Date(expense.attributes.date), 'dd/MM/yyyy')}
+                          {expense.attributes.category?.data?.name && ` - ${expense.attributes.category.data.name}`}
                         </span>
                       </div>
                     </CommandItem>

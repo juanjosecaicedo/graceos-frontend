@@ -1,0 +1,55 @@
+import type { ColumnDef } from "@tanstack/react-table"
+import { Badge } from "@/components/ui/badge"
+import { AttendanceResource } from "@/modules/attendances/types"
+
+export const attendanceColumns: ColumnDef<AttendanceResource>[] = [
+  {
+    accessorKey: 'attributes.member',
+    header: 'Miembro',
+    cell: ({ row }) => {
+      const member = row.original.attributes.member?.data
+      if (!member) return <span className="text-muted-foreground">—</span>
+      return (
+        <div>
+          <p className="font-medium">{member.first_name} {member.last_name}</p>
+          {member.email && (
+            <p className="text-xs text-muted-foreground">{member.email}</p>
+          )}
+        </div>
+      )
+    },
+  },
+  {
+    id: 'reference',
+    header: 'Servicio / Evento',
+    cell: ({ row }) => {
+      const { service, event } = row.original.attributes
+      if (service?.data) {
+        return (
+          <div>
+            <Badge variant="secondary" className="mb-1">Servicio</Badge>
+            <p className="text-sm">{service.data.name}</p>
+          </div>
+        )
+      }
+      if (event?.data) {
+        return (
+          <div>
+            <Badge variant="outline" className="mb-1">Evento</Badge>
+            <p className="text-sm">{event.data.title}</p>
+          </div>
+        )
+      }
+      return <span className="text-muted-foreground">—</span>
+    },
+  },
+  {
+    accessorKey: 'attributes.created_at',
+    header: 'Registrado',
+    cell: ({ row }) => (
+      <span className="text-sm text-muted-foreground">
+        {row.original.attributes.created_at}
+      </span>
+    ),
+  },
+]

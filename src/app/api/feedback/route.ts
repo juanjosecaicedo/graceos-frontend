@@ -1,50 +1,36 @@
-import { type NextRequest, NextResponse } from "next/server"
-import { createFeedbackSchema, feedbacksQuerySchema } from "@/modules/feedback/validations/feedbackValidation"
-import { HTTP_STATUS } from "@/lib/http-status"
-import { auth } from "@/auth"
+import { type NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
-/**
- * POST /api/feedback
- * Any authenticated, active user may submit feedback.
- * userId is injected server-side from the session — never trusted from the client body.
- */
 export async function POST(request: NextRequest) {
-
   const body = await request.json();
 
   try {
-    const result = createFeedbackSchema.safeParse(body);
-    if (!result.success) {
-      return NextResponse.json({ error: result.error.format() }, { status: HTTP_STATUS.BAD_REQUEST });
+    const { data } = await api.post("/feedbacks", body);
+    return NextResponse.json(data, { status: 201 });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-
-    return NextResponse.json({ data: {} }, { status: HTTP_STATUS.CREATED });
-  } catch (e) {
-    return NextResponse.json({ error: e }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR });
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
-/**
- * GET /api/feedback
- * Requires view_feedbacks permission (admin use).
- */
 export async function GET(request: NextRequest) {
-
   const { searchParams } = new URL(request.url);
-  const query = Object.fromEntries(searchParams.entries());
-  const result = feedbacksQuerySchema.safeParse(query);
+  const params = Object.fromEntries(searchParams.entries());
 
-  if (!result.success) {
-    return NextResponse.json({ error: result.error.format() }, { status: HTTP_STATUS.BAD_REQUEST });
+  try {
+    const { data } = await api.get("/feedbacks", { params });
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
-
-  const { page, perPage, type, status, userId } = result.data;
-
-  const filters: Record<string, any> = {};
-  if (type) filters.type = type;
-  if (status) filters.status = status;
-  if (userId) filters.userId = userId;
-
-  return NextResponse.json({}, { status: HTTP_STATUS.OK });
 }

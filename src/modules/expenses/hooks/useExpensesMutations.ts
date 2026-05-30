@@ -1,160 +1,199 @@
-
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ExpensesApi } from "@/modules/expenses/api-client/expenses";
 import { ApiError } from "@/types/Api";
-import { Expense, CreateData, ExpensesRoot as Root, UpdateData } from "@/modules/expenses/types/expenses";
+import {
+  ExpenseResource,
+  ExpensesCollection,
+} from "@/modules/expenses/types/expenses";
+import { ExpenseFormData } from "@/modules/expenses/validations";
 import { toast } from "sonner";
+import { format } from "date-fns";
 
 type CreateContext = {
-  previousLists: unknown
-  tempItem: Expense
-}
+  previousLists: unknown;
+  tempItem: ExpenseResource;
+};
 
 type UpdateContext = {
-  previousItem: unknown
-  previousLists: unknown
-  id: string | number
-}
+  previousItem: unknown;
+  previousLists: unknown;
+  id: string | number;
+};
 
-type DeleteContext = UpdateContext
+type DeleteContext = UpdateContext;
 
+type UpdatePayload = Partial<ExpenseFormData> & { id: string | number };
 
 export const useExpensesMutations = () => {
   const queryClient = useQueryClient();
 
-  const create = useMutation<{ data: Expense }, ApiError, CreateData, CreateContext>({
-    mutationFn: (data) => ExpensesApi.create(data),
+  const create = useMutation<{ data: ExpenseResource }, ApiError, ExpenseFormData, CreateContext>({
+    mutationFn: (formData) =>
+      ExpensesApi.create({
+        name: formData.name,
+        amount: formData.amount,
+        date: format(formData.date, "yyyy-MM-dd"),
+        category_id: formData.categoryId,
+        church_id: formData.churchId,
+      }),
     onMutate: async (newItem): Promise<CreateContext> => {
-      await queryClient.cancelQueries({ queryKey: ['expenses'] })
-      const previousLists = queryClient.getQueryData<Root>(['expenses', 'index'])
-      const tempItem: any = {
-        ...newItem,
-        id: Date.now(),
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      }
+      await queryClient.cancelQueries({ queryKey: ["expenses"] });
+      const previousLists = queryClient.getQueryData<ExpensesCollection>(["expenses", "index"]);
+
+      const tempItem: ExpenseResource = {
+        id: String(Date.now()),
+        type: "expenses",
+        attributes: {
+          name: newItem.name,
+          amount: String(newItem.amount),
+          date: format(newItem.date, "yyyy-MM-dd"),
+          category_id: newItem.categoryId,
+          church_id: newItem.churchId,
+          provider_expense_id: null,
+          church: { data: { name: "", address: "" } },
+          category: { data: { name: "", color: "#ccc" } },
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        },
+      };
 
       queryClient.setQueriesData(
-        { queryKey: ['expenses', 'index'], exact: false },
+        { queryKey: ["expenses", "index"], exact: false },
         (oldData: any) => {
-          if (!oldData?.data) return oldData
+          if (!oldData?.data) return oldData;
           return {
             ...oldData,
             data: [tempItem, ...oldData.data],
-            total: (oldData.total ?? 0) + 1
-          }
+            meta: { ...oldData.meta, total: (oldData.meta?.total ?? 0) + 1 },
+          };
         }
-      )
+      );
 
-      return { previousLists, tempItem }
+      return { previousLists, tempItem };
     },
-    onError: (error, newItem, context) => {
+    onError: (error, _newItem, context) => {
       if (context?.previousLists) {
-        queryClient.setQueryData(['expenses', 'index'], context?.previousLists)
+        queryClient.setQueryData(["expenses", "index"], context.previousLists);
       }
-      toast.error('Error al crear el gasto', {
-        position: 'top-right',
+      toast.error("Error al crear el gasto", {
+        position: "top-right",
         description: error.message,
-      })
+      });
     },
-    onSuccess: (data, newItem) => {
-      toast.success('Gasto creado correctamente', {
+    onSuccess: (_data, newItem) => {
+      toast.success("Gasto creado correctamente", {
         description: `Nombre: ${newItem.name}`,
-        position: 'top-right',
-      })
-
-      queryClient.invalidateQueries({ queryKey: ['expenses'] })
+        position: "top-right",
+      });
+      queryClient.invalidateQueries({ queryKey: ["expenses"] });
     },
-  })
+  });
 
-  const update = useMutation<{ data: Expense }, ApiError, UpdateData, UpdateContext>({
-    mutationFn: ({ id, ...data }: UpdateData) => ExpensesApi.update(id, data),
-    onMutate: async ({ id, ...data }: UpdateData): Promise<UpdateContext> => {
-      await queryClient.cancelQueries({ queryKey: ['expenses'] })
+  const update = useMutation<{ data: ExpenseResource }, ApiError, UpdatePayload, UpdateContext>({
+    mutationFn: ({ id, ...formData }) =>
+      ExpensesApi.update(id, {
+        ...(formData.name && { name: formData.name }),
+        ...(formData.amount !== undefined && { amount: formData.amount }),
+        ...(formData.date && { date: format(formData.date, "yyyy-MM-dd") }),
+        ...(formData.categoryId !== undefined && { category_id: formData.categoryId }),
+        ...(formData.churchId !== undefined && { church_id: formData.churchId }),
+      }),
+    onMutate: async ({ id, ...formData }): Promise<UpdateContext> => {
+      await queryClient.cancelQueries({ queryKey: ["expenses"] });
 
-      const previousItem = queryClient.getQueryData<Expense>(['expenses', id])
-      const previousLists = queryClient.getQueryData<Root>(['expenses', 'index'])
+      const previousItem = queryClient.getQueryData<ExpenseResource>(["expenses", id]);
+      const previousLists = queryClient.getQueryData<ExpensesCollection>(["expenses", "index"]);
 
       queryClient.setQueriesData(
-        { queryKey: ['expenses', 'index'], exact: false },
+        { queryKey: ["expenses", "index"], exact: false },
         (oldData: any) => {
-          if (!oldData?.data) return oldData
+          if (!oldData?.data) return oldData;
           return {
             ...oldData,
-            data: oldData.data.map((item: Expense) =>
-              item.id === id
+            data: oldData.data.map((item: ExpenseResource) =>
+              item.id === String(id)
                 ? {
-                  ...item,
-                  ...data,
-                  updatedAt: new Date().toISOString(),
-                  _isOptimistic: true
-                }
+                    ...item,
+                    attributes: {
+                      ...item.attributes,
+                      ...(formData.name && { name: formData.name }),
+                      ...(formData.amount !== undefined && { amount: String(formData.amount) }),
+                      ...(formData.date && { date: format(formData.date, "yyyy-MM-dd") }),
+                      ...(formData.categoryId !== undefined && { category_id: formData.categoryId }),
+                      ...(formData.churchId !== undefined && { church_id: formData.churchId }),
+                      updated_at: new Date().toISOString(),
+                    },
+                  }
                 : item
-            )
-          }
+            ),
+          };
         }
-      )
-      return { previousItem, previousLists, id: id! }
-    },
-    onError: (error, newItem, context) => {
-      if (context?.previousLists) {
-        queryClient.setQueryData(['incomes'], context?.previousLists)
-      }
-      toast.error('Error al actualizar el ingreso', {
-        position: 'top-right',
-        description: error.message,
-      })
-    },
-    onSuccess: (data, newItem) => {
-      toast.success('Ingreso actualizado correctamente', {
-        description: `Nombre: ${newItem.name ?? ''}`,
-        position: 'top-right',
-      })
-      queryClient.invalidateQueries({ queryKey: ['expenses'] })
-    },
-  })
+      );
 
-  const destroy = useMutation<void, ApiError, number | string, DeleteContext>({
+      return { previousItem, previousLists, id: id! };
+    },
+    onError: (error, _newItem, context) => {
+      if (context?.previousLists) {
+        queryClient.setQueryData(["expenses", "index"], context.previousLists);
+      }
+      toast.error("Error al actualizar el gasto", {
+        position: "top-right",
+        description: error.message,
+      });
+    },
+    onSuccess: (_data, newItem) => {
+      toast.success("Gasto actualizado correctamente", {
+        description: `Nombre: ${newItem.name ?? ""}`,
+        position: "top-right",
+      });
+      queryClient.invalidateQueries({ queryKey: ["expenses"] });
+    },
+  });
+
+  const destroy = useMutation<void, ApiError, string | number, DeleteContext>({
     mutationFn: (id) => ExpensesApi.delete(id),
     onMutate: async (id): Promise<DeleteContext> => {
-      await queryClient.cancelQueries({ queryKey: ['expenses'] })
-      const previousLists = queryClient.getQueryData<Root>(['expenses', 'index'])
-      const previousItem = queryClient.getQueryData<Expense>(['expenses', id])
+      await queryClient.cancelQueries({ queryKey: ["expenses"] });
+      const previousLists = queryClient.getQueryData<ExpensesCollection>(["expenses", "index"]);
+      const previousItem = queryClient.getQueryData<ExpenseResource>(["expenses", id]);
 
       queryClient.setQueriesData(
-        { queryKey: ['expenses', 'index'], exact: false },
+        { queryKey: ["expenses", "index"], exact: false },
         (oldData: any) => {
-          if (!oldData?.data) return oldData
+          if (!oldData?.data) return oldData;
           return {
             ...oldData,
-            data: oldData.data.filter((item: Expense) => item.id !== id),
-            total: (oldData.total ?? 1) - 1
-          }
+            data: oldData.data.filter(
+              (item: ExpenseResource) => item.id !== String(id)
+            ),
+            meta: { ...oldData.meta, total: (oldData.meta?.total ?? 1) - 1 },
+          };
         }
-      )
-      return { previousLists, previousItem, id }
+      );
+
+      return { previousLists, previousItem, id };
     },
-    onError: (error, id, context) => {
+    onError: (error, _id, context) => {
       if (context?.previousLists) {
-        queryClient.setQueryData(['expenses', 'index'], context?.previousLists)
+        queryClient.setQueryData(["expenses", "index"], context.previousLists);
       }
-      toast.error('Error al eliminar el gasto', {
-        position: 'top-right',
+      toast.error("Error al eliminar el gasto", {
+        position: "top-right",
         description: error.message,
-      })
+      });
     },
-    onSuccess: (data, id) => {
-      queryClient.removeQueries({ queryKey: ['expenses', id] })
-      toast.success('Gasto eliminado correctamente', {
-        position: 'top-right',
-      })
-    }
-  })
+    onSuccess: (_data, id) => {
+      queryClient.removeQueries({ queryKey: ["expenses", id] });
+      toast.success("Gasto eliminado correctamente", {
+        position: "top-right",
+      });
+    },
+  });
 
   return {
     create,
     update,
     destroy,
     isLoading: create.isPending || update.isPending || destroy.isPending,
-  }
-}
+  };
+};

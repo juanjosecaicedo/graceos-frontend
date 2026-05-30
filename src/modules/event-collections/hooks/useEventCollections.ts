@@ -1,17 +1,27 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { CreateEventCollectionInput, UpdateEventCollectionInput, EventCollectionQueryInput } from "../validations/eventCollectionValidation";
+import { EventCollectionFilters, EventCollectionCreateData, EventCollectionUpdateData } from "@/modules/event-collections/types";
 import { eventCollectionsApi } from "../api-client/event-collections";
 
-export const useEventCollections = (params: Partial<EventCollectionQueryInput> = {}) => {
+const eventCollectionKeys = {
+  all: ["event-collections"] as const,
+  lists: () => [...eventCollectionKeys.all, "list"] as const,
+  list: (filters: EventCollectionFilters) => [...eventCollectionKeys.lists(), filters] as const,
+  details: () => [...eventCollectionKeys.all, "detail"] as const,
+  detail: (id: number | string) => [...eventCollectionKeys.details(), id] as const,
+};
+
+export const useEventCollections = (filters: EventCollectionFilters = {}) => {
   return useQuery({
-    queryKey: ["eventCollections", params],
-    queryFn: () => eventCollectionsApi.index(params as any),
+    queryKey: eventCollectionKeys.list(filters),
+    queryFn: () => eventCollectionsApi.index(filters),
+    staleTime: 0,
+    refetchOnWindowFocus: false,
   });
 };
 
 export const useEventCollection = (id: number) => {
   return useQuery({
-    queryKey: ["eventCollections", id],
+    queryKey: eventCollectionKeys.detail(id),
     queryFn: () => eventCollectionsApi.get(id),
     enabled: !!id,
   });
@@ -20,59 +30,31 @@ export const useEventCollection = (id: number) => {
 export const useCreateEventCollection = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: CreateEventCollectionInput) => eventCollectionsApi.create(data as any),
+    mutationFn: (data: EventCollectionCreateData) => eventCollectionsApi.create(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["eventCollections"] });
+      queryClient.invalidateQueries({ queryKey: eventCollectionKeys.lists() });
     },
   });
 };
 
-export const useUpdateEventCollection = (id: number) => {
+export const useUpdateEventCollection = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: UpdateEventCollectionInput) => eventCollectionsApi.patch(id, data as any),
+    mutationFn: ({ id, ...data }: EventCollectionUpdateData & { id: number | string }) =>
+      eventCollectionsApi.update(id, data),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: eventCollectionKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: eventCollectionKeys.detail(variables.id!) });
+    },
+  });
+};
+
+export const useDeleteEventCollection = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number | string) => eventCollectionsApi.delete(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["eventCollections"] });
-      queryClient.invalidateQueries({ queryKey: ["eventCollections", id] });
-    },
-  });
-};
-
-export const useEventCollectionFinancials = (id: number) => {
-  return useQuery({
-    queryKey: ["eventCollections", id, "financials"],
-    queryFn: () => eventCollectionsApi.getFinancials(id),
-    enabled: !!id,
-  });
-};
-
-export const useRecordPayment = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (data: any) => eventCollectionsApi.recordPayment(data),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["eventCollections", variables.eventCollectionId] });
-      queryClient.invalidateQueries({ queryKey: ["eventCollections", variables.eventCollectionId, "financials"] });
-    },
-  });
-};
-
-export const useAddItem = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (data: any) => eventCollectionsApi.addItem(data),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["eventCollections", variables.eventCollectionId, "financials"] });
-    },
-  });
-};
-
-export const useRecordSale = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (data: any) => eventCollectionsApi.recordSale(data),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["eventCollections", variables.eventCollectionId, "financials"] });
+      queryClient.invalidateQueries({ queryKey: eventCollectionKeys.lists() });
     },
   });
 };

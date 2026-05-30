@@ -7,8 +7,6 @@ import {NotificationCenter} from "@/components/notification-center"
 import {ProtectedRoute} from "@/components/auth/protected-route"
 import {RenderBreadcrumb} from "@/components/RenderBreadcrumb";
 import {BreadcrumbProvider} from "@/context/BreadcrumbContext";
-import {FeedbackButton} from "@/modules/feedback/components/FeedbackButton";
-
 export default function DashboardLayout({
                                           children,
                                         }: {
@@ -34,7 +32,6 @@ export default function DashboardLayout({
                 </div>
               </header>
               <div className="flex flex-1 flex-col gap-4 p-4 pt-0">{children}</div>
-              <FeedbackButton />
             </SidebarInset>
           </SidebarProvider>
         </BreadcrumbProvider>

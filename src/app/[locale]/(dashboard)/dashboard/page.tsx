@@ -44,6 +44,7 @@ import { useChurchesFromField } from "@/modules/churches/hooks/useChurchesQuerie
 import { DatePickerWithRange } from "@/components/ui/date-range-picker";
 import { DateRange } from "react-day-picker";
 import { format } from "date-fns";
+import { FeedbackButton } from "@/modules/feedback/components/FeedbackButton";
 
 export default function DashboardPage() {
   const { user, hasPermission } = useAuth()
@@ -343,6 +344,8 @@ export default function DashboardPage() {
         </Card>
       </div>
 
+
+      <FeedbackButton />
 
       <div className="grid gap-6 md:grid-cols-2">
         {/* Quick Actions */}

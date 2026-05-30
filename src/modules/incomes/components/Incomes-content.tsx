@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
-import { useToast } from "@/hooks/use-toast";
 import { clearPrice, handleGenericFilterChange } from "@/lib/utils";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,7 +7,7 @@ import { IncomeFormData, incomeSchema } from "@/modules/incomes/validations";
 import { DataTable } from "@/components/data-table";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Filters, Income } from "@/modules/incomes/types/incomes"
+import { Filters, IncomeResource } from "@/modules/incomes/types/incomes";
 import { useIncomes } from "@/modules/incomes/hooks/useIncomeQueries";
 import { useIncomesMutations } from "@/modules/incomes/hooks/useIncomesMutations";
 import FormMultiple from "./form-multiple";
@@ -25,158 +24,116 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Send, MoreHorizontal } from "lucide-react";
 import { useSettings } from "@/context/settings-context";
+import { useIncomeCategories } from "@/modules/income-categories/hooks/useIncomeCategoriesQueries";
+import { toast } from "sonner";
 
 export default function IncomesContent() {
   const { get } = useSettings();
-  const billingSoftware = get<string>('finance_billing_software');
-  const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [incomeCategories, setIncomeCategories] = useState<{ id: number, name: string }[]>([])
-  const [loading, setLoading] = useState<boolean>(false)
-  const [selectedIncome, setSelectedIncome] = useState<Income | null>(null)
-  const permissions = usePermissions()
-  const canEdit = permissions.hasPermission('edit_incomes')
-  const canDelete = permissions.hasPermission('delete_incomes')
+  const billingSoftware = get<string>("finance_billing_software");
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedIncome, setSelectedIncome] = useState<IncomeResource | null>(null);
+  const permissions = usePermissions();
+  const canEdit = permissions.hasPermission("edit_incomes");
+  const canDelete = permissions.hasPermission("delete_incomes");
 
   const [filtersData, setFiltersData] = useState<Filters>({
-    search: '',
+    search: "",
     page: 1,
     perPage: 10,
-  })
+  });
 
-  const { data, isLoading: incomesLoading, refetch } = useIncomes(filtersData)
-  const incomes = useMemo(() => data?.data || [], [data])
-  const pagination = useMemo(() => ({
-    page: data?.page || 1,
-    pageSize: data?.perPage || 10,
-    total: data?.total || 0,
-  }), [incomes])
+  const { data, isLoading: incomesLoading, refetch } = useIncomes(filtersData);
+  const incomes = useMemo(() => data?.data ?? [], [data]);
+  const meta = data?.meta;
 
-  const { create, update, destroy, isLoading } = useIncomesMutations()
+  const { data: categoriesData } = useIncomeCategories({ perPage: 100 });
+  const incomeCategories = useMemo(
+    () =>
+      (categoriesData?.data ?? []).map((c) => ({
+        id: Number(c.id),
+        name: c.attributes.name,
+      })),
+    [categoriesData]
+  );
 
-  const { toast } = useToast()
-
-  const fetchIncomeCategories = async () => {
-    try {
-      setLoading(true)
-      const params = new URLSearchParams({
-        perPage: "100",
-      })
-
-      const response = await fetch(`/api/finances/incomes/categories?${params}`)
-      if (!response.ok) {
-        throw new Error('Error al obtener las categorías de ingresos')
-      }
-      const data = await response.json()
-      if (data.error) {
-        throw new Error(data.error)
-      }
-      setIncomeCategories(data.data)
-    } catch (e) {
-      toast({
-        title: 'Error',
-        description: e instanceof Error ? e.message : 'Error desconocido al obtener las categorías de ingresos',
-        variant: 'destructive',
-      })
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    fetchIncomeCategories()
-
-  }, []);
+  const { create, update, destroy, isLoading } = useIncomesMutations();
 
   const form = useForm({
     resolver: zodResolver(incomeSchema),
     defaultValues: {
-      name: '',
+      name: "",
       amount: 0,
-      donor: '',
-      date: new Date(),// Default to today
-    }
-  })
+      donor: "",
+      date: new Date(),
+    },
+  });
 
   const onSubmit = async (data: IncomeFormData) => {
-    try {
-      setLoading(true)
-      if (!selectedIncome) {
-        create.mutate(data)
-
-      } else {
-        update.mutate({
-          id: selectedIncome.id,
-          ...data
-        })
-      }
-      form.reset()
-
-    } catch (e) {
-      toast({
-        title: 'Error',
-        description: e instanceof Error ? e.message : 'Error desconocido al guardar el ingreso',
-        variant: 'destructive',
-      })
-    } finally {
-      setIsDialogOpen(false)
-      setSelectedIncome(null)
-      setLoading(false)
+    if (!selectedIncome) {
+      create.mutate(data, {
+        onSuccess: () => {
+          form.reset();
+          setIsDialogOpen(false);
+          setSelectedIncome(null);
+        },
+      });
+    } else {
+      update.mutate(
+        { id: selectedIncome.id, ...data },
+        {
+          onSuccess: () => {
+            form.reset();
+            setIsDialogOpen(false);
+            setSelectedIncome(null);
+          },
+        }
+      );
     }
+  };
 
-  }
-
-  const handleEdit = (income: Income) => {
-    setSelectedIncome(income)
+  const handleEdit = (income: IncomeResource) => {
+    setSelectedIncome(income);
     form.reset({
-      name: income.name,
-      amount: clearPrice(income.amount),
-      donor: income.donor,
-      date: new Date(income.date),
-      categoryId: income.categoryId,
-      memberId: income.memberId,
-      churchId: income.churchId,
-    })
-    setIsDialogOpen(true)
-  }
+      name: income.attributes.name,
+      amount: clearPrice(income.attributes.amount),
+      donor: income.attributes.donor ?? "",
+      date: new Date(income.attributes.date),
+      categoryId: income.attributes.category_id,
+      memberId: income.attributes.member_id ?? undefined,
+      churchId: income.attributes.church_id,
+    });
+    setIsDialogOpen(true);
+  };
 
-  const handleDelete = async (id: string | number) => {
-    destroy.mutate(id)
-    setSelectedIncome(null)
-  }
+  const handleDelete = (id: string | number) => {
+    destroy.mutate(id);
+    setSelectedIncome(null);
+  };
 
-  const handleSendToSiigo = async (income: Income) => {
+  const handleSendToSiigo = async (income: IncomeResource) => {
     try {
       const response = await fetch(`/api/finances/incomes/${income.id}/send-siigo`, {
-        method: 'POST',
-      })
-      const result = await response.json()
-
+        method: "POST",
+      });
+      const result = await response.json();
       if (!response.ok) {
-        throw new Error(result.error || 'Error al enviar a Siigo')
+        throw new Error(result.error || "Error al enviar a Siigo");
       }
-
-      toast({
-        title: 'Éxito',
-        description: 'Ingreso enviado a Siigo correctamente',
-      })
-      refetch()
+      toast.success("Ingreso enviado a Siigo correctamente");
+      refetch();
     } catch (e) {
-      toast({
-        title: 'Error',
-        description: e instanceof Error ? e.message : 'Error desconocido al enviar a Siigo',
-        variant: 'destructive',
-      })
+      toast.error(e instanceof Error ? e.message : "Error al enviar a Siigo");
     }
-  }
+  };
 
   const handleReset = () => {
-    setSelectedIncome(null)
-    form.reset()
-  }
+    setSelectedIncome(null);
+    form.reset();
+  };
 
-  const isLoadingData = incomesLoading || loading
+  const isLoadingData = incomesLoading || isLoading;
 
-  const customActions = (income: Income) => (
+  const customActions = (income: IncomeResource) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="sm">
@@ -186,7 +143,7 @@ export default function IncomesContent() {
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>Acciones</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {billingSoftware === 'siigo' && (
+        {billingSoftware === "siigo" && (
           <DropdownMenuItem onClick={() => handleSendToSiigo(income)}>
             <Send className="mr-2 h-4 w-4" />
             Enviar a Siigo
@@ -194,15 +151,15 @@ export default function IncomesContent() {
         )}
       </DropdownMenuContent>
     </DropdownMenu>
-  )
+  );
 
   return (
     <div>
-      <IncomeStatsCards />
+      <IncomeStatsCards church_id={filtersData.church_id} />
       <DataTable
         columns={incomeColumns}
         data={incomes}
-        searchKey="name"
+        searchKey="attributes.name"
         searchPlaceholder="Buscar por nombre del ingreso..."
         filters={[]}
         loading={isLoadingData}
@@ -210,16 +167,18 @@ export default function IncomesContent() {
         onDelete={canDelete ? handleDelete : undefined}
         onRefresh={refetch}
         pagination={{
-          ...pagination,
+          page: meta?.current_page ?? 1,
+          pageSize: meta?.per_page ?? 10,
+          total: meta?.total ?? 0,
           onPageChange: (page) => {
-            handleGenericFilterChange('page', page, setFiltersData)
+            handleGenericFilterChange("page", page, setFiltersData);
           },
           onPageSizeChange: (pageSize) => {
-            handleGenericFilterChange('perPage', pageSize, setFiltersData)
-          }
+            handleGenericFilterChange("perPage", pageSize, setFiltersData);
+          },
         }}
         onChangeChurch={(churchId) => {
-          handleGenericFilterChange('churchId', churchId, setFiltersData)
+          handleGenericFilterChange("church_id", churchId, setFiltersData);
         }}
         toolbar={
           <PermissionGuard permissions={["create_incomes"]}>
@@ -245,6 +204,5 @@ export default function IncomesContent() {
         showConfirmOnDelete={true}
       />
     </div>
-  )
+  );
 }
-

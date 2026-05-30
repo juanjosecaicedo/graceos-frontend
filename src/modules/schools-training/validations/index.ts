@@ -24,11 +24,11 @@ export type EnrollmentFormData = z.infer<typeof enrollmentSchema>
 export const lessonSchema = z.object({
   name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
   content: z.string().optional(),
-  order: z.number().min(1, "El orden es requerido"),
-  duration_minutes: z.number().min(1, "La duración es requerida"),
+  order: z.number({ message: "El orden es requerido" }).min(1, "El orden es requerido"),
+  duration_minutes: z.number({ message: "La duración es requerida" }).min(1, "La duración debe ser al menos 1 minuto"),
   is_published: z.boolean(),
   video_url: z.string().url("URL inválida").optional().or(z.literal("")),
-  course_id: z.number().min(1, "El curso es requerido"),
+  course_id: z.number().optional(),
 })
 
 export type LessonFormData = z.infer<typeof lessonSchema>

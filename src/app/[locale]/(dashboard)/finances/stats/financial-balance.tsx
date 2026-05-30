@@ -34,7 +34,7 @@ export default function FinancialBalance({ churchId }: { churchId?: number }) {
   }, [expensesStats, incomesStats])
 
   const getHealthStatus = () => {
-    const ratio = balance.difference / (incomesStats?.data.currentMonth.total || 1);
+    const ratio = balance.difference / (incomesStats?.data?.currentMonth.total || 1);
     if (ratio >= 0.2) return { label: "Excelente", color: "bg-green-600", icon: TrendingUp };
     if (ratio >= 0.1) return { label: "Bueno", color: "bg-green-600", icon: TrendingUp };
     if (ratio >= 0) return { label: "Estable", color: "bg-warning", icon: Minus };

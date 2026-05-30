@@ -20,23 +20,29 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { Check, ChevronsUpDown } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { useEffect, useId, useState } from "react"
-import { useToast } from "@/hooks/use-toast"
+import { useId, useMemo, useState } from "react"
 import DateField from "@/components/forms/DateField"
 import ChurchField from "@/components/forms/ChurchField"
 import MemberField from "@/components/forms/MemberField"
 import PriceField from "@/components/forms/PriceField"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useIncomesMutations } from "@/modules/incomes/hooks/useIncomesMutations"
+import { useIncomeCategories } from "@/modules/income-categories/hooks/useIncomeCategoriesQueries"
 
 export default function FormMultiple() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [incomeCategories, setIncomeCategories] = useState<{ id: number, name: string }[]>([])
   const [categoryOpen, setCategoryOpen] = useState(false)
   const comboboxId = useId()
-  const [loading, setLoading] = useState<boolean>(false)
-  const { toast } = useToast()
   const { createMultiple } = useIncomesMutations()
+
+  const { data: categoriesData, isLoading: categoriesLoading } = useIncomeCategories(
+    { perPage: 100 },
+    { enabled: isDialogOpen }
+  )
+  const incomeCategories = useMemo(
+    () => (categoriesData?.data ?? []).map((c) => ({ id: Number(c.id), name: c.attributes.name })),
+    [categoriesData]
+  )
 
   const form = useForm<IncomeMultipleFormData>({
     resolver: zodResolver(incomeMultipleSchema),
@@ -44,62 +50,22 @@ export default function FormMultiple() {
       name: "",
       churchId: undefined,
       categoryId: undefined,
-      incomes: [{ donor: "", memberId: undefined, amount: 0, date: new Date() }]
-    }
+      incomes: [{ donor: "", memberId: undefined, amount: 0, date: new Date() }],
+    },
   })
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
-    name: "incomes"
+    name: "incomes",
   })
-
-  const fetchIncomeCategories = async () => {
-    try {
-      setLoading(true)
-      const params = new URLSearchParams({
-        perPage: "100",
-      })
-
-      const response = await fetch(`/api/finances/incomes/categories?${params}`)
-      if (!response.ok) {
-        throw new Error('Error al obtener las categorías de ingresos')
-      }
-      const data = await response.json()
-      if (data.error) {
-        throw new Error(data.error)
-      }
-      setIncomeCategories(data.data)
-    } catch (e) {
-      toast({
-        title: 'Error',
-        description: e instanceof Error ? e.message : 'Error desconocido al obtener las categorías de ingresos',
-        variant: 'destructive',
-      })
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    if (isDialogOpen) {
-      fetchIncomeCategories()
-    }
-  }, [isDialogOpen])
 
   const onSubmit = async (data: IncomeMultipleFormData) => {
     try {
-      setLoading(true)
       await createMultiple.mutateAsync(data)
       form.reset()
       setIsDialogOpen(false)
-    } catch (e) {
-      toast({
-        title: 'Error',
-        description: e instanceof Error ? e.message : 'Error desconocido al guardar los ingresos',
-        variant: 'destructive',
-      })
-    } finally {
-      setLoading(false)
+    } catch {
+      // error toast handled in mutation
     }
   }
 
@@ -161,11 +127,10 @@ export default function FormMultiple() {
                                 "w-full justify-between",
                                 !field.value && "text-muted-foreground"
                               )}
+                              disabled={categoriesLoading}
                             >
                               {field.value
-                                ? incomeCategories.find(
-                                  (category) => category.id === field.value
-                                )?.name
+                                ? incomeCategories.find((c) => c.id === field.value)?.name
                                 : "Seleccionar Categoría"}
                               <ChevronsUpDown className="opacity-50" />
                             </Button>
@@ -173,14 +138,9 @@ export default function FormMultiple() {
                         </PopoverTrigger>
                         <PopoverContent id={comboboxId} className="w-[220px] p-0">
                           <Command>
-                            <CommandInput
-                              placeholder="Buscar categoria..."
-                              className="h-9"
-                            />
+                            <CommandInput placeholder="Buscar categoria..." className="h-9" />
                             <CommandList>
-                              <CommandEmpty>
-                                No se encontraron categorías.
-                              </CommandEmpty>
+                              <CommandEmpty>No se encontraron categorías.</CommandEmpty>
                               <CommandGroup>
                                 {incomeCategories.map((category) => (
                                   <CommandItem
@@ -188,15 +148,14 @@ export default function FormMultiple() {
                                     key={category.id}
                                     onSelect={() => {
                                       form.setValue("categoryId", category.id)
+                                      setCategoryOpen(false)
                                     }}
                                   >
                                     {category.name}
                                     <Check
                                       className={cn(
                                         "ml-auto",
-                                        category.id === field.value
-                                          ? "opacity-100"
-                                          : "opacity-0"
+                                        category.id === field.value ? "opacity-100" : "opacity-0"
                                       )}
                                     />
                                   </CommandItem>
@@ -219,7 +178,9 @@ export default function FormMultiple() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => append({ donor: "", memberId: undefined, amount: 0, date: new Date() })}
+                    onClick={() =>
+                      append({ donor: "", memberId: undefined, amount: 0, date: new Date() })
+                    }
                   >
                     <Plus className="mr-2 h-4 w-4" />
                     Agregar Ingreso
@@ -262,7 +223,6 @@ export default function FormMultiple() {
                                   churchId={form.watch("churchId")}
                                   className="space-y-0"
                                 />
-
                               </div>
                               {form.formState.errors.incomes?.[index]?.donor && (
                                 <p className="text-sm text-red-600 mt-1">
@@ -319,8 +279,10 @@ export default function FormMultiple() {
                 >
                   Cancelar
                 </Button>
-                <Button type="submit" disabled={loading || form.formState.isSubmitting}>
-                  {loading || form.formState.isSubmitting ? "Guardando..." : "Guardar Ingresos"}
+                <Button type="submit" disabled={createMultiple.isPending || form.formState.isSubmitting}>
+                  {createMultiple.isPending || form.formState.isSubmitting
+                    ? "Guardando..."
+                    : "Guardar Ingresos"}
                 </Button>
               </DialogFooter>
             </form>
