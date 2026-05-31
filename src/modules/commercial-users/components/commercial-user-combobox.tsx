@@ -18,11 +18,11 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { useCommercialUsersQuery } from "../hooks/useCommercialUsersQueries"
-import { CommercialUser } from "../types/commercial-users"
+import { CommercialUserResource } from "../types/commercial-users"
 
 interface CommercialUserComboboxProps {
-  value?: number
-  onSelect: (user: CommercialUser | null) => void
+  value?: string
+  onSelect: (user: CommercialUserResource | null) => void
   disabled?: boolean
 }
 
@@ -41,8 +41,6 @@ export function CommercialUserCombobox({
     perPage: 20
   })
 
-  const selectedUser = data?.data.find((user) => user.id === value)
-
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -55,7 +53,7 @@ export function CommercialUserCombobox({
           disabled={disabled}
         >
           {value
-            ? data?.data.find((user) => user.id === value)?.name || "Seleccionar usuario..."
+            ? data?.data.find((user) => user.id === value)?.attributes.name || "Seleccionar usuario..."
             : "Seleccionar usuario comercial..."}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
@@ -80,7 +78,7 @@ export function CommercialUserCombobox({
                   {data?.data.map((user) => (
                     <CommandItem
                       key={user.id}
-                      value={user.id.toString()}
+                      value={user.id}
                       onSelect={() => {
                         onSelect(user)
                         setOpen(false)
@@ -93,9 +91,9 @@ export function CommercialUserCombobox({
                         )}
                       />
                       <div className="flex flex-col">
-                        <span>{user.name}</span>
+                        <span>{user.attributes.name}</span>
                         <span className="text-xs text-muted-foreground">
-                          {user.document} - {user.email}
+                          {user.attributes.document} - {user.attributes.contact_information?.data?.attributes.email}
                         </span>
                       </div>
                     </CommandItem>

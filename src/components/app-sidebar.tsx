@@ -30,7 +30,8 @@ import {
   TrendingDown,
   ChartNetwork,
   FileTextIcon,
-  Download
+  Download,
+  Upload,
 } from "lucide-react"
 
 import {
@@ -98,7 +99,6 @@ const navigationItems = [
   {
     title: 'sidebar.sections.finances',
     items: [
-      { title: "sidebar.items.responsibilities", url: "/finances/responsibilities", icon: UserCog, permissions: ["view_finances"] },
       { title: "sidebar.items.commercial_users", url: "/finances/commercial-users", icon: Building2, permissions: ["view_finances"] },
       { title: 'sidebar.items.incomes', url: '/finances/incomes', icon: TrendingUp, permissions: ['view_finances'] },
       { title: 'sidebar.items.expenses', url: '/finances/expenses', icon: TrendingDown, permissions: ['view_finances'] },
@@ -131,6 +131,7 @@ const navigationItems = [
         permissions: ['view_folders']
       },
       { title: "sidebar.items.exports", url: "/exports", icon: Download, permissions: ["view_exports"], color: 'yellow' },
+      { title: "sidebar.items.imports", url: "/imports", icon: Upload, permissions: ["create_imports"], color: 'violet' },
     ],
   },
   {

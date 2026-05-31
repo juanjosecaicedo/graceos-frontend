@@ -943,6 +943,7 @@
       "storage_manager": "Carpetas y Archivos",
       "jobs": "Cron Jobs",
       "exports": "Exportaciones",
+      "imports": "Importaciones",
       "roles": "Roles y Permisos",
       "audit_logs": "Audit Logs",
       "settings": "Configuración"

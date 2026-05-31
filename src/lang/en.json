@@ -448,6 +448,7 @@
       "storage_manager": "Folders & Files",
       "jobs": "Cron Jobs",
       "exports": "Exports",
+      "imports": "Imports",
       "roles": "Roles & Permissions",
       "audit_logs": "Audit Logs",
       "settings": "Settings"

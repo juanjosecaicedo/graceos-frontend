@@ -2,58 +2,56 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CloudUpload, CheckCircle2, AlertCircle } from "lucide-react";
 import { useSiigoCustomers } from "../hooks/useSiigoCustomers";
-import { CommercialUser } from "../types/commercial-users";
+import { CommercialUserResource } from "../types/commercial-users";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-export function SiigoSyncButton({ user }: { user: CommercialUser }) {
+export function SiigoSyncButton({ user }: { user: CommercialUserResource }) {
   const { createInSiigo } = useSiigoCustomers();
   const [isSyncing, setIsSyncing] = useState(false);
 
   const handleSync = async () => {
     setIsSyncing(true);
     try {
-      // Map local user to Siigo format
-      const nameParts = user.name.split(" ");
-      const firstName = nameParts[0] || user.name;
+      const { name, person_type, business_partner_type, document_type, document, commercial_name } =
+        user.attributes;
+      const contact = user.attributes.contact_information?.data?.attributes;
+
+      const nameParts = name.split(" ");
+      const firstName = nameParts[0] || name;
       const lastName = nameParts.slice(1).join(" ") || firstName;
 
-      const personType = user.personType === "Persona natural" ? "Person" : "Company";
-      const type = user.businessPartnerType === "Cliente" ? "Customer" : "Supplier";
+      const personType = person_type === "Persona natural" ? "Person" : "Company";
+      const type = business_partner_type === "Cliente" ? "Customer" : "Supplier";
 
-      // Map document types to Siigo id_type codes
       const idTypeMap: Record<string, string> = {
         "NIT": "31",
         "Cédula de ciudadanía": "13",
         "Cédula de extranjería": "22",
         "Pasaporte": "41",
-        "Otro": "13" // Fallback to CC
+        "Otro": "13",
       };
 
       const siigoRequest = {
-        type: type,
+        type,
         person_type: personType,
-        id_type: idTypeMap[user.documentType] || "13",
-        identification: user.document,
-        name: personType === "Person" ? [firstName, lastName] : [user.name],
-        commercial_name: user.commercialName || user.name,
+        id_type: idTypeMap[document_type] || "13",
+        identification: document,
+        name: personType === "Person" ? [firstName, lastName] : [name],
+        commercial_name: commercial_name || name,
         address: {
-          address: user.address || "Calle 1 # 1-1",
+          address: contact?.address || "Calle 1 # 1-1",
           city: {
             country_code: "Co",
-            state_code: "11", // Bogota default
-            city_code: "11001", // Bogota default
+            state_code: "11",
+            city_code: "11001",
           },
         },
-        phones: [
-          {
-            number: user.phone || "0000000",
-          },
-        ],
+        phones: [{ number: contact?.phone || "0000000" }],
         contacts: [
           {
             first_name: firstName,
             last_name: lastName,
-            email: user.email || "sin@correo.com",
+            email: contact?.email || "sin@correo.com",
           },
         ],
       };

@@ -33,11 +33,10 @@ import {
   CommercialUserFormData,
   commercialUserSchema,
   commercialUserStep1Schema,
-  commercialUserStep2Schema
 } from "@/modules/commercial-users/validations/commercial-users";
 import { DataTable } from "@/components/data-table";
 import { useMemo, useState } from "react";
-import { CommercialUser, Filters } from "@/modules/commercial-users/types/commercial-users";
+import { CommercialUserResource, Filters } from "@/modules/commercial-users/types/commercial-users";
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import { SquarePenIcon, Trash2Icon, ShoppingBagIcon } from "lucide-react";
@@ -47,8 +46,6 @@ import { SiigoImportDialog } from "@/modules/commercial-users/components/siigo-i
 import { SiigoSyncButton } from "@/modules/commercial-users/components/siigo-sync-button";
 import { AlertConfirm } from "@/components/alert-confirm";
 import { handleGenericFilterChange } from "@/lib/utils";
-import { formatDistanceToNow } from "date-fns";
-import { es } from 'date-fns/locale';
 
 const documentTypes = ["NIT", "Cédula de ciudadanía", "Cédula de extranjería", "Pasaporte", "Otro"] as const
 const personTypes = ["Persona natural", "Persona jurídica"] as const
@@ -57,12 +54,11 @@ const sectors = ["Comercial", "Industrial", "Servicios", "Otro"] as const
 
 export default function CommercialUsers() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [confirmOpen, setConfirmOpen] = useState(false)
   const [currentStep, setCurrentStep] = useState(1)
-  const [selected, setSelected] = useState<CommercialUser | null>(null)
+  const [selected, setSelected] = useState<CommercialUserResource | null>(null)
   const { hasPermission } = usePermissions()
-  const canEdit = hasPermission(PERMISSIONS.COMMERCIAL_USERS.EDIT)
-  const canDelete = hasPermission(PERMISSIONS.COMMERCIAL_USERS.DELETE)
+  const canEdit = hasPermission('edit_commercial_users')
+  const canDelete = hasPermission('delete_commercial_users')
 
   const form = useForm<CommercialUserFormData>({
     resolver: zodResolver(commercialUserSchema),
@@ -78,10 +74,10 @@ export default function CommercialUsers() {
   const rows = useMemo(() => data?.data || [], [data])
 
   const pagination = useMemo(() => ({
-    page: data?.page || 1,
-    pageSize: data?.perPage || 10,
-    total: data?.total || 0,
-  }), [rows])
+    page: data?.meta.current_page || 1,
+    pageSize: data?.meta.per_page || 10,
+    total: data?.meta.total || 0,
+  }), [data])
 
   const { create, update, destroy, isLoading: isMutating } = useCommercialUsersMutations()
 
@@ -97,64 +93,68 @@ export default function CommercialUsers() {
     form.reset({})
   }
 
-  const columns: ColumnDef<CommercialUser>[] = [
+  const columns: ColumnDef<CommercialUserResource>[] = [
     {
-      accessorKey: "name",
+      id: "name",
+      accessorFn: (row) => row.attributes.name,
       header: "Nombre",
     },
     {
-      accessorKey: "commercialName",
+      id: "commercial_name",
+      accessorFn: (row) => row.attributes.commercial_name,
       header: "Nombre comercial",
     },
     {
-      accessorKey: 'documentType',
-      header: 'Tipo de documento',
+      id: "document_type",
+      accessorFn: (row) => row.attributes.document_type,
+      header: "Tipo de documento",
     },
     {
-      accessorKey: "document",
+      id: "document",
+      accessorFn: (row) => row.attributes.document,
       header: "Documento",
     },
     {
-      accessorKey: "sector",
+      id: "sector",
+      accessorFn: (row) => row.attributes.sector,
       header: "Sector",
     },
     {
-      accessorKey: "personType",
+      id: "person_type",
+      accessorFn: (row) => row.attributes.person_type,
       header: "Tipo de persona",
     },
     {
-      accessorKey: "businessPartnerType",
+      id: "business_partner_type",
+      accessorFn: (row) => row.attributes.business_partner_type,
       header: "Tipo",
     },
     {
-      accessorKey: "phone",
+      id: "phones",
       header: "Teléfonos",
       cell: ({ row }) => {
+        const contact = row.original.attributes.contact_information?.data?.attributes
         return (
           <>
-            {row.original.phone} {row.original.phone2 && <span>({row.original.phone2})</span>}
+            {contact?.phone} {contact?.phone2 && <span>({contact.phone2})</span>}
           </>
         )
       }
     },
     {
-      accessorKey: "email",
+      id: "email",
       header: "Email",
+      cell: ({ row }) => row.original.attributes.contact_information?.data?.attributes.email,
     },
     {
-      accessorKey: "metadata",
+      id: "metadata",
       header: "Metadatos",
       cell: ({ row }) => {
-        const { createdAt, updatedAt } = row.original;
+        const { created_at, updated_at } = row.original.attributes;
         return (
           <div className="flex flex-col">
-            <span className="text-sm text-muted-foreground text-nowrap">Creado: {createdAt}</span>
-            <span className="text-sm text-muted-foreground text-nowrap">
-              Actualizado: {formatDistanceToNow(new Date(updatedAt), {
-                addSuffix: true,
-                locale: es,
-              })}
-            </span>
+            <span className="text-sm text-muted-foreground text-nowrap">Creado: {created_at}</span>
+            <span className="text-sm text-muted-foreground text-nowrap">Actualizado: {updated_at}</span>
           </div>
         );
       }
@@ -166,36 +166,38 @@ export default function CommercialUsers() {
     },
   ]
 
-  const handleEdit = (item: CommercialUser) => {
+  const handleEdit = (item: CommercialUserResource) => {
     setSelected(item)
+    const contact = item.attributes.contact_information?.data?.attributes
     form.reset({
-      documentType: item.documentType,
-      document: item.document,
-      name: item.name,
-      commercialName: item.commercialName || '',
-      personType: item.personType,
-      businessPartnerType: item.businessPartnerType,
-      sector: item.sector,
-      ciiu: item.ciiu || '',
-      address: item.address || '',
-      city: item.city || '',
-      state: item.state || '',
-      country: item.country || '',
-      zipCode: item.zipCode || '',
-      phone: item.phone || '',
-      phone2: item.phone2 || '',
-      email: item.email || '',
+      document_type: item.attributes.document_type as any,
+      document: item.attributes.document,
+      name: item.attributes.name,
+      commercial_name: item.attributes.commercial_name || '',
+      person_type: item.attributes.person_type as any,
+      business_partner_type: item.attributes.business_partner_type as any,
+      sector: item.attributes.sector as any,
+      ciiu: item.attributes.ciiu || '',
+      address: contact?.address || '',
+      city: contact?.city || '',
+      state: contact?.state || '',
+      country: contact?.country || '',
+      zip_code: contact?.zip_code || '',
+      phone: contact?.phone || '',
+      phone2: contact?.phone2 || '',
+      email: contact?.email || '',
     })
     setCurrentStep(1)
     setIsDialogOpen(true)
   }
+
   const handleDelete = (id: string | number) => {
     destroy.mutate(id)
   }
 
   return (
     <LayoutPage
-      permission_view={PERMISSIONS.COMMERCIAL_USERS.VIEW}
+      permission_view={'view_commercial_users'}
       breadcrumbs={[
         { label: "Usuario Comercial" },
       ]}
@@ -207,7 +209,7 @@ export default function CommercialUsers() {
         data={rows}
         loading={isLoading}
         toolbar={
-          <PermissionGuard permissions={[PERMISSIONS.COMMERCIAL_USERS.CREATE]}>
+          <PermissionGuard permissions={['view_commercial_users']}>
             <Dialog open={isDialogOpen} onOpenChange={(v) => {
               setIsDialogOpen(v);
               if (!v) {
@@ -244,15 +246,10 @@ export default function CommercialUsers() {
                           </StepperTrigger>
                         </StepperItem>
                       </StepperNav>
-                      {/**
-                       * IMPORTANTE: Nuestro componente Stepper requiere que cada bloque de contenido
-                       * esté envuelto en <StepperContent value={N}> para el paso correspondiente.
-                       * Si no se pasa "value", no renderiza nada (comportamiento del componente).
-                       */}
                       <StepperContent value={1}>
                         <StepperPanel>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <FormField name="documentType" control={form.control} render={({ field }) => (
+                            <FormField name="document_type" control={form.control} render={({ field }) => (
                               <FormItem>
                                 <label className="text-sm">Tipo de documento</label>
                                 <Select value={field.value} onValueChange={field.onChange}>
@@ -273,11 +270,7 @@ export default function CommercialUsers() {
                               <FormItem>
                                 <label className="text-sm">Documento</label>
                                 <FormControl>
-                                  <Input
-                                    placeholder="N° documento"
-                                    {...field}
-                                    value={field.value ?? ''}
-                                  />
+                                  <Input placeholder="N° documento" {...field} value={field.value ?? ''} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -287,31 +280,23 @@ export default function CommercialUsers() {
                               <FormItem className="md:col-span-2">
                                 <label className="text-sm">Nombre</label>
                                 <FormControl>
-                                  <Input
-                                    placeholder="Razón social / Nombre"
-                                    {...field}
-                                    value={field.value ?? ''}
-                                  />
+                                  <Input placeholder="Razón social / Nombre" {...field} value={field.value ?? ''} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
                             )} />
 
-                            <FormField name="commercialName" control={form.control} render={({ field }) => (
+                            <FormField name="commercial_name" control={form.control} render={({ field }) => (
                               <FormItem className="md:col-span-2">
                                 <label className="text-sm">Nombre comercial</label>
                                 <FormControl>
-                                  <Input
-                                    placeholder="Opcional"
-                                    {...field}
-                                    value={field.value ?? ''}
-                                  />
+                                  <Input placeholder="Opcional" {...field} value={field.value ?? ''} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
                             )} />
 
-                            <FormField name="personType" control={form.control} render={({ field }) => (
+                            <FormField name="person_type" control={form.control} render={({ field }) => (
                               <FormItem>
                                 <label className="text-sm">Tipo de persona</label>
                                 <Select value={field.value} onValueChange={field.onChange}>
@@ -328,7 +313,7 @@ export default function CommercialUsers() {
                               </FormItem>
                             )} />
 
-                            <FormField name="businessPartnerType" control={form.control} render={({ field }) => (
+                            <FormField name="business_partner_type" control={form.control} render={({ field }) => (
                               <FormItem>
                                 <label className="text-sm">Tipo socio</label>
                                 <Select value={field.value} onValueChange={field.onChange}>
@@ -366,11 +351,7 @@ export default function CommercialUsers() {
                               <FormItem>
                                 <label className="text-sm">CIIU</label>
                                 <FormControl>
-                                  <Input
-                                    placeholder="Código CIIU (opcional)"
-                                    {...field}
-                                    value={field.value ?? ''}
-                                  />
+                                  <Input placeholder="Código CIIU (opcional)" {...field} value={field.value ?? ''} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -386,11 +367,7 @@ export default function CommercialUsers() {
                               <FormItem className="md:col-span-2">
                                 <label className="text-sm">Dirección</label>
                                 <FormControl>
-                                  <Input
-                                    placeholder="Dirección"
-                                    {...field}
-                                    value={field.value ?? ''}
-                                  />
+                                  <Input placeholder="Dirección" {...field} value={field.value ?? ''} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -399,11 +376,7 @@ export default function CommercialUsers() {
                               <FormItem>
                                 <label className="text-sm">Ciudad</label>
                                 <FormControl>
-                                  <Input
-                                    placeholder="Ciudad"
-                                    {...field}
-                                    value={field.value ?? ''}
-                                  />
+                                  <Input placeholder="Ciudad" {...field} value={field.value ?? ''} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -412,11 +385,7 @@ export default function CommercialUsers() {
                               <FormItem>
                                 <label className="text-sm">Estado/Departamento</label>
                                 <FormControl>
-                                  <Input
-                                    placeholder="Estado/Departamento"
-                                    {...field}
-                                    value={field.value ?? ''}
-                                  />
+                                  <Input placeholder="Estado/Departamento" {...field} value={field.value ?? ''} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -425,24 +394,16 @@ export default function CommercialUsers() {
                               <FormItem>
                                 <label className="text-sm">País</label>
                                 <FormControl>
-                                  <Input
-                                    placeholder="País"
-                                    {...field}
-                                    value={field.value ?? ''}
-                                  />
+                                  <Input placeholder="País" {...field} value={field.value ?? ''} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
                             )} />
-                            <FormField name="zipCode" control={form.control} render={({ field }) => (
+                            <FormField name="zip_code" control={form.control} render={({ field }) => (
                               <FormItem>
                                 <label className="text-sm">Código postal</label>
                                 <FormControl>
-                                  <Input
-                                    placeholder="Opcional"
-                                    {...field}
-                                    value={field.value ?? ''}
-                                  />
+                                  <Input placeholder="Opcional" {...field} value={field.value ?? ''} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -451,11 +412,7 @@ export default function CommercialUsers() {
                               <FormItem>
                                 <label className="text-sm">Teléfono</label>
                                 <FormControl>
-                                  <Input
-                                    placeholder="Teléfono"
-                                    {...field}
-                                    value={field.value ?? ''}
-                                  />
+                                  <Input placeholder="Teléfono" {...field} value={field.value ?? ''} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -464,11 +421,7 @@ export default function CommercialUsers() {
                               <FormItem>
                                 <label className="text-sm">Teléfono 2</label>
                                 <FormControl>
-                                  <Input
-                                    placeholder="Opcional"
-                                    {...field}
-                                    value={field.value ?? ''}
-                                  />
+                                  <Input placeholder="Opcional" {...field} value={field.value ?? ''} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -477,12 +430,7 @@ export default function CommercialUsers() {
                               <FormItem className="md:col-span-2">
                                 <label className="text-sm">Email</label>
                                 <FormControl>
-                                  <Input
-                                    type="email"
-                                    placeholder="correo@dominio.com"
-                                    {...field}
-                                    value={field.value ?? ''}
-                                  />
+                                  <Input type="email" placeholder="correo@dominio.com" {...field} value={field.value ?? ''} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -503,7 +451,6 @@ export default function CommercialUsers() {
                           onClick={() => {
                             const s1 = commercialUserStep1Schema.safeParse(form.getValues())
                             if (!s1.success) {
-                              // forzar validación
                               form.trigger()
                               return
                             }

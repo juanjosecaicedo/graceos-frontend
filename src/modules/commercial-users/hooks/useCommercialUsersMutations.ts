@@ -1,155 +1,191 @@
-import {useMutation, useQueryClient} from "@tanstack/react-query";
-import {commercialUsersApi} from "@/modules/commercial-users/api-client/commercial-users";
-import {ApiError} from "@/types/Api";
-import {CommercialUser, CreateData, DataResponse, Root, UpdateData} from "@/modules/commercial-users/types/commercial-users";
-import {toast} from "sonner";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { commercialUsersApi } from "@/modules/commercial-users/api-client/commercial-users";
+import { commercialUserContactInfoApi } from "@/modules/commercial-users/api-client/contact-information";
+import { ApiError } from "@/types/Api";
+import {
+  CommercialUserResource,
+  CommercialUsersCollection,
+  CreateData,
+  DataResponse,
+  UpdateData,
+} from "@/modules/commercial-users/types/commercial-users";
+import { toast } from "sonner";
 
-type CreateContext = {
-  previousLists: unknown
-  tempItem: CommercialUser
+const CONTACT_FIELDS = ["address", "city", "state", "country", "zip_code", "phone", "phone2", "email"] as const;
+
+function extractContactFields(data: Record<string, any>) {
+  const user: Record<string, any> = {};
+  const contact: Record<string, any> = {};
+  for (const [key, value] of Object.entries(data)) {
+    if ((CONTACT_FIELDS as readonly string[]).includes(key)) {
+      contact[key] = value;
+    } else {
+      user[key] = value;
+    }
+  }
+  return { user, contact };
 }
 
-type UpdateContext = {
-  previousItem: unknown
-  previousLists: unknown
-  id: string | number
-}
-
-type DeleteContext = UpdateContext
+type CreateContext = { previousLists: unknown };
+type UpdateContext = { previousItem: unknown; previousLists: unknown; id: string | number };
+type DeleteContext = UpdateContext;
 
 export const useCommercialUsersMutations = () => {
   const queryClient = useQueryClient();
 
   const create = useMutation<DataResponse, ApiError, CreateData, CreateContext>({
-    mutationFn: (data) => commercialUsersApi.create(data),
-    onMutate: async (newItem): Promise<CreateContext> => {
-      await queryClient.cancelQueries({queryKey: ['commercial-users']})
-      const previousLists = queryClient.getQueryData<Root>(['commercial-users', 'list'])
-      const tempItem: any = {
-        ...newItem,
-        id: Date.now(),
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
+    mutationFn: async (data) => {
+      const { user: userPayload, contact: contactPayload } = extractContactFields(data as any);
+      const result = await commercialUsersApi.create(userPayload as CreateData);
+      const userId = result.data.id;
+      if (Object.values(contactPayload).some(Boolean)) {
+        await commercialUserContactInfoApi.create({
+          commercial_user_id: userId,
+          address: contactPayload.address || "",
+          city: contactPayload.city || "",
+          state: contactPayload.state || "",
+          country: contactPayload.country || "",
+          zip_code: contactPayload.zip_code || null,
+          phone: contactPayload.phone || "",
+          phone2: contactPayload.phone2 || null,
+          email: contactPayload.email || "",
+        });
       }
-
-      queryClient.setQueriesData(
-        {queryKey: ['commercial-users', 'list'], exact: false},
-        (oldData: any) => {
-          if (!oldData?.data) return oldData
-          return {
-            ...oldData,
-            data: [tempItem, ...oldData.data],
-            total: (oldData.total ?? 0) + 1
-          }
-        }
-      )
-
-      return {previousLists, tempItem}
+      return result;
     },
-    onError: (error, newItem, context) => {
+    onMutate: async (): Promise<CreateContext> => {
+      await queryClient.cancelQueries({ queryKey: ["commercial-users"] });
+      const previousLists = queryClient.getQueryData<CommercialUsersCollection>(["commercial-users", "list"]);
+      return { previousLists };
+    },
+    onError: (error, _newItem, context) => {
       if (context?.previousLists) {
-        queryClient.setQueryData(['commercial-users', 'list'], context?.previousLists)
+        queryClient.setQueryData(["commercial-users", "list"], context.previousLists);
       }
-      toast.error('Error al crear el usuario comercial', {
-        position: 'top-right',
+      toast.error("Error al crear el usuario comercial", {
+        position: "top-right",
         description: error.message,
-      })
+      });
     },
-    onSuccess: (data, newItem) => {
-      toast.success('Usuario comercial creado correctamente', {
-        description: `Nombre: ${newItem.name}`,
-        position: 'top-right',
-      })
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["commercial-users"] });
+      toast.success("Usuario comercial creado correctamente", {
+        description: `Nombre: ${data.data.attributes.name}`,
+        position: "top-right",
+      });
     },
-  })
+  });
 
   const update = useMutation<DataResponse, ApiError, UpdateData, UpdateContext>({
-    mutationFn: ({id, ...data}: UpdateData) => commercialUsersApi.update(id, data),
-    onMutate: async ({id, ...data}: UpdateData): Promise<UpdateContext> => {
-      await queryClient.cancelQueries({queryKey: ['commercial-users']})
-
-      const previousItem = queryClient.getQueryData<CommercialUser>(['commercial-users', id])
-      const previousLists = queryClient.getQueryData<Root>(['commercial-users', 'list'])
-
-      queryClient.setQueriesData(
-        {queryKey: ['commercial-users', 'list'], exact: false},
-        (oldData: any) => {
-          if (!oldData?.data) return oldData
-          return {
-            ...oldData,
-            data: oldData.data.map((item: CommercialUser) =>
-              item.id === id
-                ? {
-                  ...item,
-                  ...data,
-                  updatedAt: new Date().toISOString(),
-                  _isOptimistic: true
-                }
-                : item
-            )
-          }
+    mutationFn: async ({ id, ...data }: UpdateData) => {
+      const { user: userPayload, contact: contactPayload } = extractContactFields(data as any);
+      const result = await commercialUsersApi.update(id, userPayload as Partial<CreateData>);
+      const contactId = result.data.attributes.contact_information?.data?.id;
+      if (Object.values(contactPayload).some(Boolean)) {
+        if (contactId) {
+          await commercialUserContactInfoApi.patch(contactId, contactPayload);
+        } else {
+          await commercialUserContactInfoApi.create({
+            commercial_user_id: id,
+            address: contactPayload.address || "",
+            city: contactPayload.city || "",
+            state: contactPayload.state || "",
+            country: contactPayload.country || "",
+            zip_code: contactPayload.zip_code || null,
+            phone: contactPayload.phone || "",
+            phone2: contactPayload.phone2 || null,
+            email: contactPayload.email || "",
+          });
         }
-      )
-      return {previousItem, previousLists, id: id!}
-    },
-    onError: (error, newItem, context) => {
-      if (context?.previousLists) {
-        queryClient.setQueryData(['commercial-users', 'list'], context?.previousLists)
       }
-      toast.error('Error al actualizar el usuario comercial', {
-        position: 'top-right',
+      return result;
+    },
+    onMutate: async ({ id }: UpdateData): Promise<UpdateContext> => {
+      await queryClient.cancelQueries({ queryKey: ["commercial-users"] });
+      const previousItem = queryClient.getQueryData(["commercial-users", id]);
+      const previousLists = queryClient.getQueryData<CommercialUsersCollection>(["commercial-users", "list"]);
+      return { previousItem, previousLists, id: id! };
+    },
+    onError: (error, _newItem, context) => {
+      if (context?.previousLists) {
+        queryClient.setQueryData(["commercial-users", "list"], context.previousLists);
+      }
+      toast.error("Error al actualizar el usuario comercial", {
+        position: "top-right",
         description: error.message,
-      })
+      });
     },
-    onSuccess: (data, newItem) => {
-      toast.success('Usuario comercial actualizado correctamente', {
-        description: `Nombre: ${newItem.name ?? ''}`,
-        position: 'top-right',
-      })
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["commercial-users"] });
+      toast.success("Usuario comercial actualizado correctamente", {
+        position: "top-right",
+      });
     },
-  })
+  });
 
   const destroy = useMutation<void, ApiError, number | string, DeleteContext>({
     mutationFn: (id) => commercialUsersApi.delete(id),
     onMutate: async (id): Promise<DeleteContext> => {
-      await queryClient.cancelQueries({queryKey: ['commercial-users']})
-      const previousLists = queryClient.getQueryData<Root>(['commercial-users', 'list'])
-      const previousItem = queryClient.getQueryData<CommercialUser>(['commercial-users', id])
+      await queryClient.cancelQueries({ queryKey: ["commercial-users"] });
+      const previousLists = queryClient.getQueryData<CommercialUsersCollection>(["commercial-users", "list"]);
+      const previousItem = queryClient.getQueryData(["commercial-users", id]);
 
       queryClient.setQueriesData(
-        {queryKey: ['commercial-users', 'list'], exact: false},
+        { queryKey: ["commercial-users", "list"], exact: false },
         (oldData: any) => {
-          if (!oldData?.data) return oldData
+          if (!oldData?.data) return oldData;
           return {
             ...oldData,
-            data: oldData.data.filter((item: CommercialUser) => item.id !== id),
-            total: (oldData.total ?? 1) - 1
-          }
+            data: oldData.data.filter((item: CommercialUserResource) => item.id !== String(id)),
+            meta: {
+              ...oldData.meta,
+              total: (oldData.meta?.total ?? 1) - 1,
+            },
+          };
         }
-      )
-      return {previousLists, previousItem, id}
+      );
+      return { previousLists, previousItem, id };
     },
-    onError: (error, id, context) => {
+    onError: (error, _id, context) => {
       if (context?.previousLists) {
-        queryClient.setQueryData(['commercial-users', 'list'], context?.previousLists)
+        queryClient.setQueryData(["commercial-users", "list"], context.previousLists);
       }
-      toast.error('Error al eliminar el usuario comercial', {
-        position: 'top-right',
+      toast.error("Error al eliminar el usuario comercial", {
+        position: "top-right",
         description: error.message,
-      })
+      });
     },
-    onSuccess: (data, id) => {
-      queryClient.removeQueries({queryKey: ['commercial-users', id]})
-      toast.success('Usuario comercial eliminado correctamente', {
-        position: 'top-right',
-      })
-    }
-  })
+    onSuccess: (_data, id) => {
+      queryClient.removeQueries({ queryKey: ["commercial-users", id] });
+      queryClient.invalidateQueries({ queryKey: ["commercial-users"] });
+      toast.success("Usuario comercial eliminado correctamente", {
+        position: "top-right",
+      });
+    },
+  });
+
+  const syncFromSiigo = useMutation<void, ApiError>({
+    mutationFn: () => commercialUsersApi.syncFromSiigo(),
+    onError: (error) => {
+      toast.error("Error al sincronizar desde Siigo", {
+        position: "top-right",
+        description: error.message,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["commercial-users"] });
+      toast.success("Sincronización completada", {
+        description: "Los clientes de Siigo han sido importados correctamente.",
+        position: "top-right",
+      });
+    },
+  });
 
   return {
     create,
     update,
     destroy,
+    syncFromSiigo,
     isLoading: create.isPending || update.isPending || destroy.isPending,
-  }
-}
+  };
+};

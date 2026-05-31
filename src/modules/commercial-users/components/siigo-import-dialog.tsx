@@ -11,39 +11,38 @@ import { Button } from "@/components/ui/button";
 import { useSiigoCustomers } from "../hooks/useSiigoCustomers";
 import { DataTable } from "@/components/data-table";
 import { ColumnDef } from "@tanstack/react-table";
-import { RefreshCcw, Download } from "lucide-react";
+import { RefreshCcw, Download, RefreshCw } from "lucide-react";
 import { useCommercialUsersMutations } from "../hooks/useCommercialUsersMutations";
 
 export function SiigoImportDialog() {
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(1);
   const { customers, isLoading, refetch } = useSiigoCustomers(page, 10);
-  const { create } = useCommercialUsersMutations();
+  const { create, syncFromSiigo } = useCommercialUsersMutations();
 
   const handleImport = (siigoCustomer: any) => {
-    // Map Siigo customer to local Commercial User format
     const name = Array.isArray(siigoCustomer.name)
       ? siigoCustomer.name.join(" ")
       : siigoCustomer.name;
 
-    const personType = siigoCustomer.person_type === "Person"
+    const person_type = siigoCustomer.person_type === "Person"
       ? "Persona natural"
       : "Persona jurídica";
 
-    const businessPartnerType = siigoCustomer.type === "Customer"
+    const business_partner_type = siigoCustomer.type === "Customer"
       ? "Cliente"
       : siigoCustomer.type === "Supplier"
         ? "Proveedor"
         : "Proveedor y Cliente";
 
     create.mutate({
-      documentType: "Cédula de ciudadanía", // Fallback, could be mapped if we knew Siigo id_type mapping
+      document_type: "Cédula de ciudadanía",
       document: siigoCustomer.identification,
-      name: name,
-      commercialName: siigoCustomer.commercial_name || "",
-      personType: personType as any,
-      businessPartnerType: businessPartnerType as any,
-      sector: "Comercial", // Fallback
+      name,
+      commercial_name: siigoCustomer.commercial_name || "",
+      person_type: person_type as any,
+      business_partner_type: business_partner_type as any,
+      sector: "Comercial",
       address: siigoCustomer.address?.address || "No especificada",
       city: siigoCustomer.address?.city?.city_name || "Desconocida",
       state: siigoCustomer.address?.city?.state_name || "Desconocido",
@@ -97,9 +96,20 @@ export function SiigoImportDialog() {
         <DialogHeader>
           <DialogTitle>Importar Clientes de Siigo</DialogTitle>
           <DialogDescription>
-            Selecciona los clientes de tu cuenta de Siigo para guardarlos en el sistema local.
+            Importa clientes individuales o sincroniza todos desde tu cuenta de Siigo.
           </DialogDescription>
         </DialogHeader>
+
+        <div className="flex justify-end mb-2">
+          <Button
+            variant="default"
+            onClick={() => syncFromSiigo.mutate()}
+            disabled={syncFromSiigo.isPending}
+          >
+            <RefreshCw className="h-4 w-4 mr-2" />
+            {syncFromSiigo.isPending ? "Sincronizando..." : "Sincronizar todos"}
+          </Button>
+        </div>
 
         <DataTable
           columns={columns}

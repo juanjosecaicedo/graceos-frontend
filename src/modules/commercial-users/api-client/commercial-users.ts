@@ -1,9 +1,21 @@
-import {CrudApi} from "@/lib/api/CrudApi";
-import {CreateData, DataResponse, Filters, Root, UpdateData} from "@/modules/commercial-users/types/commercial-users";
+import { CrudApi } from "@/lib/api/CrudApi";
+import {
+  CommercialUsersCollection,
+  CreateData,
+  DataResponse,
+  Filters,
+  UpdateData,
+} from "@/modules/commercial-users/types/commercial-users";
 
-class CommercialUsers extends CrudApi<DataResponse, Root, Filters, CreateData, UpdateData> {
+class CommercialUsers extends CrudApi<DataResponse, CommercialUsersCollection, Filters, CreateData, UpdateData> {
   constructor() {
-    super('/api', '/commercial-users');
+    super("/api", "/commercial-users");
+  }
+
+  async syncFromSiigo(): Promise<void> {
+    return await this.request<void>(`${this.resourcePath}/sync-from-siigo`, {
+      method: "POST",
+    });
   }
 }
 

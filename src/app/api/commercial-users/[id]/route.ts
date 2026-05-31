@@ -1,59 +1,49 @@
 import { NextRequest, NextResponse } from "next/server";
-import { handleApiError } from "@/lib/api-error-handler"
-import { HTTP_STATUS } from "@/lib/http-status";
+import api from "@/lib/api";
+import axios from "axios";
 
-
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-
-  const { id: ID } = await params;
-  if (isNaN(Number(ID))) return NextResponse.json(
-    { error: "Invalid id" },
-    { status: HTTP_STATUS.BAD_REQUEST }
-  )
-
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-
-
-    return NextResponse.json({
-      data: {}
-    }, {
-      status: HTTP_STATUS.OK
-    })
-  } catch (e) {
-    return handleApiError(e, "commercial-users/[id]")
+    const { id } = await params;
+    const { data } = await api.get(`/commercial-users/${id}`);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-
-  const { id: ID } = await params;
-  if (isNaN(Number(ID))) return NextResponse.json(
-    { error: "Invalid id" },
-    { status: HTTP_STATUS.BAD_REQUEST }
-  )
-
   try {
+    const { id } = await params;
     const body = await request.json();
-
-    return NextResponse.json({
-      data: {}
-    }, { status: HTTP_STATUS.OK })
-  } catch (e) {
-    return handleApiError(e, "commercial-users/[id]")
+    const { data } = await api.put(`/commercial-users/${id}`, body);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-
-  const { id: ID } = await params;
-  if (isNaN(Number(ID))) return NextResponse.json(
-    { error: "Invalid id" },
-    { status: HTTP_STATUS.BAD_REQUEST }
-  )
-
+export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    return NextResponse.json({}, { status: HTTP_STATUS.OK })
-  } catch (e) {
-    return handleApiError(e, "commercial-users/[id]")
+    const { id } = await params;
+    await api.delete(`/commercial-users/${id}`);
+    return NextResponse.json({});
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
