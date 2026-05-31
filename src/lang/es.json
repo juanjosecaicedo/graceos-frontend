@@ -1207,5 +1207,28 @@
       "title": "Cronograma de Actividades",
       "no_events": "No hay eventos programados para esta fecha"
     }
+  },
+  "recent_activities": {
+    "action": {
+      "CREATED": "Creó",
+      "UPDATED": "Actualizó",
+      "DELETED": "Eliminó",
+      "VIEWED": "Vio",
+      "LOGIN": "Inició sesión",
+      "LOGOUT": "Cerró sesión"
+    },
+    "entity": {
+      "User": "Usuario",
+      "Member": "Miembro",
+      "Event": "Evento",
+      "Income": "Ingreso",
+      "Expense": "Gasto",
+      "Church": "Iglesia",
+      "Payment": "Pago",
+      "Sale": "Venta",
+      "Service": "Servicio",
+      "CommercialUser": "Usuario comercial",
+      "CommercialUserContactInformation": "Información de contacto"
+    }
   }
 }

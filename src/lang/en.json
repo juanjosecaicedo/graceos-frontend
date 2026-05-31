@@ -1207,5 +1207,28 @@
       "success_delete": "Sale deleted successfully",
       "error_delete": "Error deleting sale"
     }
+  },
+  "recent_activities": {
+    "action": {
+      "CREATED": "Created",
+      "UPDATED": "Updated",
+      "DELETED": "Deleted",
+      "VIEWED": "Viewed",
+      "LOGIN": "Logged in",
+      "LOGOUT": "Logged out"
+    },
+    "entity": {
+      "User": "User",
+      "Member": "Member",
+      "Event": "Event",
+      "Income": "Income",
+      "Expense": "Expense",
+      "Church": "Church",
+      "Payment": "Payment",
+      "Sale": "Sale",
+      "Service": "Service",
+      "CommercialUser": "Commercial user",
+      "CommercialUserContactInformation": "Contact information"
+    }
   }
 }

@@ -26,8 +26,7 @@ export default function RecentActivities() {
         <CardContent>
           <div className="space-y-4">
             {activities.map((activity) => {
-              const { action, description, user, user_id, created_at } = activity.attributes
-              const time = created_at
+              const { action, entity, user, user_id, created_at, metadata } = activity.attributes
 
               let icon = <FileText className="h-4 w-4 text-gray-600" />
               if (action === "CREATED") {
@@ -39,6 +38,9 @@ export default function RecentActivities() {
               }
 
               const userName = user?.data?.attributes?.name || (user_id ? `#${user_id}` : "—")
+              const actionLabel = t(`recent_activities.action.${action}`)
+              const entityLabel = t(`recent_activities.entity.${entity}`)
+              const metaName = metadata?.name as string | undefined
 
               return (
                 <div key={activity.id} className="flex items-start space-x-3">
@@ -47,11 +49,17 @@ export default function RecentActivities() {
                       {icon}
                     </div>
                   </div>
-                  <div className="flex-1 space-y-1">
-                    <p className="text-sm font-medium leading-none">{description}</p>
-                    <p className="text-sm text-muted-foreground">{t("dashboard.recent_activities.action")}: {action}</p>
-                    <p className="text-sm text-muted-foreground">{t("dashboard.recent_activities.by")}: {userName}</p>
-                    <p className="text-xs text-muted-foreground">{time}</p>
+                  <div className="flex-1 space-y-0.5">
+                    <p className="text-sm font-medium leading-snug">
+                      {actionLabel} {entityLabel}
+                      {metaName && (
+                        <span className="font-normal text-muted-foreground">: {metaName}</span>
+                      )}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {t("dashboard.recent_activities.by")} {userName}
+                    </p>
+                    <p className="text-xs text-muted-foreground">{created_at}</p>
                   </div>
                 </div>
               )
