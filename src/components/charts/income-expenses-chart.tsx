@@ -25,7 +25,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { IncomeVsExpenses } from "@/types/statistics";
+import { IncomeVsExpenses } from "@/types/statistics"
+
 
 import { useTranslation } from "@/context/i18n-context"
 
@@ -49,7 +50,7 @@ export function IncomeExpensesChart({ incomeVsExpenses }: Props) {
   } satisfies ChartConfig
 
   const data = React.useMemo(() => {
-    return incomeVsExpenses?.tooltipData.map(stat => ({
+    return incomeVsExpenses?.tooltip_data.map(stat => ({
       month: stat.month,
       incomes: stat.incomes,
       expenses: stat.expenses,

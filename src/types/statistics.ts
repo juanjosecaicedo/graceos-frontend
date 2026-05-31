@@ -4,30 +4,27 @@ export interface Root {
 
 export interface Data {
   events: Events
-  donations: Donations
   incomes: Incomes
   members: Members
-  eventAttendance: EventAttendance
+  event_attendance: EventAttendance
   financial: Financial
 }
 
 export interface Events {
-  completedEvents: number
-  upcomingEventsThisWeek: number
-  totalAttendance: number
-  eventsOfMonth: number
-  totalEventsCurrentMonth: number
-  totalEventsPreviousMonth: number
-  growthPercentage: number
-  averageAttendancePerEvent: number
-  attendanceRate: number
-  eventsByMonthChart: EventsChartData
+  completed_events: number
+  upcoming_events_this_week: number
+  total_attendance: number
+  events_of_month: number
+  total_events_current_month: number
+  total_events_previous_month: number
+  growth_percentage: number
+  average_attendance_per_event: number
+  attendance_rate: number
+  events_by_month_chart: EventsChartData
 }
 
 export interface EventsChartData {
-  labels: string[]
-  datasets: Dataset[]
-  chartData: ChartDataEvent[]
+  chart_data: ChartDataEvent[]
   summary: EventSummary
 }
 
@@ -37,83 +34,60 @@ export interface ChartDataEvent {
 }
 
 export interface EventSummary {
-  totalEvents: number
-  averagePerMonth: number
-  mostActiveMonth: string
-  leastActiveMonth: string
+  total_events: number
+  average_per_month: number
+  most_active_month: string
+  least_active_month: string
   year: number
 }
 
-export interface Donations {
-  totalWeek: number
-  totalMonth: string
-  totalYear: string
-  currentMonth: string
-  lastMonth: number
-  vsPreviousMonth: number
-}
-
 export interface Incomes {
-  totalWeek: number
-  totalMonth: string
-  totalYear: string
-  currentMonth: string
-  lastMonth: number
-  totalIncomesCurrentMonth: number
-  totalIncomesPreviousMonth: number
-  growthPercentage: number
-  vsPreviousMonth: number
+  total_week: number
+  total_month: string
+  total_year: string
+  total_incomes_current_month: number
+  total_incomes_previous_month: number
+  growth_percentage: number
+  vs_previous_month: number
 }
 
 export interface Members {
-  totalMembersCurrentMonth: number
-  totalMembersPreviousMonth: number
-  growthPercentage: number
-  totalMembers: number
-  memberGrowthChartData: MemberGrowthChartData
+  total_members_current_month: number
+  total_members_previous_month: number
+  growth_percentage: number
+  total_members: number
+  member_growth_chart_data: MemberGrowthChartData
 }
 
 export interface MemberGrowthChartData {
-  labels: string[]
-  datasets: Dataset[]
-  chartData: ChartDaum[]
-  summary: Summary
+  chart_data: MemberChartDatum[]
+  summary: MemberGrowthSummary
 }
 
-export interface Dataset {
-  label: string
-  data: number[]
-  backgroundColor: string
-  borderColor: string
-  borderWidth: number
-  fill: boolean
-  tension: number
-}
-
-export interface ChartDaum {
+export interface MemberChartDatum {
   month: string
   members: number
-  newMembers: number
+  new_members: number
 }
 
-export interface Summary {
-  currentTotal: number
-  startingTotal: number
-  totalGrowth: number
-  growthPercentage: number
-  averageMonthlyGrowth: number
+export interface MemberGrowthSummary {
+  current_total: number
+  starting_total: number
+  total_growth: number
+  growth_percentage: number
+  average_monthly_growth: number
   period: string
 }
 
 export interface EventAttendance {
-  eventsByMonth: number
-  eventsByDateRange: number
-  activeMembers: number
-  currentMonthAverageAttendance: number
-  previousMonthAverageAttendance: number
-  overallAverageAttendance: number
-  growthPercentage: number
-  weeklyAttendanceStats: WeeklyAttendanceStat[]
+  events_by_month: number
+  events_by_date_range: number
+  active_members: number
+  current_month_average_attendance: number
+  previous_month_average_attendance: number
+  overall_average_attendance: number
+  growth_percentage: number
+  weekly_attendance_stats: WeeklyAttendanceStat[]
 }
 
 export interface WeeklyAttendanceStat {
@@ -122,105 +96,86 @@ export interface WeeklyAttendanceStat {
 }
 
 export interface Financial {
-  incomeVsExpenses: IncomeVsExpenses
-  donationTypes: DonationTypes
-  yearlyTotals: YearlyTotals
-  donationStats: DonationStats
-  topCampaigns: TopCampaign[]
+  income_vs_expenses: IncomeVsExpenses
+  donation_types: DonationTypes
+  yearly_totals?: YearlyTotals
+  donation_stats?: DonationStats
+  top_campaigns?: TopCampaign[]
   year: number
 }
 
 export interface IncomeVsExpenses {
-  labels: string[]
-  datasets: Dataset2[]
-  tooltipData: TooltipDaum[]
+  tooltip_data: IncomeExpensesTooltip[]
 }
 
-export interface Dataset2 {
-  label: string
-  data: number[]
-  backgroundColor: string
-  borderColor: string
-  borderWidth: number
-}
-
-export interface TooltipDaum {
+export interface IncomeExpensesTooltip {
   month: string
   incomes: number
   expenses: number
   difference: string
-  isProfit: boolean
+  is_profit: boolean
 }
 
 export interface DonationTypes {
-  labels: string[]
-  datasets: Dataset3[]
-  tooltipData: TooltipDaum2[]
-  legend: Legend[]
-  summary: Summary2
+  tooltip_data: DonationTooltip[]
+  legend: DonationLegend[]
+  summary: DonationSummary
 }
 
-export interface Dataset3 {
-  data: number[]
-  backgroundColor: string[]
-  borderColor: string[]
-  borderWidth: number
-}
-
-export interface TooltipDaum2 {
+export interface DonationTooltip {
   category: string
   amount: number
   percentage: number
-  donationCount: number
-  campaignCount: number
+  donation_count: number
+  campaign_count: number
   fill: string
 }
 
-export interface Legend {
+export interface DonationLegend {
   name: string
   color: string
   percentage: string
   amount: string
 }
 
-export interface Summary2 {
+export interface DonationSummary {
   total: string
-  categoriesCount: number
-  totalDonations: number
-  totalCampaigns: number
+  categories_count: number
+  total_donations: number
+  total_campaigns: number
 }
 
 export interface YearlyTotals {
-  totalIncomes: number
-  totalExpenses: number
-  netIncome: number
-  isProfit: boolean
-  formattedTotalIncomes: string
-  formattedTotalExpenses: string
-  formattedNetIncome: string
+  total_incomes: number
+  total_expenses: number
+  net_income: number
+  is_profit: boolean
+  formatted_total_incomes: string
+  formatted_total_expenses: string
+  formatted_net_income: string
 }
 
 export interface DonationStats {
-  totalDonations: number
-  totalAmount: number
-  averageDonation: number
-  activeCampaigns: number
-  completedGoals: number
-  topCategory: string
-  formattedTotalAmount: string
-  formattedAverageDonation: string
+  total_donations: number
+  total_amount: number
+  average_donation: number
+  active_campaigns: number
+  completed_goals: number
+  top_category: string
+  formatted_total_amount: string
+  formatted_average_donation: string
 }
 
 export interface TopCampaign {
   rank: number
-  campaignId: number
-  campaignName: string
-  categoryName: string
+  campaign_id: number
+  campaign_name: string
+  category_name: string
   goal: number
-  totalRaised: number
-  goalProgress: number
-  donationCount: number
-  formattedGoal: string
-  formattedTotalRaised: string
+  total_raised: number
+  goal_progress: number
+  donation_count: number
+  formatted_goal: string
+  formatted_total_raised: string
   color: string
 }

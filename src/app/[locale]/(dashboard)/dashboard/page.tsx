@@ -62,9 +62,7 @@ export default function DashboardPage() {
     endDate: dateRange?.to ? format(dateRange.to, "yyyy-MM-dd") : undefined,
   })
 
-  const { data: churchesData } = useChurchesFromField({
-    enabled: !!user?.is_system
-  })
+  const { data: churchesData } = useChurchesFromField()
 
   if (!user) return <div></div>
 
@@ -132,9 +130,9 @@ export default function DashboardPage() {
   const stats = [
     {
       title: t("dashboard.stats.total_members"),
-      value: statistics?.members.totalMembers || 0,
-      change: statistics?.members.growthPercentage,
-      changeType: ((statistics?.members.totalMembersCurrentMonth ?? 0) > (statistics?.members.totalMembersPreviousMonth ?? 0))
+      value: statistics?.members.total_members || 0,
+      change: statistics?.members.growth_percentage,
+      changeType: ((statistics?.members.total_members_current_month ?? 0) > (statistics?.members.total_members_previous_month ?? 0))
         ? "positive"
         : "negative",
       icon: Users,
@@ -143,9 +141,9 @@ export default function DashboardPage() {
     },
     {
       title: t("dashboard.stats.events_this_month"),
-      value: statistics?.events.eventsOfMonth || 0,
-      change: statistics?.events.growthPercentage,
-      changeType: ((statistics?.events.totalEventsCurrentMonth ?? 0) > (statistics?.events.totalEventsPreviousMonth ?? 0))
+      value: statistics?.events.events_of_month || 0,
+      change: statistics?.events.growth_percentage,
+      changeType: ((statistics?.events.total_events_current_month ?? 0) > (statistics?.events.total_events_previous_month ?? 0))
         ? "positive"
         : "negative",
       icon: Calendar,
@@ -154,9 +152,9 @@ export default function DashboardPage() {
     },
     {
       title: t("dashboard.stats.monthly_income"),
-      value: formatPrice(statistics?.incomes.totalIncomesCurrentMonth || 0),
-      change: statistics?.incomes.growthPercentage,
-      changeType: ((statistics?.incomes.totalIncomesCurrentMonth ?? 0) > (statistics?.incomes.totalIncomesPreviousMonth ?? 0))
+      value: formatPrice(statistics?.incomes.total_incomes_current_month || 0),
+      change: statistics?.incomes.growth_percentage,
+      changeType: ((statistics?.incomes.total_incomes_current_month ?? 0) > (statistics?.incomes.total_incomes_previous_month ?? 0))
         ? "positive"
         : "negative",
       icon: DollarSign,
@@ -165,9 +163,9 @@ export default function DashboardPage() {
     },
     {
       title: t("dashboard.stats.average_attendance"),
-      value: statistics?.eventAttendance.overallAverageAttendance || 0,
-      change: statistics?.eventAttendance.growthPercentage || 0,
-      changeType: ((statistics?.eventAttendance.currentMonthAverageAttendance ?? 0) > (statistics?.eventAttendance.previousMonthAverageAttendance ?? 0))
+      value: statistics?.event_attendance.overall_average_attendance || 0,
+      change: statistics?.event_attendance.growth_percentage || 0,
+      changeType: ((statistics?.event_attendance.current_month_average_attendance ?? 0) > (statistics?.event_attendance.previous_month_average_attendance ?? 0))
         ? "positive"
         : "negative",
       icon: TrendingUp,
@@ -193,24 +191,24 @@ export default function DashboardPage() {
 
       {/* Filters Section */}
       <div className="flex flex-wrap items-center gap-4 bg-muted/40 p-4 rounded-xl border shadow-sm">
-        {user?.is_system && (
-          <div className="flex flex-col gap-1.5 min-w-[200px]">
-            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider ml-1">{t("dashboard.filters.church")}</span>
-            <Select value={selectedChurch} onValueChange={setSelectedChurch}>
-              <SelectTrigger className="bg-background border-muted-foreground/20">
-                <SelectValue placeholder={t("dashboard.filters.all_churches")} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{t("dashboard.filters.all_churches")}</SelectItem>
-                {churchesData?.data?.map((church: any) => (
-                  <SelectItem key={church.id} value={church.id}>
-                    {church.attributes.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
+
+        <div className="flex flex-col gap-1.5 min-w-[200px]">
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider ml-1">{t("dashboard.filters.church")}</span>
+          <Select value={selectedChurch} onValueChange={setSelectedChurch}>
+            <SelectTrigger className="bg-background border-muted-foreground/20">
+              <SelectValue placeholder={t("dashboard.filters.all_churches")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("dashboard.filters.all_churches")}</SelectItem>
+              {churchesData?.data?.map((church: any) => (
+                <SelectItem key={church.id} value={church.id}>
+                  {church.attributes.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
 
         <div className="flex flex-col gap-1.5 min-w-[260px]">
           <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider ml-1">{t("dashboard.filters.date_range")}</span>
@@ -237,9 +235,25 @@ export default function DashboardPage() {
           </Select>
         </div>
 
-        {loading && <div className="ml-auto flex items-center gap-2 text-sm text-muted-foreground animate-pulse">
-          <Spinner className="h-4 w-4" /> {t("dashboard.filters.updating")}
-        </div>}
+        <div className="ml-auto flex items-center gap-3">
+          {(selectedChurch !== "all" || dateRange || selectedYear !== new Date().getFullYear().toString()) && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setSelectedChurch("all")
+                setSelectedYear(new Date().getFullYear().toString())
+                setDateRange(undefined)
+              }}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              {t("dashboard.filters.clear")}
+            </Button>
+          )}
+          {loading && <div className="flex items-center gap-2 text-sm text-muted-foreground animate-pulse">
+            <Spinner className="h-4 w-4" /> {t("dashboard.filters.updating")}
+          </div>}
+        </div>
       </div>
 
       <TodaysBirthdays />
@@ -275,7 +289,7 @@ export default function DashboardPage() {
           <CardContent className="pt-6 h-full">
             {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
             {statistics && (
-              <IncomeExpensesChart incomeVsExpenses={statistics.financial.incomeVsExpenses} />
+              <IncomeExpensesChart incomeVsExpenses={statistics.financial.income_vs_expenses} />
             )}
           </CardContent>
         </Card>
@@ -284,7 +298,7 @@ export default function DashboardPage() {
           <CardContent className="pt-6 h-full">
             {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
             {statistics && (
-              <AttendanceChart weeklyAttendanceStats={statistics.eventAttendance.weeklyAttendanceStats} />
+              <AttendanceChart weeklyAttendanceStats={statistics.event_attendance.weekly_attendance_stats} />
             )}
           </CardContent>
         </Card>
@@ -304,7 +318,7 @@ export default function DashboardPage() {
           <CardContent>
             {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
             {statistics && (
-              <DonationsPieChart donationTypes={statistics?.financial.donationTypes} />
+              <DonationsPieChart donationTypes={statistics?.financial.donation_types} />
             )}
           </CardContent>
         </Card>
@@ -320,8 +334,8 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
-            {(statistics && statistics?.members.memberGrowthChartData) && (
-              <MembersGrowthChart memberGrowthChartData={statistics?.members.memberGrowthChartData} />
+            {(statistics && statistics?.members.member_growth_chart_data) && (
+              <MembersGrowthChart memberGrowthChartData={statistics?.members.member_growth_chart_data} />
             )}
           </CardContent>
         </Card>
@@ -337,8 +351,8 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
-            {statistics?.events.eventsByMonthChart && (
-              <EventsChart eventsByMonthChart={statistics.events.eventsByMonthChart} />
+            {statistics?.events.events_by_month_chart && (
+              <EventsChart eventsByMonthChart={statistics.events.events_by_month_chart} />
             )}
           </CardContent>
         </Card>

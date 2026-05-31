@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/chart"
 import { MemberGrowthChartData } from "@/types/statistics"
 
+
 import { useTranslation } from "@/context/i18n-context"
 
 interface Props {
@@ -19,7 +20,7 @@ interface Props {
 
 export function MembersGrowthChart({ memberGrowthChartData }: Props) {
   const { t } = useTranslation()
-  const { chartData, summary } = memberGrowthChartData
+  const { chart_data, summary } = memberGrowthChartData
 
   const chartConfig = {
     members: {
@@ -36,7 +37,7 @@ export function MembersGrowthChart({ memberGrowthChartData }: Props) {
       <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
         <BarChart
           accessibilityLayer
-          data={chartData}
+          data={chart_data}
           layout="vertical"
           margin={{
             right: 32,
@@ -84,7 +85,7 @@ export function MembersGrowthChart({ memberGrowthChartData }: Props) {
 
       <div className="flex-col items-start gap-2 text-sm mt-4 p-4 border-t bg-muted/10 rounded-b-xl border-dashed">
         <div className="flex gap-2 leading-none font-semibold text-foreground">
-          {t("dashboard.charts.growth_of")} {summary.growthPercentage}% <TrendingUp className="h-4 w-4 text-green-600" />
+          {t("dashboard.charts.growth_of")} {summary.growth_percentage}% <TrendingUp className="h-4 w-4 text-green-600" />
         </div>
         <div className="leading-none text-muted-foreground mt-1">
           {t("dashboard.charts.period_label")}: {summary.period}

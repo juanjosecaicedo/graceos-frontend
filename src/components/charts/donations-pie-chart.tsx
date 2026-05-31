@@ -2,6 +2,7 @@
 
 import { Pie, PieChart } from "recharts"
 import { DonationTypes } from "@/types/statistics"
+
 import {
   ChartConfig,
   ChartContainer,
@@ -21,7 +22,7 @@ export function DonationsPieChart({ donationTypes }: Props) {
   const { t } = useTranslation()
 
   // Manejo de estado sin datos
-  if (!donationTypes || !donationTypes.tooltipData || donationTypes.tooltipData.length === 0) {
+  if (!donationTypes || !donationTypes.tooltip_data || donationTypes.tooltip_data.length === 0) {
     return (
       <div className="flex h-[300px] w-full flex-col items-center justify-center gap-2 text-muted-foreground border-2 border-dashed rounded-xl">
         <p className="text-sm font-medium">{t("dashboard.charts.no_data")}</p>
@@ -50,7 +51,7 @@ export function DonationsPieChart({ donationTypes }: Props) {
             content={<ChartTooltipContent nameKey="category" hideLabel />}
           />
           <Pie
-            data={donationTypes.tooltipData}
+            data={donationTypes.tooltip_data}
             dataKey="amount"
             nameKey="category"
             innerRadius={60}

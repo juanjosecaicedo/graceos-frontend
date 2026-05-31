@@ -1,62 +1,67 @@
-'use client';
+'use client'
 
-import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { ExportEntityConfig, ExportFilters, DateRangeFilter } from '@/types/export';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import { z } from 'zod';
-import { useState, useEffect } from 'react';
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import type { LaravelEntitySchema } from '@/types/export'
 
-const dateRangeSchema = z.object({
-  startDate: z.string().optional(),
-  endDate: z.string().optional(),
-}).refine((data) => {
-  if (data.startDate && data.endDate) {
-    return new Date(data.startDate) <= new Date(data.endDate);
-  }
-  return true;
-}, {
-  message: "La fecha 'Desde' debe ser anterior o igual a 'Hasta'",
-  path: ["endDate"],
-});
+const FILTER_LABELS: Record<string, string> = {
+  status: 'Estado',
+  church_id: 'ID Iglesia',
+  gender: 'Género',
+  marital_status: 'Estado civil',
+  spiritual_level: 'Nivel espiritual',
+  baptized: 'Bautizado',
+  is_pastor: 'Es pastor',
+  is_employee: 'Es empleado',
+  search: 'Buscar',
+  type: 'Tipo',
+  campaign_id: 'ID Campaña',
+  member_id: 'ID Miembro',
+  date_from: 'Fecha desde',
+  date_to: 'Fecha hasta',
+  category_id: 'ID Categoría',
+  service_id: 'ID Servicio',
+  event_id: 'ID Evento',
+  district_id: 'ID Distrito',
+  parent_id: 'ID Iglesia madre',
+  city: 'Ciudad',
+  state: 'Departamento',
+}
+
+function getLabel(key: string): string {
+  return (
+    FILTER_LABELS[key] ||
+    key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+  )
+}
+
+function isDateFilter(key: string): boolean {
+  return key.endsWith('_from') || key.endsWith('_to')
+}
+
+function isSearchFilter(key: string): boolean {
+  return key === 'search'
+}
 
 interface DynamicExportFiltersProps {
-  config: ExportEntityConfig;
-  filters: ExportFilters;
-  onFilterChange: (key: string, value: any) => void;
-  dateRange: DateRangeFilter;
-  onDateRangeChange: (dateRange: DateRangeFilter) => void;
-  filterOptions: Record<string, any>;
+  schema: LaravelEntitySchema
+  filters: Record<string, string>
+  onFilterChange: (key: string, value: string) => void
 }
 
 export function DynamicExportFilters({
-  config,
+  schema,
   filters,
   onFilterChange,
-  dateRange,
-  onDateRangeChange,
-  filterOptions
 }: DynamicExportFiltersProps) {
-  const [errors, setErrors] = useState<{ endDate?: string }>({});
+  if (!schema.filters || schema.filters.length === 0) return null
 
-  useEffect(() => {
-    const result = dateRangeSchema.safeParse(dateRange);
-    if (!result.success) {
-      const fieldErrors = result.error.flatten().fieldErrors;
-      setErrors({ endDate: fieldErrors.endDate?.[0] });
-    } else {
-      setErrors({});
-    }
-  }, [dateRange]);
-
-  if (!config.filterableFields && !config.dateFields) return null;
+  const dateFromKeys = schema.filters.filter((k) => k.endsWith('_from'))
+  const dateToKeys = schema.filters.filter((k) => k.endsWith('_to'))
+  const otherFilters = schema.filters.filter(
+    (k) => !isDateFilter(k)
+  )
 
   return (
     <Card>
@@ -64,96 +69,48 @@ export function DynamicExportFilters({
         <CardTitle className="text-lg">Filtros</CardTitle>
       </CardHeader>
       <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* Filtros de fecha */}
-        {config.dateFields && config.dateFields.length > 0 && (
-          <>
-            <div className="space-y-2">
-              <Label>Campo de fecha</Label>
-              <Select
-                value={dateRange.dateField || config.dateFields[0].key}
-                onValueChange={(v) => onDateRangeChange({ ...dateRange, dateField: v })}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {config.dateFields.map((field) => (
-                    <SelectItem key={field.key} value={field.key}>
-                      {field.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>Desde</Label>
-              <Input
-                type="date"
-
-                value={dateRange.startDate || ''}
-                onChange={(e) => onDateRangeChange({ ...dateRange, startDate: e.target.value })}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Hasta</Label>
-              <Input
-                type="date"
-                className={errors.endDate ? "border-destructive outline-red-100" : ""}
-                value={dateRange.endDate || ''}
-                onChange={(e) => onDateRangeChange({ ...dateRange, endDate: e.target.value })}
-              />
-              {errors.endDate && (
-                <p className="text-xs text-destructive">{errors.endDate}</p>
+        {/* Date range filters */}
+        {dateFromKeys.map((fromKey) => {
+          const base = fromKey.replace(/_from$/, '')
+          const toKey = dateToKeys.find((k) => k === `${base}_to`) || `${base}_to`
+          return (
+            <>
+              <div key={fromKey} className="space-y-2">
+                <Label>{getLabel(fromKey)}</Label>
+                <Input
+                  type="date"
+                  value={filters[fromKey] || ''}
+                  onChange={(e) => onFilterChange(fromKey, e.target.value)}
+                />
+              </div>
+              {schema.filters.includes(toKey) && (
+                <div key={toKey} className="space-y-2">
+                  <Label>{getLabel(toKey)}</Label>
+                  <Input
+                    type="date"
+                    value={filters[toKey] || ''}
+                    onChange={(e) => onFilterChange(toKey, e.target.value)}
+                  />
+                </div>
               )}
-            </div>
-          </>
-        )}
+            </>
+          )
+        })}
 
-        {/* Filtros dinámicos */}
-        {config.filterableFields?.map((field) => (
-          <div key={field.key} className="space-y-2">
-            <Label>{field.label}</Label>
-            {field.type === 'search' ? (
-              <Input
-                placeholder={`Buscar por ${field.label.toLowerCase()}...`}
-                value={filters[field.key] || ''}
-                onChange={(e) => onFilterChange(field.key, e.target.value)}
-              />
-            ) : field.type === 'select' ? (
-              <Select
-                value={filters[field.key] || 'all'}
-                onValueChange={(v) => onFilterChange(field.key, v === 'all' ? undefined : v)}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Todos" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos</SelectItem>
-                  {(field.options || filterOptions[field.key] || []).map((opt: any) => (
-                    <SelectItem key={opt.value || opt} value={opt.value || opt}>
-                      {opt.label || opt}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            ) : field.type === 'boolean' ? (
-              <Select
-                value={filters[field.key] === undefined ? 'all' : String(filters[field.key])}
-                onValueChange={(v) => onFilterChange(field.key, v === 'all' ? undefined : v === 'true')}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Todos" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos</SelectItem>
-                  <SelectItem value="true">Sí</SelectItem>
-                  <SelectItem value="false">No</SelectItem>
-                </SelectContent>
-              </Select>
-            ) : null}
+        {/* Other filters */}
+        {otherFilters.map((key) => (
+          <div key={key} className="space-y-2">
+            <Label>{getLabel(key)}</Label>
+            <Input
+              placeholder={
+                isSearchFilter(key) ? 'Buscar...' : `Filtrar por ${getLabel(key).toLowerCase()}...`
+              }
+              value={filters[key] || ''}
+              onChange={(e) => onFilterChange(key, e.target.value)}
+            />
           </div>
         ))}
       </CardContent>
     </Card>
-  );
+  )
 }

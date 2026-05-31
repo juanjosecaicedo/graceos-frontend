@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/chart"
 import { EventsChartData } from "@/types/statistics"
 
+
 import { useTranslation } from "@/context/i18n-context"
 
 interface Props {
@@ -19,7 +20,7 @@ interface Props {
 
 export function EventsChart({ eventsByMonthChart }: Props) {
   const { t } = useTranslation()
-  const { chartData, summary } = eventsByMonthChart
+  const { chart_data, summary } = eventsByMonthChart
 
   const chartConfig = {
     events: {
@@ -31,7 +32,7 @@ export function EventsChart({ eventsByMonthChart }: Props) {
   return (
     <div className="w-full flex flex-col h-full">
       <ChartContainer config={chartConfig} className="min-h-[250px] w-full">
-        <BarChart accessibilityLayer data={chartData}>
+        <BarChart accessibilityLayer data={chart_data}>
           <CartesianGrid vertical={false} />
           <XAxis
             dataKey="month"
@@ -50,11 +51,11 @@ export function EventsChart({ eventsByMonthChart }: Props) {
 
       <div className="mt-4 pt-4 border-t border-dashed flex flex-col gap-2">
         <div className="flex gap-2 leading-none font-semibold text-foreground items-center text-sm">
-          <span>{t("dashboard.charts.most_active_month")}: {summary.mostActiveMonth}</span>
-          {summary.totalEvents > 0 && <TrendingUp className="h-4 w-4 text-green-600" />}
+          <span>{t("dashboard.charts.most_active_month")}: {summary.most_active_month}</span>
+          {summary.total_events > 0 && <TrendingUp className="h-4 w-4 text-green-600" />}
         </div>
         <div className="leading-none text-muted-foreground text-xs">
-          {t("dashboard.charts.total_events_yearly", { total: summary.totalEvents, year: summary.year })}
+          {t("dashboard.charts.total_events_yearly", { total: summary.total_events, year: summary.year })}
         </div>
       </div>
     </div>

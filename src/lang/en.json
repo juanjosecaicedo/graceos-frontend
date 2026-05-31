@@ -8,7 +8,8 @@
       "date_range": "Date Range",
       "year": "Year",
       "select_year": "Select year",
-      "updating": "Updating..."
+      "updating": "Updating...",
+      "clear": "Clear filters"
     },
     "stats": {
       "total_members": "Total Members",

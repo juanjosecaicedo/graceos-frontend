@@ -1,32 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HTTP_STATUS } from "@/lib/http-status";
-
+import api from "@/lib/api";
+import axios from "axios";
 
 export async function GET(request: NextRequest) {
   try {
     const params = new URL(request.url).searchParams;
-    const yearParam = params.get('year')
-    const year = yearParam ? Number(yearParam) : new Date().getFullYear();
-
-    return NextResponse.json({
-      data: {
-        events: [],
-        donations: [],
-        incomes: [],
-        members: [],
-        eventAttendance: [],
-        financial: [],
-      }
-    }, {
-      status: HTTP_STATUS.OK,
-    })
-
+    const { data } = await api.get(`/statistics?${params.toString()}`);
+    return NextResponse.json(data);
   } catch (error) {
-    return NextResponse.json({
-      error: 'Error al obtener las estadísticas.',
-      details: error instanceof Error ? error.message : 'Error   desconocido',
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-    })
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

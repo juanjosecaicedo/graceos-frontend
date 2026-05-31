@@ -1,117 +1,167 @@
-'use client';
+'use client'
 
-import { useState, useEffect, useCallback } from 'react';
-import { LayoutPage } from '@/app/[locale]/(dashboard)/layoutPage';
-import { ExportEntitySelector } from './components/ExportEntitySelector';
-import { DynamicExportFilters } from './components/DynamicExportFilters';
-import { ExportPreviewTable } from './components/ExportPreviewTable';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { FileText, FileSpreadsheet, FileIcon as FilePdf, Loader2, RefreshCw } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-import { ExportEntityConfig, ExportFilters, DateRangeFilter } from '@/types/export';
-
-import { cn } from "@/lib/utils";
-import { z } from 'zod';
-
-const dateRangeSchema = z.object({
-  startDate: z.string().optional(),
-  endDate: z.string().optional(),
-}).refine((data) => {
-  if (data.startDate && data.endDate) {
-    return new Date(data.startDate) <= new Date(data.endDate);
-  }
-  return true;
-});
+import { useState, useEffect, useCallback } from 'react'
+import { LayoutPage } from '@/app/[locale]/(dashboard)/layoutPage'
+import { ExportEntitySelector } from './components/ExportEntitySelector'
+import { DynamicExportFilters } from './components/DynamicExportFilters'
+import { ExportPreviewTable } from './components/ExportPreviewTable'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { FileText, FileSpreadsheet, Loader2, RefreshCw } from 'lucide-react'
+import { useToast } from '@/hooks/use-toast'
+import { cn } from '@/lib/utils'
+import { exportsApi } from '@/modules/exports/api-client/exports'
+import type { LaravelEntitySchema, LaravelExportColumn } from '@/types/export'
 
 export default function ExportsPage() {
-  const { toast } = useToast();
-  const [entities, setEntities] = useState<{ key: any; label: string }[]>([]);
-  const [selectedEntity, setSelectedEntity] = useState<''>('');
-  const [config, setConfig] = useState<ExportEntityConfig | null>(null);
-  const [filterOptions, setFilterOptions] = useState<Record<string, any>>({});
-  const [filters, setFilters] = useState<ExportFilters>({});
-  const [dateRange, setDateRange] = useState<DateRangeFilter>({});
+  const { toast } = useToast()
 
-  const [previewData, setPreviewData] = useState<any[]>([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [entities, setEntities] = useState<{ key: string; label: string }[]>([])
+  const [selected_entity, setSelectedEntity] = useState<string>('')
+  const [schema, setSchema] = useState<LaravelEntitySchema | null>(null)
+  const [filters, setFilters] = useState<Record<string, string>>({})
 
-  const [loading, setLoading] = useState(false);
-  const [previewLoading, setPreviewLoading] = useState(false);
-  const [exporting, setExporting] = useState<string | null>(null);
-  const [stats, setStats] = useState<{ totalRecords: number; estimatedSizes: Record<string, string> } | null>(null);
+  const [preview_columns, setPreviewColumns] = useState<LaravelExportColumn[]>([])
+  const [preview_rows, setPreviewRows] = useState<Record<string, string | null>[]>([])
+  const [total, setTotal] = useState(0)
+  const [page, setPage] = useState(1)
+  const [page_size, setPageSize] = useState(10)
 
-  // Cargar entidades disponibles
+  const [schema_loading, setSchemaLoading] = useState(true)
+  const [preview_loading, setPreviewLoading] = useState(false)
+  const [exporting, setExporting] = useState(false)
 
-
-  // Cargar configuración cuando cambia la entidad
+  // Cargar schema al montar
   useEffect(() => {
-
-  }, [selectedEntity, toast]);
-
-  // Cargar previsualización y estadísticas
-  const loadPreview = useCallback(async () => {
-    if (!selectedEntity) return;
-
-    // Validar rango de fechas antes de cargar
-    const dateValidation = dateRangeSchema.safeParse(dateRange);
-    if (!dateValidation.success) return;
-
-    setPreviewLoading(true);
-    try {
-
-    } catch (error) {
-      console.error('Error loading preview:', error);
-    } finally {
-      setPreviewLoading(false);
+    async function loadSchema() {
+      setSchemaLoading(true)
+      try {
+        const data = await exportsApi.getSchema()
+        const entityList = Object.entries(data).map(([key, val]) => ({
+          key,
+          label: key.charAt(0).toUpperCase() + key.slice(1),
+        }))
+        setEntities(entityList)
+      } catch {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'No se pudo cargar el esquema de exportaciones.',
+        })
+      } finally {
+        setSchemaLoading(false)
+      }
     }
-  }, [selectedEntity, filters, dateRange, page, pageSize, toast]);
+    loadSchema()
+  }, [toast])
 
-  // Recargar previsualización cuando cambian filtros o página
+  // Cargar schema de entidad seleccionada
   useEffect(() => {
-    const timer = setTimeout(() => {
-      loadPreview();
-    }, 500); // Debounce de 500ms
+    if (!selected_entity) {
+      setSchema(null)
+      setFilters({})
+      setPreviewColumns([])
+      setPreviewRows([])
+      setTotal(0)
+      setPage(1)
+      return
+    }
 
-    return () => clearTimeout(timer);
-  }, [loadPreview]);
+    async function loadEntitySchema() {
+      setSchemaLoading(true)
+      try {
+        const data = await exportsApi.getSchema()
+        setSchema(data[selected_entity] ?? null)
+        setFilters({})
+        setPage(1)
+      } catch {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'No se pudo cargar la configuración de la entidad.',
+        })
+      } finally {
+        setSchemaLoading(false)
+      }
+    }
+    loadEntitySchema()
+  }, [selected_entity, toast])
 
-  const handleFilterChange = (key: string, value: any) => {
-    setFilters((prev) => ({ ...prev, [key]: value }));
-    setPage(1);
-  };
-
-  const handleExport = async (format: 'csv' | 'excel' | 'pdf') => {
-    if (!selectedEntity) return;
-
-    // Validar rango de fechas antes de exportar
-    const dateValidation = dateRangeSchema.safeParse(dateRange);
-    if (!dateValidation.success) {
+  const loadPreview = useCallback(async () => {
+    if (!selected_entity) return
+    setPreviewLoading(true)
+    try {
+      const data = await exportsApi.getPreview(selected_entity, filters, page, page_size)
+      setPreviewColumns(data.columns)
+      setPreviewRows(data.rows)
+      setTotal(data.total)
+    } catch {
       toast({
         variant: 'destructive',
-        title: 'Error de validación',
-        description: "La fecha 'Desde' debe ser anterior o igual a 'Hasta'"
-      });
-      return;
+        title: 'Error',
+        description: 'No se pudo cargar la previsualización.',
+      })
+    } finally {
+      setPreviewLoading(false)
     }
+  }, [selected_entity, filters, page, page_size, toast])
 
-    setExporting(format);
+  // Debounce para recarga de preview
+  useEffect(() => {
+    if (!selected_entity) return
+    const timer = setTimeout(() => {
+      loadPreview()
+    }, 400)
+    return () => clearTimeout(timer)
+  }, [loadPreview, selected_entity])
+
+  const handleFilterChange = (key: string, value: string) => {
+    setFilters((prev) => ({ ...prev, [key]: value }))
+    setPage(1)
+  }
+
+  const handleExport = async (format: 'csv' | 'xlsx' = 'csv') => {
+    if (!selected_entity) return
+    setExporting(true)
     try {
+      const url = exportsApi.buildExportUrl(selected_entity, filters, format)
+      const response = await fetch(url)
 
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}))
+        throw new Error(err?.message || 'Error al exportar')
+      }
 
+      const blob = await response.blob()
+      const download_url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = download_url
 
+      const disposition = response.headers.get('Content-Disposition')
+      const filename =
+        disposition?.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/)?.[1]?.replace(/['"]/g, '') ||
+        `${selected_entity}_export.csv`
+
+      a.download = filename
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(download_url)
+
+      toast({
+        title: 'Exportación completada',
+        description: `El archivo "${filename}" ha sido descargado.`,
+      })
     } catch (error) {
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Ocurrió un error inesperado al exportar los datos.'
-      });
+        description: error instanceof Error ? error.message : 'Ocurrió un error al exportar.',
+      })
     } finally {
-      setExporting(null);
+      setExporting(false)
     }
-  };
+  }
 
   return (
     <LayoutPage
@@ -128,45 +178,39 @@ export default function ExportsPage() {
           <CardContent className="space-y-6">
             <ExportEntitySelector
               entities={entities}
-              value={selectedEntity}
+              value={selected_entity}
               onValueChange={setSelectedEntity}
-              disabled={loading}
+              disabled={schema_loading}
             />
 
-            {loading && (
+            {schema_loading && (
               <div className="flex items-center justify-center p-8">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
               </div>
             )}
 
-            {config && (
+            {schema && !schema_loading && (
               <DynamicExportFilters
-                config={config}
+                schema={schema}
                 filters={filters}
                 onFilterChange={handleFilterChange}
-                dateRange={dateRange}
-                onDateRangeChange={(dr) => {
-                  setDateRange(dr);
-                  setPage(1);
-                }}
-                filterOptions={filterOptions}
               />
             )}
           </CardContent>
         </Card>
 
-        {selectedEntity && config && (
+        {selected_entity && schema && (
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
             <div className="lg:col-span-3">
               <Card>
                 <CardContent className="pt-6">
                   <ExportPreviewTable
-                    config={config}
-                    data={previewData}
+                    columns={preview_columns}
+                    data={preview_rows}
                     total={total}
                     page={page}
-                    pageSize={pageSize}
-                    loading={previewLoading}
+                    pageSize={page_size}
+                    loading={preview_loading}
                     onPageChange={setPage}
                     onPageSizeChange={setPageSize}
                   />
@@ -183,77 +227,62 @@ export default function ExportsPage() {
                   <Button
                     className="w-full"
                     variant="outline"
-                    onClick={() => loadPreview()}
-                    disabled={previewLoading}
+                    onClick={loadPreview}
+                    disabled={preview_loading}
                   >
-                    <RefreshCw className={cn("mr-2 h-4 w-4", previewLoading && "animate-spin")} />
+                    <RefreshCw
+                      className={cn('mr-2 h-4 w-4', preview_loading && 'animate-spin')}
+                    />
                     Actualizar previsualización
                   </Button>
 
                   <div className="pt-4 space-y-2">
-                    <p className="text-sm font-medium text-muted-foreground mb-2">Descargar en formato:</p>
+                    <p className="text-sm font-medium text-muted-foreground mb-2">
+                      Descargar en formato:
+                    </p>
 
                     <Button
                       className="w-full justify-start"
-                      onClick={() => handleExport('excel')}
-                      disabled={!!exporting || total === 0}
+                      onClick={() => handleExport('xlsx')}
+                      disabled={exporting || total === 0}
                     >
-                      {exporting === 'excel' ? (
+                      {exporting ? (
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       ) : (
                         <FileSpreadsheet className="mr-2 h-4 w-4 text-green-600" />
                       )}
-                      Excel {stats?.estimatedSizes.excel && `(${stats.estimatedSizes.excel})`}
+                      Excel (.xlsx)
                     </Button>
 
                     <Button
                       className="w-full justify-start"
                       variant="outline"
                       onClick={() => handleExport('csv')}
-                      disabled={!!exporting || total === 0}
+                      disabled={exporting || total === 0}
                     >
-                      {exporting === 'csv' ? (
+                      {exporting ? (
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       ) : (
                         <FileText className="mr-2 h-4 w-4 text-blue-600" />
                       )}
-                      CSV {stats?.estimatedSizes.csv && `(${stats.estimatedSizes.csv})`}
-                    </Button>
-
-                    <Button
-                      className="w-full justify-start"
-                      variant="outline"
-                      onClick={() => handleExport('pdf')}
-                      disabled={!!exporting || total === 0}
-                    >
-                      {exporting === 'pdf' ? (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      ) : (
-                        <FilePdf className="mr-2 h-4 w-4 text-red-600" />
-                      )}
-                      PDF {stats?.estimatedSizes.pdf && `(${stats.estimatedSizes.pdf})`}
+                      CSV
                     </Button>
                   </div>
                 </CardContent>
               </Card>
 
-              {stats && (
-                <Card>
-                  <CardContent className="pt-6 space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Total registros:</span>
-                      <span className="font-bold">{stats.totalRecords}</span>
-                    </div>
-                    <div className="text-xs text-muted-foreground italic">
-                      * El tamaño de los archivos es una estimación aproximada.
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
+              <Card>
+                <CardContent className="pt-6 space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Total registros:</span>
+                    <span className="font-bold">{total}</span>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           </div>
         )}
       </div>
     </LayoutPage>
-  );
+  )
 }
