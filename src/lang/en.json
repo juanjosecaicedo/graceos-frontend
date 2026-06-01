@@ -452,7 +452,8 @@
       "imports": "Imports",
       "roles": "Roles & Permissions",
       "audit_logs": "Audit Logs",
-      "settings": "Settings"
+      "settings": "Settings",
+      "donations": "Donations"
     }
   },
   "members": {

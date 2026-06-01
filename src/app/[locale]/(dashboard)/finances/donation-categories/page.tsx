@@ -9,171 +9,140 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription, DialogFooter,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger
 } from "@/components/ui/dialog";
 import { Plus } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { IncomeCategoryFormData, incomeCategorySchema } from "@/modules/incomes/validations";
+import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { ColorSelectField } from "@/components/forms/ColorSelectField";
 import { Textarea } from "@/components/ui/textarea";
-import { VisibleSwitchField } from "@/components/forms/VisibleSwitchField";
 import { useToast } from "@/hooks/use-toast";
-import { Badge } from "@/components/ui/badge";
-import { DEFAULT_COLOR } from "@/lib/utils";
 import Link from "next/link";
 import { useBreadcrumbs } from "@/context/BreadcrumbContext";
-import ChurchField from "@/components/forms/ChurchField";
 
-interface Category {
-  id: number
+const donationCategorySchema = z.object({
+  name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
+  description: z.string().optional(),
+  color: z.string().min(1, "El color es requerido"),
+})
+
+type DonationCategoryFormData = z.infer<typeof donationCategorySchema>
+
+interface CategoryAttributes {
   name: string
   description: string
-  visible: boolean
-  color: string,
-  createdAt: string
-  updatedAt: string
+  color: string
+  created_at: string
+  updated_at: string
+}
+
+interface CategoryResource {
+  id: string
+  type: string
+  attributes: CategoryAttributes
 }
 
 function DonationCategoriesContent() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState("")
-  const [filterVisible, setFilterVisible] = useState("true")
-  const [donationCategories, setDonationCategories] = useState<Category[]>([])
+  const [categories, setCategories] = useState<CategoryResource[]>([])
   const [loading, setLoading] = useState<boolean>(false)
-  const [currentPage, setCurrentPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
-  const [totalDonation, setTotalDonation] = useState(0)
-  const [selectedDonationCategory, setSelectedDonationCategory] = useState<Category | null>(null)
+  const [current_page, setCurrentPage] = useState(1)
+  const [per_page, setPerPage] = useState(10)
+  const [total, setTotal] = useState(0)
+  const [selectedCategory, setSelectedCategory] = useState<CategoryResource | null>(null)
   const permissions = usePermissions()
-  const canEdit = permissions.hasPermission('edit_donation_categories')
-  const canDelete = permissions.hasPermission('delete_donation_categories')
+  const can_edit = permissions.hasPermission("edit_donation_categories")
+  const can_delete = permissions.hasPermission("delete_donation_categories")
   const { setBreadcrumbs } = useBreadcrumbs()
 
-  const columns: ColumnDef<Category>[] = [
+  const columns: ColumnDef<CategoryResource>[] = [
     {
-      accessorKey: 'name',
-      header: 'Nombre',
+      accessorKey: "name",
+      header: "Nombre",
       cell: ({ row }) => {
-        const { color, name } = row.original
+        const { name, color } = row.original.attributes
         return (
           <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full" style={{
-              backgroundColor: color
-            }}></span>
+            <span className="w-3 h-3 rounded-full" style={{ backgroundColor: color }} />
             <span className="font-medium">{name}</span>
           </div>
         )
       }
     },
     {
-      accessorKey: 'description',
-      header: 'Descripción',
-      cell: ({ row }) => {
-        const { description } = row.original
-        return (
-          <span className="text-sm text-muted-foreground">
-            {description || "Sin descripción"}
-          </span>
-        )
-      }
-    },
-    {
-      accessorKey: 'visible',
-      header: 'Visible',
-      cell: ({ row }) => {
-        const { visible } = row.original
-        return (
-          <Badge variant={visible ? "default" : "destructive"}>
-            {visible ? "Si" : "No"}
-          </Badge>
-        )
-      }
+      accessorKey: "description",
+      header: "Descripción",
+      cell: ({ row }) => (
+        <span className="text-sm text-muted-foreground">
+          {row.original.attributes.description || "Sin descripción"}
+        </span>
+      )
     },
     {
       accessorKey: "metadata",
       header: "Metadatos",
       cell: ({ row }) => {
-        const { createdAt, updatedAt } = row.original
+        const { created_at, updated_at } = row.original.attributes
         return (
           <div className="text-xs text-muted-foreground">
-            <div>Creado: {new Date(createdAt).toLocaleDateString()}</div>
-            <div>Actualizado: {new Date(updatedAt).toLocaleDateString()}</div>
+            <div>Creado: {created_at}</div>
+            <div>Actualizado: {updated_at}</div>
           </div>
         )
       }
     }
   ]
 
-  const filters: DataTableFilter[] = [
-    {
-      key: "visible",
-      label: "Visible",
-      options: [
-        { value: "all", label: "Todos" },
-        { value: "true", label: "Si" },
-        { value: "false", label: "No" }
-      ],
-      value: filterVisible,
-      onChange: (value) => setFilterVisible(value)
-    }
-  ]
-
   const { toast } = useToast()
-  const form = useForm({
-    resolver: zodResolver(incomeCategorySchema),
+  const form = useForm<DonationCategoryFormData>({
+    resolver: zodResolver(donationCategorySchema),
     defaultValues: {
       name: "",
-      visible: true,
       description: "",
       color: "#3B82F6",
     },
   })
 
-  const fetchDonationCategories = async () => {
+  const fetchCategories = async () => {
     try {
       setLoading(true)
       const params = new URLSearchParams({
-        page: currentPage.toString(),
-        perPage: "10",
+        page: current_page.toString(),
+        per_page: per_page.toString(),
         ...(searchTerm && { search: searchTerm }),
-        ...(filterVisible !== "all" && { visible: filterVisible }),
       })
-      const response = await fetch(`/api/finances/donations/categories?${params}`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      })
-      if (!response.ok) {
-        throw new Error('Error al obtener las categorias de ingresos')
-      }
-
-      const { data, total, perPage, page } = await response.json()
-
-      setDonationCategories(data || [])
-      setTotalDonation(total)
-      setPageSize(perPage)
-      setCurrentPage(page)
+      const response = await fetch(`/api/finances/donations/categories?${params}`)
+      if (!response.ok) throw new Error("Error al obtener las categorías")
+      const json = await response.json()
+      setCategories(json.data || [])
+      setTotal(json.meta?.total || 0)
+      setCurrentPage(json.meta?.current_page || 1)
+      setPerPage(json.meta?.per_page || 10)
     } catch (e) {
-
+      toast({
+        title: "Error",
+        description: e instanceof Error ? e.message : "Error al obtener las categorías",
+        variant: "destructive",
+      })
     } finally {
       setLoading(false)
     }
   }
 
-  const handleEdit = (category: Category) => {
-    setSelectedDonationCategory(category)
+  const handleEdit = (category: CategoryResource) => {
+    setSelectedCategory(category)
     form.reset({
-      name: category.name || "",
-      visible: category.visible || true,
-      description: category.description || "",
-      color: category.color || DEFAULT_COLOR,
+      name: category.attributes.name,
+      description: category.attributes.description || "",
+      color: category.attributes.color,
     })
     setIsDialogOpen(true)
   }
@@ -182,69 +151,63 @@ function DonationCategoriesContent() {
     try {
       setLoading(true)
       const response = await fetch(`/api/finances/donations/categories/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        method: "DELETE",
       })
       if (!response.ok) {
-        throw new Error('Error al eliminar la categoria de ingreso')
+        const err = await response.json()
+        throw new Error(err?.message || "Error al eliminar la categoría")
       }
-
-      toast({
-        title: "Categoria eliminada",
-        description: "La categoria de ingreso ha sido eliminada correctamente.",
-        variant: "default",
-      })
-      await fetchDonationCategories()
+      toast({ title: "Categoría eliminada", description: "La categoría ha sido eliminada correctamente." })
+      await fetchCategories()
     } catch (e) {
       toast({
         title: "Error",
-        description: e instanceof Error ? e.message : "Error al eliminar la categoria",
+        description: e instanceof Error ? e.message : "Error al eliminar la categoría",
         variant: "destructive",
       })
-
     } finally {
       setLoading(false)
-
     }
   }
 
-  const onSubmit = async (data: IncomeCategoryFormData) => {
+  const onSubmit = async (data: DonationCategoryFormData) => {
     try {
-      if (!selectedDonationCategory) {
-        // TODO Create new income category
-        const response = await fetch('/api/finances/donations/categories', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(data),
-        })
-
-        if (!response.ok) {
-          throw new Error('Error al crear la categoria')
-        }
-
-        await fetchDonationCategories()
-        form.reset()
-
-      } else {
-        //TODO: Implement update logic
-        const response = await fetch(`/api/finances/donations/categories/${selectedDonationCategory.id}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(data),
-        })
-        if (!response.ok) {
-          throw new Error('Error al actualizar la categoria')
-        }
-
-        await fetchDonationCategories()
-        form.reset()
+      const payload = {
+        name: data.name,
+        description: data.description,
+        color: data.color,
       }
+
+      if (!selectedCategory) {
+        const response = await fetch("/api/finances/donations/categories", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        })
+        if (!response.ok) {
+          const err = await response.json()
+          throw new Error(err?.message || "Error al crear la categoría")
+        }
+      } else {
+        const response = await fetch(`/api/finances/donations/categories/${selectedCategory.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        })
+        if (!response.ok) {
+          const err = await response.json()
+          throw new Error(err?.message || "Error al actualizar la categoría")
+        }
+      }
+
+      await fetchCategories()
+      form.reset()
+      toast({
+        title: selectedCategory ? "Categoría actualizada" : "Categoría creada",
+        description: selectedCategory
+          ? "La categoría ha sido actualizada correctamente."
+          : "La categoría ha sido creada correctamente.",
+      })
     } catch (e) {
       toast({
         title: "Error",
@@ -253,37 +216,38 @@ function DonationCategoriesContent() {
       })
     } finally {
       setIsDialogOpen(false)
-      setSelectedDonationCategory(null)
+      setSelectedCategory(null)
     }
   }
+
   useEffect(() => {
-    fetchDonationCategories()
-  }, [currentPage, pageSize, searchTerm, filterVisible]);
+    fetchCategories()
+  }, [current_page, per_page, searchTerm])
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: 'Finanzas', href: "/finances?tab=donations" },
-      { label: "Categoria de Campañas" },
+      { label: "Finanzas", href: "/finances?tab=donations" },
+      { label: "Categorías de Campañas" },
     ])
-  }, []);
+  }, [])
 
   return (
     <DataTable
       columns={columns}
-      data={donationCategories}
-      searchKey="donor"
-      searchPlaceholder="Buscar por donante..."
-      filters={filters}
+      data={categories}
+      searchKey="name"
+      searchPlaceholder="Buscar por nombre..."
+      filters={[]}
       loading={loading}
-      onEdit={canEdit ? handleEdit : undefined}
-      onDelete={canDelete ? handleDelete : undefined}
-      onRefresh={fetchDonationCategories}
+      onEdit={can_edit ? handleEdit : undefined}
+      onDelete={can_delete ? handleDelete : undefined}
+      onRefresh={fetchCategories}
       pagination={{
-        page: currentPage,
-        pageSize: pageSize,
-        total: totalDonation,
+        page: current_page,
+        pageSize: per_page,
+        total: total,
         onPageChange: setCurrentPage,
-        onPageSizeChange: (pageSize) => setPageSize(pageSize),
+        onPageSizeChange: (size) => setPerPage(size),
       }}
       toolbar={
         <PermissionGuard permissions={["create_donation_categories"]}>
@@ -294,44 +258,42 @@ function DonationCategoriesContent() {
             <DialogTrigger asChild>
               <Button
                 onClick={() => {
-                  setSelectedDonationCategory(null)
+                  setSelectedCategory(null)
                   form.reset()
                 }}
               >
                 <Plus className="mr-2 h-4 w-4" />
-                Nuevo Categoria de Campaña
+                Nueva Categoría
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle>{selectedDonationCategory ? "Editar Categoria de Campaña" : "Crear Nueva Categoria Campaña"}</DialogTitle>
+                <DialogTitle>
+                  {selectedCategory ? "Editar Categoría" : "Crear Nueva Categoría"}
+                </DialogTitle>
                 <DialogDescription>
-                  {selectedDonationCategory
-                    ? "Actualiza los datos de la categoria seleccionado."
-                    : "Ingresa los datos de la nueva categoria."}
+                  {selectedCategory
+                    ? "Actualiza los datos de la categoría seleccionada."
+                    : "Ingresa los datos de la nueva categoría."}
                 </DialogDescription>
               </DialogHeader>
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)}>
-                  <div className="space-y-2">
+                  <div className="space-y-4 mt-2">
                     <FormField
                       control={form.control}
                       name="name"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Nombre de Categoria</FormLabel>
+                          <FormLabel>Nombre de la Categoría</FormLabel>
                           <FormControl>
-                            <Input placeholder="Construcion" {...field} />
+                            <Input placeholder="Ej: Emergencias" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
-                  </div>
-                  <div className="space-y-2 mt-2">
-                    <ColorSelectField control={form.control} name="color" label="Color de Categoria" />
-                  </div>
-                  <div className="space-y-2 mt-2">
+                    <ColorSelectField control={form.control} name="color" label="Color" />
                     <FormField
                       control={form.control}
                       name="description"
@@ -339,29 +301,23 @@ function DonationCategoriesContent() {
                         <FormItem>
                           <FormLabel>Descripción</FormLabel>
                           <FormControl>
-                            <Textarea placeholder="Descripción de la categoria" {...field} />
+                            <Textarea placeholder="Descripción de la categoría" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
                   </div>
-                  <div className="space-y-2 mt-2">
-                    <VisibleSwitchField control={form.control} name="visible" label="Visible" />
-                  </div>
-                  <div className="space-y-2 mt-2">
-                    <ChurchField form={form} name="churchId" label="Iglesia" />
-                  </div>
-                  <DialogFooter>
+                  <DialogFooter className="mt-4">
                     <Button type="button" variant="secondary" onClick={() => setIsDialogOpen(false)}>
                       Cancelar
                     </Button>
                     <Button type="submit" className="ml-2" disabled={form.formState.isSubmitting}>
                       {form.formState.isSubmitting
                         ? "Guardando..."
-                        : selectedDonationCategory
-                          ? "Actualizar Categoria"
-                          : "Crear Categoria"}
+                        : selectedCategory
+                          ? "Actualizar"
+                          : "Crear Categoría"}
                     </Button>
                   </DialogFooter>
                 </form>
@@ -372,16 +328,15 @@ function DonationCategoriesContent() {
       }
       enableSelection={false}
       enableSorting={true}
-      emptyMessage="No se encontraron ingresos."
+      emptyMessage="No se encontraron categorías."
       showConfirmOnDelete={true}
     />
   )
 }
 
-
 export default function DonationCategoriesPage() {
   return (
-    <ProtectedRoute requiredPermissions={['view_donation_categories']}>
+    <ProtectedRoute requiredPermissions={["view_donation_categories"]}>
       <DonationCategoriesContent />
     </ProtectedRoute>
   )

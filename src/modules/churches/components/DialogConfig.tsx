@@ -129,7 +129,7 @@ export default function DialogConfig(
 
   useEffect(() => {
     form.reset(defaultValues);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [church?.id, metasData]);
 
   const { mutateAsync: saveMetas, isPending } = useSaveChurchMetasMutation()

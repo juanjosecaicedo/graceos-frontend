@@ -947,7 +947,8 @@
       "imports": "Importaciones",
       "roles": "Roles y Permisos",
       "audit_logs": "Audit Logs",
-      "settings": "Configuración"
+      "settings": "Configuración",
+      "donations": "Donaciones"
     }
   },
   "notifications": {

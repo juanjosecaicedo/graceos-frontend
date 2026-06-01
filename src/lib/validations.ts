@@ -485,10 +485,10 @@ export const campaignSchema = z.object({
       const num = Number.parseFloat(val)
       return !isNaN(num) && num > 0
     }, "Debe ser un número mayor a 0"),
-  startDate: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
-  endDate: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
-  categoryId: z.number().min(1, "Debe seleccionar una categoría"),
-  churchId: z.number().optional().nullable(),
+  start_date: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
+  end_date: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
+  category_id: z.number().min(1, "Debe seleccionar una categoría"),
+  church_id: z.number().optional().nullable(),
 })
 
 // Nuevo esquema para transferencias
@@ -521,9 +521,9 @@ export const donationSchema = z.object({
   date: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
   donor: z.string().optional(),
   note: z.string().optional(),
-  campaignId: z.number().min(1, "Debe seleccionar una campaña"),
-  paymentMethodId: z.number().min(1, "Debe seleccionar un método de pago"),
-  memberId: z.number().optional(),
+  type: z.enum(["anonymous", "identified", "member"]),
+  campaign_id: z.number().min(1, "Debe seleccionar una campaña"),
+  member_id: z.number().optional().nullable(),
 })
 
 export type DonationFormData = z.infer<typeof donationSchema>

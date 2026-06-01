@@ -1,103 +1,49 @@
-import { getStatusMessage, HTTP_STATUS } from "@/lib/http-status";
 import { NextRequest, NextResponse } from "next/server";
-import { handleApiError } from "@/lib/api-error-handler"
-import { incomeCategorySchema } from "@/modules/incomes/validations";
-
+import api from "@/lib/api";
+import axios from "axios";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-
-
   try {
-    const { id: ID } = await params;
-    const id = parseInt(ID)
-
-    if (isNaN(id)) {
-      return NextResponse.json({
-        error: "ID inválido"
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: "Bad Request"
-      })
+    const { id } = await params;
+    const { data } = await api.get(`/donation-campaign-categories/${id}`);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-
-
-
-    return NextResponse.json({
-      data: {}
-    }, {
-      status: HTTP_STATUS.OK,
-      statusText: "OK"
-    })
-  } catch (e) {
-    return handleApiError(e, "finances/donations/categories/[id]")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-
-
   try {
-    const { id: ID } = await params;
-    const id = parseInt(ID)
-    if (isNaN(id)) {
-      return NextResponse.json({
-        error: "ID inválido"
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
-      })
+    const { id } = await params;
+    const body = await request.json();
+    const { data } = await api.put(`/donation-campaign-categories/${id}`, body);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    const body = await request.json()
-    const partial = incomeCategorySchema.partial()
-    const result = partial.safeParse(body)
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format(),
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
-      })
-    }
-
-    return NextResponse.json({
-      data: {}
-    }, {
-      status: HTTP_STATUS.OK,
-      statusText: getStatusMessage(HTTP_STATUS.OK)
-    })
-
-  } catch (e) {
-    return handleApiError(e, "finances/donations/categories/[id]")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
-
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { id: ID } = await params;
-    const id = parseInt(ID)
-    if (isNaN(id)) {
-      return NextResponse.json({
-        error: "ID inválido"
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
-      })
+    const { id } = await params;
+    await api.delete(`/donation-campaign-categories/${id}`);
+    return NextResponse.json({ message: "Categoría eliminada correctamente" });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-
-    return NextResponse.json({
-      message: "Categoría de donaciones eliminada correctamente",
-      data: {}
-    }, {
-      status: HTTP_STATUS.OK,
-      statusText: getStatusMessage(HTTP_STATUS.OK)
-    })
-
-  } catch (e) {
-    return handleApiError(e, "finances/donations/categories/[id]")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
-
 }

@@ -17,9 +17,8 @@ import {
 } from "@/components/ui/select"
 import {COLORS} from "@/lib/utils" // Asegúrate que la ruta a tus colores sea correcta
 
-// Definimos las props que nuestro componente aceptará
 interface ColorSelectFieldProps<T extends FieldValues = FieldValues> {
-  control: Control<T>
+  control: Control<T, any, any>
   name: Path<T>
   label: string
   placeholder?: string

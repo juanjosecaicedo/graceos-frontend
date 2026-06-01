@@ -32,6 +32,7 @@ import {
   FileTextIcon,
   Download,
   Upload,
+  HandCoins,
 } from "lucide-react"
 
 import {
@@ -102,6 +103,7 @@ const navigationItems = [
       { title: "sidebar.items.commercial_users", url: "/finances/commercial-users", icon: Building2, permissions: ["view_finances"] },
       { title: 'sidebar.items.incomes', url: '/finances/incomes', icon: TrendingUp, permissions: ['view_finances'] },
       { title: 'sidebar.items.expenses', url: '/finances/expenses', icon: TrendingDown, permissions: ['view_finances'] },
+      { title: 'sidebar.items.donations', url: '/finances?tab=donations', icon: HandCoins, permissions: ['view_donations'] },
       { title: 'sidebar.items.stats', url: '/finances/stats', icon: ChartNetwork, permissions: ['view_finances'] },
       { title: 'sidebar.items.invoices', url: '/finances/invoices', icon: FileTextIcon, permissions: ['view_finances'] },
     ],

@@ -1,64 +1,47 @@
 import { NextRequest, NextResponse } from "next/server";
-import { handleApiError } from "@/lib/api-error-handler"
-import { getStatusMessage, HTTP_STATUS } from "@/lib/http-status";
-import { incomeQuerySchema, donationSchema } from "@/lib/validations";
-import { parseDate } from "@/lib/utils";
+import api from "@/lib/api";
+import axios from "axios";
 
 export async function GET(request: NextRequest) {
-
   try {
-    const { searchParams } = new URL(request.url)
-    const query = Object.fromEntries(searchParams.entries());
-    const result = incomeQuerySchema.safeParse(query);
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format(),
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
+    const { searchParams } = new URL(request.url);
+    const params: Record<string, any> = {};
+
+    const page = searchParams.get("page");
+    const per_page = searchParams.get("perPage") || searchParams.get("per_page");
+    const search = searchParams.get("search");
+    const campaign_id = searchParams.get("campaignId") || searchParams.get("campaign_id");
+    const member_id = searchParams.get("memberId") || searchParams.get("member_id");
+
+    if (page) params.page = page;
+    if (per_page) params.per_page = per_page;
+    if (search) params.search = search;
+    if (campaign_id) params.campaign_id = campaign_id;
+    if (member_id) params.member_id = member_id;
+
+    const { data } = await api.get("/donations", { params });
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
       });
     }
-
-    const { page, perPage, search, memberId } = result.data
-    const filters: Record<string, any> = {};
-    if (search) filters.search = search;
-    if (memberId) filters.memberId = memberId;
-
-
-    return NextResponse.json({}, {
-      status: HTTP_STATUS.OK,
-      statusText: getStatusMessage(HTTP_STATUS.OK)
-    });
-  } catch (e) {
-    return handleApiError(e, "finances/donations")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
 export async function POST(request: NextRequest) {
-
   try {
     const body = await request.json();
-    if (body.date) {
-      body.date = parseDate(body.date)
-    }
-
-    const result = donationSchema.safeParse(body);
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format(),
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
+    const { data } = await api.post("/donations", body);
+    return NextResponse.json(data, { status: 201 });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
       });
     }
-
-    return NextResponse.json({
-      data: {}
-    }, {
-      status: HTTP_STATUS.CREATED,
-      statusText: getStatusMessage(HTTP_STATUS.CREATED)
-    });
-  } catch (e) {
-    return handleApiError(e, "finances/donations")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
