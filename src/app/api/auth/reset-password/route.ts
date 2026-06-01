@@ -6,11 +6,7 @@ import { AxiosError } from "axios";
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const accept_language = request.headers.get("accept-language") ?? "es";
-
-    const { data } = await api.post("/auth/password/reset", body, {
-      headers: { "Accept-Language": accept_language },
-    });
+    const { data } = await api.post("/auth/password/reset", body);
 
     return NextResponse.json(data);
   } catch (error) {
