@@ -12,7 +12,6 @@ import { handleGenericFilterChange } from "@/lib/utils";
 import { ExpenseResource, Filters } from "@/modules/expenses/types/expenses";
 import { useExpenses } from "../hooks/useExpensesQueries";
 import { useExpensesMutations } from "../hooks/useExpensesMutations";
-import { ExpenseStatsCards } from "./stats/expense-stats-cards";
 import { expenseColumns } from "./expense-columns";
 import { ExpenseFormDialog } from "./expense-form-dialog";
 import {
@@ -154,12 +153,6 @@ export default function ExpensesContent() {
 
   return (
     <>
-      <ExpenseStatsCards
-        totalExpenses={data?.meta?.total_expenses}
-        currentMonth={data?.meta?.current_month}
-        recordsOfTheMonth={data?.meta?.records_of_the_month}
-        isLoading={loadingExpenses}
-      />
       <DataTable
         columns={expenseColumns}
         data={expenses}

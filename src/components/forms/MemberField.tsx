@@ -1,89 +1,52 @@
 import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { cn, getAcronym } from "@/lib/utils";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
-import { toast } from "@/hooks/use-toast";
+import { useMembers } from "@/modules/members/hooks/useMembersQueries";
+import type { DocumentTypes } from "@/modules/members/types/members";
 
 interface MemberFieldProps<T extends FieldValues> {
   form: UseFormReturn<T>;
   name: Path<T>;
   label: string;
-  placeholder: string
+  placeholder?: string;
   emptyMessage?: string;
-  filters?: Record<string, any>
-  churchId?: number; // Optional churchId to filter members by church
-  className?: string
+  churchId?: number;
+  className?: string;
 }
 
-interface Member {
-  id: number
-  full_name: string
-  first_name: string
-  last_name: string
-  email: string
-  color: string
-  document_type: string | null
-  document_number: string | null
-}
+export default function MemberField<T extends FieldValues>({
+  form,
+  name,
+  label,
+  placeholder = "Seleccione un Miembro",
+  emptyMessage = "No hay miembros",
+  churchId,
+  className,
+}: MemberFieldProps<T>) {
+  const comboboxId = useId();
+  const [open, setOpen] = useState(false);
 
-export default function MemberField<T extends FieldValues>(
-  {
-    form,
-    name,
-    label,
-    filters = {},
-    placeholder = "Seleccione un Miembro",
-    emptyMessage = "No hay miembros",
-    churchId,
-    className
-  }: MemberFieldProps<T>) {
-  const [members, setMembers] = useState<Member[]>([])
-  const [open, setOpen] = useState(false)
-  const comboboxId = useId()
+  const { data: membersData } = useMembers({
+    perPage: 100,
+    ...(churchId !== undefined && { church_id: churchId }),
+  });
 
-  const fetchMembers = async () => {
-    try {
-      // Merge churchId into filters if provided
-      const queryFilters = churchId ? { ...filters, churchId } : filters;
-      const params = new URLSearchParams(queryFilters)
-      const response = await fetch(`/api/members/field?${params.toString()}`, {
-        method: "GET"
-      })
-      if (!response.ok) {
-        throw new Error("Error al obtener los miembros")
-      }
-      const data = await response.json()
-      if (data.error) {
-        throw new Error(data.error)
-      }
-      setMembers(data.data || [])
-    } catch (e) {
-      toast({
-        title: "Error",
-        description: e instanceof Error ? e.message : "Error desconocido",
-        variant: "destructive"
-      })
-    }
-  }
-  const firstFetch = useRef(true)
-  useEffect(() => {
-    if (firstFetch.current) {
-      fetchMembers()
-      firstFetch.current = false
-    }
-  }, [])
-
-  // Re-fetch members when churchId changes
-  useEffect(() => {
-    if (!firstFetch.current && churchId !== undefined) {
-      fetchMembers()
-    }
-  }, [churchId])
-
+  const members = useMemo(
+    () =>
+      membersData?.data.map((m) => ({
+        id: Number(m.id),
+        full_name: `${m.attributes.first_name} ${m.attributes.last_name}`,
+        color: m.attributes.color,
+        document_type: m.attributes.document_type as DocumentTypes | null,
+        document_number: m.attributes.document_number,
+      })) ?? [],
+    [membersData]
+  );
 
   return (
     <FormField
@@ -100,26 +63,18 @@ export default function MemberField<T extends FieldValues>(
                   role="combobox"
                   aria-expanded={open}
                   aria-controls={comboboxId}
-                  className={cn(
-                    "justify-between",
-                    !field.value && "text-muted-foreground"
-                  )}
+                  className={cn("justify-between", !field.value && "text-muted-foreground")}
                 >
                   {field.value
-                    ? members.find(
-                      (member) => member.id === field.value
-                    )?.full_name
+                    ? members.find((m) => m.id === field.value)?.full_name
                     : placeholder}
                   <ChevronsUpDown className="opacity-50" />
                 </Button>
               </FormControl>
             </PopoverTrigger>
-            <PopoverContent id={comboboxId} className=" p-0">
+            <PopoverContent id={comboboxId} className="p-0">
               <Command>
-                <CommandInput
-                  placeholder={placeholder}
-                  className="h-9"
-                />
+                <CommandInput placeholder={placeholder} className="h-9" />
                 <CommandList>
                   <CommandEmpty>{emptyMessage}</CommandEmpty>
                   <CommandGroup>
@@ -128,25 +83,29 @@ export default function MemberField<T extends FieldValues>(
                         value={member.full_name}
                         key={member.id}
                         onSelect={() => {
-                          form.setValue(name, member.id as any)
+                          form.setValue(name, member.id as any);
+                          setOpen(false);
                         }}
                       >
-                        <span className="w-3 h-3 rounded-full" style={{
-                          backgroundColor: member.color
-                        }}></span>
+                        <span
+                          className="w-3 h-3 rounded-full shrink-0"
+                          style={{ backgroundColor: member.color }}
+                        />
                         <div className="flex flex-col">
                           <span>{member.full_name}</span>
-                          <span className="text-xs">{member.document_type ? getAcronym(member.document_type) : ""}: {member.document_number}</span>
+                          {member.document_type && (
+                            <span className="text-xs">
+                              {getAcronym(member.document_type)}
+                              {member.document_number ? `: ${member.document_number}` : ""}
+                            </span>
+                          )}
                         </div>
                         <Check
                           className={cn(
                             "ml-auto",
-                            member.id === field.value
-                              ? "opacity-100"
-                              : "opacity-0"
+                            member.id === field.value ? "opacity-100" : "opacity-0"
                           )}
                         />
-
                       </CommandItem>
                     ))}
                   </CommandGroup>
@@ -158,5 +117,5 @@ export default function MemberField<T extends FieldValues>(
         </FormItem>
       )}
     />
-  )
+  );
 }

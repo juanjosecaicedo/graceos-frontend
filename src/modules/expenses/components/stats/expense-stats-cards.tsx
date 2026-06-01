@@ -3,20 +3,16 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Receipt, Calendar, AlertCircle } from "lucide-react"
 import { formatCurrency } from "@/lib/helpers"
+import { useExpensesStats } from "../../hooks/useExpensesQueries"
 
 interface StatsCardsProps {
-  totalExpenses?: string;
-  currentMonth?: string;
-  recordsOfTheMonth?: number;
-  isLoading?: boolean;
+  churchId?: number
+  year?: number
 }
 
-export function ExpenseStatsCards({
-  totalExpenses,
-  currentMonth,
-  recordsOfTheMonth,
-  isLoading,
-}: StatsCardsProps) {
+export function ExpenseStatsCards({ churchId, year }: StatsCardsProps) {
+  const { data, isLoading } = useExpensesStats({ churchId, year })
+
   if (isLoading) {
     return (
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -34,6 +30,8 @@ export function ExpenseStatsCards({
     )
   }
 
+  if (!data?.data) return null
+
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
       <Card>
@@ -43,7 +41,7 @@ export function ExpenseStatsCards({
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold text-red-600">
-            {formatCurrency(Number(totalExpenses ?? 0))}
+            {formatCurrency(data.data.total_all_time)}
           </div>
           <p className="text-xs text-muted-foreground mt-1">Todos los registros</p>
         </CardContent>
@@ -56,7 +54,7 @@ export function ExpenseStatsCards({
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">
-            {formatCurrency(Number(currentMonth ?? 0))}
+            {formatCurrency(data.data.current_month.total)}
           </div>
           <p className="text-xs text-muted-foreground mt-1">Gastos del mes en curso</p>
         </CardContent>
@@ -68,9 +66,9 @@ export function ExpenseStatsCards({
           <AlertCircle className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{recordsOfTheMonth ?? 0}</div>
+          <div className="text-2xl font-bold">{data.data.current_month.count}</div>
           <p className="text-xs text-muted-foreground mt-1">
-            {(recordsOfTheMonth ?? 0) === 1 ? 'gasto registrado' : 'gastos registrados'}
+            {data.data.current_month.count === 1 ? 'gasto registrado' : 'gastos registrados'}
           </p>
         </CardContent>
       </Card>

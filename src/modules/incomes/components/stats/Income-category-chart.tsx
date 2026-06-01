@@ -95,9 +95,9 @@ export function IncomeCategoryChart({
       <CardContent>
         <ChartContainer
           config={data.reduce((acc, item, index) => {
-            acc[item.categoryName] = {
-              label: item.categoryName,
-              color: item.categoryColor || COLORS[index % COLORS.length],
+            acc[item.category_name] = {
+              label: item.category_name,
+              color: item.category_color || COLORS[index % COLORS.length],
             }
             return acc
           }, {} as ChartConfig)}
@@ -123,7 +123,7 @@ export function IncomeCategoryChart({
             <Pie
               data={data}
               dataKey="total"
-              nameKey="categoryName"
+              nameKey="category_name"
               cx="50%"
               cy="50%"
               outerRadius={80}
@@ -132,7 +132,7 @@ export function IncomeCategoryChart({
               {data.map((entry, index) => (
                 <Cell
                   key={`cell-${index}`}
-                  fill={entry.categoryColor || COLORS[index % COLORS.length]}
+                  fill={entry.category_color || COLORS[index % COLORS.length]}
                 />
               ))}
             </Pie>

@@ -2,6 +2,7 @@ import { useQuery, UseQueryOptions } from "@tanstack/react-query";
 import { ApiError } from "@/types/Api";
 import { IncomesCollection, Filters } from "@/modules/incomes/types/incomes";
 import { IncomesApi } from "@/modules/incomes/api-client/incomes";
+import { Root as StatsRoot } from "@/modules/incomes/types/stats";
 
 export const useIncomes = (
   filters: Filters,
@@ -19,11 +20,16 @@ export const useIncomes = (
 };
 
 export const useIncomeStats = (
-  { church_id }: { church_id?: number } = {},
-  options?: Omit<UseQueryOptions<IncomesCollection, ApiError>, "queryKey">
+  { churchId, year }: { churchId?: number; year?: number } = {},
+  options?: Omit<UseQueryOptions<StatsRoot, ApiError>, "queryKey">
 ) => {
-  return useIncomes(
-    { page: 1, perPage: 1, ...(church_id ? { church_id } : {}) },
-    options
-  );
+  return useQuery({
+    queryKey: ["incomes", "stats", churchId, year],
+    queryFn: () => IncomesApi.getStats({ churchId, year }),
+    meta: {
+      tags: ["incomes"],
+      errorMessage: "Error al obtener las estadísticas de ingresos",
+    },
+    ...options,
+  });
 };

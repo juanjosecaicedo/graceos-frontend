@@ -21,10 +21,10 @@ import { Trend } from "../../types/stats"
 // Tipos para los datos del gráfico
 interface MonthlyData {
   month: string
-  monthName: string
+  month_name: string
   total: number
   count: number
-  avgAmount: number
+  avg_amount: number
 }
 
 interface IncomeTrendChartProps {
@@ -58,14 +58,7 @@ const formatCurrency = (value: number) => {
 }
 
 // Función para formatear nombres de mes
-const formatMonthName = (monthName: string) => {
-  const [year, month] = monthName.split('-')
-  const monthNames = [
-    'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
-    'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'
-  ]
-  return `${monthNames[parseInt(month) - 1]} ${year}`
-}
+const MONTH_ABBRS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
 
 // Función para calcular la tendencia
 const calculateTrend = (data: MonthlyData[]) => {
@@ -96,11 +89,11 @@ export function IncomeTrendChart({
 
 
   const formattedData = data.map((item) => ({
-    month: formatMonthName(item.monthName),
-    monthName: item.monthName,
+    month: `${MONTH_ABBRS[item.month - 1]} ${item.year}`,
+    month_name: item.month_name,
     total: item.total,
     count: item.count,
-    avgAmount: item.avgAmount,
+    avg_amount: item.avg_amount,
   }))
 
   const trend = calculateTrend(formattedData)
@@ -108,9 +101,7 @@ export function IncomeTrendChart({
   // Generar descripción automática si no se proporciona
   const chartDescription = description || (() => {
     if (data.length === 0) return ''
-    const firstMonth = data[0].month
-    const lastMonth = data[data.length - 1].month
-    return `${firstMonth} - ${lastMonth}`
+    return `${data[0].month_name} - ${data[data.length - 1].month_name}`
   })()
 
   if (isLoading) {
@@ -151,7 +142,7 @@ export function IncomeTrendChart({
         <ChartContainer config={chartConfig}>
           <LineChart
             accessibilityLayer
-            data={data}
+            data={formattedData}
             margin={{
               top: 20,
               left: 12,

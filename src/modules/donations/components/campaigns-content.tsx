@@ -1,0 +1,201 @@
+'use client'
+
+import { useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Pencil } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { CampaignFormData, campaignSchema } from "@/modules/donations/validations";
+import { CampaignResource } from "@/modules/donations/types/campaigns";
+import { useCampaigns, useDonationCategories } from "@/modules/donations/hooks/useCampaignsQueries";
+import { useCampaignsMutations } from "@/modules/donations/hooks/useCampaignsMutations";
+import { CampaignFormDialog } from "./campaign-form-dialog";
+import { PermissionGuard } from "@/components/auth/permission-guard";
+import DonationsContent from "./donations-content";
+import { cn, formatPrice } from "@/lib/utils";
+import Link from "next/link";
+
+function percentageColor(progress: string): string {
+  const value = parseInt(progress, 10);
+  if (value < 20) return "bg-red-500";
+  if (value < 40) return "bg-yellow-500";
+  if (value < 60) return "bg-green-500";
+  if (value < 80) return "bg-blue-500";
+  return "bg-lime-500";
+}
+
+export default function CampaignsContent() {
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedCampaign, setSelectedCampaign] = useState<CampaignResource | null>(null);
+
+  const { data: campaignsData, isLoading: loadingCampaigns } = useCampaigns({ perPage: 100 });
+  const { data: categoriesData } = useDonationCategories({ perPage: 100 });
+
+  const campaigns = useMemo(() => campaignsData?.data ?? [], [campaignsData]);
+  const categories = useMemo(() => categoriesData?.data ?? [], [categoriesData]);
+
+  const { create, update, isLoading: isLoadingMutations } = useCampaignsMutations();
+
+  const form = useForm<CampaignFormData>({
+    resolver: zodResolver(campaignSchema),
+    defaultValues: {
+      name: "",
+      description: "",
+      goal: 0,
+      startDate: new Date(),
+      endDate: new Date(),
+      categoryId: undefined as unknown as number,
+      churchId: null,
+    },
+  });
+
+  const onSubmit = async (formData: CampaignFormData) => {
+    if (!selectedCampaign) {
+      create.mutate(formData);
+    } else {
+      update.mutate({ id: selectedCampaign.id, ...formData });
+    }
+    form.reset();
+    setIsDialogOpen(false);
+    setSelectedCampaign(null);
+  };
+
+  const handleEdit = (campaign: CampaignResource) => {
+    setSelectedCampaign(campaign);
+    form.reset({
+      name: campaign.attributes.name,
+      description: campaign.attributes.description,
+      goal: Number(campaign.attributes.goal),
+      startDate: new Date(campaign.attributes.start_date),
+      endDate: new Date(campaign.attributes.end_date),
+      categoryId: campaign.attributes.category_id,
+      churchId: campaign.attributes.church_id,
+    });
+    setIsDialogOpen(true);
+  };
+
+  const handleReset = () => {
+    setSelectedCampaign(null);
+    form.reset({
+      name: "",
+      description: "",
+      goal: 0,
+      startDate: new Date(),
+      endDate: new Date(),
+      categoryId: undefined as unknown as number,
+      churchId: null,
+    });
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex justify-between items-center">
+        <div />
+        <div className="flex items-center gap-2">
+          <Button variant="link" asChild>
+            <Link href="/finances/donation-categories">Categorías de Donaciones</Link>
+          </Button>
+          <PermissionGuard permissions={["create_donations"]}>
+            <CampaignFormDialog
+              isOpen={isDialogOpen}
+              onOpenChange={setIsDialogOpen}
+              form={form}
+              onSubmit={onSubmit}
+              selectedCampaign={selectedCampaign}
+              onReset={handleReset}
+              categories={categories}
+            />
+          </PermissionGuard>
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {loadingCampaigns || isLoadingMutations
+          ? [1, 2, 3].map((i) => (
+              <Card key={i}>
+                <CardHeader>
+                  <div className="h-5 bg-muted animate-pulse rounded w-3/4" />
+                </CardHeader>
+                <CardContent>
+                  <div className="h-16 bg-muted animate-pulse rounded" />
+                </CardContent>
+              </Card>
+            ))
+          : campaigns.map((campaign) => (
+              <Card key={campaign.id} className="hover:shadow-lg transition-shadow duration-200">
+                <CardHeader className="flex justify-between items-start flex-row">
+                  <div className="w-full">
+                    <CardTitle className="text-lg">{campaign.attributes.name}</CardTitle>
+                    <CardDescription>Meta: {formatPrice(campaign.attributes.goal)}</CardDescription>
+                  </div>
+                  <PermissionGuard permissions={["edit_donations"]}>
+                    <Button
+                      variant="link"
+                      className="hover:border-b p-0 m-0 mt-0 justify-end"
+                      onClick={() => handleEdit(campaign)}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                  </PermissionGuard>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2">
+                    {campaign.attributes.progress && (
+                      <>
+                        <div className="flex justify-between text-sm">
+                          <span>Progreso</span>
+                          <span>{campaign.attributes.progress}%</span>
+                        </div>
+                        <div className="w-full bg-gray-200 rounded-full h-2">
+                          <div
+                            className={cn("rounded-full h-2", percentageColor(campaign.attributes.progress))}
+                            style={{
+                              width: `${Math.min(parseFloat(campaign.attributes.progress), 100)}%`,
+                            }}
+                          />
+                        </div>
+                      </>
+                    )}
+                    <div className="flex justify-between items-center mt-4">
+                      <div>
+                        <p className={cn("text-2xl font-bold", campaign.attributes.collected ? "text-green-600" : "text-red-600")}>
+                          {formatPrice(campaign.attributes.collected || "0")}
+                        </p>
+                        <p className="text-xs text-muted-foreground">Recaudado</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm font-medium">{campaign.attributes.donors ?? 0} donantes</p>
+                        <p className="text-xs text-muted-foreground">Participantes</p>
+                      </div>
+                    </div>
+                    <div className="text-xs text-muted-foreground mt-2">
+                      {campaign.attributes.start_date} — {campaign.attributes.end_date}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+      </div>
+
+      {!loadingCampaigns && campaigns.length === 0 && (
+        <div className="flex flex-col items-center justify-center h-52">
+          <p className="text-sm">No hay campañas disponibles</p>
+          <p className="text-muted-foreground text-sm">
+            Crea una nueva campaña para comenzar a recaudar donaciones.
+          </p>
+        </div>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Donantes</CardTitle>
+          <CardDescription>Listado de donativos registrados</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <DonationsContent campaigns={campaigns} />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

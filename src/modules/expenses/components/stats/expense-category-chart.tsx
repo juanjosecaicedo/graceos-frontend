@@ -83,7 +83,7 @@ export function ExpenseCategoryChart({
     )
   }
 
-  const totalAmount = data.reduce((sum, item) => sum + Number(item.avgAmount), 0)
+  const totalAmount = data.reduce((sum, item) => sum + Number(item.avg_amount), 0)
 
   return (
     <Card>
@@ -94,9 +94,9 @@ export function ExpenseCategoryChart({
       <CardContent>
         <ChartContainer
           config={data.reduce((acc, item, index) => {
-            acc[item.categoryName] = {
-              label: item.categoryName,
-              color: item.categoryColor || COLORS[index % COLORS.length],
+            acc[item.category_name] = {
+              label: item.category_name,
+              color: item.category_color || COLORS[index % COLORS.length],
             }
             return acc
           }, {} as ChartConfig)}
@@ -121,8 +121,8 @@ export function ExpenseCategoryChart({
             />
             <Pie
               data={data}
-              dataKey="avgAmount"
-              nameKey="categoryName"
+              dataKey="avg_amount"
+              nameKey="category_name"
               cx="50%"
               cy="50%"
               outerRadius={80}
@@ -131,7 +131,7 @@ export function ExpenseCategoryChart({
               {data.map((entry, index) => (
                 <Cell
                   key={`cell-${index}`}
-                  fill={entry.categoryColor || COLORS[index % COLORS.length]}
+                  fill={entry.category_color || COLORS[index % COLORS.length]}
                 />
               ))}
             </Pie>

@@ -3,16 +3,16 @@ export interface Root {
 }
 
 export interface Data {
-  totalAllTime: number
-  currentMonth: CurrentMonth
+  total_all_time: number
+  current_month: CurrentMonth
   categories: Category[]
-  topDonors: any[]
+  top_donors: any[]
   trend: Trend[]
-  yearToDate: YearToDate
+  year_to_date: YearToDate
   quarterly: Quarterly[]
   averages: Averages
   retention: Retention
-  weeklyPattern: WeeklyPattern[]
+  weekly_pattern: WeeklyPattern[]
   projection: Projection
   weekly: Weekly[]
 }
@@ -24,96 +24,96 @@ export interface CurrentMonth {
 }
 
 export interface Comparison {
-  currentMonth: number
-  previousMonth: number
+  current_month: number
+  previous_month: number
   difference: number
-  percentageChange: number
+  percentage_change: number
   trend: string
 }
 
 export interface Category {
-  categoryId: number
-  categoryName: string
-  categoryColor: string
+  category_id: number
+  category_name: string
+  category_color: string
   total: number
   count: number
-  avgAmount: number
+  avg_amount: number
   percentage: number
 }
 
 export interface Trend {
   year: number
   month: number
-  monthName: string
+  month_name: string
   total: number
   count: number
-  avgAmount: number
+  avg_amount: number
 }
 
 export interface YearToDate {
-  currentYear: number
-  currentYearCount: number
-  previousYear: number
-  previousYearCount: number
+  current_year: number
+  current_year_count: number
+  previous_year: number
+  previous_year_count: number
   difference: number
-  percentageChange: number
+  percentage_change: number
   trend: string
 }
 
 export interface Quarterly {
   quarter: number
-  quarterName: string
+  quarter_name: string
   total: number
   count: number
-  avgAmount: number
+  avg_amount: number
 }
 
 export interface Averages {
-  totalAmount: string
-  uniqueMembers: number
-  totalDonations: number
-  avgPerMember: string
-  avgPerDonation: string
+  total_amount: string
+  unique_members: number
+  total_donations: number
+  avg_per_member: string
+  avg_per_donation: string
 }
 
 export interface Retention {
-  currentMonthDonors: number
-  previousMonthDonors: number
-  returningDonors: number
-  newDonors: number
-  retentionRate: number
+  current_month_donors: number
+  previous_month_donors: number
+  returning_donors: number
+  new_donors: number
+  retention_rate: number
 }
 
 export interface WeeklyPattern {
-  dayOfWeek: number
-  dayName: string
+  day_of_week: number
+  day_name: string
   total: number
   count: number
-  avgAmount: number
+  avg_amount: number
 }
 
 export interface Projection {
-  currentAmount: number
-  projectedTotal: number
-  dailyAverage: number
-  daysInMonth: number
-  daysPassed: number
-  remainingDays: number
-  completionPercentage: number
-  comparisonWithPrevious: ComparisonWithPrevious
+  current_amount: number
+  projected_total: number
+  daily_average: number
+  days_in_month: number
+  days_passed: number
+  remaining_days: number
+  completion_percentage: number
+  comparison_with_previous: ComparisonWithPrevious
 }
 
 export interface ComparisonWithPrevious {
   amount: number
   difference: number
-  percentageChange: number
+  percentage_change: number
   trend: string
 }
 
 export interface Weekly {
   week: number
-  weekStart: string
+  week_start: string
   total: number
   count: number
-  avgAmount: number
+  avg_amount: number
 }

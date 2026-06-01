@@ -21,8 +21,11 @@ class Incomes extends CrudApi<{ data: IncomeResource }, IncomesCollection, Filte
     });
   }
 
-  async getStats({ churchId }: { churchId?: number }) {
-    const queryString = this.createQueryStringFromFilters({ churchId })
+  async getStats({ churchId, year }: { churchId?: number; year?: number }) {
+    const filters: Record<string, any> = {};
+    if (churchId) filters.church_id = churchId;
+    if (year) filters.year = year;
+    const queryString = this.createQueryStringFromFilters(filters);
     return this.request<StatsRoot>(`${this.resourcePath}/statistics?${queryString}`, {
       method: "GET",
     });

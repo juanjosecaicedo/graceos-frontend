@@ -3,25 +3,25 @@ export interface Root {
 }
 
 export interface Data {
-  totalAllTime: number
-  currentMonth: CurrentMonth
+  total_all_time: number
+  current_month: CurrentMonth
   categories: CategoryData[]
-  topExpenses: TopExpense[]
+  top_expenses: TopExpense[]
   trend: Trend[]
-  yearToDate: YearToDate
+  year_to_date: YearToDate
   quarterly: Quarterly[]
-  weeklyPattern: WeeklyPattern[]
+  weekly_pattern: WeeklyPattern[]
   projection: Projection
-  weekly: any[]
+  weekly: Weekly[]
 }
 
 export interface CategoryData {
-  categoryId: number
-  avgAmount: number
-  categoryName: string
+  category_id: number
+  avg_amount: number
+  category_name: string
   count: number
   percentage: number
-  categoryColor: string
+  category_color: string
   total: number
 }
 
@@ -32,10 +32,10 @@ export interface CurrentMonth {
 }
 
 export interface Comparison {
-  currentMonth: string
-  previousMonth: string
+  current_month: string
+  previous_month: string
   difference: number
-  percentageChange: number
+  percentage_change: number
   trend: string
 }
 
@@ -44,59 +44,69 @@ export interface TopExpense {
   name: string
   amount: string
   date: string
-  categoryName: string
-  categoryColor: string
+  category_name: string
+  category_color: string
 }
 
 export interface Trend {
   year: number
   month: number
-  monthName: string
+  month_name: string
   total: number
   count: number
-  avgAmount: number
+  avg_amount: number
 }
 
 export interface YearToDate {
-  currentYear: string
-  currentYearCount: number
-  previousYear: string
-  previousYearCount: number
+  current_year: string
+  current_year_total: number
+  current_year_count: number
+  previous_year: string
+  previous_year_total: number
+  previous_year_count: number
   difference: number
-  percentageChange: number
+  percentage_change: number
   trend: string
 }
 
 export interface Quarterly {
   quarter: number
-  quarterName: string
+  quarter_name: string
   total: number
   count: number
-  avgAmount: number
+  avg_amount: number
 }
 
 export interface WeeklyPattern {
-  dayOfWeek: number
-  dayName: string
+  day_of_week: number
+  day_name: string
   total: number
   count: number
-  avgAmount: number
+  avg_amount: number
 }
 
 export interface Projection {
-  currentAmount: string
-  projectedTotal: number
-  dailyAverage: number
-  daysInMonth: number
-  daysPassed: number
-  remainingDays: number
-  completionPercentage: number
-  comparisonWithPrevious: ComparisonWithPrevious
+  current_amount: string
+  projected_total: number
+  daily_average: number
+  days_in_month: number
+  days_passed: number
+  remaining_days: number
+  completion_percentage: number
+  comparison_with_previous: ComparisonWithPrevious
 }
 
 export interface ComparisonWithPrevious {
   amount: string
   difference: number
-  percentageChange: number
+  percentage_change: number
   trend: string
+}
+
+export interface Weekly {
+  week: number
+  week_start: string
+  total: number
+  count: number
+  avg_amount: number
 }

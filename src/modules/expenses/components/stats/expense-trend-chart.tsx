@@ -20,10 +20,10 @@ import { Trend } from "../../types/stats"
 
 interface MonthlyData {
   month: string
-  monthName: string
+  month_name: string
   total: number
   count: number
-  avgAmount: number
+  avg_amount: number
 }
 
 interface ExpenseTrendChartProps {
@@ -51,14 +51,7 @@ const formatCurrency = (value: number) => {
   }).format(value)
 }
 
-const formatMonthName = (monthName: string) => {
-  const [year, month] = monthName.split('-')
-  const monthNames = [
-    'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
-    'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'
-  ]
-  return `${monthNames[parseInt(month) - 1]} ${year}`
-}
+const MONTH_ABBRS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
 
 const calculateTrend = (data: MonthlyData[]) => {
   if (data.length < 2) return { percentage: 0, direction: 'neutral' as const }
@@ -87,20 +80,18 @@ export function ExpenseTrendChart({
 }: ExpenseTrendChartProps) {
 
   const formattedData = data.map((item) => ({
-    month: formatMonthName(item.monthName),
-    monthName: item.monthName,
+    month: `${MONTH_ABBRS[item.month - 1]} ${item.year}`,
+    month_name: item.month_name,
     total: item.total,
     count: item.count,
-    avgAmount: item.avgAmount,
+    avg_amount: item.avg_amount,
   }))
 
   const trend = calculateTrend(formattedData)
 
   const chartDescription = description || (() => {
     if (data.length === 0) return ''
-    const firstMonth = data[0].monthName
-    const lastMonth = data[data.length - 1].monthName
-    return `${firstMonth} - ${lastMonth}`
+    return `${data[0].month_name} - ${data[data.length - 1].month_name}`
   })()
 
   if (isLoading) {
