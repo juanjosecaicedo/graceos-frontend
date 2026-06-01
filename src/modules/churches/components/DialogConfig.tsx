@@ -24,8 +24,8 @@ import { ChurchResource } from "@/modules/churches/types";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 
-import { Filters } from "@/types/communicationTemplates";
-import { useCommunicationTemplates } from "@/hooks/queries/useCommunicationTemplates";
+import { useCommunicationTemplates } from "@/modules/communication-templates/hooks/useCommunicationTemplatesQueries";
+import { Filters } from "@/modules/communication-templates/types";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod"
 import {
@@ -66,7 +66,7 @@ export default function DialogConfig(
 
   const [filtersData, setFiltersData] = useState<Filters>({
     search: '',
-    churchId: undefined,
+    church_id: undefined,
     page: 1,
     perPage: 20,
   })
@@ -75,13 +75,16 @@ export default function DialogConfig(
     setFiltersData((prevState) => {
       return {
         ...prevState,
-        churchId: church ? Number(church.id) : undefined,
+        church_id: church ? Number(church.id) : undefined,
       }
     })
   }, [church])
 
   const { data: templateData, isLoading: isLoadingTemplates } = useCommunicationTemplates(filtersData)
-  const templates = useMemo(() => templateData?.data || [], [templateData])
+  const templates = useMemo(
+    () => (templateData?.data || []).map((item) => ({ id: item.id, name: item.attributes.name })),
+    [templateData]
+  )
 
   const { data: metasData } = useChurchMetas(church?.id)
   const metas = metasData?.metas ?? {}
