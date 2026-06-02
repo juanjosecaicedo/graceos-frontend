@@ -1,18 +1,24 @@
 import { NextRequest, NextResponse } from "next/server"
-import { handleApiError } from "@/lib/api-error-handler"
 import { HTTP_STATUS } from "@/lib/http-status"
+import api from "@/lib/api"
+import axios from "axios"
 
 export async function GET(request: NextRequest) {
   try {
-    // Only return active churches for public registration
-    const filters = { status: 'activa' }
-
-    return NextResponse.json({
-      data: {}
-    }, {
-      status: HTTP_STATUS.OK
+    const { data } = await api.get('/public/churches', {
+      headers: {
+        'X-Public-Api-Key': process.env.NEXT_PUBLIC_API_KEY
+      }
     })
-  } catch (e) {
-    return handleApiError(e, "public/churches")
+
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? HTTP_STATUS.INTERNAL_SERVER_ERROR,
+      })
+    }
+
+    return NextResponse.json({ message: 'Internal server error' }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
   }
 }

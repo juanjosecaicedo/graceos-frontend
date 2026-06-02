@@ -1,6 +1,6 @@
 import type React from "react"
 import type {Metadata} from "next"
-import {Inter} from "next/font/google"
+import '@fontsource-variable/inter'
 import "../globals.css"
 import {ThemeProvider} from "@/components/theme-provider"
 import {Toaster} from "@/components/ui/toaster"
@@ -11,8 +11,6 @@ import {ClientOnly} from "@/components/ui/client-only";
 import {QueryProvider} from "@/components/providers/query-provider";
 import {I18nProvider} from "@/context/i18n-context";
 import {getDictionary} from "@/lib/i18n";
-
-const inter = Inter({subsets: ["latin"]})
 
 export const metadata: Metadata = {
   title: "Sistema de Administración de Iglesia",
@@ -65,7 +63,7 @@ export default async function RootLayout(
         }}
       />
     </head>
-    <body className={inter.className} suppressHydrationWarning>
+    <body suppressHydrationWarning>
     <ClientOnly>
       <QueryProvider>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>

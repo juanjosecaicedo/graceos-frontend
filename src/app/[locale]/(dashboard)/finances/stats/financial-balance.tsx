@@ -20,8 +20,8 @@ export default function FinancialBalance({ churchId, year }: { churchId?: number
       }
     }
 
-    const incomeTotal = incomesStats.data?.current_month.total ?? 0
-    const expenseTotal = expensesStats.data?.current_month.total ?? 0
+    const incomeTotal = incomesStats.data?.total_all_time ?? 0
+    const expenseTotal = expensesStats.data?.total_all_time ?? 0
     const difference = incomeTotal - expenseTotal
     const percentageDifference = incomeTotal > 0 ? (difference / incomeTotal) * 100 : 0
 
@@ -38,7 +38,7 @@ export default function FinancialBalance({ churchId, year }: { churchId?: number
   }, [expensesStats, incomesStats])
 
   const getHealthStatus = () => {
-    const ratio = balance.difference / (incomesStats?.data?.current_month?.total || 1) || 0;
+    const ratio = balance.difference / (incomesStats?.data?.total_all_time || 1) || 0;
     if (ratio >= 0.2) return { label: "Excelente", color: "bg-green-600", icon: TrendingUp };
     if (ratio >= 0.1) return { label: "Bueno", color: "bg-green-600", icon: TrendingUp };
     if (ratio >= 0) return { label: "Estable", color: "bg-warning", icon: Minus };
@@ -84,7 +84,7 @@ export default function FinancialBalance({ churchId, year }: { churchId?: number
             <div className="flex-1 space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="font-medium">Ingresos</span>
-                <span className="text-success font-semibold">${(incomesStats?.data?.current_month?.total ?? 0).toLocaleString()}</span>
+                <span className="text-success font-semibold">${(incomesStats?.data?.total_all_time ?? 0).toLocaleString()}</span>
               </div>
               <div className="h-5 bg-muted rounded-xl overflow-hidden">
                 <div
@@ -103,7 +103,7 @@ export default function FinancialBalance({ churchId, year }: { churchId?: number
             <div className="flex-1 space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="font-medium">Gastos</span>
-                <span className="text-destructive font-semibold">${(expensesStats?.data?.current_month?.total ?? 0).toLocaleString()}</span>
+                <span className="text-destructive font-semibold">-${(expensesStats?.data?.total_all_time ?? 0).toLocaleString()}</span>
               </div>
               <div className="h-5 bg-muted rounded-xl overflow-hidden">
                 <div

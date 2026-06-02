@@ -40,11 +40,6 @@ export default function PublicMemberRegistrationPage() {
               Gracias por registrarte como miembro. Tu información ha sido guardada correctamente.
             </CardDescription>
           </CardHeader>
-          <CardContent className="flex justify-center pt-4">
-            <Button onClick={() => router.push("/login")} className="w-full sm:w-auto px-8 py-6 text-lg">
-              Ir al inicio de sesión
-            </Button>
-          </CardContent>
         </Card>
       </div>
     )
@@ -69,7 +64,7 @@ export default function PublicMemberRegistrationPage() {
               {t("members.form.create_description")}
             </CardDescription>
           </CardHeader>
-          <CardContent className="pt-8">
+          <CardContent className="pt-8 register-member-public">
             <MemberFormStepper
               onSubmit={handleSubmit}
               submitButtonText="Finalizar Registro"

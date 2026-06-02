@@ -159,11 +159,11 @@ export default function CommercialUsers() {
         );
       }
     },
-    {
+    /*{
       id: "siigo",
       header: "Siigo",
       cell: ({ row }) => <SiigoSyncButton user={row.original} />,
-    },
+    },*/
   ]
 
   const handleEdit = (item: CommercialUserResource) => {

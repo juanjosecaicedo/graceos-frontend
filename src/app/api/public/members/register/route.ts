@@ -1,47 +1,22 @@
 import { NextRequest, NextResponse } from "next/server"
-import { handleApiError } from "@/lib/api-error-handler"
-import { HTTP_STATUS, getStatusMessage } from "@/lib/http-status"
-import { memberSchema } from "@/lib/validations"
-import { parseDate } from "@/lib/utils";
+import axios from "axios";
+import api from "@/lib/api";
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json()
-
-    // Validate the request body
-    const validationResult = memberSchema.safeParse(body)
-    if (!validationResult.success) {
-      return NextResponse.json({
-        error: "Datos de entrada inválidos",
-        details: validationResult.error
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
-      })
+    const body = await request.json();
+    const { data } = await api.post("/public/member", body, {
+      headers: {
+        'X-Public-Api-Key': process.env.NEXT_PUBLIC_API_KEY
+      }
+    });
+    return NextResponse.json(data, { status: 201 });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    const memberData = validationResult.data
-
-    // Convert date strings to Date objects if they exist
-    const processedData = {
-      ...memberData,
-      birthDate: memberData.birthDate ? parseDate(memberData.birthDate) : null,
-      membershipDate: memberData.membershipDate ? parseDate(memberData.membershipDate) : new Date(),
-      baptismDate: memberData.baptismDate ? parseDate(memberData.baptismDate) : null,
-      hireDate: memberData.hireDate ? parseDate(memberData.hireDate) : null,
-      status: 'activo', // Usually public registrations are active by default or set by church policy
-    }
-
-    // We don't pass context to store() to avoid auth checks in BaseService
-
-    return NextResponse.json({
-      message: "Registro exitoso",
-      data: {}
-    }, {
-      status: HTTP_STATUS.CREATED,
-      statusText: getStatusMessage(HTTP_STATUS.CREATED)
-    })
-  } catch (e) {
-    return handleApiError(e, "public/members/register")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

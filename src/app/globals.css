@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Inter Variable', 'Inter', sans-serif;
 }
 
 @layer utilities {
@@ -48,6 +48,7 @@ body {
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
+
   .dark {
     --background: 0 0% 3.9%;
     --foreground: 0 0% 98%;
@@ -88,12 +89,21 @@ body {
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground;
   }
 }
 
 span[data-rehype-pretty-code-figure] code {
-    padding: 8px;
-    border-radius: 5px;
+  padding: 8px;
+  border-radius: 5px;
+}
+
+.register-member-public #isPastor {
+  display: none;
+}
+
+.register-member-public [for="isPastor"] {
+  display: none;
 }

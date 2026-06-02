@@ -9,6 +9,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.0.0",
     "@hookform/resolvers": "latest",
     "@opentelemetry/api": "latest",
     "@radix-ui/react-accordion": "latest",
@@ -83,6 +84,9 @@
     "vaul": "latest",
     "zod": "latest"
   },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild", "sharp", "unrs-resolver"]
+  },
   "devDependencies": {
     "@types/canvas-confetti": "^1.9.0",
     "@types/lodash-es": "^4.17.12",
@@ -97,20 +101,5 @@
     "postcss": "^8.5",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.9.3"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "@prisma/client",
-      "prisma",
-      "bcrypt",
-      "better-sqlite3",
-      "bufferutil",
-      "core-js",
-      "esbuild",
-      "msgpackr-extract",
-      "sharp",
-      "sqlite3",
-      "unrs-resolver"
-    ]
   }
 }

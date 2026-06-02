@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Download, DollarSign, TrendingUp, TrendingDown } from "lucide-react"
 import { useSearchParams } from "next/navigation";
 import { cn, formatPrice } from "@/lib/utils";
@@ -60,7 +59,7 @@ export default function FinancesPage() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Finanzas", href: "/finances" },
+      { label: "Donaciones", href: "/finances" },
     ])
   }, [])
 
@@ -68,8 +67,8 @@ export default function FinancesPage() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Finanzas</h1>
-          <p className="text-muted-foreground">Gestión de ingresos, gastos y donaciones de la iglesia</p>
+          <h1 className="text-3xl font-bold tracking-tight">Donaciones</h1>
+          <p className="text-muted-foreground">Gestión de donaciones de la iglesia</p>
         </div>
         <div className="flex gap-2 hidden">
           <Button variant="outline">
