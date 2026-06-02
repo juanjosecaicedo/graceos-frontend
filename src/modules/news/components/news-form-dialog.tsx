@@ -1,5 +1,9 @@
 'use client'
 
+import { useEffect, useState } from "react";
+import { UseFormReturn } from "react-hook-form";
+import { Plus, TerminalIcon } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -8,34 +12,29 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger
+  DialogTrigger,
 } from "@/components/ui/dialog";
-import { Plus, TerminalIcon } from "lucide-react";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { UseFormReturn } from "react-hook-form";
-import { NewsFormData } from "@/modules/news/validations";
-import ChurchField from "@/components/forms/ChurchField";
-import DateField from "@/components/forms/DateField";
-import { NotificationRecipientsField } from "@/modules/events/components/notification-recipients-field";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { cn } from "@/lib/utils";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import AIFileUpload, { UploadedFile } from "@/components/ui/ai-file-upload";
-import { useEffect, useState } from "react";
+
+import { NewsFormData } from "@/modules/news/validations";
+import { NewsResource } from "@/modules/news/types";
 import { useSettings } from "@/context/settings-context";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { useToast } from "@/hooks/use-toast";
 import { filesApi } from "@/modules/storage-manager/api/files";
+import ChurchField from "@/components/forms/ChurchField";
 
 interface NewsFormDialogProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   form: UseFormReturn<NewsFormData>;
   onSubmit: (data: NewsFormData) => Promise<void>;
-  selectedNews: any | null;
+  selectedNews: NewsResource | null;
   onReset: () => void;
 }
 
@@ -45,111 +44,70 @@ export function NewsFormDialog({
   form,
   onSubmit,
   selectedNews,
-  onReset
+  onReset,
 }: NewsFormDialogProps) {
-  const { toast } = useToast()
+  const { toast } = useToast();
   const [files, setFiles] = useState<UploadedFile[]>([]);
-
-  const { get } = useSettings()
-  const folderId = get<string>('media_gallery_folder')
-  const isFolderIdValid = folderId && parseInt(folderId) > 0
+  const { get } = useSettings();
+  const folderId = get<string>("media_gallery_folder");
+  const isFolderIdValid = folderId && parseInt(folderId) > 0;
 
   useEffect(() => {
-    if (selectedNews?.file && selectedNews.file.url) {
-      setFiles([{
-        id: String(selectedNews.fileId || 'existing'),
-        file: { name: selectedNews.file.name, type: selectedNews.file.type || 'image/jpeg', size: selectedNews.file.size || 0 } as File,
-        preview: selectedNews.file.url,
-        status: "completed",
-        progress: 100,
-      }]);
-    } else {
-      setFiles([]);
-    }
+    setFiles([]);
   }, [selectedNews]);
 
   const handleRemove = async (fileId: string) => {
-    const currentFileId = form.getValues('fileId');
+    const currentFileId = form.getValues("file_id");
     if (currentFileId && String(currentFileId) === fileId) {
       try {
         await filesApi.delete(currentFileId);
-        toast({
-          title: "Archivo eliminado",
-          description: "La imagen ha sido eliminada correctamente.",
-        })
-      } catch (error) {
-        console.error("Error deleting file:", error);
-        toast({
-          title: "Error",
-          description: "No se pudo eliminar la imagen del servidor.",
-          variant: "destructive"
-        })
+        toast({ title: "Imagen eliminada correctamente." });
+      } catch {
+        toast({ title: "No se pudo eliminar la imagen.", variant: "destructive" });
       }
     }
     setFiles([]);
-    form.setValue('fileId', null);
+    form.setValue("file_id", null);
   };
 
-  const handleUpload = async (files: File[]) => {
-    const file = files[0];
+  const handleUpload = async (uploadFiles: File[]) => {
+    const file = uploadFiles[0];
     if (!file) return;
-
     if (!isFolderIdValid) {
-      toast({
-        title: "Error de configuración",
-        description: "No se ha configurado una carpeta para la galería multimedia.",
-        variant: "destructive"
-      })
-      return
+      toast({ title: "Configura una carpeta multimedia en los ajustes.", variant: "destructive" });
+      return;
     }
-
-    const churchId = form.getValues('churchId');
-
-    if (!churchId) {
-      toast({
-        title: "Requerido",
-        description: "Por favor seleccione una iglesia antes de subir archivos.",
-        variant: "destructive"
-      })
-      return
+    const church_id = form.getValues("church_id");
+    if (!church_id) {
+      toast({ title: "Selecciona una iglesia antes de subir una imagen.", variant: "destructive" });
+      return;
     }
-
     try {
-      const formData = new FormData()
-      formData.append('file', file)
-      formData.append('folderId', folderId)
-      formData.append('ownerChurchId', String(churchId))
-      formData.append('name', file.name)
-
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("folderId", folderId);
+      formData.append("ownerChurchId", String(church_id));
+      formData.append("name", file.name);
       const data = await filesApi.upload(formData);
-
       if (data.data?.id) {
-        form.setValue('fileId', data.data.id)
-
-        const newUploadedFile: UploadedFile = {
+        form.setValue("file_id", data.data.id);
+        setFiles([{
           id: String(data.data.id),
-          file: file,
-          preview: URL.createObjectURL(file), // We can use local preview
-          status: 'completed',
-          progress: 100
-        }
-        setFiles([newUploadedFile])
-
-        toast({
-          title: "Éxito",
-          description: "Imagen subida correctamente.",
-        })
+          file,
+          preview: URL.createObjectURL(file),
+          status: "completed",
+          progress: 100,
+        }]);
+        toast({ title: "Imagen subida correctamente." });
       }
-
     } catch (error) {
-      console.error("Upload error:", error)
       toast({
-        title: "Error al subir",
-        description: error instanceof Error ? error.message : "No se pudo subir la imagen.",
-        variant: "destructive"
-      })
+        title: "Error al subir la imagen.",
+        description: error instanceof Error ? error.message : undefined,
+        variant: "destructive",
+      });
     }
-  }
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -163,14 +121,18 @@ export function NewsFormDialog({
         <ScrollArea className="flex-1 overflow-y-auto">
           <div className="p-6">
             <DialogHeader>
-              <DialogTitle>{selectedNews ? "Editar Noticia" : "Crear Nueva Noticia"}</DialogTitle>
+              <DialogTitle>{selectedNews ? "Editar Noticia" : "Nueva Noticia"}</DialogTitle>
               <DialogDescription>
-                {selectedNews ? "Actualiza la información de la noticia." : "Crea una nueva noticia o anuncio."}
+                {selectedNews
+                  ? "Actualiza la información de la noticia."
+                  : "Completa los campos para crear una nueva noticia."}
               </DialogDescription>
             </DialogHeader>
+
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)}>
                 <div className="grid gap-4 py-4">
+
                   <FormField
                     control={form.control}
                     name="title"
@@ -192,53 +154,19 @@ export function NewsFormDialog({
                       <FormItem>
                         <FormLabel>Contenido</FormLabel>
                         <FormControl>
-                          <Textarea placeholder="Contenido de la noticia..." rows={5} {...field} />
+                          <Textarea placeholder="Escribe el contenido de la noticia..." rows={5} {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-                  <ChurchField form={form as any} name="churchId" label="Iglesia" placeholder="Selecciona una iglesia" />
 
-
-                  <div className="space-y-2">
-                    <Label>Imagen</Label>
-                    {isFolderIdValid && form.watch('churchId') ? (
-                      <AIFileUpload
-                        uploadedFiles={files}
-                        onFileRemove={handleRemove}
-                        maxFiles={1}
-                        onFilesSelected={handleUpload}
-                        acceptedTypes={["image/*"]}
-                        title="Subir imágen"
-                        description="Sube imágene para la noticia"
-                      />
-                    ) : !isFolderIdValid ? (
-                      <Alert variant="destructive">
-                        <TerminalIcon className="h-4 w-4" />
-                        <AlertTitle>¡Advertencia!</AlertTitle>
-                        <AlertDescription>
-                          No se ha configurado una carpeta para subir imágenes. Por favor, configúrela en los ajustes del sistema.
-                        </AlertDescription>
-                      </Alert>
-                    ) : (
-                      <Alert>
-                        <TerminalIcon className="h-4 w-4" />
-                        <AlertTitle>Información</AlertTitle>
-                        <AlertDescription>
-                          Seleccione una iglesia antes de subir una imagen.
-                        </AlertDescription>
-                      </Alert>
-                    )}
-                  </div>
-
-                  <DateField
-                    form={form}
-                    name="date"
-                    label="Fecha"
-                    placeholder="Fecha"
+                  <ChurchField
+                    form={form as any}
+                    name="church_id"
+                    label="Iglesia"
+                    placeholder="Selecciona una iglesia"
                   />
-
 
                   <div className="grid grid-cols-2 gap-4">
                     <FormField
@@ -250,15 +178,15 @@ export function NewsFormDialog({
                           <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger>
-                                <SelectValue placeholder="Seleccionar categoría" />
+                                <SelectValue placeholder="Seleccionar" />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              <SelectItem value="anuncio">Anuncio</SelectItem>
-                              <SelectItem value="evento">Evento</SelectItem>
-                              <SelectItem value="interno">Interno</SelectItem>
-                              <SelectItem value="campaña">Campaña</SelectItem>
-                              <SelectItem value="testimonio">Testimonio</SelectItem>
+                              <SelectItem value="announcement">Anuncio</SelectItem>
+                              <SelectItem value="event">Evento</SelectItem>
+                              <SelectItem value="internal">Interno</SelectItem>
+                              <SelectItem value="campaign">Campaña</SelectItem>
+                              <SelectItem value="testimony">Testimonio</SelectItem>
                             </SelectContent>
                           </Select>
                           <FormMessage />
@@ -268,20 +196,19 @@ export function NewsFormDialog({
 
                     <FormField
                       control={form.control}
-                      name="visibility"
+                      name="status"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Visibilidad</FormLabel>
+                          <FormLabel>Estado</FormLabel>
                           <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger>
-                                <SelectValue placeholder="Seleccionar visibilidad" />
+                                <SelectValue placeholder="Seleccionar" />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              <SelectItem value="publico">Público</SelectItem>
-                              <SelectItem value="privado">Privado (Solo miembros)</SelectItem>
-                              <SelectItem value="solo_líderes">Solo Líderes</SelectItem>
+                              <SelectItem value="draft">Borrador</SelectItem>
+                              <SelectItem value="published">Publicada</SelectItem>
                             </SelectContent>
                           </Select>
                           <FormMessage />
@@ -290,14 +217,83 @@ export function NewsFormDialog({
                     />
                   </div>
 
-                  <div className="pt-4 border-t">
-                    <h3 className="text-sm font-medium mb-4">Notificaciones</h3>
-                    <NotificationRecipientsField form={form as any} />
+                  <FormField
+                    control={form.control}
+                    name="published_at"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Fecha de publicación</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="datetime-local"
+                            value={field.value ?? ""}
+                            onChange={(e) => field.onChange(e.target.value || null)}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <div className="space-y-2">
+                    <FormLabel>Imagen</FormLabel>
+                    {isFolderIdValid ? (
+                      <AIFileUpload
+                        uploadedFiles={files}
+                        onFileRemove={handleRemove}
+                        maxFiles={1}
+                        onFilesSelected={handleUpload}
+                        acceptedTypes={["image/*"]}
+                        title="Subir imagen"
+                        description="Sube una imagen para la noticia"
+                      />
+                    ) : (
+                      <Alert variant="destructive">
+                        <TerminalIcon className="h-4 w-4" />
+                        <AlertTitle>Advertencia</AlertTitle>
+                        <AlertDescription>
+                          No hay una carpeta multimedia configurada. Configúrala en los ajustes del sistema.
+                        </AlertDescription>
+                      </Alert>
+                    )}
                   </div>
+
+                  <div className="pt-2 border-t">
+                    <p className="text-sm font-medium mb-1">Destinatarios de notificación</p>
+                    <FormField
+                      control={form.control}
+                      name="notification_recipients.options"
+                      render={({ field }) => (
+                        <FormItem>
+                          <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Seleccionar destinatarios" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="all">Todos</SelectItem>
+                              <SelectItem value="local_church">Iglesia local</SelectItem>
+                              <SelectItem value="members">Miembros</SelectItem>
+                              <SelectItem value="church_leaders">Líderes</SelectItem>
+                              <SelectItem value="teams">Equipos</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
                 </div>
+
                 <DialogFooter>
                   <Button type="submit" disabled={form.formState.isSubmitting}>
-                    {form.formState.isSubmitting ? "Guardando..." : selectedNews ? "Actualizar Noticia" : "Crear Noticia"}
+                    {form.formState.isSubmitting
+                      ? "Guardando..."
+                      : selectedNews
+                        ? "Actualizar Noticia"
+                        : "Crear Noticia"}
                   </Button>
                 </DialogFooter>
               </form>

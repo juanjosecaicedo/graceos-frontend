@@ -44,9 +44,7 @@ export function LogoutButton({ variant = "dropdown", className, onLogoutStart }:
         description: t('auth.logout.success_description'),
       })
 
-      // Redirigir al login
       router.push(`/${locale}/login`)
-      router.refresh()
     } catch (error) {
       console.error("Error during logout:", error)
       toast({
