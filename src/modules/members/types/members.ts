@@ -1,3 +1,4 @@
+import { ChurchAttributes } from "@/modules/churches/types";
 import { ApiCollection, ApiResource, BaseFilters } from "@/types/Api";
 
 export interface MemberAttributes {
@@ -30,6 +31,9 @@ export interface MemberAttributes {
   notes: string | null
   color: string
   church_id: number | null
+  church: {
+    data: Pick<ChurchAttributes, 'name' | 'address' | 'email'>
+  }
   created_at: string
   updated_at: string
 }

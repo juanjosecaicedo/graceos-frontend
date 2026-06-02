@@ -325,7 +325,10 @@
       "status": "Estado",
       "employment": "Empleo",
       "employee": "Empleado",
-      "only_member_badge": "Solo Miembro"
+      "only_member_badge": "Solo Miembro",
+      "church": "Iglesia",
+      "no_email": "Sin correo",
+      "no_address": "Sin dirección"
     },
     "filters": {
       "search": "Buscar miembros...",

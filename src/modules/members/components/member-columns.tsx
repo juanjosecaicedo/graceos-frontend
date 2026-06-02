@@ -90,6 +90,28 @@ export const getColumns = (t: any): ColumnDef<MemberResource>[] => [
     }
   },
   {
+    accessorKey: "attributes.church.data.name",
+    header: t("members.columns.church"),
+    cell: ({ row }) => {
+      const attrs = row.original.attributes
+      return (
+        <div>
+          <div className="font-medium text-nowrap">
+            {attrs.church.data.name}
+          </div>
+          <div className="text-sm text-muted-foreground flex items-center text-nowrap">
+            <MapPin className="mr-1 h-3 w-3" />
+            {attrs.church.data.address}
+          </div>
+          <div className="text-sm text-muted-foreground flex items-center text-nowrap">
+            <Mail className="mr-1 h-3 w-3" />
+            {attrs.church.data.email || t("members.columns.no_email")}
+          </div>
+        </div>
+      )
+    }
+  },
+  {
     accessorKey: "attributes.document_type",
     header: t("members.columns.document"),
     cell: ({ row }) => {

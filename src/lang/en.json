@@ -507,7 +507,10 @@
       "status": "Status",
       "employment": "Employment",
       "employee": "Employee",
-      "only_member_badge": "Member Only"
+      "only_member_badge": "Member Only",
+      "church": "Church",
+      "no_email": "No email",
+      "no_address": "No address"
     },
     "filters": {
       "search": "Search members...",
