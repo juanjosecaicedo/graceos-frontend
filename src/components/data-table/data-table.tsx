@@ -5,8 +5,7 @@ import {
   ChevronDownIcon,
   ChevronUpIcon,
   Edit,
-  Trash2,
-  Loader2
+  Trash2
 } from 'lucide-react'
 import {
   flexRender,
@@ -22,6 +21,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Card, CardContent } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { DataTableToolbar } from './data-table-toolbar'
 import { DataTablePagination } from './data-table-pagination'
@@ -261,14 +261,38 @@ export function DataTable<TData, TValue>(
               </TableHeader>
               <TableBody>
                 {loading ? (
-                  <TableRow>
-                    <TableCell colSpan={finalColumns.length} className="h-24 text-center">
-                      <div className="flex items-center justify-center">
-                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                        Cargando...
-                      </div>
-                    </TableCell>
-                  </TableRow>
+                  Array.from({ length: 10 }).map((_, rowIndex) => (
+                    <TableRow key={`loading-row-${rowIndex}`}>
+                      {finalColumns.map((column, colIndex) => {
+                        if (column.id === 'select') {
+                          return (
+                            <TableCell key={`loading-cell-${rowIndex}-${colIndex}`} className="p-2">
+                              <Skeleton className="h-4 w-4 rounded" />
+                            </TableCell>
+                          )
+                        }
+
+                        if (column.id === 'actions') {
+                          return (
+                            <TableCell key={`loading-cell-${rowIndex}-${colIndex}`} className="p-2">
+                              <div className="flex justify-end">
+                                <Skeleton className="h-6 w-12" />
+                              </div>
+                            </TableCell>
+                          )
+                        }
+
+                        const widths = ['w-full', 'w-[80%]', 'w-[60%]', 'w-[90%]', 'w-[75%]', 'w-[85%]']
+                        const widthClass = widths[(rowIndex + colIndex) % widths.length]
+
+                        return (
+                          <TableCell key={`loading-cell-${rowIndex}-${colIndex}`} className="p-2">
+                            <Skeleton className={`h-6 ${widthClass}`} />
+                          </TableCell>
+                        )
+                      })}
+                    </TableRow>
+                  ))
                 ) : table.getRowModel().rows?.length ? (
                   table.getRowModel().rows.map((row) => (
                     <TableRow
