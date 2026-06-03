@@ -9,20 +9,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-
-import {
-  Stepper,
-  StepperContent,
-  StepperIndicator,
-  StepperItem,
-  StepperNav,
-  StepperPanel,
-  StepperTitle,
-  StepperTrigger,
-} from '@/components/ui/stepper';
 import { ChurchResource } from "@/modules/churches/types";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 
 import { useCommunicationTemplates } from "@/modules/communication-templates/hooks/useCommunicationTemplatesQueries";
 import { Filters } from "@/modules/communication-templates/types";
@@ -42,14 +32,6 @@ import MessagingSettingsForm from "@/modules/churches/components/forms/Messaging
 import EmailTemplatesForm from "@/modules/churches/components/forms/EmailTemplatesForm";
 import { toast } from "sonner";
 
-const steps = [
-  { key: 'general', title: 'Generales y Financieras' },
-  { key: 'messaging', title: 'Funcionalidad y Mensajería' },
-  { key: 'emails', title: 'Plantillas de Correo Electrónico' }
-] as const;
-
-type StepKey = typeof steps[number]['key']
-
 export default function DialogConfig(
   {
     showDialog,
@@ -60,9 +42,6 @@ export default function DialogConfig(
     setShowDialogAction: (showDialog: boolean) => void,
     church: ChurchResource | null,
   }) {
-
-  const [currentStep, setCurrentStep] = useState(1);
-  const [stepErrors, setStepErrors] = useState<Record<number, boolean>>({});
 
   const [filtersData, setFiltersData] = useState<Filters>({
     search: '',
@@ -134,24 +113,6 @@ export default function DialogConfig(
 
   const { mutateAsync: saveMetas, isPending } = useSaveChurchMetasMutation()
 
-  const getCurrentStepKey = (): StepKey => steps[currentStep - 1].key as StepKey
-
-  const validateCurrentStep = async () => {
-    const key = getCurrentStepKey()
-    const fields = Object.keys(form.getValues(key as any)).map((n) => `${key}.${n}`)
-    const ok = await form.trigger(fields as any)
-    setStepErrors((prev) => ({ ...prev, [currentStep]: !ok }))
-    return ok
-  }
-
-  const goNext = async () => {
-    const ok = await validateCurrentStep()
-    if (!ok) return
-    setCurrentStep((s) => Math.min(s + 1, steps.length))
-  }
-
-  const goPrev = () => setCurrentStep((s) => Math.max(1, s - 1))
-
   const onSubmit = async (values: ChurchConfigFormValues) => {
     if (!church) {
       toast.error('No se encontró la iglesia seleccionada')
@@ -177,68 +138,64 @@ export default function DialogConfig(
 
   return (
     <Dialog open={showDialog} onOpenChange={(show) => setShowDialogAction(show)}>
-      <DialogContent>
-        <DialogHeader>
+      <DialogContent className="sm:max-w-3xl max-h-[90vh] flex flex-col p-0 gap-0">
+        <DialogHeader className="p-6 pb-4 border-b">
           <DialogTitle>Configuración de tu Iglesia</DialogTitle>
           <DialogDescription>
             {church?.attributes.name}
           </DialogDescription>
-          <FormProvider {...form}>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)}>
-                <Stepper value={currentStep} onValueChange={setCurrentStep} className="space-y-6">
-                  <StepperNav className="gap-3.5 mb-4">
-                    {steps.map((step, index) => {
-                      const stepIndex = index + 1
-                      const hasError = !!stepErrors[stepIndex]
-                      return (
-                        <StepperItem key={index} step={stepIndex} disabled={stepIndex > currentStep}
-                          className="relative flex-1 items-start">
-                          <StepperTrigger className="flex flex-col items-start justify-center gap-2 grow">
-                            <StepperIndicator
-                              className={`${hasError ? 'bg-destructive data-[state=active]:bg-destructive' : 'bg-border data-[state=active]:bg-primary'} rounded-full h-1 w-full`}
-                            />
-                            <div className="flex flex-col items-start gap-1">
-                              <StepperTitle
-                                className={`text-start font-semibold ${hasError ? 'text-destructive' : 'group-data-[state=inactive]/step:text-muted-foreground'}`}
-                              >
-                                {step.title}
-                              </StepperTitle>
-                            </div>
-                          </StepperTrigger>
-                        </StepperItem>
-                      );
-                    })}
-                  </StepperNav>
-                  <StepperPanel className="text-sm">
-                    <StepperContent value={1} className="w-full">
-                      <GeneralFinancialForm />
-                    </StepperContent>
-                    <StepperContent value={2} className="w-full">
-                      <MessagingSettingsForm />
-                    </StepperContent>
-                    <StepperContent value={3} className="w-full">
-                      <EmailTemplatesForm templates={templates} isLoading={isLoadingTemplates} />
-                    </StepperContent>
-                  </StepperPanel>
-                  <DialogFooter className="pt-4">
-                    <DialogClose type="button">Cancelar</DialogClose>
-                    <div className="flex-1" />
-                    {currentStep > 1 && (
-                      <Button type="button" variant="secondary" onClick={goPrev}>Atrás</Button>
-                    )}
-                    {currentStep < steps.length && (
-                      <Button type="button" onClick={goNext}>Continuar</Button>
-                    )}
-                    {currentStep === steps.length && (
-                      <Button type="submit" disabled={isPending}>{isPending ? 'Guardando...' : 'Guardar'}</Button>
-                    )}
-                  </DialogFooter>
-                </Stepper>
-              </form>
-            </Form>
-          </FormProvider>
         </DialogHeader>
+
+        <FormProvider {...form}>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-1 overflow-hidden">
+              <div className="flex-1 overflow-y-auto p-6 space-y-8">
+                {/* Section 1 */}
+                <div className="space-y-6">
+                  <div>
+                    <h3 className="text-lg font-semibold tracking-tight text-foreground">1. Configuración General y Mensajería</h3>
+                    <p className="text-sm text-muted-foreground">Configura los datos del sitio web, finanzas e integraciones de mensajería.</p>
+                  </div>
+
+                  <div className="space-y-4 bg-card p-5 rounded-xl border border-border shadow-sm">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Generales y Financieras</h4>
+                    <Separator className="opacity-50" />
+                    <GeneralFinancialForm />
+                  </div>
+
+                  <div className="space-y-4 bg-card p-5 rounded-xl border border-border shadow-sm">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Funcionalidad y Mensajería</h4>
+                    <Separator className="opacity-50" />
+                    <MessagingSettingsForm />
+                  </div>
+                </div>
+
+                <Separator />
+
+                {/* Section 2 */}
+                <div className="space-y-6">
+                  <div>
+                    <h3 className="text-lg font-semibold tracking-tight text-foreground">2. Plantillas de Correo Electrónico</h3>
+                    <p className="text-sm text-muted-foreground">Define las plantillas de correo para notificaciones automáticas.</p>
+                  </div>
+
+                  <div className="space-y-4 bg-card p-5 rounded-xl border border-border shadow-sm">
+                    <EmailTemplatesForm templates={templates} isLoading={isLoadingTemplates} />
+                  </div>
+                </div>
+              </div>
+
+              <DialogFooter className="p-6 border-t bg-muted/20 flex items-center justify-end gap-2">
+                <DialogClose asChild>
+                  <Button type="button" variant="outline">Cancelar</Button>
+                </DialogClose>
+                <Button type="submit" disabled={isPending}>
+                  {isPending ? 'Guardando...' : 'Guardar Cambios'}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </FormProvider>
       </DialogContent>
     </Dialog>
   )
