@@ -187,6 +187,16 @@ export default function ChurchesPage() {
       }
     },
     {
+      accessorFn: (row) => row.attributes.district?.data?.name,
+      id: "district",
+      header: "Distrito",
+      cell: ({ row }) => (
+        <Badge variant="outline">
+          {row.original.attributes.district?.data?.name ?? '-'}
+        </Badge>
+      )
+    },
+    {
       accessorFn: (row) => row.attributes.type,
       id: "type",
       header: "Tipo",

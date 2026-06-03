@@ -14,6 +14,7 @@ export interface ChurchAttributes {
   color: string | null
   district_id: number | null
   parent_id: number | null
+  district: { data: { name: string } } | null
   created_at: string
   updated_at: string
 }
