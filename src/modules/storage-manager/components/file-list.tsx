@@ -28,7 +28,7 @@ type FolderItem = {
   id: string;
   name: string;
   updated_at: string;
-  size: null;
+  size: number;
   color: string | null;
   file_type?: undefined;
   url?: undefined;
@@ -142,7 +142,7 @@ export function FileList({ folderId }: FileListProps) {
     id: folder.id,
     name: folder.attributes.name,
     updated_at: folder.attributes.updated_at,
-    size: null,
+    size: folder.attributes.size,
     color: folder.attributes.color,
   }));
 

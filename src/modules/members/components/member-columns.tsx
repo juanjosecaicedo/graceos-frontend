@@ -56,7 +56,7 @@ const getDocumentTypeLabel = (type: string, t: any) => {
 
 export const getColumns = (t: any): ColumnDef<MemberResource>[] => [
   {
-    accessorKey: "attributes.first_name",
+    accessorKey: "attributes.full_name",
     header: t("members.columns.member"),
     cell: ({ row }) => {
       const attrs = row.original.attributes
@@ -72,7 +72,7 @@ export const getColumns = (t: any): ColumnDef<MemberResource>[] => [
           </Avatar>
           <div>
             <div className="font-medium text-nowrap">
-              {attrs.first_name} {attrs.last_name}
+              {attrs.full_name}
             </div>
             <div className="text-sm text-muted-foreground flex items-center text-nowrap">
               <Calendar className="mr-1 h-3 w-3" />

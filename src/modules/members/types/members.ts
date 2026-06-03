@@ -4,6 +4,7 @@ import { ApiCollection, ApiResource, BaseFilters } from "@/types/Api";
 export interface MemberAttributes {
   first_name: string
   last_name: string
+  full_name: string
   document_type: string | null
   document_number: string | null
   email: string | null

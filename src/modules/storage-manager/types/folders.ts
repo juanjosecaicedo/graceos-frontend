@@ -4,6 +4,7 @@ export interface FolderAttributes {
   name: string;
   color: string | null;
   parent_id: number | null;
+  size: number;
   files: FileResource[];
   children: FolderResource[];
   created_at: string;
