@@ -1,7 +1,9 @@
 import { useQuery, UseQueryOptions } from "@tanstack/react-query";
 import { foldersApi } from "@/modules/storage-manager/api/folders";
+import { filesApi } from "@/modules/storage-manager/api/files";
 import type { ApiError } from "@/types/Api";
 import type { FolderTreFlat, FolderCollection, FolderResource, BreadcrumbItem } from "@/modules/storage-manager/types/folders";
+import type { FileCollection } from "@/modules/storage-manager/types/files";
 
 export const useFolderBreadcrumbs = (
   folderId: string | undefined,
@@ -50,6 +52,27 @@ export const useFolderDetails = (
     meta: {
       tags: ['folders', 'folder-details'],
       errorMessage: 'Error al obtener los detalles de la carpeta'
+    },
+    ...options,
+  });
+};
+
+export const useFilesInFolder = (
+  folderId: string | undefined,
+  options?: Omit<UseQueryOptions<FileCollection, ApiError>, 'queryKey'>
+) => {
+  const params = new URLSearchParams();
+  if (folderId && folderId !== 'undefined') {
+    params.set('folder_id', folderId);
+  }
+
+  return useQuery({
+    queryKey: ['folder-files', folderId],
+    queryFn: async () => filesApi.getFiles(params.toString()),
+    enabled: !!folderId,
+    meta: {
+      tags: ['files', 'folder-files'],
+      errorMessage: 'Error al obtener los archivos de la carpeta'
     },
     ...options,
   });

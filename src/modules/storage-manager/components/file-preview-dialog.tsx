@@ -38,7 +38,7 @@ interface FilePreviewDialogProps {
 
 /* ─── helpers ────────────────────────────────────────────────── */
 
-function getCategory(type: string): 'image' | 'video' | 'audio' | 'pdf' | 'text' | 'office' | 'archive' | 'other' {
+export function getCategory(type: string): 'image' | 'video' | 'audio' | 'pdf' | 'text' | 'office' | 'archive' | 'other' {
   if (type.startsWith('image/')) return 'image';
   if (type.startsWith('video/')) return 'video';
   if (type.startsWith('audio/')) return 'audio';
@@ -60,7 +60,7 @@ function getFileTypeLabel(type: string): string {
   return labels[cat] ?? 'Archivo';
 }
 
-function CategoryIcon({ type, className }: { type: string; className?: string }) {
+export function CategoryIcon({ type, className }: { type: string; className?: string }) {
   const cat = getCategory(type);
   const props = { className: className ?? 'size-10 text-muted-foreground' };
   if (cat === 'image') return <ImageIcon {...props} />;

@@ -1,3 +1,4 @@
+import { FileResource } from "@/modules/storage-manager/types/files";
 import { ApiCollection, ApiResource, BaseFilters } from "@/types/Api";
 
 export interface NotificationRecipients {
@@ -17,6 +18,9 @@ export interface NewsAttributes {
   notification_recipients: NotificationRecipients;
   published_at: string | null;
   created_at: string;
+  church_id: number;
+  file_id: number | null;
+  file: { data: FileResource } | null;
   updated_at: string;
 }
 

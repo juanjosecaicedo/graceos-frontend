@@ -1,6 +1,9 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { auth } from "@/auth";
 import api from "@/lib/api";
 import axios from "axios";
+
+const LARAVEL_API_URL = process.env.NEXT_PUBLIC_LARAVEL_API_URL || 'http://localhost/api/v1';
 
 export async function POST(request: NextRequest) {
   try {
@@ -10,19 +13,30 @@ export async function POST(request: NextRequest) {
     const owner_church_id = form.get('owner_church_id');
 
     const forwardForm = new FormData();
-    if (file) forwardForm.append('file', file);
+    if (file) forwardForm.append('file', file, file.name);
     if (folder_id !== null) forwardForm.append('folder_id', String(folder_id));
     if (owner_church_id !== null) forwardForm.append('owner_church_id', String(owner_church_id));
 
-    const { data } = await api.post('/files', forwardForm, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+    const session = await auth();
+    const token = session?.user?.access_token;
+
+    const response = await fetch(`${LARAVEL_API_URL}/files`, {
+      method: 'POST',
+      headers: {
+        'Accept': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+      },
+      body: forwardForm,
     });
-    return NextResponse.json(data, { status: 201 });
+
+    const data = await response.json();
+    return NextResponse.json(data, { status: response.ok ? 201 : response.status });
   } catch (error) {
-    if (axios.isAxiosError(error)) {
-      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 });
-    }
-    return NextResponse.json({ message: 'Error interno' }, { status: 500 });
+    console.error('[POST /api/files] Unexpected error:', error);
+    return NextResponse.json({
+      message: 'Internal server error',
+      e: error instanceof Error ? { message: error.message, stack: error.stack } : String(error),
+    }, { status: 500 });
   }
 }
 
@@ -42,6 +56,6 @@ export async function GET(request: NextRequest) {
     if (axios.isAxiosError(error)) {
       return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 });
     }
-    return NextResponse.json({ message: 'Error interno' }, { status: 500 });
+    return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
   }
 }

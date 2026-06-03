@@ -1,8 +1,13 @@
 import { CrudApi } from "@/lib/api/CrudApi";
+import type { FileCollection } from "@/modules/storage-manager/types/files";
 
 class FilesApi extends CrudApi<any, any, any, any, any> {
   constructor() {
     super('/api', '/files');
+  }
+
+  async getFiles(params: string): Promise<FileCollection> {
+    return this.request(`${this.resourcePath}?${params}`, { method: 'GET' });
   }
 
   async getVisibility(fileId: number): Promise<number[]> {
@@ -23,7 +28,6 @@ class FilesApi extends CrudApi<any, any, any, any, any> {
     return await this.request(`${this.resourcePath}`, {
       method: 'POST',
       body: formData,
-      headers: { 'Content-Type': 'multipart/form-data' },
     });
   }
 }

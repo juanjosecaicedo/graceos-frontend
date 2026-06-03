@@ -21,6 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import Image from "next/image"
 import {
   Search,
   Newspaper,
@@ -198,6 +199,18 @@ function NewsCard({
         </div>
       </CardHeader>
 
+      {attrs.file?.data?.attributes?.url && (
+        <div className="relative h-40 w-full overflow-hidden">
+          <Image
+            src={attrs.file.data.attributes.url}
+            alt={attrs.title}
+            fill
+            className="object-cover"
+            unoptimized
+          />
+        </div>
+      )}
+
       <CardContent className="pb-3">
         <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed">
           {attrs.content}
@@ -262,10 +275,10 @@ export default function NewsContent() {
   const handleSearchChange = (value: string) => {
     setSearch(value)
     clearTimeout((window as any).__newsSearchTimer)
-    ;(window as any).__newsSearchTimer = setTimeout(() => {
-      setDebouncedSearch(value)
-      setPage(1)
-    }, 350)
+      ; (window as any).__newsSearchTimer = setTimeout(() => {
+        setDebouncedSearch(value)
+        setPage(1)
+      }, 350)
   }
 
   const handleFilterChange = (setter: (v: string) => void) => (value: string) => {
@@ -281,6 +294,8 @@ export default function NewsContent() {
       category: item.attributes.category as any,
       status: item.attributes.status === "archived" ? "draft" : item.attributes.status,
       published_at: item.attributes.published_at,
+      church_id: item.attributes.church_id,
+      file_id: item.attributes.file_id,
       notification_recipients: item.attributes.notification_recipients,
     })
     setIsDialogOpen(true)

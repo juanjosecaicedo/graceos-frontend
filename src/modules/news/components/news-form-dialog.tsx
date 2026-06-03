@@ -53,7 +53,20 @@ export function NewsFormDialog({
   const isFolderIdValid = folderId && parseInt(folderId) > 0;
 
   useEffect(() => {
-    setFiles([]);
+    const fileResource = selectedNews?.attributes.file?.data;
+    if (fileResource) {
+      const attrs = fileResource.attributes;
+      const mockFile = new File([], attrs.name, { type: attrs.file_type });
+      setFiles([{
+        id: String(selectedNews!.attributes.file_id),
+        file: mockFile,
+        preview: attrs.url,
+        status: "completed",
+        progress: 100,
+      }]);
+    } else {
+      setFiles([]);
+    }
   }, [selectedNews]);
 
   const handleRemove = async (fileId: string) => {
@@ -82,25 +95,44 @@ export function NewsFormDialog({
       toast({ title: "Selecciona una iglesia antes de subir una imagen.", variant: "destructive" });
       return;
     }
+
+    const tempId = Math.random().toString(36).substring(7);
+    const localPreview = URL.createObjectURL(file);
+    setFiles([{ id: tempId, file, preview: localPreview, status: "uploading", progress: 0 }]);
+
+    let simulated = 0;
+    const interval = setInterval(() => {
+      simulated = Math.min(simulated + Math.random() * 20, 85);
+      setFiles(prev => prev.map(f => f.id === tempId ? { ...f, progress: Math.round(simulated) } : f));
+    }, 300);
+
     try {
       const formData = new FormData();
       formData.append("file", file);
-      formData.append("folderId", folderId);
-      formData.append("ownerChurchId", String(church_id));
-      formData.append("name", file.name);
-      const data = await filesApi.upload(formData);
-      if (data.data?.id) {
-        form.setValue("file_id", data.data.id);
+      formData.append("folder_id", folderId);
+      formData.append("owner_church_id", String(church_id));
+      const data = await filesApi.upload(formData) as any;
+      clearInterval(interval);
+
+      const fileData = data?.file?.data;
+      const fileId = fileData?.id;
+      const serverUrl = fileData?.attributes?.url;
+
+      if (fileId) {
+        form.setValue("file_id", fileId);
+        if (serverUrl) URL.revokeObjectURL(localPreview);
         setFiles([{
-          id: String(data.data.id),
+          id: String(fileId),
           file,
-          preview: URL.createObjectURL(file),
+          preview: serverUrl || localPreview,
           status: "completed",
           progress: 100,
         }]);
         toast({ title: "Imagen subida correctamente." });
       }
     } catch (error) {
+      clearInterval(interval);
+      setFiles([{ id: tempId, file, preview: localPreview, status: "error", error: "Error al subir" }]);
       toast({
         title: "Error al subir la imagen.",
         description: error instanceof Error ? error.message : undefined,
@@ -236,7 +268,7 @@ export function NewsFormDialog({
                   />
 
                   <div className="space-y-2">
-                    <FormLabel>Imagen</FormLabel>
+                    <label className="text-sm font-medium leading-none">Imagen</label>
                     {isFolderIdValid ? (
                       <AIFileUpload
                         uploadedFiles={files}
