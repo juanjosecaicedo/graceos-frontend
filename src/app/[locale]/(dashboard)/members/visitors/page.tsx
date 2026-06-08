@@ -10,7 +10,7 @@ export default function VisitorsPage() {
         <LayoutPage
             breadcrumbs={[
                 { label: t('members.title') },
-                { label: t('members.visitors') },
+                { label: t('members.visitors.title') },
             ]}
             permission_view={'view_members'}
             title={t("members.visitors.title")}
