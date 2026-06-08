@@ -57,6 +57,7 @@ export interface Filters extends BaseFilters {
   spiritual_level?: string
   employee?: string
   church_id?: number
+  is_visitor?: boolean
 }
 
 export interface CreateData {
@@ -104,3 +105,36 @@ export interface AvailableMember {
   email: string | null
   color?: string
 }
+
+export type VisitorCreateData = Pick<MemberAttributes, 'first_name' | 'last_name' | 'email' | 'phone' | 'address' | 'birth_date' | 'gender' | 'marital_status' | 'membership_date' | 'document_type' | 'document_number' | 'church_id'>
+
+export type FollowUpMethod = 'phone_call' | 'whatsapp' | 'visit' | 'email' | 'in_person'
+export type FollowUpOutcome = 'no_answer' | 'interested' | 'not_interested' | 'will_return' | 'converted'
+
+export interface VisitorFollowUpAttributes {
+  member_id: number
+  followed_by: number
+  followup_date: string
+  method: FollowUpMethod
+  outcome: FollowUpOutcome
+  notes: string | null
+  next_followup_date: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface VisitorFollowUpCreateData {
+  followed_by: number
+  followup_date: string
+  method: FollowUpMethod
+  outcome: FollowUpOutcome
+  notes?: string
+  next_followup_date?: string
+}
+
+export interface VisitorFollowUpUpdateData extends Partial<VisitorFollowUpCreateData> {
+  id: string | number
+}
+
+export type VisitorFollowUpResource = ApiResource<VisitorFollowUpAttributes>
+export type VisitorFollowUpsCollection = ApiCollection<VisitorFollowUpAttributes>

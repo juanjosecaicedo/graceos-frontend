@@ -181,7 +181,7 @@ export function handleApiError(e: unknown, context?: string): NextResponse {
   }
 
   return NextResponse.json(
-    { error: "Error interno del servidor. Por favor intenta de nuevo." },
+    { error: "Internal server error." },
     { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }
   )
 }

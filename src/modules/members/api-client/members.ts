@@ -1,6 +1,6 @@
 import { CrudApi } from "@/lib/api/CrudApi";
 import { MemberBirthdayAttributes } from "@/modules/members/types";
-import { AvailableMember, MemberResource, MembersCollection, Filters, CreateData, UpdateData } from "@/modules/members/types/members";
+import { AvailableMember, MemberResource, MembersCollection, Filters, CreateData, UpdateData, VisitorCreateData, VisitorFollowUpCreateData, VisitorFollowUpsCollection, VisitorFollowUpResource } from "@/modules/members/types/members";
 import { MemberStats } from "@/modules/members/types/stats";
 import { ApiCollection } from "@/types/Api";
 
@@ -29,6 +29,35 @@ class Members extends CrudApi<{ data: MemberResource }, MembersCollection, Filte
     return this.request<{ data: MemberResource }>(`/public/members/register`, {
       method: 'POST',
       body: JSON.stringify(data)
+    });
+  }
+
+  async createVisitor(data: VisitorCreateData) {
+    const payload = Object.assign(data, {
+      is_visitor: true,
+      spiritual_level: "new_believer"
+    })
+
+    return this.request<{ data: MemberResource }>(`/members`, {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async getFollowUps(memberId: string | number): Promise<VisitorFollowUpsCollection> {
+    return this.request<VisitorFollowUpsCollection>(`/members/${memberId}/visitor-follow-ups`);
+  }
+
+  async createFollowUp(memberId: string | number, data: VisitorFollowUpCreateData): Promise<{ data: VisitorFollowUpResource }> {
+    return this.request<{ data: VisitorFollowUpResource }>(`/members/${memberId}/visitor-follow-ups`, {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+  }
+
+  async deleteFollowUp(memberId: string | number, followUpId: string | number): Promise<void> {
+    return this.request<void>(`/members/${memberId}/visitor-follow-ups/${followUpId}`, {
+      method: 'DELETE'
     });
   }
 }

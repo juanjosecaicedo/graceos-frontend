@@ -30,6 +30,7 @@ export const MembersContent = () => {
     ...filters,
     page: 1,
     perPage: 100,
+    is_visitor: false,
   })
 
   const { destroy } = useMembersMutations()
@@ -119,6 +120,9 @@ export const MembersContent = () => {
         onSearchChange={(search) => setFilters(prev => ({ ...prev, search }))}
         toolbar={
           <div className="flex gap-2">
+            <Button onClick={() => router.push('/members/visitors')}>
+              {t('members.actions.visitors')}
+            </Button>
             <Button onClick={() => router.push("/members/create")}>
               <Plus className="mr-2 h-4 w-4" />
               {t("members.actions.new_member")}

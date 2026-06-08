@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient, QueryKey } from "@tanstack/react-query";
 import { MembersApi } from "@/modules/members/api-client/members";
 import { ApiError } from "@/types/Api";
-import { MemberResource, MembersCollection as Root, CreateData, UpdateData, MemberAttributes } from "@/modules/members/types/members";
+import { MemberResource, MembersCollection as Root, CreateData, UpdateData, MemberAttributes, VisitorCreateData } from "@/modules/members/types/members";
 import { toast } from "sonner";
 import { useTranslation } from "@/context/i18n-context";
 
@@ -180,10 +180,62 @@ export const useMembersMutations = () => {
     }
   })
 
+  const createVisitor = useMutation<{ data: MemberResource }, ApiError, VisitorCreateData, CreateContext>({
+    mutationFn: (data) => MembersApi.createVisitor(data),
+    onMutate: async (newItem): Promise<CreateContext> => {
+      await queryClient.cancelQueries({ queryKey: ['members'] })
+
+      const previousLists = queryClient.getQueriesData<Root>({ queryKey: ['members', 'index'] }) as [QueryKey, Root | undefined][]
+
+      const tempItem: MemberResource = {
+        id: String(Date.now()),
+        type: 'members',
+        attributes: {
+          ...newItem,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        } as MemberAttributes,
+      }
+
+      queryClient.setQueriesData(
+        { queryKey: ['members', 'index'], exact: false },
+        (oldData: any) => {
+          if (!oldData?.data) return oldData
+          return {
+            ...oldData,
+            data: [tempItem, ...oldData.data],
+            meta: { ...oldData.meta, total: (oldData.meta?.total ?? 0) + 1 },
+          }
+        }
+      )
+
+      return { previousLists, tempItem }
+    },
+    onError: (error, _newItem, context) => {
+      if (context?.previousLists) {
+        context.previousLists.forEach(([queryKey, data]) => {
+          queryClient.setQueryData(queryKey, data)
+        })
+      }
+      toast.error(t("members.messages.create_error"), {
+        position: 'top-right',
+        description: error.message,
+      })
+    },
+    onSuccess: (_data, newItem) => {
+      toast.success(t("members.messages.create_success"), {
+        description: t("members.messages.name_desc", { name: `${newItem.first_name} ${newItem.last_name}` }),
+        position: 'top-right',
+      })
+      queryClient.invalidateQueries({ queryKey: ['members'] })
+    },
+  })
+
   return {
     create,
     update,
     destroy,
+    createVisitor,
     isLoading: create.isPending || update.isPending || destroy.isPending,
   }
 }
