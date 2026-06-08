@@ -386,7 +386,8 @@
       "register_member": "Registrar Miembro"
     },
     "actions": {
-      "new_member": "Nuevo Miembro"
+      "new_member": "Nuevo Miembro",
+      "visitors": "Vistantes"
     },
     "messages": {
       "empty_message": "No se encontraron miembros.",
@@ -473,6 +474,76 @@
       "last_name_min": "El apellido debe tener al menos 2 caracteres",
       "invalid_email": "Correo electrónico inválido",
       "emergency_contact_required": "El contacto de emergencia es requerido"
+    },
+    "visitors": {
+      "title": "Visitantes",
+      "description": "Gestión de visitantes de la iglesia",
+      "create": {
+        "title": "Nuevo Visitante",
+        "description": "Registrar un nuevo visitante de la iglesia"
+      },
+      "columns": {
+        "visitor": "Visitante",
+        "email": "Correo",
+        "phone": "Teléfono",
+        "gender": "Género",
+        "marital_status": "Estado Civil",
+        "visit_date": "Fecha de visita"
+      },
+      "actions": {
+        "new_visitor": "Nuevo Visitante"
+      },
+      "messages": {
+        "empty_message": "No hay visitantes registrados"
+      },
+      "form": {
+        "title": "Información del Visitante",
+        "description": "Complete la información básica del visitante",
+        "membership_date": "Fecha de visita *",
+        "save": "Registrar Visitante",
+        "saving": "Guardando...",
+        "cancel": "Cancelar"
+      },
+      "follow_ups": {
+        "title": "Seguimientos",
+        "breadcrumb": "Seguimientos",
+        "page_title": "Seguimiento de Visitante",
+        "page_description": "Registra y gestiona las actividades de seguimiento del visitante",
+        "next": "Próximo seguimiento",
+        "method": {
+          "phone_call": "Llamada Telefónica",
+          "whatsapp": "WhatsApp",
+          "visit": "Visita",
+          "email": "Correo",
+          "in_person": "En Persona"
+        },
+        "outcome": {
+          "no_answer": "Sin Respuesta",
+          "interested": "Interesado",
+          "not_interested": "No Interesado",
+          "will_return": "Volverá",
+          "converted": "Convertido"
+        },
+        "form": {
+          "title": "Nuevo Seguimiento",
+          "description": "Registra una nueva actividad de seguimiento para este visitante",
+          "followup_date": "Fecha de Seguimiento",
+          "next_followup_date": "Próxima Fecha de Seguimiento",
+          "method": "Método de Contacto",
+          "outcome": "Resultado",
+          "notes": "Notas",
+          "notes_placeholder": "Notas sobre el seguimiento...",
+          "save": "Registrar Seguimiento",
+          "saving": "Guardando..."
+        },
+        "messages": {
+          "empty": "No hay seguimientos registrados para este visitante",
+          "create_success": "Seguimiento registrado exitosamente",
+          "create_error": "Error al registrar el seguimiento",
+          "delete_success": "Seguimiento eliminado exitosamente",
+          "delete_error": "Error al eliminar el seguimiento"
+        }
+      }
     }
   },
   "users": {

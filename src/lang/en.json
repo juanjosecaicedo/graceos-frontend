@@ -568,7 +568,8 @@
       "register_member": "Register Member"
     },
     "actions": {
-      "new_member": "New Member"
+      "new_member": "New Member",
+      "visitors": "Visitors"
     },
     "messages": {
       "empty_message": "No members found.",
@@ -655,6 +656,76 @@
       "last_name_min": "Last name must be at least 2 characters",
       "invalid_email": "Invalid email",
       "emergency_contact_required": "Emergency contact is required"
+    },
+    "visitors": {
+      "title": "Visitors",
+      "description": "Manage visitors in the church",
+      "create": {
+        "title": "New Visitor",
+        "description": "Register a new church visitor"
+      },
+      "columns": {
+        "visitor": "Visitor",
+        "email": "Email",
+        "phone": "Phone",
+        "gender": "Gender",
+        "marital_status": "Marital Status",
+        "visit_date": "Visit Date"
+      },
+      "actions": {
+        "new_visitor": "New Visitor"
+      },
+      "messages": {
+        "empty_message": "No visitors registered"
+      },
+      "form": {
+        "title": "Visitor Information",
+        "description": "Fill in the visitor's basic information",
+        "membership_date": "Visit Date *",
+        "save": "Register Visitor",
+        "saving": "Saving...",
+        "cancel": "Cancel"
+      },
+      "follow_ups": {
+        "title": "Follow-ups",
+        "breadcrumb": "Follow-ups",
+        "page_title": "Visitor Follow-ups",
+        "page_description": "Track and manage visitor follow-up activities",
+        "next": "Next follow-up",
+        "method": {
+          "phone_call": "Phone Call",
+          "whatsapp": "WhatsApp",
+          "visit": "Visit",
+          "email": "Email",
+          "in_person": "In Person"
+        },
+        "outcome": {
+          "no_answer": "No Answer",
+          "interested": "Interested",
+          "not_interested": "Not Interested",
+          "will_return": "Will Return",
+          "converted": "Converted"
+        },
+        "form": {
+          "title": "New Follow-up",
+          "description": "Register a new follow-up activity for this visitor",
+          "followup_date": "Follow-up Date",
+          "next_followup_date": "Next Follow-up Date",
+          "method": "Contact Method",
+          "outcome": "Outcome",
+          "notes": "Notes",
+          "notes_placeholder": "Notes about the follow-up...",
+          "save": "Register Follow-up",
+          "saving": "Saving..."
+        },
+        "messages": {
+          "empty": "No follow-ups registered for this visitor",
+          "create_success": "Follow-up registered successfully",
+          "create_error": "Error registering follow-up",
+          "delete_success": "Follow-up deleted successfully",
+          "delete_error": "Error deleting follow-up"
+        }
+      }
     }
   },
   "users": {
