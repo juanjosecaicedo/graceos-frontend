@@ -12,6 +12,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { FinanceFormData, SiigoMetadata } from "../schemas"
 import { DataicoConfigCard } from "./dataico-config-card"
 import { SiigoConfigCard } from "./siigo-config-card"
+import { CurrencySelectField } from "@/components/forms/CurrencySelectField"
 
 import { useTranslation } from "@/context/i18n-context"
 
@@ -41,13 +42,6 @@ export function FinanceSettingsTab({
   const { t } = useTranslation()
   const billingSoftware = form.watch('finance_billing_software')
 
-  const CURRENCY_OPTIONS = [
-    { value: 'COP', label: t('settings.finance.currency_placeholder') + ' (COP)' },
-    { value: 'USD', label: t('settings.finance.currency_placeholder') + ' (USD)' },
-    { value: 'MXN', label: t('settings.finance.currency_placeholder') + ' (MXN)' },
-    { value: 'EUR', label: t('settings.finance.currency_placeholder') + ' (EUR)' },
-  ]
-
   return (
     <Card>
       <CardHeader>
@@ -61,27 +55,11 @@ export function FinanceSettingsTab({
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <div className="grid gap-4 md:grid-cols-2">
-              <FormField
+              <CurrencySelectField
                 control={form.control}
                 name="finance_currency"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("settings.finance.currency_label")}</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder={t("settings.finance.currency_placeholder")} />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {CURRENCY_OPTIONS.map(({ value, label }) => (
-                          <SelectItem key={value} value={value}>{label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
+                label={t("settings.finance.currency_label")}
+                placeholder={t("settings.finance.currency_placeholder")}
               />
               <FormField
                 control={form.control}
