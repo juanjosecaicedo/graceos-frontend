@@ -1,42 +1,17 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { useFormContext } from "react-hook-form"
 import { FormField, FormItem, FormLabel, FormControl, FormMessage, FormDescription } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
 import { type ChurchConfigFormValues } from "@/modules/churches/validations/churcheValidation"
-import { SettingApi } from "@/lib/setting-api"
+import { CurrencySelectField } from "@/components/forms/CurrencySelectField"
+import { useCostCenters } from "@/hooks/queries/useCostCenters"
 
 export default function GeneralFinancialForm() {
   const form = useFormContext<ChurchConfigFormValues>()
-  const [siigoMetadata, setSiigoMetadata] = useState<{
-    documentTypes: any[];
-    costCenters: any[];
-  }>({
-    documentTypes: [],
-    costCenters: [],
-  });
-  const [loadingSiigoMetadata, setLoadingSiigoMetadata] = useState(false);
-
-  useEffect(() => {
-    const fetchSiigoMetadata = async () => {
-      try {
-        setLoadingSiigoMetadata(true);
-        const metadata = await SettingApi.getSiigoMetadata();
-        setSiigoMetadata({
-          documentTypes: metadata.documentTypes || [],
-          costCenters: metadata.costCenters || [],
-        });
-      } catch (error) {
-        console.error('Error fetching Siigo metadata in DialogConfig', error);
-      } finally {
-        setLoadingSiigoMetadata(false);
-      }
-    };
-    fetchSiigoMetadata();
-  }, []);
+  const { data: costCenters = [], isLoading: loadingCostCenters } = useCostCenters()
 
   return (
     <div className="space-y-4 w-full">
@@ -55,19 +30,10 @@ export default function GeneralFinancialForm() {
         )}
       />
 
-      <FormField
-        control={form.control}
+      <CurrencySelectField
+        control={form.control as any}
         name={"general.currency" as any}
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Moneda predeterminada</FormLabel>
-            <FormControl>
-              <Input placeholder="USD / COP" {...field} />
-            </FormControl>
-            <FormDescription>Se usará en los registros de donaciones.</FormDescription>
-            <FormMessage />
-          </FormItem>
-        )}
+        description="Se usará en los registros de donaciones."
       />
 
       <Separator className="my-6" />
@@ -82,12 +48,12 @@ export default function GeneralFinancialForm() {
               <FormLabel>Centro de Costo</FormLabel>
               <Select onValueChange={(val) => field.onChange(val)} value={field.value?.toString() || ""}>
                 <FormControl>
-                  <SelectTrigger disabled={loadingSiigoMetadata}>
-                    <SelectValue placeholder={loadingSiigoMetadata ? "Cargando..." : "Seleccione Centro de Costo"} />
+                  <SelectTrigger disabled={loadingCostCenters}>
+                    <SelectValue placeholder={loadingCostCenters ? "Cargando..." : "Seleccione Centro de Costo"} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {siigoMetadata.costCenters.map(cc => (
+                  {costCenters.map(cc => (
                     <SelectItem key={cc.id} value={cc.id.toString()}>
                       {cc.name} ({cc.code})
                     </SelectItem>
@@ -110,16 +76,11 @@ export default function GeneralFinancialForm() {
               <FormLabel>Doc. Ingresos (Recibos)</FormLabel>
               <Select onValueChange={(val) => field.onChange(val)} value={field.value?.toString() || ""}>
                 <FormControl>
-                  <SelectTrigger disabled={loadingSiigoMetadata}>
-                    <SelectValue placeholder={loadingSiigoMetadata ? "Cargando..." : "Doc. Ingresos"} />
+                  <SelectTrigger>
+                    <SelectValue placeholder="Doc. Ingresos" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {siigoMetadata.documentTypes.filter(d => d.type === 'RC').map(doc => (
-                    <SelectItem key={doc.id} value={doc.id.toString()}>
-                      {doc.name} ({doc.id})
-                    </SelectItem>
-                  ))}
                 </SelectContent>
               </Select>
               <FormMessage />
