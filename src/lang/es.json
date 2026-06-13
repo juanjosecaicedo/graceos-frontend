@@ -45,7 +45,7 @@
       "total_events_yearly": "Total de {total} eventos en el año {year}"
     },
     "birthdays": {
-      "title": "Cumpleaños de hoy 🥳",
+      "title": "Cumpleaños 🥳",
       "view_by_date": "Ver cumpleaños por fecha:",
       "loading": "Cargando cumpleaños...",
       "error": "Ocurrió un error al cargar los cumpleaños.",
@@ -1304,6 +1304,98 @@
       "Service": "Servicio",
       "CommercialUser": "Usuario comercial",
       "CommercialUserContactInformation": "Información de contacto"
+    }
+  },
+  "news": {
+    "page": {
+      "title": "Noticias",
+      "description": "Gestiona comunicados y anuncios de la iglesia",
+      "breadcrumbs": "Noticias"
+    },
+    "stats": {
+      "total": "Total noticias",
+      "published": "Publicadas",
+      "draft": "Borradores",
+      "categories": "Categorías"
+    },
+    "filters": {
+      "search_placeholder": "Buscar por título o contenido...",
+      "category_placeholder": "Categoría",
+      "status_placeholder": "Estado",
+      "all_categories": "Todas las categorías",
+      "all_statuses": "Todos los estados"
+    },
+    "categories": {
+      "announcement": "Anuncio",
+      "event": "Evento",
+      "internal": "Interno",
+      "campaign": "Campaña",
+      "testimony": "Testimonio"
+    },
+    "status": {
+      "draft": "Borrador",
+      "published": "Publicada",
+      "archived": "Archivada"
+    },
+    "actions": {
+      "edit": "Editar",
+      "publish": "Publicar",
+      "unpublish": "Despublicar",
+      "archive": "Archivar",
+      "delete": "Eliminar"
+    },
+    "recipients": {
+      "title": "Destinatarios de notificación",
+      "placeholder": "Seleccionar destinatarios",
+      "all": "Todos",
+      "local_church": "Iglesia local",
+      "members": "Miembros",
+      "church_leaders": "Líderes",
+      "teams": "Equipos"
+    },
+    "empty": {
+      "title": "No hay noticias",
+      "filtered": "No se encontraron noticias con los filtros aplicados.",
+      "blank": "Crea la primera noticia para comenzar."
+    },
+    "form": {
+      "title_label": "Título",
+      "title_placeholder": "Título de la noticia",
+      "content_label": "Contenido",
+      "church_label": "Iglesia",
+      "church_placeholder": "Selecciona una iglesia",
+      "category_label": "Categoría",
+      "category_placeholder": "Seleccionar",
+      "status_label": "Estado",
+      "status_placeholder": "Seleccionar",
+      "published_at_label": "Fecha de publicación",
+      "image_label": "Imagen",
+      "upload_title": "Subir imagen",
+      "upload_desc": "Sube una imagen para la noticia",
+      "upload_warning_title": "Advertencia",
+      "upload_warning_desc": "No hay una carpeta multimedia configurada. Configúrala en los ajustes del sistema.",
+      "btn_saving": "Guardando...",
+      "btn_create": "Crear Noticia",
+      "btn_update": "Actualizar Noticia",
+      "btn_new": "Nueva Noticia",
+      "create_title": "Nueva Noticia",
+      "create_desc": "Completa los campos para crear una nueva noticia.",
+      "create_page_desc": "Crea un nuevo comunicado o anuncio",
+      "edit_title": "Editar Noticia",
+      "edit_desc": "Actualiza la información de la noticia.",
+      "edit_page_desc": "Actualiza los datos de la noticia"
+    },
+    "messages": {
+      "load_error": "Error al cargar la noticia",
+      "upload_folder_error": "Configura una carpeta multimedia en los ajustes.",
+      "upload_church_error": "Selecciona una iglesia antes de subir una imagen.",
+      "upload_success": "Imagen subida correctamente.",
+      "upload_delete_success": "Imagen eliminada correctamente.",
+      "upload_delete_error": "No se pudo eliminar la imagen.",
+      "upload_error": "Error al subir la imagen."
+    },
+    "pagination": {
+      "info": "Página {page} de {total} · {count} noticias"
     }
   }
 }
