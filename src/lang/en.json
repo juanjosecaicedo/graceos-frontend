@@ -45,7 +45,7 @@
       "total_events_yearly": "Total of {total} events in the year {year}"
     },
     "birthdays": {
-      "title": "Today's Birthdays 🥳",
+      "title": "Birthdays 🥳",
       "view_by_date": "View birthdays by date:",
       "loading": "Loading birthdays...",
       "error": "An error occurred while loading birthdays.",
@@ -1304,6 +1304,98 @@
       "Service": "Service",
       "CommercialUser": "Commercial user",
       "CommercialUserContactInformation": "Contact information"
+    }
+  },
+  "news": {
+    "page": {
+      "title": "News",
+      "description": "Manage church announcements and news",
+      "breadcrumbs": "News"
+    },
+    "stats": {
+      "total": "Total news",
+      "published": "Published",
+      "draft": "Drafts",
+      "categories": "Categories"
+    },
+    "filters": {
+      "search_placeholder": "Search by title or content...",
+      "category_placeholder": "Category",
+      "status_placeholder": "Status",
+      "all_categories": "All categories",
+      "all_statuses": "All statuses"
+    },
+    "categories": {
+      "announcement": "Announcement",
+      "event": "Event",
+      "internal": "Internal",
+      "campaign": "Campaign",
+      "testimony": "Testimony"
+    },
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "actions": {
+      "edit": "Edit",
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "archive": "Archive",
+      "delete": "Delete"
+    },
+    "recipients": {
+      "title": "Notification recipients",
+      "placeholder": "Select recipients",
+      "all": "All",
+      "local_church": "Local church",
+      "members": "Members",
+      "church_leaders": "Leaders",
+      "teams": "Teams"
+    },
+    "empty": {
+      "title": "No news",
+      "filtered": "No news found with the applied filters.",
+      "blank": "Create the first news item to get started."
+    },
+    "form": {
+      "title_label": "Title",
+      "title_placeholder": "News title",
+      "content_label": "Content",
+      "church_label": "Church",
+      "church_placeholder": "Select a church",
+      "category_label": "Category",
+      "category_placeholder": "Select",
+      "status_label": "Status",
+      "status_placeholder": "Select",
+      "published_at_label": "Publication date",
+      "image_label": "Image",
+      "upload_title": "Upload image",
+      "upload_desc": "Upload an image for the news",
+      "upload_warning_title": "Warning",
+      "upload_warning_desc": "No multimedia folder configured. Set it up in system settings.",
+      "btn_saving": "Saving...",
+      "btn_create": "Create News",
+      "btn_update": "Update News",
+      "btn_new": "New News",
+      "create_title": "New News",
+      "create_desc": "Fill in the fields to create a new news item.",
+      "create_page_desc": "Create a new announcement or news",
+      "edit_title": "Edit News",
+      "edit_desc": "Update the news information.",
+      "edit_page_desc": "Update the news data"
+    },
+    "messages": {
+      "load_error": "Error loading the news",
+      "upload_folder_error": "Set up a multimedia folder in settings.",
+      "upload_church_error": "Select a church before uploading an image.",
+      "upload_success": "Image uploaded successfully.",
+      "upload_delete_success": "Image deleted successfully.",
+      "upload_delete_error": "Could not delete the image.",
+      "upload_error": "Error uploading the image."
+    },
+    "pagination": {
+      "info": "Page {page} of {total} · {count} news"
     }
   }
 }

@@ -1,13 +1,12 @@
 'use client'
 
 import { useState } from "react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { newsSchema, type NewsFormData } from "@/modules/news/validations"
+import { useRouter } from "next/navigation"
+import Link from "next/link"
 import { useNews } from "@/modules/news/hooks/useNewsQueries"
 import { useNewsMutations } from "@/modules/news/hooks/useNewsMutations"
 import { NewsResource } from "@/modules/news/types"
-import { NewsFormDialog } from "./news-form-dialog"
+import { useTranslation } from "@/context/i18n-context"
 
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -36,15 +35,8 @@ import {
   FileText,
   TrendingUp,
   CheckCircle2,
+  Plus,
 } from "lucide-react"
-
-const CATEGORY_LABELS: Record<string, string> = {
-  announcement: "Anuncio",
-  event: "Evento",
-  internal: "Interno",
-  campaign: "Campaña",
-  testimony: "Testimonio",
-}
 
 const CATEGORY_COLORS: Record<string, string> = {
   announcement: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
@@ -54,17 +46,20 @@ const CATEGORY_COLORS: Record<string, string> = {
   testimony: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
 }
 
-const STATUS_BADGE: Record<string, { label: string; className: string }> = {
-  draft: { label: "Borrador", className: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400" },
-  published: { label: "Publicada", className: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400" },
-  archived: { label: "Archivada", className: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400" },
+const STATUS_CLASSES: Record<string, string> = {
+  draft: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
+  published: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
+  archived: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
 }
 
-function StatCard({ icon: Icon, value, label, sub, iconClass }: {
+function stripHtml(html: string): string {
+  return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
+}
+
+function StatCard({ icon: Icon, value, label, iconClass }: {
   icon: React.ElementType
   value: number | string
   label: string
-  sub?: string
   iconClass?: string
 }) {
   return (
@@ -74,7 +69,6 @@ function StatCard({ icon: Icon, value, label, sub, iconClass }: {
           <div>
             <p className="text-sm text-muted-foreground mb-1">{label}</p>
             <p className="text-3xl font-bold tracking-tight">{value}</p>
-            {sub && <p className="text-xs text-muted-foreground mt-1">{sub}</p>}
           </div>
           <div className={`p-3 rounded-xl ${iconClass ?? "bg-primary/10"}`}>
             <Icon className="h-5 w-5 text-primary" />
@@ -128,9 +122,11 @@ function NewsCard({
   onArchive: () => void
   isActing: boolean
 }) {
+  const { t } = useTranslation()
   const attrs = item.attributes
   const categoryColor = CATEGORY_COLORS[attrs.category] ?? "bg-slate-100 text-slate-700"
-  const statusBadge = STATUS_BADGE[attrs.status] ?? { label: attrs.status_label, className: "" }
+  const statusClass = STATUS_CLASSES[attrs.status] ?? ""
+  const contentPreview = stripHtml(attrs.content)
 
   return (
     <Card className="group overflow-hidden transition-all hover:shadow-md hover:-translate-y-0.5">
@@ -143,10 +139,10 @@ function NewsCard({
             <div className="flex flex-wrap items-center gap-1.5">
               <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${categoryColor}`}>
                 <Tag className="h-3 w-3" />
-                {CATEGORY_LABELS[attrs.category] ?? attrs.category}
+                {t(`news.categories.${attrs.category}`) ?? attrs.category}
               </span>
-              <span className={`inline-flex items-center text-xs font-medium px-2 py-0.5 rounded-full ${statusBadge.className}`}>
-                {statusBadge.label}
+              <span className={`inline-flex items-center text-xs font-medium px-2 py-0.5 rounded-full ${statusClass}`}>
+                {t(`news.status.${attrs.status}`) ?? attrs.status_label}
               </span>
             </div>
           </div>
@@ -165,34 +161,31 @@ function NewsCard({
             <DropdownMenuContent align="end" className="w-44">
               <DropdownMenuItem onClick={onEdit}>
                 <Edit className="h-4 w-4 mr-2" />
-                Editar
+                {t("news.actions.edit")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               {attrs.status === "draft" && (
                 <DropdownMenuItem onClick={onPublish}>
                   <Globe className="h-4 w-4 mr-2" />
-                  Publicar
+                  {t("news.actions.publish")}
                 </DropdownMenuItem>
               )}
               {attrs.status === "published" && (
                 <DropdownMenuItem onClick={onUnpublish}>
                   <EyeOff className="h-4 w-4 mr-2" />
-                  Despublicar
+                  {t("news.actions.unpublish")}
                 </DropdownMenuItem>
               )}
               {attrs.status !== "archived" && (
                 <DropdownMenuItem onClick={onArchive}>
                   <Archive className="h-4 w-4 mr-2" />
-                  Archivar
+                  {t("news.actions.archive")}
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={onDelete}
-                className="text-destructive focus:text-destructive"
-              >
+              <DropdownMenuItem onClick={onDelete} className="text-destructive focus:text-destructive">
                 <Trash2 className="h-4 w-4 mr-2" />
-                Eliminar
+                {t("news.actions.delete")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -201,19 +194,13 @@ function NewsCard({
 
       {attrs.file?.data?.attributes?.url && (
         <div className="relative h-40 w-full overflow-hidden">
-          <Image
-            src={attrs.file.data.attributes.url}
-            alt={attrs.title}
-            fill
-            className="object-cover"
-            unoptimized
-          />
+          <Image src={attrs.file.data.attributes.url} alt={attrs.title} fill className="object-cover" unoptimized />
         </div>
       )}
 
       <CardContent className="pb-3">
         <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed">
-          {attrs.content}
+          {contentPreview}
         </p>
       </CardContent>
 
@@ -236,13 +223,13 @@ function NewsCard({
 }
 
 export default function NewsContent() {
+  const router = useRouter()
+  const { t } = useTranslation()
   const [search, setSearch] = useState("")
   const [debouncedSearch, setDebouncedSearch] = useState("")
   const [filterCategory, setFilterCategory] = useState("all")
   const [filterStatus, setFilterStatus] = useState("all")
   const [page, setPage] = useState(1)
-  const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [selectedNews, setSelectedNews] = useState<NewsResource | null>(null)
 
   const filters = {
     page,
@@ -252,25 +239,8 @@ export default function NewsContent() {
     ...(filterStatus !== "all" && { status: filterStatus }),
   }
 
-  const { data, isLoading, isFetching } = useNews(filters, {
-    placeholderData: (prev) => prev,
-  })
-
+  const { data, isLoading, isFetching } = useNews(filters, { placeholderData: (prev) => prev })
   const mutations = useNewsMutations()
-
-  const form = useForm<NewsFormData>({
-    resolver: zodResolver(newsSchema) as any,
-    defaultValues: {
-      title: "",
-      content: "",
-      category: "announcement" as const,
-      status: "draft" as const,
-      published_at: null,
-      church_id: null,
-      file_id: null,
-      notification_recipients: { options: "all" as const },
-    },
-  })
 
   const handleSearchChange = (value: string) => {
     setSearch(value)
@@ -284,45 +254,6 @@ export default function NewsContent() {
   const handleFilterChange = (setter: (v: string) => void) => (value: string) => {
     setter(value)
     setPage(1)
-  }
-
-  const handleEdit = (item: NewsResource) => {
-    setSelectedNews(item)
-    form.reset({
-      title: item.attributes.title,
-      content: item.attributes.content,
-      category: item.attributes.category as any,
-      status: item.attributes.status === "archived" ? "draft" : item.attributes.status,
-      published_at: item.attributes.published_at,
-      church_id: item.attributes.church_id,
-      file_id: item.attributes.file_id,
-      notification_recipients: item.attributes.notification_recipients,
-    })
-    setIsDialogOpen(true)
-  }
-
-  const handleReset = () => {
-    setSelectedNews(null)
-    form.reset({
-      title: "",
-      content: "",
-      category: "announcement" as const,
-      status: "draft" as const,
-      published_at: null,
-      church_id: null,
-      file_id: null,
-      notification_recipients: { options: "all" as const },
-    })
-  }
-
-  const handleSubmit = async (data: NewsFormData) => {
-    if (selectedNews) {
-      await mutations.update.mutateAsync({ id: selectedNews.id, ...data })
-    } else {
-      await mutations.create.mutateAsync(data)
-    }
-    setIsDialogOpen(false)
-    handleReset()
   }
 
   const news = data?.data ?? []
@@ -340,46 +271,24 @@ export default function NewsContent() {
             <Newspaper className="h-5 w-5 text-primary" />
           </div>
           <div>
-            <h1 className="text-xl font-bold">Noticias</h1>
-            <p className="text-sm text-muted-foreground">Gestiona comunicados y anuncios de la iglesia</p>
+            <h1 className="text-xl font-bold">{t("news.page.title")}</h1>
+            <p className="text-sm text-muted-foreground">{t("news.page.description")}</p>
           </div>
         </div>
-        <NewsFormDialog
-          isOpen={isDialogOpen}
-          onOpenChange={setIsDialogOpen}
-          form={form}
-          onSubmit={handleSubmit}
-          selectedNews={selectedNews}
-          onReset={handleReset}
-        />
+        <Button asChild>
+          <Link href="/news/crear">
+            <Plus className="mr-2 h-4 w-4" />
+            {t("news.form.btn_new")}
+          </Link>
+        </Button>
       </div>
 
       {/* Stats */}
       <div className="grid gap-4 grid-cols-2 md:grid-cols-4">
-        <StatCard
-          icon={FileText}
-          value={meta?.total ?? 0}
-          label="Total noticias"
-          iconClass="bg-blue-100 dark:bg-blue-900/30"
-        />
-        <StatCard
-          icon={CheckCircle2}
-          value={totalPublished}
-          label="Publicadas"
-          iconClass="bg-emerald-100 dark:bg-emerald-900/30"
-        />
-        <StatCard
-          icon={TrendingUp}
-          value={totalDraft}
-          label="Borradores"
-          iconClass="bg-yellow-100 dark:bg-yellow-900/30"
-        />
-        <StatCard
-          icon={Tag}
-          value={Object.keys(CATEGORY_LABELS).length}
-          label="Categorías"
-          iconClass="bg-purple-100 dark:bg-purple-900/30"
-        />
+        <StatCard icon={FileText} value={meta?.total ?? 0} label={t("news.stats.total")} iconClass="bg-blue-100 dark:bg-blue-900/30" />
+        <StatCard icon={CheckCircle2} value={totalPublished} label={t("news.stats.published")} iconClass="bg-emerald-100 dark:bg-emerald-900/30" />
+        <StatCard icon={TrendingUp} value={totalDraft} label={t("news.stats.draft")} iconClass="bg-yellow-100 dark:bg-yellow-900/30" />
+        <StatCard icon={Tag} value={5} label={t("news.stats.categories")} iconClass="bg-purple-100 dark:bg-purple-900/30" />
       </div>
 
       {/* Filters */}
@@ -387,7 +296,7 @@ export default function NewsContent() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Buscar por título o contenido..."
+            placeholder={t("news.filters.search_placeholder")}
             className="pl-9"
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}
@@ -395,26 +304,26 @@ export default function NewsContent() {
         </div>
         <Select value={filterCategory} onValueChange={handleFilterChange(setFilterCategory)}>
           <SelectTrigger className="w-full sm:w-[180px]">
-            <SelectValue placeholder="Categoría" />
+            <SelectValue placeholder={t("news.filters.category_placeholder")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Todas las categorías</SelectItem>
-            <SelectItem value="announcement">Anuncios</SelectItem>
-            <SelectItem value="event">Eventos</SelectItem>
-            <SelectItem value="internal">Interno</SelectItem>
-            <SelectItem value="campaign">Campañas</SelectItem>
-            <SelectItem value="testimony">Testimonios</SelectItem>
+            <SelectItem value="all">{t("news.filters.all_categories")}</SelectItem>
+            <SelectItem value="announcement">{t("news.categories.announcement")}</SelectItem>
+            <SelectItem value="event">{t("news.categories.event")}</SelectItem>
+            <SelectItem value="internal">{t("news.categories.internal")}</SelectItem>
+            <SelectItem value="campaign">{t("news.categories.campaign")}</SelectItem>
+            <SelectItem value="testimony">{t("news.categories.testimony")}</SelectItem>
           </SelectContent>
         </Select>
         <Select value={filterStatus} onValueChange={handleFilterChange(setFilterStatus)}>
           <SelectTrigger className="w-full sm:w-[160px]">
-            <SelectValue placeholder="Estado" />
+            <SelectValue placeholder={t("news.filters.status_placeholder")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Todos los estados</SelectItem>
-            <SelectItem value="draft">Borradores</SelectItem>
-            <SelectItem value="published">Publicadas</SelectItem>
-            <SelectItem value="archived">Archivadas</SelectItem>
+            <SelectItem value="all">{t("news.filters.all_statuses")}</SelectItem>
+            <SelectItem value="draft">{t("news.status.draft")}</SelectItem>
+            <SelectItem value="published">{t("news.status.published")}</SelectItem>
+            <SelectItem value="archived">{t("news.status.archived")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -430,11 +339,11 @@ export default function NewsContent() {
             <div className="p-4 bg-muted rounded-full mb-4">
               <Newspaper className="h-8 w-8 text-muted-foreground" />
             </div>
-            <h3 className="font-semibold text-lg mb-1">No hay noticias</h3>
+            <h3 className="font-semibold text-lg mb-1">{t("news.empty.title")}</h3>
             <p className="text-sm text-muted-foreground max-w-xs">
               {search || filterCategory !== "all" || filterStatus !== "all"
-                ? "No se encontraron noticias con los filtros aplicados."
-                : "Crea la primera noticia para comenzar."}
+                ? t("news.empty.filtered")
+                : t("news.empty.blank")}
             </p>
           </div>
         ) : (
@@ -443,7 +352,7 @@ export default function NewsContent() {
               <NewsCard
                 key={item.id}
                 item={item}
-                onEdit={() => handleEdit(item)}
+                onEdit={() => router.push(`/news/${item.id}/editar`)}
                 onDelete={() => mutations.destroy.mutate(item.id)}
                 onPublish={() => mutations.publish.mutate(item.id)}
                 onUnpublish={() => mutations.unpublish.mutate(item.id)}
@@ -459,24 +368,14 @@ export default function NewsContent() {
       {totalPages > 1 && (
         <div className="flex items-center justify-between pt-2">
           <p className="text-sm text-muted-foreground">
-            Página {page} de {totalPages} · {meta?.total ?? 0} noticias
+            {t("news.pagination.info", { page, total: totalPages, count: meta?.total ?? 0 })}
           </p>
           <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setPage((p) => p - 1)}
-              disabled={page <= 1 || isFetching}
-            >
-              Anterior
+            <Button variant="outline" size="sm" onClick={() => setPage((p) => p - 1)} disabled={page <= 1 || isFetching}>
+              {t("common.previous")}
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setPage((p) => p + 1)}
-              disabled={page >= totalPages || isFetching}
-            >
-              Siguiente
+            <Button variant="outline" size="sm" onClick={() => setPage((p) => p + 1)} disabled={page >= totalPages || isFetching}>
+              {t("common.next")}
             </Button>
           </div>
         </div>
