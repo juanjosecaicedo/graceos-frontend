@@ -1,8 +1,7 @@
-'use client'
+"use client"
 
 import { useState } from "react"
 import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
 import {
   Dialog,
   DialogContent,
@@ -27,107 +26,117 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Invoice } from "../types/invoices"
-import { InvoiceItems } from "../db-schema/invoiceItems"
+import type { InvoiceResource, InvoiceItemResource, CreateInvoiceItemBody } from "../types/invoices"
 import {
   useInvoiceItems,
   useCreateInvoiceItem,
   useUpdateInvoiceItem,
   useDeleteInvoiceItem,
 } from "../hooks/useInvoiceItems"
-import { invoiceItemSchema, InvoiceItemFormData } from "../validations/invoiceItemValidation"
-import { Trash2, Edit, Plus, X } from "lucide-react"
 import { clearPrice, formatPrice } from "@/lib/utils"
+import { Trash2, Edit, Plus, X } from "lucide-react"
+
+interface InvoiceItemFormValues {
+  description: string
+  quantity: number
+  unit_price: number
+  sku?: string
+  tax_rate?: number
+  tax_category?: string
+  discount_rate?: number
+  measuring_unit?: string
+}
 
 interface InvoiceItemsDialogProps {
-  invoice: Invoice | null
+  invoice: InvoiceResource | null
   isOpen: boolean
   onOpenChange: (open: boolean) => void
 }
 
-export function InvoiceItemsDialog({
-  invoice,
-  isOpen,
-  onOpenChange,
-}: InvoiceItemsDialogProps) {
-  const [editingItem, setEditingItem] = useState<InvoiceItems | null>(null)
-  const [showForm, setShowForm] = useState(false)
+export function InvoiceItemsDialog({ invoice, isOpen, onOpenChange }: InvoiceItemsDialogProps) {
+  const [editing_item, set_editing_item] = useState<InvoiceItemResource | null>(null)
+  const [show_form, set_show_form] = useState(false)
 
-  const { data: itemsData, isLoading } = useInvoiceItems(invoice?.id || 0)
-  const createItem = useCreateInvoiceItem(invoice?.id || 0)
-  const updateItem = useUpdateInvoiceItem(invoice?.id || 0)
-  const deleteItem = useDeleteInvoiceItem(invoice?.id || 0)
+  const invoice_id = invoice ? Number(invoice.id) : 0
 
-  const form = useForm<InvoiceItemFormData>({
-    resolver: zodResolver(invoiceItemSchema),
+  const { data: items_data, isLoading } = useInvoiceItems(invoice_id)
+  const create_item = useCreateInvoiceItem(invoice_id)
+  const update_item = useUpdateInvoiceItem(invoice_id)
+  const delete_item = useDeleteInvoiceItem(invoice_id)
+
+  const form = useForm<InvoiceItemFormValues>({
     defaultValues: {
       description: "",
       quantity: 1,
-      unitPrice: 0,
-      taxRate: 0,
-      discountRate: 0,
-      measuringUnit: "UND",
+      unit_price: 0,
+      tax_rate: 0,
+      discount_rate: 0,
+      measuring_unit: "UND",
     },
   })
 
-  const items = itemsData?.data || []
+  const items = items_data?.data ?? []
 
-  const handleSubmit = async (data: InvoiceItemFormData) => {
-    if (editingItem) {
-      await updateItem.mutateAsync({
-        itemId: editingItem.id,
-        data,
-      })
+  const handle_submit = async (values: InvoiceItemFormValues) => {
+    const body: CreateInvoiceItemBody = {
+      description: values.description,
+      quantity: values.quantity,
+      unit_price: values.unit_price,
+      sku: values.sku || undefined,
+      tax_rate: values.tax_rate,
+      tax_category: values.tax_category || undefined,
+      discount_rate: values.discount_rate,
+      measuring_unit: values.measuring_unit,
+    }
+
+    if (editing_item) {
+      await update_item.mutateAsync({ itemId: Number(editing_item.id), data: body })
     } else {
-      await createItem.mutateAsync(data)
+      await create_item.mutateAsync(body)
     }
 
     form.reset()
-    setEditingItem(null)
-    setShowForm(false)
+    set_editing_item(null)
+    set_show_form(false)
   }
 
-  const handleEdit = (item: InvoiceItems) => {
-    setEditingItem(item)
-    setShowForm(true)
+  const handle_edit = (item: InvoiceItemResource) => {
+    set_editing_item(item)
+    set_show_form(true)
     form.reset({
-      description: item.description,
-      quantity: Number(item.quantity),
-      unitPrice: clearPrice(item.unitPrice),
-      sku: item.sku || undefined,
-      taxRate: item.taxRate ? Number(item.taxRate) : 0,
-      taxCategory: item.taxCategory || undefined,
-      discountRate: item.discountRate ? Number(item.discountRate) : 0,
-      measuringUnit: item.measuringUnit || "UND",
+      description: item.attributes.description,
+      quantity: Number(item.attributes.quantity),
+      unit_price: clearPrice(item.attributes.unit_price),
+      sku: item.attributes.sku ?? undefined,
+      tax_rate: item.attributes.tax_rate ? Number(item.attributes.tax_rate) : 0,
+      tax_category: item.attributes.tax_category ?? undefined,
+      discount_rate: item.attributes.discount_rate ? Number(item.attributes.discount_rate) : 0,
+      measuring_unit: item.attributes.measuring_unit ?? "UND",
     })
   }
 
-  const handleDelete = async (itemId: number) => {
+  const handle_delete = async (item_id: number) => {
     if (confirm("¿Estás seguro de eliminar este item?")) {
-      await deleteItem.mutateAsync(itemId)
+      await delete_item.mutateAsync(item_id)
     }
   }
 
-  const handleCancel = () => {
+  const handle_cancel = () => {
     form.reset()
-    setEditingItem(null)
-    setShowForm(false)
+    set_editing_item(null)
+    set_show_form(false)
   }
 
-  const handleAddNew = () => {
-    setEditingItem(null)
-    setShowForm(true)
-    form.reset({
-      description: "",
-      quantity: 1,
-      unitPrice: 0,
-      taxRate: 0,
-      discountRate: 0,
-      measuringUnit: "UND",
-    })
+  const handle_add_new = () => {
+    set_editing_item(null)
+    set_show_form(true)
+    form.reset({ description: "", quantity: 1, unit_price: 0, tax_rate: 0, discount_rate: 0, measuring_unit: "UND" })
   }
 
   if (!invoice) return null
+
+  const { invoice_number, customer_name, subtotal_amount, tax_amount, total_amount } =
+    invoice.attributes
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -135,22 +144,17 @@ export function InvoiceItemsDialog({
         <DialogHeader>
           <DialogTitle>Gestionar Items de Factura</DialogTitle>
           <DialogDescription>
-            Factura #{invoice.invoiceNumber} - {invoice.customerName || "Sin cliente"}
+            Factura #{invoice_number} — {customer_name || "Sin cliente"}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
-          {/* Items List */}
           <div className="border rounded-lg">
             <div className="bg-muted p-3">
               <div className="flex justify-between items-center">
                 <h3 className="font-semibold">Items ({items.length})</h3>
-                {!showForm && (
-                  <Button
-                    size="sm"
-                    onClick={handleAddNew}
-                    disabled={isLoading}
-                  >
+                {!show_form && (
+                  <Button size="sm" onClick={handle_add_new} disabled={isLoading}>
                     <Plus className="h-4 w-4 mr-1" />
                     Agregar Item
                   </Button>
@@ -159,9 +163,7 @@ export function InvoiceItemsDialog({
             </div>
 
             {isLoading ? (
-              <div className="p-8 text-center text-muted-foreground">
-                Cargando items...
-              </div>
+              <div className="p-8 text-center text-muted-foreground">Cargando items...</div>
             ) : items.length === 0 ? (
               <div className="p-8 text-center text-muted-foreground">
                 No hay items. Agrega el primer item para esta factura.
@@ -172,21 +174,23 @@ export function InvoiceItemsDialog({
                   <div key={item.id} className="p-4 hover:bg-muted/50">
                     <div className="flex justify-between items-start">
                       <div className="flex-1">
-                        <div className="font-medium">{item.description}</div>
-                        {item.sku && (
-                          <div className="text-sm text-muted-foreground">SKU: {item.sku}</div>
+                        <div className="font-medium">{item.attributes.description}</div>
+                        {item.attributes.sku && (
+                          <div className="text-sm text-muted-foreground">SKU: {item.attributes.sku}</div>
                         )}
                         <div className="text-sm text-muted-foreground mt-1">
-                          {item.quantity} x ${formatPrice(item.unitPrice)} = ${formatPrice(item.total)}
+                          {item.attributes.quantity} x ${formatPrice(item.attributes.unit_price)} ={" "}
+                          ${formatPrice(item.attributes.total_amount)}
                         </div>
-                        {item.taxRate && Number(item.taxRate) > 0 && (
+                        {item.attributes.tax_rate && Number(item.attributes.tax_rate) > 0 && (
                           <div className="text-xs text-muted-foreground">
-                            IVA {item.taxRate}%: ${formatPrice(item.taxAmount || "0")}
+                            IVA {item.attributes.tax_rate}%: ${formatPrice(item.attributes.tax_amount ?? "0")}
                           </div>
                         )}
-                        {item.discountRate && Number(item.discountRate) > 0 && (
+                        {item.attributes.discount_rate && Number(item.attributes.discount_rate) > 0 && (
                           <div className="text-xs text-muted-foreground">
-                            Descuento {item.discountRate}%: -${formatPrice(item.discountAmount || "0")}
+                            Descuento {item.attributes.discount_rate}%: -$
+                            {formatPrice(item.attributes.discount_amount ?? "0")}
                           </div>
                         )}
                       </div>
@@ -194,16 +198,16 @@ export function InvoiceItemsDialog({
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => handleEdit(item)}
-                          disabled={showForm}
+                          onClick={() => handle_edit(item)}
+                          disabled={show_form}
                         >
                           <Edit className="h-4 w-4" />
                         </Button>
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => handleDelete(item.id)}
-                          disabled={items.length <= 1 || showForm}
+                          onClick={() => handle_delete(Number(item.id))}
+                          disabled={items.length <= 1 || show_form}
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -215,20 +219,17 @@ export function InvoiceItemsDialog({
             )}
           </div>
 
-          {/* Item Form */}
-          {showForm && (
+          {show_form && (
             <div className="border rounded-lg p-4 bg-muted/30">
               <div className="flex justify-between items-center mb-4">
-                <h3 className="font-semibold">
-                  {editingItem ? "Editar Item" : "Nuevo Item"}
-                </h3>
-                <Button variant="ghost" size="sm" onClick={handleCancel}>
+                <h3 className="font-semibold">{editing_item ? "Editar Item" : "Nuevo Item"}</h3>
+                <Button variant="ghost" size="sm" onClick={handle_cancel}>
                   <X className="h-4 w-4" />
                 </Button>
               </div>
 
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+                <form onSubmit={form.handleSubmit(handle_submit)} className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <FormField
                       control={form.control}
@@ -260,7 +261,7 @@ export function InvoiceItemsDialog({
 
                     <FormField
                       control={form.control}
-                      name="measuringUnit"
+                      name="measuring_unit"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Unidad de Medida</FormLabel>
@@ -305,7 +306,7 @@ export function InvoiceItemsDialog({
 
                     <FormField
                       control={form.control}
-                      name="unitPrice"
+                      name="unit_price"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Precio Unitario *</FormLabel>
@@ -324,7 +325,7 @@ export function InvoiceItemsDialog({
 
                     <FormField
                       control={form.control}
-                      name="discountRate"
+                      name="discount_rate"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Descuento (%)</FormLabel>
@@ -344,7 +345,7 @@ export function InvoiceItemsDialog({
 
                     <FormField
                       control={form.control}
-                      name="taxRate"
+                      name="tax_rate"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>IVA (%)</FormLabel>
@@ -364,16 +365,20 @@ export function InvoiceItemsDialog({
                   </div>
 
                   <div className="flex justify-end gap-2 pt-4 border-t">
-                    <Button type="button" variant="outline" onClick={handleCancel}>
+                    <Button type="button" variant="outline" onClick={handle_cancel}>
                       Cancelar
                     </Button>
                     <Button
                       type="submit"
-                      disabled={form.formState.isSubmitting || createItem.isPending || updateItem.isPending}
+                      disabled={
+                        form.formState.isSubmitting ||
+                        create_item.isPending ||
+                        update_item.isPending
+                      }
                     >
-                      {form.formState.isSubmitting || createItem.isPending || updateItem.isPending
+                      {form.formState.isSubmitting || create_item.isPending || update_item.isPending
                         ? "Guardando..."
-                        : editingItem
+                        : editing_item
                           ? "Actualizar"
                           : "Agregar"}
                     </Button>
@@ -383,22 +388,21 @@ export function InvoiceItemsDialog({
             </div>
           )}
 
-          {/* Totals */}
           <div className="border rounded-lg p-4 bg-muted/30">
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span>Subtotal:</span>
-                <span className="font-medium">${formatPrice(invoice.subtotalAmount || invoice.totalAmount)}</span>
+                <span className="font-medium">${formatPrice(subtotal_amount ?? total_amount)}</span>
               </div>
-              {invoice.taxAmount && Number(invoice.taxAmount) > 0 && (
+              {tax_amount && Number(tax_amount) > 0 && (
                 <div className="flex justify-between text-sm">
                   <span>IVA:</span>
-                  <span className="font-medium">${formatPrice(invoice.taxAmount)}</span>
+                  <span className="font-medium">${formatPrice(tax_amount)}</span>
                 </div>
               )}
               <div className="flex justify-between text-lg font-bold border-t pt-2">
                 <span>Total:</span>
-                <span>${formatPrice(invoice.totalAmount)}</span>
+                <span>${formatPrice(total_amount)}</span>
               </div>
             </div>
           </div>

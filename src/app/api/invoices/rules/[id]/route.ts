@@ -1,74 +1,52 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { handleApiError } from "@/lib/api-error-handler"
-import { HTTP_STATUS } from "@/lib/http-status"
+import api from "@/lib/api"
+import axios from "axios"
 
-/**
- * GET /api/invoices/rules/[id]
- * Get a single rule by ID
- */
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-
-
+  const { id } = await params
   try {
-    const { id } = await params;
-    const ruleId = parseInt(id);
-
-    return NextResponse.json({}, {
-      status: HTTP_STATUS.NOT_FOUND
-    });
-
-
-
-  } catch (e) {
-    return handleApiError(e, "invoices/rules/[id]")
+    const { data } = await api.get(`/invoices/rules/${id}`)
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 })
   }
 }
 
-/**
- * PUT /api/invoices/rules/[id]
- * Update a rule
- */
 export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-
-
-  const body = await request.json();
-
+  const { id } = await params
+  const body = await request.json()
   try {
-    const { id } = await params;
-    const ruleId = parseInt(id);
-
-
-    return NextResponse.json({}, {
-      status: HTTP_STATUS.OK
-    });
-  } catch (e) {
-    return handleApiError(e, "invoices/rules/[id]")
+    const { data } = await api.put(`/invoices/rules/${id}`, body)
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 })
   }
 }
 
-/**
- * DELETE /api/invoices/rules/[id]
- * Delete a rule
- */
 export async function DELETE(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-
-
+  const { id } = await params
   try {
-    const { id } = await params;
-    const ruleId = parseInt(id);
-    return NextResponse.json({}, {
-      status: HTTP_STATUS.OK
-    });
-  } catch (e) {
-    return handleApiError(e, "invoices/rules/[id]")
+    const { data } = await api.delete(`/invoices/rules/${id}`)
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 })
   }
 }

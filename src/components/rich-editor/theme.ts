@@ -7,12 +7,12 @@ export const richTextEditorTheme: LexKitTheme = {
   },
 
   // Editor content styles (Lexical EditorThemeClasses)
-  editor: "min-h-[400px] p-4 focus:outline-none relative",
+  editor: "min-h-[300px] p-4 focus:outline-none relative",
   contentEditable:
-    "outline-none text-xl leading-relaxed text-foreground font-system min-h-[600px] focus:outline-none",
+    "outline-none text-xl leading-relaxed text-foreground font-system min-h-[400px] focus:outline-none",
 
   // Placeholder styling - absolute positioned in relative container
-  placeholder: "absolute top-4 left-4 text-xl leading-relaxed select-none text-muted-foreground pointer-events-none z-0",
+  placeholder: "absolute top-4 left-4 text-md leading-relaxed select-none text-muted-foreground pointer-events-none z-0",
 
   // Node styles for Lexical - using Tailwind classes
   paragraph: "mb-3 leading-relaxed text-foreground",

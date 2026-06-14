@@ -19,6 +19,17 @@ export const useIncomes = (
   });
 };
 
+export const useNotInvoicedIncomes = (
+  filters: { search?: string; page?: number; per_page?: number; church_id?: number } = {},
+  options?: Omit<UseQueryOptions<IncomesCollection, ApiError>, "queryKey">
+) => {
+  return useQuery({
+    queryKey: ["incomes", "not-invoiced", filters],
+    queryFn: () => IncomesApi.getNotInvoiced(filters),
+    ...options,
+  })
+}
+
 export const useIncomeStats = (
   { churchId, year }: { churchId?: number; year?: number } = {},
   options?: Omit<UseQueryOptions<StatsRoot, ApiError>, "queryKey">

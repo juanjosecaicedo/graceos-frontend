@@ -1,194 +1,137 @@
-import type { ColumnDef } from "@tanstack/react-table";
-import { formatPrice } from "@/lib/utils";
-import { Invoice } from "@/modules/invoices/types/invoices";
-import { Badge } from "@/components/ui/badge";
+import type { ColumnDef } from "@tanstack/react-table"
+import { formatPrice } from "@/lib/utils"
+import type { InvoiceResource } from "@/modules/invoices/types/invoices"
+import { Badge } from "@/components/ui/badge"
 import {
   CheckCircle2,
-  Clock,
   XCircle,
   Send,
   FileText,
   AlertCircle,
   ShoppingCart,
-  Receipt
-} from "lucide-react";
+  Receipt,
+} from "lucide-react"
 
 const statusConfig = {
-  draft: {
-    label: "Borrador",
-    icon: FileText,
-    variant: "secondary" as const,
-    color: "text-gray-500",
-  },
-  sent: {
-    label: "Enviada",
-    icon: Send,
-    variant: "default" as const,
-    color: "text-blue-500",
-  },
-  paid: {
-    label: "Pagada",
-    icon: CheckCircle2,
-    variant: "default" as const,
-    color: "text-green-500",
-  },
-  cancelled: {
-    label: "Cancelada",
-    icon: XCircle,
-    variant: "destructive" as const,
-    color: "text-red-500",
-  },
-  error: {
-    label: "Error",
-    icon: AlertCircle,
-    variant: "destructive" as const,
-    color: "text-red-500",
-  },
-};
+  draft: { label: "Borrador", icon: FileText, variant: "secondary" as const, color: "text-gray-500" },
+  sent: { label: "Enviada", icon: Send, variant: "default" as const, color: "text-blue-500" },
+  paid: { label: "Pagada", icon: CheckCircle2, variant: "default" as const, color: "text-green-500" },
+  cancelled: { label: "Cancelada", icon: XCircle, variant: "destructive" as const, color: "text-red-500" },
+  error: { label: "Error", icon: AlertCircle, variant: "destructive" as const, color: "text-red-500" },
+}
 
 const invoiceTypeConfig = {
-  sale: {
-    label: "Venta",
-    icon: Receipt,
-    variant: "default" as const,
-  },
-  purchase: {
-    label: "Compra",
-    icon: ShoppingCart,
-    variant: "secondary" as const,
-  },
-};
+  sale: { label: "Venta", icon: Receipt, variant: "default" as const },
+  purchase: { label: "Compra", icon: ShoppingCart, variant: "secondary" as const },
+}
 
-export const invoiceColumns: ColumnDef<Invoice>[] = [
+export const invoiceColumns: ColumnDef<InvoiceResource>[] = [
   {
-    accessorKey: 'invoiceNumber',
-    header: 'Número',
+    id: "invoice_number",
+    header: "Número",
     cell: ({ row }) => {
-      const { invoiceNumber, prefix } = row.original;
+      const { invoice_number, prefix } = row.original.attributes
       return (
         <div className="font-medium">
-          {prefix && <span className="text-muted-foreground">{prefix}</span>}
-          {invoiceNumber || 'Sin número'}
+          {prefix && <span className="text-muted-foreground">{prefix}-</span>}
+          {invoice_number || "Sin número"}
         </div>
-      );
-    }
+      )
+    },
   },
   {
-    accessorKey: 'invoiceType',
-    header: 'Tipo',
+    id: "type",
+    header: "Tipo",
     cell: ({ row }) => {
-      const invoiceType = row.getValue('invoiceType') as keyof typeof invoiceTypeConfig;
-      if (!invoiceType) return <span className="text-muted-foreground text-sm">-</span>;
-      const config = invoiceTypeConfig[invoiceType];
-      if (!config) return <span className="text-muted-foreground text-sm">{invoiceType}</span>;
-      const Icon = config.icon;
+      const type = row.original.attributes.type as keyof typeof invoiceTypeConfig
+      if (!type) return <span className="text-muted-foreground text-sm">-</span>
+      const config = invoiceTypeConfig[type]
+      if (!config) return <span className="text-muted-foreground text-sm">{type}</span>
+      const Icon = config.icon
       return (
         <Badge variant={config.variant} className="gap-1">
           <Icon className="h-3 w-3" />
           {config.label}
         </Badge>
-      );
-    }
+      )
+    },
   },
   {
-    accessorKey: 'customerName',
-    header: 'Cliente',
+    id: "customer_name",
+    header: "Cliente",
     cell: ({ row }) => {
-      const { customerName, customerIdentification } = row.original;
+      const { customer_name, customer_identification } = row.original.attributes
       return (
         <div>
-          <div className="font-medium">{customerName || 'Sin cliente'}</div>
-          {customerIdentification && (
-            <div className="text-xs text-muted-foreground">
-              {customerIdentification}
-            </div>
+          <div className="font-medium">{customer_name || "Sin cliente"}</div>
+          {customer_identification && (
+            <div className="text-xs text-muted-foreground">{customer_identification}</div>
           )}
         </div>
-      );
-    }
+      )
+    },
   },
   {
-    accessorKey: 'status',
-    header: 'Estado',
+    id: "status",
+    header: "Estado",
     cell: ({ row }) => {
-      const status = row.getValue('status') as keyof typeof statusConfig;
-      const config = statusConfig[status] || statusConfig.draft;
-      const Icon = config.icon;
-
+      const status = row.original.attributes.status as keyof typeof statusConfig
+      const config = statusConfig[status] || statusConfig.draft
+      const Icon = config.icon
       return (
         <Badge variant={config.variant} className="gap-1">
           <Icon className={`h-3 w-3 ${config.color}`} />
           {config.label}
         </Badge>
-      );
-    }
+      )
+    },
   },
   {
-    accessorKey: 'provider',
-    header: 'Proveedor',
+    id: "provider",
+    header: "Proveedor",
     cell: ({ row }) => {
-      const provider = row.getValue('provider') as string;
-      if (!provider) return <span className="text-muted-foreground text-sm">-</span>;
-
+      const { provider } = row.original.attributes
+      if (!provider) return <span className="text-muted-foreground text-sm">-</span>
       return (
         <Badge variant="outline" className="capitalize">
           {provider}
         </Badge>
-      );
-    }
+      )
+    },
   },
   {
-    accessorKey: 'issueDate',
-    header: 'Fecha Emisión',
-    cell: ({ row }) => {
-      return (
-        <span className="text-sm text-gray-500">
-          {new Date(row.getValue('issueDate')).toLocaleDateString('es-ES', {
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
-          })}
-        </span>
-      );
-    }
+    id: "issue_date",
+    header: "Fecha Emisión",
+    cell: ({ row }) => (
+      <span className="text-sm text-gray-500">
+        {new Date(row.original.attributes.issue_date).toLocaleDateString("es-ES", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        })}
+      </span>
+    ),
   },
   {
-    accessorKey: 'totalAmount',
-    header: 'Total',
-    cell: ({ row }) => {
-      const { totalAmount } = row.original;
-      return (
-        <span className="font-medium text-green-600">
-          {formatPrice(totalAmount)}
-        </span>
-      );
-    }
+    id: "total_amount",
+    header: "Total",
+    cell: ({ row }) => (
+      <span className="font-medium text-green-600">
+        {formatPrice(row.original.attributes.total_amount)}
+      </span>
+    ),
   },
   {
-    accessorKey: 'church',
-    header: 'Iglesia',
+    id: "metadata",
+    header: "Creado",
     cell: ({ row }) => {
-      const { church } = row.original;
-      return (
-        <Badge variant="outline">
-          {church?.name || 'Sin iglesia'}
-        </Badge>
-      );
-    }
-  },
-  {
-    accessorKey: 'metadata',
-    header: 'Metadatos',
-    cell: ({ row }) => {
-      const { createdAt, updatedAt, sentAt } = row.original;
+      const { created_at, sent_at } = row.original.attributes
       return (
         <div className="text-xs text-gray-500">
-          <div>Creado: {new Date(createdAt).toLocaleDateString('es-ES')}</div>
-          {sentAt && (
-            <div>Enviado: {new Date(sentAt).toLocaleDateString('es-ES')}</div>
-          )}
+          <div>{new Date(created_at).toLocaleDateString("es-ES")}</div>
+          {sent_at && <div>Enviado: {new Date(sent_at).toLocaleDateString("es-ES")}</div>}
         </div>
-      );
-    }
-  }
-];
+      )
+    },
+  },
+]

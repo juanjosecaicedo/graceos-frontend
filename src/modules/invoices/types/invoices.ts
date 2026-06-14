@@ -1,121 +1,108 @@
-/**
- * Invoice Types
- * Type definitions for invoices module
- */
+import type { ApiResource, ApiCollection } from "@/types/Api"
 
-import { BaseFilters } from "@/types/Api";
-
-export interface Invoice {
-  id: number;
-  churchId?: number;
-  commercialUserId?: number;
-  invoiceNumber?: string;
-  prefix?: string;
-  status: string;
-  provider?: string;
-  subtotalAmount?: string;
-  taxAmount?: string;
-  totalAmount: string;
-  issueDate: Date;
-  dueDate?: Date;
-  sentAt?: Date;
-  paidAt?: Date;
-  providerInvoiceId?: string;
-  providerResponse?: any;
-  customerName?: string;
-  customerIdentification?: string;
-  customerEmail?: string;
-  invoiceType?: string;
-  notes?: string;
-  internalNotes?: string;
-  errorMessage?: string;
-  createdAt: Date;
-  updatedAt: Date;
-  church?: {
-    id: number;
-    name: string;
-  };
-  items?: InvoiceItem[];
+export interface InvoiceAttributes {
+  invoice_number?: string
+  prefix?: string
+  status: string
+  provider?: string
+  type?: string
+  subtotal_amount?: string
+  tax_amount?: string
+  total_amount: string
+  issue_date: string
+  due_date?: string
+  sent_at?: string
+  paid_at?: string
+  provider_invoice_id?: string
+  customer_name?: string
+  customer_email?: string
+  customer_identification?: string
+  notes?: string
+  internal_notes?: string
+  data?: string[]
+  church_id?: number
+  commercial_user_id?: string
+  created_at: string
+  updated_at: string
 }
 
-export interface InvoiceItem {
-  id: number;
-  invoiceId: number;
-  sourceType?: string;
-  sourceId?: number;
-  sku?: string;
-  description: string;
-  quantity: string;
-  unitPrice: string;
-  originalPrice?: string;
-  discountRate?: string;
-  discountAmount?: string;
-  subtotal: string;
-  taxAmount?: string;
-  total: string;
-  taxCategory?: string;
-  taxRate?: string;
-  measuringUnit?: string;
-  taxes?: any;
-  retentions?: any;
-  createdAt: Date;
-  updatedAt: Date;
+export type InvoiceResource = ApiResource<InvoiceAttributes>
+export type InvoicesCollection = ApiCollection<InvoiceAttributes>
+
+export interface InvoiceFilters {
+  search?: string
+  status?: string
+  provider?: string
+  type?: string
+  church_id?: number
+  page?: number
+  per_page?: number
 }
 
-export interface InvoicesRoot {
-  data: Invoice[];
-  meta: {
-    total: number;
-    page: number;
-    perPage: number;
-    totalPages: number;
-  };
+export interface CreateInvoiceBody {
+  prefix?: string
+  status?: string
+  provider?: string
+  type?: string
+  subtotal_amount?: number
+  tax_amount?: number
+  total_amount?: number
+  issue_date?: string
+  due_date?: string
+  sent_at?: string
+  paid_at?: string
+  provider_invoice_id?: string
+  provider_response?: string[]
+  customer_name?: string
+  customer_email?: string
+  customer_identification?: string
+  notes?: string
+  internal_notes?: string
+  data?: string[]
+  church_id?: number
+  commercial_user_id?: string
+  apply_rules?: boolean
+  send_immediately?: boolean
+  items?: CreateInvoiceItemBody[]
 }
 
-export interface Filters extends BaseFilters {
-  search?: string;
-  status?: string;
-  provider?: string;
-  invoiceType?: string;
-  churchId?: number;
+export type UpdateInvoiceBody = Partial<Omit<CreateInvoiceBody, "church_id">>
+
+export interface CreateInvoiceItemBody {
+  description: string
+  quantity: number
+  unit_price: number
+  sku?: string
+  tax_rate?: number
+  tax_category?: string
+  discount_rate?: number
+  measuring_unit?: string
+  source_type?: string
+  source_id?: number
 }
 
-export interface CreateData {
-  invoiceType?: string;
-  churchId?: number;
-  commercialUserId?: number;
-  issueDate: string | Date;
-  dueDate?: string | Date;
-  totalAmount: number;
-  customerName?: string;
-  customerIdentification?: string;
-  customerEmail?: string;
-  items?: {
-    sku?: string;
-    description: string;
-    quantity: number;
-    unitPrice: number;
-    taxRate?: number;
-    discountRate?: number;
-    measuringUnit?: string;
-    sourceType?: string;
-    sourceId?: number;
-  }[];
-  notes?: string;
-  internalNotes?: string;
-  prefix?: string;
-  applyRules?: boolean;
-  sendImmediately?: boolean;
-  expenseId?: number;
+export interface InvoiceItemAttributes {
+  invoice_id: number
+  source_type?: string
+  source_id?: number
+  sku?: string
+  description: string
+  quantity: string
+  unit_price: string
+  original_price?: string
+  discount_rate?: string
+  discount_amount?: string
+  subtotal: string
+  tax_amount?: string
+  total_amount: string
+  tax_category?: string
+  tax_rate?: string
+  measuring_unit?: string
+  created_at: string
+  updated_at: string
 }
 
-export interface UpdateData {
-  status?: string;
-  customerName?: string;
-  customerIdentification?: string;
-  customerEmail?: string;
-  commercialUserId?: number;
-  notes?: string;
-  internalNotes?: string;
-  dueDate?: string | Date;
-}
+export type InvoiceItemResource = ApiResource<InvoiceItemAttributes>
+export type InvoiceItemsCollection = ApiCollection<InvoiceItemAttributes>
+
+export type UpdateInvoiceItemBody = Partial<CreateInvoiceItemBody>

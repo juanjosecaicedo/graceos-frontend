@@ -14,6 +14,13 @@ class Incomes extends CrudApi<{ data: IncomeResource }, IncomesCollection, Filte
     super("/api", "/incomes");
   }
 
+  async getNotInvoiced(filters: { search?: string; page?: number; per_page?: number; church_id?: number } = {}): Promise<IncomesCollection> {
+    const queryString = this.createQueryStringFromFilters(filters)
+    return this.request<IncomesCollection>(`${this.resourcePath}/not-invoiced${queryString ? `?${queryString}` : ""}`, {
+      method: "GET",
+    })
+  }
+
   async createBulk(data: CreateBulkData): Promise<{ data: IncomeResource[] }> {
     return await this.request<{ data: IncomeResource[] }>(`${this.resourcePath}/bulk`, {
       method: "POST",

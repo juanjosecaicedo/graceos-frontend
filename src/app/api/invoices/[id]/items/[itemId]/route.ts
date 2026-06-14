@@ -1,64 +1,36 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { handleApiError } from "@/lib/api-error-handler"
-import { invoiceItemSchema } from "@/modules/invoices/validations/invoiceItemValidation"
-import { HTTP_STATUS } from "@/lib/http-status"
+import api from "@/lib/api"
+import axios from "axios"
 
-/**
- * PUT /api/invoices/[id]/items/[itemId]
- * Update an invoice item
- */
 export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string; itemId: string }> }
 ) {
-
-
-  const { id, itemId } = await params;
-  const invoiceId = Number.parseInt(id);
-  const itemIdNum = Number.parseInt(itemId);
-  const body = await request.json();
-
+  const { id, itemId } = await params
+  const body = await request.json()
   try {
-    const result = invoiceItemSchema.safeParse(body);
-
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format()
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
-      });
+    const { data } = await api.put(`/invoices/${id}/items/${itemId}`, body)
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
     }
-
-    return NextResponse.json({
-      data: {},
-    }, {
-      status: HTTP_STATUS.OK
-    });
-  } catch (e) {
-    return handleApiError(e, "invoices/[id]/items/[itemId]")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 })
   }
 }
 
-/**
- * DELETE /api/invoices/[id]/items/[itemId]
- * Delete an invoice item
- */
 export async function DELETE(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string; itemId: string }> }
 ) {
-
-  const { id, itemId } = await params;
-  const invoiceId = Number.parseInt(id);
-  const itemIdNum = Number.parseInt(itemId);
-
+  const { id, itemId } = await params
   try {
-    return NextResponse.json({
-      message: "Item deleted successfully",
-    }, {
-      status: HTTP_STATUS.OK
-    });
-  } catch (e) {
-    return handleApiError(e, "invoices/[id]/items/[itemId]")
+    const { data } = await api.delete(`/invoices/${id}/items/${itemId}`)
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 })
   }
 }

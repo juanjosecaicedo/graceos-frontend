@@ -87,7 +87,7 @@ Requisitos:
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/context/i18n-context"
 // import { useCreate{ENTITY_NAME}, useUpdate{ENTITY_NAME} } from "../hooks";
 // import type { {ENTITY_NAME}Attributes } from "../types";
 
@@ -155,7 +155,7 @@ Requisitos:
 - Incluye título de página con `useTranslations`
 
 ```tsx
-import { useTranslations } from "next-intl";
+import { useTranslation } from "@/context/i18n-context"
 import { {FORM_COMPONENT} } from "@/modules/{MODULE_NAME}/components/{FORM_COMPONENT}";
 
 export default function Create{ENTITY_NAME}Page() {
