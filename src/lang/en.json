@@ -1397,5 +1397,83 @@
     "pagination": {
       "info": "Page {page} of {total} · {count} news"
     }
+  },
+  "richEditor": {
+    "placeholder": "Start writing...",
+    "link": {
+      "dialogTitle": "Insert Link",
+      "urlLabel": "URL",
+      "urlPlaceholder": "https://example.com",
+      "insert": "Insert Link"
+    },
+    "image": {
+      "dialogTitle": "Insert Image",
+      "tabUpload": "Upload",
+      "tabUrl": "URL",
+      "uploadLabel": "Upload Image",
+      "dropHint": "Drop an image here, or click to select",
+      "dropSupports": "Supports: JPG, PNG, GIF, WebP (max 10MB)",
+      "previewAlt": "Preview",
+      "urlLabel": "Image URL",
+      "urlPlaceholder": "https://example.com/image.jpg",
+      "advancedOptions": "Advanced Options",
+      "altLabel": "Alt Text (optional)",
+      "altPlaceholder": "Describe the image for accessibility",
+      "captionLabel": "Caption (optional)",
+      "captionPlaceholder": "Image caption",
+      "insert": "Insert Image"
+    },
+    "htmlEmbed": {
+      "editHtml": "Edit HTML",
+      "preview": "Preview"
+    },
+    "table": {
+      "dialogTitle": "Insert Table",
+      "rowsLabel": "Rows",
+      "columnsLabel": "Columns",
+      "includeHeaders": "Include headers",
+      "insert": "Insert Table"
+    },
+    "tooltip": {
+      "bold": "Bold",
+      "boldShortcut": "Bold (Ctrl+B)",
+      "italic": "Italic",
+      "italicShortcut": "Italic (Ctrl+I)",
+      "underline": "Underline",
+      "underlineShortcut": "Underline (Ctrl+U)",
+      "strikethrough": "Strikethrough",
+      "inlineCode": "Inline Code",
+      "insertLink": "Insert Link",
+      "removeLink": "Remove Link",
+      "addLink": "Add Link",
+      "bulletList": "Bullet List",
+      "numberedList": "Numbered List",
+      "indentList": "Indent List",
+      "outdentList": "Outdent List",
+      "insertImage": "Insert Image",
+      "insertTable": "Insert Table",
+      "insertHorizontalRule": "Insert Horizontal Rule",
+      "htmlEmbed": "HTML Embed",
+      "undo": "Undo (Ctrl+Z)",
+      "redo": "Redo (Ctrl+Y)",
+      "commandPalette": "Command Palette (Ctrl+K)",
+      "alignLeft": "Align Left",
+      "alignCenter": "Align Center",
+      "alignRight": "Align Right",
+      "editCaption": "Edit Caption",
+      "textFormat": "Text Format"
+    },
+    "blockFormat": {
+      "paragraph": "Paragraph",
+      "heading1": "Heading 1",
+      "heading2": "Heading 2",
+      "heading3": "Heading 3",
+      "quote": "Quote"
+    },
+    "commandPalette": {
+      "placeholder": "Type a command or search...",
+      "noResults": "No results found."
+    },
+    "editCaptionPrompt": "Enter caption:"
   }
 }
