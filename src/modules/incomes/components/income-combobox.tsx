@@ -17,7 +17,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
-import { useIncomes } from "../hooks/useIncomeQueries"
+import { useIncomes, useNotInvoicedIncomes } from "../hooks/useIncomeQueries"
 import { IncomeResource } from "../types/incomes"
 import { format } from "date-fns"
 
@@ -40,13 +40,15 @@ export function IncomeCombobox({
   const [search, setSearch] = React.useState("")
   const comboboxId = React.useId()
 
-  const { data, isLoading } = useIncomes({
-    search,
-    page: 1,
-    perPage: 20,
-    church_id: churchId,
-    ...(uninvoiced ? { uninvoiced: true } : {}),
-  })
+  const not_invoiced_query = useNotInvoicedIncomes(
+    { search, page: 1, per_page: 20, church_id: churchId },
+    { enabled: uninvoiced }
+  )
+  const regular_query = useIncomes(
+    { search, page: 1, perPage: 20, church_id: churchId },
+    { enabled: !uninvoiced }
+  )
+  const { data, isLoading } = uninvoiced ? not_invoiced_query : regular_query
 
   const selectedIncome = data?.data.find(
     (income: IncomeResource) => income.id === String(value)

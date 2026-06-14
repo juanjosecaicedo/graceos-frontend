@@ -1,97 +1,62 @@
-import { CrudApi } from "@/lib/api/CrudApi";
-import { InvoiceItems } from "../db-schema/invoiceItems";
-
-interface InvoiceItemsResponse {
-  data: InvoiceItems[];
-}
-
-interface CreateItemData {
-  description: string;
-  quantity: number;
-  unitPrice: number;
-  sku?: string;
-  taxRate?: number;
-  taxCategory?: string;
-  discountRate?: number;
-  measuringUnit?: string;
-}
-
-interface UpdateItemData extends CreateItemData { }
+import type {
+  InvoiceItemsCollection,
+  InvoiceItemResource,
+  CreateInvoiceItemBody,
+  UpdateInvoiceItemBody,
+} from "../types/invoices"
 
 class InvoiceItemsApiClient {
-  private baseUrl = "/api/invoices";
+  private baseUrl = "/api/invoices"
 
-  /**
-   * Get all items for an invoice
-   */
-  async getItems(invoiceId: number): Promise<InvoiceItemsResponse> {
-    const response = await fetch(`${this.baseUrl}/${invoiceId}/items`);
-    if (!response.ok) {
-      throw new Error("Failed to fetch invoice items");
-    }
-    return response.json();
+  async getItems(invoiceId: number): Promise<InvoiceItemsCollection> {
+    const response = await fetch(`${this.baseUrl}/${invoiceId}/items`)
+    if (!response.ok) throw new Error("Failed to fetch invoice items")
+    return response.json()
   }
 
-  /**
-   * Create a new item
-   */
-  async createItem(invoiceId: number, data: CreateItemData): Promise<{ data: InvoiceItems }> {
+  async createItem(
+    invoiceId: number,
+    data: CreateInvoiceItemBody
+  ): Promise<{ data: InvoiceItemResource }> {
     const response = await fetch(`${this.baseUrl}/${invoiceId}/items`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
-    });
-
+    })
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || "Failed to create item");
+      const error = await response.json()
+      throw new Error(error.message || "Failed to create item")
     }
-
-    return response.json();
+    return response.json()
   }
 
-  /**
-   * Update an item
-   */
   async updateItem(
     invoiceId: number,
     itemId: number,
-    data: UpdateItemData
-  ): Promise<{ data: InvoiceItems }> {
+    data: UpdateInvoiceItemBody
+  ): Promise<{ data: InvoiceItemResource }> {
     const response = await fetch(`${this.baseUrl}/${invoiceId}/items/${itemId}`, {
       method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
-    });
-
+    })
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || "Failed to update item");
+      const error = await response.json()
+      throw new Error(error.message || "Failed to update item")
     }
-
-    return response.json();
+    return response.json()
   }
 
-  /**
-   * Delete an item
-   */
   async deleteItem(invoiceId: number, itemId: number): Promise<{ message: string }> {
     const response = await fetch(`${this.baseUrl}/${invoiceId}/items/${itemId}`, {
       method: "DELETE",
-    });
-
+    })
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || "Failed to delete item");
+      const error = await response.json()
+      throw new Error(error.message || "Failed to delete item")
     }
-
-    return response.json();
+    return response.json()
   }
 }
 
-export const InvoiceItemsApi = new InvoiceItemsApiClient();
-export type { CreateItemData, UpdateItemData };
+export const InvoiceItemsApi = new InvoiceItemsApiClient()

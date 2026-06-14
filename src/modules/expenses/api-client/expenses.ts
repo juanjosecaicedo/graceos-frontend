@@ -7,6 +7,13 @@ class Expenses extends CrudApi<{ data: ExpenseResource }, ExpensesCollection, Fi
     super("/api", "/expenses");
   }
 
+  async getNotInvoiced(filters: { search?: string; page?: number; per_page?: number; church_id?: number } = {}): Promise<ExpensesCollection> {
+    const queryString = this.createQueryStringFromFilters(filters)
+    return this.request<ExpensesCollection>(`${this.resourcePath}/not-invoiced${queryString ? `?${queryString}` : ""}`, {
+      method: "GET",
+    })
+  }
+
   async getStats({ churchId, year }: { churchId?: number; year?: number }) {
     const filters: Record<string, any> = {};
     if (churchId) filters.church_id = churchId;

@@ -1186,6 +1186,57 @@
       "success_save_desc": "Los miembros del equipo se han guardado correctamente."
     }
   },
+  "invoices": {
+    "page": {
+      "title": "Facturas",
+      "description": "Gestiona y controla las facturas de tu iglesia.",
+      "breadcrumbs": "Facturas",
+      "create_breadcrumb": "Nueva Factura",
+      "edit_breadcrumb": "Editar Factura",
+      "create_title": "Nueva Factura",
+      "create_description": "Completa los campos para crear una nueva factura.",
+      "edit_title": "Editar Factura",
+      "edit_description": "Actualiza los datos de la factura."
+    },
+    "form": {
+      "general_info": "Información General",
+      "type": "Tipo de Factura",
+      "type_placeholder": "Seleccionar tipo de factura",
+      "type_sale": "Factura de Ventas",
+      "type_purchase": "Factura de Compras",
+      "church": "Iglesia",
+      "church_placeholder": "Seleccionar iglesia",
+      "prefix": "Prefijo (Opcional)",
+      "issue_date": "Fecha de Emisión",
+      "due_date": "Fecha de Vencimiento (Opcional)",
+      "date_placeholder": "Seleccione una fecha",
+      "add_from_incomes": "Agregar desde Ingresos (Opcional)",
+      "add_from_expenses": "Agregar desde Gastos (Opcional)",
+      "add_income_item": "Agregar Ingreso como Item",
+      "add_expense_item": "Agregar Gasto como Item",
+      "income_hint": "Selecciona un ingreso para agregarlo como item a la factura.",
+      "expense_hint": "Selecciona un gasto para agregarlo como item a la factura.",
+      "existing_items": "Items de la Factura (Guardados)",
+      "selected_items": "Items Seleccionados",
+      "remove": "Eliminar",
+      "customer_info": "Información del Cliente",
+      "commercial_user": "Usuario Comercial (Opcional)",
+      "customer_name": "Nombre del Cliente",
+      "customer_name_placeholder": "Nombre completo o razón social",
+      "customer_id": "Identificación",
+      "customer_email": "Email",
+      "total_amount": "Monto Total",
+      "send_immediately": "Enviar al proveedor inmediatamente",
+      "send_immediately_hint": "La factura se enviará automáticamente después de crearla.",
+      "notes": "Notas (Opcional)",
+      "notes_placeholder": "Notas adicionales para la factura...",
+      "create": "Crear Factura",
+      "save": "Guardar Cambios",
+      "saving": "Guardando...",
+      "cancel": "Cancelar",
+      "error": "Ocurrió un error. Por favor intenta de nuevo."
+    }
+  },
   "events": {
     "page": {
       "title": "Eventos",

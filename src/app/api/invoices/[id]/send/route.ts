@@ -1,40 +1,20 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { handleApiError } from "@/lib/api-error-handler"
-import { HTTP_STATUS } from "@/lib/http-status"
-import { sendInvoiceSchema } from "@/modules/invoices/validations/invoiceValidation"
-import { BillingProvider } from "@/modules/invoices/types"
+import api from "@/lib/api"
+import axios from "axios"
 
-/**
- * POST /api/invoices/[id]/send
- * Send invoice to billing provider (Dataico/Siigo)
- */
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-
-
-  const body = await request.json();
-
+  const { id } = await params
+  const body = await request.json()
   try {
-    const result = sendInvoiceSchema.safeParse(body);
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format(),
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-      });
+    const { data } = await api.post(`/invoices/${id}/send`, body)
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
     }
-
-    const { id } = await params;
-    const invoiceId = parseInt(id);
-    const provider = (result.data.provider || "dataico") as BillingProvider;
-
-
-    return NextResponse.json({}, {
-      status: HTTP_STATUS.OK
-    });
-  } catch (e) {
-    return handleApiError(e, "invoices/[id]/send")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 })
   }
 }

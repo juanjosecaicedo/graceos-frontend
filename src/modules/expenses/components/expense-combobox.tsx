@@ -17,7 +17,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
-import { useExpenses } from "../hooks/useExpensesQueries"
+import { useExpenses, useNotInvoicedExpenses } from "../hooks/useExpensesQueries"
 import { ExpenseResource } from "../types/expenses"
 import { format } from "date-fns"
 
@@ -40,13 +40,15 @@ export function ExpenseCombobox({
   const [search, setSearch] = React.useState("")
   const comboboxId = React.useId()
 
-  const { data, isLoading } = useExpenses({
-    search: search,
-    page: 1,
-    perPage: 20,
-    church_id: churchId,
-    ...(uninvoiced ? { uninvoiced: true } : {}),
-  })
+  const not_invoiced_query = useNotInvoicedExpenses(
+    { search, page: 1, per_page: 20, church_id: churchId },
+    { enabled: uninvoiced }
+  )
+  const regular_query = useExpenses(
+    { search, page: 1, perPage: 20, church_id: churchId },
+    { enabled: !uninvoiced }
+  )
+  const { data, isLoading } = uninvoiced ? not_invoiced_query : regular_query
 
   const selectedExpense = data?.data.find((expense: ExpenseResource) => expense.id === value)
 

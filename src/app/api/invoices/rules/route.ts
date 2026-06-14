@@ -1,51 +1,33 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { handleApiError } from "@/lib/api-error-handler"
-import { HTTP_STATUS } from "@/lib/http-status"
-import { createInvoiceRuleSchema } from "@/modules/invoices/validations/invoiceValidation"
+import api from "@/lib/api"
+import axios from "axios"
 
-/**
- * GET /api/invoices/rules
- * Get all invoice rules
- */
 export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url)
 
-
-  const { searchParams } = new URL(request.url);
-  const churchId = searchParams.get('churchId');
+  const params: Record<string, string | number> = {}
+  if (searchParams.get("churchId")) params.church_id = Number(searchParams.get("churchId"))
 
   try {
-    let rules;
-    return NextResponse.json({}, {
-      status: HTTP_STATUS.OK
-    });
-  } catch (e) {
-    return handleApiError(e, "invoices/rules")
+    const { data } = await api.get("/invoices/rules", { params })
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 })
   }
 }
 
-/**
- * POST /api/invoices/rules
- * Create a new invoice rule
- */
 export async function POST(request: NextRequest) {
-
-
-  const body = await request.json();
-
+  const body = await request.json()
   try {
-    const result = createInvoiceRuleSchema.safeParse(body);
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format(),
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-      });
+    const { data } = await api.post("/invoices/rules", body)
+    return NextResponse.json(data, { status: 201 })
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
     }
-
-    return NextResponse.json({}, {
-      status: HTTP_STATUS.CREATED
-    });
-  } catch (e) {
-    return handleApiError(e, "invoices/rules")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 })
   }
 }

@@ -1009,6 +1009,57 @@
       "success_save_desc": "The team members have been successfully saved."
     }
   },
+  "invoices": {
+    "page": {
+      "title": "Invoices",
+      "description": "Manage and track your church invoices.",
+      "breadcrumbs": "Invoices",
+      "create_breadcrumb": "New Invoice",
+      "edit_breadcrumb": "Edit Invoice",
+      "create_title": "New Invoice",
+      "create_description": "Complete the fields to create a new invoice.",
+      "edit_title": "Edit Invoice",
+      "edit_description": "Update the invoice details."
+    },
+    "form": {
+      "general_info": "General Information",
+      "type": "Invoice Type",
+      "type_placeholder": "Select invoice type",
+      "type_sale": "Sales Invoice",
+      "type_purchase": "Purchase Invoice",
+      "church": "Church",
+      "church_placeholder": "Select church",
+      "prefix": "Prefix (Optional)",
+      "issue_date": "Issue Date",
+      "due_date": "Due Date (Optional)",
+      "date_placeholder": "Select a date",
+      "add_from_incomes": "Add from Incomes (Optional)",
+      "add_from_expenses": "Add from Expenses (Optional)",
+      "add_income_item": "Add Income as Item",
+      "add_expense_item": "Add Expense as Item",
+      "income_hint": "Select an income to add it as a line item.",
+      "expense_hint": "Select an expense to add it as a line item.",
+      "existing_items": "Invoice Items (Saved)",
+      "selected_items": "Selected Items",
+      "remove": "Remove",
+      "customer_info": "Customer Information",
+      "commercial_user": "Commercial User (Optional)",
+      "customer_name": "Customer Name",
+      "customer_name_placeholder": "Full name or company name",
+      "customer_id": "Identification",
+      "customer_email": "Email",
+      "total_amount": "Total Amount",
+      "send_immediately": "Send to provider immediately",
+      "send_immediately_hint": "The invoice will be sent automatically after creation.",
+      "notes": "Notes (Optional)",
+      "notes_placeholder": "Additional notes for the invoice...",
+      "create": "Create Invoice",
+      "save": "Save Changes",
+      "saving": "Saving...",
+      "cancel": "Cancel",
+      "error": "An error occurred. Please try again."
+    }
+  },
   "events": {
     "page": {
       "title": "Events",

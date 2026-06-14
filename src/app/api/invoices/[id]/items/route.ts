@@ -1,80 +1,36 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { handleApiError } from "@/lib/api-error-handler"
-import { invoiceItemSchema } from "@/modules/invoices/validations/invoiceItemValidation"
-import { HTTP_STATUS } from "@/lib/http-status"
+import api from "@/lib/api"
+import axios from "axios"
 
-/**
- * GET /api/invoices/[id]/items
- * Get all items for an invoice
- */
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-
-
-  const { id } = await params;
-  const invoiceId = Number.parseInt(id);
-
+  const { id } = await params
   try {
-
-    return NextResponse.json({
-      data: {},
-    }, {
-      status: HTTP_STATUS.OK
-    });
-  } catch (e) {
-    return handleApiError(e, "invoices/[id]/items")
+    const { data } = await api.get(`/invoices/${id}/items`)
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 })
   }
 }
 
-/**
- * POST /api/invoices/[id]/items
- * Create a new item for an invoice
- */
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-
-  const { id } = await params;
-  const invoiceId = Number.parseInt(id);
-  const body = await request.json();
-
+  const { id } = await params
+  const body = await request.json()
   try {
-    const result = invoiceItemSchema.safeParse(body);
-
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format()
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
-      });
+    const { data } = await api.post(`/invoices/${id}/items`, body)
+    return NextResponse.json(data, { status: 201 })
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
     }
-
-    // Calculate item totals
-    const quantity = result.data.quantity;
-    const unitPrice = result.data.unitPrice;
-    const discountRate = result.data.discountRate || 0;
-    const taxRate = result.data.taxRate || 0;
-
-    const subtotal = quantity * unitPrice;
-    const discountAmount = subtotal * (discountRate / 100);
-    const subtotalAfterDiscount = subtotal - discountAmount;
-    const taxAmount = subtotalAfterDiscount * (taxRate / 100);
-    const total = subtotalAfterDiscount + taxAmount;
-
-
-    // Update invoice total
-
-
-    // Crear item
-    return NextResponse.json({
-      data: {},
-    }, {
-      status: HTTP_STATUS.CREATED
-    });
-  } catch (e) {
-    return handleApiError(e, "invoices/[id]/items")
+    return NextResponse.json({ message: "Error interno" }, { status: 500 })
   }
 }

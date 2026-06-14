@@ -38,7 +38,7 @@ export function CommercialUserCombobox({
   const { data, isLoading } = useCommercialUsersQuery({
     search: search,
     page: 1,
-    perPage: 20
+    perPage: 100
   })
 
   return (
