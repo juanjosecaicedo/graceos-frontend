@@ -38,6 +38,7 @@ import ChurchField from "@/components/forms/ChurchField";
 import DistrictField from "@/components/forms/DistrictField";
 import DateField from "@/components/forms/DateField";
 import DialogConfig from "@/modules/churches/components/DialogConfig";
+import { useRouter } from "next/navigation";
 
 type ChurchFormData = Omit<CreateData, 'id'>
 
@@ -78,6 +79,7 @@ export default function ChurchesPage() {
   const permissions = usePermissions()
   const canEdit = permissions.hasPermission(PERMISSIONS.CHURCHES.EDIT)
   const canDelete = permissions.hasPermission(PERMISSIONS.CHURCHES.DELETE)
+  const router = useRouter();
 
   const form = useForm<ChurchFormData>({
     defaultValues: {
@@ -299,6 +301,7 @@ export default function ChurchesPage() {
         showConfirmOnDelete={true}
         enableSelection={false}
         enableSorting={true}
+        onRowClick={(item) => router.push(`/churches/${item.id}`)}
         pagination={{
           page: filtersData.page ?? 1,
           pageSize: filtersData.perPage ?? 10,

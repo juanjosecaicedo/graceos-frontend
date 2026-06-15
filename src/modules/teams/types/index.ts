@@ -23,6 +23,13 @@ export interface TeamAttributes {
   color: string
   church_id: number
   members: TeamMemberData[]
+  church: {
+    data: {
+      name: string
+      address: string
+      email?: string | null
+    }
+  }
   created_at: string
   updated_at: string
 }

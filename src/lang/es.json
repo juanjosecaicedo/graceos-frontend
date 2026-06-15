@@ -1269,7 +1269,8 @@
             "created": "Creado",
             "no_number": "Sin número",
             "no_customer": "Sin cliente",
-            "sent_at": "Enviado"
+            "sent_at": "Enviado",
+            "church": "Iglesia"
         },
         "status": {
             "draft": "Borrador",

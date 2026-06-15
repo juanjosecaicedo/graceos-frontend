@@ -11,6 +11,7 @@ import {
   ShoppingCart,
   Receipt,
 } from "lucide-react"
+import CellChurch from "@/components/cell-chruch"
 
 type TFunction = (key: string) => string
 
@@ -59,6 +60,21 @@ export const getInvoiceColumns = (t: TFunction): ColumnDef<InvoiceResource>[] =>
             <Icon className="h-3 w-3" />
             {config.label}
           </Badge>
+        )
+      },
+    },
+    {
+      id: "chuch",
+      header: t("invoices.columns.church"),
+      cell: ({ row }) => {
+        const { church } = row.original.attributes
+        return (
+          <CellChurch
+            id={row.original.attributes.church_id}
+            name={church.data.name}
+            address={church.data.address}
+            email={church.data.email}
+          />
         )
       },
     },

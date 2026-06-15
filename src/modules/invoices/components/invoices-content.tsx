@@ -11,7 +11,7 @@ import { useInvoicesQueries } from "../hooks/useInvoicesQueries"
 import { useInvoicesMutations } from "../hooks/useInvoicesMutations"
 import { getInvoiceColumns } from "./invoice-columns"
 import { InvoiceItemsDialog } from "./invoice-items-dialog"
-import { Send, FileCheck, ScaleIcon, Plus } from "lucide-react"
+import { Send, FileCheck, ScaleIcon, Plus, MoreHorizontal } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -85,7 +85,7 @@ export default function InvoicesContent() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="sm">
-          {t("invoices.table.actions")}
+          <MoreHorizontal className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

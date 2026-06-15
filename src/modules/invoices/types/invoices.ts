@@ -22,6 +22,13 @@ export interface InvoiceAttributes {
   data?: string[]
   church_id?: number
   commercial_user_id?: string
+  church: {
+    data: {
+      name: string
+      address: string
+      email: string
+    }
+  }
   created_at: string
   updated_at: string
 }

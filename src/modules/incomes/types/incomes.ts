@@ -31,6 +31,7 @@ export interface IncomeCategoryData {
 export interface IncomeChurchData {
   name: string;
   address: string;
+  email?: string;
 }
 
 export interface IncomeAttributes {

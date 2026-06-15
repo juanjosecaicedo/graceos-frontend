@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Calendar, Briefcase, FileText, Mail, Phone, MapPin } from "lucide-react"
 import { MemberResource } from "@/modules/members/types/members"
+import CellChurch from "@/components/cell-chruch"
 
 const getLevelLabel = (level: string, t: any) => {
   const levels: Record<string, string> = {
@@ -93,23 +94,16 @@ export const getColumns = (t: any): ColumnDef<MemberResource>[] => [
     accessorKey: "attributes.church.data.name",
     header: t("members.columns.church"),
     cell: ({ row }) => {
-      const attrs = row.original.attributes
+      const { church } = row.original.attributes
       return (
-        <div>
-          <div className="font-medium text-nowrap">
-            {attrs.church.data.name}
-          </div>
-          <div className="text-sm text-muted-foreground flex items-center text-nowrap">
-            <MapPin className="mr-1 h-3 w-3" />
-            {attrs.church.data.address}
-          </div>
-          <div className="text-sm text-muted-foreground flex items-center text-nowrap">
-            <Mail className="mr-1 h-3 w-3" />
-            {attrs.church.data.email || t("members.columns.no_email")}
-          </div>
-        </div>
+        <CellChurch
+          id={row.original.attributes.church_id}
+          name={church.data.name}
+          address={church.data.address}
+          email={church.data.email}
+        />
       )
-    }
+    },
   },
   {
     accessorKey: "attributes.document_type",

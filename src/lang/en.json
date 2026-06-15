@@ -1092,7 +1092,8 @@
             "created": "Created",
             "no_number": "No number",
             "no_customer": "No customer",
-            "sent_at": "Sent"
+            "sent_at": "Sent",
+            "church": "Church"
         },
         "status": {
             "draft": "Draft",

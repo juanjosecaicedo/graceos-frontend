@@ -4,7 +4,7 @@ import { formatPrice } from "@/lib/utils";
 import { IncomeResource } from "@/modules/incomes/types/incomes";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
-import { Badge } from "@/components/ui/badge";
+import CellChurch from "@/components/cell-chruch";
 
 export const incomeColumns: ColumnDef<IncomeResource>[] = [
   {
@@ -27,6 +27,21 @@ export const incomeColumns: ColumnDef<IncomeResource>[] = [
           </span>
         </div>
       );
+    },
+  },
+  {
+    accessorKey: "attributes.church",
+    header: "Iglesia",
+    cell: ({ row }) => {
+      const { church } = row.original.attributes
+      return (
+        <CellChurch
+          id={row.original.attributes.church_id}
+          name={church.data.name}
+          address={church.data.address}
+          email={church.data.email}
+        />
+      )
     },
   },
   {
@@ -74,15 +89,6 @@ export const incomeColumns: ColumnDef<IncomeResource>[] = [
       <span className="font-medium text-green-600">
         +{formatPrice(row.original.attributes.amount)}
       </span>
-    ),
-  },
-  {
-    accessorKey: "attributes.church",
-    header: "Iglesia",
-    cell: ({ row }) => (
-      <Badge variant="outline">
-        {row.original.attributes.church?.data?.name ?? "—"}
-      </Badge>
     ),
   },
   {
