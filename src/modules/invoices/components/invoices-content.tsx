@@ -9,9 +9,9 @@ import { handleGenericFilterChange } from "@/lib/utils"
 import type { InvoiceResource, InvoiceFilters } from "@/modules/invoices/types/invoices"
 import { useInvoicesQueries } from "../hooks/useInvoicesQueries"
 import { useInvoicesMutations } from "../hooks/useInvoicesMutations"
-import { invoiceColumns } from "./invoice-columns"
+import { getInvoiceColumns } from "./invoice-columns"
 import { InvoiceItemsDialog } from "./invoice-items-dialog"
-import { Send, FileCheck, ScaleIcon, Plus, Pencil } from "lucide-react"
+import { Send, FileCheck, ScaleIcon, Plus } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,10 +21,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useSettings } from "@/context/settings-context"
+import { useRouter } from "next/navigation"
+import { useTranslation } from "@/context/i18n-context"
 
 export default function InvoicesContent() {
+  const { t } = useTranslation()
   const { get } = useSettings()
   const billing_software = get<string>("finance_billing_software")
+  const router = useRouter()
 
   const [is_items_dialog_open, set_is_items_dialog_open] = useState(false)
   const [selected_invoice_for_items, set_selected_invoice_for_items] =
@@ -81,25 +85,15 @@ export default function InvoicesContent() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="sm">
-          Acciones
+          {t("invoices.table.actions")}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+        <DropdownMenuLabel>{t("invoices.table.actions")}</DropdownMenuLabel>
         <DropdownMenuSeparator />
-
-        {can_edit && (
-          <DropdownMenuItem asChild>
-            <Link href={`/finances/invoices/${invoice.id}/editar`}>
-              <Pencil className="mr-2 h-4 w-4" />
-              Editar
-            </Link>
-          </DropdownMenuItem>
-        )}
-
         <DropdownMenuItem onClick={() => handle_manage_items(invoice)}>
           <FileCheck className="mr-2 h-4 w-4" />
-          Gestionar Items
+          {t("invoices.table.manage_items")}
         </DropdownMenuItem>
 
         {invoice.attributes.status === "draft" && (
@@ -107,13 +101,13 @@ export default function InvoicesContent() {
             {billing_software === "dataico" && (
               <DropdownMenuItem onClick={() => handle_send_to_provider(invoice, "dataico")}>
                 <Send className="mr-2 h-4 w-4" />
-                Enviar a Dataico
+                {t("invoices.table.send_to_dataico")}
               </DropdownMenuItem>
             )}
             {billing_software === "siigo" && (
               <DropdownMenuItem onClick={() => handle_send_to_provider(invoice, "siigo")}>
                 <Send className="mr-2 h-4 w-4" />
-                Enviar a Siigo
+                {t("invoices.table.send_to_siigo")}
               </DropdownMenuItem>
             )}
           </>
@@ -122,7 +116,7 @@ export default function InvoicesContent() {
         {invoice.attributes.status === "sent" && (
           <DropdownMenuItem>
             <FileCheck className="mr-2 h-4 w-4" />
-            Ver en Proveedor ({invoice.attributes.provider})
+            {t("invoices.table.view_in_provider")} ({invoice.attributes.provider})
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>
@@ -132,41 +126,41 @@ export default function InvoicesContent() {
   return (
     <>
       <DataTable
-        columns={invoiceColumns}
+        columns={getInvoiceColumns(t)}
         data={invoices}
         searchKey="customer_name"
-        searchPlaceholder="Buscar por cliente..."
+        searchPlaceholder={t("invoices.table.search_placeholder")}
         filters={[
           {
             key: "type",
-            label: "Tipo",
+            label: t("invoices.filters.type"),
             options: [
-              { label: "Todos", value: "all" },
-              { label: "Factura de Ventas", value: "sale" },
-              { label: "Factura de Compras", value: "purchase" },
+              { label: t("invoices.filters.all"), value: "all" },
+              { label: t("invoices.form.type_sale"), value: "sale" },
+              { label: t("invoices.form.type_purchase"), value: "purchase" },
             ],
             value: filters_data.type ?? "all",
             onChange: (value) => handleGenericFilterChange("type", value, set_filters_data),
           },
           {
             key: "status",
-            label: "Estado",
+            label: t("invoices.filters.status"),
             options: [
-              { label: "Todos", value: "all" },
-              { label: "Borrador", value: "draft" },
-              { label: "Enviada", value: "sent" },
-              { label: "Pagada", value: "paid" },
-              { label: "Cancelada", value: "cancelled" },
-              { label: "Error", value: "error" },
+              { label: t("invoices.filters.all"), value: "all" },
+              { label: t("invoices.filters.status_draft"), value: "draft" },
+              { label: t("invoices.filters.status_sent"), value: "sent" },
+              { label: t("invoices.filters.status_paid"), value: "paid" },
+              { label: t("invoices.filters.status_cancelled"), value: "cancelled" },
+              { label: t("invoices.filters.status_error"), value: "error" },
             ],
             value: filters_data.status ?? "all",
             onChange: (value) => handleGenericFilterChange("status", value, set_filters_data),
           },
           {
             key: "provider",
-            label: "Proveedor",
+            label: t("invoices.filters.provider"),
             options: [
-              { label: "Todos", value: "all" },
+              { label: t("invoices.filters.all"), value: "all" },
               { label: "Dataico", value: "dataico" },
               { label: "Siigo", value: "siigo" },
             ],
@@ -176,6 +170,7 @@ export default function InvoicesContent() {
         ]}
         loading={is_loading}
         onDelete={can_delete ? handle_delete : undefined}
+        onEdit={can_edit ? (item) => router.push(`/finances/invoices/${item.id}/edit`) : undefined}
         onRefresh={refetch}
         pagination={{
           ...pagination,
@@ -191,13 +186,13 @@ export default function InvoicesContent() {
             <Button variant="outline" asChild>
               <Link href="/finances/invoices/rules">
                 <ScaleIcon className="mr-2 h-4 w-4" />
-                Reglas de facturación
+                {t("invoices.table.billing_rules")}
               </Link>
             </Button>
             <Button asChild>
-              <Link href="/finances/invoices/crear">
+              <Link href="/finances/invoices/create">
                 <Plus className="mr-2 h-4 w-4" />
-                Nueva Factura
+                {t("invoices.table.new_invoice")}
               </Link>
             </Button>
           </PermissionGuard>
@@ -205,7 +200,7 @@ export default function InvoicesContent() {
         actions={custom_actions}
         enableSelection={false}
         enableSorting={true}
-        emptyMessage="No se encontraron facturas."
+        emptyMessage={t("invoices.table.empty_message")}
         showConfirmOnDelete={true}
       />
 

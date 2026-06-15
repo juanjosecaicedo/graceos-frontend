@@ -14,9 +14,10 @@ import { useInvoiceRulesMutations } from "../hooks/useInvoiceRulesHooks";
 import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useTranslation } from "@/context/i18n-context";
 
 const ruleFormSchema = z.object({
-  name: z.string().min(1, "El nombre es requerido"),
+  name: z.string().min(1),
   description: z.string().optional(),
   priority: z.number().min(0),
   active: z.boolean(),
@@ -24,17 +25,18 @@ const ruleFormSchema = z.object({
     field: z.string(),
     operator: z.string(),
     value: z.any(),
-  })).min(1, "Debe agregar al menos una condición"),
+  })).min(1),
   actions: z.array(z.object({
     type: z.string(),
     field: z.string().optional(),
     value: z.any().optional(),
-  })).min(1, "Debe agregar al menos una acción"),
+  })).min(1),
 });
 
 type RuleFormData = z.infer<typeof ruleFormSchema>;
 
 export default function NewRuleForm() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { createRule } = useInvoiceRulesMutations();
 
@@ -113,10 +115,8 @@ export default function NewRuleForm() {
           </Link>
         </Button>
         <div>
-          <h1 className="text-2xl font-bold">Nueva Regla de Facturación</h1>
-          <p className="text-muted-foreground">
-            Crea una regla automática para la generación de facturas
-          </p>
+          <h1 className="text-2xl font-bold">{t("invoices.rule_form.new_title")}</h1>
+          <p className="text-muted-foreground">{t("invoices.rule_form.new_description")}</p>
         </div>
       </div>
 
@@ -124,10 +124,8 @@ export default function NewRuleForm() {
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Información General</CardTitle>
-              <CardDescription>
-                Define el nombre y descripción de la regla
-              </CardDescription>
+              <CardTitle>{t("invoices.rule_form.general_info")}</CardTitle>
+              <CardDescription>{t("invoices.rule_form.general_info_desc")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <FormField
@@ -135,9 +133,9 @@ export default function NewRuleForm() {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nombre</FormLabel>
+                    <FormLabel>{t("invoices.rule_form.name")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Ej: Aplicar IVA 19%" {...field} />
+                      <Input placeholder={t("invoices.rule_form.name_placeholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -149,10 +147,10 @@ export default function NewRuleForm() {
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Descripción (Opcional)</FormLabel>
+                    <FormLabel>{t("invoices.rule_form.description")}</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="Describe qué hace esta regla..."
+                        placeholder={t("invoices.rule_form.description_placeholder")}
                         rows={3}
                         {...field}
                       />
@@ -167,7 +165,7 @@ export default function NewRuleForm() {
                 name="priority"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Prioridad</FormLabel>
+                    <FormLabel>{t("invoices.rule_form.priority")}</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
@@ -176,9 +174,7 @@ export default function NewRuleForm() {
                         onChange={(e) => field.onChange(parseInt(e.target.value))}
                       />
                     </FormControl>
-                    <FormDescription>
-                      Las reglas con mayor prioridad se ejecutan primero
-                    </FormDescription>
+                    <FormDescription>{t("invoices.rule_form.priority_hint")}</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -188,10 +184,8 @@ export default function NewRuleForm() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Condiciones</CardTitle>
-              <CardDescription>
-                Define cuándo se debe aplicar esta regla
-              </CardDescription>
+              <CardTitle>{t("invoices.rule_form.conditions_title")}</CardTitle>
+              <CardDescription>{t("invoices.rule_form.conditions_desc")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {conditions.map((condition, index) => (
@@ -202,15 +196,15 @@ export default function NewRuleForm() {
                       onValueChange={(value) => updateCondition(index, 'field', value)}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Seleccionar Campo" />
+                        <SelectValue placeholder={t("invoices.rule_form.select_field")} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="invoice.totalAmount">Monto Total de Factura</SelectItem>
-                        <SelectItem value="invoice.customerName">Nombre del Cliente</SelectItem>
-                        <SelectItem value="invoice.customerEmail">Email del Cliente</SelectItem>
-                        <SelectItem value="invoice.notes">Notas de Factura</SelectItem>
-                        <SelectItem value="items.length">Número de Items</SelectItem>
-                        <SelectItem value="customer.identification">Identificación Cliente</SelectItem>
+                        <SelectItem value="invoice.totalAmount">{t("invoices.rule_form.field_total_amount")}</SelectItem>
+                        <SelectItem value="invoice.customerName">{t("invoices.rule_form.field_customer_name")}</SelectItem>
+                        <SelectItem value="invoice.customerEmail">{t("invoices.rule_form.field_customer_email")}</SelectItem>
+                        <SelectItem value="invoice.notes">{t("invoices.rule_form.field_notes")}</SelectItem>
+                        <SelectItem value="items.length">{t("invoices.rule_form.field_items_count")}</SelectItem>
+                        <SelectItem value="customer.identification">{t("invoices.rule_form.field_identification")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <Select
@@ -221,14 +215,14 @@ export default function NewRuleForm() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="equals">Igual a</SelectItem>
-                        <SelectItem value="greaterThan">Mayor que</SelectItem>
-                        <SelectItem value="lessThan">Menor que</SelectItem>
-                        <SelectItem value="contains">Contiene</SelectItem>
+                        <SelectItem value="equals">{t("invoices.rule_form.op_equals")}</SelectItem>
+                        <SelectItem value="greaterThan">{t("invoices.rule_form.op_greater")}</SelectItem>
+                        <SelectItem value="lessThan">{t("invoices.rule_form.op_less")}</SelectItem>
+                        <SelectItem value="contains">{t("invoices.rule_form.op_contains")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <Input
-                      placeholder="Valor"
+                      placeholder={t("invoices.rule_form.value_placeholder")}
                       value={condition.value}
                       onChange={(e) => updateCondition(index, 'value', e.target.value)}
                     />
@@ -246,17 +240,15 @@ export default function NewRuleForm() {
               ))}
               <Button type="button" variant="outline" onClick={addCondition}>
                 <Plus className="mr-2 h-4 w-4" />
-                Agregar Condición
+                {t("invoices.rule_form.add_condition")}
               </Button>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>Acciones</CardTitle>
-              <CardDescription>
-                Define qué hacer cuando se cumplan las condiciones
-              </CardDescription>
+              <CardTitle>{t("invoices.rule_form.actions_title")}</CardTitle>
+              <CardDescription>{t("invoices.rule_form.actions_desc")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {actions.map((action, index) => (
@@ -269,20 +261,20 @@ export default function NewRuleForm() {
                           onValueChange={(value) => updateAction(index, 'type', value)}
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="Tipo de Acción" />
+                            <SelectValue placeholder={t("invoices.rule_form.action_type")} />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="setField">Modificar Campo</SelectItem>
-                            <SelectItem value="calculateTax">Calcular Impuesto</SelectItem>
-                            <SelectItem value="applyDiscount">Aplicar Descuento</SelectItem>
-                            <SelectItem value="addNote">Agregar Nota</SelectItem>
+                            <SelectItem value="setField">{t("invoices.rule_form.action_set_field")}</SelectItem>
+                            <SelectItem value="calculateTax">{t("invoices.rule_form.action_calculate_tax")}</SelectItem>
+                            <SelectItem value="applyDiscount">{t("invoices.rule_form.action_apply_discount")}</SelectItem>
+                            <SelectItem value="addNote">{t("invoices.rule_form.action_add_note")}</SelectItem>
                           </SelectContent>
                         </Select>
                         <span className="text-xs text-muted-foreground px-1">
-                          {action.type === "setField" && "Cambia el valor de un campo específico."}
-                          {action.type === "calculateTax" && "Calcula un impuesto sobre los items."}
-                          {action.type === "applyDiscount" && "Aplica un descuento porcentual."}
-                          {action.type === "addNote" && "Agrega texto a las notas de la factura."}
+                          {action.type === "setField" && t("invoices.rule_form.action_set_field_desc")}
+                          {action.type === "calculateTax" && t("invoices.rule_form.action_calculate_tax_desc")}
+                          {action.type === "applyDiscount" && t("invoices.rule_form.action_apply_discount_desc")}
+                          {action.type === "addNote" && t("invoices.rule_form.action_add_note_desc")}
                         </span>
                       </div>
 
@@ -292,27 +284,27 @@ export default function NewRuleForm() {
                           onValueChange={(value) => updateAction(index, 'field', value)}
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="Campo a modificar" />
+                            <SelectValue placeholder={t("invoices.rule_form.field_to_modify")} />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="invoice.notes">Notas</SelectItem>
-                            <SelectItem value="invoice.paymentMethod">Método de Pago</SelectItem>
-                            <SelectItem value="invoice.dueDate">Fecha de Vencimiento</SelectItem>
-                            <SelectItem value="invoice.customerName">Nombre Cliente</SelectItem>
+                            <SelectItem value="invoice.notes">{t("invoices.rule_form.field_notes_action")}</SelectItem>
+                            <SelectItem value="invoice.paymentMethod">{t("invoices.rule_form.field_payment_method")}</SelectItem>
+                            <SelectItem value="invoice.dueDate">{t("invoices.rule_form.field_due_date")}</SelectItem>
+                            <SelectItem value="invoice.customerName">{t("invoices.rule_form.field_customer_name_action")}</SelectItem>
                           </SelectContent>
                         </Select>
                       ) : (
                         <div className="flex items-center justify-center text-sm text-muted-foreground bg-muted/20 rounded border border-dashed">
-                          No requiere campo
+                          {t("invoices.rule_form.no_field_required")}
                         </div>
                       )}
 
                       <Input
                         placeholder={
-                          action.type === "addNote" ? "Texto de la nota" :
-                            action.type === "calculateTax" ? "Porcentaje (ej: 19)" :
-                              action.type === "applyDiscount" ? "Porcentaje (ej: 10)" :
-                                "Valor"
+                          action.type === "addNote" ? t("invoices.rule_form.placeholder_note") :
+                            action.type === "calculateTax" ? t("invoices.rule_form.placeholder_tax") :
+                              action.type === "applyDiscount" ? t("invoices.rule_form.placeholder_discount") :
+                                t("invoices.rule_form.value_placeholder")
                         }
                         value={action.value || ""}
                         onChange={(e) => updateAction(index, 'value', e.target.value)}
@@ -332,17 +324,17 @@ export default function NewRuleForm() {
               ))}
               <Button type="button" variant="outline" onClick={addAction}>
                 <Plus className="mr-2 h-4 w-4" />
-                Agregar Acción
+                {t("invoices.rule_form.add_action")}
               </Button>
             </CardContent>
           </Card>
 
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" asChild>
-              <Link href="/finances/invoices/rules">Cancelar</Link>
+              <Link href="/finances/invoices/rules">{t("invoices.rule_form.cancel")}</Link>
             </Button>
             <Button type="submit" disabled={createRule.isPending}>
-              {createRule.isPending ? "Creando..." : "Crear Regla"}
+              {createRule.isPending ? t("invoices.rule_form.creating") : t("invoices.rule_form.create")}
             </Button>
           </div>
         </form>
