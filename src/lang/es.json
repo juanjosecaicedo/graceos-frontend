@@ -1681,5 +1681,9 @@
             "noResults": "Sin resultados."
         },
         "editCaptionPrompt": "Ingresa el pie de imagen:"
+    },
+    "phoneInput": {
+        "searchPlaceholder": "Buscar país...",
+        "noCountryFound": "No se encontró ningún país."
     }
 }

@@ -1,10 +1,11 @@
 'use client'
 
-import { useFormContext } from "react-hook-form"
+import { useFormContext, Controller } from "react-hook-form"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { PhoneInput } from "@/components/ui/phone-input"
 import type { MemberFormValues } from "../../validations/memberFormValidation"
 import { useTranslation } from "@/context/i18n-context"
 
@@ -36,10 +37,17 @@ export default function AdditionalInfoForm() {
             <Label htmlFor="emergencyPhone" className="text-xs text-muted-foreground">
               {t("members.form_fields.additional.emergency_phone") || "Teléfono"}
             </Label>
-            <Input
-              id="emergencyPhone"
-              {...form.register("additional.emergencyContact.phone")}
-              placeholder={t("members.form_fields.additional.emergency_phone_placeholder") || "Ej. 3209876543"}
+            <Controller
+              name="additional.emergencyContact.phone"
+              control={form.control}
+              render={({ field }) => (
+                <PhoneInput
+                  defaultCountry="CO"
+                  placeholder={t("members.form_fields.additional.emergency_phone_placeholder") || "Ej. 3209876543"}
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              )}
             />
           </div>
           <div className="space-y-2">

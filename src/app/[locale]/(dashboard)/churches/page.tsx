@@ -310,18 +310,22 @@ export default function ChurchesPage() {
           onPageSizeChange: (perPage) => setFiltersData(prev => ({ ...prev, perPage, page: 1 })),
         }}
         actions={(row) => (
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-label="Configurar"
-            title={`Configurar ${row.attributes.name}`}
-            onClick={() => {
-              setShowDialogConfig(true)
-              setChurchDialog(row)
-            }}
-          >
-            <SettingsIcon />
-          </Button>
+          <div className="z-10">
+            <Button
+              variant="ghost"
+              type="button"
+              size="sm"
+              aria-label="Configurar"
+              title={`Configurar ${row.attributes.name}`}
+              onClick={(e) => {
+                e.stopPropagation()
+                setShowDialogConfig(true)
+                setChurchDialog(row)
+              }}
+            >
+              <SettingsIcon />
+            </Button>
+          </div>
         )}
         toolbar={
           <PermissionGuard permissions={[PERMISSIONS.CHURCHES.CREATE]}>

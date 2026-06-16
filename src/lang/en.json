@@ -1681,5 +1681,9 @@
             "noResults": "No results found."
         },
         "editCaptionPrompt": "Enter caption:"
+    },
+    "phoneInput": {
+        "searchPlaceholder": "Search country...",
+        "noCountryFound": "No country found."
     }
 }

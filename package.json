@@ -9,6 +9,8 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.0.0",
+    "@hookform/resolvers": "latest",
     "@lexical/html": "^0.45.0",
     "@lexical/list": "^0.45.0",
     "@lexical/markdown": "^0.45.0",
@@ -17,8 +19,6 @@
     "@lexical/selection": "^0.45.0",
     "@lexical/utils": "^0.45.0",
     "@lexkit/editor": "^0.0.38",
-    "@fontsource-variable/inter": "^5.0.0",
-    "@hookform/resolvers": "latest",
     "@opentelemetry/api": "latest",
     "@radix-ui/react-accordion": "latest",
     "@radix-ui/react-alert-dialog": "latest",
@@ -82,6 +82,7 @@
     "react-dom": "^19.2.3",
     "react-error-boundary": "^6.0.2",
     "react-hook-form": "latest",
+    "react-phone-number-input": "^3.4.17",
     "react-resizable-panels": "latest",
     "recharts": "2.15.4",
     "shiki": "^3.20.0",
