@@ -41,6 +41,7 @@ export function getTeamColumns({ t, onManageMembers }: Options): ColumnDef<Team>
         const { church } = row.original.attributes
         return (
           <CellChurch
+            id={row.original.attributes.church_id}
             name={church?.data.name}
             address={church?.data.address}
             email={church?.data.email}

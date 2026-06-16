@@ -1,522 +1,364 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { Button } from "@/components/ui/button"
+import { useState, useMemo } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
 import { Progress } from "@/components/ui/progress"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Heart, TrendingUp, BookOpen, Users, Plus, Search, Eye } from "lucide-react"
-import { useToast } from "@/hooks/use-toast"
-import { spiritualTrackingSchema, type SpiritualTrackingFormData } from "@/lib/validations"
-import { apiClient } from "@/lib/api-client"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import {
+  Heart,
+  TrendingUp,
+  Users,
+  Search,
+  Droplets,
+  Star,
+  Calendar,
+  ChurchIcon,
+  UserCheck,
+  Trophy,
+  Flame,
+} from "lucide-react"
+import ChruchComboboxField from "@/components/Church"
+import { useSpiritualTracking } from "@/modules/spiritual-tracking/hooks/useSpiritualTrackingQueries"
+import { SpiritualTrackingAttributes, SpiritualTrackingResource } from "@/modules/spiritual-tracking/types"
 
-interface SpiritualTracking {
-  id: string
-  memberId: string
-  memberName: string
-  level: "new_believer" | "growing" | "mature" | "leader"
-  baptized: boolean
-  lastCounseling: string
-  prayerRequests: string[]
-  spiritualGifts: string[]
-  ministryInvolvement: string[]
-  growthAreas: string[]
-  notes: string
-  progress: number
+const MAX_SCORE = 30
+
+function getScoreLevel(score: number): { label: string; color: string; bg: string } {
+  if (score >= 25) return { label: "Líder", color: "text-purple-700", bg: "bg-purple-100" }
+  if (score >= 18) return { label: "Maduro", color: "text-green-700", bg: "bg-green-100" }
+  if (score >= 10) return { label: "En Crecimiento", color: "text-yellow-700", bg: "bg-yellow-100" }
+  return { label: "Nuevo Creyente", color: "text-blue-700", bg: "bg-blue-100" }
 }
 
-const mockTrackings: SpiritualTracking[] = [
-  {
-    id: "1",
-    memberId: "1",
-    memberName: "Ana García",
-    level: "growing",
-    baptized: true,
-    lastCounseling: "2024-01-15",
-    prayerRequests: ["Sanidad familiar", "Dirección en el trabajo"],
-    spiritualGifts: ["Enseñanza", "Hospitalidad"],
-    ministryInvolvement: ["Escuela Dominical", "Grupo de Oración"],
-    growthAreas: ["Estudio bíblico personal", "Evangelismo"],
-    notes: "Muestra gran compromiso con el crecimiento espiritual",
-    progress: 75,
-  },
-  {
-    id: "2",
-    memberId: "2",
-    memberName: "Carlos Rodríguez",
-    level: "new_believer",
-    baptized: false,
-    lastCounseling: "2024-01-10",
-    prayerRequests: ["Fortaleza en la fe", "Sabiduría para decisiones"],
-    spiritualGifts: ["Servicio"],
-    ministryInvolvement: ["Grupo de Nuevos"],
-    growthAreas: ["Fundamentos de la fe", "Oración personal"],
-    notes: "Recién convertido, necesita acompañamiento cercano",
-    progress: 25,
-  },
-  {
-    id: "3",
-    memberId: "3",
-    memberName: "María Pérez",
-    level: "leader",
-    baptized: true,
-    lastCounseling: "2024-01-08",
-    prayerRequests: ["Sabiduría para liderar", "Unidad en el ministerio"],
-    spiritualGifts: ["Liderazgo", "Pastoreo", "Enseñanza"],
-    ministryInvolvement: ["Ministerio de Mujeres", "Consejería", "Liderazgo"],
-    growthAreas: ["Delegación", "Balance vida-ministerio"],
-    notes: "Líder madura con gran corazón pastoral",
-    progress: 95,
-  },
+function getScoreColor(score: number): string {
+  if (score >= 25) return "bg-purple-500"
+  if (score >= 18) return "bg-green-500"
+  if (score >= 10) return "bg-yellow-500"
+  return "bg-blue-500"
+}
+
+interface BreakdownItem {
+  key: keyof SpiritualTrackingAttributes["spiritual_breakdown"]
+  label: string
+  icon: React.ReactNode
+  max: number
+}
+
+const breakdownItems: BreakdownItem[] = [
+  { key: "seniority", label: "Antigüedad", icon: <Calendar className="h-3 w-3" />, max: 15 },
+  { key: "baptized", label: "Bautismo", icon: <Droplets className="h-3 w-3" />, max: 5 },
+  { key: "team", label: "Equipos", icon: <Users className="h-3 w-3" />, max: 5 },
+  { key: "event_attendance", label: "Eventos", icon: <Star className="h-3 w-3" />, max: 5 },
+  { key: "service_attendance", label: "Cultos", icon: <ChurchIcon className="h-3 w-3" />, max: 5 },
+  { key: "pastor", label: "Pastor", icon: <UserCheck className="h-3 w-3" />, max: 5 },
+  { key: "church_responsible", label: "Responsable", icon: <Trophy className="h-3 w-3" />, max: 5 },
 ]
 
-const levelLabels = {
-  new_believer: "Nuevo Creyente",
-  growing: "En Crecimiento",
-  mature: "Maduro",
-  leader: "Líder",
+function MemberCard({ member, rank }: { member: SpiritualTrackingResource; rank: number }) {
+  const { attributes } = member
+  const level = getScoreLevel(attributes.spiritual_score)
+  const scorePercent = Math.min((attributes.spiritual_score / MAX_SCORE) * 100, 100)
+
+  return (
+    <Card className="hover:shadow-md transition-all duration-200 border-l-4" style={{ borderLeftColor: rank <= 3 ? (rank === 1 ? "#f59e0b" : rank === 2 ? "#9ca3af" : "#cd7c2f") : undefined }}>
+      <CardContent className="p-4">
+        <div className="flex items-start gap-3">
+          {/* Rank badge */}
+          <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${rank === 1 ? "bg-amber-100 text-amber-700" : rank === 2 ? "bg-gray-100 text-gray-600" : rank === 3 ? "bg-orange-100 text-orange-700" : "bg-muted text-muted-foreground"}`}>
+            {rank <= 3 ? <Trophy className="h-4 w-4" /> : rank}
+          </div>
+
+          <div className="flex-1 min-w-0">
+            {/* Name + status */}
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="font-semibold text-sm truncate">{attributes.full_name}</h3>
+                {attributes.is_pastor && (
+                  <Badge variant="outline" className="text-xs text-purple-700 border-purple-300 bg-purple-50">
+                    Pastor
+                  </Badge>
+                )}
+              </div>
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <Badge className={`text-xs ${level.color} ${level.bg} border-0`}>{level.label}</Badge>
+                <Badge
+                  variant="outline"
+                  className={`text-xs ${attributes.status === "active" ? "text-emerald-700 border-emerald-300 bg-emerald-50" : "text-gray-500 border-gray-300"}`}
+                >
+                  {attributes.status === "active" ? "Activo" : "Inactivo"}
+                </Badge>
+              </div>
+            </div>
+
+            {/* Score */}
+            <div className="mt-2">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-xs text-muted-foreground flex items-center gap-1">
+                  <Flame className="h-3 w-3 text-orange-400" />
+                  Puntuación espiritual
+                </span>
+                <span className="text-sm font-bold tabular-nums">{attributes.spiritual_score.toFixed(1)}</span>
+              </div>
+              <div className="relative h-2 rounded-full bg-muted overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${getScoreColor(attributes.spiritual_score)}`}
+                  style={{ width: `${scorePercent}%` }}
+                />
+              </div>
+            </div>
+
+            {/* Breakdown pills */}
+            <div className="mt-2.5 flex flex-wrap gap-1">
+              {breakdownItems.map(({ key, label, icon }) => {
+                const val = attributes.spiritual_breakdown[key]
+                if (val === 0) return null
+                return (
+                  <span
+                    key={key}
+                    className="inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground"
+                    title={label}
+                  >
+                    {icon}
+                    <span>{label}: {val.toFixed(1)}</span>
+                  </span>
+                )
+              })}
+              {attributes.baptized && (
+                <span className="inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700">
+                  <Droplets className="h-3 w-3" />
+                  Bautizado
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  )
 }
 
-const levelColors = {
-  new_believer: "bg-blue-100 text-blue-800",
-  growing: "bg-yellow-100 text-yellow-800",
-  mature: "bg-green-100 text-green-800",
-  leader: "bg-purple-100 text-purple-800",
+function LoadingSkeleton() {
+  return (
+    <div className="space-y-3">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <Card key={i}>
+          <CardContent className="p-4">
+            <div className="flex items-start gap-3">
+              <Skeleton className="w-8 h-8 rounded-full flex-shrink-0" />
+              <div className="flex-1 space-y-2">
+                <div className="flex justify-between">
+                  <Skeleton className="h-4 w-36" />
+                  <Skeleton className="h-5 w-20" />
+                </div>
+                <Skeleton className="h-2 w-full" />
+                <div className="flex gap-1">
+                  <Skeleton className="h-5 w-20" />
+                  <Skeleton className="h-5 w-16" />
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  )
 }
 
 export default function SpiritualTrackingPage() {
-  const [trackings, setTrackings] = useState<SpiritualTracking[]>([])
-  const [searchTerm, setSearchTerm] = useState("")
-  const [selectedLevel, setSelectedLevel] = useState("all")
-  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
-  const { toast } = useToast()
+  const [church_id, setChurchId] = useState<number | null>(null)
+  const [search, setSearch] = useState("")
+  const [statusFilter, setStatusFilter] = useState("all")
 
-  const form = useForm<SpiritualTrackingFormData>({
-    resolver: zodResolver(spiritualTrackingSchema),
-    defaultValues: {
-      memberName: "",
-      level: undefined,
-      baptized: undefined,
-      lastCounseling: "",
-      progress: 0,
-      prayerRequests: "",
-      spiritualGifts: "",
-      ministryInvolvement: "",
-      growthAreas: "",
-      notes: "",
-    },
-  })
+  const { data, isLoading, isFetching } = useSpiritualTracking(
+    { church_id: church_id ?? undefined },
+    { enabled: !!church_id }
+  )
 
-  const levels = ["all", "new_believer", "growing", "mature", "leader"]
+  const members = data?.data ?? []
 
-  useEffect(() => {
-    let cancelled = false
-    async function load() {
-      try {
-        const res = await apiClient.get<SpiritualTracking[]>("/spiritual-tracking")
-        const data = (res.data as any)?.data ?? res.data ?? []
-        if (!cancelled) setTrackings(data)
-      } catch (e: any) {
-        console.error("Failed to load spiritual tracking:", e)
-        toast({ title: "Error", description: "No se pudo cargar el seguimiento espiritual.", variant: "destructive" })
-      }
-    }
-    load()
-    return () => { cancelled = true }
-  }, [])
+  const filtered = useMemo(() => {
+    return members.filter((m) => {
+      const matchesSearch = m.attributes.full_name.toLowerCase().includes(search.toLowerCase())
+      const matchesStatus = statusFilter === "all" || m.attributes.status === statusFilter
+      return matchesSearch && matchesStatus
+    })
+  }, [members, search, statusFilter])
 
-  const filteredTrackings = trackings.filter((tracking) => {
-    const matchesSearch = tracking.memberName.toLowerCase().includes(searchTerm.toLowerCase())
-    const matchesLevel = selectedLevel === "all" || tracking.level === selectedLevel
-
-    return matchesSearch && matchesLevel
-  })
-
-  const onSubmit = async (data: SpiritualTrackingFormData) => {
-    try {
-      // Simular envío
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-
-      const newTracking: SpiritualTracking = {
-        id: Date.now().toString(),
-        memberId: Date.now().toString(),
-        memberName: data.memberName,
-        level: data.level,
-        baptized: data.baptized === "true",
-        lastCounseling: data.lastCounseling || "",
-        prayerRequests: data.prayerRequests
-          ? data.prayerRequests
-              .split(",")
-              .map((r) => r.trim())
-              .filter((r) => r)
-          : [],
-        spiritualGifts: data.spiritualGifts
-          ? data.spiritualGifts
-              .split(",")
-              .map((g) => g.trim())
-              .filter((g) => g)
-          : [],
-        ministryInvolvement: data.ministryInvolvement
-          ? data.ministryInvolvement
-              .split(",")
-              .map((m) => m.trim())
-              .filter((m) => m)
-          : [],
-        growthAreas: data.growthAreas
-          ? data.growthAreas
-              .split(",")
-              .map((a) => a.trim())
-              .filter((a) => a)
-          : [],
-        notes: data.notes || "",
-        progress: data.progress,
-      }
-
-      setTrackings([newTracking, ...trackings])
-
-      toast({
-        title: "Seguimiento creado",
-        description: "El seguimiento espiritual ha sido creado exitosamente.",
-      })
-
-      form.reset()
-      setIsAddDialogOpen(false)
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Hubo un problema al crear el seguimiento.",
-        variant: "destructive",
-      })
-    }
-  }
+  const stats = useMemo(() => {
+    const total = members.length
+    const baptized = members.filter((m) => m.attributes.baptized).length
+    const active = members.filter((m) => m.attributes.status === "active").length
+    const avgScore = total > 0 ? members.reduce((acc, m) => acc + m.attributes.spiritual_score, 0) / total : 0
+    return { total, baptized, active, avgScore }
+  }, [members])
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Seguimiento Espiritual</h1>
-          <p className="text-muted-foreground">Acompaña el crecimiento espiritual de los miembros</p>
+          <h1 className="text-2xl font-bold tracking-tight">Seguimiento Espiritual</h1>
+          <p className="text-muted-foreground text-sm mt-1">
+            Puntuación y crecimiento espiritual de los miembros
+          </p>
         </div>
-        <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="mr-2 h-4 w-4" />
-              Nuevo Seguimiento
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[500px] max-h-[80vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Nuevo Seguimiento Espiritual</DialogTitle>
-              <DialogDescription>Registra el seguimiento espiritual de un miembro</DialogDescription>
-            </DialogHeader>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="memberName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Nombre del Miembro</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Nombre completo del miembro" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="level"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Nivel Espiritual</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Selecciona el nivel" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="new_believer">Nuevo Creyente</SelectItem>
-                          <SelectItem value="growing">En Crecimiento</SelectItem>
-                          <SelectItem value="mature">Maduro</SelectItem>
-                          <SelectItem value="leader">Líder</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="baptized"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Bautizado</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="¿Está bautizado?" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="true">Sí</SelectItem>
-                          <SelectItem value="false">No</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="lastCounseling"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Última Consejería</FormLabel>
-                      <FormControl>
-                        <Input type="date" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="progress"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Progreso (%)</FormLabel>
-                      <FormControl>
-                        <Input type="number" min="0" max="100" placeholder="0-100" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="prayerRequests"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Peticiones de Oración</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="Separadas por comas..." {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="spiritualGifts"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Dones Espirituales</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Separados por comas..." {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="ministryInvolvement"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Ministerios</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Separados por comas..." {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="growthAreas"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Áreas de Crecimiento</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Separadas por comas..." {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="notes"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Notas Pastorales</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="Observaciones adicionales..." {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <DialogFooter>
-                  <Button type="submit" disabled={form.formState.isSubmitting}>
-                    {form.formState.isSubmitting ? "Creando..." : "Crear Seguimiento"}
-                  </Button>
-                </DialogFooter>
-              </form>
-            </Form>
-          </DialogContent>
-        </Dialog>
       </div>
 
-      {/* Filtros y búsqueda */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Buscar miembros..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-8"
-          />
+      {/* Church selector */}
+      <Card>
+        <CardContent className="py-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+            <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground flex-shrink-0">
+              <ChurchIcon className="h-4 w-4" />
+              <span>Iglesia:</span>
+            </div>
+            <ChruchComboboxField
+              type="openField"
+              name="church_id"
+              placeholder="Selecciona una iglesia..."
+              emptyMessage="No hay iglesias disponibles"
+              value={church_id}
+              onChange={(val) => setChurchId(val ?? null)}
+              className="w-full sm:w-72"
+            />
+            {church_id && (
+              <span className="text-xs text-muted-foreground">
+                {isFetching ? "Actualizando..." : `${stats.total} miembro${stats.total !== 1 ? "s" : ""}`}
+              </span>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Empty state — no church selected */}
+      {!church_id && (
+        <div className="flex flex-col items-center justify-center py-20 text-center">
+          <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
+            <ChurchIcon className="h-8 w-8 text-muted-foreground" />
+          </div>
+          <h3 className="font-semibold text-lg">Selecciona una iglesia</h3>
+          <p className="text-muted-foreground text-sm mt-1 max-w-xs">
+            Elige una iglesia para ver el seguimiento espiritual de sus miembros
+          </p>
         </div>
-        <Select value={selectedLevel} onValueChange={setSelectedLevel}>
-          <SelectTrigger className="w-[200px]">
-            <SelectValue placeholder="Nivel espiritual" />
-          </SelectTrigger>
-          <SelectContent>
-            {levels.map((level) => (
-              <SelectItem key={level} value={level}>
-                {level === "all" ? "Todos los niveles" : levelLabels[level as keyof typeof levelLabels]}
-              </SelectItem>
+      )}
+
+      {church_id && (
+        <>
+          {/* Stats cards */}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total Miembros</CardTitle>
+                <Users className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                {isLoading ? <Skeleton className="h-8 w-16" /> : <div className="text-2xl font-bold">{stats.total}</div>}
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Activos</CardTitle>
+                <Heart className="h-4 w-4 text-emerald-500" />
+              </CardHeader>
+              <CardContent>
+                {isLoading ? (
+                  <Skeleton className="h-8 w-16" />
+                ) : (
+                  <div className="text-2xl font-bold text-emerald-600">{stats.active}</div>
+                )}
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Bautizados</CardTitle>
+                <Droplets className="h-4 w-4 text-blue-500" />
+              </CardHeader>
+              <CardContent>
+                {isLoading ? (
+                  <Skeleton className="h-8 w-16" />
+                ) : (
+                  <div className="text-2xl font-bold text-blue-600">{stats.baptized}</div>
+                )}
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Puntuación Promedio</CardTitle>
+                <TrendingUp className="h-4 w-4 text-orange-500" />
+              </CardHeader>
+              <CardContent>
+                {isLoading ? (
+                  <Skeleton className="h-8 w-16" />
+                ) : (
+                  <div className="text-2xl font-bold text-orange-600">{stats.avgScore.toFixed(1)}</div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Filters */}
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Buscar por nombre..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-9"
+              />
+            </div>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-full sm:w-44">
+                <SelectValue placeholder="Estado" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos</SelectItem>
+                <SelectItem value="active">Activos</SelectItem>
+                <SelectItem value="inactive">Inactivos</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Score legend */}
+          <div className="flex flex-wrap gap-2 text-xs">
+            {[
+              { label: "Nuevo Creyente", color: "bg-blue-100 text-blue-700", range: "0 – 10 pts" },
+              { label: "En Crecimiento", color: "bg-yellow-100 text-yellow-700", range: "10 – 18 pts" },
+              { label: "Maduro", color: "bg-green-100 text-green-700", range: "18 – 25 pts" },
+              { label: "Líder", color: "bg-purple-100 text-purple-700", range: "25+ pts" },
+            ].map(({ label, color, range }) => (
+              <span key={label} className={`px-2 py-1 rounded-full ${color}`}>
+                {label} <span className="opacity-60">({range})</span>
+              </span>
             ))}
-          </SelectContent>
-        </Select>
-      </div>
+          </div>
 
-      {/* Estadísticas */}
-      <div className="grid gap-4 md:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Seguimientos</CardTitle>
-            <Heart className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{trackings.length}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Nuevos Creyentes</CardTitle>
-            <BookOpen className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{trackings.filter((t) => t.level === "new_believer").length}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Líderes</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{trackings.filter((t) => t.level === "leader").length}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Bautizados</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{trackings.filter((t) => t.baptized).length}</div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Lista de seguimientos */}
-      <div className="grid gap-4 md:grid-cols-2">
-        {filteredTrackings.map((tracking) => (
-          <Card key={tracking.id} className="hover:shadow-md transition-shadow">
-            <CardHeader>
-              <div className="flex items-start justify-between">
-                <div className="space-y-1">
-                  <CardTitle className="text-lg">{tracking.memberName}</CardTitle>
-                  <div className="flex items-center space-x-2">
-                    <Badge className={levelColors[tracking.level]}>{levelLabels[tracking.level]}</Badge>
-                    {tracking.baptized && <Badge variant="outline">Bautizado</Badge>}
-                  </div>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <div>
-                  <Label className="text-sm font-medium">Progreso</Label>
-                  <div className="flex items-center space-x-2">
-                    <Progress value={tracking.progress} className="flex-1" />
-                    <span className="text-sm">{tracking.progress}%</span>
-                  </div>
-                </div>
-                <div>
-                  <Label className="text-sm font-medium">Última Consejería</Label>
-                  <p className="text-sm text-muted-foreground">{tracking.lastCounseling}</p>
-                </div>
-                <div>
-                  <Label className="text-sm font-medium">Ministerios</Label>
-                  <div className="flex flex-wrap gap-1">
-                    {tracking.ministryInvolvement.slice(0, 2).map((ministry, index) => (
-                      <Badge key={index} variant="outline" className="text-xs">
-                        {ministry}
-                      </Badge>
-                    ))}
-                    {tracking.ministryInvolvement.length > 2 && (
-                      <Badge variant="outline" className="text-xs">
-                        +{tracking.ministryInvolvement.length - 2} más
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      {filteredTrackings.length === 0 && (
-        <div className="text-center py-12">
-          <Heart className="mx-auto h-12 w-12 text-muted-foreground" />
-          <h3 className="mt-2 text-sm font-semibold">No se encontraron seguimientos</h3>
-          <p className="mt-1 text-sm text-muted-foreground">Intenta ajustar los filtros de búsqueda</p>
-        </div>
+          {/* Member list */}
+          {isLoading ? (
+            <LoadingSkeleton />
+          ) : filtered.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-16 text-center">
+              <Heart className="h-10 w-10 text-muted-foreground mb-3" />
+              <h3 className="font-semibold">Sin resultados</h3>
+              <p className="text-muted-foreground text-sm mt-1">
+                No se encontraron miembros con los filtros aplicados
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <p className="text-xs text-muted-foreground">
+                Mostrando {filtered.length} de {members.length} — ordenados por puntuación
+              </p>
+              {filtered.map((member, index) => (
+                <MemberCard key={member.id} member={member} rank={index + 1} />
+              ))}
+            </div>
+          )}
+        </>
       )}
     </div>
   )
