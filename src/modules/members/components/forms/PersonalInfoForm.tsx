@@ -1,11 +1,12 @@
 'use client'
 
-import { useFormContext } from "react-hook-form"
+import { useFormContext, Controller } from "react-hook-form"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ColorSelectField } from "@/components/forms/ColorSelectField"
 import ChurchField from "@/components/forms/ChurchField"
+import { PhoneInput } from "@/components/ui/phone-input"
 import type { MemberFormValues } from "../../validations/memberFormValidation"
 import { useTranslation } from "@/context/i18n-context"
 
@@ -79,8 +80,19 @@ export default function PersonalInfoForm({ isPublic = false }: { isPublic?: bool
           )}
         </div>
         <div className="space-y-2">
-          <Label htmlFor="phone">{t("members.form_fields.personal.phone")}</Label>
-          <Input id="phone" {...form.register("personal.phone")} />
+          <Label>{t("members.form_fields.personal.phone")}</Label>
+          <Controller
+            name="personal.phone"
+            control={form.control}
+            render={({ field }) => (
+              <PhoneInput
+                defaultCountry="CO"
+                placeholder={t("members.form_fields.personal.phone") || "Número de teléfono"}
+                value={field.value}
+                onChange={field.onChange}
+              />
+            )}
+          />
         </div>
       </div>
 

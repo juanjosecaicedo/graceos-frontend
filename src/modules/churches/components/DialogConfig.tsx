@@ -75,6 +75,7 @@ export default function DialogConfig(
     return {
       general: {
         website_url: getStr('website_url'),
+        phone: getStr('phone'),
         currency: getStr('currency') || 'COP',
         cost_center: getStr('cost_center'),
         income_document: getStr('income_document'),

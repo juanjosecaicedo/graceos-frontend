@@ -8,6 +8,7 @@ import { Separator } from "@/components/ui/separator"
 import { type ChurchConfigFormValues } from "@/modules/churches/validations/churcheValidation"
 import { CurrencySelectField } from "@/components/forms/CurrencySelectField"
 import { useCostCenters } from "@/hooks/queries/useCostCenters"
+import { PhoneInput } from "@/components/ui/phone-input"
 
 export default function GeneralFinancialForm() {
   const form = useFormContext<ChurchConfigFormValues>()
@@ -25,6 +26,26 @@ export default function GeneralFinancialForm() {
               <Input placeholder="https://ejemplo.org" {...field} />
             </FormControl>
             <FormDescription>URL pública del sitio web.</FormDescription>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+
+      <FormField
+        control={form.control}
+        name={"general.phone" as any}
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Teléfono de contacto</FormLabel>
+            <FormControl>
+              <PhoneInput
+                placeholder="+57 300 000 0000"
+                value={field.value ?? ''}
+                onChange={field.onChange}
+                defaultCountry="CO"
+              />
+            </FormControl>
+            <FormDescription>Número de teléfono principal de la iglesia.</FormDescription>
             <FormMessage />
           </FormItem>
         )}

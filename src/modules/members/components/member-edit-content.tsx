@@ -24,10 +24,10 @@ export const MemberEditContent = ({ memberId }: MemberEditContentProps) => {
 
   const initialData = attrs ? transformApiFormatToMemberForm({
     ...attrs,
-    birth_date: formatToDateInput(attrs.birth_date),
-    membership_date: formatToDateInput(attrs.membership_date),
-    baptism_date: formatToDateInput(attrs.baptism_date),
-    hire_date: formatToDateInput(attrs.hire_date),
+    birth_date: formatToDateInput(attrs.birth_date ?? undefined),
+    membership_date: formatToDateInput(attrs.membership_date ?? undefined),
+    baptism_date: formatToDateInput(attrs.baptism_date ?? undefined),
+    hire_date: formatToDateInput(attrs.hire_date ?? undefined),
   }) : null
 
   const handleSubmit = async (formData: MemberFormValues) => {

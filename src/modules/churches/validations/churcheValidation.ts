@@ -6,6 +6,7 @@ export const generalFinancialSchema = z.object({
     .url({ message: "Debe ser una URL válida" })
     .optional()
     .or(z.literal("").transform(() => undefined)),
+  phone: z.string().optional(),
   currency: z
     .string()
     .trim()
