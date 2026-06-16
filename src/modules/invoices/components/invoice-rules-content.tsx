@@ -11,8 +11,10 @@ import { InvoiceRule } from "../api-client/invoiceRules";
 import { ColumnDef } from "@tanstack/react-table";
 import { Plus, Settings2 } from "lucide-react";
 import Link from "next/link";
+import { useTranslation } from "@/context/i18n-context";
 
 export default function InvoiceRulesContent() {
+  const { t } = useTranslation();
   const [churchId, setChurchId] = useState<number | undefined>();
 
   const { rules } = useInvoiceRulesQueries(churchId);
@@ -21,7 +23,7 @@ export default function InvoiceRulesContent() {
   const columns: ColumnDef<InvoiceRule>[] = [
     {
       accessorKey: 'name',
-      header: 'Nombre',
+      header: t('invoices.rules.col_name'),
       cell: ({ row }) => {
         return (
           <div>
@@ -37,7 +39,7 @@ export default function InvoiceRulesContent() {
     },
     {
       accessorKey: 'priority',
-      header: 'Prioridad',
+      header: t('invoices.rules.col_priority'),
       cell: ({ row }) => {
         return (
           <Badge variant="outline">
@@ -48,31 +50,31 @@ export default function InvoiceRulesContent() {
     },
     {
       accessorKey: 'conditions',
-      header: 'Condiciones',
+      header: t('invoices.rules.col_conditions'),
       cell: ({ row }) => {
         const conditions = row.original.conditions;
         return (
           <span className="text-sm text-muted-foreground">
-            {Array.isArray(conditions) ? conditions.length : 0} condición(es)
+            {t('invoices.rules.conditions_count', { count: Array.isArray(conditions) ? conditions.length : 0 })}
           </span>
         );
       }
     },
     {
       accessorKey: 'ruleActions',
-      header: 'Acciones de Regla',
+      header: t('invoices.rules.col_actions'),
       cell: ({ row }) => {
         const actions = row.original.actions;
         return (
           <span className="text-sm text-muted-foreground">
-            {Array.isArray(actions) ? actions.length : 0} acción(es)
+            {t('invoices.rules.actions_count', { count: Array.isArray(actions) ? actions.length : 0 })}
           </span>
         );
       }
     },
     {
       accessorKey: 'active',
-      header: 'Activa',
+      header: t('invoices.rules.col_active'),
       cell: ({ row }) => {
         return (
           <Switch
@@ -85,11 +87,11 @@ export default function InvoiceRulesContent() {
     },
     {
       accessorKey: 'metadata',
-      header: 'Metadatos',
+      header: t('invoices.rules.col_metadata'),
       cell: ({ row }) => {
         return (
           <div className="text-xs text-gray-500">
-            <div>Creado: {new Date(row.original.createdAt).toLocaleDateString('es-ES')}</div>
+            <div>{t('invoices.rules.created')} {new Date(row.original.createdAt).toLocaleDateString('es-ES')}</div>
           </div>
         );
       }
@@ -111,7 +113,7 @@ export default function InvoiceRulesContent() {
         columns={columns}
         data={rules.data?.data || []}
         searchKey="name"
-        searchPlaceholder="Buscar reglas..."
+        searchPlaceholder={t('invoices.rules.search_placeholder')}
         filters={[]}
         loading={rules.isLoading || toggleRule.isPending || deleteRule.isPending}
         onEdit={handleEdit}
@@ -123,14 +125,14 @@ export default function InvoiceRulesContent() {
             <Button asChild>
               <Link href="/finances/invoices/rules/new">
                 <Plus className="mr-2 h-4 w-4" />
-                Nueva Regla
+                {t('invoices.rules.new_rule')}
               </Link>
             </Button>
           </PermissionGuard>
         }
         enableSelection={false}
         enableSorting={true}
-        emptyMessage="No se encontraron reglas de facturación."
+        emptyMessage={t('invoices.rules.empty_message')}
         showConfirmOnDelete={true}
       />
     </>

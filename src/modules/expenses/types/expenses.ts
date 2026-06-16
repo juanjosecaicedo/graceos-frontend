@@ -3,6 +3,7 @@ import { ApiCollection, ApiResource, BaseFilters } from "@/types/Api";
 export interface ExpenseChurchData {
   name: string;
   address: string;
+  email?: string;
 }
 
 export interface ExpenseCategoryData {

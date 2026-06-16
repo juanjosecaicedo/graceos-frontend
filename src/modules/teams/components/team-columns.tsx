@@ -5,6 +5,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { Plus, UserPen } from "lucide-react"
 import type { TeamAttributes, TeamMemberData, TeamMember } from "@/modules/teams/types"
 import type { ApiResource } from "@/types/Api"
+import CellChurch from "@/components/cell-chruch"
 
 type Team = ApiResource<TeamAttributes> & { id: string }
 
@@ -32,6 +33,21 @@ export function getTeamColumns({ t, onManageMembers }: Options): ColumnDef<Team>
       id: 'name',
       header: t("teams.table.name"),
       cell: ({ row }) => row.original.attributes.name,
+    },
+    {
+      accessorKey: "attributes.church",
+      header: "Iglesia",
+      cell: ({ row }) => {
+        const { church } = row.original.attributes
+        return (
+          <CellChurch
+            id={row.original.attributes.church_id}
+            name={church?.data.name}
+            address={church?.data.address}
+            email={church?.data.email}
+          />
+        )
+      },
     },
     {
       id: 'members',

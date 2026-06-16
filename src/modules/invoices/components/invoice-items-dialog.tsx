@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import type { InvoiceResource, InvoiceItemResource, CreateInvoiceItemBody } from "../types/invoices"
+import { useTranslation } from "@/context/i18n-context"
 import {
   useInvoiceItems,
   useCreateInvoiceItem,
@@ -54,6 +55,7 @@ interface InvoiceItemsDialogProps {
 }
 
 export function InvoiceItemsDialog({ invoice, isOpen, onOpenChange }: InvoiceItemsDialogProps) {
+  const { t } = useTranslation()
   const [editing_item, set_editing_item] = useState<InvoiceItemResource | null>(null)
   const [show_form, set_show_form] = useState(false)
 
@@ -116,7 +118,7 @@ export function InvoiceItemsDialog({ invoice, isOpen, onOpenChange }: InvoiceIte
   }
 
   const handle_delete = async (item_id: number) => {
-    if (confirm("¿Estás seguro de eliminar este item?")) {
+    if (confirm(t("invoices.items_dialog.delete_confirm"))) {
       await delete_item.mutateAsync(item_id)
     }
   }
@@ -142,9 +144,9 @@ export function InvoiceItemsDialog({ invoice, isOpen, onOpenChange }: InvoiceIte
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Gestionar Items de Factura</DialogTitle>
+          <DialogTitle>{t("invoices.items_dialog.title")}</DialogTitle>
           <DialogDescription>
-            Factura #{invoice_number} — {customer_name || "Sin cliente"}
+            {t("invoices.items_dialog.description_prefix")}{invoice_number} — {customer_name || t("invoices.items_dialog.no_customer")}
           </DialogDescription>
         </DialogHeader>
 
@@ -152,21 +154,21 @@ export function InvoiceItemsDialog({ invoice, isOpen, onOpenChange }: InvoiceIte
           <div className="border rounded-lg">
             <div className="bg-muted p-3">
               <div className="flex justify-between items-center">
-                <h3 className="font-semibold">Items ({items.length})</h3>
+                <h3 className="font-semibold">{t("invoices.items_dialog.items_count")} ({items.length})</h3>
                 {!show_form && (
                   <Button size="sm" onClick={handle_add_new} disabled={isLoading}>
                     <Plus className="h-4 w-4 mr-1" />
-                    Agregar Item
+                    {t("invoices.items_dialog.add_item")}
                   </Button>
                 )}
               </div>
             </div>
 
             {isLoading ? (
-              <div className="p-8 text-center text-muted-foreground">Cargando items...</div>
+              <div className="p-8 text-center text-muted-foreground">{t("invoices.items_dialog.loading")}</div>
             ) : items.length === 0 ? (
               <div className="p-8 text-center text-muted-foreground">
-                No hay items. Agrega el primer item para esta factura.
+                {t("invoices.items_dialog.empty")}
               </div>
             ) : (
               <div className="divide-y">
@@ -184,12 +186,12 @@ export function InvoiceItemsDialog({ invoice, isOpen, onOpenChange }: InvoiceIte
                         </div>
                         {item.attributes.tax_rate && Number(item.attributes.tax_rate) > 0 && (
                           <div className="text-xs text-muted-foreground">
-                            IVA {item.attributes.tax_rate}%: ${formatPrice(item.attributes.tax_amount ?? "0")}
+                            {t("invoices.items_dialog.iva_label")} {item.attributes.tax_rate}%: ${formatPrice(item.attributes.tax_amount ?? "0")}
                           </div>
                         )}
                         {item.attributes.discount_rate && Number(item.attributes.discount_rate) > 0 && (
                           <div className="text-xs text-muted-foreground">
-                            Descuento {item.attributes.discount_rate}%: -$
+                            {t("invoices.items_dialog.discount_label")} {item.attributes.discount_rate}%: -$
                             {formatPrice(item.attributes.discount_amount ?? "0")}
                           </div>
                         )}
@@ -222,7 +224,7 @@ export function InvoiceItemsDialog({ invoice, isOpen, onOpenChange }: InvoiceIte
           {show_form && (
             <div className="border rounded-lg p-4 bg-muted/30">
               <div className="flex justify-between items-center mb-4">
-                <h3 className="font-semibold">{editing_item ? "Editar Item" : "Nuevo Item"}</h3>
+                <h3 className="font-semibold">{editing_item ? t("invoices.items_dialog.edit_item") : t("invoices.items_dialog.new_item")}</h3>
                 <Button variant="ghost" size="sm" onClick={handle_cancel}>
                   <X className="h-4 w-4" />
                 </Button>
@@ -236,9 +238,9 @@ export function InvoiceItemsDialog({ invoice, isOpen, onOpenChange }: InvoiceIte
                       name="description"
                       render={({ field }) => (
                         <FormItem className="col-span-2">
-                          <FormLabel>Descripción *</FormLabel>
+                          <FormLabel>{t("invoices.items_dialog.description")}</FormLabel>
                           <FormControl>
-                            <Input placeholder="Descripción del producto/servicio" {...field} />
+                            <Input placeholder={t("invoices.items_dialog.description_placeholder")} {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -250,9 +252,9 @@ export function InvoiceItemsDialog({ invoice, isOpen, onOpenChange }: InvoiceIte
                       name="sku"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>SKU</FormLabel>
+                          <FormLabel>{t("invoices.items_dialog.sku")}</FormLabel>
                           <FormControl>
-                            <Input placeholder="Código del producto" {...field} />
+                            <Input placeholder={t("invoices.items_dialog.sku_placeholder")} {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -264,20 +266,20 @@ export function InvoiceItemsDialog({ invoice, isOpen, onOpenChange }: InvoiceIte
                       name="measuring_unit"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Unidad de Medida</FormLabel>
+                          <FormLabel>{t("invoices.items_dialog.measuring_unit")}</FormLabel>
                           <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger>
-                                <SelectValue placeholder="Seleccionar" />
+                                <SelectValue />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              <SelectItem value="UND">Unidad (UND)</SelectItem>
-                              <SelectItem value="KG">Kilogramo (KG)</SelectItem>
-                              <SelectItem value="LB">Libra (LB)</SelectItem>
-                              <SelectItem value="M">Metro (M)</SelectItem>
-                              <SelectItem value="L">Litro (L)</SelectItem>
-                              <SelectItem value="HR">Hora (HR)</SelectItem>
+                              <SelectItem value="UND">{t("invoices.items_dialog.unit_und")}</SelectItem>
+                              <SelectItem value="KG">{t("invoices.items_dialog.unit_kg")}</SelectItem>
+                              <SelectItem value="LB">{t("invoices.items_dialog.unit_lb")}</SelectItem>
+                              <SelectItem value="M">{t("invoices.items_dialog.unit_m")}</SelectItem>
+                              <SelectItem value="L">{t("invoices.items_dialog.unit_l")}</SelectItem>
+                              <SelectItem value="HR">{t("invoices.items_dialog.unit_hr")}</SelectItem>
                             </SelectContent>
                           </Select>
                           <FormMessage />
@@ -290,7 +292,7 @@ export function InvoiceItemsDialog({ invoice, isOpen, onOpenChange }: InvoiceIte
                       name="quantity"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Cantidad *</FormLabel>
+                          <FormLabel>{t("invoices.items_dialog.quantity")}</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
@@ -309,7 +311,7 @@ export function InvoiceItemsDialog({ invoice, isOpen, onOpenChange }: InvoiceIte
                       name="unit_price"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Precio Unitario *</FormLabel>
+                          <FormLabel>{t("invoices.items_dialog.unit_price")}</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
@@ -328,7 +330,7 @@ export function InvoiceItemsDialog({ invoice, isOpen, onOpenChange }: InvoiceIte
                       name="discount_rate"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Descuento (%)</FormLabel>
+                          <FormLabel>{t("invoices.items_dialog.discount")}</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
@@ -348,7 +350,7 @@ export function InvoiceItemsDialog({ invoice, isOpen, onOpenChange }: InvoiceIte
                       name="tax_rate"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>IVA (%)</FormLabel>
+                          <FormLabel>{t("invoices.items_dialog.tax_rate")}</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
@@ -366,7 +368,7 @@ export function InvoiceItemsDialog({ invoice, isOpen, onOpenChange }: InvoiceIte
 
                   <div className="flex justify-end gap-2 pt-4 border-t">
                     <Button type="button" variant="outline" onClick={handle_cancel}>
-                      Cancelar
+                      {t("invoices.items_dialog.cancel")}
                     </Button>
                     <Button
                       type="submit"
@@ -377,10 +379,10 @@ export function InvoiceItemsDialog({ invoice, isOpen, onOpenChange }: InvoiceIte
                       }
                     >
                       {form.formState.isSubmitting || create_item.isPending || update_item.isPending
-                        ? "Guardando..."
+                        ? t("invoices.items_dialog.saving")
                         : editing_item
-                          ? "Actualizar"
-                          : "Agregar"}
+                          ? t("invoices.items_dialog.update")
+                          : t("invoices.items_dialog.add")}
                     </Button>
                   </div>
                 </form>
@@ -391,17 +393,17 @@ export function InvoiceItemsDialog({ invoice, isOpen, onOpenChange }: InvoiceIte
           <div className="border rounded-lg p-4 bg-muted/30">
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
-                <span>Subtotal:</span>
+                <span>{t("invoices.items_dialog.subtotal")}</span>
                 <span className="font-medium">${formatPrice(subtotal_amount ?? total_amount)}</span>
               </div>
               {tax_amount && Number(tax_amount) > 0 && (
                 <div className="flex justify-between text-sm">
-                  <span>IVA:</span>
+                  <span>{t("invoices.items_dialog.tax")}</span>
                   <span className="font-medium">${formatPrice(tax_amount)}</span>
                 </div>
               )}
               <div className="flex justify-between text-lg font-bold border-t pt-2">
-                <span>Total:</span>
+                <span>{t("invoices.items_dialog.total")}</span>
                 <span>${formatPrice(total_amount)}</span>
               </div>
             </div>

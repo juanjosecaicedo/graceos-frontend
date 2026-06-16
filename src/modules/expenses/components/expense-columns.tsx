@@ -2,6 +2,8 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { formatPrice } from "@/lib/utils";
 import { ExpenseResource } from "@/modules/expenses/types/expenses";
 import { Badge } from "@/components/ui/badge";
+import { Mail, MapPin } from "lucide-react";
+import CellChurch from "@/components/cell-chruch";
 
 export const expenseColumns: ColumnDef<ExpenseResource>[] = [
   {
@@ -28,6 +30,21 @@ export const expenseColumns: ColumnDef<ExpenseResource>[] = [
     },
   },
   {
+    accessorKey: "attributes.church",
+    header: "Iglesia",
+    cell: ({ row }) => {
+      const attrs = row.original.attributes
+      return (
+        <CellChurch
+          id={row.original.attributes.church_id}
+          name={attrs.church.data.name}
+          address={attrs.church.data.address}
+          email={attrs.church.data.email}
+        />
+      )
+    },
+  },
+  {
     accessorKey: "attributes.date",
     header: "Fecha",
     cell: ({ row }) => (
@@ -50,22 +67,14 @@ export const expenseColumns: ColumnDef<ExpenseResource>[] = [
     ),
   },
   {
-    accessorKey: "attributes.church",
-    header: "Iglesia",
-    cell: ({ row }) => {
-      const { church } = row.original.attributes;
-      return <Badge variant="outline">{church?.data?.name ?? ""}</Badge>;
-    },
-  },
-  {
     accessorKey: "metadata",
     header: "Metadatos",
     cell: ({ row }) => {
       const { created_at, updated_at } = row.original.attributes;
       return (
         <div className="text-xs text-gray-500">
-          <div>Creado: {new Date(created_at).toLocaleDateString("es-ES")}</div>
-          <div>Actualizado: {new Date(updated_at).toLocaleDateString("es-ES")}</div>
+          <div>Creado: {created_at}</div>
+          <div>Actualizado: {updated_at}</div>
         </div>
       );
     },
