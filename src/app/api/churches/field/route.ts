@@ -1,14 +1,19 @@
-import { NextResponse } from "next/server"
+import { NextRequest, NextResponse } from "next/server"
 import api from "@/lib/api"
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const { searchParams } = request.nextUrl
+
     const params: Record<string, any> = {
-      page: 1,
-      per_page: 100,
+      page: searchParams.get('page') ?? 1,
+      per_page: searchParams.get('per_page') ?? 15,
       status: "active",
       "fields[churches]": ["id", "name", "address", "district_id", "email"],
     }
+
+    const search = searchParams.get('search')
+    if (search) params.search = search
 
     const { data } = await api.get('/churches', { params })
     return NextResponse.json(data)
