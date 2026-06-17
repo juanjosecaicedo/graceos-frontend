@@ -380,6 +380,15 @@ export function registerKeyboardShortcuts(
   const commandConfigs = generateCommands();
 
   const handleKeyDown = (event: KeyboardEvent) => {
+    const target = event.target as HTMLElement;
+    if (
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement ||
+      target instanceof HTMLSelectElement
+    ) {
+      return;
+    }
+
     for (const config of commandConfigs) {
       if (!config.shortcuts) continue;
 
