@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
       page: searchParams.get('page') ?? 1,
       per_page: searchParams.get('per_page') ?? 15,
       status: "active",
-      "fields[churches]": ["id", "name", "address", "district_id", "email"],
+      "fields[churches]": ["id", "name", "address", "district_id", "email", "color"],
     }
 
     const search = searchParams.get('search')

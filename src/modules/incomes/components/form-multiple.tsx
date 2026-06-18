@@ -23,11 +23,11 @@ import { cn } from "@/lib/utils"
 import { useId, useMemo, useState } from "react"
 import DateField from "@/components/forms/DateField"
 import ChurchField from "@/components/forms/ChurchField"
-import MemberField from "@/components/forms/MemberField"
 import PriceField from "@/components/forms/PriceField"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useIncomesMutations } from "@/modules/incomes/hooks/useIncomesMutations"
 import { useIncomeCategories } from "@/modules/income-categories/hooks/useIncomeCategoriesQueries"
+import MemberComboboxField from "@/components/Member"
 
 export default function FormMultiple() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -215,13 +215,20 @@ export default function FormMultiple() {
                                   )}
                                 />
                                 <span className="text-xs text-muted-foreground font-[cursive]">O</span>
-                                <MemberField
-                                  form={form}
+                                <FormField
+                                  control={form.control}
                                   name={`incomes.${index}.memberId`}
-                                  label=""
-                                  placeholder="Seleccionar Miembro"
-                                  churchId={form.watch("churchId")}
-                                  className="space-y-0"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <MemberComboboxField
+                                        field={field}
+                                        type="formField"
+                                        placeholder="Seleccionar Miembro"
+                                        filterChurchId={form.watch("churchId")}
+                                        className="space-y-0"
+                                      />
+                                    </FormItem>
+                                  )}
                                 />
                               </div>
                               {form.formState.errors.incomes?.[index]?.donor && (

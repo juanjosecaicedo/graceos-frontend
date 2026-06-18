@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { UseFormReturn } from "react-hook-form";
 import { EnrollmentFormData } from "@/modules/schools-training/validations";
 import { CourseEnrollmentResource } from "@/modules/schools-training/types";
-import MemberField from "@/components/forms/MemberField";
+import MemberComboboxField from "@/components/Member";
 
 interface EnrollmentFormDialogProps {
   isOpen: boolean;
@@ -25,6 +25,7 @@ interface EnrollmentFormDialogProps {
   form: UseFormReturn<EnrollmentFormData>;
   onSubmit: (data: EnrollmentFormData) => Promise<void>;
   selected: CourseEnrollmentResource | null;
+  courseId?: number | string;
   onReset: () => void;
 }
 
@@ -73,12 +74,23 @@ export function EnrollmentFormDialog({
                 </FormItem>
               )}
             />
-            <MemberField
-              form={form}
+
+            <FormField
+              control={form.control}
               name="member_id"
-              label="Miembro*"
-              placeholder="Selecciona un miembro"
+
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Miembro*</FormLabel>
+                  <MemberComboboxField
+                    type="formField"
+                    field={field}
+                    placeholder="Selecciona un miembro"
+                  />
+                </FormItem>
+              )}
             />
+
             <FormField
               control={form.control}
               name="enrolled_at"

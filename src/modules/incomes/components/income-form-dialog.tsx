@@ -18,13 +18,13 @@ import { UseFormReturn } from "react-hook-form";
 import { IncomeFormData } from "@/modules/incomes/validations";
 import { IncomeResource } from "@/modules/incomes/types/incomes";
 import DateField from "@/components/forms/DateField";
-import MemberField from "@/components/forms/MemberField";
 import ChurchField from "@/components/forms/ChurchField";
 import PriceField from "@/components/forms/PriceField";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import Link from "next/link";
+import MemberComboboxField from "@/components/Member";
 
 interface IncomeFormDialogProps {
   isOpen: boolean;
@@ -171,12 +171,22 @@ export function IncomeFormDialog({
                   )}
                 />
                 <div className="mt-2">
-                  <MemberField
-                    form={form}
+                  <FormField
+                    control={form.control}
                     name="memberId"
-                    label="Miembro"
-                    placeholder={"Seleccionar Miembro"}
-                    churchId={form.watch("churchId")}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Miembro</FormLabel>
+                        <FormControl>
+                          <MemberComboboxField
+                            field={field}
+                            type="formField"
+                            placeholder="Seleccionar Miembro"
+                            filterChurchId={form.watch("churchId")}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
                   />
                 </div>
               </div>

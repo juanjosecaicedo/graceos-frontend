@@ -8,19 +8,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import {Dispatch, SetStateAction, useState} from "react";
-import {Button} from "@/components/ui/button";
-import {User} from "@/types/users";
-import {z} from "zod";
-import {useForm} from "react-hook-form";
-import {zodResolver} from "@hookform/resolvers/zod";
-import {Form} from "@/components/ui/form";
+import { Dispatch, SetStateAction, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { UserAttributes } from "@/types/users";
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Form } from "@/components/ui/form";
 import ChurchMultiSelect from "@/components/forms/ChurchMultiSelect";
-import {Spinner} from "@/components/ui/spinner";
-import {useQueryClient} from "@tanstack/react-query";
-import {userKeys} from "@/lib/cache/user-keys";
+import { Spinner } from "@/components/ui/spinner";
+import { useQueryClient } from "@tanstack/react-query";
+import { userKeys } from "@/lib/cache/user-keys";
 
-import {useTranslation} from "@/context/i18n-context";
+import { useTranslation } from "@/context/i18n-context";
 
 // As FormSchema is defined outside component, we need a way to translate its errors.
 // We can update the validation inside the component or pass t function. 
@@ -33,23 +33,23 @@ export default function AssignChurches(
     // RENOMBRADO: 'setUserToAssignChurch' a 'setUserToAssignChurchAction'
     setUserToAssignChurchAction
   }:
-  {
-    userToAssignChurch: {
-      user: User
-      showDialog: boolean,
-      churchIds: number[]
-    } | null,
-    // RENOMBRADO: 'setUserToAssignChurch' a 'setUserToAssignChurchAction'
-    setUserToAssignChurchAction: Dispatch<SetStateAction<{
-      user: User
-      showDialog: boolean,
-      churchIds: number[]
-    } | null>>
-  }
+    {
+      userToAssignChurch: {
+        user: UserAttributes
+        showDialog: boolean,
+        churchIds: number[]
+      } | null,
+      // RENOMBRADO: 'setUserToAssignChurch' a 'setUserToAssignChurchAction'
+      setUserToAssignChurchAction: Dispatch<SetStateAction<{
+        user: UserAttributes
+        showDialog: boolean,
+        churchIds: number[]
+      } | null>>
+    }
 ) {
   const [loading, setLoading] = useState(false);
   const queryClient = useQueryClient();
-  const {t} = useTranslation();
+  const { t } = useTranslation();
 
   const FormSchema = z.object({
     churchIds: z.array(z.number()).nonempty(t("users.messages.select_at_least_one_church")),
@@ -66,7 +66,7 @@ export default function AssignChurches(
     return <></>;
   }
 
-  const fullName = `${userToAssignChurch.user.firstName} ${userToAssignChurch.user.lastName}`
+  const fullName = `${userToAssignChurch.user.name}`
 
   const onSubmit = async (data: z.infer<typeof FormSchema>) => {
     try {
@@ -79,7 +79,7 @@ export default function AssignChurches(
         })
       })
 
-      queryClient.invalidateQueries({queryKey: userKeys.list({})})
+      queryClient.invalidateQueries({ queryKey: userKeys.list({}) })
       // USO DEL NUEVO PROP
       setUserToAssignChurchAction(null)
     } catch (e) {
@@ -119,7 +119,7 @@ export default function AssignChurches(
               </DialogClose>
               <Button type="submit" disabled={loading}>
                 {loading && (
-                  <Spinner/>
+                  <Spinner />
                 )}
                 {loading ? t("users.assign_churches.assigning") : t("users.assign_churches.assign")}
               </Button>

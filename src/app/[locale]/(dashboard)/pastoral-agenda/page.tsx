@@ -1,12 +1,12 @@
 "use client"
 
-import React, {useState, useEffect} from "react"
-import {useForm} from "react-hook-form"
-import {zodResolver} from "@hookform/resolvers/zod"
-import {Button} from "@/components/ui/button"
-import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card"
-import {Input} from "@/components/ui/input"
-import {Badge} from "@/components/ui/badge"
+import React, { useState, useEffect } from "react"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Badge } from "@/components/ui/badge"
 import {
   Dialog,
   DialogContent,
@@ -16,18 +16,18 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form"
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select"
-import {Textarea} from "@/components/ui/textarea"
-import {Clock, User, MapPin, Plus, Search, CalendarIcon, PersonStanding, Loader2} from "lucide-react"
-import {useToast} from "@/hooks/use-toast"
-import {pastoralAppointmentSchema, type PastoralAppointmentFormData} from "@/lib/validations"
-import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
-import {cn} from "@/lib/utils";
-import {format} from "date-fns";
-import {Calendar} from "@/components/ui/calendar";
-import MemberField from "@/components/forms/MemberField";
-import {usePermissions} from "@/components/auth/permission-guard";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
+import { Clock, User, MapPin, Plus, Search, CalendarIcon, PersonStanding, Loader2 } from "lucide-react"
+import { useToast } from "@/hooks/use-toast"
+import { pastoralAppointmentSchema, type PastoralAppointmentFormData } from "@/lib/validations"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
+import { format } from "date-fns";
+import { Calendar } from "@/components/ui/calendar";
+import { usePermissions } from "@/components/auth/permission-guard";
+import MemberComboboxField from "@/components/Member"
 
 interface Appointment {
   id: number
@@ -55,7 +55,7 @@ interface Appointment {
 }
 
 // API functions
-  const fetchAppointments = async (filters: {
+const fetchAppointments = async (filters: {
   search?: string
   type?: string
   status?: string
@@ -120,8 +120,8 @@ export default function PastoralAgendaPage() {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
-  const {toast} = useToast()
-  const {hasPermission} = usePermissions()
+  const { toast } = useToast()
+  const { hasPermission } = usePermissions()
   const catCreate = hasPermission("create_pastoral_agenda")
   const catUpdate = hasPermission("update_pastoral_agenda")
 
@@ -230,7 +230,7 @@ export default function PastoralAgendaPage() {
       })
 
       setAppointments(
-        appointments.map((appointment) => (appointment.id === id ? {...appointment, status} : appointment)),
+        appointments.map((appointment) => (appointment.id === id ? { ...appointment, status } : appointment)),
       )
     } catch (e) {
 
@@ -250,7 +250,7 @@ export default function PastoralAgendaPage() {
           <DialogTrigger asChild>
             {catCreate ? (
               <Button>
-                <Plus className="mr-2 h-4 w-4"/>
+                <Plus className="mr-2 h-4 w-4" />
                 Nueva Cita
               </Button>
             ) : <></>}
@@ -265,13 +265,13 @@ export default function PastoralAgendaPage() {
                 <FormField
                   control={form.control}
                   name="title"
-                  render={({field}) => (
+                  render={({ field }) => (
                     <FormItem>
                       <FormLabel>Título</FormLabel>
                       <FormControl>
                         <Input placeholder="Título de la cita" {...field} />
                       </FormControl>
-                      <FormMessage/>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -279,13 +279,13 @@ export default function PastoralAgendaPage() {
                   <FormField
                     control={form.control}
                     name="type"
-                    render={({field}) => (
+                    render={({ field }) => (
                       <FormItem>
                         <FormLabel>Tipo</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Selecciona el tipo"/>
+                              <SelectValue placeholder="Selecciona el tipo" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -295,7 +295,7 @@ export default function PastoralAgendaPage() {
                             <SelectItem value="oracion">Oración</SelectItem>
                           </SelectContent>
                         </Select>
-                        <FormMessage/>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
@@ -303,13 +303,13 @@ export default function PastoralAgendaPage() {
                   <FormField
                     control={form.control}
                     name="person"
-                    render={({field}) => (
+                    render={({ field }) => (
                       <FormItem>
                         <FormLabel>Persona/Grupo</FormLabel>
                         <FormControl>
                           <Input placeholder="Nombre de la persona o grupo" {...field} />
                         </FormControl>
-                        <FormMessage/>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
@@ -319,7 +319,7 @@ export default function PastoralAgendaPage() {
                   <FormField
                     control={form.control}
                     name="date"
-                    render={({field}) => (
+                    render={({ field }) => (
                       <FormItem className="flex flex-col mt-2">
                         <FormLabel>Fecha</FormLabel>
                         <Popover>
@@ -337,7 +337,7 @@ export default function PastoralAgendaPage() {
                                 ) : (
                                   <span>Fecha</span>
                                 )}
-                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50"/>
+                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                               </Button>
                             </FormControl>
                           </PopoverTrigger>
@@ -353,20 +353,20 @@ export default function PastoralAgendaPage() {
                             />
                           </PopoverContent>
                         </Popover>
-                        <FormMessage/>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
                   <FormField
                     control={form.control}
                     name="time"
-                    render={({field}) => (
+                    render={({ field }) => (
                       <FormItem>
                         <FormLabel>Hora</FormLabel>
                         <FormControl>
                           <Input type="time" {...field} />
                         </FormControl>
-                        <FormMessage/>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
@@ -376,13 +376,13 @@ export default function PastoralAgendaPage() {
                   <FormField
                     control={form.control}
                     name="location"
-                    render={({field}) => (
+                    render={({ field }) => (
                       <FormItem>
                         <FormLabel>Ubicación</FormLabel>
                         <FormControl>
                           <Input placeholder="Lugar de la cita" {...field} />
                         </FormControl>
-                        <FormMessage/>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
@@ -390,13 +390,13 @@ export default function PastoralAgendaPage() {
                   <FormField
                     control={form.control}
                     name="priority"
-                    render={({field}) => (
+                    render={({ field }) => (
                       <FormItem>
                         <FormLabel>Prioridad</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Selecciona la prioridad"/>
+                              <SelectValue placeholder="Selecciona la prioridad" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -405,29 +405,40 @@ export default function PastoralAgendaPage() {
                             <SelectItem value="alta">Alta</SelectItem>
                           </SelectContent>
                         </Select>
-                        <FormMessage/>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
                 </div>
 
-                <MemberField
-                  form={form}
+                <FormField
+                  control={form.control}
                   name="pastorId"
-                  label="Pastor"
-                  placeholder="Pastor asignado"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col">
+                      <FormLabel>Pastor</FormLabel>
+                      <MemberComboboxField
+                        type='formField'
+                        field={field}
+                        name="pastorId"
+                        filterPastor
+                        placeholder="Pastor asignado"
+                      />
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
 
                 <FormField
                   control={form.control}
                   name="notes"
-                  render={({field}) => (
+                  render={({ field }) => (
                     <FormItem>
                       <FormLabel>Notas</FormLabel>
                       <FormControl>
                         <Textarea placeholder="Notas adicionales..." {...field} />
                       </FormControl>
-                      <FormMessage/>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -446,7 +457,7 @@ export default function PastoralAgendaPage() {
       {/* Filtros y búsqueda */}
       <div className="flex flex-col sm:flex-row gap-4">
         <div className="relative flex-1">
-          <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground"/>
+          <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Buscar citas..."
             value={searchTerm}
@@ -456,7 +467,7 @@ export default function PastoralAgendaPage() {
         </div>
         <Select value={selectedType} onValueChange={setSelectedType}>
           <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Tipo"/>
+            <SelectValue placeholder="Tipo" />
           </SelectTrigger>
           <SelectContent>
             {types.map((type) => (
@@ -468,7 +479,7 @@ export default function PastoralAgendaPage() {
         </Select>
         <Select value={selectedStatus} onValueChange={setSelectedStatus}>
           <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Estado"/>
+            <SelectValue placeholder="Estado" />
           </SelectTrigger>
           <SelectContent>
             {statuses.map((status) => (
@@ -489,14 +500,14 @@ export default function PastoralAgendaPage() {
       {/* Estadísticas */}
       {loading && (
         <div>
-          <Loader2 className="mr-2 h-4 w-4 animate-spin"/>
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
         </div>
       )}
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Citas</CardTitle>
-            <CalendarIcon className="h-4 w-4 text-muted-foreground"/>
+            <CalendarIcon className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{appointments.length}</div>
@@ -505,7 +516,7 @@ export default function PastoralAgendaPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Programadas</CardTitle>
-            <Clock className="h-4 w-4 text-muted-foreground"/>
+            <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{appointments.filter((a) => a.status === "programada").length}</div>
@@ -514,7 +525,7 @@ export default function PastoralAgendaPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Completadas</CardTitle>
-            <User className="h-4 w-4 text-muted-foreground"/>
+            <User className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{appointments.filter((a) => a.status === "completada").length}</div>
@@ -523,7 +534,7 @@ export default function PastoralAgendaPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Alta Prioridad</CardTitle>
-            <MapPin className="h-4 w-4 text-muted-foreground"/>
+            <MapPin className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{appointments.filter((a) => a.priority === "alta").length}</div>
@@ -581,21 +592,21 @@ export default function PastoralAgendaPage() {
             <CardContent>
               <div className="grid gap-2 md:grid-cols-4">
                 <div className="flex items-center space-x-2">
-                  <CalendarIcon className="h-4 w-4 text-muted-foreground"/>
+                  <CalendarIcon className="h-4 w-4 text-muted-foreground" />
                   <span className="text-sm">{appointment.date}</span>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <Clock className="h-4 w-4 text-muted-foreground"/>
+                  <Clock className="h-4 w-4 text-muted-foreground" />
                   <span className="text-sm">{appointment.time}</span>
                 </div>
                 {appointment.pastor && (
                   <div className="flex items-center space-x-2">
-                    <PersonStanding className="h-4 w-4 text-muted-foreground"/>
+                    <PersonStanding className="h-4 w-4 text-muted-foreground" />
                     <span className="text-sm">{appointment.pastor.fullName}</span>
                   </div>
                 )}
                 <div className="flex items-center space-x-2">
-                  <MapPin className="h-4 w-4 text-muted-foreground"/>
+                  <MapPin className="h-4 w-4 text-muted-foreground" />
                   <span className="text-sm">{appointment.location}</span>
                 </div>
               </div>
@@ -611,7 +622,7 @@ export default function PastoralAgendaPage() {
 
       {filteredAppointments.length === 0 && (
         <div className="text-center py-12">
-          <CalendarIcon className="mx-auto h-12 w-12 text-muted-foreground"/>
+          <CalendarIcon className="mx-auto h-12 w-12 text-muted-foreground" />
           <h3 className="mt-2 text-sm font-semibold">No se encontraron citas</h3>
           <p className="mt-1 text-sm text-muted-foreground">Intenta ajustar los filtros de búsqueda</p>
         </div>

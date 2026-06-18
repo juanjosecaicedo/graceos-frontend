@@ -17,6 +17,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { lessonSchema, LessonFormData } from "@/modules/schools-training/validations"
 import LoadingSpinner from "@/components/loading-spinner"
 import { useTranslation } from "@/context/i18n-context"
+import MemberComboboxField from "@/components/Member"
 
 interface Member {
   id: number
@@ -424,21 +425,12 @@ export default function CourseDetailPage() {
           <div className="space-y-3">
             <div className="space-y-2">
               <Label>Miembro</Label>
-              <Select
-                value={enrollMemberId ? String(enrollMemberId) : ""}
-                onValueChange={(v) => setEnrollMemberId(Number(v))}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Seleccionar miembro" />
-                </SelectTrigger>
-                <SelectContent>
-                  {membersOptions.map((m) => (
-                    <SelectItem key={m.id} value={String(m.id)}>
-                      {m.full_name || `${m.first_name ?? ""} ${m.last_name ?? ""}`.trim()}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <MemberComboboxField
+                filterChurchId={course?.attributes.church_id}
+                type="openField"
+                onChange={(v) => setEnrollMemberId(Number(v))}
+              />
+
             </div>
             <Button onClick={enrollMember} disabled={!enrollMemberId || enrolling}>
               {enrolling ? "Inscribiendo..." : "Inscribir"}

@@ -44,7 +44,6 @@ export default function ChurchField<T extends FieldValues>(
             placeholder={placeholder}
             emptyMessage={emptyMessage}
             inChurch={inChurch}
-            name={name}
             isPublic={isPublic}
             onChange={(value) => form.setValue(name, value as any)}
           />

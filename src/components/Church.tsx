@@ -14,7 +14,6 @@ import { useTranslation } from "@/context/i18n-context";
 interface BaseChruchComboboxFieldProps {
   placeholder: string
   emptyMessage: string
-  name: string
   inChurch?: boolean
   enabledClearButton?: boolean
   onChange?: (value: number) => void
@@ -38,7 +37,7 @@ type ChruchComboboxFieldProps = FormFieldProps | OpenFieldProps
 export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
   const { t } = useTranslation()
 
-  const { type, field, onChange, placeholder, emptyMessage = 'No hay iglesias', inChurch, name, enabledClearButton, className, isPublic } = props
+  const { type, field, onChange, placeholder, emptyMessage = 'No hay iglesias', inChurch, enabledClearButton, className, isPublic } = props
   const propsValue = type === 'openField' ? props.value : undefined
 
   const [open, setOpen] = useState(false)
@@ -149,7 +148,7 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
               value={searchValue}
               onValueChange={setSearchValue}
             />
-            <CommandList>
+            <CommandList onWheel={(e) => e.stopPropagation()}>
               {activeQuery.isLoading ? (
                 <div className="flex items-center justify-center py-6">
                   <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
@@ -164,7 +163,14 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
                         key={church.id}
                         onSelect={() => handleSelect(Number(church.id), church.attributes.name)}
                       >
-                        {church.attributes.name}
+                        {church.attributes.color && (
+                          <span
+                            className="w-3 h-3 rounded-full shrink-0"
+                            style={{ backgroundColor: church.attributes.color }}
+                          />
+                        )}
+
+                        <span>{church.attributes.name}</span>
                         <Check
                           className={cn(
                             "ml-auto",

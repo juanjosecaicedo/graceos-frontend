@@ -36,7 +36,6 @@ export default function FinancesStatsPage() {
       <div className="flex items-center gap-3">
         <ChruchComboboxField
           type="openField"
-          name="church"
           placeholder="Seleccione una iglesia"
           emptyMessage="Seleccione una iglesia"
           className="w-[250px]"

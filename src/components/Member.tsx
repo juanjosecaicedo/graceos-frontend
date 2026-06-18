@@ -14,11 +14,11 @@ import { useTranslation } from "@/context/i18n-context"
 interface BaseMemberComboboxFieldProps {
   placeholder?: string
   emptyMessage?: string
-  name: string
   enabledClearButton?: boolean
   onChange?: (value: number | undefined) => void
   className?: string
   filterPastor?: boolean
+  filterChurchId?: string | number
   disabled?: boolean
 }
 
@@ -42,7 +42,7 @@ export default function MemberComboboxField(props: MemberComboboxFieldProps) {
     type, field, onChange,
     placeholder = 'Seleccionar miembro',
     emptyMessage = 'No hay miembros',
-    name, enabledClearButton, className, filterPastor, disabled,
+    enabledClearButton, className, filterPastor, filterChurchId, disabled,
   } = props
   const propsValue = type === 'openField' ? props.value : undefined
 
@@ -80,6 +80,7 @@ export default function MemberComboboxField(props: MemberComboboxFieldProps) {
       is_visitor: false,
       status: 'active',
       ...(filterPastor ? { is_pastor: true } : {}),
+      ...(filterChurchId ? { church_id: Number(filterChurchId) } : {}),
     },
     { enabled: open }
   )
@@ -153,7 +154,7 @@ export default function MemberComboboxField(props: MemberComboboxFieldProps) {
               value={searchValue}
               onValueChange={setSearchValue}
             />
-            <CommandList>
+            <CommandList onWheel={(e) => e.stopPropagation()}>
               {activeQuery.isLoading ? (
                 <div className="flex items-center justify-center py-6">
                   <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
@@ -168,7 +169,16 @@ export default function MemberComboboxField(props: MemberComboboxFieldProps) {
                         key={member.id}
                         onSelect={() => handleSelect(Number(member.id), member.attributes.full_name)}
                       >
-                        <span className="truncate">{member.attributes.full_name}</span>
+                        <span
+                          className="w-3 h-3 rounded-full shrink-0"
+                          style={{ backgroundColor: member.attributes.color }}
+                        />
+                        <div className="flex flex-col">
+                          <span className="truncate">{member.attributes.full_name}</span>
+                          {member.attributes.document_number && (
+                            <span className="text-xs text-muted-foreground">ID: {member.attributes.document_number}</span>
+                          )}
+                        </div>
                         <Check
                           className={cn(
                             "ml-auto shrink-0",

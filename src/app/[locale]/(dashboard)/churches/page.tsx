@@ -5,7 +5,6 @@ import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage";
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import { Plus, MapPin, SettingsIcon } from "lucide-react";
-import { COLORS } from "@/lib/utils";
 import { DataTable, DataTableFilter } from "@/components/data-table";
 import { useChurches } from "@/modules/churches/hooks/useChurchesQueries";
 import { useMemo, useState } from "react";
@@ -33,12 +32,13 @@ import { Badge } from "@/components/ui/badge"
 import { useForm } from "react-hook-form";
 import { useChurchesMutations } from "@/modules/churches/hooks/useChurchesMutations";
 import { CreateData } from "@/modules/churches/types";
-import MemberField from "@/components/forms/MemberField";
-import ChurchField from "@/components/forms/ChurchField";
 import DistrictField from "@/components/forms/DistrictField";
 import DateField from "@/components/forms/DateField";
 import DialogConfig from "@/modules/churches/components/DialogConfig";
 import { useRouter } from "next/navigation";
+import MemberComboboxField from "@/components/Member";
+import { ColorSelectField } from "@/components/forms/ColorSelectField";
+import ChurchField from "@/components/forms/ChurchField";
 
 type ChurchFormData = Omit<CreateData, 'id'>
 
@@ -445,29 +445,13 @@ export default function ChurchesPage() {
                             </FormItem>
                           )}
                         />
-                        <FormField
+                        <ColorSelectField
                           control={form.control}
                           name="color"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Color</FormLabel>
-                              <FormControl>
-                                <div className="flex flex-wrap gap-2 pt-1">
-                                  {COLORS.map((c) => (
-                                    <button
-                                      key={c.value}
-                                      type="button"
-                                      title={c.label}
-                                      className={`w-7 h-7 rounded-full border-2 transition-transform hover:scale-110 ${field.value === c.value ? 'border-foreground scale-110' : 'border-transparent'}`}
-                                      style={{ backgroundColor: c.value }}
-                                      onClick={() => field.onChange(c.value)}
-                                    />
-                                  ))}
-                                </div>
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
+                          label="Color"
+                          onColorChange={(color) => {
+                            form.setValue("color", color)
+                          }}
                         />
                       </div>
 
@@ -504,8 +488,37 @@ export default function ChurchesPage() {
                       </div>
 
                       <div className="grid grid-cols-2 gap-4">
-                        <MemberField form={form} name="responsible_id" label="Responsable" placeholder="Seleccionar responsable" />
-                        <MemberField form={form} name="assistant_id" label="Asistente" placeholder="Seleccionar asistente" />
+                        <FormField
+                          control={form.control}
+                          name="responsible_id"
+                          render={({ field }) => (
+                            <FormItem className="flex flex-col">
+                              <FormLabel>Responsable</FormLabel>
+                              <MemberComboboxField
+                                type='formField'
+                                field={field}
+                                placeholder="Seleccionar responsable"
+                              />
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="assistant_id"
+                          render={({ field }) => (
+                            <FormItem className="flex flex-col">
+                              <FormLabel>Asistente</FormLabel>
+                              <MemberComboboxField
+                                type='formField'
+                                field={field}
+                                placeholder="Seleccionar asistente"
+                              />
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
                       </div>
 
                       <ChurchField form={form} name="parent_id" label="Iglesia Madre" inChurch={true} />
