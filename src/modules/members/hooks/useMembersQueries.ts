@@ -1,4 +1,4 @@
-import { useQuery, UseQueryOptions } from "@tanstack/react-query";
+import { InfiniteData, QueryKey, useInfiniteQuery, UseInfiniteQueryOptions, useQuery, UseQueryOptions } from "@tanstack/react-query";
 import { ApiError, ApiCollection } from "@/types/Api";
 import { MembersApi } from "@/modules/members/api-client/members";
 import { MemberBirthdayAttributes } from "@/modules/members/types";
@@ -47,6 +47,32 @@ export const useMembers = (
       errorMessage: 'Error al obtener los miembros'
     },
     ...options,
+  })
+}
+
+type InfiniteMembersOptions = Omit<
+  UseInfiniteQueryOptions<MembersCollection, ApiError, InfiniteData<MembersCollection>, QueryKey, number>,
+  'queryKey' | 'queryFn' | 'initialPageParam' | 'getNextPageParam'
+>
+
+export const useInfiniteMembers = (
+  params: Pick<Filters, 'search' | 'perPage' | 'status' | 'is_visitor' | 'is_pastor' | 'church_id'> = {},
+  options?: InfiniteMembersOptions
+) => {
+  return useInfiniteQuery<MembersCollection, ApiError, InfiniteData<MembersCollection>, QueryKey, number>({
+    queryKey: ['members', 'infinite', params],
+    queryFn: ({ pageParam }) =>
+      MembersApi.index({ ...params, page: pageParam, perPage: params.perPage ?? 15 }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => {
+      const { current_page, last_page } = lastPage.meta
+      return current_page < last_page ? current_page + 1 : undefined
+    },
+    meta: {
+      tags: ['members'],
+      errorMessage: 'Error al obtener los miembros'
+    },
+    ...options
   })
 }
 
