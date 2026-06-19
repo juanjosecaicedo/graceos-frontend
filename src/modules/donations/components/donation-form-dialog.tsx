@@ -24,8 +24,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import DateField from "@/components/forms/DateField";
 import PriceField from "@/components/forms/PriceField";
-import MemberField from "@/components/forms/MemberField";
 import { Input } from "@/components/ui/input";
+import MemberComboboxField from "@/components/Member";
 
 interface DonationFormDialogProps {
   isOpen: boolean;
@@ -147,13 +147,25 @@ export function DonationFormDialog({
                 )}
               />
 
-              <MemberField
-                form={form}
+              <FormField
+                control={form.control}
                 name="memberId"
-                label="Miembro"
-                placeholder="Seleccionar Miembro"
-                emptyMessage="No se encontraron miembros."
-                churchId={churchId}
+                render={({ field }) => (
+                  <>
+                    <FormItem>
+                      <FormLabel>Miembro</FormLabel>
+                      <FormControl>
+                        <MemberComboboxField
+                          type='formField'
+                          field={field}
+                          placeholder="Seleccionar Miembro"
+                          emptyMessage="No se encontraron miembros."
+                          filterChurchId={churchId}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  </>
+                )}
               />
 
               <p className="text-sm bg-yellow-100 rounded-md p-2 text-yellow-950">

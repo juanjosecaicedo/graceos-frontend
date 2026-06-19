@@ -58,6 +58,7 @@ export interface Filters extends BaseFilters {
   employee?: string
   church_id?: number
   is_visitor?: boolean
+  is_pastor?: boolean
 }
 
 export interface CreateData {

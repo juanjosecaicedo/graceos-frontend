@@ -33,6 +33,7 @@ import {
   Download,
   Upload,
   HandCoins,
+  BookUser,
 } from "lucide-react"
 
 import {
@@ -111,6 +112,7 @@ const navigationItems = [
   {
     title: "sidebar.sections.pastoral",
     items: [
+      { title: "sidebar.items.pastors", url: "/pastors", icon: BookUser, permissions: ["view_pastors"] },
       { title: "sidebar.items.pastoral_agenda", url: "/pastoral-agenda", icon: CalendarDays, permissions: ["view_pastoral_agenda"] },
       { title: "sidebar.items.spiritual_tracking", url: "/spiritual-tracking", icon: Heart, permissions: ["view_spiritual_tracking"] },
       { title: "sidebar.items.volunteering", url: "/volunteering", icon: HeartHandshake, permissions: ["view_volunteering"] },

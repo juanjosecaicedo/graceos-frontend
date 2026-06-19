@@ -107,7 +107,6 @@ export function DataTableToolbar({
                     }}
                     placeholder="Seleccionar iglesia"
                     emptyMessage="No hay iglesias"
-                    name="church"
                     inChurch
                     enabledClearButton={false}
                     className="w-full"

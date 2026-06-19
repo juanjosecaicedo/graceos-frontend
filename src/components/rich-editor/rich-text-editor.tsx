@@ -1457,8 +1457,12 @@ function EditorContent({
   }, [editor, onChange, methods]);
 
 
+  // Register palette commands and keyboard shortcuts whenever commands stabilize.
+  // This is intentionally separate from the onReady effect so that re-runs here
+  // (triggered by commands.registerCommand causing a Lexical state update) do NOT
+  // cancel the onReady timer.
   useEffect(() => {
-    if (!editor || !commands || readyCalledRef.current) return;
+    if (!editor || !commands) return;
 
     const paletteCommands = commandsToCommandPaletteItems(commands);
     paletteCommands.forEach((cmd) => commands.registerCommand(cmd));
@@ -1474,22 +1478,27 @@ function EditorContent({
     };
     document.addEventListener("keydown", handleKeyDown);
 
-    // Defer onReady so it runs after the current React/Lexical rendering cycle.
-    // Calling editor.update() (via injectHTML/injectMarkdown) synchronously from
-    // inside a useEffect can trigger Lexical's internal flushSync while React is
-    // still processing updates, causing a "flushSync inside lifecycle" error.
-    readyCalledRef.current = true;
-    let timer: ReturnType<typeof setTimeout>;
-    timer = setTimeout(() => {
-      onReadyRef.current?.(methods);
-    }, 0);
-
     return () => {
-      clearTimeout(timer);
       unregisterShortcuts();
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [editor, commands, methods, paletteExtension]); // Only depend on editor and commands
+  }, [editor, commands]);
+
+  // Call onReady exactly once, after the first stable editor render.
+  // readyCalledRef is set INSIDE the timer so that a cleanup-triggered cancellation
+  // (e.g. commands changing reference) does not permanently block the callback.
+  useEffect(() => {
+    if (!editor || readyCalledRef.current) return;
+
+    // Defer so editor.update() inside injectHTML/injectMarkdown does not trigger
+    // Lexical's flushSync while React is still committing updates.
+    const timer = setTimeout(() => {
+      readyCalledRef.current = true;
+      onReadyRef.current?.(methods);
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [editor, methods]);
 
 
 

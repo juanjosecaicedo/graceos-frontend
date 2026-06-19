@@ -6,6 +6,10 @@ export interface EventCollectionItemAttributes {
   price: string;
   stock: number;
   event_collection_id: number;
+  sold_quantity: number;
+  available_stock: number;
+  is_out_of_stock: boolean;
+  revenue: number;
   created_at: string;
   updated_at: string;
 }

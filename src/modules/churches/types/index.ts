@@ -1,4 +1,4 @@
-import { ApiCollection, ApiResource, BaseFilters } from "@/types/Api";
+import { ApiCollection, ApiLinks, ApiMeta, ApiResource, BaseFilters } from "@/types/Api";
 
 export interface ChurchAttributes {
   name: string
@@ -80,9 +80,16 @@ export interface ChurchMetasResponse {
 
 export interface ChurchFromFieldAttributes {
   name: string
+  type: string
+  city: string
   address: string
+  state: string
   email: string | null
-  district_id: number
+  latitude: string | null
+  longitude: string | null
+  color: string | null
+  district_id?: number
+  created_at: string
 }
 
 export interface ChurchFromFieldResource {
@@ -93,4 +100,10 @@ export interface ChurchFromFieldResource {
 
 export interface ChurchesFromField {
   data: ChurchFromFieldResource[]
+}
+
+export interface ChurchesFromFieldPaginated {
+  data: ChurchFromFieldResource[]
+  links: ApiLinks
+  meta: ApiMeta
 }

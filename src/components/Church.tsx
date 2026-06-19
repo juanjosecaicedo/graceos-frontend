@@ -1,19 +1,19 @@
 'use client'
 
-import { Check, ChevronsUpDown, XIcon } from "lucide-react";
+import { Check, ChevronsUpDown, Loader2, XIcon } from "lucide-react";
 import { FormControl } from "@/components/ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useChurchesFromField, usePublicChurches } from "@/modules/churches/hooks/useChurchesQueries";
-import { useId, useMemo, useState } from "react";
+import { useChurch, useInfiniteChurchesFromField, useInfinitePublicChurches } from "@/modules/churches/hooks/useChurchesQueries";
+import { ChurchFromFieldResource } from "@/modules/churches/types";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useTranslation } from "@/context/i18n-context";
 
-// Base properties shared by both types
 interface BaseChruchComboboxFieldProps {
   placeholder: string
   emptyMessage: string
-  name: string
   inChurch?: boolean
   enabledClearButton?: boolean
   onChange?: (value: number) => void
@@ -21,125 +21,174 @@ interface BaseChruchComboboxFieldProps {
   isPublic?: boolean
 }
 
-// When type is 'formField', field and form are required
 interface FormFieldProps extends BaseChruchComboboxFieldProps {
   type: 'formField'
   field: any
 }
 
-// When type is 'openField', field and form are optional
 interface OpenFieldProps extends BaseChruchComboboxFieldProps {
   type: 'openField'
   field?: any
   value?: number | null
 }
 
-// Union type that discriminates based on 'type'
 type ChruchComboboxFieldProps = FormFieldProps | OpenFieldProps
 
-
 export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
-  const { type, field, onChange, placeholder, emptyMessage = 'No hay iglesias', inChurch, name, enabledClearButton, className, isPublic } = props
-  const messageEmptyProp = emptyMessage
-  const [messageEmpty, setMessageEmpty] = useState(messageEmptyProp)
+  const { t } = useTranslation()
+
+  const { type, field, onChange, placeholder, emptyMessage = 'No hay iglesias', inChurch, enabledClearButton, className, isPublic } = props
   const propsValue = type === 'openField' ? props.value : undefined
 
-  const churchesFromField = useChurchesFromField({ enabled: !isPublic })
-  const publicChurches = usePublicChurches({ enabled: isPublic })
-
-  const dataChurches = isPublic ? publicChurches.data : churchesFromField.data
-  const churches = useMemo(() => {
-    if (dataChurches?.data.length === 1 && inChurch) {
-      setMessageEmpty("No hay otras iglesias")
-      return []
-    }
-    return dataChurches?.data || []
-  }, [dataChurches])
-
-  const comboboxId = useId()
   const [open, setOpen] = useState(false)
   const [internalValue, setInternalValue] = useState<number | undefined>(undefined)
+  const [selectedLabel, setSelectedLabel] = useState<string | undefined>(undefined)
+  const [searchValue, setSearchValue] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const bottomRef = useRef<HTMLDivElement>(null)
+  const comboboxId = useId()
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchValue), 300)
+    return () => clearTimeout(timer)
+  }, [searchValue])
+
   const value = type === 'openField' ? (propsValue !== undefined ? propsValue : internalValue) : field.value
+
+  const { data: initialChurch } = useChurch(value ?? undefined, {
+    enabled: !!value && !selectedLabel && !isPublic,
+  })
+
+  useEffect(() => {
+    if (initialChurch?.data.attributes.name && !selectedLabel) {
+      setSelectedLabel(initialChurch.data.attributes.name)
+    }
+  }, [initialChurch])
+
+  const infiniteFromField = useInfiniteChurchesFromField(
+    { search: debouncedSearch, perPage: 15 },
+    { enabled: !isPublic && open }
+  )
+  const infinitePublic = useInfinitePublicChurches(
+    { search: debouncedSearch, perPage: 15 },
+    { enabled: !!isPublic && open }
+  )
+
+  const activeQuery = isPublic ? infinitePublic : infiniteFromField
+
+  const churches = useMemo(() => {
+    const all = activeQuery.data?.pages.flatMap((p) => p.data) ?? []
+    if (all.length === 1 && inChurch) return []
+    return all
+  }, [activeQuery.data, inChurch])
+
+  const messageEmpty = useMemo(() => {
+    if (churches.length === 0 && inChurch) return 'No hay otras iglesias'
+    return emptyMessage
+  }, [churches, inChurch, emptyMessage])
+
+  useEffect(() => {
+    const el = bottomRef.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && activeQuery.hasNextPage && !activeQuery.isFetchingNextPage) {
+          activeQuery.fetchNextPage()
+        }
+      },
+      { threshold: 0.1 }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [activeQuery.hasNextPage, activeQuery.isFetchingNextPage, activeQuery.fetchNextPage])
+
+  const selectedName = selectedLabel ?? churches.find((c: ChurchFromFieldResource) => Number(c.id) === value)?.attributes.name
+
+  const handleSelect = (churchId: number, churchName: string) => {
+    if (type === 'openField' && propsValue === undefined) {
+      setInternalValue(churchId)
+    }
+    setSelectedLabel(churchName)
+    onChange?.(churchId)
+  }
+
+  const handleClear = () => {
+    if (type === 'openField' && propsValue === undefined) {
+      setInternalValue(undefined)
+    }
+    setSelectedLabel(undefined)
+    // @ts-ignore
+    onChange?.(undefined)
+  }
+
+  const triggerButton = (
+    <Button
+      variant="outline"
+      role="combobox"
+      aria-expanded={open}
+      aria-controls={comboboxId}
+      className={cn("justify-between", !value && "text-muted-foreground", className)}
+    >
+      {value ? selectedName : placeholder}
+      <ChevronsUpDown className="opacity-50" />
+    </Button>
+  )
 
   return (
     <>
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={(o) => { setOpen(o); if (!o) setSearchValue('') }}>
         <PopoverTrigger asChild>
-          {type === 'formField' ? (
-            <FormControl>
-              <Button
-                variant="outline"
-                role="combobox"
-                aria-expanded={open}
-                aria-controls={comboboxId}
-                className={cn(
-                  "justify-between",
-                  !field.value && "text-muted-foreground",
-                  className
-                )}
-              >
-                {field.value
-                  ? churches.find(
-                    (church) => Number(church.id) === field.value
-                  )?.attributes.name
-                  : placeholder}
-                <ChevronsUpDown className="opacity-50" />
-              </Button>
-            </FormControl>
-          ) : (
-            <Button
-              variant="outline"
-              role="combobox"
-              aria-expanded={open}
-              aria-controls={comboboxId}
-              className={cn(
-                "justify-between",
-                !value && "text-muted-foreground",
-                className
-              )}
-            >
-              {value
-                ? churches.find(
-                  (church) => Number(church.id) === (value as number)
-                )?.attributes.name
-                : placeholder}
-              <ChevronsUpDown className="opacity-50" />
-            </Button>
-          )}
+          {type === 'formField' ? <FormControl>{triggerButton}</FormControl> : triggerButton}
         </PopoverTrigger>
         <PopoverContent id={comboboxId} className="p-0">
-          <Command>
+          <Command shouldFilter={false}>
             <CommandInput
               placeholder={placeholder}
               className="h-9"
+              value={searchValue}
+              onValueChange={setSearchValue}
             />
-            <CommandList>
-              <CommandEmpty>{messageEmpty}</CommandEmpty>
-              <CommandGroup>
-                {churches.map((church) => (
-                  <CommandItem
-                    value={church.attributes.name}
-                    key={church.id}
-                    onSelect={() => {
-                      if (type === 'openField' && propsValue === undefined) {
-                        setInternalValue(Number(church.id))
-                      }
-                      onChange?.(Number(church.id))
-                    }}
-                  >
-                    {church.attributes.name}
+            <CommandList onWheel={(e) => e.stopPropagation()}>
+              {activeQuery.isLoading ? (
+                <div className="flex items-center justify-center py-6">
+                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                </div>
+              ) : (
+                <>
+                  <CommandEmpty>{messageEmpty}</CommandEmpty>
+                  <CommandGroup>
+                    {churches.map((church: any) => (
+                      <CommandItem
+                        value={church.id}
+                        key={church.id}
+                        onSelect={() => handleSelect(Number(church.id), church.attributes.name)}
+                      >
+                        {church.attributes.color && (
+                          <span
+                            className="w-3 h-3 rounded-full shrink-0"
+                            style={{ backgroundColor: church.attributes.color }}
+                          />
+                        )}
 
-                    <Check
-                      className={cn(
-                        "ml-auto",
-                        Number(church.id) === value
-                          ? "opacity-100"
-                          : "opacity-0"
+                        <span>{church.attributes.name}</span>
+                        <Check
+                          className={cn(
+                            "ml-auto",
+                            Number(church.id) === value ? "opacity-100" : "opacity-0"
+                          )}
+                        />
+                      </CommandItem>
+                    ))}
+                    <div ref={bottomRef} className="py-1">
+                      {activeQuery.isFetchingNextPage && (
+                        <div className="flex justify-center py-2">
+                          <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                        </div>
                       )}
-                    />
-                  </CommandItem>
-                ))}
-              </CommandGroup>
+                    </div>
+                  </CommandGroup>
+                </>
+              )}
             </CommandList>
           </Command>
         </PopoverContent>
@@ -149,13 +198,7 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
           variant="outline"
           className="border-none px-1"
           title="Limpiar"
-          onClick={() => {
-            if (type === 'openField' && propsValue === undefined) {
-              setInternalValue(undefined)
-            }
-            // @ts-ignore
-            onChange?.(undefined)
-          }}
+          onClick={handleClear}
         >
           <XIcon size={16} />
         </Button>

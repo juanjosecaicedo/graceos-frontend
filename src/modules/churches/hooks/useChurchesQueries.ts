@@ -1,5 +1,5 @@
-import { useQuery, UseQueryOptions } from "@tanstack/react-query"
-import { ChurchResource, ChurchesCollection, ChurchesFromField, ChurchMetasResponse, Filters } from "../types"
+import { InfiniteData, QueryKey, useInfiniteQuery, UseInfiniteQueryOptions, useQuery, UseQueryOptions } from "@tanstack/react-query"
+import { ChurchResource, ChurchesCollection, ChurchesFromField, ChurchesFromFieldPaginated, ChurchMetasResponse, Filters } from "../types"
 import { ApiError } from "@/types/Api"
 import { ChurchApi } from "../api-client/church"
 
@@ -66,6 +66,53 @@ export const usePublicChurches = (
   return useQuery({
     queryKey: ['public-churches'],
     queryFn: () => ChurchApi.getPublicChurches(),
+    meta: {
+      tags: ['public-churches'],
+      errorMessage: 'Error al obtener las iglesias'
+    },
+    ...options
+  })
+}
+
+type InfiniteChurchOptions = Omit<
+  UseInfiniteQueryOptions<ChurchesFromFieldPaginated, ApiError, InfiniteData<ChurchesFromFieldPaginated>, QueryKey, number>,
+  'queryKey' | 'queryFn' | 'initialPageParam' | 'getNextPageParam'
+>
+
+export const useInfiniteChurchesFromField = (
+  params: { search?: string; perPage?: number } = {},
+  options?: InfiniteChurchOptions
+) => {
+  return useInfiniteQuery<ChurchesFromFieldPaginated, ApiError, InfiniteData<ChurchesFromFieldPaginated>, QueryKey, number>({
+    queryKey: ['churches', 'from-field', 'infinite', params],
+    queryFn: ({ pageParam }) =>
+      ChurchApi.getChurchesFromFieldPaginated({ ...params, page: pageParam }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => {
+      const { current_page, last_page } = lastPage.meta
+      return current_page < last_page ? current_page + 1 : undefined
+    },
+    meta: {
+      tags: ['churches', 'from-field'],
+      errorMessage: 'Error al obtener las iglesias'
+    },
+    ...options
+  })
+}
+
+export const useInfinitePublicChurches = (
+  params: { search?: string; perPage?: number } = {},
+  options?: InfiniteChurchOptions
+) => {
+  return useInfiniteQuery<ChurchesFromFieldPaginated, ApiError, InfiniteData<ChurchesFromFieldPaginated>, QueryKey, number>({
+    queryKey: ['public-churches', 'infinite', params],
+    queryFn: ({ pageParam }) =>
+      ChurchApi.getPublicChurchesPaginated({ ...params, page: pageParam }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => {
+      const { current_page, last_page } = lastPage.meta
+      return current_page < last_page ? current_page + 1 : undefined
+    },
     meta: {
       tags: ['public-churches'],
       errorMessage: 'Error al obtener las iglesias'

@@ -217,7 +217,6 @@ export default function SpiritualTrackingPage() {
             </div>
             <ChruchComboboxField
               type="openField"
-              name="church_id"
               placeholder="Selecciona una iglesia..."
               emptyMessage="No hay iglesias disponibles"
               value={church_id}

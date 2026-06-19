@@ -20,6 +20,10 @@ export interface EventCollectionAttributes {
   total_amount: string;
   allow_installments: number;
   is_active: boolean;
+  collected_amount: number;
+  remaining_amount: number;
+  progress_percentage: number;
+  is_goal_reached: boolean;
   event_id: number;
   event: {
     data: ApiResource<NestedEventAttributes>;

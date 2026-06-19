@@ -13,6 +13,7 @@ export async function GET(request: NextRequest) {
     const status = searchParams.get("status");
     const church_id = searchParams.get("churchId") || searchParams.get("church_id");
     const is_visitor = searchParams.get("is_visitor");
+    const is_pastor = searchParams.get("is_pastor");
 
     if (page) params.page = page;
     if (per_page) params.per_page = per_page;
@@ -21,6 +22,7 @@ export async function GET(request: NextRequest) {
     if (church_id) params.church_id = church_id;
 
     params.is_visitor = is_visitor === "true" ? 1 : 0;
+    if (is_pastor !== null) params.is_pastor = is_pastor === "true" ? 1 : 0;
 
     const { data } = await api.get("/members", { params });
     return NextResponse.json(data);

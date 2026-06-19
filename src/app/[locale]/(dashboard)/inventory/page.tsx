@@ -22,7 +22,6 @@ import { formatPrice } from "@/lib/utils";
 import type { ColumnDef } from "@tanstack/react-table";
 import { DataTable, type DataTableFilter } from "@/components/data-table";
 import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
-import MemberField from "@/components/forms/MemberField";
 import ChurchField from "@/components/forms/ChurchField";
 import DateField from "@/components/forms/DateField";
 import { format } from "date-fns";
@@ -30,6 +29,7 @@ import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage";
 import { useInventories } from "@/modules/inventories/hooks/useInventoriesQueries";
 import { useInventoriesMutations } from "@/modules/inventories/hooks/useInventoriesMutations";
 import type { InventoryResource, InventoryCondition, Filters } from "@/modules/inventories/types";
+import MemberComboboxField from "@/components/Member"
 
 const conditions: { value: InventoryCondition; label: string; color: string }[] = [
   { value: "new", label: "Nuevo", color: "bg-green-100 text-green-800" },
@@ -454,7 +454,22 @@ export default function InventoryPage() {
                       placeholder="Seleccionar fecha (opcional)"
                     />
 
-                    <MemberField form={form} name="responsible_id" label="Responsable" placeholder="Responsable" />
+                    <FormField
+                      control={form.control}
+                      name="responsible_id"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-col">
+                          <FormLabel>Responsable</FormLabel>
+                          <MemberComboboxField
+                            type='formField'
+                            field={field}
+                            placeholder="Seleccionar responsable"
+                          />
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
                     <ChurchField form={form} name="church_id" label="Iglesia" placeholder="Iglesia" />
 
                     <FormField
