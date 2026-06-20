@@ -1878,5 +1878,26 @@
         "delete_error": "Error al eliminar el historial"
       }
     }
+  },
+  "forms": {
+    "currency_select": {
+      "label": "Moneda predeterminada",
+      "placeholder": "Seleccione una moneda"
+    },
+    "date_field": {
+      "placeholder": "Seleccione fecha"
+    },
+    "church_field": {
+      "placeholder": "Seleccione una iglesia",
+      "empty_message": "No hay iglesias"
+    },
+    "church_multi_select": {
+      "placeholder": "Seleccione iglesias",
+      "empty_message": "No hay iglesias",
+      "show_less": "Mostrar menos",
+      "more_items": "+{count} más",
+      "no_permission": "No tienes permisos para asignar iglesias",
+      "error_loading": "Error desconocido"
+    }
   }
 }

@@ -1,9 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useForm } from "react-hook-form"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import {
   Select,
@@ -12,6 +11,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form"
 import { Loader2 } from "lucide-react"
 import { useContractsMutations } from "@/modules/pastors/hooks/usePastorsMutations"
 import {
@@ -27,6 +34,8 @@ import {
 } from "@/modules/pastors/types"
 import { useTranslation } from "@/context/i18n-context"
 import ChurchComboboxField from "@/components/Church"
+import { CurrencySelectField } from "@/components/forms/CurrencySelectField"
+import PriceField from "@/components/forms/PriceField"
 
 interface Props {
   pastorId: string | number
@@ -36,175 +45,234 @@ interface Props {
   onCancel?: () => void
 }
 
+type ContractFormValues = Omit<ContractCreateData, "pastor_id">
+
 export function ContractForm({ pastorId, contract, mode, onSuccess, onCancel }: Props) {
   const { t } = useTranslation()
   const { create, update } = useContractsMutations(pastorId)
-  const [errors, setErrors] = useState<Record<string, string>>({})
 
-  const [form, setForm] = useState<Omit<ContractCreateData, "pastor_id">>(() => {
-    if (mode === "edit" && contract) {
-      const a = contract.attributes
-      return {
-        church_id: a.church_id ?? 0,
-        contract_type: a.contract_type,
-        status: a.status,
-        start_date: a.start_date,
-        end_date: a.end_date ?? "",
-        salary: a.salary ?? "",
-        salary_currency: a.salary_currency ?? "COP",
-        salary_type: a.salary_type ?? "monthly",
-        benefits: a.benefits ?? [],
-        notes: a.notes ?? "",
+  const form = useForm<ContractFormValues>({
+    defaultValues: mode === "edit" && contract
+      ? {
+        church_id: contract.attributes.church_id ?? 0,
+        contract_type: contract.attributes.contract_type,
+        status: contract.attributes.status,
+        start_date: contract.attributes.start_date,
+        end_date: contract.attributes.end_date ?? "",
+        salary: contract.attributes.salary ?? "",
+        salary_currency: contract.attributes.salary_currency ?? "COP",
+        salary_type: contract.attributes.salary_type ?? "monthly",
+        benefits: contract.attributes.benefits ?? [],
+        notes: contract.attributes.notes ?? "",
       }
-    }
-    return {
-      church_id: 0,
-      contract_type: "permanent",
-      status: "active",
-      start_date: "",
-      end_date: null,
-      salary: "",
-      salary_currency: "COP",
-      salary_type: "monthly",
-      benefits: [],
-      notes: "",
-    }
+      : {
+        church_id: 0,
+        contract_type: "permanent",
+        status: "active",
+        start_date: "",
+        end_date: null,
+        salary: "",
+        salary_currency: "COP",
+        salary_type: "monthly",
+        benefits: [],
+        notes: "",
+      },
   })
 
-  const set = (key: keyof typeof form, value: any) => {
-    setForm((prev) => ({ ...prev, [key]: value }))
-    setErrors((prev) => { const next = { ...prev }; delete next[key]; return next })
-  }
+  const isSubmitting = create.isPending || update.isPending
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setErrors({})
+  const onSubmit = async (values: ContractFormValues) => {
     try {
       if (mode === "create") {
-        await create.mutateAsync(form)
+        await create.mutateAsync(values)
       } else if (contract) {
-        await update.mutateAsync({ id: contract.id, ...form } as ContractUpdateData)
+        await update.mutateAsync({ id: contract.id, ...values } as ContractUpdateData)
       }
       onSuccess?.()
     } catch (err: any) {
       const details = err?.details?.errors ?? {}
-      if (Object.keys(details).length > 0) {
-        const flat: Record<string, string> = {}
-        for (const [key, msgs] of Object.entries(details)) {
-          flat[key] = Array.isArray(msgs) ? (msgs as string[])[0] : String(msgs)
-        }
-        setErrors(flat)
+      for (const [key, msgs] of Object.entries(details)) {
+        form.setError(key as keyof ContractFormValues, {
+          message: Array.isArray(msgs) ? (msgs as string[])[0] : String(msgs),
+        })
       }
     }
   }
 
-  const isSubmitting = create.isPending || update.isPending
-
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="space-y-1.5">
-          <Label htmlFor="c_church_id">
-            {t("pastors.contracts.form.church")} <span className="text-destructive">*</span>
-          </Label>
-          <ChurchComboboxField
-            type="openField"
-            name="c_church_id"
-            value={form.church_id || null}
-            placeholder={t("pastors.contracts.form.select_church")}
-            emptyMessage={t("pastors.columns.church")}
-            className="w-full"
-            onChange={(v) => set("church_id", v ?? 0)}
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <FormField
+            control={form.control}
+            name="church_id"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>
+                  {t("pastors.contracts.form.church")} <span className="text-destructive">*</span>
+                </FormLabel>
+                <FormControl>
+                  <ChurchComboboxField
+                    type="openField"
+                    value={field.value || null}
+                    placeholder={t("pastors.contracts.form.select_church")}
+                    emptyMessage={t("pastors.columns.church")}
+                    className="w-full"
+                    onChange={(v) => field.onChange(v ?? 0)}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
           />
-          {errors.church_id && <p className="text-xs text-destructive">{errors.church_id}</p>}
+
+          <FormField
+            control={form.control}
+            name="contract_type"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>
+                  {t("pastors.contracts.form.contract_type")} <span className="text-destructive">*</span>
+                </FormLabel>
+                <Select value={field.value} onValueChange={(v) => field.onChange(v as ContractType)}>
+                  <FormControl>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {Object.entries(CONTRACT_TYPE_LABELS).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>{label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="status"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("pastors.contracts.form.status")}</FormLabel>
+                <Select value={field.value ?? "active"} onValueChange={(v) => field.onChange(v as ContractStatus)}>
+                  <FormControl>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {Object.entries(CONTRACT_STATUS_LABELS).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>{label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="start_date"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>
+                  {t("pastors.contracts.form.start_date")} <span className="text-destructive">*</span>
+                </FormLabel>
+                <FormControl>
+                  <Input type="date" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="end_date"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>
+                  {t("pastors.contracts.form.end_date")}{" "}
+                  <span className="text-xs text-muted-foreground">{t("pastors.contracts.form.end_date_hint")}</span>
+                </FormLabel>
+                <FormControl>
+                  <Input
+                    type="date"
+                    value={field.value ?? ""}
+                    onChange={(e) => field.onChange(e.target.value || null)}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <CurrencySelectField
+            control={form.control}
+            name="salary_currency"
+            label={t("pastors.contracts.form.currency")}
+          />
+
+          <PriceField
+            form={form}
+            name="salary"
+            label={t("pastors.contracts.form.salary")}
+            placeholder="3.000.000"
+            currency={form.watch("salary_currency") ?? "COP"}
+          />
+
+
+          <FormField
+            control={form.control}
+            name="salary_type"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("pastors.contracts.form.frequency")}</FormLabel>
+                <Select value={field.value ?? "monthly"} onValueChange={(v) => field.onChange(v as SalaryType)}>
+                  <FormControl>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {Object.entries(SALARY_TYPE_LABELS).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>{label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
         </div>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="contract_type">
-            {t("pastors.contracts.form.contract_type")} <span className="text-destructive">*</span>
-          </Label>
-          <Select value={form.contract_type} onValueChange={(v) => set("contract_type", v as ContractType)}>
-            <SelectTrigger id="contract_type"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {Object.entries(CONTRACT_TYPE_LABELS).map(([value, label]) => (
-                <SelectItem key={value} value={value}>{label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {errors.contract_type && <p className="text-xs text-destructive">{errors.contract_type}</p>}
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="c_status">{t("pastors.contracts.form.status")}</Label>
-          <Select value={form.status ?? "active"} onValueChange={(v) => set("status", v as ContractStatus)}>
-            <SelectTrigger id="c_status"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {Object.entries(CONTRACT_STATUS_LABELS).map(([value, label]) => (
-                <SelectItem key={value} value={value}>{label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="start_date">
-            {t("pastors.contracts.form.start_date")} <span className="text-destructive">*</span>
-          </Label>
-          <Input id="start_date" type="date" value={form.start_date} onChange={(e) => set("start_date", e.target.value)} />
-          {errors.start_date && <p className="text-xs text-destructive">{errors.start_date}</p>}
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="end_date">
-            {t("pastors.contracts.form.end_date")}{" "}
-            <span className="text-xs text-muted-foreground">{t("pastors.contracts.form.end_date_hint")}</span>
-          </Label>
-          <Input id="end_date" type="date" value={form.end_date ?? ""} onChange={(e) => set("end_date", e.target.value || null)} />
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="salary">{t("pastors.contracts.form.salary")}</Label>
-          <Input id="salary" type="number" value={form.salary as string} onChange={(e) => set("salary", e.target.value)} placeholder="3000000" />
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="salary_currency">{t("pastors.contracts.form.currency")}</Label>
-          <Input id="salary_currency" value={form.salary_currency ?? "COP"} onChange={(e) => set("salary_currency", e.target.value)} placeholder="COP" />
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="salary_type">{t("pastors.contracts.form.frequency")}</Label>
-          <Select value={form.salary_type ?? "monthly"} onValueChange={(v) => set("salary_type", v as SalaryType)}>
-            <SelectTrigger id="salary_type"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {Object.entries(SALARY_TYPE_LABELS).map(([value, label]) => (
-                <SelectItem key={value} value={value}>{label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-
-      <div className="space-y-1.5">
-        <Label htmlFor="c_notes">{t("pastors.contracts.form.notes")}</Label>
-        <Textarea
-          id="c_notes"
-          value={form.notes ?? ""}
-          onChange={(e) => set("notes", e.target.value)}
-          rows={2}
-          placeholder={t("pastors.contracts.form.notes_placeholder")}
+        <FormField
+          control={form.control}
+          name="notes"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("pastors.contracts.form.notes")}</FormLabel>
+              <FormControl>
+                <Textarea
+                  {...field}
+                  value={field.value ?? ""}
+                  rows={2}
+                  placeholder={t("pastors.contracts.form.notes_placeholder")}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
         />
-      </div>
 
-      <div className="flex gap-3 justify-end pt-2">
-        <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
-          {t("pastors.contracts.form.cancel")}
-        </Button>
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {mode === "create" ? t("pastors.contracts.form.create") : t("pastors.contracts.form.save")}
-        </Button>
-      </div>
-    </form>
+        <div className="flex gap-3 justify-end pt-2">
+          <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
+            {t("pastors.contracts.form.cancel")}
+          </Button>
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {mode === "create" ? t("pastors.contracts.form.create") : t("pastors.contracts.form.save")}
+          </Button>
+        </div>
+      </form>
+    </Form>
   )
 }

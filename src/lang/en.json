@@ -1878,5 +1878,26 @@
         "delete_error": "Error deleting history"
       }
     }
+  },
+  "forms": {
+    "currency_select": {
+      "label": "Default currency",
+      "placeholder": "Select a currency"
+    },
+    "date_field": {
+      "placeholder": "Select date"
+    },
+    "church_field": {
+      "placeholder": "Select a church",
+      "empty_message": "No churches found"
+    },
+    "church_multi_select": {
+      "placeholder": "Select churches",
+      "empty_message": "No churches found",
+      "show_less": "Show less",
+      "more_items": "+{count} more",
+      "no_permission": "You don't have permissions to assign churches",
+      "error_loading": "Unknown error"
+    }
   }
 }

@@ -8,6 +8,7 @@ import { CalendarIcon } from "lucide-react";
 import { format } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { es } from "react-day-picker/locale"
+import { useTranslation } from "@/context/i18n-context";
 
 interface FieldProps<T extends FieldValues> {
   form: UseFormReturn<T>;
@@ -23,8 +24,11 @@ export default function DateField<T extends FieldValues>(
     form,
     name,
     label,
-    placeholder = "Seleccione fecha",
+    placeholder,
   }: FieldProps<T>) {
+
+  const { t } = useTranslation();
+  const resolvedPlaceholder = placeholder ?? t("forms.date_field.placeholder")
 
   return (
     <FormField
@@ -46,7 +50,7 @@ export default function DateField<T extends FieldValues>(
                   {field.value ? (
                     format(field.value, "yyyy-MM-dd")
                   ) : (
-                    <span>{placeholder}</span>
+                    <span>{resolvedPlaceholder}</span>
                   )}
                   <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                 </Button>
