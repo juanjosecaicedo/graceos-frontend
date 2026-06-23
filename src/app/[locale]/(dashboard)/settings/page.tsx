@@ -17,13 +17,14 @@ import {
   type SecuritySettings,
 } from "./schemas"
 import { applyPrimaryColor, DEFAULT_PRIMARY_COLOR, LOCAL_STORAGE_COLOR_KEY } from "@/lib/color-utils"
-import { Church, Users, CreditCard, Bell, Mail, Shield } from "lucide-react"
+import { Church, Users, CreditCard, Bell, Mail, Shield, CalendarCog } from "lucide-react"
 import { ChurchSettingsTab } from "./components/church-settings-tab"
 import { MembershipSettingsTab } from "./components/membership-settings-tab"
 import { FinanceSettingsTab } from "./components/finance-settings-tab"
 import { NotificationsSettingsTab } from "./components/notifications-settings-tab"
 import { SmtpSettingsTab } from "./components/smtp-settings-tab"
 import { SecuritySettingsTab } from "./components/security-settings-tab"
+import { AppointmentsSettingsTab } from "@/modules/appointments/components/appointments-settings-tab"
 import { useTranslation } from "@/context/i18n-context"
 import { useSettings } from "@/context/settings-context"
 
@@ -396,6 +397,21 @@ export default function SettingsPage() {
 
               <div>
                 <h2 className="mb-3 px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+                  Módulos
+                </h2>
+                <TabsList className="flex flex-col h-auto w-full items-stretch justify-start bg-transparent p-0 space-y-1">
+                  <TabsTrigger
+                    value="appointments"
+                    className="group justify-start px-4 py-2.5 h-auto w-full data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none hover:bg-muted transition-all border-l-2 border-transparent data-[state=active]:border-primary rounded-none rounded-r-md"
+                  >
+                    <CalendarCog className="mr-3 h-4 w-4 transition-colors group-data-[state=active]:text-primary" />
+                    <span className="font-medium">Citas</span>
+                  </TabsTrigger>
+                </TabsList>
+              </div>
+
+              <div>
+                <h2 className="mb-3 px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
                   {t("settings.groups.security_data")}
                 </h2>
                 <TabsList className="flex flex-col h-auto w-full items-stretch justify-start bg-transparent p-0 space-y-1">
@@ -462,6 +478,10 @@ export default function SettingsPage() {
 
             <TabsContent value="smtp" className="mt-0 outline-none">
               <SmtpSettingsTab />
+            </TabsContent>
+
+            <TabsContent value="appointments" className="mt-0 outline-none">
+              <AppointmentsSettingsTab />
             </TabsContent>
 
             <TabsContent value="security" className="mt-0 outline-none">
