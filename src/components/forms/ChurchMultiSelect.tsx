@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { usePermissions } from "@/components/auth/permission-guard";
 import { PERMISSIONS } from "@/lib/permissions"
 import UnauthorizedAlert from "@/components/unauthorized-alert";
+import { useTranslation } from "@/context/i18n-context";
 
 interface FieldProps<T extends FieldValues> {
   form: UseFormReturn<T>;
@@ -49,13 +50,17 @@ export default function ChurchMultiSelect<T extends FieldValues>(
     form,
     name,
     label,
-    placeholder = "Seleccione iglesias",
-    emptyMessage = "No hay iglesias",
+    placeholder,
+    emptyMessage,
     defaultValue = [],
     maxShownItems = 3,
     // RENOMBRADO: 'onSelect' a 'onSelectAction'
     onSelectAction = () => { }
   }: FieldProps<T>) {
+
+  const { t } = useTranslation();
+  const resolvedPlaceholder = placeholder ?? t("forms.church_multi_select.placeholder")
+  const resolvedEmptyMessage = emptyMessage ?? t("forms.church_multi_select.empty_message")
 
   const { hasPermission } = usePermissions()
   const cantAssignChurches = hasPermission(PERMISSIONS.USERS.ASSIGN_CHURCHES)
@@ -74,8 +79,8 @@ export default function ChurchMultiSelect<T extends FieldValues>(
       setChurches(response.data || []);
     } catch (e) {
       toast({
-        title: "Error",
-        description: e instanceof Error ? e.message : "Error desconocido",
+        title: t("common.error"),
+        description: e instanceof Error ? e.message : t("forms.church_multi_select.error_loading"),
         variant: "destructive",
       });
     }
@@ -100,7 +105,7 @@ export default function ChurchMultiSelect<T extends FieldValues>(
     return (
       <UnauthorizedAlert
         requiredPermissions={[PERMISSIONS.USERS.ASSIGN_CHURCHES]}
-        description="No tienes permisos para asignar iglesias" />
+        description={t("forms.church_multi_select.no_permission")} />
     )
   }
 
@@ -167,12 +172,12 @@ export default function ChurchMultiSelect<T extends FieldValues>(
                               setExpanded(prev => !prev)
                             }}
                           >
-                            {expanded ? 'Mostrar menos' : `+${hiddenCount} más`}
+                            {expanded ? t("forms.church_multi_select.show_less") : t("forms.church_multi_select.more_items", { count: hiddenCount })}
                           </Badge>
                         ) : null}
                       </>
                     ) : (
-                      <span className='text-muted-foreground'>{placeholder}</span>
+                      <span className='text-muted-foreground'>{resolvedPlaceholder}</span>
                     )}
                   </div>
                   <ChevronsUpDownIcon size={16} className='text-muted-foreground/80 shrink-0' aria-hidden='true' />
@@ -181,9 +186,9 @@ export default function ChurchMultiSelect<T extends FieldValues>(
             </PopoverTrigger>
             <PopoverContent id={popoverId} className='w-[--radix-popper-anchor-width] p-0'>
               <Command>
-                <CommandInput placeholder={placeholder} />
+                <CommandInput placeholder={resolvedPlaceholder} />
                 <CommandList>
-                  <CommandEmpty>{emptyMessage}</CommandEmpty>
+                  <CommandEmpty>{resolvedEmptyMessage}</CommandEmpty>
                   <CommandGroup>
                     {churches.map(item => (
                       <CommandItem

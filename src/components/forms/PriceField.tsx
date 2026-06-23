@@ -2,6 +2,7 @@ import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useState, useEffect } from "react";
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "../ui/input-group";
 
 interface PriceFieldProps<T extends FieldValues> {
   form: UseFormReturn<T>;
@@ -118,11 +119,11 @@ export default function PriceField<T extends FieldValues>({
         <FormItem>
           <FormLabel>{label}</FormLabel>
           <FormControl>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
-                $
-              </span>
-              <Input
+            <InputGroup>
+              <InputGroupAddon>
+                <InputGroupText>$</InputGroupText>
+              </InputGroupAddon>
+              <InputGroupInput
                 {...field}
                 type="text"
                 inputMode="decimal"
@@ -132,9 +133,12 @@ export default function PriceField<T extends FieldValues>({
                 onChange={handleChange}
                 onBlur={handleBlur}
                 onFocus={handleFocus}
-                className="pl-7"
+                className="pl-2"
               />
-            </div>
+              <InputGroupAddon align="inline-end">
+                <InputGroupText>{currency}</InputGroupText>
+              </InputGroupAddon>
+            </InputGroup>
           </FormControl>
           <FormMessage />
         </FormItem>

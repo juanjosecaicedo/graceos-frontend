@@ -14,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { useTranslation } from "@/context/i18n-context"
 
 export const CURRENCIES = [
   { code: "COP", name: "Peso colombiano", flag: "🇨🇴" },
@@ -48,21 +49,27 @@ interface CurrencySelectFieldProps<T extends FieldValues = FieldValues> {
 export function CurrencySelectField<T extends FieldValues = FieldValues>({
   control,
   name,
-  label = "Moneda predeterminada",
+  label,
   description,
-  placeholder = "Seleccione una moneda",
+  placeholder,
 }: CurrencySelectFieldProps<T>) {
+
+  const { t } = useTranslation();
+
+  const resolvedLabel = label ?? t("forms.currency_select.label")
+  const resolvedPlaceholder = placeholder ?? t("forms.currency_select.placeholder")
+
   return (
     <FormField
       control={control}
       name={name}
       render={({ field }) => (
         <FormItem>
-          {label && <FormLabel>{label}</FormLabel>}
+          {resolvedLabel && <FormLabel>{resolvedLabel}</FormLabel>}
           <Select onValueChange={field.onChange} value={field.value || ""}>
             <FormControl>
               <SelectTrigger className="w-full">
-                <SelectValue placeholder={placeholder} />
+                <SelectValue placeholder={resolvedPlaceholder} />
               </SelectTrigger>
             </FormControl>
             <SelectContent>
