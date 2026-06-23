@@ -12,7 +12,6 @@ import {
   Users,
   Bell,
   UserCheck,
-  CalendarDays,
   HeartHandshake,
   User,
   UserCircle,
@@ -66,8 +65,25 @@ import { LogoutButton } from "@/components/auth/logout-button"
 import { useSettings } from "@/context/settings-context";
 import { usePathname } from "next/navigation";
 import { useTranslation } from "@/context/i18n-context";
+import { useAppointmentCountByStatus } from "@/modules/appointments/hooks/useAppointmentsQueries"
 
-const navigationItems = [
+type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline'
+
+interface NavItem {
+  title: string
+  url: string
+  icon: React.ElementType
+  permissions?: string[]
+  color?: string
+  badge?: { key: string; variant?: BadgeVariant }
+}
+
+interface NavSection {
+  title: string
+  items: NavItem[]
+}
+
+const navigationItems: NavSection[] = [
   {
     title: "sidebar.sections.main",
     items: [
@@ -113,7 +129,7 @@ const navigationItems = [
     title: "sidebar.sections.pastoral",
     items: [
       { title: "sidebar.items.pastors", url: "/pastors", icon: BookUser, permissions: ["view_pastors"] },
-      { title: "sidebar.items.appointments", url: "/appointments", icon: CalendarCog, permissions: ["view_appointments"] },
+      { title: "sidebar.items.appointments", url: "/appointments", icon: CalendarCog, permissions: ["view_appointments"], badge: { key: 'appointments_pending', variant: 'destructive' as BadgeVariant } },
       { title: "sidebar.items.spiritual_tracking", url: "/spiritual-tracking", icon: Heart, permissions: ["view_spiritual_tracking"] },
       { title: "sidebar.items.volunteering", url: "/volunteering", icon: HeartHandshake, permissions: ["view_volunteering"] },
     ],
@@ -153,6 +169,12 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   const { get } = useSettings()
   const { locale, t } = useTranslation()
   const pathname = usePathname()
+  const { data: appointmentCountByStatus } = useAppointmentCountByStatus()
+
+  const badgeValues: Record<string, number | undefined> = {
+    appointments_pending: appointmentCountByStatus?.data?.pending,
+  }
+
   if (!user) return null
 
   const name = get<string>('app_name')
@@ -205,12 +227,17 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                     const isActive = pathname === l(item.url).split('?')[0]
                     return (
                       <SidebarMenuItem key={item.title}>
-                        <PermissionGuard permissions={item.permissions}>
+                        <PermissionGuard permissions={item.permissions ?? []}>
                           <SidebarMenuButton asChild
                             className={isActive ? "border-l-2 border-primary bg-sidebar-accent text-sidebar-accent-foreground" : ""}>
                             <Link href={l(item.url)}>
                               <item.icon />
                               <span>{t(item.title)}</span>
+                              {item.badge && !!badgeValues[item.badge.key] && (
+                                <Badge variant={item.badge.variant ?? 'default'} className="ml-auto text-xs px-1.5 py-0 h-5">
+                                  {badgeValues[item.badge.key]}
+                                </Badge>
+                              )}
                             </Link>
                           </SidebarMenuButton>
                         </PermissionGuard>

@@ -65,3 +65,13 @@ export const useAvailableAssignees = (
     meta: { tags: ['appointments'], errorMessage: 'Error al obtener los responsables' },
     ...options,
   })
+
+export const useAppointmentCountByStatus = (
+  options?: Omit<UseQueryOptions<{ data: { pending: number; confirmed: number; rejected: number; absent: number } }, ApiError>, 'queryKey'>
+) =>
+  useQuery({
+    queryKey: ['appointment-count-by-status'],
+    queryFn: () => appointmentsApi.countByStatus(),
+    meta: { tags: ['appointments'], errorMessage: 'Error al obtener el conteo de citas' },
+    ...options,
+  })
