@@ -98,6 +98,10 @@ class AppointmentsApi extends CrudApi<
   async deleteCategory(id: string | number): Promise<void> {
     return this.request(`/appointments/categories/${id}`, { method: 'DELETE' })
   }
+
+  async countByStatus(): Promise<{ data: { pending: number; confirmed: number; rejected: number; absent: number } }> {
+    return this.request(`/appointments/count-by-status`, { method: 'GET' })
+  }
 }
 
 export const appointmentsApi = new AppointmentsApi()
