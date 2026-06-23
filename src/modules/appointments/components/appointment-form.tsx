@@ -143,7 +143,7 @@ export function AppointmentForm({ initialData, onSubmit, onCancel, isPending }: 
                     <SelectItem value="none">{t('appointments.form.assignee_none')}</SelectItem>
                     {assigneesData?.data.map((a) => (
                       <SelectItem key={a.id} value={String(a.id)}>
-                        {a.full_name}
+                        {`${a.first_name} ${a.last_name}`}
                         {a.is_pastor && (
                           <span className="ml-1 text-xs text-muted-foreground">(Pastor)</span>
                         )}

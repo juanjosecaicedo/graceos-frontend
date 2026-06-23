@@ -18,16 +18,17 @@ export function createAppointmentColumns(t: TFn, locale: string): ColumnDef<Appo
       id: 'member',
       header: t('appointments.columns.member'),
       cell: ({ row }) => {
-        const member = row.original.attributes.member
+        const member = row.original.attributes.member?.data
         if (!member) return <span className="text-muted-foreground text-xs">—</span>
-        const initials = `${member.first_name[0] ?? ''}${member.last_name[0] ?? ''}`.toUpperCase()
+        const initials = `${member.first_name?.[0] ?? ''}${member.last_name?.[0] ?? ''}`.toUpperCase()
+        const fullName = `${member.first_name} ${member.last_name}`
         return (
           <div className="flex items-center gap-2">
             <Avatar className="h-7 w-7">
               <AvatarFallback className="text-xs bg-primary/10 text-primary">{initials}</AvatarFallback>
             </Avatar>
             <div className="flex flex-col">
-              <span className="text-sm font-medium leading-none">{member.full_name}</span>
+              <span className="text-sm font-medium leading-none">{fullName}</span>
               <span className="text-xs text-muted-foreground">{member.email}</span>
             </div>
           </div>
@@ -38,7 +39,7 @@ export function createAppointmentColumns(t: TFn, locale: string): ColumnDef<Appo
       id: 'category',
       header: t('appointments.columns.category'),
       cell: ({ row }) => {
-        const category = row.original.attributes.category
+        const category = row.original.attributes.category?.data?.attributes
         if (!category) return <span className="text-muted-foreground text-xs">{t('appointments.columns.no_category')}</span>
         return (
           <div className="flex items-center gap-1.5">
@@ -81,16 +82,15 @@ export function createAppointmentColumns(t: TFn, locale: string): ColumnDef<Appo
       id: 'assignee',
       header: t('appointments.columns.assignee'),
       cell: ({ row }) => {
-        const assignee = row.original.attributes.assignee
+        const assignee = row.original.attributes.assignee?.data
         if (!assignee) return <span className="text-muted-foreground text-xs">{t('appointments.columns.unassigned')}</span>
+        const initials = `${assignee.first_name?.[0] ?? ''}${assignee.last_name?.[0] ?? ''}`.toUpperCase()
         return (
           <div className="flex items-center gap-1.5">
             <Avatar className="h-6 w-6">
-              <AvatarFallback className="text-xs bg-secondary">
-                {`${assignee.first_name[0] ?? ''}${assignee.last_name[0] ?? ''}`.toUpperCase()}
-              </AvatarFallback>
+              <AvatarFallback className="text-xs bg-secondary">{initials}</AvatarFallback>
             </Avatar>
-            <span className="text-sm">{assignee.full_name}</span>
+            <span className="text-sm">{`${assignee.first_name} ${assignee.last_name}`}</span>
           </div>
         )
       },

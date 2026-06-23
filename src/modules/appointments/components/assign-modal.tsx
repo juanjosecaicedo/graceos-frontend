@@ -31,12 +31,13 @@ interface AssignModalProps {
   onOpenChange: (open: boolean) => void
   onConfirm: (assignee_id: number) => Promise<void>
   isPending?: boolean
+  church_id?: number | null
 }
 
-export function AssignModal({ open, onOpenChange, onConfirm, isPending }: AssignModalProps) {
+export function AssignModal({ open, onOpenChange, onConfirm, isPending, church_id }: AssignModalProps) {
   const { t } = useTranslation()
   const schema = useMemo(() => createAssignSchema(t), [t])
-  const { data, isLoading } = useAvailableAssignees({ enabled: open })
+  const { data, isLoading } = useAvailableAssignees(church_id, { enabled: open })
 
   const form = useForm<AssignFormValues>({
     resolver: zodResolver(schema),
@@ -84,7 +85,7 @@ export function AssignModal({ open, onOpenChange, onConfirm, isPending }: Assign
                     <SelectContent>
                       {data?.data.map((a) => (
                         <SelectItem key={a.id} value={String(a.id)}>
-                          {a.full_name}
+                          {a.first_name + ' ' + a.last_name}
                           {a.is_pastor && (
                             <span className="ml-2 text-xs text-muted-foreground">(Pastor)</span>
                           )}
