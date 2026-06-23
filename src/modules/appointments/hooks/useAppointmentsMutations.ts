@@ -111,6 +111,7 @@ export const useAppointmentsMutations = () => {
       toast.success('Cita confirmada correctamente', { position: 'top-right' })
       queryClient.invalidateQueries({ queryKey: ['appointments', 'show', id] })
       queryClient.invalidateQueries({ queryKey: ['appointments', 'index'] })
+      queryClient.invalidateQueries({ queryKey: ['appointment-count-by-status'] })
     },
     onError: (error) => {
       toast.error('Error al confirmar la cita', {
@@ -130,6 +131,7 @@ export const useAppointmentsMutations = () => {
       toast.success('Cita rechazada', { position: 'top-right' })
       queryClient.invalidateQueries({ queryKey: ['appointments', 'show', vars.id] })
       queryClient.invalidateQueries({ queryKey: ['appointments', 'index'] })
+      queryClient.invalidateQueries({ queryKey: ['appointment-count-by-status'] })
     },
     onError: (error) => {
       toast.error('Error al rechazar la cita', {
@@ -149,6 +151,7 @@ export const useAppointmentsMutations = () => {
       toast.success('Cita marcada como ausente', { position: 'top-right' })
       queryClient.invalidateQueries({ queryKey: ['appointments', 'show', vars.id] })
       queryClient.invalidateQueries({ queryKey: ['appointments', 'index'] })
+      queryClient.invalidateQueries({ queryKey: ['appointment-count-by-status'] })
     },
     onError: (error) => {
       toast.error('Error al marcar ausencia', {
@@ -250,13 +253,13 @@ export const useAppointmentCategoriesMutations = () => {
             data: old.data.map((item: AppointmentCategoryResource) =>
               item.id === String(id)
                 ? {
-                    ...item,
-                    attributes: {
-                      ...item.attributes,
-                      ...data,
-                      updated_at: new Date().toISOString(),
-                    },
-                  }
+                  ...item,
+                  attributes: {
+                    ...item.attributes,
+                    ...data,
+                    updated_at: new Date().toISOString(),
+                  },
+                }
                 : item
             ),
           }
