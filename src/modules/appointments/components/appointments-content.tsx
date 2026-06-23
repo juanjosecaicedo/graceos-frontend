@@ -182,15 +182,19 @@ export default function AppointmentsContent() {
           onPageSizeChange: (pageSize) => handleGenericFilterChange('perPage', pageSize, setFiltersData),
         }}
         toolbar={
-          <PermissionGuard permissions={['create_appointments']}>
-            <Button onClick={() => router.push(`/${locale}/appointments/new`)} size="sm">
-              <Plus className="h-4 w-4 mr-1" />
-              {t('appointments.list.new_button')}
-            </Button>
-            <Button variant="outline" onClick={() => router.push(`/${locale}/appointments/categories`)} size="sm">
-              {t('appointments.list.categories_button')}
-            </Button>
-          </PermissionGuard>
+          <div className="flex items-center gap-2">
+            <PermissionGuard permissions={['view_appointment_categories']}>
+              <Button variant="outline" onClick={() => router.push(`/${locale}/appointments/categories`)} size="sm">
+                {t('appointments.list.categories_button')}
+              </Button>
+            </PermissionGuard>
+            <PermissionGuard permissions={['create_appointments']}>
+              <Button onClick={() => router.push(`/${locale}/appointments/new`)} size="sm">
+                <Plus className="h-4 w-4 mr-1" />
+                {t('appointments.list.new_button')}
+              </Button>
+            </PermissionGuard>
+          </div>
         }
         actions={canEdit ? getRowActions : undefined}
         enableSorting={true}
