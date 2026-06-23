@@ -38,6 +38,10 @@ function AppointmentDetailPage({ id }: { id: string }) {
   const attrs = appointment.attributes
   const dateFnsLocale = locale === 'es' ? es : enUS
 
+  const memberName = attrs.member?.data
+    ? `${attrs.member.data.first_name} ${attrs.member.data.last_name}`
+    : t('appointments.detail.default_title')
+
   let scheduledLabel = t('appointments.detail.default_title')
   try {
     scheduledLabel = format(new Date(attrs.scheduled_at), "dd MMM yyyy 'a las' HH:mm", { locale: dateFnsLocale })
@@ -45,13 +49,13 @@ function AppointmentDetailPage({ id }: { id: string }) {
 
   return (
     <LayoutPage
-      title={`${t('appointments.title')} — ${attrs.member?.full_name ?? t('appointments.detail.default_title')}`}
+      title={`${t('appointments.title')} — ${memberName}`}
       description={scheduledLabel}
       permission_view="view_appointments"
       backUrl="/appointments"
       breadcrumbs={[
         { label: t('appointments.list.breadcrumb'), href: '/appointments' },
-        { label: attrs.member?.full_name ?? id },
+        { label: memberName },
       ]}
     >
       <AppointmentDetailContent appointment={appointment} />

@@ -68,8 +68,9 @@ class AppointmentsApi extends CrudApi<
     return response.data
   }
 
-  async getAvailableAssignees(): Promise<{ data: AvailableAssignee[] }> {
-    return this.request(`/appointments/available-assignees`, { method: 'GET' })
+  async getAvailableAssignees(church_id?: number | null): Promise<{ data: AvailableAssignee[] }> {
+    const qs = church_id ? `?church_id=${church_id}` : ''
+    return this.request(`/appointments/available-assignees${qs}`, { method: 'GET' })
   }
 
   async getCategories(filters: AppointmentCategoryFilters = {}): Promise<AppointmentCategoriesCollection> {

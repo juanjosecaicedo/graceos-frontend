@@ -169,7 +169,7 @@ export default function AppointmentsContent() {
       <DataTable
         columns={columns}
         data={appointments}
-        searchKey="attributes.member.full_name"
+        searchKey="attributes.member.data.first_name"
         searchPlaceholder={t('appointments.filters.search_placeholder')}
         filters={filters}
         loading={isLoading}
@@ -206,6 +206,7 @@ export default function AppointmentsContent() {
             open={assignOpen}
             onOpenChange={setAssignOpen}
             isPending={assign.isPending}
+            church_id={selectedAppointment.attributes.church_id}
             onConfirm={async (assignee_id) => {
               await assign.mutateAsync({ id: selectedAppointment.id, assignee_id })
             }}

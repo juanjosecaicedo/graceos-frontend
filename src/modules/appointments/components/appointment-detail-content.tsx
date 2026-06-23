@@ -128,12 +128,12 @@ export function AppointmentDetailContent({ appointment }: AppointmentDetailConte
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <User className="h-3 w-3" /> {t('appointments.detail.member_label')}
                 </p>
-                {attrs.member ? (
+                {attrs.member?.data ? (
                   <div>
-                    <p className="font-medium">{attrs.member.full_name}</p>
-                    <p className="text-sm text-muted-foreground">{attrs.member.email}</p>
-                    {attrs.member.phone && (
-                      <p className="text-sm text-muted-foreground">{attrs.member.phone}</p>
+                    <p className="font-medium">{`${attrs.member.data.first_name} ${attrs.member.data.last_name}`}</p>
+                    <p className="text-sm text-muted-foreground">{attrs.member.data.email}</p>
+                    {attrs.member.data.phone && (
+                      <p className="text-sm text-muted-foreground">{attrs.member.data.phone}</p>
                     )}
                   </div>
                 ) : (
@@ -145,10 +145,10 @@ export function AppointmentDetailContent({ appointment }: AppointmentDetailConte
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <UserCheck className="h-3 w-3" /> {t('appointments.detail.assignee_label')}
                 </p>
-                {attrs.assignee ? (
+                {attrs.assignee?.data ? (
                   <div>
-                    <p className="font-medium">{attrs.assignee.full_name}</p>
-                    <p className="text-sm text-muted-foreground">{attrs.assignee.email}</p>
+                    <p className="font-medium">{`${attrs.assignee.data.first_name} ${attrs.assignee.data.last_name}`}</p>
+                    <p className="text-sm text-muted-foreground">{attrs.assignee.data.email}</p>
                   </div>
                 ) : (
                   <p className="text-sm text-muted-foreground">{t('appointments.detail.unassigned')}</p>
@@ -166,13 +166,13 @@ export function AppointmentDetailContent({ appointment }: AppointmentDetailConte
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <Tag className="h-3 w-3" /> {t('appointments.detail.category_label')}
                 </p>
-                {attrs.category ? (
+                {attrs.category?.data ? (
                   <div className="flex items-center gap-2">
                     <span
                       className="w-3 h-3 rounded-full"
-                      style={{ backgroundColor: attrs.category.color }}
+                      style={{ backgroundColor: attrs.category.data.attributes.color }}
                     />
-                    <span className="font-medium">{attrs.category.name}</span>
+                    <span className="font-medium">{attrs.category.data.attributes.name}</span>
                   </div>
                 ) : (
                   <p className="text-sm text-muted-foreground">{t('appointments.detail.no_category')}</p>
@@ -360,6 +360,7 @@ export function AppointmentDetailContent({ appointment }: AppointmentDetailConte
         open={assignOpen}
         onOpenChange={setAssignOpen}
         isPending={assign.isPending}
+        church_id={attrs.church_id}
         onConfirm={async (assignee_id) => {
           await assign.mutateAsync({ id: appointment.id, assignee_id })
         }}

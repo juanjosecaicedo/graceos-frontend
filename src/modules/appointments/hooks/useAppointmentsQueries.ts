@@ -56,11 +56,12 @@ export const useAppointmentSettings = (
   })
 
 export const useAvailableAssignees = (
+  church_id?: number | null,
   options?: Omit<UseQueryOptions<{ data: AvailableAssignee[] }, ApiError>, 'queryKey'>
 ) =>
   useQuery({
-    queryKey: ['appointment-assignees'],
-    queryFn: () => appointmentsApi.getAvailableAssignees(),
+    queryKey: ['appointment-assignees', church_id ?? null],
+    queryFn: () => appointmentsApi.getAvailableAssignees(church_id),
     meta: { tags: ['appointments'], errorMessage: 'Error al obtener los responsables' },
     ...options,
   })

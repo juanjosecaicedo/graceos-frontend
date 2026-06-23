@@ -14,10 +14,8 @@ export interface MemberSummary {
   id: number
   first_name: string
   last_name: string
-  full_name: string
   email: string
   phone: string | null
-  is_pastor?: boolean
 }
 
 export interface AppointmentCategoryAttributes {
@@ -51,9 +49,9 @@ export interface AppointmentAttributes {
   marked_absent_at: string | null
   confirmed_at: string | null
   cancelled_at: string | null
-  member: MemberSummary | null
-  assignee: MemberSummary | null
-  category: AppointmentCategoryAttributes | null
+  member: { data: MemberSummary } | null
+  assignee: { data: MemberSummary } | null
+  category: { data: AppointmentCategoryResource } | null
   created_at: string
   updated_at: string
 }
@@ -114,7 +112,7 @@ export interface CreateCategoryData {
   is_active: boolean
 }
 
-export interface UpdateCategoryData extends Partial<CreateCategoryData> {}
+export interface UpdateCategoryData extends Partial<CreateCategoryData> { }
 
 export interface AssignData {
   assignee_id: number
@@ -130,7 +128,8 @@ export interface AbsentData {
 
 export interface AvailableAssignee {
   id: number
-  full_name: string
+  first_name: string
+  last_name: string
   email: string
   phone: string | null
   is_pastor: boolean

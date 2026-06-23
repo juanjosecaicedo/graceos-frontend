@@ -2,9 +2,12 @@ import { NextResponse } from 'next/server'
 import api from '@/lib/api'
 import axios from 'axios'
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const { data } = await api.get('/appointments/available-assignees')
+    const { searchParams } = new URL(request.url)
+    const church_id = searchParams.get('church_id')
+    const params = church_id ? { church_id } : {}
+    const { data } = await api.get('/appointments/available-assignees', { params })
     return NextResponse.json(data)
   } catch (error) {
     if (axios.isAxiosError(error)) {
