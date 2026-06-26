@@ -1,16 +1,16 @@
 import type React from "react"
-import type {Metadata} from "next"
+import type { Metadata } from "next"
 import '@fontsource-variable/inter'
 import "../globals.css"
-import {ThemeProvider} from "@/components/theme-provider"
-import {Toaster} from "@/components/ui/toaster"
-import {Toaster as Sonner} from "@/components/ui/sonner"
-import {AuthProvider} from "@/context/auth-context"
-import {SettingsProvider} from "@/context/settings-context";
-import {ClientOnly} from "@/components/ui/client-only";
-import {QueryProvider} from "@/components/providers/query-provider";
-import {I18nProvider} from "@/context/i18n-context";
-import {getDictionary} from "@/lib/i18n";
+import { ThemeProvider } from "@/components/theme-provider"
+import { Toaster } from "@/components/ui/toaster"
+import { Toaster as Sonner } from "@/components/ui/sonner"
+import { AuthProvider } from "@/context/auth-context"
+import { SettingsProvider } from "@/context/settings-context";
+import { ClientOnly } from "@/components/ui/client-only";
+import { QueryProvider } from "@/components/providers/query-provider";
+import { I18nProvider } from "@/context/i18n-context";
+import { getDictionary } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "Sistema de Administración de Iglesia",
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   icons: {
     icon: '/favicon.ico',
     shortcut: '/favicon-16x16.png',
-    apple: '/apple-icon.png',
+    apple: '/apple-touch-icon.png',
   },
   openGraph: {
     type: 'website',
@@ -41,11 +41,11 @@ export default async function RootLayout(
 
   return (
     <html lang={locale} suppressHydrationWarning>
-    {/* rendering-hydration-no-flicker: apply primary color before hydration to avoid flash */}
-    <head>
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `(function(){try{
+      {/* rendering-hydration-no-flicker: apply primary color before hydration to avoid flash */}
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{
             var hex=(localStorage.getItem('app_primary_color_v1')||'#32832d').replace('#','').slice(0,6);
             var r=parseInt(hex.slice(0,2),16)/255,g=parseInt(hex.slice(2,4),16)/255,b=parseInt(hex.slice(4,6),16)/255;
             var max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,h=0,s=0,l=(max+min)/2;
@@ -60,26 +60,26 @@ export default async function RootLayout(
             el.style.setProperty('--secondary-foreground',p);
             el.style.setProperty('--accent-foreground',p);
           }catch(e){}})();`,
-        }}
-      />
-    </head>
-    <body suppressHydrationWarning>
-    <ClientOnly>
-      <QueryProvider>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <AuthProvider>
-            <I18nProvider locale={locale} dictionary={dictionary}>
-              <SettingsProvider>
-                {children}
-              </SettingsProvider>
-              <Toaster/>
-              <Sonner/>
-            </I18nProvider>
-          </AuthProvider>
-        </ThemeProvider>
-      </QueryProvider>
-    </ClientOnly>
-    </body>
+          }}
+        />
+      </head>
+      <body suppressHydrationWarning>
+        <ClientOnly>
+          <QueryProvider>
+            <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+              <AuthProvider>
+                <I18nProvider locale={locale} dictionary={dictionary}>
+                  <SettingsProvider>
+                    {children}
+                  </SettingsProvider>
+                  <Toaster />
+                  <Sonner />
+                </I18nProvider>
+              </AuthProvider>
+            </ThemeProvider>
+          </QueryProvider>
+        </ClientOnly>
+      </body>
     </html>
   )
 }
