@@ -100,7 +100,7 @@ export default function AuthLayout({
               {appLogo ? (
                 <img src={appLogo} alt={appName} className="h-5 w-5 object-contain" />
               ) : (
-                <Building2 className="h-4 w-4 text-white" />
+                <Image src={logo} alt={appName} className="w-10" />
               )}
             </div>
             <span className="text-sm font-semibold text-white/90">{appName}</span>
