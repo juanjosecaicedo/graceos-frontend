@@ -4,6 +4,7 @@ import Image from "next/image"
 import { useSettings } from "@/context/settings-context"
 import { useTranslation } from "@/context/i18n-context"
 import { Building2, CheckCircle2 } from "lucide-react"
+import logo from "@/app/favicon-32x32.png"
 
 export default function AuthLayout({
   title,
@@ -18,7 +19,7 @@ export default function AuthLayout({
   const { t } = useTranslation()
 
   const banner = get<string | null>("app_banner")
-  const appName = get<string>("app_name") || "ChurchAdmin"
+  const appName = get<string>("app_name") || "GraceOS"
   const appLogo = get<string | null>("app_logo")
 
   const hasBanner = banner && !banner.includes("placeholder")
@@ -34,7 +35,7 @@ export default function AuthLayout({
             {appLogo ? (
               <img src={appLogo} alt={appName} className="h-5 w-5 object-contain" />
             ) : (
-              <Building2 className="h-4 w-4 text-primary-foreground" />
+              <img src={logo.src} alt={appName} className="w-10" />
             )}
           </div>
           <span className="text-sm font-semibold tracking-tight">{appName}</span>
