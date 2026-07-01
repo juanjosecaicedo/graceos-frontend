@@ -3,7 +3,7 @@
 import Image from "next/image"
 import { useSettings } from "@/context/settings-context"
 import { useTranslation } from "@/context/i18n-context"
-import { Building2, CheckCircle2 } from "lucide-react"
+import { CheckCircle2 } from "lucide-react"
 import logo from "@/app/favicon-32x32.png"
 
 export default function AuthLayout({
