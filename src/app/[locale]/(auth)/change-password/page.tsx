@@ -50,7 +50,7 @@ export default function ChangePasswordPage() {
         form.reset()
         window.location.href = `/${locale}/dashboard`
       }
-    } catch (error) {
+    } catch {
       toast.error(t('forgot_password.error_connection'))
     } finally {
       setIsLoading(false)

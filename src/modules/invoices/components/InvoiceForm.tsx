@@ -370,11 +370,11 @@ export function InvoiceForm({ mode, id, initial_data }: InvoiceFormProps) {
                   <FormControl>
                     <CommercialUserCombobox
                       value={field.value}
-                      onSelect={(user: any) => {
+                      onSelect={(user) => {
                         field.onChange(user?.id)
-                        form.setValue("customer_name", user?.name ?? "")
-                        form.setValue("customer_identification", user?.document ?? "")
-                        form.setValue("customer_email", user?.email ?? "")
+                        form.setValue("customer_name", user?.attributes.name ?? "")
+                        form.setValue("customer_identification", user?.attributes.document ?? "")
+                        form.setValue("customer_email", user?.attributes.contact_information?.data.attributes.email ?? "")
                       }}
                     />
                   </FormControl>

@@ -89,8 +89,8 @@ export function ContractForm({ pastorId, contract, mode, onSuccess, onCancel }: 
         await update.mutateAsync({ id: contract.id, ...values } as ContractUpdateData)
       }
       onSuccess?.()
-    } catch (err: any) {
-      const details = err?.details?.errors ?? {}
+    } catch (err) {
+      const details = (err as { details?: { errors?: Record<string, unknown> } })?.details?.errors ?? {}
       for (const [key, msgs] of Object.entries(details)) {
         form.setError(key as keyof ContractFormValues, {
           message: Array.isArray(msgs) ? (msgs as string[])[0] : String(msgs),

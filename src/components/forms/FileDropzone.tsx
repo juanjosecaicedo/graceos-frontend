@@ -1,6 +1,7 @@
 'use client'
 
 import React, {useCallback, useEffect, useState} from 'react'
+import Image from 'next/image'
 
 export interface Base64File {
   file: File
@@ -139,7 +140,7 @@ export const FileDropzone: React.FC<FileDropzoneProps> = (
         <div className="mt-4 space-y-4">
           {/* Imagen */}
           {(file?.type?.startsWith('image/') || preview.startsWith('data:image')) && (
-            <img src={preview} alt="preview" className="mx-auto max-h-64"/>
+            <Image src={preview} alt="preview" width={256} height={256} unoptimized className="mx-auto max-h-64 w-auto"/>
           )}
 
           {/* PDF */}

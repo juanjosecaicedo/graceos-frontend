@@ -176,12 +176,12 @@ export interface SiigoPayment {
   due_date?: string;
 }
 
-export interface SiigoResponse<T = any> {
+export interface SiigoResponse {
   id?: string;
   name?: string | string[];
   errors?: SiigoError[];
   status?: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface SiigoError {

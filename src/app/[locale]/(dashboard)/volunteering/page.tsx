@@ -221,7 +221,7 @@ export default function VolunteeringPage() {
         title: "Voluntario registrado exitosamente",
         description: "El voluntario ha sido agregado al sistema con estado pendiente.",
       })
-    } catch (error) {
+    } catch {
       toast({
         title: "Error al registrar voluntario",
         description: "Hubo un problema al registrar el voluntario. Inténtalo de nuevo.",
@@ -259,7 +259,7 @@ export default function VolunteeringPage() {
         title: "Oportunidad creada exitosamente",
         description: "La nueva oportunidad de voluntariado ha sido publicada.",
       })
-    } catch (error) {
+    } catch {
       toast({
         title: "Error al crear oportunidad",
         description: "Hubo un problema al crear la oportunidad. Inténtalo de nuevo.",

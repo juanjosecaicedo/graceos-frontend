@@ -16,7 +16,7 @@ interface FieldProps<T extends FieldValues> {
   label: string;
   placeholder: string
   emptyMessage?: string;
-  filters?: Record<string, any>
+  filters?: Record<string, unknown>
 }
 
 export default function DateField<T extends FieldValues>(

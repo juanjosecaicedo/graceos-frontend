@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/types/Api";
 import { CourseLessonResource, CourseLessonsCollection, CreateLessonData, UpdateLessonData } from "../types";
 import { toast } from "sonner";
+import { useTranslation } from "@/context/i18n-context";
 
 type CreateContext = { previousLists: unknown; tempItem: CourseLessonResource }
 type UpdateContext = { previousItem: unknown; previousLists: unknown; id: string | number }
@@ -10,6 +11,7 @@ type DeleteContext = UpdateContext
 
 export const useLessonsMutations = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const create = useMutation<{ data: CourseLessonResource }, ApiError, CreateLessonData, CreateContext>({
     mutationFn: (data) => lessonsApi.create(data),
@@ -29,7 +31,7 @@ export const useLessonsMutations = () => {
       };
       queryClient.setQueriesData(
         { queryKey: ['course-lessons', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: CourseLessonsCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -44,11 +46,11 @@ export const useLessonsMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['course-lessons', 'index'], context.previousLists);
       }
-      toast.error('Error al crear la lección', { position: 'top-right', description: error.message });
+      toast.error(t("schools-training.messages.lesson_create_error"), { position: 'top-right', description: error.message });
     },
     onSuccess: (_data, newItem) => {
-      toast.success('Lección creada correctamente', {
-        description: `Nombre: ${newItem.name}`,
+      toast.success(t("schools-training.messages.lesson_create_success"), {
+        description: t("schools-training.messages.name_desc", { name: newItem.name }),
         position: 'top-right',
       });
       queryClient.invalidateQueries({ queryKey: ['course-lessons'] });
@@ -63,7 +65,7 @@ export const useLessonsMutations = () => {
       const previousLists = queryClient.getQueryData<CourseLessonsCollection>(['course-lessons', 'index']);
       queryClient.setQueriesData(
         { queryKey: ['course-lessons', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: CourseLessonsCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -81,11 +83,11 @@ export const useLessonsMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['course-lessons', 'index'], context.previousLists);
       }
-      toast.error('Error al actualizar la lección', { position: 'top-right', description: error.message });
+      toast.error(t("schools-training.messages.lesson_update_error"), { position: 'top-right', description: error.message });
     },
     onSuccess: (_data, newItem) => {
-      toast.success('Lección actualizada correctamente', {
-        description: `Nombre: ${newItem.name ?? ''}`,
+      toast.success(t("schools-training.messages.lesson_update_success"), {
+        description: t("schools-training.messages.name_desc", { name: newItem.name ?? '' }),
         position: 'top-right',
       });
       queryClient.invalidateQueries({ queryKey: ['course-lessons'] });
@@ -100,7 +102,7 @@ export const useLessonsMutations = () => {
       const previousItem = queryClient.getQueryData<CourseLessonResource>(['course-lessons', id]);
       queryClient.setQueriesData(
         { queryKey: ['course-lessons', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: CourseLessonsCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -115,11 +117,11 @@ export const useLessonsMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['course-lessons', 'index'], context.previousLists);
       }
-      toast.error('Error al eliminar la lección', { position: 'top-right', description: error.message });
+      toast.error(t("schools-training.messages.lesson_delete_error"), { position: 'top-right', description: error.message });
     },
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: ['course-lessons', id] });
-      toast.success('Lección eliminada correctamente', { position: 'top-right' });
+      toast.success(t("schools-training.messages.lesson_delete_success"), { position: 'top-right' });
     },
   });
 

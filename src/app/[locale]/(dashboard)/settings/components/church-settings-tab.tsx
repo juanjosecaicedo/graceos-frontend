@@ -1,6 +1,7 @@
 "use client"
 
 import React from "react"
+import Image from "next/image"
 import { UseFormReturn } from "react-hook-form"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -54,7 +55,7 @@ interface ChurchSettingsTabProps {
 }
 
 export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
-  const { t, locale: currentLocale } = useTranslation()
+  const { t } = useTranslation()
   const router = useRouter()
   const pathname = usePathname()
 
@@ -209,7 +210,7 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
               <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
                 <div className="relative flex h-32 w-32 shrink-0 items-center justify-center rounded-full bg-secondary overflow-hidden border-4 border-background shadow-sm">
                   {form.watch('app_logo') ? (
-                    <img src={form.watch('app_logo')} alt="Logo" className="h-full w-full object-cover" />
+                    <Image src={form.watch('app_logo') || ''} alt="Logo" width={128} height={128} unoptimized className="h-full w-full object-cover" />
                   ) : (
                     <div className="text-4xl font-bold text-muted-foreground">
                       {form.watch('app_name')?.[0]?.toUpperCase() || 'CH'}

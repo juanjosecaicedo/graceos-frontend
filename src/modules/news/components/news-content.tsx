@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { useNews } from "@/modules/news/hooks/useNewsQueries"
@@ -230,6 +230,7 @@ export default function NewsContent() {
   const [filterCategory, setFilterCategory] = useState("all")
   const [filterStatus, setFilterStatus] = useState("all")
   const [page, setPage] = useState(1)
+  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   const filters = {
     page,
@@ -244,11 +245,11 @@ export default function NewsContent() {
 
   const handleSearchChange = (value: string) => {
     setSearch(value)
-    clearTimeout((window as any).__newsSearchTimer)
-      ; (window as any).__newsSearchTimer = setTimeout(() => {
-        setDebouncedSearch(value)
-        setPage(1)
-      }, 350)
+    clearTimeout(searchTimerRef.current)
+    searchTimerRef.current = setTimeout(() => {
+      setDebouncedSearch(value)
+      setPage(1)
+    }, 350)
   }
 
   const handleFilterChange = (setter: (v: string) => void) => (value: string) => {

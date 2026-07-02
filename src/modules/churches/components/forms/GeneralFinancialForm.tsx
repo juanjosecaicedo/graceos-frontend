@@ -1,6 +1,6 @@
 "use client"
 
-import { useFormContext } from "react-hook-form"
+import { useFormContext, type Path } from "react-hook-form"
 import { FormField, FormItem, FormLabel, FormControl, FormMessage, FormDescription } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -18,12 +18,12 @@ export default function GeneralFinancialForm() {
     <div className="space-y-4 w-full">
       <FormField
         control={form.control}
-        name={"general.website_url" as any}
+        name={"general.website_url" as Path<ChurchConfigFormValues>}
         render={({ field }) => (
           <FormItem>
             <FormLabel>Sitio web de la iglesia</FormLabel>
             <FormControl>
-              <Input placeholder="https://ejemplo.org" {...field} />
+              <Input placeholder="https://ejemplo.org" {...field} value={(field.value as string) ?? ""} />
             </FormControl>
             <FormDescription>URL pública del sitio web.</FormDescription>
             <FormMessage />
@@ -33,14 +33,14 @@ export default function GeneralFinancialForm() {
 
       <FormField
         control={form.control}
-        name={"general.phone" as any}
+        name={"general.phone" as Path<ChurchConfigFormValues>}
         render={({ field }) => (
           <FormItem>
             <FormLabel>Teléfono de contacto</FormLabel>
             <FormControl>
               <PhoneInput
                 placeholder="+57 300 000 0000"
-                value={field.value ?? ''}
+                value={(field.value as string) ?? ''}
                 onChange={field.onChange}
                 defaultCountry="CO"
               />
@@ -52,8 +52,8 @@ export default function GeneralFinancialForm() {
       />
 
       <CurrencySelectField
-        control={form.control as any}
-        name={"general.currency" as any}
+        control={form.control}
+        name={"general.currency" as Path<ChurchConfigFormValues>}
         description="Se usará en los registros de donaciones."
       />
 
@@ -63,7 +63,7 @@ export default function GeneralFinancialForm() {
       <div className="grid gap-4 md:grid-cols-2">
         <FormField
           control={form.control}
-          name={"general.cost_center" as any}
+          name={"general.cost_center" as Path<ChurchConfigFormValues>}
           render={({ field }) => (
             <FormItem>
               <FormLabel>Centro de Costo</FormLabel>
@@ -91,7 +91,7 @@ export default function GeneralFinancialForm() {
 
         <FormField
           control={form.control}
-          name={"general.income_document" as any}
+          name={"general.income_document" as Path<ChurchConfigFormValues>}
           render={({ field }) => (
             <FormItem>
               <FormLabel>Doc. Ingresos (Recibos)</FormLabel>

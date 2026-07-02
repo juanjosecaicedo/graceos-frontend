@@ -67,7 +67,7 @@ export default function AdditionalInfoForm() {
         <Label htmlFor="status">{t("members.form_fields.additional.member_status")}</Label>
         <Select
           value={form.watch("additional.status")}
-          onValueChange={(value) => form.setValue("additional.status", value as any)}
+          onValueChange={(value) => form.setValue("additional.status", value as MemberFormValues["additional"]["status"])}
         >
           <SelectTrigger>
             <SelectValue placeholder={t("members.form_fields.additional.select_status")} />

@@ -33,7 +33,7 @@ export default function MinisterialInfoForm() {
           <Label htmlFor="spiritualLevel">{t("members.form_fields.ministerial.spiritual_level")}</Label>
           <Select
             value={form.watch("ministerial.spiritualLevel")}
-            onValueChange={(value) => form.setValue("ministerial.spiritualLevel", value as any)}
+            onValueChange={(value) => form.setValue("ministerial.spiritualLevel", value as MemberFormValues["ministerial"]["spiritualLevel"])}
           >
             <SelectTrigger>
               <SelectValue placeholder={t("members.form_fields.ministerial.select_level")} />

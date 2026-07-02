@@ -87,7 +87,7 @@ export function EventForm({ mode, initial_data, id }: EventFormProps) {
       start_date: defaultStart,
       end_date: defaultEnd,
       location: initial_data?.location ?? "",
-      category: (initial_data?.category as any) ?? "culto",
+      category: (initial_data?.category as EventFormData["category"]) ?? "culto",
       expected_attendees: initial_data?.expected_attendees ?? 0,
       church_id: initial_data?.church_id ?? undefined,
       file_id: initial_data?.file_id ?? undefined,
@@ -171,7 +171,7 @@ export function EventForm({ mode, initial_data, id }: EventFormProps) {
       end_date: toSqlDateTime(data.end_date),
     }
     if (mode === "create") {
-      await createEvent.mutateAsync(payload as any)
+      await createEvent.mutateAsync(payload)
     } else {
       await updateEvent.mutateAsync({ id: id!, ...payload })
     }
@@ -243,7 +243,7 @@ export function EventForm({ mode, initial_data, id }: EventFormProps) {
             <Label htmlFor="category">{t("events.form.category_label")}</Label>
             <Select
               value={form.watch("category")}
-              onValueChange={(value) => form.setValue("category", value as any)}
+              onValueChange={(value) => form.setValue("category", value as EventFormData["category"])}
             >
               <SelectTrigger className={cn("w-full", form.formState.errors.category && "border-red-500")}>
                 <SelectValue placeholder={t("events.form.category_placeholder")} />

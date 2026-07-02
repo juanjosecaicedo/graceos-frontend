@@ -23,7 +23,7 @@ export class SettingApi {
   }
 
   // Establecer múltiples configuraciones
-  static async setMultiple(data: Record<string, any>) {
+  static async setMultiple(data: Record<string, unknown>) {
     return this.request('/api/settings', {
       method: 'POST',
       body: JSON.stringify({ action: 'setMultiple', data }),
@@ -57,7 +57,7 @@ export class SettingApi {
   }
 
   // Restaurar backup
-  static async restoreBackup(backupData: any) {
+  static async restoreBackup(backupData: Record<string, unknown>) {
     return this.request('/api/settings/backup', {
       method: 'POST',
       body: JSON.stringify(backupData),

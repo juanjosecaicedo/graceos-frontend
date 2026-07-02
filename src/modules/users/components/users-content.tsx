@@ -23,7 +23,7 @@ import { Form } from "@/components/ui/form"
 import { useBreadcrumbs } from "@/context/BreadcrumbContext"
 import { useUsers } from "@/modules/users/hooks/useUsersQueries"
 import { useUsersMutations } from "@/modules/users/hooks/useUsersMutations"
-import type { Filters, UserResource, Role, PaginatedResponse } from "@/modules/users/types"
+import type { Filters, UserResource, Role, PaginatedResponse, UsersCollection } from "@/modules/users/types"
 import { getUserColumns } from "@/modules/users/components/user-columns"
 import AssignChurches from "@/modules/users/components/assign-churches"
 import { useQueryClient } from "@tanstack/react-query"
@@ -31,7 +31,7 @@ import { userKeys } from "@/lib/cache/user-keys"
 import { useRouter } from "next/navigation"
 import { DialogFooter } from "@/components/ui/dialog"
 
-function UserStatsCards({ usersData }: { usersData: any }) {
+function UserStatsCards({ usersData }: { usersData: UsersCollection | undefined }) {
   const { t } = useTranslation()
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -214,11 +214,11 @@ export default function UsersContent() {
       const queryKey = userKeys.list(filtersData)
       const previous = queryClient.getQueryData(queryKey)
 
-      queryClient.setQueryData(queryKey, (old: any) => {
+      queryClient.setQueryData(queryKey, (old: UsersCollection | undefined) => {
         if (!old) return old
         return {
           ...old,
-          data: old.data.map((u: any) =>
+          data: old.data.map((u: UserResource) =>
             u.id === user.id
               ? { ...u, attributes: { ...u.attributes, is_active: checked } }
               : u

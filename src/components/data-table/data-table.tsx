@@ -147,7 +147,7 @@ export function DataTable<TData, TValue>(
                 size="sm"
                 onClick={(e) => {
                   e.stopPropagation();
-                  const id = (row.original as any).id
+                  const id = (row.original as { id?: string | number }).id
                   if (id) handleDeleteClick(id)
                 }}
                 aria-label="Eliminar"

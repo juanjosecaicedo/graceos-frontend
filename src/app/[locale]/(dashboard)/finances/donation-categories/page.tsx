@@ -1,9 +1,10 @@
 "use client";
 
 import { ProtectedRoute } from "@/components/auth/protected-route";
-import { DataTable, type DataTableFilter } from "@/components/data-table";
+import { DataTable } from "@/components/data-table";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
 import { Button } from "@/components/ui/button";
 import {
@@ -49,15 +50,18 @@ interface CategoryResource {
   attributes: CategoryAttributes
 }
 
+interface CategoriesResponse {
+  data: CategoryResource[]
+  meta?: { total?: number; current_page?: number; per_page?: number }
+}
+
 function DonationCategoriesContent() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState("")
-  const [categories, setCategories] = useState<CategoryResource[]>([])
-  const [loading, setLoading] = useState<boolean>(false)
   const [current_page, setCurrentPage] = useState(1)
   const [per_page, setPerPage] = useState(10)
-  const [total, setTotal] = useState(0)
   const [selectedCategory, setSelectedCategory] = useState<CategoryResource | null>(null)
+  const queryClient = useQueryClient()
   const permissions = usePermissions()
   const can_edit = permissions.hasPermission("edit_donation_categories")
   const can_delete = permissions.hasPermission("delete_donation_categories")
@@ -111,31 +115,34 @@ function DonationCategoriesContent() {
     },
   })
 
-  const fetchCategories = async () => {
-    try {
-      setLoading(true)
-      const params = new URLSearchParams({
-        page: current_page.toString(),
-        per_page: per_page.toString(),
-        ...(searchTerm && { search: searchTerm }),
-      })
-      const response = await fetch(`/api/finances/donations/categories?${params}`)
-      if (!response.ok) throw new Error("Error al obtener las categorías")
-      const json = await response.json()
-      setCategories(json.data || [])
-      setTotal(json.meta?.total || 0)
-      setCurrentPage(json.meta?.current_page || 1)
-      setPerPage(json.meta?.per_page || 10)
-    } catch (e) {
+  const fetchCategories = async (): Promise<CategoriesResponse> => {
+    const params = new URLSearchParams({
+      page: current_page.toString(),
+      per_page: per_page.toString(),
+      ...(searchTerm && { search: searchTerm }),
+    })
+    const response = await fetch(`/api/finances/donations/categories?${params}`)
+    if (!response.ok) throw new Error("Error al obtener las categorías")
+    return response.json()
+  }
+
+  const { data, isFetching: loading, error: fetchError, refetch } = useQuery({
+    queryKey: ["donation-categories", current_page, per_page, searchTerm],
+    queryFn: fetchCategories,
+  })
+
+  useEffect(() => {
+    if (fetchError) {
       toast({
         title: "Error",
-        description: e instanceof Error ? e.message : "Error al obtener las categorías",
+        description: fetchError instanceof Error ? fetchError.message : "Error al obtener las categorías",
         variant: "destructive",
       })
-    } finally {
-      setLoading(false)
     }
-  }
+  }, [fetchError, toast])
+
+  const categories = data?.data ?? []
+  const total = data?.meta?.total ?? 0
 
   const handleEdit = (category: CategoryResource) => {
     setSelectedCategory(category)
@@ -149,7 +156,6 @@ function DonationCategoriesContent() {
 
   const handleDelete = async (id: number | string) => {
     try {
-      setLoading(true)
       const response = await fetch(`/api/finances/donations/categories/${id}`, {
         method: "DELETE",
       })
@@ -158,15 +164,13 @@ function DonationCategoriesContent() {
         throw new Error(err?.message || "Error al eliminar la categoría")
       }
       toast({ title: "Categoría eliminada", description: "La categoría ha sido eliminada correctamente." })
-      await fetchCategories()
+      await queryClient.invalidateQueries({ queryKey: ["donation-categories"] })
     } catch (e) {
       toast({
         title: "Error",
         description: e instanceof Error ? e.message : "Error al eliminar la categoría",
         variant: "destructive",
       })
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -200,7 +204,7 @@ function DonationCategoriesContent() {
         }
       }
 
-      await fetchCategories()
+      await queryClient.invalidateQueries({ queryKey: ["donation-categories"] })
       form.reset()
       toast({
         title: selectedCategory ? "Categoría actualizada" : "Categoría creada",
@@ -221,15 +225,11 @@ function DonationCategoriesContent() {
   }
 
   useEffect(() => {
-    fetchCategories()
-  }, [current_page, per_page, searchTerm])
-
-  useEffect(() => {
     setBreadcrumbs([
       { label: "Finanzas", href: "/finances?tab=donations" },
       { label: "Categorías de Campañas" },
     ])
-  }, [])
+  }, [setBreadcrumbs])
 
   return (
     <DataTable
@@ -237,11 +237,12 @@ function DonationCategoriesContent() {
       data={categories}
       searchKey="name"
       searchPlaceholder="Buscar por nombre..."
+      onSearchChange={setSearchTerm}
       filters={[]}
       loading={loading}
       onEdit={can_edit ? handleEdit : undefined}
       onDelete={can_delete ? handleDelete : undefined}
-      onRefresh={fetchCategories}
+      onRefresh={refetch}
       pagination={{
         page: current_page,
         pageSize: per_page,

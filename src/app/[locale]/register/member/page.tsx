@@ -1,25 +1,22 @@
 "use client"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import MemberFormStepper from "@/modules/members/components/MemberFormStepper"
 import { transformMemberFormToApiFormat } from "@/modules/members/utils/formTransformers"
 import type { MemberFormValues } from "@/modules/members/validations/memberFormValidation"
 import { usePublicMemberMutations } from "@/modules/members/hooks/usePublicMemberMutations"
 import { useTranslation } from "@/context/i18n-context"
-import { Button } from "@/components/ui/button"
 import { CheckCircle2 } from "lucide-react"
 
 export default function PublicMemberRegistrationPage() {
-  const router = useRouter()
   const { register, isLoading } = usePublicMemberMutations()
   const { t } = useTranslation()
   const [isSuccess, setIsSuccess] = useState(false)
 
   const handleSubmit = async (data: MemberFormValues) => {
     const apiData = transformMemberFormToApiFormat(data)
-    await register.mutateAsync(apiData as any)
+    await register.mutateAsync(apiData)
     setIsSuccess(true)
   }
 

@@ -77,10 +77,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           let permissions: string[] = []
           const rawPermissions = attrs.permissions
           if (Array.isArray(rawPermissions)) {
-            permissions = rawPermissions.map((p: any) => {
+            permissions = rawPermissions.map((p: unknown) => {
               if (typeof p === 'string') return p
               if (typeof p === 'object' && p !== null) {
-                return p.name || p.slug || p.permission || Object.keys(p)[0]
+                const obj = p as Record<string, string>
+                return obj.name || obj.slug || obj.permission || Object.keys(obj)[0]
               }
               return String(p)
             }).filter(Boolean)

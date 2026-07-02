@@ -18,7 +18,7 @@ export const useSiigoCustomers = (page = 1, pageSize = 20) => {
   });
 
   const createInSiigo = useMutation({
-    mutationFn: (data: any) => siigoCustomersApi.createCustomer(data),
+    mutationFn: (data: Record<string, unknown>) => siigoCustomersApi.createCustomer(data),
     onSuccess: () => {
       toast({
         title: "Éxito",
@@ -26,7 +26,7 @@ export const useSiigoCustomers = (page = 1, pageSize = 20) => {
       });
       queryClient.invalidateQueries({ queryKey: ["siigo-customers"] });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
         title: "Error",
         description: error.message || "No se pudo crear el cliente en Siigo",

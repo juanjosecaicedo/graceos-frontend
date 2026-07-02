@@ -3,11 +3,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { ApiError } from "@/types/Api"
 import { QrCodeResource, QrCodesCollection, CreateData, UpdateData } from "../types"
 import { toast } from "sonner"
+import { useTranslation } from "@/context/i18n-context"
 
 type MutationContext = { previousData: unknown }
 
 export const useQrCodesMutations = () => {
   const queryClient = useQueryClient()
+  const { t } = useTranslation()
 
   const create = useMutation<{ data: QrCodeResource }, ApiError, CreateData, MutationContext>({
     mutationFn: (data) => qrCodesApi.create(data),
@@ -18,10 +20,10 @@ export const useQrCodesMutations = () => {
     },
     onError: (error, _vars, context) => {
       if (context?.previousData) queryClient.setQueryData(['qr-codes', 'mine'], context.previousData)
-      toast.error('Error al guardar el código QR', { position: 'top-right', description: error.message })
+      toast.error(t("qr-codes.messages.save_error"), { position: 'top-right', description: error.message })
     },
     onSuccess: (_data, vars) => {
-      toast.success(`Código QR "${vars.name}" guardado`, { position: 'top-right' })
+      toast.success(t("qr-codes.messages.save_success", { name: vars.name }), { position: 'top-right' })
       queryClient.invalidateQueries({ queryKey: ['qr-codes'] })
     },
   })
@@ -35,10 +37,10 @@ export const useQrCodesMutations = () => {
     },
     onError: (error, _vars, context) => {
       if (context?.previousData) queryClient.setQueryData(['qr-codes', 'mine'], context.previousData)
-      toast.error('Error al actualizar el código QR', { position: 'top-right', description: error.message })
+      toast.error(t("qr-codes.messages.update_error"), { position: 'top-right', description: error.message })
     },
     onSuccess: (_data, vars) => {
-      toast.success(`Código QR "${vars.name ?? ''}" actualizado`, { position: 'top-right' })
+      toast.success(t("qr-codes.messages.update_success", { name: vars.name ?? '' }), { position: 'top-right' })
       queryClient.invalidateQueries({ queryKey: ['qr-codes'] })
     },
   })
@@ -50,7 +52,7 @@ export const useQrCodesMutations = () => {
       const previousData = queryClient.getQueryData<QrCodesCollection>(['qr-codes', 'mine'])
       queryClient.setQueriesData(
         { queryKey: ['qr-codes', 'mine'], exact: false },
-        (old: any) => {
+        (old: QrCodesCollection | undefined) => {
           if (!old?.data) return old
           return { ...old, data: old.data.filter((item: QrCodeResource) => item.id !== String(id)) }
         }
@@ -59,10 +61,10 @@ export const useQrCodesMutations = () => {
     },
     onError: (error, _id, context) => {
       if (context?.previousData) queryClient.setQueryData(['qr-codes', 'mine'], context.previousData)
-      toast.error('Error al eliminar el código QR', { position: 'top-right', description: error.message })
+      toast.error(t("qr-codes.messages.delete_error"), { position: 'top-right', description: error.message })
     },
     onSuccess: () => {
-      toast.success('Código QR eliminado', { position: 'top-right' })
+      toast.success(t("qr-codes.messages.delete_success"), { position: 'top-right' })
       queryClient.invalidateQueries({ queryKey: ['qr-codes'] })
     },
   })

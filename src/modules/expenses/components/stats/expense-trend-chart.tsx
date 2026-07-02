@@ -71,7 +71,7 @@ const calculateTrend = (data: MonthlyData[]) => {
 }
 
 export function ExpenseTrendChart({
-  churchIds,
+  churchIds: _churchIds,
   data,
   isLoading,
   months = 6,

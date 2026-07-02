@@ -1,7 +1,7 @@
 import { CrudApi } from "@/lib/api/CrudApi";
 import type { FileCollection } from "@/modules/storage-manager/types/files";
 
-class FilesApi extends CrudApi<any, any, any, any, any> {
+class FilesApi extends CrudApi<unknown, unknown, Record<string, unknown>, unknown, unknown> {
   constructor() {
     super('/api', '/files');
   }
@@ -14,7 +14,7 @@ class FilesApi extends CrudApi<any, any, any, any, any> {
     const res = await this.request<{ data: number[] }>(`${this.resourcePath}/${fileId}/visibility`, {
       method: 'GET',
     });
-    return (res as any)?.data ?? [];
+    return res?.data ?? [];
   }
 
   async setVisibility(fileId: number, churchIds: number[]): Promise<void> {

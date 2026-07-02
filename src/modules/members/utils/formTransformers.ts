@@ -53,7 +53,55 @@ export function transformMemberFormToApiFormat(formData: MemberFormValues): Crea
   }
 }
 
-export function transformApiFormatToMemberForm(apiData: any): Partial<MemberFormValues> {
+interface MemberApiFormatInput {
+  first_name?: string | null
+  firstName?: string | null
+  last_name?: string | null
+  lastName?: string | null
+  document_type?: string | null
+  documentType?: string | null
+  document_number?: string | null
+  documentNumber?: string | null
+  email?: string | null
+  phone?: string | null
+  address?: string | null
+  birth_date?: string | null
+  birthDate?: string | null
+  gender?: string | null
+  marital_status?: string | null
+  maritalStatus?: string | null
+  color?: string | null
+  church_id?: number | null
+  churchId?: number | null
+  membership_date?: string | null
+  membershipDate?: string | null
+  baptized?: boolean | null
+  baptism_date?: string | null
+  baptismDate?: string | null
+  spiritual_level?: string | null
+  spiritualLevel?: string | null
+  is_pastor?: boolean | null
+  isPastor?: boolean | null
+  skills?: string | string[] | null
+  availability?: string | string[] | null
+  is_employee?: boolean | null
+  isEmployee?: boolean | null
+  employee_id?: string | null
+  employeeId?: string | null
+  position?: string | null
+  department?: string | null
+  hire_date?: string | null
+  hireDate?: string | null
+  salary?: number | string | null
+  employment_status?: string | null
+  employmentStatus?: string | null
+  emergency_contact?: string | Record<string, string> | null
+  emergencyContact?: string | Record<string, string> | null
+  status?: string | null
+  notes?: string | null
+}
+
+export function transformApiFormatToMemberForm(apiData: MemberApiFormatInput): Partial<MemberFormValues> {
   const arrayToString = (value: string | string[] | null | undefined): string => {
     if (!value) return ""
     if (Array.isArray(value)) return value.join(',')
@@ -61,23 +109,27 @@ export function transformApiFormatToMemberForm(apiData: any): Partial<MemberForm
   }
 
   const emergencyContact = apiData.emergency_contact || apiData.emergencyContact
-  const parsedEmergencyContact =
+  const parsedEmergencyContact: MemberFormValues["additional"]["emergencyContact"] =
     emergencyContact && typeof emergencyContact === 'object' && !Array.isArray(emergencyContact)
-      ? emergencyContact
+      ? {
+        name: emergencyContact.name ?? "",
+        phone: emergencyContact.phone ?? "",
+        relationship: emergencyContact.relationship ?? "",
+      }
       : { name: "", phone: "", relationship: "" }
 
   return {
     personal: {
       firstName: apiData.first_name || apiData.firstName || "",
       lastName: apiData.last_name || apiData.lastName || "",
-      documentType: apiData.document_type || apiData.documentType,
+      documentType: (apiData.document_type || apiData.documentType || undefined) as MemberFormValues["personal"]["documentType"],
       documentNumber: apiData.document_number || apiData.documentNumber || "",
       email: apiData.email || "",
       phone: apiData.phone || "",
       address: apiData.address || "",
       birthDate: apiData.birth_date || apiData.birthDate || "",
-      gender: apiData.gender,
-      maritalStatus: apiData.marital_status || apiData.maritalStatus,
+      gender: (apiData.gender || undefined) as MemberFormValues["personal"]["gender"],
+      maritalStatus: (apiData.marital_status || apiData.maritalStatus || undefined) as MemberFormValues["personal"]["maritalStatus"],
       color: apiData.color || "#3B82F6",
       churchId: apiData.church_id ?? apiData.churchId ?? null,
     },
@@ -85,7 +137,7 @@ export function transformApiFormatToMemberForm(apiData: any): Partial<MemberForm
       membershipDate: apiData.membership_date || apiData.membershipDate || "",
       baptized: apiData.baptized || false,
       baptismDate: apiData.baptism_date || apiData.baptismDate || "",
-      spiritualLevel: apiData.spiritual_level || apiData.spiritualLevel || "new_believer",
+      spiritualLevel: (apiData.spiritual_level || apiData.spiritualLevel || "new_believer") as MemberFormValues["ministerial"]["spiritualLevel"],
       isPastor: apiData.is_pastor || apiData.isPastor || false,
       skills: arrayToString(apiData.skills),
       availability: arrayToString(apiData.availability),
@@ -97,11 +149,11 @@ export function transformApiFormatToMemberForm(apiData: any): Partial<MemberForm
       department: apiData.department || "",
       hireDate: apiData.hire_date || apiData.hireDate || "",
       salary: apiData.salary != null ? String(apiData.salary) : "",
-      employmentStatus: apiData.employment_status || apiData.employmentStatus,
+      employmentStatus: (apiData.employment_status || apiData.employmentStatus || undefined) as MemberFormValues["employment"]["employmentStatus"],
     },
     additional: {
       emergencyContact: parsedEmergencyContact,
-      status: apiData.status || "active",
+      status: (apiData.status || "active") as MemberFormValues["additional"]["status"],
       notes: apiData.notes || "",
     },
   }

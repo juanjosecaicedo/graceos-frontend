@@ -5,13 +5,13 @@ import axios from "axios";
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
 
-  const params: Record<string, any> = {};
-  if (searchParams.get("page")) params.page = searchParams.get("page");
-  if (searchParams.get("per_page")) params.per_page = searchParams.get("per_page");
-  if (searchParams.get("action")) params["filter[action]"] = searchParams.get("action");
-  if (searchParams.get("entity")) params["filter[entity]"] = searchParams.get("entity");
-  if (searchParams.get("success")) params["filter[success]"] = searchParams.get("success");
-  if (searchParams.get("church_id")) params["filter[church_id]"] = searchParams.get("church_id");
+  const params: Record<string, string | number | string[]> = {};
+  if (searchParams.get("page")) params.page = searchParams.get("page")!;
+  if (searchParams.get("per_page")) params.per_page = searchParams.get("per_page")!;
+  if (searchParams.get("action")) params["filter[action]"] = searchParams.get("action")!;
+  if (searchParams.get("entity")) params["filter[entity]"] = searchParams.get("entity")!;
+  if (searchParams.get("success")) params["filter[success]"] = searchParams.get("success")!;
+  if (searchParams.get("church_id")) params["filter[church_id]"] = searchParams.get("church_id")!;
 
   const fieldsAuditLogs = searchParams.getAll("fields[audit_logs]");
   if (fieldsAuditLogs.length) params["fields[audit_logs]"] = fieldsAuditLogs;

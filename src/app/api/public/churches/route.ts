@@ -3,7 +3,7 @@ import { HTTP_STATUS } from "@/lib/http-status"
 import api from "@/lib/api"
 import axios from "axios"
 
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   try {
     const { data } = await api.get('/public/churches', {
       headers: {

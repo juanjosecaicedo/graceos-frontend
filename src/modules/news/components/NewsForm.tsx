@@ -2,7 +2,7 @@
 
 import { useRef, useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { useForm } from "react-hook-form"
+import { useForm, type Resolver } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { newsSchema, type NewsFormData } from "@/modules/news/validations"
 import { NewsAttributes } from "@/modules/news/types"
@@ -48,11 +48,11 @@ export function NewsForm({ mode, initial_data, id }: NewsFormProps) {
   }
 
   const form = useForm<NewsFormData>({
-    resolver: zodResolver(newsSchema) as any,
+    resolver: zodResolver(newsSchema) as Resolver<NewsFormData>,
     defaultValues: {
       title: initial_data?.title ?? "",
       content: initial_data?.content ?? "",
-      category: (initial_data?.category as any) ?? "announcement",
+      category: (initial_data?.category as NewsFormData["category"]) ?? "announcement",
       status: initial_data?.status === "archived" ? "draft" : (initial_data?.status ?? "draft"),
       published_at: initial_data?.published_at ?? null,
       church_id: initial_data?.church_id ?? null,
@@ -118,12 +118,11 @@ export function NewsForm({ mode, initial_data, id }: NewsFormProps) {
       formData.append("file", file)
       formData.append("folder_id", folderId)
       formData.append("owner_church_id", String(church_id))
-      const data = await filesApi.upload(formData) as any
+      const data = await filesApi.upload(formData)
       clearInterval(interval)
 
-      const fileData = data?.file?.data
-      const fileId = fileData?.id
-      const serverUrl = fileData?.attributes?.url
+      const fileId = data.data?.id
+      const serverUrl = data.data?.url
 
       if (fileId) {
         form.setValue("file_id", fileId)
@@ -171,7 +170,7 @@ export function NewsForm({ mode, initial_data, id }: NewsFormProps) {
         />
 
         <ChurchField
-          form={form as any}
+          form={form}
           name="church_id"
           label={t("news.form.church_label")}
           placeholder={t("news.form.church_placeholder")}

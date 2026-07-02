@@ -5,7 +5,7 @@ import axios from "axios";
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const params: Record<string, any> = {};
+    const params: Record<string, string> = {};
 
     const team_id = searchParams.get("team_id");
     if (team_id) params.team_id = team_id;

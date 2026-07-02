@@ -1,6 +1,5 @@
 "use client"
 
-import { PERMISSIONS } from "@/lib/permissions";
 import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage";
 import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
 import {
@@ -39,12 +38,10 @@ import { useMemo, useState } from "react";
 import { CommercialUserResource, Filters } from "@/modules/commercial-users/types/commercial-users";
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
-import { SquarePenIcon, Trash2Icon, ShoppingBagIcon } from "lucide-react";
+import { ShoppingBagIcon } from "lucide-react";
 import { useCommercialUsersQuery } from "@/modules/commercial-users/hooks/useCommercialUsersQueries";
 import { useCommercialUsersMutations } from "@/modules/commercial-users/hooks/useCommercialUsersMutations";
 import { SiigoImportDialog } from "@/modules/commercial-users/components/siigo-import-dialog";
-import { SiigoSyncButton } from "@/modules/commercial-users/components/siigo-sync-button";
-import { AlertConfirm } from "@/components/alert-confirm";
 import { handleGenericFilterChange } from "@/lib/utils";
 
 const documentTypes = ["NIT", "Cédula de ciudadanía", "Cédula de extranjería", "Pasaporte", "Otro"] as const
@@ -170,13 +167,13 @@ export default function CommercialUsers() {
     setSelected(item)
     const contact = item.attributes.contact_information?.data?.attributes
     form.reset({
-      document_type: item.attributes.document_type as any,
+      document_type: item.attributes.document_type as CommercialUserFormData["document_type"],
       document: item.attributes.document,
       name: item.attributes.name,
       commercial_name: item.attributes.commercial_name || '',
-      person_type: item.attributes.person_type as any,
-      business_partner_type: item.attributes.business_partner_type as any,
-      sector: item.attributes.sector as any,
+      person_type: item.attributes.person_type as CommercialUserFormData["person_type"],
+      business_partner_type: item.attributes.business_partner_type as CommercialUserFormData["business_partner_type"],
+      sector: item.attributes.sector as CommercialUserFormData["sector"],
       ciiu: item.attributes.ciiu || '',
       address: contact?.address || '',
       city: contact?.city || '',

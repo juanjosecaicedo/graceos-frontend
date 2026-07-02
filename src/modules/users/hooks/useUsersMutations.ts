@@ -4,18 +4,20 @@ import { ApiError } from "@/types/Api"
 import { userApi } from "@/modules/users/api-client/users"
 import { userKeys } from "@/lib/cache/user-keys"
 import { toast } from "sonner"
+import { useTranslation } from "@/context/i18n-context"
 
 export const useUsersMutations = () => {
   const queryClient = useQueryClient()
+  const { t } = useTranslation()
 
   const create = useMutation<UserResource, ApiError, CreateUserData>({
     mutationFn: (data) => userApi.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: userKeys.lists() })
-      toast.success('Usuario creado con éxito.', { position: 'top-right' })
+      toast.success(t("users.messages.create_success"), { position: 'top-right' })
     },
     onError: (error) => {
-      toast.error('Error al crear el usuario', {
+      toast.error(t("users.messages.create_error"), {
         position: 'top-right',
         description: error.message,
       })
@@ -27,10 +29,10 @@ export const useUsersMutations = () => {
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: userKeys.lists() })
       queryClient.invalidateQueries({ queryKey: userKeys.detail(id) })
-      toast.success('Usuario actualizado', { position: 'top-right' })
+      toast.success(t("users.messages.update_success"), { position: 'top-right' })
     },
     onError: (error) => {
-      toast.error('Error al actualizar el usuario', {
+      toast.error(t("users.messages.update_error"), {
         position: 'top-right',
         description: error.message,
       })
@@ -42,10 +44,10 @@ export const useUsersMutations = () => {
     onSuccess: (_, id) => {
       queryClient.invalidateQueries({ queryKey: userKeys.lists() })
       queryClient.removeQueries({ queryKey: userKeys.detail(id) })
-      toast.success('Usuario eliminado con éxito.', { position: 'top-right' })
+      toast.success(t("users.messages.delete_success"), { position: 'top-right' })
     },
     onError: (error) => {
-      toast.error('Error al eliminar usuario', {
+      toast.error(t("users.messages.delete_error"), {
         position: 'top-right',
         description: error.message,
       })

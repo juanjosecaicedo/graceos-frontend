@@ -28,14 +28,14 @@ import { AppointmentsSettingsTab } from "@/modules/appointments/components/appoi
 import { useTranslation } from "@/context/i18n-context"
 import { useSettings } from "@/context/settings-context"
 
-async function getSettings(keys: string[]): Promise<Record<string, any>> {
+async function getSettings(keys: string[]): Promise<Record<string, unknown>> {
   const res = await fetch(`/api/settings?keys=${encodeURIComponent(keys.join(','))}`)
   if (!res.ok) throw new Error('Error al obtener configuración')
   const { data } = await res.json()
   return data ?? {}
 }
 
-async function saveSettings(data: Record<string, any>): Promise<void> {
+async function saveSettings(data: Record<string, unknown>): Promise<void> {
   const res = await fetch('/api/settings', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -157,25 +157,36 @@ export default function SettingsPage() {
         ]),
       ])
 
-      const savedColor = churchConfig.app_primary_color ?? DEFAULT_PRIMARY_COLOR
+      const church = churchConfig as Partial<ChurchSettingsFormData>
+      const membership = membershipConfig as Partial<MembershipFormData>
+      const finance = financeConfig as Partial<FinanceFormData>
+      const sec = secConfig as Partial<{
+        security_two_factor_auth: boolean
+        security_session_timeout: number
+        security_password_expiry: number
+        security_login_attempts: number
+        security_audit_log: boolean
+      }>
+
+      const savedColor = church.app_primary_color ?? DEFAULT_PRIMARY_COLOR
       applyPrimaryColor(savedColor)
       localStorage.setItem(LOCAL_STORAGE_COLOR_KEY, savedColor)
-      churchForm.reset({ ...churchConfig, app_primary_color: savedColor })
-      membershipForm.reset(membershipConfig)
+      churchForm.reset({ ...church, app_primary_color: savedColor })
+      membershipForm.reset(membership)
       setNotificationSettings(notifConfig as NotificationSettings)
       setSecuritySettings({
-        twoFactorAuth: secConfig.security_two_factor_auth ?? false,
-        sessionTimeout: secConfig.security_session_timeout ?? 30,
-        passwordExpiry: secConfig.security_password_expiry ?? 90,
-        loginAttempts: secConfig.security_login_attempts ?? 5,
-        auditLog: secConfig.security_audit_log ?? true,
+        twoFactorAuth: sec.security_two_factor_auth ?? false,
+        sessionTimeout: sec.security_session_timeout ?? 30,
+        passwordExpiry: sec.security_password_expiry ?? 90,
+        loginAttempts: sec.security_login_attempts ?? 5,
+        auditLog: sec.security_audit_log ?? true,
       })
 
-      const dataico = financeConfig.finance_dataico_config ?? {}
-      const siigo = financeConfig.finance_siigo_config ?? {}
+      const dataico = finance.finance_dataico_config ?? {}
+      const siigo = finance.finance_siigo_config ?? {}
 
       financeForm.reset({
-        ...financeConfig,
+        ...finance,
         finance_dataico_config: {
           account_id: dataico.account_id ?? '',
           auth_token: dataico.auth_token ?? '',

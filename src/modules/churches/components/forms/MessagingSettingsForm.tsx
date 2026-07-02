@@ -1,6 +1,6 @@
 "use client"
 
-import { useFormContext, type Control } from "react-hook-form"
+import { useFormContext, type Control, type Path } from "react-hook-form"
 import { FormField, FormItem, FormLabel, FormControl, FormMessage, FormDescription } from "@/components/ui/form"
 import { Checkbox } from "@/components/ui/checkbox"
 import { type ChurchConfigFormValues } from "@/modules/churches/validations/churcheValidation"
@@ -9,7 +9,7 @@ function BoolField({ control, name, label, description }: { control: Control<Chu
   return (
     <FormField
       control={control}
-      name={`messaging.${name}` as any}
+      name={`messaging.${name}` as Path<ChurchConfigFormValues>}
       render={({ field }) => (
         <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
           <FormControl>

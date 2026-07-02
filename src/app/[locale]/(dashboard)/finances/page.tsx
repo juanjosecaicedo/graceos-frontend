@@ -1,10 +1,10 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Download, DollarSign, TrendingUp, TrendingDown } from "lucide-react"
-import { useSearchParams } from "next/navigation";
 import { cn, formatPrice } from "@/lib/utils";
 import CampaignsContent from "@/modules/donations/components/campaigns-content";
 import { useBreadcrumbs } from "@/context/BreadcrumbContext";
@@ -30,38 +30,25 @@ interface StatisticsResponse {
 }
 
 export default function FinancesPage() {
-  const [statisticsResponse, setStatisticsResponse] = useState<StatisticsResponse | null>(null)
-  const [reloadStatistics] = useState<number>(0)
   const { setBreadcrumbs } = useBreadcrumbs()
 
-
-  const searchParams = useSearchParams()
-  const defaultTab = searchParams.get('tab') || 'incomes'
-
-  const fetchStatistics = async () => {
-    try {
+  const { data: statisticsResponse } = useQuery({
+    queryKey: ["finances-statistics"],
+    queryFn: async (): Promise<StatisticsResponse> => {
       const response = await fetch("/api/finances/statistics")
       if (!response.ok) {
         throw new Error("Error al obtener las estadísticas")
       }
       const data = await response.json()
-      setStatisticsResponse(data.data)
-    } catch (e) {
-
-    } finally {
-
-    }
-  }
-
-  useEffect(() => {
-    fetchStatistics()
-  }, [reloadStatistics])
+      return data.data
+    },
+  })
 
   useEffect(() => {
     setBreadcrumbs([
       { label: "Donaciones", href: "/finances" },
     ])
-  }, [])
+  }, [setBreadcrumbs])
 
   return (
     <div className="space-y-6">

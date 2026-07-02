@@ -2,9 +2,11 @@
 
 import React, { createContext, useContext } from "react";
 
+export type TFunction = (key: string, params?: Record<string, string | number>) => string;
+
 interface I18nContextType {
   locale: string;
-  t: (key: string, params?: Record<string, string | number>) => string;
+  t: TFunction;
 }
 
 const I18nContext = createContext<I18nContextType | undefined>(undefined);
@@ -16,7 +18,7 @@ export function I18nProvider({
 }: {
   children: React.ReactNode;
   locale: string;
-  dictionary: any;
+  dictionary: Record<string, unknown>;
 }) {
   const t = React.useCallback((key: string, params: Record<string, string | number> = {}) => {
     const keys = key.split(".");
@@ -60,7 +62,7 @@ export function useTranslation() {
  * Global-like helper for client components.
  * Note: This requires the context to be initialized.
  */
-export const __ = (key: string, params?: Record<string, string | number>) => {
+export const __ = (key: string, _params?: Record<string, string | number>) => {
   // This is a bit tricky for a global function in React.
   // Usually we'd use the hook.
   // But we can expose a singleton if needed, or just encourage using the hook.

@@ -3,18 +3,20 @@ import { communicationTemplatesApi } from "../api-client/communicationTemplates"
 import { CommunicationTemplateResource, CreateData, UpdateData } from "../types"
 import { ApiError } from "@/types/Api"
 import { toast } from "sonner"
+import { useTranslation } from "@/context/i18n-context"
 
 export const useCommunicationTemplatesMutations = () => {
   const queryClient = useQueryClient()
+  const { t } = useTranslation()
 
   const create = useMutation<{ data: CommunicationTemplateResource }, ApiError, CreateData>({
     mutationFn: (data) => communicationTemplatesApi.create(data),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['communication-templates', 'list'] })
-      toast.success('Plantilla creada', { position: 'top-right' })
+      toast.success(t("communication-templates.messages.create_success"), { position: 'top-right' })
     },
     onError: (error) => {
-      toast.error('Error al crear la plantilla', {
+      toast.error(t("communication-templates.messages.create_error"), {
         position: 'top-right',
         description: error.message,
       })
@@ -25,10 +27,10 @@ export const useCommunicationTemplatesMutations = () => {
     mutationFn: ({ id, ...data }) => communicationTemplatesApi.update(id, data),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['communication-templates', 'list'] })
-      toast.success('Plantilla actualizada', { position: 'top-right' })
+      toast.success(t("communication-templates.messages.update_success"), { position: 'top-right' })
     },
     onError: (error) => {
-      toast.error('Error al actualizar la plantilla', {
+      toast.error(t("communication-templates.messages.update_error"), {
         position: 'top-right',
         description: error.message,
       })
@@ -39,13 +41,13 @@ export const useCommunicationTemplatesMutations = () => {
     mutationFn: (id) => communicationTemplatesApi.delete(id),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['communication-templates', 'list'] })
-      toast.success('Plantilla eliminada', {
+      toast.success(t("communication-templates.messages.delete_success"), {
         position: 'top-right',
-        description: 'La plantilla ha sido eliminada.',
+        description: t("communication-templates.messages.delete_success_desc"),
       })
     },
     onError: (error) => {
-      toast.error('Error al eliminar la plantilla', {
+      toast.error(t("communication-templates.messages.delete_error"), {
         position: 'top-right',
         description: error.message,
       })

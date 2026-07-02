@@ -14,13 +14,13 @@ export const getChurchSettingsSchema = (t: (key: string) => string) => z.object(
   'app_primary_color': z.string().regex(/^#[0-9a-fA-F]{6}$/, t("settings.validation.invalid_color")).optional(),
 })
 
-export const servicesSchema = (t: any) => z.object({
+export const servicesSchema = (_t: (key: string) => string) => z.object({
   'services_sunday_time': z.string(),
   'services_midweek_time': z.string(),
   'services_prayer_time': z.string(),
 })
 
-export const membershipSchema = (t: any) => z.object({
+export const membershipSchema = (t: (key: string) => string) => z.object({
   'membership_auto_approve': z.boolean(),
   'membership_require_baptism': z.boolean(),
   'membership_min_age': z.number().min(0, t("settings.validation.min_age")).max(100, t("settings.validation.max_age")),
@@ -98,13 +98,46 @@ export type ServicesFormData = z.infer<ReturnType<typeof servicesSchema>>
 export type MembershipFormData = z.infer<ReturnType<typeof membershipSchema>>
 export type FinanceFormData = z.infer<ReturnType<typeof getFinanceSchema>>
 
+export interface SiigoDocumentType {
+  id: string | number
+  name: string
+  type: string
+}
+
+export interface SiigoUser {
+  id: string | number
+  first_name: string
+  last_name: string
+}
+
+export interface SiigoTax {
+  id: string | number
+  name: string
+  percentage: number
+}
+
+export interface SiigoPaymentType {
+  id: string | number
+  name: string
+}
+
+export interface SiigoItem {
+  code: string
+  name: string
+}
+
+export interface SiigoCostCenter {
+  id: string | number
+  name: string
+}
+
 export type SiigoMetadata = {
-  documentTypes: any[]
-  users: any[]
-  taxes: any[]
-  paymentTypes: any[]
-  items: any[]
-  costCenters: any[]
+  documentTypes: SiigoDocumentType[]
+  users: SiigoUser[]
+  taxes: SiigoTax[]
+  paymentTypes: SiigoPaymentType[]
+  items: SiigoItem[]
+  costCenters: SiigoCostCenter[]
 }
 
 export type NotificationSettings = {

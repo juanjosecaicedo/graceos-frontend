@@ -70,7 +70,7 @@ export function PastorsContent() {
       <PastorStatsCards />
 
       <DataTable
-        columns={getPastorColumns()}
+        columns={getPastorColumns(t)}
         data={pastors}
         searchKey="id"
         searchPlaceholder={t("pastors.filters.search")}

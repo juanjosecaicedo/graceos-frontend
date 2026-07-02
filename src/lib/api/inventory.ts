@@ -23,7 +23,7 @@ export class InventoryApiClient extends BaseApi {
       }
     })
 
-    const response = await this.request<any>(`?${params.toString()}`)
+    const response = await this.request<Partial<PaginatedInventoryResponse>>(`?${params.toString()}`)
     return {
       data: response.data || [],
       page: response.page || 1,

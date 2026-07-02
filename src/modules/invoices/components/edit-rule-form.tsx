@@ -86,7 +86,7 @@ export default function EditRuleForm() {
         if (typeof rule.conditions === 'string') {
           try {
             parsedConditions = JSON.parse(rule.conditions);
-          } catch (e) {
+          } catch {
             parsedConditions = [{ field: "", operator: "equals", value: "" }];
           }
         }
@@ -94,7 +94,7 @@ export default function EditRuleForm() {
         if (typeof rule.actions === 'string') {
           try {
             parsedActions = JSON.parse(rule.actions);
-          } catch (e) {
+          } catch {
             parsedActions = [{ type: "setField", field: "", value: "" }];
           }
         }
@@ -136,7 +136,7 @@ export default function EditRuleForm() {
         data: data
       });
       router.push('/finances/invoices/rules');
-    } catch (error) {
+    } catch {
       // Error is handled by the mutation
     }
   };
@@ -149,7 +149,7 @@ export default function EditRuleForm() {
     setConditions(conditions.filter((_, i) => i !== index));
   };
 
-  const updateCondition = (index: number, key: string, value: any) => {
+  const updateCondition = (index: number, key: string, value: string) => {
     const newConditions = [...conditions];
     newConditions[index] = { ...newConditions[index], [key]: value };
     setConditions(newConditions);
@@ -163,7 +163,7 @@ export default function EditRuleForm() {
     setActions(actions.filter((_, i) => i !== index));
   };
 
-  const updateAction = (index: number, key: string, value: any) => {
+  const updateAction = (index: number, key: string, value: string) => {
     const newActions = [...actions];
     newActions[index] = { ...newActions[index], [key]: value };
     setActions(newActions);

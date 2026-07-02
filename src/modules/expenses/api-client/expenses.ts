@@ -15,7 +15,7 @@ class Expenses extends CrudApi<{ data: ExpenseResource }, ExpensesCollection, Fi
   }
 
   async getStats({ churchId, year }: { churchId?: number; year?: number }) {
-    const filters: Record<string, any> = {};
+    const filters: Record<string, number> = {};
     if (churchId) filters.church_id = churchId;
     if (year) filters.year = year;
     const queryString = this.createQueryStringFromFilters(filters);

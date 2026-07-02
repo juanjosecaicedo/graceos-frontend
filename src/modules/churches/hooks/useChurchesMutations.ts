@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/types/Api";
 import { ChurchResource, ChurchesCollection, CreateData, UpdateData } from "@/modules/churches/types";
 import { toast } from "sonner";
+import { useTranslation } from "@/context/i18n-context";
 
 type CreateContext = {
   previousLists: unknown
@@ -19,6 +20,7 @@ type DeleteContext = UpdateContext
 
 export const useChurchesMutations = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const create = useMutation<{ data: ChurchResource }, ApiError, CreateData, CreateContext>({
     mutationFn: (data) => ChurchApi.create(data),
@@ -47,7 +49,7 @@ export const useChurchesMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ['churches', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: ChurchesCollection | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
@@ -63,14 +65,14 @@ export const useChurchesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['churches', 'index'], context.previousLists)
       }
-      toast.error('Error al crear la iglesia', {
+      toast.error(t("churches.messages.create_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: (_data, newItem) => {
-      toast.success('Iglesia creada correctamente', {
-        description: `Nombre: ${newItem.name}`,
+      toast.success(t("churches.messages.create_success"), {
+        description: t("churches.messages.name_desc", { name: newItem.name }),
         position: 'top-right',
       })
       queryClient.invalidateQueries({ queryKey: ['churches'] })
@@ -87,7 +89,7 @@ export const useChurchesMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ['churches', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: ChurchesCollection | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
@@ -112,14 +114,14 @@ export const useChurchesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['churches', 'index'], context.previousLists)
       }
-      toast.error('Error al actualizar la iglesia', {
+      toast.error(t("churches.messages.update_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: (_data, newItem) => {
-      toast.success('Iglesia actualizada correctamente', {
-        description: `Nombre: ${newItem.name ?? ''}`,
+      toast.success(t("churches.messages.update_success"), {
+        description: t("churches.messages.name_desc", { name: newItem.name ?? '' }),
         position: 'top-right',
       })
       queryClient.invalidateQueries({ queryKey: ['churches'] })
@@ -135,7 +137,7 @@ export const useChurchesMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ['churches', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: ChurchesCollection | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
@@ -150,14 +152,14 @@ export const useChurchesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['churches', 'index'], context.previousLists)
       }
-      toast.error('Error al eliminar la iglesia', {
+      toast.error(t("churches.messages.delete_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: ['churches', id] })
-      toast.success('Iglesia eliminada correctamente', {
+      toast.success(t("churches.messages.delete_success"), {
         position: 'top-right',
       })
     }

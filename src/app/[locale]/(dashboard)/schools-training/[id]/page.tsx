@@ -26,6 +26,12 @@ interface Member {
   color: string
 }
 
+interface CourseAttrs {
+  name: string
+  description: string | null
+  church_id?: number
+}
+
 interface LessonAttrs {
   name: string
   content: string | null
@@ -73,7 +79,7 @@ export default function CourseDetailPage() {
   const { setBreadcrumbs } = useBreadcrumbs()
   const { toast } = useToast()
 
-  const [course, setCourse] = useState<ApiResource<any> | null>(null)
+  const [course, setCourse] = useState<ApiResource<CourseAttrs> | null>(null)
   const [lessons, setLessons] = useState<ApiResource<LessonAttrs>[]>([])
   const [enrollments, setEnrollments] = useState<ApiResource<EnrollmentAttrs>[]>([])
   const [membersOptions, setMembersOptions] = useState<Member[]>([])
@@ -87,7 +93,7 @@ export default function CourseDetailPage() {
 
   const lessonForm = useForm<LessonFormData>({
     resolver: zodResolver(lessonSchema),
-    defaultValues: { name: "", content: "", order: undefined as any, duration_minutes: undefined as any, is_published: true },
+    defaultValues: { name: "", content: "", order: undefined, duration_minutes: undefined, is_published: true },
   })
 
   useEffect(() => {
@@ -105,7 +111,7 @@ export default function CourseDetailPage() {
 
       // Cargar el curso primero para obtener church_id
       const courseRes = await fetch(`/api/courses/${courseId}`).then(r => r.json())
-      const courseData: ApiResource<any> = courseRes?.data ?? null
+      const courseData: ApiResource<CourseAttrs> = courseRes?.data ?? null
       setCourse(courseData)
 
       const churchId: number | undefined = courseData?.attributes?.church_id
@@ -241,7 +247,7 @@ export default function CourseDetailPage() {
         toast({ title: "Lección agregada" })
       }
       await loadAll()
-      lessonForm.reset({ name: "", content: "", order: undefined as any, duration_minutes: undefined as any, is_published: true })
+      lessonForm.reset({ name: "", content: "", order: undefined, duration_minutes: undefined, is_published: true })
       setEditingLessonId(null)
     } catch {
       toast({ title: "Error", description: "No se pudo guardar la lección", variant: "destructive" })
@@ -263,7 +269,7 @@ export default function CourseDetailPage() {
 
   const cancelEditLesson = () => {
     setEditingLessonId(null)
-    lessonForm.reset({ name: "", content: "", order: undefined as any, duration_minutes: undefined as any, is_published: true })
+    lessonForm.reset({ name: "", content: "", order: undefined, duration_minutes: undefined, is_published: true })
   }
 
   const enrollMember = async () => {
@@ -287,8 +293,8 @@ export default function CourseDetailPage() {
       toast({ title: "Miembro inscrito" })
       setEnrollMemberId(0)
       await loadAll()
-    } catch (e: any) {
-      toast({ title: "Error", description: e.message, variant: "destructive" })
+    } catch (e) {
+      toast({ title: "Error", description: e instanceof Error ? e.message : undefined, variant: "destructive" })
     } finally {
       setEnrolling(false)
     }

@@ -5,7 +5,7 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = request.nextUrl
 
-    const params: Record<string, any> = {
+    const params: Record<string, string | number | string[]> = {
       page: searchParams.get('page') ?? 1,
       per_page: searchParams.get('per_page') ?? 15,
       status: "active",

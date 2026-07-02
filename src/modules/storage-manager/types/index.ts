@@ -7,7 +7,7 @@
 // Example: Custom response types
 export interface StorageManagerResponse {
   success: boolean;
-  data?: any;
+  data?: unknown;
   message?: string;
 }
 

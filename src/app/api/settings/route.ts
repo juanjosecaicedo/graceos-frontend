@@ -12,10 +12,10 @@ function parseValue(value: unknown): unknown {
   return value
 }
 
-async function fetchFlatConfigurations(): Promise<Record<string, any>> {
+async function fetchFlatConfigurations(): Promise<Record<string, unknown>> {
   const { data } = await api.get('/configurations')
   const grouped = data?.data ?? data
-  const flat: Record<string, any> = {}
+  const flat: Record<string, unknown> = {}
   for (const group of Object.values(grouped)) {
     if (group && typeof group === 'object') {
       Object.assign(flat, group)
@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
 
     if (keys) {
       const keyArray = keys.split(',').map(k => k.trim())
-      const filtered: Record<string, any> = {}
+      const filtered: Record<string, unknown> = {}
       for (const key of keyArray) {
         const value = flat[key]
         if (value !== null && value !== undefined) {

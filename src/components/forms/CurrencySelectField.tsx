@@ -39,7 +39,7 @@ export const CURRENCIES = [
 ] as const
 
 interface CurrencySelectFieldProps<T extends FieldValues = FieldValues> {
-  control: Control<T, any, any>
+  control: Control<T>
   name: Path<T>
   label?: string
   description?: string

@@ -8,6 +8,7 @@ import {
 import { ExpenseFormData } from "@/modules/expenses/validations";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { useTranslation } from "@/context/i18n-context";
 
 type CreateContext = {
   previousLists: unknown;
@@ -26,6 +27,7 @@ type UpdatePayload = Partial<ExpenseFormData> & { id: string | number };
 
 export const useExpensesMutations = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const create = useMutation<{ data: ExpenseResource }, ApiError, ExpenseFormData, CreateContext>({
     mutationFn: (formData) =>
@@ -59,7 +61,7 @@ export const useExpensesMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ["expenses", "index"], exact: false },
-        (oldData: any) => {
+        (oldData: ExpensesCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -75,14 +77,14 @@ export const useExpensesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(["expenses", "index"], context.previousLists);
       }
-      toast.error("Error al crear el gasto", {
+      toast.error(t("expenses.messages.create_error"), {
         position: "top-right",
         description: error.message,
       });
     },
     onSuccess: (_data, newItem) => {
-      toast.success("Gasto creado correctamente", {
-        description: `Nombre: ${newItem.name}`,
+      toast.success(t("expenses.messages.create_success"), {
+        description: t("expenses.messages.name_desc", { name: newItem.name }),
         position: "top-right",
       });
       queryClient.invalidateQueries({ queryKey: ["expenses"] });
@@ -106,7 +108,7 @@ export const useExpensesMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ["expenses", "index"], exact: false },
-        (oldData: any) => {
+        (oldData: ExpensesCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -136,14 +138,14 @@ export const useExpensesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(["expenses", "index"], context.previousLists);
       }
-      toast.error("Error al actualizar el gasto", {
+      toast.error(t("expenses.messages.update_error"), {
         position: "top-right",
         description: error.message,
       });
     },
     onSuccess: (_data, newItem) => {
-      toast.success("Gasto actualizado correctamente", {
-        description: `Nombre: ${newItem.name ?? ""}`,
+      toast.success(t("expenses.messages.update_success"), {
+        description: t("expenses.messages.name_desc", { name: newItem.name ?? "" }),
         position: "top-right",
       });
       queryClient.invalidateQueries({ queryKey: ["expenses"] });
@@ -159,7 +161,7 @@ export const useExpensesMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ["expenses", "index"], exact: false },
-        (oldData: any) => {
+        (oldData: ExpensesCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -177,14 +179,14 @@ export const useExpensesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(["expenses", "index"], context.previousLists);
       }
-      toast.error("Error al eliminar el gasto", {
+      toast.error(t("expenses.messages.delete_error"), {
         position: "top-right",
         description: error.message,
       });
     },
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: ["expenses", id] });
-      toast.success("Gasto eliminado correctamente", {
+      toast.success(t("expenses.messages.delete_success"), {
         position: "top-right",
       });
     },

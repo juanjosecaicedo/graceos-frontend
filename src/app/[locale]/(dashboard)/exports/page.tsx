@@ -37,7 +37,7 @@ export default function ExportsPage() {
       setSchemaLoading(true)
       try {
         const data = await exportsApi.getSchema()
-        const entityList = Object.entries(data).map(([key, val]) => ({
+        const entityList = Object.entries(data).map(([key]) => ({
           key,
           label: key.charAt(0).toUpperCase() + key.slice(1),
         }))

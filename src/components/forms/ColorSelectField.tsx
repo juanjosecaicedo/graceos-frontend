@@ -9,7 +9,7 @@ import {
 import { COLORS } from "@/lib/utils"
 
 interface ColorSelectFieldProps<T extends FieldValues = FieldValues> {
-  control: Control<T, any, any>
+  control: Control<T>
   name: Path<T>
   label: string
   onColorChange?: (color: string) => void

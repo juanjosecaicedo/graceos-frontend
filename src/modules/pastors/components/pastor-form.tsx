@@ -84,7 +84,7 @@ export function PastorForm({ pastor, mode }: Props) {
     return EMPTY_FORM
   })
 
-  const set = (key: keyof PastorCreateData, value: any) => {
+  const set = <K extends keyof PastorCreateData>(key: K, value: PastorCreateData[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }))
     setErrors((prev) => { const next = { ...prev }; delete next[key]; return next })
   }
@@ -102,8 +102,8 @@ export function PastorForm({ pastor, mode }: Props) {
         await update.mutateAsync(payload)
         router.push(`/pastors/${pastor.id}`)
       }
-    } catch (err: any) {
-      const details = err?.details?.errors ?? {}
+    } catch (err) {
+      const details = (err as { details?: { errors?: Record<string, unknown> } })?.details?.errors ?? {}
       if (Object.keys(details).length > 0) {
         const flat: Record<string, string> = {}
         for (const [key, msgs] of Object.entries(details)) {

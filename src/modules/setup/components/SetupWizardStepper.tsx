@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useMemo } from "react"
-import { useForm, FormProvider } from "react-hook-form"
+import { useState } from "react"
+import { useForm, FormProvider, type Path, type Resolver } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
 import { Form } from "@/components/ui/form"
@@ -30,8 +30,6 @@ const steps = [
   { key: 'admin', title: 'Administrador' },
   { key: 'paymentMethods', title: 'Pagos' }
 ] as const
-
-type StepKey = typeof steps[number]['key']
 
 export default function SetupWizardStepper() {
   const [currentStep, setCurrentStep] = useState(1)
@@ -70,18 +68,18 @@ export default function SetupWizardStepper() {
   }
 
   const form = useForm<SetupFormValues>({
-    resolver: zodResolver(setupFormSchema) as any,
-    defaultValues: defaultValues as any,
+    resolver: zodResolver(setupFormSchema) as Resolver<SetupFormValues>,
+    defaultValues,
     mode: 'onChange'
   })
 
   const validateCurrentStep = async () => {
     const key = steps[currentStep - 1].key
-    const fields = Object.keys(form.getValues(key as any)).map((n) => `${key}.${n}`)
+    const fields = Object.keys(form.getValues(key)).map((n) => `${key}.${n}`)
     // For paymentMethods it's just one field
     const fieldsToValidate = key === 'paymentMethods' ? ['paymentMethods'] : fields
 
-    const ok = await form.trigger(fieldsToValidate as any)
+    const ok = await form.trigger(fieldsToValidate as Path<SetupFormValues>[])
     setStepErrors((prev) => ({ ...prev, [currentStep]: !ok }))
     return ok
   }
@@ -116,8 +114,8 @@ export default function SetupWizardStepper() {
       setTimeout(() => {
         router.push("/login")
       }, 2000)
-    } catch (error: any) {
-      toast.error(error.message)
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Error al configurar la aplicación")
     } finally {
       setIsSubmitting(false)
     }

@@ -5,7 +5,7 @@ import axios from "axios";
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const params: Record<string, any> = { per_page: 1 };
+    const params: Record<string, string | number | string[]> = { per_page: 1 };
 
     const church_id = searchParams.get("churchId") || searchParams.get("church_id");
     if (church_id) params.church_id = church_id;

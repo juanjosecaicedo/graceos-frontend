@@ -18,7 +18,7 @@ import { z } from "zod";
 import { useState } from "react";
 import { useTranslation } from "@/context/i18n-context";
 
-export const smtpTestSchema = (t: any) => z.object({
+export const smtpTestSchema = (t: (key: string) => string) => z.object({
   to: z.string().email(t("settings.validation.invalid_email")),
   subject: z.string().min(1, t("settings.validation.subject_required")),
   message: z.string().min(1, t("settings.validation.message_required")),
@@ -55,7 +55,7 @@ export default function TestSmtp() {
 
       const result = await res.json()
       setResponse(result.message || t("settings.smtp.test_success"))
-    } catch (error) {
+    } catch {
       setResponse(t("settings.smtp.test_error"))
     } finally {
       setSending(false)

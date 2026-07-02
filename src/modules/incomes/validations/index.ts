@@ -1,14 +1,6 @@
 import { COLOR } from "@/lib/validations";
 import { baseQuerySchema } from "@/lib/zod-validations";
 import { z } from "zod";
-const AMOUNT = z
-  .string()
-  .min(1, "El monto es requerido")
-  .refine((val) => {
-    const num = Number.parseFloat(val)
-    return !isNaN(num) && num > 0
-  }, "Debe ser un número mayor a 0")
-
 const AMOUNT_NUMBER = z
   .number({ message: "El monto es requerido" })
   .positive("El monto debe ser mayor a 0")

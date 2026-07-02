@@ -29,7 +29,6 @@ export function LayoutPage(
   const { setBreadcrumbs } = useBreadcrumbs()
 
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     setBreadcrumbs(breadcrumbs)
   // JSON.stringify evita re-renders por cambio de referencia del array

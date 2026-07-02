@@ -12,7 +12,7 @@ import { userPasswordSchema } from "@/modules/users/validations"
 import { useBreadcrumbs } from "@/context/BreadcrumbContext"
 import { useTranslation } from "@/context/i18n-context"
 import { useToast } from "@/hooks/use-toast"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   Dialog,
@@ -45,7 +45,7 @@ function EditUserContent({ params }: { params: Promise<{ id: string }> }) {
       { label: t("users.title"), href: "/users" },
       { label: t("users.form.edit_title") },
     ])
-  }, [t])
+  }, [t, setBreadcrumbs])
 
   useEffect(() => {
     const fetchRoles = async () => {

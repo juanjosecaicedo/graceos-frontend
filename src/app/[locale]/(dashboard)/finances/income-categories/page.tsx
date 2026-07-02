@@ -163,7 +163,7 @@ function IncomeCategoriesContent() {
       { label: "Ingresos", href: "/finances/incomes" },
       { label: "Categorías de Ingresos" },
     ]);
-  }, []);
+  }, [setBreadcrumbs]);
 
   return (
     <DataTable

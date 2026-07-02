@@ -122,16 +122,16 @@ export default function DialogConfig(
 
     const metas: Record<string, string> = {}
 
-    const pushEntries = (obj: Record<string, any>) => {
+    const pushEntries = (obj: Record<string, unknown>) => {
       Object.entries(obj).forEach(([name, value]) => {
         if (value === undefined || value === null || value === '') return
         metas[name] = typeof value === 'boolean' ? (value ? '1' : '0') : String(value)
       })
     }
 
-    pushEntries(values.general as any)
-    pushEntries(values.messaging as any)
-    pushEntries(values.emails as any)
+    pushEntries(values.general)
+    pushEntries(values.messaging)
+    pushEntries(values.emails)
 
     await saveMetas({ churchId: church.id, metas })
     setShowDialogAction(false)

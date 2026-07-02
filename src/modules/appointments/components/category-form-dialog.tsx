@@ -71,8 +71,6 @@ export function CategoryFormDialog({
     }
   }, [selected, open])
 
-  const watchColor = form.watch('color')
-
   const handleClose = () => {
     onOpenChange(false)
     onReset()

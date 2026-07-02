@@ -7,6 +7,7 @@ import type {
 } from "@/types/permissions";
 import { permissionsKeys } from "@/lib/cache/permissions-keys";
 import { toast } from "sonner";
+import { useTranslation } from "@/context/i18n-context";
 
 const api = new (class extends BaseApi {
   constructor() {
@@ -23,8 +24,14 @@ export const usePermissionsMatrix = () => {
 
 export const useTogglePermission = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
-  return useMutation<TogglePermissionResponse, Error, TogglePermissionPayload>({
+  return useMutation<
+    TogglePermissionResponse,
+    Error,
+    TogglePermissionPayload,
+    { previous: PermissionsMatrix | undefined }
+  >({
     mutationFn: (payload) =>
       api.request<TogglePermissionResponse>("/role-permissions/toggle", {
         method: "POST",
@@ -61,11 +68,11 @@ export const useTogglePermission = () => {
       return { previous };
     },
 
-    onError: (_err, _vars, context: any) => {
+    onError: (_err, _vars, context) => {
       if (context?.previous) {
         queryClient.setQueryData(permissionsKeys.matrix(), context.previous);
       }
-      toast.error("Error al actualizar el permiso", { position: "top-right" });
+      toast.error(t("roles.messages.permission_update_error"), { position: "top-right" });
     },
   });
 };

@@ -32,7 +32,7 @@ export enum BillingProvider {
 
 export interface InvoicesResponse {
   success: boolean;
-  data?: any;
+  data?: unknown;
   message?: string;
   errors?: string[];
 }
@@ -74,13 +74,13 @@ export interface InvoiceWithItems {
   sentAt?: Date;
   paidAt?: Date;
   providerInvoiceId?: string;
-  providerResponse?: any;
+  providerResponse?: unknown;
   customerName?: string;
   customerIdentification?: string;
   customerEmail?: string;
   notes?: string;
   internalNotes?: string;
-  data?: any;
+  data?: unknown;
   errorMessage?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -105,8 +105,8 @@ export interface InvoiceItemWithDetails {
   taxCategory?: string;
   taxRate?: number;
   measuringUnit?: string;
-  taxes?: any;
-  retentions?: any;
+  taxes?: unknown;
+  retentions?: unknown;
   createdAt: Date;
   updatedAt: Date;
 }

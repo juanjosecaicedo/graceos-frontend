@@ -207,7 +207,7 @@ export interface DataicoWebhookPayload {
   invoice_number: string;
   status: string;
   timestamp: string;
-  data?: any;
+  data?: unknown;
 }
 
 // ============================================================================

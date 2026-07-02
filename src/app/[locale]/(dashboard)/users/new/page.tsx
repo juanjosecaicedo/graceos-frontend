@@ -25,7 +25,7 @@ function NewUserContent() {
       { label: t("users.title"), href: "/users" },
       { label: t("users.form.create_title") },
     ])
-  }, [t])
+  }, [t, setBreadcrumbs])
 
   useEffect(() => {
     const fetchRoles = async () => {

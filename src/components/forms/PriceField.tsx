@@ -1,6 +1,5 @@
-import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
+import type { FieldValues, Path, PathValue, UseFormReturn } from "react-hook-form";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { useState, useEffect } from "react";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "../ui/input-group";
 
@@ -82,7 +81,7 @@ export default function PriceField<T extends FieldValues>({
     // Permitir campo vacío
     if (inputValue === "") {
       setDisplayValue("");
-      form.setValue(name, "" as any);
+      form.setValue(name, "" as PathValue<T, Path<T>>);
       return;
     }
 
@@ -90,7 +89,7 @@ export default function PriceField<T extends FieldValues>({
     const numericValue = parseValue(inputValue);
 
     // Actualizar el valor del formulario (como número)
-    form.setValue(name, numericValue as any);
+    form.setValue(name, numericValue as PathValue<T, Path<T>>);
 
     // Actualizar el display con formato
     setDisplayValue(formatCurrency(numericValue));

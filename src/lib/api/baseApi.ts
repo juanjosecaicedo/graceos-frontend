@@ -1,9 +1,9 @@
 export class ApiRequestError extends Error {
   code?: string
-  details?: any
+  details?: unknown
   status?: number
 
-  constructor(message: string, opts?: { code?: string; details?: any; status?: number }) {
+  constructor(message: string, opts?: { code?: string; details?: unknown; status?: number }) {
     super(message)
     this.name = 'ApiRequestError'
     this.code = opts?.code
@@ -19,7 +19,7 @@ export abstract class BaseApi {
     this.baseUrl = baseUrl
   }
 
-  public async request<T = any>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  public async request<T = unknown>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const url = `${this.baseUrl}${endpoint}`
 
     const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
@@ -45,7 +45,7 @@ export abstract class BaseApi {
       const contentType = response.headers.get('content-type') || ''
       const isJson = contentType.includes('application/json')
 
-      let parsedBody: any = undefined
+      let parsedBody: Record<string, unknown> | undefined = undefined
       if (response.status !== 204) {
         if (isJson) {
           try {
@@ -90,7 +90,7 @@ export abstract class BaseApi {
    * @param {T} filters - An object with key-value pairs representing filters to be converted into a query string.
    * @return {string} A URL-encoded query string representing the valid filters.
    */
-  createQueryStringFromFilters<T extends Record<string, any>>(filters: T): string {
+  createQueryStringFromFilters<T extends Record<string, unknown>>(filters: T): string {
     const params = new URLSearchParams()
     Object.entries(filters).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== 'all') {

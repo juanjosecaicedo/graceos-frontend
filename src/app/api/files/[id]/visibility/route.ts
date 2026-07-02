@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import api from "@/lib/api";
 import axios from "axios";
 
+type FileVisibilityResource = {
+  id: number | string;
+  attributes?: { church_id?: number };
+};
+
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -13,9 +18,9 @@ export async function GET(
       params: { file_id: id, per_page: 100 },
     });
 
-    const church_ids: number[] = (data?.data ?? []).map(
-      (v: any) => v.attributes?.church_id
-    ).filter(Boolean);
+    const church_ids: number[] = ((data?.data ?? []) as FileVisibilityResource[]).map(
+      (v) => v.attributes?.church_id
+    ).filter((id): id is number => Boolean(id));
 
     return NextResponse.json({ data: church_ids });
   } catch (error) {
@@ -40,11 +45,11 @@ export async function PUT(
       params: { file_id: id, per_page: 100 },
     });
 
-    const current: any[] = currentData?.data ?? [];
+    const current: FileVisibilityResource[] = currentData?.data ?? [];
 
     // Delete all current visibilities for this file
     await Promise.all(
-      current.map((v: any) => api.delete(`/file-visibilities/${v.id}`))
+      current.map((v) => api.delete(`/file-visibilities/${v.id}`))
     );
 
     // Bulk create new visibilities

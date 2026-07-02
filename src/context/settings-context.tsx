@@ -9,7 +9,7 @@ interface SettingsContextType {
   settings: SettingsType;
   refreshSettings: () => Promise<void>;
   loading: boolean;
-  get: <T = any>(key: string) => T | null;
+  get: <T = unknown>(key: string) => T | null;
 }
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
@@ -23,11 +23,12 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
     staleTime: 1000 * 60 * 5,
   });
 
-  const extractSettings = (resp: any): SettingsType => {
+  const extractSettings = (resp: unknown): SettingsType => {
     // Intentamos soportar múltiples formas: {data: {settings}}, {settings}, o plano
-    if (resp?.data?.settings) return resp.data.settings as SettingsType;
-    if (resp?.settings) return resp.settings as SettingsType;
-    return (resp ?? {}) as SettingsType;
+    const obj = resp as { data?: { settings?: SettingsType }; settings?: SettingsType } | null | undefined;
+    if (obj?.data?.settings) return obj.data.settings;
+    if (obj?.settings) return obj.settings;
+    return (obj ?? {}) as SettingsType;
   };
 
   const settings: SettingsType = React.useMemo(() => extractSettings(data), [data]);
@@ -37,7 +38,7 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
     await queryClient.refetchQueries({ queryKey: settingsKeys.config() });
   };
 
-  const get = <T = any>(key: string): T | null => {
+  const get = <T = unknown>(key: string): T | null => {
     return (settings?.[key] as T) ?? null;
   };
 

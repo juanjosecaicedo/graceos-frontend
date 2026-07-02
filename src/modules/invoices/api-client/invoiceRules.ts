@@ -2,13 +2,25 @@
  * Invoice Rules API Client
  */
 
+export interface RuleConditionData {
+  field: string;
+  operator: string;
+  value?: unknown;
+}
+
+export interface RuleActionData {
+  type: string;
+  field?: string;
+  value?: unknown;
+}
+
 export interface InvoiceRule {
   id: number;
   churchId?: number;
   name: string;
   description?: string;
-  conditions: any[];
-  actions: any[];
+  conditions: RuleConditionData[];
+  actions: RuleActionData[];
   priority: number;
   active: boolean;
   createdAt: Date;
@@ -19,8 +31,8 @@ export interface CreateRuleData {
   churchId?: number;
   name: string;
   description?: string;
-  conditions: any[];
-  actions: any[];
+  conditions: RuleConditionData[];
+  actions: RuleActionData[];
   priority?: number;
   active?: boolean;
 }

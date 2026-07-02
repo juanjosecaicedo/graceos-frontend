@@ -232,7 +232,7 @@ export function useTimeAgo(
   date: Date | string | number,
   options: TimeAgoOptions & { updateInterval?: number } = {}
 ) {
-  const {updateInterval = 60000, ...timeAgoOptions} = options;
+  const {updateInterval: _updateInterval = 60000, ...timeAgoOptions} = options;
 
   // En un hook real, usarías useState y useEffect
   // Esta es la lógica base que podrías usar:

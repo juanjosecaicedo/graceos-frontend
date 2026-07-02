@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { useChurch, useInfiniteChurchesFromField, useInfinitePublicChurches } from "@/modules/churches/hooks/useChurchesQueries";
 import { ChurchFromFieldResource } from "@/modules/churches/types";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { useTranslation } from "@/context/i18n-context";
+import type { ControllerRenderProps, FieldValues } from "react-hook-form";
 
 interface BaseChruchComboboxFieldProps {
   placeholder: string
@@ -23,20 +23,18 @@ interface BaseChruchComboboxFieldProps {
 
 interface FormFieldProps extends BaseChruchComboboxFieldProps {
   type: 'formField'
-  field: any
+  field: ControllerRenderProps<FieldValues, string>
 }
 
 interface OpenFieldProps extends BaseChruchComboboxFieldProps {
   type: 'openField'
-  field?: any
+  field?: ControllerRenderProps<FieldValues, string>
   value?: number | null
 }
 
 type ChruchComboboxFieldProps = FormFieldProps | OpenFieldProps
 
 export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
-  const { t } = useTranslation()
-
   const { type, field, onChange, placeholder, emptyMessage = 'No hay iglesias', inChurch, enabledClearButton, className, isPublic } = props
   const propsValue = type === 'openField' ? props.value : undefined
 
@@ -117,7 +115,7 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
       setInternalValue(undefined)
     }
     setSelectedLabel(undefined)
-    // @ts-ignore
+    // @ts-expect-error onChange is typed as (value: number) => void but clearing needs to pass undefined
     onChange?.(undefined)
   }
 
@@ -157,7 +155,7 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
                 <>
                   <CommandEmpty>{messageEmpty}</CommandEmpty>
                   <CommandGroup>
-                    {churches.map((church: any) => (
+                    {churches.map((church: ChurchFromFieldResource) => (
                       <CommandItem
                         value={church.id}
                         key={church.id}

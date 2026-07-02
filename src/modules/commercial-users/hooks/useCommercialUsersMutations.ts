@@ -10,15 +10,27 @@ import {
   UpdateData,
 } from "@/modules/commercial-users/types/commercial-users";
 import { toast } from "sonner";
+import { useTranslation } from "@/context/i18n-context";
 
 const CONTACT_FIELDS = ["address", "city", "state", "country", "zip_code", "phone", "phone2", "email"] as const;
 
-function extractContactFields(data: Record<string, any>) {
-  const user: Record<string, any> = {};
-  const contact: Record<string, any> = {};
+interface ContactFieldsPayload {
+  address?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  zip_code?: string | null;
+  phone?: string;
+  phone2?: string | null;
+  email?: string;
+}
+
+function extractContactFields(data: Record<string, unknown>) {
+  const user: Record<string, unknown> = {};
+  const contact: ContactFieldsPayload = {};
   for (const [key, value] of Object.entries(data)) {
     if ((CONTACT_FIELDS as readonly string[]).includes(key)) {
-      contact[key] = value;
+      (contact as Record<string, unknown>)[key] = value;
     } else {
       user[key] = value;
     }
@@ -32,11 +44,12 @@ type DeleteContext = UpdateContext;
 
 export const useCommercialUsersMutations = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const create = useMutation<DataResponse, ApiError, CreateData, CreateContext>({
     mutationFn: async (data) => {
-      const { user: userPayload, contact: contactPayload } = extractContactFields(data as any);
-      const result = await commercialUsersApi.create(userPayload as CreateData);
+      const { user: userPayload, contact: contactPayload } = extractContactFields(data as unknown as Record<string, unknown>);
+      const result = await commercialUsersApi.create(userPayload as unknown as CreateData);
       const userId = result.data.id;
       if (Object.values(contactPayload).some(Boolean)) {
         await commercialUserContactInfoApi.create({
@@ -62,15 +75,15 @@ export const useCommercialUsersMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(["commercial-users", "list"], context.previousLists);
       }
-      toast.error("Error al crear el usuario comercial", {
+      toast.error(t("commercial-users.messages.create_error"), {
         position: "top-right",
         description: error.message,
       });
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["commercial-users"] });
-      toast.success("Usuario comercial creado correctamente", {
-        description: `Nombre: ${data.data.attributes.name}`,
+      toast.success(t("commercial-users.messages.create_success"), {
+        description: t("commercial-users.messages.name_desc", { name: data.data.attributes.name }),
         position: "top-right",
       });
     },
@@ -78,8 +91,8 @@ export const useCommercialUsersMutations = () => {
 
   const update = useMutation<DataResponse, ApiError, UpdateData, UpdateContext>({
     mutationFn: async ({ id, ...data }: UpdateData) => {
-      const { user: userPayload, contact: contactPayload } = extractContactFields(data as any);
-      const result = await commercialUsersApi.update(id, userPayload as Partial<CreateData>);
+      const { user: userPayload, contact: contactPayload } = extractContactFields(data as unknown as Record<string, unknown>);
+      const result = await commercialUsersApi.update(id, userPayload as unknown as Partial<CreateData>);
       const contactId = result.data.attributes.contact_information?.data?.id;
       if (Object.values(contactPayload).some(Boolean)) {
         if (contactId) {
@@ -110,14 +123,14 @@ export const useCommercialUsersMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(["commercial-users", "list"], context.previousLists);
       }
-      toast.error("Error al actualizar el usuario comercial", {
+      toast.error(t("commercial-users.messages.update_error"), {
         position: "top-right",
         description: error.message,
       });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["commercial-users"] });
-      toast.success("Usuario comercial actualizado correctamente", {
+      toast.success(t("commercial-users.messages.update_success"), {
         position: "top-right",
       });
     },
@@ -132,7 +145,7 @@ export const useCommercialUsersMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ["commercial-users", "list"], exact: false },
-        (oldData: any) => {
+        (oldData: CommercialUsersCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -150,7 +163,7 @@ export const useCommercialUsersMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(["commercial-users", "list"], context.previousLists);
       }
-      toast.error("Error al eliminar el usuario comercial", {
+      toast.error(t("commercial-users.messages.delete_error"), {
         position: "top-right",
         description: error.message,
       });
@@ -158,7 +171,7 @@ export const useCommercialUsersMutations = () => {
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: ["commercial-users", id] });
       queryClient.invalidateQueries({ queryKey: ["commercial-users"] });
-      toast.success("Usuario comercial eliminado correctamente", {
+      toast.success(t("commercial-users.messages.delete_success"), {
         position: "top-right",
       });
     },
@@ -167,15 +180,15 @@ export const useCommercialUsersMutations = () => {
   const syncFromSiigo = useMutation<void, ApiError>({
     mutationFn: () => commercialUsersApi.syncFromSiigo(),
     onError: (error) => {
-      toast.error("Error al sincronizar desde Siigo", {
+      toast.error(t("commercial-users.messages.sync_error"), {
         position: "top-right",
         description: error.message,
       });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["commercial-users"] });
-      toast.success("Sincronización completada", {
-        description: "Los clientes de Siigo han sido importados correctamente.",
+      toast.success(t("commercial-users.messages.sync_success"), {
+        description: t("commercial-users.messages.sync_success_desc"),
         position: "top-right",
       });
     },

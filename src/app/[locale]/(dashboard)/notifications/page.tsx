@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -25,28 +26,23 @@ import {
   Search,
   Bell,
   Send,
-  Users,
-  Calendar,
   Trash2,
   Eye,
   Loader2,
-  Megaphone
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { notificationSchema, type NotificationFormData } from "@/lib/validations"
 import { useTranslation } from "@/context/i18n-context"
 
 interface NotificationData {
-  id: number
+  id: string
   title: string
   message: string
-  type: string
-  priority: string
-  recipients: string
-  date: string
-  time: string
-  status: string
-  read: boolean
+  priority: string | null
+  sender_id: string | null
+  group_id: string | null
+  read_at: string | null
+  created_at: string
 }
 
 interface RecipientOption {
@@ -63,10 +59,8 @@ interface RecipientOptions {
 
 interface NotificationStats {
   total: number
-  sent: number
-  thisMonth: number
+  unread: number
   readRate: number
-  activeUsers: number
 }
 
 export default function NotificationsPage() {
@@ -74,14 +68,10 @@ export default function NotificationsPage() {
   const [selectedNotification, setSelectedNotification] = useState<NotificationData | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [filterType, setFilterType] = useState("all")
-  const [notifications, setNotifications] = useState<NotificationData[]>([])
-  const [recipientOptions, setRecipientOptions] = useState<RecipientOptions>({ general: [], teams: [] })
-  const [stats, setStats] = useState<NotificationStats>({ total: 0, sent: 0, thisMonth: 0, readRate: 0, activeUsers: 0 })
-  const [loading, setLoading] = useState(true)
   const [currentPage, setCurrentPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(1)
   const { toast } = useToast()
   const { t } = useTranslation()
+  const queryClient = useQueryClient()
 
   const form = useForm<NotificationFormData>({
     resolver: zodResolver(notificationSchema),
@@ -95,51 +85,64 @@ export default function NotificationsPage() {
     },
   })
 
-  // Cargar datos iniciales
-  useEffect(() => {
-    fetchNotifications()
-    fetchRecipientOptions()
-  }, [currentPage, searchTerm, filterType])
-
-  const fetchNotifications = async () => {
-    try {
-      setLoading(true)
+  const {
+    data: notificationsData,
+    isFetching: loading,
+    error: notificationsError,
+  } = useQuery({
+    queryKey: ["notifications", currentPage],
+    queryFn: async () => {
       const params = new URLSearchParams({
         page: currentPage.toString(),
-        perPage: "10",
-        search: searchTerm,
-        type: filterType
+        per_page: "10",
       })
 
       const response = await fetch(`/api/notifications?${params}`)
       if (!response.ok) throw new Error(t("notifications.messages.load_error"))
 
-      const data = await response.json()
-      setNotifications(data.data || [])
-      setStats(data.stats || {})
-      setTotalPages(Math.ceil(data.total / 10))
-    } catch (error) {
+      const result = await response.json()
+      const items: NotificationData[] = (result.data || []).map(
+        (item: { id: string; attributes: Omit<NotificationData, "id"> }) => ({
+          id: item.id,
+          ...item.attributes,
+        })
+      )
+      const unread = items.filter((item) => !item.read_at).length
+
+      return {
+        notifications: items,
+        totalPages: result.meta?.last_page || 1,
+        stats: {
+          total: result.meta?.total ?? items.length,
+          unread,
+          readRate: items.length > 0 ? Math.round(((items.length - unread) / items.length) * 100) : 0,
+        } satisfies NotificationStats,
+      }
+    },
+  })
+
+  useEffect(() => {
+    if (notificationsError) {
       toast({
         title: t("common.error"),
         description: t("notifications.messages.load_error_desc"),
         variant: "destructive",
       })
-    } finally {
-      setLoading(false)
     }
-  }
+  }, [notificationsError, t, toast])
 
-  const fetchRecipientOptions = async () => {
-    try {
+  const notifications = notificationsData?.notifications ?? []
+  const totalPages = notificationsData?.totalPages ?? 1
+  const stats = notificationsData?.stats ?? { total: 0, unread: 0, readRate: 0 }
+
+  const { data: recipientOptions = { general: [], teams: [] } } = useQuery({
+    queryKey: ["notification-recipients"],
+    queryFn: async (): Promise<RecipientOptions> => {
       const response = await fetch("/api/notifications/recipients")
-      if (response.ok) {
-        const options = await response.json()
-        setRecipientOptions(options)
-      }
-    } catch (error) {
-      console.error(t("notifications.messages.load_error"), error)
-    }
-  }
+      if (!response.ok) throw new Error(t("notifications.messages.load_error"))
+      return response.json()
+    },
+  })
 
   const onSubmit = async (data: NotificationFormData) => {
     try {
@@ -172,7 +175,7 @@ export default function NotificationsPage() {
       setIsDialogOpen(false)
       setSelectedNotification(null)
       form.reset()
-      fetchNotifications()
+      queryClient.invalidateQueries({ queryKey: ["notifications"] })
     } catch (error) {
       toast({
         title: t("common.error"),
@@ -187,15 +190,15 @@ export default function NotificationsPage() {
     form.reset({
       title: notification.title,
       message: notification.message,
-      type: notification.type as any,
-      priority: notification.priority as any,
-      recipients: notification.recipients,
-      sendNow: notification.status === "sent",
+      type: "general",
+      priority: (notification.priority as NotificationFormData["priority"]) || "normal",
+      recipients: "todos",
+      sendNow: true,
     })
     setIsDialogOpen(true)
   }
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (id: string) => {
     if (!confirm(t("notifications.messages.confirm_delete"))) return
 
     try {
@@ -206,8 +209,8 @@ export default function NotificationsPage() {
         title: t("notifications.messages.deleted"),
         description: t("notifications.messages.deleted_desc"),
       })
-      fetchNotifications()
-    } catch (error) {
+      queryClient.invalidateQueries({ queryKey: ["notifications"] })
+    } catch {
       toast({
         title: t("common.error"),
         description: t("notifications.messages.delete_error"),
@@ -232,21 +235,9 @@ export default function NotificationsPage() {
   const filteredNotifications = notifications.filter(notification => {
     const matchesSearch = notification.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       notification.message.toLowerCase().includes(searchTerm.toLowerCase())
-    const matchesType = filterType === "all" || notification.type === filterType
-    return matchesSearch && matchesType
+    const matchesPriority = filterType === "all" || notification.priority === filterType
+    return matchesSearch && matchesPriority
   })
-
-  const getTypeIcon = (type: string) => {
-    const icons = {
-      member: Users,
-      event: Calendar,
-      finance: Bell,
-      meeting: Megaphone,
-      general: Bell,
-    }
-    const Icon = icons[type as keyof typeof icons] || Bell
-    return <Icon className="h-4 w-4" />
-  }
 
   const getPriorityColor = (priority: string) => {
     const colors = {
@@ -256,22 +247,6 @@ export default function NotificationsPage() {
       baja: "bg-gray-100 text-gray-800 border-gray-200",
     }
     return colors[priority as keyof typeof colors] || colors.normal
-  }
-
-  const getRecipientLabel = (recipient: string) => {
-    const allOptions = [...recipientOptions.general, ...recipientOptions.teams]
-    const option = allOptions.find(opt => opt.value === recipient)
-    return option?.label || recipient
-  }
-
-  const getStatusLabel = (status: string) => {
-    const statuses = {
-      sent: t("notifications.status.sent"),
-      scheduled: t("notifications.status.scheduled"),
-      failed: t("notifications.status.error"),
-      draft: t("notifications.status.draft"),
-    }
-    return statuses[status as keyof typeof statuses] || statuses.scheduled
   }
 
   return (
@@ -487,7 +462,7 @@ export default function NotificationsPage() {
       </div>
 
       {/* Estadísticas */}
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">{t("notifications.stats.total")}</CardTitle>
@@ -495,19 +470,15 @@ export default function NotificationsPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.total}</div>
-            <p className="text-xs text-muted-foreground">{t("notifications.stats.this_month", { count: stats.thisMonth })}</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">{t("notifications.stats.sent")}</CardTitle>
+            <CardTitle className="text-sm font-medium">{t("notifications.stats.unread")}</CardTitle>
             <Send className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.sent}</div>
-            <p className="text-xs text-muted-foreground">
-              {t("notifications.stats.of_total", { percentage: stats.total > 0 ? Math.round((stats.sent / stats.total) * 100) : 0 })}
-            </p>
+            <div className="text-2xl font-bold">{stats.unread}</div>
           </CardContent>
         </Card>
         <Card>
@@ -518,16 +489,6 @@ export default function NotificationsPage() {
           <CardContent>
             <div className="text-2xl font-bold">{stats.readRate}%</div>
             <p className="text-xs text-muted-foreground">{t("notifications.stats.average")}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">{t("notifications.stats.active_users")}</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.activeUsers}</div>
-            <p className="text-xs text-muted-foreground">{t("notifications.stats.receive_notifications")}</p>
           </CardContent>
         </Card>
       </div>
@@ -545,15 +506,14 @@ export default function NotificationsPage() {
         </div>
         <Select value={filterType} onValueChange={setFilterType}>
           <SelectTrigger className="w-[200px]">
-            <SelectValue placeholder={t("notifications.filters.filter_type")} />
+            <SelectValue placeholder={t("notifications.filters.filter_priority")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">{t("notifications.filters.all_types")}</SelectItem>
-            <SelectItem value="general">{t("notifications.types.general")}</SelectItem>
-            <SelectItem value="member">{t("notifications.types.member")}</SelectItem>
-            <SelectItem value="event">{t("notifications.types.event")}</SelectItem>
-            <SelectItem value="finance">{t("notifications.types.finance")}</SelectItem>
-            <SelectItem value="meeting">{t("notifications.types.meeting")}</SelectItem>
+            <SelectItem value="all">{t("notifications.filters.all_priorities")}</SelectItem>
+            <SelectItem value="baja">{t("notifications.priorities.low")}</SelectItem>
+            <SelectItem value="normal">{t("notifications.priorities.normal")}</SelectItem>
+            <SelectItem value="alta">{t("notifications.priorities.high")}</SelectItem>
+            <SelectItem value="urgente">{t("notifications.priorities.urgent")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -584,30 +544,28 @@ export default function NotificationsPage() {
                 >
                   <div className="flex items-start space-x-4 flex-1">
                     <div className="flex-shrink-0">
-                      {getTypeIcon(notification.type)}
+                      <Bell className="h-4 w-4" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-2">
                         <h3 className="font-medium truncate">{notification.title}</h3>
-                        <Badge
-                          variant="outline"
-                          className={`text-xs ${getPriorityColor(notification.priority)}`}
-                        >
-                          {notification.priority}
-                        </Badge>
-                        <Badge
-                          variant={notification.status === "sent" ? "default" : "secondary"}
-                        >
-                          {getStatusLabel(notification.status)}
+                        {notification.priority && (
+                          <Badge
+                            variant="outline"
+                            className={`text-xs ${getPriorityColor(notification.priority)}`}
+                          >
+                            {notification.priority}
+                          </Badge>
+                        )}
+                        <Badge variant={notification.read_at ? "secondary" : "default"}>
+                          {notification.read_at ? t("notifications.status.read") : t("notifications.status.unread")}
                         </Badge>
                       </div>
                       <p className="text-sm text-muted-foreground mb-2 line-clamp-2">
                         {notification.message}
                       </p>
                       <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                        <span>📧 {getRecipientLabel(notification.recipients)}</span>
-                        <span>📅 {notification.date}</span>
-                        <span>🕒 {notification.time}</span>
+                        <span>🕒 {notification.created_at}</span>
                       </div>
                     </div>
                   </div>

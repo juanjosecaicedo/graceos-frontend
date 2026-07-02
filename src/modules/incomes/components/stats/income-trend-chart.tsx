@@ -79,7 +79,7 @@ const calculateTrend = (data: MonthlyData[]) => {
 }
 
 export function IncomeTrendChart({
-  churchIds,
+  churchIds: _churchIds,
   data,
   isLoading,
   months = 6,

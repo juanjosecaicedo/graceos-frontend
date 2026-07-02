@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/types/Api";
 import { CourseResource, CoursesCollection, CreateCourseData, UpdateCourseData } from "../types";
 import { toast } from "sonner";
+import { useTranslation } from "@/context/i18n-context";
 
 type CreateContext = { previousLists: unknown; tempItem: CourseResource }
 type UpdateContext = { previousItem: unknown; previousLists: unknown; id: string | number }
@@ -10,6 +11,7 @@ type DeleteContext = UpdateContext
 
 export const useCoursesMutations = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const create = useMutation<{ data: CourseResource }, ApiError, CreateCourseData, CreateContext>({
     mutationFn: (data) => coursesApi.create(data),
@@ -28,7 +30,7 @@ export const useCoursesMutations = () => {
       };
       queryClient.setQueriesData(
         { queryKey: ['courses', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: CoursesCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -43,11 +45,11 @@ export const useCoursesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['courses', 'index'], context.previousLists);
       }
-      toast.error('Error al crear el curso', { position: 'top-right', description: error.message });
+      toast.error(t("schools-training.messages.course_create_error"), { position: 'top-right', description: error.message });
     },
     onSuccess: (_data, newItem) => {
-      toast.success('Curso creado correctamente', {
-        description: `Nombre: ${newItem.name}`,
+      toast.success(t("schools-training.messages.course_create_success"), {
+        description: t("schools-training.messages.name_desc", { name: newItem.name }),
         position: 'top-right',
       });
       queryClient.invalidateQueries({ queryKey: ['courses'] });
@@ -62,7 +64,7 @@ export const useCoursesMutations = () => {
       const previousLists = queryClient.getQueryData<CoursesCollection>(['courses', 'index']);
       queryClient.setQueriesData(
         { queryKey: ['courses', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: CoursesCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -80,11 +82,11 @@ export const useCoursesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['courses', 'index'], context.previousLists);
       }
-      toast.error('Error al actualizar el curso', { position: 'top-right', description: error.message });
+      toast.error(t("schools-training.messages.course_update_error"), { position: 'top-right', description: error.message });
     },
     onSuccess: (_data, newItem) => {
-      toast.success('Curso actualizado correctamente', {
-        description: `Nombre: ${newItem.name ?? ''}`,
+      toast.success(t("schools-training.messages.course_update_success"), {
+        description: t("schools-training.messages.name_desc", { name: newItem.name ?? '' }),
         position: 'top-right',
       });
       queryClient.invalidateQueries({ queryKey: ['courses'] });
@@ -99,7 +101,7 @@ export const useCoursesMutations = () => {
       const previousItem = queryClient.getQueryData<CourseResource>(['courses', id]);
       queryClient.setQueriesData(
         { queryKey: ['courses', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: CoursesCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -114,11 +116,11 @@ export const useCoursesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['courses', 'index'], context.previousLists);
       }
-      toast.error('Error al eliminar el curso', { position: 'top-right', description: error.message });
+      toast.error(t("schools-training.messages.course_delete_error"), { position: 'top-right', description: error.message });
     },
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: ['courses', id] });
-      toast.success('Curso eliminado correctamente', { position: 'top-right' });
+      toast.success(t("schools-training.messages.course_delete_success"), { position: 'top-right' });
     },
   });
 

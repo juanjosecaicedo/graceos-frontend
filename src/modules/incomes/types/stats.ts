@@ -6,7 +6,7 @@ export interface Data {
   total_all_time: number
   current_month: CurrentMonth
   categories: Category[]
-  top_donors: any[]
+  top_donors: unknown[]
   trend: Trend[]
   year_to_date: YearToDate
   quarterly: Quarterly[]

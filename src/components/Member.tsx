@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 import { useInfiniteMembers, useMember } from "@/modules/members/hooks/useMembersQueries"
 import { MemberResource } from "@/modules/members/types/members"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
-import { useTranslation } from "@/context/i18n-context"
+import type { ControllerRenderProps, FieldValues } from "react-hook-form"
 
 interface BaseMemberComboboxFieldProps {
   placeholder?: string
@@ -24,20 +24,18 @@ interface BaseMemberComboboxFieldProps {
 
 interface FormFieldProps extends BaseMemberComboboxFieldProps {
   type: 'formField'
-  field: any
+  field: ControllerRenderProps<FieldValues, string>
 }
 
 interface OpenFieldProps extends BaseMemberComboboxFieldProps {
   type: 'openField'
-  field?: any
+  field?: ControllerRenderProps<FieldValues, string>
   value?: number | null
 }
 
 type MemberComboboxFieldProps = FormFieldProps | OpenFieldProps
 
 export default function MemberComboboxField(props: MemberComboboxFieldProps) {
-  const { t } = useTranslation();
-
   const {
     type, field, onChange,
     placeholder = 'Seleccionar miembro',

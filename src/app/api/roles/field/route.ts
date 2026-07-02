@@ -3,7 +3,7 @@ import api from "@/lib/api"
 
 export async function GET() {
   try {
-    const params: Record<string, any> = {
+    const params: Record<string, string | number | string[]> = {
       page: 1,
       per_page: 100,
       "fields[roles]": ["id", "name"],

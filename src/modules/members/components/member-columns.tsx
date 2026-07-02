@@ -6,8 +6,9 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Calendar, Briefcase, FileText, Mail, Phone, MapPin } from "lucide-react"
 import { MemberResource } from "@/modules/members/types/members"
 import CellChurch from "@/components/cell-chruch"
+import type { TFunction } from "@/context/i18n-context"
 
-const getLevelLabel = (level: string, t: any) => {
+const getLevelLabel = (level: string, t: TFunction) => {
   const levels: Record<string, string> = {
     new_believer: t("members.filters.new_believer"),
     growing: t("members.filters.growing"),
@@ -17,7 +18,7 @@ const getLevelLabel = (level: string, t: any) => {
   return levels[level] || level
 }
 
-const getStatusLabel = (status: string, t: any) => {
+const getStatusLabel = (status: string, t: TFunction) => {
   const statuses: Record<string, string> = {
     activo: t("members.filters.active"),
     inactivo: t("members.filters.inactive"),
@@ -29,7 +30,7 @@ const getStatusLabel = (status: string, t: any) => {
   return statuses[status] || status
 }
 
-const getEmploymentStatusLabel = (status: string, t: any) => {
+const getEmploymentStatusLabel = (status: string, t: TFunction) => {
   const statuses: Record<string, string> = {
     active: t("members.status.active"),
     inactive: t("members.status.inactive"),
@@ -39,7 +40,7 @@ const getEmploymentStatusLabel = (status: string, t: any) => {
   return statuses[status] || status
 }
 
-const getDocumentTypeLabel = (type: string, t: any) => {
+const getDocumentTypeLabel = (type: string, t: TFunction) => {
   const types: Record<string, string> = {
     national_id: t("members.document_type.cedula"),
     passport: t("members.document_type.pasaporte"),
@@ -55,7 +56,7 @@ const getDocumentTypeLabel = (type: string, t: any) => {
   return types[type] || type
 }
 
-export const getColumns = (t: any): ColumnDef<MemberResource>[] => [
+export const getColumns = (t: TFunction): ColumnDef<MemberResource>[] => [
   {
     accessorKey: "attributes.full_name",
     header: t("members.columns.member"),

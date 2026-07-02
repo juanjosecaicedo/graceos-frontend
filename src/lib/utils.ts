@@ -138,7 +138,7 @@ export function formatDateTime(date: string, formatStr: string = 'EEEE, dd MMMM 
  * @param setFilter
  */
 export function handleGenericFilterChange<
-  TFilters extends Record<string, any>,
+  TFilters extends Record<string, unknown>,
   TKey extends keyof TFilters
 >(
   key: TKey,

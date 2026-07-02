@@ -5,14 +5,14 @@ import axios from "axios";
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const params: Record<string, any> = {};
+    const params: Record<string, string> = {};
 
-    if (searchParams.get("page")) params.page = searchParams.get("page");
-    if (searchParams.get("perPage")) params.per_page = searchParams.get("perPage");
-    if (searchParams.get("per_page")) params.per_page = searchParams.get("per_page");
-    if (searchParams.get("search")) params.search = searchParams.get("search");
-    if (searchParams.get("church_id")) params.church_id = searchParams.get("church_id");
-    if (searchParams.get("uninvoiced")) params.uninvoiced = searchParams.get("uninvoiced");
+    if (searchParams.get("page")) params.page = searchParams.get("page")!;
+    if (searchParams.get("perPage")) params.per_page = searchParams.get("perPage")!;
+    if (searchParams.get("per_page")) params.per_page = searchParams.get("per_page")!;
+    if (searchParams.get("search")) params.search = searchParams.get("search")!;
+    if (searchParams.get("church_id")) params.church_id = searchParams.get("church_id")!;
+    if (searchParams.get("uninvoiced")) params.uninvoiced = searchParams.get("uninvoiced")!;
 
     const { data } = await api.get("/incomes", { params });
     return NextResponse.json(data);

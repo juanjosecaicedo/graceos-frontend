@@ -7,9 +7,9 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
 
-    const params: Record<string, any> = {};
-    if (searchParams.get("page")) params.page = searchParams.get("page");
-    if (searchParams.get("per_page")) params.per_page = searchParams.get("per_page");
+    const params: Record<string, string> = {};
+    if (searchParams.get("page")) params.page = searchParams.get("page")!;
+    if (searchParams.get("per_page")) params.per_page = searchParams.get("per_page")!;
 
     const { data } = await api.get("/notifications/others", { params });
     return NextResponse.json(data);

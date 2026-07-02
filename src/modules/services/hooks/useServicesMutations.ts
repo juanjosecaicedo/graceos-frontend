@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/types/Api";
 import { ServiceResource, ServicesCollection, CreateData, UpdateData } from "@/modules/services/types";
 import { toast } from "sonner";
+import { useTranslation } from "@/context/i18n-context";
 
 type CreateContext = {
   previousLists: unknown
@@ -19,6 +20,7 @@ type DeleteContext = UpdateContext
 
 export const useServicesMutations = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const create = useMutation<{ data: ServiceResource }, ApiError, CreateData, CreateContext>({
     mutationFn: (data) => servicesApi.create(data),
@@ -37,7 +39,7 @@ export const useServicesMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ['services', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: ServicesCollection | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
@@ -53,14 +55,14 @@ export const useServicesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['services', 'index'], context.previousLists)
       }
-      toast.error('Error al crear el servicio', {
+      toast.error(t("services.messages.create_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: (_data, newItem) => {
-      toast.success('Servicio creado correctamente', {
-        description: `Nombre: ${newItem.name}`,
+      toast.success(t("services.messages.create_success"), {
+        description: t("services.messages.name_desc", { name: newItem.name }),
         position: 'top-right',
       })
       queryClient.invalidateQueries({ queryKey: ['services'] })
@@ -77,7 +79,7 @@ export const useServicesMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ['services', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: ServicesCollection | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
@@ -102,14 +104,14 @@ export const useServicesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['services', 'index'], context.previousLists)
       }
-      toast.error('Error al actualizar el servicio', {
+      toast.error(t("services.messages.update_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: (_data, newItem) => {
-      toast.success('Servicio actualizado correctamente', {
-        description: `Nombre: ${newItem.name ?? ''}`,
+      toast.success(t("services.messages.update_success"), {
+        description: t("services.messages.name_desc", { name: newItem.name ?? '' }),
         position: 'top-right',
       })
       queryClient.invalidateQueries({ queryKey: ['services'] })
@@ -125,7 +127,7 @@ export const useServicesMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ['services', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: ServicesCollection | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
@@ -140,14 +142,14 @@ export const useServicesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['services', 'index'], context.previousLists)
       }
-      toast.error('Error al eliminar el servicio', {
+      toast.error(t("services.messages.delete_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: ['services', id] })
-      toast.success('Servicio eliminado correctamente', {
+      toast.success(t("services.messages.delete_success"), {
         position: 'top-right',
       })
     }

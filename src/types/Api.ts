@@ -18,7 +18,7 @@ export interface ApiLinks {
   next: string | null
 }
 
-export type ApiMeta<T = {}> = {
+export type ApiMeta<T = Record<string, unknown>> = {
   current_page: number
   from: number | null
   last_page: number
@@ -29,7 +29,7 @@ export type ApiMeta<T = {}> = {
   links: PaginationLink[]
 } & T
 
-export interface ApiCollection<T, M = {}> {
+export interface ApiCollection<T, M = Record<string, unknown>> {
   data: ApiResource<T>[]
   links: ApiLinks
   meta: ApiMeta<M>
@@ -38,7 +38,7 @@ export interface ApiCollection<T, M = {}> {
 export interface ApiError {
   message: string
   code?: string
-  details?: any
+  details?: unknown
 }
 
 export interface BaseFilters {

@@ -8,7 +8,21 @@ export interface SiigoCustomerImport {
   id_type: string;
   address?: string;
   email?: string;
-  phones?: any[];
+  phones?: string[];
+}
+
+export interface SiigoCustomerRow {
+  identification: string;
+  name: string | string[];
+  type: string;
+  person_type: string;
+  commercial_name?: string;
+  address?: {
+    address?: string;
+    city?: { city_name?: string; state_name?: string; country_name?: string };
+  };
+  phones?: { number?: string }[];
+  contacts?: { email?: string }[];
 }
 
 class SiigoCustomersApi extends BaseApi {
@@ -19,15 +33,15 @@ class SiigoCustomersApi extends BaseApi {
   async getCustomers(page = 1, pageSize = 20, identification?: string) {
     let url = `/customers?page=${page}&pageSize=${pageSize}`;
     if (identification) url += `&identification=${identification}`;
-    return this.request<{ results: any[], total: number }>(url);
+    return this.request<{ results: SiigoCustomerRow[], total: number }>(url);
   }
 
   async getIdentifications() {
-    return this.request<any[]>('/metadata?type=id-types');
+    return this.request<Record<string, unknown>[]>('/metadata?type=id-types');
   }
 
-  async createCustomer(data: any) {
-    return this.request<any>('/customers', {
+  async createCustomer(data: Record<string, unknown>) {
+    return this.request<Record<string, unknown>>('/customers', {
       method: 'POST',
       body: JSON.stringify(data),
     });
