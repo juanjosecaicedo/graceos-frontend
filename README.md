@@ -100,8 +100,8 @@ src/
 
 1.  **Clonar el repositorio:**
     ```bash
-    git clone https://github.com/juanjosecaicedo/administracion-iglesia.git
-    cd administracion-iglesia
+    git clone git@github.com:juanjosecaicedo/graceos-frontend.git
+    cd graceos-frontend
     ```
 
 2.  **Instalar dependencias:**
