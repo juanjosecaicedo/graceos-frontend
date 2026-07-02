@@ -5,7 +5,7 @@ import { DataTable } from '@/components/data-table'
 import { Button } from '@/components/ui/button'
 import { Plus } from 'lucide-react'
 import { PermissionGuard, usePermissions } from '@/components/auth/permission-guard'
-import { AppointmentCategoryResource } from '@/modules/appointments/types'
+import { AppointmentCategoryResource, CreateCategoryData } from '@/modules/appointments/types'
 import { useAppointmentCategories } from '../hooks/useAppointmentsQueries'
 import { useAppointmentCategoriesMutations } from '../hooks/useAppointmentsMutations'
 import { createCategoryColumns } from './category-columns'
@@ -41,7 +41,7 @@ export default function CategoriesContent() {
     setIsDialogOpen(true)
   }
 
-  const handleSubmit = async (formData: any) => {
+  const handleSubmit = async (formData: CreateCategoryData) => {
     if (selected) {
       await update.mutateAsync({ id: selected.id, ...formData })
     } else {

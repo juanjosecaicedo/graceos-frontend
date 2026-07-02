@@ -1,6 +1,6 @@
 import { getLocale } from "@/lib/locale";
 
-const dictionaries: Record<string, any> = {
+const dictionaries: Record<string, () => Promise<Record<string, unknown>>> = {
   es: () => import("@/lang/es.json").then((module) => module.default),
   en: () => import("@/lang/en.json").then((module) => module.default),
 };
@@ -24,10 +24,10 @@ export async function __(key: string, params: Record<string, string | number> = 
   const dictionary = await getDictionary(currentLocale);
 
   const keys = key.split(".");
-  let value = dictionary;
+  let value: unknown = dictionary;
 
   for (const k of keys) {
-    value = value?.[k];
+    value = (value as Record<string, unknown> | undefined)?.[k];
     if (value === undefined) return key;
   }
 

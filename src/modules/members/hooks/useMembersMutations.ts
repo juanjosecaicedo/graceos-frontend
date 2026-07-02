@@ -43,7 +43,7 @@ export const useMembersMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ['members', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: Root | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
@@ -85,7 +85,7 @@ export const useMembersMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ['members', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: Root | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
@@ -106,13 +106,16 @@ export const useMembersMutations = () => {
       )
 
       if (previousItem) {
-        queryClient.setQueryData(['members', 'show', id], (old: any) => ({
-          ...old,
-          data: {
-            ...old.data,
-            attributes: { ...old.data.attributes, ...data, updated_at: new Date().toISOString() },
-          },
-        }))
+        queryClient.setQueryData(['members', 'show', id], (old: { data: MemberResource } | undefined) => {
+          if (!old) return old
+          return {
+            ...old,
+            data: {
+              ...old.data,
+              attributes: { ...old.data.attributes, ...data, updated_at: new Date().toISOString() },
+            },
+          }
+        })
       }
 
       return { previousItem, previousLists, id: id! }
@@ -149,7 +152,7 @@ export const useMembersMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ['members', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: Root | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
@@ -199,7 +202,7 @@ export const useMembersMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ['members', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: Root | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,

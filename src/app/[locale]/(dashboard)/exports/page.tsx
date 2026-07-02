@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { LayoutPage } from '@/app/[locale]/(dashboard)/layoutPage'
 import { ExportEntitySelector } from './components/ExportEntitySelector'
 import { DynamicExportFilters } from './components/DynamicExportFilters'
@@ -11,109 +11,80 @@ import { FileText, FileSpreadsheet, Loader2, RefreshCw } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import { cn } from '@/lib/utils'
 import { exportsApi } from '@/modules/exports/api-client/exports'
-import type { LaravelEntitySchema, LaravelExportColumn } from '@/types/export'
+import { useExportSchema, useExportPreview } from '@/modules/exports/hooks/useExportsQueries'
 
 export default function ExportsPage() {
   const { toast } = useToast()
 
-  const [entities, setEntities] = useState<{ key: string; label: string }[]>([])
   const [selected_entity, setSelectedEntity] = useState<string>('')
-  const [schema, setSchema] = useState<LaravelEntitySchema | null>(null)
   const [filters, setFilters] = useState<Record<string, string>>({})
+  const [debounced_filters, setDebouncedFilters] = useState<Record<string, string>>({})
 
-  const [preview_columns, setPreviewColumns] = useState<LaravelExportColumn[]>([])
-  const [preview_rows, setPreviewRows] = useState<Record<string, string | null>[]>([])
-  const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
   const [page_size, setPageSize] = useState(10)
 
-  const [schema_loading, setSchemaLoading] = useState(true)
-  const [preview_loading, setPreviewLoading] = useState(false)
   const [exporting, setExporting] = useState(false)
 
-  // Cargar schema al montar
+  const { data: schemaData, isFetching: schema_loading, error: schemaError } = useExportSchema()
+
   useEffect(() => {
-    async function loadSchema() {
-      setSchemaLoading(true)
-      try {
-        const data = await exportsApi.getSchema()
-        const entityList = Object.entries(data).map(([key, val]) => ({
-          key,
-          label: key.charAt(0).toUpperCase() + key.slice(1),
-        }))
-        setEntities(entityList)
-      } catch {
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: 'No se pudo cargar el esquema de exportaciones.',
-        })
-      } finally {
-        setSchemaLoading(false)
-      }
+    if (schemaError) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'No se pudo cargar el esquema de exportaciones.',
+      })
     }
-    loadSchema()
-  }, [toast])
+  }, [schemaError, toast])
 
-  // Cargar schema de entidad seleccionada
+  const entities = useMemo(
+    () =>
+      Object.keys(schemaData ?? {}).map((key) => ({
+        key,
+        label: key.charAt(0).toUpperCase() + key.slice(1),
+      })),
+    [schemaData]
+  )
+
+  const schema = (selected_entity && schemaData?.[selected_entity]) || null
+
+  // Debounce de filtros para recarga de preview
   useEffect(() => {
-    if (!selected_entity) {
-      setSchema(null)
-      setFilters({})
-      setPreviewColumns([])
-      setPreviewRows([])
-      setTotal(0)
-      setPage(1)
-      return
-    }
+    const timer = setTimeout(() => {
+      setDebouncedFilters(filters)
+    }, 400)
+    return () => clearTimeout(timer)
+  }, [filters])
 
-    async function loadEntitySchema() {
-      setSchemaLoading(true)
-      try {
-        const data = await exportsApi.getSchema()
-        setSchema(data[selected_entity] ?? null)
-        setFilters({})
-        setPage(1)
-      } catch {
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: 'No se pudo cargar la configuración de la entidad.',
-        })
-      } finally {
-        setSchemaLoading(false)
-      }
-    }
-    loadEntitySchema()
-  }, [selected_entity, toast])
+  const {
+    data: previewData,
+    isFetching: preview_loading,
+    error: previewError,
+    refetch: loadPreview,
+  } = useExportPreview(selected_entity, debounced_filters, page, page_size, {
+    enabled: !!selected_entity && !!schema,
+  })
 
-  const loadPreview = useCallback(async () => {
-    if (!selected_entity) return
-    setPreviewLoading(true)
-    try {
-      const data = await exportsApi.getPreview(selected_entity, filters, page, page_size)
-      setPreviewColumns(data.columns)
-      setPreviewRows(data.rows)
-      setTotal(data.total)
-    } catch {
+  useEffect(() => {
+    if (previewError) {
       toast({
         variant: 'destructive',
         title: 'Error',
         description: 'No se pudo cargar la previsualización.',
       })
-    } finally {
-      setPreviewLoading(false)
     }
-  }, [selected_entity, filters, page, page_size, toast])
+  }, [previewError, toast])
 
-  // Debounce para recarga de preview
-  useEffect(() => {
-    if (!selected_entity) return
-    const timer = setTimeout(() => {
-      loadPreview()
-    }, 400)
-    return () => clearTimeout(timer)
-  }, [loadPreview, selected_entity])
+  const preview_columns = previewData?.columns ?? []
+  const preview_rows = previewData?.rows ?? []
+  const total = previewData?.total ?? 0
+
+  const handleEntityChange = (entityKey: string) => {
+    setSelectedEntity(entityKey)
+    setFilters({})
+    setDebouncedFilters({})
+    setPage(1)
+  }
 
   const handleFilterChange = (key: string, value: string) => {
     setFilters((prev) => ({ ...prev, [key]: value }))
@@ -179,7 +150,7 @@ export default function ExportsPage() {
             <ExportEntitySelector
               entities={entities}
               value={selected_entity}
-              onValueChange={setSelectedEntity}
+              onValueChange={handleEntityChange}
               disabled={schema_loading}
             />
 
@@ -227,7 +198,7 @@ export default function ExportsPage() {
                   <Button
                     className="w-full"
                     variant="outline"
-                    onClick={loadPreview}
+                    onClick={() => loadPreview()}
                     disabled={preview_loading}
                   >
                     <RefreshCw

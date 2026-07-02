@@ -26,13 +26,15 @@ export function RenameItemDialog({
 }: RenameItemDialogProps) {
   const [name, setName] = React.useState<string>(defaultValue);
   const [error, setError] = React.useState<string>("");
+  const [prevOpen, setPrevOpen] = React.useState(open);
 
-  React.useEffect(() => {
-    if (open) {
-      setName(defaultValue);
-      setError("");
-    }
-  }, [open, defaultValue]);
+  if (open && !prevOpen) {
+    setPrevOpen(open);
+    setName(defaultValue);
+    setError("");
+  } else if (open !== prevOpen) {
+    setPrevOpen(open);
+  }
 
   const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();

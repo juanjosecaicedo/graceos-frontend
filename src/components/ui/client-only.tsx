@@ -1,18 +1,18 @@
 "use client"
 
-import {ReactNode, useEffect, useState} from "react"
+import {ReactNode, useSyncExternalStore} from "react"
 
 interface ClientOnlyProps {
   children: ReactNode
   fallback?: ReactNode
 }
 
-export function ClientOnly({children, fallback = null}: ClientOnlyProps) {
-  const [hasMounted, setHasMounted] = useState(false)
+function subscribe() {
+  return () => {}
+}
 
-  useEffect(() => {
-    setHasMounted(true)
-  }, [])
+export function ClientOnly({children, fallback = null}: ClientOnlyProps) {
+  const hasMounted = useSyncExternalStore(subscribe, () => true, () => false)
 
   if (!hasMounted) {
     return <>{fallback}</>

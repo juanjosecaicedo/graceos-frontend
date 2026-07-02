@@ -58,7 +58,7 @@ export function EventCollectionPaymentForm({
 }: EventCollectionPaymentFormProps) {
   const createMutation = useCreateEventCollectionPayment();
   const updateMutation = useUpdateEventCollectionPayment();
-  const { data: membersData, isLoading: isLoadingMembers } = useMembers({ per_page: 200 } as any);
+  const { data: membersData, isLoading: isLoadingMembers } = useMembers({ perPage: 200 });
 
   const attrs = initialData?.attributes;
 

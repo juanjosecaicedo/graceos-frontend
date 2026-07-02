@@ -5,6 +5,7 @@ import { CampaignResource, CampaignsCollection } from "@/modules/donations/types
 import { CampaignFormData } from "@/modules/donations/validations";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { useTranslation } from "@/context/i18n-context";
 
 type CreateContext = {
   previousLists: unknown;
@@ -23,6 +24,7 @@ type UpdatePayload = Partial<CampaignFormData> & { id: string | number };
 
 export const useCampaignsMutations = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const create = useMutation<{ data: CampaignResource }, ApiError, CampaignFormData, CreateContext>({
     mutationFn: (formData) =>
@@ -60,7 +62,7 @@ export const useCampaignsMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ["campaigns", "index"], exact: false },
-        (oldData: any) => {
+        (oldData: CampaignsCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -76,14 +78,14 @@ export const useCampaignsMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(["campaigns", "index"], context.previousLists);
       }
-      toast.error("Error al crear la campaña", {
+      toast.error(t("donations.messages.create_error"), {
         position: "top-right",
         description: error.message,
       });
     },
     onSuccess: (_data, newItem) => {
-      toast.success("Campaña creada correctamente", {
-        description: `Nombre: ${newItem.name}`,
+      toast.success(t("donations.messages.create_success"), {
+        description: t("donations.messages.name_desc", { name: newItem.name }),
         position: "top-right",
       });
       queryClient.invalidateQueries({ queryKey: ["campaigns"] });
@@ -109,7 +111,7 @@ export const useCampaignsMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ["campaigns", "index"], exact: false },
-        (oldData: any) => {
+        (oldData: CampaignsCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -141,14 +143,14 @@ export const useCampaignsMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(["campaigns", "index"], context.previousLists);
       }
-      toast.error("Error al actualizar la campaña", {
+      toast.error(t("donations.messages.update_error"), {
         position: "top-right",
         description: error.message,
       });
     },
     onSuccess: (_data, newItem) => {
-      toast.success("Campaña actualizada correctamente", {
-        description: `Nombre: ${newItem.name ?? ""}`,
+      toast.success(t("donations.messages.update_success"), {
+        description: t("donations.messages.name_desc", { name: newItem.name ?? "" }),
         position: "top-right",
       });
       queryClient.invalidateQueries({ queryKey: ["campaigns"] });
@@ -164,7 +166,7 @@ export const useCampaignsMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ["campaigns", "index"], exact: false },
-        (oldData: any) => {
+        (oldData: CampaignsCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -182,14 +184,14 @@ export const useCampaignsMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(["campaigns", "index"], context.previousLists);
       }
-      toast.error("Error al eliminar la campaña", {
+      toast.error(t("donations.messages.delete_error"), {
         position: "top-right",
         description: error.message,
       });
     },
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: ["campaigns", id] });
-      toast.success("Campaña eliminada correctamente", {
+      toast.success(t("donations.messages.delete_success"), {
         position: "top-right",
       });
     },

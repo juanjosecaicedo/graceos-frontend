@@ -822,7 +822,13 @@
       "select_at_least_one_church": "You must select at least one church",
       "status_updated": "Status updated",
       "status_updated_desc": "The user status has been updated successfully.",
-      "status_update_error": "Could not update the user status"
+      "status_update_error": "Could not update the user status",
+      "create_success": "User created successfully.",
+      "create_error": "Error creating the user",
+      "update_success": "User updated",
+      "update_error": "Error updating the user",
+      "delete_success": "User deleted successfully.",
+      "delete_error": "Error deleting the user"
     }
   },
   "notifications": {
@@ -853,6 +859,7 @@
     "stats": {
       "total": "Total Notifications",
       "sent": "Sent",
+      "unread": "Unread",
       "read_rate": "Read Rate",
       "active_users": "Active Users",
       "this_month": "This month: {count}",
@@ -863,7 +870,9 @@
     "filters": {
       "search_placeholder": "Search notifications...",
       "filter_type": "Filter by type",
-      "all_types": "All types"
+      "filter_priority": "Filter by priority",
+      "all_types": "All types",
+      "all_priorities": "All priorities"
     },
     "history": {
       "title": "Notification History",
@@ -887,7 +896,9 @@
       "sent": "Sent",
       "scheduled": "Scheduled",
       "error": "Error",
-      "draft": "Draft"
+      "draft": "Draft",
+      "read": "Read",
+      "unread": "Unread"
     },
     "messages": {
       "load_error": "Error loading notifications",
@@ -990,7 +1001,9 @@
       "download_start": "Download started",
       "download_desc": "Downloading APK for {teamName}",
       "apk_not_available": "APK not available",
-      "apk_not_available_desc": "This team does not have an application available to download."
+      "apk_not_available_desc": "This team does not have an application available to download.",
+      "create_error": "Error creating the team",
+      "update_error": "Error updating the team"
     },
     "members_form": {
       "title": "Team members",
@@ -1299,7 +1312,9 @@
       "upload_church_error": "Please select a church before uploading files.",
       "upload_success": "Image uploaded successfully.",
       "upload_delete_success": "The image has been successfully deleted.",
-      "upload_delete_error": "Could not delete image from server."
+      "upload_delete_error": "Could not delete image from server.",
+      "api_create_error": "Error creating the event",
+      "api_update_error": "Error updating the event"
     },
     "validation": {
       "title_min": "The title must be at least 3 characters.",
@@ -1600,7 +1615,19 @@
       "upload_success": "Image uploaded successfully.",
       "upload_delete_success": "Image deleted successfully.",
       "upload_delete_error": "Could not delete the image.",
-      "upload_error": "Error uploading the image."
+      "upload_error": "Error uploading the image.",
+      "create_error": "Error creating the news item",
+      "create_success": "News item created successfully",
+      "update_error": "Error updating the news item",
+      "update_success": "News item updated successfully",
+      "delete_error": "Error deleting the news item",
+      "delete_success": "News item deleted successfully",
+      "publish_error": "Error publishing the news item",
+      "publish_success": "News item published successfully",
+      "unpublish_error": "Error unpublishing the news item",
+      "unpublish_success": "News item unpublished successfully",
+      "archive_error": "Error archiving the news item",
+      "archive_success": "News item archived successfully"
     },
     "pagination": {
       "info": "Page {page} of {total} · {count} news"
@@ -1795,7 +1822,19 @@
       "update_success": "Pastor updated successfully.",
       "update_error": "Error updating pastor",
       "delete_success": "Pastor deleted successfully.",
-      "delete_error": "Error deleting pastor"
+      "delete_error": "Error deleting pastor",
+      "contract_create_success": "Contract created successfully.",
+      "contract_create_error": "Error creating the contract",
+      "contract_update_success": "Contract updated successfully.",
+      "contract_update_error": "Error updating the contract",
+      "contract_delete_success": "Contract deleted successfully.",
+      "contract_delete_error": "Error deleting the contract",
+      "history_create_success": "History entry created successfully.",
+      "history_create_error": "Error creating the history entry",
+      "history_update_success": "History entry updated successfully.",
+      "history_update_error": "Error updating the history entry",
+      "history_delete_success": "History entry deleted successfully.",
+      "history_delete_error": "Error deleting the history entry"
     },
     "contracts": {
       "count": "{count} contract(s) registered",
@@ -2092,6 +2131,256 @@
         "5": "Fri",
         "6": "Sat"
       }
+    },
+    "messages": {
+      "create_success": "Appointment created successfully",
+      "create_error": "Error creating the appointment",
+      "update_success": "Appointment updated successfully",
+      "update_error": "Error updating the appointment",
+      "delete_success": "Appointment deleted successfully",
+      "delete_error": "Error deleting the appointment",
+      "assign_success": "Assignee set successfully",
+      "assign_error": "Error assigning the appointment",
+      "confirm_success": "Appointment confirmed successfully",
+      "confirm_error": "Error confirming the appointment",
+      "reject_success": "Appointment rejected",
+      "reject_error": "Error rejecting the appointment",
+      "absent_success": "Appointment marked as absent",
+      "absent_error": "Error marking absence",
+      "category_create_success": "Category created successfully",
+      "category_create_error": "Error creating the category",
+      "category_update_success": "Category updated successfully",
+      "category_update_error": "Error updating the category",
+      "category_delete_success": "Category deleted successfully",
+      "category_delete_error": "Error deleting the category",
+      "name_desc": "Name: {name}",
+      "settings_save_success": "Settings saved successfully",
+      "settings_save_error": "Error saving the settings"
+    }
+  },
+  "attendances": {
+    "messages": {
+      "create_error": "Error registering attendance",
+      "create_success": "Attendance recorded successfully",
+      "bulk_create_error": "Error registering attendances",
+      "bulk_create_success": "{count} attendance(s) recorded successfully",
+      "update_error": "Error updating attendance",
+      "update_success": "Attendance updated successfully",
+      "delete_error": "Error deleting attendance",
+      "delete_success": "Attendance deleted successfully"
+    }
+  },
+  "churches": {
+    "messages": {
+      "create_error": "Error creating the church",
+      "create_success": "Church created successfully",
+      "update_error": "Error updating the church",
+      "update_success": "Church updated successfully",
+      "delete_error": "Error deleting the church",
+      "delete_success": "Church deleted successfully",
+      "name_desc": "Name: {name}",
+      "config_save_success": "Settings saved successfully"
+    }
+  },
+  "commercial-users": {
+    "messages": {
+      "create_error": "Error creating the commercial user",
+      "create_success": "Commercial user created successfully",
+      "update_error": "Error updating the commercial user",
+      "update_success": "Commercial user updated successfully",
+      "delete_error": "Error deleting the commercial user",
+      "delete_success": "Commercial user deleted successfully",
+      "sync_error": "Error syncing from Siigo",
+      "sync_success": "Sync completed",
+      "sync_success_desc": "Siigo customers have been imported successfully.",
+      "name_desc": "Name: {name}",
+      "tax_create_error": "Error creating the tax responsibility",
+      "tax_create_success": "Tax responsibility created successfully",
+      "tax_update_error": "Error updating the tax responsibility",
+      "tax_update_success": "Tax responsibility updated successfully",
+      "tax_delete_error": "Error deleting the tax responsibility",
+      "tax_delete_success": "Tax responsibility deleted successfully",
+      "tax_name_desc": "Responsibility: {name}"
+    }
+  },
+  "communication-templates": {
+    "messages": {
+      "create_success": "Template created",
+      "create_error": "Error creating the template",
+      "update_success": "Template updated",
+      "update_error": "Error updating the template",
+      "delete_success": "Template deleted",
+      "delete_success_desc": "The template has been deleted.",
+      "delete_error": "Error deleting the template"
+    }
+  },
+  "districts": {
+    "messages": {
+      "create_error": "Error creating the district",
+      "create_success": "District created successfully",
+      "update_error": "Error updating the district",
+      "update_success": "District updated successfully",
+      "delete_error": "Error deleting the district",
+      "delete_success": "District deleted successfully",
+      "name_desc": "Name: {name}"
+    }
+  },
+  "donations": {
+    "messages": {
+      "create_error": "Error creating the campaign",
+      "create_success": "Campaign created successfully",
+      "update_error": "Error updating the campaign",
+      "update_success": "Campaign updated successfully",
+      "delete_error": "Error deleting the campaign",
+      "delete_success": "Campaign deleted successfully",
+      "name_desc": "Name: {name}",
+      "donation_create_error": "Error creating the donation",
+      "donation_create_success": "Donation created successfully",
+      "donor_desc": "Donor: {donor}",
+      "donation_update_error": "Error updating the donation",
+      "donation_update_success": "Donation updated successfully",
+      "donation_delete_error": "Error deleting the donation",
+      "donation_delete_success": "Donation deleted successfully",
+      "anonymous_donor": "Anonymous"
+    }
+  },
+  "expense-categories": {
+    "messages": {
+      "create_error": "Error creating the expense category",
+      "create_success": "Category created successfully",
+      "update_error": "Error updating the expense category",
+      "update_success": "Category updated successfully",
+      "delete_error": "Error deleting the expense category",
+      "delete_success": "Category deleted successfully",
+      "name_desc": "Name: {name}"
+    }
+  },
+  "expenses": {
+    "messages": {
+      "create_error": "Error creating the expense",
+      "create_success": "Expense created successfully",
+      "update_error": "Error updating the expense",
+      "update_success": "Expense updated successfully",
+      "delete_error": "Error deleting the expense",
+      "delete_success": "Expense deleted successfully",
+      "name_desc": "Name: {name}"
+    }
+  },
+  "feedback": {
+    "messages": {
+      "send_error": "Could not send the feedback"
+    }
+  },
+  "imports": {
+    "messages": {
+      "success": "Import completed",
+      "success_desc": "{created} created, {updated} updated, {skipped} skipped",
+      "error": "Error importing"
+    }
+  },
+  "income-categories": {
+    "messages": {
+      "create_error": "Error creating the income category",
+      "create_success": "Category created successfully",
+      "update_error": "Error updating the income category",
+      "update_success": "Category updated successfully",
+      "delete_error": "Error deleting the income category",
+      "delete_success": "Category deleted successfully",
+      "name_desc": "Name: {name}"
+    }
+  },
+  "incomes": {
+    "messages": {
+      "create_error": "Error creating the income",
+      "create_success": "Income created successfully",
+      "name_desc": "Name: {name}",
+      "bulk_create_error": "Error creating the incomes",
+      "bulk_create_success": "Incomes created successfully",
+      "bulk_create_success_desc": "{count} incomes were created",
+      "update_error": "Error updating the income",
+      "update_success": "Income updated successfully",
+      "delete_error": "Error deleting the income",
+      "delete_success": "Income deleted successfully"
+    }
+  },
+  "inventories": {
+    "messages": {
+      "create_error": "Error creating the asset",
+      "create_success": "Asset created successfully",
+      "update_error": "Error updating the asset",
+      "update_success": "Asset updated successfully",
+      "delete_error": "Error deleting the asset",
+      "delete_success": "Asset deleted successfully",
+      "name_desc": "Name: {name}"
+    }
+  },
+  "profile": {
+    "messages": {
+      "update_success": "Profile updated successfully.",
+      "update_error": "Error updating the profile",
+      "password_change_success": "Password changed successfully.",
+      "password_change_error": "Error changing the password",
+      "logout_success": "Session closed successfully.",
+      "logout_error": "Error closing the session",
+      "logout_all_success": "All sessions have been closed.",
+      "logout_all_error": "Error closing the sessions",
+      "deactivate_success": "Account deactivated.",
+      "deactivate_error": "Error deactivating the account"
+    }
+  },
+  "qr-codes": {
+    "messages": {
+      "save_error": "Error saving the QR code",
+      "save_success": "QR code \"{name}\" saved",
+      "update_error": "Error updating the QR code",
+      "update_success": "QR code \"{name}\" updated",
+      "delete_error": "Error deleting the QR code",
+      "delete_success": "QR code deleted"
+    }
+  },
+  "roles": {
+    "messages": {
+      "create_success": "Role created successfully.",
+      "create_error": "Error creating the role",
+      "update_success": "Role updated successfully.",
+      "update_error": "Error updating the role",
+      "delete_success": "Role deleted successfully.",
+      "delete_error": "Error deleting the role",
+      "permission_update_error": "Error updating the permission"
+    }
+  },
+  "schools-training": {
+    "messages": {
+      "course_create_error": "Error creating the course",
+      "course_create_success": "Course created successfully",
+      "course_update_error": "Error updating the course",
+      "course_update_success": "Course updated successfully",
+      "course_delete_error": "Error deleting the course",
+      "course_delete_success": "Course deleted successfully",
+      "name_desc": "Name: {name}",
+      "enrollment_create_error": "Error creating the enrollment",
+      "enrollment_create_success": "Enrollment created successfully",
+      "enrollment_update_error": "Error updating the enrollment",
+      "enrollment_update_success": "Enrollment updated successfully",
+      "enrollment_delete_error": "Error deleting the enrollment",
+      "enrollment_delete_success": "Enrollment deleted successfully",
+      "lesson_create_error": "Error creating the lesson",
+      "lesson_create_success": "Lesson created successfully",
+      "lesson_update_error": "Error updating the lesson",
+      "lesson_update_success": "Lesson updated successfully",
+      "lesson_delete_error": "Error deleting the lesson",
+      "lesson_delete_success": "Lesson deleted successfully"
+    }
+  },
+  "services": {
+    "messages": {
+      "create_error": "Error creating the service",
+      "create_success": "Service created successfully",
+      "update_error": "Error updating the service",
+      "update_success": "Service updated successfully",
+      "delete_error": "Error deleting the service",
+      "delete_success": "Service deleted successfully",
+      "name_desc": "Name: {name}"
     }
   }
 }

@@ -75,7 +75,7 @@ export default function ChurchMultiSelect<T extends FieldValues>(
 
   const fetchChurches = async () => {
     try {
-      const response = await apiClient.fields.churches();
+      const response = await apiClient.fields.churches() as { data?: Church[] };
       setChurches(response.data || []);
     } catch (e) {
       toast({
@@ -91,12 +91,13 @@ export default function ChurchMultiSelect<T extends FieldValues>(
       fetchChurches();
       firstFetch.current = false;
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // USO DEL NUEVO NOMBRE DEL PROP
   useEffect(() => {
     if (onSelectAction) onSelectAction(selectedValues)
-    // @ts-ignore
+    // @ts-expect-error selectedValues (number[]) doesn't statically match the generic field path's value type
     form.setValue(name, selectedValues)
 
   }, [selectedValues, onSelectAction, form, name]); // Añadido 'onSelectAction' a las dependencias por buenas prácticas
@@ -193,7 +194,7 @@ export default function ChurchMultiSelect<T extends FieldValues>(
                     {churches.map(item => (
                       <CommandItem
                         key={item.id}
-                        value={item.id as any}
+                        value={item.id}
                         onSelect={() => toggleSelection(Number(item.id))}
                       >
                         <span className='truncate'>{item.attributes.name}</span>

@@ -39,6 +39,7 @@ export interface EventCollectionPaymentFilters {
   payment_method?: PaymentMethod;
   page?: number;
   per_page?: number;
+  [key: string]: unknown;
 }
 
 export interface EventCollectionPaymentCreateData {

@@ -1,9 +1,10 @@
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { EventResource, EventCreateData, EventUpdateData } from "@/modules/events/types"
+import { EventResource, EventCreateData, EventUpdateData, EventsCollection } from "@/modules/events/types"
 import { ApiError } from "@/types/Api";
 import { eventsApi } from "@/modules/events/api-client/events";
 import { eventKeys } from "@/modules/events/types/event-keys";
 import { toast } from "sonner"
+import { useTranslation } from "@/context/i18n-context";
 
 type CreateEventContext = {
   previousEvents: unknown
@@ -20,6 +21,7 @@ type DeleteEventContext = UpdateEventContext
 
 export const useEventsMutations = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const createEvent = useMutation<EventResource, ApiError, EventCreateData, CreateEventContext>({
     mutationFn: (data: EventCreateData) => eventsApi.create(data),
@@ -49,7 +51,7 @@ export const useEventsMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: eventKeys.lists(), exact: false },
-        (oldData: any) => {
+        (oldData: EventsCollection | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
@@ -63,13 +65,13 @@ export const useEventsMutations = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: eventKeys.lists() })
       queryClient.invalidateQueries({ queryKey: eventKeys.statistics() })
-      toast.success('Evento creado', { position: 'top-right' })
+      toast.success(t("events.messages.create_success"), { position: 'top-right' })
     },
     onError: (error, _variables, context) => {
       if (context?.previousEvents) {
         queryClient.setQueryData(eventKeys.lists(), context.previousEvents)
       }
-      toast.error('Error al crear el evento', {
+      toast.error(t("events.messages.api_create_error"), {
         position: 'top-right',
         description: error.message,
       })
@@ -99,7 +101,7 @@ export const useEventsMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: eventKeys.lists(), exact: false },
-        (oldData: any) => {
+        (oldData: EventsCollection | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
@@ -127,7 +129,7 @@ export const useEventsMutations = () => {
       if (context?.previousItem) {
         queryClient.setQueryData(eventKeys.detail(context.id), context.previousItem)
       }
-      toast.error('Error al actualizar el evento', {
+      toast.error(t("events.messages.api_update_error"), {
         position: 'top-right',
         description: error.message,
       })
@@ -135,7 +137,7 @@ export const useEventsMutations = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: eventKeys.lists() })
       queryClient.invalidateQueries({ queryKey: eventKeys.statistics() })
-      toast.success('Evento actualizado', { position: 'top-right' })
+      toast.success(t("events.messages.update_success"), { position: 'top-right' })
     }
   })
 
@@ -149,7 +151,7 @@ export const useEventsMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: eventKeys.lists(), exact: false },
-        (oldData: any) => {
+        (oldData: EventsCollection | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
@@ -165,7 +167,7 @@ export const useEventsMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(eventKeys.lists(), context.previousLists)
       }
-      toast.error('Error al eliminar evento', {
+      toast.error(t("events.messages.delete_error"), {
         position: 'top-right',
         description: error.message,
       })
@@ -173,9 +175,9 @@ export const useEventsMutations = () => {
     onSuccess: async (_data, id) => {
       queryClient.removeQueries({ queryKey: eventKeys.detail(id) })
       await queryClient.invalidateQueries({ queryKey: eventKeys.statistics() })
-      toast.success('Eliminar evento', {
+      toast.success(t("events.messages.delete_success"), {
         position: 'top-right',
-        description: 'El evento ha sido eliminado.',
+        description: t("events.messages.delete_success_desc"),
       })
     }
   })

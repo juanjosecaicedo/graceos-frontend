@@ -6,7 +6,7 @@ import { MemberResource } from "@/modules/members/types/members";
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const params: Record<string, any> = { is_active: 1, per_page: 100 };
+    const params: Record<string, string | number | string[]> = { is_active: 1, per_page: 100 };
 
     const search = searchParams.get("search");
     const church_id = searchParams.get("churchId") || searchParams.get("church_id");

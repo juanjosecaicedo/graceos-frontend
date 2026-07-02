@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useEffect } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { AlertCircle } from "lucide-react"
@@ -17,28 +18,26 @@ type ValidationResult = {
 export function ConfigValidation() {
   const { t } = useTranslation()
   const { toast } = useToast()
-  const [validation, setValidation] = useState<ValidationResult | null>(null)
-  const [loading, setLoading] = useState(false)
 
-  const checkValidation = async () => {
-    setLoading(true)
-    try {
-      const result = await SettingApi.validateChurchSetup()
-      setValidation(result)
-    } catch (error) {
+  const {
+    data: validation,
+    isFetching: loading,
+    error,
+    refetch: checkValidation,
+  } = useQuery<ValidationResult>({
+    queryKey: ["settings", "church-setup-validation"],
+    queryFn: () => SettingApi.validateChurchSetup(),
+  })
+
+  useEffect(() => {
+    if (error) {
       toast({
         title: t("common.error"),
         description: t("settings.config_validation.error") + ": " + (error instanceof Error ? error.message : t("common.unknown_error")),
         variant: "destructive",
       })
-    } finally {
-      setLoading(false)
     }
-  }
-
-  useEffect(() => {
-    checkValidation()
-  }, [])
+  }, [error, t, toast])
 
   if (loading) {
     return (
@@ -52,7 +51,7 @@ export function ConfigValidation() {
   if (!validation) {
     return (
       <div className="text-center py-4">
-        <Button onClick={checkValidation} variant="outline">
+        <Button onClick={() => checkValidation()} variant="outline">
           <AlertCircle className="mr-2 h-4 w-4" />
           {t("settings.config_validation.validate_button")}
         </Button>
@@ -97,7 +96,7 @@ export function ConfigValidation() {
         </div>
       )}
 
-      <Button onClick={checkValidation} variant="outline" size="sm">
+      <Button onClick={() => checkValidation()} variant="outline" size="sm">
         <AlertCircle className="mr-2 h-4 w-4" />
         {t("settings.config_validation.revalidate_button")}
       </Button>

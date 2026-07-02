@@ -1,8 +1,6 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { formatPrice } from "@/lib/utils";
 import { ExpenseResource } from "@/modules/expenses/types/expenses";
-import { Badge } from "@/components/ui/badge";
-import { Mail, MapPin } from "lucide-react";
 import CellChurch from "@/components/cell-chruch";
 
 export const expenseColumns: ColumnDef<ExpenseResource>[] = [

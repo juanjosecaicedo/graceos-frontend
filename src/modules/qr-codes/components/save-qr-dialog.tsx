@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Loader2, Save } from "lucide-react"
+import Image from "next/image"
 
 interface SaveQrDialogProps {
   is_open: boolean
@@ -53,9 +54,12 @@ export function SaveQrDialog({
           {qr_image && (
             <div className="flex justify-center">
               <div className="p-3 bg-white rounded-lg border shadow-sm">
-                <img
+                <Image
                   src={qr_image}
                   alt="Vista previa del QR"
+                  width={128}
+                  height={128}
+                  unoptimized
                   className="w-32 h-32 object-contain"
                 />
               </div>

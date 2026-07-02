@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import {
   formatBytes,
@@ -94,12 +95,12 @@ export default function TableUpload(
   // Existing files from current folder (embedded in folder attributes)
   const { data: folderDetails } = useFolderDetails(effectiveFolderId);
   const existingFiles: FileMetadata[] = useMemo(() => {
-    const apiFiles = (folderDetails as any)?.data?.attributes?.files || [];
-    return apiFiles.map((f: any) => ({
+    const apiFiles = folderDetails?.data?.attributes?.files || [];
+    return apiFiles.map((f) => ({
       id: String(f.id),
-      name: f.attributes?.name ?? f.name,
-      size: Number(f.attributes?.size ?? f.size) || 0,
-      type: f.attributes?.file_type ?? f.type ?? 'application/octet-stream',
+      name: f.attributes.name,
+      size: Number(f.attributes.size) || 0,
+      type: f.attributes.file_type || 'application/octet-stream',
       url: `/api/files/${f.id}/view`,
     }));
   }, [folderDetails]);
@@ -220,12 +221,12 @@ export default function TableUpload(
               queryClient.invalidateQueries({ queryKey: ['folder-contents', effectiveFolderId] }),
               queryClient.invalidateQueries({ queryKey: ['folder-details', effectiveFolderId] }),
             ]);
-          } catch (err: any) {
+          } catch (err) {
             console.error(err);
             setUploadFiles((prev) => prev.map((f) => f.id === item.id ? {
               ...f,
               status: 'error',
-              error: err?.message || 'Error'
+              error: err instanceof Error ? err.message : 'Error'
             } : f));
           } finally {
             inFlightRef.current.delete(item.id);
@@ -237,7 +238,7 @@ export default function TableUpload(
     if (uploadFiles.some((f) => f.status === 'queued')) {
       startUploads();
     }
-  }, [uploadFiles, uploadViaApi, queryClient, effectiveFolderId]);
+  }, [uploadFiles, uploadViaApi, queryClient, effectiveFolderId, ownerChurchId]);
 
   const removeUploadFile = (fileId: string) => {
     setUploadFiles((prev) => prev.filter((file) => file.id !== fileId));
@@ -402,7 +403,7 @@ export default function TableUpload(
                         <div className="flex items-center gap-2 min-w-0">
                           {/* Preview or icon */}
                           {isImage ? (
-                            <img src={f.url} alt={f.name} className="size-8 rounded object-cover" />
+                            <Image src={f.url} alt={f.name} width={32} height={32} unoptimized className="size-8 rounded object-cover" />
                           ) : isVideo ? (
                             <video src={f.url} className="size-10 rounded" muted preload="metadata" />
                           ) : isAudio ? (

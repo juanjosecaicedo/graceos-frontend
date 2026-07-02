@@ -47,12 +47,12 @@ const formatCurrency = (value: number) => {
 }
 
 export function ExpenseCategoryChart({
-  churchIds,
+  churchIds: _churchIds,
   data,
   isLoading,
   title = "Gastos por Categoría",
   description = "Distribución del mes actual",
-  filters,
+  filters: _filters,
 }: ExpenseCategoryChartProps) {
 
   if (isLoading) {

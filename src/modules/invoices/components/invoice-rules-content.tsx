@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { useInvoiceRulesQueries, useInvoiceRulesMutations } from "../hooks/useInvoiceRulesHooks";
 import { InvoiceRule } from "../api-client/invoiceRules";
 import { ColumnDef } from "@tanstack/react-table";
-import { Plus, Settings2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useTranslation } from "@/context/i18n-context";
 

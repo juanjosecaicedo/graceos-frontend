@@ -5,12 +5,12 @@ import axios from "axios";
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const params: Record<string, any> = {};
+    const params: Record<string, string> = {};
 
-    if (searchParams.get("page")) params.page = searchParams.get("page");
-    if (searchParams.get("per_page")) params.per_page = searchParams.get("per_page");
-    if (searchParams.get("perPage")) params.per_page = searchParams.get("perPage");
-    if (searchParams.get("search")) params.search = searchParams.get("search");
+    if (searchParams.get("page")) params.page = searchParams.get("page")!;
+    if (searchParams.get("per_page")) params.per_page = searchParams.get("per_page")!;
+    if (searchParams.get("perPage")) params.per_page = searchParams.get("perPage")!;
+    if (searchParams.get("search")) params.search = searchParams.get("search")!;
 
     const { data } = await api.get("/income-categories", { params });
     return NextResponse.json(data);

@@ -13,7 +13,7 @@ import { BaseApi } from "@/lib/api/baseApi";
 export abstract class CrudApi<
   TItem,
   TList,
-  TFilters extends Record<string, any>,
+  TFilters extends Record<string, unknown>,
   TCreateData,
   TUpdateData
 > extends BaseApi {

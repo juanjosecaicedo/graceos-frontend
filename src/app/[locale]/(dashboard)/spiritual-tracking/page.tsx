@@ -4,7 +4,6 @@ import { useState, useMemo } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
@@ -177,7 +176,7 @@ export default function SpiritualTrackingPage() {
     { enabled: !!church_id }
   )
 
-  const members = data?.data ?? []
+  const members = useMemo(() => data?.data ?? [], [data])
 
   const filtered = useMemo(() => {
     return members.filter((m) => {

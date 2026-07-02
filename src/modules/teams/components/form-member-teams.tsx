@@ -8,7 +8,7 @@ import {
   DialogHeader,
   DialogTitle
 } from "@/components/ui/dialog"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Loader2, MessageCircleWarning, PopcornIcon, Trash2, TriangleAlert } from "lucide-react"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -34,6 +34,7 @@ interface Props {
 
 export default function FormMemberTeams({ open, onClose, teamId, teamChurchId, initialMembers }: Props) {
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([])
+  const [prevOpen, setPrevOpen] = useState(open)
   const { t } = useTranslation()
 
   const { data: availableData, isLoading: isLoadingMembers, error: queryError } = useAvailableTeamMembers(
@@ -44,9 +45,12 @@ export default function FormMemberTeams({ open, onClose, teamId, teamChurchId, i
 
   const { removeMember, saveMembers, isPending } = useTeamMembersMutations()
 
-  useEffect(() => {
-    if (open) setTeamMembers(initialMembers)
-  }, [open])
+  if (open && !prevOpen) {
+    setPrevOpen(open)
+    setTeamMembers(initialMembers)
+  } else if (open !== prevOpen) {
+    setPrevOpen(open)
+  }
 
   const memberIdsInTeam = new Set(teamMembers.map(m => m.id))
   const availableMembers = (availableData?.data ?? []).filter(
@@ -56,8 +60,9 @@ export default function FormMemberTeams({ open, onClose, teamId, teamChurchId, i
   const loading = isLoadingMembers || isPending
 
   const error = queryError?.message
-    ?? (saveMembers.error?.message ?? null)
-    ?? (removeMember.error?.message ?? null)
+    ?? saveMembers.error?.message
+    ?? removeMember.error?.message
+    ?? null
 
   const handleClose = () => {
     setTeamMembers([])

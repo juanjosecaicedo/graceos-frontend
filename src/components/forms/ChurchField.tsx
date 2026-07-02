@@ -1,4 +1,4 @@
-import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
+import type { FieldValues, Path, PathValue, UseFormReturn } from "react-hook-form";
 import { FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import ChruchComboboxField from "@/components/Church";
 import { useTranslation } from "@/context/i18n-context";
@@ -9,7 +9,7 @@ interface FieldProps<T extends FieldValues> {
   label: string;
   placeholder?: string
   emptyMessage?: string;
-  filters?: Record<string, any>
+  filters?: Record<string, unknown>
   inChurch?: boolean
 }
 
@@ -25,7 +25,7 @@ export default function ChurchField<T extends FieldValues>(
     form,
     name,
     label,
-    filters = {},
+    filters: _filters = {},
     placeholder,
     emptyMessage,
     inChurch = false,
@@ -50,7 +50,7 @@ export default function ChurchField<T extends FieldValues>(
             emptyMessage={resolvedEmptyMessage}
             inChurch={inChurch}
             isPublic={isPublic}
-            onChange={(value) => form.setValue(name, value as any)}
+            onChange={(value) => form.setValue(name, value as PathValue<T, Path<T>>)}
           />
           <FormMessage />
         </FormItem>

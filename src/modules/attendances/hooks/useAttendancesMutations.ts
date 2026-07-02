@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { ApiError } from "@/types/Api"
 import { AttendanceResource, AttendancesCollection, BulkCreateData, CreateData, UpdateData } from "../types"
 import { toast } from "sonner"
+import { useTranslation } from "@/context/i18n-context";
 
 type CreateContext = {
   previousLists: unknown
@@ -18,6 +19,7 @@ type DeleteContext = UpdateContext
 
 export const useAttendancesMutations = () => {
   const queryClient = useQueryClient()
+  const { t } = useTranslation();
 
   const create = useMutation<{ data: AttendanceResource }, ApiError, CreateData, CreateContext>({
     mutationFn: (data) => attendancesApi.create(data),
@@ -30,13 +32,13 @@ export const useAttendancesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['attendances', 'index'], context.previousLists)
       }
-      toast.error('Error al registrar la asistencia', {
+      toast.error(t("attendances.messages.create_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: () => {
-      toast.success('Asistencia registrada correctamente', { position: 'top-right' })
+      toast.success(t("attendances.messages.create_success"), { position: 'top-right' })
       queryClient.invalidateQueries({ queryKey: ['attendances'] })
     },
   })
@@ -52,13 +54,13 @@ export const useAttendancesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['attendances', 'index'], context.previousLists)
       }
-      toast.error('Error al registrar las asistencias', {
+      toast.error(t("attendances.messages.bulk_create_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: (_data, vars) => {
-      toast.success(`${vars.member_ids.length} asistencia(s) registradas correctamente`, {
+      toast.success(t("attendances.messages.bulk_create_success", { count: vars.member_ids.length }), {
         position: 'top-right',
       })
       queryClient.invalidateQueries({ queryKey: ['attendances'] })
@@ -77,13 +79,13 @@ export const useAttendancesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['attendances', 'index'], context.previousLists)
       }
-      toast.error('Error al actualizar la asistencia', {
+      toast.error(t("attendances.messages.update_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: () => {
-      toast.success('Asistencia actualizada correctamente', { position: 'top-right' })
+      toast.success(t("attendances.messages.update_success"), { position: 'top-right' })
       queryClient.invalidateQueries({ queryKey: ['attendances'] })
     },
   })
@@ -97,7 +99,7 @@ export const useAttendancesMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ['attendances', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: AttendancesCollection | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
@@ -112,14 +114,14 @@ export const useAttendancesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['attendances', 'index'], context.previousLists)
       }
-      toast.error('Error al eliminar la asistencia', {
+      toast.error(t("attendances.messages.delete_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: ['attendances', id] })
-      toast.success('Asistencia eliminada correctamente', { position: 'top-right' })
+      toast.success(t("attendances.messages.delete_success"), { position: 'top-right' })
     },
   })
 

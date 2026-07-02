@@ -41,6 +41,7 @@ import { useStatistics } from "@/hooks/queries/useStatistics";
 import RecentActivities from "./components/recentActivities";
 import TodaysBirthdays from "@/modules/members/components/todaysBirthdays";
 import { useChurchesFromField } from "@/modules/churches/hooks/useChurchesQueries";
+import type { ChurchFromFieldResource } from "@/modules/churches/types";
 import { DatePickerWithRange } from "@/components/ui/date-range-picker";
 import { DateRange } from "react-day-picker";
 import { format } from "date-fns";
@@ -200,7 +201,7 @@ export default function DashboardPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">{t("dashboard.filters.all_churches")}</SelectItem>
-              {churchesData?.data?.map((church: any) => (
+              {churchesData?.data?.map((church: ChurchFromFieldResource) => (
                 <SelectItem key={church.id} value={church.id}>
                   {church.attributes.name}
                 </SelectItem>

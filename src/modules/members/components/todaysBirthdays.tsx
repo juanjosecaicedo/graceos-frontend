@@ -79,7 +79,7 @@ export default function TodaysBirthdays() {
         {isLoading || isFetching ? (
           <div className="text-sm text-muted-foreground">{t("dashboard.birthdays.loading")}</div>
         ) : isError ? (
-          <div className="text-sm text-red-600">{(error as any)?.message || t("dashboard.birthdays.error")}</div>
+          <div className="text-sm text-red-600">{error?.message || t("dashboard.birthdays.error")}</div>
         ) : (
           <div className="space-y-4">
             {todayMembers.length > 0 && (

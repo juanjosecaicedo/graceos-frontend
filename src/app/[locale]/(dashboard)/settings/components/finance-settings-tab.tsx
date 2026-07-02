@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { UseFormReturn } from "react-hook-form"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -122,7 +123,7 @@ export function FinanceSettingsTab({
                     <SelectContent>
                       {FINANCE_SOFTWARE_OPTIONS.map(option => (
                         <SelectItem key={option.value} value={option.value}>
-                          <img width={25} src={option.imageUrl} alt={option.label} className="h-4 w-4" />{' '}
+                          <Image width={25} height={25} src={option.imageUrl} alt={option.label} className="h-4 w-4" />{' '}
                           <span>{option.label}</span>
                         </SelectItem>
                       ))}

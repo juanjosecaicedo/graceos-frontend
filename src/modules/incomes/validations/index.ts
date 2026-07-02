@@ -1,14 +1,6 @@
-import { COLOR } from "@/lib/validations";
+import { COLOR_VALIDATION } from "@/lib/validations";
 import { baseQuerySchema } from "@/lib/zod-validations";
 import { z } from "zod";
-const AMOUNT = z
-  .string()
-  .min(1, "El monto es requerido")
-  .refine((val) => {
-    const num = Number.parseFloat(val)
-    return !isNaN(num) && num > 0
-  }, "Debe ser un número mayor a 0")
-
 const AMOUNT_NUMBER = z
   .number({ message: "El monto es requerido" })
   .positive("El monto debe ser mayor a 0")
@@ -16,9 +8,9 @@ const AMOUNT_NUMBER = z
 export const incomeCategorySchema = z.object({
   name: z.string().min(2, "El nombre de la categoría debe tener al menos 2 caracteres"),
   description: z.string().optional(),
-  color: COLOR,
+  color: COLOR_VALIDATION,
   churchId: z.number().optional(),
-  visible: z.boolean().default(true),
+  visible: z.boolean(),
 })
 
 

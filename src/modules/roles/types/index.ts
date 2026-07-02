@@ -29,6 +29,7 @@ export interface RoleFilters {
   page?: number;
   per_page?: number;
   search?: string;
+  [key: string]: unknown;
 }
 
 export interface CreateRoleData {

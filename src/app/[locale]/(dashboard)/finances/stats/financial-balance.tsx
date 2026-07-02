@@ -7,8 +7,8 @@ import { useMemo } from "react";
 
 export default function FinancialBalance({ churchId, year }: { churchId?: number; year?: number }) {
 
-  const { data: expensesStats, isLoading: loadingExpensesStats } = useExpensesStats({ churchId, year })
-  const { data: incomesStats, isLoading: loadingIncomesStats } = useIncomeStats({ churchId, year })
+  const { data: expensesStats } = useExpensesStats({ churchId, year })
+  const { data: incomesStats } = useIncomeStats({ churchId, year })
 
   const balance = useMemo(() => {
     if (!expensesStats || !incomesStats) {

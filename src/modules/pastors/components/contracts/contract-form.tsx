@@ -1,6 +1,6 @@
 "use client"
 
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -79,6 +79,8 @@ export function ContractForm({ pastorId, contract, mode, onSuccess, onCancel }: 
       },
   })
 
+  const watchedSalaryCurrency = useWatch({ control: form.control, name: "salary_currency" })
+
   const isSubmitting = create.isPending || update.isPending
 
   const onSubmit = async (values: ContractFormValues) => {
@@ -89,8 +91,8 @@ export function ContractForm({ pastorId, contract, mode, onSuccess, onCancel }: 
         await update.mutateAsync({ id: contract.id, ...values } as ContractUpdateData)
       }
       onSuccess?.()
-    } catch (err: any) {
-      const details = err?.details?.errors ?? {}
+    } catch (err) {
+      const details = (err as { details?: { errors?: Record<string, unknown> } })?.details?.errors ?? {}
       for (const [key, msgs] of Object.entries(details)) {
         form.setError(key as keyof ContractFormValues, {
           message: Array.isArray(msgs) ? (msgs as string[])[0] : String(msgs),
@@ -218,7 +220,7 @@ export function ContractForm({ pastorId, contract, mode, onSuccess, onCancel }: 
             name="salary"
             label={t("pastors.contracts.form.salary")}
             placeholder="3.000.000"
-            currency={form.watch("salary_currency") ?? "COP"}
+            currency={watchedSalaryCurrency ?? "COP"}
           />
 
 

@@ -4,18 +4,20 @@ import type { ApiError } from "@/types/Api";
 import { roleApi } from "@/modules/roles/api-client/roles";
 import { roleKeys } from "@/lib/cache/role-keys";
 import { toast } from "sonner";
+import { useTranslation } from "@/context/i18n-context";
 
 export const useRolesMutations = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const create = useMutation<RoleResource, ApiError, CreateRoleData>({
     mutationFn: (data) => roleApi.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: roleKeys.lists() });
-      toast.success("Rol creado con éxito.", { position: "top-right" });
+      toast.success(t("roles.messages.create_success"), { position: "top-right" });
     },
     onError: (error) => {
-      toast.error("Error al crear el rol", {
+      toast.error(t("roles.messages.create_error"), {
         position: "top-right",
         description: error.message,
       });
@@ -27,10 +29,10 @@ export const useRolesMutations = () => {
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: roleKeys.lists() });
       queryClient.invalidateQueries({ queryKey: roleKeys.detail(id) });
-      toast.success("Rol actualizado con éxito.", { position: "top-right" });
+      toast.success(t("roles.messages.update_success"), { position: "top-right" });
     },
     onError: (error) => {
-      toast.error("Error al actualizar el rol", {
+      toast.error(t("roles.messages.update_error"), {
         position: "top-right",
         description: error.message,
       });
@@ -42,10 +44,10 @@ export const useRolesMutations = () => {
     onSuccess: (_, id) => {
       queryClient.invalidateQueries({ queryKey: roleKeys.lists() });
       queryClient.removeQueries({ queryKey: roleKeys.detail(id) });
-      toast.success("Rol eliminado con éxito.", { position: "top-right" });
+      toast.success(t("roles.messages.delete_success"), { position: "top-right" });
     },
     onError: (error) => {
-      toast.error("Error al eliminar el rol", {
+      toast.error(t("roles.messages.delete_error"), {
         position: "top-right",
         description: error.message,
       });

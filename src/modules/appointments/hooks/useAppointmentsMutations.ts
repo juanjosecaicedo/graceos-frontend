@@ -16,18 +16,20 @@ import {
   AbsentData,
 } from '@/modules/appointments/types'
 import { ApiError } from '@/types/Api'
+import { useTranslation } from "@/context/i18n-context";
 
 export const useAppointmentsMutations = () => {
   const queryClient = useQueryClient()
+  const { t } = useTranslation();
 
   const create = useMutation<{ data: AppointmentResource }, ApiError, CreateAppointmentData>({
     mutationFn: (data) => appointmentsApi.create(data),
     onSuccess: () => {
-      toast.success('Cita creada correctamente', { position: 'top-right' })
+      toast.success(t("appointments.messages.create_success"), { position: 'top-right' })
       queryClient.invalidateQueries({ queryKey: ['appointments'] })
     },
     onError: (error) => {
-      toast.error('Error al crear la cita', {
+      toast.error(t("appointments.messages.create_error"), {
         position: 'top-right',
         description: error.message,
       })
@@ -41,26 +43,31 @@ export const useAppointmentsMutations = () => {
   >({
     mutationFn: ({ id, ...data }) => appointmentsApi.update(id, data),
     onSuccess: (_data, vars) => {
-      toast.success('Cita actualizada correctamente', { position: 'top-right' })
+      toast.success(t("appointments.messages.update_success"), { position: 'top-right' })
       queryClient.invalidateQueries({ queryKey: ['appointments', 'show', vars.id] })
       queryClient.invalidateQueries({ queryKey: ['appointments', 'index'] })
     },
     onError: (error) => {
-      toast.error('Error al actualizar la cita', {
+      toast.error(t("appointments.messages.update_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
   })
 
-  const destroy = useMutation<void, ApiError, string | number>({
+  const destroy = useMutation<
+    void,
+    ApiError,
+    string | number,
+    { previousLists: AppointmentsCollection | undefined }
+  >({
     mutationFn: (id) => appointmentsApi.delete(id),
     onMutate: async (id) => {
       await queryClient.cancelQueries({ queryKey: ['appointments'] })
       const previousLists = queryClient.getQueryData<AppointmentsCollection>(['appointments', 'index'])
       queryClient.setQueriesData(
         { queryKey: ['appointments', 'index'], exact: false },
-        (old: any) => {
+        (old: AppointmentsCollection | undefined) => {
           if (!old?.data) return old
           return {
             ...old,
@@ -71,17 +78,17 @@ export const useAppointmentsMutations = () => {
       )
       return { previousLists }
     },
-    onError: (error, _id, context: any) => {
+    onError: (error, _id, context) => {
       if (context?.previousLists) {
         queryClient.setQueryData(['appointments', 'index'], context.previousLists)
       }
-      toast.error('Error al eliminar la cita', {
+      toast.error(t("appointments.messages.delete_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: () => {
-      toast.success('Cita eliminada correctamente', { position: 'top-right' })
+      toast.success(t("appointments.messages.delete_success"), { position: 'top-right' })
       queryClient.invalidateQueries({ queryKey: ['appointments'] })
     },
   })
@@ -93,12 +100,12 @@ export const useAppointmentsMutations = () => {
   >({
     mutationFn: ({ id, ...data }) => appointmentsApi.assign(id, data),
     onSuccess: (_data, vars) => {
-      toast.success('Responsable asignado correctamente', { position: 'top-right' })
+      toast.success(t("appointments.messages.assign_success"), { position: 'top-right' })
       queryClient.invalidateQueries({ queryKey: ['appointments', 'show', vars.id] })
       queryClient.invalidateQueries({ queryKey: ['appointments', 'index'] })
     },
     onError: (error) => {
-      toast.error('Error al asignar responsable', {
+      toast.error(t("appointments.messages.assign_error"), {
         position: 'top-right',
         description: error.message,
       })
@@ -108,13 +115,13 @@ export const useAppointmentsMutations = () => {
   const confirm = useMutation<{ data: AppointmentResource }, ApiError, string | number>({
     mutationFn: (id) => appointmentsApi.confirm(id),
     onSuccess: (_data, id) => {
-      toast.success('Cita confirmada correctamente', { position: 'top-right' })
+      toast.success(t("appointments.messages.confirm_success"), { position: 'top-right' })
       queryClient.invalidateQueries({ queryKey: ['appointments', 'show', id] })
       queryClient.invalidateQueries({ queryKey: ['appointments', 'index'] })
       queryClient.invalidateQueries({ queryKey: ['appointment-count-by-status'] })
     },
     onError: (error) => {
-      toast.error('Error al confirmar la cita', {
+      toast.error(t("appointments.messages.confirm_error"), {
         position: 'top-right',
         description: error.message,
       })
@@ -128,13 +135,13 @@ export const useAppointmentsMutations = () => {
   >({
     mutationFn: ({ id, ...data }) => appointmentsApi.reject(id, data),
     onSuccess: (_data, vars) => {
-      toast.success('Cita rechazada', { position: 'top-right' })
+      toast.success(t("appointments.messages.reject_success"), { position: 'top-right' })
       queryClient.invalidateQueries({ queryKey: ['appointments', 'show', vars.id] })
       queryClient.invalidateQueries({ queryKey: ['appointments', 'index'] })
       queryClient.invalidateQueries({ queryKey: ['appointment-count-by-status'] })
     },
     onError: (error) => {
-      toast.error('Error al rechazar la cita', {
+      toast.error(t("appointments.messages.reject_error"), {
         position: 'top-right',
         description: error.message,
       })
@@ -148,13 +155,13 @@ export const useAppointmentsMutations = () => {
   >({
     mutationFn: ({ id, ...data }) => appointmentsApi.markAbsent(id, data),
     onSuccess: (_data, vars) => {
-      toast.success('Cita marcada como ausente', { position: 'top-right' })
+      toast.success(t("appointments.messages.absent_success"), { position: 'top-right' })
       queryClient.invalidateQueries({ queryKey: ['appointments', 'show', vars.id] })
       queryClient.invalidateQueries({ queryKey: ['appointments', 'index'] })
       queryClient.invalidateQueries({ queryKey: ['appointment-count-by-status'] })
     },
     onError: (error) => {
-      toast.error('Error al marcar ausencia', {
+      toast.error(t("appointments.messages.absent_error"), {
         position: 'top-right',
         description: error.message,
       })
@@ -182,8 +189,14 @@ export const useAppointmentsMutations = () => {
 
 export const useAppointmentCategoriesMutations = () => {
   const queryClient = useQueryClient()
+  const { t } = useTranslation();
 
-  const create = useMutation<{ data: AppointmentCategoryResource }, ApiError, CreateCategoryData>({
+  const create = useMutation<
+    { data: AppointmentCategoryResource },
+    ApiError,
+    CreateCategoryData,
+    { previousLists: AppointmentCategoriesCollection | undefined; tempItem: AppointmentCategoryResource }
+  >({
     mutationFn: (data) => appointmentsApi.createCategory(data),
     onMutate: async (newItem) => {
       await queryClient.cancelQueries({ queryKey: ['appointment-categories'] })
@@ -203,7 +216,7 @@ export const useAppointmentCategoriesMutations = () => {
       }
       queryClient.setQueriesData(
         { queryKey: ['appointment-categories', 'index'], exact: false },
-        (old: any) => {
+        (old: AppointmentCategoriesCollection | undefined) => {
           if (!old?.data) return old
           return {
             ...old,
@@ -214,18 +227,18 @@ export const useAppointmentCategoriesMutations = () => {
       )
       return { previousLists, tempItem }
     },
-    onError: (error, _newItem, context: any) => {
+    onError: (error, _newItem, context) => {
       if (context?.previousLists) {
         queryClient.setQueryData(['appointment-categories', 'index'], context.previousLists)
       }
-      toast.error('Error al crear la categoría', {
+      toast.error(t("appointments.messages.category_create_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: (_data, newItem) => {
-      toast.success('Categoría creada correctamente', {
-        description: `Nombre: ${newItem.name}`,
+      toast.success(t("appointments.messages.category_create_success"), {
+        description: t("appointments.messages.name_desc", { name: newItem.name }),
         position: 'top-right',
       })
       queryClient.invalidateQueries({ queryKey: ['appointment-categories'] })
@@ -235,7 +248,8 @@ export const useAppointmentCategoriesMutations = () => {
   const update = useMutation<
     { data: AppointmentCategoryResource },
     ApiError,
-    { id: string | number } & UpdateCategoryData
+    { id: string | number } & UpdateCategoryData,
+    { previousLists: AppointmentCategoriesCollection | undefined; id: string | number }
   >({
     mutationFn: ({ id, ...data }) => appointmentsApi.updateCategory(id, data),
     onMutate: async ({ id, ...data }) => {
@@ -246,7 +260,7 @@ export const useAppointmentCategoriesMutations = () => {
       ])
       queryClient.setQueriesData(
         { queryKey: ['appointment-categories', 'index'], exact: false },
-        (old: any) => {
+        (old: AppointmentCategoriesCollection | undefined) => {
           if (!old?.data) return old
           return {
             ...old,
@@ -267,25 +281,30 @@ export const useAppointmentCategoriesMutations = () => {
       )
       return { previousLists, id }
     },
-    onError: (error, _vars, context: any) => {
+    onError: (error, _vars, context) => {
       if (context?.previousLists) {
         queryClient.setQueryData(['appointment-categories', 'index'], context.previousLists)
       }
-      toast.error('Error al actualizar la categoría', {
+      toast.error(t("appointments.messages.category_update_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: (_data, vars) => {
-      toast.success('Categoría actualizada correctamente', {
-        description: `Nombre: ${vars.name ?? ''}`,
+      toast.success(t("appointments.messages.category_update_success"), {
+        description: t("appointments.messages.name_desc", { name: vars.name ?? '' }),
         position: 'top-right',
       })
       queryClient.invalidateQueries({ queryKey: ['appointment-categories'] })
     },
   })
 
-  const destroy = useMutation<void, ApiError, string | number>({
+  const destroy = useMutation<
+    void,
+    ApiError,
+    string | number,
+    { previousLists: AppointmentCategoriesCollection | undefined }
+  >({
     mutationFn: (id) => appointmentsApi.deleteCategory(id),
     onMutate: async (id) => {
       await queryClient.cancelQueries({ queryKey: ['appointment-categories'] })
@@ -295,7 +314,7 @@ export const useAppointmentCategoriesMutations = () => {
       ])
       queryClient.setQueriesData(
         { queryKey: ['appointment-categories', 'index'], exact: false },
-        (old: any) => {
+        (old: AppointmentCategoriesCollection | undefined) => {
           if (!old?.data) return old
           return {
             ...old,
@@ -306,17 +325,17 @@ export const useAppointmentCategoriesMutations = () => {
       )
       return { previousLists }
     },
-    onError: (error, _id, context: any) => {
+    onError: (error, _id, context) => {
       if (context?.previousLists) {
         queryClient.setQueryData(['appointment-categories', 'index'], context.previousLists)
       }
-      toast.error('Error al eliminar la categoría', {
+      toast.error(t("appointments.messages.category_delete_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: () => {
-      toast.success('Categoría eliminada correctamente', { position: 'top-right' })
+      toast.success(t("appointments.messages.category_delete_success"), { position: 'top-right' })
       queryClient.invalidateQueries({ queryKey: ['appointment-categories'] })
     },
   })
@@ -331,15 +350,16 @@ export const useAppointmentCategoriesMutations = () => {
 
 export const useAppointmentSettingsMutation = () => {
   const queryClient = useQueryClient()
+  const { t } = useTranslation();
 
   const updateSettings = useMutation<AppointmentSettings, ApiError, AppointmentSettings>({
     mutationFn: (data) => appointmentsApi.updateSettings(data),
     onSuccess: (data) => {
-      toast.success('Configuración guardada correctamente', { position: 'top-right' })
+      toast.success(t("appointments.messages.settings_save_success"), { position: 'top-right' })
       queryClient.setQueryData(['appointment-settings'], data)
     },
     onError: (error) => {
-      toast.error('Error al guardar la configuración', {
+      toast.error(t("appointments.messages.settings_save_error"), {
         position: 'top-right',
         description: error.message,
       })

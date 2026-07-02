@@ -6,7 +6,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const { id } = await params;
   const { searchParams } = new URL(request.url);
 
-  const queryParams: Record<string, any> = {};
+  const queryParams: Record<string, string | number | string[]> = {};
   const fields = searchParams.getAll("fields[users]");
   if (fields.length) queryParams["fields[users]"] = fields;
 

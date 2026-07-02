@@ -3,9 +3,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { ChurchApi } from "../api-client/church"
+import { useTranslation } from "@/context/i18n-context"
 
 export function useSaveChurchMetasMutation() {
   const qc = useQueryClient()
+  const { t } = useTranslation();
   return useMutation({
     mutationKey: ['churches', 'meta', 'save'],
     mutationFn: (input: { churchId: number | string; metas: Record<string, string> }) => {
@@ -13,7 +15,7 @@ export function useSaveChurchMetasMutation() {
       return ChurchApi.saveMetas(churchId, metas)
     },
     onSuccess: async (_data, variables) => {
-      toast.success('Configuraciones guardadas correctamente')
+      toast.success(t("churches.messages.config_save_success"))
       await qc.invalidateQueries({ queryKey: ['churches', variables.churchId, 'meta'] })
     },
   })

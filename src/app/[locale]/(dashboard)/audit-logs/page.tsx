@@ -11,13 +11,10 @@ import { Label } from "@/components/ui/label"
 import { useToast } from "@/hooks/use-toast"
 import { useBreadcrumbs } from "@/context/BreadcrumbContext";
 import { dateToString } from "@/lib/time-utils";
-import type { AuditLogResource, AuditLogsCollection } from "@/types/auditLgs";
+import { useAuditLogs } from "@/modules/audit-logs/hooks/useAuditLogsQueries";
+import type { AuditLogResource } from "@/modules/audit-logs/types";
 
 function AuditLogsPageContent() {
-  const [logs, setLogs] = useState<AuditLogResource[]>([])
-  const [loading, setLoading] = useState(false)
-  const [total, setTotal] = useState(0)
-
   const [action, setAction] = useState("all")
   const [entity, setEntity] = useState("all")
   const [success, setSuccess] = useState("all")
@@ -133,47 +130,36 @@ function AuditLogsPageContent() {
     },
   ]
 
-  async function fetchLogs() {
-    try {
-      setLoading(true)
-      const params = new URLSearchParams({
-        page: String(page),
-        per_page: String(perPage),
-      })
-      if (action !== "all") params.set("action", action)
-      if (entity !== "all") params.set("entity", entity)
-      if (success !== "all") params.set("success", success)
-      if (dateFrom) params.set("date_from", dateFrom)
-      if (dateTo) params.set("date_to", dateTo)
-      params.set("fields[users]", "name,email")
-
-      const res = await fetch(`/api/audit-logs?${params.toString()}`)
-      if (!res.ok) throw new Error("No se pudo obtener los registros")
-      const json: AuditLogsCollection = await res.json()
-      setLogs(json.data)
-      setTotal(json.meta.total)
-    } catch (e: any) {
-      toast({
-        title: "Error",
-        description: e?.message || "No se pudieron cargar los registros",
-        variant: "destructive",
-      })
-    } finally {
-      setLoading(false)
-    }
-  }
+  const { data, isFetching: loading, error: fetchError, refetch } = useAuditLogs({
+    page,
+    per_page: perPage,
+    ...(action !== "all" && { action }),
+    ...(entity !== "all" && { entity }),
+    ...(success !== "all" && { success }),
+    ...(dateFrom && { date_from: dateFrom }),
+    ...(dateTo && { date_to: dateTo }),
+    "fields[users]": "name,email",
+  })
 
   useEffect(() => {
-    fetchLogs()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, perPage, action, entity, success, dateFrom, dateTo])
+    if (fetchError) {
+      toast({
+        title: "Error",
+        description: fetchError instanceof Error ? fetchError.message : "No se pudieron cargar los registros",
+        variant: "destructive",
+      })
+    }
+  }, [fetchError, toast])
+
+  const logs = data?.data ?? []
+  const total = data?.meta.total ?? 0
 
   const { setBreadcrumbs } = useBreadcrumbs()
   useEffect(() => {
     setBreadcrumbs([{
       label: "Auditoría",
     }])
-  }, []);
+  }, [setBreadcrumbs]);
 
   return (
     <div className="space-y-6">
@@ -215,7 +201,7 @@ function AuditLogsPageContent() {
         columns={columns}
         data={logs}
         loading={loading}
-        onRefresh={fetchLogs}
+        onRefresh={refetch}
         filters={filters}
         pagination={{
           page,

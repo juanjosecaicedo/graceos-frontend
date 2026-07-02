@@ -4,12 +4,14 @@ import { ApiError } from "@/types/Api";
 import { NewsResource, NewsCollection } from "@/modules/news/types";
 import { NewsFormData } from "@/modules/news/validations";
 import { toast } from "sonner";
+import { useTranslation } from "@/context/i18n-context";
 
 type CreateContext = { previousLists: unknown };
 type MutateContext = { previousLists: unknown; id: string | number };
 
 export const useNewsMutations = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const create = useMutation<{ data: NewsResource }, ApiError, NewsFormData, CreateContext>({
     mutationFn: (formData) =>
@@ -32,10 +34,10 @@ export const useNewsMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(["news", "index"], context.previousLists);
       }
-      toast.error("Error al crear la noticia", { description: error.message, position: "top-right" });
+      toast.error(t("news.messages.create_error"), { description: error.message, position: "top-right" });
     },
     onSuccess: (_data, formData) => {
-      toast.success("Noticia creada correctamente", {
+      toast.success(t("news.messages.create_success"), {
         description: formData.title,
         position: "top-right",
       });
@@ -69,10 +71,10 @@ export const useNewsMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(["news", "index"], context.previousLists);
       }
-      toast.error("Error al actualizar la noticia", { description: error.message, position: "top-right" });
+      toast.error(t("news.messages.update_error"), { description: error.message, position: "top-right" });
     },
     onSuccess: (_data, formData) => {
-      toast.success("Noticia actualizada correctamente", {
+      toast.success(t("news.messages.update_success"), {
         description: formData.title,
         position: "top-right",
       });
@@ -87,7 +89,7 @@ export const useNewsMutations = () => {
       const previousLists = queryClient.getQueryData<NewsCollection>(["news", "index"]);
       queryClient.setQueriesData(
         { queryKey: ["news", "index"], exact: false },
-        (oldData: any) => {
+        (oldData: NewsCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -102,11 +104,11 @@ export const useNewsMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(["news", "index"], context.previousLists);
       }
-      toast.error("Error al eliminar la noticia", { description: error.message, position: "top-right" });
+      toast.error(t("news.messages.delete_error"), { description: error.message, position: "top-right" });
     },
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: ["news", id] });
-      toast.success("Noticia eliminada correctamente", { position: "top-right" });
+      toast.success(t("news.messages.delete_success"), { position: "top-right" });
       queryClient.invalidateQueries({ queryKey: ["news"] });
     },
   });
@@ -114,10 +116,10 @@ export const useNewsMutations = () => {
   const publish = useMutation<{ data: NewsResource }, ApiError, string | number>({
     mutationFn: (id) => newsApi.publish(id),
     onError: (error) => {
-      toast.error("Error al publicar la noticia", { description: error.message, position: "top-right" });
+      toast.error(t("news.messages.publish_error"), { description: error.message, position: "top-right" });
     },
     onSuccess: () => {
-      toast.success("Noticia publicada correctamente", { position: "top-right" });
+      toast.success(t("news.messages.publish_success"), { position: "top-right" });
       queryClient.invalidateQueries({ queryKey: ["news"] });
     },
   });
@@ -125,10 +127,10 @@ export const useNewsMutations = () => {
   const unpublish = useMutation<{ data: NewsResource }, ApiError, string | number>({
     mutationFn: (id) => newsApi.unpublish(id),
     onError: (error) => {
-      toast.error("Error al despublicar la noticia", { description: error.message, position: "top-right" });
+      toast.error(t("news.messages.unpublish_error"), { description: error.message, position: "top-right" });
     },
     onSuccess: () => {
-      toast.success("Noticia despublicada correctamente", { position: "top-right" });
+      toast.success(t("news.messages.unpublish_success"), { position: "top-right" });
       queryClient.invalidateQueries({ queryKey: ["news"] });
     },
   });
@@ -136,10 +138,10 @@ export const useNewsMutations = () => {
   const archive = useMutation<{ data: NewsResource }, ApiError, string | number>({
     mutationFn: (id) => newsApi.archive(id),
     onError: (error) => {
-      toast.error("Error al archivar la noticia", { description: error.message, position: "top-right" });
+      toast.error(t("news.messages.archive_error"), { description: error.message, position: "top-right" });
     },
     onSuccess: () => {
-      toast.success("Noticia archivada correctamente", { position: "top-right" });
+      toast.success(t("news.messages.archive_success"), { position: "top-right" });
       queryClient.invalidateQueries({ queryKey: ["news"] });
     },
   });

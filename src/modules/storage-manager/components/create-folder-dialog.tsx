@@ -32,7 +32,6 @@ import {useQueryClient} from "@tanstack/react-query";
 
 export function CreateFolderDialog() {
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState('');
   const searchParams = useSearchParams();
   const folderId = searchParams.get('id') || '';
   const [parentId, setParentId] = useState('');
@@ -112,7 +111,7 @@ export function CreateFolderDialog() {
             <FormField
               control={form.control}
               name="parent_id"
-              render={({field}) => (
+              render={() => (
                 <FormItem>
                   <FormLabel>Carpeta padre</FormLabel>
                   <FormControl>

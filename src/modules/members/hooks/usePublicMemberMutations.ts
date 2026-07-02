@@ -1,14 +1,14 @@
 import { useMutation } from "@tanstack/react-query";
 import { MembersApi } from "@/modules/members/api-client/members";
 import { ApiError } from "@/types/Api";
-import { Member, CreateData } from "@/modules/members/types/members";
+import { MemberResource, CreateData } from "@/modules/members/types/members";
 import { toast } from "sonner";
 import { useTranslation } from "@/context/i18n-context";
 
 export const usePublicMemberMutations = () => {
   const { t } = useTranslation();
 
-  const register = useMutation<{ data: Member }, ApiError, CreateData>({
+  const register = useMutation<{ data: MemberResource }, ApiError, CreateData>({
     mutationFn: (data) => MembersApi.publicRegister(data),
     onError: (error) => {
       toast.error(t("members.messages.create_error"), {
@@ -18,7 +18,7 @@ export const usePublicMemberMutations = () => {
     },
     onSuccess: (data, newItem) => {
       toast.success(t("members.messages.create_success"), {
-        description: t("members.messages.name_desc", { name: `${newItem.firstName} ${newItem.lastName}` }),
+        description: t("members.messages.name_desc", { name: `${newItem.first_name} ${newItem.last_name}` }),
         position: 'top-right',
       })
     },

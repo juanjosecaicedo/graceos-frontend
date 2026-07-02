@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch, type Resolver } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -46,7 +46,7 @@ export function UserForm({
   const schema = mode === 'create' ? userCreateSchema : userSchema
 
   const form = useForm<UserFormData>({
-    resolver: zodResolver(schema) as any,
+    resolver: zodResolver(schema) as Resolver<UserFormData>,
     defaultValues: {
       name: "",
       email: "",
@@ -74,9 +74,11 @@ export function UserForm({
         ...defaultValues,
       })
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const selectedRoles: string[] = form.watch("roles") ?? []
+  const selectedRoles: string[] = useWatch({ control: form.control, name: "roles" }) ?? []
+  const watchedIsSystem = useWatch({ control: form.control, name: "is_system" })
 
   const toggleRole = (roleName: string) => {
     const current = form.getValues("roles") ?? []
@@ -238,7 +240,7 @@ export function UserForm({
                   id="password_confirmation"
                   type={isConfirmVisible ? 'text' : 'password'}
                   placeholder="Confirmar contraseña"
-                  className={cn("pe-9", (form.formState.errors as any).password_confirmation ? "border-red-500" : "")}
+                  className={cn("pe-9", form.formState.errors.password_confirmation ? "border-red-500" : "")}
                   {...form.register("password_confirmation")}
                 />
                 <Button variant="ghost" size="icon" type="button"
@@ -248,8 +250,8 @@ export function UserForm({
                   {isConfirmVisible ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
                 </Button>
               </div>
-              {(form.formState.errors as any).password_confirmation && (
-                <p className="text-sm text-red-500">{(form.formState.errors as any).password_confirmation?.message}</p>
+              {form.formState.errors.password_confirmation && (
+                <p className="text-sm text-red-500">{form.formState.errors.password_confirmation?.message}</p>
               )}
             </div>
           </div>
@@ -277,7 +279,7 @@ export function UserForm({
             <Checkbox
               id="is_system"
               className="data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-white"
-              checked={form.watch("is_system")}
+              checked={watchedIsSystem}
               onCheckedChange={(checked: boolean) => form.setValue("is_system", checked)}
             />
             <div className="grid gap-1.5 font-normal">

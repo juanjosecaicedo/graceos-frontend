@@ -1,4 +1,4 @@
-import type { RoleFilters } from "@/types/roles";
+import type { RoleFilters } from "@/modules/roles/types";
 
 export const roleKeys = {
   all: ["roles"] as const,
@@ -6,4 +6,5 @@ export const roleKeys = {
   list: (filters: RoleFilters) => ["roles", "lists", filters] as const,
   details: () => ["roles", "detail"] as const,
   detail: (id: string | number) => ["roles", "detail", id] as const,
+  field: () => ["roles", "field"] as const,
 };

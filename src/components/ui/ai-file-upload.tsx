@@ -53,20 +53,6 @@ function formatFileSize(bytes: number): string {
   return `${Math.round((bytes / k ** i) * 100) / 100} ${sizes[i]}`;
 }
 
-function getFileIcon(type: string) {
-  if (type.startsWith("image/")) {
-    return FileImage;
-  }
-  if (
-    type.includes("text") ||
-    type.includes("document") ||
-    type.includes("pdf")
-  ) {
-    return FileText;
-  }
-  return File;
-}
-
 function getFileTypeLabel(type: string): string {
   if (type.startsWith("image/")) {
     return "Image";

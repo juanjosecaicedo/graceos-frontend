@@ -16,6 +16,7 @@ import { createDragAndDropPlugin } from "@schedule-x/drag-and-drop";
 import { createEventModalPlugin } from "@schedule-x/event-modal";
 import { translations, mergeLocales } from '@schedule-x/translations'
 import { EventResource, EventUpdateData } from "@/modules/events/types";
+import { ApiError } from "@/types/Api";
 import { type Settings as SettingsType } from "@/lib/api/settings";
 import { UseMutationResult } from "@tanstack/react-query";
 
@@ -50,7 +51,7 @@ export default function Schedule(
   { events, settings, updateEventMutation, onDateTimeClick }: {
     events: EventResource[],
     settings?: SettingsType,
-    updateEventMutation: UseMutationResult<any, any, EventUpdateData, any>,
+    updateEventMutation: UseMutationResult<EventResource, ApiError, EventUpdateData, unknown>,
     onDateTimeClick?: (clickData: ClickData) => void
   }) {
 
@@ -97,7 +98,7 @@ export default function Schedule(
     try {
       await updateEventMutation.mutateAsync(payload);
       pendingUpdates.current.delete(updatedEvent.id)
-    } catch (e) {
+    } catch {
       const originalCalendarEvent: CalendarEventExternal = {
         id: originalEventFromProps.id,
         title: originalEventFromProps.attributes.title,

@@ -47,7 +47,7 @@ export default function PersonalInfoForm({ isPublic = false }: { isPublic?: bool
           <Label htmlFor="documentType">{t("members.form_fields.personal.document_type")}</Label>
           <Select
             value={form.watch("personal.documentType")}
-            onValueChange={(value) => form.setValue("personal.documentType", value as any)}
+            onValueChange={(value) => form.setValue("personal.documentType", value as MemberFormValues["personal"]["documentType"])}
           >
             <SelectTrigger>
               <SelectValue placeholder={t("members.form_fields.personal.select_type")} />
@@ -110,7 +110,7 @@ export default function PersonalInfoForm({ isPublic = false }: { isPublic?: bool
           <Label htmlFor="gender">{t("members.form_fields.personal.gender")}</Label>
           <Select
             value={form.watch("personal.gender")}
-            onValueChange={(value) => form.setValue("personal.gender", value as any)}
+            onValueChange={(value) => form.setValue("personal.gender", value as MemberFormValues["personal"]["gender"])}
           >
             <SelectTrigger>
               <SelectValue placeholder={t("members.form_fields.personal.select_gender")} />
@@ -126,7 +126,7 @@ export default function PersonalInfoForm({ isPublic = false }: { isPublic?: bool
           <Label htmlFor="maritalStatus">{t("members.form_fields.personal.marital_status")}</Label>
           <Select
             value={form.watch("personal.maritalStatus")}
-            onValueChange={(value) => form.setValue("personal.maritalStatus", value as any)}
+            onValueChange={(value) => form.setValue("personal.maritalStatus", value as MemberFormValues["personal"]["maritalStatus"])}
           >
             <SelectTrigger>
               <SelectValue placeholder={t("members.form_fields.personal.select_marital")} />

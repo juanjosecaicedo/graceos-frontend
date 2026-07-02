@@ -7,7 +7,7 @@ export async function GET() {
     const { data } = await api.get("/configurations")
     // Laravel devuelve configuraciones agrupadas por tipo — aplanar a { key: value }
     const grouped = data?.data ?? data
-    const flat: Record<string, any> = {}
+    const flat: Record<string, unknown> = {}
     for (const group of Object.values(grouped)) {
       if (group && typeof group === 'object') {
         Object.assign(flat, group)

@@ -10,7 +10,7 @@ import {
   PastorStatus,
   PastoralRole,
 } from "@/modules/pastors/types"
-import { useTranslation } from "@/context/i18n-context"
+import type { TFunction } from "@/context/i18n-context"
 
 const STATUS_VARIANTS: Record<PastorStatus, "default" | "secondary" | "destructive" | "outline"> = {
   active: "default",
@@ -27,9 +27,7 @@ const CONTRACT_VARIANTS: Record<string, "default" | "secondary" | "destructive" 
   pending: "secondary",
 }
 
-export const getPastorColumns = (): ColumnDef<PastorResource>[] => {
-  const { t } = useTranslation()
-
+export const getPastorColumns = (t: TFunction): ColumnDef<PastorResource>[] => {
   return [
     {
       id: "member",

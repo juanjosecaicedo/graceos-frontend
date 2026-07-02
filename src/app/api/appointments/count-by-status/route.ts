@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import api from '@/lib/api'
 import axios from 'axios'
 
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   try {
     const { data } = await api.get('/appointments/count-by-status')
     return NextResponse.json(data)

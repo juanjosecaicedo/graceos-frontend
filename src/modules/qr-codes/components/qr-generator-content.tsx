@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useMemo } from "react"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -13,7 +14,7 @@ import { Switch } from "@/components/ui/switch"
 import { Slider } from "@/components/ui/slider"
 import { Separator } from "@/components/ui/separator"
 import { toast } from "sonner"
-import QRCode from "qrcode"
+import QRCode, { type QRCodeErrorCorrectionLevel } from "qrcode"
 import {
   Download, Copy, QrCode, Wifi, Mail, Phone,
   Calendar, User, Link, FileText, Save,
@@ -84,7 +85,7 @@ export default function QrGeneratorContent() {
       const data_url = await QRCode.toDataURL(content, {
         width: qr_settings.size,
         margin: qr_settings.margin,
-        errorCorrectionLevel: qr_settings.error_level as any,
+        errorCorrectionLevel: qr_settings.error_level as QRCodeErrorCorrectionLevel,
         color: { dark: fg, light: qr_settings.bg_color },
       })
       set_qr_code(data_url)
@@ -569,7 +570,7 @@ export default function QrGeneratorContent() {
             {qr_code ? (
               <>
                 <div className="p-5 bg-white rounded-xl shadow-sm border">
-                  <img src={qr_code} alt="Código QR generado"
+                  <Image src={qr_code} alt="Código QR generado" width={280} height={280} unoptimized
                     className="max-w-full h-auto" style={{ maxWidth: "280px" }} />
                 </div>
 

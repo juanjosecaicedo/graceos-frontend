@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
-import { useForm, Controller } from 'react-hook-form'
+import { useForm, useWatch, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Form } from '@/components/ui/form'
 import { Label } from '@/components/ui/label'
@@ -50,7 +50,7 @@ export function AppointmentForm({ initialData, onSubmit, onCancel, isPending }: 
     },
   })
 
-  const watchType = form.watch('type')
+  const watchType = useWatch({ control: form.control, name: 'type' })
 
   const { data: categoriesData, isLoading: categoriesLoading } = useAppointmentCategories({})
   const { data: assigneesData, isLoading: assigneesLoading } = useAvailableAssignees()

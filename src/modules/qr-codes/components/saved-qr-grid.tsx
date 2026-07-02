@@ -1,6 +1,7 @@
 'use client'
 
 import { QrCodeResource } from "@/modules/qr-codes/types"
+import Image from "next/image"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -86,9 +87,12 @@ export function SavedQrGrid({ qr_codes, is_loading, on_load, on_edit, on_delete 
           <CardContent className="space-y-3">
             <div className="flex justify-center p-2 bg-white rounded-md border">
               {qr.attributes.qr_code ? (
-                <img
+                <Image
                   src={qr.attributes.qr_code}
                   alt={`QR: ${qr.attributes.name}`}
+                  width={112}
+                  height={112}
+                  unoptimized
                   className="w-28 h-28 object-contain"
                 />
               ) : (
@@ -143,7 +147,7 @@ export function SavedQrGrid({ qr_codes, is_loading, on_load, on_edit, on_delete 
                     <AlertDialogTitle>¿Eliminar código QR?</AlertDialogTitle>
                     <AlertDialogDescription>
                       Esta acción no se puede deshacer. Se eliminará permanentemente el código QR{" "}
-                      <strong>"{qr.attributes.name}"</strong>.
+                      <strong>&quot;{qr.attributes.name}&quot;</strong>.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>

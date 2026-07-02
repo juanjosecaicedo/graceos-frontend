@@ -2,7 +2,7 @@
 
 import { useMemo } from "react"
 import { useRouter } from "next/navigation"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { CheckIcon, CopyIcon } from "lucide-react"
 
@@ -67,8 +67,8 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
   const { data: entityTypesData } = useEntityTypes()
   const entityTypes = useMemo(() => entityTypesData?.data ?? [], [entityTypesData])
 
-  const entity_type = form.watch('entity_type')
-  const isWhatsapp = form.watch('type') === 'whatsapp'
+  const entity_type = useWatch({ control: form.control, name: 'entity_type' })
+  const isWhatsapp = useWatch({ control: form.control, name: 'type' }) === 'whatsapp'
 
   const { data: entityVariablesData } = useEntityVariables(entity_type || null)
   const availableVariables = useMemo(() => {

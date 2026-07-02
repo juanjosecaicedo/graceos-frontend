@@ -1,6 +1,6 @@
 "use client"
 
-import { useFormContext, type Control } from "react-hook-form"
+import { useFormContext, type Control, type Path } from "react-hook-form"
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { type ChurchConfigFormValues } from "@/modules/churches/validations/churcheValidation"
@@ -13,12 +13,12 @@ function SelectField({ control, name, label, templates, isLoading }: { control: 
   return (
     <FormField
       control={control}
-      name={`emails.${name}` as any}
+      name={`emails.${name}` as Path<ChurchConfigFormValues>}
       render={({ field }) => (
         <FormItem>
           <FormLabel>{label}</FormLabel>
           <FormControl>
-            <Select value={field.value ?? ""} onValueChange={field.onChange} disabled={isLoading}>
+            <Select value={(field.value as string) ?? ""} onValueChange={field.onChange} disabled={isLoading}>
               <SelectTrigger>
                 <SelectValue placeholder="Selecciona una plantilla" />
               </SelectTrigger>

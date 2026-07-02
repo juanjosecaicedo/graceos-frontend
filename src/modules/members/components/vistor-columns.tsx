@@ -4,8 +4,9 @@ import { ColumnDef } from "@tanstack/react-table"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Mail, Phone } from "lucide-react"
 import { MemberResource } from "@/modules/members/types/members"
+import type { TFunction } from "@/context/i18n-context"
 
-const getGenderLabel = (gender: string | null, t: any) => {
+const getGenderLabel = (gender: string | null, t: TFunction) => {
     if (!gender) return "—"
     const map: Record<string, string> = {
         male: t("members.form_fields.personal.gender_male"),
@@ -15,7 +16,7 @@ const getGenderLabel = (gender: string | null, t: any) => {
     return map[gender] ?? gender
 }
 
-const getMaritalLabel = (status: string | null, t: any) => {
+const getMaritalLabel = (status: string | null, t: TFunction) => {
     if (!status) return "—"
     const map: Record<string, string> = {
         single: t("members.form_fields.personal.marital_single"),
@@ -26,7 +27,7 @@ const getMaritalLabel = (status: string | null, t: any) => {
     return map[status] ?? status
 }
 
-export const getVisitorColumns = (t: any): ColumnDef<MemberResource>[] => [
+export const getVisitorColumns = (t: TFunction): ColumnDef<MemberResource>[] => [
     {
         accessorKey: "attributes.full_name",
         header: t("members.visitors.columns.visitor"),

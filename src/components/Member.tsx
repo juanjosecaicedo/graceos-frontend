@@ -9,7 +9,11 @@ import { cn } from "@/lib/utils"
 import { useInfiniteMembers, useMember } from "@/modules/members/hooks/useMembersQueries"
 import { MemberResource } from "@/modules/members/types/members"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
-import { useTranslation } from "@/context/i18n-context"
+
+interface MemberFieldAdapter {
+  value?: unknown
+  onChange: (...event: unknown[]) => void
+}
 
 interface BaseMemberComboboxFieldProps {
   placeholder?: string
@@ -24,20 +28,18 @@ interface BaseMemberComboboxFieldProps {
 
 interface FormFieldProps extends BaseMemberComboboxFieldProps {
   type: 'formField'
-  field: any
+  field: MemberFieldAdapter
 }
 
 interface OpenFieldProps extends BaseMemberComboboxFieldProps {
   type: 'openField'
-  field?: any
+  field?: MemberFieldAdapter
   value?: number | null
 }
 
 type MemberComboboxFieldProps = FormFieldProps | OpenFieldProps
 
 export default function MemberComboboxField(props: MemberComboboxFieldProps) {
-  const { t } = useTranslation();
-
   const {
     type, field, onChange,
     placeholder = 'Seleccionar miembro',
@@ -61,17 +63,11 @@ export default function MemberComboboxField(props: MemberComboboxFieldProps) {
 
   const value: number | undefined = type === 'openField'
     ? (propsValue !== undefined && propsValue !== null ? propsValue : internalValue)
-    : field?.value
+    : field?.value as number | undefined
 
   const { data: initialMember } = useMember(value ?? '', {
     enabled: !!value && !selectedLabel,
   })
-
-  useEffect(() => {
-    if (initialMember?.data.attributes.full_name && !selectedLabel) {
-      setSelectedLabel(initialMember.data.attributes.full_name)
-    }
-  }, [initialMember])
 
   const activeQuery = useInfiniteMembers(
     {
@@ -102,9 +98,11 @@ export default function MemberComboboxField(props: MemberComboboxFieldProps) {
     )
     observer.observe(el)
     return () => observer.disconnect()
-  }, [activeQuery.hasNextPage, activeQuery.isFetchingNextPage, activeQuery.fetchNextPage])
+  }, [activeQuery.hasNextPage, activeQuery.isFetchingNextPage, activeQuery.fetchNextPage, activeQuery])
 
-  const selectedName = selectedLabel ?? members.find((m: MemberResource) => Number(m.id) === value)?.attributes.full_name
+  const selectedName = selectedLabel
+    ?? initialMember?.data.attributes.full_name
+    ?? members.find((m: MemberResource) => Number(m.id) === value)?.attributes.full_name
 
   const handleSelect = (memberId: number, memberName: string) => {
     if (type === 'openField' && propsValue === undefined) {

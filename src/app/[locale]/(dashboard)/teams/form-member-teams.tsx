@@ -86,6 +86,7 @@ export default function FormMemberTeams({
     }
 
     load()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isDialogOpenMember, selectedTeamId])
 
   const handleSelectMember = (value: string) => {

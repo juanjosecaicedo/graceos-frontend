@@ -69,9 +69,7 @@ export function CategoryFormDialog({
           : { name: '', description: '', color: '#3b82f6', is_active: true }
       )
     }
-  }, [selected, open])
-
-  const watchColor = form.watch('color')
+  }, [selected, open, form])
 
   const handleClose = () => {
     onOpenChange(false)

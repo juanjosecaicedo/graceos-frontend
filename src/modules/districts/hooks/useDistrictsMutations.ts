@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/types/Api";
 import { DistrictResource, DistrictsCollection, CreateData, UpdateData } from "@/modules/districts/types";
 import { toast } from "sonner";
+import { useTranslation } from "@/context/i18n-context";
 
 type CreateContext = {
   previousLists: unknown
@@ -19,6 +20,7 @@ type DeleteContext = UpdateContext
 
 export const useDistrictsMutations = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const create = useMutation<{ data: DistrictResource }, ApiError, CreateData, CreateContext>({
     mutationFn: (data) => districtsApi.create(data),
@@ -37,7 +39,7 @@ export const useDistrictsMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ['districts', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: DistrictsCollection | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
@@ -53,14 +55,14 @@ export const useDistrictsMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['districts', 'index'], context.previousLists)
       }
-      toast.error('Error al crear el distrito', {
+      toast.error(t("districts.messages.create_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: (_data, newItem) => {
-      toast.success('Distrito creado correctamente', {
-        description: `Nombre: ${newItem.name}`,
+      toast.success(t("districts.messages.create_success"), {
+        description: t("districts.messages.name_desc", { name: newItem.name }),
         position: 'top-right',
       })
       queryClient.invalidateQueries({ queryKey: ['districts'] })
@@ -77,7 +79,7 @@ export const useDistrictsMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ['districts', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: DistrictsCollection | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
@@ -102,14 +104,14 @@ export const useDistrictsMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['districts', 'index'], context.previousLists)
       }
-      toast.error('Error al actualizar el distrito', {
+      toast.error(t("districts.messages.update_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: (_data, newItem) => {
-      toast.success('Distrito actualizado correctamente', {
-        description: `Nombre: ${newItem.name ?? ''}`,
+      toast.success(t("districts.messages.update_success"), {
+        description: t("districts.messages.name_desc", { name: newItem.name ?? '' }),
         position: 'top-right',
       })
       queryClient.invalidateQueries({ queryKey: ['districts'] })
@@ -125,7 +127,7 @@ export const useDistrictsMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ['districts', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: DistrictsCollection | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
@@ -140,14 +142,14 @@ export const useDistrictsMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['districts', 'index'], context.previousLists)
       }
-      toast.error('Error al eliminar el distrito', {
+      toast.error(t("districts.messages.delete_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: ['districts', id] })
-      toast.success('Distrito eliminado correctamente', {
+      toast.success(t("districts.messages.delete_success"), {
         position: 'top-right',
       })
     }

@@ -1,7 +1,7 @@
 import { CrudApi } from "@/lib/api/CrudApi";
-import type { FolderTreFlat, FolderCollection, BreadcrumbItem } from "@/modules/storage-manager/types/folders";
+import type { FolderTreFlat, FolderCollection, FolderResource, BreadcrumbItem } from "@/modules/storage-manager/types/folders";
 
-class Folders extends CrudApi<any, FolderCollection, Record<string, any>, any, any> {
+class Folders extends CrudApi<{ data: FolderResource }, FolderCollection, Record<string, unknown>, unknown, { name: string }> {
   constructor() {
     super('/api', '/folders');
   }

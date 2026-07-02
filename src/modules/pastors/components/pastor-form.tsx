@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useCallback, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -60,11 +60,6 @@ export function PastorForm({ pastor, mode }: Props) {
     if (form.bio) methods.injectHTML(form.bio)
   }
 
-  const handleGenerateCredentialNumber = () => {
-    const random = Math.random().toString(36).substring(2, 8).toUpperCase()
-    setForm(prev => ({ ...prev, credential_number: `CPD-${random}` }))
-  }
-
   const [form, setForm] = useState<PastorCreateData>(() => {
     if (mode === "edit" && pastor) {
       const a = pastor.attributes
@@ -84,7 +79,12 @@ export function PastorForm({ pastor, mode }: Props) {
     return EMPTY_FORM
   })
 
-  const set = (key: keyof PastorCreateData, value: any) => {
+  const handleGenerateCredentialNumber = useCallback(() => {
+    const random = Math.random().toString(36).substring(2, 8).toUpperCase()
+    setForm(prev => ({ ...prev, credential_number: `CPD-${random}` }))
+  }, [setForm])
+
+  const set = <K extends keyof PastorCreateData>(key: K, value: PastorCreateData[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }))
     setErrors((prev) => { const next = { ...prev }; delete next[key]; return next })
   }
@@ -102,8 +102,8 @@ export function PastorForm({ pastor, mode }: Props) {
         await update.mutateAsync(payload)
         router.push(`/pastors/${pastor.id}`)
       }
-    } catch (err: any) {
-      const details = err?.details?.errors ?? {}
+    } catch (err) {
+      const details = (err as { details?: { errors?: Record<string, unknown> } })?.details?.errors ?? {}
       if (Object.keys(details).length > 0) {
         const flat: Record<string, string> = {}
         for (const [key, msgs] of Object.entries(details)) {
@@ -132,7 +132,6 @@ export function PastorForm({ pastor, mode }: Props) {
             </Label>
             <MemberComboboxField
               type="openField"
-              name="member_id"
               value={form.member_id || null}
               placeholder={t("pastors.form.select_member")}
               filterPastor
@@ -148,7 +147,6 @@ export function PastorForm({ pastor, mode }: Props) {
             </Label>
             <ChurchComboboxField
               type="openField"
-              name="church_id"
               value={form.church_id || null}
               placeholder={t("pastors.form.select_church")}
               emptyMessage={t("pastors.columns.church")}

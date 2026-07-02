@@ -1,10 +1,11 @@
 import { z } from "zod"
+import type { TFunction } from "@/context/i18n-context"
 
-const getColorSchema = (t: any) => z.string()
+const getColorSchema = (t: TFunction) => z.string()
   .regex(/^#[0-9A-F]{6}$/i, t("members.validation.invalid_color") || "Debe ser un color hexadecimal válido")
   .default("#3B82F6")
 
-export const getMemberFormSchema = (t: any) => {
+export const getMemberFormSchema = (t: TFunction) => {
   const personalInfoSchema = z.object({
     firstName: z.string().min(2, t("members.validation.first_name_min") || "El nombre debe tener al menos 2 caracteres"),
     lastName: z.string().min(2, t("members.validation.last_name_min") || "El apellido debe tener al menos 2 caracteres"),

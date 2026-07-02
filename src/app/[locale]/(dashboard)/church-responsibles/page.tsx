@@ -3,86 +3,43 @@
 import { useEffect, useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Phone } from "lucide-react"
-import { churchSchema } from "@/lib/validations"
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import type { ColumnDef } from "@tanstack/react-table";
 import { DataTable, DataTableFilter } from "@/components/data-table";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-
-interface Responsible {
-  id: number
-  fullName: string
-  churches: string
-  firstName: string
-  lastName: string
-  phone: string
-  email: string
-  color: string
-}
-
-interface Statistics {
-  activeCells: number
-  activeChurches: number
-  inDevelopment: number
-  totalCells: number
-  totalChurches: number
-  totalMembers: number
-}
+import { useChurchResponsibles } from "@/modules/churches/hooks/useChurchesQueries";
+import type { ChurchResponsible } from "@/modules/churches/types";
 
 export default function ChurchesPage() {
-  const [churches, setChurches] = useState<Responsible[]>([])
-
   const [filterType, setFilterType] = useState("all")
   const [filterStatus, setFilterStatus] = useState("all")
-  const [loading, setLoading] = useState(false)
 
   const [currentPage, setCurrentPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(1)
   const [pageSize, setPageSize] = useState<number>(10)
 
   const { toast } = useToast()
 
-  const form = useForm({
-    resolver: zodResolver(churchSchema)
+  const { data, isFetching: loading, error: fetchError, refetch } = useChurchResponsibles({
+    perPage: pageSize,
+    page: currentPage,
+    type: filterType,
+    status: filterStatus,
   })
 
-  const fetchChurches = async () => {
-    try {
-      setLoading(true)
-      const params = new URLSearchParams({
-        perPage: pageSize.toString(),
-        page: currentPage.toString(),
-        ...(filterType !== "all" && { type: filterType }),
-        ...(filterStatus !== "all" && { status: filterStatus }),
-      })
-
-      const response = await fetch(`/api/churches/responsibles?${params}`, {
-        method: 'GET'
-      })
-      if (!response.ok) {
-        throw new Error('Error al obtener las iglesias')
-      }
-      const json = await response.json()
-      if (json.error) {
-        throw new Error(json.details)
-      }
-      setChurches(json.data || [])
-      setTotalPages(json.total || 1)
-
-    } catch (e) {
+  useEffect(() => {
+    if (fetchError) {
       toast({
         title: "Error al obtener las iglesias",
-        description: e instanceof Error ? e.message : "Error desconocido",
+        description: fetchError instanceof Error ? fetchError.message : "Error desconocido",
         variant: "destructive"
       })
-    } finally {
-      setLoading(false)
     }
-  }
+  }, [fetchError, toast])
 
-  const columns: ColumnDef<Responsible>[] = [
+  const churches = data?.data ?? []
+  const totalPages = data?.total ?? 1
+
+  const columns: ColumnDef<ChurchResponsible>[] = [
     {
       accessorKey: "responsible",
       header: "Responsable",
@@ -161,11 +118,6 @@ export default function ChurchesPage() {
     }
   ]
 
-  useEffect(() => {
-    fetchChurches()
-  }, [currentPage, pageSize, filterType, filterStatus])
-
-
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <div className="flex items-center justify-between space-y-2">
@@ -178,11 +130,11 @@ export default function ChurchesPage() {
       <DataTable
         columns={columns}
         data={churches}
-        filters={[]}
+        filters={filters}
         searchKey="name"
         searchPlaceholder="Buscar por nombre..."
         loading={loading}
-        onRefresh={fetchChurches}
+        onRefresh={refetch}
         pagination={{
           page: currentPage,
           pageSize: pageSize,

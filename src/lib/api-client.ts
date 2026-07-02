@@ -1,10 +1,10 @@
 // API client utilities for making HTTP requests
 
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   data?: T;
   message?: string
   error?: string
-  details?: any
+  details?: unknown
 }
 
 export interface PaginatedResponse<T> {
@@ -20,6 +20,14 @@ export interface PaginatedApiResponse<T> {
   total: number
   page: number
   perPage: number
+}
+
+interface ErrorWithDetails extends Error {
+  details?: {
+    status: number
+    url: string
+    body: unknown
+  }
 }
 
 class ApiClient {
@@ -51,12 +59,12 @@ class ApiClient {
       const isJson = contentType.includes('application/json')
 
       // Handle 204 No Content or empty bodies gracefully
-      let parsedBody: any = undefined
+      let parsedBody: Record<string, unknown> | undefined = undefined
       if (response.status !== 204) {
         if (isJson) {
           try {
             parsedBody = await response.json()
-          } catch (e) {
+          } catch {
             // If declared as JSON but not parseable, treat as text
             try {
               const text = await response.text()
@@ -78,17 +86,17 @@ class ApiClient {
 
       if (!response.ok) {
         const errorMessage =
-          (parsedBody && (parsedBody.error || parsedBody.message)) ||
+          (parsedBody && ((parsedBody.error as string) || (parsedBody.message as string))) ||
           response.statusText ||
           `HTTP error! status: ${response.status}`
 
-        const error = new Error(errorMessage)
+        const error: ErrorWithDetails = new Error(errorMessage)
           // Attach details for debugging without breaking consumers
-          ; (error as any).details = {
-            status: response.status,
-            url,
-            body: parsedBody,
-          }
+        error.details = {
+          status: response.status,
+          url,
+          body: parsedBody,
+        }
         throw error
       }
 
@@ -155,14 +163,14 @@ class ApiClient {
     return this.request<T>(`${endpoint}${searchParams}`)
   }
 
-  async post<T>(endpoint: string, data: any): Promise<ApiResponse<T>> {
+  async post<T>(endpoint: string, data: unknown): Promise<ApiResponse<T>> {
     return this.request<T>(endpoint, {
       method: 'POST',
       body: JSON.stringify(data),
     })
   }
 
-  async put<T>(endpoint: string, data: any): Promise<ApiResponse<T>> {
+  async put<T>(endpoint: string, data: unknown): Promise<ApiResponse<T>> {
     return this.request<T>(endpoint, {
       method: 'PUT',
       body: JSON.stringify(data),
@@ -182,23 +190,23 @@ class ApiClient {
       perPage?: number;
       search?: string;
       status?: string
-    }): Promise<PaginatedApiResponse<any>> => {
+    }): Promise<PaginatedApiResponse<unknown>> => {
       const searchParams: Record<string, string> = {}
       if (params?.page) searchParams.page = params.page.toString()
       if (params?.perPage) searchParams.perPage = params.perPage.toString()
       if (params?.search) searchParams.search = params.search
       if (params?.status) searchParams.status = params.status
 
-      return this.paginatedRequest<any>('/members', searchParams)
+      return this.paginatedRequest<unknown>('/members', searchParams)
     },
 
-    getById: (id: number | string) => this.get<any>(`/members/${id}`),
+    getById: (id: number | string) => this.get<unknown>(`/members/${id}`),
 
-    create: (data: any) => this.post<any>('/members', data),
+    create: (data: unknown) => this.post<unknown>('/members', data),
 
-    update: (id: number, data: any) => this.put<any>(`/members/${id}`, data),
+    update: (id: number, data: unknown) => this.put<unknown>(`/members/${id}`, data),
 
-    delete: (id: number | string) => this.delete<any>(`/members/${id}`),
+    delete: (id: number | string) => this.delete<unknown>(`/members/${id}`),
   }
 
   // Teams API
@@ -208,23 +216,23 @@ class ApiClient {
       perPage?: number;
       search?: string;
       category?: string
-    }): Promise<PaginatedApiResponse<any>> => {
+    }): Promise<PaginatedApiResponse<unknown>> => {
       const searchParams: Record<string, string> = {}
       if (params?.page) searchParams.page = params.page.toString()
       if (params?.perPage) searchParams.perPage = params.perPage.toString()
       if (params?.search) searchParams.search = params.search
       if (params?.category) searchParams.category = params.category
 
-      return this.paginatedRequest<any>('/teams', searchParams)
+      return this.paginatedRequest<unknown>('/teams', searchParams)
     },
 
-    getById: (id: number) => this.get<any>(`/teams/${id}`),
+    getById: (id: number) => this.get<unknown>(`/teams/${id}`),
 
-    create: (data: any) => this.post<any>('/teams', data),
+    create: (data: unknown) => this.post<unknown>('/teams', data),
 
-    update: (id: number, data: any) => this.put<any>(`/teams/${id}`, data),
+    update: (id: number, data: unknown) => this.put<unknown>(`/teams/${id}`, data),
 
-    delete: (id: number) => this.delete<any>(`/teams/${id}`),
+    delete: (id: number) => this.delete<unknown>(`/teams/${id}`),
   }
 
   // Courses API
@@ -236,7 +244,7 @@ class ApiClient {
       level?: string;
       status?: string;
       churchId?: number;
-    }): Promise<PaginatedApiResponse<any>> => {
+    }): Promise<PaginatedApiResponse<unknown>> => {
       const searchParams: Record<string, string> = {}
       if (params?.page) searchParams.page = params.page.toString()
       if (params?.perPage) searchParams.perPage = params.perPage.toString()
@@ -244,23 +252,23 @@ class ApiClient {
       if (params?.level) searchParams.level = params.level
       if (params?.status) searchParams.status = params.status
       if (params?.churchId) searchParams.churchId = params.churchId.toString()
-      return this.paginatedRequest<any>('/courses', searchParams)
+      return this.paginatedRequest<unknown>('/courses', searchParams)
     },
 
-    getById: (id: number) => this.get<any>(`/courses/${id}`),
+    getById: (id: number) => this.get<unknown>(`/courses/${id}`),
 
-    create: (data: any) => this.post<any>('/courses', data),
-    update: (id: number, data: any) => this.put<any>(`/courses/${id}`, data),
-    delete: (id: number | string) => this.delete<any>(`/courses/${id}`),
+    create: (data: unknown) => this.post<unknown>('/courses', data),
+    update: (id: number, data: unknown) => this.put<unknown>(`/courses/${id}`, data),
+    delete: (id: number | string) => this.delete<unknown>(`/courses/${id}`),
 
-    addLesson: (courseId: number, data: any) => this.post<any>(`/courses/${courseId}/lessons`, data),
-    updateLesson: (courseId: number, lessonId: number, data: any) => this.put<any>(`/courses/${courseId}/lessons/${lessonId}`, data),
-    getEnrollments: (courseId: number) => this.get<any>(`/courses/${courseId}/enrollments`),
-    enroll: (courseId: number, memberId: number) => this.post<any>(`/courses/${courseId}/enrollments`, { memberId }),
-    deleteEnrollment: (courseId: number, enrollmentId: number) => this.delete<any>(`/courses/${courseId}/enrollments/${enrollmentId}`),
-    getProgress: (courseId: number, memberId: number) => this.get<any>(`/courses/${courseId}/progress`, { memberId: String(memberId) }),
+    addLesson: (courseId: number, data: unknown) => this.post<unknown>(`/courses/${courseId}/lessons`, data),
+    updateLesson: (courseId: number, lessonId: number, data: unknown) => this.put<unknown>(`/courses/${courseId}/lessons/${lessonId}`, data),
+    getEnrollments: (courseId: number) => this.get<unknown>(`/courses/${courseId}/enrollments`),
+    enroll: (courseId: number, memberId: number) => this.post<unknown>(`/courses/${courseId}/enrollments`, { memberId }),
+    deleteEnrollment: (courseId: number, enrollmentId: number) => this.delete<unknown>(`/courses/${courseId}/enrollments/${enrollmentId}`),
+    getProgress: (courseId: number, memberId: number) => this.get<unknown>(`/courses/${courseId}/progress`, { memberId: String(memberId) }),
     updateProgress: (courseId: number, payload: { enrollmentId: number; lessonId: number; completed: boolean }) =>
-      this.post<any>(`/courses/${courseId}/progress`, payload),
+      this.post<unknown>(`/courses/${courseId}/progress`, payload),
   }
 
   // Services API
@@ -270,37 +278,37 @@ class ApiClient {
       perPage?: number;
       search?: string,
       day?: string
-    }): Promise<PaginatedApiResponse<any>> => {
+    }): Promise<PaginatedApiResponse<unknown>> => {
       const searchParams: Record<string, string> = {}
       if (params?.page) searchParams.page = params.page.toString()
       if (params?.perPage) searchParams.perPage = params.perPage.toString()
       if (params?.search) searchParams.search = params.search
       if (params?.day) searchParams.day = params.day
 
-      return this.paginatedRequest<any>('/services', searchParams)
+      return this.paginatedRequest<unknown>('/services', searchParams)
     },
 
-    create: (data: any) => this.post<any>('/services', data),
-    update: (id: number, data: any) => this.put<any>(`/services/${id}`, data),
-    delete: (id: number | string) => this.delete<any>(`/services/${id}`),
+    create: (data: unknown) => this.post<unknown>('/services', data),
+    update: (id: number, data: unknown) => this.put<unknown>(`/services/${id}`, data),
+    delete: (id: number | string) => this.delete<unknown>(`/services/${id}`),
   }
 
   fields = {
     members: (params: Record<string, string>) => {
-      return this.get<any>(`/members/field`, params)
+      return this.get<unknown>(`/members/field`, params)
     },
     churches: () => {
-      return this.get<any>('/churches/field')
+      return this.get<unknown>('/churches/field')
     }
   }
 
   dashboard = {
     getStatistics: () => {
-      return this.get<any>('/statistics')
+      return this.get<unknown>('/statistics')
     },
 
     getRecentActivities: () => {
-      return this.get<any>(`/audit-logs`, {
+      return this.get<unknown>(`/audit-logs`, {
         perPage: "5",
       })
     }
@@ -314,19 +322,19 @@ class ApiClient {
       search?: string;
       type?: 'document' | 'video' | 'audio' | 'image';
       category?: string;
-    }): Promise<PaginatedApiResponse<any>> => {
+    }): Promise<PaginatedApiResponse<unknown>> => {
       const searchParams: Record<string, string> = {}
       if (params?.page) searchParams.page = String(params.page)
       if (params?.perPage) searchParams.perPage = String(params.perPage)
       if (params?.search) searchParams.search = params.search
       if (params?.type) searchParams.type = params.type
       if (params?.category) searchParams.category = params.category
-      return this.paginatedRequest<any>('/resources', searchParams)
+      return this.paginatedRequest<unknown>('/resources', searchParams)
     },
-    getById: (id: number | string) => this.get<any>(`/resources/${id}`),
-    create: (data: any) => this.post<any>('/resources', data),
-    update: (id: number | string, data: any) => this.put<any>(`/resources/${id}`, data),
-    delete: (id: number | string) => this.delete<any>(`/resources/${id}`),
+    getById: (id: number | string) => this.get<unknown>(`/resources/${id}`),
+    create: (data: unknown) => this.post<unknown>('/resources', data),
+    update: (id: number | string, data: unknown) => this.put<unknown>(`/resources/${id}`, data),
+    delete: (id: number | string) => this.delete<unknown>(`/resources/${id}`),
   }
 }
 

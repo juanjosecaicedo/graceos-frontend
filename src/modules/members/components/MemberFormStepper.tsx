@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { useForm, FormProvider } from "react-hook-form"
+import { useForm, FormProvider, type Path, type Resolver } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
 import { Form } from "@/components/ui/form"
@@ -22,10 +22,6 @@ import AdditionalInfoForm from "./forms/AdditionalInfoForm"
 import { getMemberFormSchema, type MemberFormValues } from "../validations/memberFormValidation"
 import { DEFAULT_COLOR } from "@/lib/utils"
 import { useTranslation } from "@/context/i18n-context"
-
-const stepsKeys = ['personal', 'ministerial', 'employment', 'additional'] as const
-
-type StepKey = typeof stepsKeys[number]
 
 interface MemberFormStepperProps {
   initialData?: Partial<MemberFormValues>
@@ -52,6 +48,8 @@ export default function MemberFormStepper({
     { key: 'employment', title: t("members.form_stepper.employment") },
     { key: 'additional', title: t("members.form_stepper.additional") }
   ] as const
+
+  type StepKey = typeof steps[number]['key']
 
   // Build default values
   const defaultValues = useMemo(() => ({
@@ -97,7 +95,7 @@ export default function MemberFormStepper({
   const formSchema = useMemo(() => getMemberFormSchema(t), [t])
 
   const form = useForm<MemberFormValues>({
-    resolver: zodResolver(formSchema) as any,
+    resolver: zodResolver(formSchema) as Resolver<MemberFormValues>,
     defaultValues,
     mode: 'onChange'
   })
@@ -116,8 +114,8 @@ export default function MemberFormStepper({
 
   const validateCurrentStep = async () => {
     const key = getCurrentStepKey()
-    const fields = flattenFieldKeys(form.getValues(key as any) as Record<string, unknown>, key)
-    const ok = await form.trigger(fields as any)
+    const fields = flattenFieldKeys(form.getValues(key) as Record<string, unknown>, key)
+    const ok = await form.trigger(fields as Path<MemberFormValues>[])
     setStepErrors((prev) => ({ ...prev, [currentStep]: !ok }))
     return ok
   }

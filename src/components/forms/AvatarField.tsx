@@ -1,41 +1,32 @@
-import { useEffect, useId, useState } from "react";
+import { useState, type ChangeEvent } from "react";
+import Image from "next/image";
 import { TrashIcon, UploadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function AvatarField() {
-  const [avatarImage, setAvatarImage] = useState<null | string>(null)
-  useEffect(() => {
-    const userAvatar = "/placeholder-user.jpg"
-    setAvatarImage(userAvatar)
-  }, [])
+  const [avatarImage, setAvatarImage] = useState<null | string>("/placeholder-user.jpg")
 
-  const handleAvatarUpload = (event: any) => {
+  const handleAvatarUpload = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
 
     if (file) {
       const imageUrl = URL.createObjectURL(file)
       setAvatarImage(imageUrl)
-      const reader = new FileReader()
-      reader.onloadend = () => {
-        const base64String = reader.result as string
-      }
-      reader.readAsDataURL(file)
     }
   }
   const handleAvatarDelete = () => {
     setAvatarImage(null)
   }
 
-  const id = useId()
-  console.log(id)
   return (
     <div className="relative w-32 h-32 rounded-full overflow-hidden">
       {avatarImage ? (
-        <img
+        <Image
           src={avatarImage}
           alt="User Avatar"
           width={120}
           height={120}
+          unoptimized
           className="w-full h-full object-cover"
           style={{ aspectRatio: "120/120", objectFit: "cover" }}
         />

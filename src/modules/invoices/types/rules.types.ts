@@ -27,7 +27,7 @@ export interface InvoiceRule {
 export interface RuleCondition {
   field: string; // e.g., "sourceType", "expense.categoryId", "amount"
   operator: RuleOperator;
-  value: any;
+  value: unknown;
   logicalOperator?: "AND" | "OR"; // How to combine with next condition
 }
 
@@ -54,7 +54,7 @@ export type RuleOperator =
 export interface RuleAction {
   type: RuleActionType;
   field?: string; // Target field to modify
-  value?: any; // Value to set or use in calculation
+  value?: unknown; // Value to set or use in calculation
   operation?: "set" | "add" | "subtract" | "multiply" | "divide" | "append";
 }
 
@@ -77,7 +77,7 @@ export interface RuleContext {
   // Source information
   sourceType: "expense" | "income" | "custom" | "manual";
   sourceId?: number;
-  sourceData?: any;
+  sourceData?: unknown;
 
   // Invoice being built
   invoice: Partial<InvoiceData>;
@@ -85,10 +85,10 @@ export interface RuleContext {
 
   // Church context
   churchId?: number;
-  churchSettings?: any;
+  churchSettings?: unknown;
 
   // Additional context
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export interface InvoiceData {
@@ -108,10 +108,10 @@ export interface InvoiceData {
   customerEmail?: string;
   notes?: string;
   internalNotes?: string;
-  data?: any;
+  data?: unknown;
   errorMessage?: string;
   providerInvoiceId?: string;
-  providerResponse?: any;
+  providerResponse?: unknown;
   sentAt?: Date | string;
 }
 
@@ -129,8 +129,8 @@ export interface InvoiceItemData {
   taxCategory?: string;
   taxRate?: number;
   measuringUnit?: string;
-  taxes?: any[];
-  retentions?: any[];
+  taxes?: unknown[];
+  retentions?: unknown[];
 }
 
 // ============================================================================
@@ -167,7 +167,7 @@ export interface RuleTemplate {
     field: string;
     label: string;
     type: "text" | "number" | "select" | "boolean";
-    options?: { label: string; value: any }[];
+    options?: { label: string; value: unknown }[];
   }[];
 }
 
@@ -192,5 +192,5 @@ export interface RuleValidationResult {
 export interface FieldMapping {
   sourceField: string;
   targetField: string;
-  transform?: (value: any) => any;
+  transform?: (value: unknown) => unknown;
 }

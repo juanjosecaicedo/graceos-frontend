@@ -1,18 +1,18 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useSyncExternalStore } from "react"
 
 interface HydrationBoundaryProps {
   children: React.ReactNode
   fallback?: React.ReactNode
 }
 
-export function HydrationBoundary({ children, fallback }: HydrationBoundaryProps) {
-  const [isHydrated, setIsHydrated] = useState(false)
+function subscribe() {
+  return () => {}
+}
 
-  useEffect(() => {
-    setIsHydrated(true)
-  }, [])
+export function HydrationBoundary({ children, fallback }: HydrationBoundaryProps) {
+  const isHydrated = useSyncExternalStore(subscribe, () => true, () => false)
 
   if (!isHydrated) {
     return fallback || null

@@ -48,12 +48,12 @@ const formatCurrency = (value: number) => {
 }
 
 export function IncomeCategoryChart({
-  churchIds,
+  churchIds: _churchIds,
   data,
   isLoading,
   title = "Ingresos por Categoría",
   description = "Distribución del mes actual",
-  filters,
+  filters: _filters,
 }: IncomeCategoryChartProps) {
 
   if (isLoading) {

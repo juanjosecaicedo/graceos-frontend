@@ -38,9 +38,7 @@ export const MembersContent = () => {
   const canEdit = hasPermission("edit_members")
   const canDelete = hasPermission("delete_members")
 
-  const members = data?.data || []
-
-  const handleEdit = (member: any) => {
+  const handleEdit = (member: MemberResource) => {
     router.push(`/members/${member.id}/edit`)
   }
 
@@ -88,6 +86,7 @@ export const MembersContent = () => {
   ]
 
   const filteredMembers = useMemo(() => {
+    const members = data?.data || []
     return members.filter((member: MemberResource) => {
       const attrs = member.attributes
       const matchesStatus = filters.status === "all" || attrs.status === filters.status
@@ -98,7 +97,7 @@ export const MembersContent = () => {
         (filters.employee === "member" && !attrs.is_employee)
       return matchesStatus && matchesLevel && matchesEmployee
     })
-  }, [members, filters])
+  }, [data, filters])
 
   return (
     <div className="space-y-6">

@@ -52,7 +52,7 @@ export function EventCollectionSaleForm({
   const { data: itemsData, isLoading: isLoadingItems } = useEventCollectionItems({
     event_collection_id,
   });
-  const { data: membersData, isLoading: isLoadingMembers } = useMembers({ per_page: 200 } as any);
+  const { data: membersData, isLoading: isLoadingMembers } = useMembers({ perPage: 200 });
 
   const attrs = initialData?.attributes;
 

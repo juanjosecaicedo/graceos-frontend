@@ -6,6 +6,7 @@ import { authKeys } from "@/lib/cache/auth-keys"
 import { profileKeys } from "@/lib/cache/profile-keys"
 import { BaseApi } from "@/lib/api/baseApi"
 import type { UpdateProfileData, ChangePasswordData } from "@/types/profile"
+import { useTranslation } from "@/context/i18n-context"
 
 class ProfileApi extends BaseApi {
   updateProfile(data: UpdateProfileData) {
@@ -39,15 +40,16 @@ const profileApi = new ProfileApi("/api")
 
 export const useProfileMutations = () => {
   const queryClient = useQueryClient()
+  const { t } = useTranslation()
 
   const updateProfile = useMutation({
     mutationFn: (data: UpdateProfileData) => profileApi.updateProfile(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: authKeys.me() })
-      toast.success("Perfil actualizado exitosamente.", { position: "top-right" })
+      toast.success(t("profile.messages.update_success"), { position: "top-right" })
     },
-    onError: (error: any) => {
-      toast.error("Error al actualizar el perfil", {
+    onError: (error: Error) => {
+      toast.error(t("profile.messages.update_error"), {
         position: "top-right",
         description: error?.message,
       })
@@ -57,10 +59,10 @@ export const useProfileMutations = () => {
   const changePassword = useMutation({
     mutationFn: (data: ChangePasswordData) => profileApi.changePassword(data),
     onSuccess: () => {
-      toast.success("Contraseña cambiada exitosamente.", { position: "top-right" })
+      toast.success(t("profile.messages.password_change_success"), { position: "top-right" })
     },
-    onError: (error: any) => {
-      toast.error("Error al cambiar la contraseña", {
+    onError: (error: Error) => {
+      toast.error(t("profile.messages.password_change_error"), {
         position: "top-right",
         description: error?.message,
       })
@@ -71,10 +73,10 @@ export const useProfileMutations = () => {
     mutationFn: (tokenId: number) => profileApi.revokeSession(tokenId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: profileKeys.sessions() })
-      toast.success("Sesión cerrada exitosamente.", { position: "top-right" })
+      toast.success(t("profile.messages.logout_success"), { position: "top-right" })
     },
-    onError: (error: any) => {
-      toast.error("Error al cerrar la sesión", {
+    onError: (error: Error) => {
+      toast.error(t("profile.messages.logout_error"), {
         position: "top-right",
         description: error?.message,
       })
@@ -85,10 +87,10 @@ export const useProfileMutations = () => {
     mutationFn: () => profileApi.revokeAllSessions(),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: profileKeys.sessions() })
-      toast.success("Todas las sesiones han sido cerradas.", { position: "top-right" })
+      toast.success(t("profile.messages.logout_all_success"), { position: "top-right" })
     },
-    onError: (error: any) => {
-      toast.error("Error al cerrar las sesiones", {
+    onError: (error: Error) => {
+      toast.error(t("profile.messages.logout_all_error"), {
         position: "top-right",
         description: error?.message,
       })
@@ -98,10 +100,10 @@ export const useProfileMutations = () => {
   const deleteAccount = useMutation({
     mutationFn: () => profileApi.deleteAccount(),
     onSuccess: () => {
-      toast.success("Cuenta desactivada.", { position: "top-right" })
+      toast.success(t("profile.messages.deactivate_success"), { position: "top-right" })
     },
-    onError: (error: any) => {
-      toast.error("Error al desactivar la cuenta", {
+    onError: (error: Error) => {
+      toast.error(t("profile.messages.deactivate_error"), {
         position: "top-right",
         description: error?.message,
       })

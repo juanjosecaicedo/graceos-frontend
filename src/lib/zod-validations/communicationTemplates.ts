@@ -19,7 +19,7 @@ export const communicationTemplatesSchemaQuerySchema = baseQuerySchema.extend({
 
 export const LoadDefaultTemplatesSchema = z.object({
   church_id: z.number().min(1, 'La iglesia es requerida'),
-  locale: z.string().default('es'),
+  locale: z.string().min(1, 'El idioma es requerido'),
 })
 
 export type LoadDefaultTemplatesFormData = z.infer<typeof LoadDefaultTemplatesSchema>

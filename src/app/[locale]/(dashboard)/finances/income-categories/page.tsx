@@ -64,6 +64,7 @@ function IncomeCategoriesContent() {
       name: "",
       description: "",
       color: "#3B82F6",
+      visible: true,
     },
   });
 
@@ -163,7 +164,7 @@ function IncomeCategoriesContent() {
       { label: "Ingresos", href: "/finances/incomes" },
       { label: "Categorías de Ingresos" },
     ]);
-  }, []);
+  }, [setBreadcrumbs]);
 
   return (
     <DataTable

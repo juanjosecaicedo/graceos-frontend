@@ -23,9 +23,11 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { ColorSelectField } from "@/components/forms/ColorSelectField";
 import { Textarea } from "@/components/ui/textarea";
-import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
 import { useBreadcrumbs } from "@/context/BreadcrumbContext";
+import { useDonationCategories } from "@/modules/donation-categories/hooks/useDonationCategoriesQueries";
+import { useDonationCategoriesMutations } from "@/modules/donation-categories/hooks/useDonationCategoriesMutations";
+import type { Filters, DonationCategoryResource } from "@/modules/donation-categories/types";
 
 const donationCategorySchema = z.object({
   name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
@@ -35,37 +37,38 @@ const donationCategorySchema = z.object({
 
 type DonationCategoryFormData = z.infer<typeof donationCategorySchema>
 
-interface CategoryAttributes {
-  name: string
-  description: string
-  color: string
-  created_at: string
-  updated_at: string
-}
-
-interface CategoryResource {
-  id: string
-  type: string
-  attributes: CategoryAttributes
-}
-
 function DonationCategoriesContent() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [selectedCategory, setSelectedCategory] = useState<DonationCategoryResource | null>(null)
+  const [filters, setFilters] = useState<Filters>({ page: 1, perPage: 10 })
   const [searchTerm, setSearchTerm] = useState("")
-  const [categories, setCategories] = useState<CategoryResource[]>([])
-  const [loading, setLoading] = useState<boolean>(false)
-  const [current_page, setCurrentPage] = useState(1)
-  const [per_page, setPerPage] = useState(10)
-  const [total, setTotal] = useState(0)
-  const [selectedCategory, setSelectedCategory] = useState<CategoryResource | null>(null)
   const permissions = usePermissions()
   const can_edit = permissions.hasPermission("edit_donation_categories")
   const can_delete = permissions.hasPermission("delete_donation_categories")
   const { setBreadcrumbs } = useBreadcrumbs()
 
-  const columns: ColumnDef<CategoryResource>[] = [
+  const { data, isLoading } = useDonationCategories({
+    ...filters,
+    ...(searchTerm && { search: searchTerm }),
+  })
+
+  const { create, update, destroy, isLoading: isMutating } = useDonationCategoriesMutations()
+
+  const categories = data?.data ?? []
+  const meta = data?.meta
+
+  const form = useForm<DonationCategoryFormData>({
+    resolver: zodResolver(donationCategorySchema),
+    defaultValues: {
+      name: "",
+      description: "",
+      color: "#3B82F6",
+    },
+  })
+
+  const columns: ColumnDef<DonationCategoryResource>[] = [
     {
-      accessorKey: "name",
+      accessorKey: "attributes.name",
       header: "Nombre",
       cell: ({ row }) => {
         const { name, color } = row.original.attributes
@@ -78,7 +81,7 @@ function DonationCategoriesContent() {
       }
     },
     {
-      accessorKey: "description",
+      accessorKey: "attributes.description",
       header: "Descripción",
       cell: ({ row }) => (
         <span className="text-sm text-muted-foreground">
@@ -101,43 +104,9 @@ function DonationCategoriesContent() {
     }
   ]
 
-  const { toast } = useToast()
-  const form = useForm<DonationCategoryFormData>({
-    resolver: zodResolver(donationCategorySchema),
-    defaultValues: {
-      name: "",
-      description: "",
-      color: "#3B82F6",
-    },
-  })
+  const tableFilters: DataTableFilter[] = []
 
-  const fetchCategories = async () => {
-    try {
-      setLoading(true)
-      const params = new URLSearchParams({
-        page: current_page.toString(),
-        per_page: per_page.toString(),
-        ...(searchTerm && { search: searchTerm }),
-      })
-      const response = await fetch(`/api/finances/donations/categories?${params}`)
-      if (!response.ok) throw new Error("Error al obtener las categorías")
-      const json = await response.json()
-      setCategories(json.data || [])
-      setTotal(json.meta?.total || 0)
-      setCurrentPage(json.meta?.current_page || 1)
-      setPerPage(json.meta?.per_page || 10)
-    } catch (e) {
-      toast({
-        title: "Error",
-        description: e instanceof Error ? e.message : "Error al obtener las categorías",
-        variant: "destructive",
-      })
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleEdit = (category: CategoryResource) => {
+  const handleEdit = (category: DonationCategoryResource) => {
     setSelectedCategory(category)
     form.reset({
       name: category.attributes.name,
@@ -147,107 +116,63 @@ function DonationCategoriesContent() {
     setIsDialogOpen(true)
   }
 
-  const handleDelete = async (id: number | string) => {
-    try {
-      setLoading(true)
-      const response = await fetch(`/api/finances/donations/categories/${id}`, {
-        method: "DELETE",
-      })
-      if (!response.ok) {
-        const err = await response.json()
-        throw new Error(err?.message || "Error al eliminar la categoría")
-      }
-      toast({ title: "Categoría eliminada", description: "La categoría ha sido eliminada correctamente." })
-      await fetchCategories()
-    } catch (e) {
-      toast({
-        title: "Error",
-        description: e instanceof Error ? e.message : "Error al eliminar la categoría",
-        variant: "destructive",
-      })
-    } finally {
-      setLoading(false)
-    }
+  const handleDelete = (id: string) => {
+    destroy.mutate(id)
   }
 
-  const onSubmit = async (data: DonationCategoryFormData) => {
-    try {
-      const payload = {
-        name: data.name,
-        description: data.description,
-        color: data.color,
-      }
+  const onSubmit = (formData: DonationCategoryFormData) => {
+    const payload = {
+      name: formData.name,
+      description: formData.description,
+      color: formData.color,
+    }
 
-      if (!selectedCategory) {
-        const response = await fetch("/api/finances/donations/categories", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        })
-        if (!response.ok) {
-          const err = await response.json()
-          throw new Error(err?.message || "Error al crear la categoría")
-        }
-      } else {
-        const response = await fetch(`/api/finances/donations/categories/${selectedCategory.id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        })
-        if (!response.ok) {
-          const err = await response.json()
-          throw new Error(err?.message || "Error al actualizar la categoría")
-        }
-      }
-
-      await fetchCategories()
-      form.reset()
-      toast({
-        title: selectedCategory ? "Categoría actualizada" : "Categoría creada",
-        description: selectedCategory
-          ? "La categoría ha sido actualizada correctamente."
-          : "La categoría ha sido creada correctamente.",
+    if (!selectedCategory) {
+      create.mutate(payload, {
+        onSuccess: () => {
+          setIsDialogOpen(false)
+          form.reset()
+        },
       })
-    } catch (e) {
-      toast({
-        title: "Error",
-        description: e instanceof Error ? e.message : "Error al procesar la solicitud",
-        variant: "destructive",
-      })
-    } finally {
-      setIsDialogOpen(false)
-      setSelectedCategory(null)
+    } else {
+      update.mutate(
+        { id: selectedCategory.id, ...payload },
+        {
+          onSuccess: () => {
+            setIsDialogOpen(false)
+            setSelectedCategory(null)
+            form.reset()
+          },
+        }
+      )
     }
   }
-
-  useEffect(() => {
-    fetchCategories()
-  }, [current_page, per_page, searchTerm])
 
   useEffect(() => {
     setBreadcrumbs([
       { label: "Finanzas", href: "/finances?tab=donations" },
       { label: "Categorías de Campañas" },
     ])
-  }, [])
+  }, [setBreadcrumbs])
 
   return (
     <DataTable
       columns={columns}
       data={categories}
-      searchKey="name"
+      searchKey="attributes.name"
       searchPlaceholder="Buscar por nombre..."
-      filters={[]}
-      loading={loading}
+      onSearchChange={setSearchTerm}
+      filters={tableFilters}
+      loading={isLoading || isMutating}
       onEdit={can_edit ? handleEdit : undefined}
       onDelete={can_delete ? handleDelete : undefined}
-      onRefresh={fetchCategories}
+      onRefresh={() => setFilters((prev) => ({ ...prev }))}
       pagination={{
-        page: current_page,
-        pageSize: per_page,
-        total: total,
-        onPageChange: setCurrentPage,
-        onPageSizeChange: (size) => setPerPage(size),
+        page: meta?.current_page ?? 1,
+        pageSize: meta?.per_page ?? 10,
+        total: meta?.total ?? 0,
+        onPageChange: (page) => setFilters((prev) => ({ ...prev, page })),
+        onPageSizeChange: (perPage) => setFilters((prev) => ({ ...prev, perPage })),
       }}
       toolbar={
         <PermissionGuard permissions={["create_donation_categories"]}>
@@ -312,8 +237,12 @@ function DonationCategoriesContent() {
                     <Button type="button" variant="secondary" onClick={() => setIsDialogOpen(false)}>
                       Cancelar
                     </Button>
-                    <Button type="submit" className="ml-2" disabled={form.formState.isSubmitting}>
-                      {form.formState.isSubmitting
+                    <Button
+                      type="submit"
+                      className="ml-2"
+                      disabled={form.formState.isSubmitting || create.isPending || update.isPending}
+                    >
+                      {form.formState.isSubmitting || create.isPending || update.isPending
                         ? "Guardando..."
                         : selectedCategory
                           ? "Actualizar"

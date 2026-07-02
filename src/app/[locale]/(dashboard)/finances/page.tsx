@@ -1,67 +1,24 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Download, DollarSign, TrendingUp, TrendingDown } from "lucide-react"
-import { useSearchParams } from "next/navigation";
 import { cn, formatPrice } from "@/lib/utils";
 import CampaignsContent from "@/modules/donations/components/campaigns-content";
 import { useBreadcrumbs } from "@/context/BreadcrumbContext";
-
-interface Statistics {
-  currentMonth: string
-  lastMonth: string | null
-  vsPreviousMonth: number
-  totalMonth: string
-  totalWeek: string
-  totalYear: string
-}
-
-interface StIncomes extends Statistics {
-  totalIncomesCurrentMonth: number
-  growthPercentage: number
-}
-
-interface StatisticsResponse {
-  incomes: StIncomes
-  expenses: Statistics
-  donations: Statistics
-}
+import { useFinancesStatistics } from "@/modules/finances/hooks/useFinancesQueries";
 
 export default function FinancesPage() {
-  const [statisticsResponse, setStatisticsResponse] = useState<StatisticsResponse | null>(null)
-  const [reloadStatistics] = useState<number>(0)
   const { setBreadcrumbs } = useBreadcrumbs()
 
-
-  const searchParams = useSearchParams()
-  const defaultTab = searchParams.get('tab') || 'incomes'
-
-  const fetchStatistics = async () => {
-    try {
-      const response = await fetch("/api/finances/statistics")
-      if (!response.ok) {
-        throw new Error("Error al obtener las estadísticas")
-      }
-      const data = await response.json()
-      setStatisticsResponse(data.data)
-    } catch (e) {
-
-    } finally {
-
-    }
-  }
-
-  useEffect(() => {
-    fetchStatistics()
-  }, [reloadStatistics])
+  const { data: statisticsResponse } = useFinancesStatistics()
 
   useEffect(() => {
     setBreadcrumbs([
       { label: "Donaciones", href: "/finances" },
     ])
-  }, [])
+  }, [setBreadcrumbs])
 
   return (
     <div className="space-y-6">

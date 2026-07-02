@@ -66,6 +66,8 @@ import { useSettings } from "@/context/settings-context";
 import { usePathname } from "next/navigation";
 import { useTranslation } from "@/context/i18n-context";
 import { useAppointmentCountByStatus } from "@/modules/appointments/hooks/useAppointmentsQueries"
+import Image from "next/image"
+import logo from "@/app/favicon-32x32.png"
 
 type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline'
 
@@ -178,7 +180,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   if (!user) return null
 
   const name = get<string>('app_name')
-  const logo = get<string>('app_logo')
+  const logoApp = get<string>('app_logo')
 
   // Helper to prefix URLs with locale
   const l = (url: string) => `/${locale}${url}`
@@ -192,8 +194,10 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
               <Link href={l("/dashboard")}>
                 <div
                   className="flex aspect-square size-8 items-center justify-center rounded-lg">
-                  {logo && (
-                    <img src={logo} className="size-7" alt="logo" />
+                  {logoApp ? (
+                    <Image src={logoApp} className="size-7" alt="logo" width={12} height={12} />
+                  ) : (
+                    <Image src={logo.src} alt={"favicon.png"} className="w-10" width={10} height={10} />
                   )}
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">

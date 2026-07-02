@@ -9,6 +9,7 @@ import {
 import { IncomeFormData, IncomeMultipleFormData } from "@/modules/incomes/validations";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { useTranslation } from "@/context/i18n-context";
 
 type CreateContext = {
   previousLists: unknown;
@@ -31,6 +32,7 @@ type UpdatePayload = Partial<IncomeFormData> & { id: string | number };
 
 export const useIncomesMutations = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const create = useMutation<{ data: IncomeResource }, ApiError, IncomeFormData, CreateContext>({
     mutationFn: (formData) =>
@@ -70,7 +72,7 @@ export const useIncomesMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ["incomes", "index"], exact: false },
-        (oldData: any) => {
+        (oldData: IncomesCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -86,14 +88,14 @@ export const useIncomesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(["incomes", "index"], context.previousLists);
       }
-      toast.error("Error al crear el ingreso", {
+      toast.error(t("incomes.messages.create_error"), {
         position: "top-right",
         description: error.message,
       });
     },
     onSuccess: (_data, newItem) => {
-      toast.success("Ingreso creado correctamente", {
-        description: `Nombre: ${newItem.name}`,
+      toast.success(t("incomes.messages.create_success"), {
+        description: t("incomes.messages.name_desc", { name: newItem.name }),
         position: "top-right",
       });
       queryClient.invalidateQueries({ queryKey: ["incomes"] });
@@ -129,14 +131,14 @@ export const useIncomesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(["incomes", "index"], context.previousLists);
       }
-      toast.error("Error al crear los ingresos", {
+      toast.error(t("incomes.messages.bulk_create_error"), {
         position: "top-right",
         description: error.message,
       });
     },
     onSuccess: (data) => {
-      toast.success("Ingresos creados correctamente", {
-        description: `Se crearon ${data.data.length} ingresos`,
+      toast.success(t("incomes.messages.bulk_create_success"), {
+        description: t("incomes.messages.bulk_create_success_desc", { count: data.data.length }),
         position: "top-right",
       });
       queryClient.invalidateQueries({ queryKey: ["incomes"] });
@@ -162,7 +164,7 @@ export const useIncomesMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ["incomes", "index"], exact: false },
-        (oldData: any) => {
+        (oldData: IncomesCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -194,14 +196,14 @@ export const useIncomesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(["incomes", "index"], context.previousLists);
       }
-      toast.error("Error al actualizar el ingreso", {
+      toast.error(t("incomes.messages.update_error"), {
         position: "top-right",
         description: error.message,
       });
     },
     onSuccess: (_data, newItem) => {
-      toast.success("Ingreso actualizado correctamente", {
-        description: `Nombre: ${newItem.name ?? ""}`,
+      toast.success(t("incomes.messages.update_success"), {
+        description: t("incomes.messages.name_desc", { name: newItem.name ?? "" }),
         position: "top-right",
       });
       queryClient.invalidateQueries({ queryKey: ["incomes"] });
@@ -217,7 +219,7 @@ export const useIncomesMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ["incomes", "index"], exact: false },
-        (oldData: any) => {
+        (oldData: IncomesCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -235,14 +237,14 @@ export const useIncomesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(["incomes", "index"], context.previousLists);
       }
-      toast.error("Error al eliminar el ingreso", {
+      toast.error(t("incomes.messages.delete_error"), {
         position: "top-right",
         description: error.message,
       });
     },
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: ["incomes", id] });
-      toast.success("Ingreso eliminado correctamente", {
+      toast.success(t("incomes.messages.delete_success"), {
         position: "top-right",
       });
     },

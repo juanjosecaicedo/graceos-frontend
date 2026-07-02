@@ -33,7 +33,7 @@ function EditTemplateContent({ params }: { params: Promise<{ id: string }> }) {
     }
 
     fetchTemplate()
-  }, [id])
+  }, [id, router])
 
   if (loading) {
     return (

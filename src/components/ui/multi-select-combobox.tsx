@@ -46,7 +46,7 @@ export function MultiSelectCombobox({
     onChange(newSelected)
   }
 
-  const handleRemove = (value: number, e: React.MouseEvent) => {
+  const handleRemove = (value: number, e: React.SyntheticEvent) => {
     e.stopPropagation()
     onChange(selected.filter((item) => item !== value))
   }
@@ -80,7 +80,7 @@ export function MultiSelectCombobox({
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault()
-                        handleRemove(option.value, e as any)
+                        handleRemove(option.value, e)
                       }
                     }}
                     onMouseDown={(e) => {

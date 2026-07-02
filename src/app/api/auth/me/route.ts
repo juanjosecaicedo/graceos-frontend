@@ -1,7 +1,23 @@
 import { auth } from "@/auth"
 import { type NextRequest, NextResponse } from "next/server"
 
-function mapLaravelUser(resource: any) {
+type LaravelUserResource = {
+  id?: string | number
+  attributes?: {
+    name?: string
+    email?: string
+    color?: string
+    is_system?: boolean
+    is_active?: boolean
+    phone?: string
+    avatar?: string | null
+    request_new_password?: boolean
+    roles?: Array<{ id?: string | number; name?: string }>
+    permissions?: Array<string | { name?: string }>
+  }
+}
+
+function mapLaravelUser(resource: LaravelUserResource | null | undefined) {
   if (!resource || typeof resource !== "object") return null
 
   const id = parseInt(String(resource.id), 10)
@@ -18,7 +34,7 @@ function mapLaravelUser(resource: any) {
   let permissions: string[] = []
   if (Array.isArray(rawPermissions)) {
     permissions = rawPermissions
-      .map((p: any) => (typeof p === "string" ? p : p?.name ?? ""))
+      .map((p) => (typeof p === "string" ? p : p?.name ?? ""))
       .filter(Boolean)
   }
 
@@ -39,7 +55,7 @@ function mapLaravelUser(resource: any) {
   }
 }
 
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   const session = await auth()
 
   if (!session || !session.user) {

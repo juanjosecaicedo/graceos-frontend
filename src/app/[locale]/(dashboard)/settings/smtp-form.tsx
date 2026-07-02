@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { useTranslation } from "@/context/i18n-context";
 
-const getSmtpSchema = (t: any) => z.object({
+const getSmtpSchema = (t: (key: string) => string) => z.object({
   smtp_host: z.string().min(1, t("settings.validation.smtp_host_required")),
   smtp_port: z.number().min(1, t("settings.validation.smtp_port_required")),
   smtp_user: z.string().optional(),
@@ -76,6 +76,7 @@ export default function SmtpForm() {
 
   useEffect(() => {
     loadConfig()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const loading = form.formState.isSubmitting

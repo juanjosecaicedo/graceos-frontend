@@ -1,4 +1,4 @@
-import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
+import type { FieldValues, Path, PathValue, UseFormReturn } from "react-hook-form";
 import { useEffect, useId, useRef, useState } from "react";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -93,7 +93,7 @@ export default function DistrictField<T extends FieldValues>({
                     <CommandItem
                       value="none"
                       onSelect={() => {
-                        form.setValue(name, null as any)
+                        form.setValue(name, null as PathValue<T, Path<T>>)
                         setOpen(false)
                       }}
                     >
@@ -105,7 +105,7 @@ export default function DistrictField<T extends FieldValues>({
                         value={district.name}
                         key={district.id}
                         onSelect={() => {
-                          form.setValue(name, district.id as any)
+                          form.setValue(name, district.id as PathValue<T, Path<T>>)
                           setOpen(false)
                         }}
                       >

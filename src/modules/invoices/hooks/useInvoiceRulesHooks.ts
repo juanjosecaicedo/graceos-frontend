@@ -24,7 +24,7 @@ export const useInvoiceRulesMutations = () => {
         description: "La regla ha sido creada exitosamente",
       });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
         title: "Error",
         description: error.message || "No se pudo crear la regla",
@@ -43,7 +43,7 @@ export const useInvoiceRulesMutations = () => {
         description: "La regla ha sido actualizada exitosamente",
       });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
         title: "Error",
         description: error.message || "No se pudo actualizar la regla",
@@ -61,7 +61,7 @@ export const useInvoiceRulesMutations = () => {
         description: "La regla ha sido eliminada exitosamente",
       });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
         title: "Error",
         description: error.message || "No se pudo eliminar la regla",
@@ -79,7 +79,7 @@ export const useInvoiceRulesMutations = () => {
         description: "El estado de la regla ha sido actualizado",
       });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
         title: "Error",
         description: error.message || "No se pudo actualizar la regla",

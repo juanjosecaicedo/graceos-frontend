@@ -1,6 +1,7 @@
 "use client"
 
 import {useState, useMemo} from "react"
+import {useRouter} from "next/navigation"
 import {useTranslation} from "@/context/i18n-context"
 import AuthLayout from "@/components/auth/layout"
 import {z} from "zod"
@@ -14,6 +15,7 @@ import {toast} from "sonner"
 
 export default function ChangePasswordPage() {
   const { t, locale } = useTranslation()
+  const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
 
   const FormSchema = useMemo(() => z.object({
@@ -48,9 +50,9 @@ export default function ChangePasswordPage() {
       } else {
         toast.success(t('change_password.success_message'))
         form.reset()
-        window.location.href = `/${locale}/dashboard`
+        router.push(`/${locale}/dashboard`)
       }
-    } catch (error) {
+    } catch {
       toast.error(t('forgot_password.error_connection'))
     } finally {
       setIsLoading(false)

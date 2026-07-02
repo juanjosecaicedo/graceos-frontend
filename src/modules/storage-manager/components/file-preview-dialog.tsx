@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
   Dialog,
   DialogContent,
@@ -123,22 +123,14 @@ function PdfPreview({ file }: { file: PreviewFile }) {
 }
 
 function TextPreview({ file }: { file: PreviewFile }) {
-  const [content, setContent] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-
-  useEffect(() => {
-    setLoading(true);
-    setError(false);
-    fetch(file.url)
-      .then((r) => {
-        if (!r.ok) throw new Error('Error al cargar');
-        return r.text();
-      })
-      .then(setContent)
-      .catch(() => setError(true))
-      .finally(() => setLoading(false));
-  }, [file.url]);
+  const { data: content, isFetching: loading, error } = useQuery({
+    queryKey: ['storage-manager', 'file-text-preview', file.url],
+    queryFn: async () => {
+      const r = await fetch(file.url);
+      if (!r.ok) throw new Error('Error al cargar');
+      return r.text();
+    },
+  });
 
   if (loading) return <div className="flex items-center justify-center py-16"><Loader2 className="size-8 animate-spin text-muted-foreground" /></div>;
   if (error) return <FallbackPreview file={file} message="No se pudo cargar el contenido del archivo." />;

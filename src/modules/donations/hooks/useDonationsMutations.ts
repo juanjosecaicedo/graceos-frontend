@@ -5,6 +5,7 @@ import { DonationResource, DonationsCollection } from "@/modules/donations/types
 import { DonationFormData } from "@/modules/donations/validations";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { useTranslation } from "@/context/i18n-context";
 
 type CreateContext = {
   previousLists: unknown;
@@ -23,6 +24,7 @@ type UpdatePayload = Partial<DonationFormData> & { id: string | number };
 
 export const useDonationsMutations = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const create = useMutation<{ data: DonationResource }, ApiError, DonationFormData, CreateContext>({
     mutationFn: (formData) =>
@@ -57,7 +59,7 @@ export const useDonationsMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ["donations", "index"], exact: false },
-        (oldData: any) => {
+        (oldData: DonationsCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -73,14 +75,14 @@ export const useDonationsMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(["donations", "index"], context.previousLists);
       }
-      toast.error("Error al crear el donativo", {
+      toast.error(t("donations.messages.donation_create_error"), {
         position: "top-right",
         description: error.message,
       });
     },
     onSuccess: (_data, newItem) => {
-      toast.success("Donativo creado correctamente", {
-        description: `Donante: ${newItem.donor || "Anónimo"}`,
+      toast.success(t("donations.messages.donation_create_success"), {
+        description: t("donations.messages.donor_desc", { donor: newItem.donor || t("donations.messages.anonymous_donor") }),
         position: "top-right",
       });
       queryClient.invalidateQueries({ queryKey: ["donations"] });
@@ -106,7 +108,7 @@ export const useDonationsMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ["donations", "index"], exact: false },
-        (oldData: any) => {
+        (oldData: DonationsCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -138,14 +140,14 @@ export const useDonationsMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(["donations", "index"], context.previousLists);
       }
-      toast.error("Error al actualizar el donativo", {
+      toast.error(t("donations.messages.donation_update_error"), {
         position: "top-right",
         description: error.message,
       });
     },
     onSuccess: (_data, newItem) => {
-      toast.success("Donativo actualizado correctamente", {
-        description: `Donante: ${newItem.donor ?? ""}`,
+      toast.success(t("donations.messages.donation_update_success"), {
+        description: t("donations.messages.donor_desc", { donor: newItem.donor ?? "" }),
         position: "top-right",
       });
       queryClient.invalidateQueries({ queryKey: ["donations"] });
@@ -161,7 +163,7 @@ export const useDonationsMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ["donations", "index"], exact: false },
-        (oldData: any) => {
+        (oldData: DonationsCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -179,14 +181,14 @@ export const useDonationsMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(["donations", "index"], context.previousLists);
       }
-      toast.error("Error al eliminar el donativo", {
+      toast.error(t("donations.messages.donation_delete_error"), {
         position: "top-right",
         description: error.message,
       });
     },
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: ["donations", id] });
-      toast.success("Donativo eliminado correctamente", {
+      toast.success(t("donations.messages.donation_delete_success"), {
         position: "top-right",
       });
     },

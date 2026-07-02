@@ -49,8 +49,8 @@ export function FilePrivacyDialog({open, fileId, onOpenChange, onSaved}: FilePri
         if (mounted) {
           form.reset({churchIds: ids});
         }
-      } catch (e: any) {
-        if (mounted) setError(e?.message || "No se pudo cargar la privacidad del archivo");
+      } catch (e) {
+        if (mounted) setError(e instanceof Error ? e.message : "No se pudo cargar la privacidad del archivo");
       } finally {
         if (mounted) setLoading(false);
       }
@@ -70,8 +70,8 @@ export function FilePrivacyDialog({open, fileId, onOpenChange, onSaved}: FilePri
       await filesApi.setVisibility(fileId, values.churchIds || []);
       onSaved?.();
       onOpenChange(false);
-    } catch (e: any) {
-      setError(e?.message || "No se pudo guardar la privacidad");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo guardar la privacidad");
     } finally {
       setLoading(false);
     }
@@ -103,7 +103,7 @@ export function FilePrivacyDialog({open, fileId, onOpenChange, onSaved}: FilePri
               <Label>Iglesias con acceso</Label>
               <ChurchMultiSelect
                 form={form}
-                name={"churchIds" as any}
+                name="churchIds"
                 label=""
                 placeholder="Seleccione iglesias"
                 emptyMessage="No hay iglesias"

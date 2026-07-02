@@ -33,9 +33,9 @@ export default function AuthLayout({
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary shadow-sm">
             {appLogo ? (
-              <img src={appLogo} alt={appName} className="h-5 w-5 object-contain" />
+              <Image src={appLogo} alt={appName} width={20} height={20} unoptimized className="h-5 w-5 object-contain" />
             ) : (
-              <img src={logo.src} alt={appName} className="w-10" />
+              <Image src={logo} alt={appName} className="w-10" />
             )}
           </div>
           <span className="text-sm font-semibold tracking-tight">{appName}</span>
@@ -98,7 +98,7 @@ export default function AuthLayout({
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 backdrop-blur-sm ring-1 ring-white/30">
               {appLogo ? (
-                <img src={appLogo} alt={appName} className="h-5 w-5 object-contain" />
+                <Image src={appLogo} alt={appName} width={20} height={20} unoptimized className="h-5 w-5 object-contain" />
               ) : (
                 <Image src={logo} alt={appName} className="w-10" />
               )}

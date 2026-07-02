@@ -71,9 +71,11 @@ const postsData = [
   },
 ]
 
+type Post = typeof postsData[number]
+
 export default function PostsPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [selectedPost, setSelectedPost] = useState<any>(null)
+  const [selectedPost, setSelectedPost] = useState<Post | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [filterCategory, setFilterCategory] = useState("all")
   const { toast } = useToast()
@@ -90,12 +92,12 @@ export default function PostsPage() {
     setSelectedPost(null)
   }
 
-  const handleEdit = (post: any) => {
+  const handleEdit = (post: Post) => {
     setSelectedPost(post)
     setIsDialogOpen(true)
   }
 
-  const handleDelete = (postId: number) => {
+  const handleDelete = (_postId: number) => {
     toast({
       title: "Publicación eliminada",
       description: "La publicación ha sido eliminada exitosamente.",

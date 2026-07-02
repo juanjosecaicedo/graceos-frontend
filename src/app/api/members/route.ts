@@ -5,7 +5,7 @@ import axios from "axios";
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const params: Record<string, any> = {};
+    const params: Record<string, string | number | string[]> = {};
 
     const page = searchParams.get("page");
     const per_page = searchParams.get("perPage") || searchParams.get("per_page");

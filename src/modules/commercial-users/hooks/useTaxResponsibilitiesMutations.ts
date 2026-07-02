@@ -11,6 +11,7 @@ import {
   taxResponsibilitiesApi
 } from "@/modules/commercial-users/api-client/tex-responsibilities";
 import {toast} from "sonner";
+import {useTranslation} from "@/context/i18n-context";
 
 type CreateContext = {
   previousLists: unknown
@@ -27,6 +28,7 @@ type DeleteContext = UpdateContext
 
 export const useTaxResponsibilitiesMutations = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const create = useMutation<DataResponse, ApiError, CreateData, CreateContext>({
     mutationFn: (data) => taxResponsibilitiesApi.create(data),
@@ -42,7 +44,7 @@ export const useTaxResponsibilitiesMutations = () => {
 
       queryClient.setQueriesData(
         {queryKey: ['commercial-users', 'tax-responsibilities'], exact: false},
-        (oldData: any) => {
+        (oldData: Root | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
@@ -58,16 +60,16 @@ export const useTaxResponsibilitiesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['commercial-users', 'tax-responsibilities'], context?.previousLists)
       }
-      toast.error('Error al crear la responsabilidad fiscal', {
+      toast.error(t("commercial-users.messages.tax_create_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
 
-    onSuccess: (data, newItem, context) => {
+    onSuccess: (data, newItem) => {
       console.log(data)
-      toast.success('Responsabilidad fiscal creada correctamente', {
-        description: `Responsabilidad: ${newItem.name}`,
+      toast.success(t("commercial-users.messages.tax_create_success"), {
+        description: t("commercial-users.messages.tax_name_desc", { name: newItem.name ?? "" }),
         position: 'top-right',
       })
     },
@@ -83,7 +85,7 @@ export const useTaxResponsibilitiesMutations = () => {
 
       queryClient.setQueriesData(
         {queryKey: ['commercial-users', 'tax-responsibilities'], exact: false},
-        (oldData: any) => {
+        (oldData: Root | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
@@ -108,14 +110,14 @@ export const useTaxResponsibilitiesMutations = () => {
         queryClient.setQueryData(['commercial-users', 'tax-responsibilities'], context?.previousLists)
       }
 
-      toast.error('Error al actualizar la responsabilidad fiscal', {
+      toast.error(t("commercial-users.messages.tax_update_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: (data, newItem) => {
-      toast.success('Responsabilidad fiscal actualizada correctamente', {
-        description: `Responsabilidad: ${newItem.name}`,
+      toast.success(t("commercial-users.messages.tax_update_success"), {
+        description: t("commercial-users.messages.tax_name_desc", { name: newItem.name ?? "" }),
         position: 'top-right',
       })
     },
@@ -130,7 +132,7 @@ export const useTaxResponsibilitiesMutations = () => {
 
       queryClient.setQueriesData(
         {queryKey: ['commercial-users', 'tax-responsibilities'], exact: false},
-        (oldData: any) => {
+        (oldData: Root | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
@@ -145,14 +147,14 @@ export const useTaxResponsibilitiesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['commercial-users', 'tax-responsibilities'], context?.previousLists)
       }
-      toast.error('Error al eliminar la responsabilidad fiscal', {
+      toast.error(t("commercial-users.messages.tax_delete_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: (data, id) => {
       queryClient.removeQueries({queryKey: ['commercial-users', 'tax-responsibilities', id]})
-      toast.success('Responsabilidad fiscal eliminada correctamente', {
+      toast.success(t("commercial-users.messages.tax_delete_success"), {
         position: 'top-right',
       })
     }

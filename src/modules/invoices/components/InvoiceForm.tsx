@@ -1,6 +1,6 @@
 "use client"
 
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { useRouter } from "next/navigation"
 import { useTranslation } from "@/context/i18n-context"
 import { Button } from "@/components/ui/button"
@@ -98,9 +98,9 @@ export function InvoiceForm({ mode, id, initial_data }: InvoiceFormProps) {
   )
   const existing_items = existing_items_data?.data ?? []
 
-  const items = form.watch("items") ?? []
-  const invoice_type = form.watch("type")
-  const selected_church_id = form.watch("church_id")
+  const items = useWatch({ control: form.control, name: "items" }) ?? []
+  const invoice_type = useWatch({ control: form.control, name: "type" })
+  const selected_church_id = useWatch({ control: form.control, name: "church_id" })
 
   const handle_add_expense = (expense: ExpenseResource | null) => {
     if (!expense) return
@@ -370,11 +370,11 @@ export function InvoiceForm({ mode, id, initial_data }: InvoiceFormProps) {
                   <FormControl>
                     <CommercialUserCombobox
                       value={field.value}
-                      onSelect={(user: any) => {
+                      onSelect={(user) => {
                         field.onChange(user?.id)
-                        form.setValue("customer_name", user?.name ?? "")
-                        form.setValue("customer_identification", user?.document ?? "")
-                        form.setValue("customer_email", user?.email ?? "")
+                        form.setValue("customer_name", user?.attributes.name ?? "")
+                        form.setValue("customer_identification", user?.attributes.document ?? "")
+                        form.setValue("customer_email", user?.attributes.contact_information?.data.attributes.email ?? "")
                       }}
                     />
                   </FormControl>

@@ -13,6 +13,7 @@ import { DataTable } from "@/components/data-table";
 import { ColumnDef } from "@tanstack/react-table";
 import { RefreshCcw, Download, RefreshCw } from "lucide-react";
 import { useCommercialUsersMutations } from "../hooks/useCommercialUsersMutations";
+import type { SiigoCustomerRow } from "../api-client/siigo-customers";
 
 export function SiigoImportDialog() {
   const [open, setOpen] = useState(false);
@@ -20,7 +21,7 @@ export function SiigoImportDialog() {
   const { customers, isLoading, refetch } = useSiigoCustomers(page, 10);
   const { create, syncFromSiigo } = useCommercialUsersMutations();
 
-  const handleImport = (siigoCustomer: any) => {
+  const handleImport = (siigoCustomer: SiigoCustomerRow) => {
     const name = Array.isArray(siigoCustomer.name)
       ? siigoCustomer.name.join(" ")
       : siigoCustomer.name;
@@ -40,8 +41,8 @@ export function SiigoImportDialog() {
       document: siigoCustomer.identification,
       name,
       commercial_name: siigoCustomer.commercial_name || "",
-      person_type: person_type as any,
-      business_partner_type: business_partner_type as any,
+      person_type,
+      business_partner_type,
       sector: "Comercial",
       address: siigoCustomer.address?.address || "No especificada",
       city: siigoCustomer.address?.city?.city_name || "Desconocida",
@@ -52,7 +53,7 @@ export function SiigoImportDialog() {
     });
   };
 
-  const columns: ColumnDef<any>[] = [
+  const columns: ColumnDef<SiigoCustomerRow>[] = [
     {
       accessorKey: "identification",
       header: "Identificación",

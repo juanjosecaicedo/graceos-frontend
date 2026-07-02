@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useToast } from "@/hooks/use-toast"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import {
   getChurchSettingsSchema,
   membershipSchema,
@@ -28,14 +28,14 @@ import { AppointmentsSettingsTab } from "@/modules/appointments/components/appoi
 import { useTranslation } from "@/context/i18n-context"
 import { useSettings } from "@/context/settings-context"
 
-async function getSettings(keys: string[]): Promise<Record<string, any>> {
+async function getSettings(keys: string[]): Promise<Record<string, unknown>> {
   const res = await fetch(`/api/settings?keys=${encodeURIComponent(keys.join(','))}`)
   if (!res.ok) throw new Error('Error al obtener configuración')
   const { data } = await res.json()
   return data ?? {}
 }
 
-async function saveSettings(data: Record<string, any>): Promise<void> {
+async function saveSettings(data: Record<string, unknown>): Promise<void> {
   const res = await fetch('/api/settings', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -68,6 +68,10 @@ export default function SettingsPage() {
       app_primary_color: DEFAULT_PRIMARY_COLOR,
     },
   })
+
+  const churchAppName = useWatch({ control: churchForm.control, name: 'app_name' })
+  const churchSystemLanguage = useWatch({ control: churchForm.control, name: 'system_language' })
+  const churchSystemTimezone = useWatch({ control: churchForm.control, name: 'system_timezone' })
 
   const membershipForm = useForm<MembershipFormData>({
     resolver: zodResolver(membershipSchema(t)),
@@ -129,89 +133,6 @@ export default function SettingsPage() {
 
   const [loadingSiigoMetadata, setLoadingSiigoMetadata] = useState(false)
 
-  useEffect(() => {
-    loadAllConfigurations()
-  }, [])
-
-  const loadAllConfigurations = async () => {
-    try {
-      setLoading(true)
-
-      const [churchConfig, membershipConfig, financeConfig, notifConfig, secConfig] = await Promise.all([
-        getSettings([
-          'app_name', 'app_address', 'app_phone', 'app_email', 'app_favicon',
-          'app_logo', 'app_banner', 'app_website', 'system_timezone', 'system_language',
-          'media_gallery_folder', 'app_primary_color',
-        ]),
-        getSettings(['membership_auto_approve', 'membership_require_baptism', 'membership_min_age']),
-        getSettings([
-          'finance_currency', 'finance_tithe_percentage', 'finance_enable_online_donations',
-          'finance_billing_software', 'finance_dataico_config', 'finance_siigo_config',
-        ]),
-        getSettings([
-          'notifications_email_enabled', 'notifications_sms_enabled', 'notifications_whatsapp_enabled',
-        ]),
-        getSettings([
-          'security_two_factor_auth', 'security_session_timeout', 'security_password_expiry',
-          'security_login_attempts', 'security_audit_log',
-        ]),
-      ])
-
-      const savedColor = churchConfig.app_primary_color ?? DEFAULT_PRIMARY_COLOR
-      applyPrimaryColor(savedColor)
-      localStorage.setItem(LOCAL_STORAGE_COLOR_KEY, savedColor)
-      churchForm.reset({ ...churchConfig, app_primary_color: savedColor })
-      membershipForm.reset(membershipConfig)
-      setNotificationSettings(notifConfig as NotificationSettings)
-      setSecuritySettings({
-        twoFactorAuth: secConfig.security_two_factor_auth ?? false,
-        sessionTimeout: secConfig.security_session_timeout ?? 30,
-        passwordExpiry: secConfig.security_password_expiry ?? 90,
-        loginAttempts: secConfig.security_login_attempts ?? 5,
-        auditLog: secConfig.security_audit_log ?? true,
-      })
-
-      const dataico = financeConfig.finance_dataico_config ?? {}
-      const siigo = financeConfig.finance_siigo_config ?? {}
-
-      financeForm.reset({
-        ...financeConfig,
-        finance_dataico_config: {
-          account_id: dataico.account_id ?? '',
-          auth_token: dataico.auth_token ?? '',
-          user_email: dataico.user_email ?? '',
-        },
-        finance_siigo_config: {
-          username: siigo.username ?? '',
-          access_key: siigo.access_key ?? '',
-          invoice_document_id: siigo.invoice_document_id ?? 24446,
-          purchase_document_id: siigo.purchase_document_id ?? 24446,
-          seller_id: siigo.seller_id ?? 629,
-          payment_id: siigo.payment_id ?? 567,
-          tax_id: siigo.tax_id ?? 1234,
-          product_code: siigo.product_code ?? 'SERV001',
-          cost_center_id: siigo.cost_center_id,
-          purchase_payment_id: siigo.purchase_payment_id ?? 567,
-          purchase_seller_id: siigo.purchase_seller_id ?? 629,
-          purchase_tax_id: siigo.purchase_tax_id ?? 1234,
-          purchase_product_code: siigo.purchase_product_code ?? 'SERV001',
-        },
-      })
-
-      if (siigo.username && siigo.access_key) {
-        loadSiigoMetadata(siigo.purchase_document_id ? "FC" : "FV")
-      }
-    } catch (error) {
-      toast({
-        title: t("settings.messages.save_error"),
-        description: t("settings.messages.load_error") + ": " + (error instanceof Error ? error.message : t("common.unknown_error")),
-        variant: "destructive",
-      })
-    } finally {
-      setLoading(false)
-    }
-  }
-
   const loadSiigoMetadata = async (docType: string) => {
     try {
       setLoadingSiigoMetadata(true)
@@ -252,6 +173,101 @@ export default function SettingsPage() {
       console.error('Error loading Siigo payment types:', error)
     }
   }
+
+  const loadAllConfigurations = async () => {
+    try {
+      setLoading(true)
+
+      const [churchConfig, membershipConfig, financeConfig, notifConfig, secConfig] = await Promise.all([
+        getSettings([
+          'app_name', 'app_address', 'app_phone', 'app_email', 'app_favicon',
+          'app_logo', 'app_banner', 'app_website', 'system_timezone', 'system_language',
+          'media_gallery_folder', 'app_primary_color',
+        ]),
+        getSettings(['membership_auto_approve', 'membership_require_baptism', 'membership_min_age']),
+        getSettings([
+          'finance_currency', 'finance_tithe_percentage', 'finance_enable_online_donations',
+          'finance_billing_software', 'finance_dataico_config', 'finance_siigo_config',
+        ]),
+        getSettings([
+          'notifications_email_enabled', 'notifications_sms_enabled', 'notifications_whatsapp_enabled',
+        ]),
+        getSettings([
+          'security_two_factor_auth', 'security_session_timeout', 'security_password_expiry',
+          'security_login_attempts', 'security_audit_log',
+        ]),
+      ])
+
+      const church = churchConfig as Partial<ChurchSettingsFormData>
+      const membership = membershipConfig as Partial<MembershipFormData>
+      const finance = financeConfig as Partial<FinanceFormData>
+      const sec = secConfig as Partial<{
+        security_two_factor_auth: boolean
+        security_session_timeout: number
+        security_password_expiry: number
+        security_login_attempts: number
+        security_audit_log: boolean
+      }>
+
+      const savedColor = church.app_primary_color ?? DEFAULT_PRIMARY_COLOR
+      applyPrimaryColor(savedColor)
+      localStorage.setItem(LOCAL_STORAGE_COLOR_KEY, savedColor)
+      churchForm.reset({ ...church, app_primary_color: savedColor })
+      membershipForm.reset(membership)
+      setNotificationSettings(notifConfig as NotificationSettings)
+      setSecuritySettings({
+        twoFactorAuth: sec.security_two_factor_auth ?? false,
+        sessionTimeout: sec.security_session_timeout ?? 30,
+        passwordExpiry: sec.security_password_expiry ?? 90,
+        loginAttempts: sec.security_login_attempts ?? 5,
+        auditLog: sec.security_audit_log ?? true,
+      })
+
+      const dataico = finance.finance_dataico_config ?? {}
+      const siigo = finance.finance_siigo_config ?? {}
+
+      financeForm.reset({
+        ...finance,
+        finance_dataico_config: {
+          account_id: dataico.account_id ?? '',
+          auth_token: dataico.auth_token ?? '',
+          user_email: dataico.user_email ?? '',
+        },
+        finance_siigo_config: {
+          username: siigo.username ?? '',
+          access_key: siigo.access_key ?? '',
+          invoice_document_id: siigo.invoice_document_id ?? 24446,
+          purchase_document_id: siigo.purchase_document_id ?? 24446,
+          seller_id: siigo.seller_id ?? 629,
+          payment_id: siigo.payment_id ?? 567,
+          tax_id: siigo.tax_id ?? 1234,
+          product_code: siigo.product_code ?? 'SERV001',
+          cost_center_id: siigo.cost_center_id,
+          purchase_payment_id: siigo.purchase_payment_id ?? 567,
+          purchase_seller_id: siigo.purchase_seller_id ?? 629,
+          purchase_tax_id: siigo.purchase_tax_id ?? 1234,
+          purchase_product_code: siigo.purchase_product_code ?? 'SERV001',
+        },
+      })
+
+      if (siigo.username && siigo.access_key) {
+        loadSiigoMetadata(siigo.purchase_document_id ? "FC" : "FV")
+      }
+    } catch (error) {
+      toast({
+        title: t("settings.messages.save_error"),
+        description: t("settings.messages.load_error") + ": " + (error instanceof Error ? error.message : t("common.unknown_error")),
+        variant: "destructive",
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    queueMicrotask(() => loadAllConfigurations())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const onSubmitChurchSettings = async (data: ChurchSettingsFormData) => {
     try {
@@ -432,7 +448,7 @@ export default function SettingsPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md">
               <span className="text-xs font-medium text-muted-foreground uppercase">{t("settings.stats.church")}</span>
-              <span className="text-lg font-bold truncate mt-1">{churchForm.watch('app_name') || t("settings.stats.loading")}</span>
+              <span className="text-lg font-bold truncate mt-1">{churchAppName || t("settings.stats.loading")}</span>
             </div>
             <div className="flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md">
               <span className="text-xs font-medium text-muted-foreground uppercase">{t("settings.stats.plan")}</span>
@@ -440,11 +456,11 @@ export default function SettingsPage() {
             </div>
             <div className="flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md">
               <span className="text-xs font-medium text-muted-foreground uppercase">{t("settings.stats.language")}</span>
-              <span className="text-lg font-bold mt-1">{churchForm.watch('system_language') === 'es' ? t("settings.stats.spanish") : t("settings.stats.english")}</span>
+              <span className="text-lg font-bold mt-1">{churchSystemLanguage === 'es' ? t("settings.stats.spanish") : t("settings.stats.english")}</span>
             </div>
             <div className="flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md">
               <span className="text-xs font-medium text-muted-foreground uppercase">{t("settings.stats.timezone")}</span>
-              <span className="text-sm font-bold mt-1.5 truncate">{churchForm.watch('system_timezone')}</span>
+              <span className="text-sm font-bold mt-1.5 truncate">{churchSystemTimezone}</span>
             </div>
           </div>
 

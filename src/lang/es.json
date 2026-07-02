@@ -638,7 +638,13 @@
       "select_at_least_one_church": "Debe seleccionar al menos una iglesia",
       "status_updated": "Estado actualizado",
       "status_updated_desc": "El estado del usuario ha sido actualizado exitosamente.",
-      "status_update_error": "No se pudo actualizar el estado del usuario"
+      "status_update_error": "No se pudo actualizar el estado del usuario",
+      "create_success": "Usuario creado con éxito.",
+      "create_error": "Error al crear el usuario",
+      "update_success": "Usuario actualizado",
+      "update_error": "Error al actualizar el usuario",
+      "delete_success": "Usuario eliminado con éxito.",
+      "delete_error": "Error al eliminar usuario"
     }
   },
   "common": {
@@ -1055,6 +1061,7 @@
     "stats": {
       "total": "Total Notificaciones",
       "sent": "Enviadas",
+      "unread": "No leídas",
       "read_rate": "Tasa de Lectura",
       "active_users": "Usuarios Activos",
       "this_month": "Este mes: {count}",
@@ -1065,7 +1072,9 @@
     "filters": {
       "search_placeholder": "Buscar notificaciones...",
       "filter_type": "Filtrar por tipo",
-      "all_types": "Todos los tipos"
+      "filter_priority": "Filtrar por prioridad",
+      "all_types": "Todos los tipos",
+      "all_priorities": "Todas las prioridades"
     },
     "history": {
       "title": "Historial de Notificaciones",
@@ -1089,7 +1098,9 @@
       "sent": "Enviado",
       "scheduled": "Programado",
       "error": "Error",
-      "draft": "Borrador"
+      "draft": "Borrador",
+      "read": "Leída",
+      "unread": "No leída"
     },
     "messages": {
       "load_error": "Error al cargar notificaciones",
@@ -1167,7 +1178,9 @@
       "download_start": "Descarga iniciada",
       "download_desc": "Descargando APK de {teamName}",
       "apk_not_available": "APK no disponible",
-      "apk_not_available_desc": "Este equipo no tiene una aplicación disponible para descargar."
+      "apk_not_available_desc": "Este equipo no tiene una aplicación disponible para descargar.",
+      "create_error": "Error al crear el equipo",
+      "update_error": "Error al actualizar el equipo"
     },
     "members_form": {
       "title": "Miembros del equipo",
@@ -1476,7 +1489,9 @@
       "upload_church_error": "Por favor seleccione una iglesia antes de subir archivos.",
       "upload_success": "Imagen subida correctamente.",
       "upload_delete_success": "La imagen ha sido eliminada correctamente.",
-      "upload_delete_error": "No se pudo eliminar la imagen del servidor."
+      "upload_delete_error": "No se pudo eliminar la imagen del servidor.",
+      "api_create_error": "Error al crear el evento",
+      "api_update_error": "Error al actualizar el evento"
     },
     "validation": {
       "title_min": "El título debe tener al menos 3 caracteres.",
@@ -1600,7 +1615,19 @@
       "upload_success": "Imagen subida correctamente.",
       "upload_delete_success": "Imagen eliminada correctamente.",
       "upload_delete_error": "No se pudo eliminar la imagen.",
-      "upload_error": "Error al subir la imagen."
+      "upload_error": "Error al subir la imagen.",
+      "create_error": "Error al crear la noticia",
+      "create_success": "Noticia creada correctamente",
+      "update_error": "Error al actualizar la noticia",
+      "update_success": "Noticia actualizada correctamente",
+      "delete_error": "Error al eliminar la noticia",
+      "delete_success": "Noticia eliminada correctamente",
+      "publish_error": "Error al publicar la noticia",
+      "publish_success": "Noticia publicada correctamente",
+      "unpublish_error": "Error al despublicar la noticia",
+      "unpublish_success": "Noticia despublicada correctamente",
+      "archive_error": "Error al archivar la noticia",
+      "archive_success": "Noticia archivada correctamente"
     },
     "pagination": {
       "info": "Página {page} de {total} · {count} noticias"
@@ -1795,7 +1822,19 @@
       "update_success": "Pastor actualizado exitosamente.",
       "update_error": "Error al actualizar el pastor",
       "delete_success": "Pastor eliminado exitosamente.",
-      "delete_error": "Error al eliminar el pastor"
+      "delete_error": "Error al eliminar el pastor",
+      "contract_create_success": "Contrato creado exitosamente.",
+      "contract_create_error": "Error al crear el contrato",
+      "contract_update_success": "Contrato actualizado exitosamente.",
+      "contract_update_error": "Error al actualizar el contrato",
+      "contract_delete_success": "Contrato eliminado exitosamente.",
+      "contract_delete_error": "Error al eliminar el contrato",
+      "history_create_success": "Historial creado exitosamente.",
+      "history_create_error": "Error al crear el historial",
+      "history_update_success": "Historial actualizado exitosamente.",
+      "history_update_error": "Error al actualizar el historial",
+      "history_delete_success": "Historial eliminado exitosamente.",
+      "history_delete_error": "Error al eliminar el historial"
     },
     "contracts": {
       "count": "{count} contrato(s) registrado(s)",
@@ -2092,6 +2131,256 @@
         "5": "Vie",
         "6": "Sáb"
       }
+    },
+    "messages": {
+      "create_success": "Cita creada correctamente",
+      "create_error": "Error al crear la cita",
+      "update_success": "Cita actualizada correctamente",
+      "update_error": "Error al actualizar la cita",
+      "delete_success": "Cita eliminada correctamente",
+      "delete_error": "Error al eliminar la cita",
+      "assign_success": "Responsable asignado correctamente",
+      "assign_error": "Error al asignar responsable",
+      "confirm_success": "Cita confirmada correctamente",
+      "confirm_error": "Error al confirmar la cita",
+      "reject_success": "Cita rechazada",
+      "reject_error": "Error al rechazar la cita",
+      "absent_success": "Cita marcada como ausente",
+      "absent_error": "Error al marcar ausencia",
+      "category_create_success": "Categoría creada correctamente",
+      "category_create_error": "Error al crear la categoría",
+      "category_update_success": "Categoría actualizada correctamente",
+      "category_update_error": "Error al actualizar la categoría",
+      "category_delete_success": "Categoría eliminada correctamente",
+      "category_delete_error": "Error al eliminar la categoría",
+      "name_desc": "Nombre: {name}",
+      "settings_save_success": "Configuración guardada correctamente",
+      "settings_save_error": "Error al guardar la configuración"
+    }
+  },
+  "attendances": {
+    "messages": {
+      "create_error": "Error al registrar la asistencia",
+      "create_success": "Asistencia registrada correctamente",
+      "bulk_create_error": "Error al registrar las asistencias",
+      "bulk_create_success": "{count} asistencia(s) registradas correctamente",
+      "update_error": "Error al actualizar la asistencia",
+      "update_success": "Asistencia actualizada correctamente",
+      "delete_error": "Error al eliminar la asistencia",
+      "delete_success": "Asistencia eliminada correctamente"
+    }
+  },
+  "churches": {
+    "messages": {
+      "create_error": "Error al crear la iglesia",
+      "create_success": "Iglesia creada correctamente",
+      "update_error": "Error al actualizar la iglesia",
+      "update_success": "Iglesia actualizada correctamente",
+      "delete_error": "Error al eliminar la iglesia",
+      "delete_success": "Iglesia eliminada correctamente",
+      "name_desc": "Nombre: {name}",
+      "config_save_success": "Configuraciones guardadas correctamente"
+    }
+  },
+  "commercial-users": {
+    "messages": {
+      "create_error": "Error al crear el usuario comercial",
+      "create_success": "Usuario comercial creado correctamente",
+      "update_error": "Error al actualizar el usuario comercial",
+      "update_success": "Usuario comercial actualizado correctamente",
+      "delete_error": "Error al eliminar el usuario comercial",
+      "delete_success": "Usuario comercial eliminado correctamente",
+      "sync_error": "Error al sincronizar desde Siigo",
+      "sync_success": "Sincronización completada",
+      "sync_success_desc": "Los clientes de Siigo han sido importados correctamente.",
+      "name_desc": "Nombre: {name}",
+      "tax_create_error": "Error al crear la responsabilidad fiscal",
+      "tax_create_success": "Responsabilidad fiscal creada correctamente",
+      "tax_update_error": "Error al actualizar la responsabilidad fiscal",
+      "tax_update_success": "Responsabilidad fiscal actualizada correctamente",
+      "tax_delete_error": "Error al eliminar la responsabilidad fiscal",
+      "tax_delete_success": "Responsabilidad fiscal eliminada correctamente",
+      "tax_name_desc": "Responsabilidad: {name}"
+    }
+  },
+  "communication-templates": {
+    "messages": {
+      "create_success": "Plantilla creada",
+      "create_error": "Error al crear la plantilla",
+      "update_success": "Plantilla actualizada",
+      "update_error": "Error al actualizar la plantilla",
+      "delete_success": "Plantilla eliminada",
+      "delete_success_desc": "La plantilla ha sido eliminada.",
+      "delete_error": "Error al eliminar la plantilla"
+    }
+  },
+  "districts": {
+    "messages": {
+      "create_error": "Error al crear el distrito",
+      "create_success": "Distrito creado correctamente",
+      "update_error": "Error al actualizar el distrito",
+      "update_success": "Distrito actualizado correctamente",
+      "delete_error": "Error al eliminar el distrito",
+      "delete_success": "Distrito eliminado correctamente",
+      "name_desc": "Nombre: {name}"
+    }
+  },
+  "donations": {
+    "messages": {
+      "create_error": "Error al crear la campaña",
+      "create_success": "Campaña creada correctamente",
+      "update_error": "Error al actualizar la campaña",
+      "update_success": "Campaña actualizada correctamente",
+      "delete_error": "Error al eliminar la campaña",
+      "delete_success": "Campaña eliminada correctamente",
+      "name_desc": "Nombre: {name}",
+      "donation_create_error": "Error al crear el donativo",
+      "donation_create_success": "Donativo creado correctamente",
+      "donor_desc": "Donante: {donor}",
+      "donation_update_error": "Error al actualizar el donativo",
+      "donation_update_success": "Donativo actualizado correctamente",
+      "donation_delete_error": "Error al eliminar el donativo",
+      "donation_delete_success": "Donativo eliminado correctamente",
+      "anonymous_donor": "Anónimo"
+    }
+  },
+  "expense-categories": {
+    "messages": {
+      "create_error": "Error al crear la categoría de gasto",
+      "create_success": "Categoría creada correctamente",
+      "update_error": "Error al actualizar la categoría de gasto",
+      "update_success": "Categoría actualizada correctamente",
+      "delete_error": "Error al eliminar la categoría de gasto",
+      "delete_success": "Categoría eliminada correctamente",
+      "name_desc": "Nombre: {name}"
+    }
+  },
+  "expenses": {
+    "messages": {
+      "create_error": "Error al crear el gasto",
+      "create_success": "Gasto creado correctamente",
+      "update_error": "Error al actualizar el gasto",
+      "update_success": "Gasto actualizado correctamente",
+      "delete_error": "Error al eliminar el gasto",
+      "delete_success": "Gasto eliminado correctamente",
+      "name_desc": "Nombre: {name}"
+    }
+  },
+  "feedback": {
+    "messages": {
+      "send_error": "No se pudo enviar el feedback"
+    }
+  },
+  "imports": {
+    "messages": {
+      "success": "Importación completada",
+      "success_desc": "{created} creados, {updated} actualizados, {skipped} omitidos",
+      "error": "Error al importar"
+    }
+  },
+  "income-categories": {
+    "messages": {
+      "create_error": "Error al crear la categoría de ingreso",
+      "create_success": "Categoría creada correctamente",
+      "update_error": "Error al actualizar la categoría de ingreso",
+      "update_success": "Categoría actualizada correctamente",
+      "delete_error": "Error al eliminar la categoría de ingreso",
+      "delete_success": "Categoría eliminada correctamente",
+      "name_desc": "Nombre: {name}"
+    }
+  },
+  "incomes": {
+    "messages": {
+      "create_error": "Error al crear el ingreso",
+      "create_success": "Ingreso creado correctamente",
+      "name_desc": "Nombre: {name}",
+      "bulk_create_error": "Error al crear los ingresos",
+      "bulk_create_success": "Ingresos creados correctamente",
+      "bulk_create_success_desc": "Se crearon {count} ingresos",
+      "update_error": "Error al actualizar el ingreso",
+      "update_success": "Ingreso actualizado correctamente",
+      "delete_error": "Error al eliminar el ingreso",
+      "delete_success": "Ingreso eliminado correctamente"
+    }
+  },
+  "inventories": {
+    "messages": {
+      "create_error": "Error al crear el activo",
+      "create_success": "Activo creado correctamente",
+      "update_error": "Error al actualizar el activo",
+      "update_success": "Activo actualizado correctamente",
+      "delete_error": "Error al eliminar el activo",
+      "delete_success": "Activo eliminado correctamente",
+      "name_desc": "Nombre: {name}"
+    }
+  },
+  "profile": {
+    "messages": {
+      "update_success": "Perfil actualizado exitosamente.",
+      "update_error": "Error al actualizar el perfil",
+      "password_change_success": "Contraseña cambiada exitosamente.",
+      "password_change_error": "Error al cambiar la contraseña",
+      "logout_success": "Sesión cerrada exitosamente.",
+      "logout_error": "Error al cerrar la sesión",
+      "logout_all_success": "Todas las sesiones han sido cerradas.",
+      "logout_all_error": "Error al cerrar las sesiones",
+      "deactivate_success": "Cuenta desactivada.",
+      "deactivate_error": "Error al desactivar la cuenta"
+    }
+  },
+  "qr-codes": {
+    "messages": {
+      "save_error": "Error al guardar el código QR",
+      "save_success": "Código QR \"{name}\" guardado",
+      "update_error": "Error al actualizar el código QR",
+      "update_success": "Código QR \"{name}\" actualizado",
+      "delete_error": "Error al eliminar el código QR",
+      "delete_success": "Código QR eliminado"
+    }
+  },
+  "roles": {
+    "messages": {
+      "create_success": "Rol creado con éxito.",
+      "create_error": "Error al crear el rol",
+      "update_success": "Rol actualizado con éxito.",
+      "update_error": "Error al actualizar el rol",
+      "delete_success": "Rol eliminado con éxito.",
+      "delete_error": "Error al eliminar el rol",
+      "permission_update_error": "Error al actualizar el permiso"
+    }
+  },
+  "schools-training": {
+    "messages": {
+      "course_create_error": "Error al crear el curso",
+      "course_create_success": "Curso creado correctamente",
+      "course_update_error": "Error al actualizar el curso",
+      "course_update_success": "Curso actualizado correctamente",
+      "course_delete_error": "Error al eliminar el curso",
+      "course_delete_success": "Curso eliminado correctamente",
+      "name_desc": "Nombre: {name}",
+      "enrollment_create_error": "Error al crear la inscripción",
+      "enrollment_create_success": "Inscripción creada correctamente",
+      "enrollment_update_error": "Error al actualizar la inscripción",
+      "enrollment_update_success": "Inscripción actualizada correctamente",
+      "enrollment_delete_error": "Error al eliminar la inscripción",
+      "enrollment_delete_success": "Inscripción eliminada correctamente",
+      "lesson_create_error": "Error al crear la lección",
+      "lesson_create_success": "Lección creada correctamente",
+      "lesson_update_error": "Error al actualizar la lección",
+      "lesson_update_success": "Lección actualizada correctamente",
+      "lesson_delete_error": "Error al eliminar la lección",
+      "lesson_delete_success": "Lección eliminada correctamente"
+    }
+  },
+  "services": {
+    "messages": {
+      "create_error": "Error al crear el servicio",
+      "create_success": "Servicio creado correctamente",
+      "update_error": "Error al actualizar el servicio",
+      "update_success": "Servicio actualizado correctamente",
+      "delete_error": "Error al eliminar el servicio",
+      "delete_success": "Servicio eliminado correctamente",
+      "name_desc": "Nombre: {name}"
     }
   }
 }

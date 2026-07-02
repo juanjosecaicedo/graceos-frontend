@@ -8,6 +8,7 @@ import {
   UpdateData,
 } from "../types";
 import { ExpenseCategoriesApi } from "../api-client/expense-categories";
+import { useTranslation } from "@/context/i18n-context";
 
 type CreateContext = {
   previousLists: unknown;
@@ -24,6 +25,7 @@ type DeleteContext = UpdateContext;
 
 export const useExpenseCategoriesMutations = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const create = useMutation<{ data: ExpenseCategoryResource }, ApiError, CreateData, CreateContext>({
     mutationFn: (data) => ExpenseCategoriesApi.create(data),
@@ -48,7 +50,7 @@ export const useExpenseCategoriesMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ["expense-categories", "index"], exact: false },
-        (oldData: any) => {
+        (oldData: ExpenseCategoriesCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -64,14 +66,14 @@ export const useExpenseCategoriesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(["expense-categories", "index"], context.previousLists);
       }
-      toast.error("Error al crear la categoría de gasto", {
+      toast.error(t("expense-categories.messages.create_error"), {
         position: "top-right",
         description: error.message,
       });
     },
     onSuccess: (_data, newItem) => {
-      toast.success("Categoría creada correctamente", {
-        description: `Nombre: ${newItem.name}`,
+      toast.success(t("expense-categories.messages.create_success"), {
+        description: t("expense-categories.messages.name_desc", { name: newItem.name }),
         position: "top-right",
       });
       queryClient.invalidateQueries({ queryKey: ["expense-categories"] });
@@ -94,7 +96,7 @@ export const useExpenseCategoriesMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ["expense-categories", "index"], exact: false },
-        (oldData: any) => {
+        (oldData: ExpenseCategoriesCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -120,14 +122,14 @@ export const useExpenseCategoriesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(["expense-categories", "index"], context.previousLists);
       }
-      toast.error("Error al actualizar la categoría de gasto", {
+      toast.error(t("expense-categories.messages.update_error"), {
         position: "top-right",
         description: error.message,
       });
     },
     onSuccess: (_data, newItem) => {
-      toast.success("Categoría actualizada correctamente", {
-        description: `Nombre: ${newItem.name ?? ""}`,
+      toast.success(t("expense-categories.messages.update_success"), {
+        description: t("expense-categories.messages.name_desc", { name: newItem.name ?? "" }),
         position: "top-right",
       });
       queryClient.invalidateQueries({ queryKey: ["expense-categories"] });
@@ -149,7 +151,7 @@ export const useExpenseCategoriesMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ["expense-categories", "index"], exact: false },
-        (oldData: any) => {
+        (oldData: ExpenseCategoriesCollection | undefined) => {
           if (!oldData?.data) return oldData;
           return {
             ...oldData,
@@ -167,14 +169,14 @@ export const useExpenseCategoriesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(["expense-categories", "index"], context.previousLists);
       }
-      toast.error("Error al eliminar la categoría de gasto", {
+      toast.error(t("expense-categories.messages.delete_error"), {
         position: "top-right",
         description: error.message,
       });
     },
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: ["expense-categories", id] });
-      toast.success("Categoría eliminada correctamente", {
+      toast.success(t("expense-categories.messages.delete_success"), {
         position: "top-right",
       });
     },

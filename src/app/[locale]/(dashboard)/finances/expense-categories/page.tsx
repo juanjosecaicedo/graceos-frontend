@@ -165,7 +165,7 @@ function ExpenseCategoriesContent() {
       { label: "Gastos", href: "/finances/expenses" },
       { label: "Categorías de Gastos" },
     ]);
-  }, []);
+  }, [setBreadcrumbs]);
 
   return (
     <DataTable

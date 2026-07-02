@@ -28,7 +28,7 @@ export const lessonSchema = z.object({
   duration_minutes: z.number({ message: "La duración es requerida" }).min(1, "La duración debe ser al menos 1 minuto"),
   is_published: z.boolean(),
   video_url: z.string().url("URL inválida").optional().or(z.literal("")),
-  course_id: z.number().optional(),
+  course_id: z.number({ message: "El curso es requerido" }).min(1, "El curso es requerido"),
 })
 
 export type LessonFormData = z.infer<typeof lessonSchema>

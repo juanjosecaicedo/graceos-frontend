@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
-import Link from "next/link"
 
 import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
 import { PERMISSIONS } from "@/lib/permissions"

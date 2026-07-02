@@ -10,7 +10,6 @@ import { useTranslation } from "@/context/i18n-context"
 
 export default function EmploymentInfoForm() {
   const form = useFormContext<MemberFormValues>()
-  const errors = form.formState.errors.employment
   const { t } = useTranslation()
 
   return (
@@ -71,7 +70,7 @@ export default function EmploymentInfoForm() {
               <Label htmlFor="employmentStatus">{t("members.form_fields.employment.employment_status")}</Label>
               <Select
                 value={form.watch("employment.employmentStatus")}
-                onValueChange={(value) => form.setValue("employment.employmentStatus", value as any)}
+                onValueChange={(value) => form.setValue("employment.employmentStatus", value as MemberFormValues["employment"]["employmentStatus"])}
               >
                 <SelectTrigger>
                   <SelectValue placeholder={t("members.form_fields.employment.select_status")} />

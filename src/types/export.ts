@@ -23,7 +23,7 @@ export interface LaravelExportPreview {
 
 // Legacy types (kept for backward compatibility)
 export interface ExportFilters {
-  [key: string]: any
+  [key: string]: unknown
 }
 
 export interface DateRangeFilter {
@@ -36,7 +36,7 @@ export interface ExportFieldConfig {
   key: string
   label: string
   type?: 'string' | 'number' | 'date' | 'boolean' | 'enum'
-  format?: string | ((value: any) => string)
+  format?: string | ((value: unknown) => string)
 }
 
 export interface ExportEntityConfig {
@@ -60,11 +60,11 @@ export interface FilterableField {
 export interface DateField {
   key: string
   label: string
-  dbField: any
+  dbField: string
 }
 
 export interface SortableField {
   key: string
   label: string
-  dbField: any
+  dbField: string
 }

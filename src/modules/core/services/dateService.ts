@@ -1,4 +1,4 @@
-import { format as formatFns, addDays as addDaysFns, subDays as subDaysFns, startOfDay as startOfDayFns, endOfDay as endOfDayFns, startOfWeek as startOfWeekFns, endOfWeek as endOfWeekFns, startOfMonth as startOfMonthFns, endOfMonth as endOfMonthFns, isBefore, isAfter, isEqual, parseISO, differenceInDays, differenceInHours, differenceInMinutes, Locale } from 'date-fns';
+import { addDays as addDaysFns, subDays as subDaysFns, startOfDay as startOfDayFns, endOfDay as endOfDayFns, startOfWeek as startOfWeekFns, endOfWeek as endOfWeekFns, startOfMonth as startOfMonthFns, endOfMonth as endOfMonthFns, isBefore, isAfter, isEqual, parseISO, differenceInDays, differenceInHours, differenceInMinutes, Locale } from 'date-fns';
 import { toZonedTime, fromZonedTime, formatInTimeZone } from 'date-fns-tz';
 import { es } from 'date-fns/locale';
 

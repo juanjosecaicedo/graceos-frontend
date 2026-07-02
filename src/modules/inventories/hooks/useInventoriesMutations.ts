@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/types/Api";
 import { InventoryResource, InventoriesCollection, CreateData, UpdateData } from "@/modules/inventories/types";
 import { toast } from "sonner";
+import { useTranslation } from "@/context/i18n-context";
 
 type CreateContext = {
   previousLists: unknown
@@ -19,6 +20,7 @@ type DeleteContext = UpdateContext
 
 export const useInventoriesMutations = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const create = useMutation<{ data: InventoryResource }, ApiError, CreateData, CreateContext>({
     mutationFn: (data) => inventoriesApi.create(data),
@@ -48,7 +50,7 @@ export const useInventoriesMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ['inventories', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: InventoriesCollection | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
@@ -64,14 +66,14 @@ export const useInventoriesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['inventories', 'index'], context.previousLists)
       }
-      toast.error('Error al crear el activo', {
+      toast.error(t("inventories.messages.create_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: (_data, newItem) => {
-      toast.success('Activo creado correctamente', {
-        description: `Nombre: ${newItem.name}`,
+      toast.success(t("inventories.messages.create_success"), {
+        description: t("inventories.messages.name_desc", { name: newItem.name }),
         position: 'top-right',
       })
       queryClient.invalidateQueries({ queryKey: ['inventories'] })
@@ -88,7 +90,7 @@ export const useInventoriesMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ['inventories', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: InventoriesCollection | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
@@ -116,14 +118,14 @@ export const useInventoriesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['inventories', 'index'], context.previousLists)
       }
-      toast.error('Error al actualizar el activo', {
+      toast.error(t("inventories.messages.update_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: (_data, newItem) => {
-      toast.success('Activo actualizado correctamente', {
-        description: `Nombre: ${newItem.name ?? ''}`,
+      toast.success(t("inventories.messages.update_success"), {
+        description: t("inventories.messages.name_desc", { name: newItem.name ?? '' }),
         position: 'top-right',
       })
       queryClient.invalidateQueries({ queryKey: ['inventories'] })
@@ -139,7 +141,7 @@ export const useInventoriesMutations = () => {
 
       queryClient.setQueriesData(
         { queryKey: ['inventories', 'index'], exact: false },
-        (oldData: any) => {
+        (oldData: InventoriesCollection | undefined) => {
           if (!oldData?.data) return oldData
           return {
             ...oldData,
@@ -154,14 +156,14 @@ export const useInventoriesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(['inventories', 'index'], context.previousLists)
       }
-      toast.error('Error al eliminar el activo', {
+      toast.error(t("inventories.messages.delete_error"), {
         position: 'top-right',
         description: error.message,
       })
     },
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: ['inventories', id] })
-      toast.success('Activo eliminado correctamente', {
+      toast.success(t("inventories.messages.delete_success"), {
         position: 'top-right',
       })
     }

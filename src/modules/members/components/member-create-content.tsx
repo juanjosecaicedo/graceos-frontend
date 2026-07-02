@@ -15,7 +15,7 @@ export const MemberCreateContent = () => {
 
   const handleSubmit = async (data: MemberFormValues) => {
     const apiData = transformMemberFormToApiFormat(data)
-    await create.mutateAsync(apiData as any)
+    await create.mutateAsync(apiData)
     router.push("/members")
   }
 

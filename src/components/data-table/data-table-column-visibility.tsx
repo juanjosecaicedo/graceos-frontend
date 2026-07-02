@@ -1,7 +1,7 @@
 'use client'
 
 import {Column, RowData} from "@tanstack/react-table";
-import React, {Dispatch, SetStateAction} from "react";
+import React from "react";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,

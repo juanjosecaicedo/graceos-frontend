@@ -107,3 +107,26 @@ export interface ChurchesFromFieldPaginated {
   links: ApiLinks
   meta: ApiMeta
 }
+
+export interface ChurchResponsible {
+  id: number
+  fullName: string
+  churches: string
+  firstName: string
+  lastName: string
+  phone: string
+  email: string
+  color: string
+}
+
+export interface ChurchResponsiblesFilters {
+  perPage?: number
+  page?: number
+  type?: string
+  status?: string
+}
+
+export interface ChurchResponsiblesResponse {
+  data: ChurchResponsible[]
+  total: number
+}
