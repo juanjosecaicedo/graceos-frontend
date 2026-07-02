@@ -76,6 +76,7 @@ export default function SmtpForm() {
 
   useEffect(() => {
     loadConfig()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const loading = form.formState.isSubmitting

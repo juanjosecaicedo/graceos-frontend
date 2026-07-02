@@ -85,7 +85,7 @@ export class InventoryApiClient extends BaseApi {
       }
     })
 
-    const response = await this.request(this.baseUrl + '/export?' + params.toString(), {})
+    const response = await fetch(this.baseUrl + '/export?' + params.toString())
     return response.blob()
   }
 }

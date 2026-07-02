@@ -64,6 +64,7 @@ function IncomeCategoriesContent() {
       name: "",
       description: "",
       color: "#3B82F6",
+      visible: true,
     },
   });
 

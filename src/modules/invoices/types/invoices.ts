@@ -44,6 +44,7 @@ export interface InvoiceFilters {
   church_id?: number
   page?: number
   per_page?: number
+  [key: string]: unknown
 }
 
 export interface CreateInvoiceBody {

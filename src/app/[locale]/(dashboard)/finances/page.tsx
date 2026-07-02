@@ -1,48 +1,18 @@
 "use client"
 
 import { useEffect } from "react"
-import { useQuery } from "@tanstack/react-query"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Download, DollarSign, TrendingUp, TrendingDown } from "lucide-react"
 import { cn, formatPrice } from "@/lib/utils";
 import CampaignsContent from "@/modules/donations/components/campaigns-content";
 import { useBreadcrumbs } from "@/context/BreadcrumbContext";
-
-interface Statistics {
-  currentMonth: string
-  lastMonth: string | null
-  vsPreviousMonth: number
-  totalMonth: string
-  totalWeek: string
-  totalYear: string
-}
-
-interface StIncomes extends Statistics {
-  totalIncomesCurrentMonth: number
-  growthPercentage: number
-}
-
-interface StatisticsResponse {
-  incomes: StIncomes
-  expenses: Statistics
-  donations: Statistics
-}
+import { useFinancesStatistics } from "@/modules/finances/hooks/useFinancesQueries";
 
 export default function FinancesPage() {
   const { setBreadcrumbs } = useBreadcrumbs()
 
-  const { data: statisticsResponse } = useQuery({
-    queryKey: ["finances-statistics"],
-    queryFn: async (): Promise<StatisticsResponse> => {
-      const response = await fetch("/api/finances/statistics")
-      if (!response.ok) {
-        throw new Error("Error al obtener las estadísticas")
-      }
-      const data = await response.json()
-      return data.data
-    },
-  })
+  const { data: statisticsResponse } = useFinancesStatistics()
 
   useEffect(() => {
     setBreadcrumbs([

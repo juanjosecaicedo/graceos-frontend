@@ -23,7 +23,8 @@ import { Form } from "@/components/ui/form"
 import { useBreadcrumbs } from "@/context/BreadcrumbContext"
 import { useUsers } from "@/modules/users/hooks/useUsersQueries"
 import { useUsersMutations } from "@/modules/users/hooks/useUsersMutations"
-import type { Filters, UserResource, Role, PaginatedResponse, UsersCollection } from "@/modules/users/types"
+import { useRolesField } from "@/modules/roles/hooks/useRolesQueries"
+import type { Filters, UserResource, UsersCollection } from "@/modules/users/types"
 import { getUserColumns } from "@/modules/users/components/user-columns"
 import AssignChurches from "@/modules/users/components/assign-churches"
 import { useQueryClient } from "@tanstack/react-query"
@@ -98,7 +99,6 @@ export default function UsersContent() {
 
   const [isDialogPasswordOpen, setIsDialogPasswordOpen] = useState(false)
   const [selectedUser, setSelectedUser] = useState<UserResource | null>(null)
-  const [roles, setRoles] = useState<Role[]>([])
   const [userToAssignChurch, setUserToAssignChurch] = useState<{
     user: UserResource
     showDialog: boolean
@@ -116,6 +116,8 @@ export default function UsersContent() {
   const queryClient = useQueryClient()
   const { data: usersData, isLoading: loadingUsers } = useUsers(filtersData)
   const { destroy, isLoading: mutationLoading } = useUsersMutations()
+  const { data: rolesData, error: rolesError } = useRolesField()
+  const roles = useMemo(() => rolesData?.data ?? [], [rolesData])
 
   const users = useMemo(() => usersData?.data || [], [usersData])
   const pagination = useMemo(() => ({
@@ -132,29 +134,20 @@ export default function UsersContent() {
     return statuses[status] || status
   }
 
-  const fetchRoles = async () => {
-    try {
-      const response = await fetch('/api/roles/field')
-      if (!response.ok) throw new Error('Failed to fetch roles')
-      const data: PaginatedResponse<Role> = await response.json()
-      setRoles(data.data)
-    } catch {
+  useEffect(() => {
+    if (rolesError) {
       toast({
         title: t("common.error"),
         description: t("users.messages.fetch_roles_error"),
         variant: "destructive",
       })
     }
-  }
-
-  useEffect(() => {
-    fetchRoles()
-  }, [])
+  }, [rolesError, t, toast])
 
   const { setBreadcrumbs } = useBreadcrumbs()
   useEffect(() => {
     setBreadcrumbs([{ label: t("users.title") }])
-  }, [t])
+  }, [t, setBreadcrumbs])
 
   const handleEdit = (user: UserResource) => {
     router.push(`users/${user.id}/edit`)

@@ -22,16 +22,16 @@ export function I18nProvider({
 }) {
   const t = React.useCallback((key: string, params: Record<string, string | number> = {}) => {
     const keys = key.split(".");
-    let value = dictionary;
+    let value: unknown = dictionary;
 
     for (const k of keys) {
-      value = value?.[k];
+      value = (value as Record<string, unknown> | undefined)?.[k];
       if (value === undefined) return key;
     }
 
     if (typeof value !== "string") return key;
 
-    let result = value;
+    let result: string = value;
     for (const [param, val] of Object.entries(params)) {
       const stringVal = String(val);
       // Support :param style

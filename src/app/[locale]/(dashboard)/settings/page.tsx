@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useToast } from "@/hooks/use-toast"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import {
   getChurchSettingsSchema,
   membershipSchema,
@@ -69,6 +69,10 @@ export default function SettingsPage() {
     },
   })
 
+  const churchAppName = useWatch({ control: churchForm.control, name: 'app_name' })
+  const churchSystemLanguage = useWatch({ control: churchForm.control, name: 'system_language' })
+  const churchSystemTimezone = useWatch({ control: churchForm.control, name: 'system_timezone' })
+
   const membershipForm = useForm<MembershipFormData>({
     resolver: zodResolver(membershipSchema(t)),
     defaultValues: {
@@ -129,9 +133,46 @@ export default function SettingsPage() {
 
   const [loadingSiigoMetadata, setLoadingSiigoMetadata] = useState(false)
 
-  useEffect(() => {
-    loadAllConfigurations()
-  }, [])
+  const loadSiigoMetadata = async (docType: string) => {
+    try {
+      setLoadingSiigoMetadata(true)
+      const metaRes = await fetch('/api/siigo/metadata?type=')
+      const metadata = metaRes.ok ? await metaRes.json() : {}
+
+      let payments = []
+      if (docType) {
+        try {
+          const payRes = await fetch(`/api/siigo/metadata?type=payment-types&documentId=${docType}`)
+          if (payRes.ok) payments = await payRes.json()
+        } catch (e) {
+          console.error('Error fetching initial payment types:', e)
+        }
+      }
+
+      setSiigoMetadata({
+        documentTypes: metadata.documentTypes ?? [],
+        users: metadata.users ?? [],
+        taxes: metadata.taxes ?? [],
+        paymentTypes: payments ?? [],
+        items: metadata.items ?? [],
+        costCenters: metadata.costCenters ?? [],
+      })
+    } catch (error) {
+      console.error('Error loading Siigo metadata:', error)
+    } finally {
+      setLoadingSiigoMetadata(false)
+    }
+  }
+
+  const loadSiigoPaymentTypes = async (documentId: number) => {
+    try {
+      const res = await fetch(`/api/siigo/metadata?type=payment-types&documentId=${documentId}`)
+      const payments = res.ok ? await res.json() : []
+      setSiigoMetadata(prev => ({ ...prev, paymentTypes: payments }))
+    } catch (error) {
+      console.error('Error loading Siigo payment types:', error)
+    }
+  }
 
   const loadAllConfigurations = async () => {
     try {
@@ -223,46 +264,10 @@ export default function SettingsPage() {
     }
   }
 
-  const loadSiigoMetadata = async (docType: string) => {
-    try {
-      setLoadingSiigoMetadata(true)
-      const metaRes = await fetch('/api/siigo/metadata?type=')
-      const metadata = metaRes.ok ? await metaRes.json() : {}
-
-      let payments = []
-      if (docType) {
-        try {
-          const payRes = await fetch(`/api/siigo/metadata?type=payment-types&documentId=${docType}`)
-          if (payRes.ok) payments = await payRes.json()
-        } catch (e) {
-          console.error('Error fetching initial payment types:', e)
-        }
-      }
-
-      setSiigoMetadata({
-        documentTypes: metadata.documentTypes ?? [],
-        users: metadata.users ?? [],
-        taxes: metadata.taxes ?? [],
-        paymentTypes: payments ?? [],
-        items: metadata.items ?? [],
-        costCenters: metadata.costCenters ?? [],
-      })
-    } catch (error) {
-      console.error('Error loading Siigo metadata:', error)
-    } finally {
-      setLoadingSiigoMetadata(false)
-    }
-  }
-
-  const loadSiigoPaymentTypes = async (documentId: number) => {
-    try {
-      const res = await fetch(`/api/siigo/metadata?type=payment-types&documentId=${documentId}`)
-      const payments = res.ok ? await res.json() : []
-      setSiigoMetadata(prev => ({ ...prev, paymentTypes: payments }))
-    } catch (error) {
-      console.error('Error loading Siigo payment types:', error)
-    }
-  }
+  useEffect(() => {
+    queueMicrotask(() => loadAllConfigurations())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const onSubmitChurchSettings = async (data: ChurchSettingsFormData) => {
     try {
@@ -443,7 +448,7 @@ export default function SettingsPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md">
               <span className="text-xs font-medium text-muted-foreground uppercase">{t("settings.stats.church")}</span>
-              <span className="text-lg font-bold truncate mt-1">{churchForm.watch('app_name') || t("settings.stats.loading")}</span>
+              <span className="text-lg font-bold truncate mt-1">{churchAppName || t("settings.stats.loading")}</span>
             </div>
             <div className="flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md">
               <span className="text-xs font-medium text-muted-foreground uppercase">{t("settings.stats.plan")}</span>
@@ -451,11 +456,11 @@ export default function SettingsPage() {
             </div>
             <div className="flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md">
               <span className="text-xs font-medium text-muted-foreground uppercase">{t("settings.stats.language")}</span>
-              <span className="text-lg font-bold mt-1">{churchForm.watch('system_language') === 'es' ? t("settings.stats.spanish") : t("settings.stats.english")}</span>
+              <span className="text-lg font-bold mt-1">{churchSystemLanguage === 'es' ? t("settings.stats.spanish") : t("settings.stats.english")}</span>
             </div>
             <div className="flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md">
               <span className="text-xs font-medium text-muted-foreground uppercase">{t("settings.stats.timezone")}</span>
-              <span className="text-sm font-bold mt-1.5 truncate">{churchForm.watch('system_timezone')}</span>
+              <span className="text-sm font-bold mt-1.5 truncate">{churchSystemTimezone}</span>
             </div>
           </div>
 

@@ -41,6 +41,7 @@ export interface Filters {
   role_id?: string
   "fields[users]"?: string[]
   "fields[user_churches]"?: string[]
+  [key: string]: unknown
 }
 
 export interface CreateUserData {

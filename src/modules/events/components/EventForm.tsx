@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { eventSchema, type EventFormData } from "@/modules/events/validations"
 import { EventAttributes } from "@/modules/events/types"
@@ -46,7 +46,16 @@ export function EventForm({ mode, initial_data, id }: EventFormProps) {
   const folderId = get<string>('media_gallery_folder')
   const isFolderIdValid = folderId && parseInt(folderId) > 0
 
-  const [files, setFiles] = useState<UploadedFile[]>([])
+  const [files, setFiles] = useState<UploadedFile[]>(() => {
+    if (!initial_data?.file_id) return []
+    return [{
+      id: String(initial_data.file_id),
+      file: { name: 'archivo', type: 'image/jpeg', size: 0 } as File,
+      preview: '',
+      status: "completed",
+      progress: 100,
+    }]
+  })
   const editorRef = useRef<RichTextEditorRef | null>(null)
 
   const handleEditorReady = (methods: RichTextEditorRef) => {
@@ -95,17 +104,8 @@ export function EventForm({ mode, initial_data, id }: EventFormProps) {
     },
   })
 
-  useEffect(() => {
-    if (initial_data?.file_id) {
-      setFiles([{
-        id: String(initial_data.file_id),
-        file: { name: 'archivo', type: 'image/jpeg', size: 0 } as File,
-        preview: '',
-        status: "completed",
-        progress: 100,
-      }])
-    }
-  }, [initial_data?.file_id])
+  const watchedCategory = useWatch({ control: form.control, name: "category" })
+  const watchedChurchId = useWatch({ control: form.control, name: "church_id" })
 
   const handleRemove = async (fileId: string) => {
     const currentFileId = form.getValues('file_id')
@@ -242,7 +242,7 @@ export function EventForm({ mode, initial_data, id }: EventFormProps) {
           <div className="space-y-2">
             <Label htmlFor="category">{t("events.form.category_label")}</Label>
             <Select
-              value={form.watch("category")}
+              value={watchedCategory}
               onValueChange={(value) => form.setValue("category", value as EventFormData["category"])}
             >
               <SelectTrigger className={cn("w-full", form.formState.errors.category && "border-red-500")}>
@@ -289,7 +289,7 @@ export function EventForm({ mode, initial_data, id }: EventFormProps) {
         </div>
 
         <div>
-          {isFolderIdValid && form.watch('church_id') ? (
+          {isFolderIdValid && watchedChurchId ? (
             <AIFileUpload
               uploadedFiles={files}
               onFileRemove={handleRemove}

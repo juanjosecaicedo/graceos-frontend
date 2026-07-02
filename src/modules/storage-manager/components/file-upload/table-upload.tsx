@@ -238,7 +238,7 @@ export default function TableUpload(
     if (uploadFiles.some((f) => f.status === 'queued')) {
       startUploads();
     }
-  }, [uploadFiles, uploadViaApi, queryClient, effectiveFolderId]);
+  }, [uploadFiles, uploadViaApi, queryClient, effectiveFolderId, ownerChurchId]);
 
   const removeUploadFile = (fileId: string) => {
     setUploadFiles((prev) => prev.filter((file) => file.id !== fileId));

@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -33,35 +32,9 @@ import {
 import { useToast } from "@/hooks/use-toast"
 import { notificationSchema, type NotificationFormData } from "@/lib/validations"
 import { useTranslation } from "@/context/i18n-context"
-
-interface NotificationData {
-  id: string
-  title: string
-  message: string
-  priority: string | null
-  sender_id: string | null
-  group_id: string | null
-  read_at: string | null
-  created_at: string
-}
-
-interface RecipientOption {
-  value: string
-  label: string
-  count?: number
-  color?: string
-}
-
-interface RecipientOptions {
-  general: RecipientOption[]
-  teams: RecipientOption[]
-}
-
-interface NotificationStats {
-  total: number
-  unread: number
-  readRate: number
-}
+import { useNotifications, useNotificationRecipients } from "@/modules/notifications/hooks/useNotificationsQueries"
+import { useNotificationsMutations } from "@/modules/notifications/hooks/useNotificationsMutations"
+import type { NotificationData } from "@/modules/notifications/types"
 
 export default function NotificationsPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -71,7 +44,6 @@ export default function NotificationsPage() {
   const [currentPage, setCurrentPage] = useState(1)
   const { toast } = useToast()
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
 
   const form = useForm<NotificationFormData>({
     resolver: zodResolver(notificationSchema),
@@ -89,37 +61,7 @@ export default function NotificationsPage() {
     data: notificationsData,
     isFetching: loading,
     error: notificationsError,
-  } = useQuery({
-    queryKey: ["notifications", currentPage],
-    queryFn: async () => {
-      const params = new URLSearchParams({
-        page: currentPage.toString(),
-        per_page: "10",
-      })
-
-      const response = await fetch(`/api/notifications?${params}`)
-      if (!response.ok) throw new Error(t("notifications.messages.load_error"))
-
-      const result = await response.json()
-      const items: NotificationData[] = (result.data || []).map(
-        (item: { id: string; attributes: Omit<NotificationData, "id"> }) => ({
-          id: item.id,
-          ...item.attributes,
-        })
-      )
-      const unread = items.filter((item) => !item.read_at).length
-
-      return {
-        notifications: items,
-        totalPages: result.meta?.last_page || 1,
-        stats: {
-          total: result.meta?.total ?? items.length,
-          unread,
-          readRate: items.length > 0 ? Math.round(((items.length - unread) / items.length) * 100) : 0,
-        } satisfies NotificationStats,
-      }
-    },
-  })
+  } = useNotifications(currentPage)
 
   useEffect(() => {
     if (notificationsError) {
@@ -135,35 +77,15 @@ export default function NotificationsPage() {
   const totalPages = notificationsData?.totalPages ?? 1
   const stats = notificationsData?.stats ?? { total: 0, unread: 0, readRate: 0 }
 
-  const { data: recipientOptions = { general: [], teams: [] } } = useQuery({
-    queryKey: ["notification-recipients"],
-    queryFn: async (): Promise<RecipientOptions> => {
-      const response = await fetch("/api/notifications/recipients")
-      if (!response.ok) throw new Error(t("notifications.messages.load_error"))
-      return response.json()
-    },
-  })
+  const { data: recipientOptions = { general: [], teams: [] } } = useNotificationRecipients()
+
+  const { create, update, destroy } = useNotificationsMutations()
 
   const onSubmit = async (data: NotificationFormData) => {
     try {
-      const url = selectedNotification
-        ? `/api/notifications/${selectedNotification.id}`
-        : "/api/notifications"
-
-      const method = selectedNotification ? "PUT" : "POST"
-
-      const response = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      })
-
-      if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.details || t("notifications.messages.process_error"))
-      }
-
-      const result = await response.json()
+      const result = selectedNotification
+        ? await update.mutateAsync({ id: selectedNotification.id, ...data })
+        : await create.mutateAsync(data)
 
       toast({
         title: selectedNotification ? t("notifications.messages.updated") : t("notifications.messages.sent"),
@@ -175,7 +97,6 @@ export default function NotificationsPage() {
       setIsDialogOpen(false)
       setSelectedNotification(null)
       form.reset()
-      queryClient.invalidateQueries({ queryKey: ["notifications"] })
     } catch (error) {
       toast({
         title: t("common.error"),
@@ -202,14 +123,11 @@ export default function NotificationsPage() {
     if (!confirm(t("notifications.messages.confirm_delete"))) return
 
     try {
-      const response = await fetch(`/api/notifications/${id}`, { method: "DELETE" })
-      if (!response.ok) throw new Error("Error al eliminar")
-
+      await destroy.mutateAsync(id)
       toast({
         title: t("notifications.messages.deleted"),
         description: t("notifications.messages.deleted_desc"),
       })
-      queryClient.invalidateQueries({ queryKey: ["notifications"] })
     } catch {
       toast({
         title: t("common.error"),

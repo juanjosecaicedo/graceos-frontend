@@ -155,7 +155,7 @@ export default function IncomesContent() {
 
   return (
     <div>
-      <IncomeStatsCards church_id={filtersData.church_id} />
+      <IncomeStatsCards churchId={filtersData.church_id} />
       <DataTable
         columns={incomeColumns}
         data={incomes}

@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { ChurchResource } from "@/modules/churches/types";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
@@ -43,21 +43,12 @@ export default function DialogConfig(
     church: ChurchResource | null,
   }) {
 
-  const [filtersData, setFiltersData] = useState<Filters>({
+  const filtersData: Filters = useMemo(() => ({
     search: '',
-    church_id: undefined,
     page: 1,
     perPage: 20,
-  })
-
-  useEffect(() => {
-    setFiltersData((prevState) => {
-      return {
-        ...prevState,
-        church_id: church ? Number(church.id) : undefined,
-      }
-    })
-  }, [church])
+    church_id: church ? Number(church.id) : undefined,
+  }), [church])
 
   const { data: templateData, isLoading: isLoadingTemplates } = useCommunicationTemplates(filtersData)
   const templates = useMemo(
@@ -66,9 +57,9 @@ export default function DialogConfig(
   )
 
   const { data: metasData } = useChurchMetas(church?.id)
-  const metas = metasData?.metas ?? {}
 
   const defaultValues: ChurchConfigFormValues = useMemo(() => {
+    const metas = metasData?.metas ?? {}
     const getStr = (k: string): string => (metas[k] as string) ?? ''
     const getBool = (k: string): boolean => metas[k] === 'true' || metas[k] === '1'
 
@@ -99,7 +90,7 @@ export default function DialogConfig(
         news_mail_template: getStr('news_mail_template'),
       }
     }
-  }, [metas])
+  }, [metasData])
 
   const form = useForm<ChurchConfigFormValues>({
     resolver: zodResolver(churchConfigSchema),

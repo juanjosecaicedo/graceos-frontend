@@ -69,7 +69,8 @@ export abstract class BaseApi {
       }
 
       if (!response.ok) {
-        const message = (parsedBody && (parsedBody.error || parsedBody.message)) || response.statusText || `HTTP ${response.status}`
+        const bodyMessage = parsedBody && (parsedBody.error ?? parsedBody.message)
+        const message = (typeof bodyMessage === 'string' ? bodyMessage : undefined) || response.statusText || `HTTP ${response.status}`
         throw new ApiRequestError(message, {
           status: response.status,
           details: parsedBody,

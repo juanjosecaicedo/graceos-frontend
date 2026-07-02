@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { useQuery } from "@tanstack/react-query"
 import { ProtectedRoute } from "@/components/auth/protected-route"
 import { DataTable, type DataTableFilter } from "@/components/data-table"
 import type { ColumnDef } from "@tanstack/react-table"
@@ -12,7 +11,8 @@ import { Label } from "@/components/ui/label"
 import { useToast } from "@/hooks/use-toast"
 import { useBreadcrumbs } from "@/context/BreadcrumbContext";
 import { dateToString } from "@/lib/time-utils";
-import type { AuditLogResource, AuditLogsCollection } from "@/types/auditLgs";
+import { useAuditLogs } from "@/modules/audit-logs/hooks/useAuditLogsQueries";
+import type { AuditLogResource } from "@/modules/audit-logs/types";
 
 function AuditLogsPageContent() {
   const [action, setAction] = useState("all")
@@ -130,26 +130,15 @@ function AuditLogsPageContent() {
     },
   ]
 
-  const fetchLogs = async () => {
-    const params = new URLSearchParams({
-      page: String(page),
-      per_page: String(perPage),
-    })
-    if (action !== "all") params.set("action", action)
-    if (entity !== "all") params.set("entity", entity)
-    if (success !== "all") params.set("success", success)
-    if (dateFrom) params.set("date_from", dateFrom)
-    if (dateTo) params.set("date_to", dateTo)
-    params.set("fields[users]", "name,email")
-
-    const res = await fetch(`/api/audit-logs?${params.toString()}`)
-    if (!res.ok) throw new Error("No se pudo obtener los registros")
-    return res.json() as Promise<AuditLogsCollection>
-  }
-
-  const { data, isFetching: loading, error: fetchError, refetch } = useQuery({
-    queryKey: ["audit-logs", page, perPage, action, entity, success, dateFrom, dateTo],
-    queryFn: fetchLogs,
+  const { data, isFetching: loading, error: fetchError, refetch } = useAuditLogs({
+    page,
+    per_page: perPage,
+    ...(action !== "all" && { action }),
+    ...(entity !== "all" && { entity }),
+    ...(success !== "all" && { success }),
+    ...(dateFrom && { date_from: dateFrom }),
+    ...(dateTo && { date_to: dateTo }),
+    "fields[users]": "name,email",
   })
 
   useEffect(() => {

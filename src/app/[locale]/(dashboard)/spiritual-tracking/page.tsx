@@ -176,7 +176,7 @@ export default function SpiritualTrackingPage() {
     { enabled: !!church_id }
   )
 
-  const members = data?.data ?? []
+  const members = useMemo(() => data?.data ?? [], [data])
 
   const filtered = useMemo(() => {
     return members.filter((m) => {

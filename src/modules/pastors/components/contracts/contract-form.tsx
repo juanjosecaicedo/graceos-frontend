@@ -1,6 +1,6 @@
 "use client"
 
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -78,6 +78,8 @@ export function ContractForm({ pastorId, contract, mode, onSuccess, onCancel }: 
         notes: "",
       },
   })
+
+  const watchedSalaryCurrency = useWatch({ control: form.control, name: "salary_currency" })
 
   const isSubmitting = create.isPending || update.isPending
 
@@ -218,7 +220,7 @@ export function ContractForm({ pastorId, contract, mode, onSuccess, onCancel }: 
             name="salary"
             label={t("pastors.contracts.form.salary")}
             placeholder="3.000.000"
-            currency={form.watch("salary_currency") ?? "COP"}
+            currency={watchedSalaryCurrency ?? "COP"}
           />
 
 

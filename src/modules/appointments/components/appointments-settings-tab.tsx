@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -40,9 +40,11 @@ export function AppointmentsSettingsTab() {
     { value: 6, label: t('appointments.settings.weekdays.6') },
   ], [t])
 
-  useEffect(() => {
-    if (data) setSettings(data)
-  }, [data])
+  const [prevData, setPrevData] = useState(data)
+  if (data && data !== prevData) {
+    setPrevData(data)
+    setSettings(data)
+  }
 
   const set = <K extends keyof AppointmentSettings>(key: K, value: AppointmentSettings[K]) =>
     setSettings((prev) => ({ ...prev, [key]: value }))

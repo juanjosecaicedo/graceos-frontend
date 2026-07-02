@@ -1,29 +1,14 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useQuery } from "@tanstack/react-query"
 import { Badge } from "@/components/ui/badge"
 import { Phone } from "lucide-react"
 import type { ColumnDef } from "@tanstack/react-table";
 import { DataTable, DataTableFilter } from "@/components/data-table";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-
-interface Responsible {
-  id: number
-  fullName: string
-  churches: string
-  firstName: string
-  lastName: string
-  phone: string
-  email: string
-  color: string
-}
-
-interface ResponsiblesResponse {
-  data: Responsible[]
-  total: number
-}
+import { useChurchResponsibles } from "@/modules/churches/hooks/useChurchesQueries";
+import type { ChurchResponsible } from "@/modules/churches/types";
 
 export default function ChurchesPage() {
   const [filterType, setFilterType] = useState("all")
@@ -34,30 +19,11 @@ export default function ChurchesPage() {
 
   const { toast } = useToast()
 
-  const fetchChurches = async (): Promise<ResponsiblesResponse> => {
-    const params = new URLSearchParams({
-      perPage: pageSize.toString(),
-      page: currentPage.toString(),
-      ...(filterType !== "all" && { type: filterType }),
-      ...(filterStatus !== "all" && { status: filterStatus }),
-    })
-
-    const response = await fetch(`/api/churches/responsibles?${params}`, {
-      method: 'GET'
-    })
-    if (!response.ok) {
-      throw new Error('Error al obtener las iglesias')
-    }
-    const json = await response.json()
-    if (json.error) {
-      throw new Error(json.details)
-    }
-    return { data: json.data || [], total: json.total || 1 }
-  }
-
-  const { data, isFetching: loading, error: fetchError, refetch } = useQuery({
-    queryKey: ["church-responsibles", currentPage, pageSize, filterType, filterStatus],
-    queryFn: fetchChurches,
+  const { data, isFetching: loading, error: fetchError, refetch } = useChurchResponsibles({
+    perPage: pageSize,
+    page: currentPage,
+    type: filterType,
+    status: filterStatus,
   })
 
   useEffect(() => {
@@ -73,7 +39,7 @@ export default function ChurchesPage() {
   const churches = data?.data ?? []
   const totalPages = data?.total ?? 1
 
-  const columns: ColumnDef<Responsible>[] = [
+  const columns: ColumnDef<ChurchResponsible>[] = [
     {
       accessorKey: "responsible",
       header: "Responsable",

@@ -4,10 +4,11 @@ import axios from "axios";
 
 export async function GET(
   _request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { data } = await api.get(`/expense-categories/${params.id}`);
+    const { id } = await params;
+    const { data } = await api.get(`/expense-categories/${id}`);
     return NextResponse.json(data);
   } catch (error) {
     if (axios.isAxiosError(error)) {
@@ -21,11 +22,12 @@ export async function GET(
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const body = await request.json();
-    const { data } = await api.put(`/expense-categories/${params.id}`, body);
+    const { data } = await api.put(`/expense-categories/${id}`, body);
     return NextResponse.json(data);
   } catch (error) {
     if (axios.isAxiosError(error)) {
@@ -39,10 +41,11 @@ export async function PUT(
 
 export async function DELETE(
   _request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    await api.delete(`/expense-categories/${params.id}`);
+    const { id } = await params;
+    await api.delete(`/expense-categories/${id}`);
     return new NextResponse(null, { status: 204 });
   } catch (error) {
     if (axios.isAxiosError(error)) {

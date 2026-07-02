@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, useEffect } from "react"
+import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useForm, type Resolver } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -38,7 +38,19 @@ export function NewsForm({ mode, initial_data, id }: NewsFormProps) {
   const folderId = get<string>("media_gallery_folder")
   const isFolderIdValid = folderId && parseInt(folderId) > 0
 
-  const [files, setFiles] = useState<UploadedFile[]>([])
+  const [files, setFiles] = useState<UploadedFile[]>(() => {
+    const fileResource = initial_data?.file?.data
+    if (!fileResource) return []
+    const attrs = fileResource.attributes
+    const mockFile = new File([], attrs.name, { type: attrs.file_type })
+    return [{
+      id: String(initial_data!.file_id),
+      file: mockFile,
+      preview: attrs.url,
+      status: "completed",
+      progress: 100,
+    }]
+  })
   const editorRef = useRef<RichTextEditorRef | null>(null)
 
   const handleEditorReady = (methods: RichTextEditorRef) => {
@@ -60,21 +72,6 @@ export function NewsForm({ mode, initial_data, id }: NewsFormProps) {
       notification_recipients: initial_data?.notification_recipients ?? { options: "all" },
     },
   })
-
-  useEffect(() => {
-    const fileResource = initial_data?.file?.data
-    if (fileResource) {
-      const attrs = fileResource.attributes
-      const mockFile = new File([], attrs.name, { type: attrs.file_type })
-      setFiles([{
-        id: String(initial_data!.file_id),
-        file: mockFile,
-        preview: attrs.url,
-        status: "completed",
-        progress: 100,
-      }])
-    }
-  }, [])
 
   const handleRemove = async (fileId: string) => {
     const currentFileId = form.getValues("file_id")

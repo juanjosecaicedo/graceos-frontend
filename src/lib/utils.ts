@@ -41,24 +41,24 @@ export const DAYS_OF_WEEK = [
 ]
 
 export const DOCUMENT_TYPES: { label: string; value: DocumentTypes }[] = [
-  { label: "Cédula", value: "cedula" },
-  { label: "Pasaporte", value: "pasaporte" },
-  { label: "Cédula de extranjería", value: "cedula_extranjeria" },
-  { label: "Tarjeta de identidad", value: "tarjeta_identidad" },
-  { label: "Otro", value: "otro" }
+  { label: "Cédula", value: "national_id" },
+  { label: "Pasaporte", value: "passport" },
+  { label: "Cédula de extranjería", value: "foreign_id" },
+  { label: "Tarjeta de identidad", value: "identity_card" },
+  { label: "Otro", value: "other" }
 ]
 
 export function getAcronym(documentType: DocumentTypes) {
   switch (documentType) {
-    case "cedula":
+    case "national_id":
       return "C.C"
-    case "pasaporte":
+    case "passport":
       return "P.P"
-    case "cedula_extranjeria":
+    case "foreign_id":
       return "C.E"
-    case "tarjeta_identidad":
+    case "identity_card":
       return "T.I"
-    case "otro":
+    case "other":
   }
 }
 

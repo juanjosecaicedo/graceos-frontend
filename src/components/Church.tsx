@@ -9,7 +9,11 @@ import { cn } from "@/lib/utils";
 import { useChurch, useInfiniteChurchesFromField, useInfinitePublicChurches } from "@/modules/churches/hooks/useChurchesQueries";
 import { ChurchFromFieldResource } from "@/modules/churches/types";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import type { ControllerRenderProps, FieldValues } from "react-hook-form";
+
+interface ChurchFieldAdapter {
+  value?: unknown
+  onChange: (...event: unknown[]) => void
+}
 
 interface BaseChruchComboboxFieldProps {
   placeholder: string
@@ -23,12 +27,12 @@ interface BaseChruchComboboxFieldProps {
 
 interface FormFieldProps extends BaseChruchComboboxFieldProps {
   type: 'formField'
-  field: ControllerRenderProps<FieldValues, string>
+  field: ChurchFieldAdapter
 }
 
 interface OpenFieldProps extends BaseChruchComboboxFieldProps {
   type: 'openField'
-  field?: ControllerRenderProps<FieldValues, string>
+  field?: ChurchFieldAdapter
   value?: number | null
 }
 
@@ -51,17 +55,11 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
     return () => clearTimeout(timer)
   }, [searchValue])
 
-  const value = type === 'openField' ? (propsValue !== undefined ? propsValue : internalValue) : field.value
+  const value = type === 'openField' ? (propsValue !== undefined ? propsValue : internalValue) : field.value as number | undefined
 
   const { data: initialChurch } = useChurch(value ?? undefined, {
     enabled: !!value && !selectedLabel && !isPublic,
   })
-
-  useEffect(() => {
-    if (initialChurch?.data.attributes.name && !selectedLabel) {
-      setSelectedLabel(initialChurch.data.attributes.name)
-    }
-  }, [initialChurch])
 
   const infiniteFromField = useInfiniteChurchesFromField(
     { search: debouncedSearch, perPage: 15 },
@@ -98,9 +96,11 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
     )
     observer.observe(el)
     return () => observer.disconnect()
-  }, [activeQuery.hasNextPage, activeQuery.isFetchingNextPage, activeQuery.fetchNextPage])
+  }, [activeQuery.hasNextPage, activeQuery.isFetchingNextPage, activeQuery.fetchNextPage, activeQuery])
 
-  const selectedName = selectedLabel ?? churches.find((c: ChurchFromFieldResource) => Number(c.id) === value)?.attributes.name
+  const selectedName = selectedLabel
+    ?? initialChurch?.data.attributes.name
+    ?? churches.find((c: ChurchFromFieldResource) => Number(c.id) === value)?.attributes.name
 
   const handleSelect = (churchId: number, churchName: string) => {
     if (type === 'openField' && propsValue === undefined) {

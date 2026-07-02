@@ -1,7 +1,7 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -56,6 +56,9 @@ export function VisitorCreateForm() {
   })
 
   const errors = form.formState.errors
+  const watchedDocumentType = useWatch({ control: form.control, name: "document_type" })
+  const watchedGender = useWatch({ control: form.control, name: "gender" })
+  const watchedMaritalStatus = useWatch({ control: form.control, name: "marital_status" })
 
   const onSubmit = async (values: VisitorFormValues) => {
     const payload: VisitorCreateData = {
@@ -138,7 +141,7 @@ export function VisitorCreateForm() {
               <div className="space-y-2">
                 <Label>{t("members.form_fields.personal.document_type")}</Label>
                 <Select
-                  value={form.watch("document_type")}
+                  value={watchedDocumentType}
                   onValueChange={(v) => form.setValue("document_type", v)}
                 >
                   <SelectTrigger>
@@ -198,7 +201,7 @@ export function VisitorCreateForm() {
               <div className="space-y-2">
                 <Label>{t("members.form_fields.personal.gender")}</Label>
                 <Select
-                  value={form.watch("gender")}
+                  value={watchedGender}
                   onValueChange={(v) => form.setValue("gender", v)}
                 >
                   <SelectTrigger>
@@ -214,7 +217,7 @@ export function VisitorCreateForm() {
               <div className="space-y-2">
                 <Label>{t("members.form_fields.personal.marital_status")}</Label>
                 <Select
-                  value={form.watch("marital_status")}
+                  value={watchedMaritalStatus}
                   onValueChange={(v) => form.setValue("marital_status", v)}
                 >
                   <SelectTrigger>

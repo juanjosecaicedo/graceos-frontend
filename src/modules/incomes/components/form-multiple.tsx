@@ -11,7 +11,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { CopyPlusIcon, Plus, Trash2 } from "lucide-react"
-import { useFieldArray, useForm } from "react-hook-form"
+import { useFieldArray, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { IncomeMultipleFormData, incomeMultipleSchema } from "@/modules/incomes/validations"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
@@ -58,6 +58,8 @@ export default function FormMultiple() {
     control: form.control,
     name: "incomes",
   })
+
+  const watchedChurchId = useWatch({ control: form.control, name: "churchId" })
 
   const onSubmit = async (data: IncomeMultipleFormData) => {
     try {
@@ -224,7 +226,7 @@ export default function FormMultiple() {
                                         field={field}
                                         type="formField"
                                         placeholder="Seleccionar Miembro"
-                                        filterChurchId={form.watch("churchId")}
+                                        filterChurchId={watchedChurchId}
                                         className="space-y-0"
                                       />
                                     </FormItem>

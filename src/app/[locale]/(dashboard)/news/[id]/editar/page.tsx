@@ -34,7 +34,7 @@ function EditNewsContent({ params }: { params: Promise<{ id: string }> }) {
       }
     }
     fetchNews()
-  }, [id])
+  }, [id, router, t])
 
   if (loading) {
     return (

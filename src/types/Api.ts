@@ -47,6 +47,7 @@ export interface BaseFilters {
   perPage?: number
   sortBy?: string
   sortOrder?: 'asc' | 'desc'
+  [key: string]: unknown
 }
 
 export interface BaseRootResponse {

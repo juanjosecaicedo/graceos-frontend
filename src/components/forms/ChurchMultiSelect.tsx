@@ -75,7 +75,7 @@ export default function ChurchMultiSelect<T extends FieldValues>(
 
   const fetchChurches = async () => {
     try {
-      const response = await apiClient.fields.churches();
+      const response = await apiClient.fields.churches() as { data?: Church[] };
       setChurches(response.data || []);
     } catch (e) {
       toast({
@@ -91,6 +91,7 @@ export default function ChurchMultiSelect<T extends FieldValues>(
       fetchChurches();
       firstFetch.current = false;
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // USO DEL NUEVO NOMBRE DEL PROP

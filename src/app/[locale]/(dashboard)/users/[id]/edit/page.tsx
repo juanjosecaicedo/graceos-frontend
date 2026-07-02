@@ -82,7 +82,7 @@ function EditUserContent({ params }: { params: Promise<{ id: string }> }) {
 
     fetchRoles()
     fetchUser()
-  }, [id])
+  }, [id, router, t, toast])
 
   const formPassword = useForm<UserPasswordFormData>({
     resolver: zodResolver(userPasswordSchema),

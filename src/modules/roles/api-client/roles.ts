@@ -6,6 +6,7 @@ import type {
   CreateRoleData,
   UpdateRoleData,
 } from "@/modules/roles/types";
+import type { PaginatedResponse, Role } from "@/modules/users/types";
 
 class RolesApi extends CrudApi<RoleResource, RolesCollection, RoleFilters, CreateRoleData, UpdateRoleData> {
   constructor() {
@@ -20,6 +21,10 @@ class RolesApi extends CrudApi<RoleResource, RolesCollection, RoleFilters, Creat
 
     const qs = params.toString();
     return this.request<RolesCollection>(`${this.resourcePath}${qs ? `?${qs}` : ""}`);
+  }
+
+  async getField(): Promise<PaginatedResponse<Role>> {
+    return this.request<PaginatedResponse<Role>>(`${this.resourcePath}/field`);
   }
 }
 

@@ -103,6 +103,7 @@ export default function CourseDetailPage() {
       return
     }
     loadAll()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [courseId])
 
   async function loadAll() {

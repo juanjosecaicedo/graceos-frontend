@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ChevronDownIcon,
   ChevronUpIcon,
@@ -57,6 +57,7 @@ export function DataTable<TData, TValue>(
     onChangeChurch,
     actions,
   }: DataTableProps<TData, TValue>) {
+  "use no memo"
   const [searchValue, setSearchValue] = useState('')
   const [sorting, setSorting] = useState<SortingState>([])
   const [rowSelection, setRowSelection] = useState({})
@@ -163,6 +164,7 @@ export function DataTable<TData, TValue>(
     : tableColumns
 
   const [columnVisibility, setColumnVisibility] = useState({})
+  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table's API is inherently unmemoizable; opted out via "use no memo" above.
   const table = useReactTable({
     data: data,
     columns: finalColumns,
@@ -183,9 +185,12 @@ export function DataTable<TData, TValue>(
     manualPagination: !!pagination,
     pageCount: pagination ? Math.ceil(pagination.total / pagination.pageSize) : undefined
   })
+  const onSearchChangeRef = useRef(onSearchChange)
+  onSearchChangeRef.current = onSearchChange
+
   useEffect(() => {
-    if (!onSearchChange) return
-    const timer = setTimeout(() => onSearchChange(searchValue), 400)
+    if (!onSearchChangeRef.current) return
+    const timer = setTimeout(() => onSearchChangeRef.current?.(searchValue), 400)
     return () => clearTimeout(timer)
   }, [searchValue])
 

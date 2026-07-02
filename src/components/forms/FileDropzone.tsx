@@ -1,6 +1,6 @@
 'use client'
 
-import React, {useCallback, useEffect, useState} from 'react'
+import React, {useCallback, useId, useState} from 'react'
 import Image from 'next/image'
 
 export interface Base64File {
@@ -24,20 +24,20 @@ export const FileDropzone: React.FC<FileDropzoneProps> = (
     maxSizeMB = 100,
     label = "Seleccione un archivo",
     value = null,
-    id = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15),
+    id: idProp,
   }) => {
+  const generatedId = useId()
+  const id = idProp ?? generatedId
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(value)
   const [error, setError] = useState<string | null>(null)
 
   // Si cambia el valor base64 externo, lo actualizamos en el preview
-  useEffect(() => {
-    if (value) {
-      setPreview(value)
-    } else {
-      setPreview(null)
-    }
-  }, [value])
+  const [prevValue, setPrevValue] = useState(value)
+  if (value !== prevValue) {
+    setPrevValue(value)
+    setPreview(value ?? null)
+  }
 
   const toBase64 = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
@@ -48,23 +48,15 @@ export const FileDropzone: React.FC<FileDropzoneProps> = (
     })
   }
 
-  const isAcceptedType = (file: File) => {
-    const acceptedTypes = accept.split(',').map(t => t.trim())
-    return acceptedTypes.includes(file.type)
-  }
-
-  const isAcceptedSize = (file: File) => {
-    const maxBytes = maxSizeMB * 1024 * 1024
-    return file.size <= maxBytes
-  }
-
   const handleFile = useCallback(async (file: File) => {
-    if (!isAcceptedType(file)) {
+    const acceptedTypes = accept.split(',').map(t => t.trim())
+    if (!acceptedTypes.includes(file.type)) {
       setError(`Formato no permitido: ${file.type}`)
       return
     }
 
-    if (!isAcceptedSize(file)) {
+    const maxBytes = maxSizeMB * 1024 * 1024
+    if (file.size > maxBytes) {
       setError(`El archivo supera los ${maxSizeMB}MB`)
       return
     }

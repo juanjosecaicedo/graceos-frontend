@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useCallback, useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
@@ -187,7 +187,7 @@ export default function VolunteeringPage() {
     },
   })
 
-  const onSubmitVolunteer = async (data: VolunteerFormData) => {
+  const onSubmitVolunteer = useCallback(async (data: VolunteerFormData) => {
     try {
       await new Promise((resolve) => setTimeout(resolve, 1000))
 
@@ -228,9 +228,9 @@ export default function VolunteeringPage() {
         variant: "destructive",
       })
     }
-  }
+  }, [volunteers, volunteerForm, toast])
 
-  const onSubmitOpportunity = async (data: VolunteerOpportunityFormData) => {
+  const onSubmitOpportunity = useCallback(async (data: VolunteerOpportunityFormData) => {
     try {
       await new Promise((resolve) => setTimeout(resolve, 1000))
 
@@ -239,7 +239,7 @@ export default function VolunteeringPage() {
         title: data.title,
         description: data.description,
         ministry: data.ministry,
-        requiredSkills: data.requiredSkills
+        requiredSkills: (data.requiredSkills ?? "")
           .split(",")
           .map((s) => s.trim())
           .filter((s) => s),
@@ -266,7 +266,7 @@ export default function VolunteeringPage() {
         variant: "destructive",
       })
     }
-  }
+  }, [opportunities, opportunityForm, toast])
 
   const filteredVolunteers = volunteers.filter((volunteer) => {
     const matchesSearch =

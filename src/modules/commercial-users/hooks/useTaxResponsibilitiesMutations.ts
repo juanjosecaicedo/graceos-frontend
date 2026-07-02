@@ -69,7 +69,7 @@ export const useTaxResponsibilitiesMutations = () => {
     onSuccess: (data, newItem) => {
       console.log(data)
       toast.success(t("commercial-users.messages.tax_create_success"), {
-        description: t("commercial-users.messages.tax_name_desc", { name: newItem.name }),
+        description: t("commercial-users.messages.tax_name_desc", { name: newItem.name ?? "" }),
         position: 'top-right',
       })
     },
@@ -117,7 +117,7 @@ export const useTaxResponsibilitiesMutations = () => {
     },
     onSuccess: (data, newItem) => {
       toast.success(t("commercial-users.messages.tax_update_success"), {
-        description: t("commercial-users.messages.tax_name_desc", { name: newItem.name }),
+        description: t("commercial-users.messages.tax_name_desc", { name: newItem.name ?? "" }),
         position: 'top-right',
       })
     },

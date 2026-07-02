@@ -43,7 +43,7 @@ function NewUserContent() {
       }
     }
     fetchRoles()
-  }, [])
+  }, [t, toast])
 
   const handleSubmit = async (data: UserFormData) => {
     await create.mutateAsync({

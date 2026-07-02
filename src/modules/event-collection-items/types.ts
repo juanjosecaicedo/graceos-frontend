@@ -22,6 +22,7 @@ export interface EventCollectionItemFilters {
   event_collection_id?: number;
   page?: number;
   per_page?: number;
+  [key: string]: unknown;
 }
 
 export interface EventCollectionItemCreateData {

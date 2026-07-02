@@ -1,4 +1,4 @@
-import { COLOR } from "@/lib/validations";
+import { COLOR_VALIDATION } from "@/lib/validations";
 import { baseQuerySchema } from "@/lib/zod-validations";
 import { z } from "zod";
 const AMOUNT_NUMBER = z
@@ -8,9 +8,9 @@ const AMOUNT_NUMBER = z
 export const incomeCategorySchema = z.object({
   name: z.string().min(2, "El nombre de la categoría debe tener al menos 2 caracteres"),
   description: z.string().optional(),
-  color: COLOR,
+  color: COLOR_VALIDATION,
   churchId: z.number().optional(),
-  visible: z.boolean().default(true),
+  visible: z.boolean(),
 })
 
 

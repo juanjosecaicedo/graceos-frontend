@@ -34,7 +34,7 @@ function EditEventContent({ params }: { params: Promise<{ id: string }> }) {
       }
     }
     fetchEvent()
-  }, [id])
+  }, [id, router, t])
 
   if (loading) {
     return (

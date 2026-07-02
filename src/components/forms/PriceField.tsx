@@ -1,6 +1,7 @@
 import type { FieldValues, Path, PathValue, UseFormReturn } from "react-hook-form";
+import { useWatch } from "react-hook-form";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { useState, useEffect } from "react";
+import { useMemo } from "react";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "../ui/input-group";
 
 interface PriceFieldProps<T extends FieldValues> {
@@ -39,7 +40,7 @@ export default function PriceField<T extends FieldValues>({
   locale = "es-CO",
   currency = "COP"
 }: PriceFieldProps<T>) {
-  const [displayValue, setDisplayValue] = useState<string>("");
+  const watchedValue = useWatch({ control: form.control, name });
 
   // Función para formatear el número a moneda
   const formatCurrency = (value: number): string => {
@@ -64,23 +65,19 @@ export default function PriceField<T extends FieldValues>({
     return isNaN(parsed) ? 0 : parsed;
   };
 
-  // Sincronizar el valor del formulario con el display
-  useEffect(() => {
-    const currentValue = form.getValues(name);
-    if (currentValue !== undefined && currentValue !== null && currentValue !== "") {
-      const numValue = typeof currentValue === "string" ? parseFloat(currentValue) : currentValue;
-      if (!isNaN(numValue)) {
-        setDisplayValue(formatCurrency(numValue));
-      }
-    }
-  }, [form.watch(name)]);
+  // Derivar el display directamente del valor observado del formulario
+  const displayValue = useMemo(() => {
+    if (watchedValue === undefined || watchedValue === null || watchedValue === "") return "";
+    const numValue = typeof watchedValue === "string" ? parseFloat(watchedValue) : Number(watchedValue);
+    return isNaN(numValue) ? "" : formatCurrency(numValue);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [watchedValue, locale]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputValue = e.target.value;
 
     // Permitir campo vacío
     if (inputValue === "") {
-      setDisplayValue("");
       form.setValue(name, "" as PathValue<T, Path<T>>);
       return;
     }
@@ -90,19 +87,6 @@ export default function PriceField<T extends FieldValues>({
 
     // Actualizar el valor del formulario (como número)
     form.setValue(name, numericValue as PathValue<T, Path<T>>);
-
-    // Actualizar el display con formato
-    setDisplayValue(formatCurrency(numericValue));
-  };
-
-  const handleBlur = () => {
-    const currentValue = form.getValues(name);
-    if (currentValue !== undefined && currentValue !== null && currentValue !== "") {
-      const numValue = typeof currentValue === "string" ? parseFloat(currentValue) : currentValue;
-      if (!isNaN(numValue)) {
-        setDisplayValue(formatCurrency(numValue));
-      }
-    }
   };
 
   const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
@@ -130,7 +114,6 @@ export default function PriceField<T extends FieldValues>({
                 disabled={disabled}
                 value={displayValue}
                 onChange={handleChange}
-                onBlur={handleBlur}
                 onFocus={handleFocus}
                 className="pl-2"
               />

@@ -1,5 +1,5 @@
 import { CrudApi } from "@/lib/api/CrudApi";
-import { ChurchResource, ChurchesCollection, ChurchesFromField, ChurchesFromFieldPaginated, ChurchMetasResponse, Filters, CreateData, UpdateData } from "../types";
+import { ChurchResource, ChurchesCollection, ChurchesFromField, ChurchesFromFieldPaginated, ChurchMetasResponse, ChurchResponsiblesFilters, ChurchResponsiblesResponse, Filters, CreateData, UpdateData } from "../types";
 
 class Church extends CrudApi<{ data: ChurchResource }, ChurchesCollection, Filters, CreateData, UpdateData> {
   constructor() {
@@ -41,6 +41,16 @@ class Church extends CrudApi<{ data: ChurchResource }, ChurchesCollection, Filte
       method: 'POST',
       body: JSON.stringify({ metas }),
     })
+  }
+
+  async getResponsibles(filters: ChurchResponsiblesFilters = {}): Promise<ChurchResponsiblesResponse> {
+    const qs = new URLSearchParams()
+    if (filters.perPage) qs.set('perPage', String(filters.perPage))
+    if (filters.page) qs.set('page', String(filters.page))
+    if (filters.type && filters.type !== 'all') qs.set('type', filters.type)
+    if (filters.status && filters.status !== 'all') qs.set('status', filters.status)
+    const query = qs.toString()
+    return this.request<ChurchResponsiblesResponse>(`${this.resourcePath}/responsibles${query ? `?${query}` : ''}`)
   }
 }
 
