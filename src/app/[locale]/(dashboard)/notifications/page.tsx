@@ -1,61 +1,28 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { Textarea } from "@/components/ui/textarea"
-import { Switch } from "@/components/ui/switch"
-import {
-  Plus,
   Search,
   Bell,
   Send,
-  Trash2,
   Eye,
   Loader2,
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
-import { notificationSchema, type NotificationFormData } from "@/lib/validations"
 import { useTranslation } from "@/context/i18n-context"
-import { useNotifications, useNotificationRecipients } from "@/modules/notifications/hooks/useNotificationsQueries"
-import { useNotificationsMutations } from "@/modules/notifications/hooks/useNotificationsMutations"
-import type { NotificationData } from "@/modules/notifications/types"
+import { useNotifications } from "@/modules/notifications/hooks/useNotificationsQueries"
 
 export default function NotificationsPage() {
-  const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [selectedNotification, setSelectedNotification] = useState<NotificationData | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [filterType, setFilterType] = useState("all")
   const [currentPage, setCurrentPage] = useState(1)
   const { toast } = useToast()
   const { t } = useTranslation()
-
-  const form = useForm<NotificationFormData>({
-    resolver: zodResolver(notificationSchema),
-    defaultValues: {
-      title: "",
-      message: "",
-      type: "general",
-      priority: "normal",
-      recipients: "todos",
-      sendNow: true,
-    },
-  })
 
   const {
     data: notificationsData,
@@ -76,79 +43,6 @@ export default function NotificationsPage() {
   const notifications = notificationsData?.notifications ?? []
   const totalPages = notificationsData?.totalPages ?? 1
   const stats = notificationsData?.stats ?? { total: 0, unread: 0, readRate: 0 }
-
-  const { data: recipientOptions = { general: [], teams: [] } } = useNotificationRecipients()
-
-  const { create, update, destroy } = useNotificationsMutations()
-
-  const onSubmit = async (data: NotificationFormData) => {
-    try {
-      const result = selectedNotification
-        ? await update.mutateAsync({ id: selectedNotification.id, ...data })
-        : await create.mutateAsync(data)
-
-      toast({
-        title: selectedNotification ? t("notifications.messages.updated") : t("notifications.messages.sent"),
-        description: selectedNotification
-          ? t("notifications.messages.updated_desc")
-          : t("notifications.messages.sent_desc", { count: result.data.recipientCount || 0 }),
-      })
-
-      setIsDialogOpen(false)
-      setSelectedNotification(null)
-      form.reset()
-    } catch (error) {
-      toast({
-        title: t("common.error"),
-        description: error instanceof Error ? error.message : t("notifications.messages.process_error"),
-        variant: "destructive",
-      })
-    }
-  }
-
-  const handleEdit = (notification: NotificationData) => {
-    setSelectedNotification(notification)
-    form.reset({
-      title: notification.title,
-      message: notification.message,
-      type: "general",
-      priority: (notification.priority as NotificationFormData["priority"]) || "normal",
-      recipients: "todos",
-      sendNow: true,
-    })
-    setIsDialogOpen(true)
-  }
-
-  const handleDelete = async (id: string) => {
-    if (!confirm(t("notifications.messages.confirm_delete"))) return
-
-    try {
-      await destroy.mutateAsync(id)
-      toast({
-        title: t("notifications.messages.deleted"),
-        description: t("notifications.messages.deleted_desc"),
-      })
-    } catch {
-      toast({
-        title: t("common.error"),
-        description: t("notifications.messages.delete_error"),
-        variant: "destructive",
-      })
-    }
-  }
-
-  const openNewDialog = () => {
-    setSelectedNotification(null)
-    form.reset({
-      title: "",
-      message: "",
-      type: "general",
-      priority: "normal",
-      recipients: "todos",
-      sendNow: true,
-    })
-    setIsDialogOpen(true)
-  }
 
   const filteredNotifications = notifications.filter(notification => {
     const matchesSearch = notification.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -177,206 +71,6 @@ export default function NotificationsPage() {
             {t("notifications.description")}
           </p>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button onClick={openNewDialog}>
-              <Plus className="mr-2 h-4 w-4" />
-              {t("notifications.new_notification")}
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[600px]">
-            <DialogHeader>
-              <DialogTitle>
-                {selectedNotification ? t("notifications.edit_notification") : t("notifications.new_notification")}
-              </DialogTitle>
-              <DialogDescription>
-                {selectedNotification
-                  ? t("notifications.edit_description")
-                  : t("notifications.new_description")}
-              </DialogDescription>
-            </DialogHeader>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="title"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("notifications.form.title")}</FormLabel>
-                      <FormControl>
-                        <Input placeholder={t("notifications.form.title_placeholder")} {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="message"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("notifications.form.message")}</FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder={t("notifications.form.message_placeholder")}
-                          className="min-h-[100px]"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="type"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("notifications.form.type")}</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder={t("notifications.form.type_placeholder")} />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="general">{t("notifications.types.general")}</SelectItem>
-                            <SelectItem value="member">{t("notifications.types.member")}</SelectItem>
-                            <SelectItem value="event">{t("notifications.types.event")}</SelectItem>
-                            <SelectItem value="finance">{t("notifications.types.finance")}</SelectItem>
-                            <SelectItem value="meeting">{t("notifications.types.meeting")}</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="priority"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("notifications.form.priority")}</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder={t("notifications.form.priority_placeholder")} />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="baja">{t("notifications.priorities.low")}</SelectItem>
-                            <SelectItem value="normal">{t("notifications.priorities.normal")}</SelectItem>
-                            <SelectItem value="alta">{t("notifications.priorities.high")}</SelectItem>
-                            <SelectItem value="urgente">{t("notifications.priorities.urgent")}</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <FormField
-                  control={form.control}
-                  name="recipients"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("notifications.form.recipients")}</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder={t("notifications.form.recipients_placeholder")} />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {/* Grupo General */}
-                          <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
-                            {t("notifications.recipients_groups.general")}
-                          </div>
-                          {recipientOptions.general.map((option) => (
-                            <SelectItem key={option.value} value={option.value}>
-                              {option.label}
-                            </SelectItem>
-                          ))}
-
-                          {/* Separador si hay equipos */}
-                          {recipientOptions.teams.length > 0 && (
-                            <>
-                              <div className="border-t mx-2 my-1" />
-                              <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
-                                {t("notifications.recipients_groups.teams")}
-                              </div>
-                              {recipientOptions.teams.map((option) => (
-                                <SelectItem key={option.value} value={option.value}>
-                                  <div className="flex items-center gap-2 w-full">
-                                    {option.color && (
-                                      <div
-                                        className="w-3 h-3 rounded-full flex-shrink-0"
-                                        style={{ backgroundColor: option.color }}
-                                      />
-                                    )}
-                                    <span className="flex-1">{option.label}</span>
-                                    {option.count !== undefined && (
-                                      <span className="text-muted-foreground text-xs">
-                                        ({option.count})
-                                      </span>
-                                    )}
-                                  </div>
-                                </SelectItem>
-                              ))}
-                            </>
-                          )}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="sendNow"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                      <div className="space-y-0.5">
-                        <FormLabel className="text-base">{t("notifications.form.send_now")}</FormLabel>
-                        <p className="text-sm text-muted-foreground">
-                          {t("notifications.form.send_now_description")}
-                        </p>
-                      </div>
-                      <FormControl>
-                        <Switch checked={field.value} onCheckedChange={field.onChange} />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
-
-                <DialogFooter>
-                  <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
-                    {t("common.cancel")}
-                  </Button>
-                  <Button type="submit" disabled={form.formState.isSubmitting}>
-                    {form.formState.isSubmitting ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        {t("notifications.form.processing")}
-                      </>
-                    ) : (
-                      <>
-                        <Send className="mr-2 h-4 w-4" />
-                        {selectedNotification ? t("notifications.form.update") : t("notifications.form.send")}
-                      </>
-                    )}
-                  </Button>
-                </DialogFooter>
-              </form>
-            </Form>
-          </DialogContent>
-        </Dialog>
       </div>
 
       {/* Estadísticas */}
@@ -486,19 +180,6 @@ export default function NotificationsPage() {
                         <span>🕒 {notification.created_at}</span>
                       </div>
                     </div>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Button variant="ghost" size="sm" onClick={() => handleEdit(notification)}>
-                      <Eye className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleDelete(notification.id)}
-                      className="text-destructive hover:text-destructive"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
                   </div>
                 </div>
               ))}
