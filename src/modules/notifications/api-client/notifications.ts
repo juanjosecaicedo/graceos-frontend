@@ -63,11 +63,11 @@ class NotificationsApiClass extends BaseApi {
   }
 
   async markAsRead(id: string) {
-    return this.request<void>(`/notifications/${id}/read`, { method: "POST" });
+    return this.request<void>(`/notifications/${id}`, { method: "PUT" });
   }
 
   async markAllAsRead() {
-    return this.request<void>("/notifications/read", { method: "POST" });
+    return this.request<void>("/notifications/read-all", { method: "PATCH" });
   }
 }
 

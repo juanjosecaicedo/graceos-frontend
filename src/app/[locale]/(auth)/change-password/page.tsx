@@ -1,17 +1,17 @@
 "use client"
 
-import {useState, useMemo} from "react"
-import {useRouter} from "next/navigation"
-import {useTranslation} from "@/context/i18n-context"
+import { useState, useMemo } from "react"
+import { useRouter } from "next/navigation"
+import { useTranslation } from "@/context/i18n-context"
 import AuthLayout from "@/components/auth/layout"
-import {z} from "zod"
-import {useForm} from "react-hook-form"
-import {zodResolver} from "@hookform/resolvers/zod"
-import {Form, FormControl, FormField, FormItem, FormLabel, FormMessage} from "@/components/ui/form"
-import {Input} from "@/components/ui/input"
-import {Button} from "@/components/ui/button"
-import {Loader2} from "lucide-react"
-import {toast} from "sonner"
+import { z } from "zod"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+import { Loader2 } from "lucide-react"
+import { toast } from "sonner"
 
 export default function ChangePasswordPage() {
   const { t, locale } = useTranslation()
@@ -41,19 +41,25 @@ export default function ChangePasswordPage() {
     try {
       const res = await fetch("/api/auth/change-password", {
         method: "POST",
-        headers: {"Content-Type": "application/json"},
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data)
       })
       const result = await res.json()
       if (!res.ok) {
         toast.error(result.error || t('change_password.error_changing'))
       } else {
-        toast.success(t('change_password.success_message'))
+        toast.success('Ok!', {
+          description: t('change_password.success_message'),
+          position: "top-right",
+        });
         form.reset()
         router.push(`/${locale}/dashboard`)
       }
     } catch {
-      toast.error(t('forgot_password.error_connection'))
+      toast.error('Error!', {
+        description: t('forgot_password.error_connection'),
+        position: "top-right",
+      });
     } finally {
       setIsLoading(false)
     }
