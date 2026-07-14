@@ -51,7 +51,7 @@ export const proxy = auth(async (req) => {
   // Adjust pathname for route checks (remove locale prefix)
   const pathnameWithoutLocale = pathname.replace(`/${locale}`, "") || "/"
 
-  const publicRoutes = ["/", "/login", "/forgot-password", "/reset-password", "/setup"]
+  const publicRoutes = ["/", "/login", "/forgot-password", "/validate-code", "/reset-password", "/setup"]
 
   if (
     publicRoutes.includes(pathnameWithoutLocale) ||
