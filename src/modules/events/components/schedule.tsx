@@ -1,4 +1,6 @@
 import { useCalendarApp, ScheduleXCalendar } from '@schedule-x/react'
+import { createCurrentTimePlugin } from '@schedule-x/current-time'
+
 import {
   CalendarEventExternal,
   CalendarConfig,
@@ -124,7 +126,11 @@ export default function Schedule(
     plugins: [
       eventsService,
       createDragAndDropPlugin(),
-      createEventModalPlugin()],
+      createEventModalPlugin(),
+      createCurrentTimePlugin({
+        fullWeekWidth: true
+      })
+    ],
     locale: config.system_locale as string,
     timezone: config.system_timezone as CalendarConfig["timezone"],
     translations: mergeLocales(
