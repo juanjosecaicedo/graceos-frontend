@@ -66,6 +66,10 @@ export default function DialogConfig(
     return {
       general: {
         website_url: getStr('website_url'),
+        facebook_url: getStr('facebook_url'),
+        instagram_url: getStr('instagram_url'),
+        tiktok_url: getStr('tiktok_url'),
+        youtube_url: getStr('youtube_url'),
         phone: getStr('phone'),
         currency: getStr('currency') || 'COP',
         cost_center: getStr('cost_center'),

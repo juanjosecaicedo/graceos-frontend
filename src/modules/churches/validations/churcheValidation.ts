@@ -2,8 +2,33 @@ import { z } from "zod";
 
 export const generalFinancialSchema = z.object({
   website_url: z
-    .string()
-    .url({ message: "Debe ser una URL válida" })
+    .url({
+      message: "La URL del sitio web es inválida",
+    })
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
+  facebook_url: z
+    .url({
+      message: "La URL de Facebook es inválida",
+    })
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
+  instagram_url: z
+    .url({
+      message: "La URL de Instagram es inválida",
+    })
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
+  tiktok_url: z
+    .url({
+      message: "La URL de TikTok es inválida",
+    })
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
+  youtube_url: z
+    .url({
+      message: "La URL de YouTube es inválida",
+    })
     .optional()
     .or(z.literal("").transform(() => undefined)),
   phone: z.string().optional(),
