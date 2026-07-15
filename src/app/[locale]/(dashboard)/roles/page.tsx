@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
   Card,
@@ -50,6 +50,7 @@ import {
   Trash2,
   Copy,
   Loader2,
+  Search,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePermissions } from "@/components/auth/permission-guard";
@@ -67,6 +68,7 @@ export default function RolesPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedRole, setSelectedRole] = useState<RoleResource | null>(null);
   const [expandedRoles, setExpandedRoles] = useState<Set<string>>(new Set());
+  const [permissionSearch, setPermissionSearch] = useState("");
 
   const { hasPermission } = usePermissions();
   const canCreate = hasPermission("create_roles");
@@ -79,6 +81,23 @@ export default function RolesPage() {
   const togglePermission = useTogglePermission();
 
   const roles = data?.data ?? [];
+
+  const filteredGroups = useMemo(() => {
+    if (!matrixData) return [];
+    const term = permissionSearch.trim().toLowerCase();
+    if (!term) return matrixData.groups;
+
+    return matrixData.groups
+      .map((group) => ({
+        ...group,
+        permissions: group.permissions.filter(
+          (perm) =>
+            perm.label.toLowerCase().includes(term) ||
+            perm.key.toLowerCase().includes(term)
+        ),
+      }))
+      .filter((group) => group.permissions.length > 0);
+  }, [matrixData, permissionSearch]);
 
   const form = useForm<RoleFormValues>({
     defaultValues: { name: "", guard_name: "web" },
@@ -357,71 +376,92 @@ export default function RolesPage() {
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           ) : !matrixData ? null : (
-            <div className="border rounded-md">
-              <div className="max-h-[600px] overflow-auto">
-                <table className="w-full caption-bottom text-sm">
-                  <thead className="sticky top-0 bg-background z-50">
-                    <tr className="border-b">
-                      <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground sticky left-0 z-20 bg-background border-r min-w-[250px]">
-                        Permiso
-                      </th>
-                      {matrixData.roles.map((role) => (
-                        <th
-                          key={role.id}
-                          className="h-12 px-4 align-middle font-medium text-muted-foreground text-center min-w-[130px] bg-background"
-                        >
-                          <span className="text-xs">{role.name}</span>
+            <div className="space-y-4">
+              <div className="relative max-w-sm">
+                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Buscar permiso por nombre o clave..."
+                  value={permissionSearch}
+                  onChange={(e) => setPermissionSearch(e.target.value)}
+                  className="pl-8"
+                />
+              </div>
+              <div className="border rounded-md">
+                <div className="max-h-[600px] overflow-auto">
+                  <table className="w-full caption-bottom text-sm">
+                    <thead className="sticky top-0 bg-background z-50">
+                      <tr className="border-b">
+                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground sticky left-0 z-20 bg-background border-r min-w-[250px]">
+                          Permiso
                         </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="[&_tr:last-child]:border-0">
-                    {matrixData.groups.map((group) => (
-                      <Fragment key={group.key}>
-                        <tr className="border-b bg-muted/50">
+                        {matrixData.roles.map((role) => (
+                          <th
+                            key={role.id}
+                            className="h-12 px-4 align-middle font-medium text-muted-foreground text-center min-w-[130px] bg-background"
+                          >
+                            <span className="text-xs">{role.name}</span>
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="[&_tr:last-child]:border-0">
+                      {filteredGroups.length === 0 && (
+                        <tr>
                           <td
                             colSpan={matrixData.roles.length + 1}
-                            className="p-4 align-middle font-bold text-sm bg-primary/10 sticky left-0"
+                            className="p-8 text-center text-sm text-muted-foreground"
                           >
-                            {group.name}
+                            No se encontraron permisos que coincidan con la búsqueda.
                           </td>
                         </tr>
-                        {group.permissions.map((perm) => (
-                          <tr key={perm.key} className="border-b transition-colors hover:bg-muted/50">
-                            <td className="p-4 align-middle font-medium sticky left-0 bg-background border-r z-10">
-                              <div>
-                                <div className="text-sm">{perm.label}</div>
-                                <div className="text-xs text-muted-foreground">{perm.key}</div>
-                              </div>
+                      )}
+                      {filteredGroups.map((group) => (
+                        <Fragment key={group.key}>
+                          <tr className="border-b bg-muted/50">
+                            <td
+                              colSpan={matrixData.roles.length + 1}
+                              className="p-4 align-middle font-bold text-sm bg-primary/10 sticky left-0"
+                            >
+                              {group.name}
                             </td>
-                            {matrixData.roles.map((role) => {
-                              const hasIt = role.permissions.includes(perm.key);
-                              return (
-                                <td key={role.id} className="p-4 align-middle text-center">
-                                  <Badge
-                                    variant={hasIt ? "default" : "outline"}
-                                    className={cn(
-                                      "text-xs cursor-pointer hover:opacity-80 transition-opacity select-none",
-                                      togglePermission.isPending && "pointer-events-none opacity-50"
-                                    )}
-                                    onClick={() =>
-                                      togglePermission.mutate({
-                                        role_id: role.id,
-                                        permission_name: perm.key,
-                                      })
-                                    }
-                                  >
-                                    {hasIt ? "✓" : "✗"}
-                                  </Badge>
-                                </td>
-                              );
-                            })}
                           </tr>
-                        ))}
-                      </Fragment>
-                    ))}
-                  </tbody>
-                </table>
+                          {group.permissions.map((perm) => (
+                            <tr key={perm.key} className="border-b transition-colors hover:bg-muted/50">
+                              <td className="p-4 align-middle font-medium sticky left-0 bg-background border-r z-10">
+                                <div>
+                                  <div className="text-sm">{perm.label}</div>
+                                  <div className="text-xs text-muted-foreground">{perm.key}</div>
+                                </div>
+                              </td>
+                              {matrixData.roles.map((role) => {
+                                const hasIt = role.permissions.includes(perm.key);
+                                return (
+                                  <td key={role.id} className="p-4 align-middle text-center">
+                                    <Badge
+                                      variant={hasIt ? "default" : "outline"}
+                                      className={cn(
+                                        "text-xs cursor-pointer hover:opacity-80 transition-opacity select-none",
+                                        togglePermission.isPending && "pointer-events-none opacity-50"
+                                      )}
+                                      onClick={() =>
+                                        togglePermission.mutate({
+                                          role_id: role.id,
+                                          permission_name: perm.key,
+                                        })
+                                      }
+                                    >
+                                      {hasIt ? "✓" : "✗"}
+                                    </Badge>
+                                  </td>
+                                );
+                              })}
+                            </tr>
+                          ))}
+                        </Fragment>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           )}
