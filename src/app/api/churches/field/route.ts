@@ -15,6 +15,9 @@ export async function GET(request: NextRequest) {
     const search = searchParams.get('search')
     if (search) params.search = search
 
+    const type = searchParams.get('type')
+    if (type) params.type = type
+
     const { data } = await api.get('/churches', { params })
     return NextResponse.json(data)
   } catch (e) {

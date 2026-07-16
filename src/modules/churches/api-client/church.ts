@@ -10,11 +10,12 @@ class Church extends CrudApi<{ data: ChurchResource }, ChurchesCollection, Filte
     return this.request(`${this.resourcePath}/field`)
   }
 
-  async getChurchesFromFieldPaginated(params: { page?: number; perPage?: number; search?: string } = {}): Promise<ChurchesFromFieldPaginated> {
+  async getChurchesFromFieldPaginated(params: { page?: number; perPage?: number; search?: string, type?: string | undefined } = {}): Promise<ChurchesFromFieldPaginated> {
     const qs = new URLSearchParams()
     if (params.page) qs.set('page', String(params.page))
     if (params.perPage) qs.set('per_page', String(params.perPage))
     if (params.search) qs.set('search', params.search)
+    if (params.type && params.type !== 'all') qs.set('type', params.type)
     const query = qs.toString()
     return this.request(`${this.resourcePath}/field${query ? `?${query}` : ''}`)
   }
