@@ -61,6 +61,11 @@
       "count": "{count} pendiente(s)",
       "view_all": "Ver todas las citas"
     },
+    "spiritual_tracking_alert": {
+      "title": "Nivel Espiritual Bajo",
+      "count": "{count} miembros",
+      "view_all": "Ver seguimiento espiritual"
+    },
     "quick_actions": {
       "title": "Acciones Rápidas",
       "description": "Tareas comunes que puedes realizar",

@@ -11,15 +11,20 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 
-export default function PendingAppointmentsAlert() {
+interface Props {
+  church: string | number | undefined
+}
+
+export default function PendingAppointmentsAlert({ church }: Props) {
   const { hasPermission } = useAuth()
   const { locale, t } = useTranslation()
   const dateFnsLocale = locale === 'es' ? es : enUS
+  const church_id = church as number
 
   const canView = hasPermission('view_appointments')
 
   const { data, isLoading } = useAppointments(
-    { status: 'pending', perPage: 5, sort_by: 'scheduled_at', sort_order: 'asc' },
+    { status: 'pending', perPage: 5, sort_by: 'scheduled_at', sort_order: 'asc', church_id },
     { enabled: canView }
   )
 

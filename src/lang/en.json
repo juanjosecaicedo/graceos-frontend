@@ -61,6 +61,11 @@
       "count": "{count} pending",
       "view_all": "View all appointments"
     },
+    "spiritual_tracking_alert": {
+      "title": "Low Spiritual Level",
+      "count": "{count} members",
+      "view_all": "View spiritual tracking"
+    },
     "quick_actions": {
       "title": "Quick Actions",
       "description": "Common tasks you can perform",
