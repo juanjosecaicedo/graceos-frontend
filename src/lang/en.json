@@ -56,6 +56,12 @@
       "upcoming": "Upcoming",
       "years": "years old"
     },
+    "pending_appointments": {
+      "title": "Pending Appointments",
+      "count": "{count} pending",
+      "loading": "Loading pending appointments...",
+      "view_all": "View all appointments"
+    },
     "quick_actions": {
       "title": "Quick Actions",
       "description": "Common tasks you can perform",

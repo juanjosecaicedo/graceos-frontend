@@ -40,6 +40,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useStatistics } from "@/hooks/queries/useStatistics";
 import RecentActivities from "./components/recentActivities";
 import TodaysBirthdays from "@/modules/members/components/todaysBirthdays";
+import PendingAppointmentsAlert from "@/modules/appointments/components/pending-appointments-alert";
 import { DatePickerWithRange } from "@/components/ui/date-range-picker";
 import { DateRange } from "react-day-picker";
 import { format } from "date-fns";
@@ -261,6 +262,8 @@ export default function DashboardPage() {
       </div>
 
       <TodaysBirthdays />
+
+      <PendingAppointmentsAlert />
 
       {/* Stats Grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">

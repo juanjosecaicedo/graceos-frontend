@@ -56,6 +56,12 @@
       "upcoming": "Próximos",
       "years": "años"
     },
+    "pending_appointments": {
+      "title": "Citas Pendientes",
+      "count": "{count} pendiente(s)",
+      "loading": "Cargando citas pendientes...",
+      "view_all": "Ver todas las citas"
+    },
     "quick_actions": {
       "title": "Acciones Rápidas",
       "description": "Tareas comunes que puedes realizar",
