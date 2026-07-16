@@ -59,7 +59,6 @@
     "pending_appointments": {
       "title": "Pending Appointments",
       "count": "{count} pending",
-      "loading": "Loading pending appointments...",
       "view_all": "View all appointments"
     },
     "quick_actions": {

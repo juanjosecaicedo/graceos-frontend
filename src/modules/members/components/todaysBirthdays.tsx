@@ -43,7 +43,7 @@ export default function TodaysBirthdays() {
     }
   }, [data]);
 
-  if (!isLoading && !isFetching && !data?.data?.length) {
+  if (!data?.data?.length) {
     return <></>
   }
 
