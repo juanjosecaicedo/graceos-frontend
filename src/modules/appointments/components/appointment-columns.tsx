@@ -7,6 +7,7 @@ import { AppointmentTypeBadge } from './appointment-type-badge'
 import { format } from 'date-fns'
 import { es, enUS } from 'date-fns/locale'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import UserAvatar from '@/components/user-avatar'
 
 type TFn = (key: string) => string
 
@@ -20,13 +21,10 @@ export function createAppointmentColumns(t: TFn, locale: string): ColumnDef<Appo
       cell: ({ row }) => {
         const member = row.original.attributes.member?.data
         if (!member) return <span className="text-muted-foreground text-xs">—</span>
-        const initials = `${member.first_name?.[0] ?? ''}${member.last_name?.[0] ?? ''}`.toUpperCase()
         const fullName = `${member.first_name} ${member.last_name}`
         return (
           <div className="flex items-center gap-2">
-            <Avatar className="h-7 w-7">
-              <AvatarFallback className="text-xs bg-primary/10 text-primary">{initials}</AvatarFallback>
-            </Avatar>
+            <UserAvatar name={fullName} />
             <div className="flex flex-col">
               <span className="text-sm font-medium leading-none">{fullName}</span>
               <span className="text-xs text-muted-foreground">{member.email}</span>

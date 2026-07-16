@@ -7,6 +7,7 @@ import { Calendar, Briefcase, FileText, Mail, Phone, MapPin } from "lucide-react
 import { MemberResource } from "@/modules/members/types/members"
 import CellChurch from "@/components/cell-chruch"
 import type { TFunction } from "@/context/i18n-context"
+import UserAvatar from "@/components/user-avatar"
 
 const getLevelLabel = (level: string, t: TFunction) => {
   const levels: Record<string, string> = {
@@ -64,14 +65,7 @@ export const getColumns = (t: TFunction): ColumnDef<MemberResource>[] => [
       const attrs = row.original.attributes
       return (
         <div className="flex items-center space-x-3">
-          <Avatar>
-            <AvatarFallback style={{
-              backgroundColor: attrs.color || "#ccc",
-            }}>
-              {attrs.first_name?.[0]}
-              {attrs.last_name?.[0]}
-            </AvatarFallback>
-          </Avatar>
+          <UserAvatar name={attrs.full_name} color={attrs.color} />
           <div>
             <div className="font-medium text-nowrap">
               {attrs.full_name}
