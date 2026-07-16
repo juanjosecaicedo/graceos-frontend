@@ -20,7 +20,6 @@ import { AttendanceResource, BulkCreateData, UpdateData } from "@/modules/attend
 import { ServiceResource } from "@/modules/services/types"
 import { EventResource } from "@/modules/events/types"
 import { useInfiniteMembers } from "@/modules/members/hooks/useMembersQueries"
-import { MemberResource } from "@/modules/members/types/members"
 import UserAvatar from "@/components/user-avatar"
 import MemberComboboxField from "@/components/Member"
 import { cn, DAYS_OF_WEEK } from "@/lib/utils"
@@ -179,23 +178,6 @@ export function AttendanceFormDialog({
       ? `${selected_event.attributes.title} · ${new Date(selected_event.attributes.start_date).toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' })}`
       : null
 
-  const getMemberSubtitle = (member: MemberResource) => {
-    const attrs = member.attributes
-    if (attrs.is_pastor) return t("members.columns.pastor")
-    switch (attrs.spiritual_level) {
-      case 'new_believer':
-        return t("members.filters.new_believer")
-      case 'growing':
-        return t("members.filters.growing")
-      case 'mature':
-        return t("members.filters.mature")
-      case 'leader':
-        return t("members.filters.leader")
-      default:
-        return t("members.columns.only_member")
-    }
-  }
-
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
@@ -317,7 +299,7 @@ export function AttendanceFormDialog({
               </div>
 
               {/* Lista */}
-              <div className="h-64 overflow-y-auto rounded-md border">
+              <div className="h-96 overflow-y-auto rounded-md border">
                 {membersQuery.isLoading ? (
                   <div className="flex items-center justify-center h-full">
                     <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -357,7 +339,7 @@ export function AttendanceFormDialog({
                           />
                           <div className="min-w-0 flex-1">
                             <p className="text-sm font-medium truncate">{m.attributes.full_name}</p>
-                            <p className="text-xs text-muted-foreground truncate">{getMemberSubtitle(m)}</p>
+                            <p className="text-xs text-muted-foreground truncate">{m.attributes.email}</p>
                           </div>
                         </div>
                       )
