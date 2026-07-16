@@ -5,6 +5,7 @@ export interface ServiceAttributes {
   start_time: string
   end_time: string
   day: number
+  church_id: number
   description?: string
   expected_attendees?: number
   created_at: string

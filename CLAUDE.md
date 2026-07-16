@@ -137,6 +137,7 @@ Autorización en UI: `PermissionGuard` ([src/components/auth/permission-guard.ts
 
 - Alias de imports: `@/*` → `src/*` (ver `tsconfig.json`).
 - Componentes UI base en `src/components/ui` (Radix + shadcn). Usa la skill `shadcn` si necesitas agregar/buscar componentes.
+- Para mostrar un avatar de usuario, usa siempre el componente [src/components/user-avatar.tsx](src/components/user-avatar.tsx) (`UserAvatar`), no compongas `Avatar`/`AvatarImage`/`AvatarFallback` de `ui/avatar` manualmente. Props: `name` (para iniciales vía `getInitials`), `avatar` (URL opcional), `color` (color de fondo del fallback), `className`/`initialsClassName`.
 - Tablas de listado con TanStack Table + `src/components/data-table`.
 - No hay suite de tests configurada en este repo — no asumas Jest/Vitest.
 - Lint: `pnpm lint` (ESLint flat config, `eslint-config-next`). Ejecútalo tras cambios relevantes.

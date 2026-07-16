@@ -2201,6 +2201,30 @@
       "update_success": "Attendance updated successfully",
       "delete_error": "Error deleting attendance",
       "delete_success": "Attendance deleted successfully"
+    },
+    "form": {
+      "trigger_button": "Record Attendance",
+      "title_create": "Record Attendance",
+      "title_edit": "Edit Attendance",
+      "description_create": "Select the service or event and the attending members.",
+      "description_edit": "Update the attendance details.",
+      "type_placeholder": "Select type",
+      "type_service": "Service",
+      "type_event": "Event",
+      "service_placeholder": "Select service",
+      "event_placeholder": "Select event",
+      "member_label": "Member",
+      "member_placeholder": "Select member",
+      "members_label": "Members",
+      "search_placeholder": "Search by name...",
+      "selected_count": "{count} selected",
+      "select_all": "Select all filtered",
+      "selecting_all": "Selecting...",
+      "empty_members": "No members found.",
+      "cancel": "Cancel",
+      "submit_create": "Register",
+      "submit_create_count": "Register {count}",
+      "submit_edit": "Update"
     }
   },
   "churches": {

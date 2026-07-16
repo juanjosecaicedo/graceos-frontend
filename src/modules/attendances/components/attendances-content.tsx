@@ -9,7 +9,6 @@ import { useAttendances } from "../hooks/useAttendancesQueries"
 import { useAttendancesMutations } from "../hooks/useAttendancesMutations"
 import { attendanceColumns } from "./attendance-columns"
 import { AttendanceFormDialog } from "./attendance-form-dialog"
-import { useMembers } from "@/modules/members/hooks/useMembersQueries"
 import { useServices } from "@/modules/services/hooks/useServicesQueries"
 import { useEvents } from "@/modules/events/hooks/useEvents"
 
@@ -18,7 +17,8 @@ export default function AttendancesContent() {
   const [selected, setSelected] = useState<AttendanceResource | null>(null)
 
   const { hasPermission } = usePermissions()
-  const canEdit = hasPermission('edit_attendance')
+  //const canEdit = hasPermission('edit_attendance')
+  const canEdit = false
   const canDelete = hasPermission('delete_attendance')
 
   const [filtersData, setFiltersData] = useState<Filters>({
@@ -35,9 +35,6 @@ export default function AttendancesContent() {
   }), [data])
 
   const { create: _create, bulkCreate, update, destroy, isLoading: isMutationLoading } = useAttendancesMutations()
-
-  const { data: membersData } = useMembers({ perPage: 100 }, { staleTime: 5 * 60 * 1000 })
-  const members = useMemo(() => membersData?.data ?? [], [membersData])
 
   const { data: servicesData } = useServices({ perPage: 100 }, { staleTime: 5 * 60 * 1000 })
   const services = useMemo(() => servicesData?.data ?? [], [servicesData])
@@ -113,7 +110,6 @@ export default function AttendancesContent() {
             onUpdateSubmit={handleUpdateSubmit}
             selected={selected}
             onReset={handleReset}
-            members={members}
             services={services}
             events={events}
             isSubmitting={isMutationLoading}
