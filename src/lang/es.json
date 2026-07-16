@@ -59,8 +59,17 @@
     "pending_appointments": {
       "title": "Citas Pendientes",
       "count": "{count} pendiente(s)",
-      "loading": "Cargando citas pendientes...",
       "view_all": "Ver todas las citas"
+    },
+    "spiritual_tracking_alert": {
+      "title": "Nivel Espiritual Bajo",
+      "count": "{count} miembros",
+      "view_all": "Ver seguimiento espiritual"
+    },
+    "visitors_alert": {
+      "title": "Nuevos Visitantes",
+      "count": "{count} visitantes",
+      "view_all": "Ver todos los visitantes"
     },
     "quick_actions": {
       "title": "Acciones Rápidas",
@@ -2197,6 +2206,30 @@
       "update_success": "Asistencia actualizada correctamente",
       "delete_error": "Error al eliminar la asistencia",
       "delete_success": "Asistencia eliminada correctamente"
+    },
+    "form": {
+      "trigger_button": "Registrar Asistencia",
+      "title_create": "Registrar Asistencia",
+      "title_edit": "Editar Asistencia",
+      "description_create": "Selecciona el servicio o evento y los miembros asistentes.",
+      "description_edit": "Actualiza los datos de la asistencia.",
+      "type_placeholder": "Seleccionar tipo",
+      "type_service": "Servicio",
+      "type_event": "Evento",
+      "service_placeholder": "Seleccionar servicio",
+      "event_placeholder": "Seleccionar evento",
+      "member_label": "Miembro",
+      "member_placeholder": "Seleccionar miembro",
+      "members_label": "Miembros",
+      "search_placeholder": "Buscar por nombre...",
+      "selected_count": "{count} seleccionados",
+      "select_all": "Seleccionar todos los filtrados",
+      "selecting_all": "Seleccionando...",
+      "empty_members": "No se encontraron miembros.",
+      "cancel": "Cancelar",
+      "submit_create": "Registrar",
+      "submit_create_count": "Registrar {count}",
+      "submit_edit": "Actualizar"
     }
   },
   "churches": {

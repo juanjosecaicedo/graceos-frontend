@@ -9,6 +9,8 @@ import { Mail, Phone, Settings, Plus } from "lucide-react"
 import type { UserResource } from "@/modules/users/types"
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
+import { getInitials } from "@/lib/utils"
+import UserAvatar from "@/components/user-avatar"
 
 interface UserColumnsOptions {
   t: (key: string) => string
@@ -25,18 +27,7 @@ export function getUserColumns({ t, onAssignChurches, onActiveChange }: UserColu
         const { attributes } = row.original
         return (
           <div className="flex items-center space-x-3">
-            <Avatar>
-              {attributes.avatar ? (
-                <AvatarImage
-                  src={attributes.avatar}
-                  alt={attributes.name}
-                />
-              ) : (
-                <AvatarFallback style={{ backgroundColor: attributes.color }}>
-                  {attributes.name?.substring(0, 2).toUpperCase()}
-                </AvatarFallback>
-              )}
-            </Avatar>
+            <UserAvatar name={attributes.name} color={attributes.color} />
             <div>
               <div className="text-nowrap font-medium">
                 {attributes.name}

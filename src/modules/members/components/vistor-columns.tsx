@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Mail, Phone } from "lucide-react"
 import { MemberResource } from "@/modules/members/types/members"
 import type { TFunction } from "@/context/i18n-context"
+import UserAvatar from "@/components/user-avatar"
 
 const getGenderLabel = (gender: string | null, t: TFunction) => {
     if (!gender) return "—"
@@ -35,12 +36,7 @@ export const getVisitorColumns = (t: TFunction): ColumnDef<MemberResource>[] => 
             const attrs = row.original.attributes
             return (
                 <div className="flex items-center space-x-3">
-                    <Avatar>
-                        <AvatarFallback style={{ backgroundColor: attrs.color || "#94a3b8" }}>
-                            {attrs.first_name?.[0]}
-                            {attrs.last_name?.[0]}
-                        </AvatarFallback>
-                    </Avatar>
+                    <UserAvatar name={attrs.full_name} color={attrs.color} />
                     <span className="font-medium text-nowrap">{attrs.full_name}</span>
                 </div>
             )

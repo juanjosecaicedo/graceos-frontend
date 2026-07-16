@@ -6,6 +6,7 @@ export interface AttendanceMemberData {
   email: string | null
   phone: string | null
   address: string | null
+  color: string
 }
 
 export interface AttendanceServiceData {

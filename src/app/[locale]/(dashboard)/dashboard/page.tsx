@@ -41,6 +41,8 @@ import { useStatistics } from "@/hooks/queries/useStatistics";
 import RecentActivities from "./components/recentActivities";
 import TodaysBirthdays from "@/modules/members/components/todaysBirthdays";
 import PendingAppointmentsAlert from "@/modules/appointments/components/pending-appointments-alert";
+import LowSpiritualLevelAlert from "@/modules/spiritual-tracking/components/low-spiritual-level-alert";
+import VisitorsAlert from "@/modules/members/components/visitors-alert";
 import { DatePickerWithRange } from "@/components/ui/date-range-picker";
 import { DateRange } from "react-day-picker";
 import { format } from "date-fns";
@@ -263,8 +265,6 @@ export default function DashboardPage() {
 
       <TodaysBirthdays />
 
-      <PendingAppointmentsAlert />
-
       {/* Stats Grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {stats.filter((stat) => stat.isVisible !== false).map((stat) => (
@@ -288,6 +288,12 @@ export default function DashboardPage() {
           </Card>
         ))}
       </div>
+
+      <PendingAppointmentsAlert church={church} />
+
+      <LowSpiritualLevelAlert church={church} />
+
+      <VisitorsAlert />
 
       {/* Charts Section */}
       {get('enable_income_widget') === 'true' && (
