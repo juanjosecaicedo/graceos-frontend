@@ -1,5 +1,5 @@
 import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar"
-import { getInitials } from "@/lib/utils"
+import { getColorBackground, getInitials } from "@/lib/utils"
 import { cn } from "@/lib/utils"
 
 interface UserAvatarProps {
@@ -12,6 +12,8 @@ interface UserAvatarProps {
 
 export default function UserAvatar({ name, avatar, className, color, initialsClassName = "text-xs" }: UserAvatarProps) {
   const initials = getInitials(name)?.toLocaleUpperCase();
+  const backgroundColor = getColorBackground(color)
+
   return (
     <Avatar className={cn("h-8 w-8", className)}>
       {avatar ? (
@@ -20,7 +22,7 @@ export default function UserAvatar({ name, avatar, className, color, initialsCla
           alt={name}
         />
       ) : (
-        <AvatarFallback className={initialsClassName} style={{ backgroundColor: color }}>
+        <AvatarFallback className={cn('font-medium', initialsClassName)} style={{ backgroundColor, color }}>
           {initials}
         </AvatarFallback>
       )}

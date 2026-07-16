@@ -19,7 +19,7 @@ export default function VisitorsContent() {
 
   const { data, isLoading, refetch } = useMembers({
     page: 1,
-    perPage: 100,
+    perPage: 10,
     is_visitor: true,
     search,
   })

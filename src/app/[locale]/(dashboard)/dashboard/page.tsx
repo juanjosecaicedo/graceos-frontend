@@ -42,6 +42,7 @@ import RecentActivities from "./components/recentActivities";
 import TodaysBirthdays from "@/modules/members/components/todaysBirthdays";
 import PendingAppointmentsAlert from "@/modules/appointments/components/pending-appointments-alert";
 import LowSpiritualLevelAlert from "@/modules/spiritual-tracking/components/low-spiritual-level-alert";
+import VisitorsAlert from "@/modules/members/components/visitors-alert";
 import { DatePickerWithRange } from "@/components/ui/date-range-picker";
 import { DateRange } from "react-day-picker";
 import { format } from "date-fns";
@@ -291,6 +292,8 @@ export default function DashboardPage() {
       <PendingAppointmentsAlert church={church} />
 
       <LowSpiritualLevelAlert church={church} />
+
+      <VisitorsAlert />
 
       {/* Charts Section */}
       {get('enable_income_widget') === 'true' && (

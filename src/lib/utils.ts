@@ -10,18 +10,22 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export const COLORS = [
-  { value: "#EF4444", label: "Rojo" },
-  { value: "#F97316", label: "Naranja" },
-  { value: "#F59E0B", label: "Amarillo" },
-  { value: "#10B981", label: "Verde" },
-  { value: "#06B6D4", label: "Cian" },
-  { value: "#3B82F6", label: "Azul" },
-  { value: "#8B5CF6", label: "Púrpura" },
-  { value: "#EC4899", label: "Rosa" },
-  { value: "#6B7280", label: "Gris" },
+  { value: "#EF4444", label: "Rojo", bg: '#F7C1C1' },
+  { value: "#F97316", label: "Naranja", bg: '#F5C4B3' },
+  { value: "#F59E0B", label: "Amarillo", bg: '#FAC775' },
+  { value: "#10B981", label: "Verde", bg: '#C0DD97' },
+  { value: "#06B6D4", label: "Cian", bg: '#9FE1CB' },
+  { value: "#3B82F6", label: "Azul", bg: '#B5D4F4' },
+  { value: "#8B5CF6", label: "Púrpura", bg: '#CECBF6' },
+  { value: "#EC4899", label: "Rosa", bg: '#F4C0D1' },
+  { value: "#6B7280", label: "Gris", bg: '#D3D1C7' },
 ]
 
 export const DEFAULT_COLOR = "#3B82F6" // Azul
+
+export function getColorBackground(color?: string) {
+  return COLORS.find((item) => item.value.toLowerCase() === color?.toLowerCase())?.bg ?? color ?? DEFAULT_COLOR
+}
 
 export const STATUS = [
   { value: "1", label: "Activo" },
