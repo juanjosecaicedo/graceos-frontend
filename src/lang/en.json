@@ -56,6 +56,12 @@
       "upcoming": "Upcoming",
       "years": "years old"
     },
+    "pending_appointments": {
+      "title": "Pending Appointments",
+      "count": "{count} pending",
+      "loading": "Loading pending appointments...",
+      "view_all": "View all appointments"
+    },
     "quick_actions": {
       "title": "Quick Actions",
       "description": "Common tasks you can perform",
@@ -122,6 +128,7 @@
     "tabs": {
       "church": "Church",
       "membership": "Membership",
+      "dashboard": "Dashboard",
       "billing": "Billing",
       "notifications": "Notifications",
       "smtp": "Email (SMTP)",
@@ -169,6 +176,16 @@
       "require_baptism_description": "Only allow baptized members to join.",
       "min_age_label": "Minimum Age",
       "min_age_description": "Minimum age required to be a member."
+    },
+    "dashboard": {
+      "title": "Dashboard Settings",
+      "description": "Choose which widgets are shown on the main dashboard.",
+      "enable_income_widget_label": "Income Widget",
+      "enable_income_widget_description": "Show the income summary on the dashboard.",
+      "enable_expense_widget_label": "Expense Widget",
+      "enable_expense_widget_description": "Show the expense summary on the dashboard.",
+      "enable_donation_widget_label": "Donation Widget",
+      "enable_donation_widget_description": "Show the donation summary on the dashboard."
     },
     "finance": {
       "title": "Financial Settings",
@@ -331,6 +348,7 @@
       "church_updated": "Church information has been updated.",
       "services_updated": "Service hours have been saved.",
       "membership_updated": "Membership settings have been saved.",
+      "dashboard_updated": "Dashboard settings have been saved.",
       "finance_updated": "Finance settings have been saved.",
       "notifications_updated": "Notification settings have been saved.",
       "security_updated": "Security settings have been updated.",

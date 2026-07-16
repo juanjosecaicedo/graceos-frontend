@@ -17,7 +17,7 @@ import {
   type SecuritySettings,
 } from "./schemas"
 import { applyPrimaryColor, DEFAULT_PRIMARY_COLOR, LOCAL_STORAGE_COLOR_KEY } from "@/lib/color-utils"
-import { Church, Users, CreditCard, Bell, Mail, Shield, CalendarCog } from "lucide-react"
+import { Church, Users, CreditCard, Bell, Mail, Shield, CalendarCog, LayoutDashboard } from "lucide-react"
 import { ChurchSettingsTab } from "./components/church-settings-tab"
 import { MembershipSettingsTab } from "./components/membership-settings-tab"
 import { FinanceSettingsTab } from "./components/finance-settings-tab"
@@ -27,6 +27,9 @@ import { SecuritySettingsTab } from "./components/security-settings-tab"
 import { AppointmentsSettingsTab } from "@/modules/appointments/components/appointments-settings-tab"
 import { useTranslation } from "@/context/i18n-context"
 import { useSettings } from "@/context/settings-context"
+import DashboardSettingsTab from "@/modules/dashboard/components/dashboard-settings-tab"
+import { dashboardSettingsSchema } from "@/modules/dashboard/validations"
+import type { DashboardSettingsFormData } from "@/modules/dashboard/types"
 
 async function getSettings(keys: string[]): Promise<Record<string, unknown>> {
   const res = await fetch(`/api/settings?keys=${encodeURIComponent(keys.join(','))}`)
@@ -79,6 +82,15 @@ export default function SettingsPage() {
       membership_auto_approve: false,
       membership_require_baptism: true,
       membership_min_age: 12,
+    },
+  })
+
+  const dashboardForm = useForm<DashboardSettingsFormData>({
+    resolver: zodResolver(dashboardSettingsSchema(t)),
+    defaultValues: {
+      enable_income_widget: true,
+      enable_expense_widget: true,
+      enable_donation_widget: true,
     },
   })
 
@@ -178,13 +190,14 @@ export default function SettingsPage() {
     try {
       setLoading(true)
 
-      const [churchConfig, membershipConfig, financeConfig, notifConfig, secConfig] = await Promise.all([
+      const [churchConfig, membershipConfig, dashboardConfig, financeConfig, notifConfig, secConfig] = await Promise.all([
         getSettings([
           'app_name', 'app_address', 'app_phone', 'app_email', 'app_favicon',
           'app_logo', 'app_banner', 'app_website', 'system_timezone', 'system_language',
           'media_gallery_folder', 'app_primary_color',
         ]),
         getSettings(['membership_auto_approve', 'membership_require_baptism', 'membership_min_age']),
+        getSettings(['enable_income_widget', 'enable_expense_widget', 'enable_donation_widget']),
         getSettings([
           'finance_currency', 'finance_tithe_percentage', 'finance_enable_online_donations',
           'finance_billing_software', 'finance_dataico_config', 'finance_siigo_config',
@@ -200,6 +213,7 @@ export default function SettingsPage() {
 
       const church = churchConfig as Partial<ChurchSettingsFormData>
       const membership = membershipConfig as Partial<MembershipFormData>
+      const dashboard = dashboardConfig as Partial<DashboardSettingsFormData>
       const finance = financeConfig as Partial<FinanceFormData>
       const sec = secConfig as Partial<{
         security_two_factor_auth: boolean
@@ -214,6 +228,11 @@ export default function SettingsPage() {
       localStorage.setItem(LOCAL_STORAGE_COLOR_KEY, savedColor)
       churchForm.reset({ ...church, app_primary_color: savedColor })
       membershipForm.reset(membership)
+      dashboardForm.reset({
+        enable_income_widget: dashboard.enable_income_widget ?? true,
+        enable_expense_widget: dashboard.enable_expense_widget ?? true,
+        enable_donation_widget: dashboard.enable_donation_widget ?? true,
+      })
       setNotificationSettings(notifConfig as NotificationSettings)
       setSecuritySettings({
         twoFactorAuth: sec.security_two_factor_auth ?? false,
@@ -287,6 +306,16 @@ export default function SettingsPage() {
       await saveSettings(data)
       await refreshSettings()
       toast({ title: t("settings.messages.save_success"), description: t("settings.messages.membership_updated") })
+    } catch (error) {
+      toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
+    }
+  }
+
+  const onSubmitDashboardSettings = async (data: DashboardSettingsFormData) => {
+    try {
+      await saveSettings(data)
+      await refreshSettings()
+      toast({ title: t("settings.messages.save_success"), description: t("settings.messages.dashboard_updated") })
     } catch (error) {
       toast({ title: t("settings.messages.save_error"), description: (error instanceof Error ? error.message : t("common.unknown_error")), variant: "destructive" })
     }
@@ -370,6 +399,13 @@ export default function SettingsPage() {
                   >
                     <Users className="mr-3 h-4 w-4 transition-colors group-data-[state=active]:text-primary" />
                     <span className="font-medium">{t("settings.tabs.membership")}</span>
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="dashboard"
+                    className="group justify-start px-4 py-2.5 h-auto w-full data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none hover:bg-muted transition-all border-l-2 border-transparent data-[state=active]:border-primary rounded-none rounded-r-md"
+                  >
+                    <LayoutDashboard className="mr-3 h-4 w-4 transition-colors group-data-[state=active]:text-primary" />
+                    <span className="font-medium">{t("settings.tabs.dashboard")}</span>
                   </TabsTrigger>
                 </TabsList>
               </div>
@@ -471,6 +507,10 @@ export default function SettingsPage() {
 
             <TabsContent value="membership" className="mt-0 outline-none">
               <MembershipSettingsTab form={membershipForm} onSubmit={onSubmitMembershipSettings} />
+            </TabsContent>
+
+            <TabsContent value="dashboard" className="mt-0 outline-none">
+              <DashboardSettingsTab form={dashboardForm} onSubmit={onSubmitDashboardSettings} />
             </TabsContent>
 
             <TabsContent value="finance" className="mt-0 outline-none">

@@ -54,13 +54,13 @@ export function MembersGrowthChart({ memberGrowthChartData }: Props) {
             tickFormatter={(value) => value.slice(0, 3)}
             hide
           />
-          <XAxis dataKey="members" type="number" hide />
+          <XAxis dataKey="new_members" type="number" hide />
           <ChartTooltip
             cursor={false}
             content={<ChartTooltipContent indicator="line" />}
           />
           <Bar
-            dataKey="members"
+            dataKey="new_members"
             layout="vertical"
             fill="var(--color-members)"
             radius={4}
@@ -73,7 +73,7 @@ export function MembersGrowthChart({ memberGrowthChartData }: Props) {
               fontSize={12}
             />
             <LabelList
-              dataKey="members"
+              dataKey="new_members"
               position="right"
               offset={8}
               className="fill-foreground font-bold"

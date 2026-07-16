@@ -95,7 +95,7 @@ type InfiniteChurchOptions = Omit<
 >
 
 export const useInfiniteChurchesFromField = (
-  params: { search?: string; perPage?: number } = {},
+  params: { search?: string; perPage?: number; type?: string } = {},
   options?: InfiniteChurchOptions
 ) => {
   return useInfiniteQuery<ChurchesFromFieldPaginated, ApiError, InfiniteData<ChurchesFromFieldPaginated>, QueryKey, number>({

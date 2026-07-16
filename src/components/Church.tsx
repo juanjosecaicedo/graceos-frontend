@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { useChurch, useInfiniteChurchesFromField, useInfinitePublicChurches } from "@/modules/churches/hooks/useChurchesQueries";
 import { ChurchFromFieldResource } from "@/modules/churches/types";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 
 interface ChurchFieldAdapter {
   value?: unknown
@@ -17,12 +18,13 @@ interface ChurchFieldAdapter {
 
 interface BaseChruchComboboxFieldProps {
   placeholder: string
-  emptyMessage: string
+  emptyMessage?: string
   inChurch?: boolean
   enabledClearButton?: boolean
   onChange?: (value: number) => void
   className?: string
   isPublic?: boolean
+  filterByType?: boolean
 }
 
 interface FormFieldProps extends BaseChruchComboboxFieldProps {
@@ -39,7 +41,7 @@ interface OpenFieldProps extends BaseChruchComboboxFieldProps {
 type ChruchComboboxFieldProps = FormFieldProps | OpenFieldProps
 
 export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
-  const { type, field, onChange, placeholder, emptyMessage = 'No hay iglesias', inChurch, enabledClearButton, className, isPublic } = props
+  const { type, field, onChange, placeholder, emptyMessage = 'No hay iglesias', inChurch, enabledClearButton, className, isPublic, filterByType } = props
   const propsValue = type === 'openField' ? props.value : undefined
 
   const [open, setOpen] = useState(false)
@@ -61,8 +63,10 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
     enabled: !!value && !selectedLabel && !isPublic,
   })
 
+  const [churchType, setChurchType] = useState<string | null>(null)
+
   const infiniteFromField = useInfiniteChurchesFromField(
-    { search: debouncedSearch, perPage: 15 },
+    { search: debouncedSearch, perPage: 15, type: churchType ?? undefined },
     { enabled: !isPublic && open }
   )
   const infinitePublic = useInfinitePublicChurches(
@@ -132,8 +136,32 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
     </Button>
   )
 
+  const churchTypes = [
+    { value: 'all', label: 'Todas' },
+    { value: 'church', label: 'Iglesia' },
+    { value: 'child_church', label: 'Iglesia Hija' },
+    { value: 'cell', label: 'Célula' },
+    { value: 'preaching_point', label: 'Punto de predicación' },
+    { value: 'mission_field', label: 'Campo misionero' },
+  ]
+
+
   return (
     <>
+      {filterByType && (
+        <Select value={churchType ?? ''} onValueChange={(value) => setChurchType(value)}>
+          <SelectTrigger className="w-[200px]">
+            <SelectValue placeholder="Seleccionar tipo" />
+          </SelectTrigger>
+          <SelectContent>
+            {churchTypes.map((type) => (
+              <SelectItem key={type.value} value={type.value}>
+                {type.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
       <Popover open={open} onOpenChange={(o) => { setOpen(o); if (!o) setSearchValue('') }}>
         <PopoverTrigger asChild>
           {type === 'formField' ? <FormControl>{triggerButton}</FormControl> : triggerButton}

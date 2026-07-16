@@ -9,6 +9,7 @@ import { type ChurchConfigFormValues } from "@/modules/churches/validations/chur
 import { CurrencySelectField } from "@/components/forms/CurrencySelectField"
 import { useCostCenters } from "@/hooks/queries/useCostCenters"
 import { PhoneInput } from "@/components/ui/phone-input"
+import { Rss } from "lucide-react"
 
 export default function GeneralFinancialForm() {
   const form = useFormContext<ChurchConfigFormValues>()
@@ -30,6 +31,63 @@ export default function GeneralFinancialForm() {
           </FormItem>
         )}
       />
+
+      <div className="b-1 border border-slate-200 p-4 space-y-4">
+        <div className="flex items-center gap-2"><Rss className="w-4 h-4 text-primary" /> <p className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Redes sociales</p> </div>
+        <FormField
+          control={form.control}
+          name={"general.facebook_url" as Path<ChurchConfigFormValues>}
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Facebook</FormLabel>
+              <FormControl>
+                <Input type="url" placeholder="https://facebook.com" {...field} value={(field.value as string) ?? ""} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name={"general.instagram_url" as Path<ChurchConfigFormValues>}
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Instagram</FormLabel>
+              <FormControl>
+                <Input type="url" placeholder="https://instagram.com" {...field} value={(field.value as string) ?? ""} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name={"general.tiktok_url" as Path<ChurchConfigFormValues>}
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>TikTok</FormLabel>
+              <FormControl>
+                <Input type="url" placeholder="https://tiktok.com" {...field} value={(field.value as string) ?? ""} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name={"general.youtube_url" as Path<ChurchConfigFormValues>}
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>YouTube</FormLabel>
+              <FormControl>
+                <Input type="url" placeholder="https://youtube.com" {...field} value={(field.value as string) ?? ""} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+      </div>
 
       <FormField
         control={form.control}

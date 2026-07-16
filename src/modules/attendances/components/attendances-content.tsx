@@ -36,7 +36,7 @@ export default function AttendancesContent() {
 
   const { create: _create, bulkCreate, update, destroy, isLoading: isMutationLoading } = useAttendancesMutations()
 
-  const { data: membersData } = useMembers({ perPage: 500 }, { staleTime: 5 * 60 * 1000 })
+  const { data: membersData } = useMembers({ perPage: 100 }, { staleTime: 5 * 60 * 1000 })
   const members = useMemo(() => membersData?.data ?? [], [membersData])
 
   const { data: servicesData } = useServices({ perPage: 100 }, { staleTime: 5 * 60 * 1000 })

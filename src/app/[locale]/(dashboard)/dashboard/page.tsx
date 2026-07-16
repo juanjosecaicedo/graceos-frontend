@@ -40,30 +40,33 @@ import { Spinner } from "@/components/ui/spinner";
 import { useStatistics } from "@/hooks/queries/useStatistics";
 import RecentActivities from "./components/recentActivities";
 import TodaysBirthdays from "@/modules/members/components/todaysBirthdays";
-import { useChurchesFromField } from "@/modules/churches/hooks/useChurchesQueries";
-import type { ChurchFromFieldResource } from "@/modules/churches/types";
+import PendingAppointmentsAlert from "@/modules/appointments/components/pending-appointments-alert";
 import { DatePickerWithRange } from "@/components/ui/date-range-picker";
 import { DateRange } from "react-day-picker";
 import { format } from "date-fns";
 import { FeedbackButton } from "@/modules/feedback/components/FeedbackButton";
+import { useSettings } from "@/context/settings-context"
+import ChruchComboboxField from "@/components/Church"
 
 export default function DashboardPage() {
   const { user, hasPermission } = useAuth()
   const { t } = useTranslation()
+  const { get } = useSettings()
+
 
   // States for filters
-  const [selectedChurch, setSelectedChurch] = useState<string>("all")
   const [selectedYear, setSelectedYear] = useState<string>(new Date().getFullYear().toString())
   const [dateRange, setDateRange] = useState<DateRange | undefined>()
+  const [church, setChurch] = useState<number | string | undefined>(undefined)
+
 
   const { data, isLoading: loading } = useStatistics({
-    churchIds: selectedChurch === "all" ? undefined : selectedChurch,
+    churchIds: church ? String(church) : "all",
     year: selectedYear,
     startDate: dateRange?.from ? format(dateRange.from, "yyyy-MM-dd") : undefined,
     endDate: dateRange?.to ? format(dateRange.to, "yyyy-MM-dd") : undefined,
   })
 
-  const { data: churchesData } = useChurchesFromField()
 
   if (!user) return <div></div>
 
@@ -161,6 +164,7 @@ export default function DashboardPage() {
       icon: DollarSign,
       color: "text-yellow-600",
       bgColor: "bg-yellow-100",
+      isVisible: get('enable_income_widget') === "true"
     },
     {
       title: t("dashboard.stats.average_attendance"),
@@ -195,19 +199,19 @@ export default function DashboardPage() {
 
         <div className="flex flex-col gap-1.5 min-w-[200px]">
           <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider ml-1">{t("dashboard.filters.church")}</span>
-          <Select value={selectedChurch} onValueChange={setSelectedChurch}>
-            <SelectTrigger className="bg-background border-muted-foreground/20">
-              <SelectValue placeholder={t("dashboard.filters.all_churches")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t("dashboard.filters.all_churches")}</SelectItem>
-              {churchesData?.data?.map((church: ChurchFromFieldResource) => (
-                <SelectItem key={church.id} value={church.id}>
-                  {church.attributes.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+
+          <div className="flex gap-1">
+            <ChruchComboboxField
+              type="openField"
+              placeholder={t("dashboard.filters.church")}
+              value={church as number}
+              onChange={setChurch}
+              className="w-[270px]"
+              enabledClearButton={true}
+              filterByType={true}
+            />
+            {/* TODO: Add filter by type of church */}
+          </div>
         </div>
 
 
@@ -237,14 +241,14 @@ export default function DashboardPage() {
         </div>
 
         <div className="ml-auto flex items-center gap-3">
-          {(selectedChurch !== "all" || dateRange || selectedYear !== new Date().getFullYear().toString()) && (
+          {(church !== undefined || dateRange || selectedYear !== new Date().getFullYear().toString()) && (
             <Button
               variant="ghost"
               size="sm"
               onClick={() => {
-                setSelectedChurch("all")
                 setSelectedYear(new Date().getFullYear().toString())
                 setDateRange(undefined)
+                setChurch(undefined)
               }}
               className="text-muted-foreground hover:text-foreground"
             >
@@ -259,9 +263,11 @@ export default function DashboardPage() {
 
       <TodaysBirthdays />
 
+      <PendingAppointmentsAlert />
+
       {/* Stats Grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => (
+        {stats.filter((stat) => stat.isVisible !== false).map((stat) => (
           <Card key={stat.title} className="relative overflow-hidden group hover:shadow-md transition-shadow">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
@@ -284,45 +290,49 @@ export default function DashboardPage() {
       </div>
 
       {/* Charts Section */}
-      <div className="grid gap-6 md:grid-cols-3">
-        {/* Ingresos vs Gastos */}
-        <Card className="col-span-2 shadow-sm border-muted-foreground/10">
-          <CardContent className="pt-6 h-full">
-            {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
-            {statistics && (
-              <IncomeExpensesChart incomeVsExpenses={statistics.financial.income_vs_expenses} />
-            )}
-          </CardContent>
-        </Card>
-        {/* Asistencia Semanal */}
-        <Card className="col-span-1 shadow-sm border-muted-foreground/10">
-          <CardContent className="pt-6 h-full">
-            {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
-            {statistics && (
-              <AttendanceChart weeklyAttendanceStats={statistics.event_attendance.weekly_attendance_stats} />
-            )}
-          </CardContent>
-        </Card>
-      </div>
+      {get('enable_income_widget') === 'true' && (
+        <div className="grid gap-6 md:grid-cols-3">
+          {/* Ingresos vs Gastos */}
+          <Card className="col-span-2 shadow-sm border-muted-foreground/10">
+            <CardContent className="pt-6 h-full">
+              {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
+              {statistics && (
+                <IncomeExpensesChart incomeVsExpenses={statistics.financial.income_vs_expenses} />
+              )}
+            </CardContent>
+          </Card>
+          {/* Asistencia Semanal */}
+          <Card className="col-span-1 shadow-sm border-muted-foreground/10">
+            <CardContent className="pt-6 h-full">
+              {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
+              {statistics && (
+                <AttendanceChart weeklyAttendanceStats={statistics.event_attendance.weekly_attendance_stats} />
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       {/* Segunda fila de gráficos */}
       <div className="grid gap-6 md:grid-cols-3">
         {/* Tipos de Donaciones */}
-        <Card className="shadow-sm border-muted-foreground/10 flex flex-col justify-between">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Heart className="h-5 w-5 text-red-600" />
-              {t("dashboard.charts.donation_types")}
-            </CardTitle>
-            <CardDescription>{t("dashboard.charts.income_distribution")}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
-            {statistics && (
-              <DonationsPieChart donationTypes={statistics?.financial.donation_types} />
-            )}
-          </CardContent>
-        </Card>
+        {get('enable_donation_widget') === 'true' && (
+          <Card className="shadow-sm border-muted-foreground/10 flex flex-col justify-between">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Heart className="h-5 w-5 text-red-600" />
+                {t("dashboard.charts.donation_types")}
+              </CardTitle>
+              <CardDescription>{t("dashboard.charts.income_distribution")}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
+              {statistics && (
+                <DonationsPieChart donationTypes={statistics?.financial.donation_types} />
+              )}
+            </CardContent>
+          </Card>
+        )}
 
         {/* Crecimiento de Miembros */}
         <Card className="shadow-sm border-muted-foreground/10 flex flex-col justify-between">

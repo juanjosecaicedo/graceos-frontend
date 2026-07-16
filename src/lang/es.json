@@ -56,6 +56,12 @@
       "upcoming": "Próximos",
       "years": "años"
     },
+    "pending_appointments": {
+      "title": "Citas Pendientes",
+      "count": "{count} pendiente(s)",
+      "loading": "Cargando citas pendientes...",
+      "view_all": "Ver todas las citas"
+    },
     "quick_actions": {
       "title": "Acciones Rápidas",
       "description": "Tareas comunes que puedes realizar",
@@ -672,6 +678,7 @@
     "tabs": {
       "church": "Iglesia",
       "membership": "Membresía",
+      "dashboard": "Dashboard",
       "billing": "Facturación",
       "notifications": "Notificaciones",
       "smtp": "Correo (SMTP)",
@@ -719,6 +726,16 @@
       "require_baptism_description": "Solo permitir la unión de miembros bautizados.",
       "min_age_label": "Edad Mínima",
       "min_age_description": "Edad mínima requerida para ser miembro."
+    },
+    "dashboard": {
+      "title": "Configuración del Dashboard",
+      "description": "Elige qué widgets se muestran en el panel principal.",
+      "enable_income_widget_label": "Widget de Ingresos",
+      "enable_income_widget_description": "Muestra el resumen de ingresos en el dashboard.",
+      "enable_expense_widget_label": "Widget de Gastos",
+      "enable_expense_widget_description": "Muestra el resumen de gastos en el dashboard.",
+      "enable_donation_widget_label": "Widget de Donaciones",
+      "enable_donation_widget_description": "Muestra el resumen de donaciones en el dashboard."
     },
     "finance": {
       "title": "Configuración Financiera",
@@ -881,6 +898,7 @@
       "church_updated": "La información de la iglesia ha sido actualizada.",
       "services_updated": "Los horarios de servicios han sido guardados.",
       "membership_updated": "Las configuraciones de membresía han sido guardadas.",
+      "dashboard_updated": "Las configuraciones del dashboard han sido guardadas.",
       "finance_updated": "Las configuraciones financieras han sido guardadas.",
       "notifications_updated": "La configuración de notificaciones ha sido guardada.",
       "security_updated": "Las configuraciones de seguridad han sido actualizadas.",
