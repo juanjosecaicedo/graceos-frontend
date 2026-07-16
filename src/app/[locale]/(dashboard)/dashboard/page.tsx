@@ -46,10 +46,13 @@ import { DatePickerWithRange } from "@/components/ui/date-range-picker";
 import { DateRange } from "react-day-picker";
 import { format } from "date-fns";
 import { FeedbackButton } from "@/modules/feedback/components/FeedbackButton";
+import { useSettings } from "@/context/settings-context"
 
 export default function DashboardPage() {
   const { user, hasPermission } = useAuth()
   const { t } = useTranslation()
+  const { get } = useSettings()
+
 
   // States for filters
   const [selectedChurch, setSelectedChurch] = useState<string>("all")
@@ -161,6 +164,7 @@ export default function DashboardPage() {
       icon: DollarSign,
       color: "text-yellow-600",
       bgColor: "bg-yellow-100",
+      isVisible: get('enable_income_widget') === "true"
     },
     {
       title: t("dashboard.stats.average_attendance"),
@@ -261,7 +265,7 @@ export default function DashboardPage() {
 
       {/* Stats Grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => (
+        {stats.filter((stat) => stat.isVisible !== false).map((stat) => (
           <Card key={stat.title} className="relative overflow-hidden group hover:shadow-md transition-shadow">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
@@ -284,45 +288,49 @@ export default function DashboardPage() {
       </div>
 
       {/* Charts Section */}
-      <div className="grid gap-6 md:grid-cols-3">
-        {/* Ingresos vs Gastos */}
-        <Card className="col-span-2 shadow-sm border-muted-foreground/10">
-          <CardContent className="pt-6 h-full">
-            {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
-            {statistics && (
-              <IncomeExpensesChart incomeVsExpenses={statistics.financial.income_vs_expenses} />
-            )}
-          </CardContent>
-        </Card>
-        {/* Asistencia Semanal */}
-        <Card className="col-span-1 shadow-sm border-muted-foreground/10">
-          <CardContent className="pt-6 h-full">
-            {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
-            {statistics && (
-              <AttendanceChart weeklyAttendanceStats={statistics.event_attendance.weekly_attendance_stats} />
-            )}
-          </CardContent>
-        </Card>
-      </div>
+      {get('enable_income_widget') === 'true' && (
+        <div className="grid gap-6 md:grid-cols-3">
+          {/* Ingresos vs Gastos */}
+          <Card className="col-span-2 shadow-sm border-muted-foreground/10">
+            <CardContent className="pt-6 h-full">
+              {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
+              {statistics && (
+                <IncomeExpensesChart incomeVsExpenses={statistics.financial.income_vs_expenses} />
+              )}
+            </CardContent>
+          </Card>
+          {/* Asistencia Semanal */}
+          <Card className="col-span-1 shadow-sm border-muted-foreground/10">
+            <CardContent className="pt-6 h-full">
+              {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
+              {statistics && (
+                <AttendanceChart weeklyAttendanceStats={statistics.event_attendance.weekly_attendance_stats} />
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       {/* Segunda fila de gráficos */}
       <div className="grid gap-6 md:grid-cols-3">
         {/* Tipos de Donaciones */}
-        <Card className="shadow-sm border-muted-foreground/10 flex flex-col justify-between">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Heart className="h-5 w-5 text-red-600" />
-              {t("dashboard.charts.donation_types")}
-            </CardTitle>
-            <CardDescription>{t("dashboard.charts.income_distribution")}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
-            {statistics && (
-              <DonationsPieChart donationTypes={statistics?.financial.donation_types} />
-            )}
-          </CardContent>
-        </Card>
+        {get('enable_donation_widget') === 'true' && (
+          <Card className="shadow-sm border-muted-foreground/10 flex flex-col justify-between">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Heart className="h-5 w-5 text-red-600" />
+                {t("dashboard.charts.donation_types")}
+              </CardTitle>
+              <CardDescription>{t("dashboard.charts.income_distribution")}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
+              {statistics && (
+                <DonationsPieChart donationTypes={statistics?.financial.donation_types} />
+              )}
+            </CardContent>
+          </Card>
+        )}
 
         {/* Crecimiento de Miembros */}
         <Card className="shadow-sm border-muted-foreground/10 flex flex-col justify-between">
