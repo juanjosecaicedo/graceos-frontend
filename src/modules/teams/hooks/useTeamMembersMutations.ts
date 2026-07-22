@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { teamMembersApi } from "@/modules/teams/api-client/team-members"
-import { teamKeys } from "@/lib/cache/team-keys"
 import type { TeamMember } from "@/modules/teams/types"
 
 interface SaveMembersVars {
@@ -14,7 +13,7 @@ export const useTeamMembersMutations = () => {
   const removeMember = useMutation({
     mutationFn: (teamMemberId: string) => teamMembersApi.delete(teamMemberId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: teamKeys.lists() })
+      queryClient.invalidateQueries({ queryKey: ['teams', 'lists'] })
     },
   })
 
@@ -38,7 +37,7 @@ export const useTeamMembersMutations = () => {
       )
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: teamKeys.lists() })
+      queryClient.invalidateQueries({ queryKey: ['teams', 'lists'] })
     },
   })
 

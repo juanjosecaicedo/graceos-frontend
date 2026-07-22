@@ -72,6 +72,7 @@ export const useMembersMutations = () => {
         position: 'top-right',
       })
       queryClient.invalidateQueries({ queryKey: ['members'] })
+      queryClient.invalidateQueries({ queryKey: ['teams', 'available-members', _data.data.attributes.church_id] })
     },
   })
 
@@ -140,6 +141,7 @@ export const useMembersMutations = () => {
         position: 'top-right',
       })
       queryClient.invalidateQueries({ queryKey: ['members'] })
+      queryClient.invalidateQueries({ queryKey: ['teams', 'available-members', newItem.church_id] })
     },
   })
 
@@ -180,6 +182,7 @@ export const useMembersMutations = () => {
       toast.success(t("members.messages.delete_success"), {
         position: 'top-right',
       })
+      queryClient.invalidateQueries({ queryKey: ['teams', 'available-members', undefined] })
     }
   })
 

@@ -6,6 +6,7 @@ import { Plus } from "lucide-react"
 import type { TeamAttributes, TeamMemberData, TeamMember } from "@/modules/teams/types"
 import type { ApiResource } from "@/types/Api"
 import CellChurch from "@/components/cell-chruch"
+import { getInitials } from "@/lib/utils"
 
 type Team = ApiResource<TeamAttributes> & { id: string }
 
@@ -81,8 +82,7 @@ export function getTeamColumns({ t, onManageMembers }: Options): ColumnDef<Team>
                       className="text-xs"
                       style={{ backgroundColor: m.attributes.member.data.color }}
                     >
-                      {m.attributes.member.data.first_name[0]}
-                      {m.attributes.member.data.last_name[0]}
+                      {getInitials(`${m.attributes.member.data.first_name} ${m.attributes.member.data.last_name}`)}
                     </AvatarFallback>
                   </Avatar>
                 </TooltipTrigger>
