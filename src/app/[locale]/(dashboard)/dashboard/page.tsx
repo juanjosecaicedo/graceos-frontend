@@ -293,7 +293,7 @@ export default function DashboardPage() {
 
       <LowSpiritualLevelAlert church={church} />
 
-      <VisitorsAlert />
+      <VisitorsAlert church={church} />
 
       {/* Charts Section */}
       {get('enable_income_widget') === 'true' && (

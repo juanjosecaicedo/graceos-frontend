@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ColorDot } from "@/components/ui/color-dot";
 import {
   Dialog,
   DialogContent,
@@ -144,10 +145,7 @@ export function CampaignFormDialog({
                                       setCategoryOpen(false);
                                     }}
                                   >
-                                    <span
-                                      className="w-3 h-3 rounded-full mr-2 shrink-0"
-                                      style={{ backgroundColor: category.attributes.color }}
-                                    />
+                                    <ColorDot color={category.attributes.color} className="mr-2" />
                                     {category.attributes.name}
                                     <Check
                                       className={cn(

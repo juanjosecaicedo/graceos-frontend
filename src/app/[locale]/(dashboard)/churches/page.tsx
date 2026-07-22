@@ -4,6 +4,7 @@ import { PERMISSIONS } from "@/lib/permissions";
 import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage";
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
+import { ColorDot } from "@/components/ui/color-dot";
 import { Plus, MapPin, SettingsIcon } from "lucide-react";
 import { DataTable, DataTableFilter } from "@/components/data-table";
 import { useChurches } from "@/modules/churches/hooks/useChurchesQueries";
@@ -173,9 +174,7 @@ export default function ChurchesPage() {
         const { name, foundation_date, color } = row.original.attributes
         return (
           <div className="flex items-center gap-2">
-            {color && (
-              <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: color }} />
-            )}
+            <ColorDot color={color} />
             <div>
               <div className="font-semibold">{name}</div>
               {foundation_date && (

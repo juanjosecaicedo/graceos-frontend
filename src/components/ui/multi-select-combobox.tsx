@@ -4,6 +4,7 @@ import * as React from "react"
 import { Check, ChevronsUpDown, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { ColorDot } from "@/components/ui/color-dot"
 import {
   Command,
   CommandEmpty,
@@ -113,12 +114,7 @@ export function MultiSelectCombobox({
                   onSelect={() => handleSelect(option.value)}
                 >
                   <div className="flex items-center gap-2 flex-1">
-                    {option.color && (
-                      <div
-                        className="w-3 h-3 rounded-full"
-                        style={{ backgroundColor: option.color }}
-                      />
-                    )}
+                    <ColorDot color={option.color} />
                     <span>{option.label}</span>
                   </div>
                   <Check

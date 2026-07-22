@@ -136,7 +136,7 @@ export default function FormMemberTeams({ open, onClose, teamId, teamChurchId, i
           </Alert>
         )}
 
-        <div className="flex justify-center h-5">
+        <div className="flex justify-center">
           {loading && <Loader2 className="h-5 w-5 animate-spin mr-2" />}
         </div>
 
@@ -162,10 +162,9 @@ export default function FormMemberTeams({ open, onClose, teamId, teamChurchId, i
             <AlertDescription>{t("teams.members_form.no_members_desc")}</AlertDescription>
           </Alert>
         ) : (
-          <Alert>
-            <MessageCircleWarning />
-            <AlertTitle>{t("teams.members_form.leaders_info")}</AlertTitle>
-          </Alert>
+          <div>
+            <p className="text-xs text-gray-600">{t("teams.members_form.leaders_info")}</p>
+          </div>
         )}
 
         {teamMembers.map((member, index) => (
