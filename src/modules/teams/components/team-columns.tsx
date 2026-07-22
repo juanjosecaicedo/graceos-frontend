@@ -79,7 +79,7 @@ export function getTeamColumns({ t, onManageMembers }: Options): ColumnDef<Team>
                 <TooltipTrigger asChild>
                   <Avatar className="h-8 w-8">
                     <AvatarFallback
-                      className="text-xs"
+                      className="text-xs uppercase"
                       style={{ backgroundColor: m.attributes.member.data.color }}
                     >
                       {getInitials(`${m.attributes.member.data.first_name} ${m.attributes.member.data.last_name}`)}

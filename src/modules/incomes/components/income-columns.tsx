@@ -2,8 +2,6 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { formatPrice } from "@/lib/utils";
 import { IncomeResource } from "@/modules/incomes/types/incomes";
-import { formatDistanceToNow } from "date-fns";
-import { es } from "date-fns/locale";
 import CellChurch from "@/components/cell-chruch";
 
 export const incomeColumns: ColumnDef<IncomeResource>[] = [
@@ -98,14 +96,8 @@ export const incomeColumns: ColumnDef<IncomeResource>[] = [
       const { created_at, updated_at } = row.original.attributes;
       return (
         <div className="text-xs text-gray-500">
-          <div>Creado: {new Date(created_at).toLocaleDateString("es-ES")}</div>
-          <div>
-            Actualizado:{" "}
-            {formatDistanceToNow(new Date(updated_at), {
-              locale: es,
-              addSuffix: true,
-            })}
-          </div>
+          <div>Creado: {created_at}</div>
+          <div>Actualizado: {updated_at}</div>
         </div>
       );
     },

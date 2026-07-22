@@ -10,10 +10,12 @@ export async function GET(request: NextRequest) {
     const page = searchParams.get("page");
     const per_page = searchParams.get("per_page");
     const search = searchParams.get("search");
+    const church_id = searchParams.get("church_id");
 
     if (page) params.page = page;
     if (per_page) params.per_page = per_page;
     if (search) params.search = search;
+    if (church_id) params.church_id = church_id
 
     const { data } = await api.get("/teams", { params });
     return NextResponse.json(data);
