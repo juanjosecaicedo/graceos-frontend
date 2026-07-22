@@ -144,7 +144,7 @@ export function DataTable<TData, TValue>(
             )}
             {onDelete && (
               <Button
-                variant="ghost"
+                variant="ghost-destructive"
                 size="sm"
                 onClick={(e) => {
                   e.stopPropagation();
