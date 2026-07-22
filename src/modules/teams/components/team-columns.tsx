@@ -1,8 +1,8 @@
 import { ColumnDef } from "@tanstack/react-table"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
+import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { Plus, UserPen } from "lucide-react"
+import { ColorDot } from "@/components/ui/color-dot"
+import { Plus } from "lucide-react"
 import type { TeamAttributes, TeamMemberData, TeamMember } from "@/modules/teams/types"
 import type { ApiResource } from "@/types/Api"
 import CellChurch from "@/components/cell-chruch"
@@ -32,7 +32,15 @@ export function getTeamColumns({ t, onManageMembers }: Options): ColumnDef<Team>
       accessorKey: 'attributes.name',
       id: 'name',
       header: t("teams.table.name"),
-      cell: ({ row }) => row.original.attributes.name,
+      cell: ({ row }) => {
+        const { color } = row.original.attributes;
+        return (
+          <div className="flex items-center gap-2">
+            <ColorDot color={color} />
+            {row.original.attributes.name}
+          </div>
+        )
+      },
     },
     {
       accessorKey: "attributes.church",
@@ -56,11 +64,19 @@ export function getTeamColumns({ t, onManageMembers }: Options): ColumnDef<Team>
         const team = row.original
         const members = team.attributes.members ?? []
         return (
-          <div className="flex items-center gap-1">
+          <AvatarGroup
+            className="cursor-pointer"
+            title={t("teams.table.add_member")}
+            onClick={() => onManageMembers(
+              Number(team.id),
+              team.attributes.church_id,
+              members.map(toTeamMember)
+            )}
+          >
             {members.map(m => (
               <Tooltip key={m.id}>
                 <TooltipTrigger asChild>
-                  <Avatar className="ring-background ring-2 h-8 w-8">
+                  <Avatar className="h-8 w-8">
                     <AvatarFallback
                       className="text-xs"
                       style={{ backgroundColor: m.attributes.member.data.color }}
@@ -76,19 +92,10 @@ export function getTeamColumns({ t, onManageMembers }: Options): ColumnDef<Team>
                 </TooltipContent>
               </Tooltip>
             ))}
-            <Button
-              className="rounded-full h-8 w-8"
-              title={t("teams.table.add_member")}
-              variant="outline"
-              onClick={() => onManageMembers(
-                Number(team.id),
-                team.attributes.church_id,
-                members.map(toTeamMember)
-              )}
-            >
-              {members.length > 0 ? <UserPen className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-            </Button>
-          </div>
+            <AvatarGroupCount className="h-8 w-8">
+              <Plus className="h-4 w-4" />
+            </AvatarGroupCount>
+          </AvatarGroup>
         )
       },
     },

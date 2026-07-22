@@ -6,6 +6,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
 import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
 import { Button } from "@/components/ui/button";
+import { ColorDot } from "@/components/ui/color-dot";
 import {
   Dialog,
   DialogContent,
@@ -79,7 +80,7 @@ function ExpenseCategoriesContent() {
         const { color, name } = row.original.attributes;
         return (
           <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full" style={{ backgroundColor: color }} />
+            <ColorDot color={color} />
             <span className="font-medium">{name}</span>
           </div>
         );
