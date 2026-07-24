@@ -7,7 +7,7 @@ function parseValue(value: unknown): unknown {
   if (value === 'true') return true
   if (value === 'false') return false
   if (value.startsWith('{') || value.startsWith('[')) {
-    try { return JSON.parse(value) } catch {}
+    try { return JSON.parse(value) } catch { }
   }
   return value
 }
@@ -38,9 +38,8 @@ export async function GET(request: NextRequest) {
       const keyArray = keys.split(',').map(k => k.trim())
       const filtered: Record<string, unknown> = {}
       for (const key of keyArray) {
-        const value = flat[key]
-        if (value !== null && value !== undefined) {
-          filtered[key] = value
+        if (key in flat) {
+          filtered[key] = flat[key]
         }
       }
       return NextResponse.json({ data: filtered })

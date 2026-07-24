@@ -144,7 +144,7 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
               />
               <FormField
                 control={form.control}
-                name="app_website"
+                name="website_url"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t("settings.church.website_label")}</FormLabel>
@@ -155,6 +155,64 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
                   </FormItem>
                 )}
               />
+            </div>
+
+            <div className="space-y-4">
+              <h3 className="text-sm font-medium text-muted-foreground">{t("settings.church.social_links_title")}</h3>
+              <div className="grid gap-4 md:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="facebook_url"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("settings.church.facebook_label")}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={t("settings.church.facebook_placeholder")} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="instagram_url"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("settings.church.instagram_label")}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={t("settings.church.instagram_placeholder")} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="tiktok_url"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("settings.church.tiktok_label")}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={t("settings.church.tiktok_placeholder")} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="youtube_url"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("settings.church.youtube_label")}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={t("settings.church.youtube_placeholder")} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
@@ -297,7 +355,7 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
                   <FormControl>
                     <FolderSelector
                       value={field.value ? field.value.toString() : ''}
-                      onValueChange={(value) => field.onChange(parseInt(value))}
+                      onValueChange={(value) => field.onChange(value ? parseInt(value) : null)}
                     />
                   </FormControl>
                   <FormMessage />
