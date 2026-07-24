@@ -23,6 +23,7 @@ import TeamForm from "@/modules/teams/components/team-form"
 import FormMemberTeams from "@/modules/teams/components/form-member-teams"
 import type { Filters, TeamMember, TeamAttributes, CreateTeamData, UpdateTeamData } from "@/modules/teams/types"
 import type { ApiResource } from "@/types/Api"
+import { handleGenericFilterChange } from "@/lib/utils"
 
 type Team = ApiResource<TeamAttributes>
 
@@ -130,6 +131,9 @@ export default function TeamsContent() {
           total: totalItems,
           onPageChange: (page) => setFilters(prev => ({ ...prev, page })),
           onPageSizeChange: (per_page) => setFilters(prev => ({ ...prev, per_page, page: 1 })),
+        }}
+        onChangeChurch={(churchId) => {
+          handleGenericFilterChange("church_id", churchId, setFilters);
         }}
         toolbar={
           <PermissionGuard permissions={['create_teams']}>

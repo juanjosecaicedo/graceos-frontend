@@ -40,6 +40,7 @@ import { useRouter } from "next/navigation";
 import MemberComboboxField from "@/components/Member";
 import { ColorSelectField } from "@/components/forms/ColorSelectField";
 import ChurchField from "@/components/forms/ChurchField";
+import { DEFAULT_COLOR } from "@/lib/utils";
 
 type ChurchFormData = Omit<CreateData, 'id'>
 
@@ -92,7 +93,7 @@ export default function ChurchesPage() {
       email: '',
       foundation_date: '',
       status: 'active',
-      color: '',
+      color: DEFAULT_COLOR,
       district_id: null,
       parent_id: null,
       responsible_id: null,

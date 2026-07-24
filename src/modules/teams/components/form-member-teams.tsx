@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog"
 import { useState } from "react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Loader2, MessageCircleWarning, PopcornIcon, Trash2, TriangleAlert } from "lucide-react"
+import { Loader2, PopcornIcon, Trash2, TriangleAlert } from "lucide-react"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -191,7 +191,7 @@ export default function FormMemberTeams({ open, onClose, teamId, teamChurchId, i
                   </div>
                 </div>
               </Label>
-              <Button variant="outline" onClick={() => handleRemoveMember(member)}>
+              <Button variant="ghost-destructive" size="icon" onClick={() => handleRemoveMember(member)}>
                 <Trash2 />
               </Button>
             </div>
