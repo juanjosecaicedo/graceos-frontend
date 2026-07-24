@@ -40,8 +40,8 @@ export const DAYS_OF_WEEK = [
   { label: "Miércoles", value: 3 },
   { label: "Jueves", value: 4 },
   { label: "Viernes", value: 5 },
-  { label: "Sábado", value: 7 },
-  { label: "Domingo", value: 8 },
+  { label: "Sábado", value: 6 },
+  { label: "Domingo", value: 7 },
 ]
 
 export const DOCUMENT_TYPES: { label: string; value: DocumentTypes }[] = [

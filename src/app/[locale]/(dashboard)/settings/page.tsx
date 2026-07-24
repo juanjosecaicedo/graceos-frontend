@@ -38,6 +38,26 @@ async function getSettings(keys: string[]): Promise<Record<string, unknown>> {
   return data ?? {}
 }
 
+function getChurchDefaultValues(locale: string): ChurchSettingsFormData {
+  return {
+    app_name: '',
+    app_address: '',
+    app_phone: '',
+    app_email: '',
+    website_url: '',
+    facebook_url: '',
+    instagram_url: '',
+    tiktok_url: '',
+    youtube_url: '',
+    app_logo: '',
+    app_banner: '',
+    system_timezone: 'America/Bogota',
+    system_language: locale,
+    app_primary_color: DEFAULT_PRIMARY_COLOR,
+    media_gallery_folder: null,
+  }
+}
+
 async function saveSettings(data: Record<string, unknown>): Promise<void> {
   const res = await fetch('/api/settings', {
     method: 'POST',
@@ -58,18 +78,7 @@ export default function SettingsPage() {
 
   const churchForm = useForm<ChurchSettingsFormData>({
     resolver: zodResolver(getChurchSettingsSchema(t)),
-    defaultValues: {
-      app_name: '',
-      app_address: '',
-      app_phone: '',
-      app_email: '',
-      app_website: '',
-      app_logo: '',
-      app_banner: '',
-      system_timezone: 'America/Bogota',
-      system_language: locale,
-      app_primary_color: DEFAULT_PRIMARY_COLOR,
-    },
+    defaultValues: getChurchDefaultValues(locale),
   })
 
   const churchAppName = useWatch({ control: churchForm.control, name: 'app_name' })
@@ -192,8 +201,8 @@ export default function SettingsPage() {
 
       const [churchConfig, membershipConfig, dashboardConfig, financeConfig, notifConfig, secConfig] = await Promise.all([
         getSettings([
-          'app_name', 'app_address', 'app_phone', 'app_email', 'app_favicon',
-          'app_logo', 'app_banner', 'app_website', 'system_timezone', 'system_language',
+          'app_name', 'app_address', 'app_phone', 'app_email',
+          'app_logo', 'app_banner', 'website_url', 'facebook_url', 'instagram_url', 'tiktok_url', 'youtube_url', 'system_timezone', 'system_language',
           'media_gallery_folder', 'app_primary_color',
         ]),
         getSettings(['membership_auto_approve', 'membership_require_baptism', 'membership_min_age']),
@@ -226,7 +235,15 @@ export default function SettingsPage() {
       const savedColor = church.app_primary_color ?? DEFAULT_PRIMARY_COLOR
       applyPrimaryColor(savedColor)
       localStorage.setItem(LOCAL_STORAGE_COLOR_KEY, savedColor)
-      churchForm.reset({ ...church, app_primary_color: savedColor })
+      const mediaGalleryFolder = church.media_gallery_folder != null && `${church.media_gallery_folder}` !== ''
+        ? Number(church.media_gallery_folder)
+        : null
+      churchForm.reset({
+        ...getChurchDefaultValues(locale),
+        ...church,
+        app_primary_color: savedColor,
+        media_gallery_folder: mediaGalleryFolder,
+      })
       membershipForm.reset(membership)
       dashboardForm.reset({
         enable_income_widget: dashboard.enable_income_widget ?? true,
