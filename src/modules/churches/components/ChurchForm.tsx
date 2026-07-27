@@ -24,6 +24,8 @@ import ChurchField from "@/components/forms/ChurchField"
 import MemberComboboxField from "@/components/Member"
 import { ColorSelectField } from "@/components/forms/ColorSelectField"
 import { DEFAULT_COLOR } from "@/lib/utils"
+import { MapPin } from "lucide-react"
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip"
 
 interface ChurchFormProps {
   mode: "create" | "edit"
@@ -46,6 +48,8 @@ export function ChurchForm({ mode, initial_data, id }: ChurchFormProps) {
       state: initial_data?.state ?? "",
       email: initial_data?.email ?? "",
       foundation_date: initial_data?.foundation_date ?? "",
+      latitude: initial_data?.latitude ?? null,
+      longitude: initial_data?.longitude ?? null,
       status: initial_data?.status ?? "active",
       color: initial_data?.color ?? DEFAULT_COLOR,
       district_id: initial_data?.district_id ?? null,
@@ -110,19 +114,81 @@ export function ChurchForm({ mode, initial_data, id }: ChurchFormProps) {
           />
         </div>
 
-        <FormField
-          control={form.control}
-          name="address"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("churches.form.address_label")}</FormLabel>
-              <FormControl>
-                <Input placeholder={t("churches.form.address_placeholder")} {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <FormField
+            control={form.control}
+            name="address"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("churches.form.address_label")}</FormLabel>
+                <FormControl>
+                  <Input placeholder={t("churches.form.address_placeholder")} {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <div className="flex gap-4 w-full items-end">
+            <FormField
+              control={form.control}
+              name="latitude"
+              render={({ field }) => (
+                <FormItem className="w-full">
+                  <FormLabel>{t("churches.form.latitude_label")}</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder={t("churches.form.latitude_placeholder")}
+                      {...field}
+                      value={field.value ?? ''}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="longitude"
+              render={({ field }) => (
+                <FormItem className="w-full">
+                  <FormLabel>{t("churches.form.longitude_label")}</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder={t("churches.form.longitude_placeholder")}
+                      {...field}
+                      value={field.value ?? ''}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <div className="">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    title={t("churches.form.use_my_location")}
+                    onClick={() => {
+                      if (navigator.geolocation) {
+                        navigator.geolocation.getCurrentPosition((position) => {
+                          form.setValue("latitude", position.coords.latitude.toString())
+                          form.setValue("longitude", position.coords.longitude.toString())
+                        })
+                      }
+                    }}
+                  >
+                    <MapPin className="w-4 h-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>{t("churches.form.use_my_location")}</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
+          </div>
+        </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <FormField

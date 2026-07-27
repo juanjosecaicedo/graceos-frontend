@@ -38,8 +38,8 @@ export interface CreateData {
   email?: string
   foundation_date?: string
   status: string
-  latitude?: string
-  longitude?: string
+  latitude?: string | null
+  longitude?: string | null
   color?: string
   district_id?: number | null
   parent_id?: number | null

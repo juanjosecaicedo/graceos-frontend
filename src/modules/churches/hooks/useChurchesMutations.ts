@@ -97,13 +97,13 @@ export const useChurchesMutations = () => {
             data: oldData.data.map((item: ChurchResource) =>
               item.id === String(id)
                 ? {
-                    ...item,
-                    attributes: {
-                      ...item.attributes,
-                      ...data,
-                      updated_at: new Date().toISOString(),
-                    }
+                  ...item,
+                  attributes: {
+                    ...item.attributes,
+                    ...data,
+                    updated_at: new Date().toISOString(),
                   }
+                }
                 : item
             )
           }
