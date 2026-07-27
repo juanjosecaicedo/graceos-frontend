@@ -11,6 +11,7 @@ import { ClientOnly } from "@/components/ui/client-only";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { I18nProvider } from "@/context/i18n-context";
 import { getDictionary } from "@/lib/i18n";
+import { TooltipProvider } from "@radix-ui/react-tooltip"
 
 export const metadata: Metadata = {
   title: "Sistema de Administración de Iglesia",
@@ -67,15 +68,17 @@ export default async function RootLayout(
         <ClientOnly>
           <QueryProvider>
             <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-              <AuthProvider>
-                <I18nProvider locale={locale} dictionary={dictionary}>
-                  <SettingsProvider>
-                    {children}
-                  </SettingsProvider>
-                  <Toaster />
-                  <Sonner />
-                </I18nProvider>
-              </AuthProvider>
+              <TooltipProvider>
+                <AuthProvider>
+                  <I18nProvider locale={locale} dictionary={dictionary}>
+                    <SettingsProvider>
+                      {children}
+                    </SettingsProvider>
+                    <Toaster />
+                    <Sonner />
+                  </I18nProvider>
+                </AuthProvider>
+              </TooltipProvider>
             </ThemeProvider>
           </QueryProvider>
         </ClientOnly>

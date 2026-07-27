@@ -24,14 +24,14 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
       queries: {
         staleTime: 1000 * 60 * 5,
         retry: noRetryOn401,
-        refetchOnWindowFocus: false,
+        refetchOnWindowFocus: true,
         refetchOnReconnect: true,
         refetchOnMount: true,
       },
       mutations: {
         retry: (failureCount, error) => {
           if (error instanceof ApiRequestError && error.status === 401) return false
-          return failureCount < 3
+          return failureCount < 2
         },
       },
     },

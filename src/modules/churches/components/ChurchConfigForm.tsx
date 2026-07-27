@@ -19,7 +19,6 @@ import {
   type ChurchConfigFormValues,
 } from "@/modules/churches/validations/churcheValidation"
 import GeneralFinancialForm from "@/modules/churches/components/forms/GeneralFinancialForm"
-import MessagingSettingsForm from "@/modules/churches/components/forms/MessagingSettingsForm"
 import EmailTemplatesForm from "@/modules/churches/components/forms/EmailTemplatesForm"
 import { useTranslation } from "@/context/i18n-context"
 import { toast } from "sonner"

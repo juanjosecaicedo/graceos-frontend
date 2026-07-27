@@ -19,6 +19,8 @@ export const getChurchSchema = (t: (key: string) => string) => z.object({
   color: z.string().optional(),
   district_id: z.number().nullable().optional(),
   parent_id: z.number().nullable().optional(),
+  latitude: z.string().nullable(),
+  longitude: z.string().nullable(),
   responsible_id: z.number().nullable().optional(),
   assistant_id: z.number().nullable().optional(),
 })
