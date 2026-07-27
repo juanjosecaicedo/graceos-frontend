@@ -5,7 +5,7 @@ description: >
   "Page-Based CRUD" (páginas dedicadas para crear y editar). Úsalo siempre que el usuario
   mencione: migrar un modal a página, refactorizar CRUD con modales, convertir modal de
   creación/edición a página dedicada, "page-based CRUD", "quiero que crear y editar sean
-  páginas", o cuando pida generar las rutas /crear y /[id]/editar para un módulo.
+  páginas", o cuando pida generar las rutas /create y /[id]/edit para un módulo.
   También aplica cuando el usuario pida el formulario reutilizable de un módulo separado
   de sus páginas de ruta.
 ---
@@ -27,11 +27,15 @@ Si el usuario ya los proporcionó en su mensaje, úsalos directamente sin pregun
 | `ENTITY_NAME` | Nombre de la entidad en PascalCase | `Template` |
 | `ROUTE_SEGMENT` | Segmento de URL en kebab-case | `communication-templates` |
 | `FORM_COMPONENT` | Nombre del componente de formulario | `TemplateForm` |
-| `CREATE_ROUTE_SLUG` | Slug de la ruta de creación | `crear` |
-| `EDIT_ROUTE_SLUG` | Slug de la ruta de edición | `editar` |
+| `CREATE_ROUTE_SLUG` | Slug de la ruta de creación | `create` |
+| `EDIT_ROUTE_SLUG` | Slug de la ruta de edición | `edit` |
 
 > En la mayoría de los casos `MODULE_NAME` y `ROUTE_SEGMENT` son idénticos.
 > `ENTITY_NAME` suele ser la versión PascalCase singular del módulo.
+> **`CREATE_ROUTE_SLUG` y `EDIT_ROUTE_SLUG` van siempre en inglés (`create` / `edit`)**,
+> aunque el resto de la UI esté en español. No uses `crear`/`editar` como nombre de
+> carpeta aunque algún módulo antiguo del repo los use — es un resto de una convención
+> anterior, no el estándar a seguir para módulos nuevos.
 
 ---
 

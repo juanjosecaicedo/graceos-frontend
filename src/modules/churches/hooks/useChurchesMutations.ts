@@ -4,6 +4,7 @@ import { ApiError } from "@/types/Api";
 import { ChurchResource, ChurchesCollection, CreateData, UpdateData } from "@/modules/churches/types";
 import { toast } from "sonner";
 import { useTranslation } from "@/context/i18n-context";
+import { churchKeys } from "@/modules/churches/types/church-keys";
 
 type CreateContext = {
   previousLists: unknown
@@ -25,8 +26,8 @@ export const useChurchesMutations = () => {
   const create = useMutation<{ data: ChurchResource }, ApiError, CreateData, CreateContext>({
     mutationFn: (data) => ChurchApi.create(data),
     onMutate: async (newItem): Promise<CreateContext> => {
-      await queryClient.cancelQueries({ queryKey: ['churches'] })
-      const previousLists = queryClient.getQueryData<ChurchesCollection>(['churches', 'index'])
+      await queryClient.cancelQueries({ queryKey: churchKeys.all })
+      const previousLists = queryClient.getQueryData<ChurchesCollection>(churchKeys.lists())
       const tempItem: ChurchResource = {
         id: String(Date.now()),
         type: 'churches',
@@ -48,7 +49,7 @@ export const useChurchesMutations = () => {
       }
 
       queryClient.setQueriesData(
-        { queryKey: ['churches', 'index'], exact: false },
+        { queryKey: churchKeys.lists(), exact: false },
         (oldData: ChurchesCollection | undefined) => {
           if (!oldData?.data) return oldData
           return {
@@ -63,7 +64,7 @@ export const useChurchesMutations = () => {
     },
     onError: (error, _newItem, context) => {
       if (context?.previousLists) {
-        queryClient.setQueryData(['churches', 'index'], context.previousLists)
+        queryClient.setQueryData(churchKeys.lists(), context.previousLists)
       }
       toast.error(t("churches.messages.create_error"), {
         position: 'top-right',
@@ -75,20 +76,20 @@ export const useChurchesMutations = () => {
         description: t("churches.messages.name_desc", { name: newItem.name }),
         position: 'top-right',
       })
-      queryClient.invalidateQueries({ queryKey: ['churches'] })
+      queryClient.invalidateQueries({ queryKey: churchKeys.all })
     },
   })
 
   const update = useMutation<{ data: ChurchResource }, ApiError, UpdateData, UpdateContext>({
     mutationFn: ({ id, ...data }: UpdateData) => ChurchApi.update(id, data),
     onMutate: async ({ id, ...data }: UpdateData): Promise<UpdateContext> => {
-      await queryClient.cancelQueries({ queryKey: ['churches'] })
+      await queryClient.cancelQueries({ queryKey: churchKeys.all })
 
-      const previousItem = queryClient.getQueryData<ChurchResource>(['churches', id])
-      const previousLists = queryClient.getQueryData<ChurchesCollection>(['churches', 'index'])
+      const previousItem = queryClient.getQueryData<ChurchResource>(churchKeys.detail(id!))
+      const previousLists = queryClient.getQueryData<ChurchesCollection>(churchKeys.lists())
 
       queryClient.setQueriesData(
-        { queryKey: ['churches', 'index'], exact: false },
+        { queryKey: churchKeys.lists(), exact: false },
         (oldData: ChurchesCollection | undefined) => {
           if (!oldData?.data) return oldData
           return {
@@ -112,7 +113,7 @@ export const useChurchesMutations = () => {
     },
     onError: (error, _newItem, context) => {
       if (context?.previousLists) {
-        queryClient.setQueryData(['churches', 'index'], context.previousLists)
+        queryClient.setQueryData(churchKeys.lists(), context.previousLists)
       }
       toast.error(t("churches.messages.update_error"), {
         position: 'top-right',
@@ -124,19 +125,19 @@ export const useChurchesMutations = () => {
         description: t("churches.messages.name_desc", { name: newItem.name ?? '' }),
         position: 'top-right',
       })
-      queryClient.invalidateQueries({ queryKey: ['churches'] })
+      queryClient.invalidateQueries({ queryKey: churchKeys.all })
     },
   })
 
   const destroy = useMutation<void, ApiError, number | string, DeleteContext>({
     mutationFn: (id) => ChurchApi.delete(id),
     onMutate: async (id): Promise<DeleteContext> => {
-      await queryClient.cancelQueries({ queryKey: ['churches'] })
-      const previousLists = queryClient.getQueryData<ChurchesCollection>(['churches', 'index'])
-      const previousItem = queryClient.getQueryData<ChurchResource>(['churches', id])
+      await queryClient.cancelQueries({ queryKey: churchKeys.all })
+      const previousLists = queryClient.getQueryData<ChurchesCollection>(churchKeys.lists())
+      const previousItem = queryClient.getQueryData<ChurchResource>(churchKeys.detail(id))
 
       queryClient.setQueriesData(
-        { queryKey: ['churches', 'index'], exact: false },
+        { queryKey: churchKeys.lists(), exact: false },
         (oldData: ChurchesCollection | undefined) => {
           if (!oldData?.data) return oldData
           return {
@@ -150,7 +151,7 @@ export const useChurchesMutations = () => {
     },
     onError: (error, _id, context) => {
       if (context?.previousLists) {
-        queryClient.setQueryData(['churches', 'index'], context.previousLists)
+        queryClient.setQueryData(churchKeys.lists(), context.previousLists)
       }
       toast.error(t("churches.messages.delete_error"), {
         position: 'top-right',
@@ -158,7 +159,7 @@ export const useChurchesMutations = () => {
       })
     },
     onSuccess: (_data, id) => {
-      queryClient.removeQueries({ queryKey: ['churches', id] })
+      queryClient.removeQueries({ queryKey: churchKeys.detail(id) })
       toast.success(t("churches.messages.delete_success"), {
         position: 'top-right',
       })
