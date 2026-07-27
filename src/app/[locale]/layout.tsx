@@ -16,7 +16,7 @@ import { TooltipProvider } from "@radix-ui/react-tooltip"
 export const metadata: Metadata = {
   title: "Sistema de Administración de Iglesia",
   description: "Sistema completo para la gestión de iglesias",
-  generator: 'goline.com.co',
+  generator: 'graceos.app',
   icons: {
     icon: '/favicon.ico',
     shortcut: '/favicon-16x16.png',
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'es_CO',
-    url: 'https://goline.com.co/',
+    url: 'https://graceos.app/',
   }
 }
 

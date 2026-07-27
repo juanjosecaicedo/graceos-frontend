@@ -5,6 +5,8 @@ import { useSettings } from "@/context/settings-context"
 import { useTranslation } from "@/context/i18n-context"
 import { CheckCircle2 } from "lucide-react"
 import logo from "@/app/favicon-32x32.png"
+import { env } from "process"
+import Link from "next/link"
 
 export default function AuthLayout({
   title,
@@ -55,9 +57,23 @@ export default function AuthLayout({
         </div>
 
         {/* Footer */}
-        <p className="text-center text-xs text-muted-foreground">
-          © {new Date().getFullYear()} {appName}
-        </p>
+        <div className="flex flex-wrap justify-center gap-2 w-full items-center text-xs">
+          <p className="text-center  text-muted-foreground">
+            © {new Date().getFullYear()} {appName} ─
+          </p>
+          {process.env.APP_WEBSITE_URL ? (
+            <div className="font-bold">
+              Powered by  <Link href={process.env.APP_WEBSITE_URL} target="_blank" className="text-center text-xs text-primary">
+                {process.env.APP_FOUNDER}
+              </Link>
+            </div>
+          ) : (
+            <div className="font-bold">
+              Powered by {process.env.APP_FOUNDER}
+            </div>
+          )}
+
+        </div>
       </div>
 
       {/* ── Right: Visual Panel ── */}
