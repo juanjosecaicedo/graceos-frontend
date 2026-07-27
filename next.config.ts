@@ -16,6 +16,10 @@ const nextConfig: import('next').NextConfig = {
         ],
     },
     output: "standalone",
+    env: {
+        APP_FOUNDER: "GraceOS",
+        APP_WEBSITE_URL: "https://graceos.app/",
+    },
 }
 
 export default nextConfig
