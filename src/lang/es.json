@@ -2242,6 +2242,103 @@
     }
   },
   "churches": {
+    "page": {
+      "title": "Iglesias y Células",
+      "description": "Gestiona la red de iglesias hijas y células",
+      "breadcrumbs": "Iglesias y Células"
+    },
+    "detail": {
+      "title": "Detalle de iglesia",
+      "description": "Información completa de la iglesia o célula",
+      "breadcrumb": "Detalle de iglesia"
+    },
+    "config": {
+      "title": "Configuración de la iglesia",
+      "description": "Configura los datos generales, mensajería y plantillas de correo",
+      "breadcrumb": "Configuración",
+      "section1_title": "1. Configuración General y Mensajería",
+      "section1_desc": "Configura los datos del sitio web, finanzas e integraciones de mensajería.",
+      "group_general": "Generales y Financieras",
+      "group_messaging": "Funcionalidad y Mensajería",
+      "section2_title": "2. Plantillas de Correo Electrónico",
+      "section2_desc": "Define las plantillas de correo para notificaciones automáticas.",
+      "btn_cancel": "Cancelar",
+      "btn_save": "Guardar Cambios",
+      "btn_saving": "Guardando...",
+      "save_error": "Error al guardar la configuración"
+    },
+    "types": {
+      "church": "Iglesia",
+      "child_church": "Iglesia Hija",
+      "cell": "Célula",
+      "preaching_point": "Punto de predicación",
+      "mission_field": "Campo misionero"
+    },
+    "statuses": {
+      "active": "Activa",
+      "development": "En Desarrollo",
+      "inactive": "Inactiva",
+      "closed": "Cerrada"
+    },
+    "filters": {
+      "status": "Estado",
+      "status_all": "Todos los estados",
+      "type": "Tipo",
+      "type_all": "Todos los tipos"
+    },
+    "table": {
+      "search_placeholder": "Buscar por nombre...",
+      "founded": "Fundada",
+      "columns": {
+        "name": "Nombre",
+        "district": "Distrito",
+        "type": "Tipo",
+        "location": "Ubicación",
+        "status": "Estado"
+      }
+    },
+    "form": {
+      "create": "Crear Nueva Iglesia/Célula",
+      "create_desc": "Ingresa los detalles de la nueva iglesia o célula.",
+      "edit": "Editar Iglesia/Célula",
+      "edit_desc": "Actualiza los detalles de la iglesia o célula seleccionada.",
+      "btn_new": "Nueva Iglesia/Célula",
+      "btn_saving": "Guardando...",
+      "btn_create": "Agregar Iglesia/Célula",
+      "btn_update": "Actualizar Iglesia/Célula",
+      "name_label": "Nombre *",
+      "name_placeholder": "Nombre de la iglesia o célula",
+      "type_label": "Tipo *",
+      "type_placeholder": "Seleccionar tipo",
+      "address_label": "Dirección *",
+      "address_placeholder": "Dirección completa",
+      "city_label": "Ciudad *",
+      "city_placeholder": "Ciudad",
+      "state_label": "Estado/Provincia",
+      "state_placeholder": "Estado/Provincia",
+      "email_label": "Email",
+      "email_placeholder": "correo@iglesia.com",
+      "color_label": "Color",
+      "foundation_date_label": "Fecha de Fundación",
+      "foundation_date_placeholder": "Fecha de Fundación",
+      "status_label": "Estado *",
+      "status_placeholder": "Seleccionar estado",
+      "responsible_label": "Responsable",
+      "responsible_placeholder": "Seleccionar responsable",
+      "assistant_label": "Asistente",
+      "assistant_placeholder": "Seleccionar asistente",
+      "parent_label": "Iglesia Madre",
+      "district_label": "Distrito",
+      "config_title": "Configurar"
+    },
+    "validation": {
+      "name_min": "El nombre debe tener al menos 3 caracteres",
+      "type_required": "El tipo es requerido",
+      "address_required": "La dirección es requerida",
+      "city_required": "La ciudad es requerida",
+      "email_invalid": "El correo electrónico es inválido",
+      "status_required": "El estado es requerido"
+    },
     "messages": {
       "create_error": "Error al crear la iglesia",
       "create_success": "Iglesia creada correctamente",

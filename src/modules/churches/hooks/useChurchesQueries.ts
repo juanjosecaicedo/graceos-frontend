@@ -2,13 +2,14 @@ import { InfiniteData, QueryKey, useInfiniteQuery, UseInfiniteQueryOptions, useQ
 import { ChurchResource, ChurchesCollection, ChurchesFromField, ChurchesFromFieldPaginated, ChurchMetasResponse, ChurchResponsiblesFilters, ChurchResponsiblesResponse, Filters } from "../types"
 import { ApiError } from "@/types/Api"
 import { ChurchApi } from "../api-client/church"
+import { churchKeys } from "../types/church-keys"
 
 export const useChurchResponsibles = (
   filters: ChurchResponsiblesFilters,
   options?: Omit<UseQueryOptions<ChurchResponsiblesResponse, ApiError>, 'queryKey'>
 ) => {
   return useQuery({
-    queryKey: ['churches', 'responsibles', filters],
+    queryKey: churchKeys.responsiblesList(filters),
     queryFn: () => ChurchApi.getResponsibles(filters),
     meta: {
       tags: ['churches', 'responsibles'],
@@ -23,7 +24,7 @@ export const useChurch = (
   options?: Omit<UseQueryOptions<{ data: ChurchResource }, ApiError>, 'queryKey'>
 ) => {
   return useQuery({
-    queryKey: ['churches', id],
+    queryKey: churchKeys.detail(id ?? ''),
     queryFn: () => ChurchApi.get(id!),
     enabled: !!id,
     meta: {
@@ -39,7 +40,7 @@ export const useChurches = (
   options?: Omit<UseQueryOptions<ChurchesCollection, ApiError>, 'queryKey'>
 ) => {
   return useQuery({
-    queryKey: ['churches', 'index', filters],
+    queryKey: churchKeys.list(filters),
     queryFn: () => ChurchApi.index(filters),
     meta: {
       tags: ['churches'],
@@ -54,7 +55,7 @@ export const useChurchMetas = (
   options?: Omit<UseQueryOptions<ChurchMetasResponse, ApiError>, 'queryKey'>
 ) => {
   return useQuery({
-    queryKey: ['churches', churchId, 'meta'],
+    queryKey: churchKeys.meta(churchId ?? ''),
     queryFn: () => ChurchApi.getMetas(churchId!),
     enabled: !!churchId,
     ...options
@@ -65,7 +66,7 @@ export const useChurchesFromField = (
   options?: Omit<UseQueryOptions<ChurchesFromField, ApiError>, 'queryKey'>
 ) => {
   return useQuery({
-    queryKey: ['churches', 'from-field'],
+    queryKey: churchKeys.fromField(),
     queryFn: () => ChurchApi.getChurchesFromField(),
     meta: {
       tags: ['churches', 'from-field'],

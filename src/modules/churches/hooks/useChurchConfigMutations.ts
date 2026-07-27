@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { ChurchApi } from "../api-client/church"
 import { useTranslation } from "@/context/i18n-context"
+import { churchKeys } from "../types/church-keys"
 
 export function useSaveChurchMetasMutation() {
   const qc = useQueryClient()
@@ -16,7 +17,7 @@ export function useSaveChurchMetasMutation() {
     },
     onSuccess: async (_data, variables) => {
       toast.success(t("churches.messages.config_save_success"))
-      await qc.invalidateQueries({ queryKey: ['churches', variables.churchId, 'meta'] })
+      await qc.invalidateQueries({ queryKey: churchKeys.meta(variables.churchId) })
     },
   })
 }

@@ -3,6 +3,7 @@
 import { use } from "react"
 import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
 import { PERMISSIONS } from "@/lib/permissions"
+import { useTranslation } from "@/context/i18n-context"
 import ChurchDetailContent from "@/modules/churches/components/church-detail-content"
 
 interface Props {
@@ -11,16 +12,17 @@ interface Props {
 
 export default function ChurchDetailPage({ params }: Props) {
   const { id } = use(params)
+  const { t } = useTranslation()
 
   return (
     <LayoutPage
       permission_view={PERMISSIONS.CHURCHES.VIEW}
       breadcrumbs={[
-        { href: "/churches", label: "Iglesias y Células" },
-        { label: "Detalle de iglesia" },
+        { href: "/churches", label: t("churches.page.breadcrumbs") },
+        { label: t("churches.detail.breadcrumb") },
       ]}
-      title="Detalle de iglesia"
-      description="Información completa de la iglesia o célula"
+      title={t("churches.detail.title")}
+      description={t("churches.detail.description")}
       backUrl="/churches"
     >
       <ChurchDetailContent churchId={id} />

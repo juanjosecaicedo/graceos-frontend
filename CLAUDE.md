@@ -15,7 +15,7 @@ Sistema de administración de iglesia (multi-iglesia/red de células): miembros,
 ## Skills obligatorias — úsalas siempre que apliquen
 
 - **`/laravel-migration-proxy`** — obligatoria para cualquier trabajo en `src/app/api/**` (API Routes que hablan con Laravel) o al adaptar datos/formularios para consumir esa API.
-- **`/modal-to-page-crud`** — obligatoria al crear o migrar un módulo CRUD a páginas dedicadas (`/crear`, `/[id]/editar`) en vez de modales.
+- **`/modal-to-page-crud`** — obligatoria al crear o migrar un módulo CRUD a páginas dedicadas (`/create`, `/[id]/edit`) en vez de modales.
 
 Estas skills contienen la plantilla genérica de referencia. Las secciones siguientes documentan las **desviaciones reales verificadas en este código**, que tienen prioridad sobre la plantilla genérica cuando haya conflicto (por ejemplo, i18n).
 
@@ -94,13 +94,13 @@ export const eventKeys = {
 
 Sigue `/modal-to-page-crud`, con estas particularidades reales del proyecto:
 
-- Rutas: `src/app/[locale]/(dashboard)/{modulo}/page.tsx` (listado), `{modulo}/crear/page.tsx` (creación), `{modulo}/[id]/editar/page.tsx` (edición).
+- Rutas: `src/app/[locale]/(dashboard)/{modulo}/page.tsx` (listado), `{modulo}/create/page.tsx` (creación), `{modulo}/[id]/edit/page.tsx` (edición). Los slugs de ruta van siempre en inglés (`create`/`edit`), aunque el resto de la UI esté en español — algunos módulos antiguos del repo (`churches`, `events`, `news`, `communication-templates`) usan `crear`/`editar` por una convención previa ya descontinuada; no repliques ese patrón en módulos nuevos.
 - Las páginas de creación/edición son **Client Components** (`'use client'`), no Server Components — se apoyan en el hook `useTranslation` y en `LayoutPage`.
 - Envuelve el contenido en `LayoutPage` ([src/app/[locale]/(dashboard)/layoutPage.tsx](src/app/[locale]/(dashboard)/layoutPage.tsx)), que recibe `permission_view`, `title`, `description`, `backUrl`, `breadcrumbs` y aplica `PermissionGuard` automáticamente.
 - El permiso se referencia siempre desde la constante centralizada `PERMISSIONS` en [src/lib/permissions.ts](src/lib/permissions.ts) (ej. `PERMISSIONS.EVENTS.CREATE`), nunca como string literal suelto.
-- El listado reemplaza botones de modal por `<Link href="/{modulo}/crear">` y `<Link href={`/{modulo}/${row.id}/editar`}>`.
+- El listado reemplaza botones de modal por `<Link href="/{modulo}/create">` y `<Link href={`/{modulo}/${row.id}/edit`}>`.
 
-Plantilla real de página de creación (adaptar módulo/entidad): [src/app/[locale]/(dashboard)/events/crear/page.tsx](src/app/[locale]/(dashboard)/events/crear/page.tsx).
+Plantilla real de página de creación (adaptar módulo/entidad): [src/app/[locale]/(dashboard)/members/create/page.tsx](src/app/[locale]/(dashboard)/members/create/page.tsx).
 
 ### i18n — desviación importante respecto a la skill genérica
 

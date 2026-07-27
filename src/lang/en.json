@@ -2242,6 +2242,103 @@
     }
   },
   "churches": {
+    "page": {
+      "title": "Churches & Cells",
+      "description": "Manage the network of child churches and cells",
+      "breadcrumbs": "Churches & Cells"
+    },
+    "detail": {
+      "title": "Church Detail",
+      "description": "Complete information for the church or cell",
+      "breadcrumb": "Church Detail"
+    },
+    "config": {
+      "title": "Church Configuration",
+      "description": "Configure general data, messaging and email templates",
+      "breadcrumb": "Configuration",
+      "section1_title": "1. General & Messaging Configuration",
+      "section1_desc": "Configure website, financial and messaging integration data.",
+      "group_general": "General & Financial",
+      "group_messaging": "Features & Messaging",
+      "section2_title": "2. Email Templates",
+      "section2_desc": "Define the email templates for automatic notifications.",
+      "btn_cancel": "Cancel",
+      "btn_save": "Save Changes",
+      "btn_saving": "Saving...",
+      "save_error": "Error saving the configuration"
+    },
+    "types": {
+      "church": "Church",
+      "child_church": "Child Church",
+      "cell": "Cell",
+      "preaching_point": "Preaching Point",
+      "mission_field": "Mission Field"
+    },
+    "statuses": {
+      "active": "Active",
+      "development": "In Development",
+      "inactive": "Inactive",
+      "closed": "Closed"
+    },
+    "filters": {
+      "status": "Status",
+      "status_all": "All statuses",
+      "type": "Type",
+      "type_all": "All types"
+    },
+    "table": {
+      "search_placeholder": "Search by name...",
+      "founded": "Founded",
+      "columns": {
+        "name": "Name",
+        "district": "District",
+        "type": "Type",
+        "location": "Location",
+        "status": "Status"
+      }
+    },
+    "form": {
+      "create": "Create New Church/Cell",
+      "create_desc": "Enter the details of the new church or cell.",
+      "edit": "Edit Church/Cell",
+      "edit_desc": "Update the details of the selected church or cell.",
+      "btn_new": "New Church/Cell",
+      "btn_saving": "Saving...",
+      "btn_create": "Add Church/Cell",
+      "btn_update": "Update Church/Cell",
+      "name_label": "Name *",
+      "name_placeholder": "Church or cell name",
+      "type_label": "Type *",
+      "type_placeholder": "Select type",
+      "address_label": "Address *",
+      "address_placeholder": "Full address",
+      "city_label": "City *",
+      "city_placeholder": "City",
+      "state_label": "State/Province",
+      "state_placeholder": "State/Province",
+      "email_label": "Email",
+      "email_placeholder": "church@email.com",
+      "color_label": "Color",
+      "foundation_date_label": "Foundation Date",
+      "foundation_date_placeholder": "Foundation date",
+      "status_label": "Status *",
+      "status_placeholder": "Select status",
+      "responsible_label": "Responsible",
+      "responsible_placeholder": "Select responsible",
+      "assistant_label": "Assistant",
+      "assistant_placeholder": "Select assistant",
+      "parent_label": "Parent Church",
+      "district_label": "District",
+      "config_title": "Configure"
+    },
+    "validation": {
+      "name_min": "The name must be at least 3 characters",
+      "type_required": "Type is required",
+      "address_required": "Address is required",
+      "city_required": "City is required",
+      "email_invalid": "The email is invalid",
+      "status_required": "Status is required"
+    },
     "messages": {
       "create_error": "Error creating the church",
       "create_success": "Church created successfully",
