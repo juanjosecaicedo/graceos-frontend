@@ -16,6 +16,7 @@ export interface MemberSummary {
   last_name: string
   email: string
   phone: string | null
+  color: string
 }
 
 export interface AppointmentCategoryAttributes {

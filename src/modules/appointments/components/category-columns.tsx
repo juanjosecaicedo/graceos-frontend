@@ -3,30 +3,20 @@
 import { ColumnDef } from '@tanstack/react-table'
 import { AppointmentCategoryResource } from '@/modules/appointments/types'
 import { Badge } from '@/components/ui/badge'
+import { ColorDot } from '@/components/ui/color-dot'
 
 type TFn = (key: string) => string
 
 export function createCategoryColumns(t: TFn): ColumnDef<AppointmentCategoryResource>[] {
   return [
     {
-      id: 'color',
-      header: t('appointments.category_columns.color'),
-      size: 60,
-      cell: ({ row }) => (
-        <div className="flex justify-center">
-          <span
-            className="w-6 h-6 rounded-full border border-border shadow-xs"
-            style={{ backgroundColor: row.original.attributes.color }}
-            title={row.original.attributes.color}
-          />
-        </div>
-      ),
-    },
-    {
       accessorKey: 'attributes.name',
       header: t('appointments.category_columns.name'),
       cell: ({ row }) => (
-        <span className="font-medium">{row.original.attributes.name}</span>
+        <div className="flex items-center gap-2">
+          <ColorDot color={row.original.attributes.color} />
+          <span className="font-medium">{row.original.attributes.name}</span>
+        </div>
       ),
     },
     {
