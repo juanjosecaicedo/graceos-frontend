@@ -261,13 +261,13 @@ function EventCalendarTimeGrid({
         {/* Day-header row (sticky below the nav in page scroll mode) */}
         <div
           className={cn(
-            "flex border-b pe-[var(--ec-scrollbar-w,0px)]",
+            "flex border-b pe-(--ec-scrollbar-w,0px)",
             !contained &&
-              "bg-background sticky top-[var(--ec-sticky-offset,0px)] z-20",
+              "bg-background sticky top-(--ec-sticky-offset,0px) z-20",
             viewConfig.classNames?.timeGridHeader
           )}
         >
-          <div className="w-[var(--ec-gutter-width,4.5rem)] shrink-0 border-e" />
+          <div className="w-(--ec-gutter-width,4.5rem) shrink-0 border-e" />
           <div className="grid min-w-0 flex-1" style={{ gridTemplateColumns }}>
             {days.map((day) => (
               <EventCalendarDayHeader
@@ -283,7 +283,7 @@ function EventCalendarTimeGrid({
           <div
             data-slot="event-calendar-all-day-section"
             className={cn(
-              "flex border-b pe-[var(--ec-scrollbar-w,0px)]",
+              "flex border-b pe-(--ec-scrollbar-w,0px)",
               viewConfig.classNames?.allDaySection
             )}
           >
@@ -298,7 +298,7 @@ function EventCalendarTimeGrid({
                     // is one bar-row tall and centers the label so it sits on
                     // the SAME baseline as the first all-day chip and stays top-
                     // aligned when the chips wrap onto more lanes
-                    "text-muted-foreground w-[var(--ec-gutter-width,4.5rem)] shrink-0 border-e ps-2 pe-2.5 pt-1.5",
+                    "text-muted-foreground w-(--ec-gutter-width,4.5rem) shrink-0 border-e ps-2 pe-2.5 pt-1.5",
                     viewConfig.classNames?.allDayLabel
                   )}
                 >
@@ -362,7 +362,7 @@ function EventCalendarDayHeader({
       data-slot="event-calendar-day-header"
       data-today={isToday || undefined}
       className={cn(
-        "data-[today]:text-primary min-w-0 truncate border-e px-2 py-1.5 font-medium last:border-e-0",
+        "data-today:text-primary min-w-0 truncate border-e px-2 py-1.5 font-medium last:border-e-0",
         isToday && viewConfig.todayClassName
       )}
     >
@@ -782,7 +782,7 @@ function EventCalendarTimeGutter({
     <div
       data-slot="event-calendar-time-gutter"
       className={cn(
-        "relative w-[var(--ec-gutter-width,4.5rem)] shrink-0 border-e",
+        "relative w-(--ec-gutter-width,4.5rem) shrink-0 border-e",
         viewConfig.classNames?.timeGutter
       )}
     >
@@ -811,7 +811,7 @@ function EventCalendarTimeGutter({
             {label != null && (
               <span
                 className={cn(
-                  "text-muted-foreground absolute end-2.5 -top-2",
+                  "text-muted-foreground absolute inset-e-2.5 -top-2",
                   viewConfig.classNames?.timeGutterLabel
                 )}
               >
@@ -1051,7 +1051,7 @@ function EventCalendarDayColumn({
             // min-h keeps 15-min chips readable (Google-style: the block may
             // slightly outgrow its true window); hover raises a squeezed
             // cascade chip above its overlapping neighbors
-            className="absolute z-[var(--ec-z)] min-h-[var(--ec-event-min-h,1.5rem)] px-0.5 hover:z-40"
+            className="absolute z-(--ec-z) min-h-(--ec-event-min-h,1.5rem) px-0.5 hover:z-40"
             style={
               {
                 ...minuteBlockStyle(startMin, endMin, boundsStartMin),
@@ -1086,7 +1086,7 @@ function EventCalendarDayColumn({
           data-kind={dragGhost.kind}
           data-drop-invalid={!dragGhost.valid || undefined}
           className={cn(
-            "pointer-events-none absolute inset-x-0.5 z-50 min-h-[var(--ec-event-min-h,1.5rem)]",
+            "pointer-events-none absolute inset-x-0.5 z-50 min-h-(--ec-event-min-h,1.5rem)",
             dragGhost.kind === "move"
               ? cn(
                   EVENT_CALENDAR_GHOST.move,
@@ -1204,7 +1204,7 @@ function EventCalendarNowIndicator({
       style={{ top: `calc(var(--ec-hour-height) * ${top})` }}
     >
       {/* hairline across the content columns only (clear of the time gutter) */}
-      <div className="bg-destructive/40 absolute start-[var(--ec-gutter-width,4.5rem)] end-0 h-px" />
+      <div className="bg-destructive/40 absolute inset-s-(--ec-gutter-width,4.5rem) inset-e-0 h-px" />
       {/* stronger segment + dot over today's column */}
       <div
         className="absolute h-px"
@@ -1217,7 +1217,7 @@ function EventCalendarNowIndicator({
         {/* dot leads the line at today's column-start border: pulled 1px left of
             center (-start-1 = -4px vs the 6px/size-1.5 circle) so it reads as a
             distinct bullet instead of merging into the line to its right */}
-        <div className="bg-destructive absolute -start-1 top-0 size-1.5 -translate-y-1/2 rounded-full" />
+        <div className="bg-destructive absolute -inset-s-1 top-0 size-1.5 -translate-y-1/2 rounded-full" />
       </div>
     </div>
   )

@@ -144,7 +144,7 @@ export default function MemberComboboxField(props: MemberComboboxFieldProps) {
         <PopoverTrigger asChild>
           {type === 'formField' ? <FormControl>{triggerButton}</FormControl> : triggerButton}
         </PopoverTrigger>
-        <PopoverContent id={comboboxId} className="p-0 w-[--radix-popover-trigger-width]" align="start">
+        <PopoverContent id={comboboxId} className="p-0 w-(--radix-popover-trigger-width)" align="start">
           <Command shouldFilter={false}>
             <CommandInput
               placeholder="Buscar miembro..."

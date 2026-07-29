@@ -61,7 +61,6 @@ export function MembersGrowthChart({ memberGrowthChartData }: Props) {
           />
           <Bar
             dataKey="new_members"
-            layout="vertical"
             fill="var(--color-members)"
             radius={4}
           >
@@ -69,7 +68,7 @@ export function MembersGrowthChart({ memberGrowthChartData }: Props) {
               dataKey="month"
               position="insideLeft"
               offset={8}
-              className="fill-[--color-label] font-medium"
+              className="fill-(--color-label) font-medium"
               fontSize={12}
             />
             <LabelList

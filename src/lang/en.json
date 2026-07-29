@@ -37,6 +37,10 @@
       "expenses": "Expenses",
       "attendance_title": "Weekly Attendance",
       "attendance_description": "Average attendance per service",
+      "attendance_empty": {
+        "title": "No attendance data",
+        "description": "There is no attendance data available for the selected date"
+      },
       "attendees": "Attendees",
       "growth_of": "Growth of",
       "period_label": "Period",

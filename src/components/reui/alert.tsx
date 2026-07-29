@@ -4,10 +4,10 @@ import { cn } from "@/lib/utils"
 
 const alertVariants = cva(
   [
-    "relative w-full text-sm border has-[>svg]:grid-cols-[calc(var(--spacing)*3)_1fr] grid-cols-[0_1fr] grid gap-y-0.5 items-center [&>svg:not([class*=size-])]:size-4",
-    "has-[>[data-slot=alert-title]+[data-slot=alert-description]]:[&_[data-slot=alert-action]]:sm:row-end-3",
+    "relative w-full text-sm border has-[>svg]:grid-cols-[--spacing(3)_1fr] grid-cols-[0_1fr] grid gap-y-0.5 items-center [&>svg:not([class*=size-])]:size-4",
+    "sm:**:data-[slot=alert-action]:has-[>[data-slot=alert-title]+[data-slot=alert-description]]:row-end-3",
     "has-[>[data-slot=alert-title]+[data-slot=alert-description]]:items-start",
-    "has-[>[data-slot=alert-title]+[data-slot=alert-description]]:[&_svg]:translate-y-0.5",
+    "[&_svg]:has-[>[data-slot=alert-title]+[data-slot=alert-description]]:translate-y-0.5",
     "rounded-lg",
     "px-3",
     "py-2.5",
@@ -23,7 +23,7 @@ const alertVariants = cva(
         success: "border-success/30 bg-success/4 [&>svg]:text-success",
         warning: "border-warning/30 bg-warning/4 [&>svg]:text-warning",
         invert:
-          "border-invert bg-invert text-invert-foreground [&_[data-slot=alert-description]]:text-invert-foreground/70",
+          "border-invert bg-invert text-invert-foreground **:data-[slot=alert-description]:text-invert-foreground/70",
       },
     },
     defaultVariants: {

@@ -302,7 +302,7 @@ function beginBlockedGesture<TData>(
     window.removeEventListener("pointermove", onMove)
     window.removeEventListener("pointerup", onRelease)
     window.removeEventListener("pointercancel", onRelease)
-    window.removeEventListener("blur", cleanup)
+    window.removeEventListener("blur-sm", cleanup)
     if (activated) {
       document.body.style.cursor = ""
       document.body.classList.remove("ec-drag-blocked")
@@ -741,10 +741,10 @@ function beginGesture<TData>(config: BeginGestureConfig<TData>) {
       hintEl = document.createElement("div")
       hintEl.setAttribute("data-slot", "event-calendar-drop-hint")
       // physical left-0 anchor: translate3d positions in physical clientX
-      // coordinates, so a logical start-0 anchor would fling it off-screen
+      // coordinates, so a logical inset-s-0 anchor would fling it off-screen
       // in RTL documents
       hintEl.className =
-        "bg-background text-destructive border-destructive/40 pointer-events-none fixed top-0 left-0 z-100 rounded-md border px-2 py-0.5 text-xs font-medium shadow-sm" +
+        "bg-background text-destructive border-destructive/40 pointer-events-none fixed top-0 left-0 z-100 rounded-md border px-2 py-0.5 text-xs font-medium shadow-xs" +
         (ui?.dropHint ? " " + ui.dropHint : "")
       hintEl.textContent = settings.i18n.labels.dropNotAllowed
       document.body.appendChild(hintEl)
@@ -798,7 +798,7 @@ function beginGesture<TData>(config: BeginGestureConfig<TData>) {
     window.removeEventListener("pointermove", onPointerMove)
     window.removeEventListener("pointerup", onPointerUp)
     window.removeEventListener("pointercancel", onCancel)
-    window.removeEventListener("blur", onWindowBlur)
+    window.removeEventListener("blur-sm", onWindowBlur)
     window.removeEventListener("keydown", onKeyDown, true)
     if (rafScroll) cancelAnimationFrame(rafScroll)
     if (touchTimer) clearTimeout(touchTimer)

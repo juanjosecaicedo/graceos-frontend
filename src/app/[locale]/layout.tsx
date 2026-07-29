@@ -11,7 +11,7 @@ import { ClientOnly } from "@/components/ui/client-only";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { I18nProvider } from "@/context/i18n-context";
 import { getDictionary } from "@/lib/i18n";
-import { TooltipProvider } from "@radix-ui/react-tooltip"
+import { TooltipProvider } from "@/components/ui/tooltip"
 
 export const metadata: Metadata = {
   title: "Sistema de Administración de Iglesia",

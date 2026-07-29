@@ -53,7 +53,7 @@ export function SaveQrDialog({
         <div className="space-y-4 py-2">
           {qr_image && (
             <div className="flex justify-center">
-              <div className="p-3 bg-white rounded-lg border shadow-sm">
+              <div className="p-3 bg-white rounded-lg border shadow-xs">
                 <Image
                   src={qr_image}
                   alt="Vista previa del QR"

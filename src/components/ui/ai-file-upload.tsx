@@ -145,7 +145,7 @@ function FileUploadDropzone({
     <label
       aria-label="Upload files by clicking or dragging and dropping"
       className={cn(
-        "relative flex min-h-[32px] min-w-[32px] cursor-pointer flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed p-8 transition-colors focus-within:outline-none focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
+        "relative flex min-h-[32px] min-w-[32px] cursor-pointer flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed p-8 transition-colors focus-within:outline-hidden focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
         isDragging
           ? "border-primary bg-primary/5"
           : "border-muted bg-muted/30 hover:border-primary/50"
@@ -533,7 +533,7 @@ export default function AIFileUpload({
   const canAddMore = effectiveFiles.length < maxFiles;
 
   return (
-    <Card className={cn("w-full shadow-xs", className)}>
+    <Card className={cn("w-full shadow-2xs", className)}>
       <CardHeader>
         <div className="flex flex-col gap-2">
           <CardTitle>{title}</CardTitle>

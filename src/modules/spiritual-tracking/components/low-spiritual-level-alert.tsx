@@ -38,7 +38,7 @@ export default function LowSpiritualLevelAlert({ church }: Props) {
 
   if (isLoading) {
     return (
-      <div className="rounded-lg border border-red-300 bg-red-50 shadow-sm dark:border-red-800 dark:bg-red-950/30">
+      <div className="rounded-lg border border-red-300 bg-red-50 shadow-xs dark:border-red-800 dark:bg-red-950/30">
         <div className="flex items-center gap-2 border-b border-red-200 px-4 py-3 dark:border-red-800">
           <HeartCrack className="h-5 w-5 shrink-0 text-red-600 dark:text-red-400" />
           <Skeleton className="h-5 w-40 bg-red-200/70 dark:bg-red-800/50" />
@@ -66,7 +66,7 @@ export default function LowSpiritualLevelAlert({ church }: Props) {
   if (lowest.length === 0) return null
 
   return (
-    <div className="rounded-lg border border-red-300 bg-red-50 shadow-sm dark:border-red-800 dark:bg-red-950/30">
+    <div className="rounded-lg border border-red-300 bg-red-50 shadow-xs dark:border-red-800 dark:bg-red-950/30">
       <div className="flex items-center gap-2 border-b border-red-200 px-4 py-3 dark:border-red-800">
         <HeartCrack className="h-5 w-5 shrink-0 text-red-600 dark:text-red-400" />
         <h2 className="font-semibold text-red-900 dark:text-red-300">

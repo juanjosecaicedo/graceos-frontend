@@ -155,7 +155,7 @@ export default function NotificationsPage() {
                   className="flex items-center justify-between p-4 border rounded-lg hover:bg-accent transition-colors"
                 >
                   <div className="flex items-start space-x-4 flex-1">
-                    <div className="flex-shrink-0">
+                    <div className="shrink-0">
                       <Bell className="h-4 w-4" />
                     </div>
                     <div className="flex-1 min-w-0">

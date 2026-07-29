@@ -66,14 +66,14 @@ export function FolderSelector(
           <div className="flex items-center gap-2 truncate">
             {selectedFolder ? (
               <>
-                <FolderIcon className="h-4 w-4 flex-shrink-0"/>
+                <FolderIcon className="h-4 w-4 shrink-0"/>
                 <span className="truncate">{selectedFolder.label}</span>
               </>
             ) : (
               <span className="text-muted-foreground">{placeholder}</span>
             )}
           </div>
-          <ChevronsUpDownIcon className='h-4 w-4 opacity-50 flex-shrink-0'/>
+          <ChevronsUpDownIcon className='h-4 w-4 opacity-50 shrink-0'/>
         </Button>
       </PopoverTrigger>
       <PopoverContent className='w-full p-0' align="start">
@@ -114,7 +114,7 @@ export function FolderSelector(
                   }}
                   className="cursor-pointer"
                 >
-                  <FolderIcon className="mr-2 h-4 w-4 flex-shrink-0"/>
+                  <FolderIcon className="mr-2 h-4 w-4 shrink-0"/>
                   <span className="flex items-center gap-1 truncate">
                     {folder.level > 0 && (
                       <span className="text-muted-foreground">
@@ -127,7 +127,7 @@ export function FolderSelector(
                   </span>
                   <CheckIcon
                     className={cn(
-                      'ml-auto h-4 w-4 flex-shrink-0',
+                      'ml-auto h-4 w-4 shrink-0',
                       value === folder.value ? 'opacity-100' : 'opacity-0'
                     )}
                   />

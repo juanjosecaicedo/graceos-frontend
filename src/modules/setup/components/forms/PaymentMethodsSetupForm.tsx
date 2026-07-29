@@ -49,7 +49,7 @@ export default function PaymentMethodsSetupForm() {
               checked={selectedMethods.includes(method.id)}
               onCheckedChange={() => toggleMethod(method.id)}
             />
-            <Label htmlFor={method.id} className="flex-grow cursor-pointer font-medium">
+            <Label htmlFor={method.id} className="grow cursor-pointer font-medium">
               {method.label}
             </Label>
           </div>

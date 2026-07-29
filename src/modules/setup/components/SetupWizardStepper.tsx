@@ -124,7 +124,7 @@ export default function SetupWizardStepper() {
   return (
     <Card className="w-full max-w-2xl mx-auto shadow-xl border-t-4 border-t-primary">
       <CardHeader className="text-center">
-        <CardTitle className="text-3xl font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">Configuración Inicial</CardTitle>
+        <CardTitle className="text-3xl font-bold bg-linear-to-r from-primary to-primary/60 bg-clip-text text-transparent">Configuración Inicial</CardTitle>
         <CardDescription>
           Bienvenido. Complete estos pasos para poner en marcha su sistema de administración eclesiástica.
         </CardDescription>
@@ -144,7 +144,7 @@ export default function SetupWizardStepper() {
                     return (
                       <StepperItem key={index} step={stepIndex} disabled={stepIndex > currentStep}
                         className="relative flex-1 items-start group">
-                        <StepperTrigger className="flex flex-col items-start justify-center gap-2 grow outline-none">
+                        <StepperTrigger className="flex flex-col items-start justify-center gap-2 grow outline-hidden">
                           <StepperIndicator
                             className={`rounded-full h-1.5 w-full transition-all duration-300 ${hasError
                               ? 'bg-destructive'

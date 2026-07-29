@@ -48,10 +48,12 @@ export function getUserColumns({ t, onAssignChurches, onActiveChange }: UserColu
               <Mail className="mr-1 h-3 w-3" />
               {attributes.email}
             </div>
-            <div className="flex items-center text-sm text-muted-foreground">
-              <Phone className="mr-1 h-3 w-3" />
-              {attributes.phone}
-            </div>
+            {attributes.phone && (
+              <div className="flex items-center text-sm text-muted-foreground">
+                <Phone className="mr-1 h-3 w-3" />
+                {attributes.phone}
+              </div>
+            )}
           </div>
         )
       }
@@ -86,8 +88,8 @@ export function getUserColumns({ t, onAssignChurches, onActiveChange }: UserColu
           )
         }
         const churches = row.original.attributes.user_churches ?? []
-        const visible = churches.slice(0, 2)
-        const remaining = churches.length - 2
+        const visible = churches.slice(0, 1)
+        const remaining = churches.length - 1
 
         return (
           <div className="flex flex-wrap items-center gap-2">

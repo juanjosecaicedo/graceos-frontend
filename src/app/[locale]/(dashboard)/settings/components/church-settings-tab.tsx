@@ -266,7 +266,7 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
 
             <div className="space-y-6">
               <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-                <div className="relative flex h-32 w-32 shrink-0 items-center justify-center rounded-full bg-secondary overflow-hidden border-4 border-background shadow-sm">
+                <div className="relative flex h-32 w-32 shrink-0 items-center justify-center rounded-full bg-secondary overflow-hidden border-4 border-background shadow-xs">
                   {form.watch('app_logo') ? (
                     <Image src={form.watch('app_logo') || ''} alt="Logo" width={128} height={128} unoptimized className="h-full w-full object-cover" />
                   ) : (

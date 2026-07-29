@@ -5,7 +5,6 @@ import { useSettings } from "@/context/settings-context"
 import { useTranslation } from "@/context/i18n-context"
 import { CheckCircle2 } from "lucide-react"
 import logo from "@/app/favicon-32x32.png"
-import { env } from "process"
 import Link from "next/link"
 
 export default function AuthLayout({
@@ -33,7 +32,7 @@ export default function AuthLayout({
       <div className="flex min-h-dvh flex-col px-6 py-10 lg:px-14">
         {/* Brand header */}
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary shadow-sm">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary shadow-xs">
             {appLogo ? (
               <Image src={appLogo} alt={appName} width={20} height={20} unoptimized className="h-5 w-5 object-contain" />
             ) : (
@@ -88,10 +87,10 @@ export default function AuthLayout({
               className="object-cover"
               priority
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/20" />
+            <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/40 to-black/20" />
           </>
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-primary via-[hsl(106,50%,24%)] to-[hsl(140,45%,15%)]">
+          <div className="absolute inset-0 bg-linear-to-br from-primary via-[hsl(106,50%,24%)] to-[hsl(140,45%,15%)]">
             {/* Decorative orbs */}
             <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-white/5 blur-3xl" />
             <div className="absolute -bottom-16 -left-16 h-72 w-72 rounded-full bg-white/5 blur-3xl" />
@@ -112,7 +111,7 @@ export default function AuthLayout({
         <div className="relative z-10 flex w-full flex-col justify-between p-12 text-white">
           {/* Top: app name repeated for brand reinforcement */}
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 backdrop-blur-sm ring-1 ring-white/30">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 backdrop-blur-xs ring-1 ring-white/30">
               {appLogo ? (
                 <Image src={appLogo} alt={appName} width={20} height={20} unoptimized className="h-5 w-5 object-contain" />
               ) : (

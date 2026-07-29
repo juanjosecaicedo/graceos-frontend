@@ -170,7 +170,7 @@ export default function FormMemberTeams({ open, onClose, teamId, teamChurchId, i
         {teamMembers.map((member, index) => (
           <div key={`${member.id}-${index}`}>
             <div className="flex gap-2">
-              <Label className="hover:bg-accent/50 w-full flex items-center gap-3 rounded-lg border p-3 has-[[aria-checked=true]]:border-blue-600 has-[[aria-checked=true]]:bg-blue-50 dark:has-[[aria-checked=true]]:border-blue-900 dark:has-[[aria-checked=true]]:bg-blue-950">
+              <Label className="hover:bg-accent/50 w-full flex items-center gap-3 rounded-lg border p-3 has-aria-checked:border-blue-600 has-aria-checked:bg-blue-50 dark:has-aria-checked:border-blue-900 dark:has-aria-checked:bg-blue-950">
                 <Checkbox
                   checked={member.is_leader}
                   className="data-[state=checked]:border-blue-600 data-[state=checked]:bg-blue-600 data-[state=checked]:text-white dark:data-[state=checked]:border-blue-700 dark:data-[state=checked]:bg-blue-700"

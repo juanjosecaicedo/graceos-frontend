@@ -569,7 +569,7 @@ export default function QrGeneratorContent() {
           <CardContent className="flex flex-col items-center gap-6">
             {qr_code ? (
               <>
-                <div className="p-5 bg-white rounded-xl shadow-sm border">
+                <div className="p-5 bg-white rounded-xl shadow-xs border">
                   <Image src={qr_code} alt="Código QR generado" width={280} height={280} unoptimized
                     className="max-w-full h-auto" style={{ maxWidth: "280px" }} />
                 </div>

@@ -232,13 +232,13 @@ function EventCalendarResourceView({
         {/* Resource header row */}
         <div
           className={cn(
-            "flex border-b pe-[var(--ec-scrollbar-w,0px)]",
+            "flex border-b pe-(--ec-scrollbar-w,0px)",
             !contained &&
-              "bg-background sticky top-[var(--ec-sticky-offset,0px)] z-20",
+              "bg-background sticky top-(--ec-sticky-offset,0px) z-20",
             viewConfig.classNames?.timeGridHeader
           )}
         >
-          <div className="w-[var(--ec-gutter-width,4.5rem)] shrink-0 border-e" />
+          <div className="w-(--ec-gutter-width,4.5rem) shrink-0 border-e" />
           <div className="grid min-w-0 flex-1" style={{ gridTemplateColumns }}>
             {resources.map((resource) => (
               <div
@@ -260,7 +260,7 @@ function EventCalendarResourceView({
           <div
             data-slot="event-calendar-all-day-section"
             className={cn(
-              "flex border-b pe-[var(--ec-scrollbar-w,0px)]",
+              "flex border-b pe-(--ec-scrollbar-w,0px)",
               viewConfig.classNames?.allDaySection
             )}
           >
@@ -275,7 +275,7 @@ function EventCalendarResourceView({
                     // one bar-row tall and centers the label so it sits on the SAME
                     // baseline as the first all-day chip and stays top-aligned when
                     // the chips wrap onto more lanes (mirrors the time-grid label)
-                    "text-muted-foreground w-[var(--ec-gutter-width,4.5rem)] shrink-0 border-e ps-2 pe-2.5 pt-1.5",
+                    "text-muted-foreground w-(--ec-gutter-width,4.5rem) shrink-0 border-e ps-2 pe-2.5 pt-1.5",
                     viewConfig.classNames?.allDayLabel
                   )}
                 >
@@ -658,7 +658,7 @@ function EventCalendarResourceColumn({
             // min-h keeps 15-min chips readable (Google-style: the block may
             // slightly outgrow its true window); hover raises a squeezed
             // cascade chip above its overlapping neighbors
-            className="absolute z-[var(--ec-z)] min-h-[var(--ec-event-min-h,1.5rem)] px-0.5 hover:z-40"
+            className="absolute z-(--ec-z) min-h-(--ec-event-min-h,1.5rem) px-0.5 hover:z-40"
             style={
               {
                 ...minuteBlockStyle(startMin, endMin, boundsStartMin),
@@ -692,7 +692,7 @@ function EventCalendarResourceColumn({
           data-kind={dragGhost.kind}
           data-drop-invalid={!dragGhost.valid || undefined}
           className={cn(
-            "pointer-events-none absolute inset-x-0.5 z-50 min-h-[var(--ec-event-min-h,1.5rem)]",
+            "pointer-events-none absolute inset-x-0.5 z-50 min-h-(--ec-event-min-h,1.5rem)",
             dragGhost.kind === "move"
               ? cn(
                   EVENT_CALENDAR_GHOST.move,

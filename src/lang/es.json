@@ -37,6 +37,10 @@
       "expenses": "Gastos",
       "attendance_title": "Asistencia Semanal",
       "attendance_description": "Promedio de asistencia por servicio",
+      "attendance_empty": {
+        "title": "Sin datos de asistencia",
+        "description": "No hay datos de asistencia disponibles para la fecha seleccionada"
+      },
       "attendees": "Asistentes",
       "growth_of": "Crecimiento del",
       "period_label": "Periodo",
