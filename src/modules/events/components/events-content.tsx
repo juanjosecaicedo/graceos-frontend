@@ -6,32 +6,21 @@ import Link from "next/link"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Plus } from "lucide-react"
-import { useToast } from "@/hooks/use-toast"
-import { usePermissions } from "@/components/auth/permission-guard"
+import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard"
 import { EventResource, EventFilters } from "@/modules/events/types"
 import { useEvents, useEventsStatistics } from "@/modules/events/hooks/useEvents"
-import Schedule from "@/modules/events/components/schedule"
 import Statistics from "@/modules/events/components/statistics"
 import { DataTable } from "@/components/data-table"
-import { addHours, format, parseISO, setHours, setMinutes } from "date-fns"
 import { useEventsMutations } from "@/modules/events/hooks/useEventsMutations"
-import { useSettings } from "@/context/settings-context"
 import { getEventColumns } from "./event-columns"
 import { handleGenericFilterChange } from "@/lib/utils"
 import { useTranslation } from "@/context/i18n-context"
-
-interface ClickData {
-  dateTime: string;
-  view: string;
-  clickType: 'date' | 'dateTime' | 'agendaDate';
-}
+import { PERMISSIONS } from "@/lib/permissions"
 
 export default function EventsContent() {
   const router = useRouter()
-  const { toast } = useToast()
   const { hasPermission } = usePermissions()
   const canCreate = hasPermission('create_events')
-  const { settings } = useSettings()
   const { t } = useTranslation()
 
   const [filters, setFilters] = useState<EventFilters>({
@@ -42,45 +31,8 @@ export default function EventsContent() {
   const { data: eventsData, isLoading: eventsLoading } = useEvents(filters)
   const { data: evetStatisticsData, isLoading: statisticsLoading } = useEventsStatistics()
 
-  const { updateEvent, deleteEvent } = useEventsMutations()
+  const { deleteEvent } = useEventsMutations()
 
-  const handleCalendarClick = (clickData: ClickData) => {
-    if (!canCreate) {
-      toast({
-        title: "Error",
-        description: t("events.messages.create_error"),
-        variant: "destructive",
-      });
-      return;
-    }
-    let startDate: Date;
-    let endDate: Date;
-
-    try {
-      if (clickData.clickType === 'dateTime') {
-        const cleanDateString = clickData.dateTime.replace(/\[.*\]$/, '');
-        startDate = parseISO(cleanDateString);
-        endDate = addHours(startDate, 1);
-      } else {
-        const baseDate = parseISO(clickData.dateTime);
-        startDate = setHours(setMinutes(baseDate, 0), 9);
-        endDate = setHours(setMinutes(baseDate, 0), 10);
-      }
-    } catch {
-      startDate = new Date();
-      endDate = addHours(startDate, 1);
-    }
-
-    const start_date = format(startDate, "yyyy-MM-dd'T'HH:mm")
-    const end_date = format(endDate, "yyyy-MM-dd'T'HH:mm")
-
-    router.push(`/events/crear?start_date=${encodeURIComponent(start_date)}&end_date=${encodeURIComponent(end_date)}`)
-
-    toast({
-      title: t("events.form.btn_new"),
-      description: `${t("events.form.start_label")}: ${format(startDate, "dd/MM/yyyy HH:mm")}`,
-    });
-  }
 
   const handleEdit = (event: EventResource) => {
     router.push(`/events/${event.id}/editar`)
@@ -103,25 +55,8 @@ export default function EventsContent() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-end">
-        {canCreate && (
-          <Button asChild>
-            <Link href="/events/crear">
-              <Plus className="mr-2 h-4 w-4" />
-              {t("events.form.btn_new")}
-            </Link>
-          </Button>
-        )}
-      </div>
 
       <Statistics statistics={evetStatisticsData?.data} />
-
-      <Schedule
-        events={events}
-        settings={settings}
-        updateEventMutation={updateEvent}
-        onDateTimeClick={handleCalendarClick}
-      />
 
       <div className="">
         <Card className="md:col-span-2">
@@ -149,6 +84,16 @@ export default function EventsContent() {
                 onChangeChurch={(value) => handleGenericFilterChange('church_id', value, setFilters)}
                 onSearchChange={(value) => handleGenericFilterChange('search', value, setFilters)}
                 showConfirmOnDelete={true}
+                toolbar={
+                  <PermissionGuard permissions={[PERMISSIONS.EVENTS.CREATE]}>
+                    <Button asChild>
+                      <Link href="/events/crear">
+                        <Plus className="mr-2 h-4 w-4" />
+                        {t("events.form.btn_new")}
+                      </Link>
+                    </Button>
+                  </PermissionGuard>
+                }
               />
             </div>
           </CardContent>

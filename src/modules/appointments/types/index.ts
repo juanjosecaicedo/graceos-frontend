@@ -74,6 +74,9 @@ export interface AppointmentFilters extends BaseFilters {
   status?: AppointmentStatus
   type?: AppointmentType
   date?: string
+  /** Range filter for the calendar view, format "yyyy-MM-dd HH:mm:ss". */
+  start_date?: string
+  end_date?: string
   assignee_id?: number
   category_id?: number
   church_id?: number

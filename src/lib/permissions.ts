@@ -217,6 +217,14 @@ export const PERMISSIONS = {
     DELETE: 'delete_services',
   },
 
+  // Appointments entity
+  APPOINTMENTS: {
+    CREATE: 'create_appointments',
+    VIEW: 'view_appointments',
+    EDIT: 'edit_appointments',
+    DELETE: 'delete_appointments',
+  },
+
   // Courses entity
   COURSES: {
     CREATE: 'create_courses',

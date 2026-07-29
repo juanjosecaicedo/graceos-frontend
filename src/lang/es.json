@@ -1048,6 +1048,7 @@
       "members": "Miembros",
       "teams": "Equipos",
       "events": "Eventos",
+      "calendar": "Calendario",
       "eventCollections": "Recaudos",
       "attendance": "Asistencia",
       "inventory": "Inventario",
@@ -1551,6 +1552,34 @@
     "schedule": {
       "title": "Cronograma de Actividades",
       "no_events": "No hay eventos programados para esta fecha"
+    }
+  },
+  "calendar": {
+    "title": "Calendario",
+    "description": "Visualiza y gestiona los eventos en un calendario",
+    "new_event": "Nuevo evento",
+    "controls": {
+      "today": "Hoy",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "add_event": "Agregar evento",
+      "all_day": "Todo el día",
+      "no_events": "Sin eventos",
+      "loading": "Cargando eventos",
+      "select_view": "Seleccionar vista",
+      "go_to_date": "Ir a la fecha",
+      "more": "+{count} más",
+      "events_one": "1 evento",
+      "events_other": "{count} eventos",
+      "time_from": "Desde {time}",
+      "time_until": "Hasta {time}",
+      "view_month": "Mes",
+      "view_week": "Semana",
+      "view_day": "Día",
+      "view_days_one": "1 día",
+      "view_days_other": "{count} días",
+      "view_agenda": "Agenda",
+      "view_resource": "Cuadrícula"
     }
   },
   "recent_activities": {
