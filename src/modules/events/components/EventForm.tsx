@@ -16,8 +16,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { TerminalIcon } from "lucide-react"
+import { Alert, AlertDescription, AlertTitle } from "@/components/reui/alert"
+import { AlertTriangleIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import ChurchField from "@/components/forms/ChurchField"
 import { NotificationRecipientsField } from "@/modules/events/components/notification-recipients-field"
@@ -28,6 +28,16 @@ interface EventFormProps {
   mode: "create" | "edit"
   initial_data?: EventAttributes
   id?: string
+  /** Overrides the ?start_date/?end_date query params (e.g. embedding the
+   *  form in a modal opened from a calendar slot click, where there's no
+   *  navigable URL to carry them). Only used in create mode. */
+  defaultStartDate?: string
+  defaultEndDate?: string
+  /** When provided, replaces the default router.push("/events") + refresh
+   *  navigation - lets a modal host close itself after a successful save. */
+  onSuccess?: () => void
+  /** Renders a Cancel button next to Submit - only meaningful in a modal. */
+  onCancel?: () => void
 }
 
 const toSqlDateTime = (value: string) => {
@@ -35,7 +45,15 @@ const toSqlDateTime = (value: string) => {
   return withSpace.length === 16 ? `${withSpace}:00` : withSpace
 }
 
-export function EventForm({ mode, initial_data, id }: EventFormProps) {
+export function EventForm({
+  mode,
+  initial_data,
+  id,
+  defaultStartDate,
+  defaultEndDate,
+  onSuccess,
+  onCancel,
+}: EventFormProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { t } = useTranslation()
@@ -66,8 +84,8 @@ export function EventForm({ mode, initial_data, id }: EventFormProps) {
 
   const getDefaultDates = () => {
     if (mode === "create") {
-      const start = searchParams.get("start_date") ?? ""
-      const end = searchParams.get("end_date") ?? ""
+      const start = defaultStartDate ?? searchParams.get("start_date") ?? ""
+      const end = defaultEndDate ?? searchParams.get("end_date") ?? ""
       return { start_date: start, end_date: end }
     }
     return {
@@ -174,6 +192,10 @@ export function EventForm({ mode, initial_data, id }: EventFormProps) {
       await createEvent.mutateAsync(payload)
     } else {
       await updateEvent.mutateAsync({ id: id!, ...payload })
+    }
+    if (onSuccess) {
+      onSuccess()
+      return
     }
     router.push("/events")
     router.refresh()
@@ -300,8 +322,8 @@ export function EventForm({ mode, initial_data, id }: EventFormProps) {
               onFilesSelected={handleUpload}
             />
           ) : !isFolderIdValid ? (
-            <Alert variant="destructive">
-              <TerminalIcon />
+            <Alert variant="warning">
+              <AlertTriangleIcon />
               <AlertTitle>{t("events.form.upload_warning_title")}</AlertTitle>
               <AlertDescription>{t("events.form.upload_warning_desc")}</AlertDescription>
             </Alert>
@@ -327,7 +349,12 @@ export function EventForm({ mode, initial_data, id }: EventFormProps) {
           )}
         </div>
 
-        <div className="flex justify-end pt-2">
+        <div className="flex justify-end gap-2 pt-2">
+          {onCancel && (
+            <Button type="button" variant="outline" onClick={onCancel}>
+              {t("common.cancel")}
+            </Button>
+          )}
           <Button type="submit" disabled={form.formState.isSubmitting}>
             {form.formState.isSubmitting
               ? t("events.form.btn_saving")
