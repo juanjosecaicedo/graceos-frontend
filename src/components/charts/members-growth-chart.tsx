@@ -61,7 +61,6 @@ export function MembersGrowthChart({ memberGrowthChartData }: Props) {
           />
           <Bar
             dataKey="new_members"
-            layout="vertical"
             fill="var(--color-members)"
             radius={4}
           >

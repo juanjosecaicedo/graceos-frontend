@@ -282,7 +282,7 @@ export function AttendanceFormDialog({
               </div>
 
               {/* Contador + Seleccionar todos */}
-              <div className="flex items-center justify-between text-sm">
+              <div className="flex items-center justify-between text-sm mt-4 mb-2">
                 <span className="text-muted-foreground">
                   {member_ids.length > 0 ? t("attendances.form.selected_count", { count: member_ids.length }) : ''}
                 </span>

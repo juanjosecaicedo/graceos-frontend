@@ -37,7 +37,7 @@ export function LayoutPage(
 
   return (
     <PermissionGuard permissions={[permission_view]}>
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-2">
             {backUrl && (

@@ -73,7 +73,7 @@ export function DataTablePagination<TData>({
   const endRow = Math.min(currentPage * pageSize, totalRows)
 
   return (
-    <div className="flex items-center justify-between gap-8">
+    <div className="flex items-center justify-between gap-8 p-2">
       <div className="flex items-center gap-3">
         <Label htmlFor={id} className="max-sm:sr-only">
           Filas por página

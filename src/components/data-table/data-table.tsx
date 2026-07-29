@@ -19,7 +19,6 @@ import {
 } from '@tanstack/react-table'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Card, CardContent } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
@@ -28,6 +27,7 @@ import { DataTablePagination } from './data-table-pagination'
 import { DataTableDeleteDialog } from './data-table-delete-dialog'
 import type { DataTableProps } from './types'
 import DataTableColumnVisibility from "@/components/data-table/data-table-column-visibility";
+import { Card, CardContent } from '../ui/card'
 
 export function DataTable<TData, TValue>(
   {
@@ -195,32 +195,32 @@ export function DataTable<TData, TValue>(
   }, [searchValue])
 
   return (
-    <div className="space-y-4">
-      <DataTableToolbar
-        searchKey={searchKey}
-        searchValue={searchValue}
-        onSearchChange={setSearchValue}
-        searchPlaceholder={searchPlaceholder}
-        filters={filters}
-        onRefresh={onRefresh}
-        onChangeChurch={onChangeChurch}
-        enableSearch={enableSearch}
-      >
+    <Card className="bg-gray-50 p-0 dark:bg-accent">
+      <CardContent className="p-1">
+        <div className="min-w-0 border rounded-xl bg-white dark:bg-black">
+          <DataTableToolbar
+            searchKey={searchKey}
+            searchValue={searchValue}
+            onSearchChange={setSearchValue}
+            searchPlaceholder={searchPlaceholder}
+            filters={filters}
+            onRefresh={onRefresh}
+            onChangeChurch={onChangeChurch}
+            enableSearch={enableSearch}
+          >
 
-        {enableColumnVisibility && (
-          <DataTableColumnVisibility
-            columns={table.getAllLeafColumns()}
-            isAllColumnsVisible={table.getIsAllColumnsVisible()}
-            toggleAllColumnsVisibilityHandler={table.getToggleAllColumnsVisibilityHandler()}
-          />
-        )}
+            {enableColumnVisibility && (
+              <DataTableColumnVisibility
+                columns={table.getAllLeafColumns()}
+                isAllColumnsVisible={table.getIsAllColumnsVisible()}
+                toggleAllColumnsVisibilityHandler={table.getToggleAllColumnsVisibilityHandler()}
+              />
+            )}
 
-        {toolbar}
-      </DataTableToolbar>
+            {toolbar}
+          </DataTableToolbar>
 
-      <Card>
-        <CardContent className="p-0">
-          <div className="rounded-md border">
+          <div className="min-w-0 overflow-x-auto rounded-md border">
             <Table>
               <TableHeader>
                 {table.getHeaderGroups().map((headerGroup) => (
@@ -323,23 +323,24 @@ export function DataTable<TData, TValue>(
               </TableBody>
             </Table>
           </div>
-        </CardContent>
-      </Card>
 
-      <DataTablePagination
-        table={table}
-        pagination={pagination}
-      />
 
-      <DataTableDeleteDialog
-        open={deleteDialogOpen}
-        onOpenChange={handleCancelDelete}
-        onConfirm={handleConfirmDelete}
-        title={deleteConfirmTitle}
-        description={deleteConfirmDescription}
-        confirmButtonText={deleteConfirmButtonText}
-        cancelButtonText={deleteCancelButtonText}
-      />
-    </div>
+          <DataTablePagination
+            table={table}
+            pagination={pagination}
+          />
+
+          <DataTableDeleteDialog
+            open={deleteDialogOpen}
+            onOpenChange={handleCancelDelete}
+            onConfirm={handleConfirmDelete}
+            title={deleteConfirmTitle}
+            description={deleteConfirmDescription}
+            confirmButtonText={deleteConfirmButtonText}
+            cancelButtonText={deleteCancelButtonText}
+          />
+        </div>
+      </CardContent>
+    </Card>
   )
 }

@@ -127,7 +127,7 @@ export function IncomeCategoryChart({
               cx="50%"
               cy="50%"
               outerRadius={80}
-              label={(entry) => `${entry.percentage.toFixed(1)}%`}
+              label={(entry) => `${(entry as unknown as Category).percentage.toFixed(1)}%`}
             >
               {data.map((entry, index) => (
                 <Cell

@@ -1,6 +1,6 @@
 'use client'
 
-import {Column, RowData} from "@tanstack/react-table";
+import { Column, RowData } from "@tanstack/react-table";
 import React from "react";
 import {
   DropdownMenu,
@@ -8,8 +8,8 @@ import {
   DropdownMenuContent, DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
-import {Columns3} from "lucide-react";
-import {Button} from "@/components/ui/button";
+import { Settings2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export default function DataTableColumnVisibility<TData extends RowData>(
   {
@@ -25,8 +25,8 @@ export default function DataTableColumnVisibility<TData extends RowData>(
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" className="gap-2">
-          <Columns3 className="size-4"/>
-          Columnas
+          <Settings2 className="size-4" />
+          Configuración
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-48">
@@ -36,7 +36,7 @@ export default function DataTableColumnVisibility<TData extends RowData>(
           onCheckedChange={toggleAllColumnsVisibilityHandler}>
           Alternar todo
         </DropdownMenuCheckboxItem>
-        <DropdownMenuSeparator className="border"/>
+        <DropdownMenuSeparator className="border" />
         {columns.map((column) => (
           <DropdownMenuCheckboxItem
             key={column.id}
