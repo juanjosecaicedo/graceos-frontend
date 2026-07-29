@@ -1048,6 +1048,7 @@
       "members": "Miembros",
       "teams": "Equipos",
       "events": "Eventos",
+      "calendar": "Calendario",
       "eventCollections": "Recaudos",
       "attendance": "Asistencia",
       "inventory": "Inventario",
@@ -1552,6 +1553,10 @@
       "title": "Cronograma de Actividades",
       "no_events": "No hay eventos programados para esta fecha"
     }
+  },
+  "calendar": {
+    "title": "Calendario",
+    "description": "Visualiza y gestiona los eventos en un calendario"
   },
   "recent_activities": {
     "action": {

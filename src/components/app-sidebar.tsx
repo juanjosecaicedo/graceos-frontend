@@ -3,6 +3,7 @@
 import type * as React from "react"
 import {
   Calendar,
+  CalendarDays,
   CreditCard,
   Heart,
   Home,
@@ -100,6 +101,7 @@ const navigationItems: NavSection[] = [
       { title: "sidebar.items.members", url: "/members", icon: Users, permissions: ["view_members"], color: 'blue' },
       { title: "sidebar.items.teams", url: "/teams", icon: Users, permissions: ["view_teams"], color: 'teal' },
       { title: "sidebar.items.events", url: "/events", icon: Calendar, permissions: ["view_events"], color: 'blue' },
+      { title: "sidebar.items.calendar", url: "/calendar", icon: CalendarDays, permissions: ["view_events"], color: 'blue' },
       { title: "sidebar.items.eventCollections", url: "/event-collections", icon: CreditCard, permissions: ["view_event_collections"], color: 'emerald' },
       { title: "sidebar.items.attendance", url: "/attendance", icon: UserCheck, permissions: ["view_attendance"] },
       { title: "sidebar.items.inventory", url: "/inventory", icon: Package, permissions: ["view_inventory"] },
