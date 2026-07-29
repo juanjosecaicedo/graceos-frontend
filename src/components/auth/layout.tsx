@@ -5,7 +5,6 @@ import { useSettings } from "@/context/settings-context"
 import { useTranslation } from "@/context/i18n-context"
 import { CheckCircle2 } from "lucide-react"
 import logo from "@/app/favicon-32x32.png"
-import { env } from "process"
 import Link from "next/link"
 
 export default function AuthLayout({
