@@ -66,6 +66,9 @@ export interface EventUpdateData extends Partial<EventCreateData> {
 export interface EventFilters {
   search?: string
   church_id?: number
+  /** Range-overlap filter for the calendar view, format "yyyy-MM-dd HH:mm:ss". */
+  start_date?: string
+  end_date?: string
   page?: number
   per_page?: number
   [key: string]: unknown

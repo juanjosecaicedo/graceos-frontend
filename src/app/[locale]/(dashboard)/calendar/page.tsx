@@ -3,7 +3,7 @@
 import { LayoutPage } from "../layoutPage"
 import { PERMISSIONS } from "@/lib/permissions"
 import { useTranslation } from "@/context/i18n-context"
-import { Pattern as EventCalendar } from "@/components/examples/c-event-calendar-3"
+import CalendarContent from "@/modules/calendar/components/calendar-content"
 
 export default function CalendarPage() {
   const { t } = useTranslation()
@@ -15,7 +15,7 @@ export default function CalendarPage() {
       permission_view={PERMISSIONS.EVENTS.VIEW}
       breadcrumbs={[{ label: t("calendar.title"), href: "/calendar" }]}
     >
-      <EventCalendar />
+      <CalendarContent />
     </LayoutPage>
   )
 }

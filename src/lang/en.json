@@ -1556,7 +1556,31 @@
   },
   "calendar": {
     "title": "Calendar",
-    "description": "View and manage events in a calendar"
+    "description": "View and manage events in a calendar",
+    "new_event": "New event",
+    "controls": {
+      "today": "Today",
+      "previous": "Previous",
+      "next": "Next",
+      "add_event": "Add event",
+      "all_day": "All day",
+      "no_events": "No events",
+      "loading": "Loading events",
+      "select_view": "Select view",
+      "go_to_date": "Go to date",
+      "more": "+{count} more",
+      "events_one": "1 event",
+      "events_other": "{count} events",
+      "time_from": "From {time}",
+      "time_until": "Until {time}",
+      "view_month": "Month",
+      "view_week": "Week",
+      "view_day": "Day",
+      "view_days_one": "1 day",
+      "view_days_other": "{count} days",
+      "view_agenda": "Agenda",
+      "view_resource": "Time Grid"
+    }
   },
   "recent_activities": {
     "action": {
