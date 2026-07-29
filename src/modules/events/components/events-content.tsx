@@ -6,7 +6,7 @@ import Link from "next/link"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Plus } from "lucide-react"
-import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard"
+import { PermissionGuard } from "@/components/auth/permission-guard"
 import { EventResource, EventFilters } from "@/modules/events/types"
 import { useEvents, useEventsStatistics } from "@/modules/events/hooks/useEvents"
 import Statistics from "@/modules/events/components/statistics"
@@ -19,8 +19,6 @@ import { PERMISSIONS } from "@/lib/permissions"
 
 export default function EventsContent() {
   const router = useRouter()
-  const { hasPermission } = usePermissions()
-  const canCreate = hasPermission('create_events')
   const { t } = useTranslation()
 
   const [filters, setFilters] = useState<EventFilters>({

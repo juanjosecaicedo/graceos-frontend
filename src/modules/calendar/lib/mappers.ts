@@ -77,6 +77,8 @@ export function mapServiceToCalendarEvent(
       byWeekday: [SERVICE_DAY_TO_WEEKDAY[attributes.day]],
     },
     color: hashColor(attributes.name),
+    // recurring template, not a single occurrence - reschedule from /services
+    readOnly: true,
     data: { source: "service", service: resource },
   }
 }
@@ -96,6 +98,8 @@ export function mapAppointmentToCalendarEvent(
     // appointments carry no explicit duration; 30 min gives a readable block
     end: addMinutes(start, 30),
     color: categoryColor || APPOINTMENT_STATUS_COLOR[attributes.status],
+    // rescheduling a citation needs its own confirmation flow, not a drag
+    readOnly: true,
     data: { source: "appointment", appointment: resource },
   }
 }
