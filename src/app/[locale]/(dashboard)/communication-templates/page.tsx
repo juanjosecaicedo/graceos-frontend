@@ -97,7 +97,7 @@ export default function CommunicationTemplatesPage() {
         return (
           <Tooltip>
             <TooltipTrigger asChild>
-              <p className="max-w-[14rem] truncate cursor-pointer">{content}</p>
+              <p className="max-w-56 truncate cursor-pointer">{content}</p>
             </TooltipTrigger>
             <TooltipContent className="max-w-72 py-3 text-pretty">
               <div className="space-y-1">

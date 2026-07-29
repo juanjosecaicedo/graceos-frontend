@@ -181,6 +181,7 @@ export default function DashboardPage() {
     },
   ]
 
+
   return (
     <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
       {/* Header */}
@@ -197,7 +198,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Filters Section */}
-      <div className="flex flex-wrap items-center gap-4 bg-muted/40 p-4 rounded-xl border shadow-sm">
+      <div className="flex flex-wrap items-center gap-4 bg-muted/40 p-4 rounded-xl border shadow-xs">
 
         <div className="flex flex-col gap-1.5 min-w-[200px]">
           <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider ml-1">{t("dashboard.filters.church")}</span>
@@ -299,7 +300,7 @@ export default function DashboardPage() {
       {get('enable_income_widget') === 'true' && (
         <div className="grid gap-6 md:grid-cols-3">
           {/* Ingresos vs Gastos */}
-          <Card className="col-span-2 shadow-sm border-muted-foreground/10">
+          <Card className="col-span-2 shadow-xs border-muted-foreground/10">
             <CardContent className="pt-6 h-full">
               {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
               {statistics && (
@@ -308,7 +309,7 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
           {/* Asistencia Semanal */}
-          <Card className="col-span-1 shadow-sm border-muted-foreground/10">
+          <Card className="col-span-1 shadow-xs border-muted-foreground/10">
             <CardContent className="pt-6 h-full">
               {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
               {statistics && (
@@ -323,7 +324,7 @@ export default function DashboardPage() {
       <div className="grid gap-6 md:grid-cols-3">
         {/* Tipos de Donaciones */}
         {get('enable_donation_widget') === 'true' && (
-          <Card className="shadow-sm border-muted-foreground/10 flex flex-col justify-between">
+          <Card className="shadow-xs border-muted-foreground/10 flex flex-col justify-between">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Heart className="h-5 w-5 text-red-600" />
@@ -341,7 +342,7 @@ export default function DashboardPage() {
         )}
 
         {/* Crecimiento de Miembros */}
-        <Card className="shadow-sm border-muted-foreground/10 flex flex-col justify-between">
+        <Card className="shadow-xs border-muted-foreground/10 flex flex-col justify-between">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-purple-600" />
@@ -358,7 +359,7 @@ export default function DashboardPage() {
         </Card>
 
         {/* Eventos por Mes */}
-        <Card className="shadow-sm border-muted-foreground/10 flex flex-col justify-between">
+        <Card className="shadow-xs border-muted-foreground/10 flex flex-col justify-between">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <CalendarsIcon className="h-5 w-5 text-green-600" />
@@ -380,7 +381,7 @@ export default function DashboardPage() {
 
       <div className="grid gap-6 md:grid-cols-2">
         {/* Quick Actions */}
-        <Card className="shadow-sm border-muted-foreground/10">
+        <Card className="shadow-xs border-muted-foreground/10">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <LandPlotIcon className="h-5 w-5" />

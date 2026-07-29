@@ -77,7 +77,7 @@ export const getChurchColumns = (t: TFunction): ColumnDef<ChurchResource>[] => [
       const { city, address, state } = row.original.attributes
       return (
         <div className="flex items-center gap-1">
-          <MapPin className="h-3 w-3 text-muted-foreground flex-shrink-0" />
+          <MapPin className="h-3 w-3 text-muted-foreground shrink-0" />
           <div>
             <div className="text-sm">{city}</div>
             {address && <div className="text-xs text-muted-foreground">{address}</div>}

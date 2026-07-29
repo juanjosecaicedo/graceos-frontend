@@ -292,7 +292,7 @@ export function NewsForm({ mode, initial_data, id }: NewsFormProps) {
           <Label htmlFor="content">{t("news.form.content_label")}</Label>
           <RichTextEditor
             ref={editorRef}
-            className="border border-1 rounded-md"
+            className="border border rounded-md"
             onReady={handleEditorReady}
             onChange={(_markdown, html) => {
               form.setValue("content", html, { shouldValidate: false })

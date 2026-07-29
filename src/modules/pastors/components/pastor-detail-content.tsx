@@ -53,7 +53,7 @@ function InfoRow({ icon, label, value }: { icon: React.ReactNode; label: string;
       <div className="mt-0.5 text-muted-foreground shrink-0">{icon}</div>
       <div className="min-w-0">
         <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="text-sm font-medium break-words">{value}</p>
+        <p className="text-sm font-medium wrap-break-word">{value}</p>
       </div>
     </div>
   )

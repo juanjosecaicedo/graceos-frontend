@@ -56,7 +56,7 @@ const AvatarGroup = React.forwardRef<
     ref={ref}
     data-slot="avatar-group"
     className={cn(
-      "flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background",
+      "flex -space-x-2 data-[slot=avatar]:*:ring-2 data-[slot=avatar]:*:ring-background",
       className
     )}
     {...props}

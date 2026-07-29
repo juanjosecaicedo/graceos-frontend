@@ -5,7 +5,7 @@ import Link from "next/link"
 
 export default function AccessDeniedPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-red-50 to-orange-50 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-red-50 to-orange-50 p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
@@ -19,7 +19,7 @@ export default function AccessDeniedPage() {
         <CardContent className="space-y-4">
           <div className="rounded-lg bg-red-50 p-4 border border-red-200">
             <div className="flex items-start space-x-3">
-              <AlertTriangle className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
+              <AlertTriangle className="h-5 w-5 text-red-500 mt-0.5 shrink-0" />
               <div className="text-sm text-red-800">
                 <p className="font-medium mb-1">¿Por qué veo este mensaje?</p>
                 <ul className="list-disc list-inside space-y-1 text-red-700">

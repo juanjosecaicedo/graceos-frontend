@@ -69,7 +69,7 @@ export function MembersGrowthChart({ memberGrowthChartData }: Props) {
               dataKey="month"
               position="insideLeft"
               offset={8}
-              className="fill-[--color-label] font-medium"
+              className="fill-(--color-label) font-medium"
               fontSize={12}
             />
             <LabelList

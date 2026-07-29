@@ -66,7 +66,7 @@ function MemberCard({ member, rank }: { member: SpiritualTrackingResource; rank:
       <CardContent className="p-4">
         <div className="flex items-start gap-3">
           {/* Rank badge */}
-          <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${rank === 1 ? "bg-amber-100 text-amber-700" : rank === 2 ? "bg-gray-100 text-gray-600" : rank === 3 ? "bg-orange-100 text-orange-700" : "bg-muted text-muted-foreground"}`}>
+          <div className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${rank === 1 ? "bg-amber-100 text-amber-700" : rank === 2 ? "bg-gray-100 text-gray-600" : rank === 3 ? "bg-orange-100 text-orange-700" : "bg-muted text-muted-foreground"}`}>
             {rank <= 3 ? <Trophy className="h-4 w-4" /> : rank}
           </div>
 
@@ -81,7 +81,7 @@ function MemberCard({ member, rank }: { member: SpiritualTrackingResource; rank:
                   </Badge>
                 )}
               </div>
-              <div className="flex items-center gap-1.5 flex-shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <Badge className={`text-xs ${level.color} ${level.bg} border-0`}>{level.label}</Badge>
                 <Badge
                   variant="outline"
@@ -146,7 +146,7 @@ function LoadingSkeleton() {
         <Card key={i}>
           <CardContent className="p-4">
             <div className="flex items-start gap-3">
-              <Skeleton className="w-8 h-8 rounded-full flex-shrink-0" />
+              <Skeleton className="w-8 h-8 rounded-full shrink-0" />
               <div className="flex-1 space-y-2">
                 <div className="flex justify-between">
                   <Skeleton className="h-4 w-36" />
@@ -210,7 +210,7 @@ export default function SpiritualTrackingPage() {
       <Card>
         <CardContent className="py-4">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-            <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground flex-shrink-0">
+            <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground shrink-0">
               <ChurchIcon className="h-4 w-4" />
               <span>Iglesia:</span>
             </div>

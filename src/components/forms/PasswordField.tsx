@@ -54,7 +54,7 @@ export function PasswordField<T extends FieldValues>(
                 variant="ghost"
                 size="icon"
                 onClick={toggleVisibility}
-                className="text-muted-foreground focus-visible:ring-ring/50 absolute inset-y-0 end-0 rounded-s-none hover:bg-transparent"
+                className="text-muted-foreground focus-visible:ring-ring/50 absolute inset-y-0 inset-e-0 rounded-s-none hover:bg-transparent"
               >
                 {isVisible ? (
                   <EyeOffIcon className="h-4 w-4"/>

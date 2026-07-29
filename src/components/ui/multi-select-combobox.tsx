@@ -75,7 +75,7 @@ export function MultiSelectCombobox({
                 >
                   {option.label}
                   <span
-                    className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 cursor-pointer inline-flex"
+                    className="ml-1 ring-offset-background rounded-full outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2 cursor-pointer inline-flex"
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => {

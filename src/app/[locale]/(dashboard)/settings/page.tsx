@@ -499,38 +499,38 @@ export default function SettingsPage() {
 
         <main className="flex-1 space-y-8">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md">
+            <div className="flex flex-col rounded-xl border bg-card p-4 shadow-xs transition-all hover:shadow-md">
               <span className="text-xs font-medium text-muted-foreground uppercase">{t("settings.stats.church")}</span>
               <span className="text-lg font-bold truncate mt-1">{churchAppName || t("settings.stats.loading")}</span>
             </div>
-            <div className="flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md">
+            <div className="flex flex-col rounded-xl border bg-card p-4 shadow-xs transition-all hover:shadow-md">
               <span className="text-xs font-medium text-muted-foreground uppercase">{t("settings.stats.plan")}</span>
               <span className="text-lg font-bold mt-1">Enterprise v1</span>
             </div>
-            <div className="flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md">
+            <div className="flex flex-col rounded-xl border bg-card p-4 shadow-xs transition-all hover:shadow-md">
               <span className="text-xs font-medium text-muted-foreground uppercase">{t("settings.stats.language")}</span>
               <span className="text-lg font-bold mt-1">{churchSystemLanguage === 'es' ? t("settings.stats.spanish") : t("settings.stats.english")}</span>
             </div>
-            <div className="flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md">
+            <div className="flex flex-col rounded-xl border bg-card p-4 shadow-xs transition-all hover:shadow-md">
               <span className="text-xs font-medium text-muted-foreground uppercase">{t("settings.stats.timezone")}</span>
               <span className="text-sm font-bold mt-1.5 truncate">{churchSystemTimezone}</span>
             </div>
           </div>
 
           <Tabs value={activeTab} className="w-full border-none p-0 shadow-none">
-            <TabsContent value="church" className="mt-0 outline-none">
+            <TabsContent value="church" className="mt-0 outline-hidden">
               <ChurchSettingsTab form={churchForm} onSubmit={onSubmitChurchSettings} />
             </TabsContent>
 
-            <TabsContent value="membership" className="mt-0 outline-none">
+            <TabsContent value="membership" className="mt-0 outline-hidden">
               <MembershipSettingsTab form={membershipForm} onSubmit={onSubmitMembershipSettings} />
             </TabsContent>
 
-            <TabsContent value="dashboard" className="mt-0 outline-none">
+            <TabsContent value="dashboard" className="mt-0 outline-hidden">
               <DashboardSettingsTab form={dashboardForm} onSubmit={onSubmitDashboardSettings} />
             </TabsContent>
 
-            <TabsContent value="finance" className="mt-0 outline-none">
+            <TabsContent value="finance" className="mt-0 outline-hidden">
               <FinanceSettingsTab
                 form={financeForm}
                 onSubmit={onSubmitFinanceSettings}
@@ -541,7 +541,7 @@ export default function SettingsPage() {
               />
             </TabsContent>
 
-            <TabsContent value="notifications" className="mt-0 outline-none">
+            <TabsContent value="notifications" className="mt-0 outline-hidden">
               <NotificationsSettingsTab
                 settings={notificationSettings}
                 onChange={setNotificationSettings}
@@ -549,15 +549,15 @@ export default function SettingsPage() {
               />
             </TabsContent>
 
-            <TabsContent value="smtp" className="mt-0 outline-none">
+            <TabsContent value="smtp" className="mt-0 outline-hidden">
               <SmtpSettingsTab />
             </TabsContent>
 
-            <TabsContent value="appointments" className="mt-0 outline-none">
+            <TabsContent value="appointments" className="mt-0 outline-hidden">
               <AppointmentsSettingsTab />
             </TabsContent>
 
-            <TabsContent value="security" className="mt-0 outline-none">
+            <TabsContent value="security" className="mt-0 outline-hidden">
               <SecuritySettingsTab
                 settings={securitySettings}
                 onChange={setSecuritySettings}

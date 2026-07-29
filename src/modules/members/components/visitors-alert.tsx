@@ -32,7 +32,7 @@ export default function VisitorsAlert({ church }: { church?: number | string }) 
 
   if (isLoading) {
     return (
-      <div className="rounded-lg border border-lime-300 bg-lime-50 shadow-sm dark:border-lime-800 dark:bg-lime-950/30">
+      <div className="rounded-lg border border-lime-300 bg-lime-50 shadow-xs dark:border-lime-800 dark:bg-lime-950/30">
         <div className="flex items-center gap-2 border-b border-lime-200 px-4 py-3 dark:border-lime-800">
           <UserPlus className="h-5 w-5 shrink-0 text-lime-700 dark:text-lime-400" />
           <Skeleton className="h-5 w-40 bg-lime-200/70 dark:bg-lime-800/50" />
@@ -59,7 +59,7 @@ export default function VisitorsAlert({ church }: { church?: number | string }) 
   const total = data.meta?.total ?? visitors.length
 
   return (
-    <div className="rounded-lg border border-lime-300 bg-lime-50 shadow-sm dark:border-lime-800 dark:bg-lime-950/30">
+    <div className="rounded-lg border border-lime-300 bg-lime-50 shadow-xs dark:border-lime-800 dark:bg-lime-950/30">
       <div className="flex items-center gap-2 border-b border-lime-200 px-4 py-3 dark:border-lime-800">
         <UserPlus className="h-5 w-5 shrink-0 text-lime-700 dark:text-lime-400" />
         <h2 className="font-semibold text-lime-900 dark:text-lime-300">

@@ -82,7 +82,7 @@ function ImagePreview({ file }: { file: PreviewFile }) {
       <img
         src={file.url}
         alt={file.name}
-        className="max-w-full max-h-[65vh] object-contain rounded-md shadow"
+        className="max-w-full max-h-[65vh] object-contain rounded-md shadow-sm"
       />
     </div>
   );
@@ -137,7 +137,7 @@ function TextPreview({ file }: { file: PreviewFile }) {
 
   return (
     <div className="rounded-md border bg-muted/30 overflow-auto max-h-[65vh]">
-      <pre className="p-4 text-xs leading-relaxed whitespace-pre-wrap break-words font-mono">
+      <pre className="p-4 text-xs leading-relaxed whitespace-pre-wrap wrap-break-word font-mono">
         {content}
       </pre>
     </div>

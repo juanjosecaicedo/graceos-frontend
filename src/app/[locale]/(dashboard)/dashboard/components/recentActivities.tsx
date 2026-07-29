@@ -44,7 +44,7 @@ export default function RecentActivities() {
 
               return (
                 <div key={activity.id} className="flex items-start space-x-3">
-                  <div className="flex-shrink-0">
+                  <div className="shrink-0">
                     <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted">
                       {icon}
                     </div>

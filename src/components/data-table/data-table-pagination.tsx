@@ -85,7 +85,7 @@ export function DataTablePagination<TData>({
           <SelectTrigger id={id} className="w-fit whitespace-nowrap">
             <SelectValue placeholder="Seleccionar número de resultados" />
           </SelectTrigger>
-          <SelectContent className="[&_*[role=option]]:ps-2 [&_*[role=option]]:pe-8 [&_*[role=option]>span]:start-auto [&_*[role=option]>span]:end-2">
+          <SelectContent className="[&_*[role=option]]:ps-2 [&_*[role=option]]:pe-8 [&_*[role=option]>span]:inset-s-auto [&_*[role=option]>span]:inset-e-2">
             {[5, 10, 25, 50].map((size) => (
               <SelectItem key={size} value={size.toString()}>
                 {size}

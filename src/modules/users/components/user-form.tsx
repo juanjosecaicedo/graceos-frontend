@@ -222,7 +222,7 @@ export function UserForm({
                 />
                 <Button variant="ghost" size="icon" type="button"
                   onClick={() => setIsPasswordVisible((p) => !p)}
-                  className="text-muted-foreground absolute inset-y-0 end-0 hover:bg-transparent"
+                  className="text-muted-foreground absolute inset-y-0 inset-e-0 hover:bg-transparent"
                 >
                   {isPasswordVisible ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
                 </Button>
@@ -245,7 +245,7 @@ export function UserForm({
                 />
                 <Button variant="ghost" size="icon" type="button"
                   onClick={() => setIsConfirmVisible((p) => !p)}
-                  className="text-muted-foreground absolute inset-y-0 end-0 hover:bg-transparent"
+                  className="text-muted-foreground absolute inset-y-0 inset-e-0 hover:bg-transparent"
                 >
                   {isConfirmVisible ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
                 </Button>
@@ -275,7 +275,7 @@ export function UserForm({
 
         {/* Usuario global (solo system users) */}
         {user?.is_system && (
-          <Label className="hover:bg-accent/50 flex items-start gap-3 rounded-lg border p-3 has-[[aria-checked=true]]:border-primary has-[[aria-checked=true]]:bg-blue-50 dark:has-[[aria-checked=true]]:border-blue-900 dark:has-[[aria-checked=true]]:bg-blue-950">
+          <Label className="hover:bg-accent/50 flex items-start gap-3 rounded-lg border p-3 has-aria-checked:border-primary has-aria-checked:bg-blue-50 dark:has-aria-checked:border-blue-900 dark:has-aria-checked:bg-blue-950">
             <Checkbox
               id="is_system"
               className="data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-white"

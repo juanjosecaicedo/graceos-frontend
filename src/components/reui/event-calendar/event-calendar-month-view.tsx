@@ -296,7 +296,7 @@ function EventCalendarMonthView({
           <div
             ref={slotProbeRef}
             aria-hidden
-            className="pointer-events-none invisible absolute h-[var(--ec-month-bar-h,1.75rem)] w-0"
+            className="pointer-events-none invisible absolute h-(--ec-month-bar-h,1.75rem) w-0"
           />
         )}
       </>
@@ -840,7 +840,7 @@ function EventCalendarMonthCell({
       className={cn(
         "shrink-0 rounded-sm border border-dashed",
         inlineDrop.valid
-          ? "border-[color:color-mix(in_oklab,var(--ec-event-color)_50%,transparent)] bg-[color:color-mix(in_oklab,var(--ec-event-color)_8%,transparent)]"
+          ? "border-[color-mix(in_oklab,var(--ec-event-color)_50%,transparent)] bg-[color-mix(in_oklab,var(--ec-event-color)_8%,transparent)]"
           : "border-destructive/70 bg-destructive/10",
         viewConfig.classNames?.dragGhost
       )}
@@ -1101,7 +1101,7 @@ function EventCalendarMoreIndicator({
             cn(
               "flex shrink-0 items-center border border-dashed",
               dropInto.valid
-                ? "text-foreground border-[color:color-mix(in_oklab,var(--ec-event-color)_50%,transparent)] bg-[color:color-mix(in_oklab,var(--ec-event-color)_8%,transparent)]"
+                ? "text-foreground border-[color-mix(in_oklab,var(--ec-event-color)_50%,transparent)] bg-[color-mix(in_oklab,var(--ec-event-color)_8%,transparent)]"
                 : "border-destructive/70 bg-destructive/10 text-destructive"
             ),
           viewConfig.classNames?.moreIndicator
@@ -1210,7 +1210,7 @@ function EventCalendarMoreDefaultContent({
       {viewConfig.scrollbars === "native" ? (
         <div
           data-ec-native-scroll=""
-          className="-me-2 max-h-[var(--ec-more-max-height,16rem)] min-h-0 overflow-y-auto"
+          className="-me-2 max-h-(--ec-more-max-height,16rem) min-h-0 overflow-y-auto"
         >
           <div className="flex flex-col gap-1 py-1 ps-1 pe-4">
             {segments.map((segment) => (
@@ -1223,7 +1223,7 @@ function EventCalendarMoreDefaultContent({
           </div>
         </div>
       ) : (
-        <ScrollArea className="-me-2 min-h-0 **:data-[slot=scroll-area-viewport]:max-h-[var(--ec-more-max-height,16rem)]">
+        <ScrollArea className="-me-2 min-h-0 data-[slot=scroll-area-viewport]:**:max-h-(--ec-more-max-height,16rem)">
           <div className="flex flex-col gap-1 py-1 ps-1 pe-4">
             {segments.map((segment) => (
               <EventCalendarEvent

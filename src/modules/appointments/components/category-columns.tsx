@@ -15,7 +15,7 @@ export function createCategoryColumns(t: TFn): ColumnDef<AppointmentCategoryReso
       cell: ({ row }) => (
         <div className="flex justify-center">
           <span
-            className="w-6 h-6 rounded-full border border-border shadow-sm"
+            className="w-6 h-6 rounded-full border border-border shadow-xs"
             style={{ backgroundColor: row.original.attributes.color }}
             title={row.original.attributes.color}
           />

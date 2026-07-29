@@ -32,7 +32,7 @@ export default function PendingAppointmentsAlert({ church }: Props) {
 
   if (isLoading) {
     return (
-      <div className="rounded-lg border border-amber-300 bg-amber-50 shadow-sm dark:border-amber-800 dark:bg-amber-950/30">
+      <div className="rounded-lg border border-amber-300 bg-amber-50 shadow-xs dark:border-amber-800 dark:bg-amber-950/30">
         <div className="flex items-center gap-2 border-b border-amber-200 px-4 py-3 dark:border-amber-800">
           <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
           <Skeleton className="h-5 w-40 bg-amber-200/70 dark:bg-amber-800/50" />
@@ -59,7 +59,7 @@ export default function PendingAppointmentsAlert({ church }: Props) {
   const total = data.meta?.total ?? appointments.length
 
   return (
-    <div className="rounded-lg border border-amber-300 bg-amber-50 shadow-sm dark:border-amber-800 dark:bg-amber-950/30">
+    <div className="rounded-lg border border-amber-300 bg-amber-50 shadow-xs dark:border-amber-800 dark:bg-amber-950/30">
       <div className="flex items-center gap-2 border-b border-amber-200 px-4 py-3 dark:border-amber-800">
         <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
         <h2 className="font-semibold text-amber-900 dark:text-amber-300">

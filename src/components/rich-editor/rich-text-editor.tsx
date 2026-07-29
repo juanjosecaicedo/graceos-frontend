@@ -110,7 +110,7 @@ function ShadcnContextMenuRenderer(props: {
   return createPortal(
     <div
       className={cn(
-        "z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md animate-in fade-in-0 zoom-in-95 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+        "z-50 min-w-32 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md animate-in fade-in-0 zoom-in-95 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
         props.className
       )}
       style={{
@@ -127,7 +127,7 @@ function ShadcnContextMenuRenderer(props: {
         <div
           key={index}
           className={cn(
-            "relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+            "relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-hidden transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50",
             item.disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer",
             item.disabled ? props.disabledItemClassName : props.itemClassName
           )}
@@ -153,8 +153,8 @@ const shadcnContextMenuExtension = contextMenuExtension.configure({
   defaultRenderer: ShadcnContextMenuRenderer,
   preventDefault: true, // Explicitly prevent default browser context menu
   theme: {
-    container: "lexkit-context-menu z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md",
-    item: "relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground",
+    container: "lexkit-context-menu z-50 min-w-32 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md",
+    item: "relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-hidden transition-colors hover:bg-accent hover:text-accent-foreground",
     itemDisabled: "opacity-50 cursor-not-allowed pointer-events-none"
   }
 });
@@ -494,7 +494,7 @@ function ImageDialog({
                 ) : (
                   <div className="border rounded-lg p-4 bg-muted/20">
                     <div className="flex items-center gap-3">
-                      <div className="w-16 h-16 rounded border overflow-hidden bg-muted flex-shrink-0">
+                      <div className="w-16 h-16 rounded border overflow-hidden bg-muted shrink-0">
                         <Image
                           src={URL.createObjectURL(file)}
                           alt={t("richEditor.image.previewAlt")}
@@ -1506,7 +1506,7 @@ function EditorContent({
     <div className={cn("flex flex-col min-h-[500px]", className)}>
       {/* Sticky Toolbar Header - only show in visual mode */}
 
-      <div className="z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b border-border">
+      <div className="z-10 bg-background/95 backdrop-blur-sm supports-backdrop-filter:bg-background/60 border-b border-border">
         <div className="px-4 py-3">
           <Toolbar
             commands={commands}

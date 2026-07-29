@@ -7,9 +7,9 @@ export const richTextEditorTheme: LexKitTheme = {
   },
 
   // Editor content styles (Lexical EditorThemeClasses)
-  editor: "min-h-[300px] p-4 focus:outline-none relative",
+  editor: "min-h-[300px] p-4 focus:outline-hidden relative",
   contentEditable:
-    "outline-none text-xl leading-relaxed text-foreground font-system min-h-[400px] focus:outline-none",
+    "outline-hidden text-xl leading-relaxed text-foreground font-system min-h-[400px] focus:outline-hidden",
 
   // Placeholder styling - absolute positioned in relative container
   placeholder: "absolute top-4 left-4 text-md leading-relaxed select-none text-muted-foreground pointer-events-none z-0",
@@ -71,7 +71,7 @@ export const richTextEditorTheme: LexKitTheme = {
     strikethrough: "line-through",
     code: "bg-muted px-1.5 py-0.5 rounded text-sm font-mono",
   },
-  image: "max-w-full h-auto rounded-lg shadow-sm",
+  image: "max-w-full h-auto rounded-lg shadow-xs",
   hr: "border-t border-border my-8",
   table:
     "w-full border-collapse border border-border rounded-lg overflow-hidden mb-4",
@@ -87,11 +87,11 @@ export const richTextEditorTheme: LexKitTheme = {
   // HTML Embed Extension - accessed via this.theme.htmlEmbed in extensions
   htmlEmbed: {
     container:
-      "border border-border rounded-lg overflow-hidden bg-card shadow-sm",
+      "border border-border rounded-lg overflow-hidden bg-card shadow-xs",
     preview: "p-4",
     editor: "p-4 border-t border-border bg-muted/50",
     textarea:
-      "w-full h-32 p-3 bg-background border border-input rounded-md font-mono text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent",
+      "w-full h-32 p-3 bg-background border border-input rounded-md font-mono text-sm resize-none focus:outline-hidden focus:ring-2 focus:ring-ring focus:border-transparent",
     toggle:
       "mt-3 px-3 py-1.5 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:bg-primary/90 transition-colors",
     content: "prose prose-sm max-w-none dark:prose-invert",
@@ -105,19 +105,19 @@ export const richTextEditorTheme: LexKitTheme = {
   // Draggable Block Extension - accessed via this.theme.draggable in extensions
   draggable: {
     handle:
-      "w-6 h-6 p-0 flex items-center justify-center bg-background border border-border rounded text-foreground shadow-sm hover:bg-accent hover:text-accent-foreground transition-all duration-200 cursor-grab hover:scale-110 active:scale-95 active:rotate-12 active:cursor-grabbing backdrop-blur-sm",
+      "w-6 h-6 p-0 flex items-center justify-center bg-background border border-border rounded text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground transition-all duration-200 cursor-grab hover:scale-110 active:scale-95 active:rotate-12 active:cursor-grabbing backdrop-blur-xs",
     handleActive:
       "bg-accent border-ring text-accent-foreground shadow-md scale-105 rotate-12 cursor-grabbing",
     upButton:
-      "w-6 h-6 bg-background border border-border rounded text-foreground hover:bg-accent hover:text-accent-foreground transition-all duration-200 hover:scale-105 active:scale-95 backdrop-blur-sm",
+      "w-6 h-6 bg-background border border-border rounded text-foreground hover:bg-accent hover:text-accent-foreground transition-all duration-200 hover:scale-105 active:scale-95 backdrop-blur-xs",
     downButton:
-      "w-6 h-6 bg-background border border-border rounded text-foreground hover:bg-accent hover:text-accent-foreground transition-all duration-200 hover:scale-105 active:scale-95 backdrop-blur-sm",
+      "w-6 h-6 bg-background border border-border rounded text-foreground hover:bg-accent hover:text-accent-foreground transition-all duration-200 hover:scale-105 active:scale-95 backdrop-blur-xs",
     buttonStack:
-      "absolute z-[9999] flex flex-col gap-1.5 items-center pointer-events-auto  animate-in fade-in-0 slide-in-from-top-2 duration-300 -ml-10",
+      "absolute z-9999 flex flex-col gap-1.5 items-center pointer-events-auto  animate-in fade-in-0 slide-in-from-top-2 duration-300 -ml-10",
     blockDragging:
       "opacity-60 rotate-2 scale-98 shadow-2xl rounded transition-all duration-300 ease-out",
     dropIndicator:
-      "bg-gradient-to-r from-primary to-primary/80 shadow-2xl animate-pulse backdrop-blur-sm",
+      "bg-linear-to-r from-primary to-primary/80 shadow-2xl animate-pulse backdrop-blur-xs",
   },
 
   // Floating Toolbar Extension - accessed via this.theme.floatingToolbar in extensions
@@ -125,7 +125,7 @@ export const richTextEditorTheme: LexKitTheme = {
     container:
       "flex items-center gap-1 p-2 bg-background border border-border rounded-lg shadow-lg animate-in fade-in-0 slide-in-from-top-2 duration-200",
     button:
-      "w-8 h-8 bg-background border-border rounded text-foreground hover:bg-accent hover:text-accent-foreground transition-all duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+      "w-8 h-8 bg-background border-border rounded text-foreground hover:bg-accent hover:text-accent-foreground transition-all duration-200 hover:scale-105 active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
     buttonActive: "bg-accent border-ring text-accent-foreground scale-105",
     styles: {
       container: {
@@ -137,6 +137,6 @@ export const richTextEditorTheme: LexKitTheme = {
 
   // Source view styling - for HTML/Markdown textareas
   sourceView: {
-    textarea: "w-full h-full min-h-[600px] p-4 bg-background border-none rounded-none font-mono text-sm resize-none focus:outline-none focus:ring-0",
+    textarea: "w-full h-full min-h-[600px] p-4 bg-background border-none rounded-none font-mono text-sm resize-none focus:outline-hidden focus:ring-0",
   },
 };

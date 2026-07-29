@@ -156,7 +156,7 @@ export function IncomeFormDialog({
               <DateField form={form} name="date" label="Fecha" placeholder="Selecione una fecha" />
             </div>
 
-            <div className="mt-3 border border-1 border-gray-200 rounded-md p-2">
+            <div className="mt-3 border border border-gray-200 rounded-md p-2">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <FormField
                   control={form.control}

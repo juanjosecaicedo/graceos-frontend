@@ -22,8 +22,8 @@ export default function PublicMemberRegistrationPage() {
 
   if (isSuccess) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-secondary/10 p-4">
-        <Card className="max-w-md w-full border-2 border-primary/20 shadow-2xl backdrop-blur-sm bg-background/80">
+      <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-primary/10 via-background to-secondary/10 p-4">
+        <Card className="max-w-md w-full border-2 border-primary/20 shadow-2xl backdrop-blur-xs bg-background/80">
           <CardHeader className="text-center space-y-4">
             <div className="flex justify-center">
               <div className="bg-primary/10 p-3 rounded-full">
@@ -43,7 +43,7 @@ export default function PublicMemberRegistrationPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-primary/5 via-background to-secondary/5 p-4 py-12">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-linear-to-br from-primary/5 via-background to-secondary/5 p-4 py-12">
       <div className="w-full max-w-4xl space-y-8">
         <div className="text-center space-y-2">
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl text-primary">

@@ -555,7 +555,7 @@ export default function TableUpload(
                             </div>
                           ) : (
                             <div
-                              className="not-[]:size-8 flex items-center justify-center">{getFileIcon(fileItem.file)}</div>
+                              className="not-[&]:size-8 flex items-center justify-center">{getFileIcon(fileItem.file)}</div>
                           )}
                         </div>
                         <p className="flex items-center gap-1 truncate text-sm font-medium">

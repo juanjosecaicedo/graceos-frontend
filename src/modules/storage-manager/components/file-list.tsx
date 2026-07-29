@@ -78,7 +78,7 @@ function FileIcon({ item }: { item: FileItem }) {
   const cat = getCategory(item.file_type);
   if (cat === 'image') {
     return (
-      <div className="h-9 w-9 flex-shrink-0 rounded overflow-hidden border bg-muted">
+      <div className="h-9 w-9 shrink-0 rounded overflow-hidden border bg-muted">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={item.url}
@@ -93,7 +93,7 @@ function FileIcon({ item }: { item: FileItem }) {
       </div>
     );
   }
-  return <CategoryIcon type={item.file_type} className="h-5 w-5 flex-shrink-0 text-muted-foreground" />;
+  return <CategoryIcon type={item.file_type} className="h-5 w-5 shrink-0 text-muted-foreground" />;
 }
 
 export function FileList({ folderId }: FileListProps) {
@@ -230,7 +230,7 @@ export function FileList({ folderId }: FileListProps) {
     <>
       <div className="border rounded-lg overflow-hidden bg-card">
         {/* Header */}
-        <div className="grid grid-cols-[1fr,200px,150px,50px] gap-4 p-4 border-b bg-muted/50 font-medium text-sm">
+        <div className="grid grid-cols-[1fr_200px_150px_50px] gap-4 p-4 border-b bg-muted/50 font-medium text-sm">
           <div>Nombre</div>
           <div>Fecha Modificada</div>
           <div>Tamaño</div>
@@ -247,7 +247,7 @@ export function FileList({ folderId }: FileListProps) {
           {items.map((item) => (
             <div
               key={`${item.type}-${item.id}`}
-              className="grid grid-cols-[1fr,200px,150px,50px] gap-4 p-2 hover:bg-muted/50 transition-colors items-center group"
+              className="grid grid-cols-[1fr_200px_150px_50px] gap-4 p-2 hover:bg-muted/50 transition-colors items-center group"
             >
               {/* Nombre */}
               <div
@@ -259,7 +259,7 @@ export function FileList({ folderId }: FileListProps) {
               >
                 {item.type === 'folder' ? (
                   <Folder
-                    className="h-5 w-5 flex-shrink-0"
+                    className="h-5 w-5 shrink-0"
                     style={{ color: item.color || '#3b82f6' }}
                   />
                 ) : (

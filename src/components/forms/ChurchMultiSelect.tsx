@@ -185,7 +185,7 @@ export default function ChurchMultiSelect<T extends FieldValues>(
                 </Button>
               </FormControl>
             </PopoverTrigger>
-            <PopoverContent id={popoverId} className='w-[--radix-popper-anchor-width] p-0'>
+            <PopoverContent id={popoverId} className='w-(--radix-popper-anchor-width) p-0'>
               <Command>
                 <CommandInput placeholder={resolvedPlaceholder} />
                 <CommandList>

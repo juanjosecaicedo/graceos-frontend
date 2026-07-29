@@ -68,9 +68,9 @@ export default function TodaysBirthdays() {
   )
 
   return (
-    <div className="relative rounded-lg shadow-sm p-[1px]">
+    <div className="relative rounded-lg shadow-xs p-px">
       <div
-        className="absolute inset-0 rounded-lg bg-[length:400%_400%] bg-gradient-to-r from-green-400 via-blue-500 to-purple-600 animate-gradient-border">
+        className="absolute inset-0 rounded-lg bg-size-[400%_400%] bg-linear-to-r from-green-400 via-blue-500 to-purple-600 animate-gradient-border">
       </div>
 
       <div className="relative p-6 bg-white rounded-[7px] h-full w-full">

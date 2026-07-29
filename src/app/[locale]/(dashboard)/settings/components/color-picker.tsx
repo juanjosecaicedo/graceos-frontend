@@ -51,7 +51,7 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
               onClick={() => onChange(hex)}
               className={cn(
                 "relative flex h-10 w-10 items-center justify-center rounded-full transition-all duration-150",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ring",
+                "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ring",
                 selected
                   ? "ring-2 ring-offset-2 ring-foreground scale-110"
                   : "hover:scale-105 hover:ring-1 hover:ring-offset-1 hover:ring-foreground/40"
@@ -60,7 +60,7 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
             >
               {selected && (
                 <Check
-                  className="h-4 w-4 drop-shadow"
+                  className="h-4 w-4 drop-shadow-sm"
                   style={{ color: getCheckColor(hex) }}
                   strokeWidth={3}
                 />
@@ -79,7 +79,7 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
           onClick={() => customInputRef.current?.click()}
           className={cn(
             "relative flex h-10 w-10 items-center justify-center rounded-full border-2 border-dashed transition-all duration-150",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ring",
+            "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ring",
             !isPreset && value
               ? "ring-2 ring-offset-2 ring-foreground scale-110 border-solid"
               : "border-muted-foreground/40 hover:border-muted-foreground hover:scale-105",
@@ -87,7 +87,7 @@ export function ColorPicker({ value, onChange }: ColorPickerProps) {
           style={!isPreset && value ? { backgroundColor: normalizedValue } : undefined}
         >
           {!isPreset && value
-            ? <Check className="h-4 w-4 drop-shadow" style={{ color: getCheckColor(normalizedValue) }} strokeWidth={3} />
+            ? <Check className="h-4 w-4 drop-shadow-sm" style={{ color: getCheckColor(normalizedValue) }} strokeWidth={3} />
             : <Pipette className="h-4 w-4 text-muted-foreground" />
           }
         </button>

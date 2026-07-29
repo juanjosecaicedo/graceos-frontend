@@ -63,9 +63,9 @@ const EVENT_CALENDAR_COLORS: Array<{ label: string; value: string }> = [
  *   a cursor-following validation hint.
  */
 const EVENT_CALENDAR_GHOST = {
-  move: "rounded-sm border border-dashed border-[color:color-mix(in_oklab,var(--ec-event-color)_50%,transparent)] bg-[color:color-mix(in_oklab,var(--ec-event-color)_8%,transparent)]",
+  move: "rounded-sm border border-dashed border-[color-mix(in_oklab,var(--ec-event-color)_50%,transparent)] bg-[color-mix(in_oklab,var(--ec-event-color)_8%,transparent)]",
   resize:
-    "rounded-sm border border-dashed border-[color:color-mix(in_oklab,var(--ec-event-color)_70%,transparent)] overflow-hidden",
+    "rounded-sm border border-dashed border-[color-mix(in_oklab,var(--ec-event-color)_70%,transparent)] overflow-hidden",
   invalid: "border-destructive/70 bg-destructive/10",
   invalidResize: "border-destructive/70",
   /** Applied to the clone inside an invalid resize ghost. */
@@ -83,7 +83,7 @@ const EVENT_CALENDAR_GHOST = {
  * can import and reuse it.
  */
 const EVENT_CALENDAR_FADE_TRUNCATE =
-  "w-full truncate [@container_(max-width:10rem)]:text-clip [@container_(max-width:10rem)]:[mask-image:linear-gradient(to_right,#000_calc(100%-0.75rem),transparent)] [@container_(max-width:10rem)]:rtl:[mask-image:linear-gradient(to_left,#000_calc(100%-0.75rem),transparent)]"
+  "w-full truncate [@container_(max-width:10rem)]:text-clip [@container_(max-width:10rem)]:mask-[linear-gradient(to_right,#000_calc(100%-0.75rem),transparent)] [@container_(max-width:10rem)]:rtl:mask-[linear-gradient(to_left,#000_calc(100%-0.75rem),transparent)]"
 
 interface EventCalendarChipContextValue<TData = unknown> {
   occurrence: EventCalendarOccurrence<TData>
@@ -192,7 +192,7 @@ function EventCalendarEvent<TData = unknown>({
           data-slot="event-calendar-event-dot"
           // -me-0.5 tightens just the dot-to-title gap (the chip keeps gap-1.5
           // between the title and the trailing time)
-          className="-me-0.5 size-1.5 shrink-0 rounded-full bg-[var(--ec-event-color)]"
+          className="-me-0.5 size-1.5 shrink-0 rounded-full bg-(--ec-event-color)"
         />
       )}
       {occurrence.isRecurring && (
@@ -283,7 +283,7 @@ function EventCalendarEvent<TData = unknown>({
       <span
         aria-hidden
         data-slot="event-calendar-agenda-dot"
-        className="size-2 shrink-0 rounded-full bg-[var(--ec-event-color)]"
+        className="size-2 shrink-0 rounded-full bg-(--ec-event-color)"
       />
       <span className="truncate text-sm">{event.title}</span>
       {occurrence.isRecurring && (
@@ -399,7 +399,7 @@ function EventCalendarEvent<TData = unknown>({
           data-slot="event-calendar-resize-handle"
           data-edge="start"
           className={cn(
-            "absolute inset-y-0 start-0 flex w-2 cursor-ew-resize items-center justify-center opacity-0 transition-opacity duration-150 group-hover/ec-event:opacity-100",
+            "absolute inset-y-0 inset-s-0 flex w-2 cursor-ew-resize items-center justify-center opacity-0 transition-opacity duration-150 group-hover/ec-event:opacity-100",
             viewConfig.classNames?.resizeHandle
           )}
           onPointerDown={(e) => gestures.beginResize(e, segment, "start")}
@@ -412,7 +412,7 @@ function EventCalendarEvent<TData = unknown>({
           data-slot="event-calendar-resize-handle"
           data-edge="end"
           className={cn(
-            "absolute inset-y-0 end-0 flex w-2 cursor-ew-resize items-center justify-center opacity-0 transition-opacity duration-150 group-hover/ec-event:opacity-100",
+            "absolute inset-y-0 inset-e-0 flex w-2 cursor-ew-resize items-center justify-center opacity-0 transition-opacity duration-150 group-hover/ec-event:opacity-100",
             viewConfig.classNames?.resizeHandle
           )}
           onPointerDown={(e) => gestures.beginResize(e, segment, "end")}
@@ -478,7 +478,7 @@ function EventCalendarEvent<TData = unknown>({
     },
     className: cn(
       "group/ec-event text-foreground relative flex w-full min-w-0 cursor-pointer touch-none items-center overflow-hidden text-start select-none",
-      "focus-visible:ring-ring/50 outline-none focus-visible:ring-2",
+      "focus-visible:ring-ring/50 outline-hidden focus-visible:ring-2",
       preview && "pointer-events-none",
       view === "agenda"
         ? // plain list row: color lives in the dot badge, not a tinted pill;
@@ -490,14 +490,14 @@ function EventCalendarEvent<TData = unknown>({
           "@container gap-1.5 rounded-sm px-1.5 py-1 leading-normal",
           // soft tint + hairline inset ring: color reads from the surface
           // itself (no accent border), stays legible in light and dark
-          "bg-[color:color-mix(in_oklab,var(--ec-event-color)_15%,transparent)] hover:bg-[color:color-mix(in_oklab,var(--ec-event-color)_25%,transparent)]",
+          "bg-[color-mix(in_oklab,var(--ec-event-color)_15%,transparent)] hover:bg-[color-mix(in_oklab,var(--ec-event-color)_25%,transparent)]",
           // a flat tint reads darker over a dark surface, so lift it a little
           // in dark mode to keep a lighter, softer chip tone
-          "dark:bg-[color:color-mix(in_oklab,var(--ec-event-color)_20%,transparent)] dark:hover:bg-[color:color-mix(in_oklab,var(--ec-event-color)_30%,transparent)]",
+          "dark:bg-[color-mix(in_oklab,var(--ec-event-color)_20%,transparent)] dark:hover:bg-[color-mix(in_oklab,var(--ec-event-color)_30%,transparent)]",
           "shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--ec-event-color)_15%,transparent)]",
           "transition-[background-color,box-shadow] duration-150",
-          "data-[dragging]:opacity-40",
-          "data-[selected]:bg-[color:color-mix(in_oklab,var(--ec-event-color)_30%,transparent)] data-[selected]:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--ec-event-color)_40%,transparent)]",
+          "data-dragging:opacity-40",
+          "data-selected:bg-[color-mix(in_oklab,var(--ec-event-color)_30%,transparent)] data-selected:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--ec-event-color)_40%,transparent)]",
           segment.continuesBefore && "rounded-s-none",
           segment.continuesAfter && "rounded-e-none"
         ),
