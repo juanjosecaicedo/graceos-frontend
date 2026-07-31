@@ -34,6 +34,7 @@ import {
   Upload,
   HandCoins,
   BookUser,
+  DatabaseBackup,
 } from "lucide-react"
 
 import {
@@ -163,6 +164,7 @@ const navigationItems: NavSection[] = [
     items: [
       { title: "sidebar.items.roles", url: "/roles", icon: Shield, permissions: ["view_roles"] },
       { title: "sidebar.items.audit_logs", url: "/audit-logs", icon: LogsIcon, permissions: ["view_audit_logs"] },
+      { title: "sidebar.items.backups", url: "/backups", icon: DatabaseBackup, permissions: ["view_backups"] },
       { title: "sidebar.items.settings", url: "/settings", icon: Settings, permissions: ["view_settings"], color: 'slate' },
     ],
   },

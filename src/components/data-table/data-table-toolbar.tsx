@@ -46,7 +46,7 @@ export function DataTableToolbar({
 
   const hasFilters = filters.length > 0 || !!onChangeChurch;
   return (
-    <div className={cn("flex items-center justify-between flex-wrap gap-y-2", hasFilters && " px-2 py-4 rounded-lg")}>
+    <div className={cn("flex items-center justify-between flex-wrap gap-y-2 px-2 py-4", hasFilters && "rounded-lg")}>
       <div className="flex flex-1 items-center space-x-2">
         {hasFilters && (
           <DropdownMenu>

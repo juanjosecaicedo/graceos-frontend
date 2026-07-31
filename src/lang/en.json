@@ -506,6 +506,7 @@
       "imports": "Imports",
       "roles": "Roles & Permissions",
       "audit_logs": "Audit Logs",
+      "backups": "Backups",
       "settings": "Settings",
       "donations": "Donations"
     }
@@ -2272,6 +2273,55 @@
       "submit_create": "Register",
       "submit_create_count": "Register {count}",
       "submit_edit": "Update"
+    }
+  },
+  "backups": {
+    "page": {
+      "title": "Database backups",
+      "description": "Generate, download and manage database backups.",
+      "breadcrumbs": "Backups"
+    },
+    "unauthorized": {
+      "title": "Restricted access",
+      "description": "This module is reserved for system users with the backup permissions assigned."
+    },
+    "columns": {
+      "filename": "File",
+      "type": "Type",
+      "status": "Status",
+      "size": "Size",
+      "created_at": "Created",
+      "completed_at": "Completed"
+    },
+    "status": {
+      "completed": "Completed",
+      "pending": "In progress",
+      "failed": "Failed"
+    },
+    "type": {
+      "manual": "Manual",
+      "scheduled": "Scheduled"
+    },
+    "actions": {
+      "create": "Create backup",
+      "creating": "Generating...",
+      "download": "Download"
+    },
+    "delete": {
+      "confirm_title": "Delete this backup?",
+      "confirm_description": "This action cannot be undone. The backup file will be permanently deleted.",
+      "confirm_button": "Delete",
+      "cancel_button": "Cancel"
+    },
+    "table": {
+      "empty": "No backups found."
+    },
+    "messages": {
+      "create_success": "Backup in progress",
+      "create_success_desc": "The backup is being generated, the list will refresh automatically.",
+      "create_error": "Error generating the backup",
+      "delete_success": "Backup deleted successfully",
+      "delete_error": "Error deleting the backup"
     }
   },
   "churches": {
