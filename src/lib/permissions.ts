@@ -281,4 +281,11 @@ export const PERMISSIONS = {
     EDIT: 'edit_files',
     DELETE: 'delete_files',
   },
+
+  // Database backups entity — also requires the acting user to have is_system: true
+  BACKUPS: {
+    CREATE: 'create_backups',
+    VIEW: 'view_backups',
+    DELETE: 'delete_backups',
+  },
 } as const;
