@@ -6,6 +6,9 @@ export interface NotificationData {
   sender_id: string | null
   group_id: string | null
   read_at: string | null
+  type: string
+  source_id: string | null
+  notifiable_type: string
   created_at: string
 }
 
