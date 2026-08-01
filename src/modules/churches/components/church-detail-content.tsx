@@ -250,11 +250,7 @@ export default function ChurchDetailContent({ churchId }: Props) {
                   <InfoRow
                     icon={<Calendar className="h-4 w-4" />}
                     label="Creado"
-                    value={new Date(attrs.created_at).toLocaleDateString("es", {
-                      year: "numeric",
-                      month: "short",
-                      day: "numeric",
-                    })}
+                    value={attrs.created_at}
                   />
                 </div>
               ) : null}

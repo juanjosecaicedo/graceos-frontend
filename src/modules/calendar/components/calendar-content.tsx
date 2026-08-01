@@ -18,6 +18,7 @@ import type {
   EventCalendarUpdateResult,
 } from "@/components/reui/event-calendar/event-calendar-types"
 import { usePermissions } from "@/components/auth/permission-guard"
+import ChruchComboboxField from "@/components/Church"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { useTranslation } from "@/context/i18n-context"
@@ -41,7 +42,8 @@ export default function CalendarContent() {
   const { hasPermission } = usePermissions()
   const canCreateEvents = hasPermission(PERMISSIONS.EVENTS.CREATE)
   const canEditEvents = hasPermission(PERMISSIONS.EVENTS.EDIT)
-  const { events, onRangeChange, isFetching } = useCalendarEvents()
+  const [churchId, setChurchId] = useState<number | undefined>(undefined)
+  const { events, onRangeChange, isFetching } = useCalendarEvents(churchId)
   const { locale: dateFnsLocale, i18n } = useCalendarI18n()
   const { updateEvent } = useEventsMutations()
   const [createDraft, setCreateDraft] = useState<CreateDraft | null>(null)
@@ -106,14 +108,22 @@ export default function CalendarContent() {
         >
           <div className="flex flex-wrap items-center gap-2 pe-2">
             <EventCalendarNav className="min-w-0 flex-1" />
-            {canCreateEvents && (
-              <EventCalendarToolbar>
+            <EventCalendarToolbar>
+              <ChruchComboboxField
+                type="openField"
+                placeholder={t("calendar.filter_church")}
+                value={churchId}
+                onChange={setChurchId}
+                enabledClearButton
+                className="w-55"
+              />
+              {canCreateEvents && (
                 <Button size="sm" onClick={() => openCreateDraft(new Date())}>
                   <PlusIcon className="size-4" aria-hidden="true" />
                   {t("calendar.new_event")}
                 </Button>
-              </EventCalendarToolbar>
-            )}
+              )}
+            </EventCalendarToolbar>
           </div>
           <EventCalendarContent />
         </EventCalendar>

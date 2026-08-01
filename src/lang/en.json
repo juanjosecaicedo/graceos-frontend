@@ -1563,6 +1563,7 @@
     "title": "Calendar",
     "description": "View and manage events in a calendar",
     "new_event": "New event",
+    "filter_church": "Filter by church",
     "controls": {
       "today": "Today",
       "previous": "Previous",

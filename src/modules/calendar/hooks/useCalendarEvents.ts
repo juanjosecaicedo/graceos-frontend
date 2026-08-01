@@ -28,8 +28,12 @@ const SQL_DATETIME_FORMAT = "yyyy-MM-dd HH:mm:ss"
  * client-side via recurrence) into the CalendarEvent[] the reui calendar
  * consumes. Each source is skipped entirely when the user lacks its view
  * permission, so a partial-access user still gets a working calendar.
+ *
+ * @param churchId Optional narrowing filter (from the calendar's church
+ *   combobox); omitted, the backend scopes results to the user's own
+ *   accessible churches, same as the events/appointments listing pages.
  */
-export function useCalendarEvents() {
+export function useCalendarEvents(churchId?: number) {
   const { hasPermission } = usePermissions()
   const [range, setRange] = useState<EventCalendarDateRange | null>(null)
 
@@ -49,15 +53,15 @@ export function useCalendarEvents() {
   )
 
   const eventsQuery = useEvents(
-    { ...rangeParams, per_page: 500 },
+    { ...rangeParams, church_id: churchId, per_page: 500 },
     { enabled: canViewEvents && !!rangeParams }
   )
   const appointmentsQuery = useAppointments(
-    { ...rangeParams, perPage: 500 },
+    { ...rangeParams, church_id: churchId, perPage: 500 },
     { enabled: canViewAppointments && !!rangeParams }
   )
   const servicesQuery = useServices(
-    { perPage: 100 },
+    { church_id: churchId, perPage: 100 },
     { enabled: canViewServices }
   )
 
