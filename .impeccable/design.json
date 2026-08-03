@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-03T00:00:00.000Z",
+  "title": "Design System: GraceOS",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Verde Bosque Confiable",
+        "canonical": "hsl(106 60% 32%)",
+        "tonalRamp": ["#1a3d0f", "#30721d", "#44a329", "#5cce3b", "#85da6c", "#aee69d", "#d0f1c6", "#eefaeb"]
+      },
+      "destructive": {
+        "role": "error",
+        "displayName": "Rojo Destructivo",
+        "canonical": "hsl(0 84.2% 60.2%)",
+        "tonalRamp": ["#460606", "#840b0b", "#bc1010", "#ec1d1d", "#f15656", "#f58e8e", "#f9bdbd", "#fde8e8"]
+      },
+      "success": {
+        "role": "success",
+        "displayName": "Verde Éxito",
+        "canonical": "hsl(160.1 84.1% 39.4%)",
+        "tonalRamp": ["#064631", "#0b835c", "#10bc83", "#1eeca7", "#56f0bd", "#8ef5d3", "#bdf9e5", "#e8fdf6"]
+      },
+      "warning": {
+        "role": "warning",
+        "displayName": "Ámbar Advertencia",
+        "canonical": "hsl(45.4 93.4% 47.5%)",
+        "tonalRamp": ["#4a3903", "#8a6a05", "#c59707", "#f7bf12", "#f9cf4d", "#fbdf89", "#fdecba", "#fef8e6"]
+      },
+      "info": {
+        "role": "info",
+        "displayName": "Violeta Información",
+        "canonical": "hsl(258.3 89.5% 66.3%)",
+        "tonalRamp": ["#190448", "#2e0787", "#420bc1", "#5a17f2", "#8351f5", "#ac8bf9", "#cfbbfb", "#eee7fe"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Título de página en LayoutPage, un uso por vista." },
+      "title": { "displayName": "Title", "purpose": "Encabezados de card y de sección." },
+      "body": { "displayName": "Body", "purpose": "Tamaño dominante: tablas, formularios, contenido general." },
+      "label": { "displayName": "Label", "purpose": "Badges, etiquetas de formulario, texto auxiliar." }
+    },
+    "shadows": [
+      { "name": "whisper", "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)", "purpose": "Inputs y botones outline en reposo." },
+      { "name": "card", "value": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)", "purpose": "Cards de contenido." },
+      { "name": "overlay", "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)", "purpose": "Diálogos y modales." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal de una vista o formulario.",
+      "html": "<button class=\"ds-btn-primary\">Guardar cambios</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 16px; border: none; border-radius: 6px; background: #378321; color: #fafafa; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; transition: background 0.15s; } .ds-btn-primary:hover { background: color-mix(in srgb, #378321 90%, white); } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(55 131 33 / 0.5); }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Acción secundaria, junto a un botón primario.",
+      "html": "<button class=\"ds-btn-outline\">Cancelar</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 16px; border: 1px solid #e5e5e5; border-radius: 6px; background: #ffffff; color: #0a0a0a; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); transition: background 0.15s; } .ds-btn-outline:hover { background: #f5f5f5; }"
+    },
+    {
+      "name": "Badge",
+      "kind": "chip",
+      "refersTo": "badge-default",
+      "description": "Estado o categoría compacta, en tablas y encabezados.",
+      "html": "<span class=\"ds-badge\">Activo</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 9999px; background: #378321; color: #fafafa; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500; line-height: 1; }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo de texto estándar de formulario.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Nombre completo\" />",
+      "css": ".ds-input { height: 36px; width: 100%; padding: 4px 12px; border: 1px solid #e5e5e5; border-radius: 6px; background: transparent; color: #0a0a0a; font-family: 'Inter', sans-serif; font-size: 14px; box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); outline: none; transition: box-shadow 0.15s, border-color 0.15s; } .ds-input::placeholder { color: #737373; } .ds-input:focus-visible { border-color: #378321; box-shadow: 0 0 0 3px rgb(55 131 33 / 0.5); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Contenedor de contenido agrupado (formularios, listados, widgets de dashboard).",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-title\">Miembros activos</div><div class=\"ds-card-body\">128</div></div>",
+      "css": ".ds-card { display: flex; flex-direction: column; gap: 8px; border-radius: 12px; border: 1px solid #e5e5e5; background: #ffffff; padding: 24px; box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1); } .ds-card-title { font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 600; color: #0a0a0a; } .ds-card-body { font-family: 'Inter', sans-serif; font-size: 24px; font-weight: 700; color: #0a0a0a; }"
+    },
+    {
+      "name": "Sidebar Nav Item (Active)",
+      "kind": "nav",
+      "refersTo": "sidebar-nav-item",
+      "description": "Ítem de navegación lateral en estado activo — marca con borde izquierdo, no con relleno.",
+      "html": "<a class=\"ds-nav-item ds-nav-item-active\" href=\"#\"><span class=\"ds-nav-dot\"></span>Miembros</a>",
+      "css": ".ds-nav-item { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; color: #0a0a0a; text-decoration: none; } .ds-nav-item-active { border-left: 2px solid #378321; background: #f4f4f5; padding-left: 10px; }"
+    },
+    {
+      "name": "Table Row",
+      "kind": "custom",
+      "refersTo": "data-table-row",
+      "description": "Fila de tabla administrativa densa, celdas p-2 (8px).",
+      "html": "<div class=\"ds-table\"><div class=\"ds-table-head\"><span>Nombre</span><span>Estado</span></div><div class=\"ds-table-row\"><span>María López</span><span class=\"ds-badge\">Activo</span></div></div>",
+      "css": ".ds-table { border: 1px solid #e5e5e5; border-radius: 6px; overflow: hidden; font-family: 'Inter', sans-serif; font-size: 14px; } .ds-table-head { display: flex; justify-content: space-between; height: 44px; align-items: center; padding: 0 8px; background: #fafafa; font-weight: 500; color: #737373; border-bottom: 1px solid #e5e5e5; } .ds-table-row { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid #e5e5e5; } .ds-table-row:last-child { border-bottom: none; } .ds-badge { display: inline-flex; padding: 2px 8px; border-radius: 9999px; background: #378321; color: #fafafa; font-size: 12px; font-weight: 500; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "El Tablero de Confianza",
+    "overview": "GraceOS es la herramienta con la que el personal administrativo de una iglesia —pastores, líderes, tesoreros, secretarios— dirige toda la operación de su organización. No es una superficie de persuasión ni de exhibición: es un panel de trabajo diario, y su credibilidad visual es directamente credibilidad operativa. Cada decisión de diseño sirve a esa confianza: jerarquía clara, superficies planas separadas por bordes finos en vez de sombras dramáticas, un único acento cromático (verde) reservado para lo que realmente requiere atención o acción, y una tipografía —Inter— que no compite nunca con los datos que muestra.\n\nLa superficie es deliberadamente sobria. No hay imaginería decorativa, no hay gradientes expresivos, no hay motion elaborado: el sistema gasta su presupuesto visual en legibilidad, densidad de información correcta para tablas y formularios administrativos, y en pequeños detalles de marca (el verde del acento, el borde izquierdo de navegación activa) que dan personalidad sin sacrificar seriedad institucional.",
+    "keyCharacteristics": [
+      "Un solo acento cromático (verde institucional) usado con disciplina, nunca decorativo.",
+      "Superficies planas por defecto; la sombra es la excepción, no la norma.",
+      "Tipografía única (Inter) en toda la interfaz — cero fricción de lectura entre módulos.",
+      "Bordes finos como separador primario de superficies, por delante de la sombra.",
+      "Estado activo señalado con un borde de acento, no con relleno de color."
+    ],
+    "rules": [
+      { "name": "La Regla del Acento Único", "body": "El verde de marca se reserva para: acción primaria, foco de formulario, y el borde de navegación activa. No se usa como color de fondo decorativo ni para jerarquizar contenido no-accionable.", "section": "colors" },
+      { "name": "La Regla de la Familia Única", "body": "Ninguna vista introduce una segunda tipografía. La jerarquía nace de peso (400/500/600/700) y tamaño, nunca de mezclar fuentes.", "section": "typography" },
+      { "name": "La Regla de la Sombra Susurrada", "body": "La sombra nunca es el separador primario de superficies; ese trabajo lo hace el borde. La sombra solo aparece para reforzar overlays o dar una insinuación mínima de foco.", "section": "elevation" },
+      { "name": "La Regla del Borde Izquierdo", "body": "El estado activo de navegación nunca se comunica con relleno sólido de color; se comunica con un borde izquierdo de acento (2px, verde) sobre un fondo sutil.", "section": "colors" }
+    ],
+    "dos": [
+      "Do reservar el verde de marca (#378321) para acción primaria, foco de campo y el borde de navegación activa.",
+      "Do separar superficies con borde de 1px (#e5e5e5) antes que recurrir a sombra.",
+      "Do mantener Inter como única familia tipográfica; construir jerarquía con peso/tamaño.",
+      "Do usar rounded-md (6px) en controles interactivos y rounded-xl (12px) en contenedores de mayor peso, sin mezclar radios dentro del mismo nivel de componente.",
+      "Do marcar el ítem de navegación activo con borde izquierdo de acento, no con relleno de color."
+    ],
+    "donts": [
+      "Don't introducir una segunda familia tipográfica para títulos o marca.",
+      "Don't usar shadow-lg fuera de overlays (diálogos/modales); es la única sombra \"real\" del sistema.",
+      "Don't usar el verde de marca como color de fondo decorativo en superficies grandes — su fuerza está en su escasez.",
+      "Don't aflojar la densidad de las tablas administrativas (p-2, filas de 44px) en nombre de \"más aire\"; este es un panel operativo, no una landing page."
+    ]
+  }
+}

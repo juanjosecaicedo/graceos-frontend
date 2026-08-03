@@ -136,7 +136,8 @@
       "general": "General",
       "finances": "Finances",
       "communication": "Communication",
-      "security_data": "Security and Data"
+      "security_data": "Security and Data",
+      "modules": "Modules"
     },
     "tabs": {
       "church": "Church",
@@ -146,7 +147,8 @@
       "notifications": "Notifications",
       "smtp": "Email (SMTP)",
       "security": "Security",
-      "backups": "Backups"
+      "backups": "Backups",
+      "appointments": "Appointments"
     },
     "stats": {
       "church": "Church",
@@ -1608,7 +1610,19 @@
       "Sale": "Sale",
       "Service": "Service",
       "CommercialUser": "Commercial user",
-      "CommercialUserContactInformation": "Contact information"
+      "Backup": "Backup",
+      "CommercialUserContactInformation": "Contact information",
+      "Appointment": "Appointment",
+      "Configuration": "Configuration",
+      "AppointmentCategory": "Appointment Category",
+      "PastorContract": "Pastor Contract",
+      "Invoice": "Invoice",
+      "InvoiceItem": "Invoice Item",
+      "News": "New",
+      "Folder": "Folder",
+      "Inventory": "Inventory",
+      "DonationCampaign": "Donation Campaign",
+      "DonationCampaignCategory": "Donation Campaign Category"
     }
   },
   "news": {

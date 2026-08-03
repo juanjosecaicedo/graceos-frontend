@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Separator } from "@/components/ui/separator"
 import { Shield } from "lucide-react"
-import { SecuritySettings } from "../schemas"
+import { SecuritySettings } from "../types"
 
 import { useTranslation } from "@/context/i18n-context"
 

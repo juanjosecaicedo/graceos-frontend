@@ -4,7 +4,7 @@ import { UseFormReturn } from "react-hook-form"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { FinanceFormData } from "../schemas"
+import { FinanceFormData } from "../validations"
 
 import { useTranslation } from "@/context/i18n-context"
 

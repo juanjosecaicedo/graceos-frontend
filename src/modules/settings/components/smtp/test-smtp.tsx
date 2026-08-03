@@ -1,4 +1,4 @@
-"use client";
+"use client"
 
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -14,17 +14,9 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { z } from "zod";
-import { useState } from "react";
-import { useTranslation } from "@/context/i18n-context";
-
-export const smtpTestSchema = (t: (key: string) => string) => z.object({
-  to: z.string().email(t("settings.validation.invalid_email")),
-  subject: z.string().min(1, t("settings.validation.subject_required")),
-  message: z.string().min(1, t("settings.validation.message_required")),
-})
-
-export type SmtpTestFormData = z.infer<ReturnType<typeof smtpTestSchema>>
+import { useState } from "react"
+import { useTranslation } from "@/context/i18n-context"
+import { smtpTestSchema, SmtpTestFormData } from "../../validations"
 
 export default function TestSmtp() {
   const { t } = useTranslation()

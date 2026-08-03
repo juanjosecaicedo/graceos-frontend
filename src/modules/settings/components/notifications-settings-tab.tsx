@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Separator } from "@/components/ui/separator"
 import { Bell } from "lucide-react"
-import { NotificationSettings } from "../schemas"
+import { NotificationSettings } from "../types"
 
 import { useTranslation } from "@/context/i18n-context"
 

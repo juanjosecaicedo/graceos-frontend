@@ -8,7 +8,7 @@ import { Switch } from "@/components/ui/switch"
 import { Separator } from "@/components/ui/separator"
 import { Users } from "lucide-react"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { MembershipFormData } from "../schemas"
+import { MembershipFormData } from "../validations"
 import { useTranslation } from "@/context/i18n-context"
 
 interface MembershipSettingsTabProps {

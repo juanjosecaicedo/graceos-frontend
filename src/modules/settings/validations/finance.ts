@@ -1,34 +1,9 @@
 import { z } from "zod"
 
-export const getChurchSettingsSchema = (t: (key: string) => string) => z.object({
-  'app_name': z.string().min(1, t("settings.validation.church_name_required")),
-  'app_address': z.string().optional(),
-  'app_phone': z.string().optional(),
-  'app_logo': z.string().optional(),
-  'app_banner': z.string().optional(),
-  'app_email': z.email(t("settings.validation.invalid_email")).optional().or(z.literal("")),
-  'website_url': z.url(t("settings.validation.invalid_url")).optional().or(z.literal("")),
-  'facebook_url': z.url(t("settings.validation.invalid_url")).optional().or(z.literal("")),
-  'instagram_url': z.url(t("settings.validation.invalid_url")).optional().or(z.literal("")),
-  'tiktok_url': z.url(t("settings.validation.invalid_url")).optional().or(z.literal("")),
-  'youtube_url': z.url(t("settings.validation.invalid_url")).optional().or(z.literal("")),
-  'system_timezone': z.string(),
-  'system_language': z.string(),
-  'media_gallery_folder': z.number().min(1).optional().nullable(),
-  'app_primary_color': z.string().regex(/^#[0-9a-fA-F]{6}$/, t("settings.validation.invalid_color")).optional(),
-})
-
-export const servicesSchema = (_t: (key: string) => string) => z.object({
-  'services_sunday_time': z.string(),
-  'services_midweek_time': z.string(),
-  'services_prayer_time': z.string(),
-})
-
-export const membershipSchema = (t: (key: string) => string) => z.object({
-  'membership_auto_approve': z.boolean(),
-  'membership_require_baptism': z.boolean(),
-  'membership_min_age': z.number().min(0, t("settings.validation.min_age")).max(100, t("settings.validation.max_age")),
-})
+export const FINANCE_SETTINGS_KEYS = [
+  'finance_currency', 'finance_tithe_percentage', 'finance_enable_online_donations',
+  'finance_billing_software', 'finance_dataico_config', 'finance_siigo_config',
+]
 
 export const getFinanceSchema = (t: (key: string) => string) => z.object({
   'finance_currency': z.string(),
@@ -97,63 +72,27 @@ export const getFinanceSchema = (t: (key: string) => string) => z.object({
   }
 })
 
-export type ChurchSettingsFormData = z.infer<ReturnType<typeof getChurchSettingsSchema>>
-export type ServicesFormData = z.infer<ReturnType<typeof servicesSchema>>
-export type MembershipFormData = z.infer<ReturnType<typeof membershipSchema>>
 export type FinanceFormData = z.infer<ReturnType<typeof getFinanceSchema>>
 
-export interface SiigoDocumentType {
-  id: string | number
-  name: string
-  type: string
-}
-
-export interface SiigoUser {
-  id: string | number
-  first_name: string
-  last_name: string
-}
-
-export interface SiigoTax {
-  id: string | number
-  name: string
-  percentage: number
-}
-
-export interface SiigoPaymentType {
-  id: string | number
-  name: string
-}
-
-export interface SiigoItem {
-  code: string
-  name: string
-}
-
-export interface SiigoCostCenter {
-  id: string | number
-  name: string
-}
-
-export type SiigoMetadata = {
-  documentTypes: SiigoDocumentType[]
-  users: SiigoUser[]
-  taxes: SiigoTax[]
-  paymentTypes: SiigoPaymentType[]
-  items: SiigoItem[]
-  costCenters: SiigoCostCenter[]
-}
-
-export type NotificationSettings = {
-  notifications_email_enabled: boolean
-  notifications_sms_enabled: boolean
-  notifications_whatsapp_enabled: boolean
-}
-
-export type SecuritySettings = {
-  twoFactorAuth: boolean
-  sessionTimeout: number
-  passwordExpiry: number
-  loginAttempts: number
-  auditLog: boolean
+export const FINANCE_DEFAULT_VALUES: FinanceFormData = {
+  finance_currency: 'COP',
+  finance_tithe_percentage: 10,
+  finance_enable_online_donations: false,
+  finance_billing_software: 'dataico',
+  finance_dataico_config: { account_id: '', auth_token: '', user_email: '' },
+  finance_siigo_config: {
+    username: '',
+    access_key: '',
+    invoice_document_id: 24446,
+    purchase_document_id: 24446,
+    seller_id: 629,
+    payment_id: 567,
+    tax_id: 1234,
+    product_code: 'SERV001',
+    cost_center_id: undefined,
+    purchase_payment_id: 567,
+    purchase_seller_id: 629,
+    purchase_tax_id: 1234,
+    purchase_product_code: 'SERV001',
+  },
 }

@@ -2,8 +2,8 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Mail } from "lucide-react"
-import SMTPForm from "@/app/[locale]/(dashboard)/settings/smtp-form"
-import TestSmtp from "@/app/[locale]/(dashboard)/settings/test-smtp"
+import SMTPForm from "./smtp-form"
+import TestSmtp from "./test-smtp"
 
 import { useTranslation } from "@/context/i18n-context"
 

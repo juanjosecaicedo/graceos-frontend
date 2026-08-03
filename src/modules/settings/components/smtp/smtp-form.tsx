@@ -1,27 +1,16 @@
-"use client";
+"use client"
 
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { SettingApi } from "@/lib/setting-api";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+import { SettingApi } from "@/lib/setting-api"
 import { useToast } from "@/hooks/use-toast"
-import { useEffect, useState } from "react";
-import { EyeIcon, EyeOffIcon } from "lucide-react";
-import { useTranslation } from "@/context/i18n-context";
-
-const getSmtpSchema = (t: (key: string) => string) => z.object({
-  smtp_host: z.string().min(1, t("settings.validation.smtp_host_required")),
-  smtp_port: z.number().min(1, t("settings.validation.smtp_port_required")),
-  smtp_user: z.string().optional(),
-  smtp_password: z.string().optional(),
-  smtp_from_email: z.string().email(t("settings.validation.invalid_email")),
-  smtp_from_name: z.string().min(1, t("settings.validation.smtp_name_required")),
-})
-
-type SmtpFormValues = z.infer<ReturnType<typeof getSmtpSchema>>
+import { useEffect, useState } from "react"
+import { EyeIcon, EyeOffIcon } from "lucide-react"
+import { useTranslation } from "@/context/i18n-context"
+import { getSmtpSchema, SMTP_DEFAULT_VALUES, SMTP_SETTINGS_KEYS, SmtpFormValues } from "../../validations"
 
 export default function SmtpForm() {
   const { t } = useTranslation()
@@ -30,14 +19,7 @@ export default function SmtpForm() {
 
   const form = useForm<SmtpFormValues>({
     resolver: zodResolver(getSmtpSchema(t)),
-    defaultValues: {
-      smtp_host: "",
-      smtp_port: 587,
-      smtp_user: "",
-      smtp_password: "",
-      smtp_from_email: "",
-      smtp_from_name: "",
-    },
+    defaultValues: SMTP_DEFAULT_VALUES,
   })
 
   const onSubmit = async (data: SmtpFormValues) => {
@@ -61,16 +43,7 @@ export default function SmtpForm() {
   }
 
   const loadConfig = async () => {
-    const churchKeys = [
-      'smtp_host',
-      'smtp_port',
-      'smtp_secure',
-      'smtp_user',
-      'smtp_password',
-      'smtp_from_email',
-      'smtp_from_name'
-    ]
-    const smtpConfig = await SettingApi.getMultiple(churchKeys)
+    const smtpConfig = await SettingApi.getMultiple(SMTP_SETTINGS_KEYS)
     form.reset(smtpConfig.data)
   }
 

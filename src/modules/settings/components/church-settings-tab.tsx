@@ -13,7 +13,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Separator } from "@/components/ui/separator"
 import { Base64File, FileDropzone } from "@/components/forms/FileDropzone"
 import { FolderSelector } from "@/modules/storage-manager/components/folder-selector"
-import { ChurchSettingsFormData } from "../schemas"
+import { ChurchSettingsFormData } from "../validations"
 import { ColorPicker } from "./color-picker"
 import { useTranslation } from "@/context/i18n-context"
 import { locales } from "@/config/i18n"
@@ -106,7 +106,7 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
                   <FormItem>
                     <FormLabel>{t("settings.church.email_label")}</FormLabel>
                     <FormControl>
-                      <Input type="email" placeholder={t("settings.church.email_placeholder")} {...field} />
+                      <Input type="email" placeholder={t("settings.church.email_placeholder")} {...field} value={field.value ?? ""} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -121,7 +121,7 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
                 <FormItem>
                   <FormLabel>{t("settings.church.address_label")}</FormLabel>
                   <FormControl>
-                    <Textarea placeholder={t("settings.church.address_placeholder")} rows={3} {...field} />
+                    <Textarea placeholder={t("settings.church.address_placeholder")} rows={3} {...field} value={field.value ?? ""} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -136,7 +136,7 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
                   <FormItem>
                     <FormLabel>{t("settings.church.phone_label")}</FormLabel>
                     <FormControl>
-                      <Input placeholder={t("settings.church.phone_placeholder")} {...field} />
+                      <Input placeholder={t("settings.church.phone_placeholder")} {...field} value={field.value ?? ""} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -193,7 +193,7 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
                     <FormItem>
                       <FormLabel>{t("settings.church.tiktok_label")}</FormLabel>
                       <FormControl>
-                        <Input placeholder={t("settings.church.tiktok_placeholder")} {...field} />
+                        <Input placeholder={t("settings.church.tiktok_placeholder")} {...field} value={field.value ?? ""} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
