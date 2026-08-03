@@ -30,9 +30,10 @@ export const getEventColumns = (t: (key: string) => string): ColumnDef<EventReso
     header: t("events.form.desc_label"),
     accessorFn: (row) => row.attributes.description,
     cell: ({ row }) => (
-      <span className="flex items-center space-x-2">
-        {row.original.attributes.description}
-      </span>
+      <div
+        className="max-w-80 line-clamp-3 text-sm text-wrap [&_h1]:text-sm [&_h1]:font-bold [&_h1]:mb-1 [&_h2]:text-sm [&_h2]:font-semibold [&_h2]:mb-1 [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:mb-1 [&_p]:mb-1 [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4 [&_strong]:font-semibold [&_em]:italic [&_a]:underline"
+        dangerouslySetInnerHTML={{ __html: row.original.attributes.description }}
+      />
     )
   },
   {

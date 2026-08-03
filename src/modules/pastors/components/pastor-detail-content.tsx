@@ -33,6 +33,7 @@ import {
   SALARY_TYPE_LABELS,
 } from "@/modules/pastors/types"
 import { useTranslation } from "@/context/i18n-context"
+import UserAvatar from "@/components/user-avatar"
 
 interface Props {
   pastorId: string
@@ -124,11 +125,7 @@ export function PastorDetailContent({ pastorId }: Props) {
         <Card>
           <CardContent className="pt-6">
             <div className="flex flex-col items-center text-center gap-3">
-              <Avatar className="h-16 w-16">
-                <AvatarFallback style={{ backgroundColor: color }} className="text-white text-xl font-bold">
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
+              <UserAvatar className="size-14" name={fullName} color={color} />
               <div className="space-y-1">
                 <p className="font-bold text-lg leading-tight">{fullName || "—"}</p>
                 <div className="flex flex-wrap justify-center gap-1.5">
@@ -281,9 +278,9 @@ export function PastorDetailContent({ pastorId }: Props) {
                   </CardHeader>
                   <CardContent>
                     <div
-                    className="text-sm leading-relaxed text-muted-foreground [&_h1]:text-xl [&_h1]:font-bold [&_h1]:mb-2 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:mb-2 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:mb-1 [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-3 [&_li]:mb-1 [&_strong]:font-semibold [&_em]:italic [&_a]:underline"
-                    dangerouslySetInnerHTML={{ __html: attrs.bio }}
-                  />
+                      className="text-sm leading-relaxed text-muted-foreground [&_h1]:text-xl [&_h1]:font-bold [&_h1]:mb-2 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:mb-2 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:mb-1 [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-3 [&_li]:mb-1 [&_strong]:font-semibold [&_em]:italic [&_a]:underline"
+                      dangerouslySetInnerHTML={{ __html: attrs.bio }}
+                    />
                   </CardContent>
                 </Card>
               )}
