@@ -48,6 +48,7 @@ export async function GET(request: NextRequest) {
   if (searchParams.get('page')) params.page = searchParams.get('page')!;
   if (searchParams.get('per_page')) params.per_page = searchParams.get('per_page')!;
   if (searchParams.get('search')) params.search = searchParams.get('search')!;
+  if (searchParams.get('extensions')) params.extensions = searchParams.get('extensions')!;
 
   try {
     const { data } = await api.get('/files', { params });

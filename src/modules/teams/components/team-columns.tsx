@@ -1,12 +1,12 @@
 import { ColumnDef } from "@tanstack/react-table"
-import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar"
+import { AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { ColorDot } from "@/components/ui/color-dot"
 import { Plus } from "lucide-react"
 import type { TeamAttributes, TeamMemberData, TeamMember } from "@/modules/teams/types"
 import type { ApiResource } from "@/types/Api"
 import CellChurch from "@/components/cell-chruch"
-import { getInitials } from "@/lib/utils"
+import UserAvatar from "@/components/user-avatar"
 
 type Team = ApiResource<TeamAttributes> & { id: string }
 
@@ -77,14 +77,10 @@ export function getTeamColumns({ t, onManageMembers }: Options): ColumnDef<Team>
             {members.map(m => (
               <Tooltip key={m.id}>
                 <TooltipTrigger asChild>
-                  <Avatar className="h-8 w-8">
-                    <AvatarFallback
-                      className="text-xs uppercase"
-                      style={{ backgroundColor: m.attributes.member.data.color }}
-                    >
-                      {getInitials(`${m.attributes.member.data.first_name} ${m.attributes.member.data.last_name}`)}
-                    </AvatarFallback>
-                  </Avatar>
+                  <UserAvatar
+                    name={`${m.attributes.member.data.first_name} ${m.attributes.member.data.last_name}`}
+                    color={m.attributes.member.data.color}
+                  />
                 </TooltipTrigger>
                 <TooltipContent>
                   {m.attributes.member.data.first_name} {m.attributes.member.data.last_name}

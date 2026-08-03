@@ -16,7 +16,7 @@ export const getEventSchema = (t: (key: string) => string) => z.object({
     error: t("events.validation.church_required"),
   }).min(1, { message: t("events.validation.church_required") }),
   expected_attendees: z.number().optional(),
-  file_id: z.number().optional(),
+  file_id: z.number().nullable().optional(),
   notification_recipients: notificationRecipientsSchema,
 })
 

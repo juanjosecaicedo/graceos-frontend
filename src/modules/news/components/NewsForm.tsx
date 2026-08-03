@@ -2,23 +2,18 @@
 
 import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
-import { useForm, type Resolver } from "react-hook-form"
+import { useForm, useWatch, type Resolver } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { newsSchema, type NewsFormData } from "@/modules/news/validations"
 import { NewsAttributes } from "@/modules/news/types"
 import { useNewsMutations } from "@/modules/news/hooks/useNewsMutations"
-import { useSettings } from "@/context/settings-context"
-import { useToast } from "@/hooks/use-toast"
 import { useTranslation } from "@/context/i18n-context"
-import { filesApi } from "@/modules/storage-manager/api/files"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { TerminalIcon } from "lucide-react"
 import ChurchField from "@/components/forms/ChurchField"
-import AIFileUpload, { UploadedFile } from "@/components/ui/ai-file-upload"
+import { FilePickerField, type PickedFile } from "@/components/file-picker"
 import { RichTextEditor, type RichTextEditorRef } from "@/components/rich-editor/rich-text-editor"
 import { Label } from "@/components/ui/label"
 
@@ -30,26 +25,21 @@ interface NewsFormProps {
 
 export function NewsForm({ mode, initial_data, id }: NewsFormProps) {
   const router = useRouter()
-  const { toast } = useToast()
-  const { get } = useSettings()
   const { t } = useTranslation()
   const { create, update } = useNewsMutations()
 
-  const folderId = get<string>("media_gallery_folder")
-  const isFolderIdValid = folderId && parseInt(folderId) > 0
-
-  const [files, setFiles] = useState<UploadedFile[]>(() => {
-    const fileResource = initial_data?.file?.data
-    if (!fileResource) return []
-    const attrs = fileResource.attributes
-    const mockFile = new File([], attrs.name, { type: attrs.file_type })
-    return [{
-      id: String(initial_data!.file_id),
-      file: mockFile,
-      preview: attrs.url,
-      status: "completed",
-      progress: 100,
-    }]
+  const [selectedFile, setSelectedFile] = useState<PickedFile | null>(() => {
+    const resource = initial_data?.file?.data
+    if (!resource) return null
+    return {
+      id: Number(resource.id),
+      name: resource.attributes.name,
+      original_name: resource.attributes.original_name,
+      file_type: resource.attributes.file_type,
+      file_extension: resource.attributes.file_extension,
+      size: resource.attributes.size,
+      url: resource.attributes.url,
+    }
   })
   const editorRef = useRef<RichTextEditorRef | null>(null)
 
@@ -73,70 +63,7 @@ export function NewsForm({ mode, initial_data, id }: NewsFormProps) {
     },
   })
 
-  const handleRemove = async (fileId: string) => {
-    const currentFileId = form.getValues("file_id")
-    if (currentFileId && String(currentFileId) === fileId) {
-      try {
-        await filesApi.delete(currentFileId)
-        toast({ title: t("news.messages.upload_delete_success") })
-      } catch {
-        toast({ title: t("news.messages.upload_delete_error"), variant: "destructive" })
-      }
-    }
-    setFiles([])
-    form.setValue("file_id", null)
-  }
-
-  const handleUpload = async (uploadFiles: File[]) => {
-    const file = uploadFiles[0]
-    if (!file) return
-    if (!isFolderIdValid) {
-      toast({ title: t("news.messages.upload_folder_error"), variant: "destructive" })
-      return
-    }
-    const church_id = form.getValues("church_id")
-    if (!church_id) {
-      toast({ title: t("news.messages.upload_church_error"), variant: "destructive" })
-      return
-    }
-
-    const tempId = Math.random().toString(36).substring(7)
-    const localPreview = URL.createObjectURL(file)
-    setFiles([{ id: tempId, file, preview: localPreview, status: "uploading", progress: 0 }])
-
-    let simulated = 0
-    const interval = setInterval(() => {
-      simulated = Math.min(simulated + Math.random() * 20, 85)
-      setFiles(prev => prev.map(f => f.id === tempId ? { ...f, progress: Math.round(simulated) } : f))
-    }, 300)
-
-    try {
-      const formData = new FormData()
-      formData.append("file", file)
-      formData.append("folder_id", folderId)
-      formData.append("owner_church_id", String(church_id))
-      const data = await filesApi.upload(formData)
-      clearInterval(interval)
-
-      const fileId = data.data?.id
-      const serverUrl = data.data?.url
-
-      if (fileId) {
-        form.setValue("file_id", fileId)
-        if (serverUrl) URL.revokeObjectURL(localPreview)
-        setFiles([{ id: String(fileId), file, preview: serverUrl || localPreview, status: "completed", progress: 100 }])
-        toast({ title: t("news.messages.upload_success") })
-      }
-    } catch (error) {
-      clearInterval(interval)
-      setFiles([{ id: tempId, file, preview: localPreview, status: "error", error: t("news.messages.upload_error") }])
-      toast({
-        title: t("news.messages.upload_error"),
-        description: error instanceof Error ? error.message : undefined,
-        variant: "destructive",
-      })
-    }
-  }
+  const watchedChurchId = useWatch({ control: form.control, name: "church_id" })
 
   const onSubmit = async (data: NewsFormData) => {
     if (mode === "create") {
@@ -240,26 +167,16 @@ export function NewsForm({ mode, initial_data, id }: NewsFormProps) {
           )}
         />
 
-        <div className="space-y-2">
-          <label className="text-sm font-medium leading-none">{t("news.form.image_label")}</label>
-          {isFolderIdValid ? (
-            <AIFileUpload
-              uploadedFiles={files}
-              onFileRemove={handleRemove}
-              maxFiles={1}
-              onFilesSelected={handleUpload}
-              acceptedTypes={["image/*"]}
-              title={t("news.form.upload_title")}
-              description={t("news.form.upload_desc")}
-            />
-          ) : (
-            <Alert variant="destructive">
-              <TerminalIcon className="h-4 w-4" />
-              <AlertTitle>{t("news.form.upload_warning_title")}</AlertTitle>
-              <AlertDescription>{t("news.form.upload_warning_desc")}</AlertDescription>
-            </Alert>
-          )}
-        </div>
+        <FilePickerField
+          label={t("news.form.image_label")}
+          value={selectedFile}
+          onChange={(file) => {
+            setSelectedFile(file)
+            form.setValue("file_id", file?.id ?? null)
+          }}
+          accept={["image/*"]}
+          churchId={watchedChurchId ?? undefined}
+        />
 
         <div className="space-y-2 pt-2 border-t">
           <p className="text-sm font-medium">{t("news.recipients.title")}</p>

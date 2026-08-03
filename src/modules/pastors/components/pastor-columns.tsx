@@ -11,6 +11,7 @@ import {
   PastoralRole,
 } from "@/modules/pastors/types"
 import type { TFunction } from "@/context/i18n-context"
+import UserAvatar from "@/components/user-avatar"
 
 const STATUS_VARIANTS: Record<PastorStatus, "default" | "secondary" | "destructive" | "outline"> = {
   active: "default",
@@ -36,15 +37,10 @@ export const getPastorColumns = (t: TFunction): ColumnDef<PastorResource>[] => {
         const attrs = row.original.attributes
         const member = attrs.member?.data
         const fullName = member?.full_name ?? `${member?.first_name ?? ""} ${member?.last_name ?? ""}`.trim()
-        const initials = fullName.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()
         const color = member?.color ?? "#94a3b8"
         return (
           <div className="flex items-center gap-3">
-            <Avatar className="h-8 w-8 shrink-0">
-              <AvatarFallback style={{ backgroundColor: color }} className="text-white text-xs font-semibold">
-                {initials}
-              </AvatarFallback>
-            </Avatar>
+            <UserAvatar name={fullName} color={color} />
             <div className="min-w-0">
               <p className="text-sm font-medium truncate">{fullName || "—"}</p>
               <p className="text-xs text-muted-foreground truncate">{member?.email ?? "—"}</p>

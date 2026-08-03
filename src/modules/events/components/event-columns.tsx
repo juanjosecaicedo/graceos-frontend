@@ -1,4 +1,5 @@
 import type { ColumnDef } from "@tanstack/react-table";
+import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { ImageOff, MapPin, Users } from "lucide-react";
 import { EventResource } from "@/modules/events/types";
@@ -8,12 +9,24 @@ export const getEventColumns = (t: (key: string) => string): ColumnDef<EventReso
   {
     id: 'image',
     header: t("events.table.columns.image") || 'Imagen',
-    cell: () => (
-      <div className="flex flex-col items-center gap-2">
-        <ImageOff size={20} className="text-muted-foreground" />
-        <span className="text-muted-foreground text-sm">Sin imagen</span>
-      </div>
-    )
+    cell: ({ row }) => {
+      const url = row.original.attributes.file?.data?.attributes?.url
+
+      if (!url) {
+        return (
+          <div className="flex flex-col items-center gap-2">
+            <ImageOff size={20} className="text-muted-foreground" />
+            <span className="text-muted-foreground text-sm">Sin imagen</span>
+          </div>
+        )
+      }
+
+      return (
+        <div className="relative h-12 w-12 overflow-hidden rounded-md">
+          <Image src={url} alt={row.original.attributes.title} fill className="object-cover" unoptimized />
+        </div>
+      )
+    }
   },
   {
     id: 'title',
@@ -30,9 +43,10 @@ export const getEventColumns = (t: (key: string) => string): ColumnDef<EventReso
     header: t("events.form.desc_label"),
     accessorFn: (row) => row.attributes.description,
     cell: ({ row }) => (
-      <span className="flex items-center space-x-2">
-        {row.original.attributes.description}
-      </span>
+      <div
+        className="max-w-80 line-clamp-3 text-sm text-wrap [&_h1]:text-sm [&_h1]:font-bold [&_h1]:mb-1 [&_h2]:text-sm [&_h2]:font-semibold [&_h2]:mb-1 [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:mb-1 [&_p]:mb-1 [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4 [&_strong]:font-semibold [&_em]:italic [&_a]:underline"
+        dangerouslySetInnerHTML={{ __html: row.original.attributes.description }}
+      />
     )
   },
   {

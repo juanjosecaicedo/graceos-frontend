@@ -43,6 +43,7 @@ export const useEventsMutations = () => {
           expected_attendees: newItem.expected_attendees ?? null,
           notification_recipients: newItem.notification_recipients,
           file_id: newItem.file_id ?? null,
+          file: null,
           church_id: newItem.church_id,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),

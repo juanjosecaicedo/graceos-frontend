@@ -686,7 +686,8 @@
       "general": "General",
       "finances": "Finanzas",
       "communication": "Comunicación",
-      "security_data": "Seguridad y Datos"
+      "security_data": "Seguridad y Datos",
+      "modules": "Módulos"
     },
     "tabs": {
       "church": "Iglesia",
@@ -696,7 +697,8 @@
       "notifications": "Notificaciones",
       "smtp": "Correo (SMTP)",
       "security": "Seguridad",
-      "backups": "Respaldos"
+      "backups": "Respaldos",
+      "appointments": "Citas"
     },
     "stats": {
       "church": "Iglesia",
@@ -1608,7 +1610,19 @@
       "Sale": "Venta",
       "Service": "Servicio",
       "CommercialUser": "Usuario comercial",
-      "CommercialUserContactInformation": "Información de contacto"
+      "CommercialUserContactInformation": "Información de contacto",
+      "Backup": "Copia de seguridad",
+      "Appointment": "Cita",
+      "Configuration": "Configuración",
+      "AppointmentCategory": "Categoría de cita",
+      "PastorContract": "Contrato de pastor",
+      "Invoice": "Factura",
+      "InvoiceItem": "Elemento de factura",
+      "News": "Noticia",
+      "Folder": "Carpeta",
+      "Inventory": "Inventario",
+      "DonationCampaign": "Campaña de donación",
+      "DonationCampaignCategory": "Categoría de campaña de donación"
     }
   },
   "news": {
@@ -2638,6 +2652,43 @@
       "delete_error": "Error al eliminar el servicio",
       "delete_success": "Servicio eliminado correctamente",
       "name_desc": "Nombre: {name}"
+    }
+  },
+  "file_picker": {
+    "title": "Seleccionar archivo",
+    "description": "Elige un archivo existente o sube uno nuevo.",
+    "tabs": {
+      "library": "Biblioteca",
+      "upload": "Subir archivo"
+    },
+    "library": {
+      "search_placeholder": "Buscar archivo por nombre...",
+      "empty": "No se encontraron archivos con estos filtros.",
+      "error": "No se pudieron cargar los archivos."
+    },
+    "footer": {
+      "selected": "Seleccionado: {name}",
+      "none_selected": "Ningún archivo seleccionado",
+      "cancel": "Cancelar",
+      "confirm": "Usar archivo"
+    },
+    "uploader": {
+      "folder_missing_title": "Carpeta de medios no configurada",
+      "folder_missing_desc": "No se encontró una carpeta de destino para las subidas. Configúrala en Ajustes antes de continuar.",
+      "church_label": "Iglesia propietaria del archivo",
+      "church_placeholder": "Selecciona una iglesia",
+      "church_hint": "Selecciona la iglesia a la que pertenece el archivo para poder subirlo.",
+      "dropzone_cta": "Arrastra un archivo aquí o",
+      "dropzone_browse": "explora tus archivos",
+      "accepted_formats": "Formatos aceptados: {formats}",
+      "all_formats": "Todos los formatos",
+      "error_title": "No se pudo agregar el archivo",
+      "upload_success": "Archivo subido correctamente",
+      "upload_error": "Error al subir el archivo"
+    },
+    "field": {
+      "empty_label": "Seleccionar archivo",
+      "change_label": "Cambiar"
     }
   }
 }

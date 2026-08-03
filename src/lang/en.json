@@ -136,7 +136,8 @@
       "general": "General",
       "finances": "Finances",
       "communication": "Communication",
-      "security_data": "Security and Data"
+      "security_data": "Security and Data",
+      "modules": "Modules"
     },
     "tabs": {
       "church": "Church",
@@ -146,7 +147,8 @@
       "notifications": "Notifications",
       "smtp": "Email (SMTP)",
       "security": "Security",
-      "backups": "Backups"
+      "backups": "Backups",
+      "appointments": "Appointments"
     },
     "stats": {
       "church": "Church",
@@ -1608,7 +1610,19 @@
       "Sale": "Sale",
       "Service": "Service",
       "CommercialUser": "Commercial user",
-      "CommercialUserContactInformation": "Contact information"
+      "Backup": "Backup",
+      "CommercialUserContactInformation": "Contact information",
+      "Appointment": "Appointment",
+      "Configuration": "Configuration",
+      "AppointmentCategory": "Appointment Category",
+      "PastorContract": "Pastor Contract",
+      "Invoice": "Invoice",
+      "InvoiceItem": "Invoice Item",
+      "News": "New",
+      "Folder": "Folder",
+      "Inventory": "Inventory",
+      "DonationCampaign": "Donation Campaign",
+      "DonationCampaignCategory": "Donation Campaign Category"
     }
   },
   "news": {
@@ -2638,6 +2652,43 @@
       "delete_error": "Error deleting the service",
       "delete_success": "Service deleted successfully",
       "name_desc": "Name: {name}"
+    }
+  },
+  "file_picker": {
+    "title": "Select file",
+    "description": "Choose an existing file or upload a new one.",
+    "tabs": {
+      "library": "Library",
+      "upload": "Upload file"
+    },
+    "library": {
+      "search_placeholder": "Search file by name...",
+      "empty": "No files found for these filters.",
+      "error": "Files could not be loaded."
+    },
+    "footer": {
+      "selected": "Selected: {name}",
+      "none_selected": "No file selected",
+      "cancel": "Cancel",
+      "confirm": "Use file"
+    },
+    "uploader": {
+      "folder_missing_title": "Media folder not configured",
+      "folder_missing_desc": "No destination folder was found for uploads. Set it up in Settings before continuing.",
+      "church_label": "File owner church",
+      "church_placeholder": "Select a church",
+      "church_hint": "Select the church this file belongs to before uploading.",
+      "dropzone_cta": "Drag a file here or",
+      "dropzone_browse": "browse your files",
+      "accepted_formats": "Accepted formats: {formats}",
+      "all_formats": "All formats",
+      "error_title": "Could not add the file",
+      "upload_success": "File uploaded successfully",
+      "upload_error": "Error uploading the file"
+    },
+    "field": {
+      "empty_label": "Select file",
+      "change_label": "Change"
     }
   }
 }

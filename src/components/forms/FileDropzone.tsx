@@ -154,6 +154,7 @@ export const FileDropzone: React.FC<FileDropzoneProps> = (
 
           {/* Botón eliminar */}
           <button
+            type="button"
             onClick={removeFile}
             className="mt-2 text-red-600 hover:text-red-800 text-sm underline"
           >
