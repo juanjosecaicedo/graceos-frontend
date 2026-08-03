@@ -35,6 +35,7 @@ export interface MemberAttributes {
   church: {
     data: Pick<ChurchAttributes, 'name' | 'address' | 'email'>
   }
+  is_visitor: boolean
   created_at: string
   updated_at: string
 }
