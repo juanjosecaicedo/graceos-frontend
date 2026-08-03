@@ -1,4 +1,5 @@
 import { ApiCollection, ApiResource } from "@/types/Api";
+import { FileResource } from "@/modules/storage-manager/types/files";
 
 export type NotificationRecipientOption =
   | "all"
@@ -37,6 +38,7 @@ export interface EventAttributes {
   expected_attendees: number | null
   notification_recipients: NotificationRecipients
   file_id: number | null
+  file: { data: FileResource } | null
   church_id: number
   created_at: string
   updated_at: string
@@ -54,7 +56,7 @@ export interface EventCreateData {
   status?: string
   location: string
   expected_attendees?: number
-  file_id?: number
+  file_id?: number | null
   church_id: number
   notification_recipients: NotificationRecipients
 }

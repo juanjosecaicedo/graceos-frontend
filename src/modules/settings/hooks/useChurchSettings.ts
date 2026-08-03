@@ -43,9 +43,15 @@ export function useChurchSettings(locale: string) {
       ? Number(data.media_gallery_folder)
       : null
 
+    // Laravel devuelve null para settings opcionales sin valor; el schema
+    // espera string, así que se descartan los null para que ganen los defaults.
+    const sanitizedData = Object.fromEntries(
+      Object.entries(data).filter(([, value]) => value !== null),
+    ) as Partial<ChurchSettingsFormData>
+
     form.reset({
       ...getChurchDefaultValues(locale),
-      ...data,
+      ...sanitizedData,
       app_primary_color: savedColor,
       media_gallery_folder: mediaGalleryFolder,
     })

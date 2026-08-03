@@ -13,11 +13,11 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Separator } from "@/components/ui/separator"
 import { Base64File, FileDropzone } from "@/components/forms/FileDropzone"
 import { FolderSelector } from "@/modules/storage-manager/components/folder-selector"
-import { ChurchSettingsFormData } from "../validations"
 import { ColorPicker } from "./color-picker"
 import { useTranslation } from "@/context/i18n-context"
 import { locales } from "@/config/i18n"
 import { useRouter, usePathname } from "next/navigation"
+import { ChurchSettingsFormData } from "../validations"
 
 // Hoisted to module level — rerender-no-inline-components / rendering-hoist-jsx
 const TIMEZONES = [
@@ -72,6 +72,8 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
       router.push(newPath)
     })
   }
+
+  console.log(form.formState.errors)
 
   return (
     <Card>
@@ -334,7 +336,7 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
                         label={t("settings.church.banner_placeholder")}
                         accept="image/png,image/jpeg"
                         maxSizeMB={100}
-                        value={field.value}
+                        value={field.value ?? ""}
                         onFileSelect={(file: Base64File | null) => {
                           field.onChange(file ? file.base64 : '')
                         }}

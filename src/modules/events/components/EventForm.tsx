@@ -4,24 +4,22 @@ import { useRef, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useQuery } from "@tanstack/react-query"
 import { eventSchema, type EventFormData } from "@/modules/events/validations"
 import { EventAttributes } from "@/modules/events/types"
 import { useEventsMutations } from "@/modules/events/hooks/useEventsMutations"
-import { useSettings } from "@/context/settings-context"
 import { useTranslation } from "@/context/i18n-context"
-import { useToast } from "@/hooks/use-toast"
 import { filesApi } from "@/modules/storage-manager/api/files"
+import type { FileResource } from "@/modules/storage-manager/types/files"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
-import { Alert, AlertDescription, AlertTitle } from "@/components/reui/alert"
-import { AlertTriangleIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import ChurchField from "@/components/forms/ChurchField"
 import { NotificationRecipientsField } from "@/modules/events/components/notification-recipients-field"
-import AIFileUpload, { UploadedFile } from "@/components/ui/ai-file-upload"
+import { FilePickerField, type PickedFile } from "@/components/file-picker"
 import { RichTextEditor, type RichTextEditorRef } from "@/components/rich-editor/rich-text-editor"
 
 interface EventFormProps {
@@ -57,23 +55,33 @@ export function EventForm({
   const router = useRouter()
   const searchParams = useSearchParams()
   const { t } = useTranslation()
-  const { toast } = useToast()
-  const { get } = useSettings()
   const { createEvent, updateEvent } = useEventsMutations()
 
-  const folderId = get<string>('media_gallery_folder')
-  const isFolderIdValid = folderId && parseInt(folderId) > 0
-
-  const [files, setFiles] = useState<UploadedFile[]>(() => {
-    if (!initial_data?.file_id) return []
-    return [{
-      id: String(initial_data.file_id),
-      file: { name: 'archivo', type: 'image/jpeg', size: 0 } as File,
-      preview: '',
-      status: "completed",
-      progress: 100,
-    }]
+  const { data: initialFileData } = useQuery({
+    queryKey: ['files', 'detail', initial_data?.file_id],
+    queryFn: () => filesApi.get(initial_data!.file_id!) as Promise<{ data: FileResource }>,
+    enabled: !!initial_data?.file_id,
   })
+
+  const [selectedFile, setSelectedFile] = useState<PickedFile | null>(null)
+
+  // Hydrates the picker preview once the initial file's attributes arrive,
+  // without an effect (React's documented pattern for state synced from a query).
+  const [hydratedFileId, setHydratedFileId] = useState<number | undefined>(undefined)
+  const initialFileResource = initialFileData?.data
+  if (initialFileResource && Number(initialFileResource.id) !== hydratedFileId) {
+    setHydratedFileId(Number(initialFileResource.id))
+    setSelectedFile({
+      id: Number(initialFileResource.id),
+      name: initialFileResource.attributes.name,
+      original_name: initialFileResource.attributes.original_name,
+      file_type: initialFileResource.attributes.file_type,
+      file_extension: initialFileResource.attributes.file_extension,
+      size: initialFileResource.attributes.size,
+      url: initialFileResource.attributes.url,
+    })
+  }
+
   const editorRef = useRef<RichTextEditorRef | null>(null)
 
   const handleEditorReady = (methods: RichTextEditorRef) => {
@@ -124,63 +132,6 @@ export function EventForm({
 
   const watchedCategory = useWatch({ control: form.control, name: "category" })
   const watchedChurchId = useWatch({ control: form.control, name: "church_id" })
-
-  const handleRemove = async (fileId: string) => {
-    const currentFileId = form.getValues('file_id')
-    if (currentFileId && String(currentFileId) === fileId) {
-      try {
-        await filesApi.delete(currentFileId)
-        toast({ title: t("events.messages.upload_delete_success"), description: t("events.messages.upload_delete_success") })
-      } catch {
-        toast({ title: "Error", description: t("events.messages.upload_delete_error"), variant: "destructive" })
-      }
-    }
-    setFiles([])
-    form.setValue('file_id', undefined)
-  }
-
-  const handleUpload = async (selectedFiles: File[]) => {
-    const file = selectedFiles[0]
-    if (!file) return
-
-    if (!isFolderIdValid) {
-      toast({ title: "Error", description: t("events.messages.upload_error"), variant: "destructive" })
-      return
-    }
-
-    const church_id = form.getValues('church_id')
-    if (!church_id) {
-      toast({ title: "Error", description: t("events.messages.upload_church_error"), variant: "destructive" })
-      return
-    }
-
-    try {
-      const formData = new FormData()
-      formData.append('file', file)
-      formData.append('folderId', folderId)
-      formData.append('ownerChurchId', String(church_id))
-      formData.append('name', file.name)
-
-      const data = await filesApi.upload(formData)
-      if (data.data?.id) {
-        form.setValue('file_id', data.data.id)
-        setFiles([{
-          id: String(data.data.id),
-          file,
-          preview: URL.createObjectURL(file),
-          status: 'completed',
-          progress: 100,
-        }])
-        toast({ title: "Ok", description: t("events.messages.upload_success") })
-      }
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: error instanceof Error ? error.message : t("events.messages.upload_delete_error"),
-        variant: "destructive",
-      })
-    }
-  }
 
   const onSubmit = async (data: EventFormData) => {
     const payload = {
@@ -310,25 +261,16 @@ export function EventForm({
           />
         </div>
 
-        <div>
-          {isFolderIdValid && watchedChurchId ? (
-            <AIFileUpload
-              uploadedFiles={files}
-              onFileRemove={handleRemove}
-              acceptedTypes={["image/*"]}
-              title={t("events.form.upload_title")}
-              description={t("events.form.upload_desc")}
-              maxFiles={1}
-              onFilesSelected={handleUpload}
-            />
-          ) : !isFolderIdValid ? (
-            <Alert variant="warning">
-              <AlertTriangleIcon />
-              <AlertTitle>{t("events.form.upload_warning_title")}</AlertTitle>
-              <AlertDescription>{t("events.form.upload_warning_desc")}</AlertDescription>
-            </Alert>
-          ) : null}
-        </div>
+        <FilePickerField
+          label={t("events.form.upload_title")}
+          value={selectedFile}
+          onChange={(file) => {
+            setSelectedFile(file)
+            form.setValue('file_id', file?.id ?? null)
+          }}
+          accept={["image/*"]}
+          churchId={watchedChurchId}
+        />
 
         <div className="space-y-2">
           <NotificationRecipientsField form={form} />
