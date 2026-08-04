@@ -12,6 +12,11 @@ import { QueryProvider } from "@/components/providers/query-provider";
 import { I18nProvider } from "@/context/i18n-context";
 import { getDictionary } from "@/lib/i18n";
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { locales } from "@/config/i18n"
+
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }))
+}
 
 export const metadata: Metadata = {
   title: "Sistema de Administración de Iglesia",

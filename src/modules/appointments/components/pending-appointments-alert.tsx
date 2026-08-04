@@ -10,6 +10,7 @@ import { useAppointments } from '@/modules/appointments/hooks/useAppointmentsQue
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
+import UserAvatar from '@/components/user-avatar'
 
 interface Props {
   church: string | number | undefined
@@ -80,9 +81,6 @@ export default function PendingAppointmentsAlert({ church }: Props) {
           const fullName = member
             ? `${member.first_name} ${member.last_name}`
             : t('appointments.columns.unassigned')
-          const initials = member
-            ? `${member.first_name?.[0] ?? ''}${member.last_name?.[0] ?? ''}`.toUpperCase()
-            : '?'
 
           return (
             <li key={appointment.id}>
@@ -90,11 +88,10 @@ export default function PendingAppointmentsAlert({ church }: Props) {
                 href={`/appointments/${appointment.id}`}
                 className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-amber-100/60 dark:hover:bg-amber-900/30"
               >
-                <Avatar className="h-8 w-8 shrink-0">
-                  <AvatarFallback className="bg-amber-200 text-xs text-amber-900 dark:bg-amber-800 dark:text-amber-200">
-                    {initials}
-                  </AvatarFallback>
-                </Avatar>
+                <UserAvatar
+                  name={fullName}
+                  color={member?.color}
+                />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium leading-none">{fullName}</p>
                   <p className="mt-1 flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400">

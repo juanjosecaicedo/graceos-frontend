@@ -74,6 +74,22 @@ export const PERMISSIONS = {
     DELETE: 'delete_volunteers',
   },
 
+  // Volunteer opportunities entity
+  VOLUNTEER_OPPORTUNITIES: {
+    CREATE: 'create_volunteer_opportunities',
+    VIEW: 'view_volunteer_opportunities',
+    EDIT: 'edit_volunteer_opportunities',
+    DELETE: 'delete_volunteer_opportunities',
+  },
+
+  // Volunteer enrollments entity
+  VOLUNTEER_ENROLLMENTS: {
+    CREATE: 'create_volunteer_enrollments',
+    VIEW: 'view_volunteer_enrollments',
+    EDIT: 'edit_volunteer_enrollments',
+    DELETE: 'delete_volunteer_enrollments',
+  },
+
   // Teams entity
   TEAMS: {
     CREATE: 'create_teams',

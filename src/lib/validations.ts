@@ -171,31 +171,6 @@ export const updateQrCodeSchema = qrCodeSchema.partial()
 export type UpdateQRCodeInput = z.infer<typeof updateQrCodeSchema>
 
 /* -------------------------------------------------------------------------- */
-/*                               VOLUNTARIADO                                 */
-/* -------------------------------------------------------------------------- */
-export const volunteerSchema = z.object({
-  name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
-  email: z.string().email("Debe ser un email válido"),
-  phone: z.string().optional(),
-  skills: z.string().min(1, "Las habilidades son requeridas"),
-  availability: z.string().min(1, "La disponibilidad es requerida"),
-  ministries: z.string().min(1, "Los ministerios de interés son requeridos"),
-})
-export type VolunteerFormData = z.infer<typeof volunteerSchema>
-
-export const volunteerOpportunitySchema = z.object({
-  title: z.string().min(5, "El título debe tener al menos 5 caracteres"),
-  description: z.string().min(20, "La descripción debe tener al menos 20 caracteres"),
-  ministry: z.string().min(1, "El ministerio es requerido"),
-  requiredSkills: z.string().optional(),
-  timeCommitment: z.string().min(1, "El compromiso de tiempo es requerido"),
-  startDate: z.string().min(1, "La fecha de inicio es requerida"),
-  endDate: z.string().min(1, "La fecha de fin es requerida"),
-  volunteersNeeded: z.number().min(1, "Debe necesitar al menos 1 voluntario"),
-})
-export type VolunteerOpportunityFormData = z.infer<typeof volunteerOpportunitySchema>
-
-/* -------------------------------------------------------------------------- */
 /*                                  RECURSOS                                  */
 /* -------------------------------------------------------------------------- */
 export const resourceSchema = z.object({

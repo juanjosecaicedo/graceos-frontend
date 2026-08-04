@@ -1,12 +1,12 @@
 "use client";
 
 import * as React from "react";
-import {useId, useState} from "react";
-import {EyeIcon, EyeOffIcon} from "lucide-react";
-import type {Control, FieldValues, Path} from "react-hook-form";
+import { useId, useState } from "react";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
+import type { Control, FieldValues, Path } from "react-hook-form";
 
-import {Button} from "@/components/ui/button";
-import {Input} from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   FormControl,
   FormField,
@@ -38,7 +38,7 @@ export function PasswordField<T extends FieldValues>(
     <FormField
       control={control}
       name={name}
-      render={({field}) => (
+      render={({ field }) => (
         <FormItem>
           <FormLabel>{label}</FormLabel>
           <FormControl>
@@ -54,12 +54,12 @@ export function PasswordField<T extends FieldValues>(
                 variant="ghost"
                 size="icon"
                 onClick={toggleVisibility}
-                className="text-muted-foreground focus-visible:ring-ring/50 absolute inset-y-0 inset-e-0 rounded-s-none hover:bg-transparent"
+                className="text-muted-foreground h-[44px] focus-visible:ring-ring/50 absolute inset-y-0 inset-e-0 rounded-s-none hover:bg-transparent"
               >
                 {isVisible ? (
-                  <EyeOffIcon className="h-4 w-4"/>
+                  <EyeOffIcon className="h-4 w-4" />
                 ) : (
-                  <EyeIcon className="h-4 w-4"/>
+                  <EyeIcon className="h-4 w-4" />
                 )}
                 <span className="sr-only">
                   {isVisible ? "Ocultar contraseña" : "Mostrar contraseña"}
@@ -67,7 +67,7 @@ export function PasswordField<T extends FieldValues>(
               </Button>
             </div>
           </FormControl>
-          <FormMessage/>
+          <FormMessage />
         </FormItem>
       )}
     />

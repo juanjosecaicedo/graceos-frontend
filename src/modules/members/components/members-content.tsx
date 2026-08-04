@@ -112,6 +112,7 @@ export const MembersContent = () => {
         loading={isLoading}
         onEdit={canEdit ? handleEdit : undefined}
         onDelete={canDelete ? handleDelete : undefined}
+        onRowClick={(member: MemberResource) => router.push(`/members/${member.id}`)}
         showConfirmOnDelete={true}
         enableColumnVisibility={true}
         onRefresh={refetch}
