@@ -53,7 +53,7 @@ export default function TodaysBirthdays() {
   const upcomingMembers = data?.data?.filter(item => !item.attributes.is_today) ?? []
 
   const renderMember = (item: ApiResource<MemberBirthdayAttributes>) => (
-    <li key={item.id} className="px-4 py-3 hover:bg-gray-50">
+    <li key={item.id} className="px-4 py-3 hover:bg-muted/60">
       <Link href={`/members/${item.id}`} className="flex items-center gap-3">
         <UserAvatar
           name={`${item.attributes.first_name} ${item.attributes.last_name}`}
@@ -71,12 +71,12 @@ export default function TodaysBirthdays() {
   )
 
   return (
-    <div className="relative rounded-lg shadow-xs p-px">
+    <div className="relative rounded-xl shadow-xs p-px">
       <div
-        className="absolute inset-0 rounded-lg bg-size-[400%_400%] bg-linear-to-r from-green-400 via-blue-500 to-purple-600 animate-gradient-border">
+        className="absolute inset-0 rounded-xl bg-size-[400%_400%] bg-linear-to-r from-green-400 via-blue-500 to-purple-600 animate-gradient-border">
       </div>
 
-      <div className="relative p-6 bg-white rounded-[7px] h-full w-full">
+      <div className="relative p-6 bg-background rounded-xl h-full w-full ">
         <h2 className="text-2xl font-bold tracking-tight mb-5">{t("dashboard.birthdays.title")}</h2>
 
         {isLoading || isFetching ? (
@@ -87,7 +87,7 @@ export default function TodaysBirthdays() {
           <div className="space-y-4">
             {todayMembers.length > 0 && (
               <div className="border rounded-lg">
-                <div className="px-4 py-3 bg-gray-50 border-b rounded-t-lg">
+                <div className="px-4 py-3 bg-muted/40 border-b rounded-t-lg">
                   <h3 className="font-semibold text-sm">{t("dashboard.birthdays.today")}</h3>
                 </div>
                 <ul className="divide-y">
@@ -98,7 +98,7 @@ export default function TodaysBirthdays() {
 
             {upcomingMembers.length > 0 && (
               <div className="border rounded-lg">
-                <div className="px-4 py-3 bg-gray-50 border-b rounded-t-lg">
+                <div className="px-4 py-3 bg-muted/40 border-b rounded-t-lg">
                   <h3 className="font-semibold text-sm">{t("dashboard.birthdays.upcoming")}</h3>
                 </div>
                 <ul className="divide-y">
