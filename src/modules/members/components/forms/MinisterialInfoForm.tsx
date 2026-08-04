@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import TagsInputField from "@/components/forms/TagsInputField"
 import type { MemberFormValues } from "../../validations/memberFormValidation"
 import { useTranslation } from "@/context/i18n-context"
 
@@ -76,14 +77,12 @@ export default function MinisterialInfoForm() {
         <Label htmlFor="isPastor">{t("members.form_fields.ministerial.is_pastor")}</Label>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="skills">{t("members.form_fields.ministerial.skills")}</Label>
-        <Textarea
-          id="skills"
-          placeholder={t("members.form_fields.ministerial.skills_placeholder")}
-          {...form.register("ministerial.skills")}
-        />
-      </div>
+      <TagsInputField
+        form={form}
+        name="ministerial.skills"
+        label={t("members.form_fields.ministerial.skills")}
+        placeholder={t("members.form_fields.ministerial.skills_placeholder")}
+      />
 
       <div className="space-y-2">
         <Label htmlFor="availability">{t("members.form_fields.ministerial.availability")}</Label>

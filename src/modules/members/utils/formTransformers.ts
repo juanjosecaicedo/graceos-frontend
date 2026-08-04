@@ -7,6 +7,9 @@ const toStringArray = (value: string | undefined): string[] | undefined => {
   return arr.length > 0 ? arr : undefined
 }
 
+const skillsToApiArray = (value: string[] | undefined): string[] | undefined =>
+  value && value.length > 0 ? value : undefined
+
 export function transformMemberFormToApiFormat(formData: MemberFormValues): CreateData {
   const emptyToUndefined = (value: string | undefined) =>
     value === "" ? undefined : value
@@ -32,7 +35,7 @@ export function transformMemberFormToApiFormat(formData: MemberFormValues): Crea
     baptism_date: emptyToUndefined(formData.ministerial.baptismDate),
     spiritual_level: formData.ministerial.spiritualLevel,
     is_pastor: formData.ministerial.isPastor,
-    skills: toStringArray(formData.ministerial.skills),
+    skills: skillsToApiArray(formData.ministerial.skills),
     availability: toStringArray(formData.ministerial.availability),
 
     // Employment
@@ -108,6 +111,12 @@ export function transformApiFormatToMemberForm(apiData: MemberApiFormatInput): P
     return value
   }
 
+  const toTagArray = (value: string | string[] | null | undefined): string[] => {
+    if (!value) return []
+    if (Array.isArray(value)) return value
+    return value.split(',').map(s => s.trim()).filter(Boolean)
+  }
+
   const emergencyContact = apiData.emergency_contact || apiData.emergencyContact
   const parsedEmergencyContact: MemberFormValues["additional"]["emergencyContact"] =
     emergencyContact && typeof emergencyContact === 'object' && !Array.isArray(emergencyContact)
@@ -139,7 +148,7 @@ export function transformApiFormatToMemberForm(apiData: MemberApiFormatInput): P
       baptismDate: apiData.baptism_date || apiData.baptismDate || "",
       spiritualLevel: (apiData.spiritual_level || apiData.spiritualLevel || "new_believer") as MemberFormValues["ministerial"]["spiritualLevel"],
       isPastor: apiData.is_pastor || apiData.isPastor || false,
-      skills: arrayToString(apiData.skills),
+      skills: toTagArray(apiData.skills),
       availability: arrayToString(apiData.availability),
     },
     employment: {

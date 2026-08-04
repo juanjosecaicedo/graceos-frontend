@@ -243,7 +243,9 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                       <SidebarMenuItem key={item.title}>
                         <PermissionGuard permissions={item.permissions ?? []}>
                           <SidebarMenuButton asChild
-                            className={isActive ? "border-l-2 border-primary bg-sidebar-accent text-sidebar-accent-foreground" : ""}>
+                            className={cn("hover:bg-primary/10 hover:text-primary", {
+                              "border-l-2 border-primary bg-primary/10 text-primary hover:bg-primary/20": isActive
+                            })}>
                             <Link href={l(item.url)}>
                               <item.icon />
                               <span>{t(item.title)}</span>

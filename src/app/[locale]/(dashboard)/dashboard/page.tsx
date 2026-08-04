@@ -35,7 +35,7 @@ import { AttendanceChart } from "@/components/charts/attendance-chart"
 import { DonationsPieChart } from "@/components/charts/donations-pie-chart"
 import { MembersGrowthChart } from "@/components/charts/members-growth-chart"
 import { EventsChart } from "@/components/charts/events-chart"
-import { formatPrice } from "@/lib/utils";
+import { cn, formatPrice } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
 import { useStatistics } from "@/hooks/queries/useStatistics";
 import RecentActivities from "./components/recentActivities";
@@ -197,6 +197,8 @@ export default function DashboardPage() {
         </div>
       </div>
 
+      <TodaysBirthdays />
+
       {/* Filters Section */}
       <div className="flex flex-wrap items-center gap-4 bg-muted/40 p-4 rounded-xl border shadow-xs">
 
@@ -209,7 +211,7 @@ export default function DashboardPage() {
               placeholder={t("dashboard.filters.church")}
               value={church as number}
               onChange={setChurch}
-              className="w-[270px]"
+              className="w-[220px] md:w-[290px]"
               enabledClearButton={true}
               filterByType={true}
             />
@@ -264,10 +266,15 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <TodaysBirthdays />
+
 
       {/* Stats Grid */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div
+        className={cn("grid gap-4 md:grid-cols-2 lg:grid-cols-3", {
+          "lg:grid-cols-4": get('enable_income_widget') === 'true'
+        })
+        }
+      >
         {stats.filter((stat) => stat.isVisible !== false).map((stat) => (
           <Card key={stat.title} className="relative overflow-hidden group hover:shadow-md transition-shadow">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -297,9 +304,9 @@ export default function DashboardPage() {
       <VisitorsAlert church={church} />
 
       {/* Charts Section */}
-      {get('enable_income_widget') === 'true' && (
-        <div className="grid gap-6 md:grid-cols-3">
-          {/* Ingresos vs Gastos */}
+      <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
+        {/* Ingresos vs Gastos */}
+        {get('enable_income_widget') === 'true' && (
           <Card className="col-span-2 shadow-xs border-muted-foreground/10">
             <CardContent className="pt-6 h-full">
               {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
@@ -308,20 +315,19 @@ export default function DashboardPage() {
               )}
             </CardContent>
           </Card>
-          {/* Asistencia Semanal */}
-          <Card className="col-span-1 shadow-xs border-muted-foreground/10">
-            <CardContent className="pt-6 h-full">
-              {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
-              {statistics && (
-                <AttendanceChart weeklyAttendanceStats={statistics.event_attendance.weekly_attendance_stats} />
-              )}
-            </CardContent>
-          </Card>
-        </div>
-      )}
+        )}
 
-      {/* Segunda fila de gráficos */}
-      <div className="grid gap-6 md:grid-cols-3">
+        {/* Asistencia Semanal */}
+        <Card className="col-span-1 shadow-xs border-muted-foreground/10">
+          <CardContent className="pt-6 h-full">
+            {!statistics && loading && <div className="flex items-center justify-center h-48"><Spinner /></div>}
+            {statistics && (
+              <AttendanceChart weeklyAttendanceStats={statistics.event_attendance.weekly_attendance_stats} />
+            )}
+          </CardContent>
+        </Card>
+
+
         {/* Tipos de Donaciones */}
         {get('enable_donation_widget') === 'true' && (
           <Card className="shadow-xs border-muted-foreground/10 flex flex-col justify-between">
@@ -379,7 +385,7 @@ export default function DashboardPage() {
 
       <FeedbackButton />
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2">
         {/* Quick Actions */}
         <Card className="shadow-xs border-muted-foreground/10">
           <CardHeader>

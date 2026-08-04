@@ -43,7 +43,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const permissions = React.useMemo(() => {
     if (!user) return []
-    return user.additional_permissions
+    return user.permissions || []
   }, [user])
 
   const hasPermission = (permission: string): boolean => {
