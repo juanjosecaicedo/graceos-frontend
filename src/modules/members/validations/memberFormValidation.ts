@@ -27,7 +27,7 @@ export const getMemberFormSchema = (t: TFunction) => {
     baptismDate: z.string().default(""),
     spiritualLevel: z.enum(["new_believer", "growing", "mature", "leader"]).default("new_believer"),
     isPastor: z.boolean().default(false),
-    skills: z.string().default(""),
+    skills: z.array(z.string()).default([]),
     availability: z.string().default(""),
   })
 
@@ -81,7 +81,7 @@ export const memberFormSchema = z.object({
     baptismDate: z.string(),
     spiritualLevel: z.enum(["new_believer", "growing", "mature", "leader"]),
     isPastor: z.boolean(),
-    skills: z.string(),
+    skills: z.array(z.string()),
     availability: z.string(),
   }),
   employment: z.object({

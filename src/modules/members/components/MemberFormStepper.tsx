@@ -73,7 +73,7 @@ export default function MemberFormStepper({
       baptismDate: initialData?.ministerial?.baptismDate || "",
       spiritualLevel: initialData?.ministerial?.spiritualLevel || "new_believer",
       isPastor: initialData?.ministerial?.isPastor ?? false,
-      skills: initialData?.ministerial?.skills || "",
+      skills: initialData?.ministerial?.skills || [],
       availability: initialData?.ministerial?.availability || "",
     },
     employment: {
