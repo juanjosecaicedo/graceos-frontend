@@ -7,6 +7,8 @@ import confetti from "canvas-confetti"
 import { useTranslation } from "@/context/i18n-context"
 import type { ApiResource } from "@/types/Api";
 import type { MemberBirthdayAttributes } from "@/modules/members/types";
+import UserAvatar from '@/components/user-avatar';
+import Link from 'next/link';
 
 export default function TodaysBirthdays() {
   const { t } = useTranslation()
@@ -51,19 +53,20 @@ export default function TodaysBirthdays() {
   const upcomingMembers = data?.data?.filter(item => !item.attributes.is_today) ?? []
 
   const renderMember = (item: ApiResource<MemberBirthdayAttributes>) => (
-    <li key={item.id} className="px-4 py-3 flex items-center gap-3">
-      <Avatar>
-        <AvatarFallback style={{ backgroundColor: item.attributes.color || "#ccc" }}>
-          {item.attributes.first_name[0]}
-          {item.attributes.last_name[0]}
-        </AvatarFallback>
-      </Avatar>
-      <div className="flex-1">
-        <p className="font-medium leading-tight">{item.attributes.full_name}</p>
-        <p className="text-xs text-muted-foreground">
-          {item.attributes.years_old} {t("dashboard.birthdays.years")} · {item.attributes.birthday_diff}
-        </p>
-      </div>
+    <li key={item.id} className="px-4 py-3 hover:bg-gray-50">
+      <Link href={`/members/${item.id}`} className="flex items-center gap-3">
+        <UserAvatar
+          name={`${item.attributes.first_name} ${item.attributes.last_name}`}
+          color={item.attributes.color}
+        />
+
+        <div className="flex-1">
+          <p className="font-medium leading-tight">{item.attributes.full_name}</p>
+          <p className="text-xs text-muted-foreground">
+            {item.attributes.years_old} {t("dashboard.birthdays.years")} · {item.attributes.birthday_diff}
+          </p>
+        </div>
+      </Link>
     </li>
   )
 
