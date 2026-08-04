@@ -5,6 +5,7 @@ import { Tabs, TabsContent } from "@/components/ui/tabs"
 import { useWatch } from "react-hook-form"
 import { useTranslation } from "@/context/i18n-context"
 import { AppointmentsSettingsTab } from "@/modules/appointments/components/appointments-settings-tab"
+import { VolunteerOpportunitiesSettingsTab } from "@/modules/volunteer-opportunities/components/volunteer-opportunities-settings-tab"
 import DashboardSettingsTab from "@/modules/dashboard/components/dashboard-settings-tab"
 import { ChurchSettingsTab } from "@/modules/settings/components/church-settings-tab"
 import { MembershipSettingsTab } from "@/modules/settings/components/membership-settings-tab"
@@ -109,6 +110,10 @@ export default function SettingsPage() {
 
             <TabsContent value="appointments" className="mt-0 outline-hidden">
               <AppointmentsSettingsTab />
+            </TabsContent>
+
+            <TabsContent value="volunteering" className="mt-0 outline-hidden">
+              <VolunteerOpportunitiesSettingsTab />
             </TabsContent>
 
             <TabsContent value="security" className="mt-0 outline-hidden">

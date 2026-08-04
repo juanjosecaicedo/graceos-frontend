@@ -136,7 +136,7 @@ const navigationItems: NavSection[] = [
       { title: "sidebar.items.pastors", url: "/pastors", icon: BookUser, permissions: ["view_pastors"] },
       { title: "sidebar.items.appointments", url: "/appointments", icon: CalendarCog, permissions: ["view_appointments"], badge: { key: 'appointments_pending', className: 'bg-warning text-warning-foreground' } },
       { title: "sidebar.items.spiritual_tracking", url: "/spiritual-tracking", icon: Heart, permissions: ["view_spiritual_tracking"] },
-      { title: "sidebar.items.volunteering", url: "/volunteering", icon: HeartHandshake, permissions: ["view_volunteering"] },
+      { title: "sidebar.items.volunteering", url: "/volunteering", icon: HeartHandshake, permissions: ["view_volunteer_opportunities"] },
     ],
   },
   {

@@ -7,6 +7,7 @@ import { NotificationCenter } from "@/components/notification-center"
 import { ProtectedRoute } from "@/components/auth/protected-route"
 import { RenderBreadcrumb } from "@/components/RenderBreadcrumb";
 import { BreadcrumbProvider } from "@/context/BreadcrumbContext";
+
 export default function DashboardLayout({
   children,
 }: {

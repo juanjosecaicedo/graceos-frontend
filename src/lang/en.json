@@ -119,6 +119,7 @@
   "common": {
     "save": "Save",
     "cancel": "Cancel",
+    "edit": "Edit",
     "settings": "Settings",
     "language": "Language",
     "error": "Error",
@@ -148,7 +149,8 @@
       "smtp": "Email (SMTP)",
       "security": "Security",
       "backups": "Backups",
-      "appointments": "Appointments"
+      "appointments": "Appointments",
+      "volunteering": "Volunteering"
     },
     "stats": {
       "church": "Church",
@@ -1667,7 +1669,9 @@
       "Folder": "Folder",
       "Inventory": "Inventory",
       "DonationCampaign": "Donation Campaign",
-      "DonationCampaignCategory": "Donation Campaign Category"
+      "DonationCampaignCategory": "Donation Campaign Category",
+      "VolunteerEnrollment": "Volunteer Enrollment",
+      "VolunteerOpportunity": "Volunteer Opportunity"
     }
   },
   "news": {
@@ -2068,6 +2072,10 @@
     "date_field": {
       "placeholder": "Select date"
     },
+    "tags_field": {
+      "placeholder": "Type and press Enter",
+      "remove": "Remove"
+    },
     "church_field": {
       "placeholder": "Select a church",
       "empty_message": "No churches found"
@@ -2297,6 +2305,169 @@
       "name_desc": "Name: {name}",
       "settings_save_success": "Settings saved successfully",
       "settings_save_error": "Error saving the settings"
+    }
+  },
+  "volunteering": {
+    "title": "Volunteering",
+    "description": "Manage volunteer opportunities and member enrollments",
+    "banner_disabled_title": "Volunteering module disabled",
+    "banner_disabled_description": "This module is currently disabled. Members won't be able to enroll until it's re-enabled in settings.",
+    "opportunities": {
+      "create_title": "New volunteer opportunity",
+      "create_description": "Publish a new volunteer opportunity",
+      "edit_title": "Edit volunteer opportunity",
+      "edit_description": "Update the details of this volunteer opportunity",
+      "detail_title": "Volunteer opportunity",
+      "detail_description": "Opportunity details and enrolled volunteers",
+      "detail_breadcrumb": "Detail",
+      "not_found": "Volunteer opportunity not found",
+      "columns": {
+        "title": "Title",
+        "dates": "Dates",
+        "volunteers": "Volunteers",
+        "status": "Status",
+        "created_at": "Created",
+        "full": "Full"
+      },
+      "filters": {
+        "status": "Status",
+        "all_status": "All statuses"
+      },
+      "status": {
+        "open": "Open",
+        "closed": "Closed",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      },
+      "detail": {
+        "volunteers_count": "{enrolled} of {needed} volunteers enrolled"
+      },
+      "form": {
+        "title_label": "Title",
+        "title_placeholder": "E.g. Sunday school teacher",
+        "description_label": "Description",
+        "description_placeholder": "Describe the opportunity and its responsibilities",
+        "required_skills_label": "Required skills",
+        "required_skills_placeholder": "Type a skill and press Enter",
+        "time_commitment_label": "Time commitment",
+        "time_commitment_placeholder": "E.g. Saturdays 9am-12pm",
+        "start_date_label": "Start date",
+        "end_date_label": "End date",
+        "volunteers_needed_label": "Volunteers needed",
+        "status_label": "Status",
+        "status_placeholder": "Select a status",
+        "church_label": "Church",
+        "church_placeholder": "Select a church",
+        "btn_new": "New opportunity",
+        "btn_create": "Create opportunity",
+        "btn_update": "Save changes"
+      },
+      "validation": {
+        "title_min": "Title must be at least 3 characters",
+        "description_min": "Description must be at least 10 characters",
+        "date_invalid": "Invalid date",
+        "end_date_before_start": "End date must be on or after the start date",
+        "volunteers_needed_min": "At least 1 volunteer is required"
+      },
+      "messages": {
+        "create_success": "Volunteer opportunity created successfully",
+        "create_error": "Error creating the volunteer opportunity",
+        "update_success": "Volunteer opportunity updated successfully",
+        "update_error": "Error updating the volunteer opportunity",
+        "delete_success": "Volunteer opportunity deleted successfully",
+        "delete_error": "Error deleting the volunteer opportunity",
+        "empty": "No volunteer opportunities found"
+      }
+    },
+    "enrollments": {
+      "section_title": "Enrolled volunteers",
+      "count": "{count} enrollment(s)",
+      "empty": "No members enrolled yet",
+      "enroll_button": "Enroll member",
+      "columns": {
+        "member": "Member",
+        "status": "Status",
+        "enrolled_at": "Enrolled at",
+        "notes": "Notes",
+        "actions": "Actions"
+      },
+      "status": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "waitlisted": "Waitlisted",
+        "withdrawn": "Withdrawn",
+        "completed": "Completed"
+      },
+      "actions": {
+        "approve": "Approve",
+        "reject": "Reject",
+        "withdraw": "Withdraw",
+        "delete": "Delete"
+      },
+      "dialogs": {
+        "enroll_title": "Enroll member",
+        "member_label": "Member",
+        "member_placeholder": "Select a member",
+        "notes_label": "Notes",
+        "enroll_submit": "Enroll",
+        "reject_title": "Reject enrollment",
+        "reason_label": "Reason",
+        "reject_submit": "Reject",
+        "withdraw_title": "Withdraw enrollment",
+        "withdraw_desc": "This will withdraw the member from the opportunity. This action does not check minimum notice hours.",
+        "withdraw_submit": "Withdraw",
+        "delete_title": "Delete enrollment",
+        "delete_desc": "This will permanently delete this enrollment. This action cannot be undone.",
+        "delete_submit": "Delete"
+      },
+      "validation": {
+        "member_required": "Select a member",
+        "reason_required": "The reason must be at least 3 characters"
+      },
+      "messages": {
+        "create_success": "Member enrolled successfully",
+        "create_error": "Error enrolling the member",
+        "update_success": "Enrollment updated successfully",
+        "update_error": "Error updating the enrollment",
+        "delete_success": "Enrollment deleted successfully",
+        "delete_error": "Error deleting the enrollment",
+        "approve_success": "Enrollment approved successfully",
+        "approve_error": "Error approving the enrollment",
+        "reject_success": "Enrollment rejected successfully",
+        "reject_error": "Error rejecting the enrollment",
+        "withdraw_success": "Enrollment withdrawn successfully",
+        "withdraw_error": "Error withdrawing the enrollment"
+      }
+    },
+    "settings": {
+      "title": "Volunteering settings",
+      "description": "Configure how volunteer opportunities and enrollments behave",
+      "volunteering_enabled_label": "Enable volunteering module",
+      "volunteering_enabled_desc": "Turns the whole module on or off, including the mobile app for members",
+      "enforce_capacity_label": "Enforce capacity",
+      "enforce_capacity_desc": "Blocks new enrollments once the opportunity reaches its volunteers needed",
+      "allow_waitlist_label": "Allow waitlist",
+      "allow_waitlist_desc": "When capacity is full, new enrollments are waitlisted instead of rejected",
+      "require_approval_label": "Require approval",
+      "require_approval_desc": "New enrollments stay pending until an admin approves them",
+      "allow_multiple_active_per_member_label": "Allow multiple active enrollments per member",
+      "allow_multiple_active_per_member_desc": "If disabled, a member can only have one active enrollment at a time",
+      "allow_self_withdrawal_label": "Allow self withdrawal",
+      "allow_self_withdrawal_desc": "Lets members withdraw themselves from the mobile app",
+      "withdrawal_notice_hours_label": "Withdrawal notice hours",
+      "withdrawal_notice_hours_desc": "Minimum hours of notice required to withdraw before the start date",
+      "reminder_days_before_start_label": "Reminder days before start",
+      "reminder_days_before_start_desc": "Days before the start date when approved volunteers get a reminder",
+      "auto_close_after_end_date_label": "Auto-close after end date",
+      "auto_close_after_end_date_desc": "Automatically closes opportunities as completed after their end date",
+      "notify_coordinator_on_enrollment_label": "Notify coordinator on enrollment",
+      "notify_coordinator_on_enrollment_desc": "Notifies the opportunity's creator when someone enrolls",
+      "save_button": "Save settings",
+      "messages": {
+        "save_success": "Settings saved successfully",
+        "save_error": "Error saving the settings"
+      }
     }
   },
   "attendances": {
