@@ -27,6 +27,8 @@ export function useSecuritySettings() {
       passwordExpiry: data.security_password_expiry ?? 90,
       loginAttempts: data.security_login_attempts ?? 5,
       auditLog: data.security_audit_log ?? true,
+      auditLogPurgeEnabled: data.security_audit_log_purge_enabled ?? false,
+      auditLogRetentionDays: data.security_audit_log_retention_days ?? 365,
     })
   }
 
@@ -39,6 +41,8 @@ export function useSecuritySettings() {
       security_password_expiry: settings.passwordExpiry,
       security_login_attempts: settings.loginAttempts,
       security_audit_log: settings.auditLog,
+      security_audit_log_purge_enabled: settings.auditLogPurgeEnabled,
+      security_audit_log_retention_days: settings.auditLogRetentionDays,
     })
   }
 

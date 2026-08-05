@@ -31,7 +31,7 @@ export function SecuritySettingsTab({ settings, onChange, onSave }: SecuritySett
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+          {/**<div className="flex items-center justify-between">
             <div className="space-y-0.5">
               <Label>{t("settings.security.two_factor_label")}</Label>
               <p className="text-sm text-muted-foreground">{t("settings.security.two_factor_description")}</p>
@@ -40,7 +40,7 @@ export function SecuritySettingsTab({ settings, onChange, onSave }: SecuritySett
               checked={settings.twoFactorAuth}
               onCheckedChange={(checked) => onChange({ ...settings, twoFactorAuth: checked })}
             />
-          </div>
+          </div>*/}
 
           <Separator />
 
@@ -80,15 +80,46 @@ export function SecuritySettingsTab({ settings, onChange, onSave }: SecuritySett
 
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label>{t("settings.security.audit_log_label")}</Label>
+              <Label htmlFor="auditLog">{t("settings.security.audit_log_label")}</Label>
               <p className="text-sm text-muted-foreground">
                 {t("settings.security.audit_log_description")}
               </p>
             </div>
             <Switch
+              id="auditLog"
               checked={settings.auditLog}
               onCheckedChange={(checked) => onChange({ ...settings, auditLog: checked })}
             />
+          </div>
+
+          <Separator />
+
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label htmlFor="auditLogPurgeEnabled">{t("settings.security.audit_log_purge_enabled_label")}</Label>
+              <p className="text-sm text-muted-foreground">
+                {t("settings.security.audit_log_purge_enabled_description")}
+              </p>
+            </div>
+            <Switch
+              id="auditLogPurgeEnabled"
+              checked={settings.auditLogPurgeEnabled}
+              onCheckedChange={(checked) => onChange({ ...settings, auditLogPurgeEnabled: checked })}
+            />
+          </div>
+
+          <Separator />
+
+          <div className="space-y-2">
+            <Label htmlFor="auditLogRetentionDays">{t("settings.security.audit_log_retention_days_label")}</Label>
+            <Input
+              id="auditLogRetentionDays"
+              type="number"
+              value={settings.auditLogRetentionDays}
+              onChange={(e) => onChange({ ...settings, auditLogRetentionDays: Number.parseInt(e.target.value) })}
+              className="w-32"
+            />
+
           </div>
         </div>
 

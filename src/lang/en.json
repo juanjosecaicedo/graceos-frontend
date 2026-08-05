@@ -312,7 +312,11 @@
       "password_expiry_label": "Password Expiry (days)",
       "login_attempts_label": "Allowed Login Attempts",
       "audit_log_label": "Audit Log",
-      "audit_log_description": "Maintain a record of all system activities"
+      "audit_log_description": "Maintain a record of all system activities",
+      "audit_log_purge_enabled_label": "Enable Audit Log Purge",
+      "audit_log_purge_enabled_description": "Enable automatic purge of old audit logs",
+      "audit_log_retention_days_label": "Audit Log Retention Days",
+      "audit_log_retention_days_description": "Number of days to keep audit logs"
     },
     "backups": {
       "title": "Backup and Recovery",

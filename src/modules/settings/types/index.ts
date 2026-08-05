@@ -4,7 +4,8 @@ export const NOTIFICATIONS_SETTINGS_KEYS = [
 
 export const SECURITY_SETTINGS_KEYS = [
   'security_two_factor_auth', 'security_session_timeout', 'security_password_expiry',
-  'security_login_attempts', 'security_audit_log',
+  'security_login_attempts', 'security_audit_log', 'security_audit_log_purge_enabled',
+  'security_audit_log_retention_days'
 ]
 
 export interface SiigoDocumentType {
@@ -76,6 +77,8 @@ export type SecuritySettings = {
   passwordExpiry: number
   loginAttempts: number
   auditLog: boolean
+  auditLogPurgeEnabled: boolean
+  auditLogRetentionDays: number
 }
 
 export const SECURITY_DEFAULT_VALUES: SecuritySettings = {
@@ -84,6 +87,8 @@ export const SECURITY_DEFAULT_VALUES: SecuritySettings = {
   passwordExpiry: 90,
   loginAttempts: 5,
   auditLog: true,
+  auditLogPurgeEnabled: false,
+  auditLogRetentionDays: 30,
 }
 
 export type RawSecuritySettings = {
@@ -92,4 +97,6 @@ export type RawSecuritySettings = {
   security_password_expiry?: number
   security_login_attempts?: number
   security_audit_log?: boolean
+  security_audit_log_purge_enabled?: boolean
+  security_audit_log_retention_days?: number
 }
