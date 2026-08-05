@@ -907,7 +907,11 @@
       "password_expiry_label": "Expiración de Contraseña (días)",
       "login_attempts_label": "Intentos de Login Permitidos",
       "audit_log_label": "Registro de Auditoría",
-      "audit_log_description": "Mantener un registro de todas las actividades del sistema"
+      "audit_log_description": "Mantener un registro de todas las actividades del sistema",
+      "audit_log_purge_enabled_label": "Habilitar Purgado de Registro de Auditoría",
+      "audit_log_purge_enabled_description": "Habilitar purgado automático de registros de auditoría antiguos",
+      "audit_log_retention_days_label": "Días de Retención del Registro de Auditoría",
+      "audit_log_retention_days_description": "Número de días para mantener los registros de auditoría"
     },
     "backups": {
       "title": "Respaldo y Recuperación",

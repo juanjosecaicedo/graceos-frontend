@@ -73,8 +73,6 @@ export function ChurchSettingsTab({ form, onSubmit }: ChurchSettingsTabProps) {
     })
   }
 
-  console.log(form.formState.errors)
-
   return (
     <Card>
       <CardHeader>
