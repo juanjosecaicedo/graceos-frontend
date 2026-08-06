@@ -1705,7 +1705,8 @@
       "DonationCampaign": "Donation Campaign",
       "DonationCampaignCategory": "Donation Campaign Category",
       "VolunteerEnrollment": "Volunteer Enrollment",
-      "VolunteerOpportunity": "Volunteer Opportunity"
+      "VolunteerOpportunity": "Volunteer Opportunity",
+      "District": "District"
     }
   },
   "news": {

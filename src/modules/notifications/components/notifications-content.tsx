@@ -17,6 +17,7 @@ const NOTIFIABLE_ROUTES: Record<string, string> = {
   "event": "/events",
   "App\\Notifications\\Appointment\\AppointmentCreatedNotification": "/appointments",
   "App\\Notifications\\Service\\ServiceCreatedNotification": "/services",
+  "App\\Notifications\\Volunteer\\VolunteerEnrollmentCreatedNotification": "volunteering"
 };
 
 
