@@ -2634,7 +2634,8 @@
         "district": "District",
         "type": "Type",
         "location": "Location",
-        "status": "Status"
+        "status": "Status",
+        "parent": "Parent"
       }
     },
     "form": {

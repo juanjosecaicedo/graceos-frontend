@@ -14,6 +14,9 @@ export interface ChurchAttributes {
   color: string | null
   district_id: number | null
   parent_id: number | null
+  parent?: {
+    data: ChurchParent
+  }
   district: { data: { name: string } } | null
   created_at: string
   updated_at: string
@@ -129,4 +132,11 @@ export interface ChurchResponsiblesFilters {
 export interface ChurchResponsiblesResponse {
   data: ChurchResponsible[]
   total: number
+}
+
+export type ChurchParent = {
+  name: string
+  city: string
+  address: string
+  state: string
 }
