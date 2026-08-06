@@ -18,7 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import ChurchField from "@/components/forms/ChurchField"
-import { NotificationRecipientsField } from "@/modules/events/components/notification-recipients-field"
+import { NotificationRecipientsField } from "@/components/notification-recipients-field"
 import { FilePickerField, type PickedFile } from "@/components/file-picker"
 import { RichTextEditor, type RichTextEditorRef } from "@/components/rich-editor/rich-text-editor"
 
@@ -108,12 +108,6 @@ export function EventForm({
 
   const { start_date: defaultStart, end_date: defaultEnd } = getDefaultDates()
 
-  const getNotificationRecipients = () => {
-    if (!initial_data?.notification_recipients) return { option: "all" as const }
-    const nr = initial_data.notification_recipients
-    return typeof nr === 'string' ? JSON.parse(nr) : nr
-  }
-
   const form = useForm<EventFormData>({
     resolver: zodResolver(eventSchema),
     defaultValues: {
@@ -126,7 +120,7 @@ export function EventForm({
       expected_attendees: initial_data?.expected_attendees ?? 0,
       church_id: initial_data?.church_id ?? undefined,
       file_id: initial_data?.file_id ?? undefined,
-      notification_recipients: getNotificationRecipients(),
+      notification_recipients: initial_data?.notification_recipients ?? { mode: "all" },
     },
   })
 

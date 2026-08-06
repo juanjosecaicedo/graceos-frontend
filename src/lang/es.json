@@ -1612,6 +1612,36 @@
       "no_events": "No hay eventos programados para esta fecha"
     }
   },
+  "notification_recipients": {
+    "label": "Destinatarios de notificación",
+    "mode": {
+      "all": "Toda la red",
+      "local_church": "Solo mi iglesia",
+      "custom": "Selección personalizada"
+    },
+    "segment_types": {
+      "districts": "Distritos",
+      "district_coordinators": "Coordinadores de distrito",
+      "members": "Miembros",
+      "churches": "Iglesias",
+      "teams": "Equipos",
+      "team_leaders": "Líderes de equipo",
+      "church_leaders": "Líderes de iglesia",
+      "group_leaders": "Encargados de célula",
+      "shepherds": "Pastores"
+    },
+    "add_segment_placeholder": "Agregar destinatarios...",
+    "remove_segment": "Quitar",
+    "empty_segments": "Agrega al menos un grupo de destinatarios.",
+    "search_placeholder": "Buscar...",
+    "empty_catalog": "No se encontraron resultados.",
+    "preview": {
+      "loading": "Calculando alcance...",
+      "count_one": "Esta notificación llegará a 1 persona.",
+      "count_other": "Esta notificación llegará a {count} personas.",
+      "unavailable": "No se pudo calcular el alcance."
+    }
+  },
   "calendar": {
     "title": "Calendario",
     "description": "Visualiza y gestiona los eventos en un calendario",
@@ -1715,15 +1745,6 @@
       "unpublish": "Despublicar",
       "archive": "Archivar",
       "delete": "Eliminar"
-    },
-    "recipients": {
-      "title": "Destinatarios de notificación",
-      "placeholder": "Seleccionar destinatarios",
-      "all": "Todos",
-      "local_church": "Iglesia local",
-      "members": "Miembros",
-      "church_leaders": "Líderes",
-      "teams": "Equipos"
     },
     "empty": {
       "title": "No hay noticias",

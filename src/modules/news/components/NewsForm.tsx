@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 import ChurchField from "@/components/forms/ChurchField"
+import { NotificationRecipientsField } from "@/components/notification-recipients-field"
 import { FilePickerField, type PickedFile } from "@/components/file-picker"
 import { RichTextEditor, type RichTextEditorRef } from "@/components/rich-editor/rich-text-editor"
 import { Label } from "@/components/ui/label"
@@ -59,7 +60,7 @@ export function NewsForm({ mode, initial_data, id }: NewsFormProps) {
       published_at: initial_data?.published_at ?? null,
       church_id: initial_data?.church_id ?? null,
       file_id: initial_data?.file_id ?? null,
-      notification_recipients: initial_data?.notification_recipients ?? { options: "all" },
+      notification_recipients: initial_data?.notification_recipients ?? { mode: "all" },
     },
   })
 
@@ -179,30 +180,7 @@ export function NewsForm({ mode, initial_data, id }: NewsFormProps) {
         />
 
         <div className="space-y-2 pt-2 border-t">
-          <p className="text-sm font-medium">{t("news.recipients.title")}</p>
-          <FormField
-            control={form.control}
-            name="notification_recipients.options"
-            render={({ field }) => (
-              <FormItem>
-                <Select onValueChange={field.onChange} value={field.value}>
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder={t("news.recipients.placeholder")} />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="all">{t("news.recipients.all")}</SelectItem>
-                    <SelectItem value="local_church">{t("news.recipients.local_church")}</SelectItem>
-                    <SelectItem value="members">{t("news.recipients.members")}</SelectItem>
-                    <SelectItem value="church_leaders">{t("news.recipients.church_leaders")}</SelectItem>
-                    <SelectItem value="teams">{t("news.recipients.teams")}</SelectItem>
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <NotificationRecipientsField form={form} />
         </div>
 
         <div className="space-y-2">

@@ -10,6 +10,7 @@ const LARAVEL_ROUTE_MAP: Record<string, string> = {
   teams: '/recipients/teams',
   team_leaders: '/recipients/teams/leaders',
   church_leaders: '/recipients/churches/leaders',
+  group_leaders: '/recipients/groups/leaders',
   shepherds: '/recipients/shepherds',
 }
 
