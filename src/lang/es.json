@@ -2626,6 +2626,40 @@
       "type": "Tipo",
       "type_all": "Todos los tipos"
     },
+    "responsibles": {
+      "page": {
+        "title": "Responsables de Iglesias",
+        "description": "Gestiona los pastores, líderes y coordinadores de la red",
+        "breadcrumbs": "Responsables"
+      },
+      "filters": {
+        "status": "Estado",
+        "status_all": "Todos los estados",
+        "type": "Tipo",
+        "type_all": "Todos los tipos"
+      },
+      "statuses": {
+        "active": "Activo",
+        "inactive": "Inactivo",
+        "development": "En desarrollo"
+      },
+      "types": {
+        "church": "Iglesia",
+        "child_church": "Iglesia hija",
+        "cell": "Célula"
+      },
+      "table": {
+        "search_placeholder": "Buscar por nombre o iglesia...",
+        "columns": {
+          "responsible": "Responsable",
+          "churches": "Iglesias",
+          "email": "Email",
+          "phone": "Teléfono",
+          "status": "Estado",
+          "person": "Persona"
+        }
+      }
+    },
     "table": {
       "search_placeholder": "Buscar por nombre...",
       "founded": "Fundada",
