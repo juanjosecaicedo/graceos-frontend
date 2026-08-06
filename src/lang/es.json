@@ -2634,7 +2634,8 @@
         "district": "Distrito",
         "type": "Tipo",
         "location": "Ubicación",
-        "status": "Estado"
+        "status": "Estado",
+        "parent": "Iglesia Madre"
       }
     },
     "form": {

@@ -70,6 +70,16 @@ export const getChurchColumns = (t: TFunction): ColumnDef<ChurchResource>[] => [
     )
   },
   {
+    accessorFn: (row) => row.attributes.parent?.data?.name,
+    id: "parent",
+    header: t("churches.table.columns.parent"),
+    cell: ({ row }) => (
+      <Badge variant="secondary">
+        {row.original.attributes.parent?.data?.name ?? '-'}
+      </Badge>
+    )
+  },
+  {
     accessorFn: (row) => row.attributes.city,
     id: "location",
     header: t("churches.table.columns.location"),
