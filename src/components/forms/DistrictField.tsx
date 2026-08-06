@@ -78,7 +78,7 @@ export default function DistrictField<T extends FieldValues>({
                   className={cn("justify-between", !field.value && "text-muted-foreground")}
                 >
                   {field.value
-                    ? districts.find((d) => d.id === field.value)?.name
+                    ? districts.find((d) => Number(d.id) === field.value)?.name
                     : placeholder}
                   <ChevronsUpDown className="opacity-50" />
                 </Button>
@@ -103,15 +103,15 @@ export default function DistrictField<T extends FieldValues>({
                     {districts.map((district) => (
                       <CommandItem
                         value={district.name}
-                        key={district.id}
+                        key={Number(district.id)}
                         onSelect={() => {
-                          form.setValue(name, district.id as PathValue<T, Path<T>>)
+                          form.setValue(name, Number(district.id) as PathValue<T, Path<T>>)
                           setOpen(false)
                         }}
                       >
                         {district.name}
                         <Check
-                          className={cn("ml-auto", district.id === field.value ? "opacity-100" : "opacity-0")}
+                          className={cn("ml-auto", Number(district.id) === field.value ? "opacity-100" : "opacity-0")}
                         />
                       </CommandItem>
                     ))}
