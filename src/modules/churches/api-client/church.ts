@@ -1,5 +1,5 @@
 import { CrudApi } from "@/lib/api/CrudApi";
-import { ChurchResource, ChurchesCollection, ChurchesFromField, ChurchesFromFieldPaginated, ChurchMetasResponse, ChurchResponsiblesFilters, ChurchResponsiblesResponse, Filters, CreateData, UpdateData } from "../types";
+import { ChurchResource, ChurchesCollection, ChurchesFromField, ChurchesFromFieldPaginated, ChurchMetasResponse, ChurchResponsiblesApiResponse, ChurchResponsiblesFilters, ChurchResponsiblesResponse, Filters, CreateData, UpdateData } from "../types";
 
 class Church extends CrudApi<{ data: ChurchResource }, ChurchesCollection, Filters, CreateData, UpdateData> {
   constructor() {
@@ -50,8 +50,36 @@ class Church extends CrudApi<{ data: ChurchResource }, ChurchesCollection, Filte
     if (filters.page) qs.set('page', String(filters.page))
     if (filters.type && filters.type !== 'all') qs.set('type', filters.type)
     if (filters.status && filters.status !== 'all') qs.set('status', filters.status)
+    if (filters.search) qs.set('search', filters.search)
     const query = qs.toString()
-    return this.request<ChurchResponsiblesResponse>(`${this.resourcePath}/responsibles${query ? `?${query}` : ''}`)
+    const response = await this.request<ChurchResponsiblesApiResponse>(`${this.resourcePath}/responsibles${query ? `?${query}` : ''}`)
+
+    return {
+      data: (response.data ?? []).map((item) => {
+        const attributes = item.attributes
+        const fullName = attributes.full_name?.trim() || [attributes.first_name, attributes.last_name].filter(Boolean).join(' ').trim()
+        const churchData = attributes.church?.data
+        const churchName = churchData?.name?.trim() || attributes.churches?.trim() || '-'
+        const churchAddress = churchData?.address?.trim() || ''
+        const churchEmail = churchData?.email?.trim() || ''
+
+        return {
+          id: item.id,
+          fullName: fullName || '-',
+          churches: churchName,
+          firstName: attributes.first_name || '',
+          lastName: attributes.last_name || '',
+          phone: attributes.phone || '',
+          email: attributes.email || '',
+          color: attributes.color || '',
+          status: attributes.status || 'inactive',
+          churchName,
+          churchAddress,
+          churchEmail,
+        }
+      }),
+      meta: response.meta,
+    }
   }
 }
 

@@ -111,8 +111,31 @@ export interface ChurchesFromFieldPaginated {
   meta: ApiMeta
 }
 
+export interface ChurchResponsibleChurchData {
+  name?: string | null
+  address?: string | null
+  email?: string | null
+}
+
+export interface ChurchResponsibleAttributes {
+  first_name?: string | null
+  last_name?: string | null
+  full_name?: string | null
+  email?: string | null
+  phone?: string | null
+  color?: string | null
+  status?: string | null
+  church_id?: number | null
+  churches?: string | null
+  church?: {
+    data?: ChurchResponsibleChurchData | null
+  } | null
+}
+
+export interface ChurchResponsibleApiResource extends ApiResource<ChurchResponsibleAttributes> {}
+
 export interface ChurchResponsible {
-  id: number
+  id: string | number
   fullName: string
   churches: string
   firstName: string
@@ -120,6 +143,10 @@ export interface ChurchResponsible {
   phone: string
   email: string
   color: string
+  status: string
+  churchName: string
+  churchAddress: string
+  churchEmail: string
 }
 
 export interface ChurchResponsiblesFilters {
@@ -127,11 +154,18 @@ export interface ChurchResponsiblesFilters {
   page?: number
   type?: string
   status?: string
+  search?: string
+}
+
+export interface ChurchResponsiblesApiResponse {
+  data: ChurchResponsibleApiResource[]
+  links: ApiLinks
+  meta: ApiMeta
 }
 
 export interface ChurchResponsiblesResponse {
   data: ChurchResponsible[]
-  total: number
+  meta: ApiMeta
 }
 
 export type ChurchParent = {

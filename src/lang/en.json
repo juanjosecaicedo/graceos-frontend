@@ -2626,6 +2626,40 @@
       "type": "Type",
       "type_all": "All types"
     },
+    "responsibles": {
+      "page": {
+        "title": "Church Responsible",
+        "description": "Manage pastors, leaders and coordinators across the network",
+        "breadcrumbs": "Responsibles"
+      },
+      "filters": {
+        "status": "Status",
+        "status_all": "All statuses",
+        "type": "Type",
+        "type_all": "All types"
+      },
+      "statuses": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "development": "In development"
+      },
+      "types": {
+        "church": "Church",
+        "child_church": "Child church",
+        "cell": "Cell"
+      },
+      "table": {
+        "search_placeholder": "Search by name or church...",
+        "columns": {
+          "responsible": "Responsible",
+          "churches": "Churches",
+          "email": "Email",
+          "phone": "Phone",
+          "status": "Status",
+          "person": "Person"
+        }
+      }
+    },
     "table": {
       "search_placeholder": "Search by name...",
       "founded": "Founded",
