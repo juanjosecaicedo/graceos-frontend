@@ -1,31 +1,6 @@
 import { ApiCollection, ApiResource } from "@/types/Api";
 import { FileResource } from "@/modules/storage-manager/types/files";
-
-export type NotificationRecipientOption =
-  | "all"
-  | "local_church"
-  | "districts"
-  | "district_coordinators"
-  | "members"
-  | "churches"
-  | "teams"
-  | "team_leaders"
-  | "church_leaders"
-  | "responsible"
-  | "shepherds"
-
-export interface NotificationRecipients {
-  option: NotificationRecipientOption
-  district_ids?: number[]
-  district_coordinator_ids?: number[]
-  member_ids?: number[]
-  church_ids?: number[]
-  team_ids?: number[]
-  team_leader_ids?: number[]
-  church_leader_ids?: number[]
-  responsible_ids?: number[]
-  shepherd_ids?: number[]
-}
+import type { NotificationRecipients } from "@/types/notifications";
 
 export interface EventAttributes {
   title: string
