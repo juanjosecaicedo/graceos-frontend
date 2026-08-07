@@ -125,12 +125,7 @@ export default function CommunicationTemplatesPage() {
       id: "locale",
       header: "Idioma",
       accessorFn: (row) => row.attributes.locale,
-    },
-    {
-      id: "created_at",
-      header: "Creado",
-      accessorFn: (row) => row.attributes.created_at,
-    },
+    }
   ]
 
   return (
@@ -176,6 +171,7 @@ export default function CommunicationTemplatesPage() {
         onDelete={canDelete ? handleDelete : undefined}
         showConfirmOnDelete={true}
         onChangeChurch={(value) => handleGenericFilterChange('church_id', value, setFiltersData)}
+        timestamps
         toolbar={
           <PermissionGuard permissions={[PERMISSIONS.COMMUNICATION_TEMPLATES.CREATE]}>
             <LoadDefaultTemplates />

@@ -90,6 +90,7 @@ export default function ChurchesContent() {
         enableSelection={false}
         enableSorting={true}
         onRowClick={(item) => router.push(`/churches/${item.id}`)}
+        timestamps
         pagination={{
           page: filtersData.page ?? 1,
           pageSize: filtersData.perPage ?? 10,

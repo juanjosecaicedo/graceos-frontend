@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/context/i18n-context";
 
 export default function DataTableColumnVisibility<TData extends RowData>(
   {
@@ -21,12 +22,14 @@ export default function DataTableColumnVisibility<TData extends RowData>(
     isAllColumnsVisible: boolean;
     toggleAllColumnsVisibilityHandler: (event: unknown) => void
   }) {
+  const { t } = useTranslation()
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" className="gap-2">
           <Settings2 className="size-4" />
-          Configuración
+          {t('data_table.configuration')}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-48">
@@ -34,7 +37,7 @@ export default function DataTableColumnVisibility<TData extends RowData>(
           className="font-bold"
           checked={isAllColumnsVisible}
           onCheckedChange={toggleAllColumnsVisibilityHandler}>
-          Alternar todo
+          {t('data_table.toggle_all')}
         </DropdownMenuCheckboxItem>
         <DropdownMenuSeparator className="border" />
         {columns.map((column) => (

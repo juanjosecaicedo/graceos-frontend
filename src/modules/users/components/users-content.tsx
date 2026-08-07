@@ -304,6 +304,7 @@ export default function UsersContent() {
         enableSorting={true}
         showConfirmOnDelete={true}
         emptyMessage={t("users.messages.empty_message")}
+        timestamps
       />
 
       <AssignChurches

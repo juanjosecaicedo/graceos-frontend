@@ -12,12 +12,14 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Pagination, PaginationContent, PaginationItem } from '@/components/ui/pagination'
 import type { DataTablePaginationProps } from './types'
+import { useTranslation } from '@/context/i18n-context'
 
 export function DataTablePagination<TData>({
   table,
   pagination
 }: DataTablePaginationProps<TData>) {
   const id = useId()
+  const { t } = useTranslation()
 
   // Use external pagination if provided, otherwise use table's internal pagination
   const currentPage = pagination ? pagination.page : table.getState().pagination.pageIndex + 1
@@ -73,10 +75,10 @@ export function DataTablePagination<TData>({
   const endRow = Math.min(currentPage * pageSize, totalRows)
 
   return (
-    <div className="flex items-center justify-between gap-8 p-2">
+    <div className="flex flex-col md:flex-row items-center justify-between gap-2 md:gap-8 p-2">
       <div className="flex items-center gap-3">
         <Label htmlFor={id} className="max-sm:sr-only">
-          Filas por página
+          {t('data_table.row_per_page')}
         </Label>
         <Select
           value={pageSize.toString()}
@@ -100,7 +102,7 @@ export function DataTablePagination<TData>({
           <span className="text-foreground">
             {startRow}-{endRow}
           </span>{' '}
-          de <span className="text-foreground">{totalRows}</span>
+          {t('data_table.of')} <span className="text-foreground">{totalRows}</span>
         </p>
       </div>
 

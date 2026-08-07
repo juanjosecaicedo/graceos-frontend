@@ -124,7 +124,7 @@
     "language": "Language",
     "error": "Error",
     "unknown_error": "Unknown error",
-    "select_date_range": "Select date range",
+    "select_date_range": "Select date",
     "previous": "Previous",
     "next": "Next",
     "page_x_of_y": "Page {current} of {total}"
@@ -1707,7 +1707,11 @@
       "DonationCampaignCategory": "Donation Campaign Category",
       "VolunteerEnrollment": "Volunteer Enrollment",
       "VolunteerOpportunity": "Volunteer Opportunity",
-      "District": "District"
+      "District": "District",
+      "Pastor": "Pastor",
+      "Course": "Course",
+      "Attendance": "Attendance",
+      "CommunicationTemplate": "Communication Template"
     }
   },
   "news": {
@@ -2968,5 +2972,31 @@
       "empty_label": "Select file",
       "change_label": "Change"
     }
+  },
+  "data_table": {
+    "filter_by": "Filter by",
+    "created_at": "Created at",
+    "updated_at": "Updated at",
+    "id": "Id",
+    "rows_per_page": "Rows per page",
+    "page": "Page",
+    "of": "of",
+    "actions": "Actions",
+    "church": "Church",
+    "edit": "Edit",
+    "sort_by": "Sort by",
+    "direction": "Direction",
+    "ascending": "Ascending",
+    "descending": "Descending",
+    "clean": "Clean",
+    "delete": "Delete",
+    "delete_dialog": {
+      "title": "Are you sure?",
+      "description": "This action cannot be undone. This will permanently delete the record.",
+      "confirm": "Confirm",
+      "cancel": "Cancel"
+    },
+    "configuration": "Configuration",
+    "toggle_all": "Toggle all"
   }
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { Search, RefreshCw, X, ArrowUpDown } from 'lucide-react'
+import { Search, RefreshCw, X, ArrowUpDown, FilterIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils'
 import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { useChurchesFromField } from '@/modules/churches/hooks/useChurchesQueries'
+import { useTranslation } from '@/context/i18n-context'
 
 export function DataTableToolbar({
   enableSearch = true,
@@ -37,6 +38,7 @@ export function DataTableToolbar({
   const [church, setChurch] = useState<number | null>(null);
   const [sortKey, setSortKey] = useState<string>(sortKeyProp ?? '');
   const [sortDirection, setSortDirection] = useState<SortDirection>(sortDirectionProp ?? 'asc');
+  const { t } = useTranslation()
 
   const hasSortOptions = !!sortOptions && sortOptions.length > 0;
 
@@ -77,25 +79,17 @@ export function DataTableToolbar({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" title="Filtros" size="icon" className={cn("relative", isFiltered && "text-red-500")}>
-                <svg xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="lucide lucide-funnel-icon lucide-funnel">
-                  <path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z" />
-                </svg>
+                <FilterIcon size={16} />
                 {isFiltered && (
                   <Badge variant="destructive" className='absolute top-0 right-0 h-2 w-2 px-0'></Badge>
                 )}
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-96 bg-gray-50" align="start">
-              <DropdownMenuLabel>Filtrar por</DropdownMenuLabel>
+            <DropdownMenuContent className="w-96 dark:bg-accent" align="start">
+              <DropdownMenuLabel className="flex items-center gap-2">
+                <FilterIcon size={16} />
+                <span>{t('data_table.filter_by')}</span>
+              </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <div className="p-2 flex flex-col gap-3">
                 {filters.map((filter) => (
@@ -125,7 +119,7 @@ export function DataTableToolbar({
 
                 {onChangeChurch && (
                   <Label className="text-sm font-medium">
-                    <span className="text-nowrap md:min-w-30">Iglesia:</span>
+                    <span className="text-nowrap md:min-w-30">{t('data_table.church')}:</span>
                     <ChruchComboboxField
                       type="openField"
                       value={church}
@@ -145,7 +139,7 @@ export function DataTableToolbar({
                 {hasSortOptions && (
                   <>
                     <Label className="text-sm font-medium">
-                      <span className="text-nowrap md:min-w-30">Ordenar por:</span>
+                      <span className="text-nowrap md:min-w-30">{t('data_table.sort_by')}:</span>
                       <Select value={sortKey} onValueChange={handleSortKeyChange}>
                         <SelectTrigger className="w-full mt-1">
                           <SelectValue placeholder="Seleccionar campo" />
@@ -161,7 +155,7 @@ export function DataTableToolbar({
                     </Label>
 
                     <Label className="text-sm font-medium">
-                      <span className="text-nowrap md:min-w-30">Dirección:</span>
+                      <span className="text-nowrap md:min-w-30">{t('data_table.direction')}:</span>
                       <Select
                         value={sortDirection}
                         onValueChange={(v) => handleSortDirectionChange(v as SortDirection)}
@@ -170,8 +164,8 @@ export function DataTableToolbar({
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="asc">Ascendente ↑</SelectItem>
-                          <SelectItem value="desc">Descendente ↓</SelectItem>
+                          <SelectItem value="asc">{t('data_table.ascending')} ↑</SelectItem>
+                          <SelectItem value="desc">{t('data_table.descending')} ↓</SelectItem>
                         </SelectContent>
                       </Select>
                     </Label>
@@ -191,7 +185,7 @@ export function DataTableToolbar({
               placeholder={searchPlaceholder}
               value={searchValue}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="pl-8 w-[250px]"
+              className="pl-8 w-full md:w-[250px]"
             />
           </div>
         )}
@@ -228,7 +222,7 @@ export function DataTableToolbar({
             variant="secondary"
             className="rounded-sm px-1 font-normal"
           >
-            Iglesia: {dataChurches?.data?.find((c) => Number(c.id) === church)?.attributes.name}
+            {t('data_table.church')}: {dataChurches?.data?.find((c) => Number(c.id) === church)?.attributes.name}
             <X
               className="ml-1 h-3 w-3 cursor-pointer text-muted-foreground hover:text-foreground"
               onClick={() => {
@@ -245,13 +239,13 @@ export function DataTableToolbar({
             onClick={handleReset}
             className="h-8 px-2 lg:px-3"
           >
-            Limpiar
+            {t('data_table.clean')}
             <X className="ml-2 h-4 w-4" />
           </Button>
         )}
       </div>
 
-      <div className="flex items-center space-x-2">
+      <div className="flex flex-wrap gap-y-2 md:gap-x-2 items-center mt-2 md:mt-0">
         {children}
       </div>
     </div>
