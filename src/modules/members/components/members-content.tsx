@@ -146,6 +146,7 @@ export const MembersContent = () => {
         enableSelection={false}
         enableSorting={true}
         emptyMessage={t("members.messages.empty_message")}
+        timestamps={true}
       />
     </div>
   )

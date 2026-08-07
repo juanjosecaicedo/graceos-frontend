@@ -82,6 +82,7 @@ export default function EventsContent() {
                 onChangeChurch={(value) => handleGenericFilterChange('church_id', value, setFilters)}
                 onSearchChange={(value) => handleGenericFilterChange('search', value, setFilters)}
                 showConfirmOnDelete={true}
+                timestamps
                 toolbar={
                   <PermissionGuard permissions={[PERMISSIONS.EVENTS.CREATE]}>
                     <Button asChild>

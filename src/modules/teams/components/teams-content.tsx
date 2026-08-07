@@ -171,6 +171,7 @@ export default function TeamsContent() {
         showConfirmOnDelete={true}
         enableSelection={false}
         enableSorting={true}
+        timestamps
       />
 
       <FormMemberTeams

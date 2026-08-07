@@ -134,6 +134,7 @@ export default function InvoiceRulesContent() {
         enableSorting={true}
         emptyMessage={t('invoices.rules.empty_message')}
         showConfirmOnDelete={true}
+        timestamps
       />
     </>
   );

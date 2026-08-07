@@ -41,6 +41,12 @@ export interface DataTableProps<TData, TValue> {
   sortDirection?: 'asc' | 'desc'
   /** Callback que se dispara cuando el usuario cambia el sort */
   onSortChange?: (key: string, direction: 'asc' | 'desc') => void
+
+  /**
+   * 
+   */
+  timestamps?: boolean,
+
   /**
    * Custom per-row actions to render inside the actions column.
    * Use this to add one or more extra action buttons/menus.

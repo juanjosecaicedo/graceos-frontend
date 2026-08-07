@@ -2972,5 +2972,31 @@
       "empty_label": "Seleccionar archivo",
       "change_label": "Cambiar"
     }
+  },
+  "data_table": {
+    "filter_by": "Filtrar por",
+    "created_at": "Fecha de creación",
+    "updated_at": "Última actualización",
+    "id": "ID",
+    "row_per_page": "Filas por página",
+    "page": "Página",
+    "of": "de",
+    "actions": "Acciones",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "church": "Iglesia",
+    "sort_by": "Ordernar por",
+    "direction": "Dirección",
+    "ascending": "Ascendente",
+    "descending": "Descendente",
+    "clean": "Limpiar",
+    "delete_dialog": {
+      "title": "¿Estás seguro?",
+      "descrition": "Esta acción no se puede deshacer. Esto eliminará permanentemente el registro.",
+      "confirm": "Eliminar",
+      "cancel": "Cancelar"
+    },
+    "configuration": "Configuración",
+    "toggle_all": "Alternar todo"
   }
 }

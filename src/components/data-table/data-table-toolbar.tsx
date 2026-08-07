@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils'
 import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { useChurchesFromField } from '@/modules/churches/hooks/useChurchesQueries'
+import { useTranslation } from '@/context/i18n-context'
 
 export function DataTableToolbar({
   enableSearch = true,
@@ -37,6 +38,7 @@ export function DataTableToolbar({
   const [church, setChurch] = useState<number | null>(null);
   const [sortKey, setSortKey] = useState<string>(sortKeyProp ?? '');
   const [sortDirection, setSortDirection] = useState<SortDirection>(sortDirectionProp ?? 'asc');
+  const { t } = useTranslation()
 
   const hasSortOptions = !!sortOptions && sortOptions.length > 0;
 
@@ -86,7 +88,7 @@ export function DataTableToolbar({
             <DropdownMenuContent className="w-96 dark:bg-accent" align="start">
               <DropdownMenuLabel className="flex items-center gap-2">
                 <FilterIcon size={16} />
-                <span>Filtrar por</span>
+                <span>{t('data_table.filter_by')}</span>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <div className="p-2 flex flex-col gap-3">
@@ -117,7 +119,7 @@ export function DataTableToolbar({
 
                 {onChangeChurch && (
                   <Label className="text-sm font-medium">
-                    <span className="text-nowrap md:min-w-30">Iglesia:</span>
+                    <span className="text-nowrap md:min-w-30">{t('data_table.church')}:</span>
                     <ChruchComboboxField
                       type="openField"
                       value={church}
@@ -137,7 +139,7 @@ export function DataTableToolbar({
                 {hasSortOptions && (
                   <>
                     <Label className="text-sm font-medium">
-                      <span className="text-nowrap md:min-w-30">Ordenar por:</span>
+                      <span className="text-nowrap md:min-w-30">{t('data_table.sort_by')}:</span>
                       <Select value={sortKey} onValueChange={handleSortKeyChange}>
                         <SelectTrigger className="w-full mt-1">
                           <SelectValue placeholder="Seleccionar campo" />
@@ -153,7 +155,7 @@ export function DataTableToolbar({
                     </Label>
 
                     <Label className="text-sm font-medium">
-                      <span className="text-nowrap md:min-w-30">Dirección:</span>
+                      <span className="text-nowrap md:min-w-30">{t('data_table.direction')}:</span>
                       <Select
                         value={sortDirection}
                         onValueChange={(v) => handleSortDirectionChange(v as SortDirection)}
@@ -162,8 +164,8 @@ export function DataTableToolbar({
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="asc">Ascendente ↑</SelectItem>
-                          <SelectItem value="desc">Descendente ↓</SelectItem>
+                          <SelectItem value="asc">{t('data_table.ascending')} ↑</SelectItem>
+                          <SelectItem value="desc">{t('data_table.descending')} ↓</SelectItem>
                         </SelectContent>
                       </Select>
                     </Label>
@@ -220,7 +222,7 @@ export function DataTableToolbar({
             variant="secondary"
             className="rounded-sm px-1 font-normal"
           >
-            Iglesia: {dataChurches?.data?.find((c) => Number(c.id) === church)?.attributes.name}
+            {t('data_table.church')}: {dataChurches?.data?.find((c) => Number(c.id) === church)?.attributes.name}
             <X
               className="ml-1 h-3 w-3 cursor-pointer text-muted-foreground hover:text-foreground"
               onClick={() => {
@@ -237,7 +239,7 @@ export function DataTableToolbar({
             onClick={handleReset}
             className="h-8 px-2 lg:px-3"
           >
-            Limpiar
+            {t('data_table.clean')}
             <X className="ml-2 h-4 w-4" />
           </Button>
         )}

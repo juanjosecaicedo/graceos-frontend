@@ -8,10 +8,12 @@ import {
   Trash2
 } from 'lucide-react'
 import {
+  CellContext,
   flexRender,
   getCoreRowModel,
   getPaginationRowModel,
   getSortedRowModel,
+  HeaderContext,
   useReactTable,
   type ColumnDef,
   type PaginationState,
@@ -28,6 +30,7 @@ import { DataTableDeleteDialog } from './data-table-delete-dialog'
 import type { DataTableProps } from './types'
 import DataTableColumnVisibility from "@/components/data-table/data-table-column-visibility";
 import { Card, CardContent } from '../ui/card'
+import { useTranslation } from '@/context/i18n-context'
 
 export function DataTable<TData, TValue>(
   {
@@ -59,6 +62,7 @@ export function DataTable<TData, TValue>(
     sortOptions,
     sortKey,
     sortDirection,
+    timestamps = false,
     onSortChange,
   }: DataTableProps<TData, TValue>) {
   "use no memo"
@@ -71,6 +75,7 @@ export function DataTable<TData, TValue>(
   })
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [pendingDeleteId, setPendingDeleteId] = useState<string | number | null>(null)
+  const { t } = useTranslation()
 
   const handleDeleteClick = (id: string | number) => {
     if (showConfirmOnDelete) {
@@ -95,30 +100,67 @@ export function DataTable<TData, TValue>(
   }
 
   // Add selection column if enabled
-  const tableColumns: ColumnDef<TData, TValue>[] = enableSelection
-    ? [
-      {
-        id: 'select',
-        header: ({ table }) => (
-          <Checkbox
-            checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && 'indeterminate')}
-            onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-            aria-label="Seleccionar todo"
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            checked={row.getIsSelected()}
-            onCheckedChange={(value) => row.toggleSelected(!!value)}
-            aria-label="Seleccionar fila"
-          />
-        ),
-        size: 28,
-        enableSorting: false
-      },
-      ...columns
-    ]
-    : columns
+  const tableColumns: ColumnDef<TData, TValue>[] = [
+    ...(enableSelection
+      ? [
+        {
+          id: 'select',
+          header: ({ table }: HeaderContext<TData, TValue>) => (
+            <Checkbox
+              checked={
+                table.getIsAllPageRowsSelected() ||
+                (table.getIsSomePageRowsSelected() && 'indeterminate')
+              }
+              onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+              aria-label="Seleccionar todo"
+            />
+          ),
+          cell: ({ row }: CellContext<TData, TValue>) => (
+            <Checkbox
+              checked={row.getIsSelected()}
+              onCheckedChange={(value) => row.toggleSelected(!!value)}
+              aria-label="Seleccionar fila"
+            />
+          ),
+          size: 28,
+          enableSorting: false,
+        },
+      ]
+      : []),
+    ...columns,
+    ...(Array.isArray(timestamps)
+      ? timestamps
+      : timestamps
+        ? [
+          {
+            id: "updated_at",
+            accessorFn: (row: TData) => {
+              const r = row as { attributes?: { updated_at?: string } }
+              return r?.attributes?.updated_at ?? null
+            },
+            header: t('data_table.updated_at'),
+            cell: ({ getValue }: CellContext<TData, TValue>) => {
+              const value = getValue<string | null>()
+              return <span>{value ?? '—'}</span>
+            },
+            enableSorting: false,
+          },
+          {
+            id: 'created_at',
+            accessorFn: (row: TData) => {
+              const r = row as { attributes?: { created_at?: string } }
+              return r?.attributes?.created_at ?? null
+            },
+            header: t('data_table.created_at'),
+            cell: ({ getValue }: CellContext<TData, TValue>) => {
+              const value = getValue<string | null>()
+              return <span>{value ?? '—'}</span>
+            },
+            enableSorting: false,
+          }
+        ]
+        : []),
+  ];
 
   // Add actions column if edit, delete, or custom actions are provided
   const finalColumns: ColumnDef<TData, TValue>[] = (onEdit || onDelete || actions)
@@ -126,7 +168,7 @@ export function DataTable<TData, TValue>(
       ...tableColumns,
       {
         id: 'actions',
-        header: 'Acciones',
+        header: t('data_table.actions'),
         size: 50,
         cell: ({ row }) => (
           <div className="flex justify-end items-center gap-2">
@@ -141,7 +183,7 @@ export function DataTable<TData, TValue>(
                   e.stopPropagation();
                   onEdit(row.original)
                 }}
-                aria-label="Editar"
+                aria-label={t('data_table.edit')}
               >
                 <Edit className="h-4 w-4" />
               </Button>
@@ -155,7 +197,7 @@ export function DataTable<TData, TValue>(
                   const id = (row.original as { id?: string | number }).id
                   if (id) handleDeleteClick(id)
                 }}
-                aria-label="Eliminar"
+                aria-label={t('data_table.delete')}
               >
                 <Trash2 className="h-4 w-4" />
               </Button>

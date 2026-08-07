@@ -129,6 +129,7 @@ export default function ServicesContent() {
       enableSorting={true}
       emptyMessage="No se encontraron servicios."
       showConfirmOnDelete={true}
+      timestamps
     />
   )
 }

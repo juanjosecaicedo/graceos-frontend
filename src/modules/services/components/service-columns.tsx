@@ -44,18 +44,5 @@ export const serviceColumns: ColumnDef<ServiceResource>[] = [
         {row.original.attributes.end_time}
       </span>
     )
-  },
-  {
-    id: 'metadata',
-    header: 'Metadatos',
-    cell: ({ row }) => {
-      const { created_at, updated_at } = row.original.attributes
-      return (
-        <div className="text-xs text-gray-500">
-          <div>Creado: {created_at}</div>
-          <div>Actualizado: {updated_at}</div>
-        </div>
-      )
-    }
   }
 ];

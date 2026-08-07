@@ -95,14 +95,6 @@ export default function DistrictsPage() {
         <div>{row.original.attributes.description}</div>
       )
     },
-    {
-      accessorFn: (row) => row.attributes.created_at,
-      id: "created_at",
-      header: "Creado",
-      cell: ({ row }) => (
-        <div>{row.original.attributes.created_at}</div>
-      )
-    },
   ]
 
   const resetForm = () => {
@@ -156,6 +148,7 @@ export default function DistrictsPage() {
         onEdit={canEdit ? handleEdit : undefined}
         onDelete={canDelete ? handleDelete : undefined}
         showConfirmOnDelete={true}
+        timestamps
         toolbar={
           <PermissionGuard permissions={[PERMISSIONS.DISTRICTS.CREATE]}>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
