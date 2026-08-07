@@ -573,7 +573,8 @@
       "only_member_badge": "Member Only",
       "church": "Church",
       "no_email": "No email",
-      "no_address": "No address"
+      "no_address": "No address",
+      "no_church": "No church"
     },
     "filters": {
       "search": "Search members...",
