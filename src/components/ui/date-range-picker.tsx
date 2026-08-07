@@ -35,7 +35,7 @@ export function DatePickerWithRange({
             id="date"
             variant={"outline"}
             className={cn(
-              "w-[260px] justify-start text-left font-normal bg-background border-muted-foreground/20",
+              "md:w-[260px] justify-start text-left font-normal bg-background border-muted-foreground/20",
               !date && "text-muted-foreground"
             )}
           >
@@ -50,7 +50,7 @@ export function DatePickerWithRange({
                 format(date.from, "LLL dd, y", { locale: dateLocale })
               )
             ) : (
-              <span>{t("common.select_date_range")}</span>
+              <span className="text-wrap">{t("common.select_date_range")}</span>
             )}
           </Button>
         </PopoverTrigger>

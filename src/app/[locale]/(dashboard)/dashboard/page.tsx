@@ -205,7 +205,7 @@ export default function DashboardPage() {
         <div className="flex flex-col gap-1.5 min-w-[200px]">
           <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider ml-1">{t("dashboard.filters.church")}</span>
 
-          <div className="flex gap-1">
+          <div className="flex gap-1 flex-wrap">
             <ChruchComboboxField
               type="openField"
               placeholder={t("dashboard.filters.church")}
@@ -220,7 +220,7 @@ export default function DashboardPage() {
         </div>
 
 
-        <div className="flex flex-col gap-1.5 min-w-[260px]">
+        <div className="flex flex-col gap-1.5 md:min-w-[260px]">
           <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider ml-1">{t("dashboard.filters.date_range")}</span>
           <DatePickerWithRange date={dateRange} setDate={setDateRange} />
         </div>

@@ -1,6 +1,6 @@
 'use client'
 
-import { Search, RefreshCw, X, ArrowUpDown } from 'lucide-react'
+import { Search, RefreshCw, X, ArrowUpDown, FilterIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -77,25 +77,17 @@ export function DataTableToolbar({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" title="Filtros" size="icon" className={cn("relative", isFiltered && "text-red-500")}>
-                <svg xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="lucide lucide-funnel-icon lucide-funnel">
-                  <path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z" />
-                </svg>
+                <FilterIcon size={16} />
                 {isFiltered && (
                   <Badge variant="destructive" className='absolute top-0 right-0 h-2 w-2 px-0'></Badge>
                 )}
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-96 bg-gray-50" align="start">
-              <DropdownMenuLabel>Filtrar por</DropdownMenuLabel>
+            <DropdownMenuContent className="w-96 dark:bg-accent" align="start">
+              <DropdownMenuLabel className="flex items-center gap-2">
+                <FilterIcon size={16} />
+                <span>Filtrar por</span>
+              </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <div className="p-2 flex flex-col gap-3">
                 {filters.map((filter) => (
@@ -191,7 +183,7 @@ export function DataTableToolbar({
               placeholder={searchPlaceholder}
               value={searchValue}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="pl-8 w-[250px]"
+              className="pl-8 w-full md:w-[250px]"
             />
           </div>
         )}
@@ -251,7 +243,7 @@ export function DataTableToolbar({
         )}
       </div>
 
-      <div className="flex items-center space-x-2">
+      <div className="flex flex-wrap gap-y-2 md:gap-x-2 items-center mt-2 md:mt-0">
         {children}
       </div>
     </div>
