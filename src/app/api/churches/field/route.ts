@@ -14,6 +14,7 @@ export async function GET(request: NextRequest) {
 
     const search = searchParams.get('search')
     if (search) params.search = search
+    if (searchParams.has('district_id')) params.district_id = searchParams.get('district_id') as string
 
     const type = searchParams.get('type')
     if (type) params.type = type

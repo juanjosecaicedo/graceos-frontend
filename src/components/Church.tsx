@@ -10,6 +10,7 @@ import { useChurch, useInfiniteChurchesFromField, useInfinitePublicChurches } fr
 import { ChurchFromFieldResource } from "@/modules/churches/types";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
+import { useDistricts } from "@/modules/districts/hooks/useDistrictsQueries";
 
 interface ChurchFieldAdapter {
   value?: unknown
@@ -25,6 +26,7 @@ interface BaseChruchComboboxFieldProps {
   className?: string
   isPublic?: boolean
   filterByType?: boolean
+  filterByDistrict?: boolean
 }
 
 interface FormFieldProps extends BaseChruchComboboxFieldProps {
@@ -41,7 +43,7 @@ interface OpenFieldProps extends BaseChruchComboboxFieldProps {
 type ChruchComboboxFieldProps = FormFieldProps | OpenFieldProps
 
 export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
-  const { type, field, onChange, placeholder, emptyMessage = 'No hay iglesias', inChurch, enabledClearButton, className, isPublic, filterByType } = props
+  const { type, field, onChange, placeholder, emptyMessage = 'No hay iglesias', inChurch, enabledClearButton, className, isPublic, filterByType, filterByDistrict } = props
   const propsValue = type === 'openField' ? props.value : undefined
 
   const [open, setOpen] = useState(false)
@@ -64,9 +66,12 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
   })
 
   const [churchType, setChurchType] = useState<string | null>(null)
+  const [districtId, setDistrictId] = useState<string>('all')
+
+  const { data: districtsData } = useDistricts({ per_page: 100 }, { enabled: filterByDistrict })
 
   const infiniteFromField = useInfiniteChurchesFromField(
-    { search: debouncedSearch, perPage: 15, type: churchType ?? undefined },
+    { search: debouncedSearch, perPage: 15, type: churchType ?? undefined, district_id: districtId },
     { enabled: !isPublic && open }
   )
   const infinitePublic = useInfinitePublicChurches(
@@ -157,6 +162,21 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
             {churchTypes.map((type) => (
               <SelectItem key={type.value} value={type.value}>
                 {type.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+      {filterByDistrict && (
+        <Select value={districtId} onValueChange={(value) => setDistrictId(value)}>
+          <SelectTrigger className="w-[200px]">
+            <SelectValue placeholder="Seleccionar distrito" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todos los distritos</SelectItem>
+            {districtsData?.data.map((district) => (
+              <SelectItem key={district.id} value={String(district.id)}>
+                {district.attributes.name}
               </SelectItem>
             ))}
           </SelectContent>

@@ -1,11 +1,11 @@
 "use client";
 
 import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useMemo } from "react";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import { CheckIcon, ChevronsUpDownIcon, XIcon } from "lucide-react";
+import { CheckIcon, ChevronsUpDownIcon, XIcon, Loader2 } from "lucide-react";
 import {
   Command,
   CommandEmpty,
@@ -14,13 +14,16 @@ import {
   CommandItem,
   CommandList
 } from '@/components/ui/command'
-import { toast } from "@/hooks/use-toast";
-import { apiClient } from "@/lib/api-client";
 import { Badge } from "@/components/ui/badge";
 import { usePermissions } from "@/components/auth/permission-guard";
 import { PERMISSIONS } from "@/lib/permissions"
 import UnauthorizedAlert from "@/components/unauthorized-alert";
 import { useTranslation } from "@/context/i18n-context";
+import { useInfiniteChurchesFromField } from "@/modules/churches/hooks/useChurchesQueries";
+import { ChurchApi } from "@/modules/churches/api-client/church";
+import { useQuery } from "@tanstack/react-query";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useDistricts } from "@/modules/districts/hooks/useDistrictsQueries";
 
 interface FieldProps<T extends FieldValues> {
   form: UseFormReturn<T>;
@@ -30,19 +33,8 @@ interface FieldProps<T extends FieldValues> {
   emptyMessage?: string;
   defaultValue?: number[]
   maxShownItems?: number
-  // RENOMBRADO: 'onSelect' a 'onSelectAction' para evitar el error TS71007
+  filterByDistrict?: boolean
   onSelectAction?: (value: number[]) => void;
-}
-
-interface Church {
-  id: string;
-  type: string;
-  attributes: {
-    name: string;
-    address: string;
-    email: string | null;
-    district_id: number;
-  }
 }
 
 export default function ChurchMultiSelect<T extends FieldValues>(
@@ -54,7 +46,7 @@ export default function ChurchMultiSelect<T extends FieldValues>(
     emptyMessage,
     defaultValue = [],
     maxShownItems = 3,
-    // RENOMBRADO: 'onSelect' a 'onSelectAction'
+    filterByDistrict = true,
     onSelectAction = () => { }
   }: FieldProps<T>) {
 
@@ -65,42 +57,71 @@ export default function ChurchMultiSelect<T extends FieldValues>(
   const { hasPermission } = usePermissions()
   const cantAssignChurches = hasPermission(PERMISSIONS.USERS.ASSIGN_CHURCHES)
 
-  const [churches, setChurches] = useState<Church[]>([]);
   const [open, setOpen] = useState(false);
   const id = useId()
   const popoverId = useId()
   const [expanded, setExpanded] = useState(false)
   const [selectedValues, setSelectedValues] = useState<number[]>(defaultValue)
-  const firstFetch = useRef(true);
-
-  const fetchChurches = async () => {
-    try {
-      const response = await apiClient.fields.churches() as { data?: Church[] };
-      setChurches(response.data || []);
-    } catch (e) {
-      toast({
-        title: t("common.error"),
-        description: e instanceof Error ? e.message : t("forms.church_multi_select.error_loading"),
-        variant: "destructive",
-      });
-    }
-  };
+  const [selectedChurches, setSelectedChurches] = useState<{ id: string, name: string }[]>([])
+  
+  const [searchValue, setSearchValue] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [districtId, setDistrictId] = useState<string>('all')
+  const bottomRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (firstFetch.current) {
-      fetchChurches();
-      firstFetch.current = false;
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    const timer = setTimeout(() => setDebouncedSearch(searchValue), 300)
+    return () => clearTimeout(timer)
+  }, [searchValue])
 
-  // USO DEL NUEVO NOMBRE DEL PROP
+  const { data: initialChurchesData } = useQuery({
+    queryKey: ['churches', 'initial', defaultValue],
+    queryFn: () => ChurchApi.index({ 'filter[id]': defaultValue.join(',') }),
+    enabled: defaultValue.length > 0 && selectedChurches.length === 0
+  })
+
+  useEffect(() => {
+    if (initialChurchesData?.data) {
+      const initial = initialChurchesData.data.map(c => ({ id: String(c.id), name: c.attributes.name }))
+      setSelectedChurches(prev => {
+        const newItems = initial.filter(i => !prev.some(p => p.id === i.id))
+        return [...prev, ...newItems]
+      })
+    }
+  }, [initialChurchesData])
+
+  const { data: districtsData } = useDistricts({ per_page: 100 }, { enabled: filterByDistrict })
+
+  const activeQuery = useInfiniteChurchesFromField(
+    { search: debouncedSearch, perPage: 15, district_id: districtId },
+    { enabled: open }
+  )
+
+  const churches = useMemo(() => {
+    return activeQuery.data?.pages.flatMap((p) => p.data) ?? []
+  }, [activeQuery.data])
+
+  useEffect(() => {
+    const el = bottomRef.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && activeQuery.hasNextPage && !activeQuery.isFetchingNextPage) {
+          activeQuery.fetchNextPage()
+        }
+      },
+      { threshold: 0.1 }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [activeQuery.hasNextPage, activeQuery.isFetchingNextPage, activeQuery.fetchNextPage, activeQuery])
+
   useEffect(() => {
     if (onSelectAction) onSelectAction(selectedValues)
     // @ts-expect-error selectedValues (number[]) doesn't statically match the generic field path's value type
     form.setValue(name, selectedValues)
 
-  }, [selectedValues, onSelectAction, form, name]); // Añadido 'onSelectAction' a las dependencias por buenas prácticas
+  }, [selectedValues, onSelectAction, form, name]);
 
   if (!cantAssignChurches) {
     return (
@@ -110,12 +131,19 @@ export default function ChurchMultiSelect<T extends FieldValues>(
     )
   }
 
-  const toggleSelection = (value: number) => {
-    setSelectedValues(prev => (prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value]))
+  const toggleSelection = (valueId: number, churchName: string) => {
+    setSelectedValues(prev => (prev.includes(valueId) ? prev.filter(v => v !== valueId) : [...prev, valueId]))
+    setSelectedChurches(prev => {
+      if (prev.some(c => c.id === String(valueId))) {
+        return prev.filter(c => c.id !== String(valueId))
+      }
+      return [...prev, { id: String(valueId), name: churchName }]
+    })
   }
 
-  const removeSelection = (value: number) => {
-    setSelectedValues(prev => prev.filter(v => v !== value))
+  const removeSelection = (valueId: number) => {
+    setSelectedValues(prev => prev.filter(v => v !== valueId))
+    setSelectedChurches(prev => prev.filter(c => c.id !== String(valueId)))
   }
 
   const visibleItems = expanded ? selectedValues : selectedValues.slice(0, maxShownItems)
@@ -128,7 +156,26 @@ export default function ChurchMultiSelect<T extends FieldValues>(
       render={() => (
         <FormItem className="flex flex-col">
           <FormLabel>{label}</FormLabel>
-          <Popover open={open} onOpenChange={setOpen}>
+          
+          {filterByDistrict && (
+            <div className="mb-2">
+              <Select value={districtId} onValueChange={setDistrictId}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Filtrar por distrito (Opcional)" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos los distritos</SelectItem>
+                  {districtsData?.data.map((district) => (
+                    <SelectItem key={district.id} value={String(district.id)}>
+                      {district.attributes.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
+          <Popover open={open} onOpenChange={(o) => { setOpen(o); if (!o) setSearchValue('') }}>
             <PopoverTrigger asChild>
               <FormControl>
                 <Button
@@ -143,16 +190,17 @@ export default function ChurchMultiSelect<T extends FieldValues>(
                     {selectedValues.length > 0 ? (
                       <>
                         {visibleItems.map(val => {
-                          const church = churches.find(c => c.id === String(val))
+                          const church = selectedChurches.find(c => c.id === String(val))
 
-                          return church ? (
+                          return (
                             <Badge key={val} variant='outline'>
-                              {church.attributes.name}
+                              {church ? church.name : 'Cargando...'}
                               <Button
                                 variant='ghost'
                                 size='icon'
-                                className='size-4'
+                                className='size-4 ml-1'
                                 onClick={e => {
+                                  e.preventDefault()
                                   e.stopPropagation()
                                   removeSelection(val)
                                 }}
@@ -163,12 +211,14 @@ export default function ChurchMultiSelect<T extends FieldValues>(
                                 </span>
                               </Button>
                             </Badge>
-                          ) : null
+                          )
                         })}
                         {hiddenCount > 0 || expanded ? (
                           <Badge
                             variant='outline'
+                            className="cursor-pointer"
                             onClick={e => {
+                              e.preventDefault()
                               e.stopPropagation()
                               setExpanded(prev => !prev)
                             }}
@@ -185,23 +235,48 @@ export default function ChurchMultiSelect<T extends FieldValues>(
                 </Button>
               </FormControl>
             </PopoverTrigger>
-            <PopoverContent id={popoverId} className='w-(--radix-popper-anchor-width) p-0'>
-              <Command>
-                <CommandInput placeholder={resolvedPlaceholder} />
-                <CommandList>
-                  <CommandEmpty>{resolvedEmptyMessage}</CommandEmpty>
-                  <CommandGroup>
-                    {churches.map(item => (
-                      <CommandItem
-                        key={item.id}
-                        value={item.id}
-                        onSelect={() => toggleSelection(Number(item.id))}
-                      >
-                        <span className='truncate'>{item.attributes.name}</span>
-                        {selectedValues.includes(Number(item.id)) && <CheckIcon size={16} className='ml-auto' />}
-                      </CommandItem>
-                    ))}
-                  </CommandGroup>
+            <PopoverContent id={popoverId} className='w-(--radix-popper-anchor-width) p-0' align="start">
+              <Command shouldFilter={false}>
+                <CommandInput 
+                  placeholder={resolvedPlaceholder} 
+                  value={searchValue}
+                  onValueChange={setSearchValue}
+                />
+                <CommandList onWheel={(e) => e.stopPropagation()}>
+                  {activeQuery.isLoading ? (
+                    <div className="flex items-center justify-center py-6">
+                      <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                    </div>
+                  ) : (
+                    <>
+                      <CommandEmpty>{resolvedEmptyMessage}</CommandEmpty>
+                      <CommandGroup>
+                        {churches.map(item => (
+                          <CommandItem
+                            key={item.id}
+                            value={String(item.id)}
+                            onSelect={() => toggleSelection(Number(item.id), item.attributes.name)}
+                          >
+                            {item.attributes.color && (
+                              <span
+                                className="w-3 h-3 rounded-full shrink-0 mr-2"
+                                style={{ backgroundColor: item.attributes.color }}
+                              />
+                            )}
+                            <span className='truncate'>{item.attributes.name}</span>
+                            {selectedValues.includes(Number(item.id)) && <CheckIcon size={16} className='ml-auto' />}
+                          </CommandItem>
+                        ))}
+                        <div ref={bottomRef} className="py-1">
+                          {activeQuery.isFetchingNextPage && (
+                            <div className="flex justify-center py-2">
+                              <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                            </div>
+                          )}
+                        </div>
+                      </CommandGroup>
+                    </>
+                  )}
                 </CommandList>
               </Command>
             </PopoverContent>
