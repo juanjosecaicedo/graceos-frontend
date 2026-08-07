@@ -33,6 +33,14 @@ export interface DataTableProps<TData, TValue> {
   onRowClick?: (item: TData) => void
   onSearchChange?: (value: string) => void
   onChangeChurch?: (id: number | undefined) => void
+  /** Opciones disponibles para ordenar */
+  sortOptions?: { value: string; label: string }[]
+  /** Clave de sort actualmente seleccionada */
+  sortKey?: string
+  /** Dirección de sort actualmente seleccionada */
+  sortDirection?: 'asc' | 'desc'
+  /** Callback que se dispara cuando el usuario cambia el sort */
+  onSortChange?: (key: string, direction: 'asc' | 'desc') => void
   /**
    * Custom per-row actions to render inside the actions column.
    * Use this to add one or more extra action buttons/menus.
@@ -48,6 +56,13 @@ export interface DataTableFilter {
   onChange: (value: string) => void
 }
 
+export interface SortOption {
+  value: string
+  label: string
+}
+
+export type SortDirection = 'asc' | 'desc'
+
 export interface DataTableToolbarProps {
   enableSearch: boolean,
   searchKey?: string
@@ -58,6 +73,14 @@ export interface DataTableToolbarProps {
   onRefresh?: () => void
   onChangeChurch?: (id: number | undefined) => void
   children?: React.ReactNode
+  /** Opciones disponibles para ordenar (value + label) */
+  sortOptions?: SortOption[]
+  /** Clave de sort actualmente seleccionada */
+  sortKey?: string
+  /** Dirección de sort actualmente seleccionada */
+  sortDirection?: SortDirection
+  /** Callback que se dispara cuando el usuario cambia el sort */
+  onSortChange?: (key: string, direction: SortDirection) => void
 }
 
 export interface DataTablePaginationProps<TData> {

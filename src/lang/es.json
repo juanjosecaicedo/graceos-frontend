@@ -347,7 +347,8 @@
       "only_member_badge": "Solo Miembro",
       "church": "Iglesia",
       "no_email": "Sin correo",
-      "no_address": "Sin dirección"
+      "no_address": "Sin dirección",
+      "no_church": "Sin iglesia"
     },
     "filters": {
       "search": "Buscar miembros...",

@@ -72,7 +72,7 @@ export const getColumns = (t: TFunction): ColumnDef<MemberResource>[] => [
             </div>
             <div className="text-sm text-muted-foreground flex items-center text-nowrap">
               <Calendar className="mr-1 h-3 w-3" />
-              {t("members.columns.member_since", { date: attrs.membership_date })}
+              {t("members.columns.member_since", { date: attrs.membership_date ?? '---' })}
             </div>
             {attrs.is_employee && attrs.employee_id && (
               <div className="text-sm text-blue-600 flex items-center">
@@ -90,7 +90,15 @@ export const getColumns = (t: TFunction): ColumnDef<MemberResource>[] => [
     header: t("members.columns.church"),
     cell: ({ row }) => {
       const { church } = row.original.attributes
+
+      if (!church?.data) {
+        return (
+          <span className="text-sm text-muted-foreground">{t("members.columns.no_church")}</span>
+        )
+      }
+
       return (
+
         <CellChurch
           id={row.original.attributes.church_id}
           name={church.data.name}

@@ -56,6 +56,10 @@ export function DataTable<TData, TValue>(
     onSearchChange,
     onChangeChurch,
     actions,
+    sortOptions,
+    sortKey,
+    sortDirection,
+    onSortChange,
   }: DataTableProps<TData, TValue>) {
   "use no memo"
   const [searchValue, setSearchValue] = useState('')
@@ -207,6 +211,10 @@ export function DataTable<TData, TValue>(
             onRefresh={onRefresh}
             onChangeChurch={onChangeChurch}
             enableSearch={enableSearch}
+            sortOptions={sortOptions}
+            sortKey={sortKey}
+            sortDirection={sortDirection}
+            onSortChange={onSortChange}
           >
 
             {enableColumnVisibility && (

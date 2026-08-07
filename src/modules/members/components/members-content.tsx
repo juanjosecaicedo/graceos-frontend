@@ -4,6 +4,7 @@ import { useState, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { DataTable, type DataTableFilter } from "@/components/data-table"
+import type { SortDirection } from "@/components/data-table/types"
 import { Plus } from "lucide-react"
 import { usePermissions } from "@/components/auth/permission-guard"
 import { useMembers } from "@/modules/members/hooks/useMembersQueries"
@@ -24,6 +25,8 @@ export const MembersContent = () => {
     employee: "all",
     church_id: undefined,
     search: undefined,
+    sortBy: undefined,
+    sortOrder: undefined,
   })
 
   const { data, isLoading, refetch } = useMembers({
@@ -118,6 +121,17 @@ export const MembersContent = () => {
         onRefresh={refetch}
         onChangeChurch={(churchId) => setFilters(prev => ({ ...prev, church_id: churchId ? Number(churchId) : undefined }))}
         onSearchChange={(search) => setFilters(prev => ({ ...prev, search }))}
+        sortOptions={[
+          { value: 'first_name', label: 'Nombre' },
+          { value: 'last_name', label: 'Apellido' },
+          { value: 'created_at', label: 'Fecha de creación' },
+          { value: 'updated_at', label: 'Última actualización' },
+        ]}
+        sortKey={filters.sortBy}
+        sortDirection={filters.sortOrder as SortDirection | undefined}
+        onSortChange={(key, direction) =>
+          setFilters(prev => ({ ...prev, sortBy: key || undefined, sortOrder: key ? direction : undefined }))
+        }
         toolbar={
           <div className="flex gap-2">
             <Button onClick={() => router.push('/members/visitors')}>

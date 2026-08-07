@@ -1,11 +1,11 @@
 'use client'
 
-import { Search, RefreshCw, X } from 'lucide-react'
+import { Search, RefreshCw, X, ArrowUpDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import type { DataTableToolbarProps } from './types'
+import type { DataTableToolbarProps, SortDirection } from './types'
 import ChruchComboboxField from '../Church'
 import {
   DropdownMenu,
@@ -27,12 +27,20 @@ export function DataTableToolbar({
   filters = [],
   onRefresh,
   children,
-  onChangeChurch
+  onChangeChurch,
+  sortOptions,
+  sortKey: sortKeyProp,
+  sortDirection: sortDirectionProp,
+  onSortChange,
 }: DataTableToolbarProps) {
   const { data: dataChurches } = useChurchesFromField()
   const [church, setChurch] = useState<number | null>(null);
+  const [sortKey, setSortKey] = useState<string>(sortKeyProp ?? '');
+  const [sortDirection, setSortDirection] = useState<SortDirection>(sortDirectionProp ?? 'asc');
 
-  const isFiltered = !!searchValue || filters.some((f) => f.value && f.value !== "all" && f.value !== "") || !!church;
+  const hasSortOptions = !!sortOptions && sortOptions.length > 0;
+
+  const isFiltered = !!searchValue || filters.some((f) => f.value && f.value !== "all" && f.value !== "") || !!church || (hasSortOptions && !!sortKey);
 
   const handleReset = () => {
     onSearchChange?.("");
@@ -42,9 +50,26 @@ export function DataTableToolbar({
     });
     setChurch(null);
     onChangeChurch?.(undefined);
+    if (hasSortOptions) {
+      setSortKey('');
+      setSortDirection('asc');
+      onSortChange?.('', 'asc');
+    }
   };
 
-  const hasFilters = filters.length > 0 || !!onChangeChurch;
+  const handleSortKeyChange = (value: string) => {
+    setSortKey(value);
+    onSortChange?.(value, sortDirection);
+  };
+
+  const handleSortDirectionChange = (value: SortDirection) => {
+    setSortDirection(value);
+    if (sortKey) {
+      onSortChange?.(sortKey, value);
+    }
+  };
+
+  const hasFilters = filters.length > 0 || !!onChangeChurch || hasSortOptions;
   return (
     <div className={cn("flex items-center justify-between flex-wrap gap-y-2 px-2 py-4", hasFilters && "rounded-lg")}>
       <div className="flex flex-1 items-center space-x-2">
@@ -77,7 +102,8 @@ export function DataTableToolbar({
                   <Label
                     key={filter.key}
                     className="text-sm font-medium"
-                  >{filter.label}:
+                  >
+                    <span className="text-nowrap md:min-w-30">{filter.label}:</span>
                     <Select
                       key={filter.key}
                       value={filter.value}
@@ -98,20 +124,61 @@ export function DataTableToolbar({
                 ))}
 
                 {onChangeChurch && (
-                  <ChruchComboboxField
-                    type="openField"
-                    value={church}
-                    onChange={(value) => {
-                      onChangeChurch(value)
-                      setChurch(value)
-                    }}
-                    placeholder="Seleccionar iglesia"
-                    emptyMessage="No hay iglesias"
-                    inChurch
-                    enabledClearButton={false}
-                    className="w-full"
-                  />
+                  <Label className="text-sm font-medium">
+                    <span className="text-nowrap md:min-w-30">Iglesia:</span>
+                    <ChruchComboboxField
+                      type="openField"
+                      value={church}
+                      onChange={(value) => {
+                        onChangeChurch(value)
+                        setChurch(value)
+                      }}
+                      placeholder="Seleccionar iglesia"
+                      emptyMessage="No hay iglesias"
+                      inChurch
+                      enabledClearButton={false}
+                      className="w-57"
+                    />
+                  </Label>
                 )}
+
+                {hasSortOptions && (
+                  <>
+                    <Label className="text-sm font-medium">
+                      <span className="text-nowrap md:min-w-30">Ordenar por:</span>
+                      <Select value={sortKey} onValueChange={handleSortKeyChange}>
+                        <SelectTrigger className="w-full mt-1">
+                          <SelectValue placeholder="Seleccionar campo" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {sortOptions!.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </Label>
+
+                    <Label className="text-sm font-medium">
+                      <span className="text-nowrap md:min-w-30">Dirección:</span>
+                      <Select
+                        value={sortDirection}
+                        onValueChange={(v) => handleSortDirectionChange(v as SortDirection)}
+                      >
+                        <SelectTrigger className="w-full mt-1">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="asc">Ascendente ↑</SelectItem>
+                          <SelectItem value="desc">Descendente ↓</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </Label>
+                  </>
+                )}
+
+
               </div>
             </DropdownMenuContent>
           </DropdownMenu>

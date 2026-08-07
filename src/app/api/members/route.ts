@@ -14,12 +14,16 @@ export async function GET(request: NextRequest) {
     const church_id = searchParams.get("churchId") || searchParams.get("church_id");
     const is_visitor = searchParams.get("is_visitor");
     const is_pastor = searchParams.get("is_pastor");
+    const sort_by = searchParams.get("sortBy");
+    const sort_order = searchParams.get("sortOrder");
 
     if (page) params.page = page;
     if (per_page) params.per_page = per_page;
     if (search) params.search = search;
     if (status && status !== "all") params.status = status;
     if (church_id) params.church_id = church_id;
+    if (sort_by) params.sort_by = sort_by;
+    if (sort_order) params.sort_order = sort_order;
 
     params.is_visitor = is_visitor === "true" ? 1 : 0;
     if (is_pastor !== null) params.is_pastor = is_pastor === "true" ? 1 : 0;
