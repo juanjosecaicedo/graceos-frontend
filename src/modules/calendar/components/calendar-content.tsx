@@ -28,6 +28,7 @@ import { useCalendarEvents } from "@/modules/calendar/hooks/useCalendarEvents"
 import { useCalendarI18n } from "@/modules/calendar/hooks/useCalendarI18n"
 import { QuickCreateEventDialog } from "@/modules/calendar/components/quick-create-event-dialog"
 import type { CalendarEventData } from "@/modules/calendar/types"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 const SQL_DATETIME_FORMAT = "yyyy-MM-dd HH:mm:ss"
 
@@ -47,6 +48,8 @@ export default function CalendarContent() {
   const { locale: dateFnsLocale, i18n } = useCalendarI18n()
   const { updateEvent } = useEventsMutations()
   const [createDraft, setCreateDraft] = useState<CreateDraft | null>(null)
+  const isMobile = useIsMobile()
+
 
   // Each source is managed by its own module - a calendar click hands off to
   // that module's detail page instead of an inline edit dialog.
@@ -85,12 +88,14 @@ export default function CalendarContent() {
     return true
   }
 
+  console.log(isMobile)
+
   return (
     <Card className="w-full py-0">
       <CardContent className="p-0">
         <EventCalendar
           events={events}
-          defaultView="month"
+          defaultView={isMobile ? "agenda" : "month"}
           loading={isFetching}
           locale={dateFnsLocale}
           i18n={i18n}
@@ -108,7 +113,7 @@ export default function CalendarContent() {
         >
           <div className="flex flex-wrap items-center gap-2 pe-2">
             <EventCalendarNav className="min-w-0 flex-1" />
-            <EventCalendarToolbar>
+            <EventCalendarToolbar className="flex-wrap justify-between">
               <ChruchComboboxField
                 type="openField"
                 placeholder={t("calendar.filter_church")}
