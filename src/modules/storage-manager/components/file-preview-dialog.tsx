@@ -77,12 +77,12 @@ export function CategoryIcon({ type, className }: { type: string; className?: st
 
 function ImagePreview({ file }: { file: PreviewFile }) {
   return (
-    <div className="flex items-center justify-center min-h-[300px] max-h-[65vh] overflow-auto rounded-md bg-muted/30">
+    <div className="flex items-center justify-center max-w-2xl max-h-[65vh] overflow-auto rounded-md bg-muted/30">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={file.url}
         alt={file.name}
-        className="max-w-full max-h-[65vh] object-contain rounded-md shadow-sm"
+        className="max-h-[65vh] object-contain rounded-md shadow-sm"
       />
     </div>
   );
@@ -204,10 +204,10 @@ export function FilePreviewDialog({ open, file, onOpenChange }: FilePreviewDialo
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl w-full gap-4">
         <DialogHeader className="pb-0">
-          <div className="flex items-start justify-between gap-3 pr-6">
+          <div className="flex flex-wrap items-start justify-between gap-3 pr-6">
             <div className="flex items-center gap-2 min-w-0">
               {file && <CategoryIcon type={file.type} className="size-5 text-muted-foreground shrink-0" />}
-              <DialogTitle className="truncate text-base font-semibold leading-tight">
+              <DialogTitle className="truncate text-base font-semibold leading-tight max-w-[20rem] ">
                 {file?.name ?? 'Vista previa'}
               </DialogTitle>
             </div>
