@@ -62,6 +62,7 @@ export function ChurchConfigForm({ churchId }: ChurchConfigFormProps) {
         currency: getStr('currency') || 'COP',
         cost_center: getStr('cost_center'),
         income_document: getStr('income_document'),
+        enable_external_events_visibility: getBool('enable_external_events_visibility'),
       },
       messaging: {
         enable_birthday_messages: getBool('enable_birthday_messages'),

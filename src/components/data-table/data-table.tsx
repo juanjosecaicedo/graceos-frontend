@@ -141,7 +141,7 @@ export function DataTable<TData, TValue>(
             header: t('data_table.updated_at'),
             cell: ({ getValue }: CellContext<TData, TValue>) => {
               const value = getValue<string | null>()
-              return <span>{value ?? '—'}</span>
+              return <span className="text-muted-foreground text-sm">{value ?? '—'}</span>
             },
             enableSorting: false,
           },
@@ -154,7 +154,7 @@ export function DataTable<TData, TValue>(
             header: t('data_table.created_at'),
             cell: ({ getValue }: CellContext<TData, TValue>) => {
               const value = getValue<string | null>()
-              return <span>{value ?? '—'}</span>
+              return <span className="text-muted-foreground text-sm">{value ?? '—'}</span>
             },
             enableSorting: false,
           }

@@ -88,8 +88,6 @@ export default function CalendarContent() {
     return true
   }
 
-  console.log(isMobile)
-
   return (
     <Card className="w-full py-0">
       <CardContent className="p-0">

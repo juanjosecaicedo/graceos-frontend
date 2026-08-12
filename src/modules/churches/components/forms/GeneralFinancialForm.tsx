@@ -10,6 +10,8 @@ import { CurrencySelectField } from "@/components/forms/CurrencySelectField"
 import { useCostCenters } from "@/hooks/queries/useCostCenters"
 import { PhoneInput } from "@/components/ui/phone-input"
 import { Rss } from "lucide-react"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Switch } from "@/components/ui/switch"
 
 export default function GeneralFinancialForm() {
   const form = useFormContext<ChurchConfigFormValues>()
@@ -88,6 +90,33 @@ export default function GeneralFinancialForm() {
         />
 
       </div>
+
+      <FormField
+        control={form.control}
+        name="general.enable_external_events_visibility"
+        render={({ field }) => (
+          <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+            <FormControl>
+              {/* <Checkbox
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              /> */}
+              <Switch
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
+            </FormControl>
+            <div className="space-y-1 leading-none">
+              <FormLabel>
+                Visibilidad de eventos en apps externas
+              </FormLabel>
+              <FormDescription>
+                Permite mostrar los eventos y servicios de la iglesia en la aplicación móvil y otras plataformas externas para la inscripción y asistencia de los usuarios.
+              </FormDescription>
+            </div>
+          </FormItem>
+        )}
+      />
 
       <FormField
         control={form.control}

@@ -39,6 +39,7 @@ export const generalFinancialSchema = z.object({
     .max(10),
   cost_center: z.string().optional(),
   income_document: z.string().optional(),
+  enable_external_events_visibility: z.boolean().optional(),
 });
 
 export const messagingSettingsSchema = z.object({
