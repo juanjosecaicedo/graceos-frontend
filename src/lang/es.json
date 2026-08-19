@@ -3002,6 +3002,9 @@
   },
   "avatar_upload": {
     "upload_new": "Subir nueva",
-    "change": "Cambiar"
+    "change": "Cambiar",
+    "change_avatar": "Cambiar Avatar",
+    "description": "JPG, PNG o GIF. Tamaño máximo 2MB.",
+    "remove_title": "Eliminar avatar seleccionado"
   }
 }
