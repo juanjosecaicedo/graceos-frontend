@@ -23,6 +23,7 @@ export const getChurchSchema = (t: (key: string) => string) => z.object({
   longitude: z.string().nullable(),
   responsible_id: z.number().nullable().optional(),
   assistant_id: z.number().nullable().optional(),
+  logo_id: z.number().nullable().optional(),
 })
 
 export const churchSchema = getChurchSchema((k) => k)

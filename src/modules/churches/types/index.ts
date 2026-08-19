@@ -1,3 +1,4 @@
+import { FileAttributes } from "@/modules/storage-manager/types/files";
 import { ApiCollection, ApiLinks, ApiMeta, ApiResource, BaseFilters } from "@/types/Api";
 
 export interface ChurchAttributes {
@@ -16,6 +17,12 @@ export interface ChurchAttributes {
   parent_id: number | null
   parent?: {
     data: ChurchParent
+  }
+  logo_id?: number | null
+  logo?: {
+    data: {
+      attributes: FileAttributes
+    }
   }
   district: { data: { name: string } } | null
   created_at: string
@@ -48,6 +55,7 @@ export interface CreateData {
   parent_id?: number | null
   responsible_id?: number | null
   assistant_id?: number | null
+  logo_id?: number | null
 }
 
 export interface UpdateData extends Partial<CreateData> {
@@ -132,7 +140,7 @@ export interface ChurchResponsibleAttributes {
   } | null
 }
 
-export interface ChurchResponsibleApiResource extends ApiResource<ChurchResponsibleAttributes> {}
+export interface ChurchResponsibleApiResource extends ApiResource<ChurchResponsibleAttributes> { }
 
 export interface ChurchResponsible {
   id: string | number
