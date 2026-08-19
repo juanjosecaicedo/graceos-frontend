@@ -723,7 +723,8 @@
     "select_date_range": "Seleccionar fechas",
     "previous": "Anterior",
     "next": "Siguiente",
-    "page_x_of_y": "Página {current} de {total}"
+    "page_x_of_y": "Página {current} de {total}",
+    "remove": "Eliminar"
   },
   "settings": {
     "page_title": "Configuración del Sistema",
@@ -2998,5 +2999,9 @@
     },
     "configuration": "Configuración",
     "toggle_all": "Alternar todo"
+  },
+  "avatar_upload": {
+    "upload_new": "Subir nueva",
+    "change": "Cambiar"
   }
 }

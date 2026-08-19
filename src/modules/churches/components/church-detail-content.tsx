@@ -15,19 +15,21 @@ import {
   Phone,
   Info,
   Hash,
-  Landmark,
   Pencil,
   Settings as SettingsIcon,
 } from "lucide-react"
-import { useChurch } from "@/modules/churches/hooks/useChurchesQueries"
-import { useChurchMetas } from "@/modules/churches/hooks/useChurchesQueries"
+import { useChurch, useChurchMetas } from "@/modules/churches/hooks/useChurchesQueries"
+import { useChurchesMutations } from "@/modules/churches/hooks/useChurchesMutations"
 import { PermissionGuard } from "@/components/auth/permission-guard"
 import { PERMISSIONS } from "@/lib/permissions"
 import { useTranslation } from "@/context/i18n-context"
+import AvatarUpload from "@/components/avatar-upload"
+import type { PickedFile } from "@/components/file-picker"
 
 interface Props {
   churchId: string
 }
+
 
 const TYPE_LABELS: Record<string, string> = {
   church: "Iglesia",
@@ -89,10 +91,25 @@ export default function ChurchDetailContent({ churchId }: Props) {
   const { t } = useTranslation()
   const { data: churchData, isLoading } = useChurch(churchId)
   const { data: metasData, isLoading: metasLoading } = useChurchMetas(churchId)
+  const { update } = useChurchesMutations()
 
   const church = churchData?.data
   const attrs = church?.attributes
   const metas = metasData?.metas
+  const logo = attrs?.logo?.data?.attributes
+
+  const handleAvatarChange = (file: PickedFile | null) => {
+    if (!churchId || !attrs) return
+    update.mutate({
+      id: churchId,
+      name: attrs.name,
+      type: attrs.type,
+      city: attrs.city,
+      address: attrs.address,
+      status: attrs.status,
+      logo_id: file ? file.id : null,
+    })
+  }
 
   return (
     <div className="space-y-4">
@@ -125,16 +142,16 @@ export default function ChurchDetailContent({ churchId }: Props) {
                   <Skeleton className="h-4 w-1/2 mx-auto" />
                 </div>
               ) : attrs ? (
-                <div className="flex flex-col items-center text-center gap-3">
-                  <div
-                    className="h-14 w-14 rounded-full flex items-center justify-center shrink-0"
-                    style={{ backgroundColor: attrs.color ?? "#94a3b8" }}
-                  >
-                    <Landmark className="h-7 w-7 text-white" />
-                  </div>
+                <div className="flex flex-col gap-3">
+                  <AvatarUpload
+                    defaultAvatar={logo?.url}
+                    churchId={churchId}
+                    onFileChange={handleAvatarChange}
+                    disabled={update.isPending}
+                  />
                   <div className="space-y-1">
                     <p className="font-bold text-lg leading-tight">{attrs.name}</p>
-                    <div className="flex flex-wrap justify-center gap-1.5">
+                    <div className="flex flex-wrap gap-1.5">
                       <Badge variant="outline">{TYPE_LABELS[attrs.type] ?? attrs.type}</Badge>
                       <Badge variant={STATUS_VARIANTS[attrs.status] ?? "outline"}>
                         {STATUS_LABELS[attrs.status] ?? attrs.status}

@@ -127,7 +127,8 @@
     "select_date_range": "Select date",
     "previous": "Previous",
     "next": "Next",
-    "page_x_of_y": "Page {current} of {total}"
+    "page_x_of_y": "Page {current} of {total}",
+    "remove": "Remove"
   },
   "settings": {
     "page_title": "System Settings",
@@ -2998,5 +2999,9 @@
     },
     "configuration": "Configuration",
     "toggle_all": "Toggle all"
+  },
+  "avatar_upload": {
+    "upload_new": "Upload new",
+    "change": "Change"
   }
 }
