@@ -3002,6 +3002,9 @@
   },
   "avatar_upload": {
     "upload_new": "Upload new",
-    "change": "Change"
+    "change": "Change",
+    "change_avatar": "Change Avatar",
+    "description": "JPG, PNG or GIF. Max size 2MB.",
+    "remove_title": "Remove selected avatar"
   }
 }

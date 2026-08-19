@@ -29,6 +29,8 @@ export interface AvatarUploadProps {
   description?: string
   /** Main upload button text */
   buttonText?: string
+  /** Show Upload button */
+  showUploadButton?: boolean
   /** Dialog title override */
   dialogTitle?: string
   /** Dialog description override */
@@ -61,9 +63,10 @@ export function AvatarUpload({
   folderId,
   churchId,
   accept = ["image/*"],
-  title = "Change Avatar",
+  title = "avatar_upload.change_avatar",
   description = "JPG, PNG or GIF. Max size 2MB.",
   buttonText = "avatar_upload.upload_new",
+  showUploadButton = false,
   dialogTitle,
   dialogDescription,
   size = "lg",
@@ -120,7 +123,7 @@ export function AvatarUpload({
             "group relative flex items-center justify-center overflow-hidden rounded-full border border-border bg-muted/40 transition-all hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
             avatarSize
           )}
-          aria-label={title}
+          aria-label={t(title)}
         >
           {previewUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -149,20 +152,22 @@ export function AvatarUpload({
 
       {/* Right: Header, Subtitle & Action Button */}
       <div className="flex flex-col items-start gap-1.5 text-left">
-        <h4 className="text-base font-semibold leading-tight text-foreground">{title}</h4>
+        <h4 className="text-base font-semibold leading-tight text-foreground">{t(title)}</h4>
         <p className="text-xs text-muted-foreground">{description}</p>
 
         <div className="mt-1 flex items-center gap-2">
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={disabled}
-            onClick={() => setOpen(true)}
-            className="h-8 rounded-md bg-muted/70 px-3.5 text-xs font-medium text-foreground hover:bg-muted"
-          >
-            {t(buttonText)}
-          </Button>
+          {showUploadButton && (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={disabled}
+              onClick={() => setOpen(true)}
+              className="h-8 rounded-md bg-muted/70 px-3.5 text-xs font-medium text-foreground hover:bg-muted"
+            >
+              {t(buttonText)}
+            </Button>
+          )}
 
           {hasFile && (
             <Button
