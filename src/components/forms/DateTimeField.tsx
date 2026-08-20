@@ -115,13 +115,24 @@ export default function DateTimeField<T extends FieldValues>({
 
   const isDateDisabled = React.useCallback(
     (date: Date) => {
+      const targetDay = new Date(date);
+      targetDay.setHours(0, 0, 0, 0);
+
       if (!allowPastDates) {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
-        if (date < today) return true;
+        if (targetDay < today) return true;
       }
-      if (minDate && date < minDate) return true;
-      if (maxDate && date > maxDate) return true;
+      if (minDate) {
+        const minDay = new Date(minDate);
+        minDay.setHours(0, 0, 0, 0);
+        if (targetDay < minDay) return true;
+      }
+      if (maxDate) {
+        const maxDay = new Date(maxDate);
+        maxDay.setHours(0, 0, 0, 0);
+        if (targetDay > maxDay) return true;
+      }
       if (disabledDate && disabledDate(date)) return true;
       return false;
     },
