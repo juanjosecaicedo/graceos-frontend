@@ -1629,6 +1629,10 @@
     "delete_dialog_title": "¿Eliminar evento?",
     "delete_dialog_desc": "Esta acción no se puede deshacer. Esto eliminará permanentemente el evento y sus inscripciones asociadas.",
     "delete_dialog_confirm": "Sí, eliminar evento",
+    "details": {
+      "title": "Detalles del Evento",
+      "description": "Información general, metadatos e inscripciones del evento."
+    },
     "registrations": {
       "title": "Gestión de Inscripciones",
       "description": "Administra las inscripciones, asistencia y estado de pago de los participantes.",

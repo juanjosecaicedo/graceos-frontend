@@ -72,6 +72,7 @@ export default function EventsContent() {
                 loading={isLoading}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
+                onRowClick={(event: EventResource) => router.push(`/events/${event.id}`)}
                 pagination={{
                   page: pagination.page,
                   pageSize: pagination.pageSize,
