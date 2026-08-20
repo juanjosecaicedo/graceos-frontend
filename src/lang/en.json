@@ -1449,6 +1449,9 @@
       "price_label": "Price per registration",
       "currency_label": "Currency"
     },
+    "delete_dialog_title": "Delete event?",
+    "delete_dialog_desc": "This action cannot be undone. This will permanently delete the event and all associated registrations.",
+    "delete_dialog_confirm": "Yes, delete event",
     "registrations": {
       "title": "Registration Management",
       "description": "Manage registrations, attendance, and payment status for participants.",
@@ -1511,7 +1514,10 @@
         "record_checkin": "Record Check-in",
         "record_payment": "Record Payment / Deposit",
         "cancel_registration": "Cancel Registration"
-      }
+      },
+      "cancel_dialog_title": "Cancel registration?",
+      "cancel_dialog_desc": "Are you sure you want to cancel the registration for {name}? This action cannot be undone.",
+      "cancel_dialog_confirm": "Yes, cancel"
     },
     "messages": {
       "load_error": "Error loading events",

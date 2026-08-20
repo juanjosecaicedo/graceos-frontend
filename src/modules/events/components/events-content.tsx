@@ -82,6 +82,9 @@ export default function EventsContent() {
                 onChangeChurch={(value) => handleGenericFilterChange('church_id', value, setFilters)}
                 onSearchChange={(value) => handleGenericFilterChange('search', value, setFilters)}
                 showConfirmOnDelete={true}
+                deleteConfirmTitle={t("events.delete_dialog_title")}
+                deleteConfirmDescription={t("events.delete_dialog_desc")}
+                deleteConfirmButtonText={t("events.delete_dialog_confirm")}
                 timestamps
                 toolbar={
                   <div className="flex items-center gap-2">

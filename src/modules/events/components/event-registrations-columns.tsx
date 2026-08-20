@@ -95,12 +95,9 @@ export function getPaymentStatusBadge(
   }
 }
 
-export function getEventRegistrationsColumns({
-  t,
-  onCheckIn,
-  onOpenPaymentModal,
-  onCancelRegistration,
-}: GetColumnsProps): ColumnDef<EventRegistration>[] {
+export function getEventRegistrationsColumns(
+  t: (key: string) => string
+): ColumnDef<EventRegistration>[] {
   const tr = (key: string, fallback: string) => t(key) || fallback
 
   return [
@@ -187,80 +184,6 @@ export function getEventRegistrationsColumns({
         const dateStr = row.original.registered_at
         if (!dateStr) return "-"
         return <span className="text-xs text-muted-foreground">{new Date(dateStr).toLocaleDateString()}</span>
-      },
-    },
-    {
-      id: "actions",
-      header: tr("events.registrations.columns.actions", "Acciones"),
-      cell: ({ row }) => {
-        const reg = row.original
-        const isAttended = (reg.status as string).toLowerCase() === "attended"
-        const hasBalance = reg.balance_due > 0
-
-        return (
-          <div className="flex items-center gap-1.5 justify-end">
-            {!isAttended && (
-              <Button
-                variant="outline"
-                size="xs"
-                className="h-8 gap-1 border-indigo-500/30 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-500/10"
-                onClick={() => onCheckIn(reg)}
-              >
-                <UserCheck className="h-3.5 w-3.5 text-indigo-600" />
-                <span>{tr("events.registrations.actions.checkin", "Check-in")}</span>
-              </Button>
-            )}
-
-            {hasBalance && (
-              <Button
-                variant="outline"
-                size="xs"
-                className="h-8 gap-1 border-emerald-500/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10"
-                onClick={() => onOpenPaymentModal(reg)}
-              >
-                <DollarSign className="h-3.5 w-3.5 text-emerald-600" />
-                <span>{tr("events.registrations.actions.pay", "Abonar")}</span>
-              </Button>
-            )}
-
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8">
-                  <MoreHorizontal className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>{tr("events.registrations.actions.title", "Acciones")}</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {isAttended ? (
-                  <DropdownMenuItem disabled>
-                    <CheckCircle2 className="h-4 w-4 mr-2 text-indigo-500" />
-                    {tr("events.registrations.actions.already_attended", "Ya asistió")} ({reg.checked_in_at ? new Date(reg.checked_in_at).toLocaleTimeString() : "OK"})
-                  </DropdownMenuItem>
-                ) : (
-                  <DropdownMenuItem onClick={() => onCheckIn(reg)}>
-                    <UserCheck className="h-4 w-4 mr-2 text-indigo-500" />
-                    {tr("events.registrations.actions.record_checkin", "Registrar Check-in")}
-                  </DropdownMenuItem>
-                )}
-
-                <DropdownMenuItem onClick={() => onOpenPaymentModal(reg)}>
-                  <DollarSign className="h-4 w-4 mr-2 text-emerald-500" />
-                  {tr("events.registrations.actions.record_payment", "Registrar Pago / Abono")}
-                </DropdownMenuItem>
-
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  className="text-rose-600 dark:text-rose-400 focus:text-rose-600"
-                  onClick={() => onCancelRegistration(reg)}
-                >
-                  <XCircle className="h-4 w-4 mr-2" />
-                  {tr("events.registrations.actions.cancel_registration", "Cancelar Inscripción")}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        )
       },
     },
   ]
