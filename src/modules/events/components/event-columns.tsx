@@ -1,7 +1,9 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import Image from "next/image";
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { ImageOff, MapPin, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ImageOff, MapPin, Users, Video, Globe, DollarSign, Ticket } from "lucide-react";
 import { EventResource } from "@/modules/events/types";
 import { formatDateTime } from "@/lib/utils";
 
@@ -14,15 +16,14 @@ export const getEventColumns = (t: (key: string) => string): ColumnDef<EventReso
 
       if (!url) {
         return (
-          <div className="flex flex-col items-center gap-2">
-            <ImageOff size={20} className="text-muted-foreground" />
-            <span className="text-muted-foreground text-sm">Sin imagen</span>
+          <div className="flex flex-col items-center justify-center h-12 w-12 rounded-md bg-muted/60 text-muted-foreground border">
+            <ImageOff size={18} />
           </div>
         )
       }
 
       return (
-        <div className="relative h-12 w-12 overflow-hidden rounded-md">
+        <div className="relative h-12 w-12 overflow-hidden rounded-md border">
           <Image src={url} alt={row.original.attributes.title} fill className="object-cover" unoptimized />
         </div>
       )
@@ -30,86 +31,163 @@ export const getEventColumns = (t: (key: string) => string): ColumnDef<EventReso
   },
   {
     id: 'title',
-    header: t("events.table.columns.title"),
+    header: t("events.table.columns.title") || 'Título',
     accessorFn: (row) => row.attributes.title,
-    cell: ({ row }) => (
-      <div className="flex items-center space-x-2">
-        <div className="font-medium">{row.original.attributes.title}</div>
-      </div>
-    )
-  },
-  {
-    id: 'description',
-    header: t("events.form.desc_label"),
-    accessorFn: (row) => row.attributes.description,
-    cell: ({ row }) => (
-      <div
-        className="max-w-80 line-clamp-3 text-sm text-wrap [&_h1]:text-sm [&_h1]:font-bold [&_h1]:mb-1 [&_h2]:text-sm [&_h2]:font-semibold [&_h2]:mb-1 [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:mb-1 [&_p]:mb-1 [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4 [&_strong]:font-semibold [&_em]:italic [&_a]:underline"
-        dangerouslySetInnerHTML={{ __html: row.original.attributes.description }}
-      />
-    )
-  },
-  {
-    id: 'start_date',
-    header: t("events.form.start_label").replace('*', ''),
-    accessorFn: (row) => row.attributes.start_date,
-    cell: ({ row }) => (
-      <span>{formatDateTime(row.original.attributes.start_date)}</span>
-    )
-  },
-  {
-    id: 'end_date',
-    header: t("events.form.end_label").replace('*', ''),
-    accessorFn: (row) => row.attributes.end_date,
-    cell: ({ row }) => (
-      <span>{formatDateTime(row.original.attributes.end_date)}</span>
-    )
-  },
-  {
-    id: 'location',
-    header: t("events.table.columns.location"),
-    accessorFn: (row) => row.attributes.location,
-    cell: ({ row }) => (
-      <div className="flex gap-1 items-center">
-        <MapPin size={15} />
-        {row.original.attributes.location}
-      </div>
-    )
-  },
-  {
-    id: 'category',
-    header: t("events.table.columns.category"),
-    accessorFn: (row) => row.attributes.category,
     cell: ({ row }) => {
-      const category = row.original.attributes.category
+      const attr = row.original.attributes
       return (
-        <div>
-          <Badge
-            variant={
-              category === "culto"
-                ? "default"
-                : category === "conferencia"
-                  ? "secondary"
-                  : category === "retiro"
-                    ? "destructive"
-                    : "outline"
-            }
-          >
-            {category}
-          </Badge>
+        <div className="flex flex-col gap-1 max-w-[220px]">
+          <span className="font-semibold text-sm leading-snug">{attr.title}</span>
+          <div className="flex flex-wrap items-center gap-1">
+            {attr.is_public ? (
+              <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-emerald-500/40 text-emerald-700 dark:text-emerald-400 bg-emerald-500/10">
+                {t("events.visibility.public") || "Público"}
+              </Badge>
+            ) : (
+              <Badge variant="outline" className="text-[10px] px-1.5 py-0 text-muted-foreground">
+                {t("events.visibility.private") || "Privado"}
+              </Badge>
+            )}
+
+            {attr.target_audience && attr.target_audience !== "general" && (
+              <Badge variant="secondary" className="text-[10px] px-1.5 py-0 capitalize">
+                {t(`events.target_audience.${attr.target_audience}`) || attr.target_audience}
+              </Badge>
+            )}
+          </div>
         </div>
       )
     }
   },
   {
-    id: 'expected_attendees',
-    header: t("events.form.attendees_label"),
-    accessorFn: (row) => row.attributes.expected_attendees,
+    id: 'category',
+    header: t("events.table.columns.category") || 'Categoría',
+    accessorFn: (row) => row.attributes.category,
+    cell: ({ row }) => {
+      const category = row.original.attributes.category
+      if (!category) return <span className="text-xs text-muted-foreground">-</span>
+
+      return (
+        <Badge
+          variant="outline"
+          className="capitalize font-medium text-xs"
+        >
+          {category}
+        </Badge>
+      )
+    }
+  },
+  {
+    id: 'start_date',
+    header: t("events.form.start_label").replace('*', '') || 'Fecha Inicio',
+    accessorFn: (row) => row.attributes.start_date,
     cell: ({ row }) => (
-      <div className="flex items-center">
-        <Users className="mr-1 h-3 w-3" />
-        {row.original.attributes.expected_attendees ?? '-'}
+      <div className="flex flex-col text-xs">
+        <span className="font-medium">{formatDateTime(row.original.attributes.start_date)}</span>
       </div>
     )
+  },
+  {
+    id: 'location',
+    header: t("events.table.columns.location") || 'Ubicación',
+    accessorFn: (row) => row.attributes.location,
+    cell: ({ row }) => {
+      const attr = row.original.attributes
+      const locationType = attr.location_type || "in_person"
+
+      return (
+        <div className="flex flex-col gap-1 text-xs max-w-[180px]">
+          <div className="flex items-center gap-1 font-medium truncate">
+            {locationType === "online" ? (
+              <Video className="h-3.5 w-3.5 text-blue-500 shrink-0" />
+            ) : locationType === "hybrid" ? (
+              <Globe className="h-3.5 w-3.5 text-purple-500 shrink-0" />
+            ) : (
+              <MapPin className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+            )}
+            <span className="truncate">{attr.location || t("events.location_type.online")}</span>
+          </div>
+
+          <span className="text-[11px] text-muted-foreground">
+            {t(`events.location_type.${locationType}`) || locationType}
+          </span>
+        </div>
+      )
+    }
+  },
+  {
+    id: 'registration_capacity',
+    header: t("events.table.columns.registration_capacity") || 'Inscritos / Aforo',
+    cell: ({ row }) => {
+      const attr = row.original.attributes
+      if (!attr.requires_registration) {
+        return (
+          <div className="flex items-center gap-1 text-xs text-muted-foreground">
+            <Users className="h-3.5 w-3.5" />
+            <span>{t("events.table.no_registration") || "Sin inscripción"}</span>
+          </div>
+        )
+      }
+
+      const count = attr.registered_count ?? 0
+      const maxCap = attr.max_capacity
+
+      return (
+        <div className="flex flex-col gap-1">
+          <Link
+            href={`/events/${row.original.id}/registrations`}
+            className="flex items-center gap-1.5 font-semibold text-xs text-indigo-600 dark:text-indigo-400 hover:underline w-max"
+          >
+            <Ticket className="h-3.5 w-3.5" />
+            <span>
+              {count} {maxCap ? `/ ${maxCap}` : t("events.table.registered") || "inscritos"}
+            </span>
+          </Link>
+
+          {attr.is_full && (
+            <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-orange-500/40 text-orange-600 bg-orange-500/10 w-max">
+              {t("events.table.capacity_full") || "Aforo Lleno"}
+            </Badge>
+          )}
+        </div>
+      )
+    }
+  },
+  {
+    id: 'price',
+    header: t("events.table.columns.price") || 'Precio / Cobro',
+    cell: ({ row }) => {
+      const attr = row.original.attributes
+      if (!attr.is_paid || !attr.price) {
+        return (
+          <Badge variant="secondary" className="text-xs font-normal">
+            {t("events.table.free") || "Gratis"}
+          </Badge>
+        )
+      }
+
+      return (
+        <div className="flex items-center gap-1 font-semibold text-xs text-emerald-700 dark:text-emerald-400">
+          <DollarSign className="h-3.5 w-3.5" />
+          <span>
+            ${Number(attr.price).toLocaleString("es-CO", { minimumFractionDigits: 2 })} {attr.currency || "COP"}
+          </span>
+        </div>
+      )
+    }
+  },
+  {
+    id: 'manage_registrations',
+    header: t("events.table.columns.registrations") || 'Inscripciones',
+    cell: ({ row }) => {
+      return (
+        <Button asChild variant="ghost" size="xs" className="h-8 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10">
+          <Link href={`/events/${row.original.id}/registrations`}>
+            <Users className="h-3.5 w-3.5 mr-1" />
+            {t("events.table.view_list") || "Ver Lista"}
+          </Link>
+        </Button>
+      )
+    }
   }
 ];

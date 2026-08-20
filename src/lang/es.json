@@ -747,7 +747,8 @@
       "security": "Seguridad",
       "backups": "Respaldos",
       "appointments": "Citas",
-      "volunteering": "Voluntariado"
+      "volunteering": "Voluntariado",
+      "events": "Eventos"
     },
     "stats": {
       "church": "Iglesia",
@@ -1516,6 +1517,20 @@
     }
   },
   "events": {
+    "location_type": {
+      "in_person": "Presencial",
+      "online": "En Línea (Virtual)",
+      "hybrid": "Híbrido"
+    },
+    "target_audience": {
+      "general": "General (Todos)",
+      "youth": "Jóvenes",
+      "kids": "Niños",
+      "men": "Hombres",
+      "women": "Mujeres",
+      "couples": "Parejas / Matrimonios",
+      "seniors": "Adultos Mayores"
+    },
     "page": {
       "title": "Eventos",
       "description": "Gestión de eventos de la iglesia",
@@ -1547,15 +1562,28 @@
       "event_end": "Fecha de finalización del evento",
       "event_time": "Hora del evento"
     },
+    "visibility": {
+      "public": "Público",
+      "private": "Privado"
+    },
     "table": {
       "search": "Buscar eventos...",
+      "no_image": "Sin imagen",
+      "no_registration": "Sin inscripción",
+      "registered": "inscritos",
+      "capacity_full": "Aforo Lleno",
+      "free": "Gratis",
+      "view_list": "Ver Lista",
       "columns": {
         "title": "Título",
         "date": "Fecha",
         "location": "Ubicación",
         "category": "Categoría",
         "status": "Estado",
-        "image": "Imagen"
+        "image": "Imagen",
+        "registration_capacity": "Inscritos / Aforo",
+        "price": "Precio / Cobro",
+        "registrations": "Inscripciones"
       }
     },
     "form": {
@@ -1584,7 +1612,81 @@
       "btn_saving": "Guardando...",
       "btn_update": "Actualizar Evento",
       "btn_create": "Crear Evento",
-      "btn_new": "Nuevo Evento"
+      "btn_new": "Nuevo Evento",
+      "registration_section_title": "Inscripción & Aforo",
+      "payment_section_title": "Precio & Cobro",
+      "location_type_label": "Tipo de Ubicación",
+      "meeting_link_label": "Enlace de Reunión",
+      "target_audience_label": "Audiencia Objetivo",
+      "reg_start_label": "Inicio de inscripciones",
+      "reg_end_label": "Cierre de inscripciones",
+      "max_capacity_label": "Aforo / Capacidad Máxima",
+      "price_label": "Precio por inscripción",
+      "currency_label": "Moneda"
+    },
+    "registrations": {
+      "title": "Gestión de Inscripciones",
+      "description": "Administra las inscripciones, asistencia y estado de pago de los participantes.",
+      "event_title": "Inscripciones del Evento",
+      "event_description": "Listado de participantes e historial de pagos para este evento.",
+      "created_success": "Inscripción registrada con éxito",
+      "updated_success": "Inscripción actualizada",
+      "deleted_success": "Inscripción eliminada",
+      "checkin_success": "Check-in realizado correctamente",
+      "payment_success": "Pago registrado exitosamente",
+      "capacity_occupancy": "Aforo / Ocupación",
+      "capacity_spots": "cupos",
+      "capacity_consumed": "del aforo consumido",
+      "no_capacity_limit": "Sin límite de capacidad configurado",
+      "pending_registrations": "Inscripciones Pendientes",
+      "pending_desc": "Pendientes por pago o confirmación",
+      "confirmed_attendance": "Asistencia Confirmada",
+      "confirmed_desc": "Check-in realizado en el evento",
+      "total_collected": "Total Recaudado",
+      "collected_desc": "Cobrado en abonos / inscripciones",
+      "search_placeholder": "Buscar por código, nombre o correo...",
+      "scanner_checkin": "Escáner / Check-in",
+      "export_button": "Exportar Excel/CSV",
+      "exporting": "Exportando...",
+      "filter_event": "Evento",
+      "all_events": "Todos los eventos",
+      "filter_status": "Estado inscripción",
+      "all_statuses": "Todos los estados",
+      "status_confirmed": "Confirmado",
+      "status_pending": "Pendiente",
+      "status_waitlisted": "Lista de espera",
+      "status_attended": "Asistió",
+      "status_cancelled": "Cancelado",
+      "filter_payment": "Estado de pago",
+      "all_payments": "Todos los pagos",
+      "payment_paid": "Pagado",
+      "payment_partial": "Parcial",
+      "payment_pending": "Por Pagar",
+      "payment_free": "Gratis",
+      "payment_refunded": "Reembolsado",
+      "filter_registrant": "Tipo asistente",
+      "all_registrants": "Todos (Miembro/Invitado)",
+      "registrant_member": "Miembros",
+      "registrant_guest": "Invitados",
+      "columns": {
+        "code": "Código",
+        "participant": "Participante",
+        "contact": "Contacto",
+        "status": "Estado",
+        "payment_status": "Estado de Pago & Saldo",
+        "registered_at": "Fecha Registro",
+        "actions": "Acciones",
+        "no_contact": "Sin contacto"
+      },
+      "actions": {
+        "checkin": "Check-in",
+        "pay": "Abonar",
+        "title": "Acciones",
+        "already_attended": "Ya asistió",
+        "record_checkin": "Registrar Check-in",
+        "record_payment": "Registrar Pago / Abono",
+        "cancel_registration": "Cancelar Inscripción"
+      }
     },
     "messages": {
       "load_error": "Error al cargar los eventos",
@@ -1608,6 +1710,19 @@
       "date_invalid": "Fecha inválida.",
       "location_required": "La ubicación es requerida.",
       "church_required": "Debe seleccionar una iglesia."
+    },
+    "payment_modal": {
+      "title": "Registrar Pago / Abono",
+      "amount_label": "Monto a abonar",
+      "notes_label": "Notas o comprobante (opcional)"
+    },
+    "checkin": {
+      "title": "Escáner & Check-in de Eventos",
+      "description": "Verifica y confirma la asistencia de los participantes mediante escáner QR o código."
+    },
+    "settings": {
+      "title": "Configuración del Módulo de Eventos",
+      "description": "Administra las reglas de inscripción, notificaciones y acceso de invitados para los eventos."
     },
     "schedule": {
       "title": "Cronograma de Actividades",
@@ -1712,7 +1827,8 @@
       "Pastor": "Pastor",
       "Course": "Curso",
       "Attendance": "Asistencia",
-      "CommunicationTemplate": "Plantilla de comunicación"
+      "CommunicationTemplate": "Plantilla de comunicación",
+      "File": "Archivo"
     }
   },
   "news": {
@@ -2103,6 +2219,11 @@
     },
     "date_field": {
       "placeholder": "Seleccione fecha"
+    },
+    "date_time_field": {
+      "placeholder": "Seleccione fecha y hora",
+      "hours": "Horas",
+      "minutes": "Minutos"
     },
     "tags_field": {
       "placeholder": "Escribe y presiona Enter",

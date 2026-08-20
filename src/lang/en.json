@@ -151,7 +151,8 @@
       "security": "Security",
       "backups": "Backups",
       "appointments": "Appointments",
-      "volunteering": "Volunteering"
+      "volunteering": "Volunteering",
+      "events": "Events"
     },
     "stats": {
       "church": "Church",
@@ -1339,6 +1340,20 @@
     }
   },
   "events": {
+    "location_type": {
+      "in_person": "In Person",
+      "online": "Online (Virtual)",
+      "hybrid": "Hybrid"
+    },
+    "target_audience": {
+      "general": "General (Everyone)",
+      "youth": "Youth",
+      "kids": "Kids",
+      "men": "Men",
+      "women": "Women",
+      "couples": "Couples / Marriages",
+      "seniors": "Seniors"
+    },
     "page": {
       "title": "Events",
       "description": "Church events management",
@@ -1370,15 +1385,28 @@
       "event_end": "Event End Date",
       "event_time": "Event Time"
     },
+    "visibility": {
+      "public": "Public",
+      "private": "Private"
+    },
     "table": {
       "search": "Search events...",
+      "no_image": "No image",
+      "no_registration": "No registration",
+      "registered": "registered",
+      "capacity_full": "Full Capacity",
+      "free": "Free",
+      "view_list": "View List",
       "columns": {
         "title": "Title",
         "date": "Date",
         "location": "Location",
         "category": "Category",
         "status": "Status",
-        "image": "Image"
+        "image": "Image",
+        "registration_capacity": "Registered / Capacity",
+        "price": "Price / Fee",
+        "registrations": "Registrations"
       }
     },
     "form": {
@@ -1407,7 +1435,81 @@
       "btn_saving": "Saving...",
       "btn_update": "Update Event",
       "btn_create": "Create Event",
-      "btn_new": "New Event"
+      "btn_new": "New Event",
+      "registration_section_title": "Registration & Capacity",
+      "payment_section_title": "Price & Payment",
+      "location_type_label": "Location Type",
+      "meeting_link_label": "Meeting Link",
+      "target_audience_label": "Target Audience",
+      "reg_start_label": "Registration Start Date",
+      "reg_end_label": "Registration End Date",
+      "max_capacity_label": "Max Capacity",
+      "price_label": "Price per registration",
+      "currency_label": "Currency"
+    },
+    "registrations": {
+      "title": "Registration Management",
+      "description": "Manage registrations, attendance, and payment status for participants.",
+      "event_title": "Event Registrations",
+      "event_description": "Participant list and payment history for this event.",
+      "created_success": "Registration created successfully",
+      "updated_success": "Registration updated",
+      "deleted_success": "Registration deleted",
+      "checkin_success": "Check-in performed successfully",
+      "payment_success": "Payment recorded successfully",
+      "capacity_occupancy": "Capacity / Occupancy",
+      "capacity_spots": "spots",
+      "capacity_consumed": "of capacity consumed",
+      "no_capacity_limit": "No capacity limit configured",
+      "pending_registrations": "Pending Registrations",
+      "pending_desc": "Pending payment or confirmation",
+      "confirmed_attendance": "Confirmed Attendance",
+      "confirmed_desc": "Check-in completed at event",
+      "total_collected": "Total Collected",
+      "collected_desc": "Collected in payments",
+      "search_placeholder": "Search by code, name or email...",
+      "scanner_checkin": "Scanner / Check-in",
+      "export_button": "Export Excel/CSV",
+      "exporting": "Exporting...",
+      "filter_event": "Event",
+      "all_events": "All events",
+      "filter_status": "Registration status",
+      "all_statuses": "All statuses",
+      "status_confirmed": "Confirmed",
+      "status_pending": "Pending",
+      "status_waitlisted": "Waitlisted",
+      "status_attended": "Attended",
+      "status_cancelled": "Cancelled",
+      "filter_payment": "Payment status",
+      "all_payments": "All payments",
+      "payment_paid": "Paid",
+      "payment_partial": "Partial",
+      "payment_pending": "Pending",
+      "payment_free": "Free",
+      "payment_refunded": "Refunded",
+      "filter_registrant": "Attendee type",
+      "all_registrants": "All (Member/Guest)",
+      "registrant_member": "Members",
+      "registrant_guest": "Guests",
+      "columns": {
+        "code": "Code",
+        "participant": "Participant",
+        "contact": "Contact",
+        "status": "Status",
+        "payment_status": "Payment Status & Balance",
+        "registered_at": "Registration Date",
+        "actions": "Actions",
+        "no_contact": "No contact info"
+      },
+      "actions": {
+        "checkin": "Check-in",
+        "pay": "Pay",
+        "title": "Actions",
+        "already_attended": "Already attended",
+        "record_checkin": "Record Check-in",
+        "record_payment": "Record Payment / Deposit",
+        "cancel_registration": "Cancel Registration"
+      }
     },
     "messages": {
       "load_error": "Error loading events",
@@ -1431,6 +1533,19 @@
       "date_invalid": "Invalid date.",
       "location_required": "Location is required.",
       "church_required": "Must select a church."
+    },
+    "payment_modal": {
+      "title": "Record Payment / Installment",
+      "amount_label": "Amount to pay",
+      "notes_label": "Notes or receipt (optional)"
+    },
+    "checkin": {
+      "title": "Event QR Scanner & Check-in",
+      "description": "Verify and confirm attendance using QR scanner or code."
+    },
+    "settings": {
+      "title": "Events Module Configuration",
+      "description": "Manage registration rules, notifications, and guest access for events."
     },
     "schedule": {
       "title": "Activity Schedule",
@@ -1712,7 +1827,8 @@
       "Pastor": "Pastor",
       "Course": "Course",
       "Attendance": "Attendance",
-      "CommunicationTemplate": "Communication Template"
+      "CommunicationTemplate": "Communication Template",
+      "File": "File"
     }
   },
   "news": {
@@ -2103,6 +2219,11 @@
     },
     "date_field": {
       "placeholder": "Select date"
+    },
+    "date_time_field": {
+      "placeholder": "Select date and time",
+      "hours": "Hours",
+      "minutes": "Minutes"
     },
     "tags_field": {
       "placeholder": "Type and press Enter",

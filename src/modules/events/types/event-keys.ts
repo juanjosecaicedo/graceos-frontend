@@ -1,4 +1,4 @@
-import { EventFilters } from "@/modules/events/types";
+import { EventFilters, EventRegistrationFilters } from "@/modules/events/types";
 
 export const eventKeys = {
   all: ['events'] as const,
@@ -7,4 +7,12 @@ export const eventKeys = {
   details: () => ['events', 'detail'] as const,
   detail: (id: string | number) => ['events', 'detail', id] as const,
   statistics: () => ['events', 'statistics'] as const,
-}
+
+  // Event Registrations keys
+  registrations: () => ['event-registrations'] as const,
+  registrationsList: (filters: EventRegistrationFilters) => ['event-registrations', 'list', filters] as const,
+  registrationDetail: (id: string | number) => ['event-registrations', 'detail', id] as const,
+
+  // Settings keys
+  settings: () => ['events', 'settings'] as const,
+};
