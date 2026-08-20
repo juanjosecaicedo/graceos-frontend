@@ -1712,7 +1712,8 @@
       "Pastor": "Pastor",
       "Course": "Course",
       "Attendance": "Attendance",
-      "CommunicationTemplate": "Communication Template"
+      "CommunicationTemplate": "Communication Template",
+      "File": "File"
     }
   },
   "news": {

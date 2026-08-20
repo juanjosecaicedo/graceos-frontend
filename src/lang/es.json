@@ -1712,7 +1712,8 @@
       "Pastor": "Pastor",
       "Course": "Curso",
       "Attendance": "Asistencia",
-      "CommunicationTemplate": "Plantilla de comunicación"
+      "CommunicationTemplate": "Plantilla de comunicación",
+      "File": "Archivo"
     }
   },
   "news": {
