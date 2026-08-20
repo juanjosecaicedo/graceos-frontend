@@ -36,21 +36,23 @@ export const getEventColumns = (t: (key: string) => string): ColumnDef<EventReso
     cell: ({ row }) => {
       const attr = row.original.attributes
       return (
-        <div className="flex flex-col gap-1 max-w-[220px]">
-          <span className="font-semibold text-sm leading-snug">{attr.title}</span>
+        <div className="flex flex-col gap-1 min-w-[200px] max-w-[280px] whitespace-normal">
+          <span className="font-semibold text-sm leading-snug break-words" title={attr.title}>
+            {attr.title}
+          </span>
           <div className="flex flex-wrap items-center gap-1">
             {attr.is_public ? (
-              <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-emerald-500/40 text-emerald-700 dark:text-emerald-400 bg-emerald-500/10">
+              <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-emerald-500/40 text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 shrink-0">
                 {t("events.visibility.public") || "Público"}
               </Badge>
             ) : (
-              <Badge variant="outline" className="text-[10px] px-1.5 py-0 text-muted-foreground">
+              <Badge variant="outline" className="text-[10px] px-1.5 py-0 text-muted-foreground shrink-0">
                 {t("events.visibility.private") || "Privado"}
               </Badge>
             )}
 
             {attr.target_audience && attr.target_audience !== "general" && (
-              <Badge variant="secondary" className="text-[10px] px-1.5 py-0 capitalize">
+              <Badge variant="secondary" className="text-[10px] px-1.5 py-0 capitalize shrink-0">
                 {t(`events.target_audience.${attr.target_audience}`) || attr.target_audience}
               </Badge>
             )}
@@ -70,7 +72,7 @@ export const getEventColumns = (t: (key: string) => string): ColumnDef<EventReso
       return (
         <Badge
           variant="outline"
-          className="capitalize font-medium text-xs"
+          className="capitalize font-medium text-xs whitespace-normal max-w-[140px] truncate block"
         >
           {category}
         </Badge>
@@ -82,7 +84,7 @@ export const getEventColumns = (t: (key: string) => string): ColumnDef<EventReso
     header: t("events.form.start_label").replace('*', '') || 'Fecha Inicio',
     accessorFn: (row) => row.attributes.start_date,
     cell: ({ row }) => (
-      <div className="flex flex-col text-xs">
+      <div className="flex flex-col text-xs min-w-[140px] whitespace-normal">
         <span className="font-medium">{formatDateTime(row.original.attributes.start_date)}</span>
       </div>
     )
@@ -96,7 +98,7 @@ export const getEventColumns = (t: (key: string) => string): ColumnDef<EventReso
       const locationType = attr.location_type || "in_person"
 
       return (
-        <div className="flex flex-col gap-1 text-xs max-w-[180px]">
+        <div className="flex flex-col gap-1 text-xs min-w-[140px] max-w-[200px] whitespace-normal">
           <div className="flex items-center gap-1 font-medium truncate">
             {locationType === "online" ? (
               <Video className="h-3.5 w-3.5 text-blue-500 shrink-0" />
@@ -105,7 +107,9 @@ export const getEventColumns = (t: (key: string) => string): ColumnDef<EventReso
             ) : (
               <MapPin className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
             )}
-            <span className="truncate">{attr.location || t("events.location_type.online")}</span>
+            <span className="truncate" title={attr.location || t("events.location_type.online")}>
+              {attr.location || t("events.location_type.online")}
+            </span>
           </div>
 
           <span className="text-[11px] text-muted-foreground">

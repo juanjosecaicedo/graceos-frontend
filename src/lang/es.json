@@ -1626,6 +1626,13 @@
       "price_label": "Precio por inscripción",
       "currency_label": "Moneda"
     },
+    "delete_dialog_title": "¿Eliminar evento?",
+    "delete_dialog_desc": "Esta acción no se puede deshacer. Esto eliminará permanentemente el evento y sus inscripciones asociadas.",
+    "delete_dialog_confirm": "Sí, eliminar evento",
+    "details": {
+      "title": "Detalles del Evento",
+      "description": "Información general, metadatos e inscripciones del evento."
+    },
     "registrations": {
       "title": "Gestión de Inscripciones",
       "description": "Administra las inscripciones, asistencia y estado de pago de los participantes.",
@@ -1688,7 +1695,10 @@
         "record_checkin": "Registrar Check-in",
         "record_payment": "Registrar Pago / Abono",
         "cancel_registration": "Cancelar Inscripción"
-      }
+      },
+      "cancel_dialog_title": "¿Cancelar inscripción?",
+      "cancel_dialog_desc": "¿Estás seguro de cancelar la inscripción de {name}? Esta acción no se puede deshacer.",
+      "cancel_dialog_confirm": "Sí, cancelar"
     },
     "messages": {
       "load_error": "Error al cargar los eventos",

@@ -22,6 +22,7 @@ import {
   Download,
   Clock,
   CheckCircle2,
+  UserCheck,
 } from "lucide-react"
 
 interface EventRegistrationsContentProps {
@@ -106,10 +107,8 @@ export function EventRegistrationsContent({ eventId }: EventRegistrationsContent
     setPaymentModalOpen(true)
   }
 
-  const handleCancelRegistration = async (registration: EventRegistration) => {
-    if (confirm(`¿Estás seguro de cancelar la inscripción de ${registration.guest_name || "este participante"}?`)) {
-      await deleteRegistration.mutateAsync(registration.id)
-    }
+  const handleDeleteRegistration = async (id: number | string) => {
+    await deleteRegistration.mutateAsync(id as string)
   }
 
   const handleExport = async () => {
@@ -195,16 +194,7 @@ export function EventRegistrationsContent({ eventId }: EventRegistrationsContent
     [eventId, eventsList, filters.event_id, filters.payment_status, filters.registrant_type, filters.status, t]
   )
 
-  const columns = useMemo(
-    () =>
-      getEventRegistrationsColumns({
-        t,
-        onCheckIn: handleCheckIn,
-        onOpenPaymentModal: handleOpenPaymentModal,
-        onCancelRegistration: handleCancelRegistration,
-      }),
-    [t]
-  )
+  const columns = useMemo(() => getEventRegistrationsColumns(t), [t])
 
   return (
     <div className="space-y-6">
@@ -304,6 +294,48 @@ export function EventRegistrationsContent({ eventId }: EventRegistrationsContent
         searchPlaceholder={t("events.registrations.search_placeholder") || "Buscar por código, nombre o correo..."}
         filters={tableFilters}
         onRefresh={refetch}
+        onDelete={handleDeleteRegistration}
+        showConfirmOnDelete={true}
+        deleteConfirmTitle={t("events.registrations.cancel_dialog_title")}
+        deleteConfirmDescription={t("events.registrations.cancel_dialog_desc")}
+        deleteConfirmButtonText={t("events.registrations.cancel_dialog_confirm")}
+        actions={(reg: EventRegistration) => {
+          const isAttended = (reg.status as string).toLowerCase() === "attended"
+          const hasBalance = reg.balance_due > 0
+          return (
+            <div className="flex items-center gap-1.5 justify-end">
+              {!isAttended && (
+                <Button
+                  variant="outline"
+                  size="xs"
+                  className="h-8 gap-1 border-indigo-500/30 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-500/10"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handleCheckIn(reg)
+                  }}
+                >
+                  <UserCheck className="h-3.5 w-3.5 text-indigo-600" />
+                  <span>{t("events.registrations.actions.checkin") || "Check-in"}</span>
+                </Button>
+              )}
+
+              {hasBalance && (
+                <Button
+                  variant="outline"
+                  size="xs"
+                  className="h-8 gap-1 border-emerald-500/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handleOpenPaymentModal(reg)
+                  }}
+                >
+                  <DollarSign className="h-3.5 w-3.5 text-emerald-600" />
+                  <span>{t("events.registrations.actions.pay") || "Abonar"}</span>
+                </Button>
+              )}
+            </div>
+          )
+        }}
         toolbar={
           <div className="flex items-center gap-2">
             <Button asChild variant="outline" size="sm" className="gap-2 border-indigo-500/30 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-500/10">
