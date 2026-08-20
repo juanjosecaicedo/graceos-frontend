@@ -28,6 +28,7 @@
     "@tanstack/react-table": "^8.21.3",
     "axios": "^1.16.1",
     "canvas-confetti": "^1.9.4",
+    "chrono-node": "^2.10.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "latest",

@@ -1,6 +1,6 @@
 import type { FieldValues, Path, PathValue, UseFormReturn } from "react-hook-form";
 import { useWatch } from "react-hook-form";
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useMemo } from "react";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "../ui/input-group";
 
@@ -9,36 +9,34 @@ interface PriceFieldProps<T extends FieldValues> {
   name: Path<T>;
   label: string;
   placeholder?: string;
+  description?: string;
   disabled?: boolean;
   locale?: string;
   currency?: string;
+  symbol?: string;
+  className?: string;
 }
 
 /**
- * PriceField - Componente reutilizable para inputs de precio
+ * PriceField - Componente reutilizable para inputs de precio con formato de moneda
  * 
  * Características:
  * - Muestra formato de moneda mientras el usuario escribe
  * - Almacena el valor como número internamente
  * - Soporta decimales
- * - Validación automática de números
- * 
- * @example
- * <PriceField
- *   form={form}
- *   name="amount"
- *   label="Monto"
- *   placeholder="0.00"
- * />
+ * - Muestra el código de moneda (COP, USD, EUR, etc.) y símbolo ($)
  */
 export default function PriceField<T extends FieldValues>({
   form,
   name,
   label,
   placeholder = "0.00",
+  description,
   disabled = false,
   locale = "es-CO",
-  currency = "COP"
+  currency = "COP",
+  symbol = "$",
+  className,
 }: PriceFieldProps<T>) {
   const watchedValue = useWatch({ control: form.control, name });
 
@@ -55,12 +53,8 @@ export default function PriceField<T extends FieldValues>({
 
   // Función para limpiar el formato y obtener el número
   const parseValue = (value: string): number => {
-    // Remover todo excepto números, puntos y comas
     const cleaned = value.replace(/[^\d.,]/g, "");
-
-    // Reemplazar coma por punto para el parsing
     const normalized = cleaned.replace(/\./g, "").replace(",", ".");
-
     const parsed = parseFloat(normalized);
     return isNaN(parsed) ? 0 : parsed;
   };
@@ -76,21 +70,22 @@ export default function PriceField<T extends FieldValues>({
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputValue = e.target.value;
 
-    // Permitir campo vacío
     if (inputValue === "") {
-      form.setValue(name, "" as PathValue<T, Path<T>>);
+      form.setValue(name, 0 as PathValue<T, Path<T>>, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
       return;
     }
 
-    // Parsear el valor
     const numericValue = parseValue(inputValue);
-
-    // Actualizar el valor del formulario (como número)
-    form.setValue(name, numericValue as PathValue<T, Path<T>>);
+    form.setValue(name, numericValue as PathValue<T, Path<T>>, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
   };
 
   const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
-    // Seleccionar todo el texto al hacer foco
     e.target.select();
   };
 
@@ -99,12 +94,12 @@ export default function PriceField<T extends FieldValues>({
       control={form.control}
       name={name}
       render={({ field }) => (
-        <FormItem>
+        <FormItem className={className}>
           <FormLabel>{label}</FormLabel>
           <FormControl>
             <InputGroup>
               <InputGroupAddon>
-                <InputGroupText>$</InputGroupText>
+                <InputGroupText>{symbol}</InputGroupText>
               </InputGroupAddon>
               <InputGroupInput
                 {...field}
@@ -117,11 +112,14 @@ export default function PriceField<T extends FieldValues>({
                 onFocus={handleFocus}
                 className="pl-2"
               />
-              <InputGroupAddon align="inline-end">
-                <InputGroupText>{currency}</InputGroupText>
-              </InputGroupAddon>
+              {currency && (
+                <InputGroupAddon align="inline-end">
+                  <InputGroupText>{currency}</InputGroupText>
+                </InputGroupAddon>
+              )}
             </InputGroup>
           </FormControl>
+          {description && <FormDescription>{description}</FormDescription>}
           <FormMessage />
         </FormItem>
       )}

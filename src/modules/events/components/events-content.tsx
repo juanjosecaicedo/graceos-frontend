@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Plus } from "lucide-react"
+import { Plus, QrCode, Users } from "lucide-react"
 import { PermissionGuard } from "@/components/auth/permission-guard"
 import { EventResource, EventFilters } from "@/modules/events/types"
 import { useEvents, useEventsStatistics } from "@/modules/events/hooks/useEvents"
@@ -84,14 +84,28 @@ export default function EventsContent() {
                 showConfirmOnDelete={true}
                 timestamps
                 toolbar={
-                  <PermissionGuard permissions={[PERMISSIONS.EVENTS.CREATE]}>
-                    <Button asChild>
-                      <Link href="/events/crear">
-                        <Plus className="mr-2 h-4 w-4" />
-                        {t("events.form.btn_new")}
+                  <div className="flex items-center gap-2">
+                    <Button asChild variant="outline" className="gap-2 border-indigo-500/30 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-500/10">
+                      <Link href="/events/check-in">
+                        <QrCode className="h-4 w-4" />
+                        <span>Escáner QR</span>
                       </Link>
                     </Button>
-                  </PermissionGuard>
+                    <Button asChild variant="outline" className="gap-2">
+                      <Link href="/events/registrations">
+                        <Users className="h-4 w-4" />
+                        <span>Inscripciones</span>
+                      </Link>
+                    </Button>
+                    <PermissionGuard permissions={[PERMISSIONS.EVENTS.CREATE]}>
+                      <Button asChild>
+                        <Link href="/events/crear">
+                          <Plus className="mr-2 h-4 w-4" />
+                          {t("events.form.btn_new")}
+                        </Link>
+                      </Button>
+                    </PermissionGuard>
+                  </div>
                 }
               />
             </div>
