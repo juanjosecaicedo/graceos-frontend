@@ -18,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
 import UserAvatar from "@/components/user-avatar"
+import { useTranslation } from "@/context/i18n-context"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -39,14 +40,12 @@ import {
   XCircle,
   FileText,
   CalendarCheck,
-  Sparkles,
-  Info,
-  CheckCircle2,
-  AlertCircle,
   Building2,
   Phone,
   Mail,
   CreditCard,
+  CheckCircle2,
+  AlertCircle,
 } from "lucide-react"
 import confetti from "canvas-confetti"
 
@@ -61,6 +60,7 @@ const DEFAULT_TIME_SLOTS = [
 ]
 
 export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsViewProps) {
+  const { t, locale } = useTranslation()
   const [activeTab, setActiveTab] = useState<string>("list")
 
   // Query appointments
@@ -80,7 +80,7 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
 
   // Available slots for selected date
   const { data: slotsData, isLoading: isLoadingSlots } = usePublicAvailableSlots(scheduledDate)
-  const { data: categoriesData, isLoading: isLoadingCategories } = usePublicCategories()
+  const { data: categoriesData } = usePublicCategories()
   const { createAppointment, cancelAppointment, isCreating, isCancelling } = usePublicAppointmentMutations()
 
   // Cancellation modal state
@@ -148,17 +148,17 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
   const getStatusBadge = (status: AppointmentStatus, label?: string) => {
     switch (status) {
       case "confirmed":
-        return <Badge className="bg-emerald-500 hover:bg-emerald-600 text-white">{label || "Confirmada"}</Badge>
+        return <Badge className="bg-emerald-500 hover:bg-emerald-600 text-white">{label || t("appointments.status.confirmed") || "Confirmada"}</Badge>
       case "completed":
-        return <Badge className="bg-blue-500 hover:bg-blue-600 text-white">{label || "Completada"}</Badge>
+        return <Badge className="bg-blue-500 hover:bg-blue-600 text-white">{label || t("appointments.status.completed") || "Completada"}</Badge>
       case "pending":
-        return <Badge className="bg-amber-500 hover:bg-amber-600 text-white">{label || "Pendiente"}</Badge>
+        return <Badge className="bg-amber-500 hover:bg-amber-600 text-white">{label || t("appointments.status.pending") || "Pendiente"}</Badge>
       case "cancelled":
-        return <Badge variant="secondary" className="bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300">{label || "Cancelada"}</Badge>
+        return <Badge variant="secondary" className="bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300">{label || t("appointments.status.cancelled") || "Cancelada"}</Badge>
       case "rejected":
-        return <Badge variant="destructive">{label || "Rechazada"}</Badge>
+        return <Badge variant="destructive">{label || t("appointments.status.rejected") || "Rechazada"}</Badge>
       case "absent":
-        return <Badge variant="destructive" className="bg-rose-600">{label || "Ausente"}</Badge>
+        return <Badge variant="destructive" className="bg-rose-600">{label || t("appointments.status.absent") || "Ausente"}</Badge>
       default:
         return <Badge variant="outline">{label || status}</Badge>
     }
@@ -167,7 +167,7 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
   const formatDate = (dateString: string) => {
     try {
       const d = new Date(dateString)
-      return d.toLocaleDateString("es-ES", {
+      return d.toLocaleDateString(locale === "es" ? "es-ES" : "en-US", {
         weekday: "long",
         year: "numeric",
         month: "long",
@@ -201,7 +201,7 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
                     {member.full_name || `${member.first_name} ${member.last_name}`}
                   </h2>
                   <Badge variant="outline" className="text-xs bg-primary/5 text-primary border-primary/20">
-                    Miembro Registrado
+                    {t("appointments.public.registered_member") || "Miembro Registrado"}
                   </Badge>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
@@ -232,7 +232,7 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
               className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0"
             >
               <LogOut className="h-4 w-4 mr-2" />
-              Cambiar de usuario
+              {t("appointments.public.change_user") || "Cambiar de usuario"}
             </Button>
           </div>
         </CardContent>
@@ -244,20 +244,22 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
           <CardHeader className="border-b bg-muted/20 pb-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <CardTitle className="text-2xl font-bold">Portal de Citas</CardTitle>
+                <CardTitle className="text-2xl font-bold">
+                  {t("appointments.public.portal_title") || "Portal de Citas"}
+                </CardTitle>
                 <CardDescription className="text-sm mt-1">
-                  Agende nuevas citas pastorales o consulte el historial de sus solicitudes.
+                  {t("appointments.public.portal_description") || "Agende nuevas citas pastorales o consulte el historial de sus solicitudes."}
                 </CardDescription>
               </div>
 
               <TabsList className="grid grid-cols-2 w-full sm:w-auto h-11 p-1 bg-muted/60">
                 <TabsTrigger value="list" className="flex items-center gap-2 text-sm font-medium">
                   <ListOrdered className="h-4 w-4" />
-                  Mis Citas ({appointments.length})
+                  {t("appointments.public.my_appointments") || "Mis Citas"} ({appointments.length})
                 </TabsTrigger>
                 <TabsTrigger value="create" className="flex items-center gap-2 text-sm font-medium">
                   <PlusCircle className="h-4 w-4" />
-                  Agendar Cita
+                  {t("appointments.public.book_appointment") || "Agendar Cita"}
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -269,7 +271,9 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
               {isLoadingAppointments ? (
                 <div className="py-12 text-center space-y-3">
                   <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-                  <p className="text-muted-foreground">Cargando tus citas...</p>
+                  <p className="text-muted-foreground">
+                    {t("appointments.public.loading_appointments") || "Cargando tus citas..."}
+                  </p>
                 </div>
               ) : appointments.length === 0 ? (
                 <div className="py-12 text-center space-y-4 border-2 border-dashed rounded-xl p-8 bg-muted/10">
@@ -277,14 +281,16 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
                     <CalendarCheck className="h-6 w-6" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-foreground">No tienes citas registradas</h3>
+                    <h3 className="text-lg font-semibold text-foreground">
+                      {t("appointments.public.empty_title") || "No tienes citas registradas"}
+                    </h3>
                     <p className="text-sm text-muted-foreground max-w-md mx-auto mt-1">
-                      Aún no has agendado ninguna cita. Puedes programar una cita pastoral o de consejería completando el formulario.
+                      {t("appointments.public.empty_description") || "Aún no has agendado ninguna cita. Puedes programar una cita pastoral o de consejería completando el formulario."}
                     </p>
                   </div>
                   <Button onClick={() => setActiveTab("create")} className="gap-2">
                     <PlusCircle className="h-4 w-4" />
-                    Agendar mi primera cita
+                    {t("appointments.public.book_first_appointment") || "Agendar mi primera cita"}
                   </Button>
                 </div>
               ) : (
@@ -320,11 +326,11 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
                                 <Badge variant="secondary" className="flex items-center gap-1 text-xs">
                                   {attr.type === "virtual" ? (
                                     <>
-                                      <Video className="h-3 w-3 text-blue-500" /> Virtual
+                                      <Video className="h-3 w-3 text-blue-500" /> {t("appointments.form.virtual") || "Virtual"}
                                     </>
                                   ) : (
                                     <>
-                                      <MapPin className="h-3 w-3 text-emerald-500" /> Presencial
+                                      <MapPin className="h-3 w-3 text-emerald-500" /> {t("appointments.form.in_person") || "Presencial"}
                                     </>
                                   )}
                                 </Badge>
@@ -351,7 +357,7 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
                                     rel="noreferrer"
                                     className="text-blue-600 underline font-medium hover:text-blue-800"
                                   >
-                                    Enlace de reunión online
+                                    {t("appointments.public.online_meeting_link") || "Enlace de reunión online"}
                                   </a>
                                 </div>
                               )}
@@ -366,7 +372,7 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
                               {attr.rejection_reason && (
                                 <div className="flex items-start gap-2 text-xs text-destructive bg-destructive/10 p-2.5 rounded-md mt-2">
                                   <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-                                  <span><strong>Motivo de rechazo:</strong> {attr.rejection_reason}</span>
+                                  <span><strong>{t("appointments.public.rejection_reason_prefix") || "Motivo de rechazo:"}</strong> {attr.rejection_reason}</span>
                                 </div>
                               )}
                             </div>
@@ -379,7 +385,7 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
                                 className="text-destructive hover:bg-destructive/10 hover:text-destructive shrink-0 border-destructive/30"
                               >
                                 <XCircle className="h-4 w-4 mr-1.5" />
-                                Cancelar Cita
+                                {t("appointments.public.cancel_appointment_button") || "Cancelar Cita"}
                               </Button>
                             )}
                           </div>
@@ -396,11 +402,11 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
               <form onSubmit={handleCreateSubmit} className="space-y-6 max-w-2xl mx-auto">
                 <div className="space-y-2">
                   <Label htmlFor="category" className="text-sm font-semibold">
-                    Categoría de la Cita *
+                    {t("appointments.form.category_label") || "Categoría de la Cita *"}
                   </Label>
                   <Select value={selectedCategory} onValueChange={setSelectedCategory} required>
                     <SelectTrigger id="category" className="h-11">
-                      <SelectValue placeholder="Seleccione una categoría..." />
+                      <SelectValue placeholder={t("appointments.form.category_placeholder") || "Seleccione una categoría..."} />
                     </SelectTrigger>
                     <SelectContent>
                       {categories.map((cat) => (
@@ -419,7 +425,9 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-sm font-semibold">Modalidad de Atención *</Label>
+                  <Label className="text-sm font-semibold">
+                    {t("appointments.public.modality_label") || "Modalidad de Atención *"}
+                  </Label>
                   <div className="grid grid-cols-2 gap-4">
                     <button
                       type="button"
@@ -431,7 +439,7 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
                       }`}
                     >
                       <Building2 className="h-6 w-6" />
-                      <span className="text-sm">Presencial</span>
+                      <span className="text-sm">{t("appointments.form.in_person") || "Presencial"}</span>
                     </button>
 
                     <button
@@ -444,7 +452,7 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
                       }`}
                     >
                       <Video className="h-6 w-6" />
-                      <span className="text-sm">Virtual (Online)</span>
+                      <span className="text-sm">{t("appointments.public.virtual_online") || "Virtual (Online)"}</span>
                     </button>
                   </div>
                 </div>
@@ -452,7 +460,7 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="date" className="text-sm font-semibold">
-                      Fecha de la Cita *
+                      {t("appointments.form.scheduled_at_label") || "Fecha de la Cita *"}
                     </Label>
                     <div className="relative">
                       <Calendar className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
@@ -473,7 +481,7 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
 
                   <div className="space-y-2">
                     <Label htmlFor="time" className="text-sm font-semibold">
-                      Horario Disponible *
+                      {t("appointments.public.available_slot_label") || "Horario Disponible *"}
                     </Label>
                     <Select
                       value={scheduledTime}
@@ -483,12 +491,12 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
                     >
                       <SelectTrigger id="time" className="h-11">
                         <Clock className="h-4 w-4 mr-2 text-muted-foreground" />
-                        <SelectValue placeholder={!scheduledDate ? "Seleccione fecha primero" : "Seleccionar horario..."} />
+                        <SelectValue placeholder={!scheduledDate ? (t("appointments.public.select_date_first") || "Seleccione fecha primero") : (t("appointments.public.select_slot_placeholder") || "Seleccionar horario...")} />
                       </SelectTrigger>
                       <SelectContent>
                         {availableSlots.length === 0 ? (
                           <SelectItem value="none" disabled>
-                            Sin horarios disponibles
+                            {t("appointments.public.no_slots_available") || "Sin horarios disponibles"}
                           </SelectItem>
                         ) : (
                           availableSlots.map((slot) => (
@@ -505,14 +513,14 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
                 {type === "in_person" ? (
                   <div className="space-y-2">
                     <Label htmlFor="location" className="text-sm font-semibold">
-                      Dirección / Lugar de la Cita (Opcional)
+                      {t("appointments.form.location_label") || "Dirección / Lugar de la Cita (Opcional)"}
                     </Label>
                     <div className="relative">
                       <MapPin className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="location"
                         type="text"
-                        placeholder="Ej. Sede Principal - Oficina Pastoral / Mi Domicilio"
+                        placeholder={t("appointments.form.location_placeholder") || "Ej. Sede Principal - Oficina Pastoral / Mi Domicilio"}
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
                         className="pl-10 h-11"
@@ -522,14 +530,14 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
                 ) : (
                   <div className="space-y-2">
                     <Label htmlFor="meeting_link" className="text-sm font-semibold">
-                      Enlace de Reunión (Google Meet / Zoom - Opcional)
+                      {t("appointments.form.meeting_link_label") || "Enlace de Reunión (Google Meet / Zoom - Opcional)"}
                     </Label>
                     <div className="relative">
                       <Video className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="meeting_link"
                         type="url"
-                        placeholder="https://meet.google.com/xyz-abc-def"
+                        placeholder={t("appointments.form.meeting_link_placeholder") || "https://meet.google.com/xyz-abc-def"}
                         value={meetingLink}
                         onChange={(e) => setMeetingLink(e.target.value)}
                         className="pl-10 h-11"
@@ -540,11 +548,11 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
 
                 <div className="space-y-2">
                   <Label htmlFor="notes" className="text-sm font-semibold">
-                    Motivo / Notas adicionales (Opcional)
+                    {t("appointments.form.notes_label") || "Motivo / Notas adicionales (Opcional)"}
                   </Label>
                   <Textarea
                     id="notes"
-                    placeholder="Describe brevemente el motivo de tu solicitud o peticiones específicas..."
+                    placeholder={t("appointments.form.notes_placeholder") || "Describe brevemente el motivo de tu solicitud o peticiones específicas..."}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     rows={3}
@@ -561,11 +569,11 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
                   {isCreating ? (
                     <span className="flex items-center gap-2">
                       <span className="h-4 w-4 rounded-full border-2 border-primary-foreground border-t-transparent animate-spin" />
-                      Procesando solicitud...
+                      {t("appointments.public.processing") || "Procesando solicitud..."}
                     </span>
                   ) : (
                     <span className="flex items-center justify-center gap-2">
-                      Confirmar y Agendar Cita
+                      {t("appointments.public.confirm_and_book") || "Confirmar y Agendar Cita"}
                       <CheckCircle2 className="h-5 w-5" />
                     </span>
                   )}
@@ -580,19 +588,23 @@ export function PublicAppointmentsView({ member, onLogout }: PublicAppointmentsV
       <AlertDialog open={Boolean(cancellingAppointmentId)} onOpenChange={(open) => !open && setCancellingAppointmentId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-xl font-bold">¿Cancelar esta cita?</AlertDialogTitle>
+            <AlertDialogTitle className="text-xl font-bold">
+              {t("appointments.public.cancel_dialog_title") || "¿Cancelar esta cita?"}
+            </AlertDialogTitle>
             <AlertDialogDescription className="text-sm text-muted-foreground mt-2">
-              ¿Estás seguro de que deseas cancelar la solicitud de esta cita? Esta acción no se puede deshacer.
+              {t("appointments.public.cancel_dialog_description") || "¿Estás seguro de que deseas cancelar la solicitud de esta cita? Esta acción no se puede deshacer."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-4">
-            <AlertDialogCancel disabled={isCancelling}>Volver</AlertDialogCancel>
+            <AlertDialogCancel disabled={isCancelling}>
+              {t("appointments.public.back") || "Volver"}
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmCancel}
               disabled={isCancelling}
               className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
             >
-              {isCancelling ? "Cancelando..." : "Sí, cancelar cita"}
+              {isCancelling ? (t("appointments.public.cancelling") || "Cancelando...") : (t("appointments.public.confirm_cancel") || "Sí, cancelar cita")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
