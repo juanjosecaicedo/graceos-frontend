@@ -138,7 +138,7 @@ export default function AppointmentCategoryComboboxField(props: CategoryCombobox
         <PopoverTrigger asChild>
           {type === 'formField' ? <FormControl>{triggerButton}</FormControl> : triggerButton}
         </PopoverTrigger>
-        <PopoverContent id={comboboxId} className="p-0 w-(--radix-popover-trigger-width)" align="start">
+        <PopoverContent id={comboboxId} className="p-0 w-(--radix-popover-trigger-width) md:w-md" align="start">
           <Command shouldFilter={false}>
             <CommandInput
               placeholder="Buscar categoría..."
@@ -167,7 +167,12 @@ export default function AppointmentCategoryComboboxField(props: CategoryCombobox
                             style={{ backgroundColor: category.attributes.color }}
                           />
                         )}
-                        <span className="truncate flex-1">{category.attributes.name}</span>
+                        <div>
+                          <p className="truncate flex-1">{category.attributes.name}</p>
+                          {category.attributes.description && (
+                            <small className="text-xs text-muted-foreground">{category.attributes.description}</small>
+                          )}
+                        </div>
                         <Check
                           className={cn(
                             "ml-auto shrink-0",
