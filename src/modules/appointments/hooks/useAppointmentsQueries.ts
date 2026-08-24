@@ -45,6 +45,16 @@ export const useAppointmentCategories = (
     ...options,
   })
 
+export const useAppointmenPublicCategories = (
+  options?: Omit<UseQueryOptions<AppointmentCategoriesCollection, ApiError>, 'queryKey'>
+) =>
+  useQuery({
+    queryKey: ['appointment-categories', 'public'],
+    queryFn: () => appointmentsApi.getCategoriesPublic(),
+    meta: { tags: ['appointment-categories'], errorMessage: 'Error al obtener las categorías' },
+    ...options,
+  })
+
 export const useAppointmentSettings = (
   options?: Omit<UseQueryOptions<AppointmentSettings, ApiError>, 'queryKey'>
 ) =>

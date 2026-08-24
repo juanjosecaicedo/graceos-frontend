@@ -102,6 +102,10 @@ class AppointmentsApi extends CrudApi<
   async countByStatus(): Promise<{ data: { pending: number; confirmed: number; rejected: number; absent: number } }> {
     return this.request(`/appointments/count-by-status`, { method: 'GET' })
   }
+
+  async getCategoriesPublic(): Promise<AppointmentCategoriesCollection> {
+    return this.request(`/appointments/public/categories`, { method: 'GET' })
+  }
 }
 
 export const appointmentsApi = new AppointmentsApi()

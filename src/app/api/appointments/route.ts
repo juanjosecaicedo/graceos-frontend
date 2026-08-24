@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
     if (axios.isAxiosError(error)) {
       return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
     }
-    return NextResponse.json({ message: 'Error interno' }, { status: 500 })
+    return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 })
   }
 }
 

@@ -11,6 +11,9 @@ export const authConfig = {
   },
   providers: [],
   callbacks: {
+    authorized() {
+      return true
+    },
     jwt({ token, user }) {
       if (user) {
         token.user_id = user.user_id

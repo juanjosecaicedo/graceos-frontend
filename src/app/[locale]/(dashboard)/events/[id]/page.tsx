@@ -11,8 +11,8 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
   const { id } = use(params)
   const { t } = useTranslation()
   const { data: eventResource } = useEvent(id)
-
-  const eventTitle = eventResource?.attributes?.title || t("events.details.title") || "Detalles del Evento"
+  const attr = eventResource?.attributes || (eventResource as any)?.data?.attributes
+  const eventTitle = attr?.title || t("events.details.title") || "Detalles del Evento"
 
   return (
     <LayoutPage

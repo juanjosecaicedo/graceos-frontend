@@ -33,6 +33,7 @@ interface EventDetailsContentProps {
 export function EventDetailsContent({ id }: EventDetailsContentProps) {
   const { t } = useTranslation()
   const { data: eventResource, isLoading, isError } = useEvent(id)
+  const attr = eventResource?.attributes || (eventResource as any)?.data?.attributes
 
   if (isLoading) {
     return (
@@ -48,7 +49,7 @@ export function EventDetailsContent({ id }: EventDetailsContentProps) {
     )
   }
 
-  if (isError || !eventResource) {
+  if (isError || !eventResource || !attr) {
     return (
       <Card className="p-8 text-center">
         <CardTitle className="text-lg text-destructive">
@@ -67,7 +68,6 @@ export function EventDetailsContent({ id }: EventDetailsContentProps) {
     )
   }
 
-  const attr = eventResource.attributes
   const imageUrl = attr.file?.data?.attributes?.url
   const locationType = attr.location_type || "in_person"
 
@@ -124,9 +124,10 @@ export function EventDetailsContent({ id }: EventDetailsContentProps) {
 
               <h1 className="text-2xl font-bold tracking-tight text-foreground">{attr.title}</h1>
               {attr.description && (
-                <p className="text-sm text-muted-foreground mt-2 line-clamp-3">
-                  {attr.description}
-                </p>
+                <div
+                  className="text-sm text-muted-foreground mt-2 line-clamp-3 prose dark:prose-invert max-w-none"
+                  dangerouslySetInnerHTML={{ __html: attr.description }}
+                />
               )}
             </div>
 
