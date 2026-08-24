@@ -4,6 +4,22 @@ import { AvailableMember, MemberResource, MembersCollection, Filters, CreateData
 import { MemberStats } from "@/modules/members/types/stats";
 import { ApiCollection } from "@/types/Api";
 
+export interface MemberLookupData {
+  id: number | string;
+  first_name: string;
+  last_name: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  document_type: string;
+  document_number: string;
+  church_id: number | string | null;
+}
+
+export interface MemberLookupResponse {
+  data: MemberLookupData;
+}
+
 class Members extends CrudApi<{ data: MemberResource }, MembersCollection, Filters, CreateData, UpdateData> {
   constructor() {
     super('/api', '/members');
@@ -59,6 +75,10 @@ class Members extends CrudApi<{ data: MemberResource }, MembersCollection, Filte
     return this.request<void>(`/members/${memberId}/visitor-follow-ups/${followUpId}`, {
       method: 'DELETE'
     });
+  }
+
+  async lookup(documentNumber: string) {
+    return this.request<MemberLookupResponse>(`/members/public/lookup?document_number=${encodeURIComponent(documentNumber)}`);
   }
 }
 

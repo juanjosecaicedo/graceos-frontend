@@ -2358,6 +2358,7 @@
       "member_label": "Miembro",
       "member_placeholder": "Seleccionar miembro...",
       "category_label": "Categoría",
+      "category_placeholder": "Seleccionar categoría...",
       "category_none": "Sin categoría",
       "assignee_label": "Responsable",
       "assignee_none": "Sin asignar",
@@ -2365,17 +2366,27 @@
       "type_label": "Tipo de cita",
       "type_in_person": "Presencial",
       "type_virtual": "Virtual",
-      "scheduled_at_label": "Fecha y Hora",
-      "location_label": "Ubicación",
-      "location_placeholder": "Ej: Oficina pastoral, Sala de reuniones...",
+      "in_person": "Presencial",
+      "virtual": "Virtual",
+      "scheduled_at_label": "Fecha y Hora de la Cita",
+      "scheduled_at_placeholder": "Seleccione la fecha y hora",
+      "location_label": "Ubicación / Dirección",
+      "location_placeholder": "Ej: Sede Principal - Sala 1",
       "meeting_link_label": "Enlace de reunión",
       "meeting_link_placeholder": "https://meet.google.com/...",
-      "notes_label": "Notas",
-      "notes_placeholder": "Información adicional sobre la cita...",
+      "notes_label": "Notas / Motivo de la Cita",
+      "notes_placeholder": "Escriba aquí los detalles...",
       "create_button": "Crear cita",
       "update_button": "Guardar cambios",
+      "submit": "Solicitar Cita",
       "cancel": "Cancelar",
       "saving": "Guardando..."
+    },
+    "location": {
+      "required": "La ubicación es requerida para citas presenciales"
+    },
+    "meeting_link": {
+      "required": "El enlace de reunión es requerido para citas virtuales"
     },
     "categories": {
       "title": "Categorías de Citas",
