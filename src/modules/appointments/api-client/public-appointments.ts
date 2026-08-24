@@ -41,8 +41,13 @@ class PublicAppointmentsApi extends BaseApi {
     return this.request<AppointmentsCollection>(`/appointments${qs ? `?${qs}` : ''}`)
   }
 
-  async getCategories(): Promise<AppointmentCategoriesCollection> {
-    return this.request<AppointmentCategoriesCollection>('/categories')
+  async getCategories(params?: {
+    search?: string
+    page?: number
+    per_page?: number
+  }): Promise<AppointmentCategoriesCollection> {
+    const qs = params ? this.createQueryStringFromFilters(params) : ''
+    return this.request<AppointmentCategoriesCollection>(`/categories${qs ? `?${qs}` : ''}`)
   }
 
   async getAvailableSlots(date: string, assigneeId?: number | string): Promise<AvailableSlotsResponse> {

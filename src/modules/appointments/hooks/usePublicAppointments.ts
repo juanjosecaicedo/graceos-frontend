@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
   publicAppointmentsApi,
@@ -36,6 +36,28 @@ export function usePublicCategories() {
     queryKey: publicAppointmentKeys.categories(),
     queryFn: () => publicAppointmentsApi.getCategories(),
     staleTime: 1000 * 60 * 10, // 10 minutes
+  })
+}
+
+export function useInfinitePublicCategories(
+  filters: { search?: string; perPage?: number } = {},
+  options: { enabled?: boolean } = {}
+) {
+  return useInfiniteQuery({
+    queryKey: [...publicAppointmentKeys.categories(), 'infinite', filters],
+    queryFn: ({ pageParam = 1 }) =>
+      publicAppointmentsApi.getCategories({
+        search: filters.search,
+        page: pageParam as number,
+        per_page: filters.perPage || 15,
+      }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => {
+      const currentPage = lastPage.meta?.current_page || 1
+      const lastPageNum = lastPage.meta?.last_page || 1
+      return currentPage < lastPageNum ? currentPage + 1 : undefined
+    },
+    ...options,
   })
 }
 

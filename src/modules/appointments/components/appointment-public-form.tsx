@@ -7,10 +7,9 @@ import { Input } from "@/components/ui/input"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Textarea } from "@/components/ui/textarea"
 import { useTranslation } from "@/context/i18n-context"
-import { useAppointmenPublicCategories } from "../hooks/useAppointmentsQueries"
 import { useForm, useWatch } from "react-hook-form"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import DateTimeField from "@/components/forms/DateTimeField"
+import AppointmentCategoryComboboxField from "@/components/AppointmentCategory"
 
 export const appointmentPublicFormSchema = z.object({
   appointment_category_id: z.string().or(z.number()),
@@ -31,7 +30,6 @@ interface AppointmentPublicFormProps {
 
 export default function AppointmentPublicForm({ form, member_id, onSubmit, isSubmitting = false }: AppointmentPublicFormProps) {
   const { t } = useTranslation()
-  const { data: categoriesData, isLoading: categoriesLoading } = useAppointmenPublicCategories({})
   const watchType = useWatch({ control: form.control, name: 'type' })
 
   const handleSubmit = (data: z.infer<typeof appointmentPublicFormSchema>) => {
@@ -80,26 +78,19 @@ export default function AppointmentPublicForm({ form, member_id, onSubmit, isSub
           )}
         />
 
+        {/* Category Field with Infinite Scroll Combobox */}
         <FormField
           control={form.control}
           name="appointment_category_id"
           render={({ field }) => (
-            <FormItem>
+            <FormItem className="flex flex-col">
               <FormLabel>{t("appointments.form.category_label") || "Categoría"}</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value ? String(field.value) : undefined}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder={t("appointments.form.category_placeholder") || "Seleccionar categoría..."} />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {categoriesData?.data.map((category) => (
-                    <SelectItem key={category.id} value={category.id.toString()}>
-                      {category.attributes.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <AppointmentCategoryComboboxField
+                type="formField"
+                field={field}
+                placeholder={t("appointments.form.category_placeholder") || "Seleccionar categoría..."}
+                emptyMessage={t("appointments.categories.empty") || "No hay categorías"}
+              />
               <FormMessage />
             </FormItem>
           )}
