@@ -42,14 +42,17 @@ export default function MemberFormStepper({
   const [currentStep, setCurrentStep] = useState(1)
   const [stepErrors, setStepErrors] = useState<Record<number, boolean>>({})
 
-  const steps = [
-    { key: 'personal', title: t("members.form_stepper.personal") },
-    { key: 'ministerial', title: t("members.form_stepper.ministerial") },
-    { key: 'employment', title: t("members.form_stepper.employment") },
-    { key: 'additional', title: t("members.form_stepper.additional") }
-  ] as const
+  type StepKey = 'personal' | 'ministerial' | 'employment' | 'additional'
 
-  type StepKey = typeof steps[number]['key']
+  const steps = useMemo(() => {
+    const allSteps: { key: StepKey; title: string }[] = [
+      { key: 'personal', title: t("members.form_stepper.personal") },
+      { key: 'ministerial', title: t("members.form_stepper.ministerial") },
+      { key: 'employment', title: t("members.form_stepper.employment") },
+      { key: 'additional', title: t("members.form_stepper.additional") }
+    ]
+    return isPublic ? allSteps.filter((step) => step.key !== 'employment') : allSteps
+  }, [isPublic, t])
 
   // Build default values
   const defaultValues = useMemo(() => ({
@@ -161,18 +164,17 @@ export default function MemberFormStepper({
               })}
             </StepperNav>
             <StepperPanel className="text-sm">
-              <StepperContent value={1} className="w-full">
-                <PersonalInfoForm isPublic={isPublic} />
-              </StepperContent>
-              <StepperContent value={2} className="w-full">
-                <MinisterialInfoForm />
-              </StepperContent>
-              <StepperContent value={3} className="w-full">
-                <EmploymentInfoForm />
-              </StepperContent>
-              <StepperContent value={4} className="w-full">
-                <AdditionalInfoForm />
-              </StepperContent>
+              {steps.map((step, index) => {
+                const stepIndex = index + 1
+                return (
+                  <StepperContent key={step.key} value={stepIndex} className="w-full">
+                    {step.key === 'personal' && <PersonalInfoForm isPublic={isPublic} />}
+                    {step.key === 'ministerial' && <MinisterialInfoForm />}
+                    {step.key === 'employment' && <EmploymentInfoForm />}
+                    {step.key === 'additional' && <AdditionalInfoForm />}
+                  </StepperContent>
+                )
+              })}
             </StepperPanel>
             <div className="flex justify-between pt-4">
               <div className="flex-1" />
