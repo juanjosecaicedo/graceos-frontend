@@ -68,7 +68,7 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
   const [churchType, setChurchType] = useState<string | null>(null)
   const [districtId, setDistrictId] = useState<string>('all')
 
-  const { data: districtsData } = useDistricts({ per_page: 100 }, { enabled: filterByDistrict })
+  const { data: districtsData } = useDistricts({ per_page: 100 }, { enabled: !!filterByDistrict && !isPublic })
 
   const infiniteFromField = useInfiniteChurchesFromField(
     { search: debouncedSearch, perPage: 15, type: churchType ?? undefined, district_id: districtId },
@@ -83,8 +83,11 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
 
   const churches = useMemo(() => {
     const all = activeQuery.data?.pages.flatMap((p) => p.data) ?? []
-    if (all.length === 1 && inChurch) return []
-    return all
+    const unique = Array.from(
+      new Map(all.map((c) => [String(c.id), c])).values()
+    )
+    if (unique.length === 1 && inChurch) return []
+    return unique
   }, [activeQuery.data, inChurch])
 
   const messageEmpty = useMemo(() => {
@@ -92,20 +95,28 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
     return emptyMessage
   }, [churches, inChurch, emptyMessage])
 
+  const { hasNextPage, isFetchingNextPage, isFetching, isError, fetchNextPage } = activeQuery
+
   useEffect(() => {
     const el = bottomRef.current
-    if (!el) return
+    if (!el || !open) return
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && activeQuery.hasNextPage && !activeQuery.isFetchingNextPage) {
-          activeQuery.fetchNextPage()
+        if (
+          entry.isIntersecting &&
+          hasNextPage &&
+          !isFetchingNextPage &&
+          !isFetching &&
+          !isError
+        ) {
+          fetchNextPage()
         }
       },
       { threshold: 0.1 }
     )
     observer.observe(el)
     return () => observer.disconnect()
-  }, [activeQuery.hasNextPage, activeQuery.isFetchingNextPage, activeQuery.fetchNextPage, activeQuery])
+  }, [open, hasNextPage, isFetchingNextPage, isFetching, isError, fetchNextPage])
 
   const selectedName = selectedLabel
     ?? initialChurch?.data.attributes.name

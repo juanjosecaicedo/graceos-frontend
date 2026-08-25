@@ -3,9 +3,11 @@ import { HTTP_STATUS } from "@/lib/http-status"
 import api from "@/lib/api"
 import axios from "axios"
 
-export async function GET(_request: NextRequest) {
+export async function GET(request: NextRequest) {
   try {
+    const { searchParams } = new URL(request.url)
     const { data } = await api.get('/public/churches', {
+      params: Object.fromEntries(searchParams),
       headers: {
         'X-Public-Api-Key': process.env.NEXT_PUBLIC_API_KEY
       }
