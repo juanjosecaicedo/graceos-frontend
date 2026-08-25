@@ -22,7 +22,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { useTranslation } from "@/context/i18n-context";
 
 interface DateTimeFieldProps<T extends FieldValues> {
@@ -195,8 +195,11 @@ export default function DateTimeField<T extends FieldValues>({
                   </Button>
                 </FormControl>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
-                <div className="sm:flex">
+              <PopoverContent
+                className="w-auto p-0 max-w-[calc(100vw-2rem)] max-h-[85vh] overflow-y-auto"
+                align="start"
+              >
+                <div className="flex flex-col sm:flex-row">
                   <Calendar
                     mode="single"
                     selected={currentDate}
@@ -204,15 +207,15 @@ export default function DateTimeField<T extends FieldValues>({
                     disabled={isDateDisabled}
                     locale={dateFnsLocale}
                   />
-                  <div className="flex flex-col sm:flex-row sm:h-[300px] divide-y sm:divide-y-0 sm:divide-x border-t sm:border-t-0 sm:border-l">
+                  <div className="grid grid-cols-2 divide-x border-t sm:border-t-0 sm:border-l sm:flex sm:flex-row sm:divide-y-0 sm:divide-x sm:h-[300px]">
                     {/* Hours Column (24h) */}
-                    <div className="flex flex-col">
+                    <div className="flex flex-col min-w-0 flex-1 sm:flex-initial sm:w-16">
                       <div className="flex items-center justify-center p-2 text-xs font-semibold text-muted-foreground border-b gap-1">
                         <Clock className="w-3 h-3" />
                         <span>{hoursLabel}</span>
                       </div>
-                      <ScrollArea className="w-64 sm:w-16 h-48 sm:h-[260px]">
-                        <div className="flex sm:flex-col p-1 gap-1">
+                      <ScrollArea className="h-44 sm:h-[260px] w-full">
+                        <div className="flex flex-col p-1 gap-1">
                           {Array.from({ length: 24 }, (_, i) => i).map(
                             (hour) => {
                               const isSelected =
@@ -222,7 +225,7 @@ export default function DateTimeField<T extends FieldValues>({
                                   key={hour}
                                   size="sm"
                                   variant={isSelected ? "default" : "ghost"}
-                                  className="w-full shrink-0 aspect-square sm:aspect-auto text-xs"
+                                  className="w-full shrink-0 h-8 text-xs font-normal"
                                   type="button"
                                   onClick={() =>
                                     handleTimeChange("hour", hour.toString())
@@ -234,21 +237,17 @@ export default function DateTimeField<T extends FieldValues>({
                             }
                           )}
                         </div>
-                        <ScrollBar
-                          orientation="horizontal"
-                          className="sm:hidden"
-                        />
                       </ScrollArea>
                     </div>
 
                     {/* Minutes Column (step 5m) */}
-                    <div className="flex flex-col">
+                    <div className="flex flex-col min-w-0 flex-1 sm:flex-initial sm:w-16">
                       <div className="flex items-center justify-center p-2 text-xs font-semibold text-muted-foreground border-b gap-1">
                         <Clock className="w-3 h-3" />
                         <span>{minutesLabel}</span>
                       </div>
-                      <ScrollArea className="w-64 sm:w-16 h-48 sm:h-[260px]">
-                        <div className="flex sm:flex-col p-1 gap-1">
+                      <ScrollArea className="h-44 sm:h-[260px] w-full">
+                        <div className="flex flex-col p-1 gap-1">
                           {Array.from({ length: 12 }, (_, i) => i * 5).map(
                             (minute) => {
                               const isSelected =
@@ -260,7 +259,7 @@ export default function DateTimeField<T extends FieldValues>({
                                   key={minute}
                                   size="sm"
                                   variant={isSelected ? "default" : "ghost"}
-                                  className="w-full shrink-0 aspect-square sm:aspect-auto text-xs"
+                                  className="w-full shrink-0 h-8 text-xs font-normal"
                                   type="button"
                                   onClick={() =>
                                     handleTimeChange(
@@ -275,10 +274,6 @@ export default function DateTimeField<T extends FieldValues>({
                             }
                           )}
                         </div>
-                        <ScrollBar
-                          orientation="horizontal"
-                          className="sm:hidden"
-                        />
                       </ScrollArea>
                     </div>
                   </div>

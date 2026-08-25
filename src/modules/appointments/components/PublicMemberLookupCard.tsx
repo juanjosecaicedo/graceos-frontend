@@ -134,12 +134,12 @@ export function PublicMemberLookupCard({ onSuccess }: PublicMemberLookupCardProp
         </form>
       </CardContent>
 
-      <CardFooter className="flex flex-col gap-4 border-t bg-muted/20 px-6 py-6 text-center">
-        <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground font-medium">
+      <CardFooter className="flex flex-col gap-4 border-t bg-muted/20 px-6 py-6 text-center border-t-primary">
+        <div className="flex items-center justify-center gap-1.5 text-xs text-primary font-bold">
           <Sparkles className="h-4 w-4 text-primary" />
           <span>{t("appointments.lookup.first_time") || "¿Es tu primera vez en nuestra iglesia?"}</span>
         </div>
-        <Button variant="outline" asChild className="w-full h-11 border-dashed hover:border-primary">
+        <Button variant="default" asChild className="w-full h-11 border-dashed hover:border-primary">
           <Link href="/register/member" className="flex items-center justify-center gap-2 font-medium">
             <UserPlus className="h-4 w-4 text-primary" />
             {t("appointments.lookup.register_button") || "Registrarme como Nuevo Miembro"}
