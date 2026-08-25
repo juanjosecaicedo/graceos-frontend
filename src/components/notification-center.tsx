@@ -16,11 +16,16 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { useTranslation } from "@/context/i18n-context"
 import { useNotifications } from "@/modules/notifications/hooks/useNotificationsQueries"
 import { useNotificationsMutations } from "@/modules/notifications/hooks/useNotificationsMutations"
+import { useNotificationsStream } from "@/modules/notifications/hooks/useNotificationsStream"
 import type { NotificationData } from "@/modules/notifications/types"
 
 export function NotificationCenter() {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+
+  // Suscripción al stream SSE de notificaciones en tiempo real
+  useNotificationsStream()
+
   const { data } = useNotifications(1)
   const { markAsRead, markAllAsRead } = useNotificationsMutations()
   const notificationList = data?.notifications ?? []
