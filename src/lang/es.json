@@ -2374,6 +2374,8 @@
       "location_placeholder": "Ej: Sede Principal - Sala 1",
       "meeting_link_label": "Enlace de reunión",
       "meeting_link_placeholder": "https://meet.google.com/...",
+      "virtual_notice_title": "Enlace de reunión virtual",
+      "virtual_notice_description": "Un usuario administrador asignará y compartirá el enlace para tu cita virtual una vez confirmada la solicitud.",
       "notes_label": "Notas / Motivo de la Cita",
       "notes_placeholder": "Escriba aquí los detalles...",
       "create_button": "Crear cita",

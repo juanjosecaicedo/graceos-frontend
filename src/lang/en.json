@@ -2374,6 +2374,8 @@
       "location_placeholder": "E.g.: Main Office - Room 1",
       "meeting_link_label": "Meeting link",
       "meeting_link_placeholder": "https://meet.google.com/...",
+      "virtual_notice_title": "Virtual appointment link",
+      "virtual_notice_description": "An administrator will assign and share the virtual meeting link once the request is confirmed.",
       "notes_label": "Notes / Reason for appointment",
       "notes_placeholder": "Enter details here...",
       "create_button": "Create appointment",
