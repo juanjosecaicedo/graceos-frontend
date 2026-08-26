@@ -3183,13 +3183,71 @@
     }
   },
   "qr-codes": {
+    "page_title": "QR Code Generator",
+    "page_desc": "Create, customize, and save dynamic QR codes for your church",
+    "config_title": "QR Code Configuration",
+    "config_desc": "Select type and enter the content you wish to encode",
+    "type_label": "QR Code Type",
+    "types": {
+      "text": "Text",
+      "url": "Website (URL)",
+      "email": "Email",
+      "phone": "Phone",
+      "wifi": "WiFi Network",
+      "vcard": "Contact Card",
+      "event": "Event"
+    },
+    "tabs": {
+      "basic": "Basic",
+      "design": "Design",
+      "advanced": "Advanced"
+    },
+    "preview": {
+      "title": "Preview",
+      "subtitle": "Your generated QR code will appear here",
+      "generate_btn": "Generate QR Code",
+      "download": "Download",
+      "copy": "Copy",
+      "save": "Save",
+      "empty_title": "Configure and generate your QR code",
+      "empty_desc": "Enter required information and click generate"
+    },
+    "saved": {
+      "title": "My Saved QR Codes",
+      "count": "{count} saved QR code(s)",
+      "empty_title": "No saved QR codes found",
+      "empty_desc": "Generate and save a QR code to view it in this section",
+      "load": "Load",
+      "edit": "Edit",
+      "download": "Download",
+      "delete": "Delete",
+      "delete_confirm_title": "Delete QR Code?",
+      "delete_confirm_desc": "This action cannot be undone. Permanent deletion of QR code \"{name}\"."
+    },
+    "dialog": {
+      "save_title": "Save QR Code",
+      "update_title": "Update QR Code",
+      "save_desc": "Assign a name to identify this QR code.",
+      "update_desc": "Update name and regenerate the QR image.",
+      "name_label": "QR Code Name",
+      "name_placeholder": "Ex: Website QR, Church WiFi QR...",
+      "cancel": "Cancel",
+      "save": "Save",
+      "update": "Update",
+      "saving": "Saving..."
+    },
     "messages": {
       "save_error": "Error saving the QR code",
       "save_success": "QR code \"{name}\" saved",
       "update_error": "Error updating the QR code",
       "update_success": "QR code \"{name}\" updated",
       "delete_error": "Error deleting the QR code",
-      "delete_success": "QR code deleted"
+      "delete_success": "QR code deleted",
+      "generated": "QR Code generated successfully",
+      "generate_error": "Error generating QR code",
+      "fill_required": "Please complete the required information",
+      "downloaded": "QR Code downloaded",
+      "copied": "QR Code copied to clipboard"
     }
   },
   "roles": {
