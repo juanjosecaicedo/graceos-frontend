@@ -1,17 +1,18 @@
 "use client";
 
-import {useEffect, useState} from "react";
-import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from "@/components/ui/dialog";
-import {Button} from "@/components/ui/button";
-import {Label} from "@/components/ui/label";
-import {useForm} from "react-hook-form";
+import { useEffect, useState } from "react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { useForm } from "react-hook-form";
 import ChurchMultiSelect from "@/components/forms/ChurchMultiSelect";
-import {filesApi} from "@/modules/storage-manager/api/files";
-import {Alert, AlertDescription} from "@/components/ui/alert";
-import {TriangleAlert} from "lucide-react";
-import {Form} from "@/components/ui/form";
-import {z} from "zod";
-import {zodResolver} from "@hookform/resolvers/zod";
+import { filesApi } from "@/modules/storage-manager/api/files";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { TriangleAlert } from "lucide-react";
+import { Form } from "@/components/ui/form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslation } from "@/context/i18n-context";
 
 interface FilePrivacyDialogProps {
   open: boolean;
@@ -28,12 +29,13 @@ const formSchema = z.object({
   churchIds: z.array(z.number(), {
     message: "Debe seleccionar al menos una iglesia",
   }),
-})
+});
 
-export function FilePrivacyDialog({open, fileId, onOpenChange, onSaved}: FilePrivacyDialogProps) {
+export function FilePrivacyDialog({ open, fileId, onOpenChange, onSaved }: FilePrivacyDialogProps) {
+  const { t } = useTranslation();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {churchIds: []},
+    defaultValues: { churchIds: [] },
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,7 +49,7 @@ export function FilePrivacyDialog({open, fileId, onOpenChange, onSaved}: FilePri
       try {
         const ids = await filesApi.getVisibility(fileId);
         if (mounted) {
-          form.reset({churchIds: ids});
+          form.reset({ churchIds: ids });
         }
       } catch (e) {
         if (mounted) setError(e instanceof Error ? e.message : "No se pudo cargar la privacidad del archivo");
@@ -81,26 +83,26 @@ export function FilePrivacyDialog({open, fileId, onOpenChange, onSaved}: FilePri
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="text-xl">Privacidad del archivo</DialogTitle>
-          <DialogDescription className="text-base">
-            Selecciona las iglesias que podrán ver este archivo. Si no seleccionas ninguna, el archivo será público
-            para todas las iglesias.
+          <DialogTitle>{t("storage_manager.file_privacy_title")}</DialogTitle>
+          <DialogDescription>
+            {t("storage_manager.file_privacy_desc")}
           </DialogDescription>
         </DialogHeader>
 
         {error && (
-          <Alert variant="destructive" className="mb-2">
-            <TriangleAlert/>
+          <Alert variant="destructive">
+            <TriangleAlert className="size-4" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
-        <Form {...form} >
+
+        <Form {...form}>
           <form
             className="flex flex-col gap-4"
             onSubmit={form.handleSubmit(onSubmit)}
           >
-            <div className="grid gap-3 w-full">
-              <Label>Iglesias con acceso</Label>
+            <div className="flex flex-col gap-2">
+              <Label>{t("storage_manager.privacy")}</Label>
               <ChurchMultiSelect
                 form={form}
                 name="churchIds"
@@ -112,17 +114,18 @@ export function FilePrivacyDialog({open, fileId, onOpenChange, onSaved}: FilePri
               />
             </div>
 
-            <div className="flex items-center justify-end gap-2">
+            <DialogFooter>
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
-                Cancelar
+                {t("storage_manager.cancel")}
               </Button>
               <Button type="submit" disabled={loading}>
-                {loading ? "Guardando..." : "Guardar"}
+                {loading ? t("storage_manager.saving") : t("storage_manager.save")}
               </Button>
-            </div>
+            </DialogFooter>
           </form>
         </Form>
       </DialogContent>
     </Dialog>
   );
 }
+

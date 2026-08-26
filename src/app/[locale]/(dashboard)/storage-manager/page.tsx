@@ -7,27 +7,29 @@ import { useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import { CreateFolderDialog } from "@/modules/storage-manager/components/create-folder-dialog";
 import { FileList } from "@/modules/storage-manager/components/file-list";
+import { useTranslation } from "@/context/i18n-context";
 
 export default function StorageManagerPage() {
   const searchParams = useSearchParams();
   const folderId = searchParams.get('id') || undefined;
+  const { t } = useTranslation();
 
-  const { data: folderPath } = useFolderBreadcrumbs(folderId)
+  const { data: folderPath } = useFolderBreadcrumbs(folderId);
 
   const breadcrumbs = useMemo(() => {
-    const base = [{ label: 'Inicio', href: '/storage-manager' }];
+    const base = [{ label: t("storage_manager.home"), href: '/storage-manager' }];
     if (folderPath) {
       base.push(...folderPath);
     }
     return base;
-  }, [folderPath]);
+  }, [folderPath, t]);
 
   return (
     <LayoutPage
       permission_view={PERMISSIONS.FOLDERS.VIEW}
       breadcrumbs={breadcrumbs}
-      title="Carpetas"
-      description="Gestión carpetas y archivos"
+      title={t("storage_manager.title")}
+      description={t("storage_manager.description")}
     >
       <div className="flex justify-end">
         <div className="flex justify-end gap-2">
@@ -36,5 +38,5 @@ export default function StorageManagerPage() {
       </div>
       <FileList folderId={folderId} />
     </LayoutPage>
-  )
+  );
 }
