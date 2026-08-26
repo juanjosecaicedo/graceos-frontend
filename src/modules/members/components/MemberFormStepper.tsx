@@ -19,9 +19,8 @@ import PersonalInfoForm from "./forms/PersonalInfoForm"
 import MinisterialInfoForm from "./forms/MinisterialInfoForm"
 import EmploymentInfoForm from "./forms/EmploymentInfoForm"
 import AdditionalInfoForm from "./forms/AdditionalInfoForm"
-import { getMemberFormSchema, type MemberFormValues } from "../validations/memberFormValidation"
-import { DEFAULT_COLOR } from "@/lib/utils"
-import { useTranslation } from "@/context/i18n-context"
+import { useMemberForm, type MemberSectionKey } from "../hooks/useMemberForm"
+import type { MemberFormValues } from "../validations/memberFormValidation"
 
 interface MemberFormStepperProps {
   initialData?: Partial<MemberFormValues>
@@ -38,72 +37,11 @@ export default function MemberFormStepper({
   submitButtonText,
   isPublic = false
 }: MemberFormStepperProps) {
-  const { t } = useTranslation()
+  const { form, t, sections } = useMemberForm({ initialData, isPublic })
   const [currentStep, setCurrentStep] = useState(1)
   const [stepErrors, setStepErrors] = useState<Record<number, boolean>>({})
 
-  type StepKey = 'personal' | 'ministerial' | 'employment' | 'additional'
-
-  const steps = useMemo(() => {
-    const allSteps: { key: StepKey; title: string }[] = [
-      { key: 'personal', title: t("members.form_stepper.personal") },
-      { key: 'ministerial', title: t("members.form_stepper.ministerial") },
-      { key: 'employment', title: t("members.form_stepper.employment") },
-      { key: 'additional', title: t("members.form_stepper.additional") }
-    ]
-    return isPublic ? allSteps.filter((step) => step.key !== 'employment') : allSteps
-  }, [isPublic, t])
-
-  // Build default values
-  const defaultValues = useMemo(() => ({
-    personal: {
-      firstName: initialData?.personal?.firstName || "",
-      lastName: initialData?.personal?.lastName || "",
-      documentType: initialData?.personal?.documentType,
-      documentNumber: initialData?.personal?.documentNumber || "",
-      email: initialData?.personal?.email || "",
-      phone: initialData?.personal?.phone || "",
-      address: initialData?.personal?.address || "",
-      birthDate: initialData?.personal?.birthDate || "",
-      gender: initialData?.personal?.gender,
-      maritalStatus: initialData?.personal?.maritalStatus,
-      color: initialData?.personal?.color || DEFAULT_COLOR,
-      churchId: initialData?.personal?.churchId ?? null,
-    },
-    ministerial: {
-      membershipDate: initialData?.ministerial?.membershipDate || new Date().toISOString().split("T")[0],
-      baptized: initialData?.ministerial?.baptized ?? false,
-      baptismDate: initialData?.ministerial?.baptismDate || "",
-      spiritualLevel: initialData?.ministerial?.spiritualLevel || "new_believer",
-      isPastor: initialData?.ministerial?.isPastor ?? false,
-      skills: initialData?.ministerial?.skills || [],
-      availability: initialData?.ministerial?.availability || "",
-    },
-    employment: {
-      isEmployee: initialData?.employment?.isEmployee ?? false,
-      employeeId: initialData?.employment?.employeeId || "",
-      position: initialData?.employment?.position || "",
-      department: initialData?.employment?.department || "",
-      hireDate: initialData?.employment?.hireDate || "",
-      salary: initialData?.employment?.salary || "",
-      employmentStatus: initialData?.employment?.employmentStatus,
-    },
-    additional: {
-      emergencyContact: initialData?.additional?.emergencyContact || { name: "", phone: "", relationship: "" },
-      status: initialData?.additional?.status || "active",
-      notes: initialData?.additional?.notes || "",
-    },
-  }), [initialData])
-
-  const formSchema = useMemo(() => getMemberFormSchema(t), [t])
-
-  const form = useForm<MemberFormValues>({
-    resolver: zodResolver(formSchema) as Resolver<MemberFormValues>,
-    defaultValues,
-    mode: 'onChange'
-  })
-
-  const getCurrentStepKey = (): StepKey => steps[currentStep - 1].key as StepKey
+  const getCurrentStepKey = (): MemberSectionKey => sections[currentStep - 1].key
 
   const flattenFieldKeys = (obj: Record<string, unknown>, prefix: string): string[] =>
     Object.keys(obj).flatMap((key) => {
@@ -126,7 +64,7 @@ export default function MemberFormStepper({
   const goNext = async () => {
     const ok = await validateCurrentStep()
     if (!ok) return
-    setCurrentStep((s) => Math.min(s + 1, steps.length))
+    setCurrentStep((s) => Math.min(s + 1, sections.length))
   }
 
   const goPrev = () => setCurrentStep((s) => Math.max(1, s - 1))
@@ -141,7 +79,7 @@ export default function MemberFormStepper({
         <form onSubmit={form.handleSubmit(handleSubmit)}>
           <Stepper value={currentStep} onValueChange={setCurrentStep} className="space-y-6">
             <StepperNav className="gap-3.5 mb-4">
-              {steps.map((step, index) => {
+              {sections.map((step, index) => {
                 const stepIndex = index + 1
                 const hasError = !!stepErrors[stepIndex]
                 return (
@@ -164,7 +102,7 @@ export default function MemberFormStepper({
               })}
             </StepperNav>
             <StepperPanel className="text-sm">
-              {steps.map((step, index) => {
+              {sections.map((step, index) => {
                 const stepIndex = index + 1
                 return (
                   <StepperContent key={step.key} value={stepIndex} className="w-full">
@@ -183,12 +121,12 @@ export default function MemberFormStepper({
                   {t("members.form_stepper.back")}
                 </Button>
               )}
-              {currentStep < steps.length && (
+              {currentStep < sections.length && (
                 <Button type="button" onClick={goNext}>
                   {t("members.form_stepper.next")}
                 </Button>
               )}
-              {currentStep === steps.length && (
+              {currentStep === sections.length && (
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting ? t("members.form_stepper.saving") : (submitButtonText || t("members.form_stepper.save_member"))}
                 </Button>

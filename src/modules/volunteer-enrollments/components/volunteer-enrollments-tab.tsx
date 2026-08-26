@@ -29,6 +29,7 @@ import { useTranslation } from "@/context/i18n-context"
 import { useVolunteerEnrollments } from "@/modules/volunteer-enrollments/hooks/useVolunteerEnrollments"
 import { useVolunteerEnrollmentsMutations } from "@/modules/volunteer-enrollments/hooks/useVolunteerEnrollmentsMutations"
 import { VolunteerEnrollmentResource } from "@/modules/volunteer-enrollments/types"
+import UserAvatar from "@/components/user-avatar"
 import { EnrollMemberDialog } from "./enroll-member-dialog"
 import { RejectEnrollmentDialog } from "./reject-enrollment-dialog"
 import { VolunteerEnrollmentStatusBadge } from "./volunteer-enrollment-status-badge"
@@ -104,8 +105,13 @@ export function VolunteerEnrollmentsTab({ opportunityId }: VolunteerEnrollmentsT
                 return (
                   <TableRow key={enrollment.id}>
                     <TableCell>
-                      <p className="font-medium">{memberName ?? "—"}</p>
-                      <p className="text-xs text-muted-foreground">{member?.email ?? "—"}</p>
+                      <div className="flex items-center gap-2.5">
+                        <UserAvatar name={memberName ?? "—"} className="size-8 shrink-0" />
+                        <div className="flex flex-col min-w-0">
+                          <p className="font-medium text-sm text-foreground truncate">{memberName ?? "—"}</p>
+                          <p className="text-xs text-muted-foreground truncate">{member?.email ?? "—"}</p>
+                        </div>
+                      </div>
                     </TableCell>
                     <TableCell>
                       <VolunteerEnrollmentStatusBadge status={a.status} label={a.status_label} />

@@ -21,7 +21,7 @@ export default function EditMemberPage() {
       ]}
       permission_view={'edit_members'}
       title="Editar Miembro"
-      description="Actualiza la información del miembro en los siguientes pasos"
+      description="Actualiza la información del miembro"
       backUrl="/members"
     >
       <MemberEditContent memberId={memberId} />
