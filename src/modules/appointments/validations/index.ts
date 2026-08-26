@@ -71,7 +71,17 @@ export const createAssignSchema = (t: TFn) =>
     assignee_id: z.string().min(1, t('appointments.validation.assignee_required')),
   })
 
+export const createMeetingLinkSchema = (t: TFn) =>
+  z.object({
+    meeting_link: z
+      .string()
+      .min(1, t('appointments.validation.meeting_link_required'))
+      .url(t('appointments.validation.meeting_link_url')),
+  })
+
 export type AppointmentFormValues = z.infer<ReturnType<typeof createAppointmentSchema>>
 export type CategoryFormValues = z.infer<ReturnType<typeof createCategorySchema>>
 export type ReasonFormValues = z.infer<ReturnType<typeof createReasonSchema>>
 export type AssignFormValues = z.infer<ReturnType<typeof createAssignSchema>>
+export type MeetingLinkFormValues = z.infer<ReturnType<typeof createMeetingLinkSchema>>
+

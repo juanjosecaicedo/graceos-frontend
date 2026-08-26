@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { PermissionGuard, usePermissions } from '@/components/auth/permission-guard'
 import { DataTable, DataTableFilter } from '@/components/data-table'
 import { Button } from '@/components/ui/button'
-import { Plus, UserCheck, CheckCircle, XCircle, UserX, Eye } from 'lucide-react'
+import { Plus, UserCheck, CheckCircle, XCircle, UserX, Eye, Video } from 'lucide-react'
 import { handleGenericFilterChange } from '@/lib/utils'
 import { AppointmentFilters, AppointmentResource, AppointmentStatus, AppointmentType } from '@/modules/appointments/types'
 import { useAppointments } from '../hooks/useAppointmentsQueries'
@@ -14,6 +14,7 @@ import { createAppointmentColumns } from './appointment-columns'
 import { AssignModal } from './assign-modal'
 import { RejectModal } from './reject-modal'
 import { AbsentModal } from './absent-modal'
+import { MeetingLinkModal } from './meeting-link-modal'
 import { useTranslation } from '@/context/i18n-context'
 
 export default function AppointmentsContent() {
@@ -53,6 +54,7 @@ export default function AppointmentsContent() {
   const [assignOpen, setAssignOpen] = useState(false)
   const [rejectOpen, setRejectOpen] = useState(false)
   const [absentOpen, setAbsentOpen] = useState(false)
+  const [meetingLinkOpen, setMeetingLinkOpen] = useState(false)
 
   const { data, isLoading, refetch } = useAppointments(filtersData)
   const appointments = useMemo(() => data?.data ?? [], [data])
@@ -65,7 +67,7 @@ export default function AppointmentsContent() {
     [data]
   )
 
-  const { assign, confirm, reject, markAbsent, destroy } = useAppointmentsMutations()
+  const { assign, confirm, reject, markAbsent, updateMeetingLink, destroy } = useAppointmentsMutations()
 
   const filters: DataTableFilter[] = [
     {
@@ -103,6 +105,20 @@ export default function AppointmentsContent() {
         </Button>
         {!isReadOnly && canEdit && (
           <>
+            {appointment.attributes.type === 'virtual' && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setSelectedAppointment(appointment)
+                  setMeetingLinkOpen(true)
+                }}
+                title={t('appointments.list.action_meeting_link') || 'Asignar enlace virtual'}
+              >
+                <Video className="h-4 w-4 text-purple-500" />
+              </Button>
+            )}
             {status === 'pending' && (
               <Button
                 variant="ghost"
@@ -229,6 +245,15 @@ export default function AppointmentsContent() {
             isPending={markAbsent.isPending}
             onConfirm={async (reason) => {
               await markAbsent.mutateAsync({ id: selectedAppointment.id, reason })
+            }}
+          />
+          <MeetingLinkModal
+            open={meetingLinkOpen}
+            onOpenChange={setMeetingLinkOpen}
+            initialValue={selectedAppointment.attributes.meeting_link}
+            isPending={updateMeetingLink.isPending}
+            onConfirm={async (meeting_link) => {
+              await updateMeetingLink.mutateAsync({ id: selectedAppointment.id, meeting_link })
             }}
           />
         </>

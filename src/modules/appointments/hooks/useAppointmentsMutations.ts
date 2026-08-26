@@ -14,6 +14,7 @@ import {
   AssignData,
   RejectData,
   AbsentData,
+  MeetingLinkData,
 } from '@/modules/appointments/types'
 import { ApiError } from '@/types/Api'
 import { useTranslation } from "@/context/i18n-context";
@@ -168,6 +169,25 @@ export const useAppointmentsMutations = () => {
     },
   })
 
+  const updateMeetingLink = useMutation<
+    { data: AppointmentResource },
+    ApiError,
+    { id: string | number } & MeetingLinkData
+  >({
+    mutationFn: ({ id, ...data }) => appointmentsApi.updateMeetingLink(id, data),
+    onSuccess: (_data, vars) => {
+      toast.success(t("appointments.messages.meeting_link_success") || "Enlace de reunión actualizado exitosamente", { position: 'top-right' })
+      queryClient.invalidateQueries({ queryKey: ['appointments', 'show', vars.id] })
+      queryClient.invalidateQueries({ queryKey: ['appointments', 'index'] })
+    },
+    onError: (error) => {
+      toast.error(t("appointments.messages.meeting_link_error") || "Error al actualizar el enlace de reunión", {
+        position: 'top-right',
+        description: error.message,
+      })
+    },
+  })
+
   return {
     create,
     update,
@@ -176,6 +196,7 @@ export const useAppointmentsMutations = () => {
     confirm,
     reject,
     markAbsent,
+    updateMeetingLink,
     isLoading:
       create.isPending ||
       update.isPending ||
@@ -183,7 +204,8 @@ export const useAppointmentsMutations = () => {
       assign.isPending ||
       confirm.isPending ||
       reject.isPending ||
-      markAbsent.isPending,
+      markAbsent.isPending ||
+      updateMeetingLink.isPending,
   }
 }
 
