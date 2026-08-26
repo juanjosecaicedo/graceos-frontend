@@ -21,12 +21,13 @@ import {
   Loader2,
 } from 'lucide-react';
 import Link from 'next/link';
+import { useTranslation } from '@/context/i18n-context';
 
 export interface PreviewFile {
   id: string | number;
   name: string;
   type: string;
-  url: string;   // /api/files/{id}/view
+  url: string;
   size?: number;
 }
 
@@ -49,15 +50,25 @@ export function getCategory(type: string): 'image' | 'video' | 'audio' | 'pdf' |
   return 'other';
 }
 
-function getFileTypeLabel(type: string): string {
+function useFileTypeLabel(type: string): string {
+  const { t } = useTranslation();
   const cat = getCategory(type);
-  const labels: Record<string, string> = {
-    image: 'Imagen', video: 'Video', audio: 'Audio', pdf: 'PDF',
-    text: type.includes('json') ? 'JSON' : type.includes('xml') ? 'XML' : 'Texto',
-    office: type.includes('excel') || type.includes('sheet') ? 'Excel' : type.includes('presentation') || type.includes('powerpoint') ? 'PowerPoint' : 'Word',
-    archive: 'Archivo comprimido', other: 'Archivo',
-  };
-  return labels[cat] ?? 'Archivo';
+  if (cat === 'image') return t("storage_manager.types.image");
+  if (cat === 'video') return t("storage_manager.types.video");
+  if (cat === 'audio') return t("storage_manager.types.audio");
+  if (cat === 'pdf') return t("storage_manager.types.pdf");
+  if (cat === 'text') {
+    if (type.includes('json')) return t("storage_manager.types.json");
+    if (type.includes('xml')) return t("storage_manager.types.xml");
+    return t("storage_manager.types.text");
+  }
+  if (cat === 'office') {
+    if (type.includes('excel') || type.includes('sheet')) return t("storage_manager.types.excel");
+    if (type.includes('presentation') || type.includes('powerpoint')) return t("storage_manager.types.powerpoint");
+    return t("storage_manager.types.word");
+  }
+  if (cat === 'archive') return t("storage_manager.types.archive");
+  return t("storage_manager.types.file");
 }
 
 export function CategoryIcon({ type, className }: { type: string; className?: string }) {
@@ -77,12 +88,12 @@ export function CategoryIcon({ type, className }: { type: string; className?: st
 
 function ImagePreview({ file }: { file: PreviewFile }) {
   return (
-    <div className="flex items-center justify-center max-w-2xl max-h-[65vh] overflow-auto rounded-md bg-muted/30">
+    <div className="flex items-center justify-center max-w-2xl max-h-[65vh] overflow-auto rounded-md bg-muted/30 p-2 border">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={file.url}
         alt={file.name}
-        className="max-h-[65vh] object-contain rounded-md shadow-sm"
+        className="max-h-[65vh] object-contain rounded-md shadow-xs"
       />
     </div>
   );
@@ -90,7 +101,7 @@ function ImagePreview({ file }: { file: PreviewFile }) {
 
 function VideoPreview({ file }: { file: PreviewFile }) {
   return (
-    <div className="flex items-center justify-center rounded-md bg-black overflow-hidden">
+    <div className="flex items-center justify-center rounded-md bg-black overflow-hidden border">
       <video
         src={file.url}
         controls
@@ -103,7 +114,7 @@ function VideoPreview({ file }: { file: PreviewFile }) {
 
 function AudioPreview({ file }: { file: PreviewFile }) {
   return (
-    <div className="flex flex-col items-center gap-6 py-10 px-4 min-h-[200px] bg-muted/30 rounded-md">
+    <div className="flex flex-col items-center gap-6 py-10 px-4 min-h-[200px] bg-muted/30 rounded-md border">
       <HeadphonesIcon className="size-16 text-muted-foreground" />
       <audio src={file.url} controls className="w-full max-w-sm" preload="metadata" />
     </div>
@@ -123,17 +134,18 @@ function PdfPreview({ file }: { file: PreviewFile }) {
 }
 
 function TextPreview({ file }: { file: PreviewFile }) {
+  const { t } = useTranslation();
   const { data: content, isFetching: loading, error } = useQuery({
     queryKey: ['storage-manager', 'file-text-preview', file.url],
     queryFn: async () => {
       const r = await fetch(file.url);
-      if (!r.ok) throw new Error('Error al cargar');
+      if (!r.ok) throw new Error('Error');
       return r.text();
     },
   });
 
   if (loading) return <div className="flex items-center justify-center py-16"><Loader2 className="size-8 animate-spin text-muted-foreground" /></div>;
-  if (error) return <FallbackPreview file={file} message="No se pudo cargar el contenido del archivo." />;
+  if (error) return <FallbackPreview file={file} message={t("storage_manager.preview_text_error")} />;
 
   return (
     <div className="rounded-md border bg-muted/30 overflow-auto max-h-[65vh]">
@@ -145,12 +157,11 @@ function TextPreview({ file }: { file: PreviewFile }) {
 }
 
 function OfficePreview({ file }: { file: PreviewFile }) {
-  // Build an absolute URL for Google Docs Viewer (needs a public URL)
-  // For private files, we fall back to download only
+  const { t } = useTranslation();
   const viewerUrl = `https://docs.google.com/gview?url=${encodeURIComponent(window.location.origin + file.url)}&embedded=true`;
 
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col gap-3">
       <div className="rounded-md overflow-hidden border" style={{ height: '65vh' }}>
         <iframe
           src={viewerUrl}
@@ -160,26 +171,27 @@ function OfficePreview({ file }: { file: PreviewFile }) {
         />
       </div>
       <p className="text-xs text-muted-foreground text-center">
-        Vista previa usando Google Docs Viewer. Si no se carga, descarga el archivo.
+        {t("storage_manager.preview_office_note")}
       </p>
     </div>
   );
 }
 
 function FallbackPreview({ file, message }: { file: PreviewFile; message?: string }) {
+  const { t } = useTranslation();
   return (
-    <div className="flex flex-col items-center gap-4 py-12 text-center min-h-[200px] bg-muted/30 rounded-md">
+    <div className="flex flex-col items-center gap-4 py-12 text-center min-h-[200px] bg-muted/30 rounded-md border">
       <CategoryIcon type={file.type} className="size-14 text-muted-foreground" />
-      <div className="space-y-1">
+      <div className="flex flex-col gap-1">
         <p className="text-sm font-medium">{file.name}</p>
         <p className="text-xs text-muted-foreground">
-          {message ?? 'La previsualización no está disponible para este tipo de archivo.'}
+          {message ?? t("storage_manager.preview_fallback_msg")}
         </p>
       </div>
       <Button asChild variant="outline" size="sm">
         <Link href={`/api/files/${file.id}/download`} target="_blank">
           <Download className="size-4 mr-2" />
-          Descargar archivo
+          {t("storage_manager.download_file")}
         </Link>
       </Button>
     </div>
@@ -200,6 +212,9 @@ function PreviewContent({ file }: { file: PreviewFile }) {
 /* ─── main dialog ────────────────────────────────────────────── */
 
 export function FilePreviewDialog({ open, file, onOpenChange }: FilePreviewDialogProps) {
+  const { t } = useTranslation();
+  const typeLabel = useFileTypeLabel(file?.type || '');
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl w-full gap-4">
@@ -207,21 +222,21 @@ export function FilePreviewDialog({ open, file, onOpenChange }: FilePreviewDialo
           <div className="flex flex-wrap items-start justify-between gap-3 pr-6">
             <div className="flex items-center gap-2 min-w-0">
               {file && <CategoryIcon type={file.type} className="size-5 text-muted-foreground shrink-0" />}
-              <DialogTitle className="truncate text-base font-semibold leading-tight max-w-[20rem] ">
-                {file?.name ?? 'Vista previa'}
+              <DialogTitle className="truncate text-base font-semibold leading-tight max-w-[20rem]">
+                {file?.name ?? t("storage_manager.preview")}
               </DialogTitle>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {file && (
                 <Badge variant="secondary" className="text-xs">
-                  {getFileTypeLabel(file.type)}
+                  {typeLabel}
                 </Badge>
               )}
               {file && (
                 <Button asChild variant="outline" size="sm">
                   <Link href={`/api/files/${file.id}/download`} target="_blank">
                     <Download className="size-3.5 mr-1.5" />
-                    Descargar
+                    {t("storage_manager.download")}
                   </Link>
                 </Button>
               )}
@@ -242,3 +257,4 @@ export function FilePreviewDialog({ open, file, onOpenChange }: FilePreviewDialo
     </Dialog>
   );
 }
+

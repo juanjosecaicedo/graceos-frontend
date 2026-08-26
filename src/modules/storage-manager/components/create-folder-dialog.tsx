@@ -1,7 +1,7 @@
 'use client';
 
-import {useState} from 'react';
-import {Button} from '@/components/ui/button';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -11,12 +11,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import {FolderPlus} from 'lucide-react';
-import {FolderSelector} from './folder-selector';
-import {useSearchParams} from "next/navigation";
-import {useForm} from "react-hook-form";
-import {zodResolver} from "@hookform/resolvers/zod";
-import {FolderFormData, folderSchema} from "@/modules/storage-manager/validations/folder";
+import { FolderPlus } from 'lucide-react';
+import { FolderSelector } from './folder-selector';
+import { useSearchParams } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { FolderFormData, folderSchema } from "@/modules/storage-manager/validations/folder";
 import {
   Form,
   FormControl,
@@ -25,16 +25,19 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form"
-import {Input} from "@/components/ui/input"
-import {ColorSelectField} from "@/components/forms/ColorSelectField";
-import {useQueryClient} from "@tanstack/react-query";
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { ColorSelectField } from "@/components/forms/ColorSelectField";
+import { useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "@/context/i18n-context";
 
 export function CreateFolderDialog() {
   const [open, setOpen] = useState(false);
   const searchParams = useSearchParams();
   const folderId = searchParams.get('id') || '';
   const [parentId, setParentId] = useState('');
+  const { t } = useTranslation();
+
   const form = useForm<FolderFormData>({
     resolver: zodResolver(folderSchema),
     defaultValues: {
@@ -42,7 +45,7 @@ export function CreateFolderDialog() {
       parent_id: folderId ? parseInt(folderId) : undefined,
       color: '#3b82f6'
     }
-  })
+  });
 
   const queryClient = useQueryClient();
 
@@ -50,7 +53,7 @@ export function CreateFolderDialog() {
     try {
       const response = await fetch('/api/folders', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(values)
       });
 
@@ -70,50 +73,50 @@ export function CreateFolderDialog() {
     } catch (error) {
       console.error('Error al crear carpeta:', error);
     }
-  }
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline">
-          <FolderPlus className="h-4 w-4 mr-2"/>
-          Nueva Carpeta
+        <Button variant="outline" className="gap-2">
+          <FolderPlus className="size-4" />
+          <span>{t("storage_manager.new_folder")}</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Crear nueva carpeta</DialogTitle>
+          <DialogTitle>{t("storage_manager.create_folder_title")}</DialogTitle>
           <DialogDescription>
-            Ingresa el nombre de la carpeta y selecciona dónde crearla.
+            {t("storage_manager.create_folder_desc")}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className='w-full max-w-md space-y-6'>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
             <FormField
               control={form.control}
               name="name"
-              render={({field}) => (
+              render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nombre de la carpeta</FormLabel>
+                  <FormLabel>{t("storage_manager.folder_name")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Nombre de la carpeta" {...field} />
+                    <Input placeholder={t("storage_manager.folder_name_placeholder")} {...field} />
                   </FormControl>
                   <FormDescription>
-                    Este es el nombre que verás en tu aplicación.
+                    {t("storage_manager.folder_name_desc")}
                   </FormDescription>
-                  <FormMessage/>
+                  <FormMessage />
                 </FormItem>
               )}
             />
 
-            <ColorSelectField control={form.control} name="color" label="Color de la carpeta"/>
+            <ColorSelectField control={form.control} name="color" label={t("storage_manager.folder_color")} />
 
             <FormField
               control={form.control}
               name="parent_id"
               render={() => (
                 <FormItem>
-                  <FormLabel>Carpeta padre</FormLabel>
+                  <FormLabel>{t("storage_manager.parent_folder")}</FormLabel>
                   <FormControl>
                     <FolderSelector
                       value={parentId}
@@ -121,20 +124,19 @@ export function CreateFolderDialog() {
                         form.setValue('parent_id', value ? parseInt(value) : undefined);
                         setParentId(value);
                       }}
-                      placeholder="Selecciona una carpeta"
+                      placeholder={t("storage_manager.select_folder")}
                     />
                   </FormControl>
                 </FormItem>
               )}
             />
 
-
-            <DialogFooter>
+            <DialogFooter className="mt-2">
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-                Cancelar
+                {t("storage_manager.cancel")}
               </Button>
               <Button type="submit">
-                Crear carpeta
+                {t("storage_manager.create")}
               </Button>
             </DialogFooter>
           </form>

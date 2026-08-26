@@ -1,6 +1,6 @@
 'use client';
 
-import { Folder, MoreVertical } from 'lucide-react';
+import { Folder, FolderOpen, MoreVertical, Eye, Edit2, Trash2 } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import React from 'react';
 import {
@@ -18,6 +18,9 @@ import { filesApi } from '@/modules/storage-manager/api/files';
 import { RenameItemDialog } from '@/modules/storage-manager/components/rename-item-dialog';
 import TableUpload from "@/modules/storage-manager/components/file-upload/table-upload";
 import { FilePreviewDialog, CategoryIcon, getCategory, type PreviewFile } from './file-preview-dialog';
+import { useTranslation } from '@/context/i18n-context';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyMedia } from '@/components/ui/empty';
 
 interface FileListProps {
   folderId?: string;
@@ -55,45 +58,26 @@ function formatFileSize(bytes: number): string {
   return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
 }
 
-function formatDate(dateStr: string): string {
-  try {
-    const date = new Date(dateStr);
-    if (isNaN(date.getTime())) return dateStr;
-    const diff = Date.now() - date.getTime();
-    const seconds = Math.floor(diff / 1000);
-    if (seconds < 60) return 'hace unos segundos';
-    const minutes = Math.floor(seconds / 60);
-    if (minutes < 60) return `hace ${minutes} min`;
-    const hours = Math.floor(minutes / 60);
-    if (hours < 24) return `hace ${hours} h`;
-    const days = Math.floor(hours / 24);
-    if (days < 30) return `hace ${days} días`;
-    return date.toLocaleDateString('es', { day: '2-digit', month: 'short', year: 'numeric' });
-  } catch {
-    return dateStr;
-  }
-}
-
 function FileIcon({ item }: { item: FileItem }) {
   const cat = getCategory(item.file_type);
   if (cat === 'image') {
     return (
-      <div className="h-9 w-9 shrink-0 rounded overflow-hidden border bg-muted">
+      <div className="size-9 shrink-0 rounded overflow-hidden border bg-muted">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={item.url}
           alt={item.name}
-          className="h-full w-full object-cover"
+          className="size-full object-cover"
           onError={(e) => {
             (e.currentTarget as HTMLImageElement).style.display = 'none';
             (e.currentTarget.nextSibling as HTMLElement | null)?.removeAttribute('hidden');
           }}
         />
-        <CategoryIcon type={item.file_type} className="h-5 w-5 text-muted-foreground hidden" />
+        <CategoryIcon type={item.file_type} className="size-5 text-muted-foreground hidden" />
       </div>
     );
   }
-  return <CategoryIcon type={item.file_type} className="h-5 w-5 shrink-0 text-muted-foreground" />;
+  return <CategoryIcon type={item.file_type} className="size-5 shrink-0 text-muted-foreground" />;
 }
 
 export function FileList({ folderId }: FileListProps) {
@@ -101,6 +85,7 @@ export function FileList({ folderId }: FileListProps) {
   const params = useParams();
   const locale = params.locale as string;
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const { data: foldersData, isLoading: foldersLoading } = useFolderContents(folderId);
   const { data: filesData, isLoading: filesLoading } = useFilesInFolder(folderId);
@@ -115,13 +100,24 @@ export function FileList({ folderId }: FileListProps) {
   const [renaming, setRenaming] = React.useState(false);
   const [previewFile, setPreviewFile] = React.useState<PreviewFile | null>(null);
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center p-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
-    );
-  }
+  const formatDateStr = (dateStr: string): string => {
+    try {
+      const date = new Date(dateStr);
+      if (isNaN(date.getTime())) return dateStr;
+      const diff = Date.now() - date.getTime();
+      const seconds = Math.floor(diff / 1000);
+      if (seconds < 60) return t("storage_manager.time_ago.just_now");
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return t("storage_manager.time_ago.min", { count: minutes });
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return t("storage_manager.time_ago.hours", { count: hours });
+      const days = Math.floor(hours / 24);
+      if (days < 30) return t("storage_manager.time_ago.days", { count: days });
+      return date.toLocaleDateString(locale === 'es' ? 'es' : 'en', { day: '2-digit', month: 'short', year: 'numeric' });
+    } catch {
+      return dateStr;
+    }
+  };
 
   const handleFolderClick = (id: string) => {
     router.push(`/${locale}/storage-manager?id=${id}`);
@@ -226,28 +222,61 @@ export function FileList({ folderId }: FileListProps) {
     setSelectedItem(null);
   };
 
+  if (isLoading) {
+    return (
+      <div className="border rounded-xl bg-card overflow-hidden shadow-xs p-4 flex flex-col gap-3">
+        <div className="flex items-center justify-between border-b pb-3">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-4 w-24" />
+        </div>
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="flex items-center justify-between py-2">
+            <div className="flex items-center gap-3">
+              <Skeleton className="size-9 rounded-lg" />
+              <Skeleton className="h-4 w-44" />
+            </div>
+            <Skeleton className="h-4 w-24 hidden sm:block" />
+            <Skeleton className="h-4 w-16 hidden md:block" />
+            <Skeleton className="size-8 rounded-full" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <>
-      <div className="border rounded-lg overflow-hidden bg-card">
+      <div className="border rounded-xl overflow-hidden bg-card shadow-xs">
         {/* Header */}
-        <div className="grid grid-cols-[1fr_200px_150px_50px] gap-4 p-4 border-b bg-muted/50 font-medium text-sm">
-          <div>Nombre</div>
-          <div>Fecha Modificada</div>
-          <div>Tamaño</div>
-          <div></div>
+        <div className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_180px_120px_48px] gap-4 p-4 border-b bg-muted/40 font-semibold text-xs uppercase tracking-wider text-muted-foreground">
+          <div>{t("storage_manager.name_col")}</div>
+          <div className="hidden sm:block">{t("storage_manager.date_col")}</div>
+          <div className="hidden sm:block text-right sm:text-left">{t("storage_manager.size_col")}</div>
+          <div className="text-right"></div>
         </div>
 
         {/* Content */}
-        <div className="divide-y">
+        <div className="divide-y divide-border/60">
           {items.length === 0 && (
-            <div className="p-8 text-center text-sm text-muted-foreground">
-              Esta carpeta está vacía
+            <div className="py-12 px-4">
+              <Empty className="border-0 bg-transparent p-0">
+                <EmptyMedia>
+                  <FolderOpen className="size-10 text-muted-foreground/60" />
+                </EmptyMedia>
+                <EmptyHeader>
+                  <EmptyTitle>{t("storage_manager.empty_folder")}</EmptyTitle>
+                  <EmptyDescription>
+                    {t("storage_manager.empty_folder_desc")}
+                  </EmptyDescription>
+                </EmptyHeader>
+              </Empty>
             </div>
           )}
+
           {items.map((item) => (
             <div
               key={`${item.type}-${item.id}`}
-              className="grid grid-cols-[1fr_200px_150px_50px] gap-4 p-2 hover:bg-muted/50 transition-colors items-center group"
+              className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_180px_120px_48px] gap-4 px-4 py-3 hover:bg-muted/50 transition-colors items-center group"
             >
               {/* Nombre */}
               <div
@@ -259,42 +288,49 @@ export function FileList({ folderId }: FileListProps) {
               >
                 {item.type === 'folder' ? (
                   <Folder
-                    className="h-5 w-5 shrink-0"
+                    className="size-5 shrink-0 transition-transform group-hover:scale-105"
                     style={{ color: item.color || '#3b82f6' }}
                   />
                 ) : (
                   <FileIcon item={item} />
                 )}
-                <span className="font-medium truncate">{item.name}</span>
+                <span className="font-medium text-sm truncate text-foreground group-hover:text-primary transition-colors">
+                  {item.name}
+                </span>
               </div>
 
               {/* Fecha */}
-              <div className="text-sm text-muted-foreground">
-                {formatDate(item.updated_at)}
+              <div className="text-xs text-muted-foreground hidden sm:block">
+                {formatDateStr(item.updated_at)}
               </div>
 
               {/* Tamaño */}
-              <div className="text-sm text-muted-foreground">
+              <div className="text-xs text-muted-foreground hidden sm:block">
                 {item.size ? formatFileSize(item.size) : '-'}
               </div>
 
               {/* Acciones */}
-              <div>
+              <div className="text-right">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="transition-opacity">
-                      <MoreVertical className="h-4 w-4" />
+                    <Button variant="ghost" size="icon" className="size-8 transition-opacity">
+                      <MoreVertical className="size-4" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
+                  <DropdownMenuContent align="end" className="w-40">
                     {item.type === 'file' && (
                       <DropdownMenuItem onClick={() => handleFileClick(item)}>
-                        Vista previa
+                        <Eye className="size-4 mr-2 text-muted-foreground" />
+                        <span>{t("storage_manager.preview")}</span>
                       </DropdownMenuItem>
                     )}
-                    <DropdownMenuItem onClick={() => onRename(item)}>Renombrar</DropdownMenuItem>
-                    <DropdownMenuItem className="text-destructive" onClick={() => requestDelete(item)}>
-                      Eliminar
+                    <DropdownMenuItem onClick={() => onRename(item)}>
+                      <Edit2 className="size-4 mr-2 text-muted-foreground" />
+                      <span>{t("storage_manager.rename")}</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => requestDelete(item)}>
+                      <Trash2 className="size-4 mr-2" />
+                      <span>{t("storage_manager.delete")}</span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -304,7 +340,7 @@ export function FileList({ folderId }: FileListProps) {
         </div>
 
         {folderId && (
-          <div className="mt-2 px-2">
+          <div className="p-4 border-t bg-muted/20">
             <TableUpload folderId={folderId} />
           </div>
         )}
@@ -316,8 +352,18 @@ export function FileList({ folderId }: FileListProps) {
             if (!open && !renaming) setRenameTarget(null);
           }}
           defaultValue={renameTarget?.name || ''}
-          title={renameTarget ? `Renombrar ${renameTarget.type === 'folder' ? 'carpeta' : 'archivo'}` : 'Renombrar'}
-          description={renameTarget ? `Ingresa el nuevo nombre para "${renameTarget.name}".` : 'Ingresa el nuevo nombre.'}
+          title={
+            renameTarget
+              ? renameTarget.type === 'folder'
+                ? t("storage_manager.rename_folder_title")
+                : t("storage_manager.rename_file_title")
+              : t("storage_manager.rename")
+          }
+          description={
+            renameTarget
+              ? t("storage_manager.rename_desc", { name: renameTarget.name })
+              : undefined
+          }
           loading={renaming}
           onSubmit={submitRename}
         />
@@ -326,10 +372,20 @@ export function FileList({ folderId }: FileListProps) {
           open={confirmOpen}
           onConfirm={confirmDelete}
           onCancel={cancelDelete}
-          title={selectedItem ? `Eliminar ${selectedItem.type === 'folder' ? 'carpeta' : 'archivo'}` : 'Confirmar eliminación'}
-          message={selectedItem ? `¿Seguro que deseas eliminar "${selectedItem.name}"? Esta acción no se puede deshacer.` : ''}
-          confirmText={deleting ? 'Eliminando...' : 'Eliminar'}
-          cancelText="Cancelar"
+          title={
+            selectedItem
+              ? selectedItem.type === 'folder'
+                ? t("storage_manager.delete_folder_title")
+                : t("storage_manager.delete_file_title")
+              : t("storage_manager.delete")
+          }
+          message={
+            selectedItem
+              ? t("storage_manager.delete_confirm", { name: selectedItem.name })
+              : ''
+          }
+          confirmText={deleting ? t("storage_manager.deleting") : t("storage_manager.delete")}
+          cancelText={t("storage_manager.cancel")}
         />
       </div>
 
@@ -341,3 +397,4 @@ export function FileList({ folderId }: FileListProps) {
     </>
   );
 }
+

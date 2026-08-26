@@ -14,10 +14,11 @@ import {
   Alert,
   AlertDescription,
   AlertTitle,
-} from "@/components/ui/alert"
+} from "@/components/ui/alert";
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Progress } from '@/components/ui/progress';
 import {
   CloudUpload,
   Download,
@@ -33,6 +34,8 @@ import {
   Upload,
   VideoIcon,
   Shield,
+  CheckCircle2,
+  Loader2,
 } from 'lucide-react';
 import { AlertConfirm } from '@/components/alert-confirm';
 import { filesApi } from '@/modules/storage-manager/api/files';
@@ -49,8 +52,10 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
+} from "@/components/ui/select";
 import { useChurchesFromField } from '@/modules/churches/hooks/useChurchesQueries';
+import { useTranslation } from '@/context/i18n-context';
+import { toast } from 'sonner';
 
 interface FileUploadItem extends FileWithPreview {
   progress: number;
@@ -73,7 +78,7 @@ export default function TableUpload(
   {
     folderId,
     maxFiles = 10,
-    maxSize = 50 * 1024 * 1024, // 50MB
+    maxSize = 50 * 1024 * 1024,
     accept = '*',
     multiple = true,
     className,
@@ -83,16 +88,15 @@ export default function TableUpload(
   const searchParams = useSearchParams();
   const routeFolderId = searchParams?.get('id') || undefined;
   const effectiveFolderId = folderId ?? routeFolderId;
+  const { t } = useTranslation();
 
-  const [ownerChurchId, setOwnerChurchId] = useState<string | null>(null)
-  const { data: dataChurches } = useChurchesFromField()
-
+  const [ownerChurchId, setOwnerChurchId] = useState<string | null>(null);
+  const { data: dataChurches } = useChurchesFromField();
 
   const churches = useMemo(() => {
-    return dataChurches?.data || []
-  }, [dataChurches])
+    return dataChurches?.data || [];
+  }, [dataChurches]);
 
-  // Existing files from current folder (embedded in folder attributes)
   const { data: folderDetails } = useFolderDetails(effectiveFolderId);
   const existingFiles: FileMetadata[] = useMemo(() => {
     const apiFiles = folderDetails?.data?.attributes?.files || [];
@@ -126,16 +130,18 @@ export default function TableUpload(
     multiple,
     initialFiles: [],
     onFilesChange: (newFiles) => {
+      if (!ownerChurchId && newFiles.length > 0) {
+        toast.error(t("storage_manager.select_church_warning"));
+      }
+
       const newUploadFiles = newFiles.map((file) => {
         const existingFile = uploadFiles.find((existing) => existing.id === file.id);
         if (existingFile) {
-          // Preserve current status/progress if file already tracked
           return {
             ...existingFile,
             ...file,
           };
         } else {
-          // Start as queued to avoid immediate re-entrancy uploads
           return {
             ...file,
             progress: 0,
@@ -148,24 +154,22 @@ export default function TableUpload(
     },
   });
 
-  // Upload directly to our API route which will send to S3 and persist DB
   const uploadViaApi = useCallback(async (file: File, folderId?: string, ownerChurchId?: string | null, onProgress?: (p: number) => void) => {
     if (!folderId) {
-      throw new Error('{"error":"folder_id es requerido"}');
+      throw new Error('folder_id es requerido');
     }
     if (!ownerChurchId) {
-      throw new Error('{"error":"La iglesia es requerida"}');
+      throw new Error('La iglesia es requerida');
     }
 
     const form = new FormData();
     form.append('file', file);
     form.append('folder_id', folderId);
-    form.append('owner_church_id', ownerChurchId)
+    form.append('owner_church_id', ownerChurchId);
 
     const res = await new Promise<Response>((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open('POST', '/api/files');
-      // Send cookies for auth (same-origin by default)
       xhr.withCredentials = true;
 
       xhr.upload.onprogress = (event) => {
@@ -197,29 +201,35 @@ export default function TableUpload(
     return res.json();
   }, []);
 
-  // Start uploads for queued items, ensuring a single start per file using an in-flight guard
   const inFlightRef = useRef<Set<string>>(new Set());
   useEffect(() => {
     const startUploads = async () => {
       for (const item of uploadFiles) {
         if (item.status === 'queued' && item.file instanceof File && !inFlightRef.current.has(item.id)) {
-          // Mark as in-flight and set status to uploading synchronously to avoid re-entrancy
           inFlightRef.current.add(item.id);
           setUploadFiles((prev) => prev.map((f) => f.id === item.id ? { ...f, status: 'uploading', progress: 0 } : f));
+
+          const toastId = `upload-${item.id}`;
+          toast.loading(t("storage_manager.uploading_file", { name: item.file.name }), { id: toastId });
 
           try {
             await uploadViaApi(item.file, effectiveFolderId, ownerChurchId, (p) => {
               setUploadFiles((prev) => prev.map((f) => f.id === item.id ? { ...f, progress: p } : f));
             });
+
             setUploadFiles((prev) => prev.map((f) => f.id === item.id ? {
               ...f,
               progress: 100,
               status: 'completed'
             } : f));
-            // refresh folder contents and details (files list)
+
+            toast.success(t("storage_manager.upload_success", { name: item.file.name }), { id: toastId });
+
+            // Invalidate ALL file & folder query keys so the FileList and TableUpload update immediately!
             await Promise.all([
-              queryClient.invalidateQueries({ queryKey: ['folder-contents', effectiveFolderId] }),
-              queryClient.invalidateQueries({ queryKey: ['folder-details', effectiveFolderId] }),
+              queryClient.invalidateQueries({ queryKey: ['folder-files'] }),
+              queryClient.invalidateQueries({ queryKey: ['folder-contents'] }),
+              queryClient.invalidateQueries({ queryKey: ['folder-details'] }),
             ]);
           } catch (err) {
             console.error(err);
@@ -228,6 +238,7 @@ export default function TableUpload(
               status: 'error',
               error: err instanceof Error ? err.message : 'Error'
             } : f));
+            toast.error(t("storage_manager.upload_error", { name: item.file.name }), { id: toastId });
           } finally {
             inFlightRef.current.delete(item.id);
           }
@@ -238,7 +249,7 @@ export default function TableUpload(
     if (uploadFiles.some((f) => f.status === 'queued')) {
       startUploads();
     }
-  }, [uploadFiles, uploadViaApi, queryClient, effectiveFolderId, ownerChurchId]);
+  }, [uploadFiles, uploadViaApi, queryClient, effectiveFolderId, ownerChurchId, t]);
 
   const removeUploadFile = (fileId: string) => {
     setUploadFiles((prev) => prev.filter((file) => file.id !== fileId));
@@ -248,35 +259,45 @@ export default function TableUpload(
   const retryUpload = (fileId: string) => {
     setUploadFiles((prev) =>
       prev.map((file) =>
-        file.id === fileId ? { ...file, progress: 0, status: 'uploading' as const, error: undefined } : file,
+        file.id === fileId ? { ...file, progress: 0, status: 'queued' as const, error: undefined } : file,
       ),
     );
   };
 
+  const activeUploadingFiles = useMemo(() => {
+    return uploadFiles.filter(f => f.status === 'uploading');
+  }, [uploadFiles]);
+
+  const activeProgressAverage = useMemo(() => {
+    if (activeUploadingFiles.length === 0) return 0;
+    const sum = activeUploadingFiles.reduce((acc, curr) => acc + curr.progress, 0);
+    return Math.round(sum / activeUploadingFiles.length);
+  }, [activeUploadingFiles]);
+
   const getFileIcon = (file: File | FileMetadata) => {
     const type = file instanceof File ? file.type : file.type;
-    if (type?.startsWith('image/')) return <ImageIcon className="size-4" />;
-    if (type?.startsWith('video/')) return <VideoIcon className="size-4" />;
-    if (type?.startsWith('audio/')) return <HeadphonesIcon className="size-4" />;
-    if (type?.includes('pdf')) return <FileTextIcon className="size-4" />;
-    if (type?.includes('word') || type?.includes('doc')) return <FileTextIcon className="size-4" />;
-    if (type?.includes('excel') || type?.includes('sheet')) return <FileSpreadsheetIcon className="size-4" />;
-    if (type?.includes('zip') || type?.includes('rar')) return <FileArchiveIcon className="size-4" />;
-    return <FileTextIcon className="size-4" />;
+    if (type?.startsWith('image/')) return <ImageIcon className="size-4 text-blue-500" />;
+    if (type?.startsWith('video/')) return <VideoIcon className="size-4 text-purple-500" />;
+    if (type?.startsWith('audio/')) return <HeadphonesIcon className="size-4 text-amber-500" />;
+    if (type?.includes('pdf')) return <FileTextIcon className="size-4 text-red-500" />;
+    if (type?.includes('word') || type?.includes('doc')) return <FileTextIcon className="size-4 text-blue-600" />;
+    if (type?.includes('excel') || type?.includes('sheet')) return <FileSpreadsheetIcon className="size-4 text-emerald-600" />;
+    if (type?.includes('zip') || type?.includes('rar')) return <FileArchiveIcon className="size-4 text-amber-600" />;
+    return <FileTextIcon className="size-4 text-muted-foreground" />;
   };
 
   const getFileTypeLabel = (file: File | FileMetadata) => {
     const type = file instanceof File ? file.type : file.type;
-    if (type?.startsWith('image/')) return 'Image';
-    if (type?.startsWith('video/')) return 'Video';
-    if (type?.startsWith('audio/')) return 'Audio';
-    if (type?.includes('pdf')) return 'PDF';
-    if (type?.includes('word') || type?.includes('doc')) return 'Word';
-    if (type?.includes('excel') || type?.includes('sheet')) return 'Excel';
-    if (type?.includes('zip') || type?.includes('rar')) return 'Archive';
-    if (type?.includes('json')) return 'JSON';
-    if (type?.includes('text')) return 'Text';
-    return 'File';
+    if (type?.startsWith('image/')) return t("storage_manager.types.image");
+    if (type?.startsWith('video/')) return t("storage_manager.types.video");
+    if (type?.startsWith('audio/')) return t("storage_manager.types.audio");
+    if (type?.includes('pdf')) return t("storage_manager.types.pdf");
+    if (type?.includes('word') || type?.includes('doc')) return t("storage_manager.types.word");
+    if (type?.includes('excel') || type?.includes('sheet')) return t("storage_manager.types.excel");
+    if (type?.includes('zip') || type?.includes('rar')) return t("storage_manager.types.archive");
+    if (type?.includes('json')) return t("storage_manager.types.json");
+    if (type?.includes('text')) return t("storage_manager.types.text");
+    return t("storage_manager.types.file");
   };
 
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -295,51 +316,70 @@ export default function TableUpload(
   };
 
   return (
-    <div className={cn('w-full space-y-6', className)}>
-      {/* Guard: require folder selection for uploads */}
+    <div className={cn('w-full flex flex-col gap-6', className)}>
       {!effectiveFolderId && (
         <Alert variant="destructive">
-          <TriangleAlert />
-          <AlertTitle>Selecciona una carpeta</AlertTitle>
+          <TriangleAlert className="size-4" />
+          <AlertTitle>{t("storage_manager.select_folder")}</AlertTitle>
           <AlertDescription>
-            Para subir archivos, primero selecciona una carpeta en el explorador de la izquierda.
-          </AlertDescription>
-        </Alert>
-      )}
-      {/* Upload Area */}
-      <div className="border border-dashed p-2 rounded-md">
-        <Select defaultValue={churches[0]?.id || ''} onValueChange={(value) => {
-          setOwnerChurchId(value)
-        }}>
-          <SelectTrigger className="w-[210px]">
-            <SelectValue placeholder="Selecciona una iglesia" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectLabel>Seleccione una iglesia</SelectLabel>
-              {churches.map((church) => (
-                <SelectItem key={church.id} value={church.id}>{church.attributes.name}</SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-        <span
-          className="text-sm text-muted-foreground">Debes seleccionar una iglesia a la cual perteneces el archivo.</span>
-      </div>
-      {!ownerChurchId && (
-        <Alert variant="destructive">
-          <TriangleAlert />
-          <AlertTitle>Selecciona una iglesia</AlertTitle>
-          <AlertDescription>
-            Para subir archivos, primero selecciona una iglesia a la que pertenece el archivo.
+            {t("storage_manager.create_folder_desc")}
           </AlertDescription>
         </Alert>
       )}
 
+      {/* Active Uploading Floating Banner */}
+      {activeUploadingFiles.length > 0 && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3.5 rounded-xl border border-primary/20 bg-primary/5 shadow-xs animate-in fade-in duration-200">
+          <div className="flex items-center gap-2.5">
+            <Loader2 className="size-4 animate-spin text-primary shrink-0" />
+            <span className="text-xs font-semibold text-primary">
+              {t("storage_manager.uploading_count", { count: activeUploadingFiles.length })}
+            </span>
+          </div>
+          <div className="flex items-center gap-3 w-full sm:w-64">
+            <Progress value={activeProgressAverage} className="h-2 flex-1" />
+            <span className="text-xs font-bold text-primary shrink-0">{activeProgressAverage}%</span>
+          </div>
+        </div>
+      )}
+
+      {/* Church Selector Header */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3 rounded-lg border bg-card">
+        <div className="flex items-center gap-3">
+          <Select defaultValue={churches[0]?.id || ''} onValueChange={(value) => setOwnerChurchId(value)}>
+            <SelectTrigger className="w-[220px] h-9">
+              <SelectValue placeholder={t("storage_manager.select_folder")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectLabel>Iglesias</SelectLabel>
+                {churches.map((church) => (
+                  <SelectItem key={church.id} value={church.id}>{church.attributes.name}</SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
+        <span className="text-xs text-muted-foreground">
+          Selecciona la iglesia propietaria antes de subir archivos.
+        </span>
+      </div>
+
+      {!ownerChurchId && (
+        <Alert variant="destructive">
+          <TriangleAlert className="size-4" />
+          <AlertTitle>Selecciona una iglesia</AlertTitle>
+          <AlertDescription>
+            {t("storage_manager.select_church_warning")}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {/* Dropzone */}
       <div
         className={cn(
-          'relative rounded-lg border border-dashed p-6 text-center transition-colors',
-          isDragging ? 'border-primary bg-primary/5' : 'border-muted-foreground/25 hover:border-muted-foreground/50',
+          'relative rounded-xl border-2 border-dashed p-8 text-center transition-all bg-card/40',
+          isDragging ? 'border-primary bg-primary/5 scale-[1.01]' : 'border-muted-foreground/25 hover:border-primary/50',
           !effectiveFolderId && 'opacity-60 pointer-events-none'
         )}
         onDragEnter={effectiveFolderId ? handleDragEnter : undefined}
@@ -349,47 +389,49 @@ export default function TableUpload(
       >
         <input {...getInputProps({ disabled: !effectiveFolderId })} className="sr-only" />
 
-        <div className="flex flex-col items-center gap-4">
+        <div className="flex flex-col items-center gap-3">
           <div
             className={cn(
-              'flex h-12 w-12 items-center justify-center rounded-full bg-muted transition-colors',
-              isDragging ? 'border-primary bg-primary/10' : 'border-muted-foreground/25',
+              'flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors',
+              isDragging && 'bg-primary text-primary-foreground'
             )}
           >
-            <Upload className="h-5 w-5 text-muted-foreground" />
+            <Upload className="size-6" />
           </div>
 
-          <div className="space-y-2">
-            <p className="text-sm font-medium">
-              Suelte archivos aquí o{' '}
+          <div className="flex flex-col gap-1">
+            <p className="text-sm font-medium text-foreground">
+              {t("storage_manager.drag_drop_title")}{' '}
               <button
                 type="button"
                 onClick={effectiveFolderId ? openFileDialog : undefined}
                 disabled={!effectiveFolderId}
-                className={cn('cursor-pointer underline-offset-4', effectiveFolderId ? 'text-primary hover:underline' : 'text-muted-foreground cursor-not-allowed')}
+                className={cn('font-semibold cursor-pointer underline-offset-4', effectiveFolderId ? 'text-primary hover:underline' : 'text-muted-foreground cursor-not-allowed')}
               >
-                explorar archivos
+                {t("storage_manager.drag_drop_desc")}
               </button>
             </p>
             <p className="text-xs text-muted-foreground">
-              Tamaño máximo de archivo: {formatBytes(maxSize)} • Archivos máximos: {maxFiles}
+              Max: {formatBytes(maxSize)} • Max: {maxFiles} archivos
             </p>
           </div>
         </div>
       </div>
 
-      {/* Existing Files from folder */}
+      {/* Existing Files */}
       {existingFiles?.length > 0 && (
-        <div className="space-y-3">
-          <h3 className="text-sm font-medium">Archivos existentes ({existingFiles.length})</h3>
-          <div className="rounded-lg border">
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-semibold tracking-tight text-foreground">
+            {t("storage_manager.files")} ({existingFiles.length})
+          </h3>
+          <div className="rounded-xl border bg-card overflow-hidden shadow-xs">
             <Table>
               <TableHeader>
-                <TableRow className="text-xs">
-                  <TableHead className="h-9">Nombre</TableHead>
-                  <TableHead className="h-9">Tipo</TableHead>
-                  <TableHead className="h-9">Tamaño</TableHead>
-                  <TableHead className="h-9 w-[140px] text-end">Acciones</TableHead>
+                <TableRow className="text-xs uppercase tracking-wider bg-muted/40">
+                  <TableHead className="h-9 font-semibold">{t("storage_manager.name_col")}</TableHead>
+                  <TableHead className="h-9 font-semibold">{t("storage_manager.types.file")}</TableHead>
+                  <TableHead className="h-9 font-semibold">{t("storage_manager.size_col")}</TableHead>
+                  <TableHead className="h-9 w-[140px] text-end font-semibold">{t("storage_manager.actions_col")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -398,51 +440,50 @@ export default function TableUpload(
                   const isVideo = f.type?.startsWith('video/');
                   const isAudio = f.type?.startsWith('audio/');
                   return (
-                    <TableRow key={f.id}>
-                      <TableCell className="py-2 ps-1.5">
-                        <div className="flex items-center gap-2 min-w-0">
-                          {/* Preview or icon */}
+                    <TableRow key={f.id} className="hover:bg-muted/40">
+                      <TableCell className="py-2.5 ps-3">
+                        <div className="flex items-center gap-3 min-w-0">
                           {isImage ? (
-                            <Image src={f.url} alt={f.name} width={32} height={32} unoptimized className="size-8 rounded object-cover" />
+                            <Image src={f.url} alt={f.name} width={36} height={36} unoptimized className="size-9 rounded-md object-cover border shrink-0" />
                           ) : isVideo ? (
-                            <video src={f.url} className="size-10 rounded" muted preload="metadata" />
+                            <video src={f.url} className="size-9 rounded-md border bg-black object-cover shrink-0" muted preload="metadata" />
                           ) : isAudio ? (
-                            <audio src={f.url} className="max-w-[160px]" controls preload="none" />
+                            <audio src={f.url} className="max-w-[140px]" controls preload="none" />
                           ) : (
                             getFileIcon(f)
                           )}
-                          <p className="truncate text-sm font-medium">{f.name}</p>
+                          <p className="truncate text-sm font-medium text-foreground">{f.name}</p>
                         </div>
                       </TableCell>
-                      <TableCell className="py-2">
-                        <Badge variant="secondary" className="text-xs">
+                      <TableCell className="py-2.5">
+                        <Badge variant="secondary" className="text-xs font-normal">
                           {getFileTypeLabel(f)}
                         </Badge>
                       </TableCell>
-                      <TableCell className="py-2 text-sm text-muted-foreground">{formatBytes(f.size)}</TableCell>
-                      <TableCell className="py-2 pe-1">
+                      <TableCell className="py-2.5 text-xs text-muted-foreground">{formatBytes(f.size)}</TableCell>
+                      <TableCell className="py-2.5 pe-3">
                         <div className="flex items-center justify-end gap-1">
                           <Button variant="ghost" size="icon" className="size-8" onClick={() =>
                             openPreview({ id: f.id, name: f.name, type: f.type, url: f.url })
-                          } title="Vista previa">
-                            <Eye className="size-3.5" />
+                          } title={t("storage_manager.preview")}>
+                            <Eye className="size-4" />
                           </Button>
                           <Button variant="outline" size="icon" className="size-8" onClick={() => {
                             setPrivacyFileId(Number(f.id));
                             setPrivacyOpen(true);
-                          }} title="Privacidad">
-                            <Shield className="size-3.5" />
+                          }} title={t("storage_manager.privacy")}>
+                            <Shield className="size-4" />
                           </Button>
                           <Button variant="ghost" size="icon" className="size-8" asChild>
                             <Link href={`/api/files/${f.id}/download`} target="_blank">
-                              <Download className="size-3.5" />
+                              <Download className="size-4" />
                             </Link>
                           </Button>
-                          <Button variant="outline" size="icon" className="size-8" onClick={() => {
+                          <Button variant="ghost" size="icon" className="size-8 text-destructive hover:text-destructive" onClick={() => {
                             setDeletingId(f.id);
                             setConfirmOpen(true);
                           }}>
-                            <Trash2 className="size-3.5" />
+                            <Trash2 className="size-4" />
                           </Button>
                         </div>
                       </TableCell>
@@ -471,17 +512,21 @@ export default function TableUpload(
             await filesApi.delete(Number(deletingId));
             setConfirmOpen(false);
             setDeletingId(null);
-            await queryClient.invalidateQueries({ queryKey: ['folder-contents', effectiveFolderId] });
+            await Promise.all([
+              queryClient.invalidateQueries({ queryKey: ['folder-files'] }),
+              queryClient.invalidateQueries({ queryKey: ['folder-contents'] }),
+              queryClient.invalidateQueries({ queryKey: ['folder-details'] }),
+            ]);
           } catch (e) {
             console.error('Error eliminando archivo', e);
           } finally {
             setIsDeleting(false);
           }
         }}
-        title="Eliminar archivo"
-        message={deletingId ? '¿Seguro que deseas eliminar este archivo? Esta acción no se puede deshacer.' : ''}
-        confirmText={isDeleting ? 'Eliminando...' : 'Eliminar'}
-        cancelText="Cancelar"
+        title={t("storage_manager.delete_file_title")}
+        message={deletingId ? t("storage_manager.delete_confirm", { name: '' }) : ''}
+        confirmText={isDeleting ? t("storage_manager.deleting") : t("storage_manager.delete")}
+        cancelText={t("storage_manager.cancel")}
       />
 
       <FilePrivacyDialog
@@ -492,7 +537,10 @@ export default function TableUpload(
           if (!o) setPrivacyFileId(null);
         }}
         onSaved={async () => {
-          await queryClient.invalidateQueries({ queryKey: ['folder-contents', effectiveFolderId] });
+          await Promise.all([
+            queryClient.invalidateQueries({ queryKey: ['folder-files'] }),
+            queryClient.invalidateQueries({ queryKey: ['folder-contents'] }),
+          ]);
         }}
       />
 
@@ -507,79 +555,89 @@ export default function TableUpload(
 
       {/* Upload Queue */}
       {uploadFiles.length > 0 && (
-        <div className="space-y-4">
+        <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-medium">Subidas recientes ({uploadFiles.length})</h3>
+            <h3 className="text-sm font-semibold tracking-tight text-foreground">
+              {t("storage_manager.upload_files")} ({uploadFiles.length})
+            </h3>
             <div className="flex gap-2">
               <Button onClick={openFileDialog} variant="outline" size="sm">
-                <CloudUpload />
-                Agregar archivos
+                <CloudUpload className="size-4 mr-1.5" />
+                {t("storage_manager.upload_files")}
               </Button>
               <Button onClick={clearFiles} variant="outline" size="sm">
-                <Trash2 />
-                Limpiar cola
+                <Trash2 className="size-4 mr-1.5" />
+                {t("storage_manager.cancel")}
               </Button>
             </div>
           </div>
 
-          <div className="rounded-lg border">
+          <div className="rounded-xl border bg-card overflow-hidden shadow-xs">
             <Table>
               <TableHeader>
-                <TableRow className="text-xs">
-                  <TableHead className="h-9">Nombre</TableHead>
-                  <TableHead className="h-9">Tipo</TableHead>
-                  <TableHead className="h-9">Tamaño</TableHead>
-                  <TableHead className="h-9 w-[140px] text-end">Progreso / Acciones</TableHead>
+                <TableRow className="text-xs uppercase tracking-wider bg-muted/40">
+                  <TableHead className="h-9 font-semibold">{t("storage_manager.name_col")}</TableHead>
+                  <TableHead className="h-9 font-semibold">{t("storage_manager.types.file")}</TableHead>
+                  <TableHead className="h-9 font-semibold">{t("storage_manager.size_col")}</TableHead>
+                  <TableHead className="h-9 font-semibold">Estado</TableHead>
+                  <TableHead className="h-9 w-[100px] text-end font-semibold">{t("storage_manager.actions_col")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {uploadFiles.map((fileItem) => (
-                  <TableRow key={fileItem.id}>
-                    <TableCell className="py-2 ps-1.5">
-                      <div className="flex items-center gap-1">
-                        <div
-                          className={cn('size-8 shrink-0 relative flex items-center justify-center text-muted-foreground/80')}>
-                          {fileItem.status === 'uploading' ? (
-                            <div className="relative">
-                              <svg className="size-8 -rotate-90" viewBox="0 0 32 32">
-                                <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" strokeWidth="2"
-                                  className="text-muted-foreground/20" />
-                                <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" strokeWidth="2"
-                                  strokeDasharray={`${2 * Math.PI * 14}`}
-                                  strokeDashoffset={`${2 * Math.PI * 14 * (1 - fileItem.progress / 100)}`}
-                                  className="text-primary transition-all duration-300" strokeLinecap="round" />
-                              </svg>
-                              <div className="absolute inset-0 flex items-center justify-center">
-                                {getFileIcon(fileItem.file)}
-                              </div>
-                            </div>
-                          ) : (
-                            <div
-                              className="not-[&]:size-8 flex items-center justify-center">{getFileIcon(fileItem.file)}</div>
+                  <TableRow key={fileItem.id} className="hover:bg-muted/40">
+                    <TableCell className="py-2.5 ps-3">
+                      <div className="flex items-center gap-3">
+                        <div className="size-8 shrink-0 flex items-center justify-center">
+                          {getFileIcon(fileItem.file)}
+                        </div>
+                        <div className="flex flex-col min-w-0">
+                          <span className="truncate text-sm font-medium text-foreground">{fileItem.file.name}</span>
+                          {fileItem.status === 'uploading' && (
+                            <Progress value={fileItem.progress} className="h-1.5 w-36 mt-1" />
                           )}
                         </div>
-                        <p className="flex items-center gap-1 truncate text-sm font-medium">
-                          {fileItem.file.name}
-                          {fileItem.status === 'error' && (
-                            <Badge variant="destructive">Error</Badge>
-                          )}
-                        </p>
                       </div>
                     </TableCell>
-                    <TableCell className="py-2">
-                      <Badge variant="secondary" className="text-xs">{getFileTypeLabel(fileItem.file)}</Badge>
+                    <TableCell className="py-2.5">
+                      <Badge variant="secondary" className="text-xs font-normal">
+                        {getFileTypeLabel(fileItem.file)}
+                      </Badge>
                     </TableCell>
-                    <TableCell
-                      className="py-2 text-sm text-muted-foreground">{formatBytes(fileItem.file.size)}</TableCell>
-                    <TableCell className="py-2 pe-1">
+                    <TableCell className="py-2.5 text-xs text-muted-foreground">
+                      {formatBytes(fileItem.file.size)}
+                    </TableCell>
+                    <TableCell className="py-2.5">
+                      {fileItem.status === 'uploading' && (
+                        <Badge variant="outline" className="text-primary border-primary/30 bg-primary/5 flex items-center gap-1.5 w-fit">
+                          <Loader2 className="size-3 animate-spin text-primary" />
+                          <span>{Math.round(fileItem.progress)}%</span>
+                        </Badge>
+                      )}
+                      {fileItem.status === 'completed' && (
+                        <Badge variant="outline" className="text-emerald-600 border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/30 flex items-center gap-1.5 w-fit">
+                          <CheckCircle2 className="size-3 text-emerald-600" />
+                          <span>{t("storage_manager.upload_complete")}</span>
+                        </Badge>
+                      )}
+                      {fileItem.status === 'error' && (
+                        <Badge variant="destructive" className="flex items-center gap-1 w-fit">
+                          <TriangleAlert className="size-3" />
+                          <span>Error</span>
+                        </Badge>
+                      )}
+                      {fileItem.status === 'queued' && (
+                        <Badge variant="secondary" className="text-muted-foreground w-fit">En cola</Badge>
+                      )}
+                    </TableCell>
+                    <TableCell className="py-2.5 pe-3">
                       <div className="flex items-center gap-1 justify-end">
                         {fileItem.status === 'error' ? (
-                          <Button onClick={() => retryUpload(fileItem.id)} variant="destructive" size="icon">
+                          <Button onClick={() => retryUpload(fileItem.id)} variant="destructive" size="icon" className="size-8">
                             <RefreshCwIcon className="size-3.5" />
                           </Button>
                         ) : (
-                          <Button onClick={() => removeUploadFile(fileItem.id)} variant="outline" size="icon"
-                            className="size-8">
+                          <Button onClick={() => removeUploadFile(fileItem.id)} variant="ghost" size="icon" className="size-8">
                             <Trash2 className="size-3.5" />
                           </Button>
                         )}
@@ -595,12 +653,12 @@ export default function TableUpload(
 
       {/* Error Messages */}
       {errors.length > 0 && (
-        <Alert variant="destructive" className="mt-5">
-          <TriangleAlert />
+        <Alert variant="destructive">
+          <TriangleAlert className="size-4" />
           <AlertTitle>Error(es) de carga</AlertTitle>
           <AlertDescription>
             {errors.map((error, index) => (
-              <p key={index} className="last:mb-0">{error}</p>
+              <p key={index} className="last:mb-0 text-xs">{error}</p>
             ))}
           </AlertDescription>
         </Alert>
@@ -608,3 +666,5 @@ export default function TableUpload(
     </div>
   );
 }
+
+
