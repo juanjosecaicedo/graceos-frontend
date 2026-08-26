@@ -14,6 +14,7 @@ import {
   AssignData,
   RejectData,
   AbsentData,
+  MeetingLinkData,
   AvailableAssignee,
 } from '../types'
 
@@ -30,6 +31,13 @@ class AppointmentsApi extends CrudApi<
 
   async assign(id: string | number, data: AssignData): Promise<{ data: AppointmentResource }> {
     return this.request(`/appointments/${id}/assign`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  }
+
+  async updateMeetingLink(id: string | number, data: MeetingLinkData): Promise<{ data: AppointmentResource }> {
+    return this.request(`/appointments/${id}/meeting-link`, {
       method: 'POST',
       body: JSON.stringify(data),
     })

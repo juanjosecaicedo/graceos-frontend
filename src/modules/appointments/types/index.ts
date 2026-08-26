@@ -130,6 +130,10 @@ export interface AbsentData {
   reason: string
 }
 
+export interface MeetingLinkData {
+  meeting_link: string
+}
+
 export interface AvailableAssignee {
   id: number
   first_name: string

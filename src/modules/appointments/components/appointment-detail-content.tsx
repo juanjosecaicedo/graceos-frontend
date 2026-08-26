@@ -42,6 +42,7 @@ import { AppointmentTypeBadge } from './appointment-type-badge'
 import { AssignModal } from './assign-modal'
 import { RejectModal } from './reject-modal'
 import { AbsentModal } from './absent-modal'
+import { MeetingLinkModal } from './meeting-link-modal'
 import { AppointmentForm } from './appointment-form'
 import { useTranslation } from '@/context/i18n-context'
 
@@ -60,8 +61,9 @@ export function AppointmentDetailContent({ appointment }: AppointmentDetailConte
   const [assignOpen, setAssignOpen] = useState(false)
   const [rejectOpen, setRejectOpen] = useState(false)
   const [absentOpen, setAbsentOpen] = useState(false)
+  const [meetingLinkOpen, setMeetingLinkOpen] = useState(false)
 
-  const { update, destroy, assign, confirm, reject, markAbsent } = useAppointmentsMutations()
+  const { update, destroy, assign, confirm, reject, markAbsent, updateMeetingLink } = useAppointmentsMutations()
 
   const dateFnsLocale = locale === 'es' ? es : enUS
 
@@ -188,20 +190,51 @@ export function AppointmentDetailContent({ appointment }: AppointmentDetailConte
                 </div>
               )}
 
-              {attrs.meeting_link && (
+              {attrs.type === 'virtual' && (
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground flex items-center gap-1">
                     <Video className="h-3 w-3" /> {t('appointments.detail.meeting_link_label')}
                   </p>
-                  <a
-                    href={attrs.meeting_link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline text-sm flex items-center gap-1"
-                  >
-                    <LinkIcon className="h-3 w-3" />
-                    {t('appointments.detail.open_link')}
-                  </a>
+                  {attrs.meeting_link ? (
+                    <div className="flex items-center gap-2">
+                      <a
+                        href={attrs.meeting_link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary hover:underline text-sm flex items-center gap-1 font-medium"
+                      >
+                        <LinkIcon className="h-3 w-3" />
+                        {t('appointments.detail.open_link')}
+                      </a>
+                      {!isReadOnly && canEdit && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6"
+                          onClick={() => setMeetingLinkOpen(true)}
+                          title={t('appointments.detail.action_meeting_link')}
+                        >
+                          <Edit className="h-3 w-3" />
+                        </Button>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-amber-600 dark:text-amber-400 font-medium">
+                        Sin enlace asignado
+                      </span>
+                      {!isReadOnly && canEdit && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-7 text-xs px-2"
+                          onClick={() => setMeetingLinkOpen(true)}
+                        >
+                          Asignar
+                        </Button>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -250,6 +283,16 @@ export function AppointmentDetailContent({ appointment }: AppointmentDetailConte
               <CardTitle className="text-sm">{t('appointments.detail.actions_title')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
+              {attrs.type === 'virtual' && (
+                <Button
+                  variant="outline"
+                  className="w-full justify-start gap-2"
+                  onClick={() => setMeetingLinkOpen(true)}
+                >
+                  <Video className="h-4 w-4 text-purple-500" />
+                  {t('appointments.detail.action_meeting_link') || 'Asignar enlace virtual'}
+                </Button>
+              )}
               {status === 'pending' && (
                 <Button
                   variant="outline"
@@ -379,6 +422,15 @@ export function AppointmentDetailContent({ appointment }: AppointmentDetailConte
         isPending={markAbsent.isPending}
         onConfirm={async (reason) => {
           await markAbsent.mutateAsync({ id: appointment.id, reason })
+        }}
+      />
+      <MeetingLinkModal
+        open={meetingLinkOpen}
+        onOpenChange={setMeetingLinkOpen}
+        initialValue={attrs.meeting_link}
+        isPending={updateMeetingLink.isPending}
+        onConfirm={async (meeting_link) => {
+          await updateMeetingLink.mutateAsync({ id: appointment.id, meeting_link })
         }}
       />
     </div>
