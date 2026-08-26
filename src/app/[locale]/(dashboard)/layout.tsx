@@ -3,7 +3,7 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/s
 import { AppSidebar } from "@/components/app-sidebar"
 import { Separator } from "@/components/ui/separator"
 import { ThemeToggle } from "@/components/theme-toggle"
-import { NotificationCenter } from "@/components/notification-center"
+import { NotificationCenter } from "@/modules/notifications/components/notification-center"
 import { ProtectedRoute } from "@/components/auth/protected-route"
 import { RenderBreadcrumb } from "@/components/RenderBreadcrumb";
 import { BreadcrumbProvider } from "@/context/BreadcrumbContext";

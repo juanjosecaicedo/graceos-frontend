@@ -1,4 +1,5 @@
 import { getLocale } from "@/lib/locale";
+import { TranslationKey } from "@/types/i18n";
 
 const dictionaries: Record<string, () => Promise<Record<string, unknown>>> = {
   es: () => import("@/lang/es.json").then((module) => module.default),
@@ -19,7 +20,11 @@ export const getDictionary = async (locale: string) => {
  * @param params Optional parameters for replacement (e.g., { name: 'John' })
  * @param locale Optional locale override
  */
-export async function __(key: string, params: Record<string, string | number> = {}, locale?: string) {
+export async function __(
+  key: TranslationKey | (string & {}),
+  params: Record<string, string | number> = {},
+  locale?: string
+) {
   const currentLocale = locale || (await getLocale());
   const dictionary = await getDictionary(currentLocale);
 

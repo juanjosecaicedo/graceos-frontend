@@ -981,12 +981,17 @@
       "filter_type": "Filter by type",
       "filter_priority": "Filter by priority",
       "all_types": "All types",
-      "all_priorities": "All priorities"
+      "all_priorities": "All priorities",
+      "status_all": "All",
+      "status_unread": "Unread",
+      "status_read": "Read",
+      "clear_search": "Clear filters"
     },
     "history": {
       "title": "Notification History",
       "description": "Manage all sent and scheduled notifications",
-      "no_notifications": "No notifications found"
+      "no_notifications": "No notifications found",
+      "no_notifications_desc": "You have no notifications at this time or none match your applied filters."
     },
     "types": {
       "general": "General",
