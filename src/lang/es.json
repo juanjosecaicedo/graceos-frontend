@@ -1183,12 +1183,17 @@
       "filter_type": "Filtrar por tipo",
       "filter_priority": "Filtrar por prioridad",
       "all_types": "Todos los tipos",
-      "all_priorities": "Todas las prioridades"
+      "all_priorities": "Todas las prioridades",
+      "status_all": "Todas",
+      "status_unread": "Sin leer",
+      "status_read": "Leídas",
+      "clear_search": "Limpiar filtros"
     },
     "history": {
       "title": "Historial de Notificaciones",
       "description": "Gestiona todas las notificaciones enviadas y programadas",
-      "no_notifications": "No se encontraron notificaciones"
+      "no_notifications": "No se encontraron notificaciones",
+      "no_notifications_desc": "No tienes notificaciones en este momento o no coinciden con los filtros aplicados."
     },
     "types": {
       "general": "General",

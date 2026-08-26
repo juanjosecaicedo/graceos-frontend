@@ -3,6 +3,7 @@ import type { ApiCollection, ApiResource } from "@/types/Api"
 export interface AuditLogUserAttributes {
   name: string
   email: string
+  avatar?: string
 }
 
 export interface AuditLogUser {

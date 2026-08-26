@@ -1,5 +1,6 @@
 "use client"
 
+import packageJson from "../../package.json"
 import type * as React from "react"
 import {
   Calendar,
@@ -216,7 +217,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-semibold">{name || ''}</span>
-                  <span className="truncate text-xs">{t('sidebar.system_management')}</span>
+                  <span className="truncate text-xs text-muted-foreground">v{packageJson.version}</span>
                 </div>
               </Link>
             </SidebarMenuButton>
