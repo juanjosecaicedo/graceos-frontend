@@ -1,6 +1,6 @@
-'use client'
+"use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -13,22 +13,29 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Switch } from "@/components/ui/switch"
 import { Slider } from "@/components/ui/slider"
 import { Separator } from "@/components/ui/separator"
+import { Spinner } from "@/components/ui/spinner"
+import { PhoneInput } from "@/components/ui/phone-input"
 import { toast } from "sonner"
 import QRCode, { type QRCodeErrorCorrectionLevel } from "qrcode"
 import {
   Download, Copy, QrCode, Wifi, Mail, Phone,
-  Calendar, User, Link, FileText, Save,
+  Calendar, User, Globe, FileText, Save, Sparkles, Sliders, Palette, Check,
 } from "lucide-react"
 import { QrCodeResource, QRSettings, DEFAULT_QR_SETTINGS } from "@/modules/qr-codes/types"
 import { useMyQrCodes } from "../hooks/useQrCodesQueries"
 import { useQrCodesMutations } from "../hooks/useQrCodesMutations"
 import { SaveQrDialog } from "./save-qr-dialog"
 import { SavedQrGrid } from "./saved-qr-grid"
+import { renderCustomQRCode } from "../utils/qrRenderer"
+import { useTranslation } from "@/context/i18n-context"
+import { cn } from "@/lib/utils"
 
 export default function QrGeneratorContent() {
+  const { t } = useTranslation()
+
   const [qr_text, set_qr_text] = useState("")
   const [qr_code, set_qr_code] = useState("")
-  const [qr_type, set_qr_type] = useState("text")
+  const [qr_type, set_qr_type] = useState("url")
   const [qr_settings, set_qr_settings] = useState<QRSettings>(DEFAULT_QR_SETTINGS)
 
   // Save dialog state
@@ -36,7 +43,7 @@ export default function QrGeneratorContent() {
   const [save_name, set_save_name] = useState("")
   const [editing_id, set_editing_id] = useState<string | null>(null)
 
-  // Form data states (snake_case for consistency, not sent to API directly)
+  // Form data states
   const [url_data, set_url_data] = useState({ url: "" })
   const [email_data, set_email_data] = useState({ email: "", subject: "", body: "" })
   const [phone_data, set_phone_data] = useState({ phone: "" })
@@ -54,6 +61,24 @@ export default function QrGeneratorContent() {
   const qr_codes = useMemo(() => data?.data ?? [], [data])
 
   const { create, update, destroy, isLoading: is_mutating } = useQrCodesMutations()
+
+  const qr_types_list = [
+    { value: "url", label: t("qr-codes.types.url") || "Sitio Web", icon: Globe },
+    { value: "text", label: t("qr-codes.types.text") || "Texto", icon: FileText },
+    { value: "email", label: t("qr-codes.types.email") || "Email", icon: Mail },
+    { value: "phone", label: t("qr-codes.types.phone") || "Teléfono", icon: Phone },
+    { value: "wifi", label: t("qr-codes.types.wifi") || "WiFi", icon: Wifi },
+    { value: "vcard", label: t("qr-codes.types.vcard") || "Contacto", icon: User },
+    { value: "event", label: t("qr-codes.types.event") || "Evento", icon: Calendar },
+  ]
+
+  const color_presets = [
+    { name: "Clásico", fg: "#000000", bg: "#FFFFFF" },
+    { name: "Azul Iglesia", fg: "#1E40AF", bg: "#FFFFFF" },
+    { name: "Verde Esmeralda", fg: "#047857", bg: "#FFFFFF" },
+    { name: "Púrpura Real", fg: "#6D28D9", bg: "#FFFFFF" },
+    { name: "Oscuro", fg: "#F3F4F6", bg: "#111827" },
+  ]
 
   const generate_content = (): string => {
     switch (qr_type) {
@@ -77,26 +102,34 @@ export default function QrGeneratorContent() {
   const generate_qr_code = async () => {
     const content = generate_content()
     if (!content.trim()) {
-      toast.error("Por favor, completa la información requerida")
+      toast.error(t("qr-codes.messages.fill_required") || "Por favor, completa la información requerida")
       return
     }
     try {
-      const fg = qr_settings.has_gradient ? qr_settings.gradient_start_color : qr_settings.fg_color
-      const data_url = await QRCode.toDataURL(content, {
-        width: qr_settings.size,
-        margin: qr_settings.margin,
-        errorCorrectionLevel: qr_settings.error_level as QRCodeErrorCorrectionLevel,
-        color: { dark: fg, light: qr_settings.bg_color },
-      })
+      const data_url = await renderCustomQRCode(content, qr_settings)
       set_qr_code(data_url)
-      toast.success("Código QR generado")
+      toast.success(t("qr-codes.messages.generated") || "Código QR generado con éxito")
     } catch {
-      toast.error("Error al generar el código QR")
+      toast.error(t("qr-codes.messages.generate_error") || "Error al generar el código QR")
     }
   }
 
+  useEffect(() => {
+    if (qr_code) {
+      const content = generate_content()
+      if (content.trim()) {
+        renderCustomQRCode(content, qr_settings)
+          .then((url) => set_qr_code(url))
+          .catch(() => {})
+      }
+    }
+  }, [qr_settings])
+
   const open_save_dialog = () => {
-    if (!qr_code) { toast.error("Genera un código QR primero"); return }
+    if (!qr_code) {
+      toast.error(t("qr-codes.messages.fill_required") || "Genera un código QR primero")
+      return
+    }
     set_save_name("")
     set_editing_id(null)
     set_is_save_open(true)
@@ -139,12 +172,12 @@ export default function QrGeneratorContent() {
   }
 
   const handle_download = () => {
-    if (!qr_code) { toast.warning("No hay código QR generado"); return }
+    if (!qr_code) return
     const link = document.createElement("a")
     link.href = qr_code
     link.download = `qr-${qr_type}-${Date.now()}.png`
     link.click()
-    toast.success("Código QR descargado")
+    toast.success(t("qr-codes.messages.downloaded") || "Código QR descargado")
   }
 
   const handle_copy = async () => {
@@ -153,71 +186,87 @@ export default function QrGeneratorContent() {
       const res = await fetch(qr_code)
       const blob = await res.blob()
       await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })])
-      toast.success("Código QR copiado al portapapeles")
+      toast.success(t("qr-codes.messages.copied") || "Código QR copiado al portapapeles")
     } catch {
       navigator.clipboard.writeText(qr_code)
-      toast.success("URL del código QR copiada")
+      toast.success(t("qr-codes.messages.copied") || "URL del código QR copiada")
     }
-  }
-
-  const get_type_icon = (type: string) => {
-    const icons: Record<string, React.ReactNode> = {
-      url: <Link className="h-4 w-4" />, email: <Mail className="h-4 w-4" />,
-      phone: <Phone className="h-4 w-4" />, wifi: <Wifi className="h-4 w-4" />,
-      vcard: <User className="h-4 w-4" />, event: <Calendar className="h-4 w-4" />,
-      text: <FileText className="h-4 w-4" />,
-    }
-    return icons[type] ?? <FileText className="h-4 w-4" />
   }
 
   const render_form = () => {
     switch (qr_type) {
       case "url": return (
-        <div className="space-y-2">
+        <div className="flex flex-col gap-2">
           <Label>URL del sitio web</Label>
-          <Input type="url" placeholder="https://ejemplo.com" value={url_data.url}
-            onChange={(e) => set_url_data({ url: e.target.value })} />
+          <Input
+            type="url"
+            placeholder="https://ejemplo.com"
+            value={url_data.url}
+            onChange={(e) => set_url_data({ url: e.target.value })}
+          />
         </div>
       )
       case "email": return (
-        <div className="space-y-4">
-          <div className="space-y-2">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
             <Label>Correo electrónico</Label>
-            <Input type="email" placeholder="ejemplo@correo.com" value={email_data.email}
-              onChange={(e) => set_email_data({ ...email_data, email: e.target.value })} />
+            <Input
+              type="email"
+              placeholder="ejemplo@correo.com"
+              value={email_data.email}
+              onChange={(e) => set_email_data({ ...email_data, email: e.target.value })}
+            />
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <Label>Asunto (opcional)</Label>
-            <Input placeholder="Asunto del correo" value={email_data.subject}
-              onChange={(e) => set_email_data({ ...email_data, subject: e.target.value })} />
+            <Input
+              placeholder="Asunto del correo"
+              value={email_data.subject}
+              onChange={(e) => set_email_data({ ...email_data, subject: e.target.value })}
+            />
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <Label>Mensaje (opcional)</Label>
-            <Textarea placeholder="Mensaje del correo" value={email_data.body}
-              onChange={(e) => set_email_data({ ...email_data, body: e.target.value })} />
+            <Textarea
+              placeholder="Mensaje del correo"
+              value={email_data.body}
+              onChange={(e) => set_email_data({ ...email_data, body: e.target.value })}
+              rows={3}
+            />
           </div>
         </div>
       )
       case "phone": return (
-        <div className="space-y-2">
+        <div className="flex flex-col gap-2">
           <Label>Número de teléfono</Label>
-          <Input type="tel" placeholder="+1234567890" value={phone_data.phone}
-            onChange={(e) => set_phone_data({ phone: e.target.value })} />
+          <PhoneInput
+            defaultCountry="CO"
+            placeholder="+57 300 123 4567"
+            value={phone_data.phone}
+            onChange={(val) => set_phone_data({ phone: val || "" })}
+          />
         </div>
       )
       case "wifi": return (
-        <div className="space-y-4">
-          <div className="space-y-2">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
             <Label>Nombre de la red (SSID)</Label>
-            <Input placeholder="Mi_WiFi" value={wifi_data.ssid}
-              onChange={(e) => set_wifi_data({ ...wifi_data, ssid: e.target.value })} />
+            <Input
+              placeholder="Mi_WiFi_Iglesia"
+              value={wifi_data.ssid}
+              onChange={(e) => set_wifi_data({ ...wifi_data, ssid: e.target.value })}
+            />
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <Label>Contraseña</Label>
-            <Input type="password" placeholder="Contraseña de WiFi" value={wifi_data.password}
-              onChange={(e) => set_wifi_data({ ...wifi_data, password: e.target.value })} />
+            <Input
+              type="password"
+              placeholder="Contraseña de WiFi"
+              value={wifi_data.password}
+              onChange={(e) => set_wifi_data({ ...wifi_data, password: e.target.value })}
+            />
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <Label>Tipo de seguridad</Label>
             <Select value={wifi_data.security} onValueChange={(v) => set_wifi_data({ ...wifi_data, security: v })}>
               <SelectTrigger><SelectValue /></SelectTrigger>
@@ -228,166 +277,250 @@ export default function QrGeneratorContent() {
               </SelectContent>
             </Select>
           </div>
-          <div className="flex items-center gap-2">
-            <Switch checked={wifi_data.hidden} onCheckedChange={(v) => set_wifi_data({ ...wifi_data, hidden: v })} />
-            <Label>Red oculta</Label>
+          <div className="flex items-center gap-2 pt-1">
+            <Switch
+              id="hidden-wifi"
+              checked={wifi_data.hidden}
+              onCheckedChange={(v) => set_wifi_data({ ...wifi_data, hidden: v })}
+            />
+            <Label htmlFor="hidden-wifi" className="cursor-pointer">Red oculta</Label>
           </div>
         </div>
       )
       case "vcard": return (
-        <div className="space-y-4">
+        <div className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               <Label>Nombre</Label>
-              <Input placeholder="Juan" value={vcard_data.first_name}
-                onChange={(e) => set_vcard_data({ ...vcard_data, first_name: e.target.value })} />
+              <Input
+                placeholder="Juan"
+                value={vcard_data.first_name}
+                onChange={(e) => set_vcard_data({ ...vcard_data, first_name: e.target.value })}
+              />
             </div>
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               <Label>Apellido</Label>
-              <Input placeholder="Pérez" value={vcard_data.last_name}
-                onChange={(e) => set_vcard_data({ ...vcard_data, last_name: e.target.value })} />
+              <Input
+                placeholder="Pérez"
+                value={vcard_data.last_name}
+                onChange={(e) => set_vcard_data({ ...vcard_data, last_name: e.target.value })}
+              />
             </div>
-          </div>
-          <div className="space-y-2">
-            <Label>Organización</Label>
-            <Input placeholder="Iglesia Central" value={vcard_data.organization}
-              onChange={(e) => set_vcard_data({ ...vcard_data, organization: e.target.value })} />
-          </div>
-          <div className="space-y-2">
-            <Label>Cargo</Label>
-            <Input placeholder="Pastor" value={vcard_data.title}
-              onChange={(e) => set_vcard_data({ ...vcard_data, title: e.target.value })} />
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
+              <Label>Organización</Label>
+              <Input
+                placeholder="Iglesia Central"
+                value={vcard_data.organization}
+                onChange={(e) => set_vcard_data({ ...vcard_data, organization: e.target.value })}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label>Cargo</Label>
+              <Input
+                placeholder="Pastor"
+                value={vcard_data.title}
+                onChange={(e) => set_vcard_data({ ...vcard_data, title: e.target.value })}
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="flex flex-col gap-2">
               <Label>Teléfono</Label>
-              <Input type="tel" placeholder="+1234567890" value={vcard_data.phone}
-                onChange={(e) => set_vcard_data({ ...vcard_data, phone: e.target.value })} />
+              <PhoneInput
+                defaultCountry="CO"
+                placeholder="+57 300 123 4567"
+                value={vcard_data.phone}
+                onChange={(val) => set_vcard_data({ ...vcard_data, phone: val || "" })}
+              />
             </div>
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               <Label>Email</Label>
-              <Input type="email" placeholder="juan@iglesia.com" value={vcard_data.email}
-                onChange={(e) => set_vcard_data({ ...vcard_data, email: e.target.value })} />
+              <Input
+                type="email"
+                placeholder="juan@iglesia.com"
+                value={vcard_data.email}
+                onChange={(e) => set_vcard_data({ ...vcard_data, email: e.target.value })}
+              />
             </div>
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <Label>Sitio web</Label>
-            <Input type="url" placeholder="https://iglesia.com" value={vcard_data.website}
-              onChange={(e) => set_vcard_data({ ...vcard_data, website: e.target.value })} />
+            <Input
+              type="url"
+              placeholder="https://iglesia.com"
+              value={vcard_data.website}
+              onChange={(e) => set_vcard_data({ ...vcard_data, website: e.target.value })}
+            />
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <Label>Dirección</Label>
-            <Textarea placeholder="Calle 123, Ciudad, País" value={vcard_data.address}
-              onChange={(e) => set_vcard_data({ ...vcard_data, address: e.target.value })} />
+            <Textarea
+              placeholder="Calle 123, Ciudad, País"
+              value={vcard_data.address}
+              onChange={(e) => set_vcard_data({ ...vcard_data, address: e.target.value })}
+              rows={2}
+            />
           </div>
         </div>
       )
       case "event": return (
-        <div className="space-y-4">
-          <div className="space-y-2">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
             <Label>Título del evento</Label>
-            <Input placeholder="Conferencia Anual" value={event_data.title}
-              onChange={(e) => set_event_data({ ...event_data, title: e.target.value })} />
+            <Input
+              placeholder="Conferencia Anual"
+              value={event_data.title}
+              onChange={(e) => set_event_data({ ...event_data, title: e.target.value })}
+            />
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <Label>Descripción</Label>
-            <Textarea placeholder="Descripción del evento" value={event_data.description}
-              onChange={(e) => set_event_data({ ...event_data, description: e.target.value })} />
+            <Textarea
+              placeholder="Descripción del evento"
+              value={event_data.description}
+              onChange={(e) => set_event_data({ ...event_data, description: e.target.value })}
+              rows={2}
+            />
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <Label>Ubicación</Label>
-            <Input placeholder="Iglesia Central" value={event_data.location}
-              onChange={(e) => set_event_data({ ...event_data, location: e.target.value })} />
+            <Input
+              placeholder="Iglesia Central"
+              value={event_data.location}
+              onChange={(e) => set_event_data({ ...event_data, location: e.target.value })}
+            />
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               <Label>Fecha inicio</Label>
-              <Input type="date" value={event_data.start_date}
-                onChange={(e) => set_event_data({ ...event_data, start_date: e.target.value })} />
+              <Input
+                type="date"
+                value={event_data.start_date}
+                onChange={(e) => set_event_data({ ...event_data, start_date: e.target.value })}
+              />
             </div>
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               <Label>Hora inicio</Label>
-              <Input type="time" value={event_data.start_time}
-                onChange={(e) => set_event_data({ ...event_data, start_time: e.target.value })} />
+              <Input
+                type="time"
+                value={event_data.start_time}
+                onChange={(e) => set_event_data({ ...event_data, start_time: e.target.value })}
+              />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               <Label>Fecha fin (opcional)</Label>
-              <Input type="date" value={event_data.end_date}
-                onChange={(e) => set_event_data({ ...event_data, end_date: e.target.value })} />
+              <Input
+                type="date"
+                value={event_data.end_date}
+                onChange={(e) => set_event_data({ ...event_data, end_date: e.target.value })}
+              />
             </div>
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               <Label>Hora fin (opcional)</Label>
-              <Input type="time" value={event_data.end_time}
-                onChange={(e) => set_event_data({ ...event_data, end_time: e.target.value })} />
+              <Input
+                type="time"
+                value={event_data.end_time}
+                onChange={(e) => set_event_data({ ...event_data, end_time: e.target.value })}
+              />
             </div>
           </div>
         </div>
       )
       default: return (
-        <div className="space-y-2">
+        <div className="flex flex-col gap-2">
           <Label>Texto a codificar</Label>
-          <Textarea placeholder="Escribe el texto que quieres convertir en código QR..."
-            value={qr_text} onChange={(e) => set_qr_text(e.target.value)} rows={4} />
+          <Textarea
+            placeholder="Escribe el texto que quieres convertir en código QR..."
+            value={qr_text}
+            onChange={(e) => set_qr_text(e.target.value)}
+            rows={4}
+          />
         </div>
       )
     }
   }
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-8">
       {/* Generator + Preview */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Config panel */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Configuración del Código QR</CardTitle>
-            <CardDescription>Personaliza tu código QR según tus necesidades</CardDescription>
+      <div className="grid gap-6 lg:grid-cols-12 items-start">
+        {/* Config panel (7 cols) */}
+        <Card className="lg:col-span-7 border-border/80 shadow-2xs">
+          <CardHeader className="border-b border-border/40 pb-4">
+            <CardTitle className="text-base font-semibold flex items-center gap-2">
+              <Sliders className="size-4 text-primary" />
+              <span>{t("qr-codes.config_title")}</span>
+            </CardTitle>
+            <CardDescription className="text-xs text-muted-foreground">
+              {t("qr-codes.config_desc")}
+            </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-2">
-              <Label>Tipo de código QR</Label>
-              <Select value={qr_type} onValueChange={set_qr_type}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {[
-                    { value: "text", label: "Texto", icon: <FileText className="h-4 w-4" /> },
-                    { value: "url", label: "URL/Sitio Web", icon: <Link className="h-4 w-4" /> },
-                    { value: "email", label: "Email", icon: <Mail className="h-4 w-4" /> },
-                    { value: "phone", label: "Teléfono", icon: <Phone className="h-4 w-4" /> },
-                    { value: "wifi", label: "WiFi", icon: <Wifi className="h-4 w-4" /> },
-                    { value: "vcard", label: "Tarjeta de Contacto", icon: <User className="h-4 w-4" /> },
-                    { value: "event", label: "Evento", icon: <Calendar className="h-4 w-4" /> },
-                  ].map(({ value, label, icon }) => (
-                    <SelectItem key={value} value={value}>
-                      <div className="flex items-center gap-2">{icon}<span>{label}</span></div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          <CardContent className="pt-6 flex flex-col gap-6">
+            {/* Visual Type Selector Grid */}
+            <div className="flex flex-col gap-2">
+              <Label className="text-xs font-semibold text-muted-foreground">
+                {t("qr-codes.type_label")}
+              </Label>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {qr_types_list.map((item) => {
+                  const Icon = item.icon
+                  const isSelected = qr_type === item.value
+                  return (
+                    <button
+                      key={item.value}
+                      type="button"
+                      onClick={() => set_qr_type(item.value)}
+                      className={cn(
+                        "flex items-center gap-2 p-2.5 rounded-xl border text-xs font-medium transition-all text-left cursor-pointer",
+                        isSelected
+                          ? "bg-primary/10 text-primary border-primary shadow-2xs"
+                          : "bg-card text-muted-foreground border-border/70 hover:bg-muted/50 hover:text-foreground"
+                      )}
+                    >
+                      <Icon className="size-4 shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  )
+                })}
+              </div>
             </div>
 
-            {render_form()}
+            {/* Dynamic Form per QR Type */}
+            <div className="p-4 rounded-xl bg-muted/20 border border-border/60">
+              {render_form()}
+            </div>
 
-            <Tabs defaultValue="basic">
+            {/* Customize Tabs */}
+            <Tabs defaultValue="basic" className="w-full">
               <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="basic">Básico</TabsTrigger>
-                <TabsTrigger value="design">Diseño</TabsTrigger>
-                <TabsTrigger value="advanced">Avanzado</TabsTrigger>
+                <TabsTrigger value="basic">{t("qr-codes.tabs.basic")}</TabsTrigger>
+                <TabsTrigger value="design">{t("qr-codes.tabs.design")}</TabsTrigger>
+                <TabsTrigger value="advanced">{t("qr-codes.tabs.advanced")}</TabsTrigger>
               </TabsList>
 
-              <TabsContent value="basic" className="space-y-4 pt-2">
-                <div className="space-y-2">
-                  <Label>Tamaño: {qr_settings.size}px</Label>
-                  <Slider value={[qr_settings.size]}
+              <TabsContent value="basic" className="flex flex-col gap-4 pt-4">
+                <div className="flex flex-col gap-2">
+                  <div className="flex justify-between items-center text-xs">
+                    <Label>Tamaño</Label>
+                    <span className="font-mono text-muted-foreground">{qr_settings.size}px</span>
+                  </div>
+                  <Slider
+                    value={[qr_settings.size]}
                     onValueChange={([v]) => set_qr_settings({ ...qr_settings, size: v })}
-                    min={100} max={1000} step={10} />
+                    min={100} max={1000} step={10}
+                  />
                 </div>
-                <div className="space-y-2">
+
+                <div className="flex flex-col gap-2">
                   <Label>Corrección de errores</Label>
-                  <Select value={qr_settings.error_level}
-                    onValueChange={(v) => set_qr_settings({ ...qr_settings, error_level: v })}>
+                  <Select
+                    value={qr_settings.error_level}
+                    onValueChange={(v) => set_qr_settings({ ...qr_settings, error_level: v })}
+                  >
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="L">Baja (7%)</SelectItem>
@@ -397,66 +530,127 @@ export default function QrGeneratorContent() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-2">
-                  <Label>Margen: {qr_settings.margin}</Label>
-                  <Slider value={[qr_settings.margin]}
+
+                <div className="flex flex-col gap-2">
+                  <div className="flex justify-between items-center text-xs">
+                    <Label>Margen</Label>
+                    <span className="font-mono text-muted-foreground">{qr_settings.margin}px</span>
+                  </div>
+                  <Slider
+                    value={[qr_settings.margin]}
                     onValueChange={([v]) => set_qr_settings({ ...qr_settings, margin: v })}
-                    min={0} max={10} step={1} />
+                    min={0} max={10} step={1}
+                  />
                 </div>
               </TabsContent>
 
-              <TabsContent value="design" className="space-y-4 pt-2">
+              <TabsContent value="design" className="flex flex-col gap-5 pt-4">
+                {/* Presets Palette */}
+                <div className="flex flex-col gap-2">
+                  <Label className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
+                    <Palette className="size-3.5" />
+                    <span>Paletas predefinidas</span>
+                  </Label>
+                  <div className="flex flex-wrap gap-2">
+                    {color_presets.map((preset) => {
+                      const isSelected = qr_settings.fg_color === preset.fg && qr_settings.bg_color === preset.bg
+                      return (
+                        <button
+                          key={preset.name}
+                          type="button"
+                          onClick={() => set_qr_settings({ ...qr_settings, fg_color: preset.fg, bg_color: preset.bg })}
+                          className={cn(
+                            "flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all cursor-pointer",
+                            isSelected
+                              ? "border-primary bg-primary/10 shadow-2xs text-primary"
+                              : "border-border/60 bg-card hover:bg-muted/50 text-muted-foreground"
+                          )}
+                        >
+                          <span
+                            className="size-3.5 rounded-full border border-black/10 shrink-0"
+                            style={{ backgroundColor: preset.fg }}
+                          />
+                          <span>{preset.name}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
+                  <div className="flex flex-col gap-2">
                     <Label>Color del código</Label>
                     <div className="flex gap-2">
-                      <Input type="color" value={qr_settings.fg_color}
+                      <Input
+                        type="color"
+                        value={qr_settings.fg_color}
                         onChange={(e) => set_qr_settings({ ...qr_settings, fg_color: e.target.value })}
-                        className="w-12 h-10 p-1 cursor-pointer" />
-                      <Input value={qr_settings.fg_color} placeholder="#000000"
-                        onChange={(e) => set_qr_settings({ ...qr_settings, fg_color: e.target.value })} />
+                        className="w-12 h-10 p-1 cursor-pointer"
+                      />
+                      <Input
+                        value={qr_settings.fg_color}
+                        placeholder="#000000"
+                        onChange={(e) => set_qr_settings({ ...qr_settings, fg_color: e.target.value })}
+                      />
                     </div>
                   </div>
-                  <div className="space-y-2">
+                  <div className="flex flex-col gap-2">
                     <Label>Color de fondo</Label>
                     <div className="flex gap-2">
-                      <Input type="color" value={qr_settings.bg_color}
+                      <Input
+                        type="color"
+                        value={qr_settings.bg_color}
                         onChange={(e) => set_qr_settings({ ...qr_settings, bg_color: e.target.value })}
-                        className="w-12 h-10 p-1 cursor-pointer" />
-                      <Input value={qr_settings.bg_color} placeholder="#FFFFFF"
-                        onChange={(e) => set_qr_settings({ ...qr_settings, bg_color: e.target.value })} />
+                        className="w-12 h-10 p-1 cursor-pointer"
+                      />
+                      <Input
+                        value={qr_settings.bg_color}
+                        placeholder="#FFFFFF"
+                        onChange={(e) => set_qr_settings({ ...qr_settings, bg_color: e.target.value })}
+                      />
                     </div>
                   </div>
                 </div>
 
                 <Separator />
 
-                <div className="space-y-4">
+                <div className="flex flex-col gap-3">
                   <div className="flex items-center gap-2">
-                    <Switch checked={qr_settings.has_gradient}
-                      onCheckedChange={(v) => set_qr_settings({ ...qr_settings, has_gradient: v })} />
-                    <Label>Usar gradiente</Label>
+                    <Switch
+                      id="has-gradient"
+                      checked={qr_settings.has_gradient}
+                      onCheckedChange={(v) => set_qr_settings({ ...qr_settings, has_gradient: v })}
+                    />
+                    <Label htmlFor="has-gradient" className="cursor-pointer">Usar gradiente</Label>
                   </div>
                   {qr_settings.has_gradient && (
-                    <div className="space-y-4 pl-4 border-l-2 border-muted">
+                    <div className="flex flex-col gap-4 pl-4 border-l-2 border-primary/30">
                       <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
+                        <div className="flex flex-col gap-2">
                           <Label>Color inicial</Label>
-                          <Input type="color" value={qr_settings.gradient_start_color}
+                          <Input
+                            type="color"
+                            value={qr_settings.gradient_start_color}
                             onChange={(e) => set_qr_settings({ ...qr_settings, gradient_start_color: e.target.value })}
-                            className="w-full h-10 p-1 cursor-pointer" />
+                            className="w-full h-10 p-1 cursor-pointer"
+                          />
                         </div>
-                        <div className="space-y-2">
+                        <div className="flex flex-col gap-2">
                           <Label>Color final</Label>
-                          <Input type="color" value={qr_settings.gradient_end_color}
+                          <Input
+                            type="color"
+                            value={qr_settings.gradient_end_color}
                             onChange={(e) => set_qr_settings({ ...qr_settings, gradient_end_color: e.target.value })}
-                            className="w-full h-10 p-1 cursor-pointer" />
+                            className="w-full h-10 p-1 cursor-pointer"
+                          />
                         </div>
                       </div>
-                      <div className="space-y-2">
+                      <div className="flex flex-col gap-2">
                         <Label>Dirección</Label>
-                        <Select value={qr_settings.gradient_direction}
-                          onValueChange={(v) => set_qr_settings({ ...qr_settings, gradient_direction: v })}>
+                        <Select
+                          value={qr_settings.gradient_direction}
+                          onValueChange={(v) => set_qr_settings({ ...qr_settings, gradient_direction: v })}
+                        >
                           <SelectTrigger><SelectValue /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="to-right">Horizontal →</SelectItem>
@@ -468,38 +662,15 @@ export default function QrGeneratorContent() {
                     </div>
                   )}
                 </div>
-
-                <Separator />
-
-                <div className="space-y-4">
-                  <div className="flex items-center gap-2">
-                    <Switch checked={qr_settings.has_frame}
-                      onCheckedChange={(v) => set_qr_settings({ ...qr_settings, has_frame: v })} />
-                    <Label>Agregar marco</Label>
-                  </div>
-                  {qr_settings.has_frame && (
-                    <div className="space-y-4 pl-4 border-l-2 border-muted">
-                      <div className="space-y-2">
-                        <Label>Texto del marco</Label>
-                        <Input value={qr_settings.frame_text} placeholder="Escanea aquí"
-                          onChange={(e) => set_qr_settings({ ...qr_settings, frame_text: e.target.value })} />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Color del marco</Label>
-                        <Input type="color" value={qr_settings.frame_color}
-                          onChange={(e) => set_qr_settings({ ...qr_settings, frame_color: e.target.value })}
-                          className="w-full h-10 p-1 cursor-pointer" />
-                      </div>
-                    </div>
-                  )}
-                </div>
               </TabsContent>
 
-              <TabsContent value="advanced" className="space-y-4 pt-2">
-                <div className="space-y-2">
+              <TabsContent value="advanced" className="flex flex-col gap-4 pt-4">
+                <div className="flex flex-col gap-2">
                   <Label>Estilo de puntos</Label>
-                  <Select value={qr_settings.dot_style}
-                    onValueChange={(v) => set_qr_settings({ ...qr_settings, dot_style: v })}>
+                  <Select
+                    value={qr_settings.dot_style}
+                    onValueChange={(v) => set_qr_settings({ ...qr_settings, dot_style: v })}
+                  >
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="square">Cuadrados</SelectItem>
@@ -509,10 +680,12 @@ export default function QrGeneratorContent() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-2">
+                <div className="flex flex-col gap-2">
                   <Label>Estilo de esquinas</Label>
-                  <Select value={qr_settings.corner_style}
-                    onValueChange={(v) => set_qr_settings({ ...qr_settings, corner_style: v })}>
+                  <Select
+                    value={qr_settings.corner_style}
+                    onValueChange={(v) => set_qr_settings({ ...qr_settings, corner_style: v })}
+                  >
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="square">Cuadradas</SelectItem>
@@ -521,98 +694,89 @@ export default function QrGeneratorContent() {
                     </SelectContent>
                   </Select>
                 </div>
-                <Separator />
-                <div className="space-y-4">
-                  <div className="flex items-center gap-2">
-                    <Switch checked={qr_settings.has_logo}
-                      onCheckedChange={(v) => set_qr_settings({ ...qr_settings, has_logo: v })} />
-                    <Label>Agregar logo</Label>
-                  </div>
-                  {qr_settings.has_logo && (
-                    <div className="space-y-4 pl-4 border-l-2 border-muted">
-                      <div className="space-y-2">
-                        <Label>URL del logo</Label>
-                        <Input type="url" value={qr_settings.logo_url} placeholder="https://ejemplo.com/logo.png"
-                          onChange={(e) => set_qr_settings({ ...qr_settings, logo_url: e.target.value })} />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Tamaño del logo: {qr_settings.logo_size}%</Label>
-                        <Slider value={[qr_settings.logo_size]}
-                          onValueChange={([v]) => set_qr_settings({ ...qr_settings, logo_size: v })}
-                          min={10} max={100} step={5} />
-                      </div>
-                    </div>
-                  )}
-                </div>
               </TabsContent>
             </Tabs>
 
             <Button onClick={generate_qr_code} className="w-full" size="lg">
-              <QrCode className="mr-2 h-5 w-5" />
-              Generar Código QR
+              <QrCode data-icon="inline-start" />
+              {t("qr-codes.preview.generate_btn")}
             </Button>
           </CardContent>
         </Card>
 
-        {/* Preview panel */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              Vista Previa
-              <Badge variant="outline" className="flex items-center gap-1 capitalize">
-                {get_type_icon(qr_type)}
-                <span>{qr_type}</span>
+        {/* Preview panel (5 cols, sticky) */}
+        <Card className="lg:col-span-5 border-border/80 shadow-2xs lg:sticky lg:top-20">
+          <CardHeader className="border-b border-border/40 pb-4">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-base font-semibold flex items-center gap-2">
+                <span>{t("qr-codes.preview.title")}</span>
+              </CardTitle>
+              <Badge variant="outline" className="capitalize text-xs bg-muted/50 border-border">
+                {t(`qr-codes.types.${qr_type}`) || qr_type}
               </Badge>
-            </CardTitle>
-            <CardDescription>Tu código QR aparecerá aquí</CardDescription>
+            </div>
+            <CardDescription className="text-xs text-muted-foreground">
+              {t("qr-codes.preview.subtitle")}
+            </CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col items-center gap-6">
+          <CardContent className="pt-6 flex flex-col items-center gap-6">
             {qr_code ? (
               <>
-                <div className="p-5 bg-white rounded-xl shadow-xs border">
-                  <Image src={qr_code} alt="Código QR generado" width={280} height={280} unoptimized
-                    className="max-w-full h-auto" style={{ maxWidth: "280px" }} />
+                <div className="p-5 bg-white rounded-2xl shadow-xs border border-border flex items-center justify-center">
+                  <Image
+                    src={qr_code}
+                    alt="Código QR generado"
+                    width={260}
+                    height={260}
+                    unoptimized
+                    className="max-w-full h-auto object-contain"
+                    style={{ maxWidth: "260px" }}
+                  />
                 </div>
 
-                <div className="flex gap-2 flex-wrap justify-center">
-                  <Button onClick={handle_download} variant="default">
-                    <Download className="mr-2 h-4 w-4" />Descargar
+                <div className="flex gap-2 flex-wrap justify-center w-full">
+                  <Button onClick={handle_download} variant="default" size="sm" className="flex-1">
+                    <Download data-icon="inline-start" />
+                    {t("qr-codes.preview.download")}
                   </Button>
-                  <Button onClick={handle_copy} variant="outline">
-                    <Copy className="mr-2 h-4 w-4" />Copiar
+                  <Button onClick={handle_copy} variant="outline" size="sm" className="flex-1">
+                    <Copy data-icon="inline-start" />
+                    {t("qr-codes.preview.copy")}
                   </Button>
-                  <Button onClick={open_save_dialog} variant="outline" disabled={is_mutating}>
-                    <Save className="mr-2 h-4 w-4" />Guardar
+                  <Button onClick={open_save_dialog} variant="outline" size="sm" className="flex-1" disabled={is_mutating}>
+                    <Save data-icon="inline-start" />
+                    {t("qr-codes.preview.save")}
                   </Button>
                 </div>
 
-                <div className="text-center text-sm text-muted-foreground space-y-1">
-                  <p>{qr_settings.size}×{qr_settings.size}px · Corrección: {qr_settings.error_level}</p>
-                  {qr_settings.has_gradient && <p>Gradiente {qr_settings.gradient_direction}</p>}
-                  {qr_settings.has_logo && <p>Logo ({qr_settings.logo_size}%)</p>}
+                <div className="text-center text-xs text-muted-foreground flex flex-col gap-1">
+                  <p className="font-mono">{qr_settings.size}×{qr_settings.size}px · Error level: {qr_settings.error_level}</p>
                 </div>
               </>
             ) : (
-              <div className="flex flex-col items-center justify-center h-64 text-muted-foreground">
-                <QrCode className="h-16 w-16 mb-4 opacity-30" />
-                <p className="font-medium">Configura y genera tu código QR</p>
-                <p className="text-xs mt-1">Personaliza el diseño en las pestañas superiores</p>
+              <div className="flex flex-col items-center justify-center py-16 text-center text-muted-foreground">
+                <div className="size-16 rounded-2xl bg-muted/50 flex items-center justify-center mb-4">
+                  <QrCode className="size-8 opacity-40 text-primary" />
+                </div>
+                <p className="font-semibold text-foreground text-sm">{t("qr-codes.preview.empty_title")}</p>
+                <p className="text-xs text-muted-foreground mt-1 max-w-xs">{t("qr-codes.preview.empty_desc")}</p>
               </div>
             )}
           </CardContent>
         </Card>
       </div>
 
-      {/* Saved QRs */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-semibold">Mis Códigos QR Guardados</h2>
-            <p className="text-sm text-muted-foreground">
-              {qr_codes.length} código{qr_codes.length !== 1 ? "s" : ""} guardado{qr_codes.length !== 1 ? "s" : ""}
+      {/* Saved QRs Grid */}
+      <div className="flex flex-col gap-4 pt-4 border-t border-border/60">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex flex-col gap-0.5">
+            <h2 className="text-lg font-bold tracking-tight">{t("qr-codes.saved.title")}</h2>
+            <p className="text-xs text-muted-foreground">
+              {t("qr-codes.saved.count").replace("{count}", String(qr_codes.length))}
             </p>
           </div>
         </div>
+
         <SavedQrGrid
           qr_codes={qr_codes}
           is_loading={is_list_loading}
