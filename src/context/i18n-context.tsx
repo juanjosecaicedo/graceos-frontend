@@ -1,8 +1,12 @@
 "use client";
 
 import React, { createContext, useContext } from "react";
+import { TranslationKey } from "@/types/i18n";
 
-export type TFunction = (key: string, params?: Record<string, string | number>) => string;
+export type TFunction = (
+  key: TranslationKey | (string & {}), // permite autocompletado estricto pero no rompe si se pasa un string dinámico
+  params?: Record<string, string | number>
+) => string;
 
 interface I18nContextType {
   locale: string;
