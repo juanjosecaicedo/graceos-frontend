@@ -1457,12 +1457,19 @@
     "stats": {
       "month": "Events of the Month",
       "month_desc": "+3 vs last month",
+      "current_month": "Current month",
       "attendance": "Total Attendance",
       "attendance_desc": "Average: {avg} per event",
       "completed": "Completed Events",
       "completed_desc": "67% compliance",
+      "finalized": "Finalized",
       "upcoming": "Upcoming Events",
-      "upcoming_desc": "This week"
+      "upcoming_desc": "This week",
+      "this_week": "This week"
+    },
+    "actions": {
+      "qr_scanner": "QR Scanner",
+      "registrations": "Registrations"
     },
     "schedule_x": {
       "today": "Today",

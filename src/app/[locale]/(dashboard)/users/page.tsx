@@ -1,10 +1,21 @@
+"use client"
+
+import { LayoutPage } from "../layoutPage"
 import UsersContent from "@/modules/users/components/users-content"
-import { ProtectedRoute } from "@/components/auth/protected-route"
+import { PERMISSIONS } from "@/lib/permissions"
+import { useTranslation } from "@/context/i18n-context"
 
 export default function UsersPage() {
+  const { t } = useTranslation()
+
   return (
-    <ProtectedRoute requiredPermissions={["view_users"]}>
+    <LayoutPage
+      title={t("users.title")}
+      description={t("users.description")}
+      permission_view={PERMISSIONS.USERS.VIEW}
+      breadcrumbs={[{ label: t("users.title"), href: "/users" }]}
+    >
       <UsersContent />
-    </ProtectedRoute>
+    </LayoutPage>
   )
 }

@@ -1,7 +1,8 @@
 "use client"
 
 import {
-  Dialog, DialogClose,
+  Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -10,13 +11,15 @@ import {
 } from "@/components/ui/dialog"
 import { useState } from "react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Loader2, PopcornIcon, Trash2, TriangleAlert } from "lucide-react"
+import { PopcornIcon, Trash2, TriangleAlert, Star } from "lucide-react"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
+import { Spinner } from "@/components/ui/spinner"
+import UserAvatar from "@/components/user-avatar"
 import { useTranslation } from "@/context/i18n-context"
 import { toast } from "sonner"
 import { useAvailableTeamMembers } from "@/modules/teams/hooks/useTeamsQueries"
@@ -130,81 +133,97 @@ export default function FormMemberTeams({ open, onClose, teamId, teamChurchId, i
 
         {error && (
           <Alert variant="destructive">
-            <TriangleAlert />
+            <TriangleAlert className="size-4" />
             <AlertTitle>{t("teams.members_form.warning")}</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
 
-        <div className="flex justify-center">
-          {loading && <Loader2 className="h-5 w-5 animate-spin mr-2" />}
+        <div className="flex flex-col gap-4 py-1">
+          <Select onValueChange={handleSelectMember}>
+            <SelectTrigger>
+              <SelectValue placeholder={t("teams.members_form.select_placeholder")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {availableMembers.map((member: AvailableMember) => (
+                  <SelectItem key={member.id} value={member.id}>
+                    {member.first_name} {member.last_name}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+
+          {!availableMembers.length && !teamMembers.length ? (
+            <Alert variant="default" className="border-border">
+              <PopcornIcon className="size-4" />
+              <AlertTitle>{t("teams.members_form.no_members")}</AlertTitle>
+              <AlertDescription>{t("teams.members_form.no_members_desc")}</AlertDescription>
+            </Alert>
+          ) : (
+            <p className="text-xs text-muted-foreground">{t("teams.members_form.leaders_info")}</p>
+          )}
+
+          <div className="flex flex-col gap-2 max-h-[300px] overflow-y-auto pr-1">
+            {teamMembers.map((member, index) => {
+              const fullName = `${member.first_name} ${member.last_name}`
+              return (
+                <div key={`${member.id}-${index}`} className="flex items-center gap-2">
+                  <Label className="hover:bg-accent/40 flex-1 flex items-center gap-3 rounded-xl border border-border p-3 cursor-pointer has-aria-checked:border-primary has-aria-checked:bg-primary/5 transition-all">
+                    <Checkbox
+                      checked={member.is_leader}
+                      onCheckedChange={(value) => handleToggleLeader(member.id, value === true)}
+                    />
+                    <UserAvatar
+                      name={fullName}
+                      color={member.color}
+                      className="size-9 font-semibold text-xs shrink-0"
+                    />
+                    <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <p className="text-xs font-semibold leading-none truncate text-foreground">
+                          {fullName}
+                        </p>
+                        {member.is_leader && (
+                          <Badge variant="outline" className="text-[10px] font-mono py-0 px-1.5 bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 flex items-center gap-1 shrink-0">
+                            <Star className="size-3 fill-amber-500 text-amber-500" />
+                            Líder
+                          </Badge>
+                        )}
+                      </div>
+                      {member.email && (
+                        <p className="text-xs text-muted-foreground truncate">{member.email}</p>
+                      )}
+                    </div>
+                  </Label>
+                  <Button
+                    variant="outline"
+                    size="icon-sm"
+                    className="size-9 shrink-0 text-muted-foreground hover:text-destructive hover:border-destructive/40"
+                    onClick={() => handleRemoveMember(member)}
+                  >
+                    <Trash2 className="size-4 text-destructive" />
+                  </Button>
+                </div>
+              )
+            })}
+          </div>
         </div>
 
-        <Select onValueChange={handleSelectMember}>
-          <SelectTrigger>
-            <SelectValue placeholder={t("teams.members_form.select_placeholder")} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              {availableMembers.map((member: AvailableMember) => (
-                <SelectItem key={member.id} value={member.id}>
-                  {member.first_name} {member.last_name}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-
-        {!availableMembers.length && !teamMembers.length ? (
-          <Alert variant="default">
-            <PopcornIcon />
-            <AlertTitle>{t("teams.members_form.no_members")}</AlertTitle>
-            <AlertDescription>{t("teams.members_form.no_members_desc")}</AlertDescription>
-          </Alert>
-        ) : (
-          <div>
-            <p className="text-xs text-gray-600">{t("teams.members_form.leaders_info")}</p>
-          </div>
-        )}
-
-        {teamMembers.map((member, index) => (
-          <div key={`${member.id}-${index}`}>
-            <div className="flex gap-2">
-              <Label className="hover:bg-accent/50 w-full flex items-center gap-3 rounded-lg border p-3 has-aria-checked:border-blue-600 has-aria-checked:bg-blue-50 dark:has-aria-checked:border-blue-900 dark:has-aria-checked:bg-blue-950">
-                <Checkbox
-                  checked={member.is_leader}
-                  className="data-[state=checked]:border-blue-600 data-[state=checked]:bg-blue-600 data-[state=checked]:text-white dark:data-[state=checked]:border-blue-700 dark:data-[state=checked]:bg-blue-700"
-                  onCheckedChange={(value) => handleToggleLeader(member.id, value === true)}
-                />
-                <div className="flex">
-                  <Avatar className="mr-2">
-                    <AvatarFallback style={{ backgroundColor: member.color }}>
-                      {member.first_name[0]}
-                      {member.last_name[0]}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="grid gap-1.1 font-normal">
-                    <p className="text-sm leading-none font-medium">
-                      {member.first_name} {member.last_name}
-                    </p>
-                    <p className="text-muted-foreground text-sm">{member.email}</p>
-                  </div>
-                </div>
-              </Label>
-              <Button variant="ghost-destructive" size="icon" onClick={() => handleRemoveMember(member)}>
-                <Trash2 />
-              </Button>
-            </div>
-            <Separator className="mt-2" />
-          </div>
-        ))}
-
-        <DialogFooter>
+        <DialogFooter className="pt-2">
           <DialogClose asChild>
             <Button variant="outline" onClick={handleClose}>{t("teams.members_form.cancel")}</Button>
           </DialogClose>
           <Button type="button" onClick={onSave} disabled={!teamMembers.length || loading}>
-            {t("teams.members_form.save")}
+            {loading ? (
+              <>
+                <Spinner data-icon="inline-start" />
+                {t("teams.form.submitting")}
+              </>
+            ) : (
+              t("teams.members_form.save")
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>

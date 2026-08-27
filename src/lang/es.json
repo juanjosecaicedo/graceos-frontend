@@ -1634,12 +1634,19 @@
     "stats": {
       "month": "Eventos del Mes",
       "month_desc": "+3 vs mes anterior",
+      "current_month": "Mes actual",
       "attendance": "Asistencia Total",
       "attendance_desc": "Promedio: {avg} por evento",
       "completed": "Eventos Completados",
       "completed_desc": "67% de cumplimiento",
+      "finalized": "Finalizados",
       "upcoming": "Próximos Eventos",
-      "upcoming_desc": "Esta semana"
+      "upcoming_desc": "Esta semana",
+      "this_week": "Esta semana"
+    },
+    "actions": {
+      "qr_scanner": "Escáner QR",
+      "registrations": "Inscripciones"
     },
     "schedule_x": {
       "today": "Hoy",
