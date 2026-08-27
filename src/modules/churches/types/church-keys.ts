@@ -10,4 +10,5 @@ export const churchKeys = {
   responsibles: () => ['churches', 'responsibles'] as const,
   responsiblesList: (filters: ChurchResponsiblesFilters) => ['churches', 'responsibles', filters] as const,
   fromField: () => ['churches', 'from-field'] as const,
+  tree: () => ['churches', 'tree'] as const,
 }

@@ -2900,6 +2900,48 @@
       "description": "Manage the network of child churches and cells",
       "breadcrumbs": "Churches & Cells"
     },
+    "tree": {
+      "title": "Church Tree",
+      "description": "Hierarchical structure and organizational network of churches and cells",
+      "breadcrumb": "Church Tree",
+      "btn_view_tree": "View Tree",
+      "btn_view_list": "View List",
+      "stats": {
+        "total_nodes": "Total Nodes",
+        "churches": "Main Churches",
+        "child_churches": "Child Churches",
+        "mission_fields": "Mission Fields",
+        "total_members": "Total Members"
+      },
+      "search_placeholder": "Search church by name or city...",
+      "filter_district": "District",
+      "filter_type": "Type",
+      "layout": {
+        "lr": "Horizontal (Left → Right)",
+        "tb": "Vertical (Top → Bottom)",
+        "api": "Original Layout"
+      },
+      "drawer": {
+        "title": "Church Information",
+        "district": "District",
+        "city": "City",
+        "address": "Address",
+        "email": "Email",
+        "foundation": "Foundation Date",
+        "responsible": "Pastor / Responsible",
+        "assistant": "Assistant",
+        "members": "Total Members",
+        "btn_view_full": "View Full Details",
+        "btn_edit": "Edit Church"
+      },
+      "error_loading": "Error loading church tree",
+      "retry": "Retry",
+      "fit_view": "Fit view",
+      "search_results": "Search results",
+      "no_results": "No churches found",
+      "no_city": "No city",
+      "no_district": "No district"
+    },
     "detail": {
       "title": "Church Detail",
       "description": "Complete information for the church or cell",

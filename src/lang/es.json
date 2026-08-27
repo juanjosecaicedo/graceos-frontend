@@ -2900,6 +2900,48 @@
       "description": "Gestiona la red de iglesias hijas y células",
       "breadcrumbs": "Iglesias y Células"
     },
+    "tree": {
+      "title": "Árbol de Iglesias",
+      "description": "Estructura jerárquica y red organizacional de iglesias y células",
+      "breadcrumb": "Árbol de Iglesias",
+      "btn_view_tree": "Ver Árbol",
+      "btn_view_list": "Ver Lista",
+      "stats": {
+        "total_nodes": "Total Nodos",
+        "churches": "Iglesias Matriz",
+        "child_churches": "Iglesias Hijas",
+        "mission_fields": "Campos Misioneros",
+        "total_members": "Total Miembros"
+      },
+      "search_placeholder": "Buscar iglesia por nombre o ciudad...",
+      "filter_district": "Distrito",
+      "filter_type": "Tipo",
+      "layout": {
+        "lr": "Horizontal (Izq → Der)",
+        "tb": "Vertical (Arriba → Abajo)",
+        "api": "Diseño Original"
+      },
+      "drawer": {
+        "title": "Información de la Iglesia",
+        "district": "Distrito",
+        "city": "Ciudad",
+        "address": "Dirección",
+        "email": "Correo Electrónico",
+        "foundation": "Fecha de Fundación",
+        "responsible": "Pastor / Responsable",
+        "assistant": "Asistente",
+        "members": "Total Miembros",
+        "btn_view_full": "Ver Detalle Completo",
+        "btn_edit": "Editar Iglesia"
+      },
+      "error_loading": "Error al cargar el árbol de iglesias",
+      "retry": "Reintentar",
+      "fit_view": "Ajustar vista",
+      "search_results": "Resultados de búsqueda",
+      "no_results": "No se encontraron iglesias",
+      "no_city": "Sin ciudad",
+      "no_district": "Sin distrito"
+    },
     "detail": {
       "title": "Detalle de iglesia",
       "description": "Información completa de la iglesia o célula",
