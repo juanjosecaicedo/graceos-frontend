@@ -2,17 +2,16 @@
 
 import { use, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { ProtectedRoute } from "@/components/auth/protected-route"
+import { LayoutPage } from "../../../layoutPage"
 import { UserForm } from "@/modules/users/components/user-form"
 import { useUsersMutations } from "@/modules/users/hooks/useUsersMutations"
 import { userApi } from "@/modules/users/api-client/users"
 import type { Role, PaginatedResponse, UserResource } from "@/modules/users/types"
 import type { UserFormData, UserPasswordFormData } from "@/modules/users/validations"
 import { userPasswordSchema } from "@/modules/users/validations"
-import { useBreadcrumbs } from "@/context/BreadcrumbContext"
 import { useTranslation } from "@/context/i18n-context"
 import { useToast } from "@/hooks/use-toast"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   Dialog,
@@ -26,26 +25,20 @@ import { Button } from "@/components/ui/button"
 import PasswordField from "@/components/forms/PasswordField"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { PERMISSIONS } from "@/lib/permissions"
+import { Spinner } from "@/components/ui/spinner"
 
-function EditUserContent({ params }: { params: Promise<{ id: string }> }) {
+export default function EditUserPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const { t } = useTranslation()
   const router = useRouter()
   const { toast } = useToast()
   const { update } = useUsersMutations()
-  const { setBreadcrumbs } = useBreadcrumbs()
 
   const [roles, setRoles] = useState<Role[]>([])
   const [userData, setUserData] = useState<UserResource | null>(null)
   const [loadingUser, setLoadingUser] = useState(true)
   const [isDialogPasswordOpen, setIsDialogPasswordOpen] = useState(false)
-
-  useEffect(() => {
-    setBreadcrumbs([
-      { label: t("users.title"), href: "/users" },
-      { label: t("users.form.edit_title") },
-    ])
-  }, [t, setBreadcrumbs])
 
   useEffect(() => {
     const fetchRoles = async () => {
@@ -128,25 +121,6 @@ function EditUserContent({ params }: { params: Promise<{ id: string }> }) {
     router.push('/users')
   }
 
-  if (loadingUser) {
-    return (
-      <div className="">
-        <Skeleton className="h-8 w-48" />
-        <Card>
-          <CardHeader>
-            <Skeleton className="h-6 w-32" />
-            <Skeleton className="h-4 w-64" />
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-10 w-full" />
-            ))}
-          </CardContent>
-        </Card>
-      </div>
-    )
-  }
-
   const defaultValues: Partial<UserFormData> = userData ? {
     name: userData.attributes.name,
     email: userData.attributes.email,
@@ -158,66 +132,88 @@ function EditUserContent({ params }: { params: Promise<{ id: string }> }) {
   } : {}
 
   return (
-    <div className="my-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">{t("users.form.edit_title")}</h1>
-        <p className="text-muted-foreground">{t("users.form.edit_description")}</p>
+    <LayoutPage
+      title={t("users.form.edit_title")}
+      description={t("users.form.edit_description")}
+      permission_view={PERMISSIONS.USERS.EDIT}
+      backUrl="/users"
+      breadcrumbs={[
+        { label: t("users.title"), href: "/users" },
+        { label: t("users.form.edit_title") },
+      ]}
+    >
+      <div className="max-w-3xl mx-auto">
+        {loadingUser ? (
+          <Card className="border-border/80 shadow-2xs">
+            <CardHeader className="border-b border-border/40 pb-4">
+              <Skeleton className="h-6 w-32" />
+              <Skeleton className="h-4 w-64" />
+            </CardHeader>
+            <CardContent className="pt-6 flex flex-col gap-4">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Skeleton key={i} className="h-10 w-full" />
+              ))}
+            </CardContent>
+          </Card>
+        ) : (
+          <Card className="border-border/80 shadow-2xs">
+            <CardHeader className="border-b border-border/40 pb-4">
+              <CardTitle className="text-base font-semibold">{t("users.form.edit_title")}</CardTitle>
+              <CardDescription className="text-xs text-muted-foreground">{t("users.form.edit_description")}</CardDescription>
+            </CardHeader>
+            <CardContent className="pt-6">
+              <UserForm
+                mode="edit"
+                roles={roles}
+                defaultValues={defaultValues}
+                onSubmit={handleSubmit}
+                isSubmitting={update.isPending}
+                onChangePassword={() => setIsDialogPasswordOpen(true)}
+              />
+            </CardContent>
+          </Card>
+        )}
+
+        <Dialog open={isDialogPasswordOpen} onOpenChange={setIsDialogPasswordOpen}>
+          <DialogContent className="sm:max-w-[400px]">
+            <DialogHeader>
+              <DialogTitle>{t("users.password_dialog.title")}</DialogTitle>
+            </DialogHeader>
+            <Form {...formPassword}>
+              <form onSubmit={formPassword.handleSubmit(onSubmitPassword)} className="flex flex-col gap-4">
+                <div className="flex flex-col gap-2">
+                  <PasswordField
+                    control={formPassword.control}
+                    name="password"
+                    label={t("users.password_dialog.password")}
+                    autoComplete="new-password"
+                  />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <PasswordField
+                    control={formPassword.control}
+                    name="confirmPassword"
+                    label={t("users.password_dialog.confirm_password")}
+                    autoComplete="new-password"
+                  />
+                </div>
+                <DialogFooter className="pt-2">
+                  <Button type="submit" disabled={formPassword.formState.isSubmitting}>
+                    {formPassword.formState.isSubmitting ? (
+                      <>
+                        <Spinner data-icon="inline-start" />
+                        {t("users.form.saving")}
+                      </>
+                    ) : (
+                      t("users.password_dialog.change_button")
+                    )}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </Form>
+          </DialogContent>
+        </Dialog>
       </div>
-      <Card className="mt-5">
-        <CardContent className="mt-5">
-          <UserForm
-            mode="edit"
-            roles={roles}
-            defaultValues={defaultValues}
-            onSubmit={handleSubmit}
-            isSubmitting={update.isPending}
-            onChangePassword={() => setIsDialogPasswordOpen(true)}
-          />
-        </CardContent>
-      </Card>
-
-      <Dialog open={isDialogPasswordOpen} onOpenChange={setIsDialogPasswordOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("users.password_dialog.title")}</DialogTitle>
-          </DialogHeader>
-          <Form {...formPassword}>
-            <form onSubmit={formPassword.handleSubmit(onSubmitPassword)} className="space-y-6">
-              <div className="space-y-2">
-                <PasswordField
-                  control={formPassword.control}
-                  name="password"
-                  label={t("users.password_dialog.password")}
-                  autoComplete="new-password"
-                />
-              </div>
-              <div className="space-y-2">
-                <PasswordField
-                  control={formPassword.control}
-                  name="confirmPassword"
-                  label={t("users.password_dialog.confirm_password")}
-                  autoComplete="new-password"
-                />
-              </div>
-              <DialogFooter>
-                <Button type="submit" disabled={formPassword.formState.isSubmitting}>
-                  {formPassword.formState.isSubmitting
-                    ? t("users.form.saving")
-                    : t("users.password_dialog.change_button")}
-                </Button>
-              </DialogFooter>
-            </form>
-          </Form>
-        </DialogContent>
-      </Dialog>
-    </div>
-  )
-}
-
-export default function EditUserPage({ params }: { params: Promise<{ id: string }> }) {
-  return (
-    <ProtectedRoute requiredPermissions={["edit_users"]}>
-      <EditUserContent params={params} />
-    </ProtectedRoute>
+    </LayoutPage>
   )
 }

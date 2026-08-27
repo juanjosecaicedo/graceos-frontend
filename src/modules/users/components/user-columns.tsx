@@ -1,15 +1,12 @@
 "use client"
 
 import type { ColumnDef } from "@tanstack/react-table"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { Mail, Phone, Settings, Plus } from "lucide-react"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { Mail, Phone, Shield, Plus, Globe } from "lucide-react"
 import type { UserResource } from "@/modules/users/types"
 import { Switch } from "@/components/ui/switch"
-import { Label } from "@/components/ui/label"
-import { getInitials } from "@/lib/utils"
 import UserAvatar from "@/components/user-avatar"
 
 interface UserColumnsOptions {
@@ -26,12 +23,18 @@ export function getUserColumns({ t, onAssignChurches, onActiveChange }: UserColu
       cell: ({ row }) => {
         const { attributes } = row.original
         return (
-          <div className="flex items-center space-x-3">
-            <UserAvatar name={attributes.name} color={attributes.color} />
-            <div>
-              <div className="text-nowrap font-medium">
+          <div className="flex items-center gap-3 py-1">
+            <UserAvatar name={attributes.name} color={attributes.color} className="size-9 font-semibold text-xs" />
+            <div className="flex flex-col gap-0.5">
+              <span className="font-semibold text-xs text-foreground truncate max-w-[180px]">
                 {attributes.name}
-              </div>
+              </span>
+              {attributes.is_system && (
+                <span className="text-[10px] font-mono text-primary font-medium flex items-center gap-1">
+                  <Globe className="size-3" />
+                  System User
+                </span>
+              )}
             </div>
           </div>
         )
@@ -43,15 +46,15 @@ export function getUserColumns({ t, onAssignChurches, onActiveChange }: UserColu
       cell: ({ row }) => {
         const { attributes } = row.original
         return (
-          <div className="space-y-1">
-            <div className="flex items-center text-sm">
-              <Mail className="mr-1 h-3 w-3" />
-              {attributes.email}
+          <div className="flex flex-col gap-1 text-xs">
+            <div className="flex items-center gap-1.5 text-foreground">
+              <Mail className="size-3.5 text-muted-foreground shrink-0" />
+              <span className="truncate max-w-[200px]">{attributes.email}</span>
             </div>
             {attributes.phone && (
-              <div className="flex items-center text-sm text-muted-foreground">
-                <Phone className="mr-1 h-3 w-3" />
-                {attributes.phone}
+              <div className="flex items-center gap-1.5 text-muted-foreground">
+                <Phone className="size-3.5 shrink-0" />
+                <span className="font-mono text-[11px]">{attributes.phone}</span>
               </div>
             )}
           </div>
@@ -64,11 +67,11 @@ export function getUserColumns({ t, onAssignChurches, onActiveChange }: UserColu
       cell: ({ row }) => {
         const roles = row.original.attributes.roles ?? []
         return (
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             {roles.map((role, key) => (
-              <Badge key={key} variant="secondary" className="flex items-center space-x-1">
-                <Settings className="h-3 w-3" />
-                <span className="text-nowrap">{role.name}</span>
+              <Badge key={key} variant="outline" className="text-[11px] font-mono py-0 px-2 bg-muted/40 border-border flex items-center gap-1">
+                <Shield className="size-3 text-primary shrink-0" />
+                <span>{role.name}</span>
               </Badge>
             ))}
           </div>
@@ -82,7 +85,7 @@ export function getUserColumns({ t, onAssignChurches, onActiveChange }: UserColu
         const { is_system } = row.original.attributes
         if (is_system) {
           return (
-            <Badge variant="default" className="text-nowrap">
+            <Badge variant="secondary" className="text-[11px] font-mono bg-primary/10 text-primary border-primary/20">
               {t("users.columns.all_churches")}
             </Badge>
           )
@@ -92,52 +95,57 @@ export function getUserColumns({ t, onAssignChurches, onActiveChange }: UserColu
         const remaining = churches.length - 1
 
         return (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5 flex-wrap">
             {visible.map((userChurch, key) => (
-              <Badge key={key} variant="secondary" className="text-nowrap">
+              <Badge key={key} variant="outline" className="text-[11px] bg-muted/40 border-border">
                 {userChurch?.attributes.church?.data?.attributes?.name}
               </Badge>
             ))}
             {remaining > 0 && (
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Badge
+                      variant="outline"
+                      className="cursor-pointer text-[10px] font-mono bg-muted/60 hover:bg-muted"
+                      onClick={() => {
+                        const churchIds = churches.map((c) => c.attributes.church_id)
+                        onAssignChurches(row.original, churchIds)
+                      }}
+                    >
+                      +{remaining}
+                    </Badge>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <div className="flex flex-col gap-0.5 text-xs">
+                      {churches.slice(1).map((c, i) => (
+                        <p key={i}>{c?.attributes.church?.data?.attributes?.name}</p>
+                      ))}
+                    </div>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
+            <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Badge
-                    variant="outline"
-                    className="cursor-pointer text-nowrap"
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    className="size-6 text-muted-foreground hover:text-primary"
                     onClick={() => {
                       const churchIds = churches.map((c) => c.attributes.church_id)
                       onAssignChurches(row.original, churchIds)
                     }}
                   >
-                    +{remaining}
-                  </Badge>
+                    <Plus className="size-3.5" />
+                  </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <div className="space-y-1">
-                    {churches.slice(2).map((c, i) => (
-                      <p key={i}>{c?.attributes.church?.data?.attributes?.name}</p>
-                    ))}
-                  </div>
+                  <p>{t("users.columns.assign_churches")}</p>
                 </TooltipContent>
               </Tooltip>
-            )}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="link"
-                  size="sm"
-                  onClick={() => {
-                    const churchIds = churches.map((c) => c.attributes.church_id)
-                    onAssignChurches(row.original, churchIds)
-                  }}
-                >
-                  <Plus />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>{t("users.columns.assign_churches")}</p>
-              </TooltipContent>
-            </Tooltip>
+            </TooltipProvider>
           </div>
         )
       }
@@ -148,7 +156,14 @@ export function getUserColumns({ t, onAssignChurches, onActiveChange }: UserColu
       cell: ({ row }) => {
         const { is_system } = row.original.attributes
         return (
-          <Badge variant={is_system ? "default" : "secondary"}>
+          <Badge
+            variant="outline"
+            className={
+              is_system
+                ? "text-[10px] font-mono bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25"
+                : "text-[10px] font-mono bg-muted/40 text-muted-foreground border-border"
+            }
+          >
             {is_system ? t("users.columns.yes") : t("users.columns.no")}
           </Badge>
         )
@@ -159,22 +174,22 @@ export function getUserColumns({ t, onAssignChurches, onActiveChange }: UserColu
       header: t("users.columns.active"),
       cell: ({ row }) => {
         const { is_active } = row.original.attributes
-        const switchId = `is_active_${row.original.id}`
         return (
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center gap-2">
             <Switch
               key={`${row.original.id}-${String(is_active)}`}
-              id={switchId}
-              defaultChecked={is_active}
+              checked={is_active}
               onCheckedChange={(checked) => {
                 onActiveChange(row.original, checked)
               }}
             />
-            <Label htmlFor={switchId}>{t("users.columns.active")}</Label>
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium">
+              <span className={`size-1.5 rounded-full ${is_active ? "bg-emerald-500" : "bg-muted-foreground/40"}`} />
+              {is_active ? t("users.columns.active") : t("users.status.inactive")}
+            </span>
           </div>
         )
       }
     }
-
   ]
 }

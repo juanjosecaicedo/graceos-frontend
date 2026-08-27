@@ -1,9 +1,13 @@
 import { CrudApi } from "@/lib/api/CrudApi";
-import { ChurchResource, ChurchesCollection, ChurchesFromField, ChurchesFromFieldPaginated, ChurchMetasResponse, ChurchResponsiblesApiResponse, ChurchResponsiblesFilters, ChurchResponsiblesResponse, Filters, CreateData, UpdateData } from "../types";
+import { ChurchResource, ChurchesCollection, ChurchesFromField, ChurchesFromFieldPaginated, ChurchMetasResponse, ChurchResponsiblesApiResponse, ChurchResponsiblesFilters, ChurchResponsiblesResponse, Filters, CreateData, UpdateData, ChurchTreeResponse } from "../types";
 
 class Church extends CrudApi<{ data: ChurchResource }, ChurchesCollection, Filters, CreateData, UpdateData> {
   constructor() {
     super('/api/', 'churches')
+  }
+
+  async getTree(): Promise<ChurchTreeResponse> {
+    return this.request<ChurchTreeResponse>(`${this.resourcePath}/tree`)
   }
 
   async getChurchesFromField(): Promise<ChurchesFromField> {

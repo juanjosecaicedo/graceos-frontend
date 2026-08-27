@@ -4,7 +4,7 @@ import { useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { Plus, SettingsIcon } from "lucide-react"
+import { GitFork, Plus, SettingsIcon } from "lucide-react"
 import { DataTable, DataTableFilter } from "@/components/data-table"
 import { useChurches } from "@/modules/churches/hooks/useChurchesQueries"
 import { useChurchesMutations } from "@/modules/churches/hooks/useChurchesMutations"
@@ -116,14 +116,22 @@ export default function ChurchesContent() {
           </div>
         ) : undefined}
         toolbar={
-          <PermissionGuard permissions={[PERMISSIONS.CHURCHES.CREATE]}>
-            <Button asChild>
-              <Link href="/churches/create">
-                <Plus className="mr-2 h-4 w-4" />
-                {t("churches.form.btn_new")}
+          <div className="flex items-center gap-2">
+            <Button variant="outline" asChild>
+              <Link href="/churches/tree">
+                <GitFork className="mr-2 h-4 w-4" />
+                {t("churches.tree.btn_view_tree")}
               </Link>
             </Button>
-          </PermissionGuard>
+            <PermissionGuard permissions={[PERMISSIONS.CHURCHES.CREATE]}>
+              <Button asChild>
+                <Link href="/churches/create">
+                  <Plus className="mr-2 h-4 w-4" />
+                  {t("churches.form.btn_new")}
+                </Link>
+              </Button>
+            </PermissionGuard>
+          </div>
         }
       />
     </>

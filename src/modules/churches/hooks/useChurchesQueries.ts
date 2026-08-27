@@ -1,8 +1,22 @@
 import { InfiniteData, QueryKey, useInfiniteQuery, UseInfiniteQueryOptions, useQuery, UseQueryOptions } from "@tanstack/react-query"
-import { ChurchResource, ChurchesCollection, ChurchesFromField, ChurchesFromFieldPaginated, ChurchMetasResponse, ChurchResponsiblesFilters, ChurchResponsiblesResponse, Filters } from "../types"
+import { ChurchResource, ChurchesCollection, ChurchesFromField, ChurchesFromFieldPaginated, ChurchMetasResponse, ChurchResponsiblesFilters, ChurchResponsiblesResponse, Filters, ChurchTreeResponse } from "../types"
 import { ApiError } from "@/types/Api"
 import { ChurchApi } from "../api-client/church"
 import { churchKeys } from "../types/church-keys"
+
+export const useChurchTree = (
+  options?: Omit<UseQueryOptions<ChurchTreeResponse, ApiError>, 'queryKey'>
+) => {
+  return useQuery({
+    queryKey: churchKeys.tree(),
+    queryFn: () => ChurchApi.getTree(),
+    meta: {
+      tags: ['churches', 'tree'],
+      errorMessage: 'Error al obtener el árbol de iglesias'
+    },
+    ...options
+  })
+}
 
 export const useChurchResponsibles = (
   filters: ChurchResponsiblesFilters,
