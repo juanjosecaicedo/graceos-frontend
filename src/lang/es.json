@@ -3522,5 +3522,43 @@
       "showing": "Mostrando {filtered} de {total} miembros",
       "sorted_by": "Ordenados por puntuación espiritual"
     }
+  },
+  "schools": {
+    "title": "Escuelas y Formación",
+    "subtitle": "Gestiona cursos, programa de lecciones y seguimiento de estudiantes.",
+    "new_course": "Nuevo Curso",
+    "edit_course": "Editar Curso",
+    "course_details": "Detalles del Curso",
+    "back_to_courses": "Volver a Cursos",
+    "stats": {
+      "total_courses": "Total Cursos",
+      "active_courses": "Cursos Activos",
+      "basic_level": "Nivel Básico",
+      "intermediate_level": "Nivel Intermedio"
+    },
+    "tabs": {
+      "lessons": "Programa de Lecciones",
+      "enrollments": "Estudiantes & Inscripciones"
+    },
+    "lessons": {
+      "title": "Lecciones Académicas",
+      "add_lesson": "Agregar Lección",
+      "edit_lesson": "Editar Lección",
+      "view_lesson": "Ver Lección",
+      "empty": "No hay lecciones registradas en este curso.",
+      "order": "Orden",
+      "duration": "Duración (min)",
+      "video_url": "URL del Video",
+      "published": "Publicado"
+    },
+    "enrollments": {
+      "title": "Estudiantes Inscritos",
+      "enroll_member": "Inscribir Estudiante",
+      "select_member": "Seleccionar Miembro",
+      "empty": "No hay estudiantes inscritos en este curso.",
+      "progress": "Progreso Académico",
+      "status_active": "Activo",
+      "status_complete": "Completado"
+    }
   }
 }

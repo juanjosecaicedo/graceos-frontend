@@ -3522,5 +3522,43 @@
       "showing": "Showing {filtered} of {total} members",
       "sorted_by": "Sorted by spiritual score"
     }
+  },
+  "schools": {
+    "title": "Schools & Training",
+    "subtitle": "Manage courses, lesson plans, and student tracking.",
+    "new_course": "New Course",
+    "edit_course": "Edit Course",
+    "course_details": "Course Details",
+    "back_to_courses": "Back to Courses",
+    "stats": {
+      "total_courses": "Total Courses",
+      "active_courses": "Active Courses",
+      "basic_level": "Basic Level",
+      "intermediate_level": "Intermediate Level"
+    },
+    "tabs": {
+      "lessons": "Lesson Syllabus",
+      "enrollments": "Students & Enrollments"
+    },
+    "lessons": {
+      "title": "Academic Lessons",
+      "add_lesson": "Add Lesson",
+      "edit_lesson": "Edit Lesson",
+      "view_lesson": "View Lesson",
+      "empty": "No lessons registered in this course.",
+      "order": "Order",
+      "duration": "Duration (min)",
+      "video_url": "Video URL",
+      "published": "Published"
+    },
+    "enrollments": {
+      "title": "Enrolled Students",
+      "enroll_member": "Enroll Student",
+      "select_member": "Select Member",
+      "empty": "No students enrolled in this course.",
+      "progress": "Academic Progress",
+      "status_active": "Active",
+      "status_complete": "Completed"
+    }
   }
 }
