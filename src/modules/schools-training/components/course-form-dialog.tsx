@@ -1,6 +1,6 @@
 'use client'
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
@@ -9,24 +9,24 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Plus } from "lucide-react";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { UseFormReturn } from "react-hook-form";
-import { CourseFormData } from "@/modules/schools-training/validations";
-import { CourseResource } from "@/modules/schools-training/types";
-import ChurchField from "@/components/forms/ChurchField";
+} from "@/components/ui/dialog"
+import { Plus, GraduationCap, Sparkles } from "lucide-react"
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { UseFormReturn } from "react-hook-form"
+import { CourseFormData } from "@/modules/schools-training/validations"
+import { CourseResource } from "@/modules/schools-training/types"
+import ChurchField from "@/components/forms/ChurchField"
 
 interface CourseFormDialogProps {
-  isOpen: boolean;
-  onOpenChange: (open: boolean) => void;
-  form: UseFormReturn<CourseFormData>;
-  onSubmit: (data: CourseFormData) => Promise<void>;
-  selected: CourseResource | null;
-  onReset: () => void;
+  isOpen: boolean
+  onOpenChange: (open: boolean) => void
+  form: UseFormReturn<CourseFormData>
+  onSubmit: (data: CourseFormData) => Promise<void>
+  selected: CourseResource | null
+  onReset: () => void
 }
 
 export function CourseFormDialog({
@@ -40,45 +40,56 @@ export function CourseFormDialog({
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
-        <Button onClick={onReset}>
-          <Plus className="mr-2 h-4 w-4" />
+        <Button onClick={onReset} className="gap-2 shadow-sm font-medium">
+          <Plus className="size-4" />
           Nuevo Curso
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-[540px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{selected ? "Editar Curso" : "Crear Nuevo Curso"}</DialogTitle>
-          <DialogDescription>
-            {selected
-              ? "Actualiza los datos del curso seleccionado."
-              : "Ingresa los datos del nuevo curso de formación."}
-          </DialogDescription>
+          <div className="flex items-center gap-2">
+            <div className="p-2 rounded-lg bg-primary/10 text-primary">
+              <GraduationCap className="size-5" />
+            </div>
+            <div>
+              <DialogTitle className="text-xl">
+                {selected ? "Editar Curso" : "Crear Nuevo Curso"}
+              </DialogTitle>
+              <DialogDescription className="text-xs">
+                {selected
+                  ? "Actualiza la información académica del curso."
+                  : "Ingresa los datos del nuevo programa de formación."}
+              </DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
+
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-2">
             <FormField
               control={form.control}
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nombre del Curso*</FormLabel>
+                  <FormLabel className="font-medium">Nombre del Curso *</FormLabel>
                   <FormControl>
-                    <Input placeholder="Nombre" {...field} />
+                    <Input placeholder="ej. Escuela de Líderes I" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
+
             <FormField
               control={form.control}
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Descripción</FormLabel>
+                  <FormLabel className="font-medium">Descripción</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="Descripción del curso"
-                      className="resize-none"
+                      placeholder="Resumen del contenido y propósito pedagógico..."
+                      className="resize-none min-h-[90px]"
                       {...field}
                     />
                   </FormControl>
@@ -86,13 +97,14 @@ export function CourseFormDialog({
                 </FormItem>
               )}
             />
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField
                 control={form.control}
                 name="level"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nivel*</FormLabel>
+                    <FormLabel className="font-medium">Nivel *</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger className="w-full">
@@ -108,12 +120,13 @@ export function CourseFormDialog({
                   </FormItem>
                 )}
               />
+
               <FormField
                 control={form.control}
                 name="status"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Estado*</FormLabel>
+                    <FormLabel className="font-medium">Estado *</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger className="w-full">
@@ -130,17 +143,20 @@ export function CourseFormDialog({
                 )}
               />
             </div>
+
             <ChurchField
               form={form}
               name="church_id"
-              label="Iglesia*"
+              label="Iglesia *"
               placeholder="Selecciona una iglesia"
             />
-            <DialogFooter className="mt-5">
+
+            <DialogFooter className="pt-4 border-t gap-2 sm:gap-0">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cancelar
               </Button>
-              <Button type="submit" className="ml-2" disabled={form.formState.isSubmitting}>
+              <Button type="submit" disabled={form.formState.isSubmitting} className="gap-2">
+                <Sparkles className="size-4" />
                 {form.formState.isSubmitting
                   ? "Guardando..."
                   : selected
@@ -152,5 +168,5 @@ export function CourseFormDialog({
         </Form>
       </DialogContent>
     </Dialog>
-  );
+  )
 }
