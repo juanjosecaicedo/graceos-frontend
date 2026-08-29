@@ -11,6 +11,8 @@ import { getPastorColumns } from "./pastor-columns"
 import { PastorStatsCards } from "./stats/pastor-stats-cards"
 import { PastorFilters, PastorResource } from "@/modules/pastors/types"
 import { useTranslation } from "@/context/i18n-context"
+import { PermissionGuard } from "@/components/auth/permission-guard"
+import { PERMISSIONS } from "@/lib/permissions"
 
 export function PastorsContent() {
   const router = useRouter()
@@ -66,7 +68,7 @@ export function PastorsContent() {
   ]
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       <PastorStatsCards />
 
       <DataTable
@@ -96,10 +98,12 @@ export function PastorsContent() {
             : undefined
         }
         toolbar={
-          <Button onClick={() => router.push("/pastors/create")}>
-            <Plus className="mr-2 h-4 w-4" />
-            {t("pastors.actions.new_pastor")}
-          </Button>
+          <PermissionGuard permissions={["create_pastors"]}>
+            <Button size="sm" onClick={() => router.push("/pastors/create")}>
+              <Plus data-icon="inline-start" />
+              {t("pastors.actions.new_pastor")}
+            </Button>
+          </PermissionGuard>
         }
         enableSorting
         emptyMessage={t("pastors.messages.empty")}

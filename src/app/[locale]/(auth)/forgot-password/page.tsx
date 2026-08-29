@@ -1,7 +1,7 @@
 "use client"
 
-import AuthLayout from "@/components/auth/layout";
-import { CheckCheckIcon, SendIcon } from 'lucide-react'
+import AuthLayout from "@/components/auth/layout"
+import { CheckCheckIcon, SendIcon, ArrowLeft, Mail, KeyRound, Loader2 } from 'lucide-react'
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
@@ -9,26 +9,25 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 import { useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 
 import { Alert, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage
 } from '@/components/ui/form'
-import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { Input } from "@/components/ui/input"
 import { useTranslation } from "@/context/i18n-context"
 
 export default function ForgotPasswordPage() {
-  const { t, locale } = useTranslation();
-  const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false);
+  const { t, locale } = useTranslation()
+  const router = useRouter()
+  const [isLoading, setIsLoading] = useState(false)
 
   const FormSchema = useMemo(() => z.object({
     email: z.string().min(1, t('forgot_password.email_required')).email({ message: t('forgot_password.email_invalid') })
@@ -40,7 +39,7 @@ export default function ForgotPasswordPage() {
   })
 
   const onSubmit = async (data: z.infer<typeof FormSchema>) => {
-    setIsLoading(true);
+    setIsLoading(true)
 
     try {
       const response = await fetch('/api/auth/forgot-password', {
@@ -49,67 +48,99 @@ export default function ForgotPasswordPage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(data),
-      });
+      })
 
-      const result = await response.json();
+      const result = await response.json()
 
       if (response.ok) {
         toast.custom(() => (
           <div className="p-1">
-            <Alert className='border-green-600 text-green-600 dark:border-green-400 dark:text-green-400'>
-              <CheckCheckIcon />
-              <AlertTitle>{result.message || t('forgot_password.success_message')}</AlertTitle>
+            <Alert className='border-emerald-600 text-emerald-600 dark:border-emerald-400 dark:text-emerald-400'>
+              <CheckCheckIcon className="h-4 w-4" />
+              <AlertTitle className="text-xs font-semibold">{result.message || t('forgot_password.success_message')}</AlertTitle>
             </Alert>
           </div>
-        ));
-        form.reset();
+        ))
+        form.reset()
         setTimeout(() => {
-          router.push(`/${locale}/validate-code?email=${encodeURIComponent(data.email)}`);
-        }, 1500);
+          router.push(`/${locale}/validate-code?email=${encodeURIComponent(data.email)}`)
+        }, 1500)
       } else {
-        toast.error('Error!', {
+        toast.error('Error', {
           description: result.message || t('forgot_password.error_sending'),
           position: "top-right",
-        });
+        })
       }
     } catch (error) {
-      console.error('Error:', error);
-      toast.error('Error!', {
+      console.error('Error:', error)
+      toast.error('Error', {
         description: t('forgot_password.error_connection'),
         position: "top-right",
-      });
+      })
     } finally {
-      setIsLoading(false);
+      setIsLoading(false)
     }
   }
 
   return (
-    <AuthLayout title="forgot_password.title">
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className='w-full max-w-xs space-y-6'>
-          <FormField
-            control={form.control}
-            name='email'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('forgot_password.email_label')}</FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder={t('forgot_password.email_placeholder')}
-                    className={cn(`${form.formState.errors.email ? 'border-red-500' : ''}`)}
-                    {...field} />
-                </FormControl>
-                <FormDescription>{t('forgot_password.description')}</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <Button className="w-full" type='submit' disabled={isLoading}>
-            <span>{isLoading ? t('forgot_password.sending') : t('forgot_password.submit_button')}</span>
-            <SendIcon className='ml-1 h-4 w-4' />
-          </Button>
-        </form>
-      </Form>
+    <AuthLayout title="forgot_password.title" description="forgot_password.description">
+      <div className="space-y-6">
+        <div className="flex items-center justify-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
+            <KeyRound className="h-6 w-6" />
+          </div>
+        </div>
+
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4'>
+            <FormField
+              control={form.control}
+              name='email'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-sm font-medium">{t('forgot_password.email_label')}</FormLabel>
+                  <FormControl>
+                    <div className="relative flex items-center">
+                      <Mail className="pointer-events-none absolute left-3 z-10 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        placeholder={t('forgot_password.email_placeholder')}
+                        autoComplete="email"
+                        className="h-11 pl-9 transition-all duration-200"
+                        {...field}
+                      />
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <Button className="h-11 w-full text-sm font-semibold shadow-md transition-all hover:opacity-95" type='submit' disabled={isLoading}>
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  {t('forgot_password.sending')}
+                </>
+              ) : (
+                <span className="inline-flex items-center gap-2">
+                  {t('forgot_password.submit_button')}
+                  <SendIcon className='h-4 w-4' />
+                </span>
+              )}
+            </Button>
+
+            <div className="pt-2 text-center">
+              <Link
+                href={`/${locale}/login`}
+                className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                {t('forgot_password.back_to_login')}
+              </Link>
+            </div>
+          </form>
+        </Form>
+      </div>
     </AuthLayout>
   )
 }

@@ -1020,11 +1020,20 @@
       "inactive_account_title": "Cuenta Inactiva"
     }
   },
+  "auth_common": {
+    "language": "Idioma",
+    "spanish": "Español",
+    "english": "English",
+    "back_to_login": "Volver al inicio de sesión",
+    "secure_connection": "Conexión encriptada de alta seguridad"
+  },
   "login": {
     "title": "Inicio de Sesión",
     "description": "Ingrese su correo electrónico y contraseña para acceder a su cuenta.",
     "email_label": "Correo Electrónico",
+    "email_placeholder": "correo@iglesia.com",
     "password_label": "Contraseña",
+    "password_placeholder": "••••••••",
     "submit_button": "Iniciar Sesión",
     "signin_loading": "Iniciando sesión...",
     "forgot_password": "¿Olvidó su contraseña?",
@@ -1040,8 +1049,8 @@
   },
   "forgot_password": {
     "title": "Restablecer su Contraseña",
-    "email_label": "Restablecer su contraseña",
-    "email_placeholder": "Dirección de correo electrónico",
+    "email_label": "Correo Electrónico",
+    "email_placeholder": "correo@iglesia.com",
     "description": "Introduzca su dirección de correo electrónico para recibir un código de verificación.",
     "submit_button": "Enviar código",
     "sending": "Enviando...",
@@ -1049,7 +1058,8 @@
     "error_sending": "Error al enviar el código de verificación",
     "error_connection": "Error de conexión. Por favor, intenta nuevamente.",
     "email_required": "El correo es requerido",
-    "email_invalid": "Por favor ingrese un correo válido"
+    "email_invalid": "Por favor ingrese un correo válido",
+    "back_to_login": "Volver al inicio de sesión"
   },
   "change_password": {
     "title": "Cambiar contraseña",
@@ -1069,21 +1079,24 @@
     "title": "Verificar código",
     "description": "Ingresa el código de verificación que enviamos a tu correo.",
     "sent_to": "Código enviado a",
-    "code_label": "Código de verificación",
+    "code_label": "Código de verificación (6 dígitos)",
     "code_placeholder": "Ingresa el código",
-    "code_required": "El código de verificación es requerido",
+    "code_required": "El código de verificación es requerido de 6 dígitos",
     "submit_button": "Verificar código",
     "validating": "Validando...",
-    "error_invalid_code": "Código de verificación inválido",
-    "resend_code": "Reenviar código"
+    "error_invalid_code": "Código de verificación inválido o expirado",
+    "resend_code": "Reenviar código",
+    "resend_in": "Reenviar código en",
+    "code_sent": "Hemos enviado un código de 6 dígitos a tu correo electrónico.",
+    "back_to_forgot": "Cambiar dirección de correo"
   },
   "reset_password": {
     "title": "Restablecer contraseña",
-    "description": "Ingresa tu nueva contraseña.",
+    "description": "Crea una nueva contraseña segura para tu cuenta.",
     "resetting_for": "Restableciendo la contraseña de",
     "new_password_label": "Nueva contraseña",
     "confirm_password_label": "Confirmar nueva contraseña",
-    "logout_other_sessions_label": "Cerrar sesión en otros dispositivos",
+    "logout_other_sessions_label": "Cerrar sesión en otros dispositivos por seguridad",
     "save_button": "Guardar contraseña",
     "saving": "Guardando...",
     "success_message": "Contraseña restablecida exitosamente",
@@ -2168,8 +2181,10 @@
     },
     "stats": {
       "total_pastors": "Total Pastores",
-      "active": "Activos",
-      "total_list": "Total en lista"
+      "active": "Pastores Activos",
+      "total_list": "Total en lista",
+      "active_contracts": "Contratos Vigentes",
+      "expiring_credentials": "Credenciales por Vencer"
     },
     "columns": {
       "pastor": "Pastor",
@@ -2894,6 +2909,71 @@
       "delete_error": "Error al eliminar el backup"
     }
   },
+  "communication_templates": {
+    "page": {
+      "title": "Plantillas de Comunicación",
+      "description": "Gestión de plantillas de comunicación para emails y mensajes de WhatsApp",
+      "breadcrumb": "Plantillas"
+    },
+    "create": {
+      "title": "Nueva Plantilla de Comunicación",
+      "description": "Crea una nueva plantilla para emails o mensajes de WhatsApp",
+      "card_title": "Nueva plantilla de comunicación",
+      "card_desc": "Completa los campos y usa el panel de variables para insertar datos dinámicos."
+    },
+    "edit": {
+      "title": "Editar Plantilla de Comunicación",
+      "description": "Actualiza la información y el contenido de la plantilla",
+      "card_title": "Editar plantilla",
+      "card_desc": "Modifica los campos y usa el panel de variables para insertar datos dinámicos."
+    },
+    "form": {
+      "type_label": "Tipo de plantilla",
+      "type_desc": "Canal de distribución del mensaje.",
+      "entity_type_label": "Tipo de entidad",
+      "entity_type_desc": "Define las variables en el panel lateral.",
+      "name_label": "Nombre de la plantilla",
+      "name_placeholder": "Ej: Confirmación de registro a evento",
+      "subject_label": "Asunto del correo",
+      "subject_placeholder": "Ej: Hola {{name}}, confirmamos tu registro",
+      "content_label": "Contenido de la plantilla",
+      "content_desc": "Inserta variables dinámicas con el formato {{variable}}.",
+      "locale_label": "Idioma",
+      "church_label": "Iglesia",
+      "available_variables": "Variables disponibles",
+      "no_variables": "Selecciona un tipo de entidad para ver sus variables dinámicas.",
+      "btn_cancel": "Cancelar",
+      "btn_create": "Crear plantilla",
+      "btn_update": "Actualizar plantilla",
+      "btn_saving": "Guardando..."
+    },
+    "stats": {
+      "total_templates": "Total Plantillas",
+      "email_templates": "Plantillas Email",
+      "whatsapp_templates": "Plantillas WhatsApp",
+      "entity_types": "Entidades Conectadas"
+    },
+    "columns": {
+      "name": "Nombre",
+      "type": "Tipo",
+      "subject": "Asunto",
+      "content": "Contenido",
+      "entity": "Entidad",
+      "locale": "Idioma",
+      "church": "Iglesia"
+    },
+    "actions": {
+      "new_template": "Nueva plantilla",
+      "load_defaults": "Cargar plantillas",
+      "clear_filter": "Limpiar",
+      "preview": "Vista previa"
+    },
+    "messages": {
+      "load_error": "Error al cargar la plantilla",
+      "create_success": "Plantilla creada correctamente",
+      "update_success": "Plantilla actualizada correctamente"
+    }
+  },
   "churches": {
     "page": {
       "title": "Iglesias y Células",
@@ -2945,7 +3025,33 @@
     "detail": {
       "title": "Detalle de iglesia",
       "description": "Información completa de la iglesia o célula",
-      "breadcrumb": "Detalle de iglesia"
+      "breadcrumb": "Detalle de iglesia",
+      "general_info": "Información General",
+      "general_desc": "Ubicación, jerarquía y registro oficial",
+      "config_services": "Configuración & Servicios",
+      "config_desc": "Parámetros de operación, finanzas y notificaciones",
+      "location_title": "Ubicación & Dirección",
+      "hierarchy_title": "Jerarquía & Tipo",
+      "history_title": "Registro & Fechas",
+      "parent_church": "Iglesia Principal / Matriz",
+      "district": "Distrito / Red",
+      "address": "Dirección",
+      "city_state": "Ciudad y Estado",
+      "email": "Correo Electrónico",
+      "foundation": "Fecha de Fundación",
+      "created_at": "Fecha de Registro",
+      "website": "Sitio Web",
+      "phone": "Teléfono",
+      "currency": "Moneda de Operación",
+      "cost_center": "Centro de Costo",
+      "active_features": "Servicios & Notificaciones",
+      "birthday_msg": "Mensajes de Cumpleaños",
+      "service_reminders": "Recordatorios de Culto",
+      "public_reg": "Registro Público de Miembros",
+      "event_notif": "Notificaciones de Eventos",
+      "news_notif": "Notificaciones de Noticias",
+      "no_config": "Sin configuración registrada",
+      "not_found": "Iglesia no encontrada"
     },
     "config": {
       "title": "Configuración de la iglesia",

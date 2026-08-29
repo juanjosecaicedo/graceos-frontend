@@ -1,10 +1,10 @@
-'use client'
+"use client"
 
 import { useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { CheckIcon, CopyIcon } from "lucide-react"
+import { CheckIcon, CopyIcon, Sparkles } from "lucide-react"
 
 import {
   Form,
@@ -22,6 +22,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
 import ChurchField from "@/components/forms/ChurchField"
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
+import { Spinner } from "@/components/ui/spinner"
+import { useTranslation } from "@/context/i18n-context"
 
 import {
   CommunicationTemplateFormData,
@@ -38,6 +40,7 @@ export interface TemplateFormProps {
 
 export function TemplateForm({ mode, initialData }: TemplateFormProps) {
   const router = useRouter()
+  const { t } = useTranslation()
   const { create, update } = useCommunicationTemplatesMutations()
   const { copyToClipboard, isCopied, valueCopied } = useCopyToClipboard()
 
@@ -92,24 +95,34 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
   const isPending = create.isPending || update.isPending
 
   return (
-    <div className="flex gap-6">
+    <div className="flex flex-col lg:flex-row gap-6">
       {/* Variables panel */}
-      <aside className="w-80 shrink-0">
-        <p className="mb-3 text-sm font-medium">
-          Variables disponibles
-          {entityVariablesData && (
-            <span className="ml-1 text-muted-foreground">— {entityVariablesData.label}</span>
-          )}
-        </p>
+      <aside className="w-full lg:w-80 shrink-0 border border-border/80 rounded-xl p-4 bg-muted/20 flex flex-col gap-3">
+        <div className="flex items-center gap-2">
+          <div className="size-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <Sparkles className="size-3.5" />
+          </div>
+          <div>
+            <h4 className="text-xs font-bold text-foreground">
+              {t("communication_templates.form.available_variables") || "Variables disponibles"}
+            </h4>
+            {entityVariablesData && (
+              <span className="text-[11px] text-muted-foreground font-mono truncate block">
+                {entityVariablesData.label}
+              </span>
+            )}
+          </div>
+        </div>
+
         <div className="max-h-[60vh] overflow-y-auto space-y-2 pr-1">
           {availableVariables.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Selecciona un tipo de entidad para ver las variables.
+            <p className="text-xs text-muted-foreground font-mono p-2 text-center border border-dashed rounded-lg">
+              {t("communication_templates.form.no_variables") || "Selecciona un tipo de entidad para ver sus variables dinámicas."}
             </p>
           ) : (
             availableVariables.map((variable) => (
               <InputGroup key={variable}>
-                <InputGroupInput placeholder={`{{${variable}}}`} disabled />
+                <InputGroupInput placeholder={`{{${variable}}}`} disabled className="font-mono text-xs" />
                 <InputGroupAddon align="inline-end">
                   <InputGroupButton
                     aria-label="Copiar variable"
@@ -117,7 +130,7 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
                     size="icon-xs"
                     onClick={() => copyToClipboard(`{{${variable}}}`)}
                   >
-                    {isCopied && valueCopied === `{{${variable}}}` ? <CheckIcon /> : <CopyIcon />}
+                    {isCopied && valueCopied === `{{${variable}}}` ? <CheckIcon className="size-3 text-emerald-500" /> : <CopyIcon className="size-3" />}
                   </InputGroupButton>
                 </InputGroupAddon>
               </InputGroup>
@@ -129,61 +142,67 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
       {/* Form */}
       <div className="flex-1">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
-            {/* Tipo de plantilla */}
-            <FormField
-              control={form.control}
-              name="type"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Tipo de plantilla</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Seleccione el tipo de plantilla" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="email">Email</SelectItem>
-                      <SelectItem value="whatsapp">Whatsapp</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormDescription>
-                    Seleccione el canal de comunicación.
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Tipo de plantilla */}
+              <FormField
+                control={form.control}
+                name="type"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs font-semibold">
+                      {t("communication_templates.form.type_label") || "Tipo de plantilla"}
+                    </FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger className="text-xs">
+                          <SelectValue placeholder="Seleccione el tipo de plantilla" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="email" className="text-xs">Email (HTML)</SelectItem>
+                        <SelectItem value="whatsapp" className="text-xs">Whatsapp (Texto)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormDescription className="text-[11px]">
+                      {t("communication_templates.form.type_desc") || "Canal de distribución del mensaje."}
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            {/* Tipo de entidad */}
-            <FormField
-              control={form.control}
-              name="entity_type"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Tipo de entidad</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Seleccione el tipo de entidad" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {entityTypes.map((entity) => (
-                        <SelectItem key={entity.key} value={entity.key}>
-                          {entity.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormDescription>
-                    Define qué variables estarán disponibles en el panel lateral.
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              {/* Tipo de entidad */}
+              <FormField
+                control={form.control}
+                name="entity_type"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs font-semibold">
+                      {t("communication_templates.form.entity_type_label") || "Tipo de entidad"}
+                    </FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger className="text-xs">
+                          <SelectValue placeholder="Seleccione el tipo de entidad" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {entityTypes.map((entity) => (
+                          <SelectItem key={entity.key} value={entity.key} className="text-xs">
+                            {entity.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormDescription className="text-[11px]">
+                      {t("communication_templates.form.entity_type_desc") || "Define las variables en el panel lateral."}
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             {/* Nombre */}
             <FormField
@@ -191,9 +210,15 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nombre</FormLabel>
+                  <FormLabel className="text-xs font-semibold">
+                    {t("communication_templates.form.name_label") || "Nombre de la plantilla"}
+                  </FormLabel>
                   <FormControl>
-                    <Input placeholder="Ej: Invitación a evento" {...field} />
+                    <Input
+                      placeholder={t("communication_templates.form.name_placeholder") || "Ej: Confirmación de registro a evento"}
+                      className="text-xs"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -207,9 +232,15 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
                 name="subject"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Asunto del correo</FormLabel>
+                    <FormLabel className="text-xs font-semibold">
+                      {t("communication_templates.form.subject_label") || "Asunto del correo"}
+                    </FormLabel>
                     <FormControl>
-                      <Input placeholder="Ej: Hola {{name}}, tienes una invitación" {...field} />
+                      <Input
+                        placeholder={t("communication_templates.form.subject_placeholder") || "Ej: Hola {{name}}, confirmamos tu registro"}
+                        className="text-xs font-mono"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -223,64 +254,71 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
               name="content"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Contenido</FormLabel>
+                  <FormLabel className="text-xs font-semibold">
+                    {t("communication_templates.form.content_label") || "Contenido de la plantilla"}
+                  </FormLabel>
                   <FormControl>
                     <Textarea
-                      rows={18}
+                      rows={14}
                       placeholder="<p>Hola {{name}}, ...</p>"
-                      className="font-mono text-sm"
+                      className="font-mono text-xs bg-muted/20 leading-relaxed"
                       {...field}
                     />
                   </FormControl>
-                  <FormDescription>
-                    Usa HTML para email o texto plano para Whatsapp. Inserta variables con el formato{" "}
-                    <code className="bg-muted px-1 rounded text-xs">{"{{variable}}"}</code>.
+                  <FormDescription className="text-[11px]">
+                    {t("communication_templates.form.content_desc") || "Inserta variables dinámicas con el formato {{variable}}."}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            {/* Idioma */}
-            <FormField
-              control={form.control}
-              name="locale"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Idioma</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Seleccione el idioma" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="es">Español</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Idioma */}
+              <FormField
+                control={form.control}
+                name="locale"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs font-semibold">
+                      {t("communication_templates.form.locale_label") || "Idioma"}
+                    </FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger className="text-xs">
+                          <SelectValue placeholder="Seleccione el idioma" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="es" className="text-xs">Español (es)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            {/* Iglesia */}
-            <ChurchField form={form} name="church_id" label="Iglesia" />
+              {/* Iglesia */}
+              <ChurchField form={form} name="church_id" label={t("communication_templates.form.church_label") || "Iglesia"} />
+            </div>
 
-            <div className="flex justify-end gap-3 pt-2">
+            <div className="flex justify-end gap-2 pt-4 border-t border-border/60">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
                 onClick={() => router.push('/communication-templates')}
                 disabled={isPending}
               >
-                Cancelar
+                {t("communication_templates.form.btn_cancel") || "Cancelar"}
               </Button>
-              <Button type="submit" disabled={isPending}>
+              <Button type="submit" size="sm" disabled={isPending}>
+                {isPending && <Spinner data-icon="inline-start" />}
                 {isPending
-                  ? 'Guardando...'
+                  ? t("communication_templates.form.btn_saving") || "Guardando..."
                   : mode === 'edit'
-                    ? 'Actualizar plantilla'
-                    : 'Crear plantilla'}
+                    ? t("communication_templates.form.btn_update") || "Actualizar plantilla"
+                    : t("communication_templates.form.btn_create") || "Crear plantilla"}
               </Button>
             </div>
           </form>

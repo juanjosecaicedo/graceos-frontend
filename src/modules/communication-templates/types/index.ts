@@ -7,6 +7,15 @@ export interface CommunicationTemplateAttributes {
   content: string
   entity_type: string
   locale: string
+  church_id: number
+  church: {
+    data: {
+      name: string
+      email: string
+      city: string
+      address: string
+    }
+  }
   created_at: string
   updated_at: string
 }

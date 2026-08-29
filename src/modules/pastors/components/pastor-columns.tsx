@@ -2,7 +2,7 @@
 
 import { ColumnDef } from "@tanstack/react-table"
 import { Badge } from "@/components/ui/badge"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Building2, AlertTriangle, CheckCircle2, ShieldAlert } from "lucide-react"
 import {
   PastorResource,
   PASTORAL_ROLE_LABELS,
@@ -38,12 +38,14 @@ export const getPastorColumns = (t: TFunction): ColumnDef<PastorResource>[] => {
         const member = attrs.member?.data
         const fullName = member?.full_name ?? `${member?.first_name ?? ""} ${member?.last_name ?? ""}`.trim()
         const color = member?.color ?? "#94a3b8"
+        const avatarUrl = (member as any)?.avatar
+
         return (
           <div className="flex items-center gap-3">
-            <UserAvatar name={fullName} color={color} />
-            <div className="min-w-0">
-              <p className="text-sm font-medium truncate">{fullName || "—"}</p>
-              <p className="text-xs text-muted-foreground truncate">{member?.email ?? "—"}</p>
+            <UserAvatar name={fullName} avatar={avatarUrl} color={color} className="size-9 font-semibold text-xs shrink-0" />
+            <div className="flex flex-col min-w-0">
+              <span className="font-semibold text-xs text-foreground truncate">{fullName || "—"}</span>
+              <span className="text-[11px] text-muted-foreground truncate">{member?.email ?? "—"}</span>
             </div>
           </div>
         )
@@ -54,7 +56,11 @@ export const getPastorColumns = (t: TFunction): ColumnDef<PastorResource>[] => {
       header: t("pastors.columns.role"),
       cell: ({ row }) => {
         const role = row.original.attributes.pastoral_role as PastoralRole
-        return <span className="text-sm">{PASTORAL_ROLE_LABELS[role] ?? role}</span>
+        return (
+          <Badge variant="outline" className="font-mono text-[11px] py-0.5 px-2 bg-primary/5 text-primary border-primary/20">
+            {PASTORAL_ROLE_LABELS[role] ?? role}
+          </Badge>
+        )
       },
     },
     {
@@ -62,7 +68,14 @@ export const getPastorColumns = (t: TFunction): ColumnDef<PastorResource>[] => {
       header: t("pastors.columns.church"),
       cell: ({ row }) => {
         const church = row.original.attributes.church?.data
-        return <span className="text-sm text-muted-foreground">{church?.name ?? "—"}</span>
+        if (!church?.name) return <span className="text-xs text-muted-foreground font-mono">—</span>
+
+        return (
+          <div className="flex items-center gap-1.5 text-xs text-foreground font-medium truncate max-w-[180px]">
+            <Building2 className="size-3.5 text-muted-foreground shrink-0" />
+            <span className="truncate">{church.name}</span>
+          </div>
+        )
       },
     },
     {
@@ -71,7 +84,7 @@ export const getPastorColumns = (t: TFunction): ColumnDef<PastorResource>[] => {
       cell: ({ row }) => {
         const status = row.original.attributes.status as PastorStatus
         return (
-          <Badge variant={STATUS_VARIANTS[status] ?? "outline"}>
+          <Badge variant={STATUS_VARIANTS[status] ?? "outline"} className="font-mono text-xs">
             {PASTOR_STATUS_LABELS[status] ?? status}
           </Badge>
         )
@@ -82,10 +95,10 @@ export const getPastorColumns = (t: TFunction): ColumnDef<PastorResource>[] => {
       header: t("pastors.columns.contract"),
       cell: ({ row }) => {
         const contract = row.original.attributes.active_contract
-        if (!contract) return <span className="text-xs text-muted-foreground">{t("pastors.columns.no_contract")}</span>
+        if (!contract) return <span className="text-xs text-muted-foreground font-mono">{t("pastors.columns.no_contract")}</span>
         const contractStatus = contract.data.attributes.status
         return (
-          <Badge variant={CONTRACT_VARIANTS[contractStatus] ?? "outline"} className="text-xs">
+          <Badge variant={CONTRACT_VARIANTS[contractStatus] ?? "outline"} className="text-[11px] font-mono">
             {contractStatus === "active"
               ? t("pastors.columns.contract_active")
               : contractStatus === "expired"
@@ -100,16 +113,26 @@ export const getPastorColumns = (t: TFunction): ColumnDef<PastorResource>[] => {
       header: t("pastors.columns.credential"),
       cell: ({ row }) => {
         const expiry = row.original.attributes.credential_expiry_date
-        if (!expiry) return <span className="text-xs text-muted-foreground">—</span>
+        if (!expiry) return <span className="text-xs text-muted-foreground font-mono">—</span>
         const date = new Date(expiry)
         const today = new Date()
         const in30 = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000)
         const isExpired = date < today
         const isSoon = date <= in30 && !isExpired
+
         return (
-          <span className={`text-xs ${isExpired ? "text-destructive font-semibold" : isSoon ? "text-orange-500 font-semibold" : "text-muted-foreground"}`}>
-            {date.toLocaleDateString("es", { year: "numeric", month: "short", day: "numeric" })}
-          </span>
+          <div className="flex items-center gap-1.5 text-xs font-mono">
+            {isExpired ? (
+              <ShieldAlert className="size-3.5 text-destructive shrink-0" />
+            ) : isSoon ? (
+              <AlertTriangle className="size-3.5 text-amber-500 shrink-0" />
+            ) : (
+              <CheckCircle2 className="size-3.5 text-emerald-500 shrink-0" />
+            )}
+            <span className={isExpired ? "text-destructive font-semibold" : isSoon ? "text-amber-600 dark:text-amber-400 font-semibold" : "text-muted-foreground"}>
+              {date.toLocaleDateString("es-CO", { year: "numeric", month: "short", day: "numeric" })}
+            </span>
+          </div>
         )
       },
     },

@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Loader2, AlertCircle } from "lucide-react"
+import { Loader2, AlertCircle, Mail, ArrowRight } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { loginSchema } from "@/lib/validations"
@@ -69,7 +69,7 @@ export default function LoginPage() {
   return (
     <AuthLayout title="login.title">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <FormField
             control={form.control}
             name="email"
@@ -79,45 +79,49 @@ export default function LoginPage() {
                   {t("login.email_label")}
                 </FormLabel>
                 <FormControl>
-                  <Input
-                    placeholder="correo@iglesia.com"
-                    autoComplete="email"
-                    className="h-11"
-                    {...field}
-                  />
+                  <div className="relative flex items-center">
+                    <Mail className="pointer-events-none absolute left-3 z-10 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      placeholder={t("login.email_placeholder")}
+                      autoComplete="email"
+                      className="h-11 pl-9 transition-all duration-200"
+                      {...field}
+                    />
+                  </div>
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
 
-          <PasswordField
-            control={form.control}
-            name="password"
-            label={t("login.password_label")}
-            placeholder="••••••••"
-            className="h-11"
-          />
+          <div className="space-y-1.5">
+            <PasswordField
+              control={form.control}
+              name="password"
+              label={t("login.password_label")}
+              placeholder={t("login.password_placeholder")}
+              autoComplete="current-password"
+            />
+            <div className="flex justify-end pt-1">
+              <Link
+                href={`/${locale}/forgot-password`}
+                className="text-xs font-medium text-primary hover:underline transition-colors"
+              >
+                {t("login.forgot_password")}
+              </Link>
+            </div>
+          </div>
 
           {error && (
-            <Alert variant="destructive" role="alert" aria-live="polite" className="py-3">
+            <Alert variant="destructive" role="alert" aria-live="polite" className="py-3 text-xs">
               <AlertCircle className="h-4 w-4 shrink-0" />
-              <AlertDescription className="text-sm">{error}</AlertDescription>
+              <AlertDescription className="text-xs font-medium leading-normal">{error}</AlertDescription>
             </Alert>
           )}
 
-          <div className="flex justify-end">
-            <Link
-              href="/forgot-password"
-              className="text-xs text-muted-foreground transition-colors hover:text-primary"
-            >
-              {t("login.forgot_password")}
-            </Link>
-          </div>
-
           <Button
             type="submit"
-            className="h-11 w-full text-sm font-semibold"
+            className="h-11 w-full text-sm font-semibold shadow-md transition-all hover:opacity-95"
             disabled={isLoading}
           >
             {isLoading ? (
@@ -126,7 +130,10 @@ export default function LoginPage() {
                 {t("login.signin_loading")}
               </>
             ) : (
-              t("login.submit_button")
+              <span className="inline-flex items-center gap-2">
+                {t("login.submit_button")}
+                <ArrowRight className="h-4 w-4" />
+              </span>
             )}
           </Button>
         </form>
@@ -134,3 +141,4 @@ export default function LoginPage() {
     </AuthLayout>
   )
 }
+
