@@ -2168,8 +2168,10 @@
     },
     "stats": {
       "total_pastors": "Total Pastors",
-      "active": "Active",
-      "total_list": "Total in list"
+      "active": "Active Pastors",
+      "total_list": "Total in list",
+      "active_contracts": "Active Contracts",
+      "expiring_credentials": "Expiring Credentials"
     },
     "columns": {
       "pastor": "Pastor",
@@ -2894,6 +2896,71 @@
       "delete_error": "Error deleting the backup"
     }
   },
+  "communication_templates": {
+    "page": {
+      "title": "Communication Templates",
+      "description": "Manage communication templates for email and WhatsApp messages",
+      "breadcrumb": "Templates"
+    },
+    "create": {
+      "title": "New Communication Template",
+      "description": "Create a new template for email or WhatsApp messages",
+      "card_title": "New communication template",
+      "card_desc": "Fill in the fields and use the variables panel to insert dynamic data."
+    },
+    "edit": {
+      "title": "Edit Communication Template",
+      "description": "Update template information and content",
+      "card_title": "Edit template",
+      "card_desc": "Modify the fields and use the variables panel to insert dynamic data."
+    },
+    "form": {
+      "type_label": "Template Type",
+      "type_desc": "Message distribution channel.",
+      "entity_type_label": "Entity Type",
+      "entity_type_desc": "Defines the variables in the side panel.",
+      "name_label": "Template Name",
+      "name_placeholder": "Ex: Event registration confirmation",
+      "subject_label": "Email Subject",
+      "subject_placeholder": "Ex: Hello {{name}}, we confirm your registration",
+      "content_label": "Template Content",
+      "content_desc": "Insert dynamic variables with format {{variable}}.",
+      "locale_label": "Language",
+      "church_label": "Church",
+      "available_variables": "Available Variables",
+      "no_variables": "Select an entity type to view its dynamic variables.",
+      "btn_cancel": "Cancel",
+      "btn_create": "Create template",
+      "btn_update": "Update template",
+      "btn_saving": "Saving..."
+    },
+    "stats": {
+      "total_templates": "Total Templates",
+      "email_templates": "Email Templates",
+      "whatsapp_templates": "WhatsApp Templates",
+      "entity_types": "Connected Entities"
+    },
+    "columns": {
+      "name": "Name",
+      "type": "Type",
+      "subject": "Subject",
+      "content": "Content",
+      "entity": "Entity",
+      "locale": "Language",
+      "church": "Church"
+    },
+    "actions": {
+      "new_template": "New template",
+      "load_defaults": "Load defaults",
+      "clear_filter": "Clear",
+      "preview": "Preview"
+    },
+    "messages": {
+      "load_error": "Error loading template",
+      "create_success": "Template created successfully",
+      "update_success": "Template updated successfully"
+    }
+  },
   "churches": {
     "page": {
       "title": "Churches & Cells",
@@ -2945,7 +3012,33 @@
     "detail": {
       "title": "Church Detail",
       "description": "Complete information for the church or cell",
-      "breadcrumb": "Church Detail"
+      "breadcrumb": "Church Detail",
+      "general_info": "General Information",
+      "general_desc": "Location, hierarchy and official record",
+      "config_services": "Settings & Services",
+      "config_desc": "Operating parameters, finances and notifications",
+      "location_title": "Location & Address",
+      "hierarchy_title": "Hierarchy & Type",
+      "history_title": "Record & Dates",
+      "parent_church": "Main / Parent Church",
+      "district": "District / Network",
+      "address": "Address",
+      "city_state": "City and State",
+      "email": "Email Address",
+      "foundation": "Foundation Date",
+      "created_at": "Registration Date",
+      "website": "Website",
+      "phone": "Phone Number",
+      "currency": "Operating Currency",
+      "cost_center": "Cost Center",
+      "active_features": "Services & Notifications",
+      "birthday_msg": "Birthday Messages",
+      "service_reminders": "Service Reminders",
+      "public_reg": "Public Member Registration",
+      "event_notif": "Event Notifications",
+      "news_notif": "News Notifications",
+      "no_config": "No configuration registered",
+      "not_found": "Church not found"
     },
     "config": {
       "title": "Church Configuration",
