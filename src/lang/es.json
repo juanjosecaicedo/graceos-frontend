@@ -1020,11 +1020,20 @@
       "inactive_account_title": "Cuenta Inactiva"
     }
   },
+  "auth_common": {
+    "language": "Idioma",
+    "spanish": "Español",
+    "english": "English",
+    "back_to_login": "Volver al inicio de sesión",
+    "secure_connection": "Conexión encriptada de alta seguridad"
+  },
   "login": {
     "title": "Inicio de Sesión",
     "description": "Ingrese su correo electrónico y contraseña para acceder a su cuenta.",
     "email_label": "Correo Electrónico",
+    "email_placeholder": "correo@iglesia.com",
     "password_label": "Contraseña",
+    "password_placeholder": "••••••••",
     "submit_button": "Iniciar Sesión",
     "signin_loading": "Iniciando sesión...",
     "forgot_password": "¿Olvidó su contraseña?",
@@ -1040,8 +1049,8 @@
   },
   "forgot_password": {
     "title": "Restablecer su Contraseña",
-    "email_label": "Restablecer su contraseña",
-    "email_placeholder": "Dirección de correo electrónico",
+    "email_label": "Correo Electrónico",
+    "email_placeholder": "correo@iglesia.com",
     "description": "Introduzca su dirección de correo electrónico para recibir un código de verificación.",
     "submit_button": "Enviar código",
     "sending": "Enviando...",
@@ -1049,7 +1058,8 @@
     "error_sending": "Error al enviar el código de verificación",
     "error_connection": "Error de conexión. Por favor, intenta nuevamente.",
     "email_required": "El correo es requerido",
-    "email_invalid": "Por favor ingrese un correo válido"
+    "email_invalid": "Por favor ingrese un correo válido",
+    "back_to_login": "Volver al inicio de sesión"
   },
   "change_password": {
     "title": "Cambiar contraseña",
@@ -1069,21 +1079,24 @@
     "title": "Verificar código",
     "description": "Ingresa el código de verificación que enviamos a tu correo.",
     "sent_to": "Código enviado a",
-    "code_label": "Código de verificación",
+    "code_label": "Código de verificación (6 dígitos)",
     "code_placeholder": "Ingresa el código",
-    "code_required": "El código de verificación es requerido",
+    "code_required": "El código de verificación es requerido de 6 dígitos",
     "submit_button": "Verificar código",
     "validating": "Validando...",
-    "error_invalid_code": "Código de verificación inválido",
-    "resend_code": "Reenviar código"
+    "error_invalid_code": "Código de verificación inválido o expirado",
+    "resend_code": "Reenviar código",
+    "resend_in": "Reenviar código en",
+    "code_sent": "Hemos enviado un código de 6 dígitos a tu correo electrónico.",
+    "back_to_forgot": "Cambiar dirección de correo"
   },
   "reset_password": {
     "title": "Restablecer contraseña",
-    "description": "Ingresa tu nueva contraseña.",
+    "description": "Crea una nueva contraseña segura para tu cuenta.",
     "resetting_for": "Restableciendo la contraseña de",
     "new_password_label": "Nueva contraseña",
     "confirm_password_label": "Confirmar nueva contraseña",
-    "logout_other_sessions_label": "Cerrar sesión en otros dispositivos",
+    "logout_other_sessions_label": "Cerrar sesión en otros dispositivos por seguridad",
     "save_button": "Guardar contraseña",
     "saving": "Guardando...",
     "success_message": "Contraseña restablecida exitosamente",

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useId, useState } from "react";
-import { EyeIcon, EyeOffIcon } from "lucide-react";
+import { EyeIcon, EyeOffIcon, Lock } from "lucide-react";
 import type { Control, FieldValues, Path } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
@@ -14,25 +14,26 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { cn } from "@/lib/utils";
 
-// Cambiamos la forma de obtener las props del Input
 interface PasswordFieldProps<T extends FieldValues> extends Omit<React.ComponentProps<typeof Input>, "name"> {
   control: Control<T>;
   name: Path<T>;
-  label: string;
+  label?: string;
+  icon?: React.ReactNode;
 }
 
-export function PasswordField<T extends FieldValues>(
-  {
-    control,
-    name,
-    label,
-    ...props
-  }: PasswordFieldProps<T>) {
-
+export function PasswordField<T extends FieldValues>({
+  control,
+  name,
+  label,
+  icon = <Lock className="h-4 w-4 text-muted-foreground" />,
+  className,
+  ...props
+}: PasswordFieldProps<T>) {
   const [isVisible, setIsVisible] = useState(false);
   const toggleVisibility = () => setIsVisible((prev) => !prev);
-  const id = useId()
+  const id = useId();
 
   return (
     <FormField
@@ -40,21 +41,32 @@ export function PasswordField<T extends FieldValues>(
       name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel>{label}</FormLabel>
+          {label && <FormLabel className="text-sm font-medium">{label}</FormLabel>}
           <FormControl>
-            <div className="relative">
+            <div className="relative flex items-center">
+              {icon && (
+                <div className="pointer-events-none absolute left-3 z-10 text-muted-foreground">
+                  {icon}
+                </div>
+              )}
               <Input
                 id={id}
                 type={isVisible ? "text" : "password"}
-                {...props} // Pasamos otras props como placeholder, autoComplete, etc.
-                {...field} // Conectamos el input con react-hook-form
+                className={cn(
+                  "h-11 transition-all duration-200",
+                  icon ? "pl-9 pr-10" : "pr-10",
+                  className
+                )}
+                {...props}
+                {...field}
               />
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
                 onClick={toggleVisibility}
-                className="text-muted-foreground h-[44px] focus-visible:ring-ring/50 absolute inset-y-0 inset-e-0 rounded-s-none hover:bg-transparent"
+                tabIndex={-1}
+                className="absolute right-0 h-11 w-10 text-muted-foreground hover:text-foreground hover:bg-transparent"
               >
                 {isVisible ? (
                   <EyeOffIcon className="h-4 w-4" />
