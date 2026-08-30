@@ -394,6 +394,10 @@
       "smtp_save_success": "SMTP configuration has been saved correctly."
     }
   },
+  "validation": {
+    "error_title": "Validation Error",
+    "invalid_data": "The request contains invalid data."
+  },
   "auth_common": {
     "language": "Language",
     "spanish": "Español",

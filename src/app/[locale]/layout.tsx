@@ -71,21 +71,21 @@ export default async function RootLayout(
       </head>
       <body suppressHydrationWarning>
         <ClientOnly>
-          <QueryProvider>
-            <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-              <TooltipProvider>
-                <AuthProvider>
-                  <I18nProvider locale={locale} dictionary={dictionary}>
+          <I18nProvider locale={locale} dictionary={dictionary}>
+            <QueryProvider>
+              <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+                <TooltipProvider>
+                  <AuthProvider>
                     <SettingsProvider>
                       {children}
                     </SettingsProvider>
                     <Toaster />
                     <Sonner />
-                  </I18nProvider>
-                </AuthProvider>
-              </TooltipProvider>
-            </ThemeProvider>
-          </QueryProvider>
+                  </AuthProvider>
+                </TooltipProvider>
+              </ThemeProvider>
+            </QueryProvider>
+          </I18nProvider>
         </ClientOnly>
       </body>
     </html>

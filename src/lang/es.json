@@ -1020,6 +1020,10 @@
       "inactive_account_title": "Cuenta Inactiva"
     }
   },
+  "validation": {
+    "error_title": "Error de validación",
+    "invalid_data": "La solicitud contiene datos inválidos."
+  },
   "auth_common": {
     "language": "Idioma",
     "spanish": "Español",
