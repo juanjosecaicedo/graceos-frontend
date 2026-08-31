@@ -43,9 +43,9 @@ export function NotificationsSettingsTab({ settings, onChange, onSave }: Notific
             />
           </div>
 
-          <Separator />
+          <Separator className="hidden" />
 
-          <div className="flex items-center justify-between">
+          <div className="hidden items-center justify-between">
             <div className="space-y-0.5">
               <Label>{t("settings.notifications.sms_label")}</Label>
               <p className="text-sm text-muted-foreground">{t("settings.notifications.sms_description")}</p>

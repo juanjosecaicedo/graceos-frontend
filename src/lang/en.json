@@ -2934,6 +2934,9 @@
     "form": {
       "type_label": "Template Type",
       "type_desc": "Message distribution channel.",
+      "key_label": "Key",
+      "key_desc": "Unique identifier for the template.",
+      "key_placeholder": "Ex: Event registration confirmation",
       "entity_type_label": "Entity Type",
       "entity_type_desc": "Defines the variables in the side panel.",
       "name_label": "Template Name",
@@ -2949,7 +2952,8 @@
       "btn_cancel": "Cancel",
       "btn_create": "Create template",
       "btn_update": "Update template",
-      "btn_saving": "Saving..."
+      "btn_saving": "Saving...",
+      "search": "Search..."
     },
     "stats": {
       "total_templates": "Total Templates",
@@ -3070,7 +3074,88 @@
       "btn_cancel": "Cancel",
       "btn_save": "Save Changes",
       "btn_saving": "Saving...",
-      "save_error": "Error saving the configuration"
+      "save_error": "Error saving configuration",
+      "save_success": "Configuration saved successfully",
+      "tabs": {
+        "general": "General & Contact",
+        "billing": "Billing & Finance",
+        "emails": "Email Templates"
+      },
+      "general_title": "General Information & Contact",
+      "general_desc": "Official website configuration, contact phone number, and social media presence.",
+      "billing_title": "Financial Parameters & Siigo Billing",
+      "billing_desc": "Default currency and integration with Siigo cost centers for issuing receipts.",
+      "emails_title": "Email Template Assignment",
+      "emails_desc": "Link communication templates for each system event or notification.",
+      "fields": {
+        "website_label": "Church Website",
+        "website_placeholder": "https://example.org",
+        "website_desc": "Public URL of the official website or portal.",
+        "phone_label": "Contact Phone",
+        "phone_desc": "Primary phone number for the community."
+      },
+      "social": {
+        "title": "Social Media",
+        "desc": "Links to official church profiles",
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "tiktok": "TikTok",
+        "youtube": "YouTube"
+      },
+      "external_visibility": {
+        "label": "Event visibility in external apps",
+        "desc": "Allow church events and services to be displayed on mobile app and external platforms for public registration.",
+        "visible": "Visible",
+        "hidden": "Hidden"
+      },
+      "billing": {
+        "title": "Financial & Billing Configuration (Siigo)",
+        "subtitle": "Set accounting currency and Siigo integration codes.",
+        "currency_desc": "Default currency for tithes and donations.",
+        "cost_center_label": "Cost Center (Siigo)",
+        "loading": "Loading...",
+        "cost_center_placeholder": "Select Cost Center",
+        "cost_center_desc": "Assignment for invoices and receipts.",
+        "income_doc_label": "Income Doc. (Receipts)",
+        "income_doc_placeholder": "Document Type",
+        "income_doc_desc": "Official Siigo income document.",
+        "income_doc_rc": "Cash Receipt (RC)",
+        "income_doc_fv": "Sales Invoice (FV)"
+      },
+      "email_categories": {
+        "community_title": "Community & Members",
+        "community_desc": "Templates for direct automated messages and member interactions.",
+        "services_title": "Services & Meetings",
+        "services_desc": "Templates for church service reminders.",
+        "events_title": "Community Events",
+        "events_desc": "Notifications associated with the lifecycle of events.",
+        "news_title": "News & Updates",
+        "news_desc": "Bulletins and general information published by the church."
+      },
+      "email_fields": {
+        "birthday_label": "Birthday Message",
+        "birthday_desc": "Email automatically sent on each member's birthday.",
+        "welcome_label": "New Member Welcome",
+        "welcome_desc": "Welcome email sent when a new member registration is completed.",
+        "service_reminder_label": "Service Reminder",
+        "service_reminder_desc": "Reminder email sent before services and meetings.",
+        "event_invitation_label": "New Event Invitation",
+        "event_invitation_desc": "Invitation email sent when publishing a new activity or event.",
+        "event_update_label": "Event Update",
+        "event_update_desc": "Notification sent if event dates, times, or details change.",
+        "event_cancelled_label": "Event Cancelled",
+        "event_cancelled_desc": "Cancellation notification sent to registered attendees.",
+        "event_reminder_label": "Event Reminder",
+        "event_reminder_desc": "Reminder sent hours or a day before the event starts.",
+        "news_label": "News Bulletin",
+        "news_desc": "Notification email sent when publishing news or official announcements."
+      },
+      "status_configured": "Configured",
+      "status_empty": "No template",
+      "select_placeholder": "Select email template...",
+      "select_none": "-- No template assigned --",
+      "no_templates_warning": "No templates registered for this category.",
+      "btn_create_template": "Create"
     },
     "types": {
       "church": "Church",

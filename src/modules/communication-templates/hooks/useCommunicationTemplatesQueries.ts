@@ -1,6 +1,7 @@
 import { useQuery, UseQueryOptions } from "@tanstack/react-query"
 import { communicationTemplatesApi } from "../api-client/communicationTemplates"
 import {
+  CommunicationTemplateKeysResponse,
   CommunicationTemplatesCollection,
   EntityTypesResponse,
   EntityVariables,
@@ -42,6 +43,17 @@ export const useEntityVariables = (
     queryKey: ['communication-templates', 'entity-variables', entityType],
     queryFn: () => communicationTemplatesApi.getEntityVariables(entityType!),
     enabled: !!entityType,
+    staleTime: 1000 * 60 * 10,
+    ...options,
+  })
+}
+
+export const useCommunicationTemplateKeys = (
+  options?: Omit<UseQueryOptions<CommunicationTemplateKeysResponse, ApiError>, 'queryKey'>
+) => {
+  return useQuery({
+    queryKey: ['communication-templates', 'keys'],
+    queryFn: () => communicationTemplatesApi.getCommunicationTemplateKeys(),
     staleTime: 1000 * 60 * 10,
     ...options,
   })

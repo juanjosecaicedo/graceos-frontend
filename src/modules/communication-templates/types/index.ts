@@ -6,6 +6,7 @@ export interface CommunicationTemplateAttributes {
   subject?: string | null
   content: string
   entity_type: string
+  key: string
   locale: string
   church_id: number
   church: {
@@ -56,4 +57,14 @@ export interface CreateData {
 
 export interface UpdateData extends Partial<CreateData> {
   id: string | number
+}
+
+export interface CommunicationTemplateKeysResponse {
+  data: CommunicationTemplateKey[]
+}
+
+export interface CommunicationTemplateKey {
+  key: string
+  label: string
+  entity_type: string
 }
