@@ -9,193 +9,295 @@ import { type ChurchConfigFormValues } from "@/modules/churches/validations/chur
 import { CurrencySelectField } from "@/components/forms/CurrencySelectField"
 import { useCostCenters } from "@/hooks/queries/useCostCenters"
 import { PhoneInput } from "@/components/ui/phone-input"
-import { Rss } from "lucide-react"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Switch } from "@/components/ui/switch"
+import { Badge } from "@/components/ui/badge"
+import { useTranslation } from "@/context/i18n-context"
+import { 
+  Globe, 
+  Share2, 
+  Facebook, 
+  Instagram, 
+  Youtube, 
+  Video, 
+  Phone, 
+  Eye, 
+  Receipt, 
+  Building2
+} from "lucide-react"
 
-export default function GeneralFinancialForm() {
+interface GeneralFinancialFormProps {
+  section?: 'general' | 'billing'
+}
+
+export default function GeneralFinancialForm({ section }: GeneralFinancialFormProps) {
   const form = useFormContext<ChurchConfigFormValues>()
+  const { t } = useTranslation()
   const { data: costCenters = [], isLoading: loadingCostCenters } = useCostCenters()
 
+  const showGeneral = !section || section === 'general'
+  const showBilling = !section || section === 'billing'
+
   return (
-    <div className="space-y-4 w-full">
-      <FormField
-        control={form.control}
-        name={"general.website_url" as Path<ChurchConfigFormValues>}
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Sitio web de la iglesia</FormLabel>
-            <FormControl>
-              <Input placeholder="https://ejemplo.org" {...field} value={(field.value as string) ?? ""} />
-            </FormControl>
-            <FormDescription>URL pública del sitio web.</FormDescription>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+    <div className="space-y-6 w-full">
+      {showGeneral && (
+        <>
+          {/* Sección 1: Presencia Web y Contacto */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
+              name={"general.website_url" as Path<ChurchConfigFormValues>}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="flex items-center gap-1.5 font-medium">
+                    <Globe className="size-4 text-primary" />
+                    {t("churches.config.fields.website_label")}
+                  </FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder={t("churches.config.fields.website_placeholder")}
+                      {...field} 
+                      value={(field.value as string) ?? ""} 
+                    />
+                  </FormControl>
+                  <FormDescription className="text-xs">
+                    {t("churches.config.fields.website_desc")}
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-      <div className="b-1 border border-slate-200 p-4 space-y-4">
-        <div className="flex items-center gap-2"><Rss className="w-4 h-4 text-primary" /> <p className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Redes sociales</p> </div>
-        <FormField
-          control={form.control}
-          name={"general.facebook_url" as Path<ChurchConfigFormValues>}
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Facebook</FormLabel>
-              <FormControl>
-                <Input type="url" placeholder="https://facebook.com" {...field} value={(field.value as string) ?? ""} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name={"general.instagram_url" as Path<ChurchConfigFormValues>}
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Instagram</FormLabel>
-              <FormControl>
-                <Input type="url" placeholder="https://instagram.com" {...field} value={(field.value as string) ?? ""} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name={"general.tiktok_url" as Path<ChurchConfigFormValues>}
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>TikTok</FormLabel>
-              <FormControl>
-                <Input type="url" placeholder="https://tiktok.com" {...field} value={(field.value as string) ?? ""} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name={"general.youtube_url" as Path<ChurchConfigFormValues>}
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>YouTube</FormLabel>
-              <FormControl>
-                <Input type="url" placeholder="https://youtube.com" {...field} value={(field.value as string) ?? ""} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+            <FormField
+              control={form.control}
+              name={"general.phone" as Path<ChurchConfigFormValues>}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="flex items-center gap-1.5 font-medium">
+                    <Phone className="size-4 text-primary" />
+                    {t("churches.config.fields.phone_label")}
+                  </FormLabel>
+                  <FormControl>
+                    <PhoneInput
+                      placeholder="+57 300 000 0000"
+                      value={(field.value as string) ?? ''}
+                      onChange={field.onChange}
+                      defaultCountry="CO"
+                    />
+                  </FormControl>
+                  <FormDescription className="text-xs">
+                    {t("churches.config.fields.phone_desc")}
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
 
-      </div>
-
-      <FormField
-        control={form.control}
-        name="general.enable_external_events_visibility"
-        render={({ field }) => (
-          <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-            <FormControl>
-              {/* <Checkbox
-                checked={field.value}
-                onCheckedChange={field.onChange}
-              /> */}
-              <Switch
-                checked={field.value}
-                onCheckedChange={field.onChange}
-              />
-            </FormControl>
-            <div className="space-y-1 leading-none">
-              <FormLabel>
-                Visibilidad de eventos en apps externas
-              </FormLabel>
-              <FormDescription>
-                Permite mostrar los eventos y servicios de la iglesia en la aplicación móvil y otras plataformas externas para la inscripción y asistencia de los usuarios.
-              </FormDescription>
+          {/* Redes Sociales */}
+          <div className="rounded-xl border border-border bg-card p-5 space-y-4 shadow-2xs">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <Share2 className="size-4" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold text-foreground">{t("churches.config.social.title")}</h4>
+                  <p className="text-xs text-muted-foreground">{t("churches.config.social.desc")}</p>
+                </div>
+              </div>
             </div>
-          </FormItem>
-        )}
-      />
 
-      <FormField
-        control={form.control}
-        name={"general.phone" as Path<ChurchConfigFormValues>}
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Teléfono de contacto</FormLabel>
-            <FormControl>
-              <PhoneInput
-                placeholder="+57 300 000 0000"
-                value={(field.value as string) ?? ''}
-                onChange={field.onChange}
-                defaultCountry="CO"
+            <Separator />
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name={"general.facebook_url" as Path<ChurchConfigFormValues>}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <Facebook className="size-3.5 text-blue-600 dark:text-blue-400" />
+                      {t("churches.config.social.facebook")}
+                    </FormLabel>
+                    <FormControl>
+                      <Input type="url" placeholder="https://facebook.com/iglesia" {...field} value={(field.value as string) ?? ""} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </FormControl>
-            <FormDescription>Número de teléfono principal de la iglesia.</FormDescription>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
 
-      <CurrencySelectField
-        control={form.control}
-        name={"general.currency" as Path<ChurchConfigFormValues>}
-        description="Se usará en los registros de donaciones."
-      />
+              <FormField
+                control={form.control}
+                name={"general.instagram_url" as Path<ChurchConfigFormValues>}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <Instagram className="size-3.5 text-pink-600 dark:text-pink-400" />
+                      {t("churches.config.social.instagram")}
+                    </FormLabel>
+                    <FormControl>
+                      <Input type="url" placeholder="https://instagram.com/iglesia" {...field} value={(field.value as string) ?? ""} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-      <Separator className="my-6" />
-      <h3 className="text-lg font-medium leading-none mb-4">Configuración de facturación (Siigo)</h3>
+              <FormField
+                control={form.control}
+                name={"general.tiktok_url" as Path<ChurchConfigFormValues>}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <Video className="size-3.5 text-slate-800 dark:text-slate-200" />
+                      {t("churches.config.social.tiktok")}
+                    </FormLabel>
+                    <FormControl>
+                      <Input type="url" placeholder="https://tiktok.com/@iglesia" {...field} value={(field.value as string) ?? ""} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <FormField
-          control={form.control}
-          name={"general.cost_center" as Path<ChurchConfigFormValues>}
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Centro de Costo</FormLabel>
-              <Select onValueChange={(val) => field.onChange(val)} value={field.value?.toString() || ""}>
-                <FormControl>
-                  <SelectTrigger disabled={loadingCostCenters}>
-                    <SelectValue placeholder={loadingCostCenters ? "Cargando..." : "Seleccione Centro de Costo"} />
-                  </SelectTrigger>
+              <FormField
+                control={form.control}
+                name={"general.youtube_url" as Path<ChurchConfigFormValues>}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <Youtube className="size-3.5 text-red-600 dark:text-red-400" />
+                      {t("churches.config.social.youtube")}
+                    </FormLabel>
+                    <FormControl>
+                      <Input type="url" placeholder="https://youtube.com/c/iglesia" {...field} value={(field.value as string) ?? ""} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </div>
+
+          {/* Visibilidad externa */}
+          <FormField
+            control={form.control}
+            name="general.enable_external_events_visibility"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-start justify-between gap-4 rounded-xl border border-border bg-card p-4 transition-all hover:border-primary/30">
+                <div className="flex gap-3.5 items-start">
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <Eye className="size-4" />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <FormLabel className="text-sm font-semibold cursor-pointer">
+                        {t("churches.config.external_visibility.label")}
+                      </FormLabel>
+                      <Badge variant={field.value ? "default" : "outline"} className="text-[10px] px-1.5 py-0">
+                        {field.value ? t("churches.config.external_visibility.visible") : t("churches.config.external_visibility.hidden")}
+                      </Badge>
+                    </div>
+                    <FormDescription className="text-xs text-muted-foreground leading-normal">
+                      {t("churches.config.external_visibility.desc")}
+                    </FormDescription>
+                  </div>
+                </div>
+                <FormControl className="mt-0.5">
+                  <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
                 </FormControl>
-                <SelectContent>
-                  {costCenters.map(cc => (
-                    <SelectItem key={cc.id} value={cc.id.toString()}>
-                      {cc.name} ({cc.code})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <FormMessage />
-              <FormDescription>
-                Centro de costo para las facturas y recibos de esta iglesia.
-              </FormDescription>
-            </FormItem>
-          )}
-        />
+              </FormItem>
+            )}
+          />
+        </>
+      )}
 
-        <FormField
-          control={form.control}
-          name={"general.income_document" as Path<ChurchConfigFormValues>}
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Doc. Ingresos (Recibos)</FormLabel>
-              <Select onValueChange={(val) => field.onChange(val)} value={field.value?.toString() || ""}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Doc. Ingresos" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-      </div>
+      {showGeneral && showBilling && <Separator className="my-2" />}
+
+      {showBilling && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-2.5">
+            <div className="flex size-9 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <Receipt className="size-5" />
+            </div>
+            <div>
+              <h3 className="text-base font-semibold text-foreground">{t("churches.config.billing.title")}</h3>
+              <p className="text-xs text-muted-foreground">{t("churches.config.billing.subtitle")}</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <CurrencySelectField
+              control={form.control}
+              name={"general.currency" as Path<ChurchConfigFormValues>}
+              description={t("churches.config.billing.currency_desc")}
+            />
+
+            <FormField
+              control={form.control}
+              name={"general.cost_center" as Path<ChurchConfigFormValues>}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="flex items-center gap-1.5">
+                    <Building2 className="size-3.5 text-muted-foreground" />
+                    {t("churches.config.billing.cost_center_label")}
+                  </FormLabel>
+                  <Select onValueChange={(val) => field.onChange(val)} value={field.value?.toString() || ""}>
+                    <FormControl>
+                      <SelectTrigger disabled={loadingCostCenters}>
+                        <SelectValue placeholder={loadingCostCenters ? t("churches.config.billing.loading") : t("churches.config.billing.cost_center_placeholder")} />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {costCenters.map(cc => (
+                        <SelectItem key={cc.id} value={cc.id.toString()}>
+                          {cc.name} ({cc.code})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormDescription className="text-xs">
+                    {t("churches.config.billing.cost_center_desc")}
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name={"general.income_document" as Path<ChurchConfigFormValues>}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="flex items-center gap-1.5">
+                    <Receipt className="size-3.5 text-muted-foreground" />
+                    {t("churches.config.billing.income_doc_label")}
+                  </FormLabel>
+                  <Select onValueChange={(val) => field.onChange(val)} value={field.value?.toString() || ""}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder={t("churches.config.billing.income_doc_placeholder")} />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="RC">{t("churches.config.billing.income_doc_rc")}</SelectItem>
+                      <SelectItem value="FV">{t("churches.config.billing.income_doc_fv")}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormDescription className="text-xs">
+                    {t("churches.config.billing.income_doc_desc")}
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+        </div>
+      )}
     </div>
   )
 }

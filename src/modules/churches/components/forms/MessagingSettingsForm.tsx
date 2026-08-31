@@ -1,25 +1,98 @@
 "use client"
 
 import { useFormContext, type Control, type Path } from "react-hook-form"
-import { FormField, FormItem, FormLabel, FormControl, FormMessage, FormDescription } from "@/components/ui/form"
-import { Checkbox } from "@/components/ui/checkbox"
+import { FormField, FormItem, FormLabel, FormControl, FormDescription } from "@/components/ui/form"
+import { Switch } from "@/components/ui/switch"
+import { Badge } from "@/components/ui/badge"
 import { type ChurchConfigFormValues } from "@/modules/churches/validations/churcheValidation"
+import { Cake, CalendarClock, UserPlus, Sparkles, Megaphone, Newspaper, type LucideIcon } from "lucide-react"
 
-function BoolField({ control, name, label, description }: { control: Control<ChurchConfigFormValues>; name: keyof ChurchConfigFormValues["messaging"]; label: string; description?: string }) {
+interface MessagingSettingConfig {
+  name: keyof ChurchConfigFormValues["messaging"]
+  label: string
+  description: string
+  icon: LucideIcon
+}
+
+const MESSAGING_SETTINGS: MessagingSettingConfig[] = [
+  {
+    name: "enable_birthday_messages",
+    label: "Mensajes de cumpleaños",
+    description: "Envía felicitaciones automáticas a los miembros en la fecha de su cumpleaños.",
+    icon: Cake,
+  },
+  {
+    name: "enable_service_reminders",
+    label: "Recordatorios de servicio",
+    description: "Notifica con anticipación los horarios de cultos y servicios a la congregación.",
+    icon: CalendarClock,
+  },
+  {
+    name: "enable_public_registration_members",
+    label: "Registro público de miembros",
+    description: "Permite que nuevos asistentes se registren libremente desde la app o sitio web.",
+    icon: UserPlus,
+  },
+  {
+    name: "enable_welcome_message_new_members",
+    label: "Mensaje de bienvenida",
+    description: "Envía un mensaje de bienvenida en cuanto se confirma el registro de un nuevo miembro.",
+    icon: Sparkles,
+  },
+  {
+    name: "enable_event_notifications",
+    label: "Notificaciones de eventos",
+    description: "Envía alertas a la congregación al publicar o modificar eventos comunitarios.",
+    icon: Megaphone,
+  },
+  {
+    name: "enable_news_notifications",
+    label: "Notificaciones de noticias",
+    description: "Notifica a los miembros sobre avisos parroquiales y boletines informativos.",
+    icon: Newspaper,
+  },
+]
+
+function SettingSwitchCard({
+  control,
+  setting,
+}: {
+  control: Control<ChurchConfigFormValues>
+  setting: MessagingSettingConfig
+}) {
+  const Icon = setting.icon
+
   return (
     <FormField
       control={control}
-      name={`messaging.${name}` as Path<ChurchConfigFormValues>}
+      name={`messaging.${setting.name}` as Path<ChurchConfigFormValues>}
       render={({ field }) => (
-        <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-          <FormControl>
-            <Checkbox checked={!!field.value} onCheckedChange={(v) => field.onChange(!!v)} />
-          </FormControl>
-          <div className="space-y-1 leading-none">
-            <FormLabel>{label}</FormLabel>
-            {description && <FormDescription>{description}</FormDescription>}
-            <FormMessage />
+        <FormItem className="flex items-start justify-between gap-4 rounded-xl border border-border bg-card p-4 transition-all hover:border-primary/30 hover:shadow-xs">
+          <div className="flex gap-3.5 items-start">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Icon className="size-5" />
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <FormLabel className="text-sm font-semibold cursor-pointer text-foreground">
+                  {setting.label}
+                </FormLabel>
+                <Badge variant={field.value ? "default" : "outline"} className="text-[10px] px-1.5 py-0 font-medium">
+                  {field.value ? "Activo" : "Inactivo"}
+                </Badge>
+              </div>
+              <FormDescription className="text-xs text-muted-foreground leading-normal">
+                {setting.description}
+              </FormDescription>
+            </div>
           </div>
+          <FormControl className="mt-0.5 shrink-0">
+            <Switch
+              checked={!!field.value}
+              onCheckedChange={(val) => field.onChange(!!val)}
+              aria-label={setting.label}
+            />
+          </FormControl>
         </FormItem>
       )}
     />
@@ -30,13 +103,10 @@ export default function MessagingSettingsForm() {
   const form = useFormContext<ChurchConfigFormValues>()
 
   return (
-    <div className="space-y-3 w-full">
-      <BoolField control={form.control} name="enable_birthday_messages" label="Enviar mensajes de cumpleaños" />
-      <BoolField control={form.control} name="enable_service_reminders" label="Recordatorios de servicio" />
-      <BoolField control={form.control} name="enable_public_registration_members" label="Registro público de nuevos miembros" />
-      <BoolField control={form.control} name="enable_welcome_message_new_members" label="Mensaje de bienvenida al nuevo miembro" />
-      <BoolField control={form.control} name="enable_event_notifications" label="Notificaciones de eventos" />
-      <BoolField control={form.control} name="enable_news_notifications" label="Notificaciones de noticias" />
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+      {MESSAGING_SETTINGS.map((setting) => (
+        <SettingSwitchCard key={setting.name} control={form.control} setting={setting} />
+      ))}
     </div>
   )
 }

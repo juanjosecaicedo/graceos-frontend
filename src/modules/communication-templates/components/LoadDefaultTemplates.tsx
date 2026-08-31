@@ -14,7 +14,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { LoadDefaultTemplatesFormData, LoadDefaultTemplatesSchema } from "@/lib/zod-validations"
+import { LoadDefaultTemplatesFormData, LoadDefaultTemplatesSchema } from "@/modules/communication-templates/validations"
 import { Form } from "@/components/ui/form"
 import ChurchField from "@/components/forms/ChurchField"
 import { useState } from "react"

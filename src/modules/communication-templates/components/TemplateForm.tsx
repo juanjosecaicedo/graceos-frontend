@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo } from "react"
+import { useEffect, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -28,9 +28,9 @@ import { useTranslation } from "@/context/i18n-context"
 import {
   CommunicationTemplateFormData,
   communicationTemplatesSchema,
-} from "@/lib/zod-validations/communicationTemplates"
+} from "@/modules/communication-templates/validations"
 import { CommunicationTemplateResource } from "../types"
-import { useEntityTypes, useEntityVariables } from "../hooks/useCommunicationTemplatesQueries"
+import { useCommunicationTemplateKeys, useEntityTypes, useEntityVariables } from "../hooks/useCommunicationTemplatesQueries"
 import { useCommunicationTemplatesMutations } from "../hooks/useCommunicationTemplatesMutations"
 
 export interface TemplateFormProps {
@@ -54,7 +54,8 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
         content: initialData.attributes.content,
         entity_type: initialData.attributes.entity_type,
         locale: initialData.attributes.locale,
-        church_id: undefined,
+        key: initialData.attributes.key ?? '',
+        church_id: initialData.attributes.church_id ?? undefined,
       }
       : {
         name: '',
@@ -63,12 +64,16 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
         content: '',
         entity_type: '',
         locale: 'es',
+        key: '',
         church_id: undefined,
       },
   })
 
   const { data: entityTypesData } = useEntityTypes()
   const entityTypes = useMemo(() => entityTypesData?.data ?? [], [entityTypesData])
+
+  const { data: templateKeysData } = useCommunicationTemplateKeys()
+  const templateKeys = useMemo(() => templateKeysData?.data ?? [], [templateKeysData])
 
   const entity_type = useWatch({ control: form.control, name: 'entity_type' })
   const isWhatsapp = useWatch({ control: form.control, name: 'type' }) === 'whatsapp'
@@ -93,6 +98,22 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
   }
 
   const isPending = create.isPending || update.isPending
+
+  useEffect(() => {
+    const value = form.watch('key')
+    if (!value) {
+      form.setValue('entity_type', '')
+      return
+    }
+
+    const templateKey = templateKeys.find((key) => key.key === value)
+    if (templateKey) {
+      form.setValue('entity_type', templateKey.entity_type)
+    }
+
+  }, [
+    form.watch('key')
+  ])
 
   return (
     <div className="flex flex-col lg:flex-row gap-6">
@@ -166,6 +187,36 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
                     </Select>
                     <FormDescription className="text-[11px]">
                       {t("communication_templates.form.type_desc") || "Canal de distribución del mensaje."}
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="key"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs font-semibold">
+                      {t("communication_templates.form.key_label") || "Llave"}
+                    </FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger className="text-xs">
+                          <SelectValue placeholder="Seleccione la llave" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {templateKeys.map((key) => (
+                          <SelectItem key={key.key} value={key.key} className="text-xs">
+                            {key.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormDescription className="text-[11px]">
+                      {t("communication_templates.form.key_desc") || "Llave de la plantilla."}
                     </FormDescription>
                     <FormMessage />
                   </FormItem>

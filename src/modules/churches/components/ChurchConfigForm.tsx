@@ -6,10 +6,10 @@ import { useRouter } from "next/navigation"
 import { FormProvider, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Button } from "@/components/ui/button"
 import { Form } from "@/components/ui/form"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useCommunicationTemplates } from "@/modules/communication-templates/hooks/useCommunicationTemplatesQueries"
 import { Filters as TemplateFilters } from "@/modules/communication-templates/types"
 import { useSaveChurchMetasMutation } from "@/modules/churches/hooks/useChurchConfigMutations"
@@ -22,6 +22,15 @@ import GeneralFinancialForm from "@/modules/churches/components/forms/GeneralFin
 import EmailTemplatesForm from "@/modules/churches/components/forms/EmailTemplatesForm"
 import { useTranslation } from "@/context/i18n-context"
 import { toast } from "sonner"
+import {
+  Globe,
+  Receipt,
+  Mail,
+  Save,
+  ArrowLeft,
+  Loader2,
+  Settings2
+} from "lucide-react"
 
 interface ChurchConfigFormProps {
   churchId: string | number
@@ -34,13 +43,13 @@ export function ChurchConfigForm({ churchId }: ChurchConfigFormProps) {
   const filtersData: TemplateFilters = useMemo(() => ({
     search: '',
     page: 1,
-    perPage: 20,
+    perPage: 100,
     church_id: Number(churchId),
   }), [churchId])
 
   const { data: templateData, isLoading: isLoadingTemplates } = useCommunicationTemplates(filtersData)
   const templates = useMemo(
-    () => (templateData?.data || []).map((item) => ({ id: item.id, name: item.attributes.name })),
+    () => (templateData?.data || []).map((item) => ({ id: item.id, name: item.attributes.name, key: item.attributes.key })),
     [templateData]
   )
 
@@ -114,6 +123,7 @@ export function ChurchConfigForm({ churchId }: ChurchConfigFormProps) {
 
     try {
       await saveMetas({ churchId, metas })
+      toast.success(t("churches.config.save_success"))
       router.push(`/churches/${churchId}`)
       router.refresh()
     } catch (error) {
@@ -125,16 +135,17 @@ export function ChurchConfigForm({ churchId }: ChurchConfigFormProps) {
 
   if (metasLoading) {
     return (
-      <Card>
-        <CardHeader>
-          <Skeleton className="h-6 w-64" />
-          <Skeleton className="h-4 w-80 mt-1" />
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-10 w-full" />
+      <Card className="p-6 space-y-6">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-7 w-64" />
+          <Skeleton className="h-9 w-32" />
+        </div>
+        <Skeleton className="h-10 w-full rounded-lg" />
+        <div className="space-y-4">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-16 w-full rounded-xl" />
           ))}
-        </CardContent>
+        </div>
       </Card>
     )
   }
@@ -143,40 +154,122 @@ export function ChurchConfigForm({ churchId }: ChurchConfigFormProps) {
     <FormProvider {...form}>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("churches.config.section1_title")}</CardTitle>
-              <CardDescription>{t("churches.config.section1_desc")}</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="space-y-4 bg-muted/30 p-5 rounded-xl border border-border">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  {t("churches.config.group_general")}
-                </h4>
-                <Separator className="opacity-50" />
-                <GeneralFinancialForm />
+          {/* Header Action Card */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-border bg-card p-5 shadow-2xs">
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Settings2 className="size-5" />
               </div>
+              <div>
+                <h2 className="text-lg font-bold text-foreground tracking-tight">
+                  {t("churches.config.title")}
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  {t("churches.config.description")}
+                </p>
+              </div>
+            </div>
 
+            <div className="flex items-center gap-2 shrink-0">
+              <Button type="button" variant="outline" size="sm" asChild>
+                <Link href={`/churches/${churchId}`}>
+                  <ArrowLeft className="size-4 mr-1.5" />
+                  {t("churches.config.btn_cancel")}
+                </Link>
+              </Button>
+              <Button type="submit" size="sm" disabled={isPending}>
+                {isPending ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin mr-1.5" />
+                    {t("churches.config.btn_saving")}
+                  </>
+                ) : (
+                  <>
+                    <Save className="size-4 mr-1.5" />
+                    {t("churches.config.btn_save")}
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
 
-            </CardContent>
-          </Card>
+          {/* Tab Navigation System */}
+          <Tabs defaultValue="general" className="w-full space-y-6">
+            <TabsList variant="line" className="w-full justify-start border-b border-border p-0 h-auto gap-2 overflow-x-auto flex-nowrap scrollbar-none">
+              <TabsTrigger value="general" className="gap-2 px-4 py-2.5 text-sm data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none">
+                <Globe className="size-4 text-muted-foreground group-data-[state=active]/tabs-trigger:text-primary" />
+                {t("churches.config.tabs.general")}
+              </TabsTrigger>
+              <TabsTrigger value="billing" className="gap-2 px-4 py-2.5 text-sm data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none">
+                <Receipt className="size-4 text-muted-foreground group-data-[state=active]/tabs-trigger:text-primary" />
+                {t("churches.config.tabs.billing")}
+              </TabsTrigger>
+              <TabsTrigger value="emails" className="gap-2 px-4 py-2.5 text-sm data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none">
+                <Mail className="size-4 text-muted-foreground group-data-[state=active]/tabs-trigger:text-primary" />
+                {t("churches.config.tabs.emails")}
+              </TabsTrigger>
+            </TabsList>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("churches.config.section2_title")}</CardTitle>
-              <CardDescription>{t("churches.config.section2_desc")}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <EmailTemplatesForm templates={templates} isLoading={isLoadingTemplates} />
-            </CardContent>
-          </Card>
+            <TabsContent value="general" className="focus-visible:outline-none">
+              <Card>
+                <CardHeader className="pb-4">
+                  <CardTitle className="text-base font-semibold">{t("churches.config.general_title")}</CardTitle>
+                  <CardDescription className="text-xs">
+                    {t("churches.config.general_desc")}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <GeneralFinancialForm section="general" />
+                </CardContent>
+              </Card>
+            </TabsContent>
 
-          <div className="flex items-center justify-end gap-2">
+            <TabsContent value="billing" className="focus-visible:outline-none">
+              <Card>
+                <CardHeader className="pb-4">
+                  <CardTitle className="text-base font-semibold">{t("churches.config.billing_title")}</CardTitle>
+                  <CardDescription className="text-xs">
+                    {t("churches.config.billing_desc")}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <GeneralFinancialForm section="billing" />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="emails" className="focus-visible:outline-none">
+              <Card>
+                <CardHeader className="pb-4">
+                  <CardTitle className="text-base font-semibold">{t("churches.config.emails_title")}</CardTitle>
+                  <CardDescription className="text-xs">
+                    {t("churches.config.emails_desc")}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <EmailTemplatesForm templates={templates} isLoading={isLoadingTemplates} />
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+
+          {/* Bottom Action Footer */}
+          <div className="flex items-center justify-end gap-3 pt-2">
             <Button type="button" variant="outline" asChild>
               <Link href={`/churches/${churchId}`}>{t("churches.config.btn_cancel")}</Link>
             </Button>
-            <Button type="submit" disabled={isPending}>
-              {isPending ? t("churches.config.btn_saving") : t("churches.config.btn_save")}
+            <Button type="submit" disabled={isPending} className="min-w-[140px]">
+              {isPending ? (
+                <>
+                  <Loader2 className="size-4 animate-spin mr-1.5" />
+                  {t("churches.config.btn_saving")}
+                </>
+              ) : (
+                <>
+                  <Save className="size-4 mr-1.5" />
+                  {t("churches.config.btn_save")}
+                </>
+              )}
             </Button>
           </div>
         </form>

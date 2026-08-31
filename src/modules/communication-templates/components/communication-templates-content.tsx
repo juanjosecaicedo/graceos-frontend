@@ -66,7 +66,7 @@ export function CommunicationTemplatesContent() {
       <DataTable
         columns={getTemplateColumns(t, entityTypes)}
         data={templates}
-        searchPlaceholder={t("communication_templates.filters.search") || "Buscar por nombre..."}
+        searchPlaceholder={t("communication_templates.form.search") || "Buscar por nombre..."}
         onSearchChange={(value) =>
           setFiltersData((prev) => ({ ...prev, search: value, page: 1 }))
         }

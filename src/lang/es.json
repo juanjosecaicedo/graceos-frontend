@@ -1020,6 +1020,10 @@
       "inactive_account_title": "Cuenta Inactiva"
     }
   },
+  "validation": {
+    "error_title": "Error de validación",
+    "invalid_data": "La solicitud contiene datos inválidos."
+  },
   "auth_common": {
     "language": "Idioma",
     "spanish": "Español",
@@ -2930,6 +2934,9 @@
     "form": {
       "type_label": "Tipo de plantilla",
       "type_desc": "Canal de distribución del mensaje.",
+      "key_label": "Llave",
+      "key_desc": "Llave de la plantilla.",
+      "key_placeholder": "Ej: Confirmación de registro a evento",
       "entity_type_label": "Tipo de entidad",
       "entity_type_desc": "Define las variables en el panel lateral.",
       "name_label": "Nombre de la plantilla",
@@ -2945,7 +2952,8 @@
       "btn_cancel": "Cancelar",
       "btn_create": "Crear plantilla",
       "btn_update": "Actualizar plantilla",
-      "btn_saving": "Guardando..."
+      "btn_saving": "Guardando...",
+      "search": "Search..."
     },
     "stats": {
       "total_templates": "Total Plantillas",
@@ -3066,7 +3074,88 @@
       "btn_cancel": "Cancelar",
       "btn_save": "Guardar Cambios",
       "btn_saving": "Guardando...",
-      "save_error": "Error al guardar la configuración"
+      "save_error": "Error al guardar la configuración",
+      "save_success": "Configuración guardada correctamente",
+      "tabs": {
+        "general": "General & Contacto",
+        "billing": "Facturación & Finanzas",
+        "emails": "Plantillas de Correo"
+      },
+      "general_title": "Información General & Contacto",
+      "general_desc": "Configuración del sitio web oficial, teléfono de contacto y presencia en redes sociales.",
+      "billing_title": "Parámetros Financieros & Facturación Siigo",
+      "billing_desc": "Moneda contable predeterminada e integración con centros de costo Siigo para expedición de recibos.",
+      "emails_title": "Asignación de Plantillas de Correo",
+      "emails_desc": "Vincula las plantillas de comunicación para cada evento o notificación del sistema.",
+      "fields": {
+        "website_label": "Sitio web de la iglesia",
+        "website_placeholder": "https://ejemplo.org",
+        "website_desc": "URL pública del sitio o portal oficial.",
+        "phone_label": "Teléfono de contacto",
+        "phone_desc": "Número telefónico principal para la comunidad."
+      },
+      "social": {
+        "title": "Redes Sociales",
+        "desc": "Enlaces a los perfiles oficiales de la iglesia",
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "tiktok": "TikTok",
+        "youtube": "YouTube"
+      },
+      "external_visibility": {
+        "label": "Visibilidad de eventos en apps externas",
+        "desc": "Permite mostrar los eventos y cultos de la iglesia en la app móvil y plataformas externas para registro público.",
+        "visible": "Visible",
+        "hidden": "Oculto"
+      },
+      "billing": {
+        "title": "Configuración Financiera y Facturación (Siigo)",
+        "subtitle": "Establece la moneda contable y los códigos de integración con Siigo.",
+        "currency_desc": "Se aplicará por defecto en diezmos y donaciones.",
+        "cost_center_label": "Centro de Costo (Siigo)",
+        "loading": "Cargando...",
+        "cost_center_placeholder": "Seleccionar Centro de Costo",
+        "cost_center_desc": "Asignación para facturas y recibos.",
+        "income_doc_label": "Doc. Ingresos (Recibos)",
+        "income_doc_placeholder": "Tipo de Documento",
+        "income_doc_desc": "Documento oficial de ingreso Siigo.",
+        "income_doc_rc": "Recibo de Caja (RC)",
+        "income_doc_fv": "Factura de Venta (FV)"
+      },
+      "email_categories": {
+        "community_title": "Comunidad & Miembros",
+        "community_desc": "Plantillas para interacciones y mensajes automáticos directos a los miembros.",
+        "services_title": "Servicios & Cultos",
+        "services_desc": "Plantillas para recordatorios de reuniones de la iglesia.",
+        "events_title": "Eventos Comunitarios",
+        "events_desc": "Notificaciones asociadas al ciclo de vida de los eventos.",
+        "news_title": "Noticias & Novedades",
+        "news_desc": "Boletines e información general publicada por la iglesia."
+      },
+      "email_fields": {
+        "birthday_label": "Mensaje de Cumpleaños",
+        "birthday_desc": "Correo enviado automáticamente en el día de cumpleaños de cada miembro.",
+        "welcome_label": "Bienvenida a Nuevos Miembros",
+        "welcome_desc": "Correo de bienvenida enviado cuando se completa un nuevo registro.",
+        "service_reminder_label": "Recordatorio de Servicio",
+        "service_reminder_desc": "Correo previo para recordar horarios y detalles de los servicios.",
+        "event_invitation_label": "Invitación a Nuevo Evento",
+        "event_invitation_desc": "Correo de invitación al publicar una nueva actividad o evento.",
+        "event_update_label": "Actualización de Evento",
+        "event_update_desc": "Notificación enviada si cambian fechas, horas o detalles del evento.",
+        "event_cancelled_label": "Evento Cancelado",
+        "event_cancelled_desc": "Notificación de cancelación enviada a los asistentes registrados.",
+        "event_reminder_label": "Recordatorio de Evento",
+        "event_reminder_desc": "Recordatorio enviado horas o un día antes del inicio del evento.",
+        "news_label": "Boletín de Noticias",
+        "news_desc": "Correo de notificación enviado al publicar noticias o avisos oficiales."
+      },
+      "status_configured": "Configurado",
+      "status_empty": "Sin plantilla",
+      "select_placeholder": "Seleccionar plantilla de correo...",
+      "select_none": "-- Ninguna plantilla asignada --",
+      "no_templates_warning": "No hay plantillas registradas para esta categoría.",
+      "btn_create_template": "Crear"
     },
     "types": {
       "church": "Iglesia",

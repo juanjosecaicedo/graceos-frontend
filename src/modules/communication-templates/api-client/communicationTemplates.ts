@@ -1,5 +1,6 @@
 import { CrudApi } from "@/lib/api/CrudApi"
 import {
+  CommunicationTemplateKeysResponse,
   CommunicationTemplateResource,
   CommunicationTemplatesCollection,
   CreateData,
@@ -33,6 +34,10 @@ class CommunicationTemplatesApi extends CrudApi<
       method: 'POST',
       body: JSON.stringify(data),
     })
+  }
+
+  async getCommunicationTemplateKeys(): Promise<CommunicationTemplateKeysResponse> {
+    return this.request<CommunicationTemplateKeysResponse>(`${this.resourcePath}/keys`)
   }
 }
 
