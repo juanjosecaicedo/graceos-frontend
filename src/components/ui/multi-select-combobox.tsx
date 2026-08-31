@@ -20,34 +20,35 @@ import {
 } from "@/components/ui/popover"
 import { Badge } from "@/components/ui/badge"
 
-interface MultiSelectComboboxProps {
-  options: Array<{ value: number; label: string; color?: string }>
-  selected: number[]
-  onChange: (selected: number[]) => void
+export interface MultiSelectComboboxProps<T extends string | number = string | number> {
+  options: Array<{ value: T; label: string; color?: string }>
+  selected: T[]
+  onChange: (selected: T[]) => void
   placeholder?: string
   emptyMessage?: string
   className?: string
 }
 
-export function MultiSelectCombobox({
+export function MultiSelectCombobox<T extends string | number = string | number>({
   options,
-  selected,
+  selected = [],
   onChange,
   placeholder = "Seleccionar...",
   emptyMessage = "No se encontraron resultados.",
   className
-}: MultiSelectComboboxProps) {
+}: MultiSelectComboboxProps<T>) {
   const [open, setOpen] = React.useState(false)
   const comboboxId = React.useId()
 
-  const handleSelect = (value: number) => {
-    const newSelected = selected.includes(value)
+  const handleSelect = (value: T) => {
+    const isSelected = selected.includes(value)
+    const newSelected = isSelected
       ? selected.filter((item) => item !== value)
       : [...selected, value]
     onChange(newSelected)
   }
 
-  const handleRemove = (value: number, e: React.SyntheticEvent) => {
+  const handleRemove = (value: T, e: React.SyntheticEvent) => {
     e.stopPropagation()
     onChange(selected.filter((item) => item !== value))
   }
@@ -62,20 +63,20 @@ export function MultiSelectCombobox({
           role="combobox"
           aria-expanded={open}
           aria-controls={comboboxId}
-          className={cn("w-full justify-between min-h-10 h-auto", className)}
+          className={cn("w-full justify-between min-h-9 h-auto py-1 px-2.5 text-xs", className)}
         >
-          <div className="flex gap-1 flex-wrap">
+          <div className="flex gap-1 flex-wrap items-center max-w-[calc(100%-24px)] overflow-hidden">
             {selectedOptions.length > 0 ? (
               selectedOptions.map((option) => (
                 <Badge
-                  key={option.value}
+                  key={String(option.value)}
                   variant="secondary"
-                  className="mr-1"
+                  className="mr-0.5 text-[11px] px-1.5 py-0.5 font-normal h-5"
                   style={option.color ? { backgroundColor: option.color, color: 'white' } : {}}
                 >
-                  {option.label}
+                  <span className="truncate max-w-[120px]">{option.label}</span>
                   <span
-                    className="ml-1 ring-offset-background rounded-full outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2 cursor-pointer inline-flex"
+                    className="ml-1 ring-offset-background rounded-full outline-hidden cursor-pointer inline-flex items-center"
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => {
@@ -90,41 +91,45 @@ export function MultiSelectCombobox({
                     }}
                     onClick={(e) => handleRemove(option.value, e)}
                   >
-                    <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
+                    <X className="size-3 text-muted-foreground hover:text-foreground" />
                   </span>
                 </Badge>
               ))
             ) : (
-              <span className="text-muted-foreground">{placeholder}</span>
+              <span className="text-muted-foreground truncate">{placeholder}</span>
             )}
           </div>
-          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+          <ChevronsUpDown className="ml-1 size-3.5 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent id={comboboxId} className="w-full p-0" align="start">
+      <PopoverContent id={comboboxId} className="w-full min-w-[200px] p-0 shadow-md" align="start">
         <Command>
-          <CommandInput placeholder={`Buscar...`} className="h-9" />
-          <CommandList>
-            <CommandEmpty>{emptyMessage}</CommandEmpty>
+          <CommandInput placeholder="Buscar opción..." className="h-8 text-xs" />
+          <CommandList className="max-h-52">
+            <CommandEmpty className="py-2 text-xs text-center text-muted-foreground">{emptyMessage}</CommandEmpty>
             <CommandGroup>
-              {options.map((option) => (
-                <CommandItem
-                  key={option.value}
-                  value={option.label}
-                  onSelect={() => handleSelect(option.value)}
-                >
-                  <div className="flex items-center gap-2 flex-1">
-                    <ColorDot color={option.color} />
-                    <span>{option.label}</span>
-                  </div>
-                  <Check
-                    className={cn(
-                      "ml-auto h-4 w-4",
-                      selected.includes(option.value) ? "opacity-100" : "opacity-0"
-                    )}
-                  />
-                </CommandItem>
-              ))}
+              {options.map((option) => {
+                const isSelected = selected.includes(option.value)
+                return (
+                  <CommandItem
+                    key={String(option.value)}
+                    value={option.label}
+                    onSelect={() => handleSelect(option.value)}
+                    className="text-xs py-1.5 cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2 flex-1 min-w-0">
+                      {option.color && <ColorDot color={option.color} />}
+                      <span className="truncate">{option.label}</span>
+                    </div>
+                    <Check
+                      className={cn(
+                        "ml-auto size-3.5 text-primary",
+                        isSelected ? "opacity-100" : "opacity-0"
+                      )}
+                    />
+                  </CommandItem>
+                )
+              })}
             </CommandGroup>
           </CommandList>
         </Command>

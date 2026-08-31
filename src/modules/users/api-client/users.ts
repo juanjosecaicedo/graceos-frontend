@@ -18,6 +18,13 @@ class UsersApi extends CrudApi<UserResource, UsersCollection, Filters, CreateUse
     if (filters?.search) params.set('search', filters.search)
     if (filters?.is_active && filters?.is_active !== 'all') params.set('is_active', filters.is_active)
     if (filters?.role_id && filters?.role_id !== 'all') params.set('role_id', filters.role_id)
+    if (filters?.roles) {
+      if (Array.isArray(filters.roles)) {
+        filters.roles.forEach((r) => params.append('roles[]', r))
+      } else if (typeof filters.roles === 'string' && filters.roles !== 'all') {
+        params.append('roles[]', filters.roles)
+      }
+    }
 
     const qs = params.toString()
     return this.request<UsersCollection>(`${this.resourcePath}${qs ? `?${qs}` : ''}`)

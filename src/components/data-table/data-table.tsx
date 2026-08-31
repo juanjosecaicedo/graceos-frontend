@@ -5,7 +5,9 @@ import {
   ChevronDownIcon,
   ChevronUpIcon,
   Edit,
-  Trash2
+  Trash2,
+  Inbox,
+  ArrowUpDown
 } from 'lucide-react'
 import {
   CellContext,
@@ -22,14 +24,14 @@ import {
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { DataTableToolbar } from './data-table-toolbar'
 import { DataTablePagination } from './data-table-pagination'
 import { DataTableDeleteDialog } from './data-table-delete-dialog'
 import type { DataTableProps } from './types'
-import DataTableColumnVisibility from "@/components/data-table/data-table-column-visibility";
-import { Card, CardContent } from '../ui/card'
+import DataTableColumnVisibility from "@/components/data-table/data-table-column-visibility"
 import { useTranslation } from '@/context/i18n-context'
 
 export function DataTable<TData, TValue>(
@@ -141,7 +143,7 @@ export function DataTable<TData, TValue>(
             header: t('data_table.updated_at'),
             cell: ({ getValue }: CellContext<TData, TValue>) => {
               const value = getValue<string | null>()
-              return <span className="text-muted-foreground text-sm">{value ?? '—'}</span>
+              return <span className="text-muted-foreground text-xs font-mono">{value ?? '—'}</span>
             },
             enableSorting: false,
           },
@@ -154,13 +156,13 @@ export function DataTable<TData, TValue>(
             header: t('data_table.created_at'),
             cell: ({ getValue }: CellContext<TData, TValue>) => {
               const value = getValue<string | null>()
-              return <span className="text-muted-foreground text-sm">{value ?? '—'}</span>
+              return <span className="text-muted-foreground text-xs font-mono">{value ?? '—'}</span>
             },
             enableSorting: false,
           }
         ]
         : []),
-  ];
+  ]
 
   // Add actions column if edit, delete, or custom actions are provided
   const finalColumns: ColumnDef<TData, TValue>[] = (onEdit || onDelete || actions)
@@ -169,9 +171,9 @@ export function DataTable<TData, TValue>(
       {
         id: 'actions',
         header: t('data_table.actions'),
-        size: 50,
+        size: 60,
         cell: ({ row }) => (
-          <div className="flex justify-end items-center gap-2">
+          <div className="flex justify-end items-center gap-1">
             {actions && (
               <>{actions(row.original)}</>
             )}
@@ -179,27 +181,31 @@ export function DataTable<TData, TValue>(
               <Button
                 variant="ghost"
                 size="sm"
+                className="size-7 p-0 text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
                 onClick={(e) => {
-                  e.stopPropagation();
+                  e.stopPropagation()
                   onEdit(row.original)
                 }}
                 aria-label={t('data_table.edit')}
+                title={t('data_table.edit')}
               >
-                <Edit className="h-4 w-4" />
+                <Edit className="size-3.5" />
               </Button>
             )}
             {onDelete && (
               <Button
-                variant="ghost-destructive"
+                variant="ghost"
                 size="sm"
+                className="size-7 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
                 onClick={(e) => {
-                  e.stopPropagation();
+                  e.stopPropagation()
                   const id = (row.original as { id?: string | number }).id
                   if (id) handleDeleteClick(id)
                 }}
                 aria-label={t('data_table.delete')}
+                title={t('data_table.delete')}
               >
-                <Trash2 className="h-4 w-4" />
+                <Trash2 className="size-3.5" />
               </Button>
             )}
           </div>
@@ -231,6 +237,7 @@ export function DataTable<TData, TValue>(
     manualPagination: !!pagination,
     pageCount: pagination ? Math.ceil(pagination.total / pagination.pageSize) : undefined
   })
+
   const onSearchChangeRef = useRef(onSearchChange)
   onSearchChangeRef.current = onSearchChange
 
@@ -241,9 +248,9 @@ export function DataTable<TData, TValue>(
   }, [searchValue])
 
   return (
-    <Card className="bg-gray-50 p-0 dark:bg-accent">
+    <Card className="bg-muted/40 p-1 dark:bg-accent/40 border border-border/80 rounded-2xl shadow-2xs">
       <CardContent className="p-1">
-        <div className="min-w-0 border rounded-xl bg-white dark:bg-black">
+        <div className="min-w-0 border border-border/80 rounded-xl bg-card overflow-hidden">
           <DataTableToolbar
             searchKey={searchKey}
             searchValue={searchValue}
@@ -258,7 +265,6 @@ export function DataTable<TData, TValue>(
             sortDirection={sortDirection}
             onSortChange={onSortChange}
           >
-
             {enableColumnVisibility && (
               <DataTableColumnVisibility
                 columns={table.getAllLeafColumns()}
@@ -266,29 +272,33 @@ export function DataTable<TData, TValue>(
                 toggleAllColumnsVisibilityHandler={table.getToggleAllColumnsVisibilityHandler()}
               />
             )}
-
             {toolbar}
           </DataTableToolbar>
 
-          <div className="min-w-0 overflow-x-auto rounded-md border">
+          <div className="min-w-0 overflow-x-auto">
             <Table>
-              <TableHeader>
+              <TableHeader className="bg-muted/40 border-b border-border">
                 {table.getHeaderGroups().map((headerGroup) => (
-                  <TableRow key={headerGroup.id} className="hover:bg-transparent">
+                  <TableRow key={headerGroup.id} className="hover:bg-transparent border-b border-border">
                     {headerGroup.headers.map((header) => {
+                      const isSortable = header.column.getCanSort() && enableSorting
+                      const isSorted = header.column.getIsSorted()
+
                       return (
                         <TableHead
                           key={header.id}
                           style={{
                             width: `${header.getSize()}px`,
-                            textAlign: header.column.columnDef.id == 'actions' ? 'right' : 'left',
+                            textAlign: header.column.columnDef.id === 'actions' ? 'right' : 'left',
                           }}
-                          className="h-11"
+                          className="h-10 text-xs font-semibold text-muted-foreground uppercase tracking-wider py-2 px-3"
                         >
-                          {header.isPlaceholder ? null : header.column.getCanSort() && enableSorting ? (
+                          {header.isPlaceholder ? null : isSortable ? (
                             <div
                               className={cn(
-                                'flex h-full cursor-pointer items-center justify-between gap-2 select-none'
+                                'group flex h-full cursor-pointer items-center gap-1.5 select-none transition-colors hover:text-foreground',
+                                header.column.columnDef.id === 'actions' && 'justify-end',
+                                isSorted && 'text-primary font-bold'
                               )}
                               onClick={header.column.getToggleSortingHandler()}
                               onKeyDown={(e) => {
@@ -299,11 +309,14 @@ export function DataTable<TData, TValue>(
                               }}
                               tabIndex={0}
                             >
-                              {flexRender(header.column.columnDef.header, header.getContext())}
-                              {{
-                                asc: <ChevronUpIcon className="shrink-0 opacity-60" size={16} aria-hidden="true" />,
-                                desc: <ChevronDownIcon className="shrink-0 opacity-60" size={16} aria-hidden="true" />
-                              }[header.column.getIsSorted() as string] ?? null}
+                              <span>{flexRender(header.column.columnDef.header, header.getContext())}</span>
+                              {isSorted === 'asc' ? (
+                                <ChevronUpIcon className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+                              ) : isSorted === 'desc' ? (
+                                <ChevronDownIcon className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+                              ) : (
+                                <ArrowUpDown className="size-3 shrink-0 opacity-0 group-hover:opacity-60 transition-opacity" aria-hidden="true" />
+                              )}
                             </div>
                           ) : (
                             flexRender(header.column.columnDef.header, header.getContext())
@@ -314,35 +327,37 @@ export function DataTable<TData, TValue>(
                   </TableRow>
                 ))}
               </TableHeader>
+
               <TableBody>
                 {loading ? (
-                  Array.from({ length: 10 }).map((_, rowIndex) => (
-                    <TableRow key={`loading-row-${rowIndex}`}>
+                  Array.from({ length: 7 }).map((_, rowIndex) => (
+                    <TableRow key={`loading-row-${rowIndex}`} className="border-b border-border/60">
                       {finalColumns.map((column, colIndex) => {
                         if (column.id === 'select') {
                           return (
-                            <TableCell key={`loading-cell-${rowIndex}-${colIndex}`} className="p-2">
-                              <Skeleton className="h-4 w-4 rounded" />
+                            <TableCell key={`loading-cell-${rowIndex}-${colIndex}`} className="p-3">
+                              <Skeleton className="size-4 rounded" />
                             </TableCell>
                           )
                         }
 
                         if (column.id === 'actions') {
                           return (
-                            <TableCell key={`loading-cell-${rowIndex}-${colIndex}`} className="p-2">
-                              <div className="flex justify-end">
-                                <Skeleton className="h-6 w-12" />
+                            <TableCell key={`loading-cell-${rowIndex}-${colIndex}`} className="p-3">
+                              <div className="flex justify-end gap-1">
+                                <Skeleton className="size-7 rounded-md" />
+                                <Skeleton className="size-7 rounded-md" />
                               </div>
                             </TableCell>
                           )
                         }
 
-                        const widths = ['w-full', 'w-[80%]', 'w-[60%]', 'w-[90%]', 'w-[75%]', 'w-[85%]']
+                        const widths = ['w-full', 'w-[75%]', 'w-[60%]', 'w-[85%]', 'w-[70%]']
                         const widthClass = widths[(rowIndex + colIndex) % widths.length]
 
                         return (
-                          <TableCell key={`loading-cell-${rowIndex}-${colIndex}`} className="p-2">
-                            <Skeleton className={`h-6 ${widthClass}`} />
+                          <TableCell key={`loading-cell-${rowIndex}-${colIndex}`} className="p-3">
+                            <Skeleton className={`h-4 ${widthClass} rounded-sm`} />
                           </TableCell>
                         )
                       })}
@@ -353,11 +368,14 @@ export function DataTable<TData, TValue>(
                     <TableRow
                       key={row.id}
                       data-state={row.getIsSelected() && 'selected'}
-                      className={onRowClick ? 'cursor-pointer' : undefined}
+                      className={cn(
+                        'border-b border-border/60 transition-colors duration-150 hover:bg-muted/50 data-[state=selected]:bg-primary/5',
+                        onRowClick && 'cursor-pointer'
+                      )}
                       onClick={() => onRowClick?.(row.original)}
                     >
                       {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id} className="p-2">
+                        <TableCell key={cell.id} className="p-3 text-sm">
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </TableCell>
                       ))}
@@ -365,15 +383,24 @@ export function DataTable<TData, TValue>(
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={finalColumns.length} className="h-24 text-center">
-                      {emptyMessage}
+                    <TableCell colSpan={finalColumns.length} className="py-12 text-center">
+                      <div className="mx-auto flex flex-col items-center justify-center max-w-sm space-y-2">
+                        <div className="flex size-12 items-center justify-center rounded-full bg-muted/60 text-muted-foreground mb-1">
+                          <Inbox className="size-6" />
+                        </div>
+                        <h4 className="text-sm font-semibold text-foreground">
+                          {emptyMessage || t('data_table.no_results')}
+                        </h4>
+                        <p className="text-xs text-muted-foreground leading-relaxed">
+                          {t('data_table.no_results_desc')}
+                        </p>
+                      </div>
                     </TableCell>
                   </TableRow>
                 )}
               </TableBody>
             </Table>
           </div>
-
 
           <DataTablePagination
             table={table}

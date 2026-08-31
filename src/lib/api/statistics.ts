@@ -1,6 +1,6 @@
 import { BaseApi } from "@/lib/api/baseApi";
 import { Root } from "@/types/statistics"
-import { AuditLogsCollection } from "@/types/auditLgs";
+import { AuditLogsCollection } from "@/modules/audit-logs/types";
 
 class Statistics extends BaseApi {
 
