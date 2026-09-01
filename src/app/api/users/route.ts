@@ -11,6 +11,9 @@ export async function GET(request: NextRequest) {
   if (searchParams.has("is_active")) params.is_active = searchParams.get("is_active")!;
   if (searchParams.has("search")) params.search = searchParams.get("search")!;
 
+  const roles = searchParams.getAll("roles[]").concat(searchParams.getAll("roles"));
+  if (roles.length) params["roles"] = roles;
+
   const fields = searchParams.getAll("fields[users]");
   if (fields.length) params["fields[users]"] = fields;
 

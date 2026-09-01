@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Empty, EmptyMedia, EmptyHeader, EmptyTitle, EmptyDescription } from "@/components/ui/empty"
 import Link from "next/link"
 import { useRecentActivities } from "@/hooks/queries/useStatistics"
-import type { AuditLogResource } from "@/types/auditLgs"
+import type { AuditLogResource } from "@/modules/audit-logs/types"
 import { useTranslation } from "@/context/i18n-context"
 import UserAvatar from "@/components/user-avatar"
 

@@ -179,7 +179,7 @@ export default function UsersContent() {
 
   const [filtersData, setFiltersData] = useState<Filters>({
     search: '',
-    role_id: 'all',
+    roles: [],
     is_active: 'all',
     page: 1,
     per_page: 10,
@@ -308,12 +308,10 @@ export default function UsersContent() {
     {
       key: "role",
       label: t("users.filters.role"),
-      value: filtersData.role_id || "all",
-      onChange: (value) => handleGenericFilterChange('role_id', value, setFiltersData),
-      options: [
-        { label: t("users.filters.all_roles"), value: "all" },
-        ...roles.map((role) => ({ label: role.attributes.name, value: role.id }))
-      ]
+      value: filtersData.roles || [],
+      isMulti: true,
+      onChange: (value) => handleGenericFilterChange('roles', value, setFiltersData),
+      options: roles.map((role) => ({ label: role.attributes.name, value: role.attributes.name }))
     },
     {
       key: "status",

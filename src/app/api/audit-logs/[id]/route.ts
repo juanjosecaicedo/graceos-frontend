@@ -14,6 +14,6 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
         status: error.response?.status ?? 500,
       });
     }
-    return NextResponse.json({ message: "Error interno" }, { status: 500 });
+    return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
   }
 }

@@ -39,6 +39,7 @@ export interface Filters {
   search?: string
   is_active?: string
   role_id?: string
+  roles?: string[] | string
   "fields[users]"?: string[]
   "fields[user_churches]"?: string[]
   [key: string]: unknown

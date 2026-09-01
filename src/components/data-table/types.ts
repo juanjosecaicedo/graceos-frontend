@@ -1,5 +1,6 @@
 import React from 'react'
 import type { ColumnDef, Table } from '@tanstack/react-table'
+import type { DateRange } from 'react-day-picker'
 
 export interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
@@ -23,7 +24,7 @@ export interface DataTableProps<TData, TValue> {
   enableSelection?: boolean
   enableSorting?: boolean
   enableColumnVisibility?: boolean
-  enableSearch?: boolean,
+  enableSearch?: boolean
   emptyMessage?: string
   showConfirmOnDelete?: boolean
   deleteConfirmTitle?: string
@@ -42,10 +43,7 @@ export interface DataTableProps<TData, TValue> {
   /** Callback que se dispara cuando el usuario cambia el sort */
   onSortChange?: (key: string, direction: 'asc' | 'desc') => void
 
-  /**
-   * 
-   */
-  timestamps?: boolean,
+  timestamps?: boolean
 
   /**
    * Custom per-row actions to render inside the actions column.
@@ -54,12 +52,23 @@ export interface DataTableProps<TData, TValue> {
   actions?: (item: TData) => React.ReactNode
 }
 
+export interface DataTableFilterOption {
+  label: string
+  value: string
+  color?: string
+  icon?: React.ComponentType<{ className?: string }>
+}
+
 export interface DataTableFilter {
   key: string
   label: string
-  options: { label: string; value: string }[]
-  value: string
-  onChange: (value: string) => void
+  type?: 'select' | 'date-range'
+  options?: DataTableFilterOption[]
+  value?: string | string[]
+  isMulti?: boolean
+  dateValue?: DateRange
+  onChange?: (value: any) => void
+  onDateChange?: (dateRange: DateRange | undefined) => void
 }
 
 export interface SortOption {
@@ -70,7 +79,7 @@ export interface SortOption {
 export type SortDirection = 'asc' | 'desc'
 
 export interface DataTableToolbarProps {
-  enableSearch: boolean,
+  enableSearch: boolean
   searchKey?: string
   searchValue: string
   onSearchChange?: (value: string) => void

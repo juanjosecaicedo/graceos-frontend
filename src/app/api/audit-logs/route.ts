@@ -8,10 +8,12 @@ export async function GET(request: NextRequest) {
   const params: Record<string, string | number | string[]> = {};
   if (searchParams.get("page")) params.page = searchParams.get("page")!;
   if (searchParams.get("per_page")) params.per_page = searchParams.get("per_page")!;
-  if (searchParams.get("action")) params["filter[action]"] = searchParams.get("action")!;
-  if (searchParams.get("entity")) params["filter[entity]"] = searchParams.get("entity")!;
-  if (searchParams.get("success")) params["filter[success]"] = searchParams.get("success")!;
-  if (searchParams.get("church_id")) params["filter[church_id]"] = searchParams.get("church_id")!;
+  if (searchParams.get("action")) params["action"] = searchParams.get("action")!;
+  if (searchParams.get("entity")) params["entity"] = searchParams.get("entity")!;
+  if (searchParams.get("success")) params["success"] = searchParams.get("success")!;
+  if (searchParams.get("church_id")) params["church_id"] = searchParams.get("church_id")!;
+  if (searchParams.get("date_from")) params["date_from"] = searchParams.get("date_from")!;
+  if (searchParams.get("date_to")) params["date_to"] = searchParams.get("date_to")!;
 
   const fieldsAuditLogs = searchParams.getAll("fields[audit_logs]");
   if (fieldsAuditLogs.length) params["fields[audit_logs]"] = fieldsAuditLogs;
@@ -28,6 +30,6 @@ export async function GET(request: NextRequest) {
         status: error.response?.status ?? 500,
       });
     }
-    return NextResponse.json({ message: "Error interno" }, { status: 500 });
+    return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
   }
 }

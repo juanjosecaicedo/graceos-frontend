@@ -2,7 +2,7 @@ import {useQuery, UseQueryOptions} from '@tanstack/react-query'
 import {statisticsKeys} from "@/lib/cache/statistics-keys";
 import {statisticsApi} from "@/lib/api/statistics";
 import {Root} from "@/types/statistics";
-import {AuditLogsCollection} from "@/types/auditLgs";
+import {AuditLogsCollection} from "@/modules/audit-logs/types";
 
 export interface StatisticsFilters {
   churchIds?: string;
