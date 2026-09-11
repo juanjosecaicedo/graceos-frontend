@@ -1,3 +1,5 @@
-export default function Loading() {
-  return null
+import { DashboardLoadingSkeleton } from "@/components/dashboard-loading-skeleton"
+
+export default function TeamsLoading() {
+  return <DashboardLoadingSkeleton />
 }

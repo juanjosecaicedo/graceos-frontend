@@ -227,6 +227,19 @@ export default function DateTimeField<T extends FieldValues>({
                                   variant={isSelected ? "default" : "ghost"}
                                   className="w-full shrink-0 h-8 text-xs font-normal"
                                   type="button"
+                                  ref={(el) => {
+                                    if (el && isSelected) {
+                                      const viewport = el.closest(
+                                        "[data-radix-scroll-area-viewport]"
+                                      );
+                                      if (viewport) {
+                                        viewport.scrollTop =
+                                          el.offsetTop -
+                                          viewport.clientHeight / 2 +
+                                          el.clientHeight / 2;
+                                      }
+                                    }
+                                  }}
                                   onClick={() =>
                                     handleTimeChange("hour", hour.toString())
                                   }
@@ -240,7 +253,7 @@ export default function DateTimeField<T extends FieldValues>({
                       </ScrollArea>
                     </div>
 
-                    {/* Minutes Column (step 5m) */}
+                    {/* Minutes Column (00 to 59) */}
                     <div className="flex flex-col min-w-0 flex-1 sm:flex-initial sm:w-16">
                       <div className="flex items-center justify-center p-2 text-xs font-semibold text-muted-foreground border-b gap-1">
                         <Clock className="w-3 h-3" />
@@ -248,12 +261,11 @@ export default function DateTimeField<T extends FieldValues>({
                       </div>
                       <ScrollArea className="h-44 sm:h-[260px] w-full">
                         <div className="flex flex-col p-1 gap-1">
-                          {Array.from({ length: 12 }, (_, i) => i * 5).map(
+                          {Array.from({ length: 60 }, (_, i) => i).map(
                             (minute) => {
                               const isSelected =
                                 currentDate &&
-                                Math.floor(currentDate.getMinutes() / 5) * 5 ===
-                                minute;
+                                currentDate.getMinutes() === minute;
                               return (
                                 <Button
                                   key={minute}
@@ -261,6 +273,19 @@ export default function DateTimeField<T extends FieldValues>({
                                   variant={isSelected ? "default" : "ghost"}
                                   className="w-full shrink-0 h-8 text-xs font-normal"
                                   type="button"
+                                  ref={(el) => {
+                                    if (el && isSelected) {
+                                      const viewport = el.closest(
+                                        "[data-radix-scroll-area-viewport]"
+                                      );
+                                      if (viewport) {
+                                        viewport.scrollTop =
+                                          el.offsetTop -
+                                          viewport.clientHeight / 2 +
+                                          el.clientHeight / 2;
+                                      }
+                                    }
+                                  }}
                                   onClick={() =>
                                     handleTimeChange(
                                       "minute",
