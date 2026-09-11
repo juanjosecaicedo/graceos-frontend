@@ -103,11 +103,10 @@ export default function RecentActivities() {
         ) : (
           <div className="relative flex flex-col gap-4 pl-1">
             {activities.map((activity, index) => {
-              const { action, entity, user, user_id, created_at, metadata } = activity.attributes
+              const { action, label, user, user_id, created_at, metadata } = activity.attributes
 
               const userName = user?.data?.attributes?.name || (user_id ? `Usuario #${user_id}` : "Sistema")
               const userAvatar = user?.data?.attributes?.avatar
-              const entityLabel = t(`recent_activities.entity.${entity}`) || entity
               const metaName = metadata?.name as string | undefined
 
               return (
@@ -126,7 +125,7 @@ export default function RecentActivities() {
                     <div className="flex flex-wrap items-center gap-1.5">
                       {getActionBadge(action, t)}
                       <span className="text-xs font-semibold text-foreground truncate">
-                        {entityLabel}
+                        {label}
                       </span>
                       {metaName && (
                         <span className="text-xs text-muted-foreground truncate font-normal">

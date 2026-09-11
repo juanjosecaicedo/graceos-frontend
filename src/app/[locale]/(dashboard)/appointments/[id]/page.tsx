@@ -31,34 +31,39 @@ function AppointmentDetailPage({ id }: { id: string }) {
   const { locale, t } = useTranslation()
   const { data, isLoading } = useAppointment(id)
 
-  if (isLoading) return <AppointmentDetailSkeleton />
-  if (!data?.data) return <p className="text-muted-foreground">{t('appointments.detail.not_found')}</p>
-
-  const appointment = data.data
-  const attrs = appointment.attributes
+  const appointment = data?.data
+  const attrs = appointment?.attributes
   const dateFnsLocale = locale === 'es' ? es : enUS
 
-  const memberName = attrs.member?.data
+  const memberName = attrs?.member?.data
     ? `${attrs.member.data.first_name} ${attrs.member.data.last_name}`
     : t('appointments.detail.default_title')
 
   let scheduledLabel = t('appointments.detail.default_title')
-  try {
-    scheduledLabel = format(new Date(attrs.scheduled_at), "dd MMM yyyy 'a las' HH:mm", { locale: dateFnsLocale })
-  } catch {}
+  if (attrs?.scheduled_at) {
+    try {
+      scheduledLabel = format(new Date(attrs.scheduled_at), "dd MMM yyyy 'a las' HH:mm", { locale: dateFnsLocale })
+    } catch {}
+  }
 
   return (
     <LayoutPage
-      title={`${t('appointments.title')} — ${memberName}`}
-      description={scheduledLabel}
+      title={isLoading ? t('common.loading') : `${t('appointments.title')} — ${memberName}`}
+      description={isLoading ? '' : scheduledLabel}
       permission_view="view_appointments"
       backUrl="/appointments"
       breadcrumbs={[
         { label: t('appointments.list.breadcrumb'), href: '/appointments' },
-        { label: memberName },
+        { label: isLoading ? '...' : memberName },
       ]}
     >
-      <AppointmentDetailContent appointment={appointment} />
+      {isLoading ? (
+        <AppointmentDetailSkeleton />
+      ) : !appointment ? (
+        <p className="text-muted-foreground">{t('appointments.detail.not_found')}</p>
+      ) : (
+        <AppointmentDetailContent appointment={appointment} />
+      )}
     </LayoutPage>
   )
 }
