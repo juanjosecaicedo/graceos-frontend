@@ -1,36 +1,27 @@
-import { auth } from "@/auth"
 import { type NextRequest, NextResponse } from "next/server"
-import { z } from "zod"
-
-const schema = z
-  .object({
-    currentPassword: z.string().min(1, "La contraseña actual es requerida"),
-    newPassword: z.string().min(6, "La nueva contraseña debe tener al menos 6 caracteres"),
-    confirmPassword: z.string(),
-  })
-  .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "Las contraseñas no coinciden",
-    path: ["confirmPassword"],
-  })
+import api from "@/lib/api"
+import axios from "axios"
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await auth()
-    if (!session?.user) {
-      return NextResponse.json({ error: "No autenticado" }, { status: 401 })
-    }
-
     const body = await request.json()
-    const validation = schema.safeParse(body)
-    if (!validation.success) {
-      return NextResponse.json(
-        { error: "Datos inválidos", details: validation.error },
-        { status: 400 }
-      )
+    const payload = {
+      current_password: body.current_password ?? body.currentPassword,
+      new_password: body.new_password ?? body.newPassword,
+      new_password_confirmation:
+        body.new_password_confirmation ??
+        body.confirmPassword ??
+        body.newPasswordConfirmation ??
+        body.confirm_password,
     }
-
-    return NextResponse.json({ success: true, message: "Contraseña cambiada correctamente" })
-  } catch {
-    return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 })
+    const { data } = await api.patch("/profile/password", payload)
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      })
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 })
   }
 }

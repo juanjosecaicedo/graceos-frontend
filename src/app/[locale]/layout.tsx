@@ -5,6 +5,7 @@ import "../globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/toaster"
 import { Toaster as Sonner } from "@/components/ui/sonner"
+import { SessionProvider } from "next-auth/react"
 import { AuthProvider } from "@/context/auth-context"
 import { SettingsProvider } from "@/context/settings-context";
 import { ClientOnly } from "@/components/ui/client-only";
@@ -77,13 +78,15 @@ export default async function RootLayout(
               <GlobalProgressBar />
               <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
                 <TooltipProvider>
-                  <AuthProvider>
-                    <SettingsProvider>
-                      {children}
-                    </SettingsProvider>
-                    <Toaster />
-                    <Sonner />
-                  </AuthProvider>
+                  <SessionProvider>
+                    <AuthProvider>
+                      <SettingsProvider>
+                        {children}
+                      </SettingsProvider>
+                      <Toaster />
+                      <Sonner />
+                    </AuthProvider>
+                  </SessionProvider>
                 </TooltipProvider>
               </ThemeProvider>
             </QueryProvider>

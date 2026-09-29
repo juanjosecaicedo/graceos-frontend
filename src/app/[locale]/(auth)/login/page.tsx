@@ -53,12 +53,16 @@ export default function LoginPage() {
       try {
         const meData = await authApi.me()
         queryClient.setQueryData(authKeys.me(), meData)
+        if (meData?.user?.request_new_password) {
+          router.replace(`/${locale}/change-password`)
+          return
+        }
       } catch {
         // If /me fails here, invalidate so the dashboard fetches fresh on mount
         await queryClient.invalidateQueries({ queryKey: authKeys.me() })
       }
 
-      router.push(`/${locale}/dashboard`)
+      router.replace(`/${locale}/dashboard`)
     } catch {
       setError(t("login.connection_error"))
     } finally {

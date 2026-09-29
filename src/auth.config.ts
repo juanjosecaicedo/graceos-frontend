@@ -14,7 +14,7 @@ export const authConfig = {
     authorized() {
       return true
     },
-    jwt({ token, user }) {
+    jwt({ token, user, trigger, session }) {
       if (user) {
         token.user_id = user.user_id
         token.name = user.name
@@ -30,6 +30,11 @@ export const authConfig = {
         token.access_token = user.access_token
         if (user.session_timeout_minutes) {
           token.exp = Math.floor(Date.now() / 1000) + user.session_timeout_minutes * 60
+        }
+      }
+      if (trigger === "update" && session) {
+        if (session.request_new_password !== undefined) {
+          token.request_new_password = session.request_new_password
         }
       }
       return token
