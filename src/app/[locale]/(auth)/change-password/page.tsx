@@ -9,15 +9,20 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Form } from "@/components/ui/form"
 import { Button } from "@/components/ui/button"
-import { Loader2, KeyRound, ArrowLeft, CheckCircle2 } from "lucide-react"
+import { Loader2, KeyRound, CheckCircle2, LogOut } from "lucide-react"
 import { toast } from "sonner"
 import PasswordField from "@/components/forms/PasswordField"
-import Link from "next/link"
+import { useSession, signOut } from "next-auth/react"
+import { useQueryClient } from "@tanstack/react-query"
+import { authKeys } from "@/lib/cache/auth-keys"
 
 export default function ChangePasswordPage() {
   const { t, locale } = useTranslation()
   const router = useRouter()
+  const { update } = useSession()
+  const queryClient = useQueryClient()
   const [isLoading, setIsLoading] = useState(false)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
 
   const FormSchema = useMemo(() => z.object({
     currentPassword: z.string().min(1, t('change_password.current_password_required')),
@@ -43,16 +48,45 @@ export default function ChangePasswordPage() {
       const res = await fetch("/api/auth/change-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
+        body: JSON.stringify({
+          current_password: data.currentPassword,
+          new_password: data.newPassword,
+          new_password_confirmation: data.confirmPassword,
+        })
       })
       const result = await res.json()
       if (!res.ok) {
-        toast.error(result.error || t('change_password.error_changing'))
+        let errorMsg = result?.message || result?.error || t('change_password.error_changing')
+
+        if (result?.errors && typeof result.errors === "object") {
+          const fieldEntries = Object.entries(result.errors) as [string, string[] | string][]
+          const messages: string[] = []
+          for (const [field, errs] of fieldEntries) {
+            const msg = Array.isArray(errs) ? errs.join(", ") : String(errs)
+            messages.push(msg)
+            if (field === "new_password") {
+              form.setError("newPassword", { type: "server", message: msg })
+            } else if (field === "current_password") {
+              form.setError("currentPassword", { type: "server", message: msg })
+            } else if (field === "new_password_confirmation") {
+              form.setError("confirmPassword", { type: "server", message: msg })
+            }
+          }
+          if (messages.length > 0) {
+            errorMsg = result.message || messages.join(". ")
+          }
+        }
+
+        toast.error(errorMsg, {
+          position: "top-right",
+        })
       } else {
         toast.success(t('change_password.success_message'), {
           position: "top-right",
         })
         form.reset()
+        await update({ request_new_password: false })
+        await queryClient.invalidateQueries({ queryKey: authKeys.me() })
         router.push(`/${locale}/dashboard`)
       }
     } catch {
@@ -61,6 +95,15 @@ export default function ChangePasswordPage() {
       })
     } finally {
       setIsLoading(false)
+    }
+  }
+
+  const handleLogout = async () => {
+    setIsLoggingOut(true)
+    try {
+      await signOut({ callbackUrl: `/${locale}/login` })
+    } finally {
+      setIsLoggingOut(false)
     }
   }
 
@@ -100,7 +143,7 @@ export default function ChangePasswordPage() {
             <Button
               type="submit"
               className="h-11 w-full text-sm font-semibold shadow-md transition-all hover:opacity-95"
-              disabled={isLoading}
+              disabled={isLoading || isLoggingOut}
             >
               {isLoading ? (
                 <>
@@ -116,13 +159,19 @@ export default function ChangePasswordPage() {
             </Button>
 
             <div className="pt-2 text-center">
-              <Link
-                href={`/${locale}/dashboard`}
-                className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={isLoggingOut || isLoading}
+                className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                {t("sidebar.items.dashboard")}
-              </Link>
+                {isLoggingOut ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <LogOut className="h-3.5 w-3.5" />
+                )}
+                {t("auth.protected_route.back_to_login") || "Cerrar sesión"}
+              </button>
             </div>
           </form>
         </Form>

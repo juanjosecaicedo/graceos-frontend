@@ -3,6 +3,8 @@ import { type NextRequest, NextResponse } from "next/server"
 
 type LaravelUserResource = {
   id?: string | number
+  password_expired?: boolean
+  request_new_password?: boolean
   attributes?: {
     name?: string
     email?: string
@@ -12,12 +14,17 @@ type LaravelUserResource = {
     phone?: string
     avatar?: string | null
     request_new_password?: boolean
+    password_expired?: boolean
     roles?: Array<{ id?: string | number; name?: string }>
     permissions?: Array<string | { name?: string }>
   }
 }
 
-function mapLaravelUser(resource: LaravelUserResource | null | undefined) {
+function mapLaravelUser(
+  resource: LaravelUserResource | null | undefined,
+  rootData?: Record<string, unknown>,
+  sessionUser?: { request_new_password?: boolean }
+) {
   if (!resource || typeof resource !== "object") return null
 
   const id = parseInt(String(resource.id), 10)
@@ -38,12 +45,22 @@ function mapLaravelUser(resource: LaravelUserResource | null | undefined) {
       .filter(Boolean)
   }
 
+  const isPasswordExpired = Boolean(
+    attrs.request_new_password ||
+    attrs.password_expired ||
+    resource.request_new_password ||
+    resource.password_expired ||
+    rootData?.password_expired ||
+    rootData?.request_new_password ||
+    sessionUser?.request_new_password
+  )
+
   return {
     id,
     name: attrs.name ?? "",
     email: attrs.email ?? "",
     role_id: role.id,
-    request_new_password: attrs.request_new_password ?? false,
+    request_new_password: isPasswordExpired,
     color: attrs.color ?? "#000000",
     is_system: attrs.is_system ?? false,
     is_active: attrs.is_active,
@@ -83,7 +100,7 @@ export async function GET(_request: NextRequest) {
         const body = await response.json()
         // /me returns { data: { id, type, attributes } }
         const resource = body.data ?? body.user?.data
-        const mapped = mapLaravelUser(resource)
+        const mapped = mapLaravelUser(resource, body, user)
         if (mapped) {
           return NextResponse.json({ user: mapped })
         }

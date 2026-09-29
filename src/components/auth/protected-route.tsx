@@ -35,8 +35,10 @@ export function ProtectedRoute(
   useEffect(() => {
     if (!isLoading && !user) {
       router.push(redirectTo)
+    } else if (!isLoading && user?.request_new_password) {
+      router.push(`/${locale}/change-password`)
     }
-  }, [user, isLoading, router, redirectTo])
+  }, [user, isLoading, router, redirectTo, locale])
 
   // Mostrar loading mientras se verifica la autenticación
   if (isLoading) {
@@ -47,8 +49,8 @@ export function ProtectedRoute(
     )
   }
 
-  // Si no hay usuario, no mostrar nada (se redirigirá)
-  if (!user) {
+  // Si no hay usuario o debe cambiar contraseña, no mostrar nada (se redirigirá)
+  if (!user || user.request_new_password) {
     return null
   }
 

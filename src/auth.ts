@@ -89,6 +89,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             permissions = Object.keys(rawPermissions)
           }
 
+          const isPasswordExpired = Boolean(
+            data.password_expired ||
+            data.request_new_password ||
+            attrs.password_expired ||
+            attrs.request_new_password
+          )
+
           return {
             id: String(userId),
             email: attrs.email || email,
@@ -96,7 +103,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             user_id: userId,
             role_id: role.id,
             color: attrs.color || "#000000",
-            request_new_password: attrs.request_new_password ?? false,
+            request_new_password: isPasswordExpired,
             is_system: attrs.is_system ?? false,
             is_active: attrs.is_active,
             phone: attrs.phone || "",
