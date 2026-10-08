@@ -3,6 +3,9 @@
 import { useEffect, useRef } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
+import { getEcho } from "@/lib/echo"
+import { playNotificationSound } from "@/lib/sound"
+import { useAuth } from "@/context/auth-context"
 import { notificationKeys } from "../types/notification-keys"
 import type { NotificationData, NotificationsResult } from "../types"
 
@@ -12,50 +15,71 @@ interface UseNotificationsStreamOptions {
 
 export function useNotificationsStream(options: UseNotificationsStreamOptions = {}) {
   const { enabled = true } = options
+  const { user } = useAuth()
   const queryClient = useQueryClient()
-  const eventSourceRef = useRef<EventSource | null>(null)
+  const handledIdsRef = useRef<Set<string>>(new Set())
 
   useEffect(() => {
-    if (!enabled || typeof window === "undefined") {
+    if (!enabled || typeof window === "undefined" || !user?.id) {
       return
     }
 
-    const eventSource = new EventSource("/api/notifications/stream")
-    eventSourceRef.current = eventSource
+    const echo = getEcho()
+    if (!echo) {
+      return
+    }
 
-    eventSource.addEventListener("open", (event: Event) => {
+    const handleIncomingNotification = (rawPayload: any) => {
       try {
-        const msgEvent = event as MessageEvent
-        if (msgEvent.data) {
-          const data = JSON.parse(msgEvent.data)
-          console.log("SSE notificaciones conectado:", data)
-        }
-      } catch (e) {
-        console.log("SSE notificaciones conectado")
-      }
-    })
+        if (!rawPayload) return
 
-    eventSource.addEventListener("notification", (event: MessageEvent) => {
-      try {
-        const rawPayload = JSON.parse(event.data)
         const itemData = rawPayload.attributes
           ? { id: rawPayload.id, ...rawPayload.attributes }
           : rawPayload.data?.attributes
             ? { id: rawPayload.data.id, ...rawPayload.data.attributes }
-            : rawPayload
+            : rawPayload.data
+              ? { id: rawPayload.id, ...rawPayload.data }
+              : rawPayload
+
+        const notificationId = String(itemData.id ?? itemData.notification_id ?? Date.now())
+
+        // Evitar procesar duplicados en la misma sesión
+        if (handledIdsRef.current.has(notificationId)) {
+          return
+        }
+        handledIdsRef.current.add(notificationId)
 
         const newNotification: NotificationData = {
-          id: String(itemData.id ?? Date.now()),
-          title: itemData.title || itemData.subject || "Nueva notificación",
-          message: itemData.message || itemData.body || itemData.content || "",
-          priority: itemData.priority ?? null,
-          sender_id: itemData.sender_id ? String(itemData.sender_id) : null,
-          group_id: itemData.group_id ? String(itemData.group_id) : null,
+          id: notificationId,
+          title: itemData.title || itemData.subject || itemData.data?.title || "Nueva notificación",
+          message:
+            itemData.message ||
+            itemData.body ||
+            itemData.content ||
+            itemData.data?.message ||
+            itemData.data?.body ||
+            "",
+          priority: itemData.priority ?? itemData.data?.priority ?? null,
+          sender_id: itemData.sender_id
+            ? String(itemData.sender_id)
+            : itemData.data?.sender_id
+              ? String(itemData.data.sender_id)
+              : null,
+          group_id: itemData.group_id
+            ? String(itemData.group_id)
+            : itemData.data?.group_id
+              ? String(itemData.data.group_id)
+              : null,
           read_at: itemData.read_at ?? null,
-          type: itemData.type || "notification",
-          source_id: itemData.source_id ? String(itemData.source_id) : null,
-          notifiable_type: itemData.notifiable_type || "",
-          created_at: itemData.created_at || new Date().toISOString(),
+          type: itemData.type || itemData.notifiable_type || "notification",
+          source_id: itemData.source_id
+            ? String(itemData.source_id)
+            : itemData.data?.source_id
+              ? String(itemData.data.source_id)
+              : null,
+          notifiable_type: itemData.notifiable_type || itemData.data?.notifiable_type || "",
+          created_at:
+            itemData.created_at || itemData.data?.created_at || new Date().toISOString(),
         }
 
         // Actualizar caché de TanStack Query directamente
@@ -77,9 +101,10 @@ export function useNotificationsStream(options: UseNotificationsStreamOptions = 
                 ...old.stats,
                 total,
                 unread,
-                readRate: updatedList.length > 0
-                  ? Math.round(((updatedList.length - unread) / updatedList.length) * 100)
-                  : 0,
+                readRate:
+                  updatedList.length > 0
+                    ? Math.round(((updatedList.length - unread) / updatedList.length) * 100)
+                    : 0,
               },
             }
           }
@@ -88,29 +113,49 @@ export function useNotificationsStream(options: UseNotificationsStreamOptions = 
         // Invalidar queries para sincronización completa en background
         queryClient.invalidateQueries({ queryKey: notificationKeys.all })
 
-        // Notificar visualmente mediante Toast
+        // Si la notificación pertenece a citas, actualizar lista y contador de citas
+        if (
+          itemData.event === "appointment.created" ||
+          itemData.appointment_id ||
+          itemData.type?.includes("Appointment") ||
+          itemData.notifiable_type?.includes("Appointment")
+        ) {
+          queryClient.invalidateQueries({ queryKey: ["appointments"] })
+          queryClient.invalidateQueries({ queryKey: ["appointment-count-by-status"] })
+        }
+
+        // Notificar visualmente mediante Toast y auditivamente
+        playNotificationSound()
         toast.info(newNotification.title, {
           description: newNotification.message,
           position: "top-right",
         })
       } catch (err) {
-        console.error("Error al procesar evento SSE de notificación:", err)
+        console.error("Error al procesar notificación de Reverb:", err)
       }
-    })
-
-    eventSource.addEventListener("ping", () => {
-      // Evento de keep-alive emitido por Laravel cada 15 segundos
-    })
-
-    eventSource.onerror = (error) => {
-      console.warn("Conexión SSE de notificaciones en reintento o desconectada", error)
     }
+
+    const channelName = `App.Models.User.${user.id}`
+    const fallbackChannelName = `users.${user.id}`
+
+    // Suscripción al canal privado estándar de notificaciones de Laravel
+    const userChannel = echo.private(channelName)
+    userChannel
+      .notification(handleIncomingNotification)
+      .listen(".NotificationCreated", handleIncomingNotification)
+      .listen("NotificationCreated", handleIncomingNotification)
+      .listen(".notification.created", handleIncomingNotification)
+
+    // Canal alternativo por si en Laravel se definió 'users.{id}'
+    const fallbackChannel = echo.private(fallbackChannelName)
+    fallbackChannel
+      .notification(handleIncomingNotification)
+      .listen(".NotificationCreated", handleIncomingNotification)
+      .listen("NotificationCreated", handleIncomingNotification)
 
     return () => {
-      if (eventSourceRef.current) {
-        eventSourceRef.current.close()
-        eventSourceRef.current = null
-      }
+      echo.leave(channelName)
+      echo.leave(fallbackChannelName)
     }
-  }, [enabled, queryClient])
+  }, [enabled, user?.id, queryClient])
 }
