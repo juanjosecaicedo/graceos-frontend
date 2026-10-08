@@ -12,7 +12,6 @@ import { useToast } from "@/hooks/use-toast"
 import { useTranslation } from "@/context/i18n-context"
 import { useNotifications } from "@/modules/notifications/hooks/useNotificationsQueries"
 import { useNotificationsMutations } from "@/modules/notifications/hooks/useNotificationsMutations"
-import { useNotificationsStream } from "@/modules/notifications/hooks/useNotificationsStream"
 import NotificationStats from "@/modules/notifications/components/notification-stats"
 import NotificationList from "@/modules/notifications/components/notification-list"
 import { NotificationData } from "../types"
@@ -31,9 +30,6 @@ export default function NotificationsContent() {
   const [currentPage, setCurrentPage] = useState(1)
   const { toast } = useToast()
   const { t } = useTranslation()
-
-  // Suscripción a eventos en tiempo real con Reverb
-  useNotificationsStream()
 
   const {
     data: notificationsData,
