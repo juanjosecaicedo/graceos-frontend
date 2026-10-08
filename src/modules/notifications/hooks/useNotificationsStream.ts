@@ -29,6 +29,11 @@ export function useNotificationsStream(options: UseNotificationsStreamOptions = 
       return
     }
 
+    // Asegurar que la conexión de Pusher esté activa al autenticarse el usuario
+    if (echo.connector?.pusher?.connection?.state === "disconnected") {
+      echo.connector.pusher.connect()
+    }
+
     const handleIncomingNotification = (rawPayload: any) => {
       try {
         if (!rawPayload) return
