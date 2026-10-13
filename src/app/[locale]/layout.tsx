@@ -3,7 +3,6 @@ import type { Metadata } from "next"
 import '@fontsource-variable/inter'
 import "../globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
-import { Toaster } from "@/components/ui/toaster"
 import { Toaster as Sonner } from "@/components/ui/sonner"
 import { SessionProvider } from "next-auth/react"
 import { AuthProvider } from "@/context/auth-context"
@@ -83,7 +82,6 @@ export default async function RootLayout(
                       <SettingsProvider>
                         {children}
                       </SettingsProvider>
-                      <Toaster />
                       <Sonner />
                     </AuthProvider>
                   </SessionProvider>
