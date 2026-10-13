@@ -24,7 +24,7 @@ import {
 import { useTranslation } from "@/context/i18n-context"
 import { NotificationData } from "@/modules/notifications/types"
 import { useRouter } from "next/navigation"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 function getNotificationIcon(type: string) {
   if (type.includes("event") || type.includes("Event")) {

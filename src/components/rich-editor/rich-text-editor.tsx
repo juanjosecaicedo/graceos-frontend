@@ -62,7 +62,7 @@ import {
   registerKeyboardShortcuts,
 } from "@/components/rich-editor/commands";
 import { richTextEditorTheme } from "@/components/rich-editor/theme";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import Image from "next/image";
 import { useTranslation } from "@/context/i18n-context";
 

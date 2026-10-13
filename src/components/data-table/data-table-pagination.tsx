@@ -13,8 +13,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Pagination, PaginationContent, PaginationItem } from '@/components/ui/pagination'
 import type { DataTablePaginationProps } from './types'
 import { useTranslation } from '@/context/i18n-context'
+import type { RowData } from '@tanstack/react-table'
 
-export function DataTablePagination<TData>({
+export function DataTablePagination<TData extends RowData = RowData>({
   table,
   pagination
 }: DataTablePaginationProps<TData>) {
@@ -22,8 +23,9 @@ export function DataTablePagination<TData>({
   const { t } = useTranslation()
 
   // Use external pagination if provided, otherwise use table's internal pagination
-  const currentPage = pagination ? pagination.page : table.getState().pagination.pageIndex + 1
-  const pageSize = pagination ? pagination.pageSize : table.getState().pagination.pageSize
+  const paginationState = table.state?.pagination ?? table.getState?.()?.pagination
+  const currentPage = pagination ? pagination.page : (paginationState?.pageIndex ?? 0) + 1
+  const pageSize = pagination ? pagination.pageSize : (paginationState?.pageSize ?? 10)
   const totalRows = pagination ? pagination.total : table.getRowCount()
   const totalPages = Math.ceil(totalRows / pageSize)
 

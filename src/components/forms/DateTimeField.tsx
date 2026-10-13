@@ -6,7 +6,7 @@ import { format, parseISO, isValid, formatDistanceToNow, isFuture, isPast } from
 import { es, enUS } from "date-fns/locale";
 import * as chrono from "chrono-node";
 import { CalendarIcon, Clock, Hourglass, History } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {

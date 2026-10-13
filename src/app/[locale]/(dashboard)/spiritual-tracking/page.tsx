@@ -32,7 +32,7 @@ import {
 import ChruchComboboxField from "@/components/Church"
 import { useSpiritualTracking } from "@/modules/spiritual-tracking/hooks/useSpiritualTrackingQueries"
 import { SpiritualTrackingAttributes, SpiritualTrackingResource } from "@/modules/spiritual-tracking/types"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 import { useTranslation, type TFunction } from "@/context/i18n-context"
 
 const MAX_SCORE = 30

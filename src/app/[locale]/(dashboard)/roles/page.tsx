@@ -60,7 +60,7 @@ import {
   X,
   Lock,
 } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 import { usePermissions } from "@/components/auth/permission-guard"
 import { useRoles } from "@/modules/roles/hooks/useRolesQueries"
 import { useRolesMutations } from "@/modules/roles/hooks/useRolesMutations"

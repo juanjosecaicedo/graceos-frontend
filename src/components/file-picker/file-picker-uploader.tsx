@@ -14,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 import { useTranslation } from "@/context/i18n-context"
 import { useFileUpload, type FileWithPreview } from "@/hooks/use-file-upload"
 import { useChurchesFromField } from "@/modules/churches/hooks/useChurchesQueries"

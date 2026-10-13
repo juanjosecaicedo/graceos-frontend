@@ -5,7 +5,7 @@ import { Camera, UserIcon, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { FilePickerDialog } from "@/components/file-picker/file-picker-dialog"
 import type { PickedFile } from "@/components/file-picker/types"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 import { useTranslation } from "@/context/i18n-context"
 
 export interface AvatarUploadProps {

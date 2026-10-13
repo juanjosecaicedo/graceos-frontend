@@ -13,7 +13,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 import { useFeedbackMutations } from "../hooks"
 
 // ─── Types ────────────────────────────────────────────────────────────────────

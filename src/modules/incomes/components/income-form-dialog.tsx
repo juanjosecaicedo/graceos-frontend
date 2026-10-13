@@ -21,7 +21,7 @@ import DateField from "@/components/forms/DateField";
 import ChurchField from "@/components/forms/ChurchField";
 import PriceField from "@/components/forms/PriceField";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import Link from "next/link";
 import MemberComboboxField from "@/components/Member";

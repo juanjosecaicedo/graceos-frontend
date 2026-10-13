@@ -16,7 +16,7 @@ import { ColorSelectField } from "@/components/forms/ColorSelectField"
 import { PhoneInput } from "@/components/ui/phone-input"
 import { Spinner } from "@/components/ui/spinner"
 import { EyeIcon, EyeOffIcon, ChevronsUpDown, Check, X, KeyRound } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 import { useTranslation } from "@/context/i18n-context"
 import { useAuth } from "@/context/auth-context"
 import { userSchema, userCreateSchema, UserFormData } from "@/modules/users/validations"
@@ -280,7 +280,7 @@ export function UserForm({
               id="is_system"
               className="mt-0.5"
               checked={watchedIsSystem}
-              onCheckedChange={(checked: boolean) => form.setValue("is_system", checked)}
+              onCheckedChange={(checked) => form.setValue("is_system", Boolean(checked))}
             />
             <div className="grid gap-1 font-normal">
               <p className="text-xs font-semibold">{t("users.form.global_user")}</p>

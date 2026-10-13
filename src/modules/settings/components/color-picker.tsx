@@ -2,7 +2,7 @@
 
 import { useRef } from "react"
 import { Check, Pipette } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 import { useTranslation } from "@/context/i18n-context"
 
 // Hoisted to module level — rendering-hoist-jsx

@@ -2,7 +2,7 @@
 
 import { Badge } from "@/components/ui/badge"
 import { VolunteerOpportunityStatus } from "@/modules/volunteer-opportunities/types"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 const STATUS_CLASS: Record<VolunteerOpportunityStatus, string> = {
   open: "bg-green-100 text-green-800 border-green-200 dark:bg-green-900/30 dark:text-green-400",

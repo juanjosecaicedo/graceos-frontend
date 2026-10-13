@@ -7,7 +7,7 @@ import { MemberResource } from "@/modules/members/types/members"
 import CellChurch from "@/components/cell-chruch"
 import type { TFunction } from "@/context/i18n-context"
 import UserAvatar from "@/components/user-avatar"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 const getLevelLabel = (level: string, t: TFunction) => {
   const levels: Record<string, string> = {

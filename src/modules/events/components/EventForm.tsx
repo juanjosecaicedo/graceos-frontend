@@ -18,7 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 import ChurchField from "@/components/forms/ChurchField"
 import DateTimeField from "@/components/forms/DateTimeField"
 import PriceField from "@/components/forms/PriceField"

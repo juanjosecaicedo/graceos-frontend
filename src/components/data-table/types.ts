@@ -1,8 +1,7 @@
-import React from 'react'
-import type { ColumnDef, Table } from '@tanstack/react-table'
+import type { ColumnDef, Table, RowData } from '@tanstack/react-table'
 import type { DateRange } from 'react-day-picker'
 
-export interface DataTableProps<TData, TValue> {
+export interface DataTableProps<TData extends RowData = RowData, TValue = unknown> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
   searchKey?: string
@@ -98,7 +97,7 @@ export interface DataTableToolbarProps {
   onSortChange?: (key: string, direction: SortDirection) => void
 }
 
-export interface DataTablePaginationProps<TData> {
+export interface DataTablePaginationProps<TData extends RowData = RowData> {
   table: Table<TData>
   pagination?: {
     page: number

@@ -14,7 +14,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 interface PasswordFieldProps<T extends FieldValues> extends Omit<React.ComponentProps<typeof Input>, "name"> {
   control: Control<T>;
