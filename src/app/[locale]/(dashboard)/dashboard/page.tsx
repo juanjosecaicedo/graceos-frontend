@@ -6,13 +6,6 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import {
   Users,
   Calendar,
   DollarSign,
@@ -26,8 +19,6 @@ import {
   ChurchIcon,
   LandPlotIcon,
   ArrowRight,
-  Filter,
-  X,
   Sparkles,
 } from "lucide-react"
 import { useAuth } from "@/context/auth-context"
@@ -49,12 +40,11 @@ import TodaysBirthdays from "@/modules/members/components/todaysBirthdays"
 import PendingAppointmentsAlert from "@/modules/appointments/components/pending-appointments-alert"
 import LowSpiritualLevelAlert from "@/modules/spiritual-tracking/components/low-spiritual-level-alert"
 import VisitorsAlert from "@/modules/members/components/visitors-alert"
-import { DatePickerWithRange } from "@/components/ui/date-range-picker"
 import { DateRange } from "react-day-picker"
 import { format } from "date-fns"
 import { FeedbackButton } from "@/modules/feedback/components/FeedbackButton"
 import { useSettings } from "@/context/settings-context"
-import ChruchComboboxField from "@/components/Church"
+import { DashboardFilters } from "./components/dashboard-filters"
 
 export default function DashboardPage() {
   const { user, hasPermission } = useAuth()
@@ -188,10 +178,6 @@ export default function DashboardPage() {
     },
   ]
 
-  const isFiltered =
-    church !== undefined ||
-    dateRange !== undefined ||
-    selectedYear !== new Date().getFullYear().toString()
 
   return (
     <div className="flex flex-col gap-6 p-4 md:p-8 pt-6">
@@ -221,92 +207,16 @@ export default function DashboardPage() {
 
       <TodaysBirthdays />
 
-      {/* Filter Bar */}
-      <Card className="border-border/60 shadow-xs">
-        <CardHeader className="border-b bg-muted/20 py-3 px-4 sm:px-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              <Filter className="size-3.5 text-primary" />
-              <span>{t("dashboard.filters.church")} & Filtros</span>
-            </div>
-
-            {loading && (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground animate-pulse">
-                <Spinner className="size-3.5" />
-                <span>{t("dashboard.filters.updating")}</span>
-              </div>
-            )}
-          </div>
-        </CardHeader>
-
-        <CardContent className="p-4 sm:p-5">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[1fr_1fr_160px_auto] items-end">
-            <div className="flex flex-col gap-1.5 min-w-0">
-              <label className="text-xs font-medium text-muted-foreground">
-                {t("dashboard.filters.church")}
-              </label>
-              <ChruchComboboxField
-                type="openField"
-                placeholder={t("dashboard.filters.church")}
-                value={church as number}
-                onChange={setChurch}
-                className="w-full h-9 bg-background"
-                enabledClearButton={true}
-                filterByType={true}
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5 min-w-0">
-              <label className="text-xs font-medium text-muted-foreground">
-                {t("dashboard.filters.date_range")}
-              </label>
-              <DatePickerWithRange date={dateRange} setDate={setDateRange} className="w-full" />
-            </div>
-
-            <div className="flex flex-col gap-1.5 min-w-0">
-              <label className="text-xs font-medium text-muted-foreground">
-                {t("dashboard.filters.year")}
-              </label>
-              <Select
-                value={selectedYear}
-                onValueChange={(val) => {
-                  setSelectedYear(val)
-                  setDateRange(undefined)
-                }}
-              >
-                <SelectTrigger className="h-9 bg-background w-full">
-                  <SelectValue placeholder={t("dashboard.filters.select_year")} />
-                </SelectTrigger>
-                <SelectContent>
-                  {Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i).map((y) => (
-                    <SelectItem key={y} value={y.toString()}>
-                      {y}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {isFiltered ? (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setSelectedYear(new Date().getFullYear().toString())
-                  setDateRange(undefined)
-                  setChurch(undefined)
-                }}
-                className="h-9 px-3 text-xs text-muted-foreground hover:text-foreground border-dashed"
-              >
-                <X className="mr-1.5 size-3.5 text-muted-foreground" />
-                {t("dashboard.filters.clear")}
-              </Button>
-            ) : (
-              <div className="hidden lg:block h-9" />
-            )}
-          </div>
-        </CardContent>
-      </Card>
+      {/* Dashboard Filters Toolbar */}
+      <DashboardFilters
+        church={church}
+        onChurchChange={setChurch}
+        dateRange={dateRange}
+        onDateRangeChange={setDateRange}
+        selectedYear={selectedYear}
+        onYearChange={setSelectedYear}
+        loading={loading}
+      />
 
       {/* Stats Grid */}
       <div
