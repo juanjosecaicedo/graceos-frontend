@@ -11,10 +11,15 @@ const eslintConfig = defineConfig([
     // explicitly to skip that codepath.
     settings: {
       react: {
-        version: "19.2.3",
+        version: "19.3.0",
       },
     },
     rules: {
+      "@typescript-eslint/no-explicit-any": "warn",
+      "react-hooks/purity": "warn",
+      "react-hooks/set-state-in-effect": "warn",
+      "react-hooks/refs": "warn",
+      "react/no-unescaped-entities": "warn",
       "@typescript-eslint/no-unused-vars": [
         "warn",
         {

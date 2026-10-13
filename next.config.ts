@@ -5,6 +5,7 @@ const nextConfig: import('next').NextConfig = {
     },
     experimental: {
         optimizePackageImports: ['lucide-react', 'date-fns', 'recharts', 'lodash-es'],
+        agentUpgrade: 'latest',
     },
     images: {
         unoptimized: true,

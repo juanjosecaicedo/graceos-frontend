@@ -9,7 +9,16 @@
       "year": "Año",
       "select_year": "Seleccionar año",
       "updating": "Actualizando...",
-      "clear": "Limpiar filtros"
+      "clear": "Limpiar filtros",
+      "button": "Filtros",
+      "title": "Filtros del Dashboard",
+      "description": "Filtra las métricas por congregación, año o rango de fechas.",
+      "active_count": "{count} activo",
+      "active_count_plural": "{count} activos",
+      "clear_all": "Limpiar todo",
+      "apply": "Listo",
+      "current_year": "Año actual",
+      "all_time": "Todos los registros"
     },
     "stats": {
       "total_members": "Total Miembros",
