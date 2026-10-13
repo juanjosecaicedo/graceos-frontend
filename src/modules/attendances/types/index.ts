@@ -26,6 +26,7 @@ export interface AttendanceAttributes {
   member: { data: AttendanceMemberData } | null
   service: { data: AttendanceServiceData } | null
   event: { data: AttendanceEventData } | null
+  church: { data: ChurchData } | null
   created_at: string
   updated_at: string
 }
@@ -50,6 +51,13 @@ export interface BulkCreateData {
   service_id?: number | null
   event_id?: number | null
   member_ids: number[]
+}
+
+export interface ChurchData {
+  name: string
+  address: string
+  email: string
+  id?: string | number
 }
 
 export interface UpdateData extends Partial<CreateData> {
