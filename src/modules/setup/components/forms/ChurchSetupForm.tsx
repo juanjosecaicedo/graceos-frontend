@@ -1,14 +1,20 @@
-'use client'
+"use client";
 
-import { useFormContext } from "react-hook-form"
-import { Label } from "@/components/ui/label"
-import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import type { SetupFormValues } from "../../validations/setupFormValidation"
+import { useFormContext } from "react-hook-form";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import type { SetupFormValues } from "../../validations/setupFormValidation";
 
 export default function ChurchSetupForm() {
-  const form = useFormContext<SetupFormValues>()
-  const errors = form.formState.errors.church
+  const form = useFormContext<SetupFormValues>();
+  const errors = form.formState.errors.church;
 
   return (
     <div className="space-y-4">
@@ -20,7 +26,9 @@ export default function ChurchSetupForm() {
           className={errors?.name ? "border-red-500" : ""}
           placeholder="Ej: Iglesia Central"
         />
-        {errors?.name && <p className="text-sm text-red-500">{errors.name.message}</p>}
+        {errors?.name && (
+          <p className="text-sm text-red-500">{errors.name.message}</p>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-4">
@@ -39,7 +47,9 @@ export default function ChurchSetupForm() {
               <SelectItem value="celula">Célula</SelectItem>
             </SelectContent>
           </Select>
-          {errors?.type && <p className="text-sm text-red-500">{errors.type.message}</p>}
+          {errors?.type && (
+            <p className="text-sm text-red-500">{errors.type.message}</p>
+          )}
         </div>
         <div className="space-y-2">
           <Label htmlFor="foundationDate">Fecha de Fundación *</Label>
@@ -49,7 +59,11 @@ export default function ChurchSetupForm() {
             {...form.register("church.foundationDate")}
             className={errors?.foundationDate ? "border-red-500" : ""}
           />
-          {errors?.foundationDate && <p className="text-sm text-red-500">{errors.foundationDate.message}</p>}
+          {errors?.foundationDate && (
+            <p className="text-sm text-red-500">
+              {errors.foundationDate.message}
+            </p>
+          )}
         </div>
       </div>
 
@@ -61,7 +75,9 @@ export default function ChurchSetupForm() {
           className={errors?.address ? "border-red-500" : ""}
           placeholder="Calle 123 #45-67"
         />
-        {errors?.address && <p className="text-sm text-red-500">{errors.address.message}</p>}
+        {errors?.address && (
+          <p className="text-sm text-red-500">{errors.address.message}</p>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-4">
@@ -73,7 +89,9 @@ export default function ChurchSetupForm() {
             className={errors?.city ? "border-red-500" : ""}
             placeholder="Ciudad"
           />
-          {errors?.city && <p className="text-sm text-red-500">{errors.city.message}</p>}
+          {errors?.city && (
+            <p className="text-sm text-red-500">{errors.city.message}</p>
+          )}
         </div>
         <div className="space-y-2">
           <Label htmlFor="state">Estado/Departamento</Label>
@@ -105,5 +123,5 @@ export default function ChurchSetupForm() {
         </div>
       </div>
     </div>
-  )
+  );
 }

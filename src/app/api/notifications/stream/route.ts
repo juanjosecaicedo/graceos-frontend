@@ -1,10 +1,8 @@
-import { type NextRequest, NextResponse } from "next/server"
+import { connection, type NextRequest, NextResponse } from "next/server"
 import { auth } from "@/auth"
 
-export const dynamic = "force-dynamic"
-export const runtime = "nodejs"
-
 export async function GET(request: NextRequest) {
+  await connection()
   try {
     const session = await auth()
 

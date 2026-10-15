@@ -9,56 +9,67 @@ Frontend moderno y de alto rendimiento para el **Sistema de Administración de I
 El frontend proporciona una interfaz intuitiva y reactiva con las siguientes funcionalidades:
 
 ### 👥 Gestión de Miembros y Visitantes
-*   Registro y visualización detallada de miembros y visitantes.
-*   Seguimiento de crecimiento espiritual e historial ministerial.
-*   Gestión de habilidades, disponibilidad, empleados y contactos de emergencia.
+
+- Registro y visualización detallada de miembros y visitantes.
+- Seguimiento de crecimiento espiritual e historial ministerial.
+- Gestión de habilidades, disponibilidad, empleados y contactos de emergencia.
 
 ### 💰 Módulos Financieros
-*   Registro estructurado de ingresos, gastos y categorías correspondientes.
-*   Gestión de facturas (*invoices*), donaciones y campañas.
-*   Estadísticas avanzadas y visualización gráfica del estado financiero.
+
+- Registro estructurado de ingresos, gastos y categorías correspondientes.
+- Gestión de facturas (_invoices_), donaciones y campañas.
+- Estadísticas avanzadas y visualización gráfica del estado financiero.
 
 ### 📅 Eventos y Asistencia
-*   Planificación de eventos integrando calendarios interactivos.
-*   Gestión y control de asistencia con estados parametrizables (presente, ausente, tarde).
+
+- Planificación de eventos integrando calendarios interactivos.
+- Gestión y control de asistencia con estados parametrizables (presente, ausente, tarde).
 
 ### 🤝 Equipos y Ministerios
-*   Organización de equipos y roles ministeriales.
-*   Control de voluntariado y asignación de actividades.
+
+- Organización de equipos y roles ministeriales.
+- Control de voluntariado y asignación de actividades.
 
 ### ⛪ Red de Iglesias
-*   Gestión multi-iglesia (células, distritos y sedes principales).
-*   Asignación de líderes y responsables con indicadores en tiempo real.
+
+- Gestión multi-iglesia (células, distritos y sedes principales).
+- Asignación de líderes y responsables con indicadores en tiempo real.
 
 ### 📱 Generador de Códigos QR
-*   Generación personalizada de códigos QR (colores, marcos, logotipos y gradientes) para control de asistencia y enlaces rápidos.
+
+- Generación personalizada de códigos QR (colores, marcos, logotipos y gradientes) para control de asistencia y enlaces rápidos.
 
 ### 📰 Gestión de Contenidos y Comunicación
-*   Blog, biblioteca de recursos, administración de noticias y plantillas de comunicación dinámicas.
+
+- Blog, biblioteca de recursos, administración de noticias y plantillas de comunicación dinámicas.
 
 ---
 
 ## Stack Tecnológico
 
 ### Frontend Core
-*   **Next.js 16.0.10 (Turbopack)** - Framework React con App Router para renderizado ágil y desarrollo ultra rápido.
-*   **React 19.2.3** - Biblioteca de UI más reciente.
-*   **TypeScript 6** - Tipado estático estricto.
+
+- **Next.js 16.0.10 (Turbopack)** - Framework React con App Router para renderizado ágil y desarrollo ultra rápido.
+- **React 19.2.3** - Biblioteca de UI más reciente.
+- **TypeScript 6** - Tipado estático estricto.
 
 ### Gestión de Estado y Datos
-*   **TanStack Query (React Query) v5** - Sincronización y manejo del estado del servidor.
-*   **Axios** - Cliente HTTP principal con interceptores de autorización.
-*   **React Hook Form & Zod** - Control y validación rigurosa de formularios.
+
+- **TanStack Query (React Query) v5** - Sincronización y manejo del estado del servidor.
+- **Axios** - Cliente HTTP principal con interceptores de autorización.
+- **React Hook Form & Zod** - Control y validación rigurosa de formularios.
 
 ### Componentes de UI y Experiencia de Usuario
-*   **Radix UI & Tailwind CSS v3** - Estructuración visual moderna y responsive.
-*   **TanStack Table v8** - Gestión de tablas con filtros avanzados y ordenamiento.
-*   **Schedule-X** - Calendario interactivo integrado para eventos.
-*   **Lexical Editor** - Editor de texto enriquecido moderno de alto rendimiento.
-*   **Sonner** - Notificaciones tipo toast dinámicas.
+
+- **Radix UI & Tailwind CSS v3** - Estructuración visual moderna y responsive.
+- **TanStack Table v8** - Gestión de tablas con filtros avanzados y ordenamiento.
+- **Schedule-X** - Calendario interactivo integrado para eventos.
+- **Lexical Editor** - Editor de texto enriquecido moderno de alto rendimiento.
+- **Sonner** - Notificaciones tipo toast dinámicas.
 
 ### Autenticación
-*   **NextAuth.js v5 (Beta 31)** - Sistema robusto de sesión basado en proveedor de credenciales con flujos JWT enlazados al backend Laravel.
+
+- **NextAuth.js v5 (Beta 31)** - Sistema robusto de sesión basado en proveedor de credenciales con flujos JWT enlazados al backend Laravel.
 
 ---
 
@@ -93,24 +104,28 @@ src/
 ## Instalación y Configuración
 
 ### Prerrequisitos
-*   **Node.js 18+**
-*   **pnpm** (recomendado)
+
+- **Node.js 18+**
+- **pnpm** (recomendado)
 
 ### Pasos
 
 1.  **Clonar el repositorio:**
+
     ```bash
     git clone git@github.com:juanjosecaicedo/graceos-frontend.git
     cd graceos-frontend
     ```
 
 2.  **Instalar dependencias:**
+
     ```bash
     pnpm install
     ```
 
 3.  **Configurar las variables de entorno:**
     Crea un archivo `.env` en la raíz del proyecto basándote en `env.example`:
+
     ```env
     # Autenticación (NextAuth)
     AUTH_SECRET="tu-secreto-de-autenticacion-super-seguro"
@@ -123,6 +138,7 @@ src/
     ```
 
 4.  **Iniciar el servidor de desarrollo:**
+
     ```bash
     pnpm dev
     ```
@@ -134,7 +150,7 @@ src/
 
 ## Scripts Disponibles
 
-*   `pnpm dev`: Inicia el servidor de desarrollo utilizando Turbopack.
-*   `pnpm build`: Compila la aplicación optimizándola para producción.
-*   `pnpm start`: Inicia el servidor de Next.js en producción.
-*   `pnpm lint`: Ejecuta el análisis de código con ESLint.
+- `pnpm dev`: Inicia el servidor de desarrollo utilizando Turbopack.
+- `pnpm build`: Compila la aplicación optimizándola para producción.
+- `pnpm start`: Inicia el servidor de Next.js en producción.
+- `pnpm lint`: Ejecuta el análisis de código con ESLint.

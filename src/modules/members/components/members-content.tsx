@@ -103,7 +103,7 @@ export const MembersContent = () => {
   }, [data, filters])
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 min-w-0">
       <MemberStatsCards churchId={filters.church_id} />
 
       <DataTable

@@ -1,23 +1,23 @@
-import type React from "react";
 import type { Metadata } from "next";
-import "@fontsource-variable/inter";
+import Script from "next/script";
+import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "../globals.css";
-import { ThemeProvider } from "@/components/theme-provider";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { SessionProvider } from "next-auth/react";
-import { AuthProvider } from "@/context/auth-context";
-import { SettingsProvider } from "@/context/settings-context";
-import { ClientOnly } from "@/components/ui/client-only";
-import { QueryProvider } from "@/components/providers/query-provider";
-import { I18nProvider } from "@/context/i18n-context";
+import { cn } from "@/lib/utils";
 import { getDictionary } from "@/lib/i18n";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { locales } from "@/config/i18n";
-import { GlobalProgressBar } from "@/components/global-progress-bar";
+import { AppProviders } from "@/components/providers/app-providers";
 
-export function generateStaticParams() {
-  return locales.map((locale) => ({ locale }));
-}
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
 
 export const metadata: Metadata = {
   title: "Sistema de Administración de Iglesia",
@@ -35,6 +35,10 @@ export const metadata: Metadata = {
   },
 };
 
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
+
 export default async function RootLayout({
   children,
   params,
@@ -44,54 +48,52 @@ export default async function RootLayout({
 }) {
   const { locale } = await params;
   const dictionary = await getDictionary(locale);
-
   return (
-    <html lang={locale} suppressHydrationWarning>
-      {/* rendering-hydration-no-flicker: apply primary color before hydration to avoid flash */}
+    <html
+      lang={locale}
+      suppressHydrationWarning
+      className={cn(
+        "h-full",
+        "antialiased",
+        geistSans.variable,
+        geistMono.variable,
+        "font-sans",
+        inter.variable,
+      )}
+    >
       <head>
-        <script
+        {/* rendering-hydration-no-flicker: apply primary color before hydration to avoid flash */}
+        <Script
+          id="theme-primary-color"
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `(function(){try{
-            var hex=(localStorage.getItem('app_primary_color_v1')||'#32832d').replace('#','').slice(0,6);
-            var r=parseInt(hex.slice(0,2),16)/255,g=parseInt(hex.slice(2,4),16)/255,b=parseInt(hex.slice(4,6),16)/255;
-            var max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,h=0,s=0,l=(max+min)/2;
-            if(d!==0){s=d/(1-Math.abs(2*l-1));switch(max){case r:h=((g-b)/d+(g<b?6:0))/6;break;case g:h=((b-r)/d+2)/6;break;case b:h=((r-g)/d+4)/6;break;}}
-            var p=Math.round(h*360)+' '+Math.round(s*100)+'% '+Math.round(l*100)+'%';
-            var lum=0.299*parseInt(hex.slice(0,2),16)+0.587*parseInt(hex.slice(2,4),16)+0.114*parseInt(hex.slice(4,6),16);
-            var fg=lum>127?'0 0% 10%':'0 0% 98%';
-            var el=document.documentElement;
-            el.style.setProperty('--primary',p);
-            el.style.setProperty('--primary-foreground',fg);
-            el.style.setProperty('--ring',p);
-            el.style.setProperty('--secondary-foreground',p);
-            el.style.setProperty('--accent-foreground',p);
+            var hex=localStorage.getItem('app_primary_color_v1')||'#008236';
+            if(!hex.startsWith('#'))hex='#'+hex;
+            var clean=hex.replace('#','').slice(0,6);
+            if(clean.length===6){
+              var r=parseInt(clean.slice(0,2),16)/255;
+              var g=parseInt(clean.slice(2,4),16)/255;
+              var b=parseInt(clean.slice(4,6),16)/255;
+              var toLinear=function(c){return c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4)};
+              var lum=0.2126*toLinear(r)+0.7152*toLinear(g)+0.0722*toLinear(b);
+              var fg=lum>0.4?'#0f172a':'#ffffff';
+              var el=document.documentElement;
+              el.style.setProperty('--primary',hex);
+              el.style.setProperty('--primary-foreground',fg);
+              el.style.setProperty('--ring',hex);
+              el.style.setProperty('--sidebar-primary',hex);
+              el.style.setProperty('--sidebar-primary-foreground',fg);
+              el.style.setProperty('--sidebar-ring',hex);
+            }
           }catch(e){}})();`,
           }}
         />
       </head>
-      <body suppressHydrationWarning>
-        <ClientOnly>
-          <I18nProvider locale={locale} dictionary={dictionary}>
-            <QueryProvider>
-              <GlobalProgressBar />
-              <ThemeProvider
-                attribute="class"
-                defaultTheme="system"
-                enableSystem
-                disableTransitionOnChange
-              >
-                <TooltipProvider>
-                  <SessionProvider>
-                    <AuthProvider>
-                      <SettingsProvider>{children}</SettingsProvider>
-                      <Sonner />
-                    </AuthProvider>
-                  </SessionProvider>
-                </TooltipProvider>
-              </ThemeProvider>
-            </QueryProvider>
-          </I18nProvider>
-        </ClientOnly>
+      <body className="min-h-full flex flex-col">
+        <AppProviders locale={locale} dictionary={dictionary}>
+          {children}
+        </AppProviders>
       </body>
     </html>
   );

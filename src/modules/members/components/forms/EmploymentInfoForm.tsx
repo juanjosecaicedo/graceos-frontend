@@ -1,7 +1,7 @@
 'use client'
 
-import { useFormContext } from "react-hook-form"
-import { Label } from "@/components/ui/label"
+import { useFormContext, Controller } from "react-hook-form"
+import { Field, FieldLabel, FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -10,79 +10,113 @@ import { useTranslation } from "@/context/i18n-context"
 
 export default function EmploymentInfoForm() {
   const form = useFormContext<MemberFormValues>()
+  const errors = form.formState.errors.employment
   const { t } = useTranslation()
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center space-x-2">
-        <Checkbox
-          id="isEmployee"
-          checked={form.watch("employment.isEmployee")}
-          onCheckedChange={(checked) => form.setValue("employment.isEmployee", checked as boolean)}
-        />
-        <Label htmlFor="isEmployee">{t("members.form_fields.employment.is_employee")}</Label>
-      </div>
+      <Controller
+        name="employment.isEmployee"
+        control={form.control}
+        render={({ field }) => (
+          <div className="flex items-center space-x-2">
+            <Checkbox
+              id="isEmployee"
+              checked={field.value}
+              onCheckedChange={field.onChange}
+            />
+            <FieldLabel htmlFor="isEmployee" className="font-normal cursor-pointer">
+              {t("members.form_fields.employment.is_employee")}
+            </FieldLabel>
+          </div>
+        )}
+      />
 
       {form.watch("employment.isEmployee") && (
         <>
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="employeeId">{t("members.form_fields.employment.employee_id")}</Label>
-              <Input id="employeeId" {...form.register("employment.employeeId")} placeholder={t("members.form_fields.employment.employee_id_placeholder")} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="hireDate">{t("members.form_fields.employment.hire_date")}</Label>
-              <Input id="hireDate" type="date" {...form.register("employment.hireDate")} />
-            </div>
+            <Field data-invalid={!!errors?.employeeId}>
+              <FieldLabel htmlFor="employeeId">{t("members.form_fields.employment.employee_id")}</FieldLabel>
+              <Input
+                id="employeeId"
+                {...form.register("employment.employeeId")}
+                placeholder={t("members.form_fields.employment.employee_id_placeholder")}
+                aria-invalid={!!errors?.employeeId}
+              />
+              {errors?.employeeId && <FieldError errors={[errors.employeeId]} />}
+            </Field>
+            <Field data-invalid={!!errors?.hireDate}>
+              <FieldLabel htmlFor="hireDate">{t("members.form_fields.employment.hire_date")}</FieldLabel>
+              <Input
+                id="hireDate"
+                type="date"
+                {...form.register("employment.hireDate")}
+                aria-invalid={!!errors?.hireDate}
+              />
+              {errors?.hireDate && <FieldError errors={[errors.hireDate]} />}
+            </Field>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="position">{t("members.form_fields.employment.position")}</Label>
+            <Field data-invalid={!!errors?.position}>
+              <FieldLabel htmlFor="position">{t("members.form_fields.employment.position")}</FieldLabel>
               <Input
                 id="position"
                 {...form.register("employment.position")}
                 placeholder={t("members.form_fields.employment.position_placeholder")}
+                aria-invalid={!!errors?.position}
               />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="department">{t("members.form_fields.employment.department")}</Label>
+              {errors?.position && <FieldError errors={[errors.position]} />}
+            </Field>
+            <Field data-invalid={!!errors?.department}>
+              <FieldLabel htmlFor="department">{t("members.form_fields.employment.department")}</FieldLabel>
               <Input
                 id="department"
                 {...form.register("employment.department")}
                 placeholder={t("members.form_fields.employment.department_placeholder")}
+                aria-invalid={!!errors?.department}
               />
-            </div>
+              {errors?.department && <FieldError errors={[errors.department]} />}
+            </Field>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="salary">{t("members.form_fields.employment.salary")}</Label>
+            <Field data-invalid={!!errors?.salary}>
+              <FieldLabel htmlFor="salary">{t("members.form_fields.employment.salary")}</FieldLabel>
               <Input
                 id="salary"
                 type="number"
                 step="0.01"
                 {...form.register("employment.salary")}
                 placeholder={t("members.form_fields.employment.salary_placeholder")}
+                aria-invalid={!!errors?.salary}
               />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="employmentStatus">{t("members.form_fields.employment.employment_status")}</Label>
-              <Select
-                value={form.watch("employment.employmentStatus")}
-                onValueChange={(value) => form.setValue("employment.employmentStatus", value as MemberFormValues["employment"]["employmentStatus"])}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={t("members.form_fields.employment.select_status")} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="active">{t("members.status.active")}</SelectItem>
-                  <SelectItem value="inactive">{t("members.status.inactive")}</SelectItem>
-                  <SelectItem value="terminated">{t("members.status.terminated")}</SelectItem>
-                  <SelectItem value="on_leave">{t("members.status.on_leave")}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+              {errors?.salary && <FieldError errors={[errors.salary]} />}
+            </Field>
+            <Controller
+              name="employment.employmentStatus"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="employmentStatus">{t("members.form_fields.employment.employment_status")}</FieldLabel>
+                  <Select
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  >
+                    <SelectTrigger id="employmentStatus" aria-invalid={fieldState.invalid}>
+                      <SelectValue placeholder={t("members.form_fields.employment.select_status")} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="active">{t("members.status.active")}</SelectItem>
+                      <SelectItem value="inactive">{t("members.status.inactive")}</SelectItem>
+                      <SelectItem value="terminated">{t("members.status.terminated")}</SelectItem>
+                      <SelectItem value="on_leave">{t("members.status.on_leave")}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
           </div>
         </>
       )}

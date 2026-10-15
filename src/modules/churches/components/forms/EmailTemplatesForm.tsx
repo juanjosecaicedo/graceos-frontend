@@ -1,55 +1,65 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import { useFormContext, type Control, type Path } from "react-hook-form"
-import { FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
-import { type ChurchConfigFormValues } from "@/modules/churches/validations/churcheValidation"
-import { useTranslation } from "@/context/i18n-context"
-import { 
-  Cake, 
-  UserPlus, 
-  CalendarClock, 
-  CalendarPlus, 
-  Calendar, 
-  CalendarX, 
-  BellRing, 
-  Newspaper, 
-  Users, 
-  Church, 
-  CalendarDays, 
+import Link from "next/link";
+import { useFormContext, type Control, type Path, Controller } from "react-hook-form";
+import {
+  Field,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { type ChurchConfigFormValues } from "@/modules/churches/validations/churcheValidation";
+import { useTranslation } from "@/context/i18n-context";
+import {
+  Cake,
+  UserPlus,
+  CalendarClock,
+  CalendarPlus,
+  Calendar,
+  CalendarX,
+  BellRing,
+  Newspaper,
+  Users,
+  Church,
+  CalendarDays,
   Megaphone,
   Plus,
   AlertCircle,
   CheckCircle2,
-  type LucideIcon 
-} from "lucide-react"
+  type LucideIcon,
+} from "lucide-react";
 
 export type Template = {
-  id: string | number
-  name?: string
-  title?: string
-  key: string
-}
+  id: string | number;
+  name?: string;
+  title?: string;
+  key: string;
+};
 
-const labelFor = (tpl: Template) => tpl.name || tpl.title || String(tpl.id)
+const labelFor = (tpl: Template) => tpl.name || tpl.title || String(tpl.id);
 
 interface TemplateFieldConfig {
-  name: keyof ChurchConfigFormValues["emails"]
-  acceptKey: string
-  labelKey: string
-  descKey: string
-  icon: LucideIcon
+  name: keyof ChurchConfigFormValues["emails"];
+  acceptKey: string;
+  labelKey: string;
+  descKey: string;
+  icon: LucideIcon;
 }
 
 interface CategoryGroup {
-  titleKey: string
-  descKey: string
-  icon: LucideIcon
-  fields: TemplateFieldConfig[]
+  titleKey: string;
+  descKey: string;
+  icon: LucideIcon;
+  fields: TemplateFieldConfig[];
 }
 
 const TEMPLATE_CATEGORIES: CategoryGroup[] = [
@@ -137,7 +147,7 @@ const TEMPLATE_CATEGORIES: CategoryGroup[] = [
       },
     ],
   },
-]
+];
 
 function TemplateSelectCard({
   control,
@@ -145,24 +155,26 @@ function TemplateSelectCard({
   templates,
   isLoading,
 }: {
-  control: Control<ChurchConfigFormValues>
-  config: TemplateFieldConfig
-  templates: Template[]
-  isLoading?: boolean
+  control: Control<ChurchConfigFormValues>;
+  config: TemplateFieldConfig;
+  templates: Template[];
+  isLoading?: boolean;
 }) {
-  const { t } = useTranslation()
-  const Icon = config.icon
-  const filteredTemplates = templates.filter((tpl) => tpl.key === config.acceptKey)
+  const { t } = useTranslation();
+  const Icon = config.icon;
+  const filteredTemplates = templates.filter(
+    (tpl) => tpl.key === config.acceptKey,
+  );
 
   return (
-    <FormField
+    <Controller
       control={control}
       name={`emails.${config.name}` as Path<ChurchConfigFormValues>}
-      render={({ field }) => {
-        const isSelected = Boolean(field.value)
+      render={({ field, fieldState }) => {
+        const isSelected = Boolean(field.value);
 
         return (
-          <FormItem className="flex flex-col justify-between rounded-xl border border-border bg-card p-4 transition-all hover:border-primary/30 hover:shadow-xs">
+          <Field data-invalid={fieldState.invalid} className="flex flex-col justify-between rounded-xl border border-border bg-card p-4 transition-all hover:border-primary/30 hover:shadow-xs">
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -170,9 +182,9 @@ function TemplateSelectCard({
                     <Icon className="size-4.5" />
                   </div>
                   <div>
-                    <FormLabel className="text-sm font-semibold text-foreground cursor-pointer">
+                    <FieldLabel htmlFor={field.name} className="text-sm font-semibold text-foreground cursor-pointer">
                       {t(config.labelKey)}
-                    </FormLabel>
+                    </FieldLabel>
                     <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
                       {t(config.descKey)}
                     </p>
@@ -189,7 +201,8 @@ function TemplateSelectCard({
                 >
                   {isSelected ? (
                     <span className="flex items-center gap-1">
-                      <CheckCircle2 className="size-3" /> {t("churches.config.status_configured")}
+                      <CheckCircle2 className="size-3" />{" "}
+                      {t("churches.config.status_configured")}
                     </span>
                   ) : (
                     t("churches.config.status_empty")
@@ -197,28 +210,33 @@ function TemplateSelectCard({
                 </Badge>
               </div>
 
-              <FormControl>
-                <Select
-                  value={(field.value as string) ?? "none"}
-                  onValueChange={(val) => field.onChange(val === "none" ? "" : val)}
-                  disabled={isLoading}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder={t("churches.config.select_placeholder")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none" className="text-muted-foreground italic">
-                      {t("churches.config.select_none")}
+              <Select
+                value={(field.value as string) ?? "none"}
+                onValueChange={(val) =>
+                  field.onChange(val === "none" ? "" : val)
+                }
+                disabled={isLoading}
+              >
+                <SelectTrigger id={field.name} aria-invalid={fieldState.invalid} className="w-full">
+                  <SelectValue
+                    placeholder={t("churches.config.select_placeholder")}
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem
+                    value="none"
+                    className="text-muted-foreground italic"
+                  >
+                    {t("churches.config.select_none")}
+                  </SelectItem>
+                  {filteredTemplates.map((tpl) => (
+                    <SelectItem key={tpl.id} value={String(tpl.id)}>
+                      {labelFor(tpl)}
                     </SelectItem>
-                    {filteredTemplates.map((tpl) => (
-                      <SelectItem key={tpl.id} value={String(tpl.id)}>
-                        {labelFor(tpl)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </FormControl>
-              <FormMessage />
+                  ))}
+                </SelectContent>
+              </Select>
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
 
               {filteredTemplates.length === 0 && !isLoading && (
                 <div className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50/60 p-2.5 text-xs text-amber-800 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-300">
@@ -226,7 +244,12 @@ function TemplateSelectCard({
                     <AlertCircle className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
                     <span>{t("churches.config.no_templates_warning")}</span>
                   </div>
-                  <Button variant="outline" size="sm" className="h-7 text-xs gap-1 border-amber-300 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900/50" asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7 text-xs gap-1 border-amber-300 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900/50"
+                    asChild
+                  >
                     <Link href="/communication-templates/create">
                       <Plus className="size-3" />
                       {t("churches.config.btn_create_template")}
@@ -235,27 +258,27 @@ function TemplateSelectCard({
                 </div>
               )}
             </div>
-          </FormItem>
-        )
+          </Field>
+        );
       }}
     />
-  )
+  );
 }
 
 export default function EmailTemplatesForm({
   templates,
   isLoading,
 }: {
-  templates: Template[]
-  isLoading?: boolean
+  templates: Template[];
+  isLoading?: boolean;
 }) {
-  const { t } = useTranslation()
-  const form = useFormContext<ChurchConfigFormValues>()
+  const { t } = useTranslation();
+  const form = useFormContext<ChurchConfigFormValues>();
 
   return (
     <div className="space-y-8 w-full">
       {TEMPLATE_CATEGORIES.map((category) => {
-        const CategoryIcon = category.icon
+        const CategoryIcon = category.icon;
 
         return (
           <div key={category.titleKey} className="space-y-4">
@@ -264,8 +287,12 @@ export default function EmailTemplatesForm({
                 <CategoryIcon className="size-4" />
               </div>
               <div>
-                <h3 className="text-base font-semibold text-foreground">{t(category.titleKey)}</h3>
-                <p className="text-xs text-muted-foreground">{t(category.descKey)}</p>
+                <h3 className="text-base font-semibold text-foreground">
+                  {t(category.titleKey)}
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  {t(category.descKey)}
+                </p>
               </div>
             </div>
 
@@ -283,8 +310,8 @@ export default function EmailTemplatesForm({
 
             <Separator className="mt-6 opacity-60" />
           </div>
-        )
+        );
       })}
     </div>
-  )
+  );
 }

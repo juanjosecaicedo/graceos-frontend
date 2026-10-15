@@ -1,4 +1,4 @@
-'use client'
+"use client";
 
 import {
   Dialog,
@@ -6,34 +6,41 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from "@/components/ui/dialog"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Clock, ExternalLink, BookOpen, CheckCircle, Video } from "lucide-react"
+} from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Clock, ExternalLink, BookOpen, Video } from "lucide-react";
 
 interface LessonViewDialogProps {
-  isOpen: boolean
-  onOpenChange: (open: boolean) => void
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
   lesson: {
-    id: string | number
-    name: string
-    content: string | null
-    order: number
-    duration_minutes: number
-    is_published: boolean
-    video_url: string | null
-  } | null
+    id: string | number;
+    name: string;
+    content: string | null;
+    order: number;
+    duration_minutes: number;
+    is_published: boolean;
+    video_url: string | null;
+  } | null;
 }
 
-export function LessonViewDialog({ isOpen, onOpenChange, lesson }: LessonViewDialogProps) {
-  if (!lesson) return null
+export function LessonViewDialog({
+  isOpen,
+  onOpenChange,
+  lesson,
+}: LessonViewDialogProps) {
+  if (!lesson) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[550px] max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-2 mb-1">
-            <Badge variant="outline" className="gap-1 bg-primary/10 text-primary border-primary/20">
+            <Badge
+              variant="outline"
+              className="gap-1 bg-primary/10 text-primary border-primary/20"
+            >
               Lección #{lesson.order}
             </Badge>
             <Badge variant={lesson.is_published ? "default" : "secondary"}>
@@ -62,8 +69,17 @@ export function LessonViewDialog({ isOpen, onOpenChange, lesson }: LessonViewDia
                 <Video className="size-4 text-primary" />
                 <span className="text-sm font-medium">Recurso en Video</span>
               </div>
-              <Button size="sm" variant="outline" asChild className="gap-1.5 text-xs">
-                <a href={lesson.video_url} target="_blank" rel="noopener noreferrer">
+              <Button
+                size="sm"
+                variant="outline"
+                asChild
+                className="gap-1.5 text-xs"
+              >
+                <a
+                  href={lesson.video_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   Ver Video
                   <ExternalLink className="size-3" />
                 </a>
@@ -77,11 +93,12 @@ export function LessonViewDialog({ isOpen, onOpenChange, lesson }: LessonViewDia
               Contenido de la Lección
             </h4>
             <div className="p-4 bg-card border rounded-lg text-sm text-foreground leading-relaxed whitespace-pre-wrap">
-              {lesson.content || "Sin contenido descriptivo adjunto a esta lección."}
+              {lesson.content ||
+                "Sin contenido descriptivo adjunto a esta lección."}
             </div>
           </div>
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

@@ -1,17 +1,17 @@
-"use client"
+"use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Users, UserCheck, BookOpen, FileText } from "lucide-react"
-import { usePastors } from "@/modules/pastors/hooks/usePastorsQueries"
-import { useTranslation } from "@/context/i18n-context"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Users, UserCheck, BookOpen, FileText } from "lucide-react";
+import { usePastors } from "@/modules/pastors/hooks/usePastorsQueries";
+import { useTranslation } from "@/context/i18n-context";
 
 export function PastorStatsCards() {
-  const { t } = useTranslation()
-  const { data, isLoading } = usePastors({ page: 1, perPage: 1 })
-  const meta = data?.meta
+  const { t } = useTranslation();
+  const { data, isLoading } = usePastors({ page: 1, perPage: 1 });
+  const meta = data?.meta;
 
   if (isLoading) {
     return (
@@ -30,12 +30,13 @@ export function PastorStatsCards() {
           </Card>
         ))}
       </div>
-    )
+    );
   }
 
-  const totalPastors = meta?.total_pastors ?? meta?.total ?? 0
-  const activePastors = meta?.active_pastors ?? meta?.total ?? 0
-  const activePercentage = totalPastors > 0 ? Math.round((activePastors / totalPastors) * 100) : 100
+  const totalPastors = meta?.total_pastors ?? meta?.total ?? 0;
+  const activePastors = meta?.active_pastors ?? meta?.total ?? 0;
+  const activePercentage =
+    totalPastors > 0 ? Math.round((activePastors / totalPastors) * 100) : 100;
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -51,13 +52,20 @@ export function PastorStatsCards() {
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between">
-            <span className="text-3xl font-extrabold tracking-tight text-foreground">{totalPastors}</span>
-            <Badge variant="outline" className="text-[11px] font-medium bg-primary/5 text-primary border-primary/20">
+            <span className="text-3xl font-extrabold tracking-tight text-foreground">
+              {totalPastors}
+            </span>
+            <Badge
+              variant="outline"
+              className="text-[11px] font-medium bg-primary/5 text-primary border-primary/20"
+            >
               Cuerpo Pastoral
             </Badge>
           </div>
           <Progress value={100} className="h-1.5" />
-          <p className="text-xs text-muted-foreground">Pastores registrados en el sistema</p>
+          <p className="text-xs text-muted-foreground">
+            Pastores registrados en el sistema
+          </p>
         </CardContent>
       </Card>
 
@@ -73,13 +81,20 @@ export function PastorStatsCards() {
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between">
-            <span className="text-3xl font-extrabold tracking-tight text-foreground">{activePastors}</span>
-            <Badge variant="outline" className="text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25">
+            <span className="text-3xl font-extrabold tracking-tight text-foreground">
+              {activePastors}
+            </span>
+            <Badge
+              variant="outline"
+              className="text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
+            >
               {activePercentage}% Activos
             </Badge>
           </div>
-          <Progress value={activePercentage} className="h-1.5" indicatorClassName="bg-emerald-500" />
-          <p className="text-xs text-muted-foreground">En ejercicio de ministerio</p>
+          <Progress value={activePercentage} className="h-1.5" />
+          <p className="text-xs text-muted-foreground">
+            En ejercicio de ministerio
+          </p>
         </CardContent>
       </Card>
 
@@ -95,13 +110,20 @@ export function PastorStatsCards() {
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between">
-            <span className="text-3xl font-extrabold tracking-tight text-foreground">{meta?.total ?? 0}</span>
-            <Badge variant="outline" className="text-[11px] font-medium bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/25">
+            <span className="text-3xl font-extrabold tracking-tight text-foreground">
+              {meta?.total ?? 0}
+            </span>
+            <Badge
+              variant="outline"
+              className="text-[11px] font-medium bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/25"
+            >
               Registros
             </Badge>
           </div>
-          <Progress value={100} className="h-1.5" indicatorClassName="bg-purple-500" />
-          <p className="text-xs text-muted-foreground">Total de perfiles ministeriales</p>
+          <Progress value={100} className="h-1.5" />
+          <p className="text-xs text-muted-foreground">
+            Total de perfiles ministeriales
+          </p>
         </CardContent>
       </Card>
 
@@ -117,15 +139,22 @@ export function PastorStatsCards() {
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between">
-            <span className="text-3xl font-extrabold tracking-tight text-foreground">{activePastors}</span>
-            <Badge variant="outline" className="text-[11px] font-medium bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25">
+            <span className="text-3xl font-extrabold tracking-tight text-foreground">
+              {activePastors}
+            </span>
+            <Badge
+              variant="outline"
+              className="text-[11px] font-medium bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25"
+            >
               Ministeriales
             </Badge>
           </div>
-          <Progress value={100} className="h-1.5" indicatorClassName="bg-blue-500" />
-          <p className="text-xs text-muted-foreground">Contratos ministeriales vigentes</p>
+          <Progress value={100} className="h-1.5" />
+          <p className="text-xs text-muted-foreground">
+            Contratos ministeriales vigentes
+          </p>
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

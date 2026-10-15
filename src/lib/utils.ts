@@ -1,11 +1,9 @@
-import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
 import { format, Locale, parse, parseISO } from "date-fns";
 import { es } from 'date-fns/locale';
-import { DocumentTypes } from "@/modules/members/types/members"
-
+import { DocumentTypes } from "@/modules/members/types/members";
 
 export { cn } from "cn"
+
 
 export const COLORS = [
   { value: "#EF4444", label: "Rojo", bg: '#F7C1C1' },

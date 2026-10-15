@@ -1,4 +1,4 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query'
+import { useQuery, useInfiniteQuery, UseQueryOptions } from '@tanstack/react-query'
 import { appointmentsApi } from '@/modules/appointments/api-client/appointments'
 import {
   AppointmentResource,
@@ -42,6 +42,27 @@ export const useAppointmentCategories = (
     queryKey: ['appointment-categories', 'index', filters],
     queryFn: () => appointmentsApi.getCategories(filters),
     meta: { tags: ['appointment-categories'], errorMessage: 'Error al obtener las categorías' },
+    ...options,
+  })
+
+export const useInfiniteAppointmentCategories = (
+  filters: AppointmentCategoryFilters = {},
+  options?: { enabled?: boolean }
+) =>
+  useInfiniteQuery({
+    queryKey: ['appointment-categories', 'infinite', filters],
+    queryFn: ({ pageParam = 1 }) =>
+      appointmentsApi.getCategories({
+        ...filters,
+        page: pageParam as number,
+        per_page: (filters.perPage as number) || 15,
+      }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => {
+      const currentPage = lastPage.meta?.current_page || 1
+      const lastPageNum = lastPage.meta?.last_page || 1
+      return currentPage < lastPageNum ? currentPage + 1 : undefined
+    },
     ...options,
   })
 

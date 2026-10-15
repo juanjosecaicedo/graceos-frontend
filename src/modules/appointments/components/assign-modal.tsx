@@ -11,9 +11,8 @@ import {
   DialogFooter,
   DialogDescription,
 } from '@/components/ui/dialog'
-import { Form } from '@/components/ui/form'
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
@@ -62,9 +61,8 @@ export function AssignModal({ open, onOpenChange, onConfirm, isPending, church_i
           <DialogTitle>{t('appointments.actions.assign_title')}</DialogTitle>
           <DialogDescription>{t('appointments.actions.assign_description')}</DialogDescription>
         </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={handleConfirm} className="space-y-3 py-2">
-            <Label>{t('appointments.actions.assign_assignee_label')}</Label>
+        <form onSubmit={handleConfirm} className="space-y-4 py-2">
+          <FieldGroup>
             {isLoading ? (
               <div className="flex justify-center py-4">
                 <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -73,50 +71,54 @@ export function AssignModal({ open, onOpenChange, onConfirm, isPending, church_i
               <Controller
                 control={form.control}
                 name="assignee_id"
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger
-                      className={form.formState.errors.assignee_id ? 'border-destructive' : ''}
-                    >
-                      <SelectValue
-                        placeholder={t('appointments.actions.assign_assignee_placeholder')}
-                      />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {data?.data.map((a) => (
-                        <SelectItem key={a.id} value={String(a.id)}>
-                          {a.first_name + ' ' + a.last_name}
-                          {a.is_pastor && (
-                            <span className="ml-2 text-xs text-muted-foreground">(Pastor)</span>
-                          )}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="assignee-select">
+                      {t('appointments.actions.assign_assignee_label')}
+                    </FieldLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger
+                        id="assignee-select"
+                        aria-invalid={fieldState.invalid}
+                      >
+                        <SelectValue
+                          placeholder={t('appointments.actions.assign_assignee_placeholder')}
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {data?.data.map((a) => (
+                          <SelectItem key={a.id} value={String(a.id)}>
+                            {a.first_name + ' ' + a.last_name}
+                            {a.is_pastor && (
+                              <span className="ml-2 text-xs text-muted-foreground">(Pastor)</span>
+                            )}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
                 )}
               />
             )}
-            {form.formState.errors.assignee_id && (
-              <p className="text-xs text-destructive">
-                {form.formState.errors.assignee_id.message}
-              </p>
-            )}
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => handleClose(false)}
-                disabled={isPending}
-              >
-                {t('appointments.actions.cancel')}
-              </Button>
-              <Button type="submit" disabled={isPending}>
-                {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {t('appointments.actions.assign_button')}
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
+          </FieldGroup>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleClose(false)}
+              disabled={isPending}
+            >
+              {t('appointments.actions.cancel')}
+            </Button>
+            <Button type="submit" disabled={isPending}>
+              {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {t('appointments.actions.assign_button')}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   )

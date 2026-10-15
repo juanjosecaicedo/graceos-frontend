@@ -738,7 +738,8 @@
     "previous": "Anterior",
     "next": "Siguiente",
     "page_x_of_y": "Página {current} de {total}",
-    "remove": "Eliminar"
+    "remove": "Eliminar",
+    "go_back": "Regresar"
   },
   "settings": {
     "page_title": "Configuración del Sistema",

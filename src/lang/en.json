@@ -137,7 +137,8 @@
     "previous": "Previous",
     "next": "Next",
     "page_x_of_y": "Page {current} of {total}",
-    "remove": "Remove"
+    "remove": "Remove",
+    "go_back": "Go back"    
   },
   "settings": {
     "page_title": "System Settings",

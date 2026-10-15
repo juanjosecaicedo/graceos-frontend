@@ -1,15 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { useForm } from "react-hook-form";
-import ChurchMultiSelect from "@/components/forms/ChurchMultiSelect";
+import ChurchMultiSelect from "@/components/form/church-multi-select-field";
 import { filesApi } from "@/modules/storage-manager/api/files";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { TriangleAlert } from "lucide-react";
-import { Form } from "@/components/ui/form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "@/context/i18n-context";
@@ -31,28 +36,44 @@ const formSchema = z.object({
   }),
 });
 
-export function FilePrivacyDialog({ open, fileId, onOpenChange, onSaved }: FilePrivacyDialogProps) {
+export function FilePrivacyDialog({
+  open,
+  fileId,
+  onOpenChange,
+  onSaved,
+}: FilePrivacyDialogProps) {
   const { t } = useTranslation();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: { churchIds: [] },
   });
+  const [initialChurchIds, setInitialChurchIds] = useState<number[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
     const load = async () => {
-      if (!open || !fileId) return;
+      if (!open || !fileId) {
+        setInitialChurchIds([]);
+        form.reset({ churchIds: [] });
+        return;
+      }
       setError(null);
       setLoading(true);
       try {
         const ids = await filesApi.getVisibility(fileId);
         if (mounted) {
           form.reset({ churchIds: ids });
+          setInitialChurchIds(ids);
         }
       } catch (e) {
-        if (mounted) setError(e instanceof Error ? e.message : "No se pudo cargar la privacidad del archivo");
+        if (mounted)
+          setError(
+            e instanceof Error
+              ? e.message
+              : "No se pudo cargar la privacidad del archivo",
+          );
       } finally {
         if (mounted) setLoading(false);
       }
@@ -73,7 +94,9 @@ export function FilePrivacyDialog({ open, fileId, onOpenChange, onSaved }: FileP
       onSaved?.();
       onOpenChange(false);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo guardar la privacidad");
+      setError(
+        e instanceof Error ? e.message : "No se pudo guardar la privacidad",
+      );
     } finally {
       setLoading(false);
     }
@@ -96,36 +119,37 @@ export function FilePrivacyDialog({ open, fileId, onOpenChange, onSaved }: FileP
           </Alert>
         )}
 
-        <Form {...form}>
-          <form
-            className="flex flex-col gap-4"
-            onSubmit={form.handleSubmit(onSubmit)}
-          >
-            <div className="flex flex-col gap-2">
-              <Label>{t("storage_manager.privacy")}</Label>
-              <ChurchMultiSelect
-                form={form}
-                name="churchIds"
-                label=""
-                placeholder="Seleccione iglesias"
-                emptyMessage="No hay iglesias"
-                defaultValue={form.getValues("churchIds")}
-                onSelectAction={(vals) => form.setValue("churchIds", vals)}
-              />
-            </div>
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={form.handleSubmit(onSubmit)}
+        >
+          <ChurchMultiSelect
+            form={form}
+            name="churchIds"
+            label={t("storage_manager.privacy")}
+            placeholder="Seleccione iglesias"
+            emptyMessage="No hay iglesias"
+            defaultValue={initialChurchIds}
+            onSelectAction={(vals) => form.setValue("churchIds", vals)}
+          />
 
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
-                {t("storage_manager.cancel")}
-              </Button>
-              <Button type="submit" disabled={loading}>
-                {loading ? t("storage_manager.saving") : t("storage_manager.save")}
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              disabled={loading}
+            >
+              {t("storage_manager.cancel")}
+            </Button>
+            <Button type="submit" disabled={loading}>
+              {loading
+                ? t("storage_manager.saving")
+                : t("storage_manager.save")}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );
 }
-

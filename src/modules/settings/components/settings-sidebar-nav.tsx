@@ -1,20 +1,28 @@
-"use client"
+"use client";
 
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { useTranslation } from "@/context/i18n-context"
-import { SETTINGS_NAV_GROUPS, SettingsTabValue } from "../config/settings-nav"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useTranslation } from "@/context/i18n-context";
+import { SETTINGS_NAV_GROUPS, SettingsTabValue } from "../config/settings-nav";
 
 interface SettingsSidebarNavProps {
-  activeTab: SettingsTabValue
-  onTabChange: (value: SettingsTabValue) => void
+  activeTab: SettingsTabValue;
+  onTabChange: (value: SettingsTabValue) => void;
 }
 
-export function SettingsSidebarNav({ activeTab, onTabChange }: SettingsSidebarNavProps) {
-  const { t } = useTranslation()
+export function SettingsSidebarNav({
+  activeTab,
+  onTabChange,
+}: SettingsSidebarNavProps) {
+  const { t } = useTranslation();
 
   return (
     <aside className="lg:w-1/4 xl:w-1/5">
-      <Tabs value={activeTab} onValueChange={(value) => onTabChange(value as SettingsTabValue)} orientation="vertical" className="w-full">
+      <Tabs
+        value={activeTab}
+        onValueChange={(value) => onTabChange(value as SettingsTabValue)}
+        orientation="vertical"
+        className="w-full"
+      >
         <div className="flex flex-col space-y-6">
           {SETTINGS_NAV_GROUPS.map((group) => (
             <div key={group.titleKey}>
@@ -38,5 +46,5 @@ export function SettingsSidebarNav({ activeTab, onTabChange }: SettingsSidebarNa
         </div>
       </Tabs>
     </aside>
-  )
+  );
 }

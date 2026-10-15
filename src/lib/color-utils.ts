@@ -24,11 +24,12 @@ export function hexToHsl(hex: string): { h: number; s: number; l: number } {
 }
 
 export function hslToCssVar(h: number, s: number, l: number): string {
-  return `${h} ${s}% ${l}%`
+  return `hsl(${h} ${s}% ${l}%)`
 }
 
 function relativeLuminance(hex: string): number {
   const clean = hex.replace('#', '').slice(0, 6)
+  if (clean.length < 6) return 0
   const toLinear = (c: number) => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
   const r = toLinear(parseInt(clean.slice(0, 2), 16) / 255)
   const g = toLinear(parseInt(clean.slice(2, 4), 16) / 255)
@@ -37,20 +38,32 @@ function relativeLuminance(hex: string): number {
 }
 
 export function getForegroundVar(hex: string): string {
-  return relativeLuminance(hex) > 0.35 ? '0 0% 10%' : '0 0% 98%'
+  return relativeLuminance(hex) > 0.4 ? '#0f172a' : '#ffffff'
 }
 
 export function applyPrimaryColor(hex: string): void {
-  const { h, s, l } = hexToHsl(hex)
-  const primary = hslToCssVar(h, s, l)
-  const foreground = getForegroundVar(hex)
+  if (typeof document === 'undefined') return
+  if (!hex) return
+
+  const clean = hex.replace('#', '').trim()
+  if (clean.length !== 6 && clean.length !== 3) return
+  const fullHex = `#${clean}`
+
+  const foreground = getForegroundVar(fullHex)
   const root = document.documentElement
-  root.style.setProperty('--primary', primary)
+
+  root.style.setProperty('--primary', fullHex)
   root.style.setProperty('--primary-foreground', foreground)
-  root.style.setProperty('--ring', primary)
-  root.style.setProperty('--secondary-foreground', primary)
-  root.style.setProperty('--accent-foreground', primary)
+  root.style.setProperty('--ring', fullHex)
+  root.style.setProperty('--sidebar-primary', fullHex)
+  root.style.setProperty('--sidebar-primary-foreground', foreground)
+  root.style.setProperty('--sidebar-ring', fullHex)
+
+  // Limpiar propiedades que no deben ser sobreescritas
+  root.style.removeProperty('--secondary-foreground')
+  root.style.removeProperty('--accent-foreground')
 }
 
-export const DEFAULT_PRIMARY_COLOR = '#32832d'
+export const DEFAULT_PRIMARY_COLOR = '#008236'
 export const LOCAL_STORAGE_COLOR_KEY = 'app_primary_color_v1'
+

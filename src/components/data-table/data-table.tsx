@@ -1,14 +1,14 @@
-'use client'
+"use client";
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from "react";
 import {
   ChevronDownIcon,
   ChevronUpIcon,
   Edit,
   Trash2,
   Inbox,
-  ArrowUpDown
-} from 'lucide-react'
+  ArrowUpDown,
+} from "lucide-react";
 import {
   createPaginatedRowModel,
   createSortedRowModel,
@@ -21,213 +21,232 @@ import {
   type HeaderContext,
   type PaginationState,
   type RowData,
-  type SortingState
-} from '@tanstack/react-table'
+  type SortingState,
+} from "@tanstack/react-table";
 
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Card, CardContent } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
-import { cn } from '@/lib/utils'
-import { DataTableToolbar } from './data-table-toolbar'
-import { DataTablePagination } from './data-table-pagination'
-import { DataTableDeleteDialog } from './data-table-delete-dialog'
-import type { DataTableProps } from './types'
-import DataTableColumnVisibility from "@/components/data-table/data-table-column-visibility"
-import { useTranslation } from '@/context/i18n-context'
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
+import { DataTableToolbar } from "./data-table-toolbar";
+import { DataTablePagination } from "./data-table-pagination";
+import { DataTableDeleteDialog } from "./data-table-delete-dialog";
+import type { DataTableProps } from "./types";
+import DataTableColumnVisibility from "@/components/data-table/data-table-column-visibility";
+import { useTranslation } from "@/context/i18n-context";
 
-export function DataTable<TData extends RowData = RowData>(
-  {
-    columns,
-    data,
-    searchKey,
-    searchPlaceholder = 'Buscar...',
-    onEdit,
-    onDelete,
-    onRefresh,
-    filters = [],
-    loading = false,
-    pagination,
-    toolbar,
-    enableSelection = false,
-    enableSorting = true,
-    enableColumnVisibility = false,
-    enableSearch = true,
-    emptyMessage = 'No se encontraron resultados.',
-    showConfirmOnDelete = false,
-    deleteConfirmTitle = '¿Estás seguro?',
-    deleteConfirmDescription = 'Esta acción no se puede deshacer. Esto eliminará permanentemente el registro.',
-    deleteConfirmButtonText = 'Eliminar',
-    deleteCancelButtonText = 'Cancelar',
-    onRowClick,
-    onSearchChange,
-    onChangeChurch,
-    actions,
-    sortOptions,
-    sortKey,
-    sortDirection,
-    timestamps = false,
-    onSortChange,
-  }: DataTableProps<TData>) {
-  "use no memo"
-  const [searchValue, setSearchValue] = useState('')
-  const [sorting, setSorting] = useState<SortingState>([])
-  const [rowSelection, setRowSelection] = useState({})
-  const [internalPagination, setInternalPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 10
-  })
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
-  const [pendingDeleteId, setPendingDeleteId] = useState<string | number | null>(null)
-  const { t } = useTranslation()
+export function DataTable<TData extends RowData = RowData>({
+  columns,
+  data,
+  searchKey,
+  searchPlaceholder = "Buscar...",
+  onEdit,
+  onDelete,
+  onRefresh,
+  filters = [],
+  loading = false,
+  pagination,
+  toolbar,
+  enableSelection = false,
+  enableSorting = true,
+  enableColumnVisibility = false,
+  enableSearch = true,
+  emptyMessage = "No se encontraron resultados.",
+  showConfirmOnDelete = false,
+  deleteConfirmTitle = "¿Estás seguro?",
+  deleteConfirmDescription = "Esta acción no se puede deshacer. Esto eliminará permanentemente el registro.",
+  deleteConfirmButtonText = "Eliminar",
+  deleteCancelButtonText = "Cancelar",
+  onRowClick,
+  onSearchChange,
+  onChangeChurch,
+  actions,
+  sortOptions,
+  sortKey,
+  sortDirection,
+  timestamps = false,
+  onSortChange,
+}: DataTableProps<TData>) {
+  "use no memo";
+  const [searchValue, setSearchValue] = useState("");
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [rowSelection, setRowSelection] = useState({});
+  const [internalPagination, setInternalPagination] = useState<PaginationState>(
+    {
+      pageIndex: 0,
+      pageSize: 10,
+    },
+  );
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState<
+    string | number | null
+  >(null);
+  const { t } = useTranslation();
 
   const handleDeleteClick = (id: string | number) => {
     if (showConfirmOnDelete) {
-      setPendingDeleteId(id)
-      setDeleteDialogOpen(true)
+      setPendingDeleteId(id);
+      setDeleteDialogOpen(true);
     } else {
-      onDelete?.(String(id))
+      onDelete?.(String(id));
     }
-  }
+  };
 
   const handleConfirmDelete = () => {
     if (pendingDeleteId && onDelete) {
-      onDelete(String(pendingDeleteId))
+      onDelete(String(pendingDeleteId));
     }
-    setDeleteDialogOpen(false)
-    setPendingDeleteId(null)
-  }
+    setDeleteDialogOpen(false);
+    setPendingDeleteId(null);
+  };
 
   const handleCancelDelete = () => {
-    setDeleteDialogOpen(false)
-    setPendingDeleteId(null)
-  }
+    setDeleteDialogOpen(false);
+    setPendingDeleteId(null);
+  };
 
   // Add selection column if enabled
   const tableColumns: ColumnDef<TData>[] = [
     ...(enableSelection
       ? [
-        {
-          id: 'select',
-          header: ({ table }: HeaderContext<TData>) => (
-            <Checkbox
-              checked={
-                table.getIsAllPageRowsSelected()
-                  ? true
-                  : table.getIsSomePageRowsSelected()
-                    ? 'indeterminate'
-                    : false
-              }
-              onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-              aria-label="Seleccionar todo"
-            />
-          ),
-          cell: ({ row }: CellContext<TData>) => (
-            <Checkbox
-              checked={row.getIsSelected()}
-              onCheckedChange={(value) => row.toggleSelected(!!value)}
-              aria-label="Seleccionar fila"
-            />
-          ),
-          size: 28,
-          enableSorting: false,
-        },
-      ]
+          {
+            id: "select",
+            header: ({ table }: HeaderContext<TData>) => (
+              <Checkbox
+                checked={
+                  table.getIsAllPageRowsSelected()
+                    ? true
+                    : table.getIsSomePageRowsSelected()
+                      ? "indeterminate"
+                      : false
+                }
+                onCheckedChange={(value) =>
+                  table.toggleAllPageRowsSelected(!!value)
+                }
+                aria-label="Seleccionar todo"
+              />
+            ),
+            cell: ({ row }: CellContext<TData>) => (
+              <Checkbox
+                checked={row.getIsSelected()}
+                onCheckedChange={(value) => row.toggleSelected(!!value)}
+                aria-label="Seleccionar fila"
+              />
+            ),
+            size: 28,
+            enableSorting: false,
+          },
+        ]
       : []),
     ...columns,
     ...(Array.isArray(timestamps)
       ? timestamps
       : timestamps
         ? [
-          {
-            id: "updated_at",
-            accessorFn: (row: TData) => {
-              const r = row as { attributes?: { updated_at?: string } }
-              return r?.attributes?.updated_at ?? null
+            {
+              id: "updated_at",
+              accessorFn: (row: TData) => {
+                const r = row as { attributes?: { updated_at?: string } };
+                return r?.attributes?.updated_at ?? null;
+              },
+              header: t("data_table.updated_at"),
+              cell: (info: CellContext<TData>) => {
+                const value = info.getValue() as string | null;
+                return (
+                  <span className="text-muted-foreground text-xs font-mono">
+                    {value ?? "—"}
+                  </span>
+                );
+              },
+              enableSorting: false,
             },
-            header: t('data_table.updated_at'),
-            cell: (info: CellContext<TData>) => {
-              const value = info.getValue() as string | null
-              return <span className="text-muted-foreground text-xs font-mono">{value ?? '—'}</span>
+            {
+              id: "created_at",
+              accessorFn: (row: TData) => {
+                const r = row as { attributes?: { created_at?: string } };
+                return r?.attributes?.created_at ?? null;
+              },
+              header: t("data_table.created_at"),
+              cell: (info: CellContext<TData>) => {
+                const value = info.getValue() as string | null;
+                return (
+                  <span className="text-muted-foreground text-xs font-mono">
+                    {value ?? "—"}
+                  </span>
+                );
+              },
+              enableSorting: false,
             },
-            enableSorting: false,
-          },
-          {
-            id: 'created_at',
-            accessorFn: (row: TData) => {
-              const r = row as { attributes?: { created_at?: string } }
-              return r?.attributes?.created_at ?? null
-            },
-            header: t('data_table.created_at'),
-            cell: (info: CellContext<TData>) => {
-              const value = info.getValue() as string | null
-              return <span className="text-muted-foreground text-xs font-mono">{value ?? '—'}</span>
-            },
-            enableSorting: false,
-          }
-        ]
+          ]
         : []),
-  ]
+  ];
 
   // Add actions column if edit, delete, or custom actions are provided
-  const finalColumns: ColumnDef<TData>[] = (onEdit || onDelete || actions)
-    ? [
-      ...tableColumns,
-      {
-        id: 'actions',
-        header: t('data_table.actions'),
-        size: 60,
-        cell: ({ row }) => (
-          <div className="flex justify-end items-center gap-1">
-            {actions && (
-              <>{actions(row.original as TData)}</>
-            )}
-            {onEdit && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="size-7 p-0 text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onEdit(row.original as TData)
-                }}
-                aria-label={t('data_table.edit')}
-                title={t('data_table.edit')}
-              >
-                <Edit className="size-3.5" />
-              </Button>
-            )}
-            {onDelete && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="size-7 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  const id = (row.original as { id?: string | number }).id
-                  if (id) handleDeleteClick(id)
-                }}
-                aria-label={t('data_table.delete')}
-                title={t('data_table.delete')}
-              >
-                <Trash2 className="size-3.5" />
-              </Button>
-            )}
-          </div>
-        ),
-        enableSorting: false
-      }
-    ]
-    : tableColumns
+  const finalColumns: ColumnDef<TData>[] =
+    onEdit || onDelete || actions
+      ? [
+          ...tableColumns,
+          {
+            id: "actions",
+            header: t("data_table.actions"),
+            size: 60,
+            cell: ({ row }) => (
+              <div className="flex justify-end items-center gap-1">
+                {actions && <>{actions(row.original as TData)}</>}
+                {onEdit && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="size-7 p-0 text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEdit(row.original as TData);
+                    }}
+                    aria-label={t("data_table.edit")}
+                    title={t("data_table.edit")}
+                  >
+                    <Edit className="size-3.5" />
+                  </Button>
+                )}
+                {onDelete && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="size-7 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const id = (row.original as { id?: string | number }).id;
+                      if (id) handleDeleteClick(id);
+                    }}
+                    aria-label={t("data_table.delete")}
+                    title={t("data_table.delete")}
+                  >
+                    <Trash2 className="size-3.5" />
+                  </Button>
+                )}
+              </div>
+            ),
+            enableSorting: false,
+          },
+        ]
+      : tableColumns;
 
-  const [columnVisibility, setColumnVisibility] = useState({})
+  const [columnVisibility, setColumnVisibility] = useState({});
 
   const features = tableFeatures({
     ...stockFeatures,
     sortedRowModel: createSortedRowModel(),
-    paginatedRowModel: createPaginatedRowModel()
-  })
+    paginatedRowModel: createPaginatedRowModel(),
+  });
 
   const table = useTable({
     features,
@@ -242,29 +261,35 @@ export function DataTable<TData extends RowData = RowData>(
       sorting,
       rowSelection,
       columnVisibility,
-      pagination: pagination ? { pageIndex: pagination.page - 1, pageSize: pagination.pageSize } : internalPagination
+      pagination: pagination
+        ? { pageIndex: pagination.page - 1, pageSize: pagination.pageSize }
+        : internalPagination,
     },
     manualPagination: !!pagination,
     rowCount: pagination ? pagination.total : undefined,
-    pageCount: pagination ? Math.ceil(pagination.total / pagination.pageSize) : undefined
-  })
+    pageCount: pagination
+      ? Math.ceil(pagination.total / pagination.pageSize)
+      : undefined,
+  });
 
-
-  const onSearchChangeRef = useRef(onSearchChange)
-
-  useEffect(() => {
-    onSearchChangeRef.current = onSearchChange
-  }, [onSearchChange])
+  const onSearchChangeRef = useRef(onSearchChange);
 
   useEffect(() => {
-    if (!onSearchChangeRef.current) return
-    const timer = setTimeout(() => onSearchChangeRef.current?.(searchValue), 400)
-    return () => clearTimeout(timer)
-  }, [searchValue])
+    onSearchChangeRef.current = onSearchChange;
+  }, [onSearchChange]);
+
+  useEffect(() => {
+    if (!onSearchChangeRef.current) return;
+    const timer = setTimeout(
+      () => onSearchChangeRef.current?.(searchValue),
+      400,
+    );
+    return () => clearTimeout(timer);
+  }, [searchValue]);
 
   return (
-    <Card className="bg-muted/40 p-1 dark:bg-accent/40 border border-border/80 rounded-2xl shadow-2xs">
-      <CardContent className="p-1">
+    <Card className="bg-muted/40 p-1 dark:bg-accent/40 border border-border/80 rounded-2xl shadow-2xs min-w-0 max-w-full">
+      <CardContent className="p-1 min-w-0">
         <div className="min-w-0 border border-border/80 rounded-xl bg-card overflow-hidden">
           <DataTableToolbar
             searchKey={searchKey}
@@ -294,50 +319,75 @@ export function DataTable<TData extends RowData = RowData>(
             <Table>
               <TableHeader className="bg-muted/40 border-b border-border">
                 {table.getHeaderGroups().map((headerGroup) => (
-                  <TableRow key={headerGroup.id} className="hover:bg-transparent border-b border-border">
+                  <TableRow
+                    key={headerGroup.id}
+                    className="hover:bg-transparent border-b border-border"
+                  >
                     {headerGroup.headers.map((header) => {
-                      const isSortable = header.column.getCanSort() && enableSorting
-                      const isSorted = header.column.getIsSorted()
+                      const isSortable =
+                        header.column.getCanSort() && enableSorting;
+                      const isSorted = header.column.getIsSorted();
 
                       return (
                         <TableHead
                           key={header.id}
                           style={{
                             width: `${header.getSize()}px`,
-                            textAlign: header.column.columnDef.id === 'actions' ? 'right' : 'left',
+                            textAlign:
+                              header.column.columnDef.id === "actions"
+                                ? "right"
+                                : "left",
                           }}
                           className="h-10 text-xs font-semibold text-muted-foreground uppercase tracking-wider py-2 px-3"
                         >
                           {header.isPlaceholder ? null : isSortable ? (
                             <div
                               className={cn(
-                                'group flex h-full cursor-pointer items-center gap-1.5 select-none transition-colors hover:text-foreground',
-                                header.column.columnDef.id === 'actions' && 'justify-end',
-                                isSorted && 'text-primary font-bold'
+                                "group flex h-full cursor-pointer items-center gap-1.5 select-none transition-colors hover:text-foreground",
+                                header.column.columnDef.id === "actions" &&
+                                  "justify-end",
+                                isSorted && "text-primary font-bold",
                               )}
                               onClick={header.column.getToggleSortingHandler()}
                               onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === ' ') {
-                                  e.preventDefault()
-                                  header.column.getToggleSortingHandler()?.(e)
+                                if (e.key === "Enter" || e.key === " ") {
+                                  e.preventDefault();
+                                  header.column.getToggleSortingHandler()?.(e);
                                 }
                               }}
                               tabIndex={0}
                             >
-                              <span>{flexRender(header.column.columnDef.header, header.getContext())}</span>
-                              {isSorted === 'asc' ? (
-                                <ChevronUpIcon className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
-                              ) : isSorted === 'desc' ? (
-                                <ChevronDownIcon className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+                              <span>
+                                {flexRender(
+                                  header.column.columnDef.header,
+                                  header.getContext(),
+                                )}
+                              </span>
+                              {isSorted === "asc" ? (
+                                <ChevronUpIcon
+                                  className="size-3.5 shrink-0 text-primary"
+                                  aria-hidden="true"
+                                />
+                              ) : isSorted === "desc" ? (
+                                <ChevronDownIcon
+                                  className="size-3.5 shrink-0 text-primary"
+                                  aria-hidden="true"
+                                />
                               ) : (
-                                <ArrowUpDown className="size-3 shrink-0 opacity-0 group-hover:opacity-60 transition-opacity" aria-hidden="true" />
+                                <ArrowUpDown
+                                  className="size-3 shrink-0 opacity-0 group-hover:opacity-60 transition-opacity"
+                                  aria-hidden="true"
+                                />
                               )}
                             </div>
                           ) : (
-                            flexRender(header.column.columnDef.header, header.getContext())
+                            flexRender(
+                              header.column.columnDef.header,
+                              header.getContext(),
+                            )
                           )}
                         </TableHead>
-                      )
+                      );
                     })}
                   </TableRow>
                 ))}
@@ -346,35 +396,56 @@ export function DataTable<TData extends RowData = RowData>(
               <TableBody>
                 {loading ? (
                   Array.from({ length: 7 }).map((_, rowIndex) => (
-                    <TableRow key={`loading-row-${rowIndex}`} className="border-b border-border/60">
+                    <TableRow
+                      key={`loading-row-${rowIndex}`}
+                      className="border-b border-border/60"
+                    >
                       {finalColumns.map((column, colIndex) => {
-                        if (column.id === 'select') {
+                        if (column.id === "select") {
                           return (
-                            <TableCell key={`loading-cell-${rowIndex}-${colIndex}`} className="p-3">
+                            <TableCell
+                              key={`loading-cell-${rowIndex}-${colIndex}`}
+                              className="p-3"
+                            >
                               <Skeleton className="size-4 rounded" />
                             </TableCell>
-                          )
+                          );
                         }
 
-                        if (column.id === 'actions') {
+                        if (column.id === "actions") {
                           return (
-                            <TableCell key={`loading-cell-${rowIndex}-${colIndex}`} className="p-3">
+                            <TableCell
+                              key={`loading-cell-${rowIndex}-${colIndex}`}
+                              className="p-3"
+                            >
                               <div className="flex justify-end gap-1">
                                 <Skeleton className="size-7 rounded-md" />
                                 <Skeleton className="size-7 rounded-md" />
                               </div>
                             </TableCell>
-                          )
+                          );
                         }
 
-                        const widths = ['w-full', 'w-[75%]', 'w-[60%]', 'w-[85%]', 'w-[70%]']
-                        const widthClass = widths[(rowIndex + colIndex) % widths.length]
+                        const widths = [
+                          "w-full",
+                          "w-[75%]",
+                          "w-[60%]",
+                          "w-[85%]",
+                          "w-[70%]",
+                        ];
+                        const widthClass =
+                          widths[(rowIndex + colIndex) % widths.length];
 
                         return (
-                          <TableCell key={`loading-cell-${rowIndex}-${colIndex}`} className="p-3">
-                            <Skeleton className={`h-4 ${widthClass} rounded-sm`} />
+                          <TableCell
+                            key={`loading-cell-${rowIndex}-${colIndex}`}
+                            className="p-3"
+                          >
+                            <Skeleton
+                              className={`h-4 ${widthClass} rounded-sm`}
+                            />
                           </TableCell>
-                        )
+                        );
                       })}
                     </TableRow>
                   ))
@@ -382,32 +453,38 @@ export function DataTable<TData extends RowData = RowData>(
                   table.getRowModel().rows.map((row) => (
                     <TableRow
                       key={row.id}
-                      data-state={row.getIsSelected() && 'selected'}
+                      data-state={row.getIsSelected() && "selected"}
                       className={cn(
-                        'border-b border-border/60 transition-colors duration-150 hover:bg-muted/50 data-[state=selected]:bg-primary/5',
-                        onRowClick && 'cursor-pointer'
+                        "border-b border-border/60 transition-colors duration-150 hover:bg-muted/50 data-[state=selected]:bg-primary/5",
+                        onRowClick && "cursor-pointer",
                       )}
                       onClick={() => onRowClick?.(row.original as TData)}
                     >
                       {row.getVisibleCells().map((cell) => (
                         <TableCell key={cell.id} className="p-3 text-sm">
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                          )}
                         </TableCell>
                       ))}
                     </TableRow>
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={finalColumns.length} className="py-12 text-center">
+                    <TableCell
+                      colSpan={finalColumns.length}
+                      className="py-12 text-center"
+                    >
                       <div className="mx-auto flex flex-col items-center justify-center max-w-sm space-y-2">
                         <div className="flex size-12 items-center justify-center rounded-full bg-muted/60 text-muted-foreground mb-1">
                           <Inbox className="size-6" />
                         </div>
                         <h4 className="text-sm font-semibold text-foreground">
-                          {emptyMessage || t('data_table.no_results')}
+                          {emptyMessage || t("data_table.no_results")}
                         </h4>
                         <p className="text-xs text-muted-foreground leading-relaxed">
-                          {t('data_table.no_results_desc')}
+                          {t("data_table.no_results_desc")}
                         </p>
                       </div>
                     </TableCell>
@@ -417,10 +494,7 @@ export function DataTable<TData extends RowData = RowData>(
             </Table>
           </div>
 
-          <DataTablePagination
-            table={table}
-            pagination={pagination}
-          />
+          <DataTablePagination table={table} pagination={pagination} />
 
           <DataTableDeleteDialog
             open={deleteDialogOpen}
@@ -434,5 +508,5 @@ export function DataTable<TData extends RowData = RowData>(
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }

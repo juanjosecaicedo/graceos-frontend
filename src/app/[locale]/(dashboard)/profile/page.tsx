@@ -1,22 +1,22 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { useForm } from "react-hook-form"
-import { useQueryClient } from "@tanstack/react-query"
-import { signOut } from "next-auth/react"
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { useQueryClient } from "@tanstack/react-query";
+import { signOut } from "next-auth/react";
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
@@ -25,7 +25,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,10 +36,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
-import { Separator } from "@/components/ui/separator"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Spinner } from "@/components/ui/spinner"
+} from "@/components/ui/alert-dialog";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
 import {
   User,
   Mail,
@@ -54,17 +54,17 @@ import {
   Clock,
   AlertTriangle,
   Pencil,
-} from "lucide-react"
+} from "lucide-react";
 
-import { useAuth } from "@/context/auth-context"
-import { useProfileQuery } from "@/modules/profile/hooks/useProfileQuery"
-import { useSessionsQuery } from "@/modules/profile/hooks/useSessionsQuery"
-import { useProfileMutations } from "@/modules/profile/hooks/useProfileMutations"
-import { ColorSelectField } from "@/components/forms/ColorSelectField"
-import { Form } from "@/components/ui/form"
-import { authKeys } from "@/lib/cache/auth-keys"
-import { profileKeys } from "@/lib/cache/profile-keys"
-import type { UpdateProfileData, ChangePasswordData } from "@/types/profile"
+import { useAuth } from "@/context/auth-context";
+import { useProfileQuery } from "@/modules/profile/hooks/useProfileQuery";
+import { useSessionsQuery } from "@/modules/profile/hooks/useSessionsQuery";
+import { useProfileMutations } from "@/modules/profile/hooks/useProfileMutations";
+import { ColorSelectField } from "@/components/form/color-select-field";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { authKeys } from "@/lib/cache/auth-keys";
+import { profileKeys } from "@/lib/cache/profile-keys";
+import type { UpdateProfileData, ChangePasswordData } from "@/types/profile";
 
 function getInitials(name: string) {
   return name
@@ -72,15 +72,19 @@ function getInitials(name: string) {
     .slice(0, 2)
     .map((n) => n[0])
     .join("")
-    .toUpperCase()
+    .toUpperCase();
 }
 
 function DeviceIcon({ device_name }: { device_name: string }) {
-  const lower = device_name.toLowerCase()
-  if (lower.includes("mobile") || lower.includes("android") || lower.includes("iphone")) {
-    return <Smartphone className="size-4 text-muted-foreground" />
+  const lower = device_name.toLowerCase();
+  if (
+    lower.includes("mobile") ||
+    lower.includes("android") ||
+    lower.includes("iphone")
+  ) {
+    return <Smartphone className="size-4 text-muted-foreground" />;
   }
-  return <Monitor className="size-4 text-muted-foreground" />
+  return <Monitor className="size-4 text-muted-foreground" />;
 }
 
 function formatDate(dateStr: string) {
@@ -88,34 +92,39 @@ function formatDate(dateStr: string) {
     year: "numeric",
     month: "long",
     day: "numeric",
-  })
+  });
 }
 
 export default function ProfilePage() {
-  const { user: authUser, isLoading: authLoading } = useAuth()
-  const { data: profile, isLoading: profileLoading } = useProfileQuery()
-  const { data: sessionsData, isLoading: sessionsLoading } = useSessionsQuery()
-  const { updateProfile, changePassword, revokeSession, revokeAllSessions, deleteAccount } =
-    useProfileMutations()
-  const queryClient = useQueryClient()
+  const { user: authUser, isLoading: authLoading } = useAuth();
+  const { data: profile, isLoading: profileLoading } = useProfileQuery();
+  const { data: sessionsData, isLoading: sessionsLoading } = useSessionsQuery();
+  const {
+    updateProfile,
+    changePassword,
+    revokeSession,
+    revokeAllSessions,
+    deleteAccount,
+  } = useProfileMutations();
+  const queryClient = useQueryClient();
 
-  const [isEditOpen, setIsEditOpen] = useState(false)
-  const [isPasswordOpen, setIsPasswordOpen] = useState(false)
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isPasswordOpen, setIsPasswordOpen] = useState(false);
 
   // Use fresh profile data when available, fall back to auth session data
-  const name = profile?.name ?? authUser?.name ?? ""
-  const email = profile?.email ?? authUser?.email ?? ""
-  const phone = profile?.phone ?? authUser?.phone ?? ""
-  const color = profile?.color ?? authUser?.color ?? "#3B82F6"
-  const avatar = profile?.avatar ?? authUser?.avatar ?? undefined
-  const is_active = profile?.is_active ?? authUser?.is_active ?? false
-  const is_system = authUser?.is_system ?? false
-  const role = authUser?.role
-  const role_name = profile?.roles?.[0]?.name ?? role?.name ?? "—"
+  const name = profile?.name ?? authUser?.name ?? "";
+  const email = profile?.email ?? authUser?.email ?? "";
+  const phone = profile?.phone ?? authUser?.phone ?? "";
+  const color = profile?.color ?? authUser?.color ?? "#3B82F6";
+  const avatar = profile?.avatar ?? authUser?.avatar ?? undefined;
+  const is_active = profile?.is_active ?? authUser?.is_active ?? false;
+  const is_system = authUser?.is_system ?? false;
+  const role = authUser?.role;
+  const role_name = profile?.roles?.[0]?.name ?? role?.name ?? "—";
 
   const profileForm = useForm<UpdateProfileData>({
     defaultValues: { name, email, phone, color },
-  })
+  });
 
   const passwordForm = useForm<ChangePasswordData>({
     defaultValues: {
@@ -123,30 +132,30 @@ export default function ProfilePage() {
       new_password: "",
       new_password_confirmation: "",
     },
-  })
+  });
 
   const onProfileSubmit = async (data: UpdateProfileData) => {
-    await updateProfile.mutateAsync(data)
-    setIsEditOpen(false)
-    queryClient.invalidateQueries({ queryKey: authKeys.me() })
-    queryClient.invalidateQueries({ queryKey: profileKeys.detail() })
-  }
+    await updateProfile.mutateAsync(data);
+    setIsEditOpen(false);
+    queryClient.invalidateQueries({ queryKey: authKeys.me() });
+    queryClient.invalidateQueries({ queryKey: profileKeys.detail() });
+  };
 
   const onPasswordSubmit = async (data: ChangePasswordData) => {
-    await changePassword.mutateAsync(data)
-    setIsPasswordOpen(false)
-    passwordForm.reset()
-  }
+    await changePassword.mutateAsync(data);
+    setIsPasswordOpen(false);
+    passwordForm.reset();
+  };
 
   const handleDeleteAccount = async () => {
-    await deleteAccount.mutateAsync()
-    await signOut({ callbackUrl: "/" })
-  }
+    await deleteAccount.mutateAsync();
+    await signOut({ callbackUrl: "/" });
+  };
 
-  const sessions = sessionsData?.data ?? []
+  const sessions = sessionsData?.data ?? [];
 
   if (authLoading || profileLoading) {
-    return <ProfileSkeleton />
+    return <ProfileSkeleton />;
   }
 
   return (
@@ -209,69 +218,72 @@ export default function ProfilePage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => profileForm.reset({ name, email, phone, color })}
+                  onClick={() =>
+                    profileForm.reset({ name, email, phone, color })
+                  }
                 >
                   <Pencil data-icon="inline-start" />
                   Editar perfil
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-lg">
-                <Form {...profileForm}>
-                  <form onSubmit={profileForm.handleSubmit(onProfileSubmit)}>
-                    <DialogHeader>
-                      <DialogTitle>Editar perfil</DialogTitle>
-                      <DialogDescription>Actualiza tu información personal</DialogDescription>
-                    </DialogHeader>
-                    <div className="flex flex-col gap-4 py-4">
-                      <div className="flex flex-col gap-2">
-                        <Label htmlFor="name">Nombre completo</Label>
-                        <Input
-                          id="name"
-                          {...profileForm.register("name")}
-                          placeholder="Tu nombre completo"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <Label htmlFor="email">Correo electrónico</Label>
-                        <Input
-                          id="email"
-                          type="email"
-                          {...profileForm.register("email")}
-                          placeholder="correo@ejemplo.com"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <Label htmlFor="phone">Teléfono</Label>
-                        <Input
-                          id="phone"
-                          {...profileForm.register("phone")}
-                          placeholder="+57 300 000 0000"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <Label>Color de perfil</Label>
-                        <ColorSelectField
-                          control={profileForm.control}
-                          name="color"
-                          label=""
-                        />
-                      </div>
-                    </div>
-                    <DialogFooter>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => setIsEditOpen(false)}
-                      >
-                        Cancelar
-                      </Button>
-                      <Button type="submit" disabled={updateProfile.isPending}>
-                        {updateProfile.isPending && <Spinner className="mr-2 size-4" />}
-                        Guardar cambios
-                      </Button>
-                    </DialogFooter>
-                  </form>
-                </Form>
+                <form onSubmit={profileForm.handleSubmit(onProfileSubmit)}>
+                  <DialogHeader>
+                    <DialogTitle>Editar perfil</DialogTitle>
+                    <DialogDescription>
+                      Actualiza tu información personal
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="flex flex-col gap-4 py-4">
+                    <Field>
+                      <FieldLabel htmlFor="name">Nombre completo</FieldLabel>
+                      <Input
+                        id="name"
+                        {...profileForm.register("name")}
+                        placeholder="Tu nombre completo"
+                      />
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="email">
+                        Correo electrónico
+                      </FieldLabel>
+                      <Input
+                        id="email"
+                        type="email"
+                        {...profileForm.register("email")}
+                        placeholder="correo@ejemplo.com"
+                      />
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="phone">Teléfono</FieldLabel>
+                      <Input
+                        id="phone"
+                        {...profileForm.register("phone")}
+                        placeholder="+57 300 000 0000"
+                      />
+                    </Field>
+                    <ColorSelectField
+                      control={profileForm.control}
+                      name="color"
+                      label="Color de perfil"
+                    />
+                  </div>
+                  <DialogFooter>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setIsEditOpen(false)}
+                    >
+                      Cancelar
+                    </Button>
+                    <Button type="submit" disabled={updateProfile.isPending}>
+                      {updateProfile.isPending && (
+                        <Spinner className="mr-2 size-4" />
+                      )}
+                      Guardar cambios
+                    </Button>
+                  </DialogFooter>
+                </form>
               </DialogContent>
             </Dialog>
           </div>
@@ -322,7 +334,9 @@ export default function ProfilePage() {
       <Card>
         <CardHeader>
           <CardTitle>Contraseña</CardTitle>
-          <CardDescription>Cambia tu contraseña de acceso al sistema</CardDescription>
+          <CardDescription>
+            Cambia tu contraseña de acceso al sistema
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-between">
@@ -352,7 +366,9 @@ export default function ProfilePage() {
                   </DialogHeader>
                   <div className="flex flex-col gap-4 py-4">
                     <div className="flex flex-col gap-2">
-                      <Label htmlFor="current_password">Contraseña actual</Label>
+                      <Label htmlFor="current_password">
+                        Contraseña actual
+                      </Label>
                       <Input
                         id="current_password"
                         type="password"
@@ -391,7 +407,9 @@ export default function ProfilePage() {
                       Cancelar
                     </Button>
                     <Button type="submit" disabled={changePassword.isPending}>
-                      {changePassword.isPending && <Spinner className="mr-2 size-4" />}
+                      {changePassword.isPending && (
+                        <Spinner className="mr-2 size-4" />
+                      )}
                       Cambiar contraseña
                     </Button>
                   </DialogFooter>
@@ -408,12 +426,18 @@ export default function ProfilePage() {
           <div className="flex items-start justify-between">
             <div>
               <CardTitle>Sesiones activas</CardTitle>
-              <CardDescription>Dispositivos con sesión iniciada en tu cuenta</CardDescription>
+              <CardDescription>
+                Dispositivos con sesión iniciada en tu cuenta
+              </CardDescription>
             </div>
             {sessions.filter((s) => !s.is_current).length > 0 && (
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button variant="outline" size="sm" disabled={revokeAllSessions.isPending}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={revokeAllSessions.isPending}
+                  >
                     {revokeAllSessions.isPending ? (
                       <Spinner className="mr-2 size-4" />
                     ) : (
@@ -424,14 +448,19 @@ export default function ProfilePage() {
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>¿Cerrar todas las otras sesiones?</AlertDialogTitle>
+                    <AlertDialogTitle>
+                      ¿Cerrar todas las otras sesiones?
+                    </AlertDialogTitle>
                     <AlertDialogDescription>
-                      Todos los dispositivos excepto el actual serán desconectados.
+                      Todos los dispositivos excepto el actual serán
+                      desconectados.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => revokeAllSessions.mutate()}>
+                    <AlertDialogAction
+                      onClick={() => revokeAllSessions.mutate()}
+                    >
                       Sí, cerrar sesiones
                     </AlertDialogAction>
                   </AlertDialogFooter>
@@ -444,7 +473,10 @@ export default function ProfilePage() {
           {sessionsLoading ? (
             <div className="flex flex-col gap-3">
               {[1, 2].map((i) => (
-                <div key={i} className="flex items-center gap-4 rounded-lg border p-4">
+                <div
+                  key={i}
+                  className="flex items-center gap-4 rounded-lg border p-4"
+                >
                   <Skeleton className="size-10 rounded-full" />
                   <div className="flex flex-1 flex-col gap-1.5">
                     <Skeleton className="h-4 w-40" />
@@ -474,7 +506,10 @@ export default function ProfilePage() {
                       </span>
                       {session.is_current && (
                         <Badge variant="default" className="shrink-0 text-xs">
-                          <CheckCircle className="mr-1 size-3" data-icon="inline-start" />
+                          <CheckCircle
+                            className="mr-1 size-3"
+                            data-icon="inline-start"
+                          />
                           Actual
                         </Badge>
                       )}
@@ -504,14 +539,19 @@ export default function ProfilePage() {
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>¿Cerrar esta sesión?</AlertDialogTitle>
+                          <AlertDialogTitle>
+                            ¿Cerrar esta sesión?
+                          </AlertDialogTitle>
                           <AlertDialogDescription>
-                            El dispositivo &quot;{session.device_name}&quot; será desconectado.
+                            El dispositivo &quot;{session.device_name}&quot;
+                            será desconectado.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
                           <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                          <AlertDialogAction onClick={() => revokeSession.mutate(session.id)}>
+                          <AlertDialogAction
+                            onClick={() => revokeSession.mutate(session.id)}
+                          >
                             Cerrar sesión
                           </AlertDialogAction>
                         </AlertDialogFooter>
@@ -532,7 +572,9 @@ export default function ProfilePage() {
             <AlertTriangle className="size-5" />
             Zona peligrosa
           </CardTitle>
-          <CardDescription>Acciones irreversibles sobre tu cuenta</CardDescription>
+          <CardDescription>
+            Acciones irreversibles sobre tu cuenta
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-between">
@@ -544,7 +586,11 @@ export default function ProfilePage() {
             </div>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="destructive" size="sm" disabled={deleteAccount.isPending}>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  disabled={deleteAccount.isPending}
+                >
                   {deleteAccount.isPending ? (
                     <Spinner className="mr-2 size-4" />
                   ) : (
@@ -557,8 +603,8 @@ export default function ProfilePage() {
                 <AlertDialogHeader>
                   <AlertDialogTitle>¿Desactivar tu cuenta?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Esta acción desactivará tu cuenta y revocará todas las sesiones activas.
-                    Perderás acceso al sistema inmediatamente.
+                    Esta acción desactivará tu cuenta y revocará todas las
+                    sesiones activas. Perderás acceso al sistema inmediatamente.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -576,7 +622,7 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }
 
 function ProfileSkeleton() {
@@ -622,5 +668,5 @@ function ProfileSkeleton() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useEffect } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
   Dialog,
@@ -11,14 +11,7 @@ import {
   DialogFooter,
   DialogDescription,
 } from '@/components/ui/dialog'
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form'
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Loader2, Video } from 'lucide-react'
@@ -80,41 +73,48 @@ export function MeetingLinkModal({
               'Ingresa o actualiza la URL para la reunión virtual (Google Meet, Zoom, Teams, etc.).'}
           </DialogDescription>
         </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={handleConfirm} className="space-y-4 py-2">
-            <FormField
+        <form onSubmit={handleConfirm} className="space-y-4 py-2">
+          <FieldGroup>
+            <Controller
               control={form.control}
               name="meeting_link"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('appointments.actions.meeting_link_label') || 'Enlace de la reunión'}</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder={t('appointments.actions.meeting_link_placeholder') || 'https://meet.google.com/...'}
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor={field.name}>
+                    {t('appointments.actions.meeting_link_label') || 'Enlace de la reunión'}
+                  </FieldLabel>
+                  <Input
+                    {...field}
+                    id={field.name}
+                    aria-invalid={fieldState.invalid}
+                    placeholder={
+                      t('appointments.actions.meeting_link_placeholder') ||
+                      'https://meet.google.com/...'
+                    }
+                  />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
               )}
             />
+          </FieldGroup>
 
-            <DialogFooter className="pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => handleClose(false)}
-                disabled={isPending}
-              >
-                {t('appointments.actions.cancel') || 'Cancelar'}
-              </Button>
-              <Button type="submit" disabled={isPending}>
-                {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {t('appointments.actions.meeting_link_button') || 'Guardar enlace'}
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
+          <DialogFooter className="pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleClose(false)}
+              disabled={isPending}
+            >
+              {t('appointments.actions.cancel') || 'Cancelar'}
+            </Button>
+            <Button type="submit" disabled={isPending}>
+              {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {t('appointments.actions.meeting_link_button') || 'Guardar enlace'}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   )

@@ -1,11 +1,11 @@
-"use client"
+"use client";
 
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   AlertTriangle,
   Calendar,
@@ -22,11 +22,11 @@ import {
   DollarSign,
   ShieldAlert,
   Building2,
-} from "lucide-react"
-import { useRouter } from "next/navigation"
-import { usePastor } from "@/modules/pastors/hooks/usePastorsQueries"
-import { ContractsTab } from "./contracts/contracts-tab"
-import { ChurchHistoriesTab } from "./church-histories/church-histories-tab"
+} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { usePastor } from "@/modules/pastors/hooks/usePastorsQueries";
+import { ContractsTab } from "./contracts/contracts-tab";
+import { ChurchHistoriesTab } from "./church-histories/church-histories-tab";
 import {
   PASTORAL_ROLE_LABELS,
   PASTOR_STATUS_LABELS,
@@ -34,23 +34,26 @@ import {
   PastoralRole,
   CONTRACT_TYPE_LABELS,
   SALARY_TYPE_LABELS,
-} from "@/modules/pastors/types"
-import { useTranslation } from "@/context/i18n-context"
-import UserAvatar from "@/components/user-avatar"
-import { PermissionGuard } from "@/components/auth/permission-guard"
-import { PERMISSIONS } from "@/lib/permissions"
+} from "@/modules/pastors/types";
+import { useTranslation } from "@/context/i18n-context";
+import UserAvatar from "@/components/user-avatar";
+import { PermissionGuard } from "@/components/auth/permission-guard";
+import { PERMISSIONS } from "@/lib/permissions";
 
 interface Props {
-  pastorId: string
+  pastorId: string;
 }
 
-const STATUS_VARIANTS: Record<PastorStatus, "default" | "secondary" | "destructive" | "outline"> = {
+const STATUS_VARIANTS: Record<
+  PastorStatus,
+  "default" | "secondary" | "destructive" | "outline"
+> = {
   active: "default",
   inactive: "secondary",
   retired: "outline",
   suspended: "destructive",
   on_leave: "secondary",
-}
+};
 
 function InfoRow({
   icon,
@@ -58,19 +61,21 @@ function InfoRow({
   value,
   href,
 }: {
-  icon: React.ReactNode
-  label: string
-  value?: string | null
-  href?: string
+  icon: React.ReactNode;
+  label: string;
+  value?: string | null;
+  href?: string;
 }) {
-  if (!value) return null
+  if (!value) return null;
   return (
     <div className="flex items-start gap-3">
       <div className="size-8 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0 mt-0.5">
         {icon}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-mono font-medium text-muted-foreground uppercase tracking-wider">{label}</p>
+        <p className="text-[11px] font-mono font-medium text-muted-foreground uppercase tracking-wider">
+          {label}
+        </p>
         {href ? (
           <a
             href={href}
@@ -79,33 +84,51 @@ function InfoRow({
             className="text-xs font-semibold text-primary hover:underline break-words flex items-center gap-1"
           >
             <span>{value}</span>
-            {href.startsWith("http") && <ExternalLink className="size-3 shrink-0" />}
+            {href.startsWith("http") && (
+              <ExternalLink className="size-3 shrink-0" />
+            )}
           </a>
         ) : (
-          <p className="text-xs font-semibold text-foreground break-words">{value}</p>
+          <p className="text-xs font-semibold text-foreground break-words">
+            {value}
+          </p>
         )}
       </div>
     </div>
-  )
+  );
 }
 
-function CredentialAlert({ expiryDate, t }: { expiryDate: string | null; t: (key: string) => string }) {
-  if (!expiryDate) return null
-  const date = new Date(expiryDate)
-  const today = new Date()
-  const in30 = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000)
-  const isExpired = date < today
-  const isSoon = date <= in30 && !isExpired
-  if (!isExpired && !isSoon) return null
+function CredentialAlert({
+  expiryDate,
+  t,
+}: {
+  expiryDate: string | null;
+  t: (key: string) => string;
+}) {
+  if (!expiryDate) return null;
+  const date = new Date(expiryDate);
+  const today = new Date();
+  const in30 = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+  const isExpired = date < today;
+  const isSoon = date <= in30 && !isExpired;
+  if (!isExpired && !isSoon) return null;
 
   const message = isExpired
-    ? t("pastors.detail.credential_expired").replace("{date}", date.toLocaleDateString("es-CO"))
+    ? t("pastors.detail.credential_expired").replace(
+        "{date}",
+        date.toLocaleDateString("es-CO"),
+      )
     : t("pastors.detail.credential_expiring")
-      .replace("{date}", date.toLocaleDateString("es-CO"))
-      .replace("{days}", String(Math.ceil((date.getTime() - today.getTime()) / 86400000)))
+        .replace("{date}", date.toLocaleDateString("es-CO"))
+        .replace(
+          "{days}",
+          String(Math.ceil((date.getTime() - today.getTime()) / 86400000)),
+        );
 
   return (
-    <div className={`flex items-center gap-2.5 rounded-xl p-3.5 border text-xs font-medium ${isExpired ? "bg-destructive/10 text-destructive border-destructive/30" : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30"}`}>
+    <div
+      className={`flex items-center gap-2.5 rounded-xl p-3.5 border text-xs font-medium ${isExpired ? "bg-destructive/10 text-destructive border-destructive/30" : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30"}`}
+    >
       {isExpired ? (
         <ShieldAlert className="size-4 shrink-0" />
       ) : (
@@ -113,13 +136,13 @@ function CredentialAlert({ expiryDate, t }: { expiryDate: string | null; t: (key
       )}
       <span>{message}</span>
     </div>
-  )
+  );
 }
 
 export function PastorDetailContent({ pastorId }: Props) {
-  const router = useRouter()
-  const { t } = useTranslation()
-  const { data, isLoading } = usePastor(pastorId)
+  const router = useRouter();
+  const { t } = useTranslation();
+  const { data, isLoading } = usePastor(pastorId);
 
   if (isLoading) {
     return (
@@ -137,25 +160,29 @@ export function PastorDetailContent({ pastorId }: Props) {
           <Skeleton className="h-96 w-full rounded-xl" />
         </div>
       </div>
-    )
+    );
   }
 
   if (!data) {
     return (
       <Card className="p-8 text-center border-dashed">
-        <p className="text-sm text-muted-foreground">{t("pastors.detail.not_found")}</p>
+        <p className="text-sm text-muted-foreground">
+          {t("pastors.detail.not_found")}
+        </p>
       </Card>
-    )
+    );
   }
 
-  const attrs = data.attributes
-  const member = attrs.member?.data
-  const fullName = member?.full_name ?? `${member?.first_name ?? ""} ${member?.last_name ?? ""}`.trim()
-  const avatarUrl = (member as any)?.avatar
-  const color = member?.color ?? "#94a3b8"
-  const status = attrs.status as PastorStatus
-  const role = attrs.pastoral_role as PastoralRole
-  const contract = attrs.active_contract
+  const attrs = data.attributes;
+  const member = attrs.member?.data;
+  const fullName =
+    member?.full_name ??
+    `${member?.first_name ?? ""} ${member?.last_name ?? ""}`.trim();
+  const avatarUrl = (member as any)?.avatar;
+  const color = member?.color ?? "#94a3b8";
+  const status = attrs.status as PastorStatus;
+  const role = attrs.pastoral_role as PastoralRole;
+  const contract = attrs.active_contract;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -163,15 +190,28 @@ export function PastorDetailContent({ pastorId }: Props) {
       <div className="lg:col-span-4 flex flex-col gap-4">
         <Card className="border border-border/80 shadow-2xs">
           <CardContent className="pt-6 flex flex-col items-center text-center gap-4">
-            <UserAvatar name={fullName} avatar={avatarUrl} color={color} className="size-16 font-bold text-base shadow-md" />
-            
+            <UserAvatar
+              name={fullName}
+              avatar={avatarUrl}
+              color={color}
+              className="size-16 font-bold text-base shadow-md"
+            />
+
             <div className="space-y-1">
-              <p className="font-bold text-lg leading-tight text-foreground">{fullName || "—"}</p>
+              <p className="font-bold text-lg leading-tight text-foreground">
+                {fullName || "—"}
+              </p>
               <div className="flex flex-wrap justify-center gap-1.5 pt-1">
-                <Badge variant={STATUS_VARIANTS[status] ?? "outline"} className="font-mono text-xs">
+                <Badge
+                  variant={STATUS_VARIANTS[status] ?? "outline"}
+                  className="font-mono text-xs"
+                >
                   {PASTOR_STATUS_LABELS[status] ?? status}
                 </Badge>
-                <Badge variant="outline" className="font-mono text-xs bg-primary/5 text-primary border-primary/20">
+                <Badge
+                  variant="outline"
+                  className="font-mono text-xs bg-primary/5 text-primary border-primary/20"
+                >
                   {PASTORAL_ROLE_LABELS[role] ?? role}
                 </Badge>
               </div>
@@ -207,7 +247,10 @@ export function PastorDetailContent({ pastorId }: Props) {
                 <InfoRow
                   icon={<Calendar className="size-4" />}
                   label={t("pastors.detail.ordination")}
-                  value={new Date(attrs.ordination_date).toLocaleDateString("es-CO", { year: "numeric", month: "long", day: "numeric" })}
+                  value={new Date(attrs.ordination_date).toLocaleDateString(
+                    "es-CO",
+                    { year: "numeric", month: "long", day: "numeric" },
+                  )}
                 />
               )}
             </div>
@@ -241,32 +284,55 @@ export function PastorDetailContent({ pastorId }: Props) {
             </CardHeader>
             <CardContent className="pt-3 flex flex-col gap-2.5 text-xs">
               <div>
-                <span className="text-[10px] font-mono text-muted-foreground uppercase block">{t("pastors.detail.type")}</span>
+                <span className="text-[10px] font-mono text-muted-foreground uppercase block">
+                  {t("pastors.detail.type")}
+                </span>
                 <span className="font-semibold text-foreground">
-                  {CONTRACT_TYPE_LABELS[contract.data.attributes.contract_type] ?? contract.data.attributes.contract_type}
+                  {CONTRACT_TYPE_LABELS[
+                    contract.data.attributes.contract_type
+                  ] ?? contract.data.attributes.contract_type}
                 </span>
               </div>
               {contract.data.attributes.salary && (
                 <div>
-                  <span className="text-[10px] font-mono text-muted-foreground uppercase block">{t("pastors.detail.salary")}</span>
+                  <span className="text-[10px] font-mono text-muted-foreground uppercase block">
+                    {t("pastors.detail.salary")}
+                  </span>
                   <div className="flex items-center gap-1 font-semibold text-foreground">
                     <DollarSign className="size-3.5 text-emerald-500" />
                     <span>
-                      ${Number(contract.data.attributes.salary).toLocaleString("es-CO")} {contract.data.attributes.salary_currency || "COP"}
+                      $
+                      {Number(contract.data.attributes.salary).toLocaleString(
+                        "es-CO",
+                      )}{" "}
+                      {contract.data.attributes.salary_currency || "COP"}
                     </span>
                     {contract.data.attributes.salary_type && (
                       <span className="text-[10px] text-muted-foreground font-mono">
-                        / {SALARY_TYPE_LABELS[contract.data.attributes.salary_type]}
+                        /{" "}
+                        {
+                          SALARY_TYPE_LABELS[
+                            contract.data.attributes.salary_type
+                          ]
+                        }
                       </span>
                     )}
                   </div>
                 </div>
               )}
               <div>
-                <span className="text-[10px] font-mono text-muted-foreground uppercase block">{t("pastors.detail.end")}</span>
+                <span className="text-[10px] font-mono text-muted-foreground uppercase block">
+                  {t("pastors.detail.end")}
+                </span>
                 <span className="font-medium text-foreground">
                   {contract.data.attributes.end_date
-                    ? new Date(contract.data.attributes.end_date).toLocaleDateString("es-CO", { year: "numeric", month: "short", day: "numeric" })
+                    ? new Date(
+                        contract.data.attributes.end_date,
+                      ).toLocaleDateString("es-CO", {
+                        year: "numeric",
+                        month: "short",
+                        day: "numeric",
+                      })
                     : t("pastors.detail.indefinite")}
                 </span>
               </div>
@@ -310,16 +376,29 @@ export function PastorDetailContent({ pastorId }: Props) {
                 <InfoRow
                   icon={<Calendar className="size-4" />}
                   label={t("pastors.detail.credential_expiry")}
-                  value={attrs.credential_expiry_date
-                    ? new Date(attrs.credential_expiry_date).toLocaleDateString("es-CO", { year: "numeric", month: "long", day: "numeric" })
-                    : null}
+                  value={
+                    attrs.credential_expiry_date
+                      ? new Date(
+                          attrs.credential_expiry_date,
+                        ).toLocaleDateString("es-CO", {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        })
+                      : null
+                  }
                 />
                 <InfoRow
                   icon={<Calendar className="size-4" />}
                   label={t("pastors.detail.ordination_date")}
-                  value={attrs.ordination_date
-                    ? new Date(attrs.ordination_date).toLocaleDateString("es-CO", { year: "numeric", month: "long", day: "numeric" })
-                    : null}
+                  value={
+                    attrs.ordination_date
+                      ? new Date(attrs.ordination_date).toLocaleDateString(
+                          "es-CO",
+                          { year: "numeric", month: "long", day: "numeric" },
+                        )
+                      : null
+                  }
                 />
                 <InfoRow
                   icon={<Landmark className="size-4" />}
@@ -349,17 +428,23 @@ export function PastorDetailContent({ pastorId }: Props) {
             {attrs.notes && (
               <Card className="border border-border/80 shadow-2xs">
                 <CardHeader className="pb-3 border-b border-border/60">
-                  <CardTitle className="text-sm font-bold">{t("pastors.detail.internal_notes")}</CardTitle>
+                  <CardTitle className="text-sm font-bold">
+                    {t("pastors.detail.internal_notes")}
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-4">
-                  <p className="text-xs leading-relaxed text-muted-foreground whitespace-pre-wrap">{attrs.notes}</p>
+                  <p className="text-xs leading-relaxed text-muted-foreground whitespace-pre-wrap">
+                    {attrs.notes}
+                  </p>
                 </CardContent>
               </Card>
             )}
 
             <Card className="border border-border/80 shadow-2xs">
               <CardHeader className="pb-3 border-b border-border/60">
-                <CardTitle className="text-sm font-bold">{t("pastors.detail.record")}</CardTitle>
+                <CardTitle className="text-sm font-bold">
+                  {t("pastors.detail.record")}
+                </CardTitle>
               </CardHeader>
               <CardContent className="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <InfoRow
@@ -386,5 +471,5 @@ export function PastorDetailContent({ pastorId }: Props) {
         </Tabs>
       </div>
     </div>
-  )
+  );
 }

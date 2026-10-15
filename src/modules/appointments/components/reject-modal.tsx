@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
   Dialog,
@@ -11,9 +11,8 @@ import {
   DialogFooter,
   DialogDescription,
 } from '@/components/ui/dialog'
-import { Form } from '@/components/ui/form'
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Loader2 } from 'lucide-react'
 import { useTranslation } from '@/context/i18n-context'
@@ -53,35 +52,45 @@ export function RejectModal({ open, onOpenChange, onConfirm, isPending }: Reject
           <DialogTitle>{t('appointments.actions.reject_title')}</DialogTitle>
           <DialogDescription>{t('appointments.actions.reject_description')}</DialogDescription>
         </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={handleConfirm} className="space-y-3 py-2">
-            <Label htmlFor="reject-reason">{t('appointments.actions.reject_reason_label')} *</Label>
-            <Textarea
-              id="reject-reason"
-              placeholder={t('appointments.actions.reject_reason_placeholder')}
-              rows={4}
-              {...form.register('reason')}
-              className={form.formState.errors.reason ? 'border-destructive' : ''}
+        <form onSubmit={handleConfirm} className="space-y-4">
+          <FieldGroup>
+            <Controller
+              name="reason"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor={field.name}>
+                    {t('appointments.actions.reject_reason_label')} *
+                  </FieldLabel>
+                  <Textarea
+                    {...field}
+                    id={field.name}
+                    aria-invalid={fieldState.invalid}
+                    placeholder={t('appointments.actions.reject_reason_placeholder')}
+                    rows={4}
+                  />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
             />
-            {form.formState.errors.reason && (
-              <p className="text-xs text-destructive">{form.formState.errors.reason.message}</p>
-            )}
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => handleClose(false)}
-                disabled={isPending}
-              >
-                {t('appointments.actions.cancel')}
-              </Button>
-              <Button type="submit" variant="destructive" disabled={isPending}>
-                {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {t('appointments.actions.reject_button')}
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
+          </FieldGroup>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleClose(false)}
+              disabled={isPending}
+            >
+              {t('appointments.actions.cancel')}
+            </Button>
+            <Button type="submit" variant="destructive" disabled={isPending}>
+              {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {t('appointments.actions.reject_button')}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   )

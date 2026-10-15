@@ -1,15 +1,18 @@
-import NextAuth from "next-auth"
+import NextAuth, { getServerSession, type NextAuthOptions } from "next-auth"
 import Credentials from "next-auth/providers/credentials"
+import type { GetServerSidePropsContext, NextApiRequest, NextApiResponse } from "next"
 import { z } from "zod"
 import { authConfig } from "@/auth.config"
 
+export { signIn, signOut } from "next-auth/react"
+
 const credentialsSchema = z.object({
-  email: z.email(),
+  email: z.string().email(),
   password: z.string().min(1),
   device_name: z.string().optional(),
 })
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+export const authOptions: NextAuthOptions = {
   ...authConfig,
   providers: [
     Credentials({
@@ -42,13 +45,38 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           })
 
           if (!response.ok) {
-            return null
+            let errorMessage = "Credenciales incorrectas"
+            try {
+              const errorData = await response.json()
+              if (errorData) {
+                const firstValidationError = errorData.errors
+                  ? (typeof errorData.errors === "string"
+                      ? errorData.errors
+                      : Object.values(errorData.errors).flat()[0])
+                  : null
+
+                if (firstValidationError && typeof firstValidationError === "string") {
+                  errorMessage = firstValidationError
+                } else if (errorData.message && typeof errorData.message === "string") {
+                  errorMessage = errorData.message
+                } else if (errorData.error && typeof errorData.error === "string") {
+                  errorMessage = errorData.error
+                }
+              }
+            } catch {
+              try {
+                const text = await response.text()
+                if (text && text.length < 300) errorMessage = text
+              } catch {
+                errorMessage = response.statusText || `HTTP ${response.status}`
+              }
+            }
+            throw new Error(errorMessage)
           }
 
           const data = await response.json()
-          console.log("response auth", data)
           if (!data || !data.token || !data.user) {
-            return null
+            throw new Error("Respuesta inválida del servidor de autenticación")
           }
 
           const expiresInMinutes: number = data.expires_in_minutes ?? timeoutMinutes
@@ -60,7 +88,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           const userId = parseInt(String(apiUser?.id), 10)
           if (!userId || isNaN(userId)) {
             console.error("Laravel login: missing or invalid user id", { user: data.user })
-            return null
+            throw new Error("Identificador de usuario inválido en la respuesta")
           }
 
           const firstRole = attrs.roles?.[0]
@@ -115,9 +143,26 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           }
         } catch (error) {
           console.error("Laravel login error:", error)
-          return null
+          if (error instanceof Error) {
+            throw error
+          }
+          throw new Error("Error de conexión con el servidor")
         }
       },
     }),
   ],
-})
+}
+
+const handler = NextAuth(authOptions)
+export const handlers = { GET: handler, POST: handler }
+
+export function auth(
+  ...args:
+    | [GetServerSidePropsContext["req"], GetServerSidePropsContext["res"]]
+    | [NextApiRequest, NextApiResponse]
+    | []
+) {
+  return getServerSession(...args, authOptions)
+}
+
+export default handler

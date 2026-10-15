@@ -1,7 +1,13 @@
 "use client"
 
 import React from 'react'
-import { QueryClient, QueryClientProvider, QueryCache, MutationCache } from '@tanstack/react-query'
+import {
+  QueryClient,
+  QueryClientProvider,
+  QueryCache,
+  MutationCache,
+  isServer,
+} from '@tanstack/react-query'
 import { signOut } from 'next-auth/react'
 import { ApiRequestError } from '@/lib/api/baseApi'
 import { toast } from 'sonner'
@@ -12,16 +18,60 @@ function noRetryOnClientErrors(failureCount: number, error: unknown) {
   return failureCount < 2
 }
 
+type GlobalErrorHandler = (error: unknown) => void
+
+let activeErrorHandler: GlobalErrorHandler | null = null
+
+function handleGlobalErrors(error: unknown) {
+  if (activeErrorHandler) {
+    activeErrorHandler(error)
+    return
+  }
+
+  if (error instanceof ApiRequestError && error.status === 401) {
+    signOut({ redirect: true, callbackUrl: '/login' })
+  }
+}
+
+function makeQueryClient() {
+  return new QueryClient({
+    queryCache: new QueryCache({ onError: handleGlobalErrors }),
+    mutationCache: new MutationCache({ onError: handleGlobalErrors }),
+    defaultOptions: {
+      queries: {
+        staleTime: 1000 * 60 * 5,
+        retry: noRetryOnClientErrors,
+        refetchOnWindowFocus: true,
+        refetchOnReconnect: true,
+        refetchOnMount: true,
+      },
+      mutations: {
+        retry: (failureCount, error) => {
+          if (error instanceof ApiRequestError && (error.status === 401 || error.status === 422)) return false
+          return failureCount < 2
+        },
+      },
+    },
+  })
+}
+
+let browserQueryClient: QueryClient | undefined = undefined
+
+function getQueryClient() {
+  if (isServer) {
+    return makeQueryClient()
+  }
+  if (!browserQueryClient) {
+    browserQueryClient = makeQueryClient()
+  }
+  return browserQueryClient
+}
+
 export function QueryProvider({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation()
-  const tRef = React.useRef(t)
 
   React.useEffect(() => {
-    tRef.current = t
-  }, [t])
-
-  const [client] = React.useState(() => {
-    const handleGlobalErrors = (error: unknown) => {
+    activeErrorHandler = (error: unknown) => {
       if (error instanceof ApiRequestError) {
         if (error.status === 401) {
           signOut({ redirect: true, callbackUrl: '/login' })
@@ -38,7 +88,7 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
               .filter((msg): msg is string => typeof msg === 'string' && msg.length > 0)
 
             if (messages.length > 0) {
-              toast.error(details?.message || error.message || tRef.current('validation.error_title'), {
+              toast.error(details?.message || error.message || t('validation.error_title'), {
                 description: (
                   <ul className="mt-1.5 list-disc pl-4 space-y-0.5 text-xs font-medium">
                     {messages.map((msg, index) => (
@@ -53,8 +103,8 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
             }
           }
 
-          toast.error(tRef.current('validation.error_title'), {
-            description: details?.message || error.message || tRef.current('validation.invalid_data'),
+          toast.error(t('validation.error_title'), {
+            description: details?.message || error.message || t('validation.invalid_data'),
             position: 'top-right',
             duration: 5000,
           })
@@ -62,26 +112,13 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
-    return new QueryClient({
-      queryCache: new QueryCache({ onError: handleGlobalErrors }),
-      mutationCache: new MutationCache({ onError: handleGlobalErrors }),
-      defaultOptions: {
-        queries: {
-          staleTime: 1000 * 60 * 5,
-          retry: noRetryOnClientErrors,
-          refetchOnWindowFocus: true,
-          refetchOnReconnect: true,
-          refetchOnMount: true,
-        },
-        mutations: {
-          retry: (failureCount, error) => {
-            if (error instanceof ApiRequestError && (error.status === 401 || error.status === 422)) return false
-            return failureCount < 2
-          },
-        },
-      },
-    })
-  })
+    return () => {
+      activeErrorHandler = null
+    }
+  }, [t])
+
+  const client = getQueryClient()
 
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>
 }
+

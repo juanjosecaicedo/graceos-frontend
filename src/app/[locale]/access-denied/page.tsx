@@ -1,7 +1,13 @@
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { AlertTriangle, ArrowLeft, Home, Shield } from "lucide-react"
-import Link from "next/link"
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { AlertTriangle, ArrowLeft, Home, Shield } from "lucide-react";
+import Link from "next/link";
 
 export default function AccessDeniedPage() {
   return (
@@ -11,7 +17,9 @@ export default function AccessDeniedPage() {
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
             <Shield className="h-8 w-8 text-red-600" />
           </div>
-          <CardTitle className="text-2xl font-bold text-red-900">Acceso Denegado</CardTitle>
+          <CardTitle className="text-2xl font-bold text-red-900">
+            Acceso Denegado
+          </CardTitle>
           <CardDescription className="text-red-700">
             No tienes permisos suficientes para acceder a esta página
           </CardDescription>
@@ -49,10 +57,13 @@ export default function AccessDeniedPage() {
 
           <div className="text-center text-sm text-gray-600">
             <p>¿Necesitas acceso a esta página?</p>
-            <p>Contacta a tu administrador para solicitar los permisos necesarios.</p>
+            <p>
+              Contacta a tu administrador para solicitar los permisos
+              necesarios.
+            </p>
           </div>
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

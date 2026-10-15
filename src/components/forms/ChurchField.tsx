@@ -1,60 +1,62 @@
-import type { FieldValues, Path, PathValue, UseFormReturn } from "react-hook-form";
-import { FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import ChruchComboboxField from "@/components/Church";
-import { useTranslation } from "@/context/i18n-context";
+"use client";
 
-interface FieldProps<T extends FieldValues> {
-  form: UseFormReturn<T>;
+import * as React from "react";
+import { Controller, type Control, type FieldValues, type Path, type UseFormReturn } from "react-hook-form";
+import { Field, FieldLabel, FieldError } from "@/components/ui/field";
+import ChruchComboboxField from "@/components/church-field";
+
+interface ChurchFieldProps<T extends FieldValues> {
+  form?: UseFormReturn<T>;
+  control?: Control<T>;
   name: Path<T>;
-  label: string;
-  placeholder?: string
-  emptyMessage?: string;
-  filters?: Record<string, unknown>
-  inChurch?: boolean
+  label?: string;
+  placeholder?: string;
+  isPublic?: boolean;
+  disabled?: boolean;
+  id?: string;
+  className?: string;
 }
 
-export interface Church {
-  id: number
-  name: string
-  email: string
-  color: string
-}
-
-export default function ChurchField<T extends FieldValues>(
-  {
-    form,
-    name,
-    label,
-    filters: _filters = {},
-    placeholder,
-    emptyMessage,
-    inChurch = false,
-    isPublic = false
-  }: FieldProps<T> & { isPublic?: boolean }) {
-
-  const { t } = useTranslation();
-  const resolvedPlaceholder = placeholder ?? t("forms.church_field.placeholder")
-  const resolvedEmptyMessage = emptyMessage ?? t("forms.church_field.empty_message")
+export default function ChurchField<T extends FieldValues>({
+  form,
+  control,
+  name,
+  label,
+  placeholder,
+  isPublic,
+  disabled,
+  id,
+  className,
+}: ChurchFieldProps<T>) {
+  const activeControl = control ?? form?.control;
 
   return (
-    <FormField
-      control={form.control}
+    <Controller
+      control={activeControl}
       name={name}
-      render={({ field }) => (
-        <FormItem className="flex flex-col justify-between">
-          <FormLabel>{label}</FormLabel>
-          <ChruchComboboxField
-            type="formField"
-            field={field}
-            placeholder={resolvedPlaceholder}
-            emptyMessage={resolvedEmptyMessage}
-            inChurch={inChurch}
-            isPublic={isPublic}
-            onChange={(value) => form.setValue(name, value as PathValue<T, Path<T>>)}
-          />
-          <FormMessage />
-        </FormItem>
-      )}
+      render={({ field, fieldState }) => {
+        const inputId = id ?? field.name;
+        return (
+          <Field data-invalid={fieldState.invalid} className={className}>
+            {label && <FieldLabel htmlFor={inputId}>{label}</FieldLabel>}
+            <ChruchComboboxField
+              type="openField"
+              id={inputId}
+              aria-invalid={fieldState.invalid}
+              value={field.value ? Number(field.value) : undefined}
+              onChange={(val) =>
+                field.onChange(val !== undefined && val !== null ? Number(val) : undefined)
+              }
+              placeholder={placeholder ?? label ?? "Seleccionar iglesia"}
+              isPublic={isPublic}
+              disabled={disabled}
+            />
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        );
+      }}
     />
-  )
+  );
 }
+
+export { ChurchField };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm, Resolver } from "react-hook-form";
+import { useForm, Controller, Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   createEventCollectionSaleSchema,
@@ -13,14 +13,7 @@ import {
 import { EventCollectionSaleResource } from "../types";
 import { useEventCollectionItems } from "@/modules/event-collection-items/hooks/useEventCollectionItems";
 import { useMembers } from "@/modules/members/hooks/useMembersQueries";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -49,15 +42,20 @@ export function EventCollectionSaleForm({
   const createMutation = useCreateEventCollectionSale();
   const updateMutation = useUpdateEventCollectionSale();
 
-  const { data: itemsData, isLoading: isLoadingItems } = useEventCollectionItems({
-    event_collection_id,
+  const { data: itemsData, isLoading: isLoadingItems } =
+    useEventCollectionItems({
+      event_collection_id,
+    });
+  const { data: membersData, isLoading: isLoadingMembers } = useMembers({
+    perPage: 200,
   });
-  const { data: membersData, isLoading: isLoadingMembers } = useMembers({ perPage: 200 });
 
   const attrs = initialData?.attributes;
 
   const form = useForm<CreateEventCollectionSaleInput>({
-    resolver: zodResolver(createEventCollectionSaleSchema) as Resolver<CreateEventCollectionSaleInput>,
+    resolver: zodResolver(
+      createEventCollectionSaleSchema,
+    ) as Resolver<CreateEventCollectionSaleInput>,
     defaultValues: attrs
       ? {
           event_collection_item_id: attrs.event_collection_item_id,
@@ -100,145 +98,157 @@ export function EventCollectionSaleForm({
   const members = membersData?.data ?? [];
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        {/* Item selector */}
-        <FormField
+    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      {/* Item selector */}
+      <Controller
+        control={form.control}
+        name="event_collection_item_id"
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={field.name}>Artículo</FieldLabel>
+            <Select
+              onValueChange={(val) => field.onChange(parseInt(val))}
+              value={field.value > 0 ? field.value.toString() : ""}
+              disabled={isLoadingItems}
+            >
+              <SelectTrigger id={field.name} aria-invalid={fieldState.invalid}>
+                <SelectValue placeholder="Selecciona un artículo..." />
+              </SelectTrigger>
+              <SelectContent>
+                {items.map((item) => (
+                  <SelectItem key={item.id} value={item.id.toString()}>
+                    {item.attributes.name}{" "}
+                    <span className="text-muted-foreground">
+                      — {formatPrice(parseFloat(item.attributes.price))}
+                    </span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
+
+      <Separator />
+
+      {/* Member selector */}
+      <Controller
+        control={form.control}
+        name="member_id"
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={field.name}>Miembro (opcional)</FieldLabel>
+            <Select
+              onValueChange={(val) =>
+                field.onChange(val === "none" ? undefined : parseInt(val))
+              }
+              value={field.value?.toString() ?? "none"}
+              disabled={isLoadingMembers}
+            >
+              <SelectTrigger id={field.name} aria-invalid={fieldState.invalid}>
+                <SelectValue placeholder="Selecciona un miembro..." />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">— Ninguno —</SelectItem>
+                {members.map((m) => (
+                  <SelectItem key={m.id} value={m.id.toString()}>
+                    {m.attributes.first_name} {m.attributes.last_name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
+
+      {/* Person name (for external buyers) */}
+      <Controller
+        control={form.control}
+        name="person_name"
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={field.name}>
+              Nombre de persona externa
+            </FieldLabel>
+            <Input
+              id={field.name}
+              aria-invalid={fieldState.invalid}
+              placeholder="Ej: Jane Smith"
+              {...field}
+            />
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
+
+      <Separator />
+
+      <div className="grid grid-cols-2 gap-4">
+        {/* Quantity */}
+        <Controller
           control={form.control}
-          name="event_collection_item_id"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Artículo</FormLabel>
-              <Select
-                onValueChange={(val) => field.onChange(parseInt(val))}
-                value={field.value > 0 ? field.value.toString() : ""}
-                disabled={isLoadingItems}
-              >
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecciona un artículo..." />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {items.map((item) => (
-                    <SelectItem key={item.id} value={item.id.toString()}>
-                      {item.attributes.name}{" "}
-                      <span className="text-muted-foreground">
-                        — {formatPrice(parseFloat(item.attributes.price))}
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
+          name="quantity"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={field.name}>Cantidad</FieldLabel>
+              <Input
+                id={field.name}
+                aria-invalid={fieldState.invalid}
+                type="number"
+                min={1}
+                step={1}
+                {...field}
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
           )}
         />
 
-        <Separator />
-
-        {/* Member selector */}
-        <FormField
+        {/* Total price */}
+        <Controller
           control={form.control}
-          name="member_id"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Miembro (opcional)</FormLabel>
-              <Select
-                onValueChange={(val) =>
-                  field.onChange(val === "none" ? undefined : parseInt(val))
-                }
-                value={field.value?.toString() ?? "none"}
-                disabled={isLoadingMembers}
-              >
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecciona un miembro..." />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem value="none">— Ninguno —</SelectItem>
-                  {members.map((m) => (
-                    <SelectItem key={m.id} value={m.id.toString()}>
-                      {m.attributes.first_name} {m.attributes.last_name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
+          name="total_price"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={field.name}>Precio total</FieldLabel>
+              <Input
+                id={field.name}
+                aria-invalid={fieldState.invalid}
+                type="number"
+                min={0}
+                step="0.01"
+                {...field}
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
           )}
         />
+      </div>
 
-        {/* Person name (for external buyers) */}
-        <FormField
-          control={form.control}
-          name="person_name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Nombre de persona externa</FormLabel>
-              <FormControl>
-                <Input placeholder="Ej: Jane Smith" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+      {/* Sale date */}
+      <Controller
+        control={form.control}
+        name="sale_date"
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={field.name}>Fecha de venta</FieldLabel>
+            <Input
+              id={field.name}
+              aria-invalid={fieldState.invalid}
+              type="date"
+              {...field}
+            />
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
 
-        <Separator />
-
-        <div className="grid grid-cols-2 gap-4">
-          {/* Quantity */}
-          <FormField
-            control={form.control}
-            name="quantity"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Cantidad</FormLabel>
-                <FormControl>
-                  <Input type="number" min={1} step={1} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          {/* Total price */}
-          <FormField
-            control={form.control}
-            name="total_price"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Precio total</FormLabel>
-                <FormControl>
-                  <Input type="number" min={0} step="0.01" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        {/* Sale date */}
-        <FormField
-          control={form.control}
-          name="sale_date"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Fecha de venta</FormLabel>
-              <FormControl>
-                <Input type="date" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <Button type="submit" disabled={isLoading} className="w-full">
-          {isLoading && <Spinner data-icon="inline-start" />}
-          {initialData ? "Actualizar venta" : "Registrar venta"}
-        </Button>
-      </form>
-    </Form>
+      <Button type="submit" disabled={isLoading} className="w-full">
+        {isLoading && <Spinner data-icon="inline-start" />}
+        {initialData ? "Actualizar venta" : "Registrar venta"}
+      </Button>
+    </form>
   );
 }

@@ -1,7 +1,7 @@
 "use client"
 
-import { useFormContext, type Control, type Path } from "react-hook-form"
-import { FormField, FormItem, FormLabel, FormControl, FormDescription } from "@/components/ui/form"
+import { useFormContext, type Control, type Path, Controller } from "react-hook-form"
+import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Switch } from "@/components/ui/switch"
 import { Badge } from "@/components/ui/badge"
 import { type ChurchConfigFormValues } from "@/modules/churches/validations/churcheValidation"
@@ -63,37 +63,43 @@ function SettingSwitchCard({
   const Icon = setting.icon
 
   return (
-    <FormField
+    <Controller
       control={control}
       name={`messaging.${setting.name}` as Path<ChurchConfigFormValues>}
-      render={({ field }) => (
-        <FormItem className="flex items-start justify-between gap-4 rounded-xl border border-border bg-card p-4 transition-all hover:border-primary/30 hover:shadow-xs">
+      render={({ field, fieldState }) => (
+        <Field
+          orientation="horizontal"
+          data-invalid={fieldState.invalid}
+          className="items-start justify-between gap-4 rounded-xl border border-border bg-card p-4 transition-all hover:border-primary/30 hover:shadow-xs"
+        >
           <div className="flex gap-3.5 items-start">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <Icon className="size-5" />
             </div>
-            <div className="space-y-1">
+            <FieldContent className="space-y-1">
               <div className="flex items-center gap-2">
-                <FormLabel className="text-sm font-semibold cursor-pointer text-foreground">
+                <FieldLabel htmlFor={field.name} className="text-sm font-semibold cursor-pointer text-foreground">
                   {setting.label}
-                </FormLabel>
+                </FieldLabel>
                 <Badge variant={field.value ? "default" : "outline"} className="text-[10px] px-1.5 py-0 font-medium">
                   {field.value ? "Activo" : "Inactivo"}
                 </Badge>
               </div>
-              <FormDescription className="text-xs text-muted-foreground leading-normal">
+              <FieldDescription className="text-xs text-muted-foreground leading-normal">
                 {setting.description}
-              </FormDescription>
-            </div>
+              </FieldDescription>
+            </FieldContent>
           </div>
-          <FormControl className="mt-0.5 shrink-0">
-            <Switch
-              checked={!!field.value}
-              onCheckedChange={(val) => field.onChange(!!val)}
-              aria-label={setting.label}
-            />
-          </FormControl>
-        </FormItem>
+          <Switch
+            id={field.name}
+            checked={!!field.value}
+            onCheckedChange={(val) => field.onChange(!!val)}
+            aria-invalid={fieldState.invalid}
+            aria-label={setting.label}
+            className="mt-0.5 shrink-0"
+          />
+          {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+        </Field>
       )}
     />
   )

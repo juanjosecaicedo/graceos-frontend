@@ -10,11 +10,10 @@ import {
   DialogTitle,
   DialogFooter,
 } from '@/components/ui/dialog'
-import { Form } from '@/components/ui/form'
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Loader2 } from 'lucide-react'
 import { AppointmentCategoryResource, CreateCategoryData } from '@/modules/appointments/types'
@@ -94,40 +93,62 @@ export function CategoryFormDialog({
               : t('appointments.categories.form.create_title')}
           </DialogTitle>
         </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={handleSubmit} className="space-y-4 py-2">
+        <form onSubmit={handleSubmit} className="space-y-4 py-2">
+          <FieldGroup>
             {/* Name */}
-            <div className="space-y-2">
-              <Label htmlFor="cat-name">{t('appointments.categories.form.name_label')} *</Label>
-              <Input
-                id="cat-name"
-                placeholder={t('appointments.categories.form.name_placeholder')}
-                {...form.register('name')}
-                className={form.formState.errors.name ? 'border-destructive' : ''}
-              />
-              {form.formState.errors.name && (
-                <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>
+            <Controller
+              name="name"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor={field.name}>
+                    {t('appointments.categories.form.name_label')} *
+                  </FieldLabel>
+                  <Input
+                    {...field}
+                    id={field.name}
+                    aria-invalid={fieldState.invalid}
+                    placeholder={t('appointments.categories.form.name_placeholder')}
+                  />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
               )}
-            </div>
+            />
 
             {/* Description */}
-            <div className="space-y-2">
-              <Label htmlFor="cat-description">{t('appointments.categories.form.description_label')}</Label>
-              <Textarea
-                id="cat-description"
-                placeholder={t('appointments.categories.form.description_placeholder')}
-                rows={3}
-                {...form.register('description')}
-              />
-            </div>
+            <Controller
+              name="description"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor={field.name}>
+                    {t('appointments.categories.form.description_label')}
+                  </FieldLabel>
+                  <Textarea
+                    {...field}
+                    id={field.name}
+                    aria-invalid={fieldState.invalid}
+                    placeholder={t('appointments.categories.form.description_placeholder')}
+                    rows={3}
+                  />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
 
             {/* Color */}
-            <div className="space-y-2">
-              <Label>{t('appointments.categories.form.color_label')}</Label>
-              <Controller
-                control={form.control}
-                name="color"
-                render={({ field }) => (
+            <Controller
+              name="color"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel>
+                    {t('appointments.categories.form.color_label')}
+                  </FieldLabel>
                   <div className="flex items-center gap-2 flex-wrap">
                     {DEFAULT_COLORS.map((c) => (
                       <button
@@ -143,44 +164,48 @@ export function CategoryFormDialog({
                       />
                     ))}
                   </div>
-                )}
-              />
-              {form.formState.errors.color && (
-                <p className="text-xs text-destructive">{form.formState.errors.color.message}</p>
-              )}
-            </div>
-
-            {/* Is active */}
-            <Controller
-              control={form.control}
-              name="is_active"
-              render={({ field }) => (
-                <div className="flex items-center gap-3">
-                  <Switch
-                    id="cat-active"
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                  />
-                  <Label htmlFor="cat-active" className="cursor-pointer">
-                    {t('appointments.categories.form.active_label')}
-                  </Label>
-                </div>
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
               )}
             />
 
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={handleClose} disabled={isPending}>
-                {t('appointments.categories.form.cancel')}
-              </Button>
-              <Button type="submit" disabled={isPending}>
-                {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {selected
-                  ? t('appointments.categories.form.update_button')
-                  : t('appointments.categories.form.create_button')}
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
+            {/* Is active */}
+            <Controller
+              name="is_active"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field orientation="horizontal" data-invalid={fieldState.invalid} className="flex items-center gap-3">
+                  <Switch
+                    id={field.name}
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    aria-invalid={fieldState.invalid}
+                  />
+                  <FieldLabel htmlFor={field.name} className="cursor-pointer font-normal">
+                    {t('appointments.categories.form.active_label')}
+                  </FieldLabel>
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+          </FieldGroup>
+
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={handleClose} disabled={isPending}>
+              {t('appointments.categories.form.cancel')}
+            </Button>
+            <Button type="submit" disabled={isPending}>
+              {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {selected
+                ? t('appointments.categories.form.update_button')
+                : t('appointments.categories.form.create_button')}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   )

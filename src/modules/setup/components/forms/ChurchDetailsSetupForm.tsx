@@ -1,15 +1,21 @@
-'use client'
+"use client";
 
-import { useFormContext } from "react-hook-form"
-import { Label } from "@/components/ui/label"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import type { SetupFormValues } from "../../validations/setupFormValidation"
+import { useFormContext } from "react-hook-form";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import type { SetupFormValues } from "../../validations/setupFormValidation";
 
 export default function ChurchDetailsSetupForm() {
-  const form = useFormContext<SetupFormValues>()
-  const errors = form.formState.errors.churchDetails
+  const form = useFormContext<SetupFormValues>();
+  const errors = form.formState.errors.churchDetails;
 
   return (
     <div className="space-y-6">
@@ -29,7 +35,9 @@ export default function ChurchDetailsSetupForm() {
             className={errors?.app_name ? "border-red-500" : ""}
             placeholder="Mi Iglesia"
           />
-          {errors?.app_name && <p className="text-sm text-red-500">{errors.app_name.message}</p>}
+          {errors?.app_name && (
+            <p className="text-sm text-red-500">{errors.app_name.message}</p>
+          )}
         </div>
         <div className="space-y-2">
           <Label htmlFor="appEmail">Email de Contacto</Label>
@@ -68,7 +76,9 @@ export default function ChurchDetailsSetupForm() {
             {...form.register("churchDetails.app_website")}
             placeholder="https://www.miiglesia.org"
           />
-          {errors?.app_website && <p className="text-sm text-red-500">{errors.app_website.message}</p>}
+          {errors?.app_website && (
+            <p className="text-sm text-red-500">{errors.app_website.message}</p>
+          )}
         </div>
       </div>
 
@@ -77,16 +87,26 @@ export default function ChurchDetailsSetupForm() {
           <Label htmlFor="systemTimezone">Zona Horaria *</Label>
           <Select
             value={form.watch("churchDetails.system_timezone")}
-            onValueChange={(value) => form.setValue("churchDetails.system_timezone", value)}
+            onValueChange={(value) =>
+              form.setValue("churchDetails.system_timezone", value)
+            }
           >
-            <SelectTrigger className={errors?.system_timezone ? "border-red-500" : ""}>
+            <SelectTrigger
+              className={errors?.system_timezone ? "border-red-500" : ""}
+            >
               <SelectValue placeholder="Seleccionar zona horaria" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="America/Bogota">Bogotá (GMT-5)</SelectItem>
-              <SelectItem value="America/Mexico_City">Ciudad de México (GMT-6)</SelectItem>
-              <SelectItem value="America/New_York">Nueva York (GMT-5)</SelectItem>
-              <SelectItem value="America/Argentina/Buenos_Aires">Buenos Aires (GMT-3)</SelectItem>
+              <SelectItem value="America/Mexico_City">
+                Ciudad de México (GMT-6)
+              </SelectItem>
+              <SelectItem value="America/New_York">
+                Nueva York (GMT-5)
+              </SelectItem>
+              <SelectItem value="America/Argentina/Buenos_Aires">
+                Buenos Aires (GMT-3)
+              </SelectItem>
               <SelectItem value="Europe/Madrid">Madrid (GMT+1)</SelectItem>
             </SelectContent>
           </Select>
@@ -95,9 +115,13 @@ export default function ChurchDetailsSetupForm() {
           <Label htmlFor="systemLanguage">Idioma *</Label>
           <Select
             value={form.watch("churchDetails.system_language")}
-            onValueChange={(value) => form.setValue("churchDetails.system_language", value)}
+            onValueChange={(value) =>
+              form.setValue("churchDetails.system_language", value)
+            }
           >
-            <SelectTrigger className={errors?.system_language ? "border-red-500" : ""}>
+            <SelectTrigger
+              className={errors?.system_language ? "border-red-500" : ""}
+            >
               <SelectValue placeholder="Seleccionar idioma" />
             </SelectTrigger>
             <SelectContent>
@@ -109,5 +133,5 @@ export default function ChurchDetailsSetupForm() {
         </div>
       </div>
     </div>
-  )
+  );
 }
