@@ -1,48 +1,47 @@
-import type React from "react"
-import type { Metadata } from "next"
-import '@fontsource-variable/inter'
-import "../globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
-import { Toaster as Sonner } from "@/components/ui/sonner"
-import { SessionProvider } from "next-auth/react"
-import { AuthProvider } from "@/context/auth-context"
+import type React from "react";
+import type { Metadata } from "next";
+import "@fontsource-variable/inter";
+import "../globals.css";
+import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { SessionProvider } from "next-auth/react";
+import { AuthProvider } from "@/context/auth-context";
 import { SettingsProvider } from "@/context/settings-context";
 import { ClientOnly } from "@/components/ui/client-only";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { I18nProvider } from "@/context/i18n-context";
 import { getDictionary } from "@/lib/i18n";
-import { TooltipProvider } from "@/components/ui/tooltip"
-import { locales } from "@/config/i18n"
-import { GlobalProgressBar } from "@/components/global-progress-bar"
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { locales } from "@/config/i18n";
+import { GlobalProgressBar } from "@/components/global-progress-bar";
 
 export function generateStaticParams() {
-  return locales.map((locale) => ({ locale }))
+  return locales.map((locale) => ({ locale }));
 }
 
 export const metadata: Metadata = {
   title: "Sistema de Administración de Iglesia",
   description: "Sistema completo para la gestión de iglesias",
-  generator: 'graceos.app',
+  generator: "graceos.app",
   icons: {
-    icon: '/favicon.ico',
-    shortcut: '/favicon-16x16.png',
-    apple: '/apple-touch-icon.png',
+    icon: "/favicon.ico",
+    shortcut: "/favicon-16x16.png",
+    apple: "/apple-touch-icon.png",
   },
   openGraph: {
-    type: 'website',
-    locale: 'es_CO',
-    url: 'https://graceos.app/',
-  }
-}
+    type: "website",
+    locale: "es_CO",
+    url: "https://graceos.app/",
+  },
+};
 
-export default async function RootLayout(
-  {
-    children,
-    params
-  }: {
-    children: React.ReactNode
-    params: Promise<{ locale: string }>
-  }) {
+export default async function RootLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
   const { locale } = await params;
   const dictionary = await getDictionary(locale);
 
@@ -75,13 +74,16 @@ export default async function RootLayout(
           <I18nProvider locale={locale} dictionary={dictionary}>
             <QueryProvider>
               <GlobalProgressBar />
-              <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+              <ThemeProvider
+                attribute="class"
+                defaultTheme="system"
+                enableSystem
+                disableTransitionOnChange
+              >
                 <TooltipProvider>
                   <SessionProvider>
                     <AuthProvider>
-                      <SettingsProvider>
-                        {children}
-                      </SettingsProvider>
+                      <SettingsProvider>{children}</SettingsProvider>
                       <Sonner />
                     </AuthProvider>
                   </SessionProvider>
@@ -92,5 +94,5 @@ export default async function RootLayout(
         </ClientOnly>
       </body>
     </html>
-  )
+  );
 }
