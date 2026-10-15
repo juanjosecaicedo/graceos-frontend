@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar"
 import { getColorBackground, getInitials } from "@/lib/utils"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 interface UserAvatarProps extends React.ComponentProps<typeof Avatar> {
   name: string

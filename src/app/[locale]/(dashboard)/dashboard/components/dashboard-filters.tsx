@@ -27,7 +27,7 @@ import {
   X,
 } from "lucide-react"
 import { Spinner } from "@/components/ui/spinner"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 export interface DashboardFiltersProps {
   church: number | string | undefined

@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge"
 import { AttendanceResource } from "@/modules/attendances/types"
 import { CalendarClock } from "lucide-react"
 import UserAvatar from "@/components/user-avatar"
+import CellChurch from "@/components/cell-chruch"
 
 export const attendanceColumns: ColumnDef<AttendanceResource>[] = [
   {
@@ -46,6 +47,14 @@ export const attendanceColumns: ColumnDef<AttendanceResource>[] = [
         )
       }
       return <span className="text-muted-foreground">—</span>
+    },
+  },
+  {
+    accessorKey: 'attributes.church',
+    header: 'Iglesia',
+    cell: ({ row }) => {
+      const church = row.original.attributes.church?.data
+      return church ? <CellChurch name={church.name} address={church.address} email={church.email} id={church.id} /> : <span className="text-muted-foreground">—</span>
     },
   },
   {

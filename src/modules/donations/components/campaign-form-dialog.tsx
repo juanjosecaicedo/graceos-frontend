@@ -21,7 +21,7 @@ import { CampaignResource, DonationCategoryResource } from "@/modules/donations/
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import DateField from "@/components/forms/DateField";
 import PriceField from "@/components/forms/PriceField";
 import ChurchField from "@/components/forms/ChurchField";

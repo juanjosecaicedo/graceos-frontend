@@ -5,7 +5,7 @@ import { type FieldPath, type FieldValues, type UseFormReturn } from "react-hook
 import { useTranslation } from "@/context/i18n-context"
 import { useRecipientCatalog, useRecipientsPreview } from "@/hooks/useRecipients"
 import type { RecipientMemberAttributes } from "@/lib/api/recipients"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 import {
   NotificationRecipients,
   NotificationRecipientMode,
@@ -60,7 +60,8 @@ function SegmentRow({ type, ids, onChange, onRemove, error }: SegmentRowProps) {
         <span className="text-sm font-medium">{t(`notification_recipients.segment_types.${type}`)}</span>
         <Button
           type="button"
-          variant="ghost-destructive"
+          variant="ghost"
+          className="text-destructive hover:bg-destructive hover:text-destructive-foreground"
           size="icon-sm"
           onClick={onRemove}
           aria-label={t("notification_recipients.remove_segment")}

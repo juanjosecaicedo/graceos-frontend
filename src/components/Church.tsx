@@ -5,7 +5,7 @@ import { FormControl } from "@/components/ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import { useChurch, useInfiniteChurchesFromField, useInfinitePublicChurches } from "@/modules/churches/hooks/useChurchesQueries";
 import { ChurchFromFieldResource } from "@/modules/churches/types";
 import { useEffect, useId, useMemo, useRef, useState } from "react";

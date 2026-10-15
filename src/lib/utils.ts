@@ -5,9 +5,7 @@ import { es } from 'date-fns/locale';
 import { DocumentTypes } from "@/modules/members/types/members"
 
 
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
-}
+export { cn } from "cn"
 
 export const COLORS = [
   { value: "#EF4444", label: "Rojo", bg: '#F7C1C1' },

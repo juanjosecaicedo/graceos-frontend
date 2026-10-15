@@ -28,7 +28,7 @@ import { SaveQrDialog } from "./save-qr-dialog"
 import { SavedQrGrid } from "./saved-qr-grid"
 import { renderCustomQRCode } from "../utils/qrRenderer"
 import { useTranslation } from "@/context/i18n-context"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 export default function QrGeneratorContent() {
   const { t } = useTranslation()

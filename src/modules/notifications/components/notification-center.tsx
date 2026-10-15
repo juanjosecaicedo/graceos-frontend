@@ -20,7 +20,7 @@ import { useNotifications } from "@/modules/notifications/hooks/useNotifications
 import { useNotificationsMutations } from "@/modules/notifications/hooks/useNotificationsMutations"
 import { useNotificationsStream } from "@/modules/notifications/hooks/useNotificationsStream"
 import type { NotificationData } from "@/modules/notifications/types"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 function getNotificationIcon(type: string) {
   if (type.includes("event") || type.includes("Event")) {

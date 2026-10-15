@@ -10,17 +10,20 @@ import {
   ArrowUpDown
 } from 'lucide-react'
 import {
-  CellContext,
+  createPaginatedRowModel,
+  createSortedRowModel,
   flexRender,
-  getCoreRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  HeaderContext,
-  useReactTable,
+  stockFeatures,
+  tableFeatures,
+  useTable,
+  type CellContext,
   type ColumnDef,
+  type HeaderContext,
   type PaginationState,
+  type RowData,
   type SortingState
 } from '@tanstack/react-table'
+
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -34,7 +37,7 @@ import type { DataTableProps } from './types'
 import DataTableColumnVisibility from "@/components/data-table/data-table-column-visibility"
 import { useTranslation } from '@/context/i18n-context'
 
-export function DataTable<TData, TValue>(
+export function DataTable<TData extends RowData = RowData>(
   {
     columns,
     data,
@@ -66,7 +69,7 @@ export function DataTable<TData, TValue>(
     sortDirection,
     timestamps = false,
     onSortChange,
-  }: DataTableProps<TData, TValue>) {
+  }: DataTableProps<TData>) {
   "use no memo"
   const [searchValue, setSearchValue] = useState('')
   const [sorting, setSorting] = useState<SortingState>([])
@@ -102,22 +105,25 @@ export function DataTable<TData, TValue>(
   }
 
   // Add selection column if enabled
-  const tableColumns: ColumnDef<TData, TValue>[] = [
+  const tableColumns: ColumnDef<TData>[] = [
     ...(enableSelection
       ? [
         {
           id: 'select',
-          header: ({ table }: HeaderContext<TData, TValue>) => (
+          header: ({ table }: HeaderContext<TData>) => (
             <Checkbox
               checked={
-                table.getIsAllPageRowsSelected() ||
-                (table.getIsSomePageRowsSelected() && 'indeterminate')
+                table.getIsAllPageRowsSelected()
+                  ? true
+                  : table.getIsSomePageRowsSelected()
+                    ? 'indeterminate'
+                    : false
               }
               onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
               aria-label="Seleccionar todo"
             />
           ),
-          cell: ({ row }: CellContext<TData, TValue>) => (
+          cell: ({ row }: CellContext<TData>) => (
             <Checkbox
               checked={row.getIsSelected()}
               onCheckedChange={(value) => row.toggleSelected(!!value)}
@@ -141,8 +147,8 @@ export function DataTable<TData, TValue>(
               return r?.attributes?.updated_at ?? null
             },
             header: t('data_table.updated_at'),
-            cell: ({ getValue }: CellContext<TData, TValue>) => {
-              const value = getValue<string | null>()
+            cell: (info: CellContext<TData>) => {
+              const value = info.getValue() as string | null
               return <span className="text-muted-foreground text-xs font-mono">{value ?? '—'}</span>
             },
             enableSorting: false,
@@ -154,8 +160,8 @@ export function DataTable<TData, TValue>(
               return r?.attributes?.created_at ?? null
             },
             header: t('data_table.created_at'),
-            cell: ({ getValue }: CellContext<TData, TValue>) => {
-              const value = getValue<string | null>()
+            cell: (info: CellContext<TData>) => {
+              const value = info.getValue() as string | null
               return <span className="text-muted-foreground text-xs font-mono">{value ?? '—'}</span>
             },
             enableSorting: false,
@@ -165,7 +171,7 @@ export function DataTable<TData, TValue>(
   ]
 
   // Add actions column if edit, delete, or custom actions are provided
-  const finalColumns: ColumnDef<TData, TValue>[] = (onEdit || onDelete || actions)
+  const finalColumns: ColumnDef<TData>[] = (onEdit || onDelete || actions)
     ? [
       ...tableColumns,
       {
@@ -175,7 +181,7 @@ export function DataTable<TData, TValue>(
         cell: ({ row }) => (
           <div className="flex justify-end items-center gap-1">
             {actions && (
-              <>{actions(row.original)}</>
+              <>{actions(row.original as TData)}</>
             )}
             {onEdit && (
               <Button
@@ -184,7 +190,7 @@ export function DataTable<TData, TValue>(
                 className="size-7 p-0 text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
                 onClick={(e) => {
                   e.stopPropagation()
-                  onEdit(row.original)
+                  onEdit(row.original as TData)
                 }}
                 aria-label={t('data_table.edit')}
                 title={t('data_table.edit')}
@@ -216,13 +222,17 @@ export function DataTable<TData, TValue>(
     : tableColumns
 
   const [columnVisibility, setColumnVisibility] = useState({})
-  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table's API is inherently unmemoizable; opted out via "use no memo" above.
-  const table = useReactTable({
-    data: data,
+
+  const features = tableFeatures({
+    ...stockFeatures,
+    sortedRowModel: createSortedRowModel(),
+    paginatedRowModel: createPaginatedRowModel()
+  })
+
+  const table = useTable({
+    features,
     columns: finalColumns,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
+    data: data,
     onSortingChange: setSorting,
     onRowSelectionChange: setRowSelection,
     onPaginationChange: setInternalPagination,
@@ -235,11 +245,16 @@ export function DataTable<TData, TValue>(
       pagination: pagination ? { pageIndex: pagination.page - 1, pageSize: pagination.pageSize } : internalPagination
     },
     manualPagination: !!pagination,
+    rowCount: pagination ? pagination.total : undefined,
     pageCount: pagination ? Math.ceil(pagination.total / pagination.pageSize) : undefined
   })
 
+
   const onSearchChangeRef = useRef(onSearchChange)
-  onSearchChangeRef.current = onSearchChange
+
+  useEffect(() => {
+    onSearchChangeRef.current = onSearchChange
+  }, [onSearchChange])
 
   useEffect(() => {
     if (!onSearchChangeRef.current) return
@@ -372,7 +387,7 @@ export function DataTable<TData, TValue>(
                         'border-b border-border/60 transition-colors duration-150 hover:bg-muted/50 data-[state=selected]:bg-primary/5',
                         onRowClick && 'cursor-pointer'
                       )}
-                      onClick={() => onRowClick?.(row.original)}
+                      onClick={() => onRowClick?.(row.original as TData)}
                     >
                       {row.getVisibleCells().map((cell) => (
                         <TableCell key={cell.id} className="p-3 text-sm">

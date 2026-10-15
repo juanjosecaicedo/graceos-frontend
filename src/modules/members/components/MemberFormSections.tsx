@@ -16,7 +16,7 @@ import EmploymentInfoForm from "./forms/EmploymentInfoForm"
 import AdditionalInfoForm from "./forms/AdditionalInfoForm"
 import { useMemberForm, type MemberSectionKey } from "../hooks/useMemberForm"
 import type { MemberFormValues } from "../validations/memberFormValidation"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 interface MemberFormSectionsProps {
   initialData?: Partial<MemberFormValues>

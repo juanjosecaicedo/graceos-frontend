@@ -71,7 +71,7 @@ import { useAppointmentCountByStatus } from "@/modules/appointments/hooks/useApp
 import Image from "next/image"
 import logo from "@/app/favicon-32x32.png"
 import UserAvatar from "@/components/user-avatar"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline'
 

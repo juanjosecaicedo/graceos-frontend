@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { CheckCircle2, DollarSign, MoreHorizontal, UserCheck, XCircle } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 import UserAvatar from "@/components/user-avatar"
 
 interface GetColumnsProps {

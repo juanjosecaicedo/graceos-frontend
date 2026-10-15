@@ -162,9 +162,9 @@ export function DataTableToolbar({
           {hasFilters && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
+                <Button
+                  variant="outline"
+                  size="sm"
                   className={cn(
                     "h-9 gap-1.5 px-3 text-xs font-medium border-border transition-colors",
                     isFiltered && "border-primary/50 bg-primary/5 text-primary"
@@ -331,7 +331,7 @@ export function DataTableToolbar({
           {searchValue && (
             <Badge variant="secondary" className="h-6 text-[11px] gap-1 px-2 font-normal border border-border bg-muted/60">
               <span className="text-muted-foreground">Búsqueda:</span>
-              <span className="font-medium text-foreground">"{searchValue}"</span>
+              <span className="font-medium text-foreground">&quot;{searchValue}&quot;</span>
               <button
                 type="button"
                 onClick={(e) => {
