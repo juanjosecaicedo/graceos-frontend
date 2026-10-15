@@ -1,0 +1,109 @@
+import type { ColumnDef, Table, RowData } from '@tanstack/react-table'
+import type { DateRange } from 'react-day-picker'
+
+export interface DataTableProps<TData extends RowData = RowData, TValue = unknown> {
+  columns: ColumnDef<TData, TValue>[]
+  data: TData[]
+  searchKey?: string
+  searchPlaceholder?: string
+  onEdit?: (item: TData) => void
+  onDelete?: (id: string) => void
+  onRefresh?: () => void
+  filters?: DataTableFilter[]
+  loading?: boolean
+  pagination?: {
+    page: number
+    pageSize: number
+    total: number
+    onPageChange: (page: number) => void
+    onPageSizeChange: (pageSize: number) => void
+  }
+
+  toolbar?: React.ReactNode
+  enableSelection?: boolean
+  enableSorting?: boolean
+  enableColumnVisibility?: boolean
+  enableSearch?: boolean
+  emptyMessage?: string
+  showConfirmOnDelete?: boolean
+  deleteConfirmTitle?: string
+  deleteConfirmDescription?: string
+  deleteConfirmButtonText?: string
+  deleteCancelButtonText?: string
+  onRowClick?: (item: TData) => void
+  onSearchChange?: (value: string) => void
+  onChangeChurch?: (id: number | undefined) => void
+  /** Opciones disponibles para ordenar */
+  sortOptions?: { value: string; label: string }[]
+  /** Clave de sort actualmente seleccionada */
+  sortKey?: string
+  /** Dirección de sort actualmente seleccionada */
+  sortDirection?: 'asc' | 'desc'
+  /** Callback que se dispara cuando el usuario cambia el sort */
+  onSortChange?: (key: string, direction: 'asc' | 'desc') => void
+
+  timestamps?: boolean
+
+  /**
+   * Custom per-row actions to render inside the actions column.
+   * Use this to add one or more extra action buttons/menus.
+   */
+  actions?: (item: TData) => React.ReactNode
+}
+
+export interface DataTableFilterOption {
+  label: string
+  value: string
+  color?: string
+  icon?: React.ComponentType<{ className?: string }>
+}
+
+export interface DataTableFilter {
+  key: string
+  label: string
+  type?: 'select' | 'date-range'
+  options?: DataTableFilterOption[]
+  value?: string | string[]
+  isMulti?: boolean
+  dateValue?: DateRange
+  onChange?: (value: any) => void
+  onDateChange?: (dateRange: DateRange | undefined) => void
+}
+
+export interface SortOption {
+  value: string
+  label: string
+}
+
+export type SortDirection = 'asc' | 'desc'
+
+export interface DataTableToolbarProps {
+  enableSearch: boolean
+  searchKey?: string
+  searchValue: string
+  onSearchChange?: (value: string) => void
+  searchPlaceholder?: string
+  filters?: DataTableFilter[]
+  onRefresh?: () => void
+  onChangeChurch?: (id: number | undefined) => void
+  children?: React.ReactNode
+  /** Opciones disponibles para ordenar (value + label) */
+  sortOptions?: SortOption[]
+  /** Clave de sort actualmente seleccionada */
+  sortKey?: string
+  /** Dirección de sort actualmente seleccionada */
+  sortDirection?: SortDirection
+  /** Callback que se dispara cuando el usuario cambia el sort */
+  onSortChange?: (key: string, direction: SortDirection) => void
+}
+
+export interface DataTablePaginationProps<TData extends RowData = RowData> {
+  table: Table<TData>
+  pagination?: {
+    page: number
+    pageSize: number
+    total: number
+    onPageChange: (page: number) => void
+    onPageSizeChange: (pageSize: number) => void
+  }
+}

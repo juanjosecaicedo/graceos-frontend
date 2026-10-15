@@ -15,6 +15,19 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  images: {
+unoptimized: true,
+    remotePatterns: [ 
+      {
+        protocol: 'https',
+        hostname: '**',
+      },
+    ],
+  },
+  env: {
+    APP_FOUNDER: "GraceOS",
+    APP_WEBSITE_URL: "https://graceos.app/",
+  },
 };
 
 export default nextConfig;

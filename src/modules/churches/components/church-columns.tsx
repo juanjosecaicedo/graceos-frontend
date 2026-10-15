@@ -1,0 +1,113 @@
+import type { ColumnDef } from "@tanstack/react-table"
+import { Badge } from "@/components/ui/badge"
+import { ColorDot } from "@/components/ui/color-dot"
+import { MapPin } from "lucide-react"
+import { ChurchResource } from "@/modules/churches/types"
+import type { TFunction } from "@/context/i18n-context"
+
+const TYPE_KEYS: Record<string, string> = {
+  church: "churches.types.church",
+  child_church: "churches.types.child_church",
+  cell: "churches.types.cell",
+  preaching_point: "churches.types.preaching_point",
+  mission_field: "churches.types.mission_field",
+}
+
+const STATUS_KEYS: Record<string, string> = {
+  active: "churches.statuses.active",
+  development: "churches.statuses.development",
+  inactive: "churches.statuses.inactive",
+  closed: "churches.statuses.closed",
+}
+
+const STATUS_VARIANTS: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
+  active: "default",
+  development: "secondary",
+  inactive: "destructive",
+  closed: "outline",
+}
+
+export const getChurchColumns = (t: TFunction): ColumnDef<ChurchResource>[] => [
+  {
+    accessorFn: (row) => row.attributes.name,
+    id: "name",
+    header: t("churches.table.columns.name"),
+    cell: ({ row }) => {
+      const { name, foundation_date, color } = row.original.attributes
+      return (
+        <div className="flex items-center gap-2">
+          <ColorDot color={color} />
+          <div>
+            <div className="font-semibold">{name}</div>
+            {foundation_date && (
+              <div className="text-xs text-muted-foreground">
+                {t("churches.table.founded")}: {new Date(foundation_date).toLocaleDateString()}
+              </div>
+            )}
+          </div>
+        </div>
+      )
+    }
+  },
+  {
+    accessorFn: (row) => row.attributes.district?.data?.name,
+    id: "district",
+    header: t("churches.table.columns.district"),
+    cell: ({ row }) => (
+      <Badge variant="outline">
+        {row.original.attributes.district?.data?.name ?? '-'}
+      </Badge>
+    )
+  },
+  {
+    accessorFn: (row) => row.attributes.type,
+    id: "type",
+    header: t("churches.table.columns.type"),
+    cell: ({ row }) => (
+      <Badge variant="outline">
+        {t(TYPE_KEYS[row.original.attributes.type] ?? row.original.attributes.type)}
+      </Badge>
+    )
+  },
+  {
+    accessorFn: (row) => row.attributes.parent?.data?.name,
+    id: "parent",
+    header: t("churches.table.columns.parent"),
+    cell: ({ row }) => (
+      <Badge variant="secondary">
+        {row.original.attributes.parent?.data?.name ?? '-'}
+      </Badge>
+    )
+  },
+  {
+    accessorFn: (row) => row.attributes.city,
+    id: "location",
+    header: t("churches.table.columns.location"),
+    cell: ({ row }) => {
+      const { city, address, state } = row.original.attributes
+      return (
+        <div className="flex items-center gap-1">
+          <MapPin className="h-3 w-3 text-muted-foreground shrink-0" />
+          <div>
+            <div className="text-sm">{city}</div>
+            {address && <div className="text-xs text-muted-foreground">{address}</div>}
+            {state && <div className="text-xs text-muted-foreground">{state}</div>}
+          </div>
+        </div>
+      )
+    }
+  },
+  {
+    accessorFn: (row) => row.attributes.status,
+    id: "status",
+    header: t("churches.table.columns.status"),
+    cell: ({ row }) => {
+      const status = row.original.attributes.status
+      return (
+        <Badge variant={STATUS_VARIANTS[status] ?? 'outline'}>
+          {t(STATUS_KEYS[status] ?? status)}
+        </Badge>
+      )
+    }
+  },
+]

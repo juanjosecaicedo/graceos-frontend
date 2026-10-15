@@ -1,0 +1,106 @@
+"use client"
+
+import { useEffect } from "react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Download, DollarSign, TrendingUp, TrendingDown } from "lucide-react"
+import { cn, formatPrice } from "@/lib/utils";
+import CampaignsContent from "@/modules/donations/components/campaigns-content";
+import { useBreadcrumbs } from "@/context/BreadcrumbContext";
+import { useFinancesStatistics } from "@/modules/finances/hooks/useFinancesQueries";
+
+export default function FinancesPage() {
+  const { setBreadcrumbs } = useBreadcrumbs()
+
+  const { data: statisticsResponse } = useFinancesStatistics()
+
+  useEffect(() => {
+    setBreadcrumbs([
+      { label: "Donaciones", href: "/finances" },
+    ])
+  }, [setBreadcrumbs])
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Donaciones</h1>
+          <p className="text-muted-foreground">Gestión de donaciones de la iglesia</p>
+        </div>
+        <div className="flex gap-2 hidden">
+          <Button variant="outline">
+            <Download className="mr-2 h-4 w-4" />
+            Exportar
+          </Button>
+        </div>
+      </div>
+
+      {/* Resumen Financiero */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Ingresos del Mes</CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            {statisticsResponse?.incomes && (
+              <>
+                <div
+                  className={cn("text-2xl font-bold", statisticsResponse.incomes.totalIncomesCurrentMonth > statisticsResponse.incomes.vsPreviousMonth ? "text-green-600" : "text-red-600")}>{formatPrice(statisticsResponse?.incomes.currentMonth)}</div>
+                <p className="text-xs text-muted-foreground">
+                  {statisticsResponse?.incomes.vsPreviousMonth < 0 ? (
+                    <TrendingUp className="inline h-3 w-3 mr-1" />
+                  ) : (
+                    <TrendingDown className="inline h-3 w-3 mr-1" />
+                  )}
+                  {`${statisticsResponse.incomes.growthPercentage}%  vs mes anterior:`}
+                </p>
+              </>
+            )}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Gastos del Mes</CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            {statisticsResponse?.expenses && (
+              <>
+                <div
+                  className={cn("text-2xl font-bold", statisticsResponse.expenses.vsPreviousMonth > 0 ? "text-green-600" : "text-red-600")}>{formatPrice(statisticsResponse?.expenses.currentMonth)}</div>
+                <p className="text-xs text-muted-foreground">
+                  {statisticsResponse?.expenses.vsPreviousMonth > 0 ? (
+                    <TrendingUp className="inline h-3 w-3 mr-1" />
+                  ) : (
+                    <TrendingDown className="inline h-3 w-3 mr-1" />
+                  )}
+                  {`${statisticsResponse?.expenses.vsPreviousMonth.toFixed(2)}%  vs mes anterior:`}
+                </p>
+              </>
+            )}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Donaciones</CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            {statisticsResponse?.donations && (
+              <>
+                <div
+                  className="text-2xl font-bold text-green-600">{formatPrice(statisticsResponse.donations.totalMonth)}</div>
+                <p className="text-xs text-muted-foreground">Superávit del mes</p>
+              </>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="space-y-4">
+        <CampaignsContent />
+      </div>
+    </div>
+  )
+}
