@@ -3485,6 +3485,69 @@
     }
   },
   "inventories": {
+    "title": "Inventario",
+    "description": "Gestión de activos fijos de la iglesia",
+    "create_title": "Nuevo Activo",
+    "create_description": "Registra un nuevo activo en el inventario",
+    "edit_title": "Editar Activo",
+    "edit_description": "Actualiza la información del activo",
+    "not_found": "Activo no encontrado",
+    "actions": {
+      "new_item": "Agregar Activo",
+      "save": "Guardar cambios",
+      "create": "Crear activo",
+      "cancel": "Cancelar",
+      "saving": "Guardando..."
+    },
+    "conditions": {
+      "all": "Todas las condiciones",
+      "new": "Nuevo",
+      "used": "Usado",
+      "good": "Bueno",
+      "repaired": "Reparado",
+      "damaged": "Dañado",
+      "out_of_service": "Fuera de Servicio"
+    },
+    "fields": {
+      "name": "Nombre",
+      "name_placeholder": "Ej. Silla plástica, Micrófono...",
+      "code": "Código",
+      "code_placeholder": "Ej. INV-2026-001",
+      "description": "Descripción",
+      "description_placeholder": "Detalles o características del activo...",
+      "condition": "Condición",
+      "condition_placeholder": "Seleccionar condición",
+      "location": "Ubicación",
+      "location_placeholder": "Ej. Salón principal, Oficina...",
+      "quantity": "Cantidad",
+      "acquisition_value": "Valor de Adquisición",
+      "acquisition_date": "Fecha de Adquisición",
+      "expiration_date": "Fecha de Vencimiento / Garantía",
+      "notes": "Notas",
+      "notes_placeholder": "Observaciones adicionales...",
+      "responsible": "Responsable",
+      "responsible_placeholder": "Seleccionar responsable",
+      "church": "Iglesia",
+      "church_placeholder": "Seleccionar iglesia",
+      "created_at": "Fecha de Creación",
+      "updated_at": "Última Actualización"
+    },
+    "filters": {
+      "search_placeholder": "Buscar por nombre o código...",
+      "condition": "Condición",
+      "all_conditions": "Todas las condiciones",
+      "empty_message": "No se encontraron activos en el inventario"
+    },
+    "validation": {
+      "name_required": "El nombre es obligatorio",
+      "name_max": "El nombre no puede exceder 50 caracteres",
+      "code_required": "El código es obligatorio",
+      "condition_required": "La condición es obligatoria",
+      "location_required": "La ubicación es obligatoria",
+      "quantity_min": "La cantidad debe ser mayor o igual a 0",
+      "acquisition_value_min": "El valor de adquisición debe ser mayor o igual a 0",
+      "church_required": "Debes seleccionar una iglesia"
+    },
     "messages": {
       "create_error": "Error al crear el activo",
       "create_success": "Activo creado correctamente",

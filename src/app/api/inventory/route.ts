@@ -13,13 +13,17 @@ export async function GET(request: NextRequest) {
     const condition = searchParams.get("condition");
     const church_id = searchParams.get("churchId") || searchParams.get("church_id");
     const responsible_id = searchParams.get("responsibleId") || searchParams.get("responsible_id");
+    const sort_by = searchParams.get("sortBy") || searchParams.get("sort_by");
+    const sort_order = searchParams.get("sortOrder") || searchParams.get("sort_order");
 
     if (page) params.page = page;
     if (per_page) params.per_page = per_page;
     if (search) params.search = search;
-    if (condition) params.condition = condition;
-    if (church_id) params.church_id = church_id;
-    if (responsible_id) params.responsible_id = responsible_id;
+    if (condition && condition !== "all") params.condition = condition;
+    if (church_id && church_id !== "all") params.church_id = church_id;
+    if (responsible_id && responsible_id !== "all") params.responsible_id = responsible_id;
+    if (sort_by) params.sort_by = sort_by;
+    if (sort_order) params.sort_order = sort_order;
 
     const { data } = await api.get("/inventories", { params });
     return NextResponse.json(data);

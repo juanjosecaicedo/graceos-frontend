@@ -418,6 +418,9 @@ export default function UsersContent() {
           </PermissionGuard>
         }
         enableColumnVisibility={true}
+        enableColumnOrdering
+        storageKey="users_table"
+        enableColumnSizing
         enableSelection={false}
         enableSorting={true}
         showConfirmOnDelete={true}
