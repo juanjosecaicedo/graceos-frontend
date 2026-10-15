@@ -2,21 +2,25 @@ import { AppSidebar } from "@/components/app-sidebar";
 import AppSidebarHeader from "@/components/app-sidebar-header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { BreadcrumbProvider } from "@/context/BreadcrumbContext";
+import { cookies } from "next/headers";
 
 export const instant = false;
 
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const cookieStore = await cookies();
+  const defaultOpen = cookieStore.get("sidebar_state")?.value !== "false";
+
   return (
     <BreadcrumbProvider>
-      <SidebarProvider>
+      <SidebarProvider defaultOpen={defaultOpen}>
         <AppSidebar />
         <SidebarInset>
+          <AppSidebarHeader />
           <div className="flex flex-1 flex-col gap-4 p-4 pt-0 min-w-0">
-            <AppSidebarHeader />
             {children}
           </div>
         </SidebarInset>
@@ -24,4 +28,3 @@ export default function DashboardLayout({
     </BreadcrumbProvider>
   );
 }
-
