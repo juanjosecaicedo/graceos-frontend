@@ -1,7 +1,10 @@
-"use client"
+"use client";
 
 import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage";
-import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
+import {
+  PermissionGuard,
+  usePermissions,
+} from "@/components/auth/permission-guard";
 import {
   Dialog,
   DialogContent,
@@ -10,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
 
 import {
   Stepper,
@@ -21,13 +24,19 @@ import {
   StepperPanel,
   StepperTitle,
   StepperTrigger,
-} from '@/components/ui/stepper';
+} from "@/components/ui/stepper";
 
-import { zodResolver } from "@hookform/resolvers/zod"
-import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useForm } from "react-hook-form"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Controller, useForm } from "react-hook-form";
 import {
   CommercialUserFormData,
   commercialUserSchema,
@@ -35,7 +44,10 @@ import {
 } from "@/modules/commercial-users/validations/commercial-users";
 import { DataTable } from "@/components/data-table";
 import { useMemo, useState } from "react";
-import { CommercialUserResource, Filters } from "@/modules/commercial-users/types/commercial-users";
+import {
+  CommercialUserResource,
+  Filters,
+} from "@/modules/commercial-users/types/commercial-users";
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import { ShoppingBagIcon } from "lucide-react";
@@ -44,51 +56,69 @@ import { useCommercialUsersMutations } from "@/modules/commercial-users/hooks/us
 import { SiigoImportDialog } from "@/modules/commercial-users/components/siigo-import-dialog";
 import { handleGenericFilterChange } from "@/lib/utils";
 
-const documentTypes = ["NIT", "Cédula de ciudadanía", "Cédula de extranjería", "Pasaporte", "Otro"] as const
-const personTypes = ["Persona natural", "Persona jurídica"] as const
-const businessPartnerTypes = ["Proveedor", "Cliente", "Proveedor y Cliente"] as const
-const sectors = ["Comercial", "Industrial", "Servicios", "Otro"] as const
+const documentTypes = [
+  "NIT",
+  "Cédula de ciudadanía",
+  "Cédula de extranjería",
+  "Pasaporte",
+  "Otro",
+] as const;
+const personTypes = ["Persona natural", "Persona jurídica"] as const;
+const businessPartnerTypes = [
+  "Proveedor",
+  "Cliente",
+  "Proveedor y Cliente",
+] as const;
+const sectors = ["Comercial", "Industrial", "Servicios", "Otro"] as const;
 
 export default function CommercialUsers() {
-  const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [currentStep, setCurrentStep] = useState(1)
-  const [selected, setSelected] = useState<CommercialUserResource | null>(null)
-  const { hasPermission } = usePermissions()
-  const canEdit = hasPermission('edit_commercial_users')
-  const canDelete = hasPermission('delete_commercial_users')
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [currentStep, setCurrentStep] = useState(1);
+  const [selected, setSelected] = useState<CommercialUserResource | null>(null);
+  const { hasPermission } = usePermissions();
+  const canEdit = hasPermission("edit_commercial_users");
+  const canDelete = hasPermission("delete_commercial_users");
 
   const form = useForm<CommercialUserFormData>({
     resolver: zodResolver(commercialUserSchema),
-    defaultValues: {}
-  })
+    defaultValues: {},
+  });
   const [filtersData, setFiltersData] = useState<Filters>({
-    search: '',
+    search: "",
     page: 1,
     perPage: 10,
-  })
+  });
 
-  const { data, isLoading } = useCommercialUsersQuery(filtersData)
-  const rows = useMemo(() => data?.data || [], [data])
+  const { data, isLoading } = useCommercialUsersQuery(filtersData);
+  const rows = useMemo(() => data?.data || [], [data]);
 
-  const pagination = useMemo(() => ({
-    page: data?.meta.current_page || 1,
-    pageSize: data?.meta.per_page || 10,
-    total: data?.meta.total || 0,
-  }), [data])
+  const pagination = useMemo(
+    () => ({
+      page: data?.meta.current_page || 1,
+      pageSize: data?.meta.per_page || 10,
+      total: data?.meta.total || 0,
+    }),
+    [data],
+  );
 
-  const { create, update, destroy, isLoading: isMutating } = useCommercialUsersMutations()
+  const {
+    create,
+    update,
+    destroy,
+    isLoading: isMutating,
+  } = useCommercialUsersMutations();
 
   const onSubmit = (values: CommercialUserFormData) => {
     if (selected) {
-      update.mutate({ id: selected.id, ...values })
+      update.mutate({ id: selected.id, ...values });
     } else {
-      create.mutate(values)
+      create.mutate(values);
     }
-    setIsDialogOpen(false)
-    setSelected(null)
-    setCurrentStep(1)
-    form.reset({})
-  }
+    setIsDialogOpen(false);
+    setSelected(null);
+    setCurrentStep(1);
+    form.reset({});
+  };
 
   const columns: ColumnDef<CommercialUserResource>[] = [
     {
@@ -130,18 +160,21 @@ export default function CommercialUsers() {
       id: "phones",
       header: "Teléfonos",
       cell: ({ row }) => {
-        const contact = row.original.attributes.contact_information?.data?.attributes
+        const contact =
+          row.original.attributes.contact_information?.data?.attributes;
         return (
           <>
-            {contact?.phone} {contact?.phone2 && <span>({contact.phone2})</span>}
+            {contact?.phone}{" "}
+            {contact?.phone2 && <span>({contact.phone2})</span>}
           </>
-        )
-      }
+        );
+      },
     },
     {
       id: "email",
       header: "Email",
-      cell: ({ row }) => row.original.attributes.contact_information?.data?.attributes.email,
+      cell: ({ row }) =>
+        row.original.attributes.contact_information?.data?.attributes.email,
     },
     {
       id: "metadata",
@@ -150,54 +183,59 @@ export default function CommercialUsers() {
         const { created_at, updated_at } = row.original.attributes;
         return (
           <div className="flex flex-col">
-            <span className="text-sm text-muted-foreground text-nowrap">Creado: {created_at}</span>
-            <span className="text-sm text-muted-foreground text-nowrap">Actualizado: {updated_at}</span>
+            <span className="text-sm text-muted-foreground text-nowrap">
+              Creado: {created_at}
+            </span>
+            <span className="text-sm text-muted-foreground text-nowrap">
+              Actualizado: {updated_at}
+            </span>
           </div>
         );
-      }
+      },
     },
     /*{
       id: "siigo",
       header: "Siigo",
       cell: ({ row }) => <SiigoSyncButton user={row.original} />,
     },*/
-  ]
+  ];
 
   const handleEdit = (item: CommercialUserResource) => {
-    setSelected(item)
-    const contact = item.attributes.contact_information?.data?.attributes
+    setSelected(item);
+    const contact = item.attributes.contact_information?.data?.attributes;
     form.reset({
-      document_type: item.attributes.document_type as CommercialUserFormData["document_type"],
+      document_type: item.attributes
+        .document_type as CommercialUserFormData["document_type"],
       document: item.attributes.document,
       name: item.attributes.name,
-      commercial_name: item.attributes.commercial_name || '',
-      person_type: item.attributes.person_type as CommercialUserFormData["person_type"],
-      business_partner_type: item.attributes.business_partner_type as CommercialUserFormData["business_partner_type"],
+      commercial_name: item.attributes.commercial_name || "",
+      person_type: item.attributes
+        .person_type as CommercialUserFormData["person_type"],
+      business_partner_type: item.attributes
+        .business_partner_type as CommercialUserFormData["business_partner_type"],
       sector: item.attributes.sector as CommercialUserFormData["sector"],
-      ciiu: item.attributes.ciiu || '',
-      address: contact?.address || '',
-      city: contact?.city || '',
-      state: contact?.state || '',
-      country: contact?.country || '',
-      zip_code: contact?.zip_code || '',
-      phone: contact?.phone || '',
-      phone2: contact?.phone2 || '',
-      email: contact?.email || '',
-    })
-    setCurrentStep(1)
-    setIsDialogOpen(true)
-  }
+      ciiu: item.attributes.ciiu || "",
+      address: contact?.address || "",
+      city: contact?.city || "",
+      state: contact?.state || "",
+      country: contact?.country || "",
+      zip_code: contact?.zip_code || "",
+      phone: contact?.phone || "",
+      phone2: contact?.phone2 || "",
+      email: contact?.email || "",
+    });
+    setCurrentStep(1);
+    setIsDialogOpen(true);
+  };
 
   const handleDelete = (id: string | number) => {
-    destroy.mutate(id)
-  }
+    destroy.mutate(id);
+  };
 
   return (
     <LayoutPage
-      permission_view={'view_commercial_users'}
-      breadcrumbs={[
-        { label: "Usuario Comercial" },
-      ]}
+      permission_view={"view_commercial_users"}
+      breadcrumbs={[{ label: "Usuario Comercial" }]}
       title={"Usuario Comercial"}
       description="Gestión de usuarios comerciales de la iglesia"
     >
@@ -206,261 +244,507 @@ export default function CommercialUsers() {
         data={rows}
         loading={isLoading}
         toolbar={
-          <PermissionGuard permissions={['view_commercial_users']}>
-            <Dialog open={isDialogOpen} onOpenChange={(v) => {
-              setIsDialogOpen(v);
-              if (!v) {
-                setSelected(null);
-                setCurrentStep(1);
-                form.reset({})
-              }
-            }}>
+          <PermissionGuard permissions={["view_commercial_users"]}>
+            <Dialog
+              open={isDialogOpen}
+              onOpenChange={(v) => {
+                setIsDialogOpen(v);
+                if (!v) {
+                  setSelected(null);
+                  setCurrentStep(1);
+                  form.reset({});
+                }
+              }}
+            >
               <DialogTrigger asChild>
-                <Button className=""><ShoppingBagIcon />Nuevo Usuario Comercial</Button>
+                <Button className="">
+                  <ShoppingBagIcon />
+                  Nuevo Usuario Comercial
+                </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[640px]">
                 <DialogHeader>
-                  <DialogTitle>{selected ? 'Editar' : 'Crear'} usuario comercial</DialogTitle>
+                  <DialogTitle>
+                    {selected ? "Editar" : "Crear"} usuario comercial
+                  </DialogTitle>
                   <DialogDescription>
-                    Completa los pasos para {selected ? 'actualizar' : 'crear'} el usuario comercial.
+                    Completa los pasos para {selected ? "actualizar" : "crear"}{" "}
+                    el usuario comercial.
                   </DialogDescription>
                 </DialogHeader>
 
-                <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                    <Stepper value={currentStep} onValueChange={setCurrentStep}>
-                      <StepperNav>
-                        <StepperItem step={1}>
-                          <StepperTrigger>
-                            <StepperIndicator>1</StepperIndicator>
-                            <StepperTitle>Datos generales</StepperTitle>
-                          </StepperTrigger>
-                        </StepperItem>
-                        <StepperItem step={2}>
-                          <StepperTrigger>
-                            <StepperIndicator>2</StepperIndicator>
-                            <StepperTitle>Contacto</StepperTitle>
-                          </StepperTrigger>
-                        </StepperItem>
-                      </StepperNav>
-                      <StepperContent value={1}>
-                        <StepperPanel>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <FormField name="document_type" control={form.control} render={({ field }) => (
-                              <FormItem>
-                                <label className="text-sm">Tipo de documento</label>
-                                <Select value={field.value} onValueChange={field.onChange}>
-                                  <FormControl>
-                                    <SelectTrigger className="w-full">
-                                      <SelectValue placeholder="Seleccione" />
-                                    </SelectTrigger>
-                                  </FormControl>
+                <form
+                  onSubmit={form.handleSubmit(onSubmit)}
+                  className="space-y-4"
+                >
+                  <Stepper value={currentStep} onValueChange={setCurrentStep}>
+                    <StepperNav>
+                      <StepperItem step={1}>
+                        <StepperTrigger>
+                          <StepperIndicator>1</StepperIndicator>
+                          <StepperTitle>Datos generales</StepperTitle>
+                        </StepperTrigger>
+                      </StepperItem>
+                      <StepperItem step={2}>
+                        <StepperTrigger>
+                          <StepperIndicator>2</StepperIndicator>
+                          <StepperTitle>Contacto</StepperTitle>
+                        </StepperTrigger>
+                      </StepperItem>
+                    </StepperNav>
+                    <StepperContent value={1}>
+                      <StepperPanel>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <Controller
+                            name="document_type"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                              <Field data-invalid={fieldState.invalid}>
+                                <FieldLabel htmlFor={field.name}>
+                                  Tipo de documento
+                                </FieldLabel>
+                                <Select
+                                  value={field.value}
+                                  onValueChange={field.onChange}
+                                >
+                                  <SelectTrigger
+                                    id={field.name}
+                                    className="w-full"
+                                    aria-invalid={fieldState.invalid}
+                                  >
+                                    <SelectValue placeholder="Seleccione" />
+                                  </SelectTrigger>
                                   <SelectContent>
-                                    {documentTypes.map((v) => (<SelectItem key={v} value={v}>{v}</SelectItem>))}
+                                    {documentTypes.map((v) => (
+                                      <SelectItem key={v} value={v}>
+                                        {v}
+                                      </SelectItem>
+                                    ))}
                                   </SelectContent>
                                 </Select>
-                                <FormMessage />
-                              </FormItem>
-                            )} />
+                                {fieldState.invalid && (
+                                  <FieldError errors={[fieldState.error]} />
+                                )}
+                              </Field>
+                            )}
+                          />
 
-                            <FormField name="document" control={form.control} render={({ field }) => (
-                              <FormItem>
-                                <label className="text-sm">Documento</label>
-                                <FormControl>
-                                  <Input placeholder="N° documento" {...field} value={field.value ?? ''} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )} />
+                          <Controller
+                            name="document"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                              <Field data-invalid={fieldState.invalid}>
+                                <FieldLabel htmlFor={field.name}>
+                                  Documento
+                                </FieldLabel>
+                                <Input
+                                  id={field.name}
+                                  placeholder="N° documento"
+                                  aria-invalid={fieldState.invalid}
+                                  {...field}
+                                  value={field.value ?? ""}
+                                />
+                                {fieldState.invalid && (
+                                  <FieldError errors={[fieldState.error]} />
+                                )}
+                              </Field>
+                            )}
+                          />
 
-                            <FormField name="name" control={form.control} render={({ field }) => (
-                              <FormItem className="md:col-span-2">
-                                <label className="text-sm">Nombre</label>
-                                <FormControl>
-                                  <Input placeholder="Razón social / Nombre" {...field} value={field.value ?? ''} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )} />
+                          <Controller
+                            name="name"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                              <Field
+                                data-invalid={fieldState.invalid}
+                                className="md:col-span-2"
+                              >
+                                <FieldLabel htmlFor={field.name}>
+                                  Nombre
+                                </FieldLabel>
+                                <Input
+                                  id={field.name}
+                                  placeholder="Razón social / Nombre"
+                                  aria-invalid={fieldState.invalid}
+                                  {...field}
+                                  value={field.value ?? ""}
+                                />
+                                {fieldState.invalid && (
+                                  <FieldError errors={[fieldState.error]} />
+                                )}
+                              </Field>
+                            )}
+                          />
 
-                            <FormField name="commercial_name" control={form.control} render={({ field }) => (
-                              <FormItem className="md:col-span-2">
-                                <label className="text-sm">Nombre comercial</label>
-                                <FormControl>
-                                  <Input placeholder="Opcional" {...field} value={field.value ?? ''} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )} />
+                          <Controller
+                            name="commercial_name"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                              <Field
+                                data-invalid={fieldState.invalid}
+                                className="md:col-span-2"
+                              >
+                                <FieldLabel htmlFor={field.name}>
+                                  Nombre comercial
+                                </FieldLabel>
+                                <Input
+                                  id={field.name}
+                                  placeholder="Opcional"
+                                  aria-invalid={fieldState.invalid}
+                                  {...field}
+                                  value={field.value ?? ""}
+                                />
+                                {fieldState.invalid && (
+                                  <FieldError errors={[fieldState.error]} />
+                                )}
+                              </Field>
+                            )}
+                          />
 
-                            <FormField name="person_type" control={form.control} render={({ field }) => (
-                              <FormItem>
-                                <label className="text-sm">Tipo de persona</label>
-                                <Select value={field.value} onValueChange={field.onChange}>
-                                  <FormControl>
-                                    <SelectTrigger className="w-full">
-                                      <SelectValue placeholder="Seleccione" />
-                                    </SelectTrigger>
-                                  </FormControl>
+                          <Controller
+                            name="person_type"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                              <Field data-invalid={fieldState.invalid}>
+                                <FieldLabel htmlFor={field.name}>
+                                  Tipo de persona
+                                </FieldLabel>
+                                <Select
+                                  value={field.value}
+                                  onValueChange={field.onChange}
+                                >
+                                  <SelectTrigger
+                                    id={field.name}
+                                    className="w-full"
+                                    aria-invalid={fieldState.invalid}
+                                  >
+                                    <SelectValue placeholder="Seleccione" />
+                                  </SelectTrigger>
                                   <SelectContent>
-                                    {personTypes.map((v) => (<SelectItem key={v} value={v}>{v}</SelectItem>))}
+                                    {personTypes.map((v) => (
+                                      <SelectItem key={v} value={v}>
+                                        {v}
+                                      </SelectItem>
+                                    ))}
                                   </SelectContent>
                                 </Select>
-                                <FormMessage />
-                              </FormItem>
-                            )} />
+                                {fieldState.invalid && (
+                                  <FieldError errors={[fieldState.error]} />
+                                )}
+                              </Field>
+                            )}
+                          />
 
-                            <FormField name="business_partner_type" control={form.control} render={({ field }) => (
-                              <FormItem>
-                                <label className="text-sm">Tipo socio</label>
-                                <Select value={field.value} onValueChange={field.onChange}>
-                                  <FormControl>
-                                    <SelectTrigger className="w-full">
-                                      <SelectValue placeholder="Seleccione" />
-                                    </SelectTrigger>
-                                  </FormControl>
+                          <Controller
+                            name="business_partner_type"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                              <Field data-invalid={fieldState.invalid}>
+                                <FieldLabel htmlFor={field.name}>
+                                  Tipo socio
+                                </FieldLabel>
+                                <Select
+                                  value={field.value}
+                                  onValueChange={field.onChange}
+                                >
+                                  <SelectTrigger
+                                    id={field.name}
+                                    className="w-full"
+                                    aria-invalid={fieldState.invalid}
+                                  >
+                                    <SelectValue placeholder="Seleccione" />
+                                  </SelectTrigger>
                                   <SelectContent>
-                                    {businessPartnerTypes.map((v) => (<SelectItem key={v} value={v}>{v}</SelectItem>))}
+                                    {businessPartnerTypes.map((v) => (
+                                      <SelectItem key={v} value={v}>
+                                        {v}
+                                      </SelectItem>
+                                    ))}
                                   </SelectContent>
                                 </Select>
-                                <FormMessage />
-                              </FormItem>
-                            )} />
+                                {fieldState.invalid && (
+                                  <FieldError errors={[fieldState.error]} />
+                                )}
+                              </Field>
+                            )}
+                          />
 
-                            <FormField name="sector" control={form.control} render={({ field }) => (
-                              <FormItem>
-                                <label className="text-sm">Sector</label>
-                                <Select value={field.value} onValueChange={field.onChange}>
-                                  <FormControl>
-                                    <SelectTrigger className="w-full">
-                                      <SelectValue placeholder="Seleccione" />
-                                    </SelectTrigger>
-                                  </FormControl>
+                          <Controller
+                            name="sector"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                              <Field data-invalid={fieldState.invalid}>
+                                <FieldLabel htmlFor={field.name}>
+                                  Sector
+                                </FieldLabel>
+                                <Select
+                                  value={field.value}
+                                  onValueChange={field.onChange}
+                                >
+                                  <SelectTrigger
+                                    id={field.name}
+                                    className="w-full"
+                                    aria-invalid={fieldState.invalid}
+                                  >
+                                    <SelectValue placeholder="Seleccione" />
+                                  </SelectTrigger>
                                   <SelectContent>
-                                    {sectors.map((v) => (<SelectItem key={v} value={v}>{v}</SelectItem>))}
+                                    {sectors.map((v) => (
+                                      <SelectItem key={v} value={v}>
+                                        {v}
+                                      </SelectItem>
+                                    ))}
                                   </SelectContent>
                                 </Select>
-                                <FormMessage />
-                              </FormItem>
-                            )} />
+                                {fieldState.invalid && (
+                                  <FieldError errors={[fieldState.error]} />
+                                )}
+                              </Field>
+                            )}
+                          />
 
-                            <FormField name="ciiu" control={form.control} render={({ field }) => (
-                              <FormItem>
-                                <label className="text-sm">CIIU</label>
-                                <FormControl>
-                                  <Input placeholder="Código CIIU (opcional)" {...field} value={field.value ?? ''} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )} />
-                          </div>
-                        </StepperPanel>
-                      </StepperContent>
+                          <Controller
+                            name="ciiu"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                              <Field data-invalid={fieldState.invalid}>
+                                <FieldLabel htmlFor={field.name}>
+                                  CIIU
+                                </FieldLabel>
+                                <Input
+                                  id={field.name}
+                                  placeholder="Código CIIU (opcional)"
+                                  aria-invalid={fieldState.invalid}
+                                  {...field}
+                                  value={field.value ?? ""}
+                                />
+                                {fieldState.invalid && (
+                                  <FieldError errors={[fieldState.error]} />
+                                )}
+                              </Field>
+                            )}
+                          />
+                        </div>
+                      </StepperPanel>
+                    </StepperContent>
 
-                      <StepperContent value={2}>
-                        <StepperPanel>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <FormField name="address" control={form.control} render={({ field }) => (
-                              <FormItem className="md:col-span-2">
-                                <label className="text-sm">Dirección</label>
-                                <FormControl>
-                                  <Input placeholder="Dirección" {...field} value={field.value ?? ''} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )} />
-                            <FormField name="city" control={form.control} render={({ field }) => (
-                              <FormItem>
-                                <label className="text-sm">Ciudad</label>
-                                <FormControl>
-                                  <Input placeholder="Ciudad" {...field} value={field.value ?? ''} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )} />
-                            <FormField name="state" control={form.control} render={({ field }) => (
-                              <FormItem>
-                                <label className="text-sm">Estado/Departamento</label>
-                                <FormControl>
-                                  <Input placeholder="Estado/Departamento" {...field} value={field.value ?? ''} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )} />
-                            <FormField name="country" control={form.control} render={({ field }) => (
-                              <FormItem>
-                                <label className="text-sm">País</label>
-                                <FormControl>
-                                  <Input placeholder="País" {...field} value={field.value ?? ''} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )} />
-                            <FormField name="zip_code" control={form.control} render={({ field }) => (
-                              <FormItem>
-                                <label className="text-sm">Código postal</label>
-                                <FormControl>
-                                  <Input placeholder="Opcional" {...field} value={field.value ?? ''} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )} />
-                            <FormField name="phone" control={form.control} render={({ field }) => (
-                              <FormItem>
-                                <label className="text-sm">Teléfono</label>
-                                <FormControl>
-                                  <Input placeholder="Teléfono" {...field} value={field.value ?? ''} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )} />
-                            <FormField name="phone2" control={form.control} render={({ field }) => (
-                              <FormItem>
-                                <label className="text-sm">Teléfono 2</label>
-                                <FormControl>
-                                  <Input placeholder="Opcional" {...field} value={field.value ?? ''} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )} />
-                            <FormField name="email" control={form.control} render={({ field }) => (
-                              <FormItem className="md:col-span-2">
-                                <label className="text-sm">Email</label>
-                                <FormControl>
-                                  <Input type="email" placeholder="correo@dominio.com" {...field} value={field.value ?? ''} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )} />
-                          </div>
-                        </StepperPanel>
-                      </StepperContent>
-                    </Stepper>
+                    <StepperContent value={2}>
+                      <StepperPanel>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <Controller
+                            name="address"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                              <Field
+                                data-invalid={fieldState.invalid}
+                                className="md:col-span-2"
+                              >
+                                <FieldLabel htmlFor={field.name}>
+                                  Dirección
+                                </FieldLabel>
+                                <Input
+                                  id={field.name}
+                                  placeholder="Dirección"
+                                  aria-invalid={fieldState.invalid}
+                                  {...field}
+                                  value={field.value ?? ""}
+                                />
+                                {fieldState.invalid && (
+                                  <FieldError errors={[fieldState.error]} />
+                                )}
+                              </Field>
+                            )}
+                          />
+                          <Controller
+                            name="city"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                              <Field data-invalid={fieldState.invalid}>
+                                <FieldLabel htmlFor={field.name}>
+                                  Ciudad
+                                </FieldLabel>
+                                <Input
+                                  id={field.name}
+                                  placeholder="Ciudad"
+                                  aria-invalid={fieldState.invalid}
+                                  {...field}
+                                  value={field.value ?? ""}
+                                />
+                                {fieldState.invalid && (
+                                  <FieldError errors={[fieldState.error]} />
+                                )}
+                              </Field>
+                            )}
+                          />
+                          <Controller
+                            name="state"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                              <Field data-invalid={fieldState.invalid}>
+                                <FieldLabel htmlFor={field.name}>
+                                  Estado/Departamento
+                                </FieldLabel>
+                                <Input
+                                  id={field.name}
+                                  placeholder="Estado/Departamento"
+                                  aria-invalid={fieldState.invalid}
+                                  {...field}
+                                  value={field.value ?? ""}
+                                />
+                                {fieldState.invalid && (
+                                  <FieldError errors={[fieldState.error]} />
+                                )}
+                              </Field>
+                            )}
+                          />
+                          <Controller
+                            name="country"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                              <Field data-invalid={fieldState.invalid}>
+                                <FieldLabel htmlFor={field.name}>
+                                  País
+                                </FieldLabel>
+                                <Input
+                                  id={field.name}
+                                  placeholder="País"
+                                  aria-invalid={fieldState.invalid}
+                                  {...field}
+                                  value={field.value ?? ""}
+                                />
+                                {fieldState.invalid && (
+                                  <FieldError errors={[fieldState.error]} />
+                                )}
+                              </Field>
+                            )}
+                          />
+                          <Controller
+                            name="zip_code"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                              <Field data-invalid={fieldState.invalid}>
+                                <FieldLabel htmlFor={field.name}>
+                                  Código postal
+                                </FieldLabel>
+                                <Input
+                                  id={field.name}
+                                  placeholder="Opcional"
+                                  aria-invalid={fieldState.invalid}
+                                  {...field}
+                                  value={field.value ?? ""}
+                                />
+                                {fieldState.invalid && (
+                                  <FieldError errors={[fieldState.error]} />
+                                )}
+                              </Field>
+                            )}
+                          />
+                          <Controller
+                            name="phone"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                              <Field data-invalid={fieldState.invalid}>
+                                <FieldLabel htmlFor={field.name}>
+                                  Teléfono
+                                </FieldLabel>
+                                <Input
+                                  id={field.name}
+                                  placeholder="Teléfono"
+                                  aria-invalid={fieldState.invalid}
+                                  {...field}
+                                  value={field.value ?? ""}
+                                />
+                                {fieldState.invalid && (
+                                  <FieldError errors={[fieldState.error]} />
+                                )}
+                              </Field>
+                            )}
+                          />
+                          <Controller
+                            name="phone2"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                              <Field data-invalid={fieldState.invalid}>
+                                <FieldLabel htmlFor={field.name}>
+                                  Teléfono 2
+                                </FieldLabel>
+                                <Input
+                                  id={field.name}
+                                  placeholder="Opcional"
+                                  aria-invalid={fieldState.invalid}
+                                  {...field}
+                                  value={field.value ?? ""}
+                                />
+                                {fieldState.invalid && (
+                                  <FieldError errors={[fieldState.error]} />
+                                )}
+                              </Field>
+                            )}
+                          />
+                          <Controller
+                            name="email"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                              <Field
+                                data-invalid={fieldState.invalid}
+                                className="md:col-span-2"
+                              >
+                                <FieldLabel htmlFor={field.name}>
+                                  Email
+                                </FieldLabel>
+                                <Input
+                                  id={field.name}
+                                  type="email"
+                                  placeholder="correo@dominio.com"
+                                  aria-invalid={fieldState.invalid}
+                                  {...field}
+                                  value={field.value ?? ""}
+                                />
+                                {fieldState.invalid && (
+                                  <FieldError errors={[fieldState.error]} />
+                                )}
+                              </Field>
+                            )}
+                          />
+                        </div>
+                      </StepperPanel>
+                    </StepperContent>
+                  </Stepper>
 
-                    <DialogFooter className="gap-2">
-                      {currentStep > 1 && (
-                        <Button type="button" variant="outline"
-                          onClick={() => setCurrentStep((s) => s - 1)}>Atrás</Button>
-                      )}
-                      {currentStep < 2 && (
-                        <Button
-                          type="button"
-                          onClick={() => {
-                            const s1 = commercialUserStep1Schema.safeParse(form.getValues())
-                            if (!s1.success) {
-                              form.trigger()
-                              return
-                            }
-                            setCurrentStep(2)
-                          }}
-                        >Siguiente</Button>
-                      )}
-                      {currentStep === 2 && (
-                        <Button type="submit" disabled={isMutating}>{selected ? 'Guardar cambios' : 'Crear'}</Button>
-                      )}
-                    </DialogFooter>
-                  </form>
-                </Form>
+                  <DialogFooter className="gap-2">
+                    {currentStep > 1 && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setCurrentStep((s) => s - 1)}
+                      >
+                        Atrás
+                      </Button>
+                    )}
+                    {currentStep < 2 && (
+                      <Button
+                        type="button"
+                        onClick={() => {
+                          const s1 = commercialUserStep1Schema.safeParse(
+                            form.getValues(),
+                          );
+                          if (!s1.success) {
+                            form.trigger();
+                            return;
+                          }
+                          setCurrentStep(2);
+                        }}
+                      >
+                        Siguiente
+                      </Button>
+                    )}
+                    {currentStep === 2 && (
+                      <Button type="submit" disabled={isMutating}>
+                        {selected ? "Guardar cambios" : "Crear"}
+                      </Button>
+                    )}
+                  </DialogFooter>
+                </form>
               </DialogContent>
             </Dialog>
             <SiigoImportDialog />
@@ -473,18 +757,18 @@ export default function CommercialUsers() {
           pageSize: pagination.pageSize,
           total: pagination.total,
           onPageChange: (page) => {
-            handleGenericFilterChange('page', page, setFiltersData)
+            handleGenericFilterChange("page", page, setFiltersData);
           },
           onPageSizeChange: (pageSize) => {
-            handleGenericFilterChange('perPage', pageSize, setFiltersData)
-          }
+            handleGenericFilterChange("perPage", pageSize, setFiltersData);
+          },
         }}
         onSearchChange={(value) => {
-          handleGenericFilterChange('search', value, setFiltersData)
+          handleGenericFilterChange("search", value, setFiltersData);
         }}
         showConfirmOnDelete={true}
         searchPlaceholder="Buscar nombre..."
       />
     </LayoutPage>
-  )
+  );
 }

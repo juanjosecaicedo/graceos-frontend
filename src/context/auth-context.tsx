@@ -67,7 +67,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const loginMutation = useMutation({
     mutationFn: async ({ email, password }: { email: string; password: string }) => {
       const result = await signIn("credentials", { email, password, redirect: false })
-      if (!result?.ok) throw new Error("Credenciales inválidas")
+      if (!result?.ok) throw new Error(result?.error || "Credenciales inválidas")
       return authApi.me()
     },
     onSuccess: (data) => {

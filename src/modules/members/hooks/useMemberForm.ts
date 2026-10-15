@@ -1,4 +1,4 @@
-import { useMemo } from "react"
+import { useEffect, useMemo } from "react"
 import { useForm, type Resolver, type UseFormReturn } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { getMemberFormSchema, type MemberFormValues } from "../validations/memberFormValidation"
@@ -22,7 +22,7 @@ export function getDefaultMemberFormValues(initialData?: Partial<MemberFormValue
       churchId: initialData?.personal?.churchId ?? null,
     },
     ministerial: {
-      membershipDate: initialData?.ministerial?.membershipDate || new Date().toISOString().split("T")[0],
+      membershipDate: initialData?.ministerial?.membershipDate || "",
       baptized: initialData?.ministerial?.baptized ?? false,
       baptismDate: initialData?.ministerial?.baptismDate || "",
       spiritualLevel: initialData?.ministerial?.spiritualLevel || "new_believer",
@@ -98,6 +98,12 @@ export function useMemberForm({ initialData, isPublic = false }: UseMemberFormOp
     defaultValues,
     mode: "onChange",
   })
+
+  useEffect(() => {
+    if (!initialData?.ministerial?.membershipDate && !form.getValues("ministerial.membershipDate")) {
+      form.setValue("ministerial.membershipDate", new Date().toISOString().split("T")[0])
+    }
+  }, [initialData, form])
 
   return {
     form,

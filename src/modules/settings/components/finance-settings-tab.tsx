@@ -1,36 +1,63 @@
-"use client"
+"use client";
 
-import Image from "next/image"
-import { UseFormReturn } from "react-hook-form"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Switch } from "@/components/ui/switch"
-import { Separator } from "@/components/ui/separator"
-import { DollarSign } from "lucide-react"
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { FinanceFormData } from "../validations"
-import { SiigoMetadata } from "../types"
-import { DataicoConfigCard } from "./dataico-config-card"
-import { SiigoConfigCard } from "./siigo-config-card"
-import { CurrencySelectField } from "@/components/forms/CurrencySelectField"
-
-import { useTranslation } from "@/context/i18n-context"
+import Image from "next/image";
+import { Controller, UseFormReturn } from "react-hook-form";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
+import { DollarSign } from "lucide-react";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { FinanceFormData } from "../validations";
+import { SiigoMetadata } from "../types";
+import { DataicoConfigCard } from "./dataico-config-card";
+import { SiigoConfigCard } from "./siigo-config-card";
+import { CurrencySelectField } from "@/components/forms/CurrencySelectField";
+import { useTranslation } from "@/context/i18n-context";
 
 // Hoisted to module level — rendering-hoist-jsx
 const FINANCE_SOFTWARE_OPTIONS = [
-  { label: 'Dataico', value: 'dataico', imageUrl: "https://app.dataico.com/svg/dataico-logo.svg" },
-  { label: 'Siigo', value: 'siigo', imageUrl: "https://www.siigo.com/_next/static/media/logo-slogan.0859d43c.webp" },
-]
+  {
+    label: "Dataico",
+    value: "dataico",
+    imageUrl: "https://app.dataico.com/svg/dataico-logo.svg",
+  },
+  {
+    label: "Siigo",
+    value: "siigo",
+    imageUrl:
+      "https://www.siigo.com/_next/static/media/logo-slogan.0859d43c.webp",
+  },
+];
 
 interface FinanceSettingsTabProps {
-  form: UseFormReturn<FinanceFormData>
-  onSubmit: (data: FinanceFormData) => Promise<void>
-  siigoMetadata: SiigoMetadata
-  loadingSiigoMetadata: boolean
-  onLoadSiigoMetadata: () => void
-  onLoadSiigoPaymentTypes: (documentId: number) => Promise<void>
+  form: UseFormReturn<FinanceFormData>;
+  onSubmit: (data: FinanceFormData) => Promise<void>;
+  siigoMetadata: SiigoMetadata;
+  loadingSiigoMetadata: boolean;
+  onLoadSiigoMetadata: () => void;
+  onLoadSiigoPaymentTypes: (documentId: number) => Promise<void>;
 }
 
 export function FinanceSettingsTab({
@@ -41,8 +68,8 @@ export function FinanceSettingsTab({
   onLoadSiigoMetadata,
   onLoadSiigoPaymentTypes,
 }: FinanceSettingsTabProps) {
-  const { t } = useTranslation()
-  const billingSoftware = form.watch('finance_billing_software')
+  const { t } = useTranslation();
+  const billingSoftware = form.watch("finance_billing_software");
 
   return (
     <Card>
@@ -54,8 +81,8 @@ export function FinanceSettingsTab({
         <CardDescription>{t("settings.finance.description")}</CardDescription>
       </CardHeader>
       <CardContent>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <FieldGroup className="space-y-6">
             <div className="grid gap-4 md:grid-cols-2">
               <CurrencySelectField
                 control={form.control}
@@ -63,84 +90,104 @@ export function FinanceSettingsTab({
                 label={t("settings.finance.currency_label")}
                 placeholder={t("settings.finance.currency_placeholder")}
               />
-              <FormField
+              <Controller
                 control={form.control}
                 name="finance_tithe_percentage"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("settings.finance.tithe_label")}</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        min="0"
-                        max="100"
-                        {...field}
-                        onChange={(e) => field.onChange(Number(e.target.value))}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor={field.name}>{t("settings.finance.tithe_label")}</FieldLabel>
+                    <Input
+                      id={field.name}
+                      aria-invalid={fieldState.invalid}
+                      type="number"
+                      min="0"
+                      max="100"
+                      {...field}
+                      onChange={(e) => field.onChange(Number(e.target.value))}
+                    />
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  </Field>
                 )}
               />
             </div>
 
             <Separator />
 
-            <FormField
+            <Controller
               control={form.control}
               name="finance_enable_online_donations"
-              render={({ field }) => (
-                <FormItem className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <FormLabel>{t("settings.finance.online_donations_label")}</FormLabel>
-                    <p className="text-sm text-muted-foreground">
+              render={({ field, fieldState }) => (
+                <Field
+                  orientation="horizontal"
+                  data-invalid={fieldState.invalid}
+                  className="flex items-center justify-between"
+                >
+                  <FieldContent className="space-y-0.5">
+                    <FieldLabel htmlFor={field.name}>
+                      {t("settings.finance.online_donations_label")}
+                    </FieldLabel>
+                    <FieldDescription>
                       {t("settings.finance.online_donations_description")}
-                    </p>
-                  </div>
-                  <FormControl>
-                    <Switch checked={field.value} onCheckedChange={field.onChange} />
-                  </FormControl>
-                </FormItem>
+                    </FieldDescription>
+                  </FieldContent>
+                  <Switch
+                    id={field.name}
+                    aria-invalid={fieldState.invalid}
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
               )}
             />
 
             <Separator />
-            <h2 className="text-sm font-semibold">{t("settings.finance.billing_config_title")}</h2>
+            <h2 className="text-sm font-semibold">
+              {t("settings.finance.billing_config_title")}
+            </h2>
 
-            <FormField
+            <Controller
               control={form.control}
               name="finance_billing_software"
-              render={({ field }) => (
-                <FormItem>
-                  <div className="space-y-0.5">
-                    <FormLabel>{t("settings.finance.software_label")}</FormLabel>
-                  </div>
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor={field.name}>
+                    {t("settings.finance.software_label")}
+                  </FieldLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl>
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder={t("settings.finance.billing_software_placeholder")} />
-                      </SelectTrigger>
-                    </FormControl>
+                    <SelectTrigger id={field.name} aria-invalid={fieldState.invalid} className="w-full">
+                      <SelectValue
+                        placeholder={t(
+                          "settings.finance.billing_software_placeholder",
+                        )}
+                      />
+                    </SelectTrigger>
                     <SelectContent>
-                      {FINANCE_SOFTWARE_OPTIONS.map(option => (
+                      {FINANCE_SOFTWARE_OPTIONS.map((option) => (
                         <SelectItem key={option.value} value={option.value}>
-                          <Image width={25} height={25} src={option.imageUrl} alt={option.label} className="h-4 w-4" />{' '}
+                          <Image
+                            width={25}
+                            height={25}
+                            src={option.imageUrl}
+                            alt={option.label}
+                            className="h-4 w-4"
+                          />{" "}
                           <span>{option.label}</span>
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
-                  <FormMessage />
-                  <FormDescription>
+                  <FieldDescription>
                     {t("settings.finance.billing_software_description")}
-                  </FormDescription>
-                </FormItem>
+                  </FieldDescription>
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
               )}
             />
 
-            {billingSoftware === 'dataico' && <DataicoConfigCard form={form} />}
+            {billingSoftware === "dataico" && <DataicoConfigCard form={form} />}
 
-            {billingSoftware === 'siigo' && (
+            {billingSoftware === "siigo" && (
               <SiigoConfigCard
                 form={form}
                 metadata={siigoMetadata}
@@ -149,13 +196,15 @@ export function FinanceSettingsTab({
                 onLoadPaymentTypes={onLoadSiigoPaymentTypes}
               />
             )}
+          </FieldGroup>
 
-            <Button type="submit" disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting ? t("common.save") + "..." : t("common.save")}
-            </Button>
-          </form>
-        </Form>
+          <Button type="submit" disabled={form.formState.isSubmitting}>
+            {form.formState.isSubmitting
+              ? t("common.save") + "..."
+              : t("common.save")}
+          </Button>
+        </form>
       </CardContent>
     </Card>
-  )
+  );
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import { useFormContext, Controller } from "react-hook-form"
-import { Label } from "@/components/ui/label"
+import { Field, FieldLabel, FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -17,78 +17,94 @@ export default function AdditionalInfoForm() {
   return (
     <div className="space-y-4">
       <div className="space-y-3">
-        <Label>{t("members.form_fields.additional.emergency_contact")}</Label>
+        <FieldLabel className="text-sm font-semibold">{t("members.form_fields.additional.emergency_contact")}</FieldLabel>
         <div className="grid grid-cols-3 gap-3">
-          <div className="space-y-2">
-            <Label htmlFor="emergencyName" className="text-xs text-muted-foreground">
+          <Field data-invalid={!!errors?.emergencyContact?.name}>
+            <FieldLabel htmlFor="emergencyName" className="text-xs text-muted-foreground">
               {t("members.form_fields.additional.emergency_name") || "Nombre"}
-            </Label>
+            </FieldLabel>
             <Input
               id="emergencyName"
               {...form.register("additional.emergencyContact.name")}
               placeholder={t("members.form_fields.additional.emergency_name_placeholder") || "Ej. María Rodríguez"}
-              className={errors?.emergencyContact?.name ? "border-red-500" : ""}
+              aria-invalid={!!errors?.emergencyContact?.name}
             />
             {errors?.emergencyContact?.name && (
-              <p className="text-sm text-red-500">{errors.emergencyContact.name.message}</p>
+              <FieldError errors={[errors.emergencyContact.name]} />
             )}
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="emergencyPhone" className="text-xs text-muted-foreground">
-              {t("members.form_fields.additional.emergency_phone") || "Teléfono"}
-            </Label>
-            <Controller
-              name="additional.emergencyContact.phone"
-              control={form.control}
-              render={({ field }) => (
+          </Field>
+          <Controller
+            name="additional.emergencyContact.phone"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="emergencyPhone" className="text-xs text-muted-foreground">
+                  {t("members.form_fields.additional.emergency_phone") || "Teléfono"}
+                </FieldLabel>
                 <PhoneInput
+                  id="emergencyPhone"
                   defaultCountry="CO"
                   placeholder={t("members.form_fields.additional.emergency_phone_placeholder") || "Ej. 3209876543"}
                   value={field.value}
                   onChange={field.onChange}
+                  aria-invalid={fieldState.invalid}
                 />
-              )}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="emergencyRelationship" className="text-xs text-muted-foreground">
+                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              </Field>
+            )}
+          />
+          <Field data-invalid={!!errors?.emergencyContact?.relationship}>
+            <FieldLabel htmlFor="emergencyRelationship" className="text-xs text-muted-foreground">
               {t("members.form_fields.additional.emergency_relationship") || "Parentesco"}
-            </Label>
+            </FieldLabel>
             <Input
               id="emergencyRelationship"
               {...form.register("additional.emergencyContact.relationship")}
               placeholder={t("members.form_fields.additional.emergency_relationship_placeholder") || "Ej. Esposo/a, Hijo/a"}
+              aria-invalid={!!errors?.emergencyContact?.relationship}
             />
-          </div>
+            {errors?.emergencyContact?.relationship && (
+              <FieldError errors={[errors.emergencyContact.relationship]} />
+            )}
+          </Field>
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="status">{t("members.form_fields.additional.member_status")}</Label>
-        <Select
-          value={form.watch("additional.status")}
-          onValueChange={(value) => form.setValue("additional.status", value as MemberFormValues["additional"]["status"])}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder={t("members.form_fields.additional.select_status")} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="active">{t("members.filters.active")}</SelectItem>
-            <SelectItem value="inactive">{t("members.filters.inactive")}</SelectItem>
-            <SelectItem value="transferred">{t("members.filters.transferred")}</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <Controller
+        name="additional.status"
+        control={form.control}
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor="additional-status">{t("members.form_fields.additional.member_status")}</FieldLabel>
+            <Select
+              value={field.value}
+              onValueChange={field.onChange}
+            >
+              <SelectTrigger id="additional-status" aria-invalid={fieldState.invalid}>
+                <SelectValue placeholder={t("members.form_fields.additional.select_status")} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="active">{t("members.filters.active")}</SelectItem>
+                <SelectItem value="inactive">{t("members.filters.inactive")}</SelectItem>
+                <SelectItem value="transferred">{t("members.filters.transferred")}</SelectItem>
+              </SelectContent>
+            </Select>
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
 
-      <div className="space-y-2">
-        <Label htmlFor="notes">{t("members.form_fields.additional.notes")}</Label>
+      <Field data-invalid={!!errors?.notes}>
+        <FieldLabel htmlFor="notes">{t("members.form_fields.additional.notes")}</FieldLabel>
         <Textarea
           id="notes"
           placeholder={t("members.form_fields.additional.notes_placeholder")}
           rows={4}
           {...form.register("additional.notes")}
+          aria-invalid={!!errors?.notes}
         />
-      </div>
+        {errors?.notes && <FieldError errors={[errors.notes]} />}
+      </Field>
     </div>
   )
 }

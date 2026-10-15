@@ -1,12 +1,18 @@
-'use client'
+"use client";
 
 import { useMemo, useState } from "react";
 import { useWatch } from "react-hook-form";
 import { DataTable } from "@/components/data-table";
-import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
+import {
+  PermissionGuard,
+  usePermissions,
+} from "@/components/auth/permission-guard";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { DonationFormData, donationSchema } from "@/modules/donations/validations";
+import {
+  DonationFormData,
+  donationSchema,
+} from "@/modules/donations/validations";
 import { handleGenericFilterChange } from "@/lib/utils";
 import { DonationResource, Filters } from "@/modules/donations/types/donations";
 import { CampaignResource } from "@/modules/donations/types/campaigns";
@@ -21,9 +27,13 @@ interface DonationsContentProps {
   churchId?: number;
 }
 
-export default function DonationsContent({ campaigns, churchId }: DonationsContentProps) {
+export default function DonationsContent({
+  campaigns,
+  churchId,
+}: DonationsContentProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [selectedDonation, setSelectedDonation] = useState<DonationResource | null>(null);
+  const [selectedDonation, setSelectedDonation] =
+    useState<DonationResource | null>(null);
   const permissions = usePermissions();
   const canEdit = permissions.hasPermission("edit_donations");
   const canDelete = permissions.hasPermission("delete_donations");
@@ -34,7 +44,11 @@ export default function DonationsContent({ campaigns, churchId }: DonationsConte
     perPage: 10,
   });
 
-  const { data, isLoading: loadingDonations, refetch } = useDonations(filtersData);
+  const {
+    data,
+    isLoading: loadingDonations,
+    refetch,
+  } = useDonations(filtersData);
 
   const donations = useMemo(() => data?.data ?? [], [data]);
 
@@ -44,10 +58,15 @@ export default function DonationsContent({ campaigns, churchId }: DonationsConte
       pageSize: data?.meta?.per_page ?? 10,
       total: data?.meta?.total ?? 0,
     }),
-    [data]
+    [data],
   );
 
-  const { create, update, destroy, isLoading: isLoadingMutations } = useDonationsMutations();
+  const {
+    create,
+    update,
+    destroy,
+    isLoading: isLoadingMutations,
+  } = useDonationsMutations();
 
   const form = useForm<DonationFormData>({
     resolver: zodResolver(donationSchema),
@@ -62,11 +81,15 @@ export default function DonationsContent({ campaigns, churchId }: DonationsConte
     },
   });
 
-  const selectedCampaignId = useWatch({ control: form.control, name: "campaignId" });
-  console.log(selectedCampaignId)
+  const selectedCampaignId = useWatch({
+    control: form.control,
+    name: "campaignId",
+  });
   const campaignChurchId = useMemo(
-    () => campaigns.find((c) => Number(c.id) === selectedCampaignId)?.attributes.church_id,
-    [campaigns, selectedCampaignId]
+    () =>
+      campaigns.find((c) => Number(c.id) === selectedCampaignId)?.attributes
+        .church_id,
+    [campaigns, selectedCampaignId],
   );
 
   const onSubmit = async (formData: DonationFormData) => {

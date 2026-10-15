@@ -1,23 +1,23 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, Controller, Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   createEventCollectionSchema,
   CreateEventCollectionInput,
 } from "../validations/eventCollectionValidation";
-import { useCreateEventCollection, useUpdateEventCollection } from "../hooks/useEventCollections";
+import {
+  useCreateEventCollection,
+  useUpdateEventCollection,
+} from "../hooks/useEventCollections";
 import { EventCollectionResource } from "../types";
 import { useEvents } from "@/modules/events/hooks/useEvents";
-import { Resolver } from "react-hook-form";
 import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+  Field,
+  FieldContent,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
@@ -38,8 +38,13 @@ interface EventCollectionFormProps {
   onSuccess?: () => void;
 }
 
-export function EventCollectionForm({ initialData, onSuccess }: EventCollectionFormProps) {
-  const { data: eventsData, isLoading: isLoadingEvents } = useEvents({ per_page: 100 });
+export function EventCollectionForm({
+  initialData,
+  onSuccess,
+}: EventCollectionFormProps) {
+  const { data: eventsData, isLoading: isLoadingEvents } = useEvents({
+    per_page: 100,
+  });
   const createMutation = useCreateEventCollection();
   const updateMutation = useUpdateEventCollection();
   const { t } = useTranslation();
@@ -47,7 +52,9 @@ export function EventCollectionForm({ initialData, onSuccess }: EventCollectionF
   const attrs = initialData?.attributes;
 
   const form = useForm<CreateEventCollectionInput>({
-    resolver: zodResolver(createEventCollectionSchema) as Resolver<CreateEventCollectionInput>,
+    resolver: zodResolver(
+      createEventCollectionSchema,
+    ) as Resolver<CreateEventCollectionInput>,
     defaultValues: attrs
       ? {
           event_id: attrs.event_id,
@@ -84,115 +91,148 @@ export function EventCollectionForm({ initialData, onSuccess }: EventCollectionF
   const isLoading = createMutation.isPending || updateMutation.isPending;
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-        <FormField
+    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+      <Controller
+        control={form.control}
+        name="event_id"
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={field.name}>
+              {t("eventCollections.form.event")}
+            </FieldLabel>
+            <Select
+              onValueChange={(val) => field.onChange(parseInt(val))}
+              value={field.value?.toString() ?? ""}
+              disabled={isLoadingEvents}
+            >
+              <SelectTrigger id={field.name} aria-invalid={fieldState.invalid}>
+                <SelectValue
+                  placeholder={t("eventCollections.form.select_event")}
+                />
+              </SelectTrigger>
+              <SelectContent>
+                {eventsData?.data?.map((event) => (
+                  <SelectItem key={event.id} value={event.id.toString()}>
+                    {event.attributes.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
+
+      <Controller
+        control={form.control}
+        name="name"
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={field.name}>
+              {t("eventCollections.form.title")}
+            </FieldLabel>
+            <Input
+              id={field.name}
+              aria-invalid={fieldState.invalid}
+              placeholder="Ej: Inscripción Retiro 2024"
+              {...field}
+            />
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
+
+      <Controller
+        control={form.control}
+        name="description"
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={field.name}>
+              {t("eventCollections.form.description")}
+            </FieldLabel>
+            <Textarea
+              id={field.name}
+              aria-invalid={fieldState.invalid}
+              placeholder="Descripción opcional..."
+              {...field}
+            />
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
+
+      <div className="grid grid-cols-2 gap-4">
+        <Controller
           control={form.control}
-          name="event_id"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("eventCollections.form.event")}</FormLabel>
-              <Select
-                onValueChange={(val) => field.onChange(parseInt(val))}
-                defaultValue={field.value?.toString()}
-                disabled={isLoadingEvents}
-              >
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder={t("eventCollections.form.select_event")} />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {eventsData?.data?.map((event) => (
-                    <SelectItem key={event.id} value={event.id.toString()}>
-                      {event.attributes.title}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
+          name="total_amount"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={field.name}>
+                {t("eventCollections.form.total_amount")}
+              </FieldLabel>
+              <Input
+                id={field.name}
+                aria-invalid={fieldState.invalid}
+                type="number"
+                min={0}
+                step="0.01"
+                {...field}
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
           )}
         />
 
-        <FormField
+        <Controller
           control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("eventCollections.form.title")}</FormLabel>
-              <FormControl>
-                <Input placeholder="Ej: Inscripción Retiro 2024" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
+          name="allow_installments"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={field.name}>
+                {t("eventCollections.form.allow_installments")}
+              </FieldLabel>
+              <Input
+                id={field.name}
+                aria-invalid={fieldState.invalid}
+                type="number"
+                min={1}
+                step={1}
+                {...field}
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
           )}
         />
+      </div>
 
-        <FormField
-          control={form.control}
-          name="description"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("eventCollections.form.description")}</FormLabel>
-              <FormControl>
-                <Textarea placeholder="Descripción opcional..." {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+      <Controller
+        control={form.control}
+        name="is_active"
+        render={({ field, fieldState }) => (
+          <Field
+            orientation="horizontal"
+            data-invalid={fieldState.invalid}
+            className="flex flex-row items-center justify-between rounded-lg border p-3"
+          >
+            <FieldContent>
+              <FieldLabel htmlFor={field.name}>Activo</FieldLabel>
+            </FieldContent>
+            <Switch
+              id={field.name}
+              checked={field.value}
+              onCheckedChange={field.onChange}
+            />
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
 
-        <div className="grid grid-cols-2 gap-4">
-          <FormField
-            control={form.control}
-            name="total_amount"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("eventCollections.form.total_amount")}</FormLabel>
-                <FormControl>
-                  <Input type="number" min={0} step="0.01" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="allow_installments"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("eventCollections.form.allow_installments")}</FormLabel>
-                <FormControl>
-                  <Input type="number" min={1} step={1} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        <FormField
-          control={form.control}
-          name="is_active"
-          render={({ field }) => (
-            <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
-              <FormLabel>Activo</FormLabel>
-              <FormControl>
-                <Switch checked={field.value} onCheckedChange={field.onChange} />
-              </FormControl>
-            </FormItem>
-          )}
-        />
-
-        <Button type="submit" disabled={isLoading} className="w-full">
-          {isLoading && <Spinner data-icon="inline-start" />}
-          {initialData
-            ? t("eventCollections.form.submit_update")
-            : t("eventCollections.form.submit_create")}
-        </Button>
-      </form>
-    </Form>
+      <Button type="submit" disabled={isLoading} className="w-full">
+        {isLoading && <Spinner data-icon="inline-start" />}
+        {initialData
+          ? t("eventCollections.form.submit_update")
+          : t("eventCollections.form.submit_create")}
+      </Button>
+    </form>
   );
 }

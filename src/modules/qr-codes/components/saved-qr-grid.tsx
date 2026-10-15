@@ -1,17 +1,23 @@
-"use client"
+"use client";
 
-import { QrCodeResource } from "@/modules/qr-codes/types"
-import Image from "next/image"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Skeleton } from "@/components/ui/skeleton"
+import { QrCodeResource } from "@/modules/qr-codes/types";
+import Image from "next/image";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip"
+} from "@/components/ui/tooltip";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,20 +28,26 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
-import { Download, Pencil, Trash2, Upload, QrCode } from "lucide-react"
-import { useTranslation } from "@/context/i18n-context"
+} from "@/components/ui/alert-dialog";
+import { Download, Pencil, Trash2, Upload, QrCode } from "lucide-react";
+import { useTranslation } from "@/context/i18n-context";
 
 interface SavedQrGridProps {
-  qr_codes: QrCodeResource[]
-  is_loading: boolean
-  on_load: (qr: QrCodeResource) => void
-  on_edit: (qr: QrCodeResource) => void
-  on_delete: (id: string) => void
+  qr_codes: QrCodeResource[];
+  is_loading: boolean;
+  on_load: (qr: QrCodeResource) => void;
+  on_edit: (qr: QrCodeResource) => void;
+  on_delete: (id: string) => void;
 }
 
-export function SavedQrGrid({ qr_codes, is_loading, on_load, on_edit, on_delete }: SavedQrGridProps) {
-  const { t } = useTranslation()
+export function SavedQrGrid({
+  qr_codes,
+  is_loading,
+  on_load,
+  on_edit,
+  on_delete,
+}: SavedQrGridProps) {
+  const { t } = useTranslation();
 
   if (is_loading) {
     return (
@@ -57,7 +69,7 @@ export function SavedQrGrid({ qr_codes, is_loading, on_load, on_edit, on_delete 
           </Card>
         ))}
       </div>
-    )
+    );
   }
 
   if (qr_codes.length === 0) {
@@ -66,25 +78,32 @@ export function SavedQrGrid({ qr_codes, is_loading, on_load, on_edit, on_delete 
         <div className="size-12 rounded-full bg-muted flex items-center justify-center mb-3">
           <QrCode className="size-6 opacity-50" />
         </div>
-        <p className="font-semibold text-foreground text-sm">{t("qr-codes.saved.empty_title")}</p>
-        <p className="text-xs text-muted-foreground mt-0.5">{t("qr-codes.saved.empty_desc")}</p>
+        <p className="font-semibold text-foreground text-sm">
+          {t("qr-codes.saved.empty_title")}
+        </p>
+        <p className="text-xs text-muted-foreground mt-0.5">
+          {t("qr-codes.saved.empty_desc")}
+        </p>
       </div>
-    )
+    );
   }
 
   const handle_download = (qr: QrCodeResource) => {
-    if (!qr.attributes.qr_code) return
-    const link = document.createElement("a")
-    link.href = qr.attributes.qr_code
-    link.download = `${qr.attributes.name}.png`
-    link.click()
-  }
+    if (!qr.attributes.qr_code) return;
+    const link = document.createElement("a");
+    link.href = qr.attributes.qr_code;
+    link.download = `${qr.attributes.name}.png`;
+    link.click();
+  };
 
   return (
     <TooltipProvider>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {qr_codes.map((qr) => (
-          <Card key={qr.id} className="group border-border/80 shadow-2xs hover:shadow-xs hover:border-primary/40 transition-all duration-200">
+          <Card
+            key={qr.id}
+            className="group border-border/80 shadow-2xs hover:shadow-xs hover:border-primary/40 transition-all duration-200"
+          >
             <CardHeader className="pb-2 border-b border-border/30">
               <div className="flex items-start justify-between gap-2">
                 <Tooltip>
@@ -98,12 +117,18 @@ export function SavedQrGrid({ qr_codes, is_loading, on_load, on_edit, on_delete 
                   </TooltipContent>
                 </Tooltip>
 
-                <Badge variant="outline" className="capitalize shrink-0 text-[10px] bg-muted/50 border-border">
-                  {t(`qr-codes.types.${qr.attributes.type}`) || qr.attributes.type}
+                <Badge
+                  variant="outline"
+                  className="capitalize shrink-0 text-[10px] bg-muted/50 border-border"
+                >
+                  {t(`qr-codes.types.${qr.attributes.type}`) ||
+                    qr.attributes.type}
                 </Badge>
               </div>
               {qr.attributes.created_at && (
-                <CardDescription className="text-[11px]">{qr.attributes.created_at}</CardDescription>
+                <CardDescription className="text-[11px]">
+                  {qr.attributes.created_at}
+                </CardDescription>
               )}
             </CardHeader>
             <CardContent className="pt-3 flex flex-col gap-3">
@@ -146,7 +171,9 @@ export function SavedQrGrid({ qr_codes, is_loading, on_load, on_edit, on_delete 
                       <Pencil className="size-3.5" />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent side="top">{t("qr-codes.saved.edit")}</TooltipContent>
+                  <TooltipContent side="top">
+                    {t("qr-codes.saved.edit")}
+                  </TooltipContent>
                 </Tooltip>
 
                 <Tooltip>
@@ -160,7 +187,9 @@ export function SavedQrGrid({ qr_codes, is_loading, on_load, on_edit, on_delete 
                       <Download className="size-3.5" />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent side="top">{t("qr-codes.saved.download")}</TooltipContent>
+                  <TooltipContent side="top">
+                    {t("qr-codes.saved.download")}
+                  </TooltipContent>
                 </Tooltip>
 
                 <AlertDialog>
@@ -176,17 +205,26 @@ export function SavedQrGrid({ qr_codes, is_loading, on_load, on_edit, on_delete 
                         </Button>
                       </AlertDialogTrigger>
                     </TooltipTrigger>
-                    <TooltipContent side="top">{t("qr-codes.saved.delete")}</TooltipContent>
+                    <TooltipContent side="top">
+                      {t("qr-codes.saved.delete")}
+                    </TooltipContent>
                   </Tooltip>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>{t("qr-codes.saved.delete_confirm_title")}</AlertDialogTitle>
+                      <AlertDialogTitle>
+                        {t("qr-codes.saved.delete_confirm_title")}
+                      </AlertDialogTitle>
                       <AlertDialogDescription>
-                        {t("qr-codes.saved.delete_confirm_desc").replace("{name}", qr.attributes.name)}
+                        {t("qr-codes.saved.delete_confirm_desc").replace(
+                          "{name}",
+                          qr.attributes.name,
+                        )}
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>{t("common.cancel") || "Cancelar"}</AlertDialogCancel>
+                      <AlertDialogCancel>
+                        {t("common.cancel") || "Cancelar"}
+                      </AlertDialogCancel>
                       <AlertDialogAction
                         className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                         onClick={() => on_delete(qr.id)}
@@ -202,5 +240,5 @@ export function SavedQrGrid({ qr_codes, is_loading, on_load, on_edit, on_delete 
         ))}
       </div>
     </TooltipProvider>
-  )
+  );
 }

@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect, useState, useRef, Suspense, useCallback } from "react"
+import { useEffect, useState, useRef, Suspense, useCallback } from "react"
 import { usePathname, useSearchParams } from "next/navigation"
 
 function ProgressBarInner() {

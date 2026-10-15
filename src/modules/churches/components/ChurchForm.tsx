@@ -1,42 +1,52 @@
-'use client'
+"use client";
 
-import { useRouter } from "next/navigation"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { getChurchSchema, type ChurchFormData } from "@/modules/churches/validations"
-import { ChurchAttributes } from "@/modules/churches/types"
-import { useChurchesMutations } from "@/modules/churches/hooks/useChurchesMutations"
-import { useTranslation } from "@/context/i18n-context"
+import { useRouter } from "next/navigation";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Button } from "@/components/ui/button"
-import DistrictField from "@/components/forms/DistrictField"
-import DateField from "@/components/forms/DateField"
-import ChurchField from "@/components/forms/ChurchField"
-import MemberComboboxField from "@/components/Member"
-import { ColorSelectField } from "@/components/forms/ColorSelectField"
-import { DEFAULT_COLOR } from "@/lib/utils"
-import { MapPin } from "lucide-react"
-import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip"
+  getChurchSchema,
+  type ChurchFormData,
+} from "@/modules/churches/validations";
+import { ChurchAttributes } from "@/modules/churches/types";
+import { useChurchesMutations } from "@/modules/churches/hooks/useChurchesMutations";
+import { useDistricts } from "@/modules/districts/hooks/useDistrictsQueries";
+import { useTranslation } from "@/context/i18n-context";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+import ChruchComboboxField from "@/components/church-field";
+import MemberComboboxField from "@/components/member-field";
+import { COLORS, DEFAULT_COLOR } from "@/lib/utils";
+import { Check, MapPin } from "lucide-react";
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+} from "@/components/ui/tooltip";
 
 interface ChurchFormProps {
-  mode: "create" | "edit"
-  initial_data?: ChurchAttributes
-  id?: string | number
+  mode: "create" | "edit";
+  initial_data?: ChurchAttributes;
+  id?: string | number;
 }
 
 export function ChurchForm({ mode, initial_data, id }: ChurchFormProps) {
-  const router = useRouter()
-  const { t } = useTranslation()
-  const { create, update } = useChurchesMutations()
+  const router = useRouter();
+  const { t } = useTranslation();
+  const { create, update } = useChurchesMutations();
+  const { data: districtsData } = useDistricts({ per_page: 100 });
 
   const form = useForm<ChurchFormData>({
     resolver: zodResolver(getChurchSchema(t)),
@@ -57,113 +67,161 @@ export function ChurchForm({ mode, initial_data, id }: ChurchFormProps) {
       responsible_id: null,
       assistant_id: null,
     },
-  })
+  });
 
   const onSubmit = async (data: ChurchFormData) => {
     if (mode === "create") {
-      await create.mutateAsync(data)
+      await create.mutateAsync(data);
     } else {
-      await update.mutateAsync({ id: id!, ...data })
+      await update.mutateAsync({ id: id!, ...data });
     }
-    router.push("/churches")
-    router.refresh()
-  }
+    router.push("/churches");
+    router.refresh();
+  };
 
-  const isSubmitting = form.formState.isSubmitting || create.isPending || update.isPending
+  const isSubmitting =
+    form.formState.isSubmitting || create.isPending || update.isPending;
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <FieldGroup>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <FormField
+          <Controller
             control={form.control}
             name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("churches.form.name_label")}</FormLabel>
-                <FormControl>
-                  <Input placeholder={t("churches.form.name_placeholder")} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={field.name}>
+                  {t("churches.form.name_label")}
+                </FieldLabel>
+                <Input
+                  {...field}
+                  id={field.name}
+                  aria-invalid={fieldState.invalid}
+                  placeholder={t("churches.form.name_placeholder")}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
             )}
           />
-          <FormField
+
+          <Controller
             control={form.control}
             name="type"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("churches.form.type_label")}</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value ?? ''}>
-                  <FormControl>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder={t("churches.form.type_placeholder")} />
-                    </SelectTrigger>
-                  </FormControl>
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={field.name}>
+                  {t("churches.form.type_label")}
+                </FieldLabel>
+                <Select
+                  onValueChange={field.onChange}
+                  value={field.value ?? ""}
+                >
+                  <SelectTrigger
+                    id={field.name}
+                    aria-invalid={fieldState.invalid}
+                    className="w-full"
+                  >
+                    <SelectValue
+                      placeholder={t("churches.form.type_placeholder")}
+                    />
+                  </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="church">{t("churches.types.church")}</SelectItem>
-                    <SelectItem value="child_church">{t("churches.types.child_church")}</SelectItem>
-                    <SelectItem value="cell">{t("churches.types.cell")}</SelectItem>
-                    <SelectItem value="preaching_point">{t("churches.types.preaching_point")}</SelectItem>
-                    <SelectItem value="mission_field">{t("churches.types.mission_field")}</SelectItem>
+                    <SelectItem value="church">
+                      {t("churches.types.church")}
+                    </SelectItem>
+                    <SelectItem value="child_church">
+                      {t("churches.types.child_church")}
+                    </SelectItem>
+                    <SelectItem value="cell">
+                      {t("churches.types.cell")}
+                    </SelectItem>
+                    <SelectItem value="preaching_point">
+                      {t("churches.types.preaching_point")}
+                    </SelectItem>
+                    <SelectItem value="mission_field">
+                      {t("churches.types.mission_field")}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
-                <FormMessage />
-              </FormItem>
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
             )}
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <FormField
+          <Controller
             control={form.control}
             name="address"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("churches.form.address_label")}</FormLabel>
-                <FormControl>
-                  <Input placeholder={t("churches.form.address_placeholder")} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={field.name}>
+                  {t("churches.form.address_label")}
+                </FieldLabel>
+                <Input
+                  {...field}
+                  id={field.name}
+                  aria-invalid={fieldState.invalid}
+                  placeholder={t("churches.form.address_placeholder")}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
             )}
           />
+
           <div className="flex gap-4 w-full items-end">
-            <FormField
+            <Controller
               control={form.control}
               name="latitude"
-              render={({ field }) => (
-                <FormItem className="w-full">
-                  <FormLabel>{t("churches.form.latitude_label")}</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder={t("churches.form.latitude_placeholder")}
-                      {...field}
-                      value={field.value ?? ''}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid} className="w-full">
+                  <FieldLabel htmlFor={field.name}>
+                    {t("churches.form.latitude_label")}
+                  </FieldLabel>
+                  <Input
+                    {...field}
+                    id={field.name}
+                    aria-invalid={fieldState.invalid}
+                    placeholder={t("churches.form.latitude_placeholder")}
+                    value={field.value ?? ""}
+                  />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
               )}
             />
-            <FormField
+
+            <Controller
               control={form.control}
               name="longitude"
-              render={({ field }) => (
-                <FormItem className="w-full">
-                  <FormLabel>{t("churches.form.longitude_label")}</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder={t("churches.form.longitude_placeholder")}
-                      {...field}
-                      value={field.value ?? ''}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid} className="w-full">
+                  <FieldLabel htmlFor={field.name}>
+                    {t("churches.form.longitude_label")}
+                  </FieldLabel>
+                  <Input
+                    {...field}
+                    id={field.name}
+                    aria-invalid={fieldState.invalid}
+                    placeholder={t("churches.form.longitude_placeholder")}
+                    value={field.value ?? ""}
+                  />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
               )}
             />
-            <div className="">
+
+            <div className="shrink-0 mb-0.5">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
@@ -173,9 +231,15 @@ export function ChurchForm({ mode, initial_data, id }: ChurchFormProps) {
                     onClick={() => {
                       if (navigator.geolocation) {
                         navigator.geolocation.getCurrentPosition((position) => {
-                          form.setValue("latitude", position.coords.latitude.toString())
-                          form.setValue("longitude", position.coords.longitude.toString())
-                        })
+                          form.setValue(
+                            "latitude",
+                            position.coords.latitude.toString(),
+                          );
+                          form.setValue(
+                            "longitude",
+                            position.coords.longitude.toString(),
+                          );
+                        });
                       }
                     }}
                   >
@@ -191,142 +255,313 @@ export function ChurchForm({ mode, initial_data, id }: ChurchFormProps) {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <FormField
+          <Controller
             control={form.control}
             name="city"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("churches.form.city_label")}</FormLabel>
-                <FormControl>
-                  <Input placeholder={t("churches.form.city_placeholder")} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={field.name}>
+                  {t("churches.form.city_label")}
+                </FieldLabel>
+                <Input
+                  {...field}
+                  id={field.name}
+                  aria-invalid={fieldState.invalid}
+                  placeholder={t("churches.form.city_placeholder")}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
             )}
           />
-          <FormField
+
+          <Controller
             control={form.control}
             name="state"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("churches.form.state_label")}</FormLabel>
-                <FormControl>
-                  <Input placeholder={t("churches.form.state_placeholder")} {...field} value={field.value ?? ''} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={field.name}>
+                  {t("churches.form.state_label")}
+                </FieldLabel>
+                <Input
+                  {...field}
+                  id={field.name}
+                  aria-invalid={fieldState.invalid}
+                  placeholder={t("churches.form.state_placeholder")}
+                  value={field.value ?? ""}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
             )}
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <FormField
+          <Controller
             control={form.control}
             name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("churches.form.email_label")}</FormLabel>
-                <FormControl>
-                  <Input type="email" placeholder={t("churches.form.email_placeholder")} {...field} value={field.value ?? ''} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={field.name}>
+                  {t("churches.form.email_label")}
+                </FieldLabel>
+                <Input
+                  {...field}
+                  type="email"
+                  id={field.name}
+                  aria-invalid={fieldState.invalid}
+                  placeholder={t("churches.form.email_placeholder")}
+                  value={field.value ?? ""}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
             )}
           />
-          <ColorSelectField
+
+          <Controller
             control={form.control}
             name="color"
-            label={t("churches.form.color_label")}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={field.name}>
+                  {t("churches.form.color_label")}
+                </FieldLabel>
+                <div className="flex items-center gap-2 flex-wrap pt-1">
+                  {COLORS.map((c) => {
+                    const isSelected =
+                      (field.value || DEFAULT_COLOR).toLowerCase() ===
+                      c.value.toLowerCase();
+                    return (
+                      <button
+                        key={c.value}
+                        type="button"
+                        onClick={() => field.onChange(c.value)}
+                        className="w-7 h-7 rounded-full border-2 transition-transform hover:scale-110 flex items-center justify-center cursor-pointer"
+                        style={{
+                          backgroundColor: c.value,
+                          borderColor: isSelected
+                            ? "var(--foreground, #000)"
+                            : "transparent",
+                        }}
+                        title={c.label}
+                      >
+                        {isSelected && (
+                          <Check className="size-3.5 text-white drop-shadow-xs" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <DateField
-            form={form}
+          <Controller
+            control={form.control}
             name="foundation_date"
-            label={t("churches.form.foundation_date_label")}
-            placeholder={t("churches.form.foundation_date_placeholder")}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={field.name}>
+                  {t("churches.form.foundation_date_label")}
+                </FieldLabel>
+                <Input
+                  {...field}
+                  type="date"
+                  id={field.name}
+                  aria-invalid={fieldState.invalid}
+                  placeholder={t("churches.form.foundation_date_placeholder")}
+                  value={field.value ?? ""}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
           />
-          <FormField
+
+          <Controller
             control={form.control}
             name="status"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("churches.form.status_label")}</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value ?? ''}>
-                  <FormControl>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder={t("churches.form.status_placeholder")} />
-                    </SelectTrigger>
-                  </FormControl>
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={field.name}>
+                  {t("churches.form.status_label")}
+                </FieldLabel>
+                <Select
+                  onValueChange={field.onChange}
+                  value={field.value ?? ""}
+                >
+                  <SelectTrigger
+                    id={field.name}
+                    aria-invalid={fieldState.invalid}
+                    className="w-full"
+                  >
+                    <SelectValue
+                      placeholder={t("churches.form.status_placeholder")}
+                    />
+                  </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="active">{t("churches.statuses.active")}</SelectItem>
-                    <SelectItem value="development">{t("churches.statuses.development")}</SelectItem>
-                    <SelectItem value="inactive">{t("churches.statuses.inactive")}</SelectItem>
-                    <SelectItem value="closed">{t("churches.statuses.closed")}</SelectItem>
+                    <SelectItem value="active">
+                      {t("churches.statuses.active")}
+                    </SelectItem>
+                    <SelectItem value="development">
+                      {t("churches.statuses.development")}
+                    </SelectItem>
+                    <SelectItem value="inactive">
+                      {t("churches.statuses.inactive")}
+                    </SelectItem>
+                    <SelectItem value="closed">
+                      {t("churches.statuses.closed")}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
-                <FormMessage />
-              </FormItem>
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
             )}
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <FormField
+          <Controller
             control={form.control}
             name="responsible_id"
-            render={({ field }) => (
-              <FormItem className="flex flex-col">
-                <FormLabel>{t("churches.form.responsible_label")}</FormLabel>
+            render={({ field, fieldState }) => (
+              <Field
+                data-invalid={fieldState.invalid}
+                className="flex flex-col"
+              >
+                <FieldLabel htmlFor={field.name}>
+                  {t("churches.form.responsible_label")}
+                </FieldLabel>
                 <MemberComboboxField
-                  type="formField"
-                  field={field}
+                  type="openField"
+                  id={field.name}
+                  aria-invalid={fieldState.invalid}
+                  value={field.value ? Number(field.value) : undefined}
+                  onChange={(val) => field.onChange(val ?? null)}
                   placeholder={t("churches.form.responsible_placeholder")}
                 />
-                <FormMessage />
-              </FormItem>
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
             )}
           />
-          <FormField
+
+          <Controller
             control={form.control}
             name="assistant_id"
-            render={({ field }) => (
-              <FormItem className="flex flex-col">
-                <FormLabel>{t("churches.form.assistant_label")}</FormLabel>
+            render={({ field, fieldState }) => (
+              <Field
+                data-invalid={fieldState.invalid}
+                className="flex flex-col"
+              >
+                <FieldLabel htmlFor={field.name}>
+                  {t("churches.form.assistant_label")}
+                </FieldLabel>
                 <MemberComboboxField
-                  type="formField"
-                  field={field}
+                  type="openField"
+                  id={field.name}
+                  aria-invalid={fieldState.invalid}
+                  value={field.value ? Number(field.value) : undefined}
+                  onChange={(val) => field.onChange(val ?? null)}
                   placeholder={t("churches.form.assistant_placeholder")}
                 />
-                <FormMessage />
-              </FormItem>
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
             )}
           />
         </div>
 
-        <ChurchField
-          form={form}
+        <Controller
+          control={form.control}
           name="parent_id"
-          label={t("churches.form.parent_label")}
-          inChurch={true}
-        />
-        <DistrictField
-          form={form}
-          name="district_id"
-          label={t("churches.form.district_label")}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={field.name}>
+                {t("churches.form.parent_label")}
+              </FieldLabel>
+              <ChruchComboboxField
+                type="openField"
+                inChurch={true}
+                value={field.value ? Number(field.value) : undefined}
+                onChange={(val) => field.onChange(val ? Number(val) : null)}
+                placeholder={
+                  t("churches.form.parent_placeholder") ||
+                  "Seleccionar iglesia principal"
+                }
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
         />
 
-        <div className="flex justify-end pt-2">
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting
-              ? t("churches.form.btn_saving")
-              : mode === "create"
-                ? t("churches.form.btn_create")
-                : t("churches.form.btn_update")}
-          </Button>
-        </div>
-      </form>
-    </Form>
-  )
+        <Controller
+          control={form.control}
+          name="district_id"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={field.name}>
+                {t("churches.form.district_label")}
+              </FieldLabel>
+              <Select
+                value={field.value ? String(field.value) : "none"}
+                onValueChange={(val) =>
+                  field.onChange(val === "none" ? null : Number(val))
+                }
+              >
+                <SelectTrigger
+                  id={field.name}
+                  aria-invalid={fieldState.invalid}
+                  className="w-full"
+                >
+                  <SelectValue
+                    placeholder={
+                      t("churches.form.district_placeholder") ||
+                      "Seleccionar distrito"
+                    }
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">
+                    {t("common.none") || "Ninguno"}
+                  </SelectItem>
+                  {(districtsData?.data || []).map((district) => (
+                    <SelectItem key={district.id} value={String(district.id)}>
+                      {district.attributes.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
+      </FieldGroup>
+
+      <div className="flex justify-end pt-2">
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting
+            ? t("churches.form.btn_saving")
+            : mode === "create"
+              ? t("churches.form.btn_create")
+              : t("churches.form.btn_update")}
+        </Button>
+      </div>
+    </form>
+  );
 }

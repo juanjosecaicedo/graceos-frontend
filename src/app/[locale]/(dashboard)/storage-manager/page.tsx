@@ -1,15 +1,15 @@
 'use client'
 
+import { Suspense, useMemo } from "react";
 import { PERMISSIONS } from "@/lib/permissions";
 import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage";
 import { useFolderBreadcrumbs } from "@/modules/storage-manager/hooks/useFolderQueries";
 import { useSearchParams } from "next/navigation";
-import { useMemo } from "react";
 import { CreateFolderDialog } from "@/modules/storage-manager/components/create-folder-dialog";
 import { FileList } from "@/modules/storage-manager/components/file-list";
 import { useTranslation } from "@/context/i18n-context";
 
-export default function StorageManagerPage() {
+function StorageManagerContent() {
   const searchParams = useSearchParams();
   const folderId = searchParams.get('id') || undefined;
   const { t } = useTranslation();
@@ -38,5 +38,13 @@ export default function StorageManagerPage() {
       </div>
       <FileList folderId={folderId} />
     </LayoutPage>
+  );
+}
+
+export default function StorageManagerPage() {
+  return (
+    <Suspense fallback={null}>
+      <StorageManagerContent />
+    </Suspense>
   );
 }

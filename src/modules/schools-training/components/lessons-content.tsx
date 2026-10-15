@@ -1,13 +1,22 @@
-'use client'
+"use client";
 
 import { useMemo, useState } from "react";
-import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
+import {
+  PermissionGuard,
+  usePermissions,
+} from "@/components/auth/permission-guard";
 import { handleGenericFilterChange } from "@/lib/utils";
 import { DataTable, DataTableFilter } from "@/components/data-table";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { lessonSchema, LessonFormData } from "@/modules/schools-training/validations";
-import { CourseLessonFilters, CourseLessonResource } from "@/modules/schools-training/types";
+import {
+  lessonSchema,
+  LessonFormData,
+} from "@/modules/schools-training/validations";
+import {
+  CourseLessonFilters,
+  CourseLessonResource,
+} from "@/modules/schools-training/types";
 import { useLessons } from "../hooks/useLessonsQueries";
 import { useLessonsMutations } from "../hooks/useLessonsMutations";
 import { lessonColumns } from "./lesson-columns";
@@ -18,41 +27,52 @@ export default function LessonsContent() {
   const [selected, setSelected] = useState<CourseLessonResource | null>(null);
 
   const { hasPermission } = usePermissions();
-  const canEdit = hasPermission('edit_courses');
-  const canDelete = hasPermission('delete_courses');
+  const canEdit = hasPermission("edit_courses");
+  const canDelete = hasPermission("delete_courses");
 
   const [filtersData, setFiltersData] = useState<CourseLessonFilters>({
-    search: '',
+    search: "",
     page: 1,
     perPage: 10,
   });
 
   const { data, isLoading, refetch } = useLessons(filtersData);
   const lessons = useMemo(() => data?.data || [], [data]);
-  const pagination = useMemo(() => ({
-    page: data?.meta?.current_page || 1,
-    pageSize: data?.meta?.per_page || 10,
-    total: data?.meta?.total || 0,
-  }), [data]);
+  const pagination = useMemo(
+    () => ({
+      page: data?.meta?.current_page || 1,
+      pageSize: data?.meta?.per_page || 10,
+      total: data?.meta?.total || 0,
+    }),
+    [data],
+  );
 
-  const { create, update, destroy, isLoading: isMutationLoading } = useLessonsMutations();
+  const {
+    create,
+    update,
+    destroy,
+    isLoading: isMutationLoading,
+  } = useLessonsMutations();
 
   const filters: DataTableFilter[] = [
     {
-      key: 'is_published',
-      label: 'Publicada',
+      key: "is_published",
+      label: "Publicada",
       onChange: (value) => {
         handleGenericFilterChange(
-          'is_published',
-          value === 'all' ? undefined : value === 'true',
-          setFiltersData
+          "is_published",
+          value === "all" ? undefined : value === "true",
+          setFiltersData,
         );
       },
-      value: filtersData.is_published === undefined ? 'all' : String(filtersData.is_published),
+      value:
+        filtersData.is_published === undefined
+          ? "all"
+          : String(filtersData.is_published),
       options: [
-        { label: 'Todas', value: 'all' },
-        { label: 'Publicadas', value: 'true' },
-        { label: 'No publicadas', value: 'false' },
+        { label: "Todas", value: "all" },
+        { label: "Publicadas", value: "true" },
+        { label: "No publicadas", value: "false" },
       ],
     },
   ];
@@ -78,11 +98,11 @@ export default function LessonsContent() {
     setIsDialogOpen(true);
     form.reset({
       name: lesson.attributes.name,
-      content: lesson.attributes.content ?? '',
+      content: lesson.attributes.content ?? "",
       order: lesson.attributes.order,
       duration_minutes: lesson.attributes.duration_minutes,
       is_published: lesson.attributes.is_published,
-      video_url: lesson.attributes.video_url ?? '',
+      video_url: lesson.attributes.video_url ?? "",
       course_id: lesson.attributes.course_id,
     });
   };
@@ -110,10 +130,10 @@ export default function LessonsContent() {
       pagination={{
         ...pagination,
         onPageChange: (page) => {
-          handleGenericFilterChange('page', page, setFiltersData);
+          handleGenericFilterChange("page", page, setFiltersData);
         },
         onPageSizeChange: (pageSize) => {
-          handleGenericFilterChange('perPage', pageSize, setFiltersData);
+          handleGenericFilterChange("perPage", pageSize, setFiltersData);
         },
       }}
       toolbar={

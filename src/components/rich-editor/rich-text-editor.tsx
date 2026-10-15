@@ -1,6 +1,14 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef, forwardRef, useCallback, useImperativeHandle } from "react";
+import React, {
+  useState,
+  useEffect,
+  useMemo,
+  useRef,
+  forwardRef,
+  useCallback,
+  useImperativeHandle,
+} from "react";
 import { createPortal } from "react-dom";
 import {
   // Core system
@@ -44,19 +52,80 @@ import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { ContentEditable } from "@lexical/react/LexicalContentEditable";
 import { $generateHtmlFromNodes } from "@lexical/html";
 
-import { Bold, Italic, Underline, Strikethrough, List, ListOrdered, Undo, Redo, Image as ImageIcon, AlignLeft, AlignCenter, AlignRight, Upload, Link as LinkIcon, Unlink, Minus, Code, Table as TableIcon, FileCode, Eye, Command as CommandIcon, Type, Quote, FileText, Hash, X, CloudUpload, Globe, ChevronDown, Indent, Outdent } from "lucide-react";
+import {
+  Bold,
+  Italic,
+  Underline,
+  Strikethrough,
+  List,
+  ListOrdered,
+  Undo,
+  Redo,
+  Image as ImageIcon,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  Upload,
+  Link as LinkIcon,
+  Unlink,
+  Minus,
+  Code,
+  Table as TableIcon,
+  FileCode,
+  Eye,
+  Command as CommandIcon,
+  Type,
+  Quote,
+  FileText,
+  Hash,
+  X,
+  CloudUpload,
+  Globe,
+  ChevronDown,
+  Indent,
+  Outdent,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
-import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut } from "@/components/ui/command";
-import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
+import {
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandShortcut,
+} from "@/components/ui/command";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  TooltipProvider,
+} from "@/components/ui/tooltip";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { Dialog as ShadcnDialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import {
+  Dialog as ShadcnDialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import {
   commandsToCommandPaletteItems,
   registerKeyboardShortcuts,
@@ -111,10 +180,10 @@ function ShadcnContextMenuRenderer(props: {
     <div
       className={cn(
         "z-50 min-w-32 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md animate-in fade-in-0 zoom-in-95 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-        props.className
+        props.className,
       )}
       style={{
-        position: 'fixed',
+        position: "fixed",
         left: position.x,
         top: position.y,
         zIndex: 9999,
@@ -129,7 +198,7 @@ function ShadcnContextMenuRenderer(props: {
           className={cn(
             "relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-hidden transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50",
             item.disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer",
-            item.disabled ? props.disabledItemClassName : props.itemClassName
+            item.disabled ? props.disabledItemClassName : props.itemClassName,
           )}
           style={item.disabled ? props.disabledItemStyle : props.itemStyle}
           onClick={() => {
@@ -144,7 +213,7 @@ function ShadcnContextMenuRenderer(props: {
         </div>
       ))}
     </div>,
-    document.body
+    document.body,
   );
 }
 
@@ -153,15 +222,16 @@ const shadcnContextMenuExtension = contextMenuExtension.configure({
   defaultRenderer: ShadcnContextMenuRenderer,
   preventDefault: true, // Explicitly prevent default browser context menu
   theme: {
-    container: "lexkit-context-menu z-50 min-w-32 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md",
+    container:
+      "lexkit-context-menu z-50 min-w-32 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md",
     item: "relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-hidden transition-colors hover:bg-accent hover:text-accent-foreground",
-    itemDisabled: "opacity-50 cursor-not-allowed pointer-events-none"
-  }
+    itemDisabled: "opacity-50 cursor-not-allowed pointer-events-none",
+  },
 });
 
 // Create markdown extension instance for this template
 const markdownExt = new MarkdownExtension().configure({
-  customTransformers: ALL_MARKDOWN_TRANSFORMERS,
+  customTransformers: ALL_MARKDOWN_TRANSFORMERS as any,
 });
 
 // Create table extension instance
@@ -172,14 +242,34 @@ const tableExt = new TableExtension().configure({
 });
 
 // Proper React component so useTranslation() hook is available
-function HTMLEmbedToggle({ isPreview, onClick, style }: { isPreview: boolean; onClick: () => void; style?: React.CSSProperties }) {
+function HTMLEmbedToggle({
+  isPreview,
+  onClick,
+  style,
+}: {
+  isPreview: boolean;
+  onClick: () => void;
+  style?: React.CSSProperties;
+}) {
   const { t } = useTranslation();
   return (
-    <Button type="button" variant="outline" size="sm" onClick={onClick} style={style}>
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      onClick={onClick}
+      style={style}
+    >
       {isPreview ? (
-        <><FileCode className="w-4 h-4 mr-2" />{t("richEditor.htmlEmbed.editHtml")}</>
+        <>
+          <FileCode className="w-4 h-4 mr-2" />
+          {t("richEditor.htmlEmbed.editHtml")}
+        </>
       ) : (
-        <><Eye className="w-4 h-4 mr-2" />{t("richEditor.htmlEmbed.preview")}</>
+        <>
+          <Eye className="w-4 h-4 mr-2" />
+          {t("richEditor.htmlEmbed.preview")}
+        </>
       )}
     </Button>
   );
@@ -215,7 +305,8 @@ export const extensions = [
   floatingToolbarExtension,
   commandPaletteExtension,
   shadcnContextMenuExtension,
-  new DraggableBlockExtension().configure({ // Create fresh instance to avoid caching issues when switching templates
+  new DraggableBlockExtension().configure({
+    // Create fresh instance to avoid caching issues when switching templates
     buttonStackPosition: "right",
   }),
 ] as const;
@@ -335,7 +426,9 @@ function LinkDialog({
               type="url"
               placeholder={t("richEditor.link.urlPlaceholder")}
               value={url}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUrl(e.target.value)}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setUrl(e.target.value)
+              }
               onKeyDown={handleKeyDown}
               autoFocus
             />
@@ -344,7 +437,11 @@ function LinkDialog({
 
         <DialogFooter>
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               {t("common.cancel")}
             </Button>
             <Button type="button" onClick={handleSubmit} disabled={!url.trim()}>
@@ -457,7 +554,12 @@ function ImageDialog({
         </DialogHeader>
 
         <div className="space-y-4">
-          <Tabs value={activeTab} onValueChange={(value: string) => setActiveTab(value as "upload" | "url")}>
+          <Tabs
+            value={activeTab}
+            onValueChange={(value: string) =>
+              setActiveTab(value as "upload" | "url")
+            }
+          >
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="upload" className="flex items-center gap-2">
                 <Upload className="h-4 w-4" />
@@ -474,10 +576,11 @@ function ImageDialog({
                 <Label>{t("richEditor.image.uploadLabel")}</Label>
                 {!file ? (
                   <div
-                    className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer ${dragOver
-                      ? "border-primary bg-primary/5"
-                      : "border-muted-foreground/25 hover:border-muted-foreground/50"
-                      }`}
+                    className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer ${
+                      dragOver
+                        ? "border-primary bg-primary/5"
+                        : "border-muted-foreground/25 hover:border-muted-foreground/50"
+                    }`}
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
                     onDrop={handleDrop}
@@ -511,7 +614,8 @@ function ImageDialog({
                           {(file.size / 1024 / 1024).toFixed(2)} MB
                         </p>
                       </div>
-                      <Button type="button"
+                      <Button
+                        type="button"
                         variant="ghost"
                         size="sm"
                         onClick={handleRemoveFile}
@@ -535,13 +639,17 @@ function ImageDialog({
 
             <TabsContent value="url" className="space-y-4 mt-4">
               <div className="space-y-2">
-                <Label htmlFor="image-url">{t("richEditor.image.urlLabel")}</Label>
+                <Label htmlFor="image-url">
+                  {t("richEditor.image.urlLabel")}
+                </Label>
                 <Input
                   id="image-url"
                   type="url"
                   placeholder={t("richEditor.image.urlPlaceholder")}
                   value={url}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUrl(e.target.value)}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    setUrl(e.target.value)
+                  }
                   onKeyDown={handleKeyDown}
                 />
               </div>
@@ -555,35 +663,47 @@ function ImageDialog({
                 className="mt-4"
               >
                 <CollapsibleTrigger asChild>
-                  <Button type="button"
+                  <Button
+                    type="button"
                     variant="ghost"
                     className="w-full justify-between p-2 h-auto"
                   >
-                    <span className="text-sm font-medium">{t("richEditor.image.advancedOptions")}</span>
+                    <span className="text-sm font-medium">
+                      {t("richEditor.image.advancedOptions")}
+                    </span>
                     <ChevronDown
-                      className={`h-4 w-4 transition-transform ${showAdvanced ? "rotate-180" : ""
-                        }`}
+                      className={`h-4 w-4 transition-transform ${
+                        showAdvanced ? "rotate-180" : ""
+                      }`}
                     />
                   </Button>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="image-alt">{t("richEditor.image.altLabel")}</Label>
+                    <Label htmlFor="image-alt">
+                      {t("richEditor.image.altLabel")}
+                    </Label>
                     <Input
                       id="image-alt"
                       placeholder={t("richEditor.image.altPlaceholder")}
                       value={alt}
-                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAlt(e.target.value)}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                        setAlt(e.target.value)
+                      }
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="image-caption">{t("richEditor.image.captionLabel")}</Label>
+                    <Label htmlFor="image-caption">
+                      {t("richEditor.image.captionLabel")}
+                    </Label>
                     <Input
                       id="image-caption"
                       placeholder={t("richEditor.image.captionPlaceholder")}
                       value={caption}
-                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCaption(e.target.value)}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                        setCaption(e.target.value)
+                      }
                     />
                   </div>
                 </CollapsibleContent>
@@ -594,10 +714,15 @@ function ImageDialog({
 
         <DialogFooter>
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               {t("common.cancel")}
             </Button>
-            <Button type="button"
+            <Button
+              type="button"
               onClick={handleSubmit}
               disabled={activeTab === "upload" ? !file : !url.trim()}
             >
@@ -619,7 +744,9 @@ function FloatingToolbarRenderer({
   const { t } = useTranslation();
   const { commands, activeStates, extensions, hasExtension } = useEditor();
   const [isVisible, setIsVisible] = useState(false);
-  const [selectionRect, setSelectionRect] = useState<SelectionRect | null>(null);
+  const [selectionRect, setSelectionRect] = useState<SelectionRect | null>(
+    null,
+  );
 
   const floatingExtension = extensions.find(
     (ext) => ext.name === "floatingToolbar",
@@ -663,60 +790,76 @@ function FloatingToolbarRenderer({
               <TooltipTrigger asChild>
                 <Toggle
                   size="sm"
-                  variant={activeStates.isImageAlignedLeft ? "outline" : "default"}
+                  variant={
+                    activeStates.isImageAlignedLeft ? "outline" : "default"
+                  }
                   pressed={activeStates.isImageAlignedLeft}
                   onPressedChange={() => commands.setImageAlignment("left")}
                 >
                   <AlignLeft className="h-4 w-4" />
                 </Toggle>
               </TooltipTrigger>
-              <TooltipContent>{t("richEditor.tooltip.alignLeft")}</TooltipContent>
+              <TooltipContent>
+                {t("richEditor.tooltip.alignLeft")}
+              </TooltipContent>
             </Tooltip>
 
             <Tooltip>
               <TooltipTrigger asChild>
                 <Toggle
                   size="sm"
-                  variant={activeStates.isImageAlignedCenter ? "outline" : "default"}
+                  variant={
+                    activeStates.isImageAlignedCenter ? "outline" : "default"
+                  }
                   pressed={activeStates.isImageAlignedCenter}
                   onPressedChange={() => commands.setImageAlignment("center")}
                 >
                   <AlignCenter className="h-4 w-4" />
                 </Toggle>
               </TooltipTrigger>
-              <TooltipContent>{t("richEditor.tooltip.alignCenter")}</TooltipContent>
+              <TooltipContent>
+                {t("richEditor.tooltip.alignCenter")}
+              </TooltipContent>
             </Tooltip>
 
             <Tooltip>
               <TooltipTrigger asChild>
                 <Toggle
                   size="sm"
-                  variant={activeStates.isImageAlignedRight ? "outline" : "default"}
+                  variant={
+                    activeStates.isImageAlignedRight ? "outline" : "default"
+                  }
                   pressed={activeStates.isImageAlignedRight}
                   onPressedChange={() => commands.setImageAlignment("right")}
                 >
                   <AlignRight className="h-4 w-4" />
                 </Toggle>
               </TooltipTrigger>
-              <TooltipContent>{t("richEditor.tooltip.alignRight")}</TooltipContent>
+              <TooltipContent>
+                {t("richEditor.tooltip.alignRight")}
+              </TooltipContent>
             </Tooltip>
 
             <Separator orientation="vertical" className="h-6" />
 
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button type="button"
+                <Button
+                  type="button"
                   size="sm"
                   variant="ghost"
                   onClick={() => {
-                    const caption = prompt(t("richEditor.editCaptionPrompt")) || "";
+                    const caption =
+                      prompt(t("richEditor.editCaptionPrompt")) || "";
                     commands.setImageCaption(caption);
                   }}
                 >
                   <Type className="h-4 w-4" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>{t("richEditor.tooltip.editCaption")}</TooltipContent>
+              <TooltipContent>
+                {t("richEditor.tooltip.editCaption")}
+              </TooltipContent>
             </Tooltip>
           </>
         ) : (
@@ -760,7 +903,9 @@ function FloatingToolbarRenderer({
                   <Underline className="h-4 w-4" />
                 </Toggle>
               </TooltipTrigger>
-              <TooltipContent>{t("richEditor.tooltip.underline")}</TooltipContent>
+              <TooltipContent>
+                {t("richEditor.tooltip.underline")}
+              </TooltipContent>
             </Tooltip>
 
             <Tooltip>
@@ -774,7 +919,9 @@ function FloatingToolbarRenderer({
                   <Strikethrough className="h-4 w-4" />
                 </Toggle>
               </TooltipTrigger>
-              <TooltipContent>{t("richEditor.tooltip.strikethrough")}</TooltipContent>
+              <TooltipContent>
+                {t("richEditor.tooltip.strikethrough")}
+              </TooltipContent>
             </Tooltip>
 
             <Separator orientation="vertical" className="h-6" />
@@ -790,7 +937,9 @@ function FloatingToolbarRenderer({
                   <Code className="h-4 w-4" />
                 </Toggle>
               </TooltipTrigger>
-              <TooltipContent>{t("richEditor.tooltip.inlineCode")}</TooltipContent>
+              <TooltipContent>
+                {t("richEditor.tooltip.inlineCode")}
+              </TooltipContent>
             </Tooltip>
 
             <Tooltip>
@@ -799,7 +948,9 @@ function FloatingToolbarRenderer({
                   size="sm"
                   variant={activeStates.isLink ? "outline" : "default"}
                   pressed={activeStates.isLink}
-                  disabled={!activeStates.isTextSelected && !activeStates.isLink}
+                  disabled={
+                    !activeStates.isTextSelected && !activeStates.isLink
+                  }
                   onPressedChange={() => {
                     if (activeStates.isLink) {
                       commands.removeLink();
@@ -816,7 +967,9 @@ function FloatingToolbarRenderer({
                 </Toggle>
               </TooltipTrigger>
               <TooltipContent>
-                {activeStates.isLink ? t("richEditor.tooltip.removeLink") : t("richEditor.tooltip.addLink")}
+                {activeStates.isLink
+                  ? t("richEditor.tooltip.removeLink")
+                  : t("richEditor.tooltip.addLink")}
               </TooltipContent>
             </Tooltip>
 
@@ -834,7 +987,9 @@ function FloatingToolbarRenderer({
                       <List className="h-4 w-4" />
                     </Toggle>
                   </TooltipTrigger>
-                  <TooltipContent>{t("richEditor.tooltip.bulletList")}</TooltipContent>
+                  <TooltipContent>
+                    {t("richEditor.tooltip.bulletList")}
+                  </TooltipContent>
                 </Tooltip>
 
                 <Tooltip>
@@ -847,7 +1002,9 @@ function FloatingToolbarRenderer({
                       <ListOrdered className="h-4 w-4" />
                     </Toggle>
                   </TooltipTrigger>
-                  <TooltipContent>{t("richEditor.tooltip.numberedList")}</TooltipContent>
+                  <TooltipContent>
+                    {t("richEditor.tooltip.numberedList")}
+                  </TooltipContent>
                 </Tooltip>
               </>
             )}
@@ -855,7 +1012,7 @@ function FloatingToolbarRenderer({
         )}
       </div>
     </TooltipProvider>,
-    document.body
+    document.body,
   );
 }
 
@@ -884,11 +1041,31 @@ function Toolbar({
   });
 
   const blockFormatOptions = [
-    { value: "p", label: t("richEditor.blockFormat.paragraph"), icon: <FileText className="h-4 w-4" /> },
-    { value: "h1", label: t("richEditor.blockFormat.heading1"), icon: <Hash className="h-4 w-4" /> },
-    { value: "h2", label: t("richEditor.blockFormat.heading2"), icon: <Hash className="h-4 w-4" /> },
-    { value: "h3", label: t("richEditor.blockFormat.heading3"), icon: <Hash className="h-4 w-4" /> },
-    { value: "quote", label: t("richEditor.blockFormat.quote"), icon: <Quote className="h-4 w-4" /> },
+    {
+      value: "p",
+      label: t("richEditor.blockFormat.paragraph"),
+      icon: <FileText className="h-4 w-4" />,
+    },
+    {
+      value: "h1",
+      label: t("richEditor.blockFormat.heading1"),
+      icon: <Hash className="h-4 w-4" />,
+    },
+    {
+      value: "h2",
+      label: t("richEditor.blockFormat.heading2"),
+      icon: <Hash className="h-4 w-4" />,
+    },
+    {
+      value: "h3",
+      label: t("richEditor.blockFormat.heading3"),
+      icon: <Hash className="h-4 w-4" />,
+    },
+    {
+      value: "quote",
+      label: t("richEditor.blockFormat.quote"),
+      icon: <Quote className="h-4 w-4" />,
+    },
   ];
 
   const currentBlockFormat = activeStates.isH1
@@ -903,7 +1080,8 @@ function Toolbar({
 
   const handleBlockFormatChange = (value: string) => {
     if (value === "p") commands.toggleParagraph();
-    else if (value.startsWith("h")) commands.toggleHeading(value as "h1" | "h2" | "h3");
+    else if (value.startsWith("h"))
+      commands.toggleHeading(value as "h1" | "h2" | "h3");
     else if (value === "quote") commands.toggleQuote();
   };
 
@@ -923,7 +1101,9 @@ function Toolbar({
                 <Bold className="h-4 w-4" />
               </Toggle>
             </TooltipTrigger>
-            <TooltipContent>{t("richEditor.tooltip.boldShortcut")}</TooltipContent>
+            <TooltipContent>
+              {t("richEditor.tooltip.boldShortcut")}
+            </TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -937,7 +1117,9 @@ function Toolbar({
                 <Italic className="h-4 w-4" />
               </Toggle>
             </TooltipTrigger>
-            <TooltipContent>{t("richEditor.tooltip.italicShortcut")}</TooltipContent>
+            <TooltipContent>
+              {t("richEditor.tooltip.italicShortcut")}
+            </TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -951,7 +1133,9 @@ function Toolbar({
                 <Underline className="h-4 w-4" />
               </Toggle>
             </TooltipTrigger>
-            <TooltipContent>{t("richEditor.tooltip.underlineShortcut")}</TooltipContent>
+            <TooltipContent>
+              {t("richEditor.tooltip.underlineShortcut")}
+            </TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -965,7 +1149,9 @@ function Toolbar({
                 <Strikethrough className="h-4 w-4" />
               </Toggle>
             </TooltipTrigger>
-            <TooltipContent>{t("richEditor.tooltip.strikethrough")}</TooltipContent>
+            <TooltipContent>
+              {t("richEditor.tooltip.strikethrough")}
+            </TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -979,7 +1165,9 @@ function Toolbar({
                 <Code className="h-4 w-4" />
               </Toggle>
             </TooltipTrigger>
-            <TooltipContent>{t("richEditor.tooltip.inlineCode")}</TooltipContent>
+            <TooltipContent>
+              {t("richEditor.tooltip.inlineCode")}
+            </TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -1005,7 +1193,9 @@ function Toolbar({
               </Toggle>
             </TooltipTrigger>
             <TooltipContent>
-              {activeStates.isLink ? t("richEditor.tooltip.removeLink") : t("richEditor.tooltip.insertLink")}
+              {activeStates.isLink
+                ? t("richEditor.tooltip.removeLink")
+                : t("richEditor.tooltip.insertLink")}
             </TooltipContent>
           </Tooltip>
         </div>
@@ -1025,7 +1215,9 @@ function Toolbar({
                     <SelectValue />
                   </SelectTrigger>
                 </TooltipTrigger>
-                <TooltipContent>{t("richEditor.tooltip.textFormat")}</TooltipContent>
+                <TooltipContent>
+                  {t("richEditor.tooltip.textFormat")}
+                </TooltipContent>
               </Tooltip>
               <SelectContent>
                 {blockFormatOptions.map((option) => (
@@ -1057,7 +1249,9 @@ function Toolbar({
                   <List className="h-4 w-4" />
                 </Toggle>
               </TooltipTrigger>
-              <TooltipContent>{t("richEditor.tooltip.bulletList")}</TooltipContent>
+              <TooltipContent>
+                {t("richEditor.tooltip.bulletList")}
+              </TooltipContent>
             </Tooltip>
 
             <Tooltip>
@@ -1071,14 +1265,17 @@ function Toolbar({
                   <ListOrdered className="h-4 w-4" />
                 </Toggle>
               </TooltipTrigger>
-              <TooltipContent>{t("richEditor.tooltip.numberedList")}</TooltipContent>
+              <TooltipContent>
+                {t("richEditor.tooltip.numberedList")}
+              </TooltipContent>
             </Tooltip>
 
             {(activeStates.unorderedList || activeStates.orderedList) && (
               <>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button type="button"
+                    <Button
+                      type="button"
                       size="sm"
                       variant="ghost"
                       onClick={() => commands.indentList()}
@@ -1086,12 +1283,15 @@ function Toolbar({
                       <Indent className="h-4 w-4" />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent>{t("richEditor.tooltip.indentList")}</TooltipContent>
+                  <TooltipContent>
+                    {t("richEditor.tooltip.indentList")}
+                  </TooltipContent>
                 </Tooltip>
 
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button type="button"
+                    <Button
+                      type="button"
                       size="sm"
                       variant="ghost"
                       onClick={() => commands.outdentList()}
@@ -1099,7 +1299,9 @@ function Toolbar({
                       <Outdent className="h-4 w-4" />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent>{t("richEditor.tooltip.outdentList")}</TooltipContent>
+                  <TooltipContent>
+                    {t("richEditor.tooltip.outdentList")}
+                  </TooltipContent>
                 </Tooltip>
               </>
             )}
@@ -1114,11 +1316,18 @@ function Toolbar({
           {hasExtension("image") && (
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button type="button" size="sm" variant="ghost" onClick={openImageDialog}>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={openImageDialog}
+                >
                   <ImageIcon className="h-4 w-4" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>{t("richEditor.tooltip.insertImage")}</TooltipContent>
+              <TooltipContent>
+                {t("richEditor.tooltip.insertImage")}
+              </TooltipContent>
             </Tooltip>
           )}
 
@@ -1127,22 +1336,36 @@ function Toolbar({
             <>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button type="button" size="sm" variant="ghost" onClick={() => setShowTableDialog(true)}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setShowTableDialog(true)}
+                  >
                     <TableIcon className="h-4 w-4" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>{t("richEditor.tooltip.insertTable")}</TooltipContent>
+                <TooltipContent>
+                  {t("richEditor.tooltip.insertTable")}
+                </TooltipContent>
               </Tooltip>
 
-              <ShadcnDialog open={showTableDialog} onOpenChange={setShowTableDialog}>
+              <ShadcnDialog
+                open={showTableDialog}
+                onOpenChange={setShowTableDialog}
+              >
                 <DialogContent className="sm:max-w-md">
                   <DialogHeader>
-                    <DialogTitle>{t("richEditor.table.dialogTitle")}</DialogTitle>
+                    <DialogTitle>
+                      {t("richEditor.table.dialogTitle")}
+                    </DialogTitle>
                   </DialogHeader>
                   <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="rows">{t("richEditor.table.rowsLabel")}</Label>
+                        <Label htmlFor="rows">
+                          {t("richEditor.table.rowsLabel")}
+                        </Label>
                         <Input
                           id="rows"
                           type="number"
@@ -1155,7 +1378,9 @@ function Toolbar({
                               rows: parseInt(e.target.value) || 1,
                             }))
                           }
-                          onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
+                          onKeyDown={(
+                            e: React.KeyboardEvent<HTMLInputElement>,
+                          ) => {
                             if (e.key === "Enter") {
                               e.preventDefault();
                               commands.insertTable(tableConfig);
@@ -1165,7 +1390,9 @@ function Toolbar({
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="columns">{t("richEditor.table.columnsLabel")}</Label>
+                        <Label htmlFor="columns">
+                          {t("richEditor.table.columnsLabel")}
+                        </Label>
                         <Input
                           id="columns"
                           type="number"
@@ -1178,7 +1405,9 @@ function Toolbar({
                               columns: parseInt(e.target.value) || 1,
                             }))
                           }
-                          onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
+                          onKeyDown={(
+                            e: React.KeyboardEvent<HTMLInputElement>,
+                          ) => {
                             if (e.key === "Enter") {
                               e.preventDefault();
                               commands.insertTable(tableConfig);
@@ -1199,18 +1428,22 @@ function Toolbar({
                           }))
                         }
                       />
-                      <Label htmlFor="headers">{t("richEditor.table.includeHeaders")}</Label>
+                      <Label htmlFor="headers">
+                        {t("richEditor.table.includeHeaders")}
+                      </Label>
                     </div>
                   </div>
                   <DialogFooter>
                     <div className="flex justify-end space-x-2">
-                      <Button type="button"
+                      <Button
+                        type="button"
                         variant="outline"
                         onClick={() => setShowTableDialog(false)}
                       >
                         {t("common.cancel")}
                       </Button>
-                      <Button type="button"
+                      <Button
+                        type="button"
                         onClick={() => {
                           commands.insertTable(tableConfig);
                           setShowTableDialog(false);
@@ -1229,7 +1462,8 @@ function Toolbar({
           {hasExtension("horizontalRule") && (
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button type="button"
+                <Button
+                  type="button"
                   size="sm"
                   variant="ghost"
                   onClick={() => commands.insertHorizontalRule()}
@@ -1237,7 +1471,9 @@ function Toolbar({
                   <Minus className="h-4 w-4" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>{t("richEditor.tooltip.insertHorizontalRule")}</TooltipContent>
+              <TooltipContent>
+                {t("richEditor.tooltip.insertHorizontalRule")}
+              </TooltipContent>
             </Tooltip>
           )}
 
@@ -1247,14 +1483,18 @@ function Toolbar({
               <TooltipTrigger asChild>
                 <Toggle
                   size="sm"
-                  variant={activeStates.isHTMLEmbedSelected ? "outline" : "default"}
+                  variant={
+                    activeStates.isHTMLEmbedSelected ? "outline" : "default"
+                  }
                   pressed={activeStates.isHTMLEmbedSelected}
                   onPressedChange={() => commands.insertHTMLEmbed()}
                 >
                   <FileCode className="h-4 w-4" />
                 </Toggle>
               </TooltipTrigger>
-              <TooltipContent>{t("richEditor.tooltip.htmlEmbed")}</TooltipContent>
+              <TooltipContent>
+                {t("richEditor.tooltip.htmlEmbed")}
+              </TooltipContent>
             </Tooltip>
           )}
         </div>
@@ -1266,7 +1506,8 @@ function Toolbar({
           <div className="flex items-center gap-1">
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button type="button"
+                <Button
+                  type="button"
                   size="sm"
                   variant="ghost"
                   disabled={!activeStates.canUndo}
@@ -1280,7 +1521,8 @@ function Toolbar({
 
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button type="button"
+                <Button
+                  type="button"
                   size="sm"
                   variant="ghost"
                   disabled={!activeStates.canRedo}
@@ -1300,18 +1542,24 @@ function Toolbar({
         <div className="flex items-center gap-1">
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button type="button" size="sm" variant="ghost" onClick={onCommandPaletteOpen}>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={onCommandPaletteOpen}
+              >
                 <CommandIcon className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>{t("richEditor.tooltip.commandPalette")}</TooltipContent>
+            <TooltipContent>
+              {t("richEditor.tooltip.commandPalette")}
+            </TooltipContent>
           </Tooltip>
         </div>
       </div>
     </TooltipProvider>
   );
 }
-
 
 // Error Boundary Component
 function ErrorBoundary({ children }: { children: React.ReactNode }) {
@@ -1322,7 +1570,7 @@ function ErrorBoundary({ children }: { children: React.ReactNode }) {
 function EditorContent({
   className,
   onReady,
-  onChange
+  onChange,
 }: {
   className?: string;
   onReady?: (methods: RichTextEditorRef) => void;
@@ -1358,7 +1606,9 @@ function EditorContent({
       injectMarkdown: (content: string) => {
         if (editorRef.current) {
           editorRef.current.update(() => {
-            commandsRef.current.importFromMarkdown(content, { immediate: true });
+            commandsRef.current.importFromMarkdown(content, {
+              immediate: true,
+            });
           });
         }
       },
@@ -1408,7 +1658,13 @@ function EditorContent({
   );
 
   const handleImageSubmit = useCallback(
-    ({ activeTab, url, alt, caption, file }: {
+    ({
+      activeTab,
+      url,
+      alt,
+      caption,
+      file,
+    }: {
       activeTab: "upload" | "url";
       url: string;
       alt: string;
@@ -1425,7 +1681,9 @@ function EditorContent({
   );
 
   const paletteExtension = useMemo(() => {
-    return extensions.find((ext) => ext.name === "commandPalette") as CommandPaletteExtension | undefined;
+    return extensions.find((ext) => ext.name === "commandPalette") as
+      | CommandPaletteExtension
+      | undefined;
   }, []);
 
   // Sync state with CommandPaletteExtension
@@ -1456,7 +1714,6 @@ function EditorContent({
     };
   }, [editor, onChange, methods]);
 
-
   // Register palette commands and keyboard shortcuts whenever commands stabilize.
   // This is intentionally separate from the onReady effect so that re-runs here
   // (triggered by commands.registerCommand causing a Lexical state update) do NOT
@@ -1467,7 +1724,10 @@ function EditorContent({
     const paletteCommands = commandsToCommandPaletteItems(commands);
     paletteCommands.forEach((cmd) => commands.registerCommand(cmd));
 
-    const unregisterShortcuts = registerKeyboardShortcuts(commands, document.body);
+    const unregisterShortcuts = registerKeyboardShortcuts(
+      commands,
+      document.body,
+    );
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "k") {
@@ -1500,8 +1760,6 @@ function EditorContent({
     return () => clearTimeout(timer);
   }, [editor, methods]);
 
-
-
   return (
     <div className={cn("flex flex-col min-h-[500px]", className)}>
       {/* Sticky Toolbar Header - only show in visual mode */}
@@ -1519,7 +1777,6 @@ function EditorContent({
         </div>
       </div>
 
-
       <div className="relative ">
         {/* Editor Content - Always render RichText but control visibility */}
         <div
@@ -1527,8 +1784,16 @@ function EditorContent({
           style={{ display: "block" }}
         >
           <RichTextPlugin
-            contentEditable={<ContentEditable className={richTextEditorTheme.contentEditable} />}
-            placeholder={<div className={richTextEditorTheme.placeholder}>{t("richEditor.placeholder")}</div>}
+            contentEditable={
+              <ContentEditable
+                className={richTextEditorTheme.contentEditable}
+              />
+            }
+            placeholder={
+              <div className={richTextEditorTheme.placeholder}>
+                {t("richEditor.placeholder")}
+              </div>
+            }
             ErrorBoundary={ErrorBoundary}
           />
           <FloatingToolbarRenderer openLinkDialog={openLinkDialog} />
@@ -1550,15 +1815,22 @@ function EditorContent({
       />
 
       {/* Command Palette */}
-      <CommandDialog open={commandPaletteOpen} onOpenChange={(open) => {
-        setCommandPaletteOpen(open);
-        if (!open) {
-          commands.hideCommandPalette();
-        }
-      }}>
-        <CommandInput placeholder={t("richEditor.commandPalette.placeholder")} />
+      <CommandDialog
+        open={commandPaletteOpen}
+        onOpenChange={(open) => {
+          setCommandPaletteOpen(open);
+          if (!open) {
+            commands.hideCommandPalette();
+          }
+        }}
+      >
+        <CommandInput
+          placeholder={t("richEditor.commandPalette.placeholder")}
+        />
         <CommandList>
-          <CommandEmpty>{t("richEditor.commandPalette.noResults")}</CommandEmpty>
+          <CommandEmpty>
+            {t("richEditor.commandPalette.noResults")}
+          </CommandEmpty>
           {Object.entries(
             commandsToCommandPaletteItems(commands).reduce(
               (groups, cmd) => {
@@ -1567,7 +1839,10 @@ function EditorContent({
                 groups[category].push(cmd);
                 return groups;
               },
-              {} as Record<string, ReturnType<typeof commandsToCommandPaletteItems>>,
+              {} as Record<
+                string,
+                ReturnType<typeof commandsToCommandPaletteItems>
+              >,
             ),
           ).map(([category, categoryCommands]) => (
             <CommandGroup key={category} heading={category}>
@@ -1580,7 +1855,9 @@ function EditorContent({
                   }}
                 >
                   {cmd.label}
-                  {cmd.shortcut && <CommandShortcut>{cmd.shortcut}</CommandShortcut>}
+                  {cmd.shortcut && (
+                    <CommandShortcut>{cmd.shortcut}</CommandShortcut>
+                  )}
                 </CommandItem>
               ))}
             </CommandGroup>
@@ -1598,53 +1875,61 @@ interface RichTextEditorProps {
   onChange?: (markdown: string, html: string) => void;
 }
 
-export const RichTextEditor = forwardRef<RichTextEditorRef, RichTextEditorProps>(
-  ({ className, onReady, onChange }, ref) => {
-    const [editorMethods, setEditorMethods] = useState<RichTextEditorRef | null>(null);
+export const RichTextEditor = forwardRef<
+  RichTextEditorRef,
+  RichTextEditorProps
+>(({ className, onReady, onChange }, ref) => {
+  const [editorMethods, setEditorMethods] = useState<RichTextEditorRef | null>(
+    null,
+  );
 
-    // Configure image extension
-    useEffect(() => {
-      imageExtension.configure({
-        uploadHandler: async (file: File) => {
-          const base64Url = await fileToDataURL(file);
-          return base64Url;
-        },
-        defaultAlignment: "center",
-        resizable: true,
-        pasteListener: { insert: true, replace: true },
-        debug: false,
-      });
-    }, []);
-
-    // Handle when editor is ready
-    const handleEditorReady = useCallback(
-      (methods: RichTextEditorRef) => {
-        setEditorMethods(methods);
-        onReady?.(methods);
+  // Configure image extension
+  useEffect(() => {
+    imageExtension.configure({
+      uploadHandler: async (file: File) => {
+        const base64Url = await fileToDataURL(file);
+        return base64Url;
       },
-      [onReady],
-    );
+      defaultAlignment: "center",
+      resizable: true,
+      pasteListener: { insert: true, replace: true },
+      debug: false,
+    });
+  }, []);
 
-    // Expose methods via ref
-    useImperativeHandle(
-      ref,
-      () => ({
-        injectMarkdown: (content: string) => editorMethods?.injectMarkdown(content),
-        injectHTML: (content: string) => editorMethods?.injectHTML(content),
-        getMarkdown: () => editorMethods?.getMarkdown() || "",
-        getHTML: () => editorMethods?.getHTML() || "",
-      }),
-      [editorMethods],
-    );
+  // Handle when editor is ready
+  const handleEditorReady = useCallback(
+    (methods: RichTextEditorRef) => {
+      setEditorMethods(methods);
+      onReady?.(methods);
+    },
+    [onReady],
+  );
 
-    return (
-      <div className={`shadcn-editor-wrapper ${className || ""}`}>
-        <Provider extensions={extensions} config={{ theme: richTextEditorTheme }}>
-          <EditorContent className={className} onReady={handleEditorReady} onChange={onChange} />
-        </Provider>
-      </div>
-    );
-  },
-);
+  // Expose methods via ref
+  useImperativeHandle(
+    ref,
+    () => ({
+      injectMarkdown: (content: string) =>
+        editorMethods?.injectMarkdown(content),
+      injectHTML: (content: string) => editorMethods?.injectHTML(content),
+      getMarkdown: () => editorMethods?.getMarkdown() || "",
+      getHTML: () => editorMethods?.getHTML() || "",
+    }),
+    [editorMethods],
+  );
+
+  return (
+    <div className={`shadcn-editor-wrapper ${className || ""}`}>
+      <Provider extensions={extensions} config={{ theme: richTextEditorTheme }}>
+        <EditorContent
+          className={className}
+          onReady={handleEditorReady}
+          onChange={onChange}
+        />
+      </Provider>
+    </div>
+  );
+});
 
 RichTextEditor.displayName = "RichTextEditor";

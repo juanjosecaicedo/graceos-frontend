@@ -1,0 +1,317 @@
+import type * as React from "react";
+import {
+  Heart,
+  Home,
+  Shield,
+  Users,
+  Bell,
+  Building,
+  FolderOpenIcon,
+  TrendingUp,
+  Calendar,
+  CalendarDays,
+  CreditCard,
+  UserCheck,
+  Package,
+  Notebook,
+  User,
+  UserCog,
+  CalendarCog,
+  Newspaper,
+  Building2,
+  TrendingDown,
+  HandCoins,
+  ChartNetwork,
+  FileTextIcon,
+  BookUser,
+  HeartHandshake,
+  QrCode,
+  Download,
+  Upload,
+  LogsIcon,
+  DatabaseBackup,
+  Settings,
+} from "lucide-react";
+
+export type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
+
+export interface NavSubItem {
+  title: string;
+  url: string;
+  icon?: React.ElementType;
+  permissions?: string[];
+  badge?: { key: string; variant?: BadgeVariant; className?: string };
+}
+
+export interface NavItem {
+  title: string;
+  url?: string;
+  icon: React.ElementType;
+  permissions?: string[];
+  badge?: { key: string; variant?: BadgeVariant; className?: string };
+  items?: NavSubItem[];
+}
+
+export interface NavSection {
+  title?: string;
+  items: NavItem[];
+}
+
+export const navigationItems: NavSection[] = [
+  {
+    title: "sidebar.sections.main",
+    items: [
+      {
+        title: "sidebar.items.dashboard",
+        url: "/dashboard",
+        icon: Home,
+        permissions: ["view_dashboard"],
+      },
+      {
+        title: "sidebar.items.notifications",
+        url: "/notifications",
+        icon: Bell,
+        permissions: ["view_notifications"],
+      },
+    ],
+  },
+  {
+    title: "sidebar.system_management",
+    items: [
+      {
+        title: "sidebar.sections.management",
+        icon: Users,
+        items: [
+          {
+            title: "sidebar.items.users",
+            url: "/users",
+            icon: User,
+            permissions: ["view_users"],
+          },
+          {
+            title: "sidebar.items.members",
+            url: "/members",
+            icon: Users,
+            permissions: ["view_members"],
+          },
+          {
+            title: "sidebar.items.teams",
+            url: "/teams",
+            icon: Users,
+            permissions: ["view_teams"],
+          },
+          {
+            title: "sidebar.items.events",
+            url: "/events",
+            icon: Calendar,
+            permissions: ["view_events"],
+          },
+          {
+            title: "sidebar.items.calendar",
+            url: "/calendar",
+            icon: CalendarDays,
+            permissions: ["view_events"],
+          },
+          {
+            title: "sidebar.items.eventCollections",
+            url: "/event-collections",
+            icon: CreditCard,
+            permissions: ["view_event_collections"],
+          },
+          {
+            title: "sidebar.items.attendance",
+            url: "/attendance",
+            icon: UserCheck,
+            permissions: ["view_attendance"],
+          },
+          {
+            title: "sidebar.items.inventory",
+            url: "/inventory",
+            icon: Package,
+            permissions: ["view_inventory"],
+          },
+          {
+            title: "sidebar.items.schools_training",
+            url: "/schools-training",
+            icon: Notebook,
+            permissions: ["view_inventory"],
+          },
+        ],
+      },
+      {
+        title: "sidebar.sections.church_network",
+        icon: Building,
+        items: [
+          {
+            title: "sidebar.items.churches",
+            url: "/churches",
+            icon: Building,
+            permissions: ["view_churches"],
+          },
+          {
+            title: "sidebar.items.districts",
+            url: "/districts",
+            icon: Building,
+            permissions: ["view_districts"],
+          },
+          {
+            title: "sidebar.items.responsibles",
+            url: "/church-responsibles",
+            icon: UserCog,
+            permissions: ["view_church_responsibles"],
+          },
+          {
+            title: "sidebar.items.services",
+            url: "/services",
+            icon: CalendarCog,
+            permissions: ["view_inventory"],
+          },
+          {
+            title: "sidebar.items.news",
+            url: "/news",
+            icon: Newspaper,
+            permissions: ["view_news"],
+          },
+        ],
+      },
+      {
+        title: "sidebar.sections.finances",
+        icon: TrendingUp,
+        items: [
+          {
+            title: "sidebar.items.commercial_users",
+            url: "/finances/commercial-users",
+            icon: Building2,
+            permissions: ["view_finances"],
+          },
+          {
+            title: "sidebar.items.incomes",
+            url: "/finances/incomes",
+            icon: TrendingUp,
+            permissions: ["view_finances"],
+          },
+          {
+            title: "sidebar.items.expenses",
+            url: "/finances/expenses",
+            icon: TrendingDown,
+            permissions: ["view_finances"],
+          },
+          {
+            title: "sidebar.items.donations",
+            url: "/finances?tab=donations",
+            icon: HandCoins,
+            permissions: ["view_donations"],
+          },
+          {
+            title: "sidebar.items.stats",
+            url: "/finances/stats",
+            icon: ChartNetwork,
+            permissions: ["view_finances"],
+          },
+          {
+            title: "sidebar.items.invoices",
+            url: "/finances/invoices",
+            icon: FileTextIcon,
+            permissions: ["view_invoices"],
+          },
+        ],
+      },
+      {
+        title: "sidebar.sections.pastoral",
+        icon: Heart,
+        items: [
+          {
+            title: "sidebar.items.pastors",
+            url: "/pastors",
+            icon: BookUser,
+            permissions: ["view_pastors"],
+          },
+          {
+            title: "sidebar.items.appointments",
+            url: "/appointments",
+            icon: CalendarCog,
+            permissions: ["view_appointments"],
+          },
+          {
+            title: "sidebar.items.spiritual_tracking",
+            url: "/spiritual-tracking",
+            icon: Heart,
+            permissions: ["view_spiritual_tracking"],
+          },
+          {
+            title: "sidebar.items.volunteering",
+            url: "/volunteering",
+            icon: HeartHandshake,
+            permissions: ["view_volunteer_opportunities"],
+          },
+        ],
+      },
+      {
+        title: "sidebar.sections.tools",
+        icon: FolderOpenIcon,
+        items: [
+          {
+            title: "sidebar.items.qr_generator",
+            url: "/qr-generator",
+            icon: QrCode,
+            permissions: ["view_qr_codes"],
+          },
+          {
+            title: "sidebar.items.communication_templates",
+            url: "/communication-templates",
+            icon: Newspaper,
+            permissions: ["view_communication_templates"],
+          },
+          {
+            title: "sidebar.items.storage_manager",
+            url: "/storage-manager",
+            icon: FolderOpenIcon,
+            permissions: ["view_folders"],
+          },
+          {
+            title: "sidebar.items.exports",
+            url: "/exports",
+            icon: Download,
+            permissions: ["view_exports"],
+          },
+          {
+            title: "sidebar.items.imports",
+            url: "/imports",
+            icon: Upload,
+            permissions: ["create_imports"],
+          },
+        ],
+      },
+      {
+        title: "sidebar.sections.administration",
+        icon: Shield,
+        items: [
+          {
+            title: "sidebar.items.roles",
+            url: "/roles",
+            icon: Shield,
+            permissions: ["view_roles"],
+          },
+          {
+            title: "sidebar.items.audit_logs",
+            url: "/audit-logs",
+            icon: LogsIcon,
+            permissions: ["view_audit_logs"],
+          },
+          {
+            title: "sidebar.items.backups",
+            url: "/backups",
+            icon: DatabaseBackup,
+            permissions: ["view_backups"],
+          },
+          {
+            title: "sidebar.items.settings",
+            url: "/settings",
+            icon: Settings,
+            permissions: ["view_settings"],
+          },
+        ],
+      },
+    ],
+  },
+];

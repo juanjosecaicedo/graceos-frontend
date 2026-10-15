@@ -1,5 +1,5 @@
 import { auth } from "@/auth"
-import { type NextRequest, NextResponse } from "next/server"
+import { connection, type NextRequest, NextResponse } from "next/server"
 
 type LaravelUserResource = {
   id?: string | number
@@ -73,6 +73,7 @@ function mapLaravelUser(
 }
 
 export async function GET(_request: NextRequest) {
+  await connection()
   const session = await auth()
 
   if (!session || !session.user) {

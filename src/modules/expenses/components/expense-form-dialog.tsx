@@ -1,4 +1,4 @@
-'use client'
+"use client";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -8,22 +8,33 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import { useId, useState } from "react";
 import { Plus, Check, ChevronsUpDown } from "lucide-react";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { UseFormReturn } from "react-hook-form";
+import { Controller, UseFormReturn } from "react-hook-form";
 import { ExpenseFormData } from "@/modules/expenses/validations";
 import { ExpenseResource } from "@/modules/expenses/types/expenses";
-import DateField from "@/components/forms/DateField";
-import ChurchField from "@/components/forms/ChurchField";
-import PriceField from "@/components/forms/PriceField";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import DateField from "@/components/form/date-field";
+import ChruchComboboxField from "@/components/church-field";
+import PriceField from "@/components/form/price-field";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { cn } from "cn";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 import Link from "next/link";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 
 interface ExpenseFormDialogProps {
   isOpen: boolean;
@@ -42,10 +53,11 @@ export function ExpenseFormDialog({
   onSubmit,
   selectedExpense,
   onReset,
-  expenseCategories
+  expenseCategories,
 }: ExpenseFormDialogProps) {
-  const comboboxId = useId()
-  const [categoryOpen, setCategoryOpen] = useState(false)
+  const comboboxId = useId();
+  const [categoryOpen, setCategoryOpen] = useState(false);
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
@@ -56,131 +68,178 @@ export function ExpenseFormDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{selectedExpense ? "Editar Gasto" : "Crear Nuevo Gasto"}</DialogTitle>
+          <DialogTitle>
+            {selectedExpense ? "Editar Gasto" : "Crear Nuevo Gasto"}
+          </DialogTitle>
           <DialogDescription>
             {selectedExpense
               ? "Actualiza los datos del gasto."
               : "Ingresa los datos del nuevo gasto."}
           </DialogDescription>
         </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <div className="">
-              <div className="mt-2">
-                <ChurchField form={form} name="churchId" label="Iglesia" placeholder={"Seleccionar Iglesia"} />
-              </div>
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Nombre del Gasto</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Gasto" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
-              <FormField
-                control={form.control}
-                name="categoryId"
-                render={({ field }) => (
-                  <FormItem className="flex flex-col">
-                    <FormLabel>Categoria</FormLabel>
-                    <Popover open={categoryOpen} onOpenChange={setCategoryOpen}>
-                      <PopoverTrigger asChild>
-                        <FormControl>
-                          <Button
-                            variant="outline"
-                            role="combobox"
-                            aria-expanded={categoryOpen}
-                            aria-controls={comboboxId}
-                            className={cn(
-                              "w-full justify-between",
-                              !field.value && "text-muted-foreground"
-                            )}
-                          >
-                            {field.value
-                              ? expenseCategories.find(
-                                (category) => category.id === field.value
-                              )?.name
-                              : "Seleccionar Categoría"}
-                            <ChevronsUpDown className="opacity-50" />
-                          </Button>
-                        </FormControl>
-                      </PopoverTrigger>
-                      <PopoverContent id={comboboxId} className="w-[220px] p-0">
-                        <Command>
-                          <CommandInput
-                            placeholder="Buscar categoria..."
-                            className="h-9"
-                          />
-                          <CommandList>
-                            <CommandEmpty>
-                              No se encontraron categorías.
-                            </CommandEmpty>
-                            <CommandGroup>
-                              {expenseCategories.map((category) => (
-                                <CommandItem
-                                  value={category.name}
-                                  key={category.id}
-                                  onSelect={() => {
-                                    form.setValue("categoryId", category.id)
-                                  }}
-                                >
-                                  {category.name}
-                                  <Check
-                                    className={cn(
-                                      "ml-auto",
-                                      category.id === field.value
-                                        ? "opacity-100"
-                                        : "opacity-0"
-                                    )}
-                                  />
-                                </CommandItem>
-                              ))}
-                            </CommandGroup>
-                          </CommandList>
-                        </Command>
-                      </PopoverContent>
-                    </Popover>
-                    {expenseCategories.length === 0 && (
-                      <Link className="text-sm underline" href="/finances/expense-categories">
-                        Crear categoria
-                      </Link>
-                    )}
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <DateField form={form} name="date" label="Fecha" placeholder="Selecione una fecha" />
-            </div>
 
-            <div className="mt-2">
-              <PriceField
-                form={form}
-                name="amount"
-                label="Monto"
-                placeholder="0.00"
-              />
-            </div>
-            <DialogFooter className="mt-5">
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                Cancelar
-              </Button>
-              <Button type="submit" className="ml-2">
-                {form.formState.isSubmitting
-                  ? "Guardando..."
-                  : selectedExpense
-                    ? "Actualizar Gasto"
-                    : "Crear Gasto"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+          <div className="space-y-4">
+            <Controller
+              control={form.control}
+              name="churchId"
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor={field.name}>Iglesia</FieldLabel>
+                  <ChruchComboboxField
+                    type="openField"
+                    id={field.name}
+                    aria-invalid={fieldState.invalid}
+                    value={field.value ? Number(field.value) : undefined}
+                    onChange={(val) =>
+                      field.onChange(val ? Number(val) : undefined)
+                    }
+                    placeholder="Seleccionar Iglesia"
+                  />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+
+            <Controller
+              control={form.control}
+              name="name"
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor={field.name}>Nombre del Gasto</FieldLabel>
+                  <Input
+                    id={field.name}
+                    aria-invalid={fieldState.invalid}
+                    placeholder="Gasto"
+                    {...field}
+                  />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+          </div>
+
+          <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
+            <Controller
+              control={form.control}
+              name="categoryId"
+              render={({ field, fieldState }) => (
+                <Field
+                  data-invalid={fieldState.invalid}
+                  className="flex flex-col"
+                >
+                  <FieldLabel htmlFor={field.name}>Categoria</FieldLabel>
+                  <Popover open={categoryOpen} onOpenChange={setCategoryOpen}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        id={field.name}
+                        variant="outline"
+                        role="combobox"
+                        aria-expanded={categoryOpen}
+                        aria-controls={comboboxId}
+                        aria-invalid={fieldState.invalid}
+                        className={cn(
+                          "w-full justify-between",
+                          !field.value && "text-muted-foreground",
+                        )}
+                      >
+                        {field.value
+                          ? expenseCategories.find(
+                              (category) => category.id === field.value,
+                            )?.name
+                          : "Seleccionar Categoría"}
+                        <ChevronsUpDown className="opacity-50" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent id={comboboxId} className="w-[220px] p-0">
+                      <Command>
+                        <CommandInput
+                          placeholder="Buscar categoria..."
+                          className="h-9"
+                        />
+                        <CommandList>
+                          <CommandEmpty>
+                            No se encontraron categorías.
+                          </CommandEmpty>
+                          <CommandGroup>
+                            {expenseCategories.map((category) => (
+                              <CommandItem
+                                value={category.name}
+                                key={category.id}
+                                onSelect={() => {
+                                  field.onChange(category.id);
+                                  setCategoryOpen(false);
+                                }}
+                              >
+                                {category.name}
+                                <Check
+                                  className={cn(
+                                    "ml-auto",
+                                    category.id === field.value
+                                      ? "opacity-100"
+                                      : "opacity-0",
+                                  )}
+                                />
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
+                  {expenseCategories.length === 0 && (
+                    <Link
+                      className="text-sm underline"
+                      href="/finances/expense-categories"
+                    >
+                      Crear categoria
+                    </Link>
+                  )}
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+
+            <DateField
+              form={form}
+              name="date"
+              label="Fecha"
+              placeholder="Selecione una fecha"
+            />
+          </div>
+
+          <div className="mt-2">
+            <PriceField
+              form={form}
+              name="amount"
+              label="Monto"
+              placeholder="0.00"
+            />
+          </div>
+
+          <DialogFooter className="mt-5">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
+              Cancelar
+            </Button>
+            <Button type="submit" className="ml-2">
+              {form.formState.isSubmitting
+                ? "Guardando..."
+                : selectedExpense
+                  ? "Actualizar Gasto"
+                  : "Crear Gasto"}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

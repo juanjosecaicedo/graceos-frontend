@@ -1,6 +1,6 @@
-'use client'
+"use client";
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -9,24 +9,30 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { Plus, GraduationCap, Sparkles } from "lucide-react"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { UseFormReturn } from "react-hook-form"
-import { CourseFormData } from "@/modules/schools-training/validations"
-import { CourseResource } from "@/modules/schools-training/types"
-import ChurchField from "@/components/forms/ChurchField"
+} from "@/components/ui/dialog";
+import { Plus, GraduationCap, Sparkles } from "lucide-react";
+import { Controller, UseFormReturn } from "react-hook-form";
+import { Field, FieldLabel, FieldError } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { CourseFormData } from "@/modules/schools-training/validations";
+import { CourseResource } from "@/modules/schools-training/types";
+import ChruchComboboxField from "@/components/church-field";
 
 interface CourseFormDialogProps {
-  isOpen: boolean
-  onOpenChange: (open: boolean) => void
-  form: UseFormReturn<CourseFormData>
-  onSubmit: (data: CourseFormData) => Promise<void>
-  selected: CourseResource | null
-  onReset: () => void
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  form: UseFormReturn<CourseFormData>;
+  onSubmit: (data: CourseFormData) => Promise<void>;
+  selected: CourseResource | null;
+  onReset: () => void;
 }
 
 export function CourseFormDialog({
@@ -64,109 +70,153 @@ export function CourseFormDialog({
           </div>
         </DialogHeader>
 
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-2">
-            <FormField
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="space-y-4 pt-2"
+        >
+          <Controller
+            control={form.control}
+            name="name"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={field.name} className="font-medium">
+                  Nombre del Curso *
+                </FieldLabel>
+                <Input
+                  id={field.name}
+                  placeholder="ej. Escuela de Líderes I"
+                  aria-invalid={fieldState.invalid}
+                  {...field}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
+          />
+
+          <Controller
+            control={form.control}
+            name="description"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={field.name} className="font-medium">
+                  Descripción
+                </FieldLabel>
+                <Textarea
+                  id={field.name}
+                  placeholder="Resumen del contenido y propósito pedagógico..."
+                  className="resize-none min-h-[90px]"
+                  aria-invalid={fieldState.invalid}
+                  {...field}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
+          />
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Controller
               control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="font-medium">Nombre del Curso *</FormLabel>
-                  <FormControl>
-                    <Input placeholder="ej. Escuela de Líderes I" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
+              name="level"
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor={field.name} className="font-medium">
+                    Nivel *
+                  </FieldLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <SelectTrigger id={field.name} aria-invalid={fieldState.invalid} className="w-full">
+                      <SelectValue placeholder="Selecciona un nivel" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="basic">Básico</SelectItem>
+                      <SelectItem value="intermediate">Intermedio</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
               )}
             />
 
-            <FormField
+            <Controller
               control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="font-medium">Descripción</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="Resumen del contenido y propósito pedagógico..."
-                      className="resize-none min-h-[90px]"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
+              name="status"
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor={field.name} className="font-medium">
+                    Estado *
+                  </FieldLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <SelectTrigger id={field.name} aria-invalid={fieldState.invalid} className="w-full">
+                      <SelectValue placeholder="Selecciona un estado" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="active">Activo</SelectItem>
+                      <SelectItem value="inactive">Inactivo</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
               )}
             />
+          </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <FormField
-                control={form.control}
-                name="level"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="font-medium">Nivel *</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Selecciona un nivel" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="basic">Básico</SelectItem>
-                        <SelectItem value="intermediate">Intermedio</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
+          <Controller
+            control={form.control}
+            name="church_id"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={field.name} className="font-medium">
+                  Iglesia *
+                </FieldLabel>
+                <ChruchComboboxField
+                  type="openField"
+                  id={field.name}
+                  aria-invalid={fieldState.invalid}
+                  value={field.value ? Number(field.value) : undefined}
+                  onChange={(val) =>
+                    field.onChange(
+                      val !== undefined && val !== null ? Number(val) : undefined,
+                    )
+                  }
+                  placeholder="Selecciona una iglesia"
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
                 )}
-              />
+              </Field>
+            )}
+          />
 
-              <FormField
-                control={form.control}
-                name="status"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="font-medium">Estado *</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Selecciona un estado" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="active">Activo</SelectItem>
-                        <SelectItem value="inactive">Inactivo</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <ChurchField
-              form={form}
-              name="church_id"
-              label="Iglesia *"
-              placeholder="Selecciona una iglesia"
-            />
-
-            <DialogFooter className="pt-4 border-t gap-2 sm:gap-0">
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                Cancelar
-              </Button>
-              <Button type="submit" disabled={form.formState.isSubmitting} className="gap-2">
-                <Sparkles className="size-4" />
-                {form.formState.isSubmitting
-                  ? "Guardando..."
-                  : selected
-                    ? "Actualizar Curso"
-                    : "Crear Curso"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
+          <DialogFooter className="pt-4 border-t gap-2 sm:gap-0">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              disabled={form.formState.isSubmitting}
+              className="gap-2"
+            >
+              <Sparkles className="size-4" />
+              {form.formState.isSubmitting
+                ? "Guardando..."
+                : selected
+                  ? "Actualizar Curso"
+                  : "Crear Curso"}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

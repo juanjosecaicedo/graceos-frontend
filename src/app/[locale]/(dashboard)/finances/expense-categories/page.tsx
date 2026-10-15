@@ -4,7 +4,10 @@ import { ProtectedRoute } from "@/components/auth/protected-route";
 import { DataTable } from "@/components/data-table";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useEffect, useState } from "react";
-import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
+import {
+  PermissionGuard,
+  usePermissions,
+} from "@/components/auth/permission-guard";
 import { Button } from "@/components/ui/button";
 import { ColorDot } from "@/components/ui/color-dot";
 import {
@@ -17,31 +20,28 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Plus } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { expenseCategorySchema } from "@/modules/expenses/validations";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { ColorSelectField } from "@/components/forms/ColorSelectField";
+import { ColorSelectField } from "@/components/form/color-select-field";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { useBreadcrumbs } from "@/context/BreadcrumbContext";
 import { useExpenseCategories } from "@/modules/expense-categories/hooks/useExpenseCategoriesQueries";
 import { useExpenseCategoriesMutations } from "@/modules/expense-categories/hooks/useExpenseCategoriesMutations";
-import type { Filters, ExpenseCategoryResource } from "@/modules/expense-categories/types";
+import type {
+  Filters,
+  ExpenseCategoryResource,
+} from "@/modules/expense-categories/types";
 
 function ExpenseCategoriesContent() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<ExpenseCategoryResource | null>(null);
+  const [selectedCategory, setSelectedCategory] =
+    useState<ExpenseCategoryResource | null>(null);
   const [filters, setFilters] = useState<Filters>({ page: 1, perPage: 15 });
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -55,7 +55,12 @@ function ExpenseCategoriesContent() {
     ...(searchTerm && { search: searchTerm }),
   });
 
-  const { create, update, destroy, isLoading: isMutating } = useExpenseCategoriesMutations();
+  const {
+    create,
+    update,
+    destroy,
+    isLoading: isMutating,
+  } = useExpenseCategoriesMutations();
 
   const categories = data?.data ?? [];
   const meta = data?.meta;
@@ -156,7 +161,7 @@ function ExpenseCategoriesContent() {
             setSelectedCategory(null);
             form.reset();
           },
-        }
+        },
       );
     }
   };
@@ -185,7 +190,8 @@ function ExpenseCategoriesContent() {
         pageSize: meta?.per_page ?? 15,
         total: meta?.total ?? 0,
         onPageChange: (page) => setFilters((prev) => ({ ...prev, page })),
-        onPageSizeChange: (perPage) => setFilters((prev) => ({ ...prev, perPage })),
+        onPageSizeChange: (perPage) =>
+          setFilters((prev) => ({ ...prev, perPage })),
       }}
       toolbar={
         <PermissionGuard permissions={["create_expense_categories"]}>
@@ -207,7 +213,9 @@ function ExpenseCategoriesContent() {
             <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>
-                  {selectedCategory ? "Editar Categoría de Gasto" : "Crear Nueva Categoría de Gasto"}
+                  {selectedCategory
+                    ? "Editar Categoría de Gasto"
+                    : "Crear Nueva Categoría de Gasto"}
                 </DialogTitle>
                 <DialogDescription>
                   {selectedCategory
@@ -215,63 +223,82 @@ function ExpenseCategoriesContent() {
                     : "Ingresa los datos de la nueva categoría."}
                 </DialogDescription>
               </DialogHeader>
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)}>
-                  <div className="space-y-2">
-                    <FormField
-                      control={form.control}
-                      name="name"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Nombre de Categoría</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Servicios" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <div className="space-y-2 mt-2">
-                    <ColorSelectField control={form.control} name="color" label="Color de Categoría" />
-                  </div>
-                  <div className="space-y-2 mt-2">
-                    <FormField
-                      control={form.control}
-                      name="description"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Descripción</FormLabel>
-                          <FormControl>
-                            <Textarea placeholder="Descripción de la categoría" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <DialogFooter className="mt-4">
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      onClick={() => setIsDialogOpen(false)}
-                    >
-                      Cancelar
-                    </Button>
-                    <Button
-                      type="submit"
-                      className="ml-2"
-                      disabled={form.formState.isSubmitting || create.isPending || update.isPending}
-                    >
-                      {form.formState.isSubmitting || create.isPending || update.isPending
-                        ? "Guardando..."
-                        : selectedCategory
+              <form onSubmit={form.handleSubmit(onSubmit)}>
+                <div className="space-y-4 mt-2">
+                  <Controller
+                    control={form.control}
+                    name="name"
+                    render={({ field, fieldState }) => (
+                      <Field data-invalid={fieldState.invalid}>
+                        <FieldLabel htmlFor={field.name}>
+                          Nombre de Categoría
+                        </FieldLabel>
+                        <Input
+                          id={field.name}
+                          placeholder="Servicios"
+                          aria-invalid={fieldState.invalid}
+                          {...field}
+                        />
+                        {fieldState.invalid && (
+                          <FieldError errors={[fieldState.error]} />
+                        )}
+                      </Field>
+                    )}
+                  />
+                  <ColorSelectField
+                    control={form.control}
+                    name="color"
+                    label="Color de Categoría"
+                  />
+                  <Controller
+                    control={form.control}
+                    name="description"
+                    render={({ field, fieldState }) => (
+                      <Field data-invalid={fieldState.invalid}>
+                        <FieldLabel htmlFor={field.name}>
+                          Descripción
+                        </FieldLabel>
+                        <Textarea
+                          id={field.name}
+                          placeholder="Descripción de la categoría"
+                          aria-invalid={fieldState.invalid}
+                          {...field}
+                          value={field.value ?? ""}
+                        />
+                        {fieldState.invalid && (
+                          <FieldError errors={[fieldState.error]} />
+                        )}
+                      </Field>
+                    )}
+                  />
+                </div>
+                <DialogFooter className="mt-4">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => setIsDialogOpen(false)}
+                  >
+                    Cancelar
+                  </Button>
+                  <Button
+                    type="submit"
+                    className="ml-2"
+                    disabled={
+                      form.formState.isSubmitting ||
+                      create.isPending ||
+                      update.isPending
+                    }
+                  >
+                    {form.formState.isSubmitting ||
+                    create.isPending ||
+                    update.isPending
+                      ? "Guardando..."
+                      : selectedCategory
                         ? "Actualizar Categoría"
                         : "Crear Categoría"}
-                    </Button>
-                  </DialogFooter>
-                </form>
-              </Form>
+                  </Button>
+                </DialogFooter>
+              </form>
             </DialogContent>
           </Dialog>
         </PermissionGuard>

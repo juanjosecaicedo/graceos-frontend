@@ -137,7 +137,8 @@
     "previous": "Previous",
     "next": "Next",
     "page_x_of_y": "Page {current} of {total}",
-    "remove": "Remove"
+    "remove": "Remove",
+    "go_back": "Go back"    
   },
   "settings": {
     "page_title": "System Settings",
@@ -3484,6 +3485,69 @@
     }
   },
   "inventories": {
+    "title": "Inventory",
+    "description": "Management of church fixed assets",
+    "create_title": "New Asset",
+    "create_description": "Register a new asset in the inventory",
+    "edit_title": "Edit Asset",
+    "edit_description": "Update asset information",
+    "not_found": "Asset not found",
+    "actions": {
+      "new_item": "Add Asset",
+      "save": "Save changes",
+      "create": "Create asset",
+      "cancel": "Cancel",
+      "saving": "Saving..."
+    },
+    "conditions": {
+      "all": "All conditions",
+      "new": "New",
+      "used": "Used",
+      "good": "Good",
+      "repaired": "Repaired",
+      "damaged": "Damaged",
+      "out_of_service": "Out of Service"
+    },
+    "fields": {
+      "name": "Name",
+      "name_placeholder": "E.g. Plastic chair, Microphone...",
+      "code": "Code",
+      "code_placeholder": "E.g. INV-2026-001",
+      "description": "Description",
+      "description_placeholder": "Details or features of the asset...",
+      "condition": "Condition",
+      "condition_placeholder": "Select condition",
+      "location": "Location",
+      "location_placeholder": "E.g. Main hall, Office...",
+      "quantity": "Quantity",
+      "acquisition_value": "Acquisition Value",
+      "acquisition_date": "Acquisition Date",
+      "expiration_date": "Expiration / Warranty Date",
+      "notes": "Notes",
+      "notes_placeholder": "Additional notes...",
+      "responsible": "Responsible Person",
+      "responsible_placeholder": "Select responsible person",
+      "church": "Church",
+      "church_placeholder": "Select church",
+      "created_at": "Creation Date",
+      "updated_at": "Last Updated"
+    },
+    "filters": {
+      "search_placeholder": "Search by name or code...",
+      "condition": "Condition",
+      "all_conditions": "All conditions",
+      "empty_message": "No assets found in inventory"
+    },
+    "validation": {
+      "name_required": "Name is required",
+      "name_max": "Name cannot exceed 50 characters",
+      "code_required": "Code is required",
+      "condition_required": "Condition is required",
+      "location_required": "Location is required",
+      "quantity_min": "Quantity must be greater than or equal to 0",
+      "acquisition_value_min": "Acquisition value must be greater than or equal to 0",
+      "church_required": "You must select a church"
+    },
     "messages": {
       "create_error": "Error creating the asset",
       "create_success": "Asset created successfully",
@@ -3740,7 +3804,17 @@
     "no_results": "No results found",
     "no_results_desc": "Try adjusting your search terms or applied filters.",
     "refresh": "Refresh data",
-    "active_filters": "Active filters"
+    "active_filters": "Active filters",
+    "reorder_columns": "Reorder columns",
+    "reorder_columns_desc": "Drag and drop columns to customize their order in the table. The order will be saved automatically in your browser.",
+    "reorder_hint": "Drag from handle to reorder",
+    "reset_order": "Reset order",
+    "close": "Close",
+    "columns_count": "columns",
+    "hidden_column": "Hidden",
+    "order_saved": "Saved",
+    "resize_hint": "Drag to resize (double-click to reset)",
+    "reset_sizing": "Reset widths"
   },
   "avatar_upload": {
     "upload_new": "Upload new",

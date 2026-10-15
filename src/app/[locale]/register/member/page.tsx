@@ -1,24 +1,35 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import MemberFormStepper from "@/modules/members/components/MemberFormStepper"
-import { transformMemberFormToApiFormat } from "@/modules/members/utils/formTransformers"
-import type { MemberFormValues } from "@/modules/members/validations/memberFormValidation"
-import { usePublicMemberMutations } from "@/modules/members/hooks/usePublicMemberMutations"
-import { useTranslation } from "@/context/i18n-context"
-import { CheckCircle2 } from "lucide-react"
+import { useEffect, useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import MemberFormStepper from "@/modules/members/components/MemberFormStepper";
+import { transformMemberFormToApiFormat } from "@/modules/members/utils/formTransformers";
+import type { MemberFormValues } from "@/modules/members/validations/memberFormValidation";
+import { usePublicMemberMutations } from "@/modules/members/hooks/usePublicMemberMutations";
+import { useTranslation } from "@/context/i18n-context";
+import { CheckCircle2 } from "lucide-react";
 
 export default function PublicMemberRegistrationPage() {
-  const { register, isLoading } = usePublicMemberMutations()
-  const { t } = useTranslation()
-  const [isSuccess, setIsSuccess] = useState(false)
+  const { register, isLoading } = usePublicMemberMutations();
+  const { t } = useTranslation();
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [currentYear, setCurrentYear] = useState<number>(2026);
+
+  useEffect(() => {
+    setCurrentYear(new Date().getFullYear());
+  }, []);
 
   const handleSubmit = async (data: MemberFormValues) => {
-    const apiData = transformMemberFormToApiFormat(data)
-    await register.mutateAsync(apiData)
-    setIsSuccess(true)
-  }
+    const apiData = transformMemberFormToApiFormat(data);
+    await register.mutateAsync(apiData);
+    setIsSuccess(true);
+  };
 
   if (isSuccess) {
     return (
@@ -34,12 +45,13 @@ export default function PublicMemberRegistrationPage() {
               ¡Registro Exitoso!
             </CardTitle>
             <CardDescription className="text-lg">
-              Gracias por registrarte como miembro. Tu información ha sido guardada correctamente.
+              Gracias por registrarte como miembro. Tu información ha sido
+              guardada correctamente.
             </CardDescription>
           </CardHeader>
         </Card>
       </div>
-    )
+    );
   }
 
   return (
@@ -56,7 +68,9 @@ export default function PublicMemberRegistrationPage() {
 
         <Card className="border-none shadow-2xl bg-background/95 backdrop-blur-md">
           <CardHeader className="border-b bg-muted/30 pb-8">
-            <CardTitle className="text-2xl">{t("members.form.title")}</CardTitle>
+            <CardTitle className="text-2xl">
+              {t("members.form.title")}
+            </CardTitle>
             <CardDescription>
               {t("members.form.create_description")}
             </CardDescription>
@@ -72,9 +86,10 @@ export default function PublicMemberRegistrationPage() {
         </Card>
 
         <div className="text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} Sistema de Administración de Iglesia. Todos los derechos reservados.
+          © {currentYear} Sistema de Administración de Iglesia.
+          Todos los derechos reservados.
         </div>
       </div>
     </div>
-  )
+  );
 }

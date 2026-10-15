@@ -1,22 +1,25 @@
-"use client"
+"use client";
 
-import { useCallback, useRef, useState } from "react"
-import { useRouter } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { RichTextEditor, type RichTextEditorRef } from "@/components/rich-editor/rich-text-editor"
+import { useCallback, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  RichTextEditor,
+  type RichTextEditorRef,
+} from "@/components/rich-editor/rich-text-editor";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Loader2, User, BookOpen, IdCard, Sparkles } from "lucide-react"
-import { usePastorsMutations } from "@/modules/pastors/hooks/usePastorsMutations"
+} from "@/components/ui/select";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Loader2, User, BookOpen, IdCard, Sparkles } from "lucide-react";
+import { usePastorsMutations } from "@/modules/pastors/hooks/usePastorsMutations";
 import {
   PastorResource,
   PastorCreateData,
@@ -25,15 +28,20 @@ import {
   PASTOR_STATUS_LABELS,
   PastoralRole,
   PastorStatus,
-} from "@/modules/pastors/types"
-import { useTranslation } from "@/context/i18n-context"
-import MemberComboboxField from "@/components/Member"
-import ChurchComboboxField from "@/components/Church"
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
+} from "@/modules/pastors/types";
+import { useTranslation } from "@/context/i18n-context";
+import MemberComboboxField from "@/components/member-field";
+import ChurchComboboxField from "@/components/church-field";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 
 interface Props {
-  pastor?: PastorResource
-  mode: "create" | "edit"
+  pastor?: PastorResource;
+  mode: "create" | "edit";
 }
 
 const EMPTY_FORM: PastorCreateData = {
@@ -47,22 +55,22 @@ const EMPTY_FORM: PastorCreateData = {
   credential_expiry_date: "",
   bio: "",
   notes: "",
-}
+};
 
 export function PastorForm({ pastor, mode }: Props) {
-  const router = useRouter()
-  const { t } = useTranslation()
-  const { create, update } = usePastorsMutations()
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const bioEditorRef = useRef<RichTextEditorRef | null>(null)
+  const router = useRouter();
+  const { t } = useTranslation();
+  const { create, update } = usePastorsMutations();
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const bioEditorRef = useRef<RichTextEditorRef | null>(null);
 
   const handleBioEditorReady = (methods: RichTextEditorRef) => {
-    if (form.bio) methods.injectHTML(form.bio)
-  }
+    if (form.bio) methods.injectHTML(form.bio);
+  };
 
   const [form, setForm] = useState<PastorCreateData>(() => {
     if (mode === "edit" && pastor) {
-      const a = pastor.attributes
+      const a = pastor.attributes;
       return {
         member_id: a.member_id,
         church_id: a.church_id ?? 0,
@@ -74,47 +82,58 @@ export function PastorForm({ pastor, mode }: Props) {
         credential_expiry_date: a.credential_expiry_date ?? "",
         bio: a.bio ?? "",
         notes: a.notes ?? "",
-      }
+      };
     }
-    return EMPTY_FORM
-  })
+    return EMPTY_FORM;
+  });
 
   const handleGenerateCredentialNumber = useCallback(() => {
-    const random = Math.random().toString(36).substring(2, 8).toUpperCase()
-    setForm(prev => ({ ...prev, credential_number: `CPD-${random}` }))
-  }, [setForm])
+    const random = Math.random().toString(36).substring(2, 8).toUpperCase();
+    setForm((prev) => ({ ...prev, credential_number: `CPD-${random}` }));
+  }, [setForm]);
 
-  const set = <K extends keyof PastorCreateData>(key: K, value: PastorCreateData[K]) => {
-    setForm((prev) => ({ ...prev, [key]: value }))
-    setErrors((prev) => { const next = { ...prev }; delete next[key]; return next })
-  }
+  const set = <K extends keyof PastorCreateData>(
+    key: K,
+    value: PastorCreateData[K],
+  ) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+    setErrors((prev) => {
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setErrors({})
+    e.preventDefault();
+    setErrors({});
 
     try {
       if (mode === "create") {
-        await create.mutateAsync(form)
-        router.push("/pastors")
+        await create.mutateAsync(form);
+        router.push("/pastors");
       } else if (pastor) {
-        const payload: PastorUpdateData = { id: pastor.id, ...form }
-        await update.mutateAsync(payload)
-        router.push(`/pastors/${pastor.id}`)
+        const payload: PastorUpdateData = { id: pastor.id, ...form };
+        await update.mutateAsync(payload);
+        router.push(`/pastors/${pastor.id}`);
       }
     } catch (err) {
-      const details = (err as { details?: { errors?: Record<string, unknown> } })?.details?.errors ?? {}
+      const details =
+        (err as { details?: { errors?: Record<string, unknown> } })?.details
+          ?.errors ?? {};
       if (Object.keys(details).length > 0) {
-        const flat: Record<string, string> = {}
+        const flat: Record<string, string> = {};
         for (const [key, msgs] of Object.entries(details)) {
-          flat[key] = Array.isArray(msgs) ? (msgs as string[])[0] : String(msgs)
+          flat[key] = Array.isArray(msgs)
+            ? (msgs as string[])[0]
+            : String(msgs);
         }
-        setErrors(flat)
+        setErrors(flat);
       }
     }
-  }
+  };
 
-  const isSubmitting = create.isPending || update.isPending
+  const isSubmitting = create.isPending || update.isPending;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -128,7 +147,8 @@ export function PastorForm({ pastor, mode }: Props) {
         <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label htmlFor="member_id">
-              {t("pastors.form.member")} <span className="text-destructive">*</span>
+              {t("pastors.form.member")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <MemberComboboxField
               type="openField"
@@ -138,12 +158,15 @@ export function PastorForm({ pastor, mode }: Props) {
               disabled={mode === "edit"}
               onChange={(v) => set("member_id", v ?? 0)}
             />
-            {errors.member_id && <p className="text-xs text-destructive">{errors.member_id}</p>}
+            {errors.member_id && (
+              <p className="text-xs text-destructive">{errors.member_id}</p>
+            )}
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="church_id">
-              {t("pastors.form.church")} <span className="text-destructive">*</span>
+              {t("pastors.form.church")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <ChurchComboboxField
               type="openField"
@@ -153,7 +176,9 @@ export function PastorForm({ pastor, mode }: Props) {
               className="w-full"
               onChange={(v) => set("church_id", v ?? 0)}
             />
-            {errors.church_id && <p className="text-xs text-destructive">{errors.church_id}</p>}
+            {errors.church_id && (
+              <p className="text-xs text-destructive">{errors.church_id}</p>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -168,7 +193,8 @@ export function PastorForm({ pastor, mode }: Props) {
         <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label htmlFor="pastoral_role">
-              {t("pastors.form.pastoral_role")} <span className="text-destructive">*</span>
+              {t("pastors.form.pastoral_role")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <Select
               value={form.pastoral_role}
@@ -179,11 +205,15 @@ export function PastorForm({ pastor, mode }: Props) {
               </SelectTrigger>
               <SelectContent>
                 {Object.entries(PASTORAL_ROLE_LABELS).map(([value, label]) => (
-                  <SelectItem key={value} value={value}>{label}</SelectItem>
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            {errors.pastoral_role && <p className="text-xs text-destructive">{errors.pastoral_role}</p>}
+            {errors.pastoral_role && (
+              <p className="text-xs text-destructive">{errors.pastoral_role}</p>
+            )}
           </div>
 
           <div className="space-y-1.5">
@@ -197,7 +227,9 @@ export function PastorForm({ pastor, mode }: Props) {
               </SelectTrigger>
               <SelectContent>
                 {Object.entries(PASTOR_STATUS_LABELS).map(([value, label]) => (
-                  <SelectItem key={value} value={value}>{label}</SelectItem>
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -214,7 +246,9 @@ export function PastorForm({ pastor, mode }: Props) {
         </CardHeader>
         <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <Label htmlFor="ordination_date">{t("pastors.form.ordination_date")}</Label>
+            <Label htmlFor="ordination_date">
+              {t("pastors.form.ordination_date")}
+            </Label>
             <Input
               id="ordination_date"
               type="date"
@@ -224,7 +258,9 @@ export function PastorForm({ pastor, mode }: Props) {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="ordination_church">{t("pastors.form.ordination_church")}</Label>
+            <Label htmlFor="ordination_church">
+              {t("pastors.form.ordination_church")}
+            </Label>
             <Input
               id="ordination_church"
               value={form.ordination_church ?? ""}
@@ -234,7 +270,9 @@ export function PastorForm({ pastor, mode }: Props) {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="credential_number">{t("pastors.form.credential_number")}</Label>
+            <Label htmlFor="credential_number">
+              {t("pastors.form.credential_number")}
+            </Label>
             <InputGroup className="pl-1">
               <InputGroupInput
                 id="credential_number"
@@ -256,7 +294,9 @@ export function PastorForm({ pastor, mode }: Props) {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="credential_expiry_date">{t("pastors.form.credential_expiry")}</Label>
+            <Label htmlFor="credential_expiry_date">
+              {t("pastors.form.credential_expiry")}
+            </Label>
             <Input
               id="credential_expiry_date"
               type="date"
@@ -269,7 +309,9 @@ export function PastorForm({ pastor, mode }: Props) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("pastors.form.additional_section")}</CardTitle>
+          <CardTitle className="text-base">
+            {t("pastors.form.additional_section")}
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-1.5">
@@ -306,9 +348,11 @@ export function PastorForm({ pastor, mode }: Props) {
         </Button>
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {mode === "create" ? t("pastors.form.create") : t("pastors.form.save")}
+          {mode === "create"
+            ? t("pastors.form.create")
+            : t("pastors.form.save")}
         </Button>
       </div>
     </form>
-  )
+  );
 }

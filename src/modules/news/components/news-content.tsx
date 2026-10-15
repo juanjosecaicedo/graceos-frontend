@@ -1,39 +1,50 @@
-"use client"
+"use client";
 
-import { useRef, useState, useEffect, useMemo } from "react"
-import { useRouter } from "next/navigation"
-import Link from "next/link"
-import Image from "next/image"
-import { useAuth } from "@/context/auth-context"
-import { useInfiniteNews } from "@/modules/news/hooks/useNewsQueries"
-import { useNewsMutations } from "@/modules/news/hooks/useNewsMutations"
-import { NewsResource } from "@/modules/news/types"
-import { useTranslation } from "@/context/i18n-context"
-import UserAvatar from "@/components/user-avatar"
-import { PermissionGuard } from "@/components/auth/permission-guard"
-import { PERMISSIONS } from "@/lib/permissions"
+import { useRef, useState, useEffect, useMemo } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import Image from "next/image";
+import { useAuth } from "@/context/auth-context";
+import { useInfiniteNews } from "@/modules/news/hooks/useNewsQueries";
+import { useNewsMutations } from "@/modules/news/hooks/useNewsMutations";
+import { NewsResource } from "@/modules/news/types";
+import { useTranslation } from "@/context/i18n-context";
+import UserAvatar from "@/components/user-avatar";
+import { PermissionGuard } from "@/components/auth/permission-guard";
+import { PERMISSIONS } from "@/lib/permissions";
 
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Spinner } from "@/components/ui/spinner"
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { toast } from "sonner"
+} from "@/components/ui/dropdown-menu";
+import { toast } from "sonner";
 import {
   Search,
   Newspaper,
@@ -55,40 +66,71 @@ import {
   Layers,
   Clock,
   Maximize2,
-} from "lucide-react"
+} from "lucide-react";
 
-const CATEGORY_COLORS: Record<string, { bg: string; text: string; border: string }> = {
-  announcement: { bg: "bg-blue-500/10", text: "text-blue-600 dark:text-blue-400", border: "border-blue-500/20" },
-  event: { bg: "bg-purple-500/10", text: "text-purple-600 dark:text-purple-400", border: "border-purple-500/20" },
-  internal: { bg: "bg-slate-500/10", text: "text-slate-600 dark:text-slate-400", border: "border-slate-500/20" },
-  campaign: { bg: "bg-orange-500/10", text: "text-orange-600 dark:text-orange-400", border: "border-orange-500/20" },
-  testimony: { bg: "bg-emerald-500/10", text: "text-emerald-600 dark:text-emerald-400", border: "border-emerald-500/20" },
-}
+const CATEGORY_COLORS: Record<
+  string,
+  { bg: string; text: string; border: string }
+> = {
+  announcement: {
+    bg: "bg-blue-500/10",
+    text: "text-blue-600 dark:text-blue-400",
+    border: "border-blue-500/20",
+  },
+  event: {
+    bg: "bg-purple-500/10",
+    text: "text-purple-600 dark:text-purple-400",
+    border: "border-purple-500/20",
+  },
+  internal: {
+    bg: "bg-slate-500/10",
+    text: "text-slate-600 dark:text-slate-400",
+    border: "border-slate-500/20",
+  },
+  campaign: {
+    bg: "bg-orange-500/10",
+    text: "text-orange-600 dark:text-orange-400",
+    border: "border-orange-500/20",
+  },
+  testimony: {
+    bg: "bg-emerald-500/10",
+    text: "text-emerald-600 dark:text-emerald-400",
+    border: "border-emerald-500/20",
+  },
+};
 
 const STATUS_CLASSES: Record<string, string> = {
-  draft: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
-  published: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
-  archived: "bg-slate-500/15 text-slate-700 dark:text-slate-400 border-slate-500/30",
-}
+  draft:
+    "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
+  published:
+    "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
+  archived:
+    "bg-slate-500/15 text-slate-700 dark:text-slate-400 border-slate-500/30",
+};
 
 function stripHtml(html: string): string {
-  return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
+  return html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function formatRelativeTime(dateString: string | null): string {
-  if (!dateString) return "Recientemente"
-  const date = new Date(dateString)
-  if (isNaN(date.getTime())) return dateString
+  if (!dateString) return "Recientemente";
+  const date = new Date(dateString);
+  if (isNaN(date.getTime())) return dateString;
 
-  const now = new Date()
-  const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000)
+  const now = new Date();
+  const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
 
-  if (diffInSeconds < 60) return "Hace un momento"
-  if (diffInSeconds < 3600) return `Hace ${Math.floor(diffInSeconds / 60)} min`
-  if (diffInSeconds < 86400) return `Hace ${Math.floor(diffInSeconds / 3600)} h`
-  if (diffInSeconds < 604800) return `Hace ${Math.floor(diffInSeconds / 86400)} días`
+  if (diffInSeconds < 60) return "Hace un momento";
+  if (diffInSeconds < 3600) return `Hace ${Math.floor(diffInSeconds / 60)} min`;
+  if (diffInSeconds < 86400)
+    return `Hace ${Math.floor(diffInSeconds / 3600)} h`;
+  if (diffInSeconds < 604800)
+    return `Hace ${Math.floor(diffInSeconds / 86400)} días`;
 
-  return date.toLocaleDateString("es-CO", { day: "numeric", month: "short" })
+  return date.toLocaleDateString("es-CO", { day: "numeric", month: "short" });
 }
 
 function NewsCardSkeleton() {
@@ -115,7 +157,7 @@ function NewsCardSkeleton() {
         <Skeleton className="h-8 w-20 rounded-md" />
       </CardFooter>
     </Card>
-  )
+  );
 }
 
 function NewsSocialPost({
@@ -128,45 +170,50 @@ function NewsSocialPost({
   isActing,
   onOpenImage,
 }: {
-  item: NewsResource
-  onEdit: () => void
-  onDelete: () => void
-  onPublish: () => void
-  onUnpublish: () => void
-  onArchive: () => void
-  isActing: boolean
-  onOpenImage: (url: string, title: string) => void
+  item: NewsResource;
+  onEdit: () => void;
+  onDelete: () => void;
+  onPublish: () => void;
+  onUnpublish: () => void;
+  onArchive: () => void;
+  isActing: boolean;
+  onOpenImage: (url: string, title: string) => void;
 }) {
-  const { t } = useTranslation()
-  const attrs = item.attributes
+  const { t } = useTranslation();
+  const attrs = item.attributes;
 
-  const [liked, setLiked] = useState(false)
-  const [likesCount, setLikesCount] = useState(Math.floor(Math.random() * 12) + 1)
-  const [saved, setSaved] = useState(false)
-  const [expandedText, setExpandedText] = useState(false)
+  const [liked, setLiked] = useState(false);
+  const [likesCount, setLikesCount] = useState(
+    // eslint-disable-next-line react-hooks/purity
+    Math.floor(Math.random() * 12) + 1,
+  );
+  const [saved, setSaved] = useState(false);
+  const [expandedText, setExpandedText] = useState(false);
 
   const categoryStyle = CATEGORY_COLORS[attrs.category] ?? {
     bg: "bg-muted",
     text: "text-muted-foreground",
     border: "border-border",
-  }
-  const statusClass = STATUS_CLASSES[attrs.status] ?? ""
-  const contentPreview = stripHtml(attrs.content)
-  const imageUrl = attrs.file?.data?.attributes?.url
+  };
+  const statusClass = STATUS_CLASSES[attrs.status] ?? "";
+  const contentPreview = stripHtml(attrs.content);
+  const imageUrl = attrs.file?.data?.attributes?.url;
 
   const toggleLike = () => {
     setLiked((prev) => {
-      setLikesCount((c) => (prev ? c - 1 : c + 1))
-      return !prev
-    })
-  }
+      setLikesCount((c) => (prev ? c - 1 : c + 1));
+      return !prev;
+    });
+  };
 
   const handleShare = () => {
     if (typeof window !== "undefined") {
-      navigator.clipboard.writeText(window.location.href)
-      toast.success("Enlace de la noticia copiado al portapapeles", { position: "top-right" })
+      navigator.clipboard.writeText(window.location.href);
+      toast.success("Enlace de la noticia copiado al portapapeles", {
+        position: "top-right",
+      });
     }
-  }
+  };
 
   return (
     <Card className="group overflow-hidden border border-border/80 shadow-2xs hover:border-primary/20 transition-all duration-200">
@@ -174,11 +221,20 @@ function NewsSocialPost({
       <CardHeader className="p-4 pb-2">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <UserAvatar name="GraceOS Noticias" color="#4f46e5" className="size-10 font-bold text-xs shrink-0" />
+            <UserAvatar
+              name="GraceOS Noticias"
+              color="#4f46e5"
+              className="size-10 font-bold text-xs shrink-0"
+            />
             <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="font-semibold text-xs text-foreground truncate">GraceOS Editorial</span>
-                <Badge variant="outline" className={`text-[10px] py-0 px-1.5 font-mono ${categoryStyle.bg} ${categoryStyle.text} ${categoryStyle.border}`}>
+                <span className="font-semibold text-xs text-foreground truncate">
+                  GraceOS Editorial
+                </span>
+                <Badge
+                  variant="outline"
+                  className={`text-[10px] py-0 px-1.5 font-mono ${categoryStyle.bg} ${categoryStyle.text} ${categoryStyle.border}`}
+                >
                   {t(`news.categories.${attrs.category}`) || attrs.category}
                 </Badge>
               </div>
@@ -188,7 +244,9 @@ function NewsSocialPost({
                   {formatRelativeTime(attrs.published_at || attrs.created_at)}
                 </span>
                 <span>•</span>
-                <span className={`px-1.5 py-0 rounded text-[10px] font-medium border ${statusClass}`}>
+                <span
+                  className={`px-1.5 py-0 rounded text-[10px] font-medium border ${statusClass}`}
+                >
                   {t(`news.status.${attrs.status}`) || attrs.status_label}
                 </span>
               </div>
@@ -197,7 +255,12 @@ function NewsSocialPost({
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="size-8 text-muted-foreground hover:text-foreground shrink-0" disabled={isActing}>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8 text-muted-foreground hover:text-foreground shrink-0"
+                disabled={isActing}
+              >
                 <MoreVertical className="size-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -226,7 +289,10 @@ function NewsSocialPost({
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={onDelete} className="text-destructive focus:text-destructive">
+              <DropdownMenuItem
+                onClick={onDelete}
+                className="text-destructive focus:text-destructive"
+              >
                 <Trash2 className="size-4 mr-2" />
                 {t("news.actions.delete")}
               </DropdownMenuItem>
@@ -290,16 +356,27 @@ function NewsSocialPost({
             onClick={toggleLike}
             className={`gap-1.5 text-xs font-medium ${liked ? "text-rose-500 hover:text-rose-600 bg-rose-500/10" : "text-muted-foreground hover:text-foreground"}`}
           >
-            <Heart className={`size-4 ${liked ? "fill-rose-500 text-rose-500" : ""}`} />
+            <Heart
+              className={`size-4 ${liked ? "fill-rose-500 text-rose-500" : ""}`}
+            />
             <span>{likesCount}</span>
           </Button>
 
-          <Button variant="ghost" size="sm" className="gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+          >
             <MessageSquare className="size-4" />
             <span>Comentar</span>
           </Button>
 
-          <Button variant="ghost" size="sm" onClick={handleShare} className="gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleShare}
+            className="gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+          >
             <Share2 className="size-4" />
             <span className="hidden sm:inline">Compartir</span>
           </Button>
@@ -310,7 +387,11 @@ function NewsSocialPost({
             variant="ghost"
             size="icon-sm"
             onClick={() => setSaved(!saved)}
-            className={saved ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground"}
+            className={
+              saved
+                ? "text-primary bg-primary/10"
+                : "text-muted-foreground hover:text-foreground"
+            }
           >
             <Bookmark className={`size-4 ${saved ? "fill-primary" : ""}`} />
           </Button>
@@ -324,80 +405,81 @@ function NewsSocialPost({
         </div>
       </CardFooter>
     </Card>
-  )
+  );
 }
 
 export default function NewsContent() {
-  const router = useRouter()
-  const { t } = useTranslation()
-  const { user } = useAuth()
+  const router = useRouter();
+  const { t } = useTranslation();
+  const { user } = useAuth();
 
-  const userAvatarUrl = user?.avatar ?? undefined
-  const userRoleLabel = typeof user?.role === "string" ? user.role : (user?.role as any)?.name || "Administrador"
+  const userAvatarUrl = user?.avatar ?? undefined;
 
-  const [search, setSearch] = useState("")
-  const [debouncedSearch, setDebouncedSearch] = useState("")
-  const [filterCategory, setFilterCategory] = useState("all")
-  const [filterStatus, setFilterStatus] = useState("all")
-  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [filterCategory, setFilterCategory] = useState("all");
+  const [filterStatus, setFilterStatus] = useState("all");
+  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
 
-  const [previewImage, setPreviewImage] = useState<{ url: string; title: string } | null>(null)
+  const [previewImage, setPreviewImage] = useState<{
+    url: string;
+    title: string;
+  } | null>(null);
 
-  const filters = useMemo(() => ({
-    perPage: 6,
-    ...(debouncedSearch && { search: debouncedSearch }),
-    ...(filterCategory !== "all" && { category: filterCategory }),
-    ...(filterStatus !== "all" && { status: filterStatus }),
-  }), [debouncedSearch, filterCategory, filterStatus])
+  const filters = useMemo(
+    () => ({
+      perPage: 6,
+      ...(debouncedSearch && { search: debouncedSearch }),
+      ...(filterCategory !== "all" && { category: filterCategory }),
+      ...(filterStatus !== "all" && { status: filterStatus }),
+    }),
+    [debouncedSearch, filterCategory, filterStatus],
+  );
 
-  const {
-    data,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isLoading,
-  } = useInfiniteNews(filters)
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
+    useInfiniteNews(filters);
 
-  const mutations = useNewsMutations()
+  const mutations = useNewsMutations();
 
   // Sentinel observer for infinite scrolling
-  const observerRef = useRef<HTMLDivElement | null>(null)
+  const observerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!observerRef.current || !hasNextPage || isFetchingNextPage) return
+    if (!observerRef.current || !hasNextPage || isFetchingNextPage) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
-          fetchNextPage()
+          fetchNextPage();
         }
       },
-      { threshold: 0.2 }
-    )
+      { threshold: 0.2 },
+    );
 
-    observer.observe(observerRef.current)
-    return () => observer.disconnect()
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage])
+    observer.observe(observerRef.current);
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const handleSearchChange = (value: string) => {
-    setSearch(value)
-    clearTimeout(searchTimerRef.current)
+    setSearch(value);
+    clearTimeout(searchTimerRef.current);
     searchTimerRef.current = setTimeout(() => {
-      setDebouncedSearch(value)
-    }, 350)
-  }
+      setDebouncedSearch(value);
+    }, 350);
+  };
 
   const newsItems: NewsResource[] = useMemo(() => {
-    return data?.pages.flatMap((page) => page.data) ?? []
-  }, [data])
+    return data?.pages.flatMap((page) => page.data) ?? [];
+  }, [data]);
 
-  const totalNews = data?.pages[0]?.meta?.total ?? newsItems.length
+  const totalNews = data?.pages[0]?.meta?.total ?? newsItems.length;
 
   return (
     <div className="max-w-7xl mx-auto flex flex-col gap-6">
       {/* 3-Column LinkedIn/Social Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        
         {/* COLUMNA IZQUIERDA: Filtros de Navegación */}
         <div className="lg:col-span-3 flex flex-col gap-4">
           {/* Menú de Filtros Rápidos */}
@@ -417,7 +499,9 @@ export default function NewsContent() {
             </Button>
 
             <Button
-              variant={filterCategory === "announcement" ? "secondary" : "ghost"}
+              variant={
+                filterCategory === "announcement" ? "secondary" : "ghost"
+              }
               size="sm"
               className="justify-start gap-2 text-xs font-medium"
               onClick={() => setFilterCategory("announcement")}
@@ -475,27 +559,44 @@ export default function NewsContent() {
                 className="flex-1 justify-start text-muted-foreground hover:text-foreground text-xs h-10 rounded-full border-border/80 bg-muted/30 px-4 font-normal"
               >
                 <Link href="/news/crear">
-                  <span className="truncate">Crear una noticia, anuncio o testimonio...</span>
+                  <span className="truncate">
+                    Crear una noticia, anuncio o testimonio...
+                  </span>
                 </Link>
               </Button>
             </div>
 
             <div className="flex items-center justify-between pt-2 border-t border-border/60 text-xs">
-              <Button asChild variant="ghost" size="sm" className="gap-1.5 text-muted-foreground hover:text-primary">
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="gap-1.5 text-muted-foreground hover:text-primary"
+              >
                 <Link href="/news/crear">
                   <ImageIcon className="size-4 text-blue-500" />
                   <span>Imagen</span>
                 </Link>
               </Button>
 
-              <Button asChild variant="ghost" size="sm" className="gap-1.5 text-muted-foreground hover:text-primary">
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="gap-1.5 text-muted-foreground hover:text-primary"
+              >
                 <Link href="/news/crear">
                   <Calendar className="size-4 text-purple-500" />
                   <span>Evento</span>
                 </Link>
               </Button>
 
-              <Button asChild variant="ghost" size="sm" className="gap-1.5 text-muted-foreground hover:text-primary">
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="gap-1.5 text-muted-foreground hover:text-primary"
+              >
                 <Link href="/news/crear">
                   <Sparkles className="size-4 text-amber-500" />
                   <span>Comunicado</span>
@@ -518,7 +619,10 @@ export default function NewsContent() {
             <div className="relative flex-1 w-full">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
               <Input
-                placeholder={t("news.filters.search_placeholder") || "Buscar noticias por título o contenido..."}
+                placeholder={
+                  t("news.filters.search_placeholder") ||
+                  "Buscar noticias por título o contenido..."
+                }
                 className="pl-9 text-xs h-9"
                 value={search}
                 onChange={(e) => handleSearchChange(e.target.value)}
@@ -527,13 +631,23 @@ export default function NewsContent() {
 
             <Select value={filterStatus} onValueChange={setFilterStatus}>
               <SelectTrigger className="w-full sm:w-[150px] text-xs h-9">
-                <SelectValue placeholder={t("news.filters.status_placeholder") || "Estado"} />
+                <SelectValue
+                  placeholder={t("news.filters.status_placeholder") || "Estado"}
+                />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">{t("news.filters.all_statuses") || "Todos los estados"}</SelectItem>
-                <SelectItem value="published">{t("news.status.published") || "Publicados"}</SelectItem>
-                <SelectItem value="draft">{t("news.status.draft") || "Borradores"}</SelectItem>
-                <SelectItem value="archived">{t("news.status.archived") || "Archivados"}</SelectItem>
+                <SelectItem value="all">
+                  {t("news.filters.all_statuses") || "Todos los estados"}
+                </SelectItem>
+                <SelectItem value="published">
+                  {t("news.status.published") || "Publicados"}
+                </SelectItem>
+                <SelectItem value="draft">
+                  {t("news.status.draft") || "Borradores"}
+                </SelectItem>
+                <SelectItem value="archived">
+                  {t("news.status.archived") || "Archivados"}
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -550,11 +664,15 @@ export default function NewsContent() {
               <div className="size-12 rounded-full bg-muted flex items-center justify-center mx-auto mb-3">
                 <Newspaper className="size-6 text-muted-foreground" />
               </div>
-              <h3 className="font-bold text-base text-foreground mb-1">{t("news.empty.title") || "Sin noticias publicadas"}</h3>
+              <h3 className="font-bold text-base text-foreground mb-1">
+                {t("news.empty.title") || "Sin noticias publicadas"}
+              </h3>
               <p className="text-xs text-muted-foreground max-w-sm mx-auto mb-4">
                 {search || filterCategory !== "all" || filterStatus !== "all"
-                  ? t("news.empty.filtered") || "No se encontraron noticias que coincidan con los filtros aplicados."
-                  : t("news.empty.blank") || "Aún no se han creado publicaciones. ¡Sé el primero en compartir un anuncio!"}
+                  ? t("news.empty.filtered") ||
+                    "No se encontraron noticias que coincidan con los filtros aplicados."
+                  : t("news.empty.blank") ||
+                    "Aún no se han creado publicaciones. ¡Sé el primero en compartir un anuncio!"}
               </p>
               <Button asChild size="sm">
                 <Link href="/news/crear">
@@ -580,7 +698,10 @@ export default function NewsContent() {
               ))}
 
               {/* Elemento Centinela para Scroll Infinito */}
-              <div ref={observerRef} className="py-4 flex justify-center items-center min-h-[40px]">
+              <div
+                ref={observerRef}
+                className="py-4 flex justify-center items-center min-h-[40px]"
+              >
                 {isFetchingNextPage ? (
                   <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
                     <Spinner className="size-4" />
@@ -608,32 +729,47 @@ export default function NewsContent() {
 
             <div className="flex flex-col gap-3">
               {newsItems.slice(0, 3).map((n: NewsResource) => (
-                <div key={n.id} className="flex gap-2 items-start text-xs border-b border-border/40 pb-2 last:border-0 last:pb-0">
+                <div
+                  key={n.id}
+                  className="flex gap-2 items-start text-xs border-b border-border/40 pb-2 last:border-0 last:pb-0"
+                >
                   <div className="size-10 rounded bg-muted shrink-0 overflow-hidden relative">
                     {n.attributes.file?.data?.attributes?.url ? (
-                      <Image src={n.attributes.file.data.attributes.url} alt={n.attributes.title} fill className="object-cover" unoptimized />
+                      <Image
+                        src={n.attributes.file.data.attributes.url}
+                        alt={n.attributes.title}
+                        fill
+                        className="object-cover"
+                        unoptimized
+                      />
                     ) : (
                       <Newspaper className="size-4 text-muted-foreground m-auto inset-0 absolute" />
                     )}
                   </div>
                   <div className="flex flex-col gap-0.5 min-w-0">
-                    <h4 className="font-semibold text-foreground line-clamp-1 hover:underline cursor-pointer" onClick={() => router.push(`/news/${n.id}/editar`)}>
+                    <h4
+                      className="font-semibold text-foreground line-clamp-1 hover:underline cursor-pointer"
+                      onClick={() => router.push(`/news/${n.id}/editar`)}
+                    >
                       {n.attributes.title}
                     </h4>
                     <span className="text-[10px] text-muted-foreground font-mono">
-                      {formatRelativeTime(n.attributes.published_at || n.attributes.created_at)}
+                      {formatRelativeTime(
+                        n.attributes.published_at || n.attributes.created_at,
+                      )}
                     </span>
                   </div>
                 </div>
               ))}
 
               {newsItems.length === 0 && (
-                <p className="text-xs text-muted-foreground">Sin noticias destacadas aún.</p>
+                <p className="text-xs text-muted-foreground">
+                  Sin noticias destacadas aún.
+                </p>
               )}
             </div>
           </Card>
         </div>
-
       </div>
 
       {/* Modal Lightbox para Vista Previa de Imágenes */}
@@ -658,5 +794,5 @@ export default function NewsContent() {
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }

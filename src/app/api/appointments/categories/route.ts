@@ -9,9 +9,11 @@ export async function GET(request: NextRequest) {
     const page = searchParams.get('page')
     const per_page = searchParams.get('perPage') || searchParams.get('per_page')
     const is_active = searchParams.get('is_active')
+    const search = searchParams.get('search')
     if (page) params.page = page
     if (per_page) params.per_page = per_page
     if (is_active !== null) params.is_active = is_active
+    if (search) params.search = search
     const { data } = await api.get('/appointments/categories', { params })
     return NextResponse.json(data)
   } catch (error) {

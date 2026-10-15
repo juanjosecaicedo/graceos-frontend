@@ -22,7 +22,7 @@ export const getMemberFormSchema = (t: TFunction) => {
   })
 
   const ministerialInfoSchema = z.object({
-    membershipDate: z.string().default(() => new Date().toISOString().split("T")[0]),
+    membershipDate: z.string().default(""),
     baptized: z.boolean().default(false),
     baptismDate: z.string().default(""),
     spiritualLevel: z.enum(["new_believer", "growing", "mature", "leader"]).default("new_believer"),

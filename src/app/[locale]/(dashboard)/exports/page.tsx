@@ -1,41 +1,46 @@
-'use client'
+"use client";
 
-import { useState, useEffect, useMemo } from 'react'
-import { LayoutPage } from '@/app/[locale]/(dashboard)/layoutPage'
-import { ExportEntitySelector } from './components/ExportEntitySelector'
-import { DynamicExportFilters } from './components/DynamicExportFilters'
-import { ExportPreviewTable } from './components/ExportPreviewTable'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { FileText, FileSpreadsheet, Loader2, RefreshCw } from 'lucide-react'
-import { useToast } from '@/hooks/use-toast'
-import { cn } from '@/lib/utils'
-import { exportsApi } from '@/modules/exports/api-client/exports'
-import { useExportSchema, useExportPreview } from '@/modules/exports/hooks/useExportsQueries'
+import { useState, useEffect, useMemo } from "react";
+import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage";
+import { ExportEntitySelector } from "./components/ExportEntitySelector";
+import { DynamicExportFilters } from "./components/DynamicExportFilters";
+import { ExportPreviewTable } from "./components/ExportPreviewTable";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { FileText, FileSpreadsheet, Loader2, RefreshCw } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { exportsApi } from "@/modules/exports/api-client/exports";
+import {
+  useExportSchema,
+  useExportPreview,
+} from "@/modules/exports/hooks/useExportsQueries";
+import { toast } from "sonner";
 
 export default function ExportsPage() {
-  const { toast } = useToast()
+  const [selected_entity, setSelectedEntity] = useState<string>("");
+  const [filters, setFilters] = useState<Record<string, string>>({});
+  const [debounced_filters, setDebouncedFilters] = useState<
+    Record<string, string>
+  >({});
 
-  const [selected_entity, setSelectedEntity] = useState<string>('')
-  const [filters, setFilters] = useState<Record<string, string>>({})
-  const [debounced_filters, setDebouncedFilters] = useState<Record<string, string>>({})
+  const [page, setPage] = useState(1);
+  const [page_size, setPageSize] = useState(10);
 
-  const [page, setPage] = useState(1)
-  const [page_size, setPageSize] = useState(10)
+  const [exporting, setExporting] = useState(false);
 
-  const [exporting, setExporting] = useState(false)
-
-  const { data: schemaData, isFetching: schema_loading, error: schemaError } = useExportSchema()
+  const {
+    data: schemaData,
+    isFetching: schema_loading,
+    error: schemaError,
+  } = useExportSchema();
 
   useEffect(() => {
     if (schemaError) {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'No se pudo cargar el esquema de exportaciones.',
-      })
+      toast.error("Oops!", {
+        description: "No se pudo cargar el esquema de exportaciones.",
+      });
     }
-  }, [schemaError, toast])
+  }, [schemaError]);
 
   const entities = useMemo(
     () =>
@@ -43,18 +48,18 @@ export default function ExportsPage() {
         key,
         label: key.charAt(0).toUpperCase() + key.slice(1),
       })),
-    [schemaData]
-  )
+    [schemaData],
+  );
 
-  const schema = (selected_entity && schemaData?.[selected_entity]) || null
+  const schema = (selected_entity && schemaData?.[selected_entity]) || null;
 
   // Debounce de filtros para recarga de preview
   useEffect(() => {
     const timer = setTimeout(() => {
-      setDebouncedFilters(filters)
-    }, 400)
-    return () => clearTimeout(timer)
-  }, [filters])
+      setDebouncedFilters(filters);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [filters]);
 
   const {
     data: previewData,
@@ -63,88 +68,89 @@ export default function ExportsPage() {
     refetch: loadPreview,
   } = useExportPreview(selected_entity, debounced_filters, page, page_size, {
     enabled: !!selected_entity && !!schema,
-  })
+  });
 
   useEffect(() => {
     if (previewError) {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'No se pudo cargar la previsualización.',
-      })
+      toast("Oops!", {
+        description: "No se pudo cargar la previsualización.",
+      });
     }
-  }, [previewError, toast])
+  }, [previewError]);
 
-  const preview_columns = previewData?.columns ?? []
-  const preview_rows = previewData?.rows ?? []
-  const total = previewData?.total ?? 0
+  const preview_columns = previewData?.columns ?? [];
+  const preview_rows = previewData?.rows ?? [];
+  const total = previewData?.total ?? 0;
 
   const handleEntityChange = (entityKey: string) => {
-    setSelectedEntity(entityKey)
-    setFilters({})
-    setDebouncedFilters({})
-    setPage(1)
-  }
+    setSelectedEntity(entityKey);
+    setFilters({});
+    setDebouncedFilters({});
+    setPage(1);
+  };
 
   const handleFilterChange = (key: string, value: string) => {
-    setFilters((prev) => ({ ...prev, [key]: value }))
-    setPage(1)
-  }
+    setFilters((prev) => ({ ...prev, [key]: value }));
+    setPage(1);
+  };
 
-  const handleExport = async (format: 'csv' | 'xlsx' = 'csv') => {
-    if (!selected_entity) return
-    setExporting(true)
+  const handleExport = async (format: "csv" | "xlsx" = "csv") => {
+    if (!selected_entity) return;
+    setExporting(true);
     try {
-      const url = exportsApi.buildExportUrl(selected_entity, filters, format)
-      const response = await fetch(url)
+      const url = exportsApi.buildExportUrl(selected_entity, filters, format);
+      const response = await fetch(url);
 
       if (!response.ok) {
-        const err = await response.json().catch(() => ({}))
-        throw new Error(err?.message || 'Error al exportar')
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err?.message || "Error al exportar");
       }
 
-      const blob = await response.blob()
-      const download_url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = download_url
+      const blob = await response.blob();
+      const download_url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = download_url;
 
-      const disposition = response.headers.get('Content-Disposition')
+      const disposition = response.headers.get("Content-Disposition");
       const filename =
-        disposition?.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/)?.[1]?.replace(/['"]/g, '') ||
-        `${selected_entity}_export.csv`
+        disposition
+          ?.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/)?.[1]
+          ?.replace(/['"]/g, "") || `${selected_entity}_export.csv`;
 
-      a.download = filename
-      document.body.appendChild(a)
-      a.click()
-      document.body.removeChild(a)
-      URL.revokeObjectURL(download_url)
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(download_url);
 
-      toast({
-        title: 'Exportación completada',
+      toast.success("Exportación completada", {
         description: `El archivo "${filename}" ha sido descargado.`,
-      })
+      });
     } catch (error) {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Ocurrió un error al exportar.',
-      })
+      toast.error("Oops!", {
+        description:
+          error instanceof Error
+            ? error.message
+            : "Ocurrió un error al exportar.",
+      });
     } finally {
-      setExporting(false)
+      setExporting(false);
     }
-  }
+  };
 
   return (
     <LayoutPage
       title="Centro de Exportaciones"
       description="Exporta datos de la iglesia con filtros avanzados y previsualización en tiempo real."
       permission_view="view_exports"
-      breadcrumbs={[{ label: 'Exportaciones', href: '/exports' }]}
+      breadcrumbs={[{ label: "Exportaciones", href: "/exports" }]}
     >
       <div className="grid grid-cols-1 gap-6">
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl">Configuración de Exportación</CardTitle>
+            <CardTitle className="text-xl">
+              Configuración de Exportación
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             <ExportEntitySelector
@@ -192,7 +198,9 @@ export default function ExportsPage() {
             <div className="space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg text-center">Acciones</CardTitle>
+                  <CardTitle className="text-lg text-center">
+                    Acciones
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <Button
@@ -202,7 +210,10 @@ export default function ExportsPage() {
                     disabled={preview_loading}
                   >
                     <RefreshCw
-                      className={cn('mr-2 h-4 w-4', preview_loading && 'animate-spin')}
+                      className={cn(
+                        "mr-2 h-4 w-4",
+                        preview_loading && "animate-spin",
+                      )}
                     />
                     Actualizar previsualización
                   </Button>
@@ -214,7 +225,7 @@ export default function ExportsPage() {
 
                     <Button
                       className="w-full justify-start"
-                      onClick={() => handleExport('xlsx')}
+                      onClick={() => handleExport("xlsx")}
                       disabled={exporting || total === 0}
                     >
                       {exporting ? (
@@ -228,7 +239,7 @@ export default function ExportsPage() {
                     <Button
                       className="w-full justify-start"
                       variant="outline"
-                      onClick={() => handleExport('csv')}
+                      onClick={() => handleExport("csv")}
                       disabled={exporting || total === 0}
                     >
                       {exporting ? (
@@ -245,7 +256,9 @@ export default function ExportsPage() {
               <Card>
                 <CardContent className="pt-6 space-y-2">
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Total registros:</span>
+                    <span className="text-muted-foreground">
+                      Total registros:
+                    </span>
                     <span className="font-bold">{total}</span>
                   </div>
                 </CardContent>
@@ -255,5 +268,5 @@ export default function ExportsPage() {
         )}
       </div>
     </LayoutPage>
-  )
+  );
 }

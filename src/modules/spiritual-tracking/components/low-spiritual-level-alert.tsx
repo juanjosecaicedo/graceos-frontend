@@ -1,40 +1,40 @@
-'use client'
+"use client";
 
-import Link from 'next/link'
-import { HeartCrack, ChevronRight } from 'lucide-react'
-import { useAuth } from '@/context/auth-context'
-import { useTranslation } from '@/context/i18n-context'
-import { useSpiritualTracking } from '@/modules/spiritual-tracking/hooks/useSpiritualTrackingQueries'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Badge } from '@/components/ui/badge'
-import { Skeleton } from '@/components/ui/skeleton'
+import Link from "next/link";
+import { HeartCrack, ChevronRight } from "lucide-react";
+import { useAuth } from "@/context/auth-context";
+import { useTranslation } from "@/context/i18n-context";
+import { useSpiritualTracking } from "@/modules/spiritual-tracking/hooks/useSpiritualTrackingQueries";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 
-const LOW_COUNT = 5
+const LOW_COUNT = 5;
 
 function getLevelKey(score: number): string {
-  if (score >= 25) return 'leader'
-  if (score >= 18) return 'mature'
-  if (score >= 10) return 'growing'
-  return 'new_believer'
+  if (score >= 25) return "leader";
+  if (score >= 18) return "mature";
+  if (score >= 10) return "growing";
+  return "new_believer";
 }
 
 interface Props {
-  church: string | number | undefined
+  church: string | number | undefined;
 }
 
 export default function LowSpiritualLevelAlert({ church }: Props) {
-  const { hasPermission } = useAuth()
-  const { t } = useTranslation()
-  const church_id = church as number
+  const { hasPermission } = useAuth();
+  const { t } = useTranslation();
+  const church_id = church as number;
 
-  const canView = hasPermission('view_spiritual_tracking')
+  const canView = hasPermission("view_spiritual_tracking");
 
   const { data, isLoading } = useSpiritualTracking(
     { church_id },
-    { enabled: canView && !!church_id }
-  )
+    { enabled: canView && !!church_id },
+  );
 
-  if (!canView || !church_id) return null
+  if (!canView || !church_id) return null;
 
   if (isLoading) {
     return (
@@ -56,34 +56,37 @@ export default function LowSpiritualLevelAlert({ church }: Props) {
           ))}
         </ul>
       </div>
-    )
+    );
   }
 
   const lowest = [...(data?.data ?? [])]
     .sort((a, b) => a.attributes.spiritual_score - b.attributes.spiritual_score)
-    .slice(0, LOW_COUNT)
+    .slice(0, LOW_COUNT);
 
-  if (lowest.length === 0) return null
+  if (lowest.length === 0) return null;
 
   return (
     <div className="rounded-lg border border-red-300 bg-red-50 shadow-xs dark:border-red-800 dark:bg-red-950/30">
       <div className="flex items-center gap-2 border-b border-red-200 px-4 py-3 dark:border-red-800">
         <HeartCrack className="h-5 w-5 shrink-0 text-red-600 dark:text-red-400" />
         <h2 className="font-semibold text-red-900 dark:text-red-300">
-          {t('dashboard.spiritual_tracking_alert.title')}
+          {t("dashboard.spiritual_tracking_alert.title")}
         </h2>
         <Badge
           variant="outline"
           className="ml-auto border-red-400 text-red-800 dark:border-red-700 dark:text-red-300"
         >
-          {t('dashboard.spiritual_tracking_alert.count', { count: lowest.length })}
+          {t("dashboard.spiritual_tracking_alert.count", {
+            count: lowest.length,
+          })}
         </Badge>
       </div>
 
       <ul className="divide-y divide-red-200 dark:divide-red-800">
         {lowest.map((member) => {
-          const attrs = member.attributes
-          const initials = `${attrs.first_name?.[0] ?? ''}${attrs.last_name?.[0] ?? ''}`.toUpperCase()
+          const attrs = member.attributes;
+          const initials =
+            `${attrs.first_name?.[0] ?? ""}${attrs.last_name?.[0] ?? ""}`.toUpperCase();
 
           return (
             <li key={member.id}>
@@ -97,15 +100,18 @@ export default function LowSpiritualLevelAlert({ church }: Props) {
                   </AvatarFallback>
                 </Avatar>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium leading-none">{attrs.full_name}</p>
+                  <p className="truncate text-sm font-medium leading-none">
+                    {attrs.full_name}
+                  </p>
                   <p className="mt-1 flex items-center gap-1 text-xs text-red-700 dark:text-red-400">
-                    {t(`members.filters.${getLevelKey(attrs.spiritual_score)}`)} · {attrs.spiritual_score.toFixed(1)} pts
+                    {t(`members.filters.${getLevelKey(attrs.spiritual_score)}`)}{" "}
+                    · {attrs.spiritual_score.toFixed(1)} pts
                   </p>
                 </div>
                 <ChevronRight className="h-4 w-4 shrink-0 text-red-500" />
               </Link>
             </li>
-          )
+          );
         })}
       </ul>
 
@@ -114,9 +120,9 @@ export default function LowSpiritualLevelAlert({ church }: Props) {
           href="/spiritual-tracking"
           className="text-xs font-medium text-red-800 hover:underline dark:text-red-300"
         >
-          {t('dashboard.spiritual_tracking_alert.view_all')}
+          {t("dashboard.spiritual_tracking_alert.view_all")}
         </Link>
       </div>
     </div>
-  )
+  );
 }

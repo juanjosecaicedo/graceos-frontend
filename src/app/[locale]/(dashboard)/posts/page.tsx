@@ -1,15 +1,27 @@
-"use client"
+"use client";
 
-import type React from "react"
+import type React from "react";
 
-import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Badge } from "@/components/ui/badge"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -18,11 +30,20 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { Textarea } from "@/components/ui/textarea"
-import { Switch } from "@/components/ui/switch"
-import { Plus, Search, Calendar, Eye, Heart, MessageCircle, Edit, Trash2 } from "lucide-react"
-import { useToast } from "@/hooks/use-toast"
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import {
+  Plus,
+  Search,
+  Calendar,
+  Eye,
+  Heart,
+  MessageCircle,
+  Edit,
+  Trash2,
+} from "lucide-react";
+import { toast } from "sonner";
 
 const postsData = [
   {
@@ -44,8 +65,10 @@ const postsData = [
   {
     id: 2,
     title: "Testimonio: Cómo Dios Cambió Mi Vida",
-    excerpt: "La historia de transformación de María, quien encontró esperanza y propósito a través de la fe.",
-    content: "Mi vida cambió completamente cuando decidí entregar mi corazón a Jesús...",
+    excerpt:
+      "La historia de transformación de María, quien encontró esperanza y propósito a través de la fe.",
+    content:
+      "Mi vida cambió completamente cuando decidí entregar mi corazón a Jesús...",
     author: "María García",
     date: "2024-01-12",
     category: "Testimonio",
@@ -58,7 +81,8 @@ const postsData = [
   {
     id: 3,
     title: "Estudio Bíblico: El Amor de Dios",
-    excerpt: "Profundizando en las Escrituras para entender la magnitud del amor incondicional de Dios.",
+    excerpt:
+      "Profundizando en las Escrituras para entender la magnitud del amor incondicional de Dios.",
     content: "El amor de Dios es un tema central en toda la Biblia...",
     author: "Líder Carlos",
     date: "2024-01-10",
@@ -69,56 +93,59 @@ const postsData = [
     comments: 0,
     featured: false,
   },
-]
+];
 
-type Post = typeof postsData[number]
+type Post = (typeof postsData)[number];
 
 export default function PostsPage() {
-  const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [selectedPost, setSelectedPost] = useState<Post | null>(null)
-  const [searchTerm, setSearchTerm] = useState("")
-  const [filterCategory, setFilterCategory] = useState("all")
-  const { toast } = useToast()
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedPost, setSelectedPost] = useState<Post | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterCategory, setFilterCategory] = useState("all");
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    toast({
-      title: selectedPost ? "Publicación actualizada" : "Publicación creada",
-      description: selectedPost
-        ? "La publicación ha sido actualizada exitosamente."
-        : "La nueva publicación ha sido creada exitosamente.",
-    })
-    setIsDialogOpen(false)
-    setSelectedPost(null)
-  }
+    e.preventDefault();
+    toast.success(
+      selectedPost ? "Publicación actualizada" : "Publicación creada",
+      {
+        description: selectedPost
+          ? "La publicación ha sido actualizada exitosamente."
+          : "La nueva publicación ha sido creada exitosamente.",
+      },
+    );
+    setIsDialogOpen(false);
+    setSelectedPost(null);
+  };
 
   const handleEdit = (post: Post) => {
-    setSelectedPost(post)
-    setIsDialogOpen(true)
-  }
+    setSelectedPost(post);
+    setIsDialogOpen(true);
+  };
 
   const handleDelete = (_postId: number) => {
-    toast({
-      title: "Publicación eliminada",
+    toast.error("Publicación eliminada", {
       description: "La publicación ha sido eliminada exitosamente.",
-      variant: "destructive",
-    })
-  }
+    });
+  };
 
   const filteredPosts = postsData.filter((post) => {
     const matchesSearch =
       post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      post.excerpt.toLowerCase().includes(searchTerm.toLowerCase())
-    const matchesCategory = filterCategory === "all" || post.category.toLowerCase().replace(" ", "-") === filterCategory
-    return matchesSearch && matchesCategory
-  })
+      post.excerpt.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory =
+      filterCategory === "all" ||
+      post.category.toLowerCase().replace(" ", "-") === filterCategory;
+    return matchesSearch && matchesCategory;
+  });
 
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Publicaciones</h1>
-          <p className="text-muted-foreground">Blog de reflexiones, testimonios y estudios bíblicos</p>
+          <p className="text-muted-foreground">
+            Blog de reflexiones, testimonios y estudios bíblicos
+          </p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
@@ -129,7 +156,11 @@ export default function PostsPage() {
           </DialogTrigger>
           <DialogContent className="sm:max-w-[700px] max-h-[80vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>{selectedPost ? "Editar Publicación" : "Crear Nueva Publicación"}</DialogTitle>
+              <DialogTitle>
+                {selectedPost
+                  ? "Editar Publicación"
+                  : "Crear Nueva Publicación"}
+              </DialogTitle>
               <DialogDescription>
                 {selectedPost
                   ? "Actualiza el contenido de la publicación."
@@ -170,14 +201,22 @@ export default function PostsPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="category">Categoría</Label>
-                    <Select defaultValue={selectedPost?.category?.toLowerCase().replace(" ", "-") || ""}>
+                    <Select
+                      defaultValue={
+                        selectedPost?.category
+                          ?.toLowerCase()
+                          .replace(" ", "-") || ""
+                      }
+                    >
                       <SelectTrigger>
                         <SelectValue placeholder="Seleccionar categoría" />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="reflexión">Reflexión</SelectItem>
                         <SelectItem value="testimonio">Testimonio</SelectItem>
-                        <SelectItem value="estudio-bíblico">Estudio Bíblico</SelectItem>
+                        <SelectItem value="estudio-bíblico">
+                          Estudio Bíblico
+                        </SelectItem>
                         <SelectItem value="devocional">Devocional</SelectItem>
                         <SelectItem value="enseñanza">Enseñanza</SelectItem>
                       </SelectContent>
@@ -195,17 +234,27 @@ export default function PostsPage() {
                 </div>
                 <div className="flex items-center space-x-4">
                   <div className="flex items-center space-x-2">
-                    <Switch id="publish" defaultChecked={selectedPost?.status === "Publicado"} />
+                    <Switch
+                      id="publish"
+                      defaultChecked={selectedPost?.status === "Publicado"}
+                    />
                     <Label htmlFor="publish">Publicar</Label>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <Switch id="featured" defaultChecked={selectedPost?.featured} />
+                    <Switch
+                      id="featured"
+                      defaultChecked={selectedPost?.featured}
+                    />
                     <Label htmlFor="featured">Destacar</Label>
                   </div>
                 </div>
               </div>
               <DialogFooter>
-                <Button type="submit">{selectedPost ? "Actualizar Publicación" : "Crear Publicación"}</Button>
+                <Button type="submit">
+                  {selectedPost
+                    ? "Actualizar Publicación"
+                    : "Crear Publicación"}
+                </Button>
               </DialogFooter>
             </form>
           </DialogContent>
@@ -216,7 +265,9 @@ export default function PostsPage() {
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Publicaciones</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              Total Publicaciones
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">18</div>
@@ -225,7 +276,9 @@ export default function PostsPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Vistas Totales</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              Vistas Totales
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">2,341</div>
@@ -287,7 +340,9 @@ export default function PostsPage() {
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
                     <CardTitle className="text-lg">{post.title}</CardTitle>
-                    {post.featured && <Badge variant="default">Destacado</Badge>}
+                    {post.featured && (
+                      <Badge variant="default">Destacado</Badge>
+                    )}
                     <Badge
                       variant={
                         post.category === "Reflexión"
@@ -299,9 +354,17 @@ export default function PostsPage() {
                     >
                       {post.category}
                     </Badge>
-                    <Badge variant={post.status === "Publicado" ? "default" : "secondary"}>{post.status}</Badge>
+                    <Badge
+                      variant={
+                        post.status === "Publicado" ? "default" : "secondary"
+                      }
+                    >
+                      {post.status}
+                    </Badge>
                   </div>
-                  <CardDescription className="mb-3">{post.excerpt}</CardDescription>
+                  <CardDescription className="mb-3">
+                    {post.excerpt}
+                  </CardDescription>
                   <div className="flex items-center gap-4 text-sm text-muted-foreground">
                     <div className="flex items-center">
                       <Avatar className="h-6 w-6 mr-2">
@@ -334,10 +397,18 @@ export default function PostsPage() {
                   </div>
                 </div>
                 <div className="flex space-x-2">
-                  <Button variant="ghost" size="sm" onClick={() => handleEdit(post)}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleEdit(post)}
+                  >
                     <Edit className="h-4 w-4" />
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={() => handleDelete(post.id)}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleDelete(post.id)}
+                  >
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
@@ -347,5 +418,5 @@ export default function PostsPage() {
         ))}
       </div>
     </div>
-  )
+  );
 }

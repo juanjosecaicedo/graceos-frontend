@@ -1,12 +1,12 @@
-'use client'
+"use client";
 
 import ExpenseStats from "@/modules/expenses/components/stats";
 import IncomesStats from "@/modules/incomes/components/stats";
 import { LayoutPage } from "../../layoutPage";
 import { ExpenseStatsCards } from "@/modules/expenses/components/stats/expense-stats-cards";
 import { IncomeStatsCards } from "@/modules/incomes/components/stats/income-stats-cards";
-import ChruchComboboxField from "@/components/Church";
-import { useState } from "react";
+import ChruchComboboxField from "@/components/church-field";
+import { useEffect, useState } from "react";
 import FinancialBalance from "./financial-balance";
 import {
   Select,
@@ -16,23 +16,30 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-const currentYear = new Date().getFullYear()
-const YEARS = Array.from({ length: currentYear - 2019 }, (_, i) => currentYear - i)
+const DEFAULT_YEAR = 2026;
+const DEFAULT_YEARS = Array.from(
+  { length: DEFAULT_YEAR - 2019 },
+  (_, i) => DEFAULT_YEAR - i,
+);
 
 export default function FinancesStatsPage() {
-  const [church, setChurch] = useState<number | undefined>(undefined)
-  const [year, setYear] = useState<number>(currentYear)
+  const [church, setChurch] = useState<number | undefined>(undefined);
+  const [year, setYear] = useState<number>(DEFAULT_YEAR);
+  const [years, setYears] = useState<number[]>(DEFAULT_YEARS);
+
+  useEffect(() => {
+    const currentYear = new Date().getFullYear();
+    setYear(currentYear);
+    setYears(Array.from({ length: currentYear - 2019 }, (_, i) => currentYear - i));
+  }, []);
 
   return (
     <LayoutPage
-      permission_view={'view_dashboard'}
-      title={'Estadísticas'}
-      description={'Estadísticas de ingresos y egresos'}
-      breadcrumbs={[
-        { label: 'Estadísticas' },
-      ]}
+      permission_view={"view_dashboard"}
+      title={"Estadísticas"}
+      description={"Estadísticas de ingresos y egresos"}
+      breadcrumbs={[{ label: "Estadísticas" }]}
     >
-
       <div className="flex items-center gap-3">
         <ChruchComboboxField
           type="openField"
@@ -50,7 +57,7 @@ export default function FinancesStatsPage() {
             <SelectValue placeholder="Año" />
           </SelectTrigger>
           <SelectContent>
-            {YEARS.map((y) => (
+            {years.map((y) => (
               <SelectItem key={y} value={String(y)}>
                 {y}
               </SelectItem>
@@ -71,5 +78,5 @@ export default function FinancesStatsPage() {
         <ExpenseStats churchId={church} year={year} />
       </div>
     </LayoutPage>
-  )
+  );
 }

@@ -1,52 +1,67 @@
-"use client"
+"use client";
 
-import Image from "next/image"
-import { useSettings } from "@/context/settings-context"
-import { useTranslation } from "@/context/i18n-context"
-import { CheckCircle2, Globe, ShieldCheck, Sparkles, Users, Wallet, CalendarCheck } from "lucide-react"
-import logo from "@/app/favicon-32x32.png"
-import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
+import Image from "next/image";
+import { useSettings } from "@/context/settings-context";
+import { useTranslation } from "@/context/i18n-context";
+import {
+  CheckCircle2,
+  Globe,
+  ShieldCheck,
+  Sparkles,
+  Users,
+  Wallet,
+  CalendarCheck,
+} from "lucide-react";
+import logo from "@/app/favicon-32x32.png";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Button } from "@/components/ui/button"
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { useState, useEffect } from "react";
 
 export default function AuthLayout({
   title,
   description = "login.description",
   children,
 }: {
-  title: string
-  description?: string
-  children?: React.ReactNode
+  title: string;
+  description?: string;
+  children?: React.ReactNode;
 }) {
-  const { get } = useSettings()
-  const { t, locale } = useTranslation()
-  const router = useRouter()
-  const pathname = usePathname()
+  const { get } = useSettings();
+  const { t, locale } = useTranslation();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [currentYear, setCurrentYear] = useState<number | null>(null);
 
-  const banner = get<string | null>("app_banner")
-  const appName = get<string>("app_name") || "GraceOS"
-  const appLogo = get<string | null>("app_logo")
+  const banner = get<string | null>("app_banner");
+  const appName = get<string>("app_name") || "GraceOS";
+  const appLogo = get<string | null>("app_logo");
 
-  const hasBanner = banner && !banner.includes("placeholder")
-  const features = t("login.panel_features") as unknown as string[]
+  const hasBanner = banner && !banner.includes("placeholder");
+  const features = t("login.panel_features") as unknown as string[];
 
   const handleLanguageChange = (newLocale: string) => {
-    if (newLocale === locale) return
-    const newPath = pathname.replace(`/${locale}`, `/${newLocale}`)
-    router.push(newPath)
-  }
+    if (newLocale === locale) return;
+    const newPath = pathname.replace(`/${locale}`, `/${newLocale}`);
+    router.push(newPath);
+  };
 
   const featureIcons = [
     <Users key="users" className="h-4 w-4 text-emerald-400" />,
     <Wallet key="wallet" className="h-4 w-4 text-emerald-400" />,
     <CalendarCheck key="calendar" className="h-4 w-4 text-emerald-400" />,
-  ]
+  ];
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCurrentYear(new Date().getFullYear());
+  }, []);
 
   return (
     <div className="min-h-dvh w-full bg-background lg:grid lg:grid-cols-12 overflow-x-hidden">
@@ -57,13 +72,26 @@ export default function AuthLayout({
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 p-2 ring-1 ring-primary/20 shadow-xs">
               {appLogo ? (
-                <Image src={appLogo} alt={appName} width={24} height={24} unoptimized className="h-6 w-6 object-contain" />
+                <Image
+                  src={appLogo}
+                  alt={appName}
+                  width={24}
+                  height={24}
+                  unoptimized
+                  className="h-6 w-6 object-contain"
+                />
               ) : (
-                <Image src={logo} alt={appName} className="w-6 h-6 object-contain" />
+                <Image
+                  src={logo}
+                  alt={appName}
+                  className="w-6 h-6 object-contain"
+                />
               )}
             </div>
             <div className="flex flex-col">
-              <span className="text-base font-bold tracking-tight text-foreground">{appName}</span>
+              <span className="text-base font-bold tracking-tight text-foreground">
+                {appName}
+              </span>
               <span className="text-[11px] text-muted-foreground flex items-center gap-1 font-medium">
                 <ShieldCheck className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
                 {t("auth_common.secure_connection")}
@@ -73,16 +101,26 @@ export default function AuthLayout({
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-9 gap-1.5 px-3 text-xs font-medium text-muted-foreground hover:text-foreground">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-9 gap-1.5 px-3 text-xs font-medium text-muted-foreground hover:text-foreground"
+              >
                 <Globe className="h-3.5 w-3.5" />
                 <span className="uppercase">{locale}</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-36">
-              <DropdownMenuItem onClick={() => handleLanguageChange("es")} className="cursor-pointer text-xs font-medium">
+              <DropdownMenuItem
+                onClick={() => handleLanguageChange("es")}
+                className="cursor-pointer text-xs font-medium"
+              >
                 🇪🇸 {t("auth_common.spanish")}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleLanguageChange("en")} className="cursor-pointer text-xs font-medium">
+              <DropdownMenuItem
+                onClick={() => handleLanguageChange("en")}
+                className="cursor-pointer text-xs font-medium"
+              >
                 🇺🇸 {t("auth_common.english")}
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -111,7 +149,9 @@ export default function AuthLayout({
         {/* Footer */}
         <div className="flex flex-col items-center justify-center gap-2 pt-6 border-t border-border/40 text-xs text-muted-foreground">
           <div className="flex flex-wrap items-center justify-center gap-1">
-            <span>© {new Date().getFullYear()} {appName}.</span>
+            <span>
+              © {currentYear} {appName}.
+            </span>
             {process.env.APP_WEBSITE_URL ? (
               <span className="font-medium">
                 Powered by{" "}
@@ -124,7 +164,9 @@ export default function AuthLayout({
                 </Link>
               </span>
             ) : (
-              <span className="font-medium">Powered by {process.env.APP_FOUNDER || "GraceOS"}</span>
+              <span className="font-medium">
+                Powered by {process.env.APP_FOUNDER || "GraceOS"}
+              </span>
             )}
           </div>
         </div>
@@ -152,7 +194,7 @@ export default function AuthLayout({
             <div className="absolute -right-24 -top-24 h-[500px] w-[500px] rounded-full bg-emerald-500/10 blur-[120px]" />
             <div className="absolute -bottom-24 -left-24 h-[500px] w-[500px] rounded-full bg-teal-500/10 blur-[120px]" />
             <div className="absolute right-1/3 top-1/2 h-[350px] w-[350px] -translate-y-1/2 rounded-full bg-primary/10 blur-[100px]" />
-            
+
             {/* Subtle grid mesh overlay */}
             <div
               className="absolute inset-0 opacity-[0.06]"
@@ -171,14 +213,29 @@ export default function AuthLayout({
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-950/60 backdrop-blur-md ring-1 ring-white/20 shadow-xl">
               {appLogo ? (
-                <Image src={appLogo} alt={appName} width={26} height={26} unoptimized className="h-6 w-6 object-contain" />
+                <Image
+                  src={appLogo}
+                  alt={appName}
+                  width={26}
+                  height={26}
+                  unoptimized
+                  className="h-6 w-6 object-contain"
+                />
               ) : (
-                <Image src={logo} alt={appName} className="w-6 h-6 object-contain" />
+                <Image
+                  src={logo}
+                  alt={appName}
+                  className="w-6 h-6 object-contain"
+                />
               )}
             </div>
             <div className="rounded-xl bg-slate-950/40 backdrop-blur-md px-3 py-1.5 ring-1 ring-white/10">
-              <span className="text-base font-bold text-white tracking-tight">{appName}</span>
-              <span className="block text-[11px] text-white/80 font-medium">Ecosistema Eclesiástico</span>
+              <span className="text-base font-bold text-white tracking-tight">
+                {appName}
+              </span>
+              <span className="block text-[11px] text-white/80 font-medium">
+                Ecosistema Eclesiástico
+              </span>
             </div>
           </div>
 
@@ -199,9 +256,14 @@ export default function AuthLayout({
             {Array.isArray(features) && features.length > 0 && (
               <div className="grid grid-cols-3 gap-3">
                 {features.map((feature, idx) => (
-                  <div key={feature} className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-slate-950/55 p-3.5 backdrop-blur-md shadow-lg transition-all hover:bg-slate-950/75">
+                  <div
+                    key={feature}
+                    className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-slate-950/55 p-3.5 backdrop-blur-md shadow-lg transition-all hover:bg-slate-950/75"
+                  >
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/25 ring-1 ring-emerald-400/40">
-                      {featureIcons[idx % featureIcons.length] || <CheckCircle2 className="h-4 w-4 text-emerald-400" />}
+                      {featureIcons[idx % featureIcons.length] || (
+                        <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                      )}
                     </div>
                     <span className="text-xs font-semibold text-white/95 leading-tight">
                       {feature}
@@ -214,6 +276,5 @@ export default function AuthLayout({
         </div>
       </div>
     </div>
-  )
+  );
 }
-

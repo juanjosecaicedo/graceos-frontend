@@ -1,38 +1,54 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import * as z from "zod"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { useTranslation } from "@/context/i18n-context"
-import { PublicMemberLookupCard } from "@/modules/appointments/components/PublicMemberLookupCard"
-import AppointmentPublicForm, { appointmentPublicFormSchema } from "@/modules/appointments/components/appointment-public-form"
-import { PublicAppointmentsView } from "@/modules/appointments/components/PublicAppointmentsView"
+import { useState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/context/i18n-context";
+import { PublicMemberLookupCard } from "@/modules/appointments/components/PublicMemberLookupCard";
+import AppointmentPublicForm, {
+  appointmentPublicFormSchema,
+} from "@/modules/appointments/components/appointment-public-form";
+import { PublicAppointmentsView } from "@/modules/appointments/components/PublicAppointmentsView";
 import {
   getPublicMemberSession,
   clearPublicMemberSession,
-} from "@/modules/members/utils/publicMemberSession"
-import { MemberLookupData } from "@/modules/members/api-client/members"
-import { usePublicAppointmentMutations } from "@/modules/appointments/hooks/usePublicAppointments"
-import { CalendarCheck, ShieldCheck, LogOut, PlusCircle, ListOrdered } from "lucide-react"
+} from "@/modules/members/utils/publicMemberSession";
+import { MemberLookupData } from "@/modules/members/api-client/members";
+import { usePublicAppointmentMutations } from "@/modules/appointments/hooks/usePublicAppointments";
+import {
+  CalendarCheck,
+  ShieldCheck,
+  PlusCircle,
+  ListOrdered,
+} from "lucide-react";
 
 export default function AppointmentPage() {
-  const { t } = useTranslation()
-  const [member, setMember] = useState<MemberLookupData | null>(null)
-  const [isInitializing, setIsInitializing] = useState(true)
-  const [viewMode, setViewMode] = useState<"portal" | "form">("portal")
+  const { t } = useTranslation();
+  const [member, setMember] = useState<MemberLookupData | null>(null);
+  const [isInitializing, setIsInitializing] = useState(true);
+  const [viewMode, setViewMode] = useState<"portal" | "form">("portal");
+  const [currentYear, setCurrentYear] = useState<number>(2026);
 
-  const { createAppointment, isCreating } = usePublicAppointmentMutations()
+  const { createAppointment, isCreating } = usePublicAppointmentMutations();
 
   useEffect(() => {
-    const activeSession = getPublicMemberSession()
+    setCurrentYear(new Date().getFullYear());
+    const activeSession = getPublicMemberSession();
     if (activeSession) {
-      setMember(activeSession)
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setMember(activeSession);
     }
-    setIsInitializing(false)
-  }, [])
+    setIsInitializing(false);
+  }, []);
 
   const form = useForm<z.infer<typeof appointmentPublicFormSchema>>({
     resolver: zodResolver(appointmentPublicFormSchema),
@@ -45,21 +61,23 @@ export default function AppointmentPage() {
       location: "",
       meeting_link: "",
     },
-  })
+  });
 
   useEffect(() => {
     if (member?.id) {
-      form.setValue("member_id", member.id)
+      form.setValue("member_id", member.id);
     }
-  }, [member, form])
+  }, [member, form]);
 
   const handleLogout = () => {
-    clearPublicMemberSession()
-    setMember(null)
-  }
+    clearPublicMemberSession();
+    setMember(null);
+  };
 
-  const handleFormSubmit = async (data: z.infer<typeof appointmentPublicFormSchema>) => {
-    if (!member) return
+  const handleFormSubmit = async (
+    data: z.infer<typeof appointmentPublicFormSchema>,
+  ) => {
+    if (!member) return;
 
     await createAppointment.mutateAsync({
       member_id: member.id,
@@ -69,7 +87,7 @@ export default function AppointmentPage() {
       notes: data.notes,
       location: data.type === "in_person" ? data.location : undefined,
       meeting_link: data.type === "virtual" ? data.meeting_link : undefined,
-    })
+    });
 
     form.reset({
       type: "in_person",
@@ -79,20 +97,22 @@ export default function AppointmentPage() {
       notes: "",
       location: "",
       meeting_link: "",
-    })
+    });
 
-    setViewMode("portal")
-  }
+    setViewMode("portal");
+  };
 
   if (isInitializing) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-primary/5 via-background to-secondary/5 p-4">
         <div className="text-center space-y-3">
           <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          <p className="text-muted-foreground text-sm font-medium">Verificando sesión de miembro...</p>
+          <p className="text-muted-foreground text-sm font-medium">
+            Verificando sesión de miembro...
+          </p>
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -107,7 +127,8 @@ export default function AppointmentPage() {
             Agendar Cita
           </h1>
           <p className="text-lg text-muted-foreground max-w-xl mx-auto">
-            Agenda una cita con nosotros completando el siguiente formulario o consulta tus citas previas.
+            Agenda una cita con nosotros completando el siguiente formulario o
+            consulta tus citas previas.
           </p>
         </div>
 
@@ -119,9 +140,13 @@ export default function AppointmentPage() {
               <CardHeader className="border-b bg-muted/30 pb-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
-                    <CardTitle className="text-2xl">{t("appointments.title")}</CardTitle>
+                    <CardTitle className="text-2xl">
+                      {t("appointments.title")}
+                    </CardTitle>
                     <CardDescription>
-                      Hola <strong>{member.full_name || member.first_name}</strong>. Gestiona tus citas o solicita una nueva.
+                      Hola{" "}
+                      <strong>{member.full_name || member.first_name}</strong>.
+                      Gestiona tus citas o solicita una nueva.
                     </CardDescription>
                   </div>
                   <div className="flex items-center gap-2">
@@ -153,7 +178,10 @@ export default function AppointmentPage() {
                     isSubmitting={isCreating}
                   />
                 ) : (
-                  <PublicAppointmentsView member={member} onLogout={handleLogout} />
+                  <PublicAppointmentsView
+                    member={member}
+                    onLogout={handleLogout}
+                  />
                 )}
               </CardContent>
             </Card>
@@ -165,9 +193,12 @@ export default function AppointmentPage() {
             <ShieldCheck className="h-4 w-4 text-emerald-500" />
             <span>Sistema Seguro de Administración Pastoral</span>
           </div>
-          <p>© {new Date().getFullYear()} Iglesia GraceOS. Todos los derechos reservados.</p>
+          <p>
+            © {currentYear} Iglesia GraceOS. Todos los derechos
+            reservados.
+          </p>
         </div>
       </div>
     </div>
-  )
+  );
 }

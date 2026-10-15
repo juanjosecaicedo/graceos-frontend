@@ -1,81 +1,129 @@
-'use client'
+"use client";
 
-import { useFormContext } from "react-hook-form"
-import { Label } from "@/components/ui/label"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import TagsInputField from "@/components/forms/TagsInputField"
-import type { MemberFormValues } from "../../validations/memberFormValidation"
-import { useTranslation } from "@/context/i18n-context"
+import { useFormContext, Controller } from "react-hook-form";
+import { Field, FieldLabel, FieldError } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import TagsInputField from "@/components/form/tags-Input-field";
+import type { MemberFormValues } from "../../validations/memberFormValidation";
+import { useTranslation } from "@/context/i18n-context";
 
 export default function MinisterialInfoForm() {
-  const form = useFormContext<MemberFormValues>()
-  const errors = form.formState.errors.ministerial
-  const { t } = useTranslation()
+  const form = useFormContext<MemberFormValues>();
+  const errors = form.formState.errors.ministerial;
+  const { t } = useTranslation();
 
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="membershipDate">{t("members.form_fields.ministerial.membership_date")}</Label>
+        <Field data-invalid={!!errors?.membershipDate}>
+          <FieldLabel htmlFor="membershipDate">
+            {t("members.form_fields.ministerial.membership_date")}
+          </FieldLabel>
           <Input
             id="membershipDate"
             type="date"
             {...form.register("ministerial.membershipDate")}
-            className={errors?.membershipDate ? "border-red-500" : ""}
+            aria-invalid={!!errors?.membershipDate}
           />
           {errors?.membershipDate && (
-            <p className="text-sm text-red-500">{errors.membershipDate.message}</p>
+            <FieldError errors={[errors.membershipDate]} />
           )}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="spiritualLevel">{t("members.form_fields.ministerial.spiritual_level")}</Label>
-          <Select
-            value={form.watch("ministerial.spiritualLevel")}
-            onValueChange={(value) => form.setValue("ministerial.spiritualLevel", value as MemberFormValues["ministerial"]["spiritualLevel"])}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder={t("members.form_fields.ministerial.select_level")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="new_believer">{t("members.ministerial_level.new_believer")}</SelectItem>
-              <SelectItem value="growing">{t("members.ministerial_level.growing")}</SelectItem>
-              <SelectItem value="mature">{t("members.ministerial_level.mature")}</SelectItem>
-              <SelectItem value="leader">{t("members.ministerial_level.leader")}</SelectItem>
-            </SelectContent>
-          </Select>
-          {errors?.spiritualLevel && (
-            <p className="text-sm text-red-500">{errors.spiritualLevel.message}</p>
+        </Field>
+        <Controller
+          name="ministerial.spiritualLevel"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="spiritualLevel">
+                {t("members.form_fields.ministerial.spiritual_level")}
+              </FieldLabel>
+              <Select
+                value={field.value}
+                onValueChange={field.onChange}
+              >
+                <SelectTrigger id="spiritualLevel" aria-invalid={fieldState.invalid}>
+                  <SelectValue
+                    placeholder={t("members.form_fields.ministerial.select_level")}
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="new_believer">
+                    {t("members.ministerial_level.new_believer")}
+                  </SelectItem>
+                  <SelectItem value="growing">
+                    {t("members.ministerial_level.growing")}
+                  </SelectItem>
+                  <SelectItem value="mature">
+                    {t("members.ministerial_level.mature")}
+                  </SelectItem>
+                  <SelectItem value="leader">
+                    {t("members.ministerial_level.leader")}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
           )}
-        </div>
+        />
       </div>
 
-      <div className="flex items-center space-x-2">
-        <Checkbox
-          id="baptized"
-          checked={form.watch("ministerial.baptized")}
-          onCheckedChange={(checked) => form.setValue("ministerial.baptized", checked as boolean)}
-        />
-        <Label htmlFor="baptized">{t("members.form_fields.ministerial.is_baptized")}</Label>
-      </div>
+      <Controller
+        name="ministerial.baptized"
+        control={form.control}
+        render={({ field }) => (
+          <div className="flex items-center space-x-2">
+            <Checkbox
+              id="baptized"
+              checked={field.value}
+              onCheckedChange={field.onChange}
+            />
+            <FieldLabel htmlFor="baptized" className="font-normal cursor-pointer">
+              {t("members.form_fields.ministerial.is_baptized")}
+            </FieldLabel>
+          </div>
+        )}
+      />
 
       {form.watch("ministerial.baptized") && (
-        <div className="space-y-2">
-          <Label htmlFor="baptismDate">{t("members.form_fields.ministerial.baptism_date")}</Label>
-          <Input id="baptismDate" type="date" {...form.register("ministerial.baptismDate")} />
-        </div>
+        <Field data-invalid={!!errors?.baptismDate}>
+          <FieldLabel htmlFor="baptismDate">
+            {t("members.form_fields.ministerial.baptism_date")}
+          </FieldLabel>
+          <Input
+            id="baptismDate"
+            type="date"
+            {...form.register("ministerial.baptismDate")}
+            aria-invalid={!!errors?.baptismDate}
+          />
+          {errors?.baptismDate && <FieldError errors={[errors.baptismDate]} />}
+        </Field>
       )}
 
-      <div className="flex items-center space-x-2">
-        <Checkbox
-          id="isPastor"
-          checked={form.watch("ministerial.isPastor")}
-          onCheckedChange={(checked) => form.setValue("ministerial.isPastor", checked as boolean)}
-        />
-        <Label htmlFor="isPastor">{t("members.form_fields.ministerial.is_pastor")}</Label>
-      </div>
+      <Controller
+        name="ministerial.isPastor"
+        control={form.control}
+        render={({ field }) => (
+          <div className="flex items-center space-x-2">
+            <Checkbox
+              id="isPastor"
+              checked={field.value}
+              onCheckedChange={field.onChange}
+            />
+            <FieldLabel htmlFor="isPastor" className="font-normal cursor-pointer">
+              {t("members.form_fields.ministerial.is_pastor")}
+            </FieldLabel>
+          </div>
+        )}
+      />
 
       <TagsInputField
         form={form}
@@ -84,14 +132,20 @@ export default function MinisterialInfoForm() {
         placeholder={t("members.form_fields.ministerial.skills_placeholder")}
       />
 
-      <div className="space-y-2">
-        <Label htmlFor="availability">{t("members.form_fields.ministerial.availability")}</Label>
+      <Field data-invalid={!!errors?.availability}>
+        <FieldLabel htmlFor="availability">
+          {t("members.form_fields.ministerial.availability")}
+        </FieldLabel>
         <Textarea
           id="availability"
-          placeholder={t("members.form_fields.ministerial.availability_placeholder")}
+          placeholder={t(
+            "members.form_fields.ministerial.availability_placeholder",
+          )}
           {...form.register("ministerial.availability")}
+          aria-invalid={!!errors?.availability}
         />
-      </div>
+        {errors?.availability && <FieldError errors={[errors.availability]} />}
+      </Field>
     </div>
-  )
+  );
 }

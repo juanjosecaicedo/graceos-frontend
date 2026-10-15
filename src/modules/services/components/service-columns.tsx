@@ -5,44 +5,47 @@ import { ServiceResource } from "@/modules/services/types";
 
 export const serviceColumns: ColumnDef<ServiceResource>[] = [
   {
-    accessorKey: 'attributes.name',
-    header: 'Nombre del Servicio',
+    accessorKey: "attributes.name",
+    header: "Nombre del Servicio",
     cell: ({ row }) => row.original.attributes.name,
   },
   {
-    accessorKey: 'attributes.description',
-    header: 'Descripción',
+    accessorKey: "attributes.description",
+    header: "Descripción",
     cell: ({ row }) => (
       <p className="text-sm text-gray-500">
-        {row.original.attributes.description ?? '—'}
+        {row.original.attributes.description ?? "—"}
       </p>
-    )
+    ),
   },
   {
-    accessorKey: 'attributes.day',
-    header: 'Día',
+    accessorKey: "attributes.day",
+    header: "Día",
     cell: ({ row }) => (
       <Badge variant="outline">
-        {DAYS_OF_WEEK.find(day => day.value === row.original.attributes.day)?.label}
+        {
+          DAYS_OF_WEEK.find((day) => day.value === row.original.attributes.day)
+            ?.label
+        }
       </Badge>
-    )
+    ),
   },
   {
-    accessorKey: 'attributes.start_time',
-    header: 'Hora Inicio',
+    accessorKey: "attributes.start_time",
+    header: "Hora Inicio",
     cell: ({ row }) => (
       <span className="text-sm text-gray-500">
         {row.original.attributes.start_time}
       </span>
-    )
+    ),
   },
   {
-    accessorKey: 'attributes.end_time',
-    header: 'Hora Fin',
+    accessorKey: "attributes.end_time",
+    header: "Hora Fin",
     cell: ({ row }) => (
       <span className="text-sm text-gray-500">
         {row.original.attributes.end_time}
       </span>
-    )
-  }
+    ),
+  },
 ];

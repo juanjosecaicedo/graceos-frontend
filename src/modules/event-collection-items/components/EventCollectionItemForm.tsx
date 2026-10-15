@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm, Resolver } from "react-hook-form";
+import { useForm, Controller, Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   createEventCollectionItemSchema,
@@ -11,14 +11,7 @@ import {
   useUpdateEventCollectionItem,
 } from "../hooks/useEventCollectionItems";
 import { EventCollectionItemResource } from "../types";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -42,7 +35,9 @@ export function EventCollectionItemForm({
   const attrs = initialData?.attributes;
 
   const form = useForm<CreateEventCollectionItemInput>({
-    resolver: zodResolver(createEventCollectionItemSchema) as Resolver<CreateEventCollectionItemInput>,
+    resolver: zodResolver(
+      createEventCollectionItemSchema,
+    ) as Resolver<CreateEventCollectionItemInput>,
     defaultValues: attrs
       ? {
           event_collection_id,
@@ -78,71 +73,86 @@ export function EventCollectionItemForm({
   const isLoading = createMutation.isPending || updateMutation.isPending;
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <FormField
+    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <Controller
+        control={form.control}
+        name="name"
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={field.name}>Nombre</FieldLabel>
+            <Input
+              id={field.name}
+              aria-invalid={fieldState.invalid}
+              placeholder="Ej: Camiseta de la iglesia"
+              {...field}
+            />
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
+
+      <Controller
+        control={form.control}
+        name="description"
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={field.name}>Descripción</FieldLabel>
+            <Textarea
+              id={field.name}
+              aria-invalid={fieldState.invalid}
+              placeholder="Descripción opcional..."
+              rows={3}
+              {...field}
+            />
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
+
+      <div className="grid grid-cols-2 gap-4">
+        <Controller
           control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Nombre</FormLabel>
-              <FormControl>
-                <Input placeholder="Ej: Camiseta de la iglesia" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
+          name="price"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={field.name}>Precio</FieldLabel>
+              <Input
+                id={field.name}
+                aria-invalid={fieldState.invalid}
+                type="number"
+                min={0}
+                step="0.01"
+                {...field}
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
           )}
         />
 
-        <FormField
+        <Controller
           control={form.control}
-          name="description"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Descripción</FormLabel>
-              <FormControl>
-                <Textarea placeholder="Descripción opcional..." rows={3} {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
+          name="stock"
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={field.name}>Stock</FieldLabel>
+              <Input
+                id={field.name}
+                aria-invalid={fieldState.invalid}
+                type="number"
+                min={0}
+                step={1}
+                {...field}
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
           )}
         />
+      </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <FormField
-            control={form.control}
-            name="price"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Precio</FormLabel>
-                <FormControl>
-                  <Input type="number" min={0} step="0.01" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="stock"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Stock</FormLabel>
-                <FormControl>
-                  <Input type="number" min={0} step={1} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        <Button type="submit" disabled={isLoading} className="w-full">
-          {isLoading && <Spinner data-icon="inline-start" />}
-          {initialData ? "Actualizar artículo" : "Crear artículo"}
-        </Button>
-      </form>
-    </Form>
+      <Button type="submit" disabled={isLoading} className="w-full">
+        {isLoading && <Spinner data-icon="inline-start" />}
+        {initialData ? "Actualizar artículo" : "Crear artículo"}
+      </Button>
+    </form>
   );
 }

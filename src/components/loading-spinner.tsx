@@ -1,6 +1,9 @@
-export default function LoadingSpinner({title = "Cargando...", isLoading = true}: {
-  title: string,
-  isLoading?: boolean,
+export default function LoadingSpinner({
+  title = "Cargando...",
+  isLoading = true,
+}: {
+  title: string;
+  isLoading?: boolean;
 }) {
   if (!isLoading) return null;
   return (
@@ -12,5 +15,5 @@ export default function LoadingSpinner({title = "Cargando...", isLoading = true}
         </div>
       </div>
     </div>
-  )
+  );
 }

@@ -1,23 +1,27 @@
-"use client"
+"use client";
 
-import { useMemo, useState } from "react"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { useEffect, useMemo, useState } from "react";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { DatePickerWithRange } from "@/components/ui/date-range-picker"
-import ChruchComboboxField from "@/components/Church"
-import { useChurch } from "@/modules/churches/hooks/useChurchesQueries"
-import { useTranslation } from "@/context/i18n-context"
-import { DateRange } from "react-day-picker"
-import { format } from "date-fns"
-import { es, enUS } from "date-fns/locale"
+} from "@/components/ui/select";
+import { DatePickerWithRange } from "@/components/ui/date-range-picker";
+import ChruchComboboxField from "@/components/church-field";
+import { useChurch } from "@/modules/churches/hooks/useChurchesQueries";
+import { useTranslation } from "@/context/i18n-context";
+import { DateRange } from "react-day-picker";
+import { format } from "date-fns";
+import { es, enUS } from "date-fns/locale";
 import {
   Calendar,
   Church as ChurchIcon,
@@ -25,18 +29,18 @@ import {
   RotateCcw,
   SlidersHorizontal,
   X,
-} from "lucide-react"
-import { Spinner } from "@/components/ui/spinner"
-import { cn } from "cn"
+} from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
+import { cn } from "cn";
 
 export interface DashboardFiltersProps {
-  church: number | string | undefined
-  onChurchChange: (church: number | string | undefined) => void
-  dateRange: DateRange | undefined
-  onDateRangeChange: (dateRange: DateRange | undefined) => void
-  selectedYear: string
-  onYearChange: (year: string) => void
-  loading?: boolean
+  church: number | string | undefined;
+  onChurchChange: (church: number | string | undefined) => void;
+  dateRange: DateRange | undefined;
+  onDateRangeChange: (dateRange: DateRange | undefined) => void;
+  selectedYear: string;
+  onYearChange: (year: string) => void;
+  loading?: boolean;
 }
 
 export function DashboardFilters({
@@ -48,58 +52,67 @@ export function DashboardFilters({
   onYearChange,
   loading = false,
 }: DashboardFiltersProps) {
-  const { t, locale } = useTranslation()
-  const [open, setOpen] = useState(false)
+  const { t, locale } = useTranslation();
+  const [open, setOpen] = useState(false);
 
-  const currentYear = useMemo(() => new Date().getFullYear().toString(), [])
-  const dateLocale = locale === "es" ? es : enUS
+  const [currentYear, setCurrentYear] = useState<string>("2026");
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCurrentYear(new Date().getFullYear().toString());
+  }, []);
+
+  const availableYears = useMemo(() => {
+    const baseYear = parseInt(currentYear, 10) || 2026;
+    return Array.from({ length: 5 }, (_, i) => baseYear - i);
+  }, [currentYear]);
+  const dateLocale = locale === "es" ? es : enUS;
 
   const churchId =
     church && church !== "all" && !isNaN(Number(church))
       ? Number(church)
-      : undefined
+      : undefined;
 
   const { data: churchData } = useChurch(churchId, {
     enabled: !!churchId,
-  })
+  });
 
-  const churchName = churchData?.data?.attributes?.name
+  const churchName = churchData?.data?.attributes?.name;
 
-  const hasChurch = Boolean(church && church !== "all")
-  const hasDateRange = Boolean(dateRange?.from)
-  const hasCustomYear = Boolean(selectedYear && selectedYear !== currentYear)
+  const hasChurch = Boolean(church && church !== "all");
+  const hasDateRange = Boolean(dateRange?.from);
+  const hasCustomYear = Boolean(selectedYear && selectedYear !== currentYear);
 
   const activeFilterCount =
     (hasChurch ? 1 : 0) +
     (hasDateRange ? 1 : 0) +
-    (hasCustomYear && !hasDateRange ? 1 : 0)
+    (hasCustomYear && !hasDateRange ? 1 : 0);
 
-  const isFiltered = activeFilterCount > 0
+  const isFiltered = activeFilterCount > 0;
 
   const dateRangeLabel = useMemo(() => {
-    if (!dateRange?.from) return null
+    if (!dateRange?.from) return null;
     if (!dateRange.to) {
-      return format(dateRange.from, "d MMM yyyy", { locale: dateLocale })
+      return format(dateRange.from, "d MMM yyyy", { locale: dateLocale });
     }
     return `${format(dateRange.from, "d MMM", { locale: dateLocale })} - ${format(
       dateRange.to,
       "d MMM yyyy",
-      { locale: dateLocale }
-    )}`
-  }, [dateRange, dateLocale])
+      { locale: dateLocale },
+    )}`;
+  }, [dateRange, dateLocale]);
 
   const handleClearAll = () => {
-    onChurchChange(undefined)
-    onDateRangeChange(undefined)
-    onYearChange(currentYear)
-  }
+    onChurchChange(undefined);
+    onDateRangeChange(undefined);
+    onYearChange(currentYear);
+  };
 
   const handleYearChange = (year: string) => {
-    onYearChange(year)
+    onYearChange(year);
     if (dateRange) {
-      onDateRangeChange(undefined)
+      onDateRangeChange(undefined);
     }
-  }
+  };
 
   return (
     <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between bg-card/60 p-2.5 sm:px-4 rounded-xl border border-border/60 shadow-xs">
@@ -114,11 +127,13 @@ export function DashboardFilters({
                 "h-8 sm:h-9 gap-2 font-medium transition-all shadow-xs rounded-lg",
                 isFiltered
                   ? "border-primary/40 bg-primary/5 text-primary hover:bg-primary/10 hover:border-primary/60"
-                  : "text-muted-foreground hover:text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               <SlidersHorizontal className="size-3.5 shrink-0 text-primary" />
-              <span className="text-xs sm:text-sm">{t("dashboard.filters.button")}</span>
+              <span className="text-xs sm:text-sm">
+                {t("dashboard.filters.button")}
+              </span>
 
               {isFiltered && (
                 <Badge
@@ -132,7 +147,7 @@ export function DashboardFilters({
               <ChevronDown
                 className={cn(
                   "size-3.5 transition-transform duration-200 opacity-60",
-                  open && "rotate-180"
+                  open && "rotate-180",
                 )}
               />
             </Button>
@@ -219,17 +234,19 @@ export function DashboardFilters({
                     </button>
                   )}
                 </div>
-                <Select
-                  value={selectedYear}
-                  onValueChange={handleYearChange}
-                >
+                <Select value={selectedYear} onValueChange={handleYearChange}>
                   <SelectTrigger className="h-9 bg-background w-full">
-                    <SelectValue placeholder={t("dashboard.filters.select_year")} />
+                    <SelectValue
+                      placeholder={t("dashboard.filters.select_year")}
+                    />
                   </SelectTrigger>
                   <SelectContent>
-                    {Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i).map((y) => (
+                    {availableYears.map((y) => (
                       <SelectItem key={y} value={y.toString()}>
-                        {y} {y.toString() === currentYear ? `(${t("dashboard.filters.current_year")})` : ""}
+                        {y}{" "}
+                        {y.toString() === currentYear
+                          ? `(${t("dashboard.filters.current_year")})`
+                          : ""}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -266,7 +283,9 @@ export function DashboardFilters({
                 {isFiltered
                   ? activeFilterCount === 1
                     ? t("dashboard.filters.active_count", { count: 1 })
-                    : t("dashboard.filters.active_count_plural", { count: activeFilterCount })
+                    : t("dashboard.filters.active_count_plural", {
+                        count: activeFilterCount,
+                      })
                   : t("dashboard.filters.all_time")}
               </span>
               <Button
@@ -358,5 +377,5 @@ export function DashboardFilters({
         </div>
       )}
     </div>
-  )
+  );
 }

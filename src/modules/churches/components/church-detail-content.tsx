@@ -1,11 +1,17 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
-import { Skeleton } from "@/components/ui/skeleton"
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Mail,
   MapPin,
@@ -25,17 +31,20 @@ import {
   Clock,
   Compass,
   Navigation,
-} from "lucide-react"
-import { useChurch, useChurchMetas } from "@/modules/churches/hooks/useChurchesQueries"
-import { useChurchesMutations } from "@/modules/churches/hooks/useChurchesMutations"
-import { PermissionGuard } from "@/components/auth/permission-guard"
-import { PERMISSIONS } from "@/lib/permissions"
-import { useTranslation } from "@/context/i18n-context"
-import AvatarUpload from "@/components/avatar-upload"
-import type { PickedFile } from "@/components/file-picker"
+} from "lucide-react";
+import {
+  useChurch,
+  useChurchMetas,
+} from "@/modules/churches/hooks/useChurchesQueries";
+import { useChurchesMutations } from "@/modules/churches/hooks/useChurchesMutations";
+import { PermissionGuard } from "@/components/auth/permission-guard";
+import { PERMISSIONS } from "@/lib/permissions";
+import { useTranslation } from "@/context/i18n-context";
+import AvatarUpload from "@/components/avatar-upload";
+import type { PickedFile } from "@/components/file-picker";
 
 interface Props {
-  churchId: string
+  churchId: string;
 }
 
 const TYPE_LABELS: Record<string, string> = {
@@ -44,21 +53,24 @@ const TYPE_LABELS: Record<string, string> = {
   cell: "Célula",
   preaching_point: "Punto de predicación",
   mission_field: "Campo misionero",
-}
+};
 
 const STATUS_LABELS: Record<string, string> = {
   active: "Activa",
   development: "En Desarrollo",
   inactive: "Inactiva",
   closed: "Cerrada",
-}
+};
 
-const STATUS_VARIANTS: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
+const STATUS_VARIANTS: Record<
+  string,
+  "default" | "secondary" | "destructive" | "outline"
+> = {
   active: "default",
   development: "secondary",
   inactive: "destructive",
   closed: "outline",
-}
+};
 
 function InfoRow({
   icon,
@@ -67,20 +79,22 @@ function InfoRow({
   href,
   action,
 }: {
-  icon: React.ReactNode
-  label: string
-  value?: string | null
-  href?: string
-  action?: React.ReactNode
+  icon: React.ReactNode;
+  label: string;
+  value?: string | null;
+  href?: string;
+  action?: React.ReactNode;
 }) {
-  if (!value) return null
+  if (!value) return null;
   return (
     <div className="flex items-start gap-3">
       <div className="size-8 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0 mt-0.5">
         {icon}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-mono font-medium text-muted-foreground uppercase tracking-wider">{label}</p>
+        <p className="text-[11px] font-mono font-medium text-muted-foreground uppercase tracking-wider">
+          {label}
+        </p>
         {href ? (
           <a
             href={href}
@@ -89,24 +103,29 @@ function InfoRow({
             className="text-xs font-semibold text-primary hover:underline break-words flex items-center gap-1"
           >
             <span>{value}</span>
-            {href.startsWith("http") && <ExternalLink className="size-3 shrink-0" />}
+            {href.startsWith("http") && (
+              <ExternalLink className="size-3 shrink-0" />
+            )}
           </a>
         ) : (
-          <p className="text-xs font-semibold text-foreground break-words">{value}</p>
+          <p className="text-xs font-semibold text-foreground break-words">
+            {value}
+          </p>
         )}
         {action}
       </div>
     </div>
-  )
+  );
 }
 
 function FeatureBadge({ label, active }: { label: string; active?: boolean }) {
   return (
     <div
-      className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs font-medium transition-all ${active
+      className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs font-medium transition-all ${
+        active
           ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
           : "bg-muted/40 text-muted-foreground border-border/80"
-        }`}
+      }`}
     >
       {active ? (
         <CheckCircle2 className="size-4 text-emerald-500 shrink-0" />
@@ -115,22 +134,22 @@ function FeatureBadge({ label, active }: { label: string; active?: boolean }) {
       )}
       <span className="truncate">{label}</span>
     </div>
-  )
+  );
 }
 
 export default function ChurchDetailContent({ churchId }: Props) {
-  const { t } = useTranslation()
-  const { data: churchData, isLoading } = useChurch(churchId)
-  const { data: metasData, isLoading: metasLoading } = useChurchMetas(churchId)
-  const { update } = useChurchesMutations()
+  const { t } = useTranslation();
+  const { data: churchData, isLoading } = useChurch(churchId);
+  const { data: metasData, isLoading: metasLoading } = useChurchMetas(churchId);
+  const { update } = useChurchesMutations();
 
-  const church = churchData?.data
-  const attrs = church?.attributes
-  const metas = metasData?.metas
-  const logo = attrs?.logo?.data?.attributes
+  const church = churchData?.data;
+  const attrs = church?.attributes;
+  const metas = metasData?.metas;
+  const logo = attrs?.logo?.data?.attributes;
 
   const handleAvatarChange = (file: PickedFile | null) => {
-    if (!churchId || !attrs) return
+    if (!churchId || !attrs) return;
     update.mutate({
       id: churchId,
       name: attrs.name,
@@ -139,24 +158,27 @@ export default function ChurchDetailContent({ churchId }: Props) {
       address: attrs.address,
       status: attrs.status,
       logo_id: file ? file.id : null,
-    })
-  }
+    });
+  };
 
-  const fullLocation = attrs ? [attrs.address, attrs.city, attrs.state].filter(Boolean).join(", ") : ""
+  const fullLocation = attrs
+    ? [attrs.address, attrs.city, attrs.state].filter(Boolean).join(", ")
+    : "";
   const foundationFormatted = attrs?.foundation_date
     ? new Date(attrs.foundation_date).toLocaleDateString("es-CO", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    })
-    : null
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })
+    : null;
 
   // URL de Google Maps basada en coordenadas GPS (lat, lng) o dirección de ubicación
-  const googleMapsUrl = attrs?.latitude && attrs?.longitude
-    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${attrs.latitude},${attrs.longitude}`)}`
-    : fullLocation
-      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullLocation)}`
-      : null
+  const googleMapsUrl =
+    attrs?.latitude && attrs?.longitude
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${attrs.latitude},${attrs.longitude}`)}`
+      : fullLocation
+        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullLocation)}`
+        : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -166,7 +188,9 @@ export default function ChurchDetailContent({ churchId }: Props) {
           <Button variant="outline" size="sm" asChild disabled={!church}>
             <Link href={`/churches/${churchId}/configuration`}>
               <SettingsIcon data-icon="inline-start" />
-              {t("churches.config.breadcrumb") || t("churches.form.config_title") || "Configuración"}
+              {t("churches.config.breadcrumb") ||
+                t("churches.form.config_title") ||
+                "Configuración"}
             </Link>
           </Button>
           <Button size="sm" asChild disabled={!church}>
@@ -199,13 +223,22 @@ export default function ChurchDetailContent({ churchId }: Props) {
                     disabled={update.isPending}
                   />
                   <div className="space-y-1">
-                    <p className="font-bold text-lg leading-tight text-foreground">{attrs.name}</p>
+                    <p className="font-bold text-lg leading-tight text-foreground">
+                      {attrs.name}
+                    </p>
                     <div className="flex flex-wrap gap-1.5">
                       <Badge variant="outline" className="font-mono text-xs">
-                        {t(`churches.types.${attrs.type}`) || TYPE_LABELS[attrs.type] || attrs.type}
+                        {t(`churches.types.${attrs.type}`) ||
+                          TYPE_LABELS[attrs.type] ||
+                          attrs.type}
                       </Badge>
-                      <Badge variant={STATUS_VARIANTS[attrs.status] ?? "outline"} className="font-mono text-xs">
-                        {t(`churches.statuses.${attrs.status}`) || STATUS_LABELS[attrs.status] || attrs.status}
+                      <Badge
+                        variant={STATUS_VARIANTS[attrs.status] ?? "outline"}
+                        className="font-mono text-xs"
+                      >
+                        {t(`churches.statuses.${attrs.status}`) ||
+                          STATUS_LABELS[attrs.status] ||
+                          attrs.status}
                       </Badge>
                     </div>
                   </div>
@@ -216,7 +249,9 @@ export default function ChurchDetailContent({ churchId }: Props) {
                   <div className="w-full flex flex-col gap-3 pt-1">
                     <InfoRow
                       icon={<MapPin className="size-4" />}
-                      label={t("churches.detail.address") || "Dirección & Ubicación"}
+                      label={
+                        t("churches.detail.address") || "Dirección & Ubicación"
+                      }
                       value={fullLocation || null}
                       action={
                         googleMapsUrl ? (
@@ -241,7 +276,9 @@ export default function ChurchDetailContent({ churchId }: Props) {
                     />
                     <InfoRow
                       icon={<Calendar className="size-4" />}
-                      label={t("churches.detail.foundation") || "Fecha de Fundación"}
+                      label={
+                        t("churches.detail.foundation") || "Fecha de Fundación"
+                      }
                       value={foundationFormatted}
                     />
                     <InfoRow
@@ -252,7 +289,9 @@ export default function ChurchDetailContent({ churchId }: Props) {
                     {attrs.parent?.data?.name && (
                       <InfoRow
                         icon={<Layers className="size-4" />}
-                        label={t("churches.detail.parent_church") || "Iglesia Matriz"}
+                        label={
+                          t("churches.detail.parent_church") || "Iglesia Matriz"
+                        }
                         value={attrs.parent.data.name}
                       />
                     )}
@@ -281,7 +320,8 @@ export default function ChurchDetailContent({ churchId }: Props) {
                     {t("churches.detail.general_info") || "Información General"}
                   </CardTitle>
                   <CardDescription className="text-xs">
-                    {t("churches.detail.general_desc") || "Ubicación, jerarquía y registro oficial"}
+                    {t("churches.detail.general_desc") ||
+                      "Ubicación, jerarquía y registro oficial"}
                   </CardDescription>
                 </div>
               </div>
@@ -300,12 +340,19 @@ export default function ChurchDetailContent({ churchId }: Props) {
                     <div className="flex flex-col gap-1.5">
                       <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-semibold text-xs">
                         <MapPin className="size-4" />
-                        <span>{t("churches.detail.location_title") || "Ubicación & Dirección"}</span>
+                        <span>
+                          {t("churches.detail.location_title") ||
+                            "Ubicación & Dirección"}
+                        </span>
                       </div>
                       <div className="flex flex-col gap-1 text-xs">
-                        <span className="font-semibold text-foreground">{attrs.address || "Sin dirección"}</span>
+                        <span className="font-semibold text-foreground">
+                          {attrs.address || "Sin dirección"}
+                        </span>
                         <span className="text-muted-foreground font-mono">
-                          {[attrs.city, attrs.state].filter(Boolean).join(", ") || "Sin ciudad"}
+                          {[attrs.city, attrs.state]
+                            .filter(Boolean)
+                            .join(", ") || "Sin ciudad"}
                         </span>
                       </div>
                     </div>
@@ -335,25 +382,41 @@ export default function ChurchDetailContent({ churchId }: Props) {
                   <div className="p-3.5 rounded-xl border border-border/80 bg-muted/20 flex flex-col gap-2">
                     <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400 font-semibold text-xs">
                       <Building2 className="size-4" />
-                      <span>{t("churches.detail.hierarchy_title") || "Jerarquía & Tipo"}</span>
+                      <span>
+                        {t("churches.detail.hierarchy_title") ||
+                          "Jerarquía & Tipo"}
+                      </span>
                     </div>
                     <div className="flex flex-col gap-1 text-xs">
                       <div className="flex items-center justify-between">
-                        <span className="text-muted-foreground">ID Oficial:</span>
+                        <span className="text-muted-foreground">
+                          ID Oficial:
+                        </span>
                         <span className="font-mono font-bold bg-muted px-1.5 py-0.5 rounded border border-border">
                           #{church?.id}
                         </span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-muted-foreground">Tipo de Entidad:</span>
-                        <Badge variant="outline" className="text-[10px] font-mono py-0 px-1.5">
-                          {t(`churches.types.${attrs.type}`) || TYPE_LABELS[attrs.type] || attrs.type}
+                        <span className="text-muted-foreground">
+                          Tipo de Entidad:
+                        </span>
+                        <Badge
+                          variant="outline"
+                          className="text-[10px] font-mono py-0 px-1.5"
+                        >
+                          {t(`churches.types.${attrs.type}`) ||
+                            TYPE_LABELS[attrs.type] ||
+                            attrs.type}
                         </Badge>
                       </div>
                       {attrs.parent?.data?.name && (
                         <div className="flex flex-col gap-0.5 pt-1">
-                          <span className="text-[10px] text-muted-foreground font-mono uppercase">Iglesia Matriz:</span>
-                          <span className="font-semibold text-foreground truncate">{attrs.parent.data.name}</span>
+                          <span className="text-[10px] text-muted-foreground font-mono uppercase">
+                            Iglesia Matriz:
+                          </span>
+                          <span className="font-semibold text-foreground truncate">
+                            {attrs.parent.data.name}
+                          </span>
                         </div>
                       )}
                     </div>
@@ -363,16 +426,27 @@ export default function ChurchDetailContent({ churchId }: Props) {
                   <div className="p-3.5 rounded-xl border border-border/80 bg-muted/20 flex flex-col gap-2 sm:col-span-2 lg:col-span-1">
                     <div className="flex items-center gap-2 text-purple-600 dark:text-purple-400 font-semibold text-xs">
                       <Clock className="size-4" />
-                      <span>{t("churches.detail.history_title") || "Registro & Fechas"}</span>
+                      <span>
+                        {t("churches.detail.history_title") ||
+                          "Registro & Fechas"}
+                      </span>
                     </div>
                     <div className="flex flex-col gap-1.5 text-xs">
                       <div>
-                        <span className="text-[10px] text-muted-foreground font-mono block">Fecha de Fundación:</span>
-                        <span className="font-semibold text-foreground">{foundationFormatted || "No registrada"}</span>
+                        <span className="text-[10px] text-muted-foreground font-mono block">
+                          Fecha de Fundación:
+                        </span>
+                        <span className="font-semibold text-foreground">
+                          {foundationFormatted || "No registrada"}
+                        </span>
                       </div>
                       <div>
-                        <span className="text-[10px] text-muted-foreground font-mono block">Fecha de Registro:</span>
-                        <span className="font-mono text-muted-foreground">{attrs.created_at || "-"}</span>
+                        <span className="text-[10px] text-muted-foreground font-mono block">
+                          Fecha de Registro:
+                        </span>
+                        <span className="font-mono text-muted-foreground">
+                          {attrs.created_at || "-"}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -390,10 +464,12 @@ export default function ChurchDetailContent({ churchId }: Props) {
                 </div>
                 <div>
                   <CardTitle className="text-base font-bold">
-                    {t("churches.detail.config_services") || "Configuración & Servicios"}
+                    {t("churches.detail.config_services") ||
+                      "Configuración & Servicios"}
                   </CardTitle>
                   <CardDescription className="text-xs">
-                    {t("churches.detail.config_desc") || "Parámetros de operación, finanzas y notificaciones"}
+                    {t("churches.detail.config_desc") ||
+                      "Parámetros de operación, finanzas y notificaciones"}
                   </CardDescription>
                 </div>
               </div>
@@ -413,7 +489,9 @@ export default function ChurchDetailContent({ churchId }: Props) {
                     <div className="p-3 rounded-xl border border-border/80 bg-muted/20 flex flex-col gap-1">
                       <div className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400 text-xs font-medium">
                         <Globe className="size-3.5" />
-                        <span>{t("churches.detail.website") || "Sitio Web"}</span>
+                        <span>
+                          {t("churches.detail.website") || "Sitio Web"}
+                        </span>
                       </div>
                       {metas.website_url ? (
                         <a
@@ -422,11 +500,15 @@ export default function ChurchDetailContent({ churchId }: Props) {
                           rel="noopener noreferrer"
                           className="text-xs font-semibold text-primary hover:underline truncate flex items-center gap-1"
                         >
-                          <span className="truncate">{metas.website_url.replace(/^https?:\/\//, "")}</span>
+                          <span className="truncate">
+                            {metas.website_url.replace(/^https?:\/\//, "")}
+                          </span>
                           <ExternalLink className="size-3 shrink-0" />
                         </a>
                       ) : (
-                        <span className="text-xs text-muted-foreground font-mono">-</span>
+                        <span className="text-xs text-muted-foreground font-mono">
+                          -
+                        </span>
                       )}
                     </div>
 
@@ -437,11 +519,16 @@ export default function ChurchDetailContent({ churchId }: Props) {
                         <span>{t("churches.detail.phone") || "Teléfono"}</span>
                       </div>
                       {metas.phone ? (
-                        <a href={`tel:${metas.phone}`} className="text-xs font-mono font-semibold text-foreground hover:underline">
+                        <a
+                          href={`tel:${metas.phone}`}
+                          className="text-xs font-mono font-semibold text-foreground hover:underline"
+                        >
                           {metas.phone}
                         </a>
                       ) : (
-                        <span className="text-xs text-muted-foreground font-mono">-</span>
+                        <span className="text-xs text-muted-foreground font-mono">
+                          -
+                        </span>
                       )}
                     </div>
 
@@ -460,7 +547,9 @@ export default function ChurchDetailContent({ churchId }: Props) {
                     <div className="p-3 rounded-xl border border-border/80 bg-muted/20 flex flex-col gap-1">
                       <div className="flex items-center gap-1.5 text-purple-600 dark:text-purple-400 text-xs font-medium">
                         <Hash className="size-3.5" />
-                        <span>{t("churches.detail.cost_center") || "Centro Costo"}</span>
+                        <span>
+                          {t("churches.detail.cost_center") || "Centro Costo"}
+                        </span>
                       </div>
                       <span className="text-xs font-mono font-semibold text-foreground truncate">
                         {metas.cost_center || "-"}
@@ -473,27 +562,45 @@ export default function ChurchDetailContent({ churchId }: Props) {
                   {/* Matriz de Notificaciones y Funciones Activas */}
                   <div className="flex flex-col gap-2">
                     <span className="text-xs font-mono font-semibold text-muted-foreground uppercase tracking-wider">
-                      {t("churches.detail.active_features") || "Servicios & Notificaciones Activas"}
+                      {t("churches.detail.active_features") ||
+                        "Servicios & Notificaciones Activas"}
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                       <FeatureBadge
-                        label={t("churches.detail.birthday_msg") || "Mensajes de Cumpleaños"}
+                        label={
+                          t("churches.detail.birthday_msg") ||
+                          "Mensajes de Cumpleaños"
+                        }
                         active={metas.enable_birthday_messages === "1"}
                       />
                       <FeatureBadge
-                        label={t("churches.detail.service_reminders") || "Recordatorios de Culto"}
+                        label={
+                          t("churches.detail.service_reminders") ||
+                          "Recordatorios de Culto"
+                        }
                         active={metas.enable_service_reminders === "1"}
                       />
                       <FeatureBadge
-                        label={t("churches.detail.public_reg") || "Registro Público Miembros"}
-                        active={metas.enable_public_registration_members === "1"}
+                        label={
+                          t("churches.detail.public_reg") ||
+                          "Registro Público Miembros"
+                        }
+                        active={
+                          metas.enable_public_registration_members === "1"
+                        }
                       />
                       <FeatureBadge
-                        label={t("churches.detail.event_notif") || "Notificaciones de Eventos"}
+                        label={
+                          t("churches.detail.event_notif") ||
+                          "Notificaciones de Eventos"
+                        }
                         active={metas.enable_event_notifications === "1"}
                       />
                       <FeatureBadge
-                        label={t("churches.detail.news_notif") || "Notificaciones de Noticias"}
+                        label={
+                          t("churches.detail.news_notif") ||
+                          "Notificaciones de Noticias"
+                        }
                         active={metas.enable_news_notifications === "1"}
                       />
                     </div>
@@ -501,7 +608,8 @@ export default function ChurchDetailContent({ churchId }: Props) {
                 </div>
               ) : (
                 <p className="text-xs text-muted-foreground font-mono">
-                  {t("churches.detail.no_config") || "Sin configuración registrada."}
+                  {t("churches.detail.no_config") ||
+                    "Sin configuración registrada."}
                 </p>
               )}
             </CardContent>
@@ -509,5 +617,5 @@ export default function ChurchDetailContent({ churchId }: Props) {
         </div>
       </div>
     </div>
-  )
+  );
 }

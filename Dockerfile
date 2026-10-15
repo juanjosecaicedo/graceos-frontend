@@ -10,9 +10,9 @@ RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY patches ./patches
+#COPY patches ./patches
 RUN pnpm install --no-frozen-lockfile --ignore-scripts && \
-    pnpm rebuild esbuild sharp unrs-resolver
+  pnpm rebuild esbuild sharp unrs-resolver
 
 # ─── builder ─────────────────────────────────────────────────────────────────
 FROM base AS builder
@@ -36,7 +36,7 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN addgroup --system --gid 1001 nodejs && \
-    adduser --system --uid 1001 nextjs
+  adduser --system --uid 1001 nextjs
 
 COPY --from=builder /app/public ./public
 

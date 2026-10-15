@@ -1,21 +1,21 @@
-"use client"
+"use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
-import { CalendarIcon, Clock, Users, CheckCircle2 } from "lucide-react"
-import { Statistics as StatisticsType } from "@/modules/events/types"
-import { useTranslation } from "@/context/i18n-context"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { CalendarIcon, Clock, Users, CheckCircle2 } from "lucide-react";
+import { Statistics as StatisticsType } from "@/modules/events/types";
+import { useTranslation } from "@/context/i18n-context";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Statistics({
   statistics,
   isLoading,
 }: {
-  statistics?: StatisticsType | undefined
-  isLoading?: boolean
+  statistics?: StatisticsType | undefined;
+  isLoading?: boolean;
 }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation();
 
   if (isLoading) {
     return (
@@ -34,14 +34,14 @@ export default function Statistics({
           </Card>
         ))}
       </div>
-    )
+    );
   }
 
-  const eventsOfMonth = statistics?.eventsOfMonth || 0
-  const totalAttendance = statistics?.totalAttendance || 0
-  const completedEvents = statistics?.completedEvents || 0
-  const upcomingEvents = statistics?.upcomingEventsThisWeek || 0
-  const avgAttendance = statistics?.averageAttendancePerEvent || 0
+  const eventsOfMonth = statistics?.eventsOfMonth || 0;
+  const totalAttendance = statistics?.totalAttendance || 0;
+  const completedEvents = statistics?.completedEvents || 0;
+  const upcomingEvents = statistics?.upcomingEventsThisWeek || 0;
+  const avgAttendance = statistics?.averageAttendancePerEvent || 0;
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -57,13 +57,20 @@ export default function Statistics({
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between">
-            <span className="text-3xl font-extrabold tracking-tight text-foreground">{eventsOfMonth}</span>
-            <Badge variant="outline" className="text-[11px] font-medium bg-primary/5 text-primary border-primary/20">
+            <span className="text-3xl font-extrabold tracking-tight text-foreground">
+              {eventsOfMonth}
+            </span>
+            <Badge
+              variant="outline"
+              className="text-[11px] font-medium bg-primary/5 text-primary border-primary/20"
+            >
               {t("events.stats.current_month") || "Mes actual"}
             </Badge>
           </div>
           <Progress value={100} className="h-1.5" />
-          <p className="text-xs text-muted-foreground">{t("events.stats.month_desc")}</p>
+          <p className="text-xs text-muted-foreground">
+            {t("events.stats.month_desc")}
+          </p>
         </CardContent>
       </Card>
 
@@ -79,12 +86,17 @@ export default function Statistics({
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between">
-            <span className="text-3xl font-extrabold tracking-tight text-foreground">{totalAttendance}</span>
-            <Badge variant="outline" className="text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25">
+            <span className="text-3xl font-extrabold tracking-tight text-foreground">
+              {totalAttendance}
+            </span>
+            <Badge
+              variant="outline"
+              className="text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
+            >
               Avg: {avgAttendance}
             </Badge>
           </div>
-          <Progress value={100} className="h-1.5" indicatorClassName="bg-emerald-500" />
+          <Progress value={100} className="h-1.5" />
           <p className="text-xs text-muted-foreground">
             {t("events.stats.attendance_desc", { avg: avgAttendance })}
           </p>
@@ -103,13 +115,20 @@ export default function Statistics({
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between">
-            <span className="text-3xl font-extrabold tracking-tight text-foreground">{completedEvents}</span>
-            <Badge variant="outline" className="text-[11px] font-medium bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/25">
+            <span className="text-3xl font-extrabold tracking-tight text-foreground">
+              {completedEvents}
+            </span>
+            <Badge
+              variant="outline"
+              className="text-[11px] font-medium bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/25"
+            >
               {t("events.stats.finalized") || "Finalizados"}
             </Badge>
           </div>
-          <Progress value={100} className="h-1.5" indicatorClassName="bg-purple-500" />
-          <p className="text-xs text-muted-foreground">{t("events.stats.completed_desc")}</p>
+          <Progress value={100} className="h-1.5" />
+          <p className="text-xs text-muted-foreground">
+            {t("events.stats.completed_desc")}
+          </p>
         </CardContent>
       </Card>
 
@@ -125,15 +144,22 @@ export default function Statistics({
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between">
-            <span className="text-3xl font-extrabold tracking-tight text-foreground">{upcomingEvents}</span>
-            <Badge variant="outline" className="text-[11px] font-medium bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25">
+            <span className="text-3xl font-extrabold tracking-tight text-foreground">
+              {upcomingEvents}
+            </span>
+            <Badge
+              variant="outline"
+              className="text-[11px] font-medium bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25"
+            >
               {t("events.stats.this_week") || "Esta semana"}
             </Badge>
           </div>
-          <Progress value={100} className="h-1.5" indicatorClassName="bg-blue-500" />
-          <p className="text-xs text-muted-foreground">{t("events.stats.upcoming_desc")}</p>
+          <Progress value={100} className="h-1.5" />
+          <p className="text-xs text-muted-foreground">
+            {t("events.stats.upcoming_desc")}
+          </p>
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }
