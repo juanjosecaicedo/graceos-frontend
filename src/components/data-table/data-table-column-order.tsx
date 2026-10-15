@@ -61,6 +61,8 @@ export interface DataTableColumnOrderProps<TData extends RowData = RowData> {
   onOrderChange: (newContentOrderIds: string[]) => void;
   onResetOrder: () => void;
   isCustomOrdered?: boolean;
+  onResetSizing?: () => void;
+  isCustomSized?: boolean;
 }
 
 export function DataTableColumnOrder<TData extends RowData = RowData>({
@@ -68,6 +70,8 @@ export function DataTableColumnOrder<TData extends RowData = RowData>({
   onOrderChange,
   onResetOrder,
   isCustomOrdered = false,
+  onResetSizing,
+  isCustomSized = false,
 }: DataTableColumnOrderProps<TData>) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -214,17 +218,33 @@ export function DataTableColumnOrder<TData extends RowData = RowData>({
 
         {/* Sheet Footer */}
         <SheetFooter className="p-4 sm:p-5 border-t border-border bg-muted/20 flex flex-row items-center justify-between gap-2 mt-auto">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={onResetOrder}
-            disabled={!isCustomOrdered}
-            className="text-xs gap-1.5 text-muted-foreground hover:text-destructive hover:border-destructive/30 transition-colors"
-          >
-            <RotateCcw className="size-3.5" />
-            <span>{t("data_table.reset_order")}</span>
-          </Button>
+          <div className="flex items-center gap-2 flex-wrap">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onResetOrder}
+              disabled={!isCustomOrdered}
+              className="text-xs gap-1.5 text-muted-foreground hover:text-destructive hover:border-destructive/30 transition-colors"
+            >
+              <RotateCcw className="size-3.5" />
+              <span>{t("data_table.reset_order")}</span>
+            </Button>
+
+            {onResetSizing && isCustomSized && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onResetSizing}
+                className="text-xs gap-1.5 text-muted-foreground hover:text-destructive hover:border-destructive/30 transition-colors"
+                title={t("data_table.reset_sizing")}
+              >
+                <RotateCcw className="size-3.5" />
+                <span>{t("data_table.reset_sizing")}</span>
+              </Button>
+            )}
+          </div>
 
           <SheetClose asChild>
             <Button size="sm" className="text-xs px-4">

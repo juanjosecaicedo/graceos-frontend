@@ -25,10 +25,12 @@ import {
   useTable,
   type CellContext,
   type ColumnDef,
+  type ColumnSizingState,
   type HeaderContext,
   type PaginationState,
   type RowData,
   type SortingState,
+  type Updater,
 } from "@tanstack/react-table";
 
 import { Button } from "@/components/ui/button";
@@ -61,7 +63,8 @@ export function getColumnDefId<TData extends RowData = RowData>(
     header?: unknown;
   };
   if (c.id) return String(c.id);
-  if (typeof c.accessorKey === "string") return c.accessorKey.replace(/\./g, "_");
+  if (typeof c.accessorKey === "string")
+    return c.accessorKey.replace(/\./g, "_");
   if (typeof c.header === "string") return c.header;
   return "";
 }
@@ -88,9 +91,12 @@ export function DataTable<TData extends RowData = RowData>({
   enableSorting = true,
   enableColumnVisibility = false,
   enableColumnOrdering = true,
+  enableColumnSizing = true,
+  columnResizeMode = "onChange",
   storageKey,
   tableId,
   onColumnOrderChange,
+  onColumnSizingChange,
   enableSearch = true,
   emptyMessage = "No se encontraron resultados.",
   showConfirmOnDelete = false,
@@ -178,8 +184,9 @@ export function DataTable<TData extends RowData = RowData>({
                   aria-label="Seleccionar fila"
                 />
               ),
-              size: 28,
+              size: 32,
               enableSorting: false,
+              enableResizing: false,
             },
           ]
         : []),
@@ -190,6 +197,9 @@ export function DataTable<TData extends RowData = RowData>({
           ? [
               {
                 id: "updated_at",
+                size: 160,
+                minSize: 100,
+                maxSize: 300,
                 accessorFn: (row: TData) => {
                   const r = row as { attributes?: { updated_at?: string } };
                   return r?.attributes?.updated_at ?? null;
@@ -207,6 +217,9 @@ export function DataTable<TData extends RowData = RowData>({
               },
               {
                 id: "created_at",
+                size: 160,
+                minSize: 100,
+                maxSize: 300,
                 accessorFn: (row: TData) => {
                   const r = row as { attributes?: { created_at?: string } };
                   return r?.attributes?.created_at ?? null;
@@ -238,7 +251,9 @@ export function DataTable<TData extends RowData = RowData>({
       {
         id: "actions",
         header: t("data_table.actions"),
-        size: 60,
+        size: 70,
+        enableSorting: false,
+        enableResizing: false,
         cell: ({ row }: CellContext<TData>) => (
           <div className="flex justify-end items-center gap-1">
             {actions && <>{actions(row.original as TData)}</>}
@@ -275,7 +290,6 @@ export function DataTable<TData extends RowData = RowData>({
             )}
           </div>
         ),
-        enableSorting: false,
       },
     ];
   }, [tableColumns, onEdit, onDelete, actions, t, handleDeleteClick]);
@@ -441,6 +455,103 @@ export function DataTable<TData extends RowData = RowData>({
     );
   }, [activeContentOrder, availableContentColumnIds]);
 
+  // Stable key for column sizing localStorage persistence
+  const resolvedSizingStorageKey = useMemo(() => {
+    const keyPrefix = "dt_col_sizing_v1";
+    if (storageKey) return `${keyPrefix}_${storageKey}`;
+    if (tableId) return `${keyPrefix}_${tableId}`;
+
+    const cleanPath =
+      typeof window !== "undefined"
+        ? window.location.pathname.replace(/^\/(?:es|en)(?=\/|$)/, "") || "root"
+        : "default";
+
+    const colHash = columns
+      .map(getColumnDefId)
+      .filter(Boolean)
+      .slice(0, 10)
+      .join("-");
+
+    return `${keyPrefix}_${cleanPath}_${colHash}`;
+  }, [storageKey, tableId, columns]);
+
+  const [overrideColumnSizing, setOverrideColumnSizing] =
+    useState<ColumnSizingState | null>(null);
+
+  const getSizingSnapshot = useCallback(() => {
+    if (!enableColumnSizing || typeof window === "undefined") return null;
+    try {
+      return localStorage.getItem(resolvedSizingStorageKey);
+    } catch {
+      return null;
+    }
+  }, [resolvedSizingStorageKey, enableColumnSizing]);
+
+  const storedSizingRaw = useSyncExternalStore(
+    subscribeToStorage,
+    getSizingSnapshot,
+    getServerSnapshot,
+  );
+
+  const columnSizing = useMemo<ColumnSizingState>(() => {
+    if (overrideColumnSizing !== null) {
+      return overrideColumnSizing;
+    }
+    if (!storedSizingRaw) {
+      return {};
+    }
+    try {
+      const parsed = JSON.parse(storedSizingRaw);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        return parsed as ColumnSizingState;
+      }
+    } catch (e) {
+      console.warn("Failed to parse column sizing from localStorage:", e);
+    }
+    return {};
+  }, [overrideColumnSizing, storedSizingRaw]);
+
+  const handleColumnSizingChange = useCallback(
+    (updaterOrValue: Updater<ColumnSizingState>) => {
+      const nextSizing =
+        typeof updaterOrValue === "function"
+          ? updaterOrValue(columnSizing)
+          : updaterOrValue;
+
+      setOverrideColumnSizing(nextSizing);
+      onColumnSizingChange?.(nextSizing);
+
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem(
+            resolvedSizingStorageKey,
+            JSON.stringify(nextSizing),
+          );
+        } catch (err) {
+          console.warn("Failed to save column sizing to localStorage:", err);
+        }
+      }
+    },
+    [columnSizing, onColumnSizingChange, resolvedSizingStorageKey],
+  );
+
+  const handleResetColumnSizing = useCallback(() => {
+    setOverrideColumnSizing({});
+    onColumnSizingChange?.({});
+
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.removeItem(resolvedSizingStorageKey);
+      } catch (err) {
+        console.warn("Failed to reset column sizing in localStorage:", err);
+      }
+    }
+  }, [onColumnSizingChange, resolvedSizingStorageKey]);
+
+  const isCustomSized = useMemo(() => {
+    return Object.keys(columnSizing).length > 0;
+  }, [columnSizing]);
+
   const features = tableFeatures({
     ...stockFeatures,
     sortedRowModel: createSortedRowModel(),
@@ -451,13 +562,23 @@ export function DataTable<TData extends RowData = RowData>({
     features,
     columns: finalColumns,
     data: data,
+    defaultColumn: {
+      minSize: 40,
+      maxSize: 800,
+    },
+    enableColumnResizing: enableColumnSizing,
+    columnResizeMode,
+    onColumnSizingChange: handleColumnSizingChange,
     onSortingChange: setSorting,
     onRowSelectionChange: setRowSelection,
     onPaginationChange: setInternalPagination,
     onColumnVisibilityChange: setColumnVisibility,
     onColumnOrderChange: (updater) => {
-      const next = typeof updater === "function" ? updater(fullColumnOrder) : updater;
-      const contentOnly = next.filter((id) => id !== "select" && id !== "actions");
+      const next =
+        typeof updater === "function" ? updater(fullColumnOrder) : updater;
+      const contentOnly = next.filter(
+        (id) => id !== "select" && id !== "actions",
+      );
       setOverrideOrder(contentOnly);
       onColumnOrderChange?.(next);
     },
@@ -467,6 +588,7 @@ export function DataTable<TData extends RowData = RowData>({
       rowSelection,
       columnVisibility,
       columnOrder: fullColumnOrder,
+      columnSizing,
       pagination: pagination
         ? { pageIndex: pagination.page - 1, pageSize: pagination.pageSize }
         : internalPagination,
@@ -524,13 +646,22 @@ export function DataTable<TData extends RowData = RowData>({
                 onOrderChange={handleColumnOrderChange}
                 onResetOrder={handleResetColumnOrder}
                 isCustomOrdered={isCustomOrdered}
+                onResetSizing={handleResetColumnSizing}
+                isCustomSized={isCustomSized}
               />
             )}
             {toolbar}
           </DataTableToolbar>
 
           <div className="min-w-0 overflow-x-auto">
-            <Table>
+            <Table
+              style={{
+                width: enableColumnSizing
+                  ? `${table.getTotalSize()}px`
+                  : undefined,
+                minWidth: "100%",
+              }}
+            >
               <TableHeader className="bg-muted/40 border-b border-border">
                 {table.getHeaderGroups().map((headerGroup) => (
                   <TableRow
@@ -547,12 +678,18 @@ export function DataTable<TData extends RowData = RowData>({
                           key={header.id}
                           style={{
                             width: `${header.getSize()}px`,
+                            minWidth: `${header.column.columnDef.minSize ?? 40}px`,
+                            maxWidth:
+                              header.column.columnDef.maxSize &&
+                              header.column.columnDef.maxSize < 5000
+                                ? `${header.column.columnDef.maxSize}px`
+                                : undefined,
                             textAlign:
                               header.column.columnDef.id === "actions"
                                 ? "right"
                                 : "left",
                           }}
-                          className="h-10 text-xs font-semibold text-muted-foreground uppercase tracking-wider py-2 px-3"
+                          className="group/th relative h-10 text-xs font-semibold text-muted-foreground uppercase tracking-wider py-2 px-3 select-none"
                         >
                           {header.isPlaceholder ? null : isSortable ? (
                             <div
@@ -600,6 +737,38 @@ export function DataTable<TData extends RowData = RowData>({
                               header.getContext(),
                             )
                           )}
+
+                          {enableColumnSizing &&
+                            header.column.getCanResize() && (
+                              <div
+                                onDoubleClick={(e) => {
+                                  e.stopPropagation();
+                                  header.column.resetSize();
+                                }}
+                                onMouseDown={(e) => {
+                                  e.stopPropagation();
+                                  header.getResizeHandler()(e);
+                                }}
+                                onTouchStart={(e) => {
+                                  e.stopPropagation();
+                                  header.getResizeHandler()(e);
+                                }}
+                                title={t("data_table.resize_hint")}
+                                className={cn(
+                                  "absolute right-0 top-0 h-full w-3.5 cursor-col-resize select-none touch-none flex items-center justify-center opacity-0 group-hover/th:opacity-100 transition-opacity z-10",
+                                  header.column.getIsResizing() &&
+                                    "opacity-100",
+                                )}
+                              >
+                                <div
+                                  className={cn(
+                                    "h-4 w-1 rounded-full bg-border transition-colors hover:bg-primary",
+                                    header.column.getIsResizing() &&
+                                      "bg-primary w-1 h-full rounded-none",
+                                  )}
+                                />
+                              </div>
+                            )}
                         </TableHead>
                       );
                     })}
@@ -620,6 +789,7 @@ export function DataTable<TData extends RowData = RowData>({
                             <TableCell
                               key={`loading-cell-${rowIndex}-${colIndex}`}
                               className="p-3"
+                              style={{ width: `${column.size ?? 32}px` }}
                             >
                               <Skeleton className="size-4 rounded" />
                             </TableCell>
@@ -631,6 +801,7 @@ export function DataTable<TData extends RowData = RowData>({
                             <TableCell
                               key={`loading-cell-${rowIndex}-${colIndex}`}
                               className="p-3"
+                              style={{ width: `${column.size ?? 70}px` }}
                             >
                               <div className="flex justify-end gap-1">
                                 <Skeleton className="size-7 rounded-md" />
@@ -654,6 +825,10 @@ export function DataTable<TData extends RowData = RowData>({
                           <TableCell
                             key={`loading-cell-${rowIndex}-${colIndex}`}
                             className="p-3"
+                            style={{
+                              width: `${column.size ?? 150}px`,
+                              minWidth: `${column.minSize ?? 40}px`,
+                            }}
                           >
                             <Skeleton
                               className={`h-4 ${widthClass} rounded-sm`}
@@ -675,7 +850,19 @@ export function DataTable<TData extends RowData = RowData>({
                       onClick={() => onRowClick?.(row.original as TData)}
                     >
                       {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id} className="p-3 text-sm">
+                        <TableCell
+                          key={cell.id}
+                          className="p-3 text-sm truncate"
+                          style={{
+                            width: `${cell.column.getSize()}px`,
+                            minWidth: `${cell.column.columnDef.minSize ?? 40}px`,
+                            maxWidth:
+                              cell.column.columnDef.maxSize &&
+                              cell.column.columnDef.maxSize < 5000
+                                ? `${cell.column.columnDef.maxSize}px`
+                                : undefined,
+                          }}
+                        >
                           {flexRender(
                             cell.column.columnDef.cell,
                             cell.getContext(),
@@ -687,7 +874,10 @@ export function DataTable<TData extends RowData = RowData>({
                 ) : (
                   <TableRow>
                     <TableCell
-                      colSpan={finalColumns.length}
+                      colSpan={
+                        table.getVisibleLeafColumns().length ||
+                        finalColumns.length
+                      }
                       className="py-12 text-center"
                     >
                       <div className="mx-auto flex flex-col items-center justify-center max-w-sm space-y-2">

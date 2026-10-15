@@ -3749,7 +3749,9 @@
     "close": "Close",
     "columns_count": "columns",
     "hidden_column": "Hidden",
-    "order_saved": "Saved"
+    "order_saved": "Saved",
+    "resize_hint": "Drag to resize (double-click to reset)",
+    "reset_sizing": "Reset widths"
   },
   "avatar_upload": {
     "upload_new": "Upload new",

@@ -1,5 +1,13 @@
-import type { ColumnDef, Table, RowData } from '@tanstack/react-table'
-import type { DateRange } from 'react-day-picker'
+import type {
+  ColumnDef,
+  Table,
+  RowData,
+  ColumnSizingState,
+  ColumnResizeMode,
+} from "@tanstack/react-table";
+import type { DateRange } from "react-day-picker";
+
+export type { ColumnSizingState, ColumnResizeMode };
 
 export interface DataTableProps<TData extends RowData = RowData, TValue = unknown> {
   columns: ColumnDef<TData, TValue>[]
@@ -25,12 +33,18 @@ export interface DataTableProps<TData extends RowData = RowData, TValue = unknow
   enableColumnVisibility?: boolean
   /** Habilita el botón y Sheet para reordenar columnas con persistencia en localStorage */
   enableColumnOrdering?: boolean
-  /** Clave personalizada para guardar el orden de columnas en localStorage */
+  /** Habilita el redimensionamiento manual de columnas arrastrando el borde del header */
+  enableColumnSizing?: boolean
+  /** Modo de redimensionamiento: 'onChange' (en tiempo real) o 'onEnd' (al soltar). Default: 'onChange' */
+  columnResizeMode?: ColumnResizeMode
+  /** Clave personalizada para guardar el orden y tamaños de columnas en localStorage */
   storageKey?: string
   /** Identificador único de la tabla para localStorage */
   tableId?: string
   /** Callback opcional que se ejecuta cuando cambia el orden de las columnas */
   onColumnOrderChange?: (newOrder: string[]) => void
+  /** Callback opcional que se ejecuta cuando cambian los tamaños de las columnas */
+  onColumnSizingChange?: (columnSizing: ColumnSizingState) => void
   enableSearch?: boolean
   emptyMessage?: string
   showConfirmOnDelete?: boolean
@@ -74,6 +88,7 @@ export interface DataTableFilter {
   value?: string | string[]
   isMulti?: boolean
   dateValue?: DateRange
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onChange?: (value: any) => void
   onDateChange?: (dateRange: DateRange | undefined) => void
 }

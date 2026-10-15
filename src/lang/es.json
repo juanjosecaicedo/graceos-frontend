@@ -3749,7 +3749,9 @@
     "close": "Cerrar",
     "columns_count": "columnas",
     "hidden_column": "Oculta",
-    "order_saved": "Guardado"
+    "order_saved": "Guardado",
+    "resize_hint": "Arrastrar para redimensionar (doble clic para restablecer)",
+    "reset_sizing": "Restablecer anchos"
   },
   "avatar_upload": {
     "upload_new": "Subir nueva",

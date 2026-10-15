@@ -7,5 +7,7 @@ export type {
   DataTableProps,
   DataTableFilter,
   DataTableToolbarProps,
-  DataTablePaginationProps
-} from './types'
+  DataTablePaginationProps,
+  ColumnSizingState,
+  ColumnResizeMode,
+} from "./types";

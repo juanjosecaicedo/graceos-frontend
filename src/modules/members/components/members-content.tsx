@@ -125,6 +125,7 @@ export const MembersContent = () => {
         showConfirmOnDelete={true}
         enableColumnVisibility={true}
         enableColumnOrdering
+        enableColumnSizing
         storageKey="members_column_order"
         onRefresh={refetch}
         onChangeChurch={(churchId) =>
