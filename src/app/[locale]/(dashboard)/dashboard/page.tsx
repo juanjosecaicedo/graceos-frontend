@@ -62,6 +62,7 @@ export default function DashboardPage() {
   const [church, setChurch] = useState<number | string | undefined>(undefined);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelectedYear(new Date().getFullYear().toString());
   }, []);
 

@@ -1,5 +1,6 @@
 import { AppSidebar } from "@/components/app-sidebar";
 import AppSidebarHeader from "@/components/app-sidebar-header";
+import { DashboardShell } from "@/components/dashboard-shell";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { BreadcrumbProvider } from "@/context/BreadcrumbContext";
 import { cookies } from "next/headers";
@@ -17,14 +18,17 @@ export default async function DashboardLayout({
   return (
     <BreadcrumbProvider>
       <SidebarProvider defaultOpen={defaultOpen}>
-        <AppSidebar />
-        <SidebarInset>
-          <AppSidebarHeader />
-          <div className="flex flex-1 flex-col gap-4 p-4 pt-0 min-w-0">
-            {children}
-          </div>
-        </SidebarInset>
+        <DashboardShell>
+          <AppSidebar />
+          <SidebarInset>
+            <AppSidebarHeader />
+            <div className="flex flex-1 flex-col gap-4 p-4 pt-0 min-w-0">
+              {children}
+            </div>
+          </SidebarInset>
+        </DashboardShell>
       </SidebarProvider>
     </BreadcrumbProvider>
   );
 }
+

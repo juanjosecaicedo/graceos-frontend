@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   ChevronDownIcon,
   ChevronUpIcon,
@@ -42,7 +49,28 @@ import { DataTablePagination } from "./data-table-pagination";
 import { DataTableDeleteDialog } from "./data-table-delete-dialog";
 import type { DataTableProps } from "./types";
 import DataTableColumnVisibility from "@/components/data-table/data-table-column-visibility";
+import { DataTableColumnOrder } from "@/components/data-table/data-table-column-order";
 import { useTranslation } from "@/context/i18n-context";
+
+export function getColumnDefId<TData extends RowData = RowData>(
+  col: ColumnDef<TData, unknown>,
+): string {
+  const c = col as {
+    id?: string;
+    accessorKey?: string;
+    header?: unknown;
+  };
+  if (c.id) return String(c.id);
+  if (typeof c.accessorKey === "string") return c.accessorKey.replace(/\./g, "_");
+  if (typeof c.header === "string") return c.header;
+  return "";
+}
+
+const subscribeToStorage = (callback: () => void) => {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("storage", callback);
+  return () => window.removeEventListener("storage", callback);
+};
 
 export function DataTable<TData extends RowData = RowData>({
   columns,
@@ -59,6 +87,10 @@ export function DataTable<TData extends RowData = RowData>({
   enableSelection = false,
   enableSorting = true,
   enableColumnVisibility = false,
+  enableColumnOrdering = true,
+  storageKey,
+  tableId,
+  onColumnOrderChange,
   enableSearch = true,
   emptyMessage = "No se encontraron resultados.",
   showConfirmOnDelete = false,
@@ -92,14 +124,17 @@ export function DataTable<TData extends RowData = RowData>({
   >(null);
   const { t } = useTranslation();
 
-  const handleDeleteClick = (id: string | number) => {
-    if (showConfirmOnDelete) {
-      setPendingDeleteId(id);
-      setDeleteDialogOpen(true);
-    } else {
-      onDelete?.(String(id));
-    }
-  };
+  const handleDeleteClick = useCallback(
+    (id: string | number) => {
+      if (showConfirmOnDelete) {
+        setPendingDeleteId(id);
+        setDeleteDialogOpen(true);
+      } else {
+        onDelete?.(String(id));
+      }
+    },
+    [showConfirmOnDelete, onDelete],
+  );
 
   const handleConfirmDelete = () => {
     if (pendingDeleteId && onDelete) {
@@ -115,132 +150,296 @@ export function DataTable<TData extends RowData = RowData>({
   };
 
   // Add selection column if enabled
-  const tableColumns: ColumnDef<TData>[] = [
-    ...(enableSelection
-      ? [
-          {
-            id: "select",
-            header: ({ table }: HeaderContext<TData>) => (
-              <Checkbox
-                checked={
-                  table.getIsAllPageRowsSelected()
-                    ? true
-                    : table.getIsSomePageRowsSelected()
-                      ? "indeterminate"
-                      : false
-                }
-                onCheckedChange={(value) =>
-                  table.toggleAllPageRowsSelected(!!value)
-                }
-                aria-label="Seleccionar todo"
-              />
-            ),
-            cell: ({ row }: CellContext<TData>) => (
-              <Checkbox
-                checked={row.getIsSelected()}
-                onCheckedChange={(value) => row.toggleSelected(!!value)}
-                aria-label="Seleccionar fila"
-              />
-            ),
-            size: 28,
-            enableSorting: false,
-          },
-        ]
-      : []),
-    ...columns,
-    ...(Array.isArray(timestamps)
-      ? timestamps
-      : timestamps
+  const tableColumns = useMemo<ColumnDef<TData>[]>(() => {
+    return [
+      ...(enableSelection
         ? [
             {
-              id: "updated_at",
-              accessorFn: (row: TData) => {
-                const r = row as { attributes?: { updated_at?: string } };
-                return r?.attributes?.updated_at ?? null;
-              },
-              header: t("data_table.updated_at"),
-              cell: (info: CellContext<TData>) => {
-                const value = info.getValue() as string | null;
-                return (
-                  <span className="text-muted-foreground text-xs font-mono">
-                    {value ?? "—"}
-                  </span>
-                );
-              },
-              enableSorting: false,
-            },
-            {
-              id: "created_at",
-              accessorFn: (row: TData) => {
-                const r = row as { attributes?: { created_at?: string } };
-                return r?.attributes?.created_at ?? null;
-              },
-              header: t("data_table.created_at"),
-              cell: (info: CellContext<TData>) => {
-                const value = info.getValue() as string | null;
-                return (
-                  <span className="text-muted-foreground text-xs font-mono">
-                    {value ?? "—"}
-                  </span>
-                );
-              },
+              id: "select",
+              header: ({ table }: HeaderContext<TData>) => (
+                <Checkbox
+                  checked={
+                    table.getIsAllPageRowsSelected()
+                      ? true
+                      : table.getIsSomePageRowsSelected()
+                        ? "indeterminate"
+                        : false
+                  }
+                  onCheckedChange={(value) =>
+                    table.toggleAllPageRowsSelected(!!value)
+                  }
+                  aria-label="Seleccionar todo"
+                />
+              ),
+              cell: ({ row }: CellContext<TData>) => (
+                <Checkbox
+                  checked={row.getIsSelected()}
+                  onCheckedChange={(value) => row.toggleSelected(!!value)}
+                  aria-label="Seleccionar fila"
+                />
+              ),
+              size: 28,
               enableSorting: false,
             },
           ]
         : []),
-  ];
+      ...columns,
+      ...(Array.isArray(timestamps)
+        ? timestamps
+        : timestamps
+          ? [
+              {
+                id: "updated_at",
+                accessorFn: (row: TData) => {
+                  const r = row as { attributes?: { updated_at?: string } };
+                  return r?.attributes?.updated_at ?? null;
+                },
+                header: t("data_table.updated_at"),
+                cell: (info: CellContext<TData>) => {
+                  const value = info.getValue() as string | null;
+                  return (
+                    <span className="text-muted-foreground text-xs font-mono">
+                      {value ?? "—"}
+                    </span>
+                  );
+                },
+                enableSorting: false,
+              },
+              {
+                id: "created_at",
+                accessorFn: (row: TData) => {
+                  const r = row as { attributes?: { created_at?: string } };
+                  return r?.attributes?.created_at ?? null;
+                },
+                header: t("data_table.created_at"),
+                cell: (info: CellContext<TData>) => {
+                  const value = info.getValue() as string | null;
+                  return (
+                    <span className="text-muted-foreground text-xs font-mono">
+                      {value ?? "—"}
+                    </span>
+                  );
+                },
+                enableSorting: false,
+              },
+            ]
+          : []),
+    ];
+  }, [enableSelection, columns, timestamps, t]);
 
   // Add actions column if edit, delete, or custom actions are provided
-  const finalColumns: ColumnDef<TData>[] =
-    onEdit || onDelete || actions
-      ? [
-          ...tableColumns,
-          {
-            id: "actions",
-            header: t("data_table.actions"),
-            size: 60,
-            cell: ({ row }) => (
-              <div className="flex justify-end items-center gap-1">
-                {actions && <>{actions(row.original as TData)}</>}
-                {onEdit && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="size-7 p-0 text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onEdit(row.original as TData);
-                    }}
-                    aria-label={t("data_table.edit")}
-                    title={t("data_table.edit")}
-                  >
-                    <Edit className="size-3.5" />
-                  </Button>
-                )}
-                {onDelete && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="size-7 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      const id = (row.original as { id?: string | number }).id;
-                      if (id) handleDeleteClick(id);
-                    }}
-                    aria-label={t("data_table.delete")}
-                    title={t("data_table.delete")}
-                  >
-                    <Trash2 className="size-3.5" />
-                  </Button>
-                )}
-              </div>
-            ),
-            enableSorting: false,
-          },
-        ]
-      : tableColumns;
+  const finalColumns = useMemo<ColumnDef<TData>[]>(() => {
+    if (!onEdit && !onDelete && !actions) {
+      return tableColumns;
+    }
+
+    return [
+      ...tableColumns,
+      {
+        id: "actions",
+        header: t("data_table.actions"),
+        size: 60,
+        cell: ({ row }: CellContext<TData>) => (
+          <div className="flex justify-end items-center gap-1">
+            {actions && <>{actions(row.original as TData)}</>}
+            {onEdit && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="size-7 p-0 text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onEdit(row.original as TData);
+                }}
+                aria-label={t("data_table.edit")}
+                title={t("data_table.edit")}
+              >
+                <Edit className="size-3.5" />
+              </Button>
+            )}
+            {onDelete && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="size-7 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const id = (row.original as { id?: string | number }).id;
+                  if (id) handleDeleteClick(id);
+                }}
+                aria-label={t("data_table.delete")}
+                title={t("data_table.delete")}
+              >
+                <Trash2 className="size-3.5" />
+              </Button>
+            )}
+          </div>
+        ),
+        enableSorting: false,
+      },
+    ];
+  }, [tableColumns, onEdit, onDelete, actions, t, handleDeleteClick]);
 
   const [columnVisibility, setColumnVisibility] = useState({});
+  const [overrideOrder, setOverrideOrder] = useState<string[] | null>(null);
+
+  // One-time cleanup of corrupted legacy storage keys
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith("data_table_order_")) {
+          keysToRemove.push(key);
+        }
+      }
+      keysToRemove.forEach((k) => localStorage.removeItem(k));
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  // Stable key for localStorage persistence with updated v2 prefix
+  const resolvedStorageKey = useMemo(() => {
+    const keyPrefix = "dt_col_order_v2";
+    if (storageKey) return `${keyPrefix}_${storageKey}`;
+    if (tableId) return `${keyPrefix}_${tableId}`;
+
+    const cleanPath =
+      typeof window !== "undefined"
+        ? window.location.pathname.replace(/^\/(?:es|en)(?=\/|$)/, "") || "root"
+        : "default";
+
+    const colHash = columns
+      .map(getColumnDefId)
+      .filter(Boolean)
+      .slice(0, 10)
+      .join("-");
+
+    return `${keyPrefix}_${cleanPath}_${colHash}`;
+  }, [storageKey, tableId, columns]);
+
+  // Extract available data column IDs (excluding internal 'select' and 'actions')
+  const availableContentColumnIds = useMemo(() => {
+    return finalColumns
+      .map(getColumnDefId)
+      .filter((id) => Boolean(id) && id !== "select" && id !== "actions");
+  }, [finalColumns]);
+
+  const getSnapshot = useCallback(() => {
+    if (!enableColumnOrdering || typeof window === "undefined") return null;
+    try {
+      return localStorage.getItem(resolvedStorageKey);
+    } catch {
+      return null;
+    }
+  }, [resolvedStorageKey, enableColumnOrdering]);
+
+  const getServerSnapshot = useCallback(() => null, []);
+
+  const storedRaw = useSyncExternalStore(
+    subscribeToStorage,
+    getSnapshot,
+    getServerSnapshot,
+  );
+
+  const activeContentOrder = useMemo(() => {
+    if (overrideOrder !== null) {
+      return overrideOrder;
+    }
+    if (!storedRaw) {
+      return [];
+    }
+    try {
+      const parsed = JSON.parse(storedRaw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        const validSaved = parsed.filter((id: string) =>
+          availableContentColumnIds.includes(id),
+        );
+        const missing = availableContentColumnIds.filter(
+          (id: string) => !validSaved.includes(id),
+        );
+
+        // Sanity check: if validSaved only contains timestamp columns while there are other content columns,
+        // it means corrupted legacy data was stored; fall back to default order
+        const nonTimestampContent = availableContentColumnIds.filter(
+          (id) => id !== "updated_at" && id !== "created_at",
+        );
+        const savedNonTimestamp = validSaved.filter(
+          (id) => id !== "updated_at" && id !== "created_at",
+        );
+        if (nonTimestampContent.length > 0 && savedNonTimestamp.length === 0) {
+          return [];
+        }
+
+        return [...validSaved, ...missing];
+      }
+    } catch (e) {
+      console.warn("Failed to parse column order from localStorage:", e);
+    }
+    return [];
+  }, [overrideOrder, storedRaw, availableContentColumnIds]);
+
+  const fullColumnOrder = useMemo(() => {
+    if (!activeContentOrder || activeContentOrder.length === 0) {
+      return [];
+    }
+    const hasSelect = finalColumns.some((c) => c.id === "select");
+    const hasActions = finalColumns.some((c) => c.id === "actions");
+    return [
+      ...(hasSelect ? ["select"] : []),
+      ...activeContentOrder,
+      ...(hasActions ? ["actions"] : []),
+    ];
+  }, [activeContentOrder, finalColumns]);
+
+  const handleColumnOrderChange = useCallback(
+    (newContentIds: string[]) => {
+      setOverrideOrder(newContentIds);
+      const hasSelect = finalColumns.some((c) => c.id === "select");
+      const hasActions = finalColumns.some((c) => c.id === "actions");
+      onColumnOrderChange?.([
+        ...(hasSelect ? ["select"] : []),
+        ...newContentIds,
+        ...(hasActions ? ["actions"] : []),
+      ]);
+
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem(
+            resolvedStorageKey,
+            JSON.stringify(newContentIds),
+          );
+        } catch (err) {
+          console.warn("Failed to save column order to localStorage:", err);
+        }
+      }
+    },
+    [finalColumns, onColumnOrderChange, resolvedStorageKey],
+  );
+
+  const handleResetColumnOrder = useCallback(() => {
+    setOverrideOrder([]);
+    onColumnOrderChange?.([]);
+
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.removeItem(resolvedStorageKey);
+      } catch (err) {
+        console.warn("Failed to reset column order in localStorage:", err);
+      }
+    }
+  }, [onColumnOrderChange, resolvedStorageKey]);
+
+  const isCustomOrdered = useMemo(() => {
+    if (!activeContentOrder || activeContentOrder.length === 0) return false;
+    if (activeContentOrder.length !== availableContentColumnIds.length)
+      return true;
+    return activeContentOrder.some(
+      (id, idx) => id !== availableContentColumnIds[idx],
+    );
+  }, [activeContentOrder, availableContentColumnIds]);
 
   const features = tableFeatures({
     ...stockFeatures,
@@ -256,11 +455,18 @@ export function DataTable<TData extends RowData = RowData>({
     onRowSelectionChange: setRowSelection,
     onPaginationChange: setInternalPagination,
     onColumnVisibilityChange: setColumnVisibility,
+    onColumnOrderChange: (updater) => {
+      const next = typeof updater === "function" ? updater(fullColumnOrder) : updater;
+      const contentOnly = next.filter((id) => id !== "select" && id !== "actions");
+      setOverrideOrder(contentOnly);
+      onColumnOrderChange?.(next);
+    },
     enableSortingRemoval: false,
     state: {
       sorting,
       rowSelection,
       columnVisibility,
+      columnOrder: fullColumnOrder,
       pagination: pagination
         ? { pageIndex: pagination.page - 1, pageSize: pagination.pageSize }
         : internalPagination,
@@ -310,6 +516,14 @@ export function DataTable<TData extends RowData = RowData>({
                 columns={table.getAllLeafColumns()}
                 isAllColumnsVisible={table.getIsAllColumnsVisible()}
                 toggleAllColumnsVisibilityHandler={table.getToggleAllColumnsVisibilityHandler()}
+              />
+            )}
+            {enableColumnOrdering && (
+              <DataTableColumnOrder
+                table={table}
+                onOrderChange={handleColumnOrderChange}
+                onResetOrder={handleResetColumnOrder}
+                isCustomOrdered={isCustomOrdered}
               />
             )}
             {toolbar}

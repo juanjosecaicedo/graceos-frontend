@@ -3741,7 +3741,15 @@
     "no_results": "No results found",
     "no_results_desc": "Try adjusting your search terms or applied filters.",
     "refresh": "Refresh data",
-    "active_filters": "Active filters"
+    "active_filters": "Active filters",
+    "reorder_columns": "Reorder columns",
+    "reorder_columns_desc": "Drag and drop columns to customize their order in the table. The order will be saved automatically in your browser.",
+    "reorder_hint": "Drag from handle to reorder",
+    "reset_order": "Reset order",
+    "close": "Close",
+    "columns_count": "columns",
+    "hidden_column": "Hidden",
+    "order_saved": "Saved"
   },
   "avatar_upload": {
     "upload_new": "Upload new",

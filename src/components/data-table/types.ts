@@ -23,6 +23,14 @@ export interface DataTableProps<TData extends RowData = RowData, TValue = unknow
   enableSelection?: boolean
   enableSorting?: boolean
   enableColumnVisibility?: boolean
+  /** Habilita el botón y Sheet para reordenar columnas con persistencia en localStorage */
+  enableColumnOrdering?: boolean
+  /** Clave personalizada para guardar el orden de columnas en localStorage */
+  storageKey?: string
+  /** Identificador único de la tabla para localStorage */
+  tableId?: string
+  /** Callback opcional que se ejecuta cuando cambia el orden de las columnas */
+  onColumnOrderChange?: (newOrder: string[]) => void
   enableSearch?: boolean
   emptyMessage?: string
   showConfirmOnDelete?: boolean
