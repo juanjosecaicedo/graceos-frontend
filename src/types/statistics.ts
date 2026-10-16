@@ -8,7 +8,53 @@ export interface Data {
   members: Members
   event_attendance: EventAttendance
   financial: Financial
+  area_charts?: AreaChartsCollection
 }
+
+export interface AreaChartPoint {
+  date: string
+  formatted_date?: string
+  period?: string
+  [key: string]: string | number | undefined
+}
+
+export interface AreaChartSeriesConfig {
+  label: string
+  color: string
+}
+
+export interface AreaChartSummary {
+  total: number
+  average: number
+  growth_percentage: number
+  peak: {
+    date: string | null
+    value: number
+  }
+  series_totals?: Record<string, number>
+}
+
+export interface AreaChartFilters {
+  start_date: string
+  end_date: string
+  group_by: "day" | "week" | "month" | "year"
+  church_ids: number[]
+}
+
+export interface AreaChartData {
+  key: string
+  title: string
+  description: string
+  chart_type: "area"
+  subtype: "stacked" | "gradient" | "step" | "interactive" | "default"
+  x_axis_key: string
+  chart_data: AreaChartPoint[]
+  chart_config: Record<string, AreaChartSeriesConfig>
+  summary: AreaChartSummary
+  filters: AreaChartFilters
+}
+
+export type AreaChartsCollection = Record<string, AreaChartData>
 
 export interface Events {
   completed_events: number
