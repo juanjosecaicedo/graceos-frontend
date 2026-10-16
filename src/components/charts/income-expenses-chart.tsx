@@ -1,7 +1,7 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
+import * as React from "react";
+import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 
 import {
   Card,
@@ -9,7 +9,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@/components/ui/card";
 import {
   ChartContainer,
   ChartLegend,
@@ -17,26 +17,25 @@ import {
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from "@/components/ui/chart"
+} from "@/components/ui/chart";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { IncomeVsExpenses } from "@/types/statistics"
+} from "@/components/ui/select";
+import { IncomeVsExpenses } from "@/types/statistics";
 
-
-import { useTranslation } from "@/context/i18n-context"
+import { useTranslation } from "@/context/i18n-context";
 
 interface Props {
-  incomeVsExpenses: IncomeVsExpenses
+  incomeVsExpenses: IncomeVsExpenses;
 }
 
 export function IncomeExpensesChart({ incomeVsExpenses }: Props) {
-  const { t } = useTranslation()
-  const [timeRange, setTimeRange] = React.useState("full")
+  const { t } = useTranslation();
+  const [timeRange, setTimeRange] = React.useState("full");
 
   const chartConfig = {
     incomes: {
@@ -47,21 +46,21 @@ export function IncomeExpensesChart({ incomeVsExpenses }: Props) {
       label: t("dashboard.charts.expenses"),
       color: "#ef4444",
     },
-  } satisfies ChartConfig
+  } satisfies ChartConfig;
 
   const data = React.useMemo(() => {
-    return incomeVsExpenses?.tooltip_data.map(stat => ({
+    return incomeVsExpenses?.tooltip_data.map((stat) => ({
       month: stat.month,
       incomes: stat.incomes,
       expenses: stat.expenses,
-    }))
-  }, [incomeVsExpenses])
+    }));
+  }, [incomeVsExpenses]);
 
   const filteredData = React.useMemo(() => {
-    if (timeRange === "full") return data
-    const months = parseInt(timeRange)
-    return data.slice(-months)
-  }, [data, timeRange])
+    if (timeRange === "full") return data;
+    const months = parseInt(timeRange);
+    return data.slice(-months);
+  }, [data, timeRange]);
 
   return (
     <Card className="border-none shadow-none p-0 h-full flex flex-col justify-between">
@@ -161,7 +160,7 @@ export function IncomeExpensesChart({ incomeVsExpenses }: Props) {
         </ChartContainer>
       </CardContent>
     </Card>
-  )
+  );
 }
 
-export default IncomeExpensesChart
+export default IncomeExpensesChart;
