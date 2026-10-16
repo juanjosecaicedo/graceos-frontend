@@ -1,36 +1,42 @@
-"use client"
+"use client";
 
-import { TrendingUp } from "lucide-react"
-import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from "recharts"
+import { TrendingUp } from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  LabelList,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from "@/components/ui/chart"
-import { MemberGrowthChartData } from "@/types/statistics"
+} from "@/components/ui/chart";
+import { MemberGrowthChartData } from "@/types/statistics";
 
-
-import { useTranslation } from "@/context/i18n-context"
+import { useTranslation } from "@/context/i18n-context";
 
 interface Props {
-  memberGrowthChartData: MemberGrowthChartData
+  memberGrowthChartData: MemberGrowthChartData;
 }
 
 export function MembersGrowthChart({ memberGrowthChartData }: Props) {
-  const { t } = useTranslation()
-  const { chart_data, summary } = memberGrowthChartData
+  const { t } = useTranslation();
+  const { chart_data, summary } = memberGrowthChartData;
 
   const chartConfig = {
     members: {
       label: t("dashboard.stats.total_members"),
-      color: "hsl(var(--chart-2))",
+      color: "var(--chart-4)",
     },
     label: {
-      color: "hsl(var(--background))",
+      color: "var(--background)",
     },
-  } satisfies ChartConfig
+  } satisfies ChartConfig;
 
   return (
     <div className="w-full h-full flex flex-col">
@@ -41,7 +47,7 @@ export function MembersGrowthChart({ memberGrowthChartData }: Props) {
           layout="vertical"
           margin={{
             right: 32,
-            left: 16
+            left: 16,
           }}
         >
           <CartesianGrid horizontal={false} />
@@ -59,11 +65,7 @@ export function MembersGrowthChart({ memberGrowthChartData }: Props) {
             cursor={false}
             content={<ChartTooltipContent indicator="line" />}
           />
-          <Bar
-            dataKey="new_members"
-            fill="var(--color-members)"
-            radius={4}
-          >
+          <Bar dataKey="new_members" fill="var(--color-members)" radius={4}>
             <LabelList
               dataKey="month"
               position="insideLeft"
@@ -84,14 +86,15 @@ export function MembersGrowthChart({ memberGrowthChartData }: Props) {
 
       <div className="flex-col items-start gap-2 text-sm mt-4 p-4 border-t bg-muted/10 rounded-b-xl border-dashed">
         <div className="flex gap-2 leading-none font-semibold text-foreground">
-          {t("dashboard.charts.growth_of")} {summary.growth_percentage}% <TrendingUp className="h-4 w-4 text-green-600" />
+          {t("dashboard.charts.growth_of")} {summary.growth_percentage}%{" "}
+          <TrendingUp className="h-4 w-4 text-green-600" />
         </div>
         <div className="leading-none text-muted-foreground mt-1">
           {t("dashboard.charts.period_label")}: {summary.period}
         </div>
       </div>
     </div>
-  )
+  );
 }
 
-export default MembersGrowthChart
+export default MembersGrowthChart;
