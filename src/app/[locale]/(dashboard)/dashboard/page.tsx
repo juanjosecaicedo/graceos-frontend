@@ -25,6 +25,7 @@ import {
   LandPlotIcon,
   ArrowRight,
   Sparkles,
+  UserCheck,
 } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import { LogoutButton } from "@/components/auth/logout-button";
@@ -336,8 +337,19 @@ export default function DashboardPage() {
         )}
 
         {/* Asistencia Semanal */}
-        <Card className="col-span-1 border-border/60 shadow-xs">
-          <CardContent className="pt-6 h-full">
+        <Card className="border-border/60 shadow-xs flex flex-col justify-between">
+          <CardHeader className="border-b bg-muted/20 pb-3">
+            <CardTitle className="flex items-center gap-2 text-base font-semibold">
+              <div className="flex size-7 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                <UserCheck className="size-4" />
+              </div>
+              {t("dashboard.charts.attendance_title")}
+            </CardTitle>
+            <CardDescription className="text-xs">
+              {t("dashboard.charts.attendance_description")}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pt-4 flex-1 flex flex-col justify-between">
             {!statistics && loading ? (
               <div className="flex items-center justify-center h-48">
                 <Spinner />

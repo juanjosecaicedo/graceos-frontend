@@ -51,6 +51,8 @@
         "description": "No hay datos de asistencia disponibles para la fecha seleccionada"
       },
       "attendees": "Asistentes",
+      "most_attended_service": "Servicio con mayor asistencia",
+      "total_attendees": "Total de asistentes",
       "growth_of": "Crecimiento del",
       "period_label": "Periodo",
       "events": "Eventos",

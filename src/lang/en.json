@@ -51,6 +51,8 @@
         "description": "There is no attendance data available for the selected date"
       },
       "attendees": "Attendees",
+      "most_attended_service": "Most attended service",
+      "total_attendees": "Total attendees",
       "growth_of": "Growth of",
       "period_label": "Period",
       "events": "Events",
