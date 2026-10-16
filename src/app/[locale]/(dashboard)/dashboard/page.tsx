@@ -37,6 +37,7 @@ import { AttendanceChart } from "@/components/charts/attendance-chart";
 import { DonationsPieChart } from "@/components/charts/donations-pie-chart";
 import { MembersGrowthChart } from "@/components/charts/members-growth-chart";
 import { EventsChart } from "@/components/charts/events-chart";
+import { AreaChartsSection } from "@/components/charts/area-charts-section";
 import { cn, formatPrice } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
 import { useStatistics } from "@/hooks/queries/useStatistics";
@@ -306,7 +307,14 @@ export default function DashboardPage() {
       <LowSpiritualLevelAlert church={church} />
       <VisitorsAlert church={church} />
 
-      {/* Charts Section */}
+      {/* Area Charts Analytical Engine (shadcn/ui) */}
+      <AreaChartsSection
+        church={church}
+        startDate={dateRange?.from ? format(dateRange.from, "yyyy-MM-dd") : undefined}
+        endDate={dateRange?.to ? format(dateRange.to, "yyyy-MM-dd") : undefined}
+      />
+
+      {/* Traditional Overview Charts Section */}
       <div className="grid gap-6 grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
         {/* Ingresos vs Gastos */}
         {get("enable_income_widget") === "true" && (
