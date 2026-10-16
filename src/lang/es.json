@@ -55,7 +55,36 @@
       "period_label": "Periodo",
       "events": "Eventos",
       "most_active_month": "Mes más activo",
-      "total_events_yearly": "Total de {total} eventos en el año {year}"
+      "total_events_yearly": "Total de {total} eventos en el año {year}",
+      "area": {
+        "section_title": "Análisis y Tendencias en Área",
+        "section_description": "Modelos predictivos y evolución temporal multivariable para la administración congregacional",
+        "view_focused": "Vista enfocada",
+        "view_grid": "Vista en cuadrícula",
+        "no_data": "No hay datos disponibles para la gráfica seleccionada.",
+        "type": "Tipo: área {type}",
+        "cumulative_total": "Total Acumulado",
+        "average": "Promedio",
+        "peak": "Pico Máximo",
+        "granularity": {
+          "day": "Día",
+          "week": "Semana",
+          "month": "Mes",
+          "year": "Año"
+        },
+        "tabs": {
+          "attendance": "Asistencia",
+          "financial_flow": "Flujo Financiero",
+          "member_growth": "Membresía",
+          "visitor_conversion": "Consolidación",
+          "pastoral_care": "Consejería",
+          "discipleship_pipeline": "Discipulado",
+          "event_performance": "Eventos",
+          "donation_trends": "Donaciones",
+          "volunteer_coverage": "Voluntariado",
+          "inventory_valuation": "Inventario"
+        }
+      }
     },
     "birthdays": {
       "title": "Cumpleaños 🥳",

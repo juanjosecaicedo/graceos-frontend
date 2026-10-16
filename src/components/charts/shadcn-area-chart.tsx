@@ -17,6 +17,7 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
+import { useTranslation } from "@/context/i18n-context";
 import { AreaChartData } from "@/types/statistics";
 import { Badge } from "@/components/ui/badge";
 import { TrendingUp, TrendingDown, Sparkles } from "lucide-react";
@@ -34,6 +35,9 @@ export function ShadcnAreaChart({
   className,
   showCard = true,
 }: ShadcnAreaChartProps) {
+  const { t, locale } = useTranslation();
+  const numberLocale = locale === "en" ? "en-US" : "es-CO";
+
   // Convert backend chart_config into shadcn ChartConfig
   const chartConfig = React.useMemo<ChartConfig>(() => {
     const config: ChartConfig = {};
@@ -59,19 +63,23 @@ export function ShadcnAreaChart({
         <div className="flex flex-wrap items-center justify-between gap-3 bg-muted/30 p-3 rounded-xl border border-border/50 text-xs">
           <div className="flex items-center gap-4 flex-wrap">
             <div>
-              <span className="text-muted-foreground block text-[11px]">Total Acumulado</span>
+              <span className="text-muted-foreground block text-[11px]">
+                {t("dashboard.charts.area.cumulative_total")}
+              </span>
               <span className="font-semibold text-sm text-foreground">
                 {typeof chart.summary.total === "number"
-                  ? chart.summary.total.toLocaleString("es-CO")
+                  ? chart.summary.total.toLocaleString(numberLocale)
                   : chart.summary.total}
               </span>
             </div>
             <div className="h-6 w-px bg-border/60" />
             <div>
-              <span className="text-muted-foreground block text-[11px]">Promedio</span>
+              <span className="text-muted-foreground block text-[11px]">
+                {t("dashboard.charts.area.average")}
+              </span>
               <span className="font-semibold text-sm text-foreground">
                 {typeof chart.summary.average === "number"
-                  ? chart.summary.average.toLocaleString("es-CO")
+                  ? chart.summary.average.toLocaleString(numberLocale)
                   : chart.summary.average}
               </span>
             </div>
@@ -79,9 +87,11 @@ export function ShadcnAreaChart({
               <>
                 <div className="h-6 w-px bg-border/60" />
                 <div>
-                  <span className="text-muted-foreground block text-[11px]">Pico Máximo</span>
+                  <span className="text-muted-foreground block text-[11px]">
+                    {t("dashboard.charts.area.peak")}
+                  </span>
                   <span className="font-semibold text-sm text-foreground">
-                    {chart.summary.peak.value.toLocaleString("es-CO")}{" "}
+                    {chart.summary.peak.value.toLocaleString(numberLocale)}{" "}
                     <span className="text-[10px] text-muted-foreground font-normal">
                       ({chart.summary.peak.date})
                     </span>

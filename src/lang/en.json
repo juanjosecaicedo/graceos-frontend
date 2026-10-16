@@ -55,7 +55,36 @@
       "period_label": "Period",
       "events": "Events",
       "most_active_month": "Most active month",
-      "total_events_yearly": "Total of {total} events in the year {year}"
+      "total_events_yearly": "Total of {total} events in the year {year}",
+      "area": {
+        "section_title": "Area Analysis & Trends",
+        "section_description": "Predictive models and multivariable time-series evolution for church management",
+        "view_focused": "Focused view",
+        "view_grid": "Grid view",
+        "no_data": "No data available for the selected chart.",
+        "type": "Type: {type} area",
+        "cumulative_total": "Cumulative Total",
+        "average": "Average",
+        "peak": "Highest Peak",
+        "granularity": {
+          "day": "Day",
+          "week": "Week",
+          "month": "Month",
+          "year": "Year"
+        },
+        "tabs": {
+          "attendance": "Attendance",
+          "financial_flow": "Financial Flow",
+          "member_growth": "Membership",
+          "visitor_conversion": "Consolidation",
+          "pastoral_care": "Counseling",
+          "discipleship_pipeline": "Discipleship",
+          "event_performance": "Events",
+          "donation_trends": "Donations",
+          "volunteer_coverage": "Volunteers",
+          "inventory_valuation": "Inventory"
+        }
+      }
     },
     "birthdays": {
       "title": "Birthdays 🥳",

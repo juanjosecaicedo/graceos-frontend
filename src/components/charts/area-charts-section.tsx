@@ -26,6 +26,7 @@ import {
   Layers,
   LayoutGrid,
 } from "lucide-react";
+import { useTranslation } from "@/context/i18n-context";
 import { useAreaCharts } from "@/hooks/queries/useStatistics";
 import { ShadcnAreaChart } from "./shadcn-area-chart";
 import { cn } from "@/lib/utils";
@@ -37,16 +38,24 @@ interface AreaChartsSectionProps {
 }
 
 const CHART_TABS = [
-  { key: "attendance_trend", label: "Asistencia", icon: Users, category: "Congregación" },
-  { key: "financial_flow", label: "Flujo Financiero", icon: DollarSign, category: "Finanzas" },
-  { key: "member_growth", label: "Membresía", icon: UserPlus, category: "Congregación" },
-  { key: "visitor_conversion", label: "Consolidación", icon: HeartHandshake, category: "Pastoral" },
-  { key: "pastoral_care", label: "Consejería", icon: CalendarCheck, category: "Pastoral" },
-  { key: "discipleship_pipeline", label: "Discipulado", icon: BookOpen, category: "Formación" },
-  { key: "event_performance", label: "Eventos", icon: Calendar, category: "Eventos" },
-  { key: "donation_trends", label: "Donaciones", icon: Gift, category: "Finanzas" },
-  { key: "volunteer_coverage", label: "Voluntariado", icon: HandHeart, category: "Ministerios" },
-  { key: "inventory_valuation", label: "Inventario", icon: Boxes, category: "Operaciones" },
+  { key: "attendance_trend", icon: Users, i18nKey: "attendance" },
+  { key: "financial_flow", icon: DollarSign, i18nKey: "financial_flow" },
+  { key: "member_growth", icon: UserPlus, i18nKey: "member_growth" },
+  {
+    key: "visitor_conversion",
+    icon: HeartHandshake,
+    i18nKey: "visitor_conversion",
+  },
+  { key: "pastoral_care", icon: CalendarCheck, i18nKey: "pastoral_care" },
+  {
+    key: "discipleship_pipeline",
+    icon: BookOpen,
+    i18nKey: "discipleship_pipeline",
+  },
+  { key: "event_performance", icon: Calendar, i18nKey: "event_performance" },
+  { key: "donation_trends", icon: Gift, i18nKey: "donation_trends" },
+  { key: "volunteer_coverage", icon: HandHeart, i18nKey: "volunteer_coverage" },
+  { key: "inventory_valuation", icon: Boxes, i18nKey: "inventory_valuation" },
 ] as const;
 
 export function AreaChartsSection({
@@ -54,8 +63,12 @@ export function AreaChartsSection({
   startDate,
   endDate,
 }: AreaChartsSectionProps) {
-  const [activeChartKey, setActiveChartKey] = React.useState<string>("attendance_trend");
-  const [groupBy, setGroupBy] = React.useState<"day" | "week" | "month" | "year" | undefined>(undefined);
+  const { t } = useTranslation();
+  const [activeChartKey, setActiveChartKey] =
+    React.useState<string>("attendance_trend");
+  const [groupBy, setGroupBy] = React.useState<
+    "day" | "week" | "month" | "year" | undefined
+  >(undefined);
   const [viewMode, setViewMode] = React.useState<"focused" | "grid">("focused");
 
   const { data: response, isLoading } = useAreaCharts({
@@ -79,41 +92,36 @@ export function AreaChartsSection({
                 <Activity className="size-4" />
               </div>
               <CardTitle className="text-lg font-bold tracking-tight">
-                Análisis y Tendencias en Área
+                {t("dashboard.charts.area.section_title")}
               </CardTitle>
-              <Badge variant="outline" className="text-[10px] uppercase font-semibold text-primary border-primary/30">
-                shadcn/ui
-              </Badge>
             </div>
             <CardDescription className="text-xs sm:text-sm">
-              Modelos predictivos y evolución temporal multivariable para la administración congregacional
+              {t("dashboard.charts.area.section_description")}
             </CardDescription>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
             {/* Granularity Switcher */}
             <div className="flex items-center rounded-lg border bg-background p-0.5 text-xs shadow-2xs">
-              {(["day", "week", "month", "year"] as const).map((granularity) => (
-                <button
-                  key={granularity}
-                  type="button"
-                  onClick={() => setGroupBy(granularity)}
-                  className={cn(
-                    "px-2.5 py-1 rounded-md font-medium capitalize transition-all",
-                    (groupBy === granularity || (!groupBy && granularity === currentChart?.filters?.group_by))
-                      ? "bg-primary text-primary-foreground shadow-2xs"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {granularity === "day"
-                    ? "Día"
-                    : granularity === "week"
-                    ? "Semana"
-                    : granularity === "month"
-                    ? "Mes"
-                    : "Año"}
-                </button>
-              ))}
+              {(["day", "week", "month", "year"] as const).map(
+                (granularity) => (
+                  <button
+                    key={granularity}
+                    type="button"
+                    onClick={() => setGroupBy(granularity)}
+                    className={cn(
+                      "px-2.5 py-1 rounded-md font-medium capitalize transition-all",
+                      groupBy === granularity ||
+                        (!groupBy &&
+                          granularity === currentChart?.filters?.group_by)
+                        ? "bg-primary text-primary-foreground shadow-2xs"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {t(`dashboard.charts.area.granularity.${granularity}`)}
+                  </button>
+                ),
+              )}
             </div>
 
             {/* View Mode Switcher */}
@@ -125,9 +133,9 @@ export function AreaChartsSection({
                   "p-1.5 rounded-md transition-all",
                   viewMode === "focused"
                     ? "bg-muted text-foreground font-semibold"
-                    : "text-muted-foreground hover:text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
-                title="Vista enfocada"
+                title={t("dashboard.charts.area.view_focused")}
               >
                 <Layers className="size-3.5" />
               </button>
@@ -138,9 +146,9 @@ export function AreaChartsSection({
                   "p-1.5 rounded-md transition-all",
                   viewMode === "grid"
                     ? "bg-muted text-foreground font-semibold"
-                    : "text-muted-foreground hover:text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
-                title="Vista en cuadrícula"
+                title={t("dashboard.charts.area.view_grid")}
               >
                 <LayoutGrid className="size-3.5" />
               </button>
@@ -154,6 +162,7 @@ export function AreaChartsSection({
             {CHART_TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeChartKey === tab.key;
+              const label = t(`dashboard.charts.area.tabs.${tab.i18nKey}`);
               return (
                 <Button
                   key={tab.key}
@@ -164,11 +173,11 @@ export function AreaChartsSection({
                     "h-8 gap-1.5 px-3 rounded-lg text-xs shrink-0 transition-all",
                     isActive
                       ? "shadow-2xs font-semibold"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border-border/60"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border-border/60",
                   )}
                 >
                   <Icon className="size-3.5" />
-                  <span>{tab.label}</span>
+                  <span>{label}</span>
                 </Button>
               );
             })}
@@ -194,8 +203,13 @@ export function AreaChartsSection({
                     {currentChart.description}
                   </p>
                 </div>
-                <Badge variant="outline" className="w-fit text-[10px] uppercase font-mono tracking-wider">
-                  Tipo: {currentChart.subtype} area
+                <Badge
+                  variant="outline"
+                  className="w-fit text-[10px] uppercase font-mono tracking-wider"
+                >
+                  {t("dashboard.charts.area.type", {
+                    type: currentChart.subtype,
+                  })}
                 </Badge>
               </div>
 
@@ -203,7 +217,7 @@ export function AreaChartsSection({
             </div>
           ) : (
             <div className="text-center py-12 text-sm text-muted-foreground">
-              No hay datos disponibles para la gráfica seleccionada.
+              {t("dashboard.charts.area.no_data")}
             </div>
           )
         ) : (
