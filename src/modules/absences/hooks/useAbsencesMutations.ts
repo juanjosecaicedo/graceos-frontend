@@ -132,12 +132,54 @@ export const useAbsencesMutations = () => {
     },
   })
 
+  const batchApprove = useMutation<
+    { message: string; approved_count: number },
+    ApiError,
+    (number | string)[]
+  >({
+    mutationFn: (ids) => absencesApi.batchApprove(ids),
+    onSuccess: (res) => {
+      toast.success(res.message ?? t("absences.messages.batch_approve_success"), {
+        position: "top-right",
+      })
+      queryClient.invalidateQueries({ queryKey: ["absences"] })
+    },
+    onError: (error) => {
+      toast.error(t("absences.messages.batch_approve_error"), {
+        description: error.message,
+        position: "top-right",
+      })
+    },
+  })
+
+  const batchReject = useMutation<
+    { message: string; rejected_count: number },
+    ApiError,
+    { ids: (number | string)[]; rejection_reason: string }
+  >({
+    mutationFn: ({ ids, rejection_reason }) => absencesApi.batchReject(ids, rejection_reason),
+    onSuccess: (res) => {
+      toast.success(res.message ?? t("absences.messages.batch_reject_success"), {
+        position: "top-right",
+      })
+      queryClient.invalidateQueries({ queryKey: ["absences"] })
+    },
+    onError: (error) => {
+      toast.error(t("absences.messages.batch_reject_error"), {
+        description: error.message,
+        position: "top-right",
+      })
+    },
+  })
+
   return {
     create,
     update,
     destroy,
     approve,
     reject,
+    batchApprove,
+    batchReject,
     updateSettings,
     isLoading:
       create.isPending ||
@@ -145,6 +187,9 @@ export const useAbsencesMutations = () => {
       destroy.isPending ||
       approve.isPending ||
       reject.isPending ||
+      batchApprove.isPending ||
+      batchReject.isPending ||
       updateSettings.isPending,
   }
 }
+

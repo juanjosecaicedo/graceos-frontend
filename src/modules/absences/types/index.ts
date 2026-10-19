@@ -88,17 +88,36 @@ export interface ApproverRef {
   }
 }
 
+export interface BatchApproveAbsencesData {
+  ids: (number | string)[]
+}
+
+export interface BatchRejectAbsencesData {
+  ids: (number | string)[]
+  rejection_reason: string
+}
+
 export interface AbsenceAttributes {
   church_id: number
   absentable_type: string
   absentable_id: number
+  person_name?: string | null
+  person_color?: string | null
+  person_role?: string | null
+  person_email?: string | null
+  person_avatar?: string | null
   user_id: number | null
   category: AbsenceCategory
+  category_label?: string
   type: AbsenceType
+  type_label?: string
   status: AbsenceStatus
+  status_label?: string
+  date?: string
   start_date: string
   end_date: string
   days_count: number
+  batch_id?: string | null
   is_paid: boolean
   reason: string | null
   rejection_reason: string | null
@@ -196,3 +215,41 @@ export interface UpdateAbsenceData extends Partial<CreateAbsenceData> {
 export interface RejectAbsenceData {
   rejection_reason: string
 }
+
+export interface PublicCreateAbsenceData {
+  member_id?: string | number
+  document_number?: string
+  absentable_type?: "employee" | "pastor" | "member" | string
+  category: AbsenceCategory
+  type: AbsenceType
+  start_date: string
+  end_date: string
+  days_count?: number
+  is_paid?: boolean
+  reason?: string
+  entity_name?: string
+  notes?: string
+  certificate?: File | null
+}
+
+export interface PublicAbsenceFilters {
+  member_id?: string | number
+  document_number?: string
+  page?: number
+  per_page?: number
+  category?: AbsenceCategory | string
+  status?: AbsenceStatus | string
+  [key: string]: unknown
+}
+
+export interface PublicAbsenceCategoryOption {
+  value: AbsenceCategory
+  label: string
+}
+
+export interface PublicAbsenceTypeOption {
+  value: AbsenceType
+  label: string
+  category: AbsenceCategory
+}
+

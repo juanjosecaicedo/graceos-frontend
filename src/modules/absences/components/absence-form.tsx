@@ -41,11 +41,14 @@ import {
   Loader2,
   Briefcase,
   UserCheck,
+  AlertCircle,
 } from "lucide-react";
 import { useAbsencesMutations } from "../hooks/useAbsencesMutations";
 import { useVacationBalance } from "../hooks/useAbsencesQueries";
+import { usePublicAbsenceVacationBalance } from "../hooks/usePublicAbsences";
 import { useEmployees } from "@/modules/employees/hooks/useEmployeesQueries";
 import { usePastors } from "@/modules/pastors/hooks/usePastorsQueries";
+import { MemberLookupData } from "@/modules/members/api-client/members";
 import { VacationBalanceCard } from "./vacation-balance-card";
 import {
   AbsenceResource,
@@ -60,13 +63,18 @@ import { getAbsenceSchema, AbsenceFormData } from "../validations";
 import { useTranslation } from "@/context/i18n-context";
 import ChurchComboboxField from "@/components/church-field";
 
-interface AbsenceFormProps {
+export interface AbsenceFormProps {
   initialData?: AbsenceResource;
   mode: "create" | "edit";
   defaultAbsentableType?: "employee" | "pastor";
   defaultAbsentableId?: number;
   defaultChurchId?: number;
   onSuccess?: () => void;
+  isPublic?: boolean;
+  member?: MemberLookupData;
+  onSubmitOverride?: (data: AbsenceFormData) => Promise<void> | void;
+  isSubmittingOverride?: boolean;
+  onCancel?: () => void;
 }
 
 export function AbsenceForm({
@@ -76,10 +84,24 @@ export function AbsenceForm({
   defaultAbsentableId,
   defaultChurchId,
   onSuccess,
+  isPublic = false,
+  member,
+  onSubmitOverride,
+  isSubmittingOverride = false,
+  onCancel,
 }: AbsenceFormProps) {
   const router = useRouter();
   const { t } = useTranslation();
   const { create, update, isLoading } = useAbsencesMutations();
+
+  const isStaff = isPublic
+    ? Boolean(member?.is_pastor || member?.is_employee)
+    : true;
+
+  const effectiveChurchId =
+    isPublic && member?.church_id
+      ? Number(member.church_id)
+      : defaultChurchId || 1;
 
   const defaultAbsentableTypeValue = useMemo<"employee" | "pastor">(() => {
     if (initialData) {
@@ -89,15 +111,37 @@ export function AbsenceForm({
         ? "employee"
         : "pastor";
     }
+    if (isPublic && member) {
+      if (member.is_pastor && !member.is_employee) return "pastor";
+      if (member.is_employee && !member.is_pastor) return "employee";
+    }
     return defaultAbsentableType || "employee";
-  }, [initialData, defaultAbsentableType]);
+  }, [initialData, defaultAbsentableType, isPublic, member]);
+
+  const defaultAbsentableIdValue = useMemo<number>(() => {
+    if (initialData?.attributes.absentable_id) {
+      return initialData.attributes.absentable_id;
+    }
+    if (isPublic && member) {
+      if (defaultAbsentableTypeValue === "pastor") {
+        return Number(member.pastor_id || member.id);
+      }
+      return Number(member.employee_id || member.id);
+    }
+    return defaultAbsentableId || 0;
+  }, [
+    initialData,
+    isPublic,
+    member,
+    defaultAbsentableTypeValue,
+    defaultAbsentableId,
+  ]);
 
   const defaultValues = useMemo<AbsenceFormData>(() => {
     return {
-      church_id: initialData?.attributes.church_id || defaultChurchId || 1,
+      church_id: initialData?.attributes.church_id || effectiveChurchId,
       absentable_type: defaultAbsentableTypeValue,
-      absentable_id:
-        initialData?.attributes.absentable_id || defaultAbsentableId || 0,
+      absentable_id: defaultAbsentableIdValue,
       category: initialData?.attributes.category || "vacation",
       type: initialData?.attributes.type || "vacation",
       start_date: initialData?.attributes.start_date || "",
@@ -114,12 +158,13 @@ export function AbsenceForm({
     };
   }, [
     initialData,
-    defaultChurchId,
+    effectiveChurchId,
     defaultAbsentableTypeValue,
-    defaultAbsentableId,
+    defaultAbsentableIdValue,
   ]);
 
   const form = useForm<AbsenceFormData>({
+    mode: "onChange",
     resolver: (values, context, options) =>
       zodResolver(
         getAbsenceSchema(t, {
@@ -151,26 +196,40 @@ export function AbsenceForm({
   const startDate = useWatch({ control: form.control, name: "start_date" });
   const endDate = useWatch({ control: form.control, name: "end_date" });
 
-  // Fetch employees and pastors for selector
+  // Fetch employees and pastors for selector (admin only)
   const { data: employeesData } = useEmployees(
     { church_id: churchId, per_page: 100 },
-    { enabled: !defaultAbsentableId && !!churchId },
+    { enabled: !isPublic && !defaultAbsentableId && !!churchId },
   );
 
   const { data: pastorsData } = usePastors(
     { church_id: churchId, per_page: 100 },
-    { enabled: !defaultAbsentableId && !!churchId },
+    { enabled: !isPublic && !defaultAbsentableId && !!churchId },
   );
 
   // Vacation balance preview when vacation is chosen
-  const { data: vacationBalance, isLoading: balanceLoading } =
+  const { data: adminVacationBalance, isLoading: adminBalanceLoading } =
     useVacationBalance(
       {
         absentable_type: absentableType,
         absentable_id: absentableId,
       },
-      { enabled: category === "vacation" && !!absentableId },
+      { enabled: !isPublic && category === "vacation" && !!absentableId },
     );
+
+  const { data: publicVacationBalance, isLoading: publicBalanceLoading } =
+    usePublicAbsenceVacationBalance({
+      member_id: member?.id,
+      document_number: member?.document_number,
+      enabled: Boolean(isPublic && isStaff && category === "vacation"),
+    });
+
+  const vacationBalance = isPublic
+    ? publicVacationBalance
+    : adminVacationBalance;
+  const balanceLoading = isPublic
+    ? publicBalanceLoading
+    : adminBalanceLoading;
 
   const currentRequestedDays =
     mode === "edit" && initialData?.attributes.status === "requested"
@@ -238,7 +297,14 @@ export function AbsenceForm({
     }
   };
 
+  const isBusy = isSubmittingOverride || isLoading;
+
   const onSubmit = async (values: AbsenceFormData) => {
+    if (onSubmitOverride) {
+      await onSubmitOverride(values);
+      return;
+    }
+
     const payload: CreateAbsenceData = {
       church_id: values.church_id,
       absentable_type: values.absentable_type,
@@ -275,173 +341,272 @@ export function AbsenceForm({
     }
   };
 
+  if (isPublic && !isStaff) {
+    return (
+      <div className="p-8 text-center space-y-4 rounded-xl border border-dashed border-amber-500/40 bg-amber-500/5 my-4">
+        <div className="w-14 h-14 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
+          <AlertCircle className="h-7 w-7" />
+        </div>
+        <div className="space-y-1.5 max-w-md mx-auto">
+          <h3 className="text-lg font-bold text-foreground">
+            Creación no habilitada para miembros generales
+          </h3>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            Las solicitudes de ausencias, vacaciones y permisos aplican únicamente para pastores y personal vinculado contractualmente a la iglesia.
+          </p>
+        </div>
+        {onCancel && (
+          <Button variant="outline" size="sm" onClick={onCancel}>
+            Volver a mis solicitudes
+          </Button>
+        )}
+      </div>
+    );
+  }
+
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Form Details */}
         <div className="lg:col-span-2 space-y-6">
-          <Card>
-            <CardHeader className="pb-4">
-              <CardTitle className="text-base font-semibold">
-                {t("absences.form.beneficiary_section")}
-              </CardTitle>
-              <CardDescription className="text-xs">
-                {t("absences.form.beneficiary_description")}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <FieldGroup className="space-y-4">
-                {/* Church Selector if not fixed */}
-                {!defaultChurchId && (
-                  <Controller
-                    name="church_id"
-                    control={form.control}
-                    render={({ field, fieldState }) => (
-                      <Field data-invalid={fieldState.invalid}>
-                        <FieldLabel htmlFor={field.name}>
-                          {t("absences.church")} *
-                        </FieldLabel>
-                        <ChurchComboboxField
-                          type="openField"
-                          value={field.value}
-                          onChange={(val) => {
-                            field.onChange(Number(val));
-                            if (!defaultAbsentableId) {
-                              form.setValue("absentable_id", 0, {
-                                shouldValidate: true,
-                              });
-                            }
-                          }}
-                          placeholder={t("absences.form.select_church")}
-                        />
-                        {fieldState.invalid && (
-                          <FieldError errors={[fieldState.error]} />
-                        )}
-                      </Field>
-                    )}
-                  />
-                )}
-
-                {/* Beneficiary Type (Employee vs Pastor) */}
-                {!defaultAbsentableId && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <Controller
-                      name="absentable_type"
-                      control={form.control}
-                      render={({ field, fieldState }) => (
-                        <Field data-invalid={fieldState.invalid}>
-                          <FieldLabel htmlFor={field.name}>
-                            {t("absences.beneficiary_type")} *
-                          </FieldLabel>
-                          <Select
-                            value={field.value}
-                            onValueChange={(val: string) => {
-                              const typedVal = val as "employee" | "pastor";
-                              field.onChange(typedVal);
-                              form.setValue("absentable_id", 0, {
-                                shouldValidate: true,
-                              });
-                            }}
-                          >
-                            <SelectTrigger
-                              id={field.name}
-                              aria-invalid={fieldState.invalid}
-                              className="w-full"
-                            >
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="employee">
-                                <div className="flex items-center gap-2">
-                                  <Briefcase className="h-4 w-4 text-primary" />
-                                  <span>{t("absences.employee")}</span>
-                                </div>
-                              </SelectItem>
-                              <SelectItem value="pastor">
-                                <div className="flex items-center gap-2">
-                                  <UserCheck className="h-4 w-4 text-primary" />
-                                  <span>{t("absences.pastor")}</span>
-                                </div>
-                              </SelectItem>
-                            </SelectContent>
-                          </Select>
-                          {fieldState.invalid && (
-                            <FieldError errors={[fieldState.error]} />
-                          )}
-                        </Field>
+          {/* Beneficiary Section */}
+          {isPublic && member ? (
+            <Card>
+              <CardHeader className="pb-4">
+                <CardTitle className="text-base font-semibold">
+                  {t("absences.beneficiary_type") || "Solicitante de la Ausencia"}
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  {t("absences.form.beneficiary_description") ||
+                    "Personal que registra la solicitud de ausencia o permiso"}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-muted/40 border">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-foreground">
+                        {member.full_name ||
+                          `${member.first_name} ${member.last_name}`}
+                      </span>
+                      {absentableType === "pastor" ? (
+                        <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold">
+                          Pastor
+                        </span>
+                      ) : (
+                        <span className="px-2.5 py-0.5 rounded-full bg-secondary/20 text-secondary-foreground text-xs font-semibold">
+                          Colaborador
+                        </span>
                       )}
-                    />
-
-                    {/* Beneficiary Person Select */}
-                    <Controller
-                      name="absentable_id"
-                      control={form.control}
-                      render={({ field, fieldState }) => (
-                        <Field data-invalid={fieldState.invalid}>
-                          <FieldLabel htmlFor={field.name}>
-                            {absentableType === "employee"
-                              ? t("absences.select_employee")
-                              : t("absences.select_pastor")}{" "}
-                            *
-                          </FieldLabel>
-                          <Select
-                            value={field.value ? String(field.value) : ""}
-                            onValueChange={(val) =>
-                              field.onChange(Number(val))
-                            }
-                          >
-                            <SelectTrigger
-                              id={field.name}
-                              aria-invalid={fieldState.invalid}
-                              className="w-full"
-                            >
-                              <SelectValue
-                                placeholder={t("absences.select_person")}
-                              />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {absentableType === "employee"
-                                ? employeesData?.data?.map((emp) => {
-                                    const m = emp.attributes.member?.data;
-                                    const name =
-                                      m?.full_name ||
-                                      `${m?.first_name ?? ""} ${m?.last_name ?? ""}`.trim();
-                                    return (
-                                      <SelectItem
-                                        key={emp.id}
-                                        value={String(emp.id)}
-                                      >
-                                        {name} ({emp.attributes.position})
-                                      </SelectItem>
-                                    );
-                                  })
-                                : pastorsData?.data?.map((pst) => {
-                                    const m = pst.attributes.member?.data;
-                                    const name =
-                                      m?.full_name ||
-                                      `${m?.first_name ?? ""} ${m?.last_name ?? ""}`.trim();
-                                    return (
-                                      <SelectItem
-                                        key={pst.id}
-                                        value={String(pst.id)}
-                                      >
-                                        {name} ({pst.attributes.pastoral_role})
-                                      </SelectItem>
-                                    );
-                                  })}
-                            </SelectContent>
-                          </Select>
-                          {fieldState.invalid && (
-                            <FieldError errors={[fieldState.error]} />
-                          )}
-                        </Field>
-                      )}
-                    />
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Documento: {member.document_number}{" "}
+                      {member.email ? `• ${member.email}` : ""}
+                    </p>
                   </div>
-                )}
-              </FieldGroup>
-            </CardContent>
-          </Card>
+
+                  {member.is_pastor && member.is_employee && (
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-muted-foreground">
+                        Solicitar como:
+                      </span>
+                      <Select
+                        value={absentableType}
+                        onValueChange={(val: string) => {
+                          const typedVal = val as "employee" | "pastor";
+                          form.setValue("absentable_type", typedVal, {
+                            shouldValidate: true,
+                          });
+                          form.setValue(
+                            "absentable_id",
+                            typedVal === "pastor"
+                              ? Number(member.pastor_id || member.id)
+                              : Number(member.employee_id || member.id),
+                            { shouldValidate: true }
+                          );
+                        }}
+                      >
+                        <SelectTrigger className="w-36 h-9 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="employee">Colaborador</SelectItem>
+                          <SelectItem value="pastor">Pastor</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <Card>
+              <CardHeader className="pb-4">
+                <CardTitle className="text-base font-semibold">
+                  {t("absences.form.beneficiary_section")}
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  {t("absences.form.beneficiary_description")}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <FieldGroup className="space-y-4">
+                  {/* Church Selector if not fixed */}
+                  {!defaultChurchId && (
+                    <Controller
+                      name="church_id"
+                      control={form.control}
+                      render={({ field, fieldState }) => (
+                        <Field data-invalid={fieldState.invalid}>
+                          <FieldLabel htmlFor={field.name}>
+                            {t("absences.church")} *
+                          </FieldLabel>
+                          <ChurchComboboxField
+                            type="openField"
+                            value={field.value}
+                            onChange={(val) => {
+                              field.onChange(Number(val));
+                              if (!defaultAbsentableId) {
+                                form.setValue("absentable_id", 0);
+                                form.clearErrors("absentable_id");
+                              }
+                            }}
+                            placeholder={t("absences.form.select_church")}
+                          />
+                          {fieldState.invalid && (
+                            <FieldError errors={[fieldState.error]} />
+                          )}
+                        </Field>
+                      )}
+                    />
+                  )}
+
+                  {/* Beneficiary Type (Employee vs Pastor) */}
+                  {!defaultAbsentableId && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <Controller
+                        name="absentable_type"
+                        control={form.control}
+                        render={({ field, fieldState }) => (
+                          <Field data-invalid={fieldState.invalid}>
+                            <FieldLabel htmlFor={field.name}>
+                              {t("absences.beneficiary_type")} *
+                            </FieldLabel>
+                            <Select
+                              value={field.value}
+                              onValueChange={(val: string) => {
+                                const typedVal = val as "employee" | "pastor";
+                                field.onChange(typedVal);
+                                form.setValue("absentable_id", 0);
+                                form.clearErrors("absentable_id");
+                              }}
+                            >
+                              <SelectTrigger
+                                id={field.name}
+                                aria-invalid={fieldState.invalid}
+                                className="w-full"
+                              >
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="employee">
+                                  <div className="flex items-center gap-2">
+                                    <Briefcase className="h-4 w-4 text-primary" />
+                                    <span>{t("absences.employee")}</span>
+                                  </div>
+                                </SelectItem>
+                                <SelectItem value="pastor">
+                                  <div className="flex items-center gap-2">
+                                    <UserCheck className="h-4 w-4 text-primary" />
+                                    <span>{t("absences.pastor")}</span>
+                                  </div>
+                                </SelectItem>
+                              </SelectContent>
+                            </Select>
+                            {fieldState.invalid && (
+                              <FieldError errors={[fieldState.error]} />
+                            )}
+                          </Field>
+                        )}
+                      />
+
+                      {/* Beneficiary Person Select */}
+                      <Controller
+                        name="absentable_id"
+                        control={form.control}
+                        render={({ field, fieldState }) => (
+                          <Field data-invalid={fieldState.invalid}>
+                            <FieldLabel htmlFor={field.name}>
+                              {absentableType === "employee"
+                                ? t("absences.select_employee")
+                                : t("absences.select_pastor")}{" "}
+                              *
+                            </FieldLabel>
+                            <Select
+                              value={field.value ? String(field.value) : ""}
+                              onValueChange={(val) => {
+                                const num = Number(val);
+                                field.onChange(num);
+                                form.setValue("absentable_id", num, {
+                                  shouldValidate: true,
+                                  shouldDirty: true,
+                                });
+                                form.clearErrors("absentable_id");
+                              }}
+                            >
+                              <SelectTrigger
+                                id={field.name}
+                                aria-invalid={fieldState.invalid}
+                                className="w-full"
+                              >
+                                <SelectValue
+                                  placeholder={t("absences.select_person")}
+                                />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {absentableType === "employee"
+                                  ? employeesData?.data?.map((emp) => {
+                                      const m = emp.attributes.member?.data;
+                                      const name =
+                                        m?.full_name ||
+                                        `${m?.first_name ?? ""} ${m?.last_name ?? ""}`.trim();
+                                      return (
+                                        <SelectItem
+                                          key={emp.id}
+                                          value={String(emp.id)}
+                                        >
+                                          {name} ({emp.attributes.position})
+                                        </SelectItem>
+                                      );
+                                    })
+                                  : pastorsData?.data?.map((pst) => {
+                                      const m = pst.attributes.member?.data;
+                                      const name =
+                                        m?.full_name ||
+                                        `${m?.first_name ?? ""} ${m?.last_name ?? ""}`.trim();
+                                      return (
+                                        <SelectItem
+                                          key={pst.id}
+                                          value={String(pst.id)}
+                                        >
+                                          {name} ({pst.attributes.pastoral_role})
+                                        </SelectItem>
+                                      );
+                                    })}
+                              </SelectContent>
+                            </Select>
+                            {fieldState.invalid && (
+                              <FieldError errors={[fieldState.error]} />
+                            )}
+                          </Field>
+                        )}
+                      />
+                    </div>
+                  )}
+                </FieldGroup>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Absence Details */}
           <Card>
@@ -855,17 +1020,22 @@ export function AbsenceForm({
 
           {/* Form Actions */}
           <div className="flex flex-col gap-2">
-            <Button type="submit" disabled={isLoading} className="w-full">
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            <Button type="submit" disabled={isBusy} className="w-full">
+              {isBusy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {mode === "create"
-                ? t("absences.actions.create")
+                ? isPublic
+                  ? (t("absences.submit") || "Enviar Solicitud")
+                  : t("absences.actions.create")
                 : t("absences.actions.save")}
             </Button>
             <Button
               type="button"
               variant="outline"
-              onClick={() => router.back()}
-              disabled={isLoading}
+              onClick={() => {
+                if (onCancel) onCancel();
+                else router.back();
+              }}
+              disabled={isBusy}
               className="w-full"
             >
               {t("common.cancel")}
