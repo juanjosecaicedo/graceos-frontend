@@ -42,7 +42,7 @@ export function ChatInputBar({ onSendMessage, onTyping, disabled }: ChatInputBar
     if (!el) return;
     el.style.height = "auto";
     const nextHeight = Math.min(el.scrollHeight, 120);
-    el.style.height = `${Math.max(nextHeight, 40)}px`;
+    el.style.height = `${Math.max(nextHeight, 22)}px`;
   }, [text]);
 
   const handleTextChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
@@ -155,7 +155,7 @@ export function ChatInputBar({ onSendMessage, onTyping, disabled }: ChatInputBar
       setText("");
       setPendingFiles([]);
       if (textareaRef.current) {
-        textareaRef.current.style.height = "40px";
+        textareaRef.current.style.height = "22px";
         textareaRef.current.focus();
       }
     } catch {
@@ -206,18 +206,18 @@ export function ChatInputBar({ onSendMessage, onTyping, disabled }: ChatInputBar
         </div>
       ) : null}
 
-      {/* Input & Action buttons */}
-      <div className="flex items-end gap-2">
-        {/* Hidden File Input */}
-        <input
-          ref={fileInputRef}
-          type="file"
-          multiple
-          accept="image/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv"
-          className="hidden"
-          onChange={handleFileSelect}
-        />
+      {/* Hidden File Input */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        accept="image/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv"
+        className="hidden"
+        onChange={handleFileSelect}
+      />
 
+      {/* Unified Input Capsule */}
+      <div className="flex items-end gap-1.5 rounded-2xl border border-input bg-muted/30 p-1.5 focus-within:border-primary focus-within:bg-background focus-within:ring-1 focus-within:ring-primary transition-all min-h-[44px]">
         {/* Attachment Button */}
         <Button
           type="button"
@@ -225,14 +225,14 @@ export function ChatInputBar({ onSendMessage, onTyping, disabled }: ChatInputBar
           size="icon-sm"
           onClick={() => fileInputRef.current?.click()}
           disabled={disabled || isSending || pendingFiles.length >= 5}
-          className="text-muted-foreground hover:text-foreground shrink-0 rounded-full"
+          className="size-8 rounded-full text-muted-foreground hover:text-foreground shrink-0 mb-0.5"
           title="Adjuntar archivo (máx 4MB, no videos)"
         >
-          <PaperclipIcon className="size-5" />
+          <PaperclipIcon className="size-4.5" />
         </Button>
 
-        {/* Text Area */}
-        <div className="relative flex-1 min-w-0">
+        {/* Textarea Container */}
+        <div className="flex-1 min-w-0 flex items-center py-1">
           <textarea
             ref={textareaRef}
             value={text}
@@ -241,20 +241,21 @@ export function ChatInputBar({ onSendMessage, onTyping, disabled }: ChatInputBar
             placeholder="Escribe un mensaje..."
             rows={1}
             disabled={disabled || isSending}
-            className="w-full resize-none rounded-2xl border border-input bg-muted/40 px-3.5 py-2.5 text-sm placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring focus-visible:bg-background transition-all"
+            className="w-full resize-none border-0 bg-transparent p-0 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 leading-relaxed max-h-[120px] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            style={{ height: "22px" }}
           />
         </div>
 
         {/* Emoji Picker Popover */}
-        <div className="shrink-0">
+        <div className="shrink-0 flex items-center mb-0.5">
           <EmojiPicker onEmojiSelect={handleEmojiSelect} locale="es">
             <EmojiPickerTrigger
               variant="ghost"
               size="icon-sm"
-              className="text-muted-foreground hover:text-foreground rounded-full"
+              className="size-8 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
               title="Añadir emoji"
             >
-              <SmileIcon className="size-5" />
+              <SmileIcon className="size-4.5" />
             </EmojiPickerTrigger>
             <EmojiPickerContent align="end" />
           </EmojiPicker>
@@ -266,11 +267,11 @@ export function ChatInputBar({ onSendMessage, onTyping, disabled }: ChatInputBar
           onClick={handleSubmit}
           disabled={disabled || isSending || (!text.trim() && pendingFiles.length === 0)}
           size="icon-sm"
-          className="shrink-0 rounded-full shadow-xs transition-transform active:scale-95"
+          className="size-8 rounded-full shrink-0 shadow-xs mb-0.5 transition-transform active:scale-95 bg-primary text-primary-foreground hover:bg-primary/90"
           title="Enviar mensaje"
         >
           {isSending ? (
-            <Loader2Icon className="size-4 animate-spin" />
+            <Loader2Icon className="size-3.5 animate-spin" />
           ) : (
             <SendHorizontalIcon className="size-4" />
           )}

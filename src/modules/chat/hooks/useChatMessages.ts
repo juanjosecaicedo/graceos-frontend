@@ -4,6 +4,7 @@ import { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getEcho } from "@/lib/echo";
+import { playNotificationSound } from "@/lib/sound";
 import { useAuth } from "@/context/auth-context";
 import { chatApi } from "../api/chatApi";
 import { chatKeys } from "../types/chat-keys";
@@ -109,8 +110,13 @@ export function useChatMessages(conversationId: number | null) {
         return { ...oldData, pages: newPages };
       });
 
-      // If message is from other user, mark as read immediately since user is currently in this conversation
+      // If message is from other user, play sound & mark as read immediately
       if (message.sender_id !== user.id) {
+        try {
+          playNotificationSound();
+        } catch {
+          // ignore
+        }
         markAsReadMutation.mutate();
       }
     };

@@ -74,17 +74,18 @@ export function useConversations(activeConversationId?: number | null) {
         return old;
       });
 
-      // If this conversation is currently open, invalidate or append to message list
+      // Play sound for all incoming messages from other users
+      try {
+        playNotificationSound();
+      } catch {
+        // ignore
+      }
+
+      // If this conversation is currently open, invalidate to refresh messages
       if (activeConversationId === message.conversation_id) {
         queryClient.invalidateQueries({ queryKey: chatKeys.messages(message.conversation_id) });
       } else {
-        // Sound & Toast alert
-        try {
-          playNotificationSound();
-        } catch {
-          // ignore
-        }
-
+        // Show Toast alert when outside the conversation
         const senderName = message.sender?.name || "Nuevo mensaje";
         const preview = message.body || (message.attachments?.length ? "Archivo adjunto" : "");
         toast.info(senderName, {
