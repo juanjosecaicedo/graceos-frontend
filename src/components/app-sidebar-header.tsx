@@ -2,6 +2,7 @@
 
 import { useAuth } from "@/context/auth-context";
 import { NotificationCenter } from "@/modules/notifications/components/notification-center";
+import { ChatDrawer } from "@/modules/chat/components/chat-drawer";
 import { Separator } from "./ui/separator";
 import { SidebarTrigger } from "./ui/sidebar";
 import { RenderBreadcrumb } from "./render-breadcrumb";
@@ -22,7 +23,12 @@ export default function AppSidebarHeader() {
         ) : null}
       </div>
       <div className="ml-auto flex items-center gap-2 px-4">
-        {user && <NotificationCenter />}
+        {user && (
+          <>
+            <ChatDrawer />
+            <NotificationCenter />
+          </>
+        )}
         <ThemeToggle />
       </div>
     </header>

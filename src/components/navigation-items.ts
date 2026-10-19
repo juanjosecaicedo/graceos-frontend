@@ -31,6 +31,7 @@ import {
   LogsIcon,
   DatabaseBackup,
   Settings,
+  MessageSquare,
 } from "lucide-react";
 
 export type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
@@ -66,6 +67,11 @@ export const navigationItems: NavSection[] = [
         url: "/dashboard",
         icon: Home,
         permissions: ["view_dashboard"],
+      },
+      {
+        title: "sidebar.items.chat",
+        url: "/chat",
+        icon: MessageSquare,
       },
       {
         title: "sidebar.items.notifications",

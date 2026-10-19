@@ -1,9 +1,17 @@
+let lastSoundPlayedAt = 0;
+
 /**
  * Reproduce un tono de notificación suave y elegante utilizando la Web Audio API.
  * No requiere archivos externos, garantizando compatibilidad y cero latencia.
  */
 export function playNotificationSound(): void {
-  if (typeof window === 'undefined') return
+  if (typeof window === 'undefined') return;
+
+  const nowMs = Date.now();
+  if (nowMs - lastSoundPlayedAt < 400) {
+    return;
+  }
+  lastSoundPlayedAt = nowMs;
 
   try {
     const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
