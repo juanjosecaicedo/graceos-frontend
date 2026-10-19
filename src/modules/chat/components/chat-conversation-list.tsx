@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { SearchIcon, MessageSquarePlusIcon, Loader2Icon } from "lucide-react";
+import { SearchIcon, MessageSquarePlusIcon, Loader2Icon, CheckCheckIcon } from "lucide-react";
 import { useTranslation } from "@/context/i18n-context";
+import { useAuth } from "@/context/auth-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ChatAvatar } from "./chat-avatar";
@@ -27,6 +28,7 @@ export function ChatConversationList({
   isLoading,
 }: ChatConversationListProps) {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const [filter, setFilter] = useState("");
 
   const filtered = conversations.filter((c) => {
@@ -97,6 +99,10 @@ export function ChatConversationList({
             const other = conv.other_user;
             const isOnline = other ? isOnlineUser(other.id) : false;
             const hasUnread = (conv.unread_count || 0) > 0;
+            const isLatestMine = Boolean(
+              user?.id && conv.latest_message && conv.latest_message.sender_id === user.id
+            );
+            const isReadByOther = Boolean(conv.latest_message?.is_read);
 
             const preview =
               conv.latest_message?.body ||
@@ -138,15 +144,26 @@ export function ChatConversationList({
                   </div>
 
                   <div className="flex items-center justify-between gap-2">
-                    <p
-                      className={`truncate text-xs ${
-                        hasUnread
-                          ? "font-semibold text-foreground"
-                          : "text-muted-foreground"
-                      }`}
-                    >
-                      {preview}
-                    </p>
+                    <div className="flex items-center gap-1 min-w-0">
+                      {isLatestMine && (
+                        <CheckCheckIcon
+                          className={`size-3.5 shrink-0 ${
+                            isReadByOther
+                              ? "text-sky-500 dark:text-sky-400"
+                              : "text-muted-foreground/60"
+                          }`}
+                        />
+                      )}
+                      <p
+                        className={`truncate text-xs ${
+                          hasUnread
+                            ? "font-semibold text-foreground"
+                            : "text-muted-foreground"
+                        }`}
+                      >
+                        {preview}
+                      </p>
+                    </div>
 
                     {hasUnread ? (
                       <span className="inline-flex min-w-5 h-5 px-1.5 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground shadow-xs animate-in zoom-in-75">
