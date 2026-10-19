@@ -15,7 +15,6 @@ import { Spinner } from "@/components/ui/spinner";
 import {
   User,
   Church,
-  Briefcase,
   FileText,
   Save,
   ArrowLeft,
@@ -24,7 +23,6 @@ import {
 import Link from "next/link";
 import PersonalInfoForm from "./forms/PersonalInfoForm";
 import MinisterialInfoForm from "./forms/MinisterialInfoForm";
-import EmploymentInfoForm from "./forms/EmploymentInfoForm";
 import AdditionalInfoForm from "./forms/AdditionalInfoForm";
 import { useMemberForm, type MemberSectionKey } from "../hooks/useMemberForm";
 import type { MemberFormValues } from "../validations/memberFormValidation";
@@ -42,7 +40,6 @@ interface MemberFormSectionsProps {
 const sectionIcons: Record<MemberSectionKey, React.ElementType> = {
   personal: User,
   ministerial: Church,
-  employment: Briefcase,
   additional: FileText,
 };
 
@@ -193,7 +190,6 @@ export default function MemberFormSections({
                     <PersonalInfoForm isPublic={isPublic} />
                   )}
                   {section.key === "ministerial" && <MinisterialInfoForm />}
-                  {section.key === "employment" && <EmploymentInfoForm />}
                   {section.key === "additional" && <AdditionalInfoForm />}
                 </CardContent>
               </Card>

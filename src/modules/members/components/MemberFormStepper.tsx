@@ -18,7 +18,6 @@ import {
 } from "@/components/ui/stepper";
 import PersonalInfoForm from "./forms/PersonalInfoForm";
 import MinisterialInfoForm from "./forms/MinisterialInfoForm";
-import EmploymentInfoForm from "./forms/EmploymentInfoForm";
 import AdditionalInfoForm from "./forms/AdditionalInfoForm";
 import { useMemberForm, type MemberSectionKey } from "../hooks/useMemberForm";
 import type { MemberFormValues } from "../validations/memberFormValidation";
@@ -129,7 +128,6 @@ export default function MemberFormStepper({
                     <PersonalInfoForm isPublic={isPublic} />
                   )}
                   {step.key === "ministerial" && <MinisterialInfoForm />}
-                  {step.key === "employment" && <EmploymentInfoForm />}
                   {step.key === "additional" && <AdditionalInfoForm />}
                 </StepperContent>
               );

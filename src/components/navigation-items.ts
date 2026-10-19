@@ -32,6 +32,7 @@ import {
   DatabaseBackup,
   Settings,
   MessageSquare,
+  Briefcase,
 } from "lucide-react";
 
 export type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
@@ -100,6 +101,12 @@ export const navigationItems: NavSection[] = [
             url: "/members",
             icon: Users,
             permissions: ["view_members"],
+          },
+          {
+            title: "sidebar.items.employees",
+            url: "/employees",
+            icon: Briefcase,
+            permissions: ["view_employees"],
           },
           {
             title: "sidebar.items.teams",

@@ -544,6 +544,7 @@
       "notifications": "Notifications",
       "users": "Users",
       "members": "Members",
+      "employees": "Employees",
       "teams": "Teams",
       "events": "Events",
       "calendar": "Calendar",
@@ -680,6 +681,8 @@
       "total_desc": "Registered members",
       "active": "Active Members",
       "active_desc": "{percentage}% of total",
+      "inactive": "Inactive Members",
+      "inactive_desc": "{percentage}% of total",
       "baptized": "Baptized",
       "baptized_desc": "{percentage}% of total",
       "employees": "Employees",
@@ -821,22 +824,6 @@
         "skills_placeholder": "Ex: Guitar, Singing, Organization, Leadership...",
         "availability": "Availability",
         "availability_placeholder": "Ex: Sundays, Wednesday nights, Saturdays..."
-      },
-      "employment": {
-        "is_employee": "Is a church employee?",
-        "employee_id": "Employee ID",
-        "employee_id_placeholder": "EMP001",
-        "hire_date": "Hire Date",
-        "position": "Position",
-        "position_placeholder": "Music Coordinator",
-        "department": "Department",
-        "department_placeholder": "Worship Ministry",
-        "salary": "Salary",
-        "salary_placeholder": "2500.00",
-        "employment_status": "Employment Status",
-        "select_status": "Select status",
-        "not_employee": "This member is not a church employee.",
-        "not_employee_desc": "Check the box above if you want to add employment information."
       },
       "additional": {
         "emergency_contact": "Emergency Contact",
@@ -2253,6 +2240,202 @@
   "phoneInput": {
     "searchPlaceholder": "Search country...",
     "noCountryFound": "No country found."
+  },
+  "contracts": {
+    "title": "Contracts",
+    "description": "Manage employment and ministerial contracts",
+    "types": {
+      "permanent": "Permanent",
+      "temporary": "Temporary",
+      "part_time": "Part Time",
+      "volunteer": "Volunteer",
+      "contractor": "Contractor",
+      "intern": "Intern"
+    },
+    "statuses": {
+      "active": "Active",
+      "expired": "Expired",
+      "terminated": "Terminated",
+      "pending": "Pending"
+    },
+    "salary_types": {
+      "monthly": "Monthly",
+      "weekly": "Weekly",
+      "biweekly": "Biweekly",
+      "annual": "Annual",
+      "hourly": "Hourly"
+    },
+    "count": "{count} contract(s) registered",
+    "new": "New Contract",
+    "empty": "No contracts registered.",
+    "create_title": "New Contract",
+    "edit_title": "Edit Contract",
+    "create_modal_title": "New Contract",
+    "edit_modal_title": "Edit Contract",
+    "delete_title": "Delete contract?",
+    "delete_desc": "This action cannot be undone.",
+    "delete_dialog_title": "Delete contract?",
+    "delete_dialog_desc": "This action cannot be undone.",
+    "expiring_soon": "Expiring soon",
+    "indefinite": "Indefinite",
+    "start": "Start",
+    "end": "End",
+    "start_date": "Start Date",
+    "end_date": "End Date",
+    "salary": "Salary",
+    "church": "Church",
+    "benefits": "Benefits",
+    "buttons": {
+      "create": "Create Contract",
+      "save": "Save Changes",
+      "cancel": "Cancel",
+      "delete": "Delete"
+    },
+    "validation": {
+      "church_required": "Church or campus is required",
+      "type_required": "Contract type is required",
+      "start_date_required": "Start date is required"
+    },
+    "form": {
+      "church": "Church / Campus",
+      "select_church": "Select church",
+      "contract_type": "Contract Type",
+      "select_type": "Select type",
+      "status": "Status",
+      "select_status": "Select status",
+      "start_date": "Start Date",
+      "end_date": "End Date",
+      "end_date_hint": "(empty = indefinite)",
+      "salary": "Salary / Compensation",
+      "currency": "Currency",
+      "frequency": "Frequency",
+      "benefits": "Benefits",
+      "benefits_placeholder": "e.g. Health insurance, transport allowance...",
+      "add_benefit": "Add",
+      "notes": "Notes",
+      "notes_placeholder": "Special conditions, remarks...",
+      "create": "Create Contract",
+      "save": "Save Changes",
+      "cancel": "Cancel"
+    },
+    "messages": {
+      "create_success": "Contract created successfully.",
+      "create_error": "Error creating contract",
+      "update_success": "Contract updated successfully.",
+      "update_error": "Error updating contract",
+      "delete_success": "Contract deleted successfully.",
+      "delete_error": "Error deleting contract"
+    }
+  },
+  "employees": {
+    "title": "Employees",
+    "description": "Manage church staff, job roles and contracts",
+    "create": {
+      "title": "Create Employee",
+      "description": "Link an existing member as an employee and configure their employment details"
+    },
+    "edit": {
+      "title": "Edit Employee",
+      "description": "Update employee job information",
+      "loading": "Loading employee...",
+      "not_found": "Employee not found."
+    },
+    "detail": {
+      "title": "Employee Detail",
+      "description": "Job role information, schedule, notes and employment contracts",
+      "breadcrumb": "Employee Detail",
+      "not_found": "Employee not found.",
+      "tab_general": "Job Details",
+      "tab_contracts": "Contracts",
+      "email": "Email",
+      "phone": "Phone",
+      "church": "Church / Campus",
+      "hire_date": "Hire Date",
+      "edit_employee": "Edit Employee",
+      "active_contract": "Active Contract",
+      "type": "Type",
+      "salary": "Salary",
+      "end": "End",
+      "indefinite": "Indefinite",
+      "job_info": "Job Information",
+      "internal_notes": "Internal Notes",
+      "record": "System Record",
+      "created_at": "Created",
+      "updated_at": "Updated"
+    },
+    "stats": {
+      "total_employees": "Total Employees",
+      "staff_badge": "Staff",
+      "registered_desc": "Staff members registered in the system",
+      "active": "Active Employees",
+      "active_badge": "Active",
+      "active_desc": "Currently working staff",
+      "departments": "Departments",
+      "areas_badge": "Areas",
+      "departments_desc": "Active departments",
+      "total_list": "Total in Query",
+      "records_badge": "Records",
+      "total_desc": "Total in current filter"
+    },
+    "columns": {
+      "employee": "Employee",
+      "code": "Code",
+      "position": "Position / Role",
+      "department": "Department",
+      "church": "Church / Campus",
+      "status": "Status",
+      "contract": "Contract",
+      "no_contract": "No contract",
+      "hire_date": "Hire Date"
+    },
+    "filters": {
+      "search": "Search by role, code, dept or name...",
+      "status": "Status",
+      "all_status": "All statuses"
+    },
+    "statuses": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "terminated": "Terminated",
+      "on_leave": "On Leave"
+    },
+    "form": {
+      "member_section": "Member & Church Assignment",
+      "member": "Member",
+      "select_member": "Select member",
+      "church": "Church / Campus",
+      "select_church": "Select church or campus",
+      "position_section": "Position Details",
+      "position": "Position / Role",
+      "position_placeholder": "e.g. Administrator, Assistant, Designer...",
+      "department": "Department",
+      "department_placeholder": "e.g. Administration, Media, Worship...",
+      "employee_code": "Employee Code",
+      "generate_code": "Generate auto code",
+      "status": "Status",
+      "schedule_section": "Schedule & Hours",
+      "hire_date": "Hire Date",
+      "work_schedule": "Work Schedule",
+      "work_schedule_placeholder": "e.g. Mon to Fri 8:00 AM - 5:00 PM",
+      "notes": "Internal Notes",
+      "notes_placeholder": "Internal remarks about this staff member...",
+      "create": "Create Employee",
+      "save_changes": "Save Changes"
+    },
+    "actions": {
+      "new_employee": "New Employee",
+      "create": "Create Employee",
+      "save_changes": "Save Changes"
+    },
+    "messages": {
+      "empty": "No employees registered.",
+      "create_success": "Employee registered successfully.",
+      "create_error": "Error registering employee.",
+      "update_success": "Employee updated successfully.",
+      "update_error": "Error updating employee.",
+      "delete_success": "Employee deleted successfully.",
+      "delete_error": "Error deleting employee."
+    }
   },
   "pastors": {
     "title": "Pastors",

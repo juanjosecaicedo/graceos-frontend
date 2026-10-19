@@ -24,7 +24,6 @@ export async function GET(request: NextRequest) {
       email: member.attributes.email,
       phone: member.attributes.phone,
       spiritual_level: member.attributes.spiritual_level,
-      position: member.attributes.position,
     }));
 
     return NextResponse.json({ data: formattedMembers, total: formattedMembers.length });

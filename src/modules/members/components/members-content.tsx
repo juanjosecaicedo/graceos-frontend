@@ -22,7 +22,6 @@ export const MembersContent = () => {
   const [filters, setFilters] = useState<Filters>({
     status: "all",
     spiritual_level: "all",
-    employee: "all",
     church_id: undefined,
     search: undefined,
     sortBy: undefined,
@@ -76,17 +75,6 @@ export const MembersContent = () => {
         { label: t("members.filters.leader"), value: "leader" },
       ],
     },
-    {
-      key: "employee",
-      label: t("members.filters.type"),
-      value: filters.employee || "all",
-      onChange: (value) => setFilters((prev) => ({ ...prev, employee: value })),
-      options: [
-        { label: t("members.filters.all_types"), value: "all" },
-        { label: t("members.filters.employees"), value: "employee" },
-        { label: t("members.filters.only_members"), value: "member" },
-      ],
-    },
   ];
 
   const filteredMembers = useMemo(() => {
@@ -98,11 +86,7 @@ export const MembersContent = () => {
       const matchesLevel =
         filters.spiritual_level === "all" ||
         attrs.spiritual_level === filters.spiritual_level;
-      const matchesEmployee =
-        filters.employee === "all" ||
-        (filters.employee === "employee" && attrs.is_employee) ||
-        (filters.employee === "member" && !attrs.is_employee);
-      return matchesStatus && matchesLevel && matchesEmployee;
+      return matchesStatus && matchesLevel;
     });
   }, [data, filters]);
 

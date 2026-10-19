@@ -38,17 +38,6 @@ export function transformMemberFormToApiFormat(formData: MemberFormValues): Crea
     skills: skillsToApiArray(formData.ministerial.skills),
     availability: toStringArray(formData.ministerial.availability),
 
-    // Employment
-    is_employee: formData.employment.isEmployee,
-    employee_id: formData.employment.isEmployee ? emptyToUndefined(formData.employment.employeeId) : undefined,
-    position: formData.employment.isEmployee ? emptyToUndefined(formData.employment.position) : undefined,
-    department: formData.employment.isEmployee ? emptyToUndefined(formData.employment.department) : undefined,
-    hire_date: formData.employment.isEmployee ? emptyToUndefined(formData.employment.hireDate) : undefined,
-    salary: formData.employment.isEmployee && formData.employment.salary
-      ? parseFloat(formData.employment.salary)
-      : undefined,
-    employment_status: formData.employment.isEmployee ? formData.employment.employmentStatus : undefined,
-
     // Additional
     emergency_contact: formData.additional.emergencyContact,
     status: formData.additional.status,
@@ -87,17 +76,6 @@ interface MemberApiFormatInput {
   isPastor?: boolean | null
   skills?: string | string[] | null
   availability?: string | string[] | null
-  is_employee?: boolean | null
-  isEmployee?: boolean | null
-  employee_id?: string | null
-  employeeId?: string | null
-  position?: string | null
-  department?: string | null
-  hire_date?: string | null
-  hireDate?: string | null
-  salary?: number | string | null
-  employment_status?: string | null
-  employmentStatus?: string | null
   emergency_contact?: string | Record<string, string> | null
   emergencyContact?: string | Record<string, string> | null
   status?: string | null
@@ -150,15 +128,6 @@ export function transformApiFormatToMemberForm(apiData: MemberApiFormatInput): P
       isPastor: apiData.is_pastor || apiData.isPastor || false,
       skills: toTagArray(apiData.skills),
       availability: arrayToString(apiData.availability),
-    },
-    employment: {
-      isEmployee: apiData.is_employee || apiData.isEmployee || false,
-      employeeId: apiData.employee_id || apiData.employeeId || "",
-      position: apiData.position || "",
-      department: apiData.department || "",
-      hireDate: apiData.hire_date || apiData.hireDate || "",
-      salary: apiData.salary != null ? String(apiData.salary) : "",
-      employmentStatus: (apiData.employment_status || apiData.employmentStatus || undefined) as MemberFormValues["employment"]["employmentStatus"],
     },
     additional: {
       emergencyContact: parsedEmergencyContact,

@@ -22,7 +22,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     const { id } = await params;
     const body = await request.json();
     const { data } = await api.put(`/members/${id}`, body);
-    return NextResponse.json(data);
+    const responsePayload = data?.member && !data?.data ? { ...data, data: data.member } : data;
+    return NextResponse.json(responsePayload);
   } catch (error) {
     if (axios.isAxiosError(error)) {
       return NextResponse.json(error.response?.data, {

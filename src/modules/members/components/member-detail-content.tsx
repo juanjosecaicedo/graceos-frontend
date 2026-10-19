@@ -8,7 +8,6 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import UserAvatar from "@/components/user-avatar"
 import {
-  Briefcase,
   Building2,
   Calendar,
   CalendarClock,
@@ -23,12 +22,11 @@ import {
   Sparkles,
   User,
   Users,
-  Wallet,
 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useMember } from "@/modules/members/hooks/useMembersQueries"
 import { useTranslation } from "@/context/i18n-context"
-import { formatPrice, getAcronym } from "@/lib/utils"
+import { getAcronym } from "@/lib/utils"
 import type { TFunction } from "@/context/i18n-context"
 import type { DocumentTypes } from "@/modules/members/types/members"
 
@@ -72,15 +70,6 @@ const getLevelLabel = (level: string, t: TFunction) => {
   return levels[level] || level
 }
 
-const getEmploymentStatusLabel = (status: string, t: TFunction) => {
-  const statuses: Record<string, string> = {
-    active: t("members.status.active"),
-    inactive: t("members.status.inactive"),
-    terminated: t("members.status.terminated"),
-    on_leave: t("members.status.on_leave"),
-  }
-  return statuses[status] || status
-}
 
 const getDocumentTypeLabel = (type: string, t: TFunction) => {
   const types: Record<string, string> = {
@@ -251,36 +240,6 @@ export function MemberDetailContent({ memberId }: Props) {
             </div>
           </CardContent>
         </Card>
-
-        {attrs.is_employee && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-sm flex items-center gap-2">
-                <Briefcase className="h-4 w-4" />
-                {t("members.detail.employment_info")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2 text-sm">
-              {attrs.position && (
-                <div>
-                  <p className="text-xs text-muted-foreground">{t("members.detail.position")}</p>
-                  <p className="font-medium">{attrs.position}</p>
-                </div>
-              )}
-              {attrs.department && (
-                <div>
-                  <p className="text-xs text-muted-foreground">{t("members.detail.department")}</p>
-                  <p className="font-medium">{attrs.department}</p>
-                </div>
-              )}
-              {attrs.employment_status && (
-                <Badge variant={attrs.employment_status === "active" ? "default" : "outline"}>
-                  {getEmploymentStatusLabel(attrs.employment_status, t)}
-                </Badge>
-              )}
-            </CardContent>
-          </Card>
-        )}
       </div>
 
       {/* Main content with tabs */}
@@ -294,10 +253,6 @@ export function MemberDetailContent({ memberId }: Props) {
             <TabsTrigger value="ministerial" className="gap-1.5">
               <Droplet className="h-3.5 w-3.5" />
               {t("members.detail.tab_ministerial")}
-            </TabsTrigger>
-            <TabsTrigger value="employment" className="gap-1.5">
-              <Wallet className="h-3.5 w-3.5" />
-              {t("members.detail.tab_employment")}
             </TabsTrigger>
           </TabsList>
 
@@ -457,54 +412,7 @@ export function MemberDetailContent({ memberId }: Props) {
             </div>
           </TabsContent>
 
-          <TabsContent value="employment">
-            {attrs.is_employee ? (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Briefcase className="h-4 w-4" />
-                    {t("members.detail.employment_info")}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <InfoRow icon={<IdCard className="h-4 w-4" />} label={t("members.detail.employee_id")} value={attrs.employee_id} />
-                  <InfoRow icon={<Briefcase className="h-4 w-4" />} label={t("members.detail.position")} value={attrs.position} />
-                  <InfoRow icon={<Building2 className="h-4 w-4" />} label={t("members.detail.department")} value={attrs.department} />
-                  <InfoRow
-                    icon={<Calendar className="h-4 w-4" />}
-                    label={t("members.detail.hire_date")}
-                    value={formatLongDate(attrs.hire_date)}
-                  />
-                  <InfoRow
-                    icon={<Wallet className="h-4 w-4" />}
-                    label={t("members.detail.salary")}
-                    value={attrs.salary ? formatPrice(attrs.salary) : null}
-                  />
-                  <div className="flex items-start gap-3">
-                    <div className="mt-0.5 text-muted-foreground shrink-0">
-                      <Briefcase className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs text-muted-foreground">{t("members.detail.employment_status")}</p>
-                      {attrs.employment_status ? (
-                        <Badge variant={attrs.employment_status === "active" ? "default" : "outline"} className="mt-0.5">
-                          {getEmploymentStatusLabel(attrs.employment_status, t)}
-                        </Badge>
-                      ) : (
-                        <p className="text-sm font-medium">—</p>
-                      )}
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ) : (
-              <Card>
-                <CardContent className="py-10 text-center text-sm text-muted-foreground">
-                  {t("members.form_fields.employment.not_employee")}
-                </CardContent>
-              </Card>
-            )}
-          </TabsContent>
+
         </Tabs>
       </div>
     </div>

@@ -72,7 +72,13 @@ export const useMembersMutations = () => {
         position: 'top-right',
       })
       queryClient.invalidateQueries({ queryKey: ['members'] })
-      queryClient.invalidateQueries({ queryKey: ['teams', 'available-members', _data.data.attributes.church_id] })
+      const churchId =
+        _data?.data?.attributes?.church_id ??
+        (_data as unknown as { member?: MemberResource })?.member?.attributes?.church_id ??
+        newItem.church_id
+      if (churchId) {
+        queryClient.invalidateQueries({ queryKey: ['teams', 'available-members', churchId] })
+      }
     },
   })
 

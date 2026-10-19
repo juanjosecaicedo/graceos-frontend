@@ -3,7 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
-import { Users, UserCheck, Briefcase, Sparkles } from "lucide-react"
+import { Users, UserCheck, UserX, Sparkles } from "lucide-react"
 import { useMemberStats } from "@/modules/members/hooks/useMembersQueries"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useTranslation } from "@/context/i18n-context"
@@ -39,12 +39,12 @@ export const MemberStatsCards = ({ churchId }: MemberStatsCardsProps) => {
   const stats = data?.data
   const total = stats?.total_members || 0
   const active = stats?.active_members || 0
-  const employees = stats?.total_employees || 0
+  const inactive = stats?.inactive_members || 0
   const newBelievers = stats?.new_believers || 0
 
   const activePct = total > 0 ? Math.round((active / total) * 100) : 0
+  const inactivePct = total > 0 ? Math.round((inactive / total) * 100) : 0
   const newBelieversPct = total > 0 ? Math.round((newBelievers / total) * 100) : 0
-  const employeesPct = total > 0 ? Math.round((employees / total) * 100) : 0
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -94,25 +94,25 @@ export const MemberStatsCards = ({ churchId }: MemberStatsCardsProps) => {
         </CardContent>
       </Card>
 
-      {/* Card 3: Empleados */}
-      <Card className="border-border/80 shadow-2xs hover:shadow-xs hover:border-blue-500/30 transition-all duration-200">
+      {/* Card 3: Miembros Inactivos */}
+      <Card className="border-border/80 shadow-2xs hover:shadow-xs hover:border-amber-500/30 transition-all duration-200">
         <CardHeader className="flex flex-row items-center justify-between pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground">
-            {t("members.stats.employees")}
+            {t("members.stats.inactive") || "Inactivos"}
           </CardTitle>
-          <div className="size-9 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 flex items-center justify-center shrink-0">
-            <Briefcase className="size-4" />
+          <div className="size-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center justify-center shrink-0">
+            <UserX className="size-4" />
           </div>
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between">
-            <span className="text-3xl font-extrabold tracking-tight text-foreground">{employees}</span>
-            <Badge variant="outline" className="text-[11px] font-medium bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25">
-              {employeesPct}%
+            <span className="text-3xl font-extrabold tracking-tight text-foreground">{inactive}</span>
+            <Badge variant="outline" className="text-[11px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25">
+              {inactivePct}%
             </Badge>
           </div>
-          <Progress value={employeesPct} className="h-1.5" indicatorClassName="bg-blue-500" />
-          <p className="text-xs text-muted-foreground">{t("members.stats.employees_desc")}</p>
+          <Progress value={inactivePct} className="h-1.5" indicatorClassName="bg-amber-500" />
+          <p className="text-xs text-muted-foreground">{t("members.stats.inactive_desc") || "Miembros en estado inactivo"}</p>
         </CardContent>
       </Card>
 

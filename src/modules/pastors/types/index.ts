@@ -12,11 +12,33 @@ export type PastoralRole =
 
 export type PastorStatus = "active" | "inactive" | "retired" | "suspended" | "on_leave"
 
-export type ContractType = "permanent" | "temporary" | "part_time" | "volunteer"
+import {
+  type ContractType,
+  type ContractStatus,
+  type SalaryType,
+  type ContractAttributes,
+  type ContractResource,
+  type ContractsCollection,
+  type ContractCreateData,
+  type ContractUpdateData,
+  CONTRACT_TYPE_LABELS,
+  CONTRACT_STATUS_LABELS,
+  SALARY_TYPE_LABELS,
+} from "@/modules/contracts/types"
 
-export type ContractStatus = "active" | "expired" | "terminated" | "pending"
-
-export type SalaryType = "monthly" | "weekly" | "biweekly" | "annual"
+export {
+  type ContractType,
+  type ContractStatus,
+  type SalaryType,
+  type ContractAttributes,
+  type ContractResource,
+  type ContractsCollection,
+  type ContractCreateData,
+  type ContractUpdateData,
+  CONTRACT_TYPE_LABELS,
+  CONTRACT_STATUS_LABELS,
+  SALARY_TYPE_LABELS,
+}
 
 export const PASTORAL_ROLE_LABELS: Record<PastoralRole, string> = {
   senior_pastor: "Pastor Principal",
@@ -37,26 +59,6 @@ export const PASTOR_STATUS_LABELS: Record<PastorStatus, string> = {
   on_leave: "En Licencia",
 }
 
-export const CONTRACT_TYPE_LABELS: Record<ContractType, string> = {
-  permanent: "Permanente",
-  temporary: "Temporal",
-  part_time: "Medio Tiempo",
-  volunteer: "Voluntario",
-}
-
-export const CONTRACT_STATUS_LABELS: Record<ContractStatus, string> = {
-  active: "Activo",
-  expired: "Vencido",
-  terminated: "Terminado",
-  pending: "Pendiente",
-}
-
-export const SALARY_TYPE_LABELS: Record<SalaryType, string> = {
-  monthly: "Mensual",
-  weekly: "Semanal",
-  biweekly: "Quincenal",
-  annual: "Anual",
-}
 
 export interface MemberRef {
   data: {
@@ -80,22 +82,6 @@ export interface ChurchRef {
   }
 }
 
-export interface ContractAttributes {
-  pastor_id: number
-  contract_type: ContractType
-  status: ContractStatus
-  start_date: string
-  end_date: string | null
-  salary: string | null
-  salary_currency: string | null
-  salary_type: SalaryType | null
-  benefits: string[]
-  notes: string | null
-  church_id: number | null
-  church: ChurchRef | null
-  created_at: string
-  updated_at: string
-}
 
 export interface ChurchHistoryAttributes {
   pastor_id: number
@@ -144,9 +130,6 @@ export interface PastorsMeta {
 export type PastorResource = ApiResource<PastorAttributes>
 export type PastorsCollection = ApiCollection<PastorAttributes, PastorsMeta>
 
-export type ContractResource = ApiResource<ContractAttributes>
-export type ContractsCollection = ApiCollection<ContractAttributes>
-
 export type ChurchHistoryResource = ApiResource<ChurchHistoryAttributes>
 export type ChurchHistoriesCollection = ApiCollection<ChurchHistoryAttributes>
 
@@ -172,24 +155,6 @@ export interface PastorCreateData {
 }
 
 export interface PastorUpdateData extends Partial<Omit<PastorCreateData, "member_id">> {
-  id: string | number
-}
-
-export interface ContractCreateData {
-  pastor_id: number
-  church_id: number
-  contract_type: ContractType
-  status?: ContractStatus
-  start_date: string
-  end_date?: string | null
-  salary?: number | string
-  salary_currency?: string
-  salary_type?: SalaryType
-  benefits?: string[]
-  notes?: string
-}
-
-export interface ContractUpdateData extends Partial<Omit<ContractCreateData, "pastor_id">> {
   id: string | number
 }
 

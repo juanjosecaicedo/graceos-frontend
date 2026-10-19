@@ -31,16 +31,6 @@ export const getMemberFormSchema = (t: TFunction) => {
     availability: z.string().default(""),
   })
 
-  const employmentInfoSchema = z.object({
-    isEmployee: z.boolean().default(false),
-    employeeId: z.string().default(""),
-    position: z.string().default(""),
-    department: z.string().default(""),
-    hireDate: z.string().default(""),
-    salary: z.string().default(""),
-    employmentStatus: z.enum(["active", "inactive", "terminated", "on_leave"]).optional(),
-  })
-
   const additionalInfoSchema = z.object({
     emergencyContact: z.object({
       name: z.string().min(1, t("members.validation.emergency_contact_required") || "El nombre del contacto es requerido"),
@@ -54,7 +44,6 @@ export const getMemberFormSchema = (t: TFunction) => {
   return z.object({
     personal: personalInfoSchema,
     ministerial: ministerialInfoSchema,
-    employment: employmentInfoSchema,
     additional: additionalInfoSchema,
   })
 }
@@ -84,15 +73,6 @@ export const memberFormSchema = z.object({
     skills: z.array(z.string()),
     availability: z.string(),
   }),
-  employment: z.object({
-    isEmployee: z.boolean(),
-    employeeId: z.string(),
-    position: z.string(),
-    department: z.string(),
-    hireDate: z.string(),
-    salary: z.string(),
-    employmentStatus: z.enum(["active", "inactive", "terminated", "on_leave"]).optional(),
-  }),
   additional: z.object({
     emergencyContact: z.object({
       name: z.string(),
@@ -111,5 +91,5 @@ export const memberStatsQuerySchema = z.object({
 export type MemberFormValues = z.infer<typeof memberFormSchema>
 export type PersonalInfoFormData = MemberFormValues['personal']
 export type MinisterialInfoFormData = MemberFormValues['ministerial']
-export type EmploymentInfoFormData = MemberFormValues['employment']
 export type AdditionalInfoFormData = MemberFormValues['additional']
+
