@@ -40,7 +40,9 @@ export function ChatConversationList({
     <div className="flex flex-col h-full bg-background/80 border-r border-border/60">
       {/* Header & New chat action */}
       <div className="flex items-center justify-between p-3 border-b border-border/60">
-        <h2 className="text-base font-semibold tracking-tight text-foreground">Mensajes</h2>
+        <h2 className="text-base font-semibold tracking-tight text-foreground">
+          Mensajes
+        </h2>
         <Button
           type="button"
           size="sm"
@@ -78,8 +80,12 @@ export function ChatConversationList({
               "No se encontraron conversaciones coincidentes."
             ) : (
               <>
-                <p className="font-medium text-foreground">No tienes conversaciones aún</p>
-                <p className="mt-1">Inicia un chat con cualquier colega o pastor pulsando "Nuevo".</p>
+                <p className="font-medium text-foreground">
+                  No tienes conversaciones aún
+                </p>
+                <p className="mt-1">
+                  Inicia un chat con cualquier colega o pastor pulsando "Nuevo".
+                </p>
               </>
             )}
           </div>
@@ -92,7 +98,9 @@ export function ChatConversationList({
 
             const preview =
               conv.latest_message?.body ||
-              (conv.latest_message?.attachments?.length ? "📎 Archivo adjunto" : "Conversación iniciada");
+              (conv.latest_message?.attachments?.length
+                ? "📎 Archivo adjunto"
+                : "Conversación iniciada");
 
             return (
               <button
@@ -139,7 +147,7 @@ export function ChatConversationList({
                     </p>
 
                     {hasUnread ? (
-                      <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground shadow-xs animate-in zoom-in-75">
+                      <span className="inline-flex min-w-5 h-5 px-1.5 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground shadow-xs animate-in zoom-in-75">
                         {conv.unread_count > 99 ? "99+" : conv.unread_count}
                       </span>
                     ) : null}

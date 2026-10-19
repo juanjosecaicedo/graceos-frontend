@@ -147,6 +147,11 @@ export function useChatMessages(conversationId: number | null) {
 
     return () => {
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+      channel.stopListening(".message.sent", handleIncomingMessage);
+      channel.stopListening("ChatMessageSent", handleIncomingMessage);
+      channel.stopListening(".message.read", handleMessageRead);
+      channel.stopListening("ChatMessageRead", handleMessageRead);
+      channel.stopListeningForWhisper("typing", handleWhisperTyping);
       echo.leave(channelName);
     };
   }, [conversationId, user?.id, queryClient]);

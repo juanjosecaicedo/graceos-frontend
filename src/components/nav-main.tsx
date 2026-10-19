@@ -281,7 +281,7 @@ export function NavMain({ sections, badgeValues = {} }: NavMainProps) {
             ],
           )}
         >
-          <Link href={l(item.url || "#")}>
+          <Link href={l(item.url || "#")} className="relative">
             <item.icon className="size-4 shrink-0" />
             <span className="group-data-[collapsible=icon]:hidden">
               {t(item.title)}
@@ -297,6 +297,9 @@ export function NavMain({ sections, badgeValues = {} }: NavMainProps) {
                 {badgeCount}
               </Badge>
             )}
+            {badgeCount ? (
+              <span className="hidden group-data-[collapsible=icon]:block absolute top-0.5 right-0.5 size-2 rounded-full bg-primary" />
+            ) : null}
           </Link>
         </SidebarMenuButton>
       </SidebarMenuItem>

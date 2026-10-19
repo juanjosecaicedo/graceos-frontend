@@ -13,7 +13,11 @@ interface ChatWindowProps {
   onBack?: () => void;
 }
 
-export function ChatWindow({ conversation, isOnlineUser, onBack }: ChatWindowProps) {
+export function ChatWindow({
+  conversation,
+  isOnlineUser,
+  onBack,
+}: ChatWindowProps) {
   const { user } = useAuth();
   const conversationId = conversation?.id ?? null;
   const otherUser = conversation?.other_user ?? null;
@@ -36,10 +40,12 @@ export function ChatWindow({ conversation, isOnlineUser, onBack }: ChatWindowPro
         <div className="size-16 rounded-full bg-muted flex items-center justify-center text-muted-foreground mb-4">
           💬
         </div>
-        <h3 className="text-base font-semibold text-foreground">Tus mensajes</h3>
+        <h3 className="text-base font-semibold text-foreground">
+          Tus mensajes
+        </h3>
         <p className="mt-1 text-xs text-muted-foreground max-w-sm">
-          Selecciona una conversación de la lista o inicia una nueva para comunicarte con tus
-          compañeros de equipo.
+          Selecciona una conversación de la lista o inicia una nueva para
+          comunicarte con tus compañeros de equipo.
         </p>
       </div>
     );
