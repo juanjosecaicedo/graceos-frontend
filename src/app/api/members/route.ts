@@ -44,7 +44,8 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const { data } = await api.post("/members", body);
-    return NextResponse.json(data, { status: 201 });
+    const responsePayload = data?.member && !data?.data ? { ...data, data: data.member } : data;
+    return NextResponse.json(responsePayload, { status: 201 });
   } catch (error) {
     if (axios.isAxiosError(error)) {
       return NextResponse.json(error.response?.data, {

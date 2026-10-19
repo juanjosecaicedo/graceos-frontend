@@ -30,15 +30,6 @@ export function getDefaultMemberFormValues(initialData?: Partial<MemberFormValue
       skills: initialData?.ministerial?.skills || [],
       availability: initialData?.ministerial?.availability || "",
     },
-    employment: {
-      isEmployee: initialData?.employment?.isEmployee ?? false,
-      employeeId: initialData?.employment?.employeeId || "",
-      position: initialData?.employment?.position || "",
-      department: initialData?.employment?.department || "",
-      hireDate: initialData?.employment?.hireDate || "",
-      salary: initialData?.employment?.salary || "",
-      employmentStatus: initialData?.employment?.employmentStatus,
-    },
     additional: {
       emergencyContact: initialData?.additional?.emergencyContact || { name: "", phone: "", relationship: "" },
       status: initialData?.additional?.status || "active",
@@ -47,7 +38,7 @@ export function getDefaultMemberFormValues(initialData?: Partial<MemberFormValue
   }
 }
 
-export type MemberSectionKey = "personal" | "ministerial" | "employment" | "additional"
+export type MemberSectionKey = "personal" | "ministerial" | "additional"
 
 export interface MemberSectionConfig {
   key: MemberSectionKey
@@ -55,8 +46,8 @@ export interface MemberSectionConfig {
   description: string
 }
 
-export function getMemberSections(t: TFunction, isPublic = false): MemberSectionConfig[] {
-  const sections: MemberSectionConfig[] = [
+export function getMemberSections(t: TFunction, _isPublic = false): MemberSectionConfig[] {
+  return [
     {
       key: "personal",
       title: t("members.form_stepper.personal"),
@@ -68,17 +59,11 @@ export function getMemberSections(t: TFunction, isPublic = false): MemberSection
       description: "Bautismo, nivel espiritual, rol y habilidades",
     },
     {
-      key: "employment",
-      title: t("members.form_stepper.employment"),
-      description: "Cargo, salario, fecha de ingreso y estado laboral",
-    },
-    {
       key: "additional",
       title: t("members.form_stepper.additional"),
       description: "Contacto de emergencia, estado del miembro y notas",
     },
   ]
-  return isPublic ? sections.filter((s) => s.key !== "employment") : sections
 }
 
 interface UseMemberFormOptions {

@@ -22,23 +22,28 @@ import {
   DollarSign,
   ShieldAlert,
   Building2,
+  CalendarOff,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { usePastor } from "@/modules/pastors/hooks/usePastorsQueries";
-import { ContractsTab } from "./contracts/contracts-tab";
+import { ContractsTab } from "@/modules/contracts/components/contracts-tab";
 import { ChurchHistoriesTab } from "./church-histories/church-histories-tab";
+import { AbsencesTab } from "@/modules/absences/components/absences-tab";
 import {
   PASTORAL_ROLE_LABELS,
   PASTOR_STATUS_LABELS,
   PastorStatus,
   PastoralRole,
+} from "@/modules/pastors/types";
+import {
+  type ContractType,
+  type SalaryType,
   CONTRACT_TYPE_LABELS,
   SALARY_TYPE_LABELS,
-} from "@/modules/pastors/types";
+} from "@/modules/contracts/types";
 import { useTranslation } from "@/context/i18n-context";
 import UserAvatar from "@/components/user-avatar";
 import { PermissionGuard } from "@/components/auth/permission-guard";
-import { PERMISSIONS } from "@/lib/permissions";
 
 interface Props {
   pastorId: string;
@@ -288,9 +293,11 @@ export function PastorDetailContent({ pastorId }: Props) {
                   {t("pastors.detail.type")}
                 </span>
                 <span className="font-semibold text-foreground">
-                  {CONTRACT_TYPE_LABELS[
-                    contract.data.attributes.contract_type
-                  ] ?? contract.data.attributes.contract_type}
+                  {t(
+                    CONTRACT_TYPE_LABELS[
+                      contract.data.attributes.contract_type as ContractType
+                    ] ?? contract.data.attributes.contract_type,
+                  )}
                 </span>
               </div>
               {contract.data.attributes.salary && (
@@ -310,11 +317,11 @@ export function PastorDetailContent({ pastorId }: Props) {
                     {contract.data.attributes.salary_type && (
                       <span className="text-[10px] text-muted-foreground font-mono">
                         /{" "}
-                        {
+                        {t(
                           SALARY_TYPE_LABELS[
-                            contract.data.attributes.salary_type
-                          ]
-                        }
+                            contract.data.attributes.salary_type as SalaryType
+                          ] ?? contract.data.attributes.salary_type,
+                        )}
                       </span>
                     )}
                   </div>
@@ -356,6 +363,10 @@ export function PastorDetailContent({ pastorId }: Props) {
             <TabsTrigger value="history" className="gap-1.5 text-xs">
               <Clock className="size-3.5" />
               {t("pastors.detail.tab_history")}
+            </TabsTrigger>
+            <TabsTrigger value="absences" className="gap-1.5 text-xs">
+              <CalendarOff className="size-3.5" />
+              {t("pastors.detail.tab_absences")}
             </TabsTrigger>
           </TabsList>
 
@@ -462,11 +473,20 @@ export function PastorDetailContent({ pastorId }: Props) {
           </TabsContent>
 
           <TabsContent value="contracts">
-            <ContractsTab pastorId={pastorId} />
+            <ContractsTab parentType="pastors" parentId={pastorId} churchId={attrs.church_id} />
           </TabsContent>
 
           <TabsContent value="history">
             <ChurchHistoriesTab pastorId={pastorId} />
+          </TabsContent>
+
+          <TabsContent value="absences" className="pt-2">
+            <AbsencesTab
+              absentableType="pastor"
+              absentableId={pastorId}
+              churchId={attrs.church_id}
+              personName={member?.full_name || `${member?.first_name ?? ""} ${member?.last_name ?? ""}`.trim()}
+            />
           </TabsContent>
         </Tabs>
       </div>

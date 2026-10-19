@@ -4,7 +4,6 @@ import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import {
   Calendar,
-  Briefcase,
   Mail,
   Phone,
   MapPin,
@@ -38,15 +37,6 @@ const getStatusLabel = (status: string, t: TFunction) => {
   return statuses[status] || status;
 };
 
-const getEmploymentStatusLabel = (status: string, t: TFunction) => {
-  const statuses: Record<string, string> = {
-    active: t("members.status.active"),
-    inactive: t("members.status.inactive"),
-    terminated: t("members.status.terminated"),
-    on_leave: t("members.status.on_leave"),
-  };
-  return statuses[status] || status;
-};
 
 const getDocumentTypeLabel = (type: string, t: TFunction) => {
   const types: Record<string, string> = {
@@ -299,47 +289,5 @@ export const getColumns = (t: TFunction): ColumnDef<MemberResource>[] => [
       );
     },
   },
-  {
-    accessorKey: "attributes.is_employee",
-    header: t("members.columns.employment"),
-    cell: ({ row }) => {
-      const attrs = row.original.attributes;
-      return attrs.is_employee ? (
-        <div className="flex flex-col gap-1 items-start">
-          <Badge
-            variant="outline"
-            className="bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/30 text-xs font-medium text-nowrap"
-          >
-            <Briefcase className="size-3 mr-1 inline-block" />
-            {t("members.columns.employee")}
-          </Badge>
-          {attrs.position && (
-            <span className="text-xs font-medium text-foreground text-nowrap">
-              {attrs.position}
-            </span>
-          )}
-          {attrs.employment_status && (
-            <Badge
-              variant="outline"
-              className={cn(
-                "text-[10px] py-0 px-1.5 border font-medium mt-0.5 text-nowrap",
-                attrs.employment_status === "active"
-                  ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
-                  : "bg-muted text-muted-foreground border-border",
-              )}
-            >
-              {getEmploymentStatusLabel(attrs.employment_status, t)}
-            </Badge>
-          )}
-        </div>
-      ) : (
-        <Badge
-          variant="outline"
-          className="text-xs font-normal text-muted-foreground border-border text-nowrap"
-        >
-          {t("members.columns.only_member_badge")}
-        </Badge>
-      );
-    },
-  },
+
 ];

@@ -14,6 +14,7 @@ import { FinanceSettingsTab } from "@/modules/settings/components/finance-settin
 import { NotificationsSettingsTab } from "@/modules/settings/components/notifications-settings-tab"
 import { SecuritySettingsTab } from "@/modules/settings/components/security-settings-tab"
 import { SmtpSettingsTab } from "@/modules/settings/components/smtp/smtp-settings-tab"
+import { AbsencesSettingsTab } from "@/modules/settings/components/absences-settings-tab"
 import { SettingsSidebarNav } from "@/modules/settings/components/settings-sidebar-nav"
 import { SettingsSummaryCards } from "@/modules/settings/components/settings-summary-cards"
 import { SettingsPanelLoading } from "@/modules/settings/components/settings-panel-loading"
@@ -119,6 +120,10 @@ export default function SettingsPage() {
 
             <TabsContent value="volunteering" className="mt-0 outline-hidden">
               <VolunteerOpportunitiesSettingsTab />
+            </TabsContent>
+
+            <TabsContent value="absences" className="mt-0 outline-hidden">
+              <AbsencesSettingsTab />
             </TabsContent>
 
             <TabsContent value="security" className="mt-0 outline-hidden">

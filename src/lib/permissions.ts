@@ -34,6 +34,39 @@ export const PERMISSIONS = {
     DELETE: 'delete_members',
   },
 
+  // Employees entity
+  EMPLOYEES: {
+    CREATE: 'create_employees',
+    VIEW: 'view_employees',
+    EDIT: 'edit_employees',
+    DELETE: 'delete_employees',
+  },
+
+  // Absences entity
+  ABSENCES: {
+    CREATE: 'create_absences',
+    VIEW: 'view_absences',
+    EDIT: 'edit_absences',
+    DELETE: 'delete_absences',
+    APPROVE: 'approve_absences',
+  },
+
+  // Contracts entity
+  CONTRACTS: {
+    CREATE: 'create_contracts',
+    VIEW: 'view_contracts',
+    EDIT: 'edit_contracts',
+    DELETE: 'delete_contracts',
+  },
+
+  // Pastors entity
+  PASTORS: {
+    CREATE: 'create_pastors',
+    VIEW: 'view_pastors',
+    EDIT: 'edit_pastors',
+    DELETE: 'delete_pastors',
+  },
+
   // Churches entity
   CHURCHES: {
     CREATE: 'create_churches',

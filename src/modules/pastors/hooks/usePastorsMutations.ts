@@ -112,7 +112,8 @@ export const useContractsMutations = (pastorId: string | number) => {
   const { t } = useTranslation()
 
   const create = useMutation<{ message: string; contract: ContractResource }, ApiError, Omit<ContractCreateData, "pastor_id">>({
-    mutationFn: (data) => PastorsApi.createContract(pastorId, { ...data, pastor_id: Number(pastorId) }),
+    mutationFn: (data) =>
+      PastorsApi.createContract(pastorId, { ...data, pastor_id: Number(pastorId) } as unknown as ContractCreateData),
     onSuccess: (res) => {
       toast.success(res.message ?? t("pastors.messages.contract_create_success"), { position: "top-right" })
       queryClient.invalidateQueries({ queryKey: ["pastors", pastorId, "contracts"] })

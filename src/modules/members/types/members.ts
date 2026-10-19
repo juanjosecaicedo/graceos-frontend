@@ -18,13 +18,6 @@ export interface MemberAttributes {
   baptism_date: string | null
   is_pastor: boolean
   spiritual_level: string
-  is_employee: boolean
-  employee_id: string | null
-  position: string | null
-  department: string | null
-  hire_date: string | null
-  salary: string | null
-  employment_status: string | null
   skills: string[] | string | null
   availability: string[] | string | null
   emergency_contact: string | Record<string, string> | null
@@ -44,7 +37,6 @@ export interface MembersMeta {
   total_members: number
   active_members: number
   inactive_members: number
-  total_employees: number
   new_believers: number
 }
 
@@ -56,7 +48,6 @@ export type DocumentTypes = "national_id" | "passport" | "foreign_id" | "identit
 export interface Filters extends BaseFilters {
   status?: string
   spiritual_level?: string
-  employee?: string
   church_id?: number
   is_visitor?: boolean
   is_pastor?: boolean
@@ -80,13 +71,6 @@ export interface CreateData {
   baptism_date?: string
   is_pastor?: boolean
   spiritual_level?: string
-  is_employee?: boolean
-  employee_id?: string
-  position?: string
-  department?: string
-  hire_date?: string
-  salary?: string | number
-  employment_status?: string
   skills?: string | string[]
   availability?: string | string[]
   emergency_contact?: string | Record<string, string>

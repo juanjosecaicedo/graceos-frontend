@@ -160,6 +160,8 @@
     "save": "Save",
     "cancel": "Cancel",
     "edit": "Edit",
+    "delete": "Delete",
+    "actions": "Actions",
     "settings": "Settings",
     "language": "Language",
     "error": "Error",
@@ -193,7 +195,8 @@
       "backups": "Backups",
       "appointments": "Appointments",
       "volunteering": "Volunteering",
-      "events": "Events"
+      "events": "Events",
+      "absences": "Absences"
     },
     "stats": {
       "church": "Church",
@@ -544,6 +547,8 @@
       "notifications": "Notifications",
       "users": "Users",
       "members": "Members",
+      "employees": "Employees",
+      "absences": "Absences",
       "teams": "Teams",
       "events": "Events",
       "calendar": "Calendar",
@@ -680,6 +685,8 @@
       "total_desc": "Registered members",
       "active": "Active Members",
       "active_desc": "{percentage}% of total",
+      "inactive": "Inactive Members",
+      "inactive_desc": "{percentage}% of total",
       "baptized": "Baptized",
       "baptized_desc": "{percentage}% of total",
       "employees": "Employees",
@@ -821,22 +828,6 @@
         "skills_placeholder": "Ex: Guitar, Singing, Organization, Leadership...",
         "availability": "Availability",
         "availability_placeholder": "Ex: Sundays, Wednesday nights, Saturdays..."
-      },
-      "employment": {
-        "is_employee": "Is a church employee?",
-        "employee_id": "Employee ID",
-        "employee_id_placeholder": "EMP001",
-        "hire_date": "Hire Date",
-        "position": "Position",
-        "position_placeholder": "Music Coordinator",
-        "department": "Department",
-        "department_placeholder": "Worship Ministry",
-        "salary": "Salary",
-        "salary_placeholder": "2500.00",
-        "employment_status": "Employment Status",
-        "select_status": "Select status",
-        "not_employee": "This member is not a church employee.",
-        "not_employee_desc": "Check the box above if you want to add employment information."
       },
       "additional": {
         "emergency_contact": "Emergency Contact",
@@ -2254,6 +2245,203 @@
     "searchPlaceholder": "Search country...",
     "noCountryFound": "No country found."
   },
+  "contracts": {
+    "title": "Contracts",
+    "description": "Manage employment and ministerial contracts",
+    "types": {
+      "permanent": "Permanent",
+      "temporary": "Temporary",
+      "part_time": "Part Time",
+      "volunteer": "Volunteer",
+      "contractor": "Contractor",
+      "intern": "Intern"
+    },
+    "statuses": {
+      "active": "Active",
+      "expired": "Expired",
+      "terminated": "Terminated",
+      "pending": "Pending"
+    },
+    "salary_types": {
+      "monthly": "Monthly",
+      "weekly": "Weekly",
+      "biweekly": "Biweekly",
+      "annual": "Annual",
+      "hourly": "Hourly"
+    },
+    "count": "{count} contract(s) registered",
+    "new": "New Contract",
+    "empty": "No contracts registered.",
+    "create_title": "New Contract",
+    "edit_title": "Edit Contract",
+    "create_modal_title": "New Contract",
+    "edit_modal_title": "Edit Contract",
+    "delete_title": "Delete contract?",
+    "delete_desc": "This action cannot be undone.",
+    "delete_dialog_title": "Delete contract?",
+    "delete_dialog_desc": "This action cannot be undone.",
+    "expiring_soon": "Expiring soon",
+    "indefinite": "Indefinite",
+    "start": "Start",
+    "end": "End",
+    "start_date": "Start Date",
+    "end_date": "End Date",
+    "salary": "Salary",
+    "church": "Church",
+    "benefits": "Benefits",
+    "buttons": {
+      "create": "Create Contract",
+      "save": "Save Changes",
+      "cancel": "Cancel",
+      "delete": "Delete"
+    },
+    "validation": {
+      "church_required": "Church or campus is required",
+      "type_required": "Contract type is required",
+      "start_date_required": "Start date is required"
+    },
+    "form": {
+      "church": "Church / Campus",
+      "select_church": "Select church",
+      "contract_type": "Contract Type",
+      "select_type": "Select type",
+      "status": "Status",
+      "select_status": "Select status",
+      "start_date": "Start Date",
+      "end_date": "End Date",
+      "end_date_hint": "(empty = indefinite)",
+      "salary": "Salary / Compensation",
+      "currency": "Currency",
+      "frequency": "Frequency",
+      "benefits": "Benefits",
+      "benefits_placeholder": "e.g. Health insurance, transport allowance...",
+      "add_benefit": "Add",
+      "notes": "Notes",
+      "notes_placeholder": "Special conditions, remarks...",
+      "create": "Create Contract",
+      "save": "Save Changes",
+      "cancel": "Cancel"
+    },
+    "messages": {
+      "create_success": "Contract created successfully.",
+      "create_error": "Error creating contract",
+      "update_success": "Contract updated successfully.",
+      "update_error": "Error updating contract",
+      "delete_success": "Contract deleted successfully.",
+      "delete_error": "Error deleting contract"
+    }
+  },
+  "employees": {
+    "title": "Employees",
+    "description": "Manage church staff, job roles and contracts",
+    "create": {
+      "title": "Create Employee",
+      "description": "Link an existing member as an employee and configure their employment details"
+    },
+    "edit": {
+      "title": "Edit Employee",
+      "description": "Update employee job information",
+      "loading": "Loading employee...",
+      "not_found": "Employee not found."
+    },
+    "detail": {
+      "title": "Employee Detail",
+      "description": "Job role information, schedule, notes and employment contracts",
+      "breadcrumb": "Employee Detail",
+      "not_found": "Employee not found.",
+      "tab_general": "Job Details",
+      "tab_contracts": "Contracts",
+      "tab_absences": "Absences",
+      "email": "Email",
+      "phone": "Phone",
+      "church": "Church / Campus",
+      "hire_date": "Hire Date",
+      "edit_employee": "Edit Employee",
+      "active_contract": "Active Contract",
+      "type": "Type",
+      "salary": "Salary",
+      "end": "End",
+      "indefinite": "Indefinite",
+      "job_info": "Job Information",
+      "internal_notes": "Internal Notes",
+      "record": "System Record",
+      "created_at": "Created",
+      "updated_at": "Updated"
+    },
+    "stats": {
+      "total_employees": "Total Employees",
+      "staff_badge": "Staff",
+      "registered_desc": "Staff members registered in the system",
+      "active": "Active Employees",
+      "active_badge": "Active",
+      "active_desc": "Currently working staff",
+      "departments": "Departments",
+      "areas_badge": "Areas",
+      "departments_desc": "Active departments",
+      "total_list": "Total in Query",
+      "records_badge": "Records",
+      "total_desc": "Total in current filter"
+    },
+    "columns": {
+      "employee": "Employee",
+      "code": "Code",
+      "position": "Position / Role",
+      "department": "Department",
+      "church": "Church / Campus",
+      "status": "Status",
+      "contract": "Contract",
+      "no_contract": "No contract",
+      "hire_date": "Hire Date"
+    },
+    "filters": {
+      "search": "Search by role, code, dept or name...",
+      "status": "Status",
+      "all_status": "All statuses"
+    },
+    "statuses": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "terminated": "Terminated",
+      "on_leave": "On Leave"
+    },
+    "form": {
+      "member_section": "Member & Church Assignment",
+      "member": "Member",
+      "select_member": "Select member",
+      "church": "Church / Campus",
+      "select_church": "Select church or campus",
+      "position_section": "Position Details",
+      "position": "Position / Role",
+      "position_placeholder": "e.g. Administrator, Assistant, Designer...",
+      "department": "Department",
+      "department_placeholder": "e.g. Administration, Media, Worship...",
+      "employee_code": "Employee Code",
+      "generate_code": "Generate auto code",
+      "status": "Status",
+      "schedule_section": "Schedule & Hours",
+      "hire_date": "Hire Date",
+      "work_schedule": "Work Schedule",
+      "work_schedule_placeholder": "e.g. Mon to Fri 8:00 AM - 5:00 PM",
+      "notes": "Internal Notes",
+      "notes_placeholder": "Internal remarks about this staff member...",
+      "create": "Create Employee",
+      "save_changes": "Save Changes"
+    },
+    "actions": {
+      "new_employee": "New Employee",
+      "create": "Create Employee",
+      "save_changes": "Save Changes"
+    },
+    "messages": {
+      "empty": "No employees registered.",
+      "create_success": "Employee registered successfully.",
+      "create_error": "Error registering employee.",
+      "update_success": "Employee updated successfully.",
+      "update_error": "Error updating employee.",
+      "delete_success": "Employee deleted successfully.",
+      "delete_error": "Error deleting employee."
+    }
+  },
   "pastors": {
     "title": "Pastors",
     "description": "Manage the pastoral team, contracts and ministry history",
@@ -2274,6 +2462,7 @@
       "tab_profile": "Profile",
       "tab_contracts": "Contracts",
       "tab_history": "History",
+      "tab_absences": "Absences",
       "email": "Email",
       "phone": "Phone",
       "church": "Church",
@@ -4021,6 +4210,187 @@
     "errors": {
       "start_conversation_failed": "Failed to start conversation",
       "send_message_failed": "Failed to send message"
+    }
+  },
+  "absences": {
+    "title": "Absence Management",
+    "description": "Track and manage staff vacations, medical leave, and personal absences",
+    "employee": "Employee",
+    "pastor": "Pastor",
+    "employees": "Employees",
+    "pastors": "Pastors",
+    "church": "Church / Campus",
+    "days": "days",
+    "unpaid": "Unpaid",
+    "reason": "Reason",
+    "reason_placeholder": "Describe the reason for the absence...",
+    "notes": "Internal Notes",
+    "notes_placeholder": "Additional notes...",
+    "category": "Category",
+    "type": "Absence Type",
+    "date_range": "Date Range (Start - End)",
+    "select_date_range": "Select start and end dates",
+    "start_date": "Start Date",
+    "end_date": "End Date",
+    "days_count": "Number of Days",
+    "is_paid": "Paid Absence",
+    "is_paid_description": "Indicates if requested days are fully paid",
+    "medical_info": "Medical Information / Certificate",
+    "medical_entity": "Medical Clinic / Hospital",
+    "medical_entity_placeholder": "E.g. Sura Health, City Clinic...",
+    "certificate_file": "Medical Disability Certificate / Receipt",
+    "view_certificate": "View certificate",
+    "current_file": "Current file",
+    "view_file": "View attached file",
+    "beneficiary_type": "Beneficiary Type",
+    "select_employee": "Select Employee",
+    "select_pastor": "Select Pastor",
+    "select_person": "Select a person...",
+    "filter_by": "Filter by",
+    "history_title": "Absences History",
+    "history_description": "Complete record of requests, approvals, and leaves",
+    "duration": "Duration",
+    "create": {
+      "title": "New Absence Request",
+      "description": "Submit a vacation, medical leave, or other absence request"
+    },
+    "edit": {
+      "title": "Edit Absence Request",
+      "description": "Modify the details of this absence request",
+      "not_found": "Absence request not found."
+    },
+    "form": {
+      "beneficiary_section": "Beneficiary",
+      "beneficiary_description": "Select the collaborator requesting the absence",
+      "details_section": "Absence Details",
+      "details_description": "Dates, category, and justification",
+      "select_church": "Select a church...",
+      "modal_description": "Fill out the form to register a new absence"
+    },
+    "summary_card": {
+      "title": "Request Summary"
+    },
+    "categories": {
+      "vacation": "Vacation",
+      "illness": "Illness",
+      "other": "Other Leave"
+    },
+    "types": {
+      "vacation": "Vacation",
+      "medical_disability": "Medical Disability",
+      "medical_appointment": "Medical Appointment",
+      "care_leave": "Care Leave",
+      "paternity_leave": "Paternity / Parental Leave",
+      "maternity_leave": "Maternity Leave",
+      "family_illness": "Family Illness",
+      "bereavement": "Bereavement Leave",
+      "unpaid_leave": "Unpaid Leave",
+      "personal": "Personal Leave"
+    },
+    "statuses": {
+      "requested": "Requested",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
+    },
+    "tabs": {
+      "all": "All",
+      "vacations": "Vacations",
+      "illness": "Illness & Medical",
+      "other": "Other Leaves"
+    },
+    "stats": {
+      "on_vacation_today": "On Vacation Today",
+      "on_vacation_desc": "Staff members on vacation today",
+      "ill_today": "Medical Leave Today",
+      "ill_desc": "Medical leaves or appointments today",
+      "other_leave_today": "Other Leaves Today",
+      "other_desc": "Parental, bereavement or other leaves today",
+      "pending_requests": "Pending Requests",
+      "pending_desc": "Requests awaiting administrative approval",
+      "requires_action": "Requires action",
+      "up_to_date": "Up to date",
+      "people": "people"
+    },
+    "vacation_balance": {
+      "title": "Vacation Balance",
+      "months_worked": "months of seniority",
+      "days_remaining": "days remaining",
+      "used_percent": "Used percentage",
+      "entitled": "Accrued Days",
+      "used": "Used Days",
+      "pending": "Requested Days",
+      "remaining": "Remaining Days",
+      "available": "Available",
+      "year": "year"
+    },
+    "columns": {
+      "beneficiary": "Collaborator",
+      "category": "Category",
+      "type": "Absence Type",
+      "period": "Period & Days",
+      "status": "Status",
+      "certificate": "Certificate / Proof"
+    },
+    "actions": {
+      "create": "Register Absence",
+      "save": "Save Changes",
+      "request_absence": "New Request",
+      "approve": "Approve Request",
+      "reject": "Reject Request"
+    },
+    "dialogs": {
+      "approve_title": "Approve Absence Request?",
+      "approve_description": "Upon approval, the requested days will be counted as taken and deducted from the collaborator's vacation balance.",
+      "reject_title": "Reject Absence Request?",
+      "rejection_reason_label": "Rejection Reason",
+      "rejection_reason_placeholder": "Enter the reason why this absence request is rejected...",
+      "reject_reason_required": "You must specify a rejection reason."
+    },
+    "settings": {
+      "vacation_policy_title": "Vacation Policy",
+      "vacation_policy_description": "Configure annual vacation days and request conditions",
+      "vacation_days_per_year": "Vacation Days per Year",
+      "vacation_days_hint": "Legal number of vacation days granted per year of service",
+      "min_advance_days_notice": "Minimum Days Advance Notice",
+      "min_advance_days_hint": "Advance notice required before requested vacation start date",
+      "require_admin_approval": "Require Administrative Approval",
+      "require_admin_approval_hint": "When enabled, vacation requests must be approved by an administrator",
+      "other_leaves_title": "Other Leaves & Allowances Policy",
+      "other_leaves_description": "Standard limits for paid and unpaid leave types",
+      "bereavement_days": "Bereavement Days",
+      "bereavement_days_hint": "Allowed days off due to the death of a family member",
+      "paternity_days": "Paternity Leave Days",
+      "paternity_days_hint": "Calendar days of paternity leave for fathers",
+      "maternity_days": "Maternity Leave Days",
+      "maternity_days_hint": "Calendar days of maternity leave for mothers",
+      "max_unpaid_days": "Maximum Unpaid Leave Days",
+      "max_unpaid_days_hint": "Maximum allowed days without pay per leave period"
+    },
+    "messages": {
+      "create_success": "Absence request registered successfully.",
+      "create_error": "Failed to register absence request.",
+      "update_success": "Absence updated successfully.",
+      "update_error": "Failed to update absence.",
+      "delete_success": "Absence record deleted successfully.",
+      "delete_error": "Failed to delete absence record.",
+      "approve_success": "Absence request approved successfully.",
+      "approve_error": "Failed to approve absence request.",
+      "reject_success": "Absence request rejected.",
+      "reject_error": "Failed to reject absence request.",
+      "settings_update_success": "Absence settings updated successfully.",
+      "settings_update_error": "Failed to update absence settings.",
+      "confirm_delete": "Are you sure you want to delete this absence record?"
+    },
+    "validation": {
+      "church_required": "Church is required.",
+      "person_required": "You must select a collaborator.",
+      "date_range_required": "Start and end dates are required.",
+      "start_date_required": "Start date is required.",
+      "end_date_required": "End date is required.",
+      "end_date_after_start": "End date cannot be earlier than start date.",
+      "invalid_days": "Days count must be greater than 0.",
+      "insufficient_vacation_days": "You do not have enough accrued vacation days available. Available: {available}, requested: {requested}."
     }
   }
 }
