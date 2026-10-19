@@ -1,36 +1,56 @@
-import { format, isToday, isYesterday, formatDistanceToNow } from "date-fns";
-import { es } from "date-fns/locale";
+import { format, isToday, isYesterday } from "date-fns";
+import { es, enUS } from "date-fns/locale";
 
-export function formatLastSeen(dateString?: string | null, isOnline?: boolean): string {
+type TranslationFn = (key: string, params?: Record<string, string | number>) => string;
+
+export function formatLastSeen(
+  dateString?: string | null,
+  isOnline?: boolean,
+  t?: TranslationFn,
+  locale: string = "es"
+): string {
   if (isOnline) {
-    return "En línea";
+    return t ? t("chat.presence.online") : "En línea";
   }
 
   if (!dateString) {
-    return "Desconectado";
+    return t ? t("chat.presence.offline") : "Desconectado";
   }
 
   try {
     const date = new Date(dateString);
-    if (isNaN(date.getTime())) return "Desconectado";
+    if (isNaN(date.getTime())) return t ? t("chat.presence.offline") : "Desconectado";
+
+    const timeStr = format(date, "HH:mm");
+    const dateLocale = locale.startsWith("en") ? enUS : es;
 
     if (isToday(date)) {
-      return `Últ. vez hoy a las ${format(date, "HH:mm")}`;
+      return t
+        ? t("chat.presence.last_seen_today", { time: timeStr })
+        : `Últ. vez hoy a las ${timeStr}`;
     }
 
     if (isYesterday(date)) {
-      return `Últ. vez ayer a las ${format(date, "HH:mm")}`;
+      return t
+        ? t("chat.presence.last_seen_yesterday", { time: timeStr })
+        : `Últ. vez ayer a las ${timeStr}`;
     }
 
     // Within last 7 days
     const diffDays = Math.floor((Date.now() - date.getTime()) / (1000 * 60 * 60 * 24));
     if (diffDays < 7) {
-      return `Últ. vez el ${format(date, "EEEE 'a las' HH:mm", { locale: es })}`;
+      const dayName = format(date, "EEEE", { locale: dateLocale });
+      return t
+        ? t("chat.presence.last_seen_day", { day: dayName, time: timeStr })
+        : `Últ. vez el ${dayName} a las ${timeStr}`;
     }
 
-    return `Últ. vez el ${format(date, "dd/MM/yyyy 'a las' HH:mm")}`;
+    const dateFormatted = format(date, "dd/MM/yyyy");
+    return t
+      ? t("chat.presence.last_seen_date", { date: dateFormatted, time: timeStr })
+      : `Últ. vez el ${dateFormatted} a las ${timeStr}`;
   } catch {
-    return "Desconectado";
+    return t ? t("chat.presence.offline") : "Desconectado";
   }
 }
 
@@ -44,7 +64,10 @@ export function formatMessageTime(dateString: string): string {
   }
 }
 
-export function formatConversationTime(dateString?: string | null): string {
+export function formatConversationTime(
+  dateString?: string | null,
+  t?: TranslationFn
+): string {
   if (!dateString) return "";
   try {
     const date = new Date(dateString);
@@ -55,7 +78,7 @@ export function formatConversationTime(dateString?: string | null): string {
     }
 
     if (isYesterday(date)) {
-      return "Ayer";
+      return t ? t("chat.time.yesterday") : "Ayer";
     }
 
     return format(date, "dd/MM");

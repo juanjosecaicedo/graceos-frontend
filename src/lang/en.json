@@ -3948,5 +3948,79 @@
       "status_active": "Active",
       "status_complete": "Completed"
     }
+  },
+  "chat": {
+    "drawer": {
+      "title_tooltip": "Chat & Messaging",
+      "open_chat": "Open chat",
+      "header_title": "GraceOS Chat",
+      "close": "Close"
+    },
+    "header": {
+      "select_conversation": "Select a conversation"
+    },
+    "presence": {
+      "online": "Online",
+      "offline": "Offline",
+      "last_seen_today": "Last seen today at {time}",
+      "last_seen_yesterday": "Last seen yesterday at {time}",
+      "last_seen_day": "Last seen on {day} at {time}",
+      "last_seen_date": "Last seen on {date} at {time}"
+    },
+    "time": {
+      "yesterday": "Yesterday"
+    },
+    "list": {
+      "title": "Messages",
+      "new_chat": "New",
+      "search_placeholder": "Search conversation...",
+      "no_results": "No matching conversations found.",
+      "empty_title": "You have no conversations yet",
+      "empty_desc": "Start a chat with any colleague or pastor by clicking \"New\".",
+      "attachment_preview": "📎 Attached file",
+      "started_preview": "Conversation started"
+    },
+    "window": {
+      "empty_title": "Your messages",
+      "empty_desc": "Select a conversation from the list or start a new one to communicate with your team members."
+    },
+    "messages": {
+      "conversation": "Conversation",
+      "empty_state_desc": "Start by sending a greeting or sharing a file to begin the conversation.",
+      "loading_older": "Loading older messages...",
+      "load_older": "Load older messages",
+      "user_fallback": "User",
+      "is_typing": "{name} is typing..."
+    },
+    "input": {
+      "placeholder": "Type a message...",
+      "attach_file": "Attach file (max 4MB, no videos)",
+      "remove_attachment": "Remove attachment",
+      "add_emoji": "Add emoji",
+      "send_message": "Send message",
+      "video_not_allowed": "Sending videos is not allowed",
+      "video_not_allowed_desc": "The file \"{fileName}\" is a video.",
+      "file_too_large": "File too large",
+      "file_too_large_desc": "\"{fileName}\" exceeds the maximum allowed limit of 4 MB.",
+      "attachment_limit": "Attachment limit",
+      "attachment_limit_desc": "You can attach a maximum of 5 files per message."
+    },
+    "attachments": {
+      "download": "Download"
+    },
+    "modal": {
+      "title": "New conversation",
+      "description": "Select any active user from the congregation to start a direct chat.",
+      "search_placeholder": "Search by name or email...",
+      "no_users": "No active users found matching that criteria."
+    },
+    "notifications": {
+      "new_message": "New message",
+      "attachment": "Attached file"
+    },
+    "errors": {
+      "start_conversation_failed": "Failed to start conversation",
+      "send_message_failed": "Failed to send message"
+    }
   }
 }

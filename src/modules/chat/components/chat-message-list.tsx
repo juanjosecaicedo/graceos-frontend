@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { CheckCheckIcon, CheckIcon, Loader2Icon } from "lucide-react";
+import { CheckCheckIcon, Loader2Icon } from "lucide-react";
+import { useTranslation } from "@/context/i18n-context";
 import {
   MessageScrollerProvider,
   MessageScroller,
@@ -50,6 +51,8 @@ export function ChatMessageList({
   onFetchOlderMessages,
   isOtherUserTyping,
 }: ChatMessageListProps) {
+  const { t } = useTranslation();
+
   // Group consecutive messages from the same sender within 2 minutes of each other
   const messageGroups = useMemo<GroupedMessages[]>(() => {
     const groups: GroupedMessages[] = [];
@@ -66,7 +69,8 @@ export function ChatMessageList({
 
       const sameSender = msg.sender_id === prevMsg.sender_id;
       const timeDiffMs =
-        new Date(msg.created_at).getTime() - new Date(prevMsg.created_at).getTime();
+        new Date(msg.created_at).getTime() -
+        new Date(prevMsg.created_at).getTime();
       const withinTwoMinutes = timeDiffMs < 2 * 60 * 1000;
 
       if (sameSender && withinTwoMinutes) {
@@ -103,10 +107,10 @@ export function ChatMessageList({
           className="size-16 text-lg mb-3"
         />
         <h3 className="text-base font-semibold text-foreground">
-          {otherUser?.name || "Conversación"}
+          {otherUser?.name || t("chat.messages.conversation")}
         </h3>
         <p className="mt-1 text-xs text-muted-foreground max-w-xs">
-          Comienza enviando un saludo o compartiendo un archivo para iniciar la conversación.
+          {t("chat.messages.empty_state_desc")}
         </p>
       </div>
     );
@@ -131,10 +135,10 @@ export function ChatMessageList({
                   {isFetchingOlderMessages ? (
                     <>
                       <Loader2Icon className="size-3 animate-spin mr-1.5" />
-                      Cargando mensajes anteriores...
+                      {t("chat.messages.loading_older")}
                     </>
                   ) : (
-                    "Cargar mensajes anteriores"
+                    t("chat.messages.load_older")
                   )}
                 </Button>
               </div>
@@ -147,16 +151,19 @@ export function ChatMessageList({
                 ? null
                 : group.messages[0]?.sender || {
                     id: otherUser?.id || 0,
-                    name: otherUser?.name || "Usuario",
+                    name: otherUser?.name || t("chat.messages.user_fallback"),
                     avatar: otherUser?.avatar,
                     color: otherUser?.color,
                   };
 
               return (
                 <MessageScrollerItem key={`group-${groupIdx}`}>
-                  <MessageGroup className={isMine ? "items-end" : "items-start"}>
+                  <MessageGroup
+                    className={isMine ? "items-end" : "items-start"}
+                  >
                     {group.messages.map((message, msgIdx) => {
-                      const isLastInGroup = msgIdx === group.messages.length - 1;
+                      const isLastInGroup =
+                        msgIdx === group.messages.length - 1;
                       const isFirstInGroup = msgIdx === 0;
 
                       return (
@@ -203,7 +210,8 @@ export function ChatMessageList({
                               ) : null}
 
                               {/* Attachments */}
-                              {message.attachments && message.attachments.length > 0 ? (
+                              {message.attachments &&
+                              message.attachments.length > 0 ? (
                                 <div className={message.body ? "mt-2" : ""}>
                                   <ChatAttachmentList
                                     attachments={message.attachments}
@@ -215,7 +223,9 @@ export function ChatMessageList({
 
                             {/* Footer: timestamp & double-check */}
                             <MessageFooter className="gap-1 mt-0.5 text-[10px] text-muted-foreground/80">
-                              <span>{formatMessageTime(message.created_at)}</span>
+                              <span>
+                                {formatMessageTime(message.created_at)}
+                              </span>
                               {isMine ? (
                                 <CheckCheckIcon className="size-3.5 text-primary" />
                               ) : null}
@@ -240,8 +250,9 @@ export function ChatMessageList({
                     size="sm"
                   />
                   <span>
-                    <strong className="font-medium text-foreground">{otherUser?.name}</strong> está
-                    escribiendo...
+                    {t("chat.messages.is_typing", {
+                      name: otherUser?.name || "",
+                    })}
                   </span>
                 </div>
               </MessageScrollerItem>
@@ -250,7 +261,10 @@ export function ChatMessageList({
         </MessageScrollerViewport>
 
         {/* Floating Scroll to Bottom Button */}
-        <MessageScrollerButton direction="end" className="shadow-lg border border-border/60" />
+        <MessageScrollerButton
+          direction="end"
+          className="shadow-lg border border-border/60"
+        />
       </MessageScroller>
     </MessageScrollerProvider>
   );

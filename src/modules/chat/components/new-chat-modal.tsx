@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { SearchIcon, Loader2Icon, MessageSquarePlusIcon, UserPlusIcon } from "lucide-react";
+import { useTranslation } from "@/context/i18n-context";
 import {
   Dialog,
   DialogContent,
@@ -30,6 +31,7 @@ export function NewChatModal({
   onSelectUser,
   isOnlineUser,
 }: NewChatModalProps) {
+  const { t, locale } = useTranslation();
   const [search, setSearch] = useState("");
 
   const { data: contacts = [], isLoading } = useQuery({
@@ -51,10 +53,10 @@ export function NewChatModal({
         <DialogHeader className="p-4 pb-2">
           <DialogTitle className="flex items-center gap-2 text-base font-semibold">
             <MessageSquarePlusIcon className="size-5 text-primary" />
-            Nueva conversación
+            {t("chat.modal.title")}
           </DialogTitle>
           <DialogDescription className="text-xs">
-            Selecciona a cualquier usuario activo de la congregación para iniciar un chat directo.
+            {t("chat.modal.description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -65,7 +67,7 @@ export function NewChatModal({
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar por nombre o correo..."
+              placeholder={t("chat.modal.search_placeholder")}
               className="pl-9 text-sm"
               autoFocus
             />
@@ -80,13 +82,13 @@ export function NewChatModal({
             </div>
           ) : contacts.length === 0 ? (
             <div className="p-6 text-center text-xs text-muted-foreground">
-              No se encontraron usuarios activos con ese criterio.
+              {t("chat.modal.no_users")}
             </div>
           ) : (
             <div className="space-y-1">
               {contacts.map((contact) => {
                 const online = isOnlineUser(contact.id);
-                const lastSeen = formatLastSeen(contact.last_seen_at, online);
+                const lastSeen = formatLastSeen(contact.last_seen_at, online, t, locale);
 
                 return (
                   <button
@@ -110,7 +112,7 @@ export function NewChatModal({
                         </span>
                         {online ? (
                           <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 shrink-0">
-                            En línea
+                            {t("chat.presence.online")}
                           </span>
                         ) : (
                           <span className="text-[10px] text-muted-foreground shrink-0">

@@ -12,6 +12,7 @@ import {
   Loader2Icon,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslation } from "@/context/i18n-context";
 import { Button } from "@/components/ui/button";
 import {
   EmojiPicker,
@@ -28,6 +29,7 @@ interface ChatInputBarProps {
 }
 
 export function ChatInputBar({ onSendMessage, onTyping, disabled }: ChatInputBarProps) {
+  const { t, locale } = useTranslation();
   const [text, setText] = useState("");
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
   const [isSending, setIsSending] = useState(false);
@@ -104,16 +106,16 @@ export function ChatInputBar({ onSendMessage, onTyping, disabled }: ChatInputBar
 
       // Check Video Restriction
       if (mime.startsWith("video/") || disallowedVideoExtensions.includes(ext)) {
-        toast.error("No está permitido el envío de videos", {
-          description: `El archivo "${file.name}" es un video.`,
+        toast.error(t("chat.input.video_not_allowed"), {
+          description: t("chat.input.video_not_allowed_desc", { fileName: file.name }),
         });
         continue;
       }
 
       // Check Size Restriction (4MB max)
       if (file.size > maxFileSize) {
-        toast.error("Archivo demasiado grande", {
-          description: `"${file.name}" supera el límite máximo permitido de 4 MB.`,
+        toast.error(t("chat.input.file_too_large"), {
+          description: t("chat.input.file_too_large_desc", { fileName: file.name }),
         });
         continue;
       }
@@ -122,8 +124,8 @@ export function ChatInputBar({ onSendMessage, onTyping, disabled }: ChatInputBar
     }
 
     if (pendingFiles.length + validNewFiles.length > 5) {
-      toast.warning("Límite de adjuntos", {
-        description: "Puedes adjuntar un máximo de 5 archivos por mensaje.",
+      toast.warning(t("chat.input.attachment_limit"), {
+        description: t("chat.input.attachment_limit_desc"),
       });
       setPendingFiles((prev) => [...prev, ...validNewFiles.slice(0, 5 - prev.length)]);
     } else {
@@ -196,7 +198,7 @@ export function ChatInputBar({ onSendMessage, onTyping, disabled }: ChatInputBar
                   type="button"
                   onClick={() => removePendingFile(idx)}
                   className="ml-1 rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-destructive/20 hover:text-destructive"
-                  aria-label="Eliminar adjunto"
+                  aria-label={t("chat.input.remove_attachment")}
                 >
                   <XIcon className="size-3.5" />
                 </button>
@@ -226,7 +228,7 @@ export function ChatInputBar({ onSendMessage, onTyping, disabled }: ChatInputBar
           onClick={() => fileInputRef.current?.click()}
           disabled={disabled || isSending || pendingFiles.length >= 5}
           className="size-8 rounded-full text-muted-foreground hover:text-foreground shrink-0 mb-0.5"
-          title="Adjuntar archivo (máx 4MB, no videos)"
+          title={t("chat.input.attach_file")}
         >
           <PaperclipIcon className="size-4.5" />
         </Button>
@@ -238,7 +240,7 @@ export function ChatInputBar({ onSendMessage, onTyping, disabled }: ChatInputBar
             value={text}
             onChange={handleTextChange}
             onKeyDown={handleKeyDown}
-            placeholder="Escribe un mensaje..."
+            placeholder={t("chat.input.placeholder")}
             rows={1}
             disabled={disabled || isSending}
             className="w-full resize-none border-0 bg-transparent p-0 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 leading-relaxed max-h-[120px] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -248,12 +250,12 @@ export function ChatInputBar({ onSendMessage, onTyping, disabled }: ChatInputBar
 
         {/* Emoji Picker Popover */}
         <div className="shrink-0 flex items-center mb-0.5">
-          <EmojiPicker onEmojiSelect={handleEmojiSelect} locale="es">
+          <EmojiPicker onEmojiSelect={handleEmojiSelect} locale={locale.startsWith("en") ? "en" : "es"}>
             <EmojiPickerTrigger
               variant="ghost"
               size="icon-sm"
               className="size-8 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
-              title="Añadir emoji"
+              title={t("chat.input.add_emoji")}
             >
               <SmileIcon className="size-4.5" />
             </EmojiPickerTrigger>
@@ -268,7 +270,7 @@ export function ChatInputBar({ onSendMessage, onTyping, disabled }: ChatInputBar
           disabled={disabled || isSending || (!text.trim() && pendingFiles.length === 0)}
           size="icon-sm"
           className="size-8 rounded-full shrink-0 shadow-xs mb-0.5 transition-transform active:scale-95 bg-primary text-primary-foreground hover:bg-primary/90"
-          title="Enviar mensaje"
+          title={t("chat.input.send_message")}
         >
           {isSending ? (
             <Loader2Icon className="size-3.5 animate-spin" />
