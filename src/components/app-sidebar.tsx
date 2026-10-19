@@ -19,6 +19,7 @@ import {
 import { useAuth } from "@/context/auth-context";
 import { useSettings } from "@/context/settings-context";
 import { useTranslation } from "@/context/i18n-context";
+import { useChatUnreadCount } from "@/modules/chat/hooks/useConversations";
 import { NavMain } from "@/components/nav-main";
 import { NavUser } from "@/components/nav-user";
 import { navigationItems } from "@/components/navigation-items";
@@ -29,6 +30,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   const { user } = useAuth();
   const { get } = useSettings();
   const { locale, t } = useTranslation();
+  const unreadChatCount = useChatUnreadCount();
 
   if (!user) return null;
 
@@ -80,7 +82,12 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
 
       <SidebarContent className="group-data-[collapsible=icon]:overflow-y-auto group-data-[collapsible=icon]:overflow-x-hidden">
-        <NavMain sections={navigationItems} />
+        <NavMain
+          sections={navigationItems}
+          badgeValues={{
+            chat_unread: unreadChatCount > 0 ? unreadChatCount : undefined,
+          }}
+        />
       </SidebarContent>
 
       <SidebarFooter>

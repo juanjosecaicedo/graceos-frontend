@@ -10,7 +10,21 @@ import { chatApi } from "../api/chatApi";
 import { chatKeys } from "../types/chat-keys";
 import type { ChatMessage, Conversation } from "../types";
 
-export function useConversations(activeConversationId?: number | null) {
+export interface UseConversationsOptions {
+  activeConversationId?: number | null;
+  enableListener?: boolean;
+}
+
+// Module-level deduplication to prevent duplicate handling across components
+const handledIncomingMessageIds = new Set<number>();
+
+export function useConversations(optionsOrActiveId?: number | null | UseConversationsOptions) {
+  const options: UseConversationsOptions =
+    typeof optionsOrActiveId === "number" || optionsOrActiveId === null || optionsOrActiveId === undefined
+      ? { activeConversationId: optionsOrActiveId, enableListener: true }
+      : { enableListener: true, ...optionsOrActiveId };
+
+  const { activeConversationId, enableListener = true } = options;
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
@@ -38,7 +52,7 @@ export function useConversations(activeConversationId?: number | null) {
 
   // Global listener for incoming messages on user channel
   useEffect(() => {
-    if (!user?.id || typeof window === "undefined") return;
+    if (!enableListener || !user?.id || typeof window === "undefined") return;
 
     const echo = getEcho();
     if (!echo) return;
@@ -49,6 +63,15 @@ export function useConversations(activeConversationId?: number | null) {
     const handleIncomingMessage = (payload: any) => {
       const message: ChatMessage = payload.data || payload;
       if (!message || message.sender_id === user.id) return;
+
+      // Prevent duplicate processing across multiple mounted components
+      if (handledIncomingMessageIds.has(message.id)) {
+        return;
+      }
+      handledIncomingMessageIds.add(message.id);
+      setTimeout(() => {
+        handledIncomingMessageIds.delete(message.id);
+      }, 10000);
 
       // Update conversations cache optimistically
       queryClient.setQueryData<Conversation[]>(chatKeys.conversations(), (old) => {
@@ -100,9 +123,10 @@ export function useConversations(activeConversationId?: number | null) {
       .listen("ChatMessageSent", handleIncomingMessage);
 
     return () => {
-      echo.leave(channelName);
+      userChannel.stopListening(".message.sent", handleIncomingMessage);
+      userChannel.stopListening("ChatMessageSent", handleIncomingMessage);
     };
-  }, [user?.id, activeConversationId, queryClient]);
+  }, [user?.id, activeConversationId, enableListener, queryClient]);
 
   const totalUnreadCount = conversations.reduce((sum, c) => sum + (c.unread_count || 0), 0);
 
@@ -115,4 +139,9 @@ export function useConversations(activeConversationId?: number | null) {
     createConversation: createConversationMutation.mutateAsync,
     isCreatingConversation: createConversationMutation.isPending,
   };
+}
+
+export function useChatUnreadCount() {
+  const { totalUnreadCount } = useConversations({ enableListener: false });
+  return totalUnreadCount;
 }

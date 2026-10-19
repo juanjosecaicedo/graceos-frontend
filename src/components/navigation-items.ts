@@ -72,6 +72,7 @@ export const navigationItems: NavSection[] = [
         title: "sidebar.items.chat",
         url: "/chat",
         icon: MessageSquare,
+        badge: { key: "chat_unread", variant: "default" },
       },
       {
         title: "sidebar.items.notifications",
