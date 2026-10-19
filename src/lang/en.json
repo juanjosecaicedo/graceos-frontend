@@ -540,6 +540,7 @@
     },
     "items": {
       "dashboard": "Dashboard",
+      "chat": "Chat",
       "notifications": "Notifications",
       "users": "Users",
       "members": "Members",

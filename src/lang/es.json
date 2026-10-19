@@ -1166,6 +1166,7 @@
     },
     "items": {
       "dashboard": "Dashboard",
+      "chat": "Chat",
       "notifications": "Notificaciones",
       "users": "Usuarios",
       "members": "Miembros",
