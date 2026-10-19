@@ -123,8 +123,30 @@ export function useChatMessages(conversationId: number | null) {
       }
     };
 
-    const handleMessageRead = (_payload: any) => {
-      // Message was read by other participant - trigger UI update if needed
+    const handleMessageRead = (payload: any) => {
+      const data = payload?.data || payload;
+      const readerId = data?.reader_id;
+      const lastReadMessageId = data?.last_read_message_id;
+
+      if (!readerId || readerId === user?.id) return;
+
+      queryClient.setQueryData(chatKeys.messages(conversationId), (oldData: any) => {
+        if (!oldData?.pages) return oldData;
+
+        const updatedPages = oldData.pages.map((page: any) => ({
+          ...page,
+          data: page.data.map((m: ChatMessage) => {
+            if (m.sender_id === user?.id) {
+              if (!lastReadMessageId || m.id <= lastReadMessageId) {
+                return { ...m, is_read: true };
+              }
+            }
+            return m;
+          }),
+        }));
+
+        return { ...oldData, pages: updatedPages };
+      });
     };
 
     const handleWhisperTyping = (data: { userId: number; isTyping: boolean }) => {

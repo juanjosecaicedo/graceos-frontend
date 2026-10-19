@@ -227,7 +227,13 @@ export function ChatMessageList({
                                 {formatMessageTime(message.created_at)}
                               </span>
                               {isMine ? (
-                                <CheckCheckIcon className="size-3.5 text-primary" />
+                                <CheckCheckIcon
+                                  className={`size-3.5 ${
+                                    message.is_read
+                                      ? "text-sky-500 dark:text-sky-400"
+                                      : "text-muted-foreground/60"
+                                  }`}
+                                />
                               ) : null}
                             </MessageFooter>
                           </MessageContent>

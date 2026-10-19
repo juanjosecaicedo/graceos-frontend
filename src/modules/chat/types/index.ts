@@ -34,6 +34,7 @@ export interface ChatMessage {
   type: "text" | "attachment" | "mixed";
   metadata?: Record<string, unknown> | null;
   attachments: ChatAttachment[];
+  is_read?: boolean;
   created_at: string;
 }
 

@@ -120,15 +120,44 @@ export function useConversations(optionsOrActiveId?: number | null | UseConversa
       }
     };
 
+    const handleMessageRead = (payload: any) => {
+      const data = payload?.data || payload;
+      const conversationId = data?.conversation_id;
+      const readerId = data?.reader_id;
+      if (!conversationId || readerId === user.id) return;
+
+      queryClient.setQueryData<Conversation[]>(chatKeys.conversations(), (old) => {
+        if (!old) return old;
+        return old.map((conv) => {
+          if (conv.id === conversationId) {
+            if (conv.latest_message && conv.latest_message.sender_id === user.id) {
+              return {
+                ...conv,
+                latest_message: {
+                  ...conv.latest_message,
+                  is_read: true,
+                },
+              };
+            }
+          }
+          return conv;
+        });
+      });
+    };
+
     userChannel
       .listen(".message.sent", handleIncomingMessage)
-      .listen("ChatMessageSent", handleIncomingMessage);
+      .listen("ChatMessageSent", handleIncomingMessage)
+      .listen(".message.read", handleMessageRead)
+      .listen("ChatMessageRead", handleMessageRead);
 
     return () => {
       userChannel.stopListening(".message.sent", handleIncomingMessage);
       userChannel.stopListening("ChatMessageSent", handleIncomingMessage);
+      userChannel.stopListening(".message.read", handleMessageRead);
+      userChannel.stopListening("ChatMessageRead", handleMessageRead);
     };
-  }, [user?.id, activeConversationId, enableListener, queryClient]);
+  }, [user?.id, activeConversationId, enableListener, queryClient, t]);
 
   const totalUnreadCount = conversations.reduce((sum, c) => sum + (c.unread_count || 0), 0);
 
