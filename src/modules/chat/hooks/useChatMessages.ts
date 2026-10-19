@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useTranslation } from "@/context/i18n-context";
 import { getEcho } from "@/lib/echo";
 import { playNotificationSound } from "@/lib/sound";
 import { useAuth } from "@/context/auth-context";
@@ -12,6 +13,7 @@ import type { ChatMessage, Conversation } from "../types";
 
 export function useChatMessages(conversationId: number | null) {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [isOtherUserTyping, setIsOtherUserTyping] = useState(false);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -216,7 +218,7 @@ export function useChatMessages(conversationId: number | null) {
       });
     },
     onError: (err: Error) => {
-      toast.error(err.message || "Error al enviar mensaje");
+      toast.error(err.message || t("chat.errors.send_message_failed"));
     },
   });
 

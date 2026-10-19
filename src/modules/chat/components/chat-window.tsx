@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuth } from "@/context/auth-context";
+import { useTranslation } from "@/context/i18n-context";
 import { ChatHeader } from "./chat-header";
 import { ChatMessageList } from "./chat-message-list";
 import { ChatInputBar } from "./chat-input-bar";
@@ -19,6 +20,7 @@ export function ChatWindow({
   onBack,
 }: ChatWindowProps) {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const conversationId = conversation?.id ?? null;
   const otherUser = conversation?.other_user ?? null;
   const isOnline = otherUser ? isOnlineUser(otherUser.id) : false;
@@ -41,11 +43,10 @@ export function ChatWindow({
           💬
         </div>
         <h3 className="text-base font-semibold text-foreground">
-          Tus mensajes
+          {t("chat.window.empty_title")}
         </h3>
         <p className="mt-1 text-xs text-muted-foreground max-w-sm">
-          Selecciona una conversación de la lista o inicia una nueva para
-          comunicarte con tus compañeros de equipo.
+          {t("chat.window.empty_desc")}
         </p>
       </div>
     );

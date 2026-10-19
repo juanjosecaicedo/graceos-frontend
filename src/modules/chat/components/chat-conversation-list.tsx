@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { SearchIcon, MessageSquarePlusIcon, Loader2Icon } from "lucide-react";
+import { useTranslation } from "@/context/i18n-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ChatAvatar } from "./chat-avatar";
@@ -25,6 +26,7 @@ export function ChatConversationList({
   isOnlineUser,
   isLoading,
 }: ChatConversationListProps) {
+  const { t } = useTranslation();
   const [filter, setFilter] = useState("");
 
   const filtered = conversations.filter((c) => {
@@ -41,7 +43,7 @@ export function ChatConversationList({
       {/* Header & New chat action */}
       <div className="flex items-center justify-between p-3 border-b border-border/60">
         <h2 className="text-base font-semibold tracking-tight text-foreground">
-          Mensajes
+          {t("chat.list.title")}
         </h2>
         <Button
           type="button"
@@ -51,7 +53,7 @@ export function ChatConversationList({
           className="gap-1.5 h-8 text-xs font-medium rounded-full shadow-2xs"
         >
           <MessageSquarePlusIcon className="size-4 text-primary" />
-          <span>Nuevo</span>
+          <span>{t("chat.list.new_chat")}</span>
         </Button>
       </div>
 
@@ -62,7 +64,7 @@ export function ChatConversationList({
           <Input
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            placeholder="Buscar conversación..."
+            placeholder={t("chat.list.search_placeholder")}
             className="pl-9 h-9 text-xs bg-muted/40 rounded-xl"
           />
         </div>
@@ -77,14 +79,14 @@ export function ChatConversationList({
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center p-8 text-center text-xs text-muted-foreground">
             {filter ? (
-              "No se encontraron conversaciones coincidentes."
+              t("chat.list.no_results")
             ) : (
               <>
                 <p className="font-medium text-foreground">
-                  No tienes conversaciones aún
+                  {t("chat.list.empty_title")}
                 </p>
                 <p className="mt-1">
-                  Inicia un chat con cualquier colega o pastor pulsando "Nuevo".
+                  {t("chat.list.empty_desc")}
                 </p>
               </>
             )}
@@ -99,8 +101,8 @@ export function ChatConversationList({
             const preview =
               conv.latest_message?.body ||
               (conv.latest_message?.attachments?.length
-                ? "📎 Archivo adjunto"
-                : "Conversación iniciada");
+                ? t("chat.list.attachment_preview")
+                : t("chat.list.started_preview"));
 
             return (
               <button
@@ -128,10 +130,10 @@ export function ChatConversationList({
                         hasUnread ? "font-bold text-foreground" : "font-medium"
                       }`}
                     >
-                      {other?.name || "Conversación"}
+                      {other?.name || t("chat.messages.conversation")}
                     </span>
                     <span className="text-[11px] text-muted-foreground shrink-0">
-                      {formatConversationTime(conv.last_message_at)}
+                      {formatConversationTime(conv.last_message_at, t)}
                     </span>
                   </div>
 

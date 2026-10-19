@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { useTranslation } from "@/context/i18n-context";
 import {
   FileTextIcon,
   FileSpreadsheetIcon,
@@ -20,6 +21,7 @@ interface ChatAttachmentItemProps {
 }
 
 export function ChatAttachmentItem({ attachment, isMine }: ChatAttachmentItemProps) {
+  const { t } = useTranslation();
   const [isImageOpen, setIsImageOpen] = useState(false);
 
   // 1. Image Attachment
@@ -62,7 +64,7 @@ export function ChatAttachmentItem({ attachment, isMine }: ChatAttachmentItemPro
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
               >
-                <DownloadIcon className="size-3.5" /> Descargar
+                <DownloadIcon className="size-3.5" /> {t("chat.attachments.download")}
               </a>
             </div>
           </DialogContent>

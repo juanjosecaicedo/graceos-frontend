@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useTranslation } from "@/context/i18n-context";
 import { getEcho } from "@/lib/echo";
 import { playNotificationSound } from "@/lib/sound";
 import { useAuth } from "@/context/auth-context";
@@ -26,6 +27,7 @@ export function useConversations(optionsOrActiveId?: number | null | UseConversa
 
   const { activeConversationId, enableListener = true } = options;
   const { user } = useAuth();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   const {
@@ -46,7 +48,7 @@ export function useConversations(optionsOrActiveId?: number | null | UseConversa
       return data.conversation;
     },
     onError: (err: Error) => {
-      toast.error(err.message || "Error al iniciar la conversación");
+      toast.error(err.message || t("chat.errors.start_conversation_failed"));
     },
   });
 
@@ -109,8 +111,8 @@ export function useConversations(optionsOrActiveId?: number | null | UseConversa
         queryClient.invalidateQueries({ queryKey: chatKeys.messages(message.conversation_id) });
       } else {
         // Show Toast alert when outside the conversation
-        const senderName = message.sender?.name || "Nuevo mensaje";
-        const preview = message.body || (message.attachments?.length ? "Archivo adjunto" : "");
+        const senderName = message.sender?.name || t("chat.notifications.new_message");
+        const preview = message.body || (message.attachments?.length ? t("chat.notifications.attachment") : "");
         toast.info(senderName, {
           description: preview,
           duration: 4000,

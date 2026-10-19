@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { MessageSquareIcon, XIcon } from "lucide-react";
+import { useTranslation } from "@/context/i18n-context";
 import {
   Sheet,
   SheetContent,
@@ -19,6 +20,7 @@ import { useChatPresence } from "../hooks/useChatPresence";
 import type { Conversation, ChatUser } from "../types";
 
 export function ChatDrawer() {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [activeConversation, setActiveConversation] = useState<Conversation | null>(null);
   const [isNewChatOpen, setIsNewChatOpen] = useState(false);
@@ -50,8 +52,8 @@ export function ChatDrawer() {
             variant="ghost"
             size="icon"
             className="relative size-9 rounded-full text-muted-foreground hover:text-foreground"
-            title="Chat y Mensajería"
-            aria-label="Abrir chat"
+            title={t("chat.drawer.title_tooltip")}
+            aria-label={t("chat.drawer.open_chat")}
           >
             <MessageSquareIcon className="size-5" />
             {totalUnreadCount > 0 ? (
@@ -71,7 +73,7 @@ export function ChatDrawer() {
           <div className="flex items-center justify-between px-4 py-2.5 border-b border-border/60 bg-muted/20">
             <SheetTitle className="text-sm font-semibold tracking-tight text-foreground flex items-center gap-2">
               <MessageSquareIcon className="size-4 text-primary" />
-              Chat GraceOS
+              {t("chat.drawer.header_title")}
             </SheetTitle>
             <SheetClose asChild>
               <Button
@@ -80,7 +82,7 @@ export function ChatDrawer() {
                 className="rounded-full text-muted-foreground hover:text-foreground"
               >
                 <XIcon className="size-4" />
-                <span className="sr-only">Cerrar</span>
+                <span className="sr-only">{t("chat.drawer.close")}</span>
               </Button>
             </SheetClose>
           </div>
