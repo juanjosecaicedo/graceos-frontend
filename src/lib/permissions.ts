@@ -42,6 +42,15 @@ export const PERMISSIONS = {
     DELETE: 'delete_employees',
   },
 
+  // Absences entity
+  ABSENCES: {
+    CREATE: 'create_absences',
+    VIEW: 'view_absences',
+    EDIT: 'edit_absences',
+    DELETE: 'delete_absences',
+    APPROVE: 'approve_absences',
+  },
+
   // Contracts entity
   CONTRACTS: {
     CREATE: 'create_contracts',

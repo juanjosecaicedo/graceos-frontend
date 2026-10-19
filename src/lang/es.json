@@ -747,6 +747,8 @@
     "save": "Guardar",
     "cancel": "Cancelar",
     "edit": "Editar",
+    "delete": "Eliminar",
+    "actions": "Acciones",
     "settings": "Configuración",
     "language": "Idioma",
     "error": "Error",
@@ -780,7 +782,8 @@
       "backups": "Respaldos",
       "appointments": "Citas",
       "volunteering": "Voluntariado",
-      "events": "Eventos"
+      "events": "Eventos",
+      "absences": "Ausencias"
     },
     "stats": {
       "church": "Iglesia",
@@ -1157,6 +1160,7 @@
       "users": "Usuarios",
       "members": "Miembros",
       "employees": "Empleados",
+      "absences": "Ausencias",
       "teams": "Equipos",
       "events": "Eventos",
       "calendar": "Calendario",
@@ -2347,6 +2351,7 @@
       "not_found": "Empleado no encontrado.",
       "tab_general": "Información Laboral",
       "tab_contracts": "Contratos",
+      "tab_absences": "Ausencias",
       "email": "Correo Electrónico",
       "phone": "Teléfono",
       "church": "Iglesia / Sede",
@@ -2457,6 +2462,7 @@
       "tab_profile": "Perfil",
       "tab_contracts": "Contratos",
       "tab_history": "Historial",
+      "tab_absences": "Ausencias",
       "email": "Correo",
       "phone": "Teléfono",
       "church": "Iglesia",
@@ -4204,6 +4210,187 @@
     "errors": {
       "start_conversation_failed": "Error al iniciar la conversación",
       "send_message_failed": "Error al enviar mensaje"
+    }
+  },
+  "absences": {
+    "title": "Gestión de Ausencias",
+    "description": "Control y seguimiento de vacaciones, incapacidades médicas y permisos del personal",
+    "employee": "Empleado",
+    "pastor": "Pastor",
+    "employees": "Empleados",
+    "pastors": "Pastores",
+    "church": "Iglesia / Sede",
+    "days": "días",
+    "unpaid": "No Remunerado",
+    "reason": "Motivo",
+    "reason_placeholder": "Describe el motivo de la ausencia...",
+    "notes": "Notas Internas",
+    "notes_placeholder": "Observaciones adicionales...",
+    "category": "Categoría",
+    "type": "Tipo de Ausencia",
+    "date_range": "Rango de Fechas (Inicio - Fin)",
+    "select_date_range": "Selecciona las fechas de inicio y fin",
+    "start_date": "Fecha de Inicio",
+    "end_date": "Fecha de Fin",
+    "days_count": "Número de Días",
+    "is_paid": "Ausencia Remunerada",
+    "is_paid_description": "Indica si los días solicitados son con goce de sueldo",
+    "medical_info": "Información Médica / Certificado",
+    "medical_entity": "Entidad Médica o Clínica",
+    "medical_entity_placeholder": "Ej. EPS Sura, Clínica Valle del Lili...",
+    "certificate_file": "Comprobante / Certificado de Incapacidad",
+    "view_certificate": "Ver comprobante",
+    "current_file": "Archivo actual",
+    "view_file": "Ver archivo adjunto",
+    "beneficiary_type": "Tipo de Beneficiario",
+    "select_employee": "Seleccionar Empleado",
+    "select_pastor": "Seleccionar Pastor",
+    "select_person": "Seleccione una persona...",
+    "filter_by": "Filtrar por",
+    "history_title": "Historial de Ausencias",
+    "history_description": "Registro completo de solicitudes, aprobaciones y licencias",
+    "duration": "Duración",
+    "create": {
+      "title": "Nueva Solicitud de Ausencia",
+      "description": "Registra una solicitud de vacaciones, incapacidad médica u otro permiso"
+    },
+    "edit": {
+      "title": "Editar Solicitud de Ausencia",
+      "description": "Modifica los datos de la ausencia registrada",
+      "not_found": "Solicitud de ausencia no encontrada."
+    },
+    "form": {
+      "beneficiary_section": "Beneficiario",
+      "beneficiary_description": "Indica el colaborador que tomará la ausencia",
+      "details_section": "Detalles de la Ausencia",
+      "details_description": "Fechas, categoría y justificación de la ausencia",
+      "select_church": "Selecciona una iglesia...",
+      "modal_description": "Completa el formulario para registrar una nueva ausencia"
+    },
+    "summary_card": {
+      "title": "Resumen de la Solicitud"
+    },
+    "categories": {
+      "vacation": "Vacaciones",
+      "illness": "Enfermedad",
+      "other": "Otros Permisos"
+    },
+    "types": {
+      "vacation": "Vacaciones",
+      "medical_disability": "Incapacidad Médica",
+      "medical_appointment": "Cita Médica",
+      "care_leave": "Licencia de Cuidado",
+      "paternity_leave": "Permiso Parental / Paternidad",
+      "maternity_leave": "Permiso Materno / Maternidad",
+      "family_illness": "Enfermedad de Familiar",
+      "bereavement": "Luto / Fallecimiento Familiar",
+      "unpaid_leave": "Vacaciones No Retribuidas",
+      "personal": "Permiso Personal"
+    },
+    "statuses": {
+      "requested": "Solicitada",
+      "approved": "Aprobada",
+      "rejected": "Rechazada",
+      "cancelled": "Cancelada"
+    },
+    "tabs": {
+      "all": "Todas",
+      "vacations": "Vacaciones",
+      "illness": "Enfermedad e Incapacidad",
+      "other": "Otros Permisos"
+    },
+    "stats": {
+      "on_vacation_today": "De Vacaciones Hoy",
+      "on_vacation_desc": "Personal disfrutando de vacaciones hoy",
+      "ill_today": "Incapacidad / Enfermedad",
+      "ill_desc": "Incapacidades o citas médicas registradas hoy",
+      "other_leave_today": "Otros Permisos Hoy",
+      "other_desc": "Permisos parentales, luto u otros permisos hoy",
+      "pending_requests": "Solicitudes Pendientes",
+      "pending_desc": "Solicitudes en espera de aprobación administrativa",
+      "requires_action": "Requiere atención",
+      "up_to_date": "Al día",
+      "people": "personas"
+    },
+    "vacation_balance": {
+      "title": "Balance de Vacaciones",
+      "months_worked": "meses de antigüedad",
+      "days_remaining": "días disponibles",
+      "used_percent": "Porcentaje disfrutado",
+      "entitled": "Días Acumulados",
+      "used": "Días Disfrutados",
+      "pending": "Días Solicitados",
+      "remaining": "Días Restantes",
+      "available": "Disponibles",
+      "year": "año"
+    },
+    "columns": {
+      "beneficiary": "Colaborador",
+      "category": "Categoría",
+      "type": "Tipo de Ausencia",
+      "period": "Periodo y Días",
+      "status": "Estado",
+      "certificate": "Certificado / Soporte"
+    },
+    "actions": {
+      "create": "Registrar Ausencia",
+      "save": "Guardar Cambios",
+      "request_absence": "Nueva Solicitud",
+      "approve": "Aprobar Solicitud",
+      "reject": "Rechazar Solicitud"
+    },
+    "dialogs": {
+      "approve_title": "¿Aprobar Solicitud de Ausencia?",
+      "approve_description": "Al aprobar esta solicitud, los días solicitados se computarán como disfrutados y se actualizará el balance del colaborador.",
+      "reject_title": "¿Rechazar Solicitud de Ausencia?",
+      "rejection_reason_label": "Motivo del rechazo",
+      "rejection_reason_placeholder": "Ingresa el motivo por el cual no se aprueba la ausencia...",
+      "reject_reason_required": "Debes especificar el motivo del rechazo."
+    },
+    "settings": {
+      "vacation_policy_title": "Política de Vacaciones",
+      "vacation_policy_description": "Configura los días legales de vacaciones por año y requerimientos de solicitud",
+      "vacation_days_per_year": "Días de Vacaciones por Año",
+      "vacation_days_hint": "Número legal de días hábiles o calendario de vacaciones otorgados por año de servicio",
+      "min_advance_days_notice": "Días de Anticipación Mínima",
+      "min_advance_days_hint": "Días de antelación con los que se debe radicar una solicitud de vacaciones",
+      "require_admin_approval": "Requerir Aprobación Administrativa",
+      "require_admin_approval_hint": "Si está activo, las solicitudes de vacaciones deben ser aprobadas por un administrador",
+      "other_leaves_title": "Políticas de Otros Permisos y Licencias",
+      "other_leaves_description": "Límites estándar de días para licencias remuneradas y no remuneradas",
+      "bereavement_days": "Días de Licencia por Luto",
+      "bereavement_days_hint": "Días hábiles por fallecimiento de familiar en primer/segundo grado",
+      "paternity_days": "Días de Licencia de Paternidad",
+      "paternity_days_hint": "Días calendario de licencia para padres",
+      "maternity_days": "Días de Licencia de Maternidad",
+      "maternity_days_hint": "Días calendario de licencia para madres",
+      "max_unpaid_days": "Máximo de Días No Remunerados",
+      "max_unpaid_days_hint": "Límite máximo permitido para licencias sin goce de sueldo por periodo"
+    },
+    "messages": {
+      "create_success": "Solicitud de ausencia registrada exitosamente.",
+      "create_error": "Error al registrar la ausencia.",
+      "update_success": "Ausencia actualizada exitosamente.",
+      "update_error": "Error al actualizar la ausencia.",
+      "delete_success": "Registro de ausencia eliminado exitosamente.",
+      "delete_error": "Error al eliminar el registro de ausencia.",
+      "approve_success": "Solicitud de ausencia aprobada exitosamente.",
+      "approve_error": "Error al aprobar la solicitud.",
+      "reject_success": "Solicitud de ausencia rechazada.",
+      "reject_error": "Error al rechazar la solicitud.",
+      "settings_update_success": "Configuración de ausencias actualizada correctamente.",
+      "settings_update_error": "Error al actualizar la configuración.",
+      "confirm_delete": "¿Estás seguro de que deseas eliminar este registro de ausencia?"
+    },
+    "validation": {
+      "church_required": "La iglesia es obligatoria.",
+      "person_required": "Debes seleccionar un colaborador.",
+      "date_range_required": "Debes seleccionar las fechas de inicio y fin.",
+      "start_date_required": "La fecha de inicio es requerida.",
+      "end_date_required": "La fecha de fin es requerida.",
+      "end_date_after_start": "La fecha de fin no puede ser anterior a la de inicio.",
+      "invalid_days": "El número de días debe ser mayor a 0.",
+      "insufficient_vacation_days": "No cuentas con suficientes días de vacaciones disponibles. Disponibles: {available}, solicitados: {requested}."
     }
   }
 }

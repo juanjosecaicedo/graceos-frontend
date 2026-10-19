@@ -10,6 +10,7 @@ import {
   Briefcase,
   Building2,
   Calendar,
+  CalendarOff,
   Clock,
   DollarSign,
   FileText,
@@ -20,6 +21,7 @@ import {
 import { useRouter } from "next/navigation"
 import { useEmployee } from "@/modules/employees/hooks/useEmployeesQueries"
 import { ContractsTab } from "@/modules/contracts/components/contracts-tab"
+import { AbsencesTab } from "@/modules/absences/components/absences-tab"
 import {
   EMPLOYEE_STATUS_LABELS,
   EmployeeStatus,
@@ -295,6 +297,10 @@ export function EmployeeDetailContent({ employeeId }: Props) {
               <FileText className="size-3.5" />
               {t("employees.detail.tab_contracts")}
             </TabsTrigger>
+            <TabsTrigger value="absences" className="gap-1.5 text-xs">
+              <CalendarOff className="size-3.5" />
+              {t("employees.detail.tab_absences")}
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="general" className="flex flex-col gap-4 pt-2">
@@ -370,6 +376,15 @@ export function EmployeeDetailContent({ employeeId }: Props) {
               parentType="employees"
               parentId={employeeId}
               churchId={attrs.church_id}
+            />
+          </TabsContent>
+
+          <TabsContent value="absences" className="pt-2">
+            <AbsencesTab
+              absentableType="employee"
+              absentableId={employeeId}
+              churchId={attrs.church_id}
+              personName={member?.full_name || `${member?.first_name ?? ""} ${member?.last_name ?? ""}`.trim()}
             />
           </TabsContent>
         </Tabs>

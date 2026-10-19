@@ -22,11 +22,13 @@ import {
   DollarSign,
   ShieldAlert,
   Building2,
+  CalendarOff,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { usePastor } from "@/modules/pastors/hooks/usePastorsQueries";
 import { ContractsTab } from "@/modules/contracts/components/contracts-tab";
 import { ChurchHistoriesTab } from "./church-histories/church-histories-tab";
+import { AbsencesTab } from "@/modules/absences/components/absences-tab";
 import {
   PASTORAL_ROLE_LABELS,
   PASTOR_STATUS_LABELS,
@@ -362,6 +364,10 @@ export function PastorDetailContent({ pastorId }: Props) {
               <Clock className="size-3.5" />
               {t("pastors.detail.tab_history")}
             </TabsTrigger>
+            <TabsTrigger value="absences" className="gap-1.5 text-xs">
+              <CalendarOff className="size-3.5" />
+              {t("pastors.detail.tab_absences")}
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="profile" className="flex flex-col gap-4 pt-2">
@@ -472,6 +478,15 @@ export function PastorDetailContent({ pastorId }: Props) {
 
           <TabsContent value="history">
             <ChurchHistoriesTab pastorId={pastorId} />
+          </TabsContent>
+
+          <TabsContent value="absences" className="pt-2">
+            <AbsencesTab
+              absentableType="pastor"
+              absentableId={pastorId}
+              churchId={attrs.church_id}
+              personName={member?.full_name || `${member?.first_name ?? ""} ${member?.last_name ?? ""}`.trim()}
+            />
           </TabsContent>
         </Tabs>
       </div>
