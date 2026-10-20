@@ -758,7 +758,12 @@
     "next": "Siguiente",
     "page_x_of_y": "Página {current} de {total}",
     "remove": "Eliminar",
-    "go_back": "Regresar"
+    "go_back": "Regresar",
+    "yes": "Sí",
+    "no": "No",
+    "loading": "Cargando...",
+    "all": "Todos",
+    "processing": "Procesando..."
   },
   "settings": {
     "page_title": "Configuración del Sistema",
@@ -4251,6 +4256,7 @@
     "history_title": "Historial de Ausencias",
     "history_description": "Registro completo de solicitudes, aprobaciones y licencias",
     "duration": "Duración",
+    "submit": "Enviar",
     "create": {
       "title": "Nueva Solicitud de Ausencia",
       "description": "Registra una solicitud de vacaciones, incapacidad médica u otro permiso"

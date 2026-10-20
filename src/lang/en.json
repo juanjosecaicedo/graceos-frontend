@@ -171,7 +171,12 @@
     "next": "Next",
     "page_x_of_y": "Page {current} of {total}",
     "remove": "Remove",
-    "go_back": "Go back"    
+    "go_back": "Go back",
+    "yes": "Yes",
+    "no": "No",
+    "loading": "Loading...",
+    "all":"All",
+    "processing":"Processing..."
   },
   "settings": {
     "page_title": "System Settings",
@@ -4251,6 +4256,7 @@
     "history_title": "Absences History",
     "history_description": "Complete record of requests, approvals, and leaves",
     "duration": "Duration",
+    "submit": "Submit",
     "create": {
       "title": "New Absence Request",
       "description": "Submit a vacation, medical leave, or other absence request"
