@@ -111,6 +111,27 @@ class AbsencesApi extends BaseApi {
     })
   }
 
+  async batchApprove(
+    ids: (number | string)[]
+  ): Promise<{ message: string; approved_count: number }> {
+    return this.request<{ message: string; approved_count: number }>("/absences/batch-approve", {
+      method: "POST",
+      body: JSON.stringify({ ids }),
+      headers: { "Content-Type": "application/json" },
+    })
+  }
+
+  async batchReject(
+    ids: (number | string)[],
+    rejection_reason: string
+  ): Promise<{ message: string; rejected_count: number }> {
+    return this.request<{ message: string; rejected_count: number }>("/absences/batch-reject", {
+      method: "POST",
+      body: JSON.stringify({ ids, rejection_reason }),
+      headers: { "Content-Type": "application/json" },
+    })
+  }
+
   async getStatistics(church_id?: number): Promise<AbsenceStatistics> {
     const qs = church_id ? `?church_id=${church_id}` : ""
     return this.request<AbsenceStatistics>(`/absences/statistics${qs}`, {

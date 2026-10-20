@@ -72,53 +72,20 @@ export const getAbsenceColumns = ({
       id: "beneficiary",
       header: t("absences.columns.beneficiary"),
       cell: ({ row }) => {
-        const item = row.original
-        const attrs = item.attributes
-        const itemWithRel = item as unknown as {
-          relationships?: {
-            absentable?: {
-              data?: {
-                attributes?: {
-                  member?: {
-                    data?: {
-                      attributes?: {
-                        full_name?: string
-                        first_name?: string
-                        last_name?: string
-                        color?: string
-                      }
-                    }
-                  }
-                  position?: string
-                  pastoral_role?: string
-                }
-              }
-            }
-          }
-        }
-        const attrsWithPerson = attrs as unknown as { person_name?: string }
-        const relAbsentable = itemWithRel.relationships?.absentable?.data
-        const relMember = relAbsentable?.attributes?.member?.data?.attributes
-        const fullName =
-          attrsWithPerson.person_name ||
-          attrs.absentable?.data?.member?.data?.full_name ||
-          (attrs.absentable?.data?.member?.data
-            ? `${attrs.absentable.data.member.data.first_name ?? ""} ${attrs.absentable.data.member.data.last_name ?? ""}`.trim()
-            : null) ||
-          relMember?.full_name ||
-          (relMember ? `${relMember.first_name ?? ""} ${relMember.last_name ?? ""}`.trim() : null) ||
-          `ID #${attrs.absentable_id}`
-        const color = relMember?.color ?? "#6366f1"
+        const attrs = row.original.attributes
+        const fullName = attrs.person_name || `ID #${attrs.absentable_id}`
+        const color = attrs.person_color ?? undefined
+        const avatarUrl = attrs.person_avatar ?? undefined
         const isEmployee = attrs.absentable_type.toLowerCase().includes("employee")
         const roleOrPos =
-          relAbsentable?.attributes?.position ||
-          relAbsentable?.attributes?.pastoral_role ||
+          attrs.person_role ||
           (isEmployee ? t("absences.employee") : t("absences.pastor"))
 
         return (
           <div className="flex items-center gap-3">
             <UserAvatar
               name={fullName}
+              avatar={avatarUrl}
               color={color}
               className="size-9 font-semibold text-xs shrink-0"
             />
@@ -195,18 +162,27 @@ export const getAbsenceColumns = ({
       id: "period",
       header: t("absences.columns.period"),
       cell: ({ row }) => {
-        const { start_date, end_date, days_count, is_paid } = row.original.attributes
+        const { date, start_date, end_date, days_count, is_paid } = row.original.attributes
+        const displayDate = date || start_date
+        const isSingleDay = !end_date || start_date === end_date || Boolean(date)
+
         return (
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-1.5 text-xs text-foreground font-mono">
               <Calendar className="size-3.5 text-muted-foreground shrink-0" />
-              <span>{start_date}</span>
-              <span className="text-muted-foreground">→</span>
-              <span>{end_date}</span>
+              {isSingleDay ? (
+                <span>{displayDate}</span>
+              ) : (
+                <>
+                  <span>{start_date}</span>
+                  <span className="text-muted-foreground">→</span>
+                  <span>{end_date}</span>
+                </>
+              )}
             </div>
             <div className="flex items-center gap-1.5">
               <Badge variant="outline" className="text-[10px] py-0 px-1.5 font-mono">
-                {days_count} {t("absences.days")}
+                {days_count} {days_count === 1 ? t("absences.day") : t("absences.days")}
               </Badge>
               {!is_paid && (
                 <Badge variant="destructive" className="text-[10px] py-0 px-1.5">

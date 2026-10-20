@@ -61,6 +61,7 @@ export const proxy = withAuth(
       "/setup",
       "/register/member",
       "/register/appointments",
+      "/register/absences",
     ]
 
     if (

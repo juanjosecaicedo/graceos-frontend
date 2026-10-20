@@ -758,7 +758,12 @@
     "next": "Siguiente",
     "page_x_of_y": "Página {current} de {total}",
     "remove": "Eliminar",
-    "go_back": "Regresar"
+    "go_back": "Regresar",
+    "yes": "Sí",
+    "no": "No",
+    "loading": "Cargando...",
+    "all": "Todos",
+    "processing": "Procesando..."
   },
   "settings": {
     "page_title": "Configuración del Sistema",
@@ -4220,6 +4225,7 @@
     "employees": "Empleados",
     "pastors": "Pastores",
     "church": "Iglesia / Sede",
+    "day": "día",
     "days": "días",
     "unpaid": "No Remunerado",
     "reason": "Motivo",
@@ -4250,6 +4256,7 @@
     "history_title": "Historial de Ausencias",
     "history_description": "Registro completo de solicitudes, aprobaciones y licencias",
     "duration": "Duración",
+    "submit": "Enviar",
     "create": {
       "title": "Nueva Solicitud de Ausencia",
       "description": "Registra una solicitud de vacaciones, incapacidad médica u otro permiso"
@@ -4336,16 +4343,22 @@
       "create": "Registrar Ausencia",
       "save": "Guardar Cambios",
       "request_absence": "Nueva Solicitud",
-      "approve": "Aprobar Solicitud",
-      "reject": "Rechazar Solicitud"
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "batch_approve": "Aprobar seleccionados",
+      "batch_reject": "Rechazar seleccionados"
     },
     "dialogs": {
-      "approve_title": "¿Aprobar Solicitud de Ausencia?",
-      "approve_description": "Al aprobar esta solicitud, los días solicitados se computarán como disfrutados y se actualizará el balance del colaborador.",
-      "reject_title": "¿Rechazar Solicitud de Ausencia?",
+      "approve_title": "¿Aprobar Ausencia?",
+      "approve_description": "Al aprobar esta ausencia, se computará como disfrutada y se actualizará el balance del colaborador.",
+      "reject_title": "¿Rechazar Ausencia?",
       "rejection_reason_label": "Motivo del rechazo",
       "rejection_reason_placeholder": "Ingresa el motivo por el cual no se aprueba la ausencia...",
-      "reject_reason_required": "Debes especificar el motivo del rechazo."
+      "reject_reason_required": "Debes especificar el motivo del rechazo.",
+      "batch_approve_title": "¿Aprobar Ausencias Seleccionadas?",
+      "batch_approve_description": "Se aprobarán todas las ausencias seleccionadas y se actualizarán los balances correspondientes.",
+      "batch_reject_title": "¿Rechazar Ausencias Seleccionadas?",
+      "batch_reject_description": "Se rechazarán todas las ausencias seleccionadas con el motivo especificado."
     },
     "settings": {
       "vacation_policy_title": "Política de Vacaciones",
@@ -4374,10 +4387,14 @@
       "update_error": "Error al actualizar la ausencia.",
       "delete_success": "Registro de ausencia eliminado exitosamente.",
       "delete_error": "Error al eliminar el registro de ausencia.",
-      "approve_success": "Solicitud de ausencia aprobada exitosamente.",
-      "approve_error": "Error al aprobar la solicitud.",
-      "reject_success": "Solicitud de ausencia rechazada.",
-      "reject_error": "Error al rechazar la solicitud.",
+      "approve_success": "Ausencia aprobada exitosamente.",
+      "approve_error": "Error al aprobar la ausencia.",
+      "reject_success": "Ausencia rechazada.",
+      "reject_error": "Error al rechazar la ausencia.",
+      "batch_approve_success": "Ausencias seleccionadas aprobadas exitosamente.",
+      "batch_approve_error": "Error al aprobar las ausencias seleccionadas.",
+      "batch_reject_success": "Ausencias seleccionadas rechazadas exitosamente.",
+      "batch_reject_error": "Error al rechazar las ausencias seleccionadas.",
       "settings_update_success": "Configuración de ausencias actualizada correctamente.",
       "settings_update_error": "Error al actualizar la configuración.",
       "confirm_delete": "¿Estás seguro de que deseas eliminar este registro de ausencia?"

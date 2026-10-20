@@ -14,6 +14,11 @@ export interface MemberLookupData {
   document_type: string;
   document_number: string;
   church_id: number | string | null;
+  color?: string | null;
+  is_employee?: boolean;
+  employee_id?: number | null;
+  is_pastor?: boolean;
+  pastor_id?: number | null;
 }
 
 export interface MemberLookupResponse {
