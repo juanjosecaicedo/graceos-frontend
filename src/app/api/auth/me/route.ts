@@ -1,5 +1,6 @@
 import { auth } from "@/auth"
 import { connection, type NextRequest, NextResponse } from "next/server"
+import { getForwardHeaders } from "@/lib/api"
 
 type LaravelUserResource = {
   id?: string | number
@@ -85,11 +86,13 @@ export async function GET(_request: NextRequest) {
   if (user.access_token) {
     const apiUrl = process.env.NEXT_PUBLIC_LARAVEL_API_URL ?? "http://localhost/api/v1"
     try {
+      const forwardHeaders = await getForwardHeaders()
       const response = await fetch(`${apiUrl}/me`, {
         method: "GET",
         headers: {
           Accept: "application/vnd.api+json, application/json",
           Authorization: `Bearer ${user.access_token}`,
+          ...forwardHeaders,
         },
       })
 

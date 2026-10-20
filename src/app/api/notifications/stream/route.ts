@@ -1,5 +1,6 @@
 import { connection, type NextRequest, NextResponse } from "next/server"
 import { auth } from "@/auth"
+import { getForwardHeaders } from "@/lib/api"
 
 export async function GET(request: NextRequest) {
   await connection()
@@ -22,9 +23,11 @@ export async function GET(request: NextRequest) {
       streamUrl.searchParams.set("last_id", lastId)
     }
 
+    const forwardHeaders = await getForwardHeaders()
     const upstreamHeaders: Record<string, string> = {
       Accept: "text/event-stream",
       Authorization: `Bearer ${token}`,
+      ...forwardHeaders,
     }
 
     if (lastId) {

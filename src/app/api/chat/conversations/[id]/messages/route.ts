@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
-import api from "@/lib/api";
+import api, { getForwardHeaders } from "@/lib/api";
 import axios from "axios";
 
 const LARAVEL_API_URL = process.env.NEXT_PUBLIC_LARAVEL_API_URL || "http://localhost/api/v1";
@@ -57,11 +57,13 @@ export async function POST(
         }
       }
 
+      const forwardHeaders = await getForwardHeaders();
       const response = await fetch(`${LARAVEL_API_URL}/chat/conversations/${id}/messages`, {
         method: "POST",
         headers: {
           Accept: "application/json",
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...forwardHeaders,
         },
         body: forwardForm,
       });

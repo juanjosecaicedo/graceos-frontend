@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials"
 import type { GetServerSidePropsContext, NextApiRequest, NextApiResponse } from "next"
 import { z } from "zod"
 import { authConfig } from "@/auth.config"
+import { getForwardHeaders } from "@/lib/api"
 
 export { signIn, signOut } from "next-auth/react"
 
@@ -31,11 +32,13 @@ export const authOptions: NextAuthOptions = {
 
         const apiUrl = process.env.NEXT_PUBLIC_LARAVEL_API_URL || "http://localhost/api/v1"
         try {
+          const forwardHeaders = await getForwardHeaders()
           const response = await fetch(`${apiUrl}/auth/login`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
               Accept: "application/json",
+              ...forwardHeaders,
             },
             body: JSON.stringify({
               email,
