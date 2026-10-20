@@ -28,6 +28,47 @@ const api = axios.create({
   },
 });
 
+export async function getForwardHeaders(): Promise<Record<string, string>> {
+  if (typeof window !== "undefined") {
+    return {};
+  }
+
+  try {
+    const { headers } = await import("next/headers");
+    const incomingHeaders = await headers();
+    const result: Record<string, string> = {};
+
+    const userAgent = incomingHeaders.get("user-agent");
+    if (userAgent) {
+      result["User-Agent"] = userAgent;
+    }
+
+    const cfConnectingIp = incomingHeaders.get("cf-connecting-ip");
+    const realIp = incomingHeaders.get("x-real-ip");
+    const forwardedFor = incomingHeaders.get("x-forwarded-for");
+
+    let clientIp: string | null = null;
+    if (cfConnectingIp) {
+      clientIp = cfConnectingIp.trim();
+    } else if (realIp) {
+      clientIp = realIp.trim();
+    } else if (forwardedFor) {
+      clientIp = forwardedFor.split(",")[0].trim();
+    }
+
+    if (clientIp) {
+      result["X-Forwarded-For"] = clientIp;
+      result["X-Real-IP"] = clientIp;
+    } else if (forwardedFor) {
+      result["X-Forwarded-For"] = forwardedFor;
+    }
+
+    return result;
+  } catch {
+    return {};
+  }
+}
+
 api.interceptors.request.use(async (config) => {
   if (typeof window === "undefined") {
     try {
@@ -38,6 +79,17 @@ api.interceptors.request.use(async (config) => {
       }
     } catch {
       // ignore if auth is unavailable
+    }
+
+    try {
+      const forwardHeaders = await getForwardHeaders();
+      for (const [key, value] of Object.entries(forwardHeaders)) {
+        if (value) {
+          config.headers[key] = value;
+        }
+      }
+    } catch {
+      // ignore if headers forwarding fails
     }
   }
   return config;
