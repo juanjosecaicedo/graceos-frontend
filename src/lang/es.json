@@ -1167,6 +1167,7 @@
       "employees": "Empleados",
       "absences": "Ausencias",
       "teams": "Equipos",
+      "tasks": "Tareas",
       "events": "Eventos",
       "calendar": "Calendario",
       "eventCollections": "Recaudos",
@@ -4408,6 +4409,109 @@
       "end_date_after_start": "La fecha de fin no puede ser anterior a la de inicio.",
       "invalid_days": "El número de días debe ser mayor a 0.",
       "insufficient_vacation_days": "No cuentas con suficientes días de vacaciones disponibles. Disponibles: {available}, solicitados: {requested}."
+    }
+  },
+  "tasks": {
+    "title": "Tareas",
+    "subtitle": "Gestiona y da seguimiento a las actividades y asignaciones de tu iglesia",
+    "status": {
+      "backlog": "Por planificar",
+      "todo": "Por hacer",
+      "in_progress": "En progreso",
+      "in_review": "En revisión",
+      "done": "Completada"
+    },
+    "priority": {
+      "low": "Baja",
+      "medium": "Media",
+      "high": "Alta",
+      "urgent": "Urgente"
+    },
+    "health": {
+      "not_started": "Sin iniciar",
+      "on_track": "A tiempo",
+      "at_risk": "En riesgo",
+      "blocked": "Bloqueada",
+      "waiting": "En espera"
+    },
+    "actions": {
+      "new_task": "Nueva tarea",
+      "manage_tags": "Categorías",
+      "create": "Crear tarea",
+      "update": "Guardar cambios",
+      "delete": "Eliminar",
+      "cancel": "Cancelar",
+      "add_task": "Añadir tarea aquí",
+      "quick_add": "Agregar tarea",
+      "select": "Seleccionar",
+      "save": "Guardar"
+    },
+    "general": {
+      "active_church": "Congregación activa:",
+      "uncategorized": "General",
+      "no_category": "Sin categoría",
+      "unassigned": "Sin asignar",
+      "saving": "Guardando...",
+      "loading": "Cargando..."
+    },
+    "form": {
+      "create_title": "Nueva tarea",
+      "create_subtitle": "Crea y asigna una tarea para tu equipo de trabajo.",
+      "edit_title": "Editar tarea",
+      "edit_subtitle": "Modifica los detalles y asignación de esta tarea.",
+      "title": "Título",
+      "description": "Descripción",
+      "status": "Estado",
+      "tag": "Categoría",
+      "priority": "Prioridad",
+      "health": "Salud",
+      "owner": "Responsable",
+      "due_date": "Fecha de entrega",
+      "completion": "Progreso",
+      "linked_to": "Vinculado a",
+      "pick_date": "Elegir fecha",
+      "no_link": "Sin vinculación"
+    },
+    "tags": {
+      "title": "Categorías de Tareas",
+      "subtitle": "Gestiona las categorías personalizadas para clasificar las tareas de tu iglesia.",
+      "create_btn": "Gestionar",
+      "new_tag": "Nueva categoría",
+      "name_label": "Nombre de la categoría",
+      "color_label": "Color",
+      "description_label": "Descripción (opcional)",
+      "empty": "No hay categorías creadas aún.",
+      "delete_confirm": "¿Eliminar esta categoría?",
+      "search_placeholder": "Buscar categoría...",
+      "preview": "Vista previa",
+      "cancel": "Cancelar",
+      "save": "Guardar categoría"
+    },
+    "feedback": {
+      "task_created": "Tarea creada exitosamente",
+      "task_updated": "Tarea actualizada exitosamente",
+      "task_deleted": "Tarea eliminada exitosamente",
+      "create_error": "Error al crear la tarea",
+      "update_error": "Error al actualizar la tarea",
+      "delete_error": "Error al eliminar la tarea",
+      "reorder_error": "No se pudo actualizar la posición",
+      "tag_created": "Categoría creada exitosamente",
+      "tag_updated": "Categoría actualizada exitosamente",
+      "tag_deleted": "Categoría eliminada exitosamente",
+      "tag_create_error": "Error al crear la categoría",
+      "tag_update_error": "Error al actualizar la categoría",
+      "tag_delete_error": "Error al eliminar la categoría",
+      "delete_confirm": "¿Estás seguro de eliminar esta tarea?"
+    },
+    "filters": {
+      "search_placeholder": "Buscar tarea por título...",
+      "category": "Categoría",
+      "assignee": "Responsable",
+      "priority": "Prioridad",
+      "all_categories": "Todas las categorías",
+      "all_assignees": "Todos los responsables",
+      "all_priorities": "Todas",
+      "clear": "Limpiar"
     }
   }
 }

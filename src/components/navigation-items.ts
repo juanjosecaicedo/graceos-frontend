@@ -34,6 +34,7 @@ import {
   MessageSquare,
   Briefcase,
   CalendarOff,
+  CheckSquare,
 } from "lucide-react";
 
 export type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
@@ -120,6 +121,12 @@ export const navigationItems: NavSection[] = [
             url: "/teams",
             icon: Users,
             permissions: ["view_teams"],
+          },
+          {
+            title: "sidebar.items.tasks",
+            url: "/tasks",
+            icon: CheckSquare,
+            permissions: ["view_tasks"],
           },
           {
             title: "sidebar.items.events",
