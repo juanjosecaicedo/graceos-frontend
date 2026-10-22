@@ -555,6 +555,7 @@
       "employees": "Employees",
       "absences": "Absences",
       "teams": "Teams",
+      "tasks": "Tasks",
       "events": "Events",
       "calendar": "Calendar",
       "eventCollections": "Collections",
@@ -4408,6 +4409,110 @@
       "end_date_after_start": "End date cannot be earlier than start date.",
       "invalid_days": "Days count must be greater than 0.",
       "insufficient_vacation_days": "You do not have enough accrued vacation days available. Available: {available}, requested: {requested}."
+    }
+  },
+  "tasks": {
+    "title": "Tasks",
+    "subtitle": "Manage and track activities and assignments for your church",
+    "status": {
+      "backlog": "Backlog",
+      "todo": "To Do",
+      "in_progress": "In Progress",
+      "in_review": "In Review",
+      "done": "Done"
+    },
+    "priority": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "health": {
+      "not_started": "Not Started",
+      "on_track": "On Track",
+      "at_risk": "At Risk",
+      "blocked": "Blocked",
+      "waiting": "Waiting"
+    },
+    "actions": {
+      "new_task": "New Task",
+      "manage_tags": "Categories",
+      "create": "Create Task",
+      "update": "Save Changes",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "add_task": "Add task here",
+      "quick_add": "Add task",
+      "select": "Select",
+      "save": "Save"
+    },
+    "general": {
+      "active_church": "Active congregation:",
+      "uncategorized": "General",
+      "no_category": "No category",
+      "unassigned": "Unassigned",
+      "no_cards": "No cards",
+      "saving": "Saving...",
+      "loading": "Loading..."
+    },
+    "form": {
+      "create_title": "New Task",
+      "create_subtitle": "Create and assign a task for your team.",
+      "edit_title": "Edit Task",
+      "edit_subtitle": "Modify task details and assignments.",
+      "title": "Title",
+      "description": "Description",
+      "status": "Status",
+      "tag": "Category",
+      "priority": "Priority",
+      "health": "Health",
+      "owner": "Owner",
+      "due_date": "Due Date",
+      "completion": "Completion",
+      "linked_to": "Linked To",
+      "pick_date": "Pick a date",
+      "no_link": "No link"
+    },
+    "tags": {
+      "title": "Task Categories",
+      "subtitle": "Manage custom categories to classify your church tasks.",
+      "create_btn": "Manage",
+      "new_tag": "New category",
+      "name_label": "Category name",
+      "color_label": "Color",
+      "description_label": "Description (optional)",
+      "empty": "No categories created yet.",
+      "delete_confirm": "Delete this category?",
+      "search_placeholder": "Search categories...",
+      "preview": "Preview",
+      "cancel": "Cancel",
+      "save": "Save category"
+    },
+    "feedback": {
+      "task_created": "Task created successfully",
+      "task_updated": "Task updated successfully",
+      "task_deleted": "Task deleted successfully",
+      "create_error": "Failed to create task",
+      "update_error": "Failed to update task",
+      "delete_error": "Failed to delete task",
+      "reorder_error": "Could not update task position",
+      "tag_created": "Category created successfully",
+      "tag_updated": "Category updated successfully",
+      "tag_deleted": "Category deleted successfully",
+      "tag_create_error": "Failed to create category",
+      "tag_update_error": "Failed to update category",
+      "tag_delete_error": "Failed to delete category",
+      "delete_confirm": "Are you sure you want to delete this task?"
+    },
+    "filters": {
+      "search_placeholder": "Search tasks by title...",
+      "category": "Category",
+      "assignee": "Assignee",
+      "priority": "Priority",
+      "all_categories": "All categories",
+      "all_assignees": "All assignees",
+      "all_priorities": "All",
+      "clear": "Clear"
     }
   }
 }

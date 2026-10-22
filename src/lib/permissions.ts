@@ -337,4 +337,13 @@ export const PERMISSIONS = {
     VIEW: 'view_backups',
     DELETE: 'delete_backups',
   },
+
+  // Tasks entity
+  TASKS: {
+    CREATE: 'create_tasks',
+    VIEW: 'view_tasks',
+    EDIT: 'edit_tasks',
+    DELETE: 'delete_tasks',
+    MANAGE_TAGS: 'manage_task_tags',
+  },
 } as const;
