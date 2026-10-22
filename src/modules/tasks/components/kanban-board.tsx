@@ -24,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTranslation } from "@/context/i18n-context";
+import { cn } from "cn";
 
 interface TasksKanbanProps {
   tasks: TaskResource[];
@@ -39,6 +40,47 @@ const COLUMN_KEYS: TaskStatus[] = [
   "in_review",
   "done",
 ];
+
+const COLUMN_THEME: Record<
+  TaskStatus,
+  {
+    bgClass: string;
+    borderClass: string;
+    badgeClass: string;
+    quickAddClass: string;
+  }
+> = {
+  backlog: {
+    bgClass: "bg-zinc-500/[0.04] dark:bg-zinc-900/40",
+    borderClass: "border-zinc-200/80 dark:border-zinc-800/60",
+    badgeClass: "bg-background text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700",
+    quickAddClass: "hover:bg-zinc-200/40 dark:hover:bg-zinc-800/40 border-zinc-300/60 dark:border-zinc-700/60",
+  },
+  todo: {
+    bgClass: "bg-amber-500/[0.05] dark:bg-amber-950/20",
+    borderClass: "border-amber-200/80 dark:border-amber-900/40",
+    badgeClass: "bg-background text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800",
+    quickAddClass: "hover:bg-amber-100/50 dark:hover:bg-amber-900/30 border-amber-300/60 dark:border-amber-800/50",
+  },
+  in_progress: {
+    bgClass: "bg-blue-500/[0.04] dark:bg-blue-950/20",
+    borderClass: "border-blue-200/80 dark:border-blue-900/40",
+    badgeClass: "bg-background text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-800",
+    quickAddClass: "hover:bg-blue-100/50 dark:hover:bg-blue-900/30 border-blue-300/60 dark:border-blue-800/50",
+  },
+  in_review: {
+    bgClass: "bg-purple-500/[0.05] dark:bg-purple-950/20",
+    borderClass: "border-purple-200/80 dark:border-purple-900/40",
+    badgeClass: "bg-background text-purple-800 dark:text-purple-300 border-purple-200 dark:border-purple-800",
+    quickAddClass: "hover:bg-purple-100/50 dark:hover:bg-purple-900/30 border-purple-300/60 dark:border-purple-800/50",
+  },
+  done: {
+    bgClass: "bg-emerald-500/[0.05] dark:bg-emerald-950/20",
+    borderClass: "border-emerald-200/80 dark:border-emerald-900/40",
+    badgeClass: "bg-background text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800",
+    quickAddClass: "hover:bg-emerald-100/50 dark:hover:bg-emerald-900/30 border-emerald-300/60 dark:border-emerald-800/50",
+  },
+};
 
 export function TasksKanban({
   tasks,
@@ -136,16 +178,23 @@ export function TasksKanban({
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-4">
-        {COLUMN_KEYS.map((k) => (
-          <div
-            key={k}
-            className="flex flex-col rounded-2xl bg-muted/30 p-3 h-[450px] animate-pulse space-y-3"
-          >
-            <div className="h-6 bg-muted/60 rounded-md w-2/3" />
-            <div className="h-28 bg-muted/50 rounded-xl" />
-            <div className="h-28 bg-muted/50 rounded-xl" />
-          </div>
-        ))}
+        {COLUMN_KEYS.map((k) => {
+          const theme = COLUMN_THEME[k];
+          return (
+            <div
+              key={k}
+              className={cn(
+                "flex flex-col rounded-2xl border p-3 h-[450px] animate-pulse space-y-3",
+                theme.bgClass,
+                theme.borderClass
+              )}
+            >
+              <div className="h-6 bg-muted/60 rounded-md w-2/3" />
+              <div className="h-28 bg-card/80 rounded-xl border border-border/50" />
+              <div className="h-28 bg-card/80 rounded-xl border border-border/50" />
+            </div>
+          );
+        })}
       </div>
     );
   }
@@ -161,11 +210,16 @@ export function TasksKanban({
         <KanbanBoard className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-4 min-w-[1100px] items-start">
           {columnDefs.map(({ key: colKey, title }) => {
             const items = columns[colKey] || [];
+            const theme = COLUMN_THEME[colKey];
             return (
               <KanbanColumn
                 key={colKey}
                 value={colKey}
-                className="flex flex-col rounded-2xl bg-muted/35 border border-border/40 p-3 min-h-[600px] shadow-2xs"
+                className={cn(
+                  "flex flex-col rounded-2xl border p-3 min-h-[160px] shadow-2xs transition-all duration-200",
+                  theme.bgClass,
+                  theme.borderClass
+                )}
               >
                 {/* Column Header */}
                 <div className="flex items-center justify-between pb-3 px-1 text-sm font-semibold select-none">
@@ -173,7 +227,12 @@ export function TasksKanban({
                     <span className="text-foreground/90 font-medium tracking-tight">
                       {title}
                     </span>
-                    <span className="inline-flex items-center justify-center rounded-full bg-background/90 text-foreground/80 px-2 py-0.5 text-xs font-semibold shadow-2xs tabular-nums border border-border/50">
+                    <span
+                      className={cn(
+                        "inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-semibold shadow-2xs tabular-nums border",
+                        theme.badgeClass
+                      )}
+                    >
                       {items.length}
                     </span>
                   </div>
@@ -208,13 +267,21 @@ export function TasksKanban({
                 {/* Column Content Droppable Area */}
                 <KanbanColumnContent
                   value={colKey}
-                  className="flex flex-col gap-2.5 min-h-[160px] flex-1 pb-2"
+                  className="flex flex-col gap-2.5 min-h-[80px] flex-1 pb-2"
                 >
-                  {items.map((task) => (
-                    <KanbanItem key={task.id} value={String(task.id)}>
-                      <TaskCard task={task} onClick={() => onEditTask(task)} />
-                    </KanbanItem>
-                  ))}
+                  {items.length === 0 ? (
+                    <div className="flex items-center justify-center rounded-xl border border-border/60 bg-card/75 dark:bg-card/50 h-24 text-center select-none shadow-2xs">
+                      <span className="text-xs text-muted-foreground/75 font-medium">
+                        {t("tasks.general.no_cards") || "Sin tarjetas"}
+                      </span>
+                    </div>
+                  ) : (
+                    items.map((task) => (
+                      <KanbanItem key={task.id} value={String(task.id)}>
+                        <TaskCard task={task} onClick={() => onEditTask(task)} />
+                      </KanbanItem>
+                    ))
+                  )}
                 </KanbanColumnContent>
 
                 {/* Quick Add Task Button */}
@@ -223,7 +290,10 @@ export function TasksKanban({
                   variant="ghost"
                   size="sm"
                   onClick={() => onAddTaskToColumn(colKey)}
-                  className="w-full mt-2 justify-start text-xs text-muted-foreground hover:text-foreground hover:bg-background/60 border border-dashed border-border/40"
+                  className={cn(
+                    "w-full mt-2 justify-start text-xs text-muted-foreground hover:text-foreground border border-dashed transition-colors",
+                    theme.quickAddClass
+                  )}
                 >
                   <Plus className="mr-1.5 size-3.5" />
                   <span>{t("tasks.actions.quick_add") || "Agregar tarea"}</span>

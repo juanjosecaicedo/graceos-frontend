@@ -169,11 +169,21 @@ export function TaskCard({ task, onClick, className, isDragging }: TaskCardProps
 
       {/* Middle: Title */}
       <div className="my-2.5">
-        <h4 className="text-sm font-semibold text-foreground/90 leading-snug line-clamp-2 group-hover:text-foreground">
+        <h4
+          className={cn(
+            "text-sm font-semibold text-foreground/90 leading-snug line-clamp-2 group-hover:text-foreground",
+            attrs.status === "done" && "line-through text-muted-foreground/80 font-normal"
+          )}
+        >
           {attrs.title}
         </h4>
         {attrs.description && (
-          <p className="mt-1 text-xs text-muted-foreground line-clamp-1">
+          <p
+            className={cn(
+              "mt-1 text-xs text-muted-foreground line-clamp-1",
+              attrs.status === "done" && "line-through opacity-70"
+            )}
+          >
             {attrs.description}
           </p>
         )}
