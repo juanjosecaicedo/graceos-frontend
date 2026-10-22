@@ -1,7 +1,11 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_LARAVEL_API_URL || "http://localhost/api/v1",
+  baseURL:
+    process.env.LARAVEL_INTERNAL_API_URL ||
+    process.env.LARAVEL_API_URL ||
+    process.env.NEXT_PUBLIC_LARAVEL_API_URL ||
+    "http://localhost/api/v1",
   timeout: 15000,
   headers: {
     "Content-Type": "application/json",
@@ -41,26 +45,36 @@ export async function getForwardHeaders(): Promise<Record<string, string>> {
     const userAgent = incomingHeaders.get("user-agent");
     if (userAgent) {
       result["User-Agent"] = userAgent;
+      result["X-Original-User-Agent"] = userAgent;
     }
 
     const cfConnectingIp = incomingHeaders.get("cf-connecting-ip");
+    const clientIpHeader = incomingHeaders.get("x-client-ip");
     const realIp = incomingHeaders.get("x-real-ip");
     const forwardedFor = incomingHeaders.get("x-forwarded-for");
 
     let clientIp: string | null = null;
     if (cfConnectingIp) {
       clientIp = cfConnectingIp.trim();
+    } else if (clientIpHeader) {
+      clientIp = clientIpHeader.trim();
     } else if (realIp) {
       clientIp = realIp.trim();
     } else if (forwardedFor) {
-      clientIp = forwardedFor.split(",")[0].trim();
+      const ips = forwardedFor.split(",").map((ip) => ip.trim());
+      clientIp = ips[0];
     }
 
     if (clientIp) {
       result["X-Forwarded-For"] = clientIp;
       result["X-Real-IP"] = clientIp;
+      result["X-Client-IP"] = clientIp;
     } else if (forwardedFor) {
       result["X-Forwarded-For"] = forwardedFor;
+    }
+
+    if (cfConnectingIp) {
+      result["CF-Connecting-IP"] = cfConnectingIp.trim();
     }
 
     return result;
@@ -69,31 +83,34 @@ export async function getForwardHeaders(): Promise<Record<string, string>> {
   }
 }
 
-api.interceptors.request.use(async (config) => {
-  if (typeof window === "undefined") {
-    try {
-      const { auth } = await import("@/auth");
-      const session = await auth();
-      if (session?.user?.access_token) {
-        config.headers.Authorization = `Bearer ${session.user.access_token}`;
-      }
-    } catch {
-      // ignore if auth is unavailable
-    }
-
-    try {
-      const forwardHeaders = await getForwardHeaders();
-      for (const [key, value] of Object.entries(forwardHeaders)) {
-        if (value) {
-          config.headers[key] = value;
+api.interceptors.request.use(
+  async (config) => {
+    if (typeof window === "undefined") {
+      try {
+        const { auth } = await import("@/auth");
+        const session = await auth();
+        if (session?.user?.access_token) {
+          config.headers.set("Authorization", `Bearer ${session.user.access_token}`);
         }
+      } catch {
+        // ignore if auth is unavailable
       }
-    } catch {
-      // ignore if headers forwarding fails
+
+      try {
+        const forwardHeaders = await getForwardHeaders();
+        for (const [key, value] of Object.entries(forwardHeaders)) {
+          if (value) {
+            config.headers.set(key, value);
+          }
+        }
+      } catch {
+        // ignore if headers forwarding fails
+      }
     }
-  }
-  return config;
-}, (error) => Promise.reject(error));
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
 api.interceptors.response.use(
   (response) => response,
