@@ -21,11 +21,13 @@ import {
 } from "@/components/ui/field";
 import ChurchField from "@/components/forms/ChurchField";
 import DateField from "@/components/form/date-field";
+import PriceField from "@/components/form/price-field";
 import MemberComboboxField from "@/components/member-field";
 import { useTranslation } from "@/context/i18n-context";
 import { getInventorySchema, InventoryFormData } from "../validations";
 import { InventoryCondition } from "../types";
-import { Loader2 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Loader2, Wrench } from "lucide-react";
 
 interface InventoryFormProps {
   mode: "create" | "edit";
@@ -67,6 +69,9 @@ export function InventoryForm({
       description: initialData?.description ?? "",
       responsible_id: initialData?.responsible_id ?? undefined,
       church_id: initialData?.church_id ?? undefined,
+      requires_maintenance: initialData?.requires_maintenance ?? false,
+      maintenance_frequency_days: initialData?.maintenance_frequency_days ?? undefined,
+      next_maintenance_at: initialData?.next_maintenance_at ?? undefined,
     },
   });
 
@@ -213,32 +218,12 @@ export function InventoryForm({
             )}
           />
 
-          <Controller
+          <PriceField
+            form={form}
             name="acquisition_value"
-            control={form.control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor={field.name}>
-                  {t("inventories.fields.acquisition_value")} *
-                </FieldLabel>
-                <Input
-                  {...field}
-                  id={field.name}
-                  type="number"
-                  step="0.01"
-                  min={0}
-                  aria-invalid={fieldState.invalid}
-                  disabled={isSubmitting}
-                  value={field.value ?? ""}
-                  onChange={(e) =>
-                    field.onChange(parseFloat(e.target.value) || 0)
-                  }
-                />
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </Field>
-            )}
+            label={`${t("inventories.fields.acquisition_value")} *`}
+            placeholder="0.00"
+            disabled={isSubmitting}
           />
 
           <DateField
@@ -319,6 +304,68 @@ export function InventoryForm({
             </Field>
           )}
         />
+
+        {/* Mantenimiento Periódico */}
+        <div className="rounded-xl border p-4 bg-muted/20 space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Wrench className="size-4 text-primary" />
+              <div>
+                <p className="text-xs font-semibold">¿Requiere Mantenimiento Periódico?</p>
+                <p className="text-[11px] text-muted-foreground">
+                  Activa recordatorios y alertas automáticas cuando el equipo necesite revisión técnica.
+                </p>
+              </div>
+            </div>
+            <Controller
+              name="requires_maintenance"
+              control={form.control}
+              render={({ field }) => (
+                <Switch
+                  checked={Boolean(field.value)}
+                  onCheckedChange={field.onChange}
+                  disabled={isSubmitting}
+                />
+              )}
+            />
+          </div>
+
+          {form.watch("requires_maintenance") && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t">
+              <Controller
+                name="maintenance_frequency_days"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor={field.name}>
+                      Frecuencia de Mantenimiento (Días)
+                    </FieldLabel>
+                    <Input
+                      {...field}
+                      id={field.name}
+                      type="number"
+                      min="1"
+                      placeholder="Ej. 90 (trimestral), 180 (semestral), 365 (anual)"
+                      aria-invalid={fieldState.invalid}
+                      disabled={isSubmitting}
+                      value={field.value ?? ""}
+                      onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : undefined)}
+                    />
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  </Field>
+                )}
+              />
+
+              <DateField
+                form={form}
+                name="next_maintenance_at"
+                label="Fecha Próximo Mantenimiento (Estimada)"
+                placeholder="Seleccionar fecha..."
+                disabled={isSubmitting}
+              />
+            </div>
+          )}
+        </div>
 
         {/* Row 6: Notas */}
         <Controller

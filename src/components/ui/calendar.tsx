@@ -21,15 +21,44 @@ function Calendar({
   locale,
   formatters,
   components,
+  startMonth,
+  endMonth,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"]
 }) {
   const defaultClassNames = getDefaultClassNames()
 
+  const currentYear = new Date().getFullYear()
+  let defaultStartYear = currentYear - 100
+  let defaultEndYear = currentYear + 50
+
+  const checkDate = (d: unknown) => {
+    if (d instanceof Date && !isNaN(d.getTime())) {
+      const y = d.getFullYear()
+      if (y < defaultStartYear) defaultStartYear = y - 5
+      if (y > defaultEndYear) defaultEndYear = y + 5
+    }
+  }
+
+  if ("selected" in props && props.selected instanceof Date) {
+    checkDate(props.selected)
+  }
+  if (props.month instanceof Date) {
+    checkDate(props.month)
+  }
+  if (props.defaultMonth instanceof Date) {
+    checkDate(props.defaultMonth)
+  }
+
+  const resolvedStartMonth = startMonth ?? new Date(defaultStartYear, 0, 1)
+  const resolvedEndMonth = endMonth ?? new Date(defaultEndYear, 11, 31)
+
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
+      startMonth={resolvedStartMonth}
+      endMonth={resolvedEndMonth}
       className={cn(
         "group/calendar bg-background p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(8)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,

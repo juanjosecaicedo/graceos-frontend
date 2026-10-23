@@ -29,6 +29,9 @@ interface FieldProps<T extends FieldValues> {
   description?: string;
   disabled?: boolean;
   className?: string;
+  startMonth?: Date;
+  endMonth?: Date;
+  captionLayout?: React.ComponentProps<typeof Calendar>["captionLayout"];
 }
 
 export default function DateField<T extends FieldValues>({
@@ -39,6 +42,9 @@ export default function DateField<T extends FieldValues>({
   description,
   disabled = false,
   className,
+  startMonth,
+  endMonth,
+  captionLayout = "dropdown",
 }: FieldProps<T>) {
   const { t } = useTranslation();
   const resolvedPlaceholder =
@@ -99,7 +105,9 @@ export default function DateField<T extends FieldValues>({
                     }
                     field.onChange(format(date, "yyyy-MM-dd"));
                   }}
-                  captionLayout="dropdown"
+                  captionLayout={captionLayout}
+                  startMonth={startMonth}
+                  endMonth={endMonth}
                   locale={es}
                 />
               </PopoverContent>

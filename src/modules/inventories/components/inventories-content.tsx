@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { DataTable, type DataTableFilter } from "@/components/data-table";
 import type { SortDirection } from "@/components/data-table/types";
-import { Plus } from "lucide-react";
+import { Eye, Plus } from "lucide-react";
 import { usePermissions } from "@/components/auth/permission-guard";
 import { PERMISSIONS } from "@/lib/permissions";
 import { useTranslation } from "@/context/i18n-context";
@@ -92,6 +92,21 @@ export function InventoriesContent() {
         onSearchChange={(value) => {
           setFilters((prev) => ({ ...prev, search: value, page: 1 }));
         }}
+        onRowClick={(item) => router.push(`/inventory/${item.id}`)}
+        actions={(item) => (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8 text-muted-foreground hover:text-primary"
+            onClick={(e) => {
+              e.stopPropagation();
+              router.push(`/inventory/${item.id}`);
+            }}
+            title="Ver Hoja de Vida"
+          >
+            <Eye className="size-4" />
+          </Button>
+        )}
         onEdit={canEdit ? handleEdit : undefined}
         onDelete={canDelete ? handleDelete : undefined}
         showConfirmOnDelete={true}
@@ -149,7 +164,6 @@ export function InventoriesContent() {
         enableColumnSizing
         storageKey="inventories-table"
         emptyMessage={t("inventories.filters.empty_message")}
-        timestamps={true}
       />
     </div>
   );
