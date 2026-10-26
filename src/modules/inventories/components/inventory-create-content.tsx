@@ -32,6 +32,9 @@ export function InventoryCreateContent() {
       notes: data.notes || undefined,
       responsible_id: data.responsible_id ? Number(data.responsible_id) : undefined,
       church_id: Number(data.church_id),
+      requires_maintenance: Boolean(data.requires_maintenance),
+      maintenance_frequency_days: data.maintenance_frequency_days ? Number(data.maintenance_frequency_days) : undefined,
+      next_maintenance_at: data.next_maintenance_at || undefined,
     });
     router.push("/inventory");
   };

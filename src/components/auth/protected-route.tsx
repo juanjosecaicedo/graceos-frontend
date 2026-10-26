@@ -35,15 +35,28 @@ export function ProtectedRoute({
   const { locale, t } = useTranslation();
   const router = useRouter();
 
-  const redirectTo = customRedirectTo || `/${locale}/login`;
-
   useEffect(() => {
     if (!isLoading && !user) {
-      router.push(redirectTo);
+      const currentPath =
+        typeof window !== "undefined"
+          ? `${window.location.pathname}${window.location.search}`
+          : "";
+      const isAuthPage =
+        currentPath.includes("/login") ||
+        currentPath.includes("/forgot-password") ||
+        currentPath.includes("/reset-password") ||
+        currentPath.includes("/validate-code");
+
+      const defaultLogin =
+        currentPath && !isAuthPage
+          ? `/${locale}/login?callbackUrl=${encodeURIComponent(currentPath)}`
+          : `/${locale}/login`;
+
+      router.push(customRedirectTo || defaultLogin);
     } else if (!isLoading && user?.request_new_password) {
       router.push(`/${locale}/change-password`);
     }
-  }, [user, isLoading, router, redirectTo, locale]);
+  }, [user, isLoading, router, customRedirectTo, locale]);
 
   // Mostrar loading mientras se verifica la autenticación
   if (isLoading) {

@@ -157,6 +157,63 @@ export function DataTable<TData extends RowData = RowData>({
 
   // Add selection column if enabled
   const tableColumns = useMemo<ColumnDef<TData>[]>(() => {
+    const existingIds = new Set(columns.map(getColumnDefId).filter(Boolean));
+
+    const timestampColumns: ColumnDef<TData>[] = Array.isArray(timestamps)
+      ? timestamps
+      : timestamps
+        ? [
+            ...(!existingIds.has("updated_at")
+              ? [
+                  {
+                    id: "updated_at",
+                    size: 160,
+                    minSize: 100,
+                    maxSize: 300,
+                    accessorFn: (row: TData) => {
+                      const r = row as { attributes?: { updated_at?: string } };
+                      return r?.attributes?.updated_at ?? null;
+                    },
+                    header: t("data_table.updated_at"),
+                    cell: (info: CellContext<TData>) => {
+                      const value = info.getValue() as string | null;
+                      return (
+                        <span className="text-muted-foreground text-xs font-mono">
+                          {value ?? "—"}
+                        </span>
+                      );
+                    },
+                    enableSorting: false,
+                  },
+                ]
+              : []),
+            ...(!existingIds.has("created_at")
+              ? [
+                  {
+                    id: "created_at",
+                    size: 160,
+                    minSize: 100,
+                    maxSize: 300,
+                    accessorFn: (row: TData) => {
+                      const r = row as { attributes?: { created_at?: string } };
+                      return r?.attributes?.created_at ?? null;
+                    },
+                    header: t("data_table.created_at"),
+                    cell: (info: CellContext<TData>) => {
+                      const value = info.getValue() as string | null;
+                      return (
+                        <span className="text-muted-foreground text-xs font-mono">
+                          {value ?? "—"}
+                        </span>
+                      );
+                    },
+                    enableSorting: false,
+                  },
+                ]
+              : []),
+          ]
+        : [];
+
     return [
       ...(enableSelection
         ? [
@@ -191,52 +248,7 @@ export function DataTable<TData extends RowData = RowData>({
           ]
         : []),
       ...columns,
-      ...(Array.isArray(timestamps)
-        ? timestamps
-        : timestamps
-          ? [
-              {
-                id: "updated_at",
-                size: 160,
-                minSize: 100,
-                maxSize: 300,
-                accessorFn: (row: TData) => {
-                  const r = row as { attributes?: { updated_at?: string } };
-                  return r?.attributes?.updated_at ?? null;
-                },
-                header: t("data_table.updated_at"),
-                cell: (info: CellContext<TData>) => {
-                  const value = info.getValue() as string | null;
-                  return (
-                    <span className="text-muted-foreground text-xs font-mono">
-                      {value ?? "—"}
-                    </span>
-                  );
-                },
-                enableSorting: false,
-              },
-              {
-                id: "created_at",
-                size: 160,
-                minSize: 100,
-                maxSize: 300,
-                accessorFn: (row: TData) => {
-                  const r = row as { attributes?: { created_at?: string } };
-                  return r?.attributes?.created_at ?? null;
-                },
-                header: t("data_table.created_at"),
-                cell: (info: CellContext<TData>) => {
-                  const value = info.getValue() as string | null;
-                  return (
-                    <span className="text-muted-foreground text-xs font-mono">
-                      {value ?? "—"}
-                    </span>
-                  );
-                },
-                enableSorting: false,
-              },
-            ]
-          : []),
+      ...timestampColumns,
     ];
   }, [enableSelection, columns, timestamps, t]);
 
@@ -368,8 +380,12 @@ export function DataTable<TData extends RowData = RowData>({
     try {
       const parsed = JSON.parse(storedRaw);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        const validSaved = parsed.filter((id: string) =>
-          availableContentColumnIds.includes(id),
+        const validSaved = Array.from(
+          new Set(
+            parsed.filter((id: string) =>
+              availableContentColumnIds.includes(id),
+            ),
+          ),
         );
         const missing = availableContentColumnIds.filter(
           (id: string) => !validSaved.includes(id),
@@ -401,9 +417,10 @@ export function DataTable<TData extends RowData = RowData>({
     }
     const hasSelect = finalColumns.some((c) => c.id === "select");
     const hasActions = finalColumns.some((c) => c.id === "actions");
+    const uniqueContentOrder = Array.from(new Set(activeContentOrder));
     return [
       ...(hasSelect ? ["select"] : []),
-      ...activeContentOrder,
+      ...uniqueContentOrder,
       ...(hasActions ? ["actions"] : []),
     ];
   }, [activeContentOrder, finalColumns]);

@@ -34,6 +34,9 @@ export const getInventorySchema = (t: (key: string, values?: Record<string, stri
         error: t("inventories.validation.church_required"),
       })
       .min(1, { message: t("inventories.validation.church_required") }),
+    requires_maintenance: z.boolean().optional().nullable(),
+    maintenance_frequency_days: z.number().optional().nullable(),
+    next_maintenance_at: z.string().optional().nullable(),
   });
 
 export const inventorySchema = getInventorySchema((k) => k);

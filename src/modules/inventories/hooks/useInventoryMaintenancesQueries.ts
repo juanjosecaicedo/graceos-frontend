@@ -1,0 +1,42 @@
+import { useQuery, UseQueryOptions } from "@tanstack/react-query";
+import { inventoriesApi } from "../api-client/inventories";
+import {
+  InventoryMaintenancesCollection,
+  MaintenanceFilters,
+  inventoryKeys,
+} from "../types";
+import { TasksCollection } from "@/modules/tasks/types";
+import { ApiError } from "@/types/Api";
+
+export const useInventoryMaintenances = (
+  inventoryId: string | number,
+  filters?: MaintenanceFilters,
+  options?: Omit<UseQueryOptions<InventoryMaintenancesCollection, ApiError>, "queryKey" | "queryFn">
+) => {
+  return useQuery({
+    queryKey: inventoryKeys.maintenanceList(inventoryId, filters),
+    queryFn: () => inventoriesApi.getMaintenances(inventoryId, filters),
+    enabled: !!inventoryId,
+    meta: {
+      tags: ["inventories", "maintenances"],
+      errorMessage: "Error al obtener los mantenimientos",
+    },
+    ...options,
+  });
+};
+
+export const useInventoryTasks = (
+  inventoryId: string | number,
+  options?: Omit<UseQueryOptions<TasksCollection, ApiError>, "queryKey" | "queryFn">
+) => {
+  return useQuery({
+    queryKey: inventoryKeys.tasks(inventoryId),
+    queryFn: () => inventoriesApi.getTasks(inventoryId),
+    enabled: !!inventoryId,
+    meta: {
+      tags: ["inventories", "tasks"],
+      errorMessage: "Error al obtener las tareas asociadas",
+    },
+    ...options,
+  });
+};

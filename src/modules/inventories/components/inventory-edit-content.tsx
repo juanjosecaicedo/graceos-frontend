@@ -75,6 +75,9 @@ export function InventoryEditContent({ id }: InventoryEditContentProps) {
     notes: attrs.notes || "",
     responsible_id: attrs.responsible_id ?? undefined,
     church_id: attrs.church_id ?? undefined,
+    requires_maintenance: attrs.requires_maintenance ?? false,
+    maintenance_frequency_days: attrs.maintenance_frequency_days ?? undefined,
+    next_maintenance_at: attrs.next_maintenance_at || undefined,
   };
 
   const handleSubmit = async (formData: InventoryFormData) => {
@@ -92,6 +95,9 @@ export function InventoryEditContent({ id }: InventoryEditContentProps) {
       notes: formData.notes || undefined,
       responsible_id: formData.responsible_id ? Number(formData.responsible_id) : undefined,
       church_id: Number(formData.church_id),
+      requires_maintenance: Boolean(formData.requires_maintenance),
+      maintenance_frequency_days: formData.maintenance_frequency_days ? Number(formData.maintenance_frequency_days) : undefined,
+      next_maintenance_at: formData.next_maintenance_at || undefined,
     });
     router.push("/inventory");
   };
