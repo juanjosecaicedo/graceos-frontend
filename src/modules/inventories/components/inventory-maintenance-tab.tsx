@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { useInventoryMaintenances } from "../hooks/useInventoryMaintenancesQueries";
 import { useInventoryMaintenancesMutations } from "../hooks/useInventoryMaintenancesMutations";
 import {
@@ -29,13 +29,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { InventoryEvidenceModal } from "./inventory-evidence-modal";
 import {
   Calendar,
-  CheckCircle2,
-  Clock,
-  DollarSign,
-  Download,
   Eye,
   FileText,
-  Filter,
   ListTodo,
   MoreVertical,
   Pencil,
@@ -55,7 +50,10 @@ interface InventoryMaintenanceTabProps {
 
 const TYPE_CONFIG: Record<
   InventoryMaintenanceType,
-  { label: string; variant: "default" | "secondary" | "outline" | "destructive" }
+  {
+    label: string;
+    variant: "default" | "secondary" | "outline" | "destructive";
+  }
 > = {
   preventive: { label: "Preventivo", variant: "default" },
   corrective: { label: "Correctivo", variant: "destructive" },
@@ -67,10 +65,23 @@ const STATUS_CONFIG: Record<
   InventoryMaintenanceStatus,
   { label: string; color: string }
 > = {
-  completed: { label: "Completado", color: "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200" },
-  in_progress: { label: "En Progreso", color: "text-blue-600 bg-blue-50 dark:bg-blue-950/40 border-blue-200" },
-  scheduled: { label: "Programado", color: "text-amber-600 bg-amber-50 dark:bg-amber-950/40 border-amber-200" },
-  cancelled: { label: "Cancelado", color: "text-zinc-500 bg-zinc-50 dark:bg-zinc-900 border-zinc-200" },
+  completed: {
+    label: "Completado",
+    color:
+      "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200",
+  },
+  in_progress: {
+    label: "En Progreso",
+    color: "text-blue-600 bg-blue-50 dark:bg-blue-950/40 border-blue-200",
+  },
+  scheduled: {
+    label: "Programado",
+    color: "text-amber-600 bg-amber-50 dark:bg-amber-950/40 border-amber-200",
+  },
+  cancelled: {
+    label: "Cancelado",
+    color: "text-zinc-500 bg-zinc-50 dark:bg-zinc-900 border-zinc-200",
+  },
 };
 
 export function InventoryMaintenanceTab({
@@ -112,7 +123,11 @@ export function InventoryMaintenanceTab({
   };
 
   const handleDelete = (maintenanceId: string | number) => {
-    if (confirm("¿Estás seguro de que deseas eliminar este registro de mantenimiento?")) {
+    if (
+      confirm(
+        "¿Estás seguro de que deseas eliminar este registro de mantenimiento?",
+      )
+    ) {
       deleteMaintenance.mutate(maintenanceId);
     }
   };
@@ -126,7 +141,9 @@ export function InventoryMaintenanceTab({
             <Search className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={filters.search || ""}
-              onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
+              onChange={(e) =>
+                setFilters((prev) => ({ ...prev, search: e.target.value }))
+              }
               placeholder="Buscar mantenimiento o técnico..."
               className="h-8 pl-8 text-xs"
             />
@@ -134,7 +151,9 @@ export function InventoryMaintenanceTab({
 
           <Select
             value={filters.type || "all"}
-            onValueChange={(val) => setFilters((prev) => ({ ...prev, type: val as any }))}
+            onValueChange={(val) =>
+              setFilters((prev) => ({ ...prev, type: val as never }))
+            }
           >
             <SelectTrigger className="h-8 w-32 text-xs">
               <SelectValue placeholder="Tipo" />
@@ -150,7 +169,9 @@ export function InventoryMaintenanceTab({
 
           <Select
             value={filters.status || "all"}
-            onValueChange={(val) => setFilters((prev) => ({ ...prev, status: val as any }))}
+            onValueChange={(val) =>
+              setFilters((prev) => ({ ...prev, status: val as never }))
+            }
           >
             <SelectTrigger className="h-8 w-32 text-xs">
               <SelectValue placeholder="Estado" />
@@ -189,9 +210,12 @@ export function InventoryMaintenanceTab({
             <Wrench className="size-5" />
           </div>
           <div className="space-y-1">
-            <p className="text-sm font-semibold">No se encontraron registros de mantenimiento</p>
+            <p className="text-sm font-semibold">
+              No se encontraron registros de mantenimiento
+            </p>
             <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-              Comienza registrando la primera intervención o servicio periódico para este activo.
+              Comienza registrando la primera intervención o servicio periódico
+              para este activo.
             </p>
           </div>
           <Button
@@ -231,7 +255,10 @@ export function InventoryMaintenanceTab({
                         {statusInfo.label}
                       </span>
 
-                      <Badge variant={typeInfo.variant} className="text-[10px] px-2 py-0">
+                      <Badge
+                        variant={typeInfo.variant}
+                        className="text-[10px] px-2 py-0"
+                      >
                         {typeInfo.label}
                       </Badge>
 
@@ -265,12 +292,18 @@ export function InventoryMaintenanceTab({
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="text-xs">
-                        <DropdownMenuItem onClick={() => onEditMaintenanceClick(m)} className="gap-2">
+                        <DropdownMenuItem
+                          onClick={() => onEditMaintenanceClick(m)}
+                          className="gap-2"
+                        >
                           <Pencil className="size-3.5" />
                           Editar
                         </DropdownMenuItem>
                         {attr.evidence_url && (
-                          <DropdownMenuItem onClick={() => handleOpenEvidence(m)} className="gap-2">
+                          <DropdownMenuItem
+                            onClick={() => handleOpenEvidence(m)}
+                            className="gap-2"
+                          >
                             <Eye className="size-3.5" />
                             Ver Comprobante
                           </DropdownMenuItem>
@@ -297,7 +330,9 @@ export function InventoryMaintenanceTab({
                   <div className="flex items-center gap-1.5 text-muted-foreground">
                     <User className="size-3.5 text-primary" />
                     <span>Técnico:</span>
-                    <span className="font-medium text-foreground">{attr.performed_by_name}</span>
+                    <span className="font-medium text-foreground">
+                      {attr.performed_by_name}
+                    </span>
                   </div>
 
                   <div className="flex items-center gap-2">

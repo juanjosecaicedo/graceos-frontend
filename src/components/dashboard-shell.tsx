@@ -13,7 +13,21 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     if (!isLoading && !user) {
-      router.push(`/${locale}/login`);
+      const currentPath =
+        typeof window !== "undefined"
+          ? `${window.location.pathname}${window.location.search}`
+          : "";
+      const isAuthPage =
+        currentPath.includes("/login") ||
+        currentPath.includes("/forgot-password") ||
+        currentPath.includes("/reset-password") ||
+        currentPath.includes("/validate-code");
+
+      const target =
+        currentPath && !isAuthPage
+          ? `/${locale}/login?callbackUrl=${encodeURIComponent(currentPath)}`
+          : `/${locale}/login`;
+      router.push(target);
     }
   }, [isLoading, user, router, locale]);
 

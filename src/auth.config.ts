@@ -10,6 +10,15 @@ export const authConfig: NextAuthOptions = {
   },
   providers: [],
   callbacks: {
+    async redirect({ url, baseUrl }) {
+      if (url.startsWith("/")) return `${baseUrl}${url}`
+      try {
+        if (new URL(url).origin === baseUrl) return url
+      } catch {
+        // fallback
+      }
+      return baseUrl
+    },
     jwt({ token, user, trigger, session }) {
       if (user) {
         token.user_id = user.user_id

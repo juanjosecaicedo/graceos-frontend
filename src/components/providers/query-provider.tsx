@@ -22,6 +22,25 @@ type GlobalErrorHandler = (error: unknown) => void
 
 let activeErrorHandler: GlobalErrorHandler | null = null
 
+function getLoginUrlWithCallback(locale?: string): string {
+  if (typeof window === 'undefined') return '/login'
+  const currentPath = `${window.location.pathname}${window.location.search}`
+  const isAuthPage =
+    currentPath.includes('/login') ||
+    currentPath.includes('/forgot-password') ||
+    currentPath.includes('/reset-password') ||
+    currentPath.includes('/validate-code')
+
+  const pathLocale = window.location.pathname.split('/')[1]
+  const validLocale = locale || (pathLocale === 'en' || pathLocale === 'es' ? pathLocale : 'es')
+
+  if (!currentPath || isAuthPage) {
+    return `/${validLocale}/login`
+  }
+
+  return `/${validLocale}/login?callbackUrl=${encodeURIComponent(currentPath)}`
+}
+
 function handleGlobalErrors(error: unknown) {
   if (activeErrorHandler) {
     activeErrorHandler(error)
@@ -29,7 +48,7 @@ function handleGlobalErrors(error: unknown) {
   }
 
   if (error instanceof ApiRequestError && error.status === 401) {
-    signOut({ redirect: true, callbackUrl: '/login' })
+    signOut({ redirect: true, callbackUrl: getLoginUrlWithCallback() })
   }
 }
 
@@ -68,13 +87,13 @@ function getQueryClient() {
 }
 
 export function QueryProvider({ children }: { children: React.ReactNode }) {
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
 
   React.useEffect(() => {
     activeErrorHandler = (error: unknown) => {
       if (error instanceof ApiRequestError) {
         if (error.status === 401) {
-          signOut({ redirect: true, callbackUrl: '/login' })
+          signOut({ redirect: true, callbackUrl: getLoginUrlWithCallback(locale) })
           return
         }
 
@@ -115,7 +134,7 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
     return () => {
       activeErrorHandler = null
     }
-  }, [t])
+  }, [t, locale])
 
   const client = getQueryClient()
 

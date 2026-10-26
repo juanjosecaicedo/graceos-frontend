@@ -3,16 +3,17 @@
 import { useTranslation } from "@/context/i18n-context";
 import { loginSchema } from "@/lib/validations";
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { signIn } from "next-auth/react";
+import { signIn, useSession } from "next-auth/react";
 import { authApi } from "@/lib/api/auth";
 import { authKeys } from "@/lib/cache/auth-keys";
 import { getDeviceName } from "@/lib/utils";
 import AuthLayout from "@/components/auth/layout";
+import { useAuth } from "@/context/auth-context";
 import {
   Field,
   FieldError,
@@ -26,11 +27,86 @@ import { ArrowRight, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
 
-export default function LoginPage() {
+function getValidRedirectUrl(
+  callbackUrl: string | null,
+  locale: string,
+): string {
+  if (!callbackUrl) {
+    return `/${locale}/dashboard`;
+  }
+
+  try {
+    if (typeof window !== "undefined") {
+      const base = new URL(window.location.origin);
+      const target = new URL(callbackUrl, base.origin);
+
+      // Prevent open redirect to external origin
+      if (target.origin !== base.origin) {
+        return `/${locale}/dashboard`;
+      }
+
+      // Prevent protocol-relative URLs
+      if (callbackUrl.startsWith("//")) {
+        return `/${locale}/dashboard`;
+      }
+
+      const pathname = target.pathname;
+      const cleanWithoutLocale =
+        pathname.replace(new RegExp(`^/(?:es|en)(?:/|$)`), "/") || "/";
+      const authRoutes = [
+        "/",
+        "/login",
+        "/forgot-password",
+        "/validate-code",
+        "/reset-password",
+      ];
+      if (authRoutes.includes(cleanWithoutLocale)) {
+        return `/${locale}/dashboard`;
+      }
+
+      // Ensure locale prefix
+      const hasLocalePrefix =
+        pathname.startsWith("/es/") ||
+        pathname === "/es" ||
+        pathname.startsWith("/en/") ||
+        pathname === "/en";
+
+      const finalPath = hasLocalePrefix
+        ? pathname
+        : `/${locale}${pathname.startsWith("/") ? "" : "/"}${pathname}`;
+
+      return `${finalPath}${target.search}${target.hash}`;
+    }
+  } catch {
+    // Fallback if parsing fails
+  }
+
+  return `/${locale}/dashboard`;
+}
+
+function LoginContent() {
   const { locale, t } = useTranslation();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
+  const { user, isLoading: isAuthLoading } = useAuth();
+  const { status } = useSession();
+
+  // Prevent authenticated users from staying on login page
+  useEffect(() => {
+    if (status === "authenticated" || (!isAuthLoading && user)) {
+      if (user?.request_new_password) {
+        router.replace(`/${locale}/change-password`);
+      } else {
+        const destination = getValidRedirectUrl(
+          searchParams.get("callbackUrl"),
+          locale,
+        );
+        router.replace(destination);
+      }
+    }
+  }, [status, isAuthLoading, user, locale, router, searchParams]);
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -41,10 +117,16 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
+      const destination = getValidRedirectUrl(
+        searchParams.get("callbackUrl"),
+        locale,
+      );
+
       const result = await signIn("credentials", {
         email: data.email,
         password: data.password,
         device_name: getDeviceName(),
+        callbackUrl: destination,
         redirect: false,
       });
 
@@ -74,7 +156,7 @@ export default function LoginPage() {
         await queryClient.invalidateQueries({ queryKey: authKeys.me() });
       }
 
-      router.replace(`/${locale}/dashboard`);
+      router.replace(destination);
     } catch {
       toast.error(t("Oops!"), {
         description: t("login.connection_error"),
@@ -84,8 +166,17 @@ export default function LoginPage() {
     }
   };
 
+  // If already authenticated, show loader while redirecting
+  if (status === "authenticated" || (!isAuthLoading && user)) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12 gap-3">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
-    <AuthLayout title="login.title">
+    <>
       <form id="form-login" onSubmit={form.handleSubmit(onSubmit)}>
         <FieldGroup>
           <Controller
@@ -113,7 +204,7 @@ export default function LoginPage() {
             control={form.control}
             name="password"
             label={t("login.password_label")}
-            placeholder={t("login.placeholders.password")}
+            placeholder="********"
           />
           <div className="flex justify-end pt-1">
             <Link
@@ -147,6 +238,22 @@ export default function LoginPage() {
           )}
         </Button>
       </Field>
+    </>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <AuthLayout title="login.title">
+      <Suspense
+        fallback={
+          <div className="flex flex-col items-center justify-center py-12 gap-3">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        }
+      >
+        <LoginContent />
+      </Suspense>
     </AuthLayout>
   );
 }

@@ -2,6 +2,49 @@ import { withAuth, type NextRequestWithAuth } from "next-auth/middleware"
 import { NextResponse } from "next/server"
 import { locales, defaultLocale } from "@/config/i18n"
 
+const guestOnlyRoutes = [
+  "/login",
+  "/forgot-password",
+  "/validate-code",
+  "/reset-password",
+]
+
+function isGuestRoute(pathnameWithoutLocale: string): boolean {
+  return guestOnlyRoutes.includes(pathnameWithoutLocale)
+}
+
+function getSafeCallbackUrl(
+  callbackUrl: string | null,
+  requestUrl: string,
+  locale: string
+): string | null {
+  if (!callbackUrl) return null
+
+  try {
+    const base = new URL(requestUrl)
+    const target = new URL(callbackUrl, base.origin)
+
+    // Reject external origins
+    if (target.origin !== base.origin) return null
+
+    // Reject protocol-relative URLs (e.g. //evil.com)
+    if (callbackUrl.startsWith("//")) return null
+
+    // Check if target is a guest route (prevent redirect loop)
+    const targetPath = target.pathname
+    const targetWithoutLocale =
+      targetPath.replace(new RegExp(`^/(?:${locales.join("|")})`), "") || "/"
+
+    if (isGuestRoute(targetWithoutLocale) || (targetWithoutLocale === "/" && !target.search)) {
+      return null
+    }
+
+    return `${target.pathname}${target.search}`
+  } catch {
+    return null
+  }
+}
+
 export const proxy = withAuth(
   async function middleware(req: NextRequestWithAuth) {
     const { pathname } = req.nextUrl
@@ -52,22 +95,17 @@ export const proxy = withAuth(
     // Adjust pathname for route checks (remove locale prefix)
     const pathnameWithoutLocale = pathname.replace(new RegExp(`^/${locale}`), "") || "/"
 
-    const publicRoutes = [
-      "/",
-      "/login",
-      "/forgot-password",
-      "/validate-code",
-      "/reset-password",
-      "/setup",
-      "/register/member",
-      "/register/appointments",
-      "/register/absences",
-    ]
+    // 4. Skip API routes
+    if (pathname.startsWith("/api/")) {
+      const response = NextResponse.next()
+      response.headers.set("x-next-locale", locale)
+      return response
+    }
 
+    // 5. Always-public routes (setup, register forms)
     if (
-      publicRoutes.includes(pathnameWithoutLocale) ||
-      pathnameWithoutLocale.startsWith("/register") ||
-      pathname.startsWith("/api/")
+      pathnameWithoutLocale === "/setup" ||
+      pathnameWithoutLocale.startsWith("/register")
     ) {
       const response = NextResponse.next()
       response.headers.set("x-next-locale", locale)
@@ -75,17 +113,54 @@ export const proxy = withAuth(
     }
 
     const token = req.nextauth.token
+    const isAuthenticated = Boolean(token && token.is_active)
 
-    if (!token) {
+    // 6. Guest-only routes (login, forgot-password, reset-password, validate-code)
+    if (isGuestRoute(pathnameWithoutLocale)) {
+      if (isAuthenticated && token) {
+        // Authenticated users are not allowed back to login/guest routes
+        if (token.request_new_password) {
+          return NextResponse.redirect(new URL(`/${locale}/change-password`, req.url))
+        }
+
+        const callbackParam = req.nextUrl.searchParams.get("callbackUrl")
+        const safeUrl = getSafeCallbackUrl(callbackParam, req.url, locale)
+        return NextResponse.redirect(new URL(safeUrl ?? `/${locale}/dashboard`, req.url))
+      }
+
+      const response = NextResponse.next()
+      response.headers.set("x-next-locale", locale)
+      return response
+    }
+
+    // 7. Root locale route (e.g. /es or /en)
+    if (pathnameWithoutLocale === "/") {
+      if (isAuthenticated && token) {
+        if (token.request_new_password) {
+          return NextResponse.redirect(new URL(`/${locale}/change-password`, req.url))
+        }
+        return NextResponse.redirect(new URL(`/${locale}/dashboard`, req.url))
+      }
       return NextResponse.redirect(new URL(`/${locale}/login`, req.url))
     }
 
-    if (!token.is_active) {
-      return NextResponse.redirect(new URL(`/${locale}/login`, req.url))
+    // 8. Protected routes: check authentication
+    if (!isAuthenticated || !token) {
+      const redirectUrl = new URL(`/${locale}/login`, req.url)
+      const currentFullUrl = `${req.nextUrl.pathname}${req.nextUrl.search}`
+      if (currentFullUrl && !currentFullUrl.includes("/login") && !currentFullUrl.includes("/logout")) {
+        redirectUrl.searchParams.set("callbackUrl", currentFullUrl)
+      }
+      return NextResponse.redirect(redirectUrl)
     }
 
+    // 9. Password change enforcement
     if (token.request_new_password && pathnameWithoutLocale !== "/change-password") {
       return NextResponse.redirect(new URL(`/${locale}/change-password`, req.url))
+    }
+
+    if (!token.request_new_password && pathnameWithoutLocale === "/change-password") {
+      return NextResponse.redirect(new URL(`/${locale}/dashboard`, req.url))
     }
 
     const response = NextResponse.next()
