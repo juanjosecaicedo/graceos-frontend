@@ -26,6 +26,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { CountryField } from "@/components/form/country-field";
 import ChruchComboboxField from "@/components/church-field";
 import MemberComboboxField from "@/components/member-field";
 import { COLORS, DEFAULT_COLOR } from "@/lib/utils";
@@ -66,6 +67,7 @@ export function ChurchForm({ mode, initial_data, id }: ChurchFormProps) {
       parent_id: initial_data?.parent_id ?? null,
       responsible_id: null,
       assistant_id: null,
+      country: initial_data?.country ?? "co",
     },
   });
 
@@ -254,7 +256,14 @@ export function ChurchForm({ mode, initial_data, id }: ChurchFormProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <CountryField
+            control={form.control}
+            name="country"
+            label={t("churches.form.country_label")}
+            placeholder={t("churches.form.country_placeholder")}
+          />
+
           <Controller
             control={form.control}
             name="city"

@@ -4,6 +4,7 @@ import { ApiCollection, ApiLinks, ApiMeta, ApiResource, BaseFilters } from "@/ty
 export interface ChurchAttributes {
   name: string
   type: 'church' | 'child_church' | 'cell' | 'preaching_point' | 'mission_field'
+  country: string
   city: string
   address: string
   state: string
@@ -140,7 +141,7 @@ export interface ChurchResponsibleAttributes {
   } | null
 }
 
-export interface ChurchResponsibleApiResource extends ApiResource<ChurchResponsibleAttributes> { }
+export type ChurchResponsibleApiResource = ApiResource<ChurchResponsibleAttributes>
 
 export interface ChurchResponsible {
   id: string | number
