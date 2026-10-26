@@ -6,6 +6,7 @@ export const getChurchSchema = (t: (key: string) => string) => z.object({
     message: t("churches.validation.type_required"),
   }),
   address: z.string().min(3, { message: t("churches.validation.address_required") }),
+  country: z.string().min(1, { message: t("churches.validation.country_required") }),
   city: z.string().min(2, { message: t("churches.validation.city_required") }),
   state: z.string().optional(),
   email: z

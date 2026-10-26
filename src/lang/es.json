@@ -2656,6 +2656,12 @@
     }
   },
   "forms": {
+    "country_select": {
+      "label": "País",
+      "placeholder": "Seleccionar país",
+      "search_placeholder": "Buscar país...",
+      "empty": "No se encontraron países."
+    },
     "currency_select": {
       "label": "Moneda predeterminada",
       "placeholder": "Seleccione una moneda"
@@ -3552,6 +3558,8 @@
       "longitude_label": "Longitud",
       "longitude_placeholder": "Ej: -74.08175",
       "use_my_location": "Usar mi ubicación actual",
+      "country_label": "País *",
+      "country_placeholder": "Seleccionar país",
       "city_label": "Ciudad *",
       "city_placeholder": "Ciudad",
       "state_label": "Estado/Provincia",
@@ -3575,6 +3583,7 @@
       "name_min": "El nombre debe tener al menos 3 caracteres",
       "type_required": "El tipo es requerido",
       "address_required": "La dirección es requerida",
+      "country_required": "El país es requerido",
       "city_required": "La ciudad es requerida",
       "email_invalid": "El correo electrónico es inválido",
       "status_required": "El estado es requerido"

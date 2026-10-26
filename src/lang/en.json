@@ -2656,6 +2656,12 @@
     }
   },
   "forms": {
+    "country_select": {
+      "label": "Country",
+      "placeholder": "Select a country",
+      "search_placeholder": "Search country...",
+      "empty": "No country found."
+    },
     "currency_select": {
       "label": "Default currency",
       "placeholder": "Select a currency"
@@ -3552,6 +3558,8 @@
       "longitude_label": "Longitude",
       "longitude_placeholder": "E.g: -74.08175",
       "use_my_location": "Use my current location",
+      "country_label": "Country *",
+      "country_placeholder": "Select country",
       "city_label": "City *",
       "city_placeholder": "City",
       "state_label": "State/Province",
@@ -3575,6 +3583,7 @@
       "name_min": "The name must be at least 3 characters",
       "type_required": "Type is required",
       "address_required": "Address is required",
+      "country_required": "Country is required",
       "city_required": "City is required",
       "email_invalid": "The email is invalid",
       "status_required": "Status is required"
