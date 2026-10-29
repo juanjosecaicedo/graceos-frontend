@@ -13,6 +13,7 @@ export interface ProfileAttributes {
   avatar: string | null
   color: string
   is_active: boolean
+  has_2fa_enabled?: boolean
   request_new_password: boolean
   password_changed_at: string | null
   password_expire_diff_in_days: number
@@ -59,4 +60,39 @@ export interface ChangePasswordData {
   current_password: string
   new_password: string
   new_password_confirmation: string
+}
+
+export interface TwoFactorSetupResponse {
+  message: string
+  secret: string
+  qr_code_url: string
+  qr_code_svg: string
+}
+
+export interface TwoFactorConfirmResponse {
+  message: string
+  has_2fa_enabled: boolean
+  recovery_codes: string[]
+}
+
+export interface TwoFactorDisableResponse {
+  message: string
+  has_2fa_enabled: boolean
+}
+
+export interface TwoFactorRecoveryCodesResponse {
+  message: string
+  recovery_codes: string[]
+}
+
+export interface ConfirmTwoFactorData {
+  code: string
+}
+
+export interface DisableTwoFactorData {
+  current_password: string
+}
+
+export interface RegenerateRecoveryCodesData {
+  current_password: string
 }

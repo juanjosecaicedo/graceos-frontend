@@ -11,6 +11,7 @@ declare module "next-auth" {
       request_new_password: boolean
       is_system: boolean
       is_active: boolean
+      has_2fa_enabled?: boolean
       church_ids: number[]
       permissions: string[]
       phone: string | null
@@ -31,6 +32,7 @@ declare module "next-auth" {
     request_new_password?: boolean
     is_system?: boolean
     is_active?: boolean
+    has_2fa_enabled?: boolean
     church_ids?: number[]
     permissions?: string[]
     phone?: string | null
@@ -53,6 +55,7 @@ declare module "next-auth/jwt" {
     request_new_password?: boolean
     is_system?: boolean
     is_active?: boolean
+    has_2fa_enabled?: boolean
     church_ids?: number[]
     permissions?: string[]
     phone?: string | null

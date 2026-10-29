@@ -11,6 +11,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { signIn, useSession } from "next-auth/react";
 import { authApi } from "@/lib/api/auth";
 import { authKeys } from "@/lib/cache/auth-keys";
+import { saveTwoFactorChallenge } from "@/lib/two-factor-challenge-storage";
 import { getDeviceName } from "@/lib/utils";
 import AuthLayout from "@/components/auth/layout";
 import { useAuth } from "@/context/auth-context";
@@ -56,6 +57,7 @@ function getValidRedirectUrl(
       const authRoutes = [
         "/",
         "/login",
+        "/two-factor",
         "/forgot-password",
         "/validate-code",
         "/reset-password",
@@ -131,6 +133,17 @@ function LoginContent() {
       });
 
       if (!result?.ok || result.error) {
+        if (result?.error?.startsWith("2FA_REQUIRED:")) {
+          const challengeToken = result.error.slice("2FA_REQUIRED:".length);
+          saveTwoFactorChallenge({
+            challenge_token: challengeToken,
+            email: data.email,
+            callback_url: destination,
+          });
+          router.push(`/${locale}/two-factor`);
+          return;
+        }
+
         const errorMessage =
           result?.error && result.error !== "CredentialsSignin"
             ? result.error

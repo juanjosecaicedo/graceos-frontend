@@ -20,6 +20,7 @@ export interface AuthUser {
   role: RoleInfo
   is_system: boolean
   is_active: boolean
+  has_2fa_enabled?: boolean
   phone: string
   permissions?: string[]
   additional_permissions?: string[]
