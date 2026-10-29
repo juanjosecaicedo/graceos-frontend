@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEvent } from "@/modules/events/hooks/useEvents";
+import type { EventAttributes } from "@/modules/events/types";
 import { EventRegistrationsContent } from "@/modules/events/components/event-registrations-content";
 import { useTranslation } from "@/context/i18n-context";
 import {
@@ -39,7 +40,9 @@ export function EventDetailsContent({ id }: EventDetailsContentProps) {
   const { t } = useTranslation();
   const { data: eventResource, isLoading, isError } = useEvent(id);
   const attr =
-    eventResource?.attributes || (eventResource as any)?.data?.attributes;
+    eventResource?.attributes ||
+    (eventResource as unknown as { data?: { attributes?: EventAttributes } })
+      ?.data?.attributes;
 
   if (isLoading) {
     return (
@@ -59,17 +62,15 @@ export function EventDetailsContent({ id }: EventDetailsContentProps) {
     return (
       <Card className="p-8 text-center">
         <CardTitle className="text-lg text-destructive">
-          {t("events.messages.load_error") ||
-            "Error al cargar los detalles del evento"}
+          {t("events.messages.load_error")}
         </CardTitle>
         <CardDescription className="mt-2">
-          {t("common.not_found") ||
-            "El evento solicitado no existe o no tienes permisos para verlo."}
+          {t("common.not_found")}
         </CardDescription>
         <Button asChild variant="outline" className="mt-4 gap-2">
           <Link href="/events">
             <ArrowLeft className="h-4 w-4" />
-            {t("common.back_to_list") || "Volver a la lista de eventos"}
+            {t("common.back_to_list")}
           </Link>
         </Button>
       </Card>

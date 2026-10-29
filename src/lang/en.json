@@ -175,8 +175,17 @@
     "yes": "Yes",
     "no": "No",
     "loading": "Loading...",
-    "all":"All",
-    "processing":"Processing..."
+    "all": "All",
+    "processing": "Processing...",
+    "duplicate": "Duplicate",
+    "none": "None",
+    "not_found": "The requested resource was not found or you do not have permission to view it.",
+    "back_to_list": "Back to list",
+    "generate": "Generate",
+    "save_changes": "Save changes",
+    "close": "Close",
+    "select": "Select",
+    "create": "Create"
   },
   "settings": {
     "page_title": "System Settings",
@@ -414,7 +423,11 @@
       "smtp_port_required": "Port is mandatory",
       "smtp_name_required": "Name is mandatory",
       "smtp_subject_required": "Subject required",
-      "smtp_message_required": "Message required"
+      "smtp_message_required": "Message required",
+      "min_age": "Minimum age must be greater than or equal to 0",
+      "max_age": "Maximum age must be less than or equal to 100",
+      "subject_required": "Subject is required",
+      "message_required": "Message is required"
     },
     "color_picker": {
       "aria_label": "Primary Color",
@@ -441,7 +454,8 @@
       "cache_cleared": "Cache cleared",
       "cache_success": "The cache has been successfully cleared.",
       "smtp_save_success": "SMTP configuration has been saved correctly."
-    }
+    },
+    "saved_success": "Settings saved successfully"
   },
   "validation": {
     "error_title": "Validation Error",
@@ -589,7 +603,8 @@
       "backups": "Backups",
       "settings": "Settings",
       "donations": "Donations"
-    }
+    },
+    "status_inactivo": "Inactive"
   },
   "audit_logs": {
     "title": "Audit Logs",
@@ -1249,7 +1264,8 @@
     "cancel": "Cancel",
     "save": "Save",
     "saving": "Saving...",
-    "create": "Create folder"
+    "create": "Create folder",
+    "files": "Files"
   },
   "auth": {
     "auth_layout": {
@@ -1273,7 +1289,10 @@
       "back_to_login": "Back to Login",
       "go_to_dashboard": "Go to Dashboard",
       "go_back": "Go Back",
-      "inactive_account_title": "Inactive Account"
+      "inactive_account_title": "Inactive Account",
+      "status_inactive": "Inactive",
+      "inactive_account_description": "Your account is currently inactive. Please contact the administrator.",
+      "status_message": "Hello {name}, your current account status is: {status}."
     }
   },
   "unauthorized": {
@@ -1405,7 +1424,10 @@
       "save": "Save Changes",
       "saving": "Saving...",
       "cancel": "Cancel",
-      "error": "An error occurred. Please try again."
+      "error": "An error occurred. Please try again.",
+      "current_items": "Current invoice items",
+      "update": "Update Invoice",
+      "btn_update": "Update Invoice"
     },
     "table": {
       "actions": "Actions",
@@ -1678,7 +1700,16 @@
       "reg_end_label": "Registration End Date",
       "max_capacity_label": "Max Capacity",
       "price_label": "Price per registration",
-      "currency_label": "Currency"
+      "currency_label": "Currency",
+      "dates_section": "Date and Time",
+      "pricing_capacity": "Capacity and Cost",
+      "location_type_placeholder": "Select type",
+      "target_audience_placeholder": "Select audience",
+      "max_capacity_unlimited_placeholder": "Unlimited (Optional)",
+      "meeting_link_placeholder": "https://zoom.us/j/...",
+      "is_paid_label": "Is this a paid event?",
+      "is_paid_description": "Determines the registration cost for attendees.",
+      "price_placeholder": "0.00"
     },
     "delete_dialog_title": "Delete event?",
     "delete_dialog_desc": "This action cannot be undone. This will permanently delete the event and all associated registrations.",
@@ -1767,7 +1798,9 @@
       "upload_delete_success": "The image has been successfully deleted.",
       "upload_delete_error": "Could not delete image from server.",
       "api_create_error": "Error creating the event",
-      "api_update_error": "Error updating the event"
+      "api_update_error": "Error updating the event",
+      "export_success": "Export downloaded successfully",
+      "export_error": "Error exporting registration list"
     },
     "validation": {
       "title_min": "The title must be at least 3 characters.",
@@ -1793,6 +1826,15 @@
     "schedule": {
       "title": "Activity Schedule",
       "no_events": "No events scheduled for this date"
+    },
+    "categories": {
+      "culto": "Worship Service",
+      "conferencia": "Conference",
+      "retiro": "Retreat",
+      "reunion": "Meeting",
+      "evento_especial": "Special Event",
+      "taller": "Workshop",
+      "otro": "Other"
     }
   },
   "notification_recipients": {
@@ -2029,7 +2071,9 @@
       "view_days_other": "{count} days",
       "view_agenda": "Agenda",
       "view_resource": "Time Grid"
-    }
+    },
+    "quick_create_description": "Fill in the fields to create and schedule a new event directly on the calendar.",
+    "quick_create_dialog_label": "Quick create event dialog"
   },
   "recent_activities": {
     "action": {
@@ -3269,7 +3313,9 @@
       "btn_create": "Create template",
       "btn_update": "Update template",
       "btn_saving": "Saving...",
-      "search": "Search..."
+      "search": "Search...",
+      "church_placeholder": "Select a church",
+      "preview_subject": "Subject:"
     },
     "stats": {
       "total_templates": "Total Templates",
@@ -3535,7 +3581,8 @@
         "type": "Type",
         "location": "Location",
         "status": "Status",
-        "parent": "Parent"
+        "parent": "Parent",
+        "country": "Country"
       }
     },
     "form": {
@@ -3577,7 +3624,9 @@
       "assistant_placeholder": "Select assistant",
       "parent_label": "Parent Church",
       "district_label": "District",
-      "config_title": "Configure"
+      "config_title": "Configure",
+      "parent_placeholder": "Select parent church",
+      "district_placeholder": "Select district"
     },
     "validation": {
       "name_min": "The name must be at least 3 characters",
@@ -3600,23 +3649,121 @@
     }
   },
   "commercial-users": {
+    "title": "Commercial Users",
+    "description": "Management of church commercial users and partners",
+    "btn_new": "New Commercial User",
+    "select_user": "Select user...",
+    "select_commercial_user": "Select commercial user...",
+    "search_placeholder": "Search by name or document...",
+    "loading": "Loading users...",
+    "empty": "No users found.",
+    "created_at": "Created: {date}",
+    "updated_at": "Updated: {date}",
+    "columns": {
+      "name": "Name",
+      "commercial_name": "Commercial Name",
+      "document_type": "Document Type",
+      "document": "Document",
+      "sector": "Sector",
+      "person_type": "Person Type",
+      "business_partner_type": "Type",
+      "phones": "Phones",
+      "email": "Email",
+      "metadata": "Metadata",
+      "identification": "Identification",
+      "type": "Type"
+    },
+    "dialog": {
+      "create_title": "Create commercial user",
+      "edit_title": "Edit commercial user",
+      "create_desc": "Complete the steps to create the commercial user.",
+      "edit_desc": "Complete the steps to update the commercial user."
+    },
+    "steps": {
+      "general_data": "General information",
+      "contact": "Contact"
+    },
+    "form": {
+      "document_type_label": "Document Type",
+      "document_label": "Document",
+      "document_placeholder": "Document number",
+      "name_label": "Name",
+      "name_placeholder": "Company / Full name",
+      "commercial_name_label": "Commercial name",
+      "person_type_label": "Person type",
+      "business_partner_type_label": "Partner type",
+      "sector_label": "Sector",
+      "ciiu_label": "CIIU",
+      "ciiu_placeholder": "CIIU code (optional)",
+      "address_label": "Address",
+      "address_placeholder": "Address",
+      "city_label": "City",
+      "city_placeholder": "City",
+      "state_label": "State / Department",
+      "state_placeholder": "State / Department",
+      "country_label": "Country",
+      "country_placeholder": "Country",
+      "zip_code_label": "Zip code",
+      "phone_label": "Phone",
+      "phone_placeholder": "Phone",
+      "phone2_label": "Phone 2",
+      "email_label": "Email",
+      "email_placeholder": "email@domain.com",
+      "optional": "Optional"
+    },
+    "document_types": {
+      "nit": "Tax ID (NIT)",
+      "national_id": "National ID",
+      "foreigner_id": "Foreigner ID",
+      "passport": "Passport",
+      "other": "Other"
+    },
+    "person_types": {
+      "natural": "Individual",
+      "legal": "Legal entity"
+    },
+    "business_partner_types": {
+      "supplier": "Supplier",
+      "customer": "Customer",
+      "both": "Supplier & Customer"
+    },
+    "sectors": {
+      "commercial": "Commercial",
+      "industrial": "Industrial",
+      "services": "Services",
+      "other": "Other"
+    },
+    "siigo": {
+      "import_from_siigo": "Import from Siigo",
+      "dialog_title": "Import Customers from Siigo",
+      "dialog_description": "Import individual customers or synchronize all from your Siigo account.",
+      "sync_all": "Sync all",
+      "syncing": "Syncing...",
+      "import": "Import",
+      "import_customer": "Import customer",
+      "search_placeholder": "Search in Siigo...",
+      "synced": "Synced",
+      "sync_with_siigo": "Sync with Siigo",
+      "created_success": "Customer created in Siigo successfully",
+      "create_error": "Could not create customer in Siigo"
+    },
     "messages": {
-      "create_error": "Error creating the commercial user",
       "create_success": "Commercial user created successfully",
-      "update_error": "Error updating the commercial user",
+      "create_error": "Error creating commercial user",
       "update_success": "Commercial user updated successfully",
-      "delete_error": "Error deleting the commercial user",
+      "update_error": "Error updating commercial user",
       "delete_success": "Commercial user deleted successfully",
-      "sync_error": "Error syncing from Siigo",
-      "sync_success": "Sync completed",
-      "sync_success_desc": "Siigo customers have been imported successfully.",
-      "name_desc": "Name: {name}",
-      "tax_create_error": "Error creating the tax responsibility",
+      "delete_error": "Error deleting commercial user",
+      "name_desc": "User {name} has been processed",
+      "sync_success": "Siigo synchronization completed",
+      "sync_success_desc": "Customers have been successfully synchronized",
+      "sync_error": "Error syncing with Siigo",
       "tax_create_success": "Tax responsibility created successfully",
-      "tax_update_error": "Error updating the tax responsibility",
+      "tax_create_error": "Error creating tax responsibility",
       "tax_update_success": "Tax responsibility updated successfully",
-      "tax_delete_error": "Error deleting the tax responsibility",
+      "tax_update_error": "Error updating tax responsibility",
       "tax_delete_success": "Tax responsibility deleted successfully",
+      "tax_delete_error": "Error deleting tax responsibility",
       "tax_name_desc": "Responsibility: {name}"
     }
   },
@@ -4050,7 +4197,8 @@
     "hidden_column": "Hidden",
     "order_saved": "Saved",
     "resize_hint": "Drag to resize (double-click to reset)",
-    "reset_sizing": "Reset widths"
+    "reset_sizing": "Reset widths",
+    "row_per_page": "Rows per page"
   },
   "avatar_upload": {
     "upload_new": "Upload new",
@@ -4495,7 +4643,8 @@
       "search_placeholder": "Search categories...",
       "preview": "Preview",
       "cancel": "Cancel",
-      "save": "Save category"
+      "save": "Save category",
+      "edit_title": "Edit tag"
     },
     "feedback": {
       "task_created": "Task created successfully",
@@ -4522,6 +4671,125 @@
       "all_assignees": "All assignees",
       "all_priorities": "All",
       "clear": "Clear"
+    }
+  },
+  "commercial_users": {
+    "title": "Commercial Users",
+    "description": "Management of church commercial users and partners",
+    "btn_new": "New Commercial User",
+    "select_user": "Select user...",
+    "select_commercial_user": "Select commercial user...",
+    "search_placeholder": "Search by name or document...",
+    "loading": "Loading users...",
+    "empty": "No users found.",
+    "created_at": "Created: {date}",
+    "updated_at": "Updated: {date}",
+    "columns": {
+      "name": "Name",
+      "commercial_name": "Commercial Name",
+      "document_type": "Document Type",
+      "document": "Document",
+      "sector": "Sector",
+      "person_type": "Person Type",
+      "business_partner_type": "Type",
+      "phones": "Phones",
+      "email": "Email",
+      "metadata": "Metadata",
+      "identification": "Identification",
+      "type": "Type"
+    },
+    "dialog": {
+      "create_title": "Create commercial user",
+      "edit_title": "Edit commercial user",
+      "create_desc": "Complete the steps to create the commercial user.",
+      "edit_desc": "Complete the steps to update the commercial user."
+    },
+    "steps": {
+      "general_data": "General information",
+      "contact": "Contact"
+    },
+    "form": {
+      "document_type_label": "Document Type",
+      "document_label": "Document",
+      "document_placeholder": "Document number",
+      "name_label": "Name",
+      "name_placeholder": "Company / Full name",
+      "commercial_name_label": "Commercial name",
+      "person_type_label": "Person type",
+      "business_partner_type_label": "Partner type",
+      "sector_label": "Sector",
+      "ciiu_label": "CIIU",
+      "ciiu_placeholder": "CIIU code (optional)",
+      "address_label": "Address",
+      "address_placeholder": "Address",
+      "city_label": "City",
+      "city_placeholder": "City",
+      "state_label": "State / Department",
+      "state_placeholder": "State / Department",
+      "country_label": "Country",
+      "country_placeholder": "Country",
+      "zip_code_label": "Zip code",
+      "phone_label": "Phone",
+      "phone_placeholder": "Phone",
+      "phone2_label": "Phone 2",
+      "email_label": "Email",
+      "email_placeholder": "email@domain.com",
+      "optional": "Optional"
+    },
+    "document_types": {
+      "nit": "Tax ID (NIT)",
+      "national_id": "National ID",
+      "foreigner_id": "Foreigner ID",
+      "passport": "Passport",
+      "other": "Other"
+    },
+    "person_types": {
+      "natural": "Individual",
+      "legal": "Legal entity"
+    },
+    "business_partner_types": {
+      "supplier": "Supplier",
+      "customer": "Customer",
+      "both": "Supplier & Customer"
+    },
+    "sectors": {
+      "commercial": "Commercial",
+      "industrial": "Industrial",
+      "services": "Services",
+      "other": "Other"
+    },
+    "siigo": {
+      "import_from_siigo": "Import from Siigo",
+      "dialog_title": "Import Customers from Siigo",
+      "dialog_description": "Import individual customers or synchronize all from your Siigo account.",
+      "sync_all": "Sync all",
+      "syncing": "Syncing...",
+      "import": "Import",
+      "import_customer": "Import customer",
+      "search_placeholder": "Search in Siigo...",
+      "synced": "Synced",
+      "sync_with_siigo": "Sync with Siigo",
+      "created_success": "Customer created in Siigo successfully",
+      "create_error": "Could not create customer in Siigo"
+    },
+    "messages": {
+      "create_success": "Commercial user created successfully",
+      "create_error": "Error creating commercial user",
+      "update_success": "Commercial user updated successfully",
+      "update_error": "Error updating commercial user",
+      "delete_success": "Commercial user deleted successfully",
+      "delete_error": "Error deleting commercial user",
+      "name_desc": "User {name} has been processed",
+      "sync_success": "Siigo synchronization completed",
+      "sync_success_desc": "Customers have been successfully synchronized",
+      "sync_error": "Error syncing with Siigo",
+      "tax_create_success": "Tax responsibility created successfully",
+      "tax_create_error": "Error creating tax responsibility",
+      "tax_update_success": "Tax responsibility updated successfully",
+      "tax_update_error": "Error updating tax responsibility",
+      "tax_delete_success": "Tax responsibility deleted successfully",
+      "tax_delete_error": "Error deleting tax responsibility",
+      "tax_name_desc": "Responsibility: {name}"
     }
   }
 }

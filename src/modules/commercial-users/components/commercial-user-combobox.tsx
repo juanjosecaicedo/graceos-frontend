@@ -17,6 +17,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { useTranslation } from "@/context/i18n-context"
 import { useCommercialUsersQuery } from "../hooks/useCommercialUsersQueries"
 import { CommercialUserResource } from "../types/commercial-users"
 
@@ -31,6 +32,7 @@ export function CommercialUserCombobox({
   onSelect,
   disabled = false
 }: CommercialUserComboboxProps) {
+  const { t } = useTranslation()
   const [open, setOpen] = React.useState(false)
   const [search, setSearch] = React.useState("")
   const comboboxId = React.useId()
@@ -41,6 +43,10 @@ export function CommercialUserCombobox({
     perPage: 100
   })
 
+  const selectedName = value
+    ? data?.data.find((user) => user.id === value)?.attributes.name || t("commercial_users.select_user")
+    : t("commercial_users.select_commercial_user")
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -49,31 +55,30 @@ export function CommercialUserCombobox({
           role="combobox"
           aria-expanded={open}
           aria-controls={comboboxId}
+          aria-label={t("commercial_users.select_commercial_user")}
           className="w-full justify-between"
           disabled={disabled}
         >
-          {value
-            ? data?.data.find((user) => user.id === value)?.attributes.name || "Seleccionar usuario..."
-            : "Seleccionar usuario comercial..."}
-          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+          <span className="truncate">{selectedName}</span>
+          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
         </Button>
       </PopoverTrigger>
       <PopoverContent id={comboboxId} className="w-[400px] p-0">
         <Command shouldFilter={false}>
           <CommandInput
-            placeholder="Buscar por nombre o documento..."
+            placeholder={t("commercial_users.search_placeholder")}
             value={search}
             onValueChange={setSearch}
           />
           <CommandList>
             {isLoading ? (
-              <div className="py-6 text-center text-sm text-muted-foreground">
-                <Loader2 className="mr-2 h-4 w-4 animate-spin inline" />
-                Cargando usuarios...
+              <div className="py-6 text-center text-sm text-muted-foreground" role="status">
+                <Loader2 className="mr-2 h-4 w-4 animate-spin inline" aria-hidden="true" />
+                {t("commercial_users.loading")}
               </div>
             ) : (
               <>
-                <CommandEmpty>No se encontraron usuarios.</CommandEmpty>
+                <CommandEmpty>{t("commercial_users.empty")}</CommandEmpty>
                 <CommandGroup>
                   {data?.data.map((user) => (
                     <CommandItem
@@ -89,9 +94,10 @@ export function CommercialUserCombobox({
                           "mr-2 h-4 w-4",
                           value === user.id ? "opacity-100" : "opacity-0"
                         )}
+                        aria-hidden="true"
                       />
                       <div className="flex flex-col">
-                        <span>{user.attributes.name}</span>
+                        <span className="font-medium">{user.attributes.name}</span>
                         <span className="text-xs text-muted-foreground">
                           {user.attributes.document} - {user.attributes.contact_information?.data?.attributes.email}
                         </span>

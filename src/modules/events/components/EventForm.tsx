@@ -272,7 +272,7 @@ export function EventForm({
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
                 <FieldLabel htmlFor={field.name}>
-                  {t("events.form.location_type_label") || "Tipo de Ubicación"}
+                  {t("events.form.location_type_label")}
                 </FieldLabel>
                 <Select
                   value={field.value}
@@ -285,31 +285,30 @@ export function EventForm({
                     aria-invalid={fieldState.invalid}
                     className="w-full"
                   >
-                    <SelectValue placeholder="Seleccionar tipo" />
+                    <SelectValue placeholder={t("events.form.location_type_placeholder")} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="in_person">
                       <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4 text-emerald-600" />
+                        <MapPin className="h-4 w-4 text-emerald-600" aria-hidden="true" />
                         <span>
-                          {t("events.location_type.in_person") || "Presencial"}
+                          {t("events.location_type.in_person")}
                         </span>
                       </div>
                     </SelectItem>
                     <SelectItem value="online">
                       <div className="flex items-center gap-2">
-                        <Video className="h-4 w-4 text-blue-600" />
+                        <Video className="h-4 w-4 text-blue-600" aria-hidden="true" />
                         <span>
-                          {t("events.location_type.online") ||
-                            "En Línea (Virtual)"}
+                          {t("events.location_type.online")}
                         </span>
                       </div>
                     </SelectItem>
                     <SelectItem value="hybrid">
                       <div className="flex items-center gap-2">
-                        <Globe className="h-4 w-4 text-purple-600" />
+                        <Globe className="h-4 w-4 text-purple-600" aria-hidden="true" />
                         <span>
-                          {t("events.location_type.hybrid") || "Híbrido"}
+                          {t("events.location_type.hybrid")}
                         </span>
                       </div>
                     </SelectItem>
@@ -352,13 +351,12 @@ export function EventForm({
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor={field.name}>
-                    {t("events.form.meeting_link_label") ||
-                      "Enlace de Reunión"}
+                    {t("events.form.meeting_link_label")}
                   </FieldLabel>
                   <Input
                     id={field.name}
                     aria-invalid={fieldState.invalid}
-                    placeholder="https://zoom.us/j/..."
+                    placeholder={t("events.form.meeting_link_placeholder")}
                     {...field}
                     value={field.value ?? ""}
                   />
@@ -396,15 +394,15 @@ export function EventForm({
                     />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="culto">Culto</SelectItem>
-                    <SelectItem value="conferencia">Conferencia</SelectItem>
-                    <SelectItem value="retiro">Retiro</SelectItem>
-                    <SelectItem value="reunión">Reunión</SelectItem>
+                    <SelectItem value="culto">{t("events.categories.culto")}</SelectItem>
+                    <SelectItem value="conferencia">{t("events.categories.conferencia")}</SelectItem>
+                    <SelectItem value="retiro">{t("events.categories.retiro")}</SelectItem>
+                    <SelectItem value="reunión">{t("events.categories.reunion")}</SelectItem>
                     <SelectItem value="evento_especial">
-                      Evento Especial
+                      {t("events.categories.evento_especial")}
                     </SelectItem>
-                    <SelectItem value="taller">Taller</SelectItem>
-                    <SelectItem value="otro">Otro</SelectItem>
+                    <SelectItem value="taller">{t("events.categories.taller")}</SelectItem>
+                    <SelectItem value="otro">{t("events.categories.otro")}</SelectItem>
                   </SelectContent>
                 </Select>
                 {fieldState.invalid && (
@@ -420,8 +418,7 @@ export function EventForm({
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
                 <FieldLabel htmlFor={field.name}>
-                  {t("events.form.target_audience_label") ||
-                    "Audiencia Objetivo"}
+                  {t("events.form.target_audience_label")}
                 </FieldLabel>
                 <Select
                   value={field.value}
@@ -434,31 +431,29 @@ export function EventForm({
                     aria-invalid={fieldState.invalid}
                     className="w-full"
                   >
-                    <SelectValue placeholder="Seleccionar audiencia" />
+                    <SelectValue placeholder={t("events.form.target_audience_placeholder")} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="general">
-                      {t("events.target_audience.general") ||
-                        "General (Todos)"}
+                      {t("events.target_audience.general")}
                     </SelectItem>
                     <SelectItem value="youth">
-                      {t("events.target_audience.youth") || "Jóvenes"}
+                      {t("events.target_audience.youth")}
                     </SelectItem>
                     <SelectItem value="kids">
-                      {t("events.target_audience.kids") || "Niños"}
+                      {t("events.target_audience.kids")}
                     </SelectItem>
                     <SelectItem value="men">
-                      {t("events.target_audience.men") || "Hombres"}
+                      {t("events.target_audience.men")}
                     </SelectItem>
                     <SelectItem value="women">
-                      {t("events.target_audience.women") || "Mujeres"}
+                      {t("events.target_audience.women")}
                     </SelectItem>
                     <SelectItem value="couples">
-                      {t("events.target_audience.couples") ||
-                        "Parejas / Matrimonios"}
+                      {t("events.target_audience.couples")}
                     </SelectItem>
                     <SelectItem value="seniors">
-                      {t("events.target_audience.seniors") || "Adultos Mayores"}
+                      {t("events.target_audience.seniors")}
                     </SelectItem>
                   </SelectContent>
                 </Select>
@@ -571,7 +566,7 @@ export function EventForm({
                     <Input
                       id={field.name}
                       type="number"
-                      placeholder="Sin límite (Opcional)"
+                      placeholder={t("events.form.max_capacity_unlimited_placeholder")}
                       value={field.value ?? ""}
                       onChange={(e) => {
                         const val = e.target.value
@@ -665,9 +660,9 @@ export function EventForm({
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <DollarSign className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+              <DollarSign className="h-5 w-5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
               <CardTitle className="text-base font-semibold">
-                {t("events.form.payment_section_title") || "Precio & Cobro"}
+                {t("events.form.payment_section_title")}
               </CardTitle>
             </div>
             <Controller
@@ -679,19 +674,20 @@ export function EventForm({
                     htmlFor={field.name}
                     className="text-sm font-normal text-muted-foreground cursor-pointer"
                   >
-                    ¿Es un evento de pago?
+                    {t("events.form.is_paid_label")}
                   </Label>
                   <Switch
                     id={field.name}
                     checked={field.value}
                     onCheckedChange={field.onChange}
+                    aria-label={t("events.form.is_paid_label")}
                   />
                 </div>
               )}
             />
           </div>
           <CardDescription>
-            Determina el valor de la inscripción para los asistentes.
+            {t("events.form.is_paid_description")}
           </CardDescription>
         </CardHeader>
 
@@ -701,17 +697,15 @@ export function EventForm({
               <PriceField
                 form={form}
                 name="price"
-                label={
-                  t("events.form.price_label") || "Precio por inscripción"
-                }
-                placeholder="0.00"
+                label={t("events.form.price_label")}
+                placeholder={t("events.form.price_placeholder")}
                 currency={watchedCurrency || "COP"}
               />
 
               <CurrencySelectField
                 form={form}
                 name="currency"
-                label={t("events.form.currency_label") || "Moneda"}
+                label={t("events.form.currency_label")}
               />
             </div>
           </CardContent>

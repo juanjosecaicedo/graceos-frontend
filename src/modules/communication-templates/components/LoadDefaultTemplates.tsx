@@ -124,8 +124,7 @@ export default function LoadDefaultTemplates() {
                       field.onChange(val ? Number(val) : undefined)
                     }
                     placeholder={
-                      t("communication_templates.form.church_placeholder") ||
-                      "Seleccione una iglesia"
+                      t("communication_templates.form.church_placeholder")
                     }
                   />
                   {fieldState.invalid && (

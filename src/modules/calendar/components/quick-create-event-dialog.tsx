@@ -1,10 +1,11 @@
 "use client"
 
-import { format } from "date-fns"
+import { isValid, format } from "date-fns"
 
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
@@ -34,17 +35,36 @@ export function QuickCreateEventDialog({
 }: QuickCreateEventDialogProps) {
   const { t } = useTranslation()
 
+  const safeDefaultStartDate =
+    defaultStart && isValid(defaultStart)
+      ? format(defaultStart, DATETIME_LOCAL_FORMAT)
+      : undefined
+
+  const safeDefaultEndDate =
+    defaultEnd && isValid(defaultEnd)
+      ? format(defaultEnd, DATETIME_LOCAL_FORMAT)
+      : undefined
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
+      <DialogContent
+        className="max-h-[85vh] overflow-y-auto sm:max-w-3xl"
+        aria-describedby="quick-create-event-dialog-description"
+      >
         <DialogHeader>
           <DialogTitle>{t("calendar.new_event")}</DialogTitle>
+          <DialogDescription
+            id="quick-create-event-dialog-description"
+            className="text-sm text-muted-foreground"
+          >
+            {t("calendar.quick_create_description")}
+          </DialogDescription>
         </DialogHeader>
         {open && (
           <EventForm
             mode="create"
-            defaultStartDate={defaultStart ? format(defaultStart, DATETIME_LOCAL_FORMAT) : undefined}
-            defaultEndDate={defaultEnd ? format(defaultEnd, DATETIME_LOCAL_FORMAT) : undefined}
+            defaultStartDate={safeDefaultStartDate}
+            defaultEndDate={safeDefaultEndDate}
             onSuccess={() => onOpenChange(false)}
             onCancel={() => onOpenChange(false)}
           />

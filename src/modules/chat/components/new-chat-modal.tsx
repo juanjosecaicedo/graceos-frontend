@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { SearchIcon, Loader2Icon, MessageSquarePlusIcon, UserPlusIcon } from "lucide-react";
+import { SearchIcon, Loader2Icon, MessageSquarePlusIcon } from "lucide-react";
 import { useTranslation } from "@/context/i18n-context";
 import {
   Dialog,
@@ -88,7 +88,12 @@ export function NewChatModal({
             <div className="space-y-1">
               {contacts.map((contact) => {
                 const online = isOnlineUser(contact.id);
-                const lastSeen = formatLastSeen(contact.last_seen_at, online, t, locale);
+                const lastSeen = formatLastSeen(
+                  contact.last_seen_at,
+                  online,
+                  t,
+                  locale,
+                );
 
                 return (
                   <button
@@ -122,7 +127,9 @@ export function NewChatModal({
                       </div>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground truncate">
                         <span className="truncate">{contact.email}</span>
-                        {contact.churches && contact.churches.length > 0 && contact.churches[0]?.name ? (
+                        {contact.churches &&
+                        contact.churches.length > 0 &&
+                        contact.churches[0]?.name ? (
                           <>
                             <span>•</span>
                             <span className="truncate text-primary/80 font-medium">

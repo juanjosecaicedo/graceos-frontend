@@ -203,8 +203,8 @@ export function TaskTagDialog({
                   <Palette className="size-4 text-primary" />
                   <span className="text-xs font-semibold text-foreground">
                     {editingTag
-                      ? t("tasks.tags.edit_title") || "Editar categoría"
-                      : t("tasks.tags.new_tag") || "Nueva categoría"}
+                      ? t("tasks.tags.edit_title")
+                      : t("tasks.tags.new_tag")}
                   </span>
                 </div>
                 <Button

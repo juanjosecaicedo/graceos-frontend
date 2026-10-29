@@ -9,7 +9,6 @@ import {
   FileIcon,
   DownloadIcon,
   ExternalLinkIcon,
-  XIcon,
 } from "lucide-react";
 import { formatFileSize } from "./chat-time-helper";
 import type { ChatAttachment } from "../types";
@@ -20,7 +19,10 @@ interface ChatAttachmentItemProps {
   isMine?: boolean;
 }
 
-export function ChatAttachmentItem({ attachment, isMine }: ChatAttachmentItemProps) {
+export function ChatAttachmentItem({
+  attachment,
+  isMine,
+}: ChatAttachmentItemProps) {
   const { t } = useTranslation();
   const [isImageOpen, setIsImageOpen] = useState(false);
 
@@ -47,7 +49,9 @@ export function ChatAttachmentItem({ attachment, isMine }: ChatAttachmentItemPro
         {/* Image Lightbox Modal */}
         <Dialog open={isImageOpen} onOpenChange={setIsImageOpen}>
           <DialogContent className="max-w-4xl p-2 bg-background/95 backdrop-blur-md">
-            <DialogTitle className="sr-only">{attachment.file_name}</DialogTitle>
+            <DialogTitle className="sr-only">
+              {attachment.file_name}
+            </DialogTitle>
             <div className="relative flex items-center justify-center min-h-[300px]">
               <img
                 src={attachment.url}
@@ -64,7 +68,8 @@ export function ChatAttachmentItem({ attachment, isMine }: ChatAttachmentItemPro
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
               >
-                <DownloadIcon className="size-3.5" /> {t("chat.attachments.download")}
+                <DownloadIcon className="size-3.5" />{" "}
+                {t("chat.attachments.download")}
               </a>
             </div>
           </DialogContent>
@@ -81,7 +86,12 @@ export function ChatAttachmentItem({ attachment, isMine }: ChatAttachmentItemPro
           <span className="truncate font-medium">{attachment.file_name}</span>
           <span>{formatFileSize(attachment.file_size)}</span>
         </div>
-        <audio controls src={attachment.url} className="w-full h-8" preload="metadata" />
+        <audio
+          controls
+          src={attachment.url}
+          className="w-full h-8"
+          preload="metadata"
+        />
       </div>
     );
   }
@@ -116,7 +126,9 @@ export function ChatAttachmentItem({ attachment, isMine }: ChatAttachmentItemPro
         <p className="truncate text-xs font-medium leading-tight group-hover:underline">
           {attachment.file_name}
         </p>
-        <p className="text-[11px] opacity-75">{formatFileSize(attachment.file_size)}</p>
+        <p className="text-[11px] opacity-75">
+          {formatFileSize(attachment.file_size)}
+        </p>
       </div>
       <div className="shrink-0 p-1 text-muted-foreground group-hover:text-foreground">
         <DownloadIcon className="size-4" />

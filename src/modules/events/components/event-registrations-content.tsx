@@ -123,9 +123,9 @@ export function EventRegistrationsContent({ eventId }: EventRegistrationsContent
       a.click()
       window.URL.revokeObjectURL(url)
       document.body.removeChild(a)
-      toast.success(t("events.messages.export_success") || "Exportación descargada correctamente", { position: "top-right" })
+      toast.success(t("events.messages.export_success"), { position: "top-right" })
     } catch {
-      toast.error(t("events.messages.export_error") || "Error al exportar la lista de inscritos", { position: "top-right" })
+      toast.error(t("events.messages.export_error"), { position: "top-right" })
     } finally {
       setIsExporting(false)
     }

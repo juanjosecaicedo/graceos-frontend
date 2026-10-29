@@ -55,6 +55,7 @@ import { useCommercialUsersQuery } from "@/modules/commercial-users/hooks/useCom
 import { useCommercialUsersMutations } from "@/modules/commercial-users/hooks/useCommercialUsersMutations";
 import { SiigoImportDialog } from "@/modules/commercial-users/components/siigo-import-dialog";
 import { handleGenericFilterChange } from "@/lib/utils";
+import { useTranslation } from "@/context/i18n-context";
 
 const documentTypes = [
   "NIT",
@@ -72,6 +73,7 @@ const businessPartnerTypes = [
 const sectors = ["Comercial", "Industrial", "Servicios", "Otro"] as const;
 
 export default function CommercialUsers() {
+  const { t } = useTranslation();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [selected, setSelected] = useState<CommercialUserResource | null>(null);
@@ -124,41 +126,41 @@ export default function CommercialUsers() {
     {
       id: "name",
       accessorFn: (row) => row.attributes.name,
-      header: "Nombre",
+      header: t("commercial_users.columns.name"),
     },
     {
       id: "commercial_name",
       accessorFn: (row) => row.attributes.commercial_name,
-      header: "Nombre comercial",
+      header: t("commercial_users.columns.commercial_name"),
     },
     {
       id: "document_type",
       accessorFn: (row) => row.attributes.document_type,
-      header: "Tipo de documento",
+      header: t("commercial_users.columns.document_type"),
     },
     {
       id: "document",
       accessorFn: (row) => row.attributes.document,
-      header: "Documento",
+      header: t("commercial_users.columns.document"),
     },
     {
       id: "sector",
       accessorFn: (row) => row.attributes.sector,
-      header: "Sector",
+      header: t("commercial_users.columns.sector"),
     },
     {
       id: "person_type",
       accessorFn: (row) => row.attributes.person_type,
-      header: "Tipo de persona",
+      header: t("commercial_users.columns.person_type"),
     },
     {
       id: "business_partner_type",
       accessorFn: (row) => row.attributes.business_partner_type,
-      header: "Tipo",
+      header: t("commercial_users.columns.business_partner_type"),
     },
     {
       id: "phones",
-      header: "Teléfonos",
+      header: t("commercial_users.columns.phones"),
       cell: ({ row }) => {
         const contact =
           row.original.attributes.contact_information?.data?.attributes;
@@ -172,32 +174,27 @@ export default function CommercialUsers() {
     },
     {
       id: "email",
-      header: "Email",
+      header: t("commercial_users.columns.email"),
       cell: ({ row }) =>
         row.original.attributes.contact_information?.data?.attributes.email,
     },
     {
       id: "metadata",
-      header: "Metadatos",
+      header: t("commercial_users.columns.metadata"),
       cell: ({ row }) => {
         const { created_at, updated_at } = row.original.attributes;
         return (
           <div className="flex flex-col">
             <span className="text-sm text-muted-foreground text-nowrap">
-              Creado: {created_at}
+              {t("commercial_users.created_at", { date: created_at })}
             </span>
             <span className="text-sm text-muted-foreground text-nowrap">
-              Actualizado: {updated_at}
+              {t("commercial_users.updated_at", { date: updated_at })}
             </span>
           </div>
         );
       },
     },
-    /*{
-      id: "siigo",
-      header: "Siigo",
-      cell: ({ row }) => <SiigoSyncButton user={row.original} />,
-    },*/
   ];
 
   const handleEdit = (item: CommercialUserResource) => {
@@ -235,9 +232,9 @@ export default function CommercialUsers() {
   return (
     <LayoutPage
       permission_view={"view_commercial_users"}
-      breadcrumbs={[{ label: "Usuario Comercial" }]}
-      title={"Usuario Comercial"}
-      description="Gestión de usuarios comerciales de la iglesia"
+      breadcrumbs={[{ label: t("commercial_users.title") }]}
+      title={t("commercial_users.title")}
+      description={t("commercial_users.description")}
     >
       <DataTable
         columns={columns}
@@ -257,19 +254,22 @@ export default function CommercialUsers() {
               }}
             >
               <DialogTrigger asChild>
-                <Button className="">
-                  <ShoppingBagIcon />
-                  Nuevo Usuario Comercial
+                <Button>
+                  <ShoppingBagIcon className="mr-2 h-4 w-4" aria-hidden="true" />
+                  {t("commercial_users.btn_new")}
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[640px]">
                 <DialogHeader>
                   <DialogTitle>
-                    {selected ? "Editar" : "Crear"} usuario comercial
+                    {selected
+                      ? t("commercial_users.dialog.edit_title")
+                      : t("commercial_users.dialog.create_title")}
                   </DialogTitle>
                   <DialogDescription>
-                    Completa los pasos para {selected ? "actualizar" : "crear"}{" "}
-                    el usuario comercial.
+                    {selected
+                      ? t("commercial_users.dialog.edit_desc")
+                      : t("commercial_users.dialog.create_desc")}
                   </DialogDescription>
                 </DialogHeader>
 
@@ -282,13 +282,17 @@ export default function CommercialUsers() {
                       <StepperItem step={1}>
                         <StepperTrigger>
                           <StepperIndicator>1</StepperIndicator>
-                          <StepperTitle>Datos generales</StepperTitle>
+                          <StepperTitle>
+                            {t("commercial_users.steps.general_data")}
+                          </StepperTitle>
                         </StepperTrigger>
                       </StepperItem>
                       <StepperItem step={2}>
                         <StepperTrigger>
                           <StepperIndicator>2</StepperIndicator>
-                          <StepperTitle>Contacto</StepperTitle>
+                          <StepperTitle>
+                            {t("commercial_users.steps.contact")}
+                          </StepperTitle>
                         </StepperTrigger>
                       </StepperItem>
                     </StepperNav>
@@ -301,7 +305,7 @@ export default function CommercialUsers() {
                             render={({ field, fieldState }) => (
                               <Field data-invalid={fieldState.invalid}>
                                 <FieldLabel htmlFor={field.name}>
-                                  Tipo de documento
+                                  {t("commercial_users.form.document_type_label")}
                                 </FieldLabel>
                                 <Select
                                   value={field.value}
@@ -312,7 +316,7 @@ export default function CommercialUsers() {
                                     className="w-full"
                                     aria-invalid={fieldState.invalid}
                                   >
-                                    <SelectValue placeholder="Seleccione" />
+                                    <SelectValue placeholder={t("common.select")} />
                                   </SelectTrigger>
                                   <SelectContent>
                                     {documentTypes.map((v) => (
@@ -335,11 +339,11 @@ export default function CommercialUsers() {
                             render={({ field, fieldState }) => (
                               <Field data-invalid={fieldState.invalid}>
                                 <FieldLabel htmlFor={field.name}>
-                                  Documento
+                                  {t("commercial_users.form.document_label")}
                                 </FieldLabel>
                                 <Input
                                   id={field.name}
-                                  placeholder="N° documento"
+                                  placeholder={t("commercial_users.form.document_placeholder")}
                                   aria-invalid={fieldState.invalid}
                                   {...field}
                                   value={field.value ?? ""}
@@ -360,11 +364,11 @@ export default function CommercialUsers() {
                                 className="md:col-span-2"
                               >
                                 <FieldLabel htmlFor={field.name}>
-                                  Nombre
+                                  {t("commercial_users.form.name_label")}
                                 </FieldLabel>
                                 <Input
                                   id={field.name}
-                                  placeholder="Razón social / Nombre"
+                                  placeholder={t("commercial_users.form.name_placeholder")}
                                   aria-invalid={fieldState.invalid}
                                   {...field}
                                   value={field.value ?? ""}
@@ -385,11 +389,11 @@ export default function CommercialUsers() {
                                 className="md:col-span-2"
                               >
                                 <FieldLabel htmlFor={field.name}>
-                                  Nombre comercial
+                                  {t("commercial_users.form.commercial_name_label")}
                                 </FieldLabel>
                                 <Input
                                   id={field.name}
-                                  placeholder="Opcional"
+                                  placeholder={t("commercial_users.form.optional")}
                                   aria-invalid={fieldState.invalid}
                                   {...field}
                                   value={field.value ?? ""}
@@ -407,7 +411,7 @@ export default function CommercialUsers() {
                             render={({ field, fieldState }) => (
                               <Field data-invalid={fieldState.invalid}>
                                 <FieldLabel htmlFor={field.name}>
-                                  Tipo de persona
+                                  {t("commercial_users.form.person_type_label")}
                                 </FieldLabel>
                                 <Select
                                   value={field.value}
@@ -418,7 +422,7 @@ export default function CommercialUsers() {
                                     className="w-full"
                                     aria-invalid={fieldState.invalid}
                                   >
-                                    <SelectValue placeholder="Seleccione" />
+                                    <SelectValue placeholder={t("common.select")} />
                                   </SelectTrigger>
                                   <SelectContent>
                                     {personTypes.map((v) => (
@@ -441,7 +445,7 @@ export default function CommercialUsers() {
                             render={({ field, fieldState }) => (
                               <Field data-invalid={fieldState.invalid}>
                                 <FieldLabel htmlFor={field.name}>
-                                  Tipo socio
+                                  {t("commercial_users.form.business_partner_type_label")}
                                 </FieldLabel>
                                 <Select
                                   value={field.value}
@@ -452,7 +456,7 @@ export default function CommercialUsers() {
                                     className="w-full"
                                     aria-invalid={fieldState.invalid}
                                   >
-                                    <SelectValue placeholder="Seleccione" />
+                                    <SelectValue placeholder={t("common.select")} />
                                   </SelectTrigger>
                                   <SelectContent>
                                     {businessPartnerTypes.map((v) => (
@@ -475,7 +479,7 @@ export default function CommercialUsers() {
                             render={({ field, fieldState }) => (
                               <Field data-invalid={fieldState.invalid}>
                                 <FieldLabel htmlFor={field.name}>
-                                  Sector
+                                  {t("commercial_users.form.sector_label")}
                                 </FieldLabel>
                                 <Select
                                   value={field.value}
@@ -486,7 +490,7 @@ export default function CommercialUsers() {
                                     className="w-full"
                                     aria-invalid={fieldState.invalid}
                                   >
-                                    <SelectValue placeholder="Seleccione" />
+                                    <SelectValue placeholder={t("common.select")} />
                                   </SelectTrigger>
                                   <SelectContent>
                                     {sectors.map((v) => (
@@ -509,11 +513,11 @@ export default function CommercialUsers() {
                             render={({ field, fieldState }) => (
                               <Field data-invalid={fieldState.invalid}>
                                 <FieldLabel htmlFor={field.name}>
-                                  CIIU
+                                  {t("commercial_users.form.ciiu_label")}
                                 </FieldLabel>
                                 <Input
                                   id={field.name}
-                                  placeholder="Código CIIU (opcional)"
+                                  placeholder={t("commercial_users.form.ciiu_placeholder")}
                                   aria-invalid={fieldState.invalid}
                                   {...field}
                                   value={field.value ?? ""}
@@ -540,11 +544,11 @@ export default function CommercialUsers() {
                                 className="md:col-span-2"
                               >
                                 <FieldLabel htmlFor={field.name}>
-                                  Dirección
+                                  {t("commercial_users.form.address_label")}
                                 </FieldLabel>
                                 <Input
                                   id={field.name}
-                                  placeholder="Dirección"
+                                  placeholder={t("commercial_users.form.address_placeholder")}
                                   aria-invalid={fieldState.invalid}
                                   {...field}
                                   value={field.value ?? ""}
@@ -561,11 +565,11 @@ export default function CommercialUsers() {
                             render={({ field, fieldState }) => (
                               <Field data-invalid={fieldState.invalid}>
                                 <FieldLabel htmlFor={field.name}>
-                                  Ciudad
+                                  {t("commercial_users.form.city_label")}
                                 </FieldLabel>
                                 <Input
                                   id={field.name}
-                                  placeholder="Ciudad"
+                                  placeholder={t("commercial_users.form.city_placeholder")}
                                   aria-invalid={fieldState.invalid}
                                   {...field}
                                   value={field.value ?? ""}
@@ -582,11 +586,11 @@ export default function CommercialUsers() {
                             render={({ field, fieldState }) => (
                               <Field data-invalid={fieldState.invalid}>
                                 <FieldLabel htmlFor={field.name}>
-                                  Estado/Departamento
+                                  {t("commercial_users.form.state_label")}
                                 </FieldLabel>
                                 <Input
                                   id={field.name}
-                                  placeholder="Estado/Departamento"
+                                  placeholder={t("commercial_users.form.state_placeholder")}
                                   aria-invalid={fieldState.invalid}
                                   {...field}
                                   value={field.value ?? ""}
@@ -603,11 +607,11 @@ export default function CommercialUsers() {
                             render={({ field, fieldState }) => (
                               <Field data-invalid={fieldState.invalid}>
                                 <FieldLabel htmlFor={field.name}>
-                                  País
+                                  {t("commercial_users.form.country_label")}
                                 </FieldLabel>
                                 <Input
                                   id={field.name}
-                                  placeholder="País"
+                                  placeholder={t("commercial_users.form.country_placeholder")}
                                   aria-invalid={fieldState.invalid}
                                   {...field}
                                   value={field.value ?? ""}
@@ -624,11 +628,11 @@ export default function CommercialUsers() {
                             render={({ field, fieldState }) => (
                               <Field data-invalid={fieldState.invalid}>
                                 <FieldLabel htmlFor={field.name}>
-                                  Código postal
+                                  {t("commercial_users.form.zip_code_label")}
                                 </FieldLabel>
                                 <Input
                                   id={field.name}
-                                  placeholder="Opcional"
+                                  placeholder={t("commercial_users.form.optional")}
                                   aria-invalid={fieldState.invalid}
                                   {...field}
                                   value={field.value ?? ""}
@@ -645,11 +649,11 @@ export default function CommercialUsers() {
                             render={({ field, fieldState }) => (
                               <Field data-invalid={fieldState.invalid}>
                                 <FieldLabel htmlFor={field.name}>
-                                  Teléfono
+                                  {t("commercial_users.form.phone_label")}
                                 </FieldLabel>
                                 <Input
                                   id={field.name}
-                                  placeholder="Teléfono"
+                                  placeholder={t("commercial_users.form.phone_placeholder")}
                                   aria-invalid={fieldState.invalid}
                                   {...field}
                                   value={field.value ?? ""}
@@ -666,11 +670,11 @@ export default function CommercialUsers() {
                             render={({ field, fieldState }) => (
                               <Field data-invalid={fieldState.invalid}>
                                 <FieldLabel htmlFor={field.name}>
-                                  Teléfono 2
+                                  {t("commercial_users.form.phone2_label")}
                                 </FieldLabel>
                                 <Input
                                   id={field.name}
-                                  placeholder="Opcional"
+                                  placeholder={t("commercial_users.form.optional")}
                                   aria-invalid={fieldState.invalid}
                                   {...field}
                                   value={field.value ?? ""}
@@ -690,12 +694,12 @@ export default function CommercialUsers() {
                                 className="md:col-span-2"
                               >
                                 <FieldLabel htmlFor={field.name}>
-                                  Email
+                                  {t("commercial_users.form.email_label")}
                                 </FieldLabel>
                                 <Input
                                   id={field.name}
                                   type="email"
-                                  placeholder="correo@dominio.com"
+                                  placeholder={t("commercial_users.form.email_placeholder")}
                                   aria-invalid={fieldState.invalid}
                                   {...field}
                                   value={field.value ?? ""}
@@ -718,7 +722,7 @@ export default function CommercialUsers() {
                         variant="outline"
                         onClick={() => setCurrentStep((s) => s - 1)}
                       >
-                        Atrás
+                        {t("common.previous")}
                       </Button>
                     )}
                     {currentStep < 2 && (
@@ -735,12 +739,14 @@ export default function CommercialUsers() {
                           setCurrentStep(2);
                         }}
                       >
-                        Siguiente
+                        {t("common.next")}
                       </Button>
                     )}
                     {currentStep === 2 && (
                       <Button type="submit" disabled={isMutating}>
-                        {selected ? "Guardar cambios" : "Crear"}
+                        {selected
+                          ? t("common.save_changes")
+                          : t("common.create")}
                       </Button>
                     )}
                   </DialogFooter>
@@ -767,7 +773,7 @@ export default function CommercialUsers() {
           handleGenericFilterChange("search", value, setFiltersData);
         }}
         showConfirmOnDelete={true}
-        searchPlaceholder="Buscar nombre..."
+        searchPlaceholder={t("commercial_users.search_placeholder")}
       />
     </LayoutPage>
   );

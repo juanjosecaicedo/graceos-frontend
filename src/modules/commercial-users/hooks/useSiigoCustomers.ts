@@ -1,10 +1,11 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { siigoCustomersApi } from "../api-client/siigo-customers";
-import { toast } from "sonner"; 
+import { toast } from "sonner";
+import { useTranslation } from "@/context/i18n-context";
 
 export const useSiigoCustomers = (page = 1, pageSize = 20) => {
- 
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const customersQuery = useQuery({
     queryKey: ["siigo-customers", page, pageSize],
@@ -20,11 +21,15 @@ export const useSiigoCustomers = (page = 1, pageSize = 20) => {
   const createInSiigo = useMutation({
     mutationFn: (data: Record<string, unknown>) => siigoCustomersApi.createCustomer(data),
     onSuccess: () => {
-      toast.success("Cliente creado en Siigo correctamente");
+      toast.success(t("commercial_users.siigo.created_success"), {
+        position: "top-right",
+      });
       queryClient.invalidateQueries({ queryKey: ["siigo-customers"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "No se pudo crear el cliente en Siigo");
+      toast.error(error.message || t("commercial_users.siigo.create_error"), {
+        position: "top-right",
+      });
     },
   });
 
