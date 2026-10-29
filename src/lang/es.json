@@ -3535,7 +3535,8 @@
         "type": "Tipo",
         "location": "Ubicación",
         "status": "Estado",
-        "parent": "Iglesia Madre"
+        "parent": "Iglesia Madre",
+        "country": "País"
       }
     },
     "form": {

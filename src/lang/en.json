@@ -3535,7 +3535,8 @@
         "type": "Type",
         "location": "Location",
         "status": "Status",
-        "parent": "Parent"
+        "parent": "Parent",
+        "country": "Country"
       }
     },
     "form": {

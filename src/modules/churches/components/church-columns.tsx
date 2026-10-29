@@ -5,6 +5,7 @@ import { MapPin } from "lucide-react";
 import { ChurchResource } from "@/modules/churches/types";
 import type { TFunction } from "@/context/i18n-context";
 import { getCountryByCode } from "@/constants/countries";
+import Image from "next/image";
 
 const TYPE_KEYS: Record<string, string> = {
   church: "churches.types.church",
@@ -95,9 +96,18 @@ export const getChurchColumns = (t: TFunction): ColumnDef<ChurchResource>[] => [
     cell: ({ row }) => {
       const country = row.original.attributes.country;
       if (country) {
-        return <div>{country}</div>;
+        return (
+          <div className="flex items-center gap-1">
+            <Image
+              src={`https://flagcdn.com/w20/${country.toLowerCase()}.png`}
+              alt={getCountryByCode(country)?.label ?? country}
+              width={20}
+              height={20}
+            />
+            {getCountryByCode(country)?.label ?? country}
+          </div>
+        );
       }
-
       return <></>;
     },
   },
