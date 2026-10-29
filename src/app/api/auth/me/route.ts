@@ -12,6 +12,7 @@ type LaravelUserResource = {
     color?: string
     is_system?: boolean
     is_active?: boolean
+    has_2fa_enabled?: boolean
     phone?: string
     avatar?: string | null
     request_new_password?: boolean
@@ -65,6 +66,7 @@ function mapLaravelUser(
     color: attrs.color ?? "#000000",
     is_system: attrs.is_system ?? false,
     is_active: attrs.is_active,
+    has_2fa_enabled: Boolean(attrs.has_2fa_enabled),
     phone: attrs.phone ?? "",
     avatar: attrs.avatar ?? null,
     role,
@@ -124,6 +126,7 @@ export async function GET(_request: NextRequest) {
       name: user.name ?? "",
       email: user.email ?? "",
       is_active: user.is_active ?? false,
+      has_2fa_enabled: user.has_2fa_enabled ?? false,
       role_id: user.role_id ?? 0,
       request_new_password: user.request_new_password ?? false,
       color: user.color ?? "#000000",

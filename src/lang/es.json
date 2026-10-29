@@ -3955,6 +3955,82 @@
       "deactivate_error": "Error al desactivar la cuenta"
     }
   },
+  "two_factor": {
+    "challenge": {
+      "title": "Verificación en dos pasos",
+      "description": "Ingresa el código de 6 dígitos generado por tu aplicación autenticadora para continuar.",
+      "recovery_description": "Ingresa uno de tus códigos de recuperación de un solo uso para acceder a tu cuenta.",
+      "verifying_for": "Verificando acceso de",
+      "expires_in": "Expira en",
+      "code_label": "Código de autenticación (6 dígitos)",
+      "code_required": "Ingresa el código de 6 dígitos",
+      "recovery_label": "Código de recuperación",
+      "recovery_placeholder": "xxxxxxxxxx-xxxxxxxxxx",
+      "recovery_required": "Ingresa un código de recuperación válido",
+      "submit_button": "Verificar y continuar",
+      "verifying": "Verificando...",
+      "use_recovery_code": "¿Perdiste tu teléfono? Usar un código de recuperación",
+      "use_authenticator_code": "Usar código de aplicación autenticadora",
+      "back_to_login": "Cancelar y volver al inicio de sesión",
+      "expired_message": "La sesión de verificación expiró o superó el límite de intentos. Inicia sesión nuevamente.",
+      "invalid_code": "Código inválido. Verifica e intenta nuevamente."
+    },
+    "profile": {
+      "title": "Autenticación de dos factores (2FA)",
+      "description": "Añade una capa adicional de seguridad exigiendo un código temporal al iniciar sesión",
+      "status_enabled": "Activada",
+      "status_disabled": "Desactivada",
+      "enabled_hint": "Tu cuenta está protegida con una aplicación autenticadora (TOTP).",
+      "disabled_hint": "Usa Google Authenticator, Authy, Microsoft Authenticator o 1Password para proteger tu cuenta.",
+      "enable_button": "Configurar 2FA",
+      "disable_button": "Desactivar",
+      "regenerate_codes_button": "Códigos de recuperación"
+    },
+    "setup_dialog": {
+      "title": "Configurar autenticación de dos factores",
+      "description": "Escanea el código QR con tu aplicación autenticadora y luego ingresa el código de 6 dígitos para confirmar.",
+      "manual_key_label": "O ingresa esta clave manualmente",
+      "copy_secret": "Copiar clave",
+      "copied_secret": "Clave copiada",
+      "code_label": "Código de confirmación (6 dígitos)",
+      "code_required": "Ingresa los 6 dígitos generados por tu aplicación",
+      "confirm_button": "Confirmar y activar",
+      "confirming": "Confirmando...",
+      "cancel": "Cancelar"
+    },
+    "recovery_dialog": {
+      "title": "Códigos de recuperación de emergencia",
+      "description": "Guarda estos 8 códigos en un lugar seguro. Cada código solo puede usarse una vez si pierdes acceso a tu aplicación autenticadora.",
+      "warning": "Por seguridad, estos códigos no volverán a mostrarse automáticamente al cerrar esta ventana.",
+      "copy_all": "Copiar códigos",
+      "copied_all": "Códigos copiados al portapapeles",
+      "download": "Descargar .txt",
+      "done": "Ya los guardé",
+      "regenerate_title": "Regenerar códigos de recuperación",
+      "regenerate_description": "Esto invalidará todos tus códigos anteriores y generará 8 códigos nuevos. Confirma tu contraseña actual para continuar.",
+      "regenerate_confirm": "Generar nuevos códigos",
+      "regenerating": "Generando..."
+    },
+    "disable_dialog": {
+      "title": "Desactivar autenticación de dos factores",
+      "description": "Tu cuenta dejará de solicitar el código de verificación al iniciar sesión. Ingresa tu contraseña actual para confirmar.",
+      "password_label": "Contraseña actual",
+      "password_placeholder": "Tu contraseña actual",
+      "password_required": "La contraseña actual es obligatoria",
+      "confirm_button": "Desactivar 2FA",
+      "disabling": "Desactivando...",
+      "cancel": "Cancelar"
+    },
+    "messages": {
+      "setup_error": "No se pudo iniciar la configuración de 2FA",
+      "enabled_success": "Autenticación de dos factores activada exitosamente",
+      "confirm_error": "Código inválido. Verifica la hora de tu dispositivo e intenta de nuevo",
+      "disabled_success": "Autenticación de dos factores desactivada",
+      "disable_error": "No se pudo desactivar la autenticación de dos factores",
+      "regenerated_success": "Códigos de recuperación regenerados exitosamente",
+      "regenerate_error": "No se pudieron regenerar los códigos de recuperación"
+    }
+  },
   "qr-codes": {
     "page_title": "Generador de Códigos QR",
     "page_desc": "Crea, personaliza y guarda códigos QR dinámicos para tu iglesia",

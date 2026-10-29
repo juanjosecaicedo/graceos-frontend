@@ -4,6 +4,7 @@ import { locales, defaultLocale } from "@/config/i18n"
 
 const guestOnlyRoutes = [
   "/login",
+  "/two-factor",
   "/forgot-password",
   "/validate-code",
   "/reset-password",

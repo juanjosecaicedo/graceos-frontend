@@ -60,6 +60,7 @@ import { useAuth } from "@/context/auth-context";
 import { useProfileQuery } from "@/modules/profile/hooks/useProfileQuery";
 import { useSessionsQuery } from "@/modules/profile/hooks/useSessionsQuery";
 import { useProfileMutations } from "@/modules/profile/hooks/useProfileMutations";
+import { TwoFactorCard } from "@/modules/profile/components/two-factor-card";
 import { ColorSelectField } from "@/components/form/color-select-field";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { authKeys } from "@/lib/cache/auth-keys";
@@ -118,6 +119,8 @@ export default function ProfilePage() {
   const color = profile?.color ?? authUser?.color ?? "#3B82F6";
   const avatar = profile?.avatar ?? authUser?.avatar ?? undefined;
   const is_active = profile?.is_active ?? authUser?.is_active ?? false;
+  const has_2fa_enabled =
+    profile?.has_2fa_enabled ?? authUser?.has_2fa_enabled ?? false;
   const is_system = authUser?.is_system ?? false;
   const role = authUser?.role;
   const role_name = profile?.roles?.[0]?.name ?? role?.name ?? "—";
@@ -419,6 +422,9 @@ export default function ProfilePage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Autenticación de dos factores */}
+      <TwoFactorCard has2faEnabled={has_2fa_enabled} email={email} />
 
       {/* Sesiones activas */}
       <Card>
