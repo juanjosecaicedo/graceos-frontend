@@ -763,7 +763,16 @@
     "no": "No",
     "loading": "Cargando...",
     "all": "Todos",
-    "processing": "Procesando..."
+    "processing": "Procesando...",
+    "duplicate": "Duplicar",
+    "none": "Ninguno",
+    "not_found": "El recurso solicitado no existe o no tienes permisos para verlo.",
+    "back_to_list": "Volver a la lista",
+    "generate": "Generar",
+    "save_changes": "Guardar cambios",
+    "close": "Cerrar",
+    "select": "Seleccione",
+    "create": "Crear"
   },
   "settings": {
     "page_title": "Configuración del Sistema",
@@ -1001,7 +1010,11 @@
       "smtp_port_required": "El puerto es obligatorio",
       "smtp_name_required": "El nombre es obligatorio",
       "smtp_subject_required": "Asunto requerido",
-      "smtp_message_required": "Mensaje requerido"
+      "smtp_message_required": "Mensaje requerido",
+      "min_age": "La edad mínima debe ser mayor o igual a 0",
+      "max_age": "La edad máxima debe ser menor o igual a 100",
+      "subject_required": "El asunto es requerido",
+      "message_required": "El mensaje es requerido"
     },
     "color_picker": {
       "aria_label": "Color primario",
@@ -1028,7 +1041,8 @@
       "cache_cleared": "Cache limpiado",
       "cache_success": "El cache ha sido limpiado exitosamente.",
       "smtp_save_success": "La configuración SMTP ha sido guardada correctamente."
-    }
+    },
+    "saved_success": "Configuración guardada exitosamente"
   },
   "auth": {
     "auth_layout": {
@@ -1052,7 +1066,10 @@
       "back_to_login": "Volver al Login",
       "go_to_dashboard": "Ir al Dashboard",
       "go_back": "Volver",
-      "inactive_account_title": "Cuenta Inactiva"
+      "inactive_account_title": "Cuenta Inactiva",
+      "status_inactive": "Inactivo",
+      "inactive_account_description": "Tu cuenta se encuentra inactiva. Por favor contacta al administrador.",
+      "status_message": "Hola {name}, el estado actual de tu cuenta es: {status}."
     }
   },
   "validation": {
@@ -1201,7 +1218,8 @@
       "backups": "Backups",
       "settings": "Configuración",
       "donations": "Donaciones"
-    }
+    },
+    "status_inactivo": "Inactivo"
   },
   "audit_logs": {
     "title": "Registros de auditoría",
@@ -1451,7 +1469,8 @@
     "cancel": "Cancelar",
     "save": "Guardar",
     "saving": "Guardando...",
-    "create": "Crear carpeta"
+    "create": "Crear carpeta",
+    "files": "Archivos"
   },
   "unauthorized": {
     "title": "Acceso Denegado",
@@ -1582,7 +1601,10 @@
       "save": "Guardar Cambios",
       "saving": "Guardando...",
       "cancel": "Cancelar",
-      "error": "Ocurrió un error. Por favor intenta de nuevo."
+      "error": "Ocurrió un error. Por favor intenta de nuevo.",
+      "current_items": "Items actuales de la factura",
+      "update": "Actualizar Factura",
+      "btn_update": "Actualizar Factura"
     },
     "table": {
       "actions": "Acciones",
@@ -1855,7 +1877,16 @@
       "reg_end_label": "Cierre de inscripciones",
       "max_capacity_label": "Aforo / Capacidad Máxima",
       "price_label": "Precio por inscripción",
-      "currency_label": "Moneda"
+      "currency_label": "Moneda",
+      "dates_section": "Fecha y Hora",
+      "pricing_capacity": "Capacidad y Costo",
+      "location_type_placeholder": "Seleccionar tipo",
+      "target_audience_placeholder": "Seleccionar audiencia",
+      "max_capacity_unlimited_placeholder": "Sin límite (Opcional)",
+      "meeting_link_placeholder": "https://zoom.us/j/...",
+      "is_paid_label": "¿Es un evento de pago?",
+      "is_paid_description": "Determina el valor de la inscripción para los asistentes.",
+      "price_placeholder": "0.00"
     },
     "delete_dialog_title": "¿Eliminar evento?",
     "delete_dialog_desc": "Esta acción no se puede deshacer. Esto eliminará permanentemente el evento y sus inscripciones asociadas.",
@@ -1944,7 +1975,9 @@
       "upload_delete_success": "La imagen ha sido eliminada correctamente.",
       "upload_delete_error": "No se pudo eliminar la imagen del servidor.",
       "api_create_error": "Error al crear el evento",
-      "api_update_error": "Error al actualizar el evento"
+      "api_update_error": "Error al actualizar el evento",
+      "export_success": "Exportación descargada correctamente",
+      "export_error": "Error al exportar la lista de inscritos"
     },
     "validation": {
       "title_min": "El título debe tener al menos 3 caracteres.",
@@ -1970,6 +2003,15 @@
     "schedule": {
       "title": "Cronograma de Actividades",
       "no_events": "No hay eventos programados para esta fecha"
+    },
+    "categories": {
+      "culto": "Culto",
+      "conferencia": "Conferencia",
+      "retiro": "Retiro",
+      "reunion": "Reunión",
+      "evento_especial": "Evento Especial",
+      "taller": "Taller",
+      "otro": "Otro"
     }
   },
   "notification_recipients": {
@@ -2029,7 +2071,9 @@
       "view_days_other": "{count} días",
       "view_agenda": "Agenda",
       "view_resource": "Cuadrícula"
-    }
+    },
+    "quick_create_description": "Completa los campos para crear y agendar un nuevo evento directamente en el calendario.",
+    "quick_create_dialog_label": "Ventana de creación rápida de evento"
   },
   "recent_activities": {
     "action": {
@@ -3269,7 +3313,9 @@
       "btn_create": "Crear plantilla",
       "btn_update": "Actualizar plantilla",
       "btn_saving": "Guardando...",
-      "search": "Search..."
+      "search": "Search...",
+      "church_placeholder": "Seleccione una iglesia",
+      "preview_subject": "Asunto:"
     },
     "stats": {
       "total_templates": "Total Plantillas",
@@ -3578,7 +3624,9 @@
       "assistant_placeholder": "Seleccionar asistente",
       "parent_label": "Iglesia Madre",
       "district_label": "Distrito",
-      "config_title": "Configurar"
+      "config_title": "Configurar",
+      "parent_placeholder": "Seleccionar iglesia principal",
+      "district_placeholder": "Seleccionar distrito"
     },
     "validation": {
       "name_min": "El nombre debe tener al menos 3 caracteres",
@@ -3601,23 +3649,121 @@
     }
   },
   "commercial-users": {
+    "title": "Usuario Comercial",
+    "description": "Gestión de usuarios comerciales de la iglesia",
+    "btn_new": "Nuevo Usuario Comercial",
+    "select_user": "Seleccionar usuario...",
+    "select_commercial_user": "Seleccionar usuario comercial...",
+    "search_placeholder": "Buscar por nombre o documento...",
+    "loading": "Cargando usuarios...",
+    "empty": "No se encontraron usuarios.",
+    "created_at": "Creado: {date}",
+    "updated_at": "Actualizado: {date}",
+    "columns": {
+      "name": "Nombre",
+      "commercial_name": "Nombre comercial",
+      "document_type": "Tipo de documento",
+      "document": "Documento",
+      "sector": "Sector",
+      "person_type": "Tipo de persona",
+      "business_partner_type": "Tipo",
+      "phones": "Teléfonos",
+      "email": "Email",
+      "metadata": "Metadatos",
+      "identification": "Identificación",
+      "type": "Tipo"
+    },
+    "dialog": {
+      "create_title": "Crear usuario comercial",
+      "edit_title": "Editar usuario comercial",
+      "create_desc": "Completa los pasos para crear el usuario comercial.",
+      "edit_desc": "Completa los pasos para actualizar el usuario comercial."
+    },
+    "steps": {
+      "general_data": "Datos generales",
+      "contact": "Contacto"
+    },
+    "form": {
+      "document_type_label": "Tipo de documento",
+      "document_label": "Documento",
+      "document_placeholder": "N° documento",
+      "name_label": "Nombre",
+      "name_placeholder": "Razón social / Nombre",
+      "commercial_name_label": "Nombre comercial",
+      "person_type_label": "Tipo de persona",
+      "business_partner_type_label": "Tipo socio",
+      "sector_label": "Sector",
+      "ciiu_label": "CIIU",
+      "ciiu_placeholder": "Código CIIU (opcional)",
+      "address_label": "Dirección",
+      "address_placeholder": "Dirección",
+      "city_label": "Ciudad",
+      "city_placeholder": "Ciudad",
+      "state_label": "Estado/Departamento",
+      "state_placeholder": "Estado/Departamento",
+      "country_label": "País",
+      "country_placeholder": "País",
+      "zip_code_label": "Código postal",
+      "phone_label": "Teléfono",
+      "phone_placeholder": "Teléfono",
+      "phone2_label": "Teléfono 2",
+      "email_label": "Email",
+      "email_placeholder": "correo@dominio.com",
+      "optional": "Opcional"
+    },
+    "document_types": {
+      "nit": "NIT",
+      "national_id": "Cédula de ciudadanía",
+      "foreigner_id": "Cédula de extranjería",
+      "passport": "Pasaporte",
+      "other": "Otro"
+    },
+    "person_types": {
+      "natural": "Persona natural",
+      "legal": "Persona jurídica"
+    },
+    "business_partner_types": {
+      "supplier": "Proveedor",
+      "customer": "Cliente",
+      "both": "Proveedor y Cliente"
+    },
+    "sectors": {
+      "commercial": "Comercial",
+      "industrial": "Industrial",
+      "services": "Servicios",
+      "other": "Otro"
+    },
+    "siigo": {
+      "import_from_siigo": "Importar de Siigo",
+      "dialog_title": "Importar Clientes de Siigo",
+      "dialog_description": "Importa clientes individuales o sincroniza todos desde tu cuenta de Siigo.",
+      "sync_all": "Sincronizar todos",
+      "syncing": "Sincronizando...",
+      "import": "Importar",
+      "import_customer": "Importar cliente",
+      "search_placeholder": "Buscar en Siigo...",
+      "synced": "Sincronizado",
+      "sync_with_siigo": "Sincronizar con Siigo",
+      "created_success": "Cliente creado en Siigo correctamente",
+      "create_error": "No se pudo crear el cliente en Siigo"
+    },
     "messages": {
-      "create_error": "Error al crear el usuario comercial",
       "create_success": "Usuario comercial creado correctamente",
-      "update_error": "Error al actualizar el usuario comercial",
+      "create_error": "Error al crear el usuario comercial",
       "update_success": "Usuario comercial actualizado correctamente",
-      "delete_error": "Error al eliminar el usuario comercial",
+      "update_error": "Error al actualizar el usuario comercial",
       "delete_success": "Usuario comercial eliminado correctamente",
-      "sync_error": "Error al sincronizar desde Siigo",
-      "sync_success": "Sincronización completada",
-      "sync_success_desc": "Los clientes de Siigo han sido importados correctamente.",
-      "name_desc": "Nombre: {name}",
-      "tax_create_error": "Error al crear la responsabilidad fiscal",
-      "tax_create_success": "Responsabilidad fiscal creada correctamente",
-      "tax_update_error": "Error al actualizar la responsabilidad fiscal",
-      "tax_update_success": "Responsabilidad fiscal actualizada correctamente",
-      "tax_delete_error": "Error al eliminar la responsabilidad fiscal",
-      "tax_delete_success": "Responsabilidad fiscal eliminada correctamente",
+      "delete_error": "Error al eliminar el usuario comercial",
+      "name_desc": "El usuario {name} ha sido procesado",
+      "sync_success": "Sincronización con Siigo completada",
+      "sync_success_desc": "Los clientes han sido sincronizados exitosamente",
+      "sync_error": "Error al sincronizar con Siigo",
+      "tax_create_success": "Responsabilidad tributaria creada exitosamente",
+      "tax_create_error": "Error al crear la responsabilidad tributaria",
+      "tax_update_success": "Responsabilidad tributaria actualizada exitosamente",
+      "tax_update_error": "Error al actualizar la responsabilidad tributaria",
+      "tax_delete_success": "Responsabilidad tributaria eliminada exitosamente",
+      "tax_delete_error": "Error al eliminar la responsabilidad tributaria",
       "tax_name_desc": "Responsabilidad: {name}"
     }
   },
@@ -4051,7 +4197,8 @@
     "hidden_column": "Oculta",
     "order_saved": "Guardado",
     "resize_hint": "Arrastrar para redimensionar (doble clic para restablecer)",
-    "reset_sizing": "Restablecer anchos"
+    "reset_sizing": "Restablecer anchos",
+    "rows_per_page": "Filas por página"
   },
   "avatar_upload": {
     "upload_new": "Subir nueva",
@@ -4496,7 +4643,8 @@
       "search_placeholder": "Buscar categoría...",
       "preview": "Vista previa",
       "cancel": "Cancelar",
-      "save": "Guardar categoría"
+      "save": "Guardar categoría",
+      "edit_title": "Editar categoría"
     },
     "feedback": {
       "task_created": "Tarea creada exitosamente",
@@ -4523,6 +4671,125 @@
       "all_assignees": "Todos los responsables",
       "all_priorities": "Todas",
       "clear": "Limpiar"
+    }
+  },
+  "commercial_users": {
+    "title": "Usuario Comercial",
+    "description": "Gestión de usuarios comerciales de la iglesia",
+    "btn_new": "Nuevo Usuario Comercial",
+    "select_user": "Seleccionar usuario...",
+    "select_commercial_user": "Seleccionar usuario comercial...",
+    "search_placeholder": "Buscar por nombre o documento...",
+    "loading": "Cargando usuarios...",
+    "empty": "No se encontraron usuarios.",
+    "created_at": "Creado: {date}",
+    "updated_at": "Actualizado: {date}",
+    "columns": {
+      "name": "Nombre",
+      "commercial_name": "Nombre comercial",
+      "document_type": "Tipo de documento",
+      "document": "Documento",
+      "sector": "Sector",
+      "person_type": "Tipo de persona",
+      "business_partner_type": "Tipo",
+      "phones": "Teléfonos",
+      "email": "Email",
+      "metadata": "Metadatos",
+      "identification": "Identificación",
+      "type": "Tipo"
+    },
+    "dialog": {
+      "create_title": "Crear usuario comercial",
+      "edit_title": "Editar usuario comercial",
+      "create_desc": "Completa los pasos para crear el usuario comercial.",
+      "edit_desc": "Completa los pasos para actualizar el usuario comercial."
+    },
+    "steps": {
+      "general_data": "Datos generales",
+      "contact": "Contacto"
+    },
+    "form": {
+      "document_type_label": "Tipo de documento",
+      "document_label": "Documento",
+      "document_placeholder": "N° documento",
+      "name_label": "Nombre",
+      "name_placeholder": "Razón social / Nombre",
+      "commercial_name_label": "Nombre comercial",
+      "person_type_label": "Tipo de persona",
+      "business_partner_type_label": "Tipo socio",
+      "sector_label": "Sector",
+      "ciiu_label": "CIIU",
+      "ciiu_placeholder": "Código CIIU (opcional)",
+      "address_label": "Dirección",
+      "address_placeholder": "Dirección",
+      "city_label": "Ciudad",
+      "city_placeholder": "Ciudad",
+      "state_label": "Estado/Departamento",
+      "state_placeholder": "Estado/Departamento",
+      "country_label": "País",
+      "country_placeholder": "País",
+      "zip_code_label": "Código postal",
+      "phone_label": "Teléfono",
+      "phone_placeholder": "Teléfono",
+      "phone2_label": "Teléfono 2",
+      "email_label": "Email",
+      "email_placeholder": "correo@dominio.com",
+      "optional": "Opcional"
+    },
+    "document_types": {
+      "nit": "NIT",
+      "national_id": "Cédula de ciudadanía",
+      "foreigner_id": "Cédula de extranjería",
+      "passport": "Pasaporte",
+      "other": "Otro"
+    },
+    "person_types": {
+      "natural": "Persona natural",
+      "legal": "Persona jurídica"
+    },
+    "business_partner_types": {
+      "supplier": "Proveedor",
+      "customer": "Cliente",
+      "both": "Proveedor y Cliente"
+    },
+    "sectors": {
+      "commercial": "Comercial",
+      "industrial": "Industrial",
+      "services": "Servicios",
+      "other": "Otro"
+    },
+    "siigo": {
+      "import_from_siigo": "Importar de Siigo",
+      "dialog_title": "Importar Clientes de Siigo",
+      "dialog_description": "Importa clientes individuales o sincroniza todos desde tu cuenta de Siigo.",
+      "sync_all": "Sincronizar todos",
+      "syncing": "Sincronizando...",
+      "import": "Importar",
+      "import_customer": "Importar cliente",
+      "search_placeholder": "Buscar en Siigo...",
+      "synced": "Sincronizado",
+      "sync_with_siigo": "Sincronizar con Siigo",
+      "created_success": "Cliente creado en Siigo correctamente",
+      "create_error": "No se pudo crear el cliente en Siigo"
+    },
+    "messages": {
+      "create_success": "Usuario comercial creado correctamente",
+      "create_error": "Error al crear el usuario comercial",
+      "update_success": "Usuario comercial actualizado correctamente",
+      "update_error": "Error al actualizar el usuario comercial",
+      "delete_success": "Usuario comercial eliminado correctamente",
+      "delete_error": "Error al eliminar el usuario comercial",
+      "name_desc": "El usuario {name} ha sido procesado",
+      "sync_success": "Sincronización con Siigo completada",
+      "sync_success_desc": "Los clientes han sido sincronizados exitosamente",
+      "sync_error": "Error al sincronizar con Siigo",
+      "tax_create_success": "Responsabilidad tributaria creada exitosamente",
+      "tax_create_error": "Error al crear la responsabilidad tributaria",
+      "tax_update_success": "Responsabilidad tributaria actualizada exitosamente",
+      "tax_update_error": "Error al actualizar la responsabilidad tributaria",
+      "tax_delete_success": "Responsabilidad tributaria eliminada exitosamente",
+      "tax_delete_error": "Error al eliminar la responsabilidad tributaria",
+      "tax_name_desc": "Responsabilidad: {name}"
     }
   }
 }

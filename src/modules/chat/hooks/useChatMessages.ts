@@ -182,6 +182,7 @@ export function useChatMessages(conversationId: number | null) {
 
   // Send typing whisper to other participant
   const sendTypingWhisper = useCallback(
+    // eslint-disable-next-line react-hooks/preserve-manual-memoization
     (isTyping: boolean) => {
       if (!conversationId || !user?.id || typeof window === "undefined") return;
       const echo = getEcho();

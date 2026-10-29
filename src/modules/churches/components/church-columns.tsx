@@ -97,14 +97,15 @@ export const getChurchColumns = (t: TFunction): ColumnDef<ChurchResource>[] => [
       const country = row.original.attributes.country;
       if (country) {
         return (
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             <Image
               src={`https://flagcdn.com/w20/${country.toLowerCase()}.png`}
-              alt={getCountryByCode(country)?.label ?? country}
+              alt=""
+              aria-hidden="true"
               width={20}
               height={20}
             />
-            {getCountryByCode(country)?.label ?? country}
+            <span>{getCountryByCode(country)?.label ?? country}</span>
           </div>
         );
       }

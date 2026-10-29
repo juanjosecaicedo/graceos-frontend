@@ -6,7 +6,6 @@ import { useTranslation } from "@/context/i18n-context";
 import {
   Sheet,
   SheetContent,
-  SheetHeader,
   SheetTitle,
   SheetTrigger,
   SheetClose,
@@ -22,16 +21,13 @@ import type { Conversation, ChatUser } from "../types";
 export function ChatDrawer() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const [activeConversation, setActiveConversation] = useState<Conversation | null>(null);
+  const [activeConversation, setActiveConversation] =
+    useState<Conversation | null>(null);
   const [isNewChatOpen, setIsNewChatOpen] = useState(false);
 
   const { isUserOnline } = useChatPresence();
-  const {
-    conversations,
-    isLoading,
-    totalUnreadCount,
-    createConversation,
-  } = useConversations(open ? activeConversation?.id : null);
+  const { conversations, isLoading, totalUnreadCount, createConversation } =
+    useConversations(open ? activeConversation?.id : null);
 
   const handleSelectUserFromModal = async (targetUser: ChatUser) => {
     try {

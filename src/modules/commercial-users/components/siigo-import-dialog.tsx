@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import {
   Dialog,
@@ -8,14 +10,17 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/context/i18n-context";
 import { useSiigoCustomers } from "../hooks/useSiigoCustomers";
 import { DataTable } from "@/components/data-table";
 import { ColumnDef } from "@tanstack/react-table";
 import { RefreshCcw, Download, RefreshCw } from "lucide-react";
 import { useCommercialUsersMutations } from "../hooks/useCommercialUsersMutations";
 import type { SiigoCustomerRow } from "../api-client/siigo-customers";
+import { cn } from "@/lib/utils";
 
 export function SiigoImportDialog() {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(1);
   const { customers, isLoading, refetch } = useSiigoCustomers(page, 10);
@@ -56,11 +61,11 @@ export function SiigoImportDialog() {
   const columns: ColumnDef<SiigoCustomerRow>[] = [
     {
       accessorKey: "identification",
-      header: "Identificación",
+      header: t("commercial_users.columns.identification"),
     },
     {
       accessorKey: "name",
-      header: "Nombre",
+      header: t("commercial_users.columns.name"),
       cell: ({ row }) => {
         const name = row.original.name;
         return Array.isArray(name) ? name.join(" ") : name;
@@ -68,7 +73,7 @@ export function SiigoImportDialog() {
     },
     {
       accessorKey: "type",
-      header: "Tipo",
+      header: t("commercial_users.columns.type"),
     },
     {
       id: "actions",
@@ -76,10 +81,11 @@ export function SiigoImportDialog() {
         <Button
           size="sm"
           variant="outline"
+          aria-label={t("commercial_users.siigo.import_customer")}
           onClick={() => handleImport(row.original)}
         >
-          <Download className="h-4 w-4 mr-2" />
-          Importar
+          <Download className="h-4 w-4 mr-2" aria-hidden="true" />
+          {t("commercial_users.siigo.import")}
         </Button>
       ),
     },
@@ -88,16 +94,16 @@ export function SiigoImportDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline">
-          <RefreshCcw className="h-4 w-4 mr-2" />
-          Importar de Siigo
+        <Button variant="outline" aria-label={t("commercial_users.siigo.import_from_siigo")}>
+          <RefreshCcw className="h-4 w-4 mr-2" aria-hidden="true" />
+          {t("commercial_users.siigo.import_from_siigo")}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto" aria-describedby="siigo-import-description">
         <DialogHeader>
-          <DialogTitle>Importar Clientes de Siigo</DialogTitle>
-          <DialogDescription>
-            Importa clientes individuales o sincroniza todos desde tu cuenta de Siigo.
+          <DialogTitle>{t("commercial_users.siigo.dialog_title")}</DialogTitle>
+          <DialogDescription id="siigo-import-description">
+            {t("commercial_users.siigo.dialog_description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -106,9 +112,10 @@ export function SiigoImportDialog() {
             variant="default"
             onClick={() => syncFromSiigo.mutate()}
             disabled={syncFromSiigo.isPending}
+            aria-label={syncFromSiigo.isPending ? t("commercial_users.siigo.syncing") : t("commercial_users.siigo.sync_all")}
           >
-            <RefreshCw className="h-4 w-4 mr-2" />
-            {syncFromSiigo.isPending ? "Sincronizando..." : "Sincronizar todos"}
+            <RefreshCw className={cn("h-4 w-4 mr-2", syncFromSiigo.isPending && "animate-spin")} aria-hidden="true" />
+            {syncFromSiigo.isPending ? t("commercial_users.siigo.syncing") : t("commercial_users.siigo.sync_all")}
           </Button>
         </div>
 
@@ -124,7 +131,7 @@ export function SiigoImportDialog() {
             onPageSizeChange: () => { },
           }}
           onRefresh={refetch}
-          searchPlaceholder="Buscar en Siigo..."
+          searchPlaceholder={t("commercial_users.siigo.search_placeholder")}
         />
       </DialogContent>
     </Dialog>

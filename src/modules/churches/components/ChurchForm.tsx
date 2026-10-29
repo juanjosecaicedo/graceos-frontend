@@ -229,6 +229,7 @@ export function ChurchForm({ mode, initial_data, id }: ChurchFormProps) {
                   <Button
                     type="button"
                     variant="secondary"
+                    aria-label={t("churches.form.use_my_location")}
                     title={t("churches.form.use_my_location")}
                     onClick={() => {
                       if (navigator.geolocation) {
@@ -245,7 +246,7 @@ export function ChurchForm({ mode, initial_data, id }: ChurchFormProps) {
                       }
                     }}
                   >
-                    <MapPin className="w-4 h-4" />
+                    <MapPin className="w-4 h-4" aria-hidden="true" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -340,7 +341,11 @@ export function ChurchForm({ mode, initial_data, id }: ChurchFormProps) {
                 <FieldLabel htmlFor={field.name}>
                   {t("churches.form.color_label")}
                 </FieldLabel>
-                <div className="flex items-center gap-2 flex-wrap pt-1">
+                <div
+                  className="flex items-center gap-2 flex-wrap pt-1"
+                  role="radiogroup"
+                  aria-label={t("churches.form.color_label")}
+                >
                   {COLORS.map((c) => {
                     const isSelected =
                       (field.value || DEFAULT_COLOR).toLowerCase() ===
@@ -349,8 +354,11 @@ export function ChurchForm({ mode, initial_data, id }: ChurchFormProps) {
                       <button
                         key={c.value}
                         type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        aria-label={c.label}
                         onClick={() => field.onChange(c.value)}
-                        className="w-7 h-7 rounded-full border-2 transition-transform hover:scale-110 flex items-center justify-center cursor-pointer"
+                        className="w-7 h-7 rounded-full border-2 transition-transform hover:scale-110 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                         style={{
                           backgroundColor: c.value,
                           borderColor: isSelected
@@ -360,7 +368,7 @@ export function ChurchForm({ mode, initial_data, id }: ChurchFormProps) {
                         title={c.label}
                       >
                         {isSelected && (
-                          <Check className="size-3.5 text-white drop-shadow-xs" />
+                          <Check className="size-3.5 text-white drop-shadow-xs" aria-hidden="true" />
                         )}
                       </button>
                     );
@@ -509,10 +517,7 @@ export function ChurchForm({ mode, initial_data, id }: ChurchFormProps) {
                 inChurch={true}
                 value={field.value ? Number(field.value) : undefined}
                 onChange={(val) => field.onChange(val ? Number(val) : null)}
-                placeholder={
-                  t("churches.form.parent_placeholder") ||
-                  "Seleccionar iglesia principal"
-                }
+                placeholder={t("churches.form.parent_placeholder")}
               />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
@@ -539,15 +544,12 @@ export function ChurchForm({ mode, initial_data, id }: ChurchFormProps) {
                   className="w-full"
                 >
                   <SelectValue
-                    placeholder={
-                      t("churches.form.district_placeholder") ||
-                      "Seleccionar distrito"
-                    }
+                    placeholder={t("churches.form.district_placeholder")}
                   />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">
-                    {t("common.none") || "Ninguno"}
+                    {t("common.none")}
                   </SelectItem>
                   {(districtsData?.data || []).map((district) => (
                     <SelectItem key={district.id} value={String(district.id)}>

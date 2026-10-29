@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { useInventory } from "../hooks/useInventoriesQueries";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,9 +17,7 @@ import { InventoryMaintenanceResource, InventoryCondition } from "../types";
 import {
   AlertCircle,
   AlertTriangle,
-  ArrowLeft,
   Building2,
-  Calendar,
   CheckCircle2,
   Clock,
   Coins,
@@ -29,9 +27,7 @@ import {
   Pencil,
   Plus,
   QrCode,
-  ShieldAlert,
   Sparkles,
-  Tag,
   User,
   Wrench,
 } from "lucide-react";
@@ -44,7 +40,10 @@ interface InventoryDetailContentProps {
 
 const CONDITION_CONFIG: Record<
   InventoryCondition,
-  { label: string; variant: "default" | "secondary" | "outline" | "destructive" }
+  {
+    label: string;
+    variant: "default" | "secondary" | "outline" | "destructive";
+  }
 > = {
   new: { label: "Nuevo", variant: "default" },
   good: { label: "Bueno", variant: "default" },
@@ -54,12 +53,15 @@ const CONDITION_CONFIG: Record<
   out_of_service: { label: "Fuera de Servicio", variant: "destructive" },
 };
 
-export function InventoryDetailContent({ inventoryId }: InventoryDetailContentProps) {
+export function InventoryDetailContent({
+  inventoryId,
+}: InventoryDetailContentProps) {
   const router = useRouter();
   const { data: response, isLoading } = useInventory(inventoryId);
 
   const [formSheetOpen, setFormSheetOpen] = useState(false);
-  const [maintenanceToEdit, setMaintenanceToEdit] = useState<InventoryMaintenanceResource | null>(null);
+  const [maintenanceToEdit, setMaintenanceToEdit] =
+    useState<InventoryMaintenanceResource | null>(null);
   const [qrDialogOpen, setQrDialogOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("maintenances");
 
@@ -93,7 +95,8 @@ export function InventoryDetailContent({ inventoryId }: InventoryDetailContentPr
   const attr = inventory.attributes;
   const churchId = attr.church_id || 1;
   const churchName = attr.church?.data?.attributes?.name || "Iglesia";
-  const responsibleName = attr.responsible?.data?.attributes?.full_name || "Sin asignar";
+  const responsibleName =
+    attr.responsible?.data?.attributes?.full_name || "Sin asignar";
 
   const conditionInfo = CONDITION_CONFIG[attr.condition] || {
     label: attr.condition,
@@ -105,7 +108,8 @@ export function InventoryDetailContent({ inventoryId }: InventoryDetailContentPr
   const acquisitionValue = Number(attr.acquisition_value || 0);
   const totalExpenses = Number(attr.total_maintenance_expenses || 0);
   const tco = acquisitionValue + totalExpenses;
-  const expenseRatio = acquisitionValue > 0 ? (totalExpenses / acquisitionValue) * 100 : 0;
+  const expenseRatio =
+    acquisitionValue > 0 ? (totalExpenses / acquisitionValue) * 100 : 0;
 
   const handleOpenCreateMaintenance = () => {
     setMaintenanceToEdit(null);
@@ -168,7 +172,12 @@ export function InventoryDetailContent({ inventoryId }: InventoryDetailContentPr
               </div>
               <div className="flex items-center gap-1">
                 <User className="size-3.5 text-primary" />
-                <span>Responsable: <span className="font-medium text-foreground">{responsibleName}</span></span>
+                <span>
+                  Responsable:{" "}
+                  <span className="font-medium text-foreground">
+                    {responsibleName}
+                  </span>
+                </span>
               </div>
             </div>
           </div>
@@ -223,7 +232,9 @@ export function InventoryDetailContent({ inventoryId }: InventoryDetailContentPr
               ${acquisitionValue.toLocaleString()}
             </p>
             <p className="text-[11px] text-muted-foreground">
-              {attr.acquisition_date ? `Comprado el ${attr.acquisition_date}` : "Sin fecha registrada"}
+              {attr.acquisition_date
+                ? `Comprado el ${attr.acquisition_date}`
+                : "Sin fecha registrada"}
             </p>
           </CardContent>
         </Card>
@@ -287,21 +298,30 @@ export function InventoryDetailContent({ inventoryId }: InventoryDetailContentPr
 
       {/* Financial Viability Alert if TCO repair ratio is high */}
       {expenseRatio >= 60 && (
-        <Alert variant="destructive" className="border-amber-500/50 bg-amber-500/10 text-amber-900 dark:text-amber-200">
+        <Alert
+          variant="destructive"
+          className="border-amber-500/50 bg-amber-500/10 text-amber-900 dark:text-amber-200"
+        >
           <AlertTriangle className="size-4 text-amber-600" />
           <AlertTitle className="text-xs font-semibold">
             Alerta de Viabilidad Financiera (TCO)
           </AlertTitle>
           <AlertDescription className="text-xs">
-            El gasto acumulado en mantenimientos (${totalExpenses.toLocaleString()}) representa el{" "}
-            <strong>{expenseRatio.toFixed(1)}%</strong> del valor de compra del equipo. Se recomienda
-            evaluar la sustitución por un activo nuevo en lugar de futuras reparaciones correctivas.
+            El gasto acumulado en mantenimientos ($
+            {totalExpenses.toLocaleString()}) representa el{" "}
+            <strong>{expenseRatio.toFixed(1)}%</strong> del valor de compra del
+            equipo. Se recomienda evaluar la sustitución por un activo nuevo en
+            lugar de futuras reparaciones correctivas.
           </AlertDescription>
         </Alert>
       )}
 
       {/* Content Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+      <Tabs
+        value={activeTab}
+        onValueChange={setActiveTab}
+        className="space-y-4"
+      >
         <TabsList className="bg-muted/50 p-1">
           <TabsTrigger value="maintenances" className="text-xs gap-1.5">
             <Wrench className="size-3.5" />
@@ -340,20 +360,36 @@ export function InventoryDetailContent({ inventoryId }: InventoryDetailContentPr
             <CardContent className="p-6 space-y-4 text-xs">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <p className="font-mono text-muted-foreground uppercase text-[10px]">Descripción</p>
-                  <p className="font-medium text-foreground">{attr.description || "Sin descripción"}</p>
+                  <p className="font-mono text-muted-foreground uppercase text-[10px]">
+                    Descripción
+                  </p>
+                  <p className="font-medium text-foreground">
+                    {attr.description || "Sin descripción"}
+                  </p>
                 </div>
                 <div className="space-y-1">
-                  <p className="font-mono text-muted-foreground uppercase text-[10px]">Cantidad</p>
-                  <p className="font-medium text-foreground">{attr.quantity} unidad(es)</p>
+                  <p className="font-mono text-muted-foreground uppercase text-[10px]">
+                    Cantidad
+                  </p>
+                  <p className="font-medium text-foreground">
+                    {attr.quantity} unidad(es)
+                  </p>
                 </div>
                 <div className="space-y-1">
-                  <p className="font-mono text-muted-foreground uppercase text-[10px]">Fecha de Vencimiento / Garantía</p>
-                  <p className="font-medium text-foreground">{attr.expiration_date || "No aplica"}</p>
+                  <p className="font-mono text-muted-foreground uppercase text-[10px]">
+                    Fecha de Vencimiento / Garantía
+                  </p>
+                  <p className="font-medium text-foreground">
+                    {attr.expiration_date || "No aplica"}
+                  </p>
                 </div>
                 <div className="space-y-1">
-                  <p className="font-mono text-muted-foreground uppercase text-[10px]">Último Mantenimiento Realizado</p>
-                  <p className="font-medium text-foreground">{attr.last_maintenance_at || "Sin mantenimientos previos"}</p>
+                  <p className="font-mono text-muted-foreground uppercase text-[10px]">
+                    Último Mantenimiento Realizado
+                  </p>
+                  <p className="font-medium text-foreground">
+                    {attr.last_maintenance_at || "Sin mantenimientos previos"}
+                  </p>
                 </div>
               </div>
 
@@ -361,8 +397,12 @@ export function InventoryDetailContent({ inventoryId }: InventoryDetailContentPr
                 <>
                   <Separator />
                   <div className="space-y-1">
-                    <p className="font-mono text-muted-foreground uppercase text-[10px]">Notas Internas</p>
-                    <p className="font-medium text-foreground whitespace-pre-wrap">{attr.notes}</p>
+                    <p className="font-mono text-muted-foreground uppercase text-[10px]">
+                      Notas Internas
+                    </p>
+                    <p className="font-medium text-foreground whitespace-pre-wrap">
+                      {attr.notes}
+                    </p>
                   </div>
                 </>
               )}
