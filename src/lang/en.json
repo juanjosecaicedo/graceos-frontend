@@ -1054,6 +1054,8 @@
       "notes_placeholder": "Additional information about the user...",
       "global_user": "Global User",
       "global_user_desc": "Global users have access to view all churches",
+      "request_new_password": "Require password change",
+      "request_new_password_desc": "The user will be required to change their password on their next login",
       "saving": "Saving...",
       "create_button": "Create User",
       "update_button": "Update User"

@@ -375,6 +375,38 @@ export function UserForm({
           )}
         />
 
+        {/* Solicitar cambio de contraseña (solo create) */}
+        {mode === "create" && (
+          <Controller
+            control={form.control}
+            name="request_new_password"
+            render={({ field, fieldState }) => (
+              <Field
+                orientation="horizontal"
+                data-invalid={fieldState.invalid}
+                className="hover:bg-accent/50 flex items-start gap-3 rounded-xl border border-border p-3.5 cursor-pointer has-aria-checked:border-primary has-aria-checked:bg-primary/5 transition-all"
+              >
+                <Checkbox
+                  id={field.name}
+                  className="mt-0.5"
+                  checked={!!field.value}
+                  onCheckedChange={(checked) => field.onChange(checked === true)}
+                  aria-invalid={fieldState.invalid}
+                />
+                <FieldContent className="grid gap-1 font-normal">
+                  <FieldLabel htmlFor={field.name} className="text-xs font-semibold cursor-pointer">
+                    {t("users.form.request_new_password")}
+                  </FieldLabel>
+                  <FieldDescription className="text-muted-foreground text-xs">
+                    {t("users.form.request_new_password_desc")}
+                  </FieldDescription>
+                </FieldContent>
+                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              </Field>
+            )}
+          />
+        )}
+
         {/* Usuario global (solo system users) */}
         {user?.is_system && (
           <Controller

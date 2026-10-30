@@ -137,6 +137,7 @@ export default function EditUserPage({
         roles: userData.attributes.roles?.map((r) => r.name) ?? [],
         color: userData.attributes.color || "#3B82F6",
         is_system: userData.attributes.is_system || false,
+        request_new_password: userData.attributes.request_new_password || false,
         notes: "",
       }
     : {};
