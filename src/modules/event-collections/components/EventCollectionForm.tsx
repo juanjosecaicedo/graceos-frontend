@@ -1,9 +1,10 @@
 "use client";
 
+import { useId, useMemo } from "react";
 import { useForm, Controller, Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  createEventCollectionSchema,
+  getCreateEventCollectionSchema,
   CreateEventCollectionInput,
 } from "../validations/eventCollectionValidation";
 import {
@@ -48,13 +49,13 @@ export function EventCollectionForm({
   const createMutation = useCreateEventCollection();
   const updateMutation = useUpdateEventCollection();
   const { t } = useTranslation();
+  const formId = useId();
 
   const attrs = initialData?.attributes;
+  const schema = useMemo(() => getCreateEventCollectionSchema(t), [t]);
 
   const form = useForm<CreateEventCollectionInput>({
-    resolver: zodResolver(
-      createEventCollectionSchema,
-    ) as Resolver<CreateEventCollectionInput>,
+    resolver: zodResolver(schema) as Resolver<CreateEventCollectionInput>,
     defaultValues: attrs
       ? {
           event_id: attrs.event_id,
@@ -77,14 +78,20 @@ export function EventCollectionForm({
     try {
       if (initialData) {
         await updateMutation.mutateAsync({ id: initialData.id, ...values });
-        toast.success(t("eventCollections.form.success_update"));
+        toast.success(t("eventCollections.form.success_update"), {
+          position: "top-right",
+        });
       } else {
         await createMutation.mutateAsync(values);
-        toast.success(t("eventCollections.form.success_create"));
+        toast.success(t("eventCollections.form.success_create"), {
+          position: "top-right",
+        });
       }
       onSuccess?.();
     } catch {
-      toast.error(t("eventCollections.form.error_save"));
+      toast.error(t("eventCollections.form.error_save"), {
+        position: "top-right",
+      });
     }
   };
 
@@ -95,140 +102,188 @@ export function EventCollectionForm({
       <Controller
         control={form.control}
         name="event_id"
-        render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>
-              {t("eventCollections.form.event")}
-            </FieldLabel>
-            <Select
-              onValueChange={(val) => field.onChange(parseInt(val))}
-              value={field.value?.toString() ?? ""}
-              disabled={isLoadingEvents}
-            >
-              <SelectTrigger id={field.name} aria-invalid={fieldState.invalid}>
-                <SelectValue
-                  placeholder={t("eventCollections.form.select_event")}
-                />
-              </SelectTrigger>
-              <SelectContent>
-                {eventsData?.data?.map((event) => (
-                  <SelectItem key={event.id} value={event.id.toString()}>
-                    {event.attributes.title}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-          </Field>
-        )}
+        render={({ field, fieldState }) => {
+          const inputId = `${formId}-${field.name}`;
+          const errorId = `${inputId}-error`;
+          return (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={inputId}>
+                {t("eventCollections.form.event")}
+              </FieldLabel>
+              <Select
+                onValueChange={(val) => field.onChange(parseInt(val))}
+                value={field.value?.toString() ?? ""}
+                disabled={isLoadingEvents}
+              >
+                <SelectTrigger
+                  id={inputId}
+                  aria-invalid={fieldState.invalid}
+                  aria-describedby={fieldState.invalid ? errorId : undefined}
+                >
+                  <SelectValue
+                    placeholder={t("eventCollections.form.select_event")}
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  {eventsData?.data?.map((event) => (
+                    <SelectItem key={event.id} value={event.id.toString()}>
+                      {event.attributes.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {fieldState.invalid && (
+                <FieldError id={errorId} errors={[fieldState.error]} />
+              )}
+            </Field>
+          );
+        }}
       />
 
       <Controller
         control={form.control}
         name="name"
-        render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>
-              {t("eventCollections.form.title")}
-            </FieldLabel>
-            <Input
-              id={field.name}
-              aria-invalid={fieldState.invalid}
-              placeholder="Ej: Inscripción Retiro 2024"
-              {...field}
-            />
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-          </Field>
-        )}
+        render={({ field, fieldState }) => {
+          const inputId = `${formId}-${field.name}`;
+          const errorId = `${inputId}-error`;
+          return (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={inputId}>
+                {t("eventCollections.form.title")}
+              </FieldLabel>
+              <Input
+                id={inputId}
+                aria-invalid={fieldState.invalid}
+                aria-describedby={fieldState.invalid ? errorId : undefined}
+                placeholder={t("eventCollections.form.title_placeholder")}
+                {...field}
+              />
+              {fieldState.invalid && (
+                <FieldError id={errorId} errors={[fieldState.error]} />
+              )}
+            </Field>
+          );
+        }}
       />
 
       <Controller
         control={form.control}
         name="description"
-        render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>
-              {t("eventCollections.form.description")}
-            </FieldLabel>
-            <Textarea
-              id={field.name}
-              aria-invalid={fieldState.invalid}
-              placeholder="Descripción opcional..."
-              {...field}
-            />
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-          </Field>
-        )}
+        render={({ field, fieldState }) => {
+          const inputId = `${formId}-${field.name}`;
+          const errorId = `${inputId}-error`;
+          return (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={inputId}>
+                {t("eventCollections.form.description")}
+              </FieldLabel>
+              <Textarea
+                id={inputId}
+                aria-invalid={fieldState.invalid}
+                aria-describedby={fieldState.invalid ? errorId : undefined}
+                placeholder={t("eventCollections.form.description_placeholder")}
+                {...field}
+              />
+              {fieldState.invalid && (
+                <FieldError id={errorId} errors={[fieldState.error]} />
+              )}
+            </Field>
+          );
+        }}
       />
 
       <div className="grid grid-cols-2 gap-4">
         <Controller
           control={form.control}
           name="total_amount"
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>
-                {t("eventCollections.form.total_amount")}
-              </FieldLabel>
-              <Input
-                id={field.name}
-                aria-invalid={fieldState.invalid}
-                type="number"
-                min={0}
-                step="0.01"
-                {...field}
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
+          render={({ field, fieldState }) => {
+            const inputId = `${formId}-${field.name}`;
+            const errorId = `${inputId}-error`;
+            return (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={inputId}>
+                  {t("eventCollections.form.total_amount")}
+                </FieldLabel>
+                <Input
+                  id={inputId}
+                  aria-invalid={fieldState.invalid}
+                  aria-describedby={fieldState.invalid ? errorId : undefined}
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  {...field}
+                />
+                {fieldState.invalid && (
+                  <FieldError id={errorId} errors={[fieldState.error]} />
+                )}
+              </Field>
+            );
+          }}
         />
 
         <Controller
           control={form.control}
           name="allow_installments"
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>
-                {t("eventCollections.form.allow_installments")}
-              </FieldLabel>
-              <Input
-                id={field.name}
-                aria-invalid={fieldState.invalid}
-                type="number"
-                min={1}
-                step={1}
-                {...field}
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
+          render={({ field, fieldState }) => {
+            const inputId = `${formId}-${field.name}`;
+            const errorId = `${inputId}-error`;
+            return (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={inputId}>
+                  {t("eventCollections.form.allow_installments")}
+                </FieldLabel>
+                <Input
+                  id={inputId}
+                  aria-invalid={fieldState.invalid}
+                  aria-describedby={fieldState.invalid ? errorId : undefined}
+                  type="number"
+                  min={1}
+                  step={1}
+                  {...field}
+                />
+                {fieldState.invalid && (
+                  <FieldError id={errorId} errors={[fieldState.error]} />
+                )}
+              </Field>
+            );
+          }}
         />
       </div>
 
       <Controller
         control={form.control}
         name="is_active"
-        render={({ field, fieldState }) => (
-          <Field
-            orientation="horizontal"
-            data-invalid={fieldState.invalid}
-            className="flex flex-row items-center justify-between rounded-lg border p-3"
-          >
-            <FieldContent>
-              <FieldLabel htmlFor={field.name}>Activo</FieldLabel>
-            </FieldContent>
-            <Switch
-              id={field.name}
-              checked={field.value}
-              onCheckedChange={field.onChange}
-            />
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-          </Field>
-        )}
+        render={({ field, fieldState }) => {
+          const inputId = `${formId}-${field.name}`;
+          const errorId = `${inputId}-error`;
+          return (
+            <Field
+              orientation="horizontal"
+              data-invalid={fieldState.invalid}
+              className="flex flex-row items-center justify-between rounded-lg border p-3"
+            >
+              <FieldContent>
+                <FieldLabel htmlFor={inputId}>
+                  {t("eventCollections.list.active")}
+                </FieldLabel>
+              </FieldContent>
+              <Switch
+                id={inputId}
+                aria-invalid={fieldState.invalid}
+                aria-describedby={fieldState.invalid ? errorId : undefined}
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
+              {fieldState.invalid && (
+                <FieldError id={errorId} errors={[fieldState.error]} />
+              )}
+            </Field>
+          );
+        }}
       />
 
       <Button type="submit" disabled={isLoading} className="w-full">
-        {isLoading && <Spinner data-icon="inline-start" />}
+        {isLoading && <Spinner data-icon="inline-start" aria-hidden="true" />}
         {initialData
           ? t("eventCollections.form.submit_update")
           : t("eventCollections.form.submit_create")}

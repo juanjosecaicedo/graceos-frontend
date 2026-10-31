@@ -26,7 +26,7 @@ const conditionsList: InventoryCondition[] = [
 export function InventoriesContent() {
   const router = useRouter();
   const { hasPermission } = usePermissions();
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
 
   const [filters, setFilters] = useState<Filters>({
     condition: undefined,
@@ -84,7 +84,7 @@ export function InventoriesContent() {
   return (
     <div className="space-y-6 min-w-0">
       <DataTable
-        columns={getColumns(t)}
+        columns={getColumns(t, locale)}
         data={items}
         filters={dataTableFilters}
         searchPlaceholder={t("inventories.filters.search_placeholder")}
@@ -102,9 +102,10 @@ export function InventoriesContent() {
               e.stopPropagation();
               router.push(`/inventory/${item.id}`);
             }}
-            title="Ver Hoja de Vida"
+            title={t("inventories.actions.view_detail")}
+            aria-label={`${t("inventories.actions.view_detail")}: ${item.attributes.name}`}
           >
-            <Eye className="size-4" />
+            <Eye className="size-4" aria-hidden="true" />
           </Button>
         )}
         onEdit={canEdit ? handleEdit : undefined}
@@ -153,7 +154,7 @@ export function InventoriesContent() {
         toolbar={
           canCreate ? (
             <Button onClick={() => router.push("/inventory/create")}>
-              <Plus className="mr-2 h-4 w-4" />
+              <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
               {t("inventories.actions.new_item")}
             </Button>
           ) : undefined

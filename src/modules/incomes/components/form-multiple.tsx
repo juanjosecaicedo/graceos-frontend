@@ -10,12 +10,18 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { CopyPlusIcon, Plus, Trash2 } from "lucide-react";
+import {
+  Check,
+  ChevronsUpDown,
+  CopyPlusIcon,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   IncomeMultipleFormData,
-  incomeMultipleSchema,
+  getIncomeMultipleSchema,
 } from "@/modules/incomes/validations";
 import { Input } from "@/components/ui/input";
 import {
@@ -31,7 +37,6 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "cn";
 import { useId, useMemo, useState } from "react";
 import DateField from "@/components/form/date-field";
@@ -49,8 +54,10 @@ import { useIncomesMutations } from "@/modules/incomes/hooks/useIncomesMutations
 import { useIncomeCategories } from "@/modules/income-categories/hooks/useIncomeCategoriesQueries";
 import MemberComboboxField from "@/components/member-field";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { useTranslation } from "@/context/i18n-context";
 
 export default function FormMultiple() {
+  const { t } = useTranslation();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [categoryOpen, setCategoryOpen] = useState(false);
   const comboboxId = useId();
@@ -67,8 +74,10 @@ export default function FormMultiple() {
     [categoriesData],
   );
 
+  const schema = useMemo(() => getIncomeMultipleSchema(t), [t]);
+
   const form = useForm<IncomeMultipleFormData>({
-    resolver: zodResolver(incomeMultipleSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       name: "",
       churchId: undefined,
@@ -84,7 +93,10 @@ export default function FormMultiple() {
     name: "incomes",
   });
 
-  const watchedChurchId = useWatch({ control: form.control, name: "churchId" });
+  const watchedChurchId = useWatch({
+    control: form.control,
+    name: "churchId",
+  });
 
   const onSubmit = async (data: IncomeMultipleFormData) => {
     try {
@@ -101,15 +113,15 @@ export default function FormMultiple() {
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogTrigger asChild>
           <Button variant="outline">
-            <CopyPlusIcon className="mr-2 h-4 w-4" />
-            Crear múltiples ingresos
+            <CopyPlusIcon className="mr-2 h-4 w-4" aria-hidden="true" />
+            {t("incomes.form_multiple.trigger_button")}
           </Button>
         </DialogTrigger>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Crear múltiples ingresos</DialogTitle>
+            <DialogTitle>{t("incomes.form_multiple.title")}</DialogTitle>
             <DialogDescription>
-              Registra múltiples ingresos de una sola vez con la misma categoría
+              {t("incomes.form_multiple.description")}
             </DialogDescription>
           </DialogHeader>
 
@@ -121,12 +133,14 @@ export default function FormMultiple() {
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor={field.name}>
-                      Nombre del Grupo
+                      {t("incomes.form_multiple.group_name")}
                     </FieldLabel>
                     <Input
                       id={field.name}
                       aria-invalid={fieldState.invalid}
-                      placeholder="Ej: Diezmos Domingo 20/11"
+                      placeholder={t(
+                        "incomes.form_multiple.group_name_placeholder",
+                      )}
                       {...field}
                     />
                     {fieldState.invalid && (
@@ -141,7 +155,9 @@ export default function FormMultiple() {
                 name="churchId"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>Iglesia</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>
+                      {t("incomes.form.church")}
+                    </FieldLabel>
                     <ChruchComboboxField
                       type="openField"
                       id={field.name}
@@ -150,7 +166,7 @@ export default function FormMultiple() {
                       onChange={(val) =>
                         field.onChange(val ? Number(val) : undefined)
                       }
-                      placeholder="Seleccionar Iglesia"
+                      placeholder={t("incomes.form.church_placeholder")}
                     />
                     {fieldState.invalid && (
                       <FieldError errors={[fieldState.error]} />
@@ -167,7 +183,9 @@ export default function FormMultiple() {
                     data-invalid={fieldState.invalid}
                     className="flex flex-col justify-between"
                   >
-                    <FieldLabel htmlFor={field.name}>Categoría</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>
+                      {t("incomes.form.category")}
+                    </FieldLabel>
                     <Popover
                       open={categoryOpen}
                       onOpenChange={setCategoryOpen}
@@ -189,8 +207,11 @@ export default function FormMultiple() {
                           {field.value
                             ? incomeCategories.find((c) => c.id === field.value)
                                 ?.name
-                            : "Seleccionar Categoría"}
-                          <ChevronsUpDown className="opacity-50" />
+                            : t("incomes.form.category_placeholder")}
+                          <ChevronsUpDown
+                            className="opacity-50"
+                            aria-hidden="true"
+                          />
                         </Button>
                       </PopoverTrigger>
                       <PopoverContent
@@ -199,12 +220,14 @@ export default function FormMultiple() {
                       >
                         <Command>
                           <CommandInput
-                            placeholder="Buscar categoria..."
+                            placeholder={t(
+                              "incomes.form.category_search_placeholder",
+                            )}
                             className="h-9"
                           />
                           <CommandList>
                             <CommandEmpty>
-                              No se encontraron categorías.
+                              {t("incomes.form.category_empty")}
                             </CommandEmpty>
                             <CommandGroup>
                               {incomeCategories.map((category) => (
@@ -218,6 +241,7 @@ export default function FormMultiple() {
                                 >
                                   {category.name}
                                   <Check
+                                    aria-hidden="true"
                                     className={cn(
                                       "ml-auto",
                                       category.id === field.value
@@ -242,7 +266,9 @@ export default function FormMultiple() {
 
             <div className="border rounded-lg p-4">
               <div className="flex justify-between items-center mb-4">
-                <h3 className="text-lg font-semibold">Ingresos</h3>
+                <h3 className="text-lg font-semibold">
+                  {t("incomes.form_multiple.section_title")}
+                </h3>
                 <Button
                   type="button"
                   variant="outline"
@@ -256,8 +282,8 @@ export default function FormMultiple() {
                     })
                   }
                 >
-                  <Plus className="mr-2 h-4 w-4" />
-                  Agregar Ingreso
+                  <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+                  {t("incomes.form_multiple.add_row")}
                 </Button>
               </div>
 
@@ -265,10 +291,20 @@ export default function FormMultiple() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Donante / Miembro</TableHead>
-                      <TableHead>Monto</TableHead>
-                      <TableHead>Fecha</TableHead>
-                      <TableHead className="w-[50px]"></TableHead>
+                      <TableHead>
+                        {t("incomes.form_multiple.col_donor_member")}
+                      </TableHead>
+                      <TableHead>
+                        {t("incomes.form_multiple.col_amount")}
+                      </TableHead>
+                      <TableHead>
+                        {t("incomes.form_multiple.col_date")}
+                      </TableHead>
+                      <TableHead className="w-[50px]">
+                        <span className="sr-only">
+                          {t("incomes.table.actions")}
+                        </span>
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -283,13 +319,21 @@ export default function FormMultiple() {
                                 render={({ field, fieldState }) => (
                                   <Input
                                     aria-invalid={fieldState.invalid}
-                                    placeholder="Nombre del donante"
+                                    aria-label={t(
+                                      "incomes.form.donor_placeholder",
+                                    )}
+                                    placeholder={t(
+                                      "incomes.form.donor_placeholder",
+                                    )}
                                     {...field}
                                   />
                                 )}
                               />
-                              <span className="text-xs text-muted-foreground font-[cursive]">
-                                O
+                              <span
+                                aria-hidden="true"
+                                className="text-xs font-medium text-muted-foreground"
+                              >
+                                {t("incomes.form_multiple.or_separator")}
                               </span>
                               <Controller
                                 control={form.control}
@@ -298,7 +342,9 @@ export default function FormMultiple() {
                                   <MemberComboboxField
                                     field={field}
                                     type="formField"
-                                    placeholder="Seleccionar Miembro"
+                                    placeholder={t(
+                                      "incomes.form.member_placeholder",
+                                    )}
                                     filterChurchId={watchedChurchId}
                                     className="space-y-0"
                                   />
@@ -306,7 +352,11 @@ export default function FormMultiple() {
                               />
                             </div>
                             {form.formState.errors.incomes?.[index]?.donor && (
-                              <p className="text-sm text-red-600 mt-1">
+                              <p
+                                role="alert"
+                                aria-live="polite"
+                                className="text-sm text-destructive mt-1"
+                              >
                                 {
                                   form.formState.errors.incomes[index]?.donor
                                     ?.message
@@ -319,16 +369,18 @@ export default function FormMultiple() {
                           <PriceField
                             form={form}
                             name={`incomes.${index}.amount`}
-                            label=""
+                            label={t("incomes.form_multiple.col_amount")}
                             placeholder="0.00"
+                            className="[&_[data-slot=field-label]]:sr-only"
                           />
                         </TableCell>
                         <TableCell>
                           <DateField
                             form={form}
                             name={`incomes.${index}.date`}
-                            label=""
-                            placeholder="Seleccione fecha"
+                            label={t("incomes.form_multiple.col_date")}
+                            placeholder={t("incomes.form.date_placeholder")}
+                            className="[&_[data-slot=field-label]]:sr-only"
                           />
                         </TableCell>
                         <TableCell>
@@ -338,17 +390,36 @@ export default function FormMultiple() {
                             size="sm"
                             onClick={() => remove(index)}
                             disabled={fields.length === 1}
+                            aria-label={t("incomes.form_multiple.remove_row", {
+                              index: index + 1,
+                            })}
                           >
-                            <Trash2 className="h-4 w-4 text-red-500" />
+                            <Trash2
+                              className="h-4 w-4 text-destructive"
+                              aria-hidden="true"
+                            />
                           </Button>
                         </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
-                <div className="mt-3 text-sm bg-yellow-100 rounded-md p-2 text-yellow-950">
-                  Ingrese el nombre del donante o seleccione un miembro del
-                  sistema.
+                {(form.formState.errors.incomes?.root?.message ||
+                  form.formState.errors.incomes?.message) && (
+                  <p
+                    role="alert"
+                    aria-live="polite"
+                    className="mt-2 text-sm text-destructive"
+                  >
+                    {form.formState.errors.incomes?.root?.message ||
+                      form.formState.errors.incomes?.message}
+                  </p>
+                )}
+                <div
+                  role="note"
+                  className="mt-3 rounded-md border border-amber-500/20 bg-amber-500/10 p-2 text-sm text-amber-900 dark:text-amber-300"
+                >
+                  {t("incomes.form_multiple.donor_or_member_hint")}
                 </div>
               </div>
             </div>
@@ -362,7 +433,7 @@ export default function FormMultiple() {
                   form.reset();
                 }}
               >
-                Cancelar
+                {t("incomes.form.cancel")}
               </Button>
               <Button
                 type="submit"
@@ -371,8 +442,8 @@ export default function FormMultiple() {
                 }
               >
                 {createMultiple.isPending || form.formState.isSubmitting
-                  ? "Guardando..."
-                  : "Guardar Ingresos"}
+                  ? t("incomes.form.saving")
+                  : t("incomes.form_multiple.submit")}
               </Button>
             </DialogFooter>
           </form>

@@ -35,7 +35,11 @@ export const getInventorySchema = (t: (key: string, values?: Record<string, stri
       })
       .min(1, { message: t("inventories.validation.church_required") }),
     requires_maintenance: z.boolean().optional().nullable(),
-    maintenance_frequency_days: z.number().optional().nullable(),
+    maintenance_frequency_days: z
+      .number({ error: t("inventories.validation.maintenance_frequency_min") })
+      .min(1, { message: t("inventories.validation.maintenance_frequency_min") })
+      .optional()
+      .nullable(),
     next_maintenance_at: z.string().optional().nullable(),
   });
 

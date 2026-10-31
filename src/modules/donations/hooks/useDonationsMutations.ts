@@ -147,7 +147,7 @@ export const useDonationsMutations = () => {
     },
     onSuccess: (_data, newItem) => {
       toast.success(t("donations.messages.donation_update_success"), {
-        description: t("donations.messages.donor_desc", { donor: newItem.donor ?? "" }),
+        description: t("donations.messages.donor_desc", { donor: newItem.donor || t("donations.messages.anonymous_donor") }),
         position: "top-right",
       });
       queryClient.invalidateQueries({ queryKey: ["donations"] });

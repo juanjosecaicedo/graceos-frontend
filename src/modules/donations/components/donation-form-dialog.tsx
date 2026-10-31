@@ -48,6 +48,7 @@ import DateField from "@/components/form/date-field";
 import PriceField from "@/components/form/price-field";
 import { Input } from "@/components/ui/input";
 import MemberComboboxField from "@/components/member-field";
+import { useTranslation } from "@/context/i18n-context";
 
 interface DonationFormDialogProps {
   isOpen: boolean;
@@ -70,26 +71,36 @@ export function DonationFormDialog({
   campaigns,
   churchId,
 }: DonationFormDialogProps) {
-  const campaignComboboxId = useId();
+  const { t } = useTranslation();
+  const baseId = useId();
+  const campaignFieldId = `${baseId}-campaignId`;
+  const campaignComboboxId = `${baseId}-campaign-listbox`;
+  const donorFieldId = `${baseId}-donor`;
+  const memberFieldId = `${baseId}-memberId`;
+  const donorHintId = `${baseId}-donor-hint`;
+  const typeFieldId = `${baseId}-type`;
+  const noteFieldId = `${baseId}-note`;
   const [campaignOpen, setCampaignOpen] = useState(false);
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         <Button onClick={onReset}>
-          <Plus className="mr-2 h-4 w-4" />
-          Nuevo Donativo
+          <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+          {t("donations.actions.new_donation")}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {selectedDonation ? "Editar Donativo" : "Crear Nuevo Donativo"}
+            {selectedDonation
+              ? t("donations.form.edit_title")
+              : t("donations.form.create_title")}
           </DialogTitle>
           <DialogDescription>
             {selectedDonation
-              ? "Actualiza los datos del donativo."
-              : "Ingresa los datos del nuevo donativo."}
+              ? t("donations.form.edit_description")
+              : t("donations.form.create_description")}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -103,11 +114,14 @@ export function DonationFormDialog({
                     data-invalid={fieldState.invalid}
                     className="flex flex-col"
                   >
-                    <FieldLabel htmlFor={field.name}>Campaña</FieldLabel>
+                    <FieldLabel htmlFor={campaignFieldId}>
+                      {t("donations.fields.campaign")}
+                    </FieldLabel>
                     <Popover open={campaignOpen} onOpenChange={setCampaignOpen}>
                       <PopoverTrigger asChild>
                         <Button
-                          id={field.name}
+                          id={campaignFieldId}
+                          type="button"
                           aria-invalid={fieldState.invalid}
                           variant="outline"
                           role="combobox"
@@ -122,8 +136,11 @@ export function DonationFormDialog({
                             ? campaigns.find(
                                 (c) => Number(c.id) === field.value,
                               )?.attributes.name
-                            : "Seleccionar Campaña"}
-                          <ChevronsUpDown className="opacity-50" />
+                            : t("donations.fields.campaign_placeholder")}
+                          <ChevronsUpDown
+                            className="opacity-50"
+                            aria-hidden="true"
+                          />
                         </Button>
                       </PopoverTrigger>
                       <PopoverContent
@@ -132,12 +149,12 @@ export function DonationFormDialog({
                       >
                         <Command>
                           <CommandInput
-                            placeholder="Buscar campaña..."
+                            placeholder={t("donations.fields.campaign_search")}
                             className="h-9"
                           />
                           <CommandList>
                             <CommandEmpty>
-                              No se encontraron campañas.
+                              {t("donations.fields.campaign_empty")}
                             </CommandEmpty>
                             <CommandGroup>
                               {campaigns.map((campaign) => (
@@ -155,6 +172,7 @@ export function DonationFormDialog({
                                 >
                                   {campaign.attributes.name}
                                   <Check
+                                    aria-hidden="true"
                                     className={cn(
                                       "ml-auto",
                                       Number(campaign.id) === field.value
@@ -179,23 +197,32 @@ export function DonationFormDialog({
               <DateField
                 form={form}
                 name="date"
-                label="Fecha"
-                placeholder="Seleccionar fecha"
+                label={t("donations.fields.date")}
+                placeholder={t("donations.fields.date_placeholder")}
               />
             </div>
 
-            <div className="border border-border/80 rounded-lg p-3 space-y-3 bg-muted/10">
+            <fieldset
+              aria-describedby={donorHintId}
+              className="border border-border/80 rounded-lg p-3 space-y-3 bg-muted/10"
+            >
+              <legend className="sr-only">
+                {t("donations.fields.donor_group_label")}
+              </legend>
               <Controller
                 control={form.control}
                 name="donor"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>Donante</FieldLabel>
+                    <FieldLabel htmlFor={donorFieldId}>
+                      {t("donations.fields.donor")}
+                    </FieldLabel>
                     <Input
                       {...field}
-                      id={field.name}
+                      id={donorFieldId}
                       aria-invalid={fieldState.invalid}
-                      placeholder="Nombre del donante"
+                      aria-describedby={donorHintId}
+                      placeholder={t("donations.fields.donor_placeholder")}
                       value={field.value ?? ""}
                     />
                     {fieldState.invalid && (
@@ -210,17 +237,19 @@ export function DonationFormDialog({
                 name="memberId"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>Miembro</FieldLabel>
+                    <FieldLabel htmlFor={memberFieldId}>
+                      {t("donations.fields.member")}
+                    </FieldLabel>
                     <MemberComboboxField
                       type="openField"
-                      id={field.name}
+                      id={memberFieldId}
                       aria-invalid={fieldState.invalid}
                       value={field.value ? Number(field.value) : undefined}
                       onChange={(val) =>
                         field.onChange(val ? Number(val) : undefined)
                       }
-                      placeholder="Seleccionar Miembro"
-                      emptyMessage="No se encontraron miembros."
+                      placeholder={t("donations.fields.member_placeholder")}
+                      emptyMessage={t("donations.fields.member_empty")}
                       filterChurchId={churchId}
                     />
                     {fieldState.invalid && (
@@ -230,17 +259,19 @@ export function DonationFormDialog({
                 )}
               />
 
-              <p className="text-xs bg-amber-500/10 text-amber-900 dark:text-amber-300 rounded-md p-2 border border-amber-500/20">
-                Ingrese el nombre del donante o seleccione un miembro del
-                sistema.
+              <p
+                id={donorHintId}
+                className="text-xs bg-amber-500/10 text-amber-900 dark:text-amber-300 rounded-md p-2 border border-amber-500/20"
+              >
+                {t("donations.fields.donor_member_hint")}
               </p>
-            </div>
+            </fieldset>
 
             <PriceField
               form={form}
               name="amount"
-              label="Monto"
-              placeholder="0.00"
+              label={t("donations.fields.amount")}
+              placeholder={t("donations.fields.amount_placeholder")}
             />
 
             <Controller
@@ -248,24 +279,32 @@ export function DonationFormDialog({
               name="type"
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>
-                    Tipo de donación
+                  <FieldLabel htmlFor={typeFieldId}>
+                    {t("donations.fields.type")}
                   </FieldLabel>
                   <Select
                     onValueChange={field.onChange}
                     value={field.value ?? ""}
                   >
                     <SelectTrigger
-                      id={field.name}
+                      id={typeFieldId}
                       aria-invalid={fieldState.invalid}
                       className="w-full"
                     >
-                      <SelectValue placeholder="Seleccionar tipo" />
+                      <SelectValue
+                        placeholder={t("donations.fields.type_placeholder")}
+                      />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="anonymous">Anónimo</SelectItem>
-                      <SelectItem value="identified">Identificado</SelectItem>
-                      <SelectItem value="member">Miembro</SelectItem>
+                      <SelectItem value="anonymous">
+                        {t("donations.types.anonymous")}
+                      </SelectItem>
+                      <SelectItem value="identified">
+                        {t("donations.types.identified")}
+                      </SelectItem>
+                      <SelectItem value="member">
+                        {t("donations.types.member")}
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                   {fieldState.invalid && (
@@ -280,11 +319,14 @@ export function DonationFormDialog({
               name="note"
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>Nota</FieldLabel>
+                  <FieldLabel htmlFor={noteFieldId}>
+                    {t("donations.fields.note")}
+                  </FieldLabel>
                   <Textarea
                     {...field}
-                    id={field.name}
+                    id={noteFieldId}
                     aria-invalid={fieldState.invalid}
+                    placeholder={t("donations.fields.note_placeholder")}
                     value={field.value ?? ""}
                   />
                   {fieldState.invalid && (
@@ -301,7 +343,7 @@ export function DonationFormDialog({
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Cancelar
+              {t("donations.actions.cancel")}
             </Button>
             <Button
               type="submit"
@@ -309,10 +351,10 @@ export function DonationFormDialog({
               disabled={form.formState.isSubmitting}
             >
               {form.formState.isSubmitting
-                ? "Guardando..."
+                ? t("donations.actions.saving")
                 : selectedDonation
-                  ? "Actualizar Donativo"
-                  : "Crear Donativo"}
+                  ? t("donations.actions.update_donation")
+                  : t("donations.actions.create_donation")}
             </Button>
           </DialogFooter>
         </form>

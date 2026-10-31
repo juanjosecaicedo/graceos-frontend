@@ -9,7 +9,8 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Download, ExternalLink, FileText, X } from "lucide-react";
+import { Download, ExternalLink, FileText } from "lucide-react";
+import { useTranslation } from "@/context/i18n-context";
 
 interface InventoryEvidenceModalProps {
   open: boolean;
@@ -26,6 +27,8 @@ export function InventoryEvidenceModal({
   fileName,
   title,
 }: InventoryEvidenceModalProps) {
+  const { t } = useTranslation();
+
   if (!evidenceUrl) return null;
 
   const isPdf =
@@ -38,8 +41,8 @@ export function InventoryEvidenceModal({
         <DialogHeader className="flex flex-row items-center justify-between space-y-0 pb-2 border-b">
           <div>
             <DialogTitle className="text-base font-semibold flex items-center gap-2">
-              <FileText className="size-4 text-primary" />
-              Comprobante de Mantenimiento
+              <FileText className="size-4 text-primary" aria-hidden="true" />
+              {t("inventories.evidence_modal.title")}
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground mt-0.5">
               {title} {fileName ? `• ${fileName}` : ""}
@@ -52,9 +55,14 @@ export function InventoryEvidenceModal({
               className="h-8 gap-1.5 text-xs"
               asChild
             >
-              <a href={evidenceUrl} target="_blank" rel="noopener noreferrer" download>
-                <Download className="size-3.5" />
-                Descargar
+              <a
+                href={evidenceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                download
+              >
+                <Download className="size-3.5" aria-hidden="true" />
+                {t("inventories.evidence_modal.download")}
               </a>
             </Button>
             <Button
@@ -64,8 +72,8 @@ export function InventoryEvidenceModal({
               asChild
             >
               <a href={evidenceUrl} target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="size-3.5" />
-                Abrir en pestaña
+                <ExternalLink className="size-3.5" aria-hidden="true" />
+                {t("inventories.evidence_modal.open_in_tab")}
               </a>
             </Button>
           </div>
@@ -76,13 +84,13 @@ export function InventoryEvidenceModal({
             <iframe
               src={evidenceUrl}
               className="w-full h-[550px] rounded border"
-              title="Vista previa del comprobante"
+              title={t("inventories.evidence_modal.preview_title")}
             />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={evidenceUrl}
-              alt="Comprobante"
+              alt={t("inventories.evidence_modal.image_alt", { title })}
               className="max-h-[550px] max-w-full object-contain rounded shadow-sm"
             />
           )}

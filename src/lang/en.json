@@ -1873,7 +1873,10 @@
     "page": {
       "title": "Event Collections",
       "description": "Manage payments, registrations, and product sales for your events.",
-      "breadcrumbs": "Collections"
+      "breadcrumbs": "Collections",
+      "create_dialog_title": "Create New Collection",
+      "create_dialog_desc": "Set up a new collection system for an existing event. You can enable installment payments.",
+      "detail_breadcrumb": "Collection Details"
     },
     "list": {
       "total_goal": "Total Goal",
@@ -1884,7 +1887,15 @@
       "new_eventCollection": "New Collection",
       "new_eventCollection_desc": "Set up a new collection for an event",
       "active": "Active",
-      "inactive": "Inactive"
+      "inactive": "Inactive",
+      "edit_title": "Edit Collection",
+      "edit_desc": "Update the event collection details.",
+      "edit_aria": "Edit collection {name}",
+      "delete_aria": "Delete collection {name}",
+      "delete_title": "Delete collection?",
+      "delete_desc": "This action cannot be undone. The collection \"{name}\" will be permanently deleted.",
+      "success_delete": "Collection deleted successfully",
+      "error_delete": "Error deleting collection"
     },
     "form": {
       "event": "Event",
@@ -1897,7 +1908,9 @@
       "submit_update": "Update Collection",
       "success_create": "Collection created successfully",
       "success_update": "Collection updated successfully",
-      "error_save": "Error saving collection"
+      "error_save": "Error saving collection",
+      "title_placeholder": "E.g. Retreat Registration 2024",
+      "description_placeholder": "Optional description..."
     },
     "payment": {
       "member": "Member (Optional)",
@@ -1912,7 +1925,8 @@
       "date": "Date",
       "submit": "Record Payment",
       "success": "Payment recorded successfully",
-      "error": "Error recording payment"
+      "error": "Error recording payment",
+      "coming_soon": "Payment management coming soon"
     },
     "details": {
       "collection_goal": "Collection Goal",
@@ -1938,7 +1952,8 @@
       "items_soon": "Item management coming soon",
       "sales_soon": "Sales registration coming soon",
       "options": "Options",
-      "financial_management": "Event financial management"
+      "financial_management": "Event financial management",
+      "up_to_installments": "Up to {count} installments"
     },
     "items": {
       "title": "Items for sale",
@@ -1962,9 +1977,20 @@
       "success_update": "Item updated successfully",
       "error_save": "Error saving item",
       "delete_title": "Delete item?",
-      "delete_desc": "This action cannot be undone. The item will be permanently deleted.",
+      "delete_desc": "This action cannot be undone. The item \"{name}\" will be permanently deleted.",
       "success_delete": "Item deleted successfully",
-      "error_delete": "Error deleting item"
+      "error_delete": "Error deleting item",
+      "name_placeholder": "E.g. Church T-shirt",
+      "description_placeholder": "Optional description...",
+      "edit_aria": "Edit item {name}",
+      "delete_aria": "Delete item {name}",
+      "validation": {
+        "collection_required": "Collection is required",
+        "name_required": "Name is required",
+        "name_max": "Name is too long",
+        "price_min": "Price must be greater than or equal to 0",
+        "stock_min": "Stock must be greater than or equal to 0"
+      }
     },
     "payments": {
       "title": "Payment history",
@@ -2004,9 +2030,22 @@
       "success_update": "Payment updated successfully",
       "error_save": "Error saving payment",
       "delete_title": "Delete payment?",
-      "delete_desc": "This action cannot be undone. The payment will be permanently deleted.",
+      "delete_desc": "This action cannot be undone. The payment of {amount} from {person} will be permanently deleted.",
       "success_delete": "Payment deleted successfully",
-      "error_delete": "Error deleting payment"
+      "error_delete": "Error deleting payment",
+      "person_name_placeholder": "E.g. John Doe",
+      "notes_placeholder": "Notes about the payment...",
+      "count_singular": "({count} payment)",
+      "count_plural": "({count} payments)",
+      "edit_aria": "Edit payment from {person}",
+      "delete_aria": "Delete payment from {person}",
+      "validation": {
+        "collection_required": "Collection is required",
+        "amount_positive": "Amount must be greater than 0",
+        "date_required": "Date is required",
+        "invalid_method": "Invalid payment method",
+        "invalid_status": "Invalid status"
+      }
     },
     "sales": {
       "title": "Sales register",
@@ -2041,9 +2080,27 @@
       "success_update": "Sale updated successfully",
       "error_save": "Error saving sale",
       "delete_title": "Delete sale?",
-      "delete_desc": "This action cannot be undone. The sale will be permanently deleted.",
+      "delete_desc": "This action cannot be undone. The sale of {amount} to {person} will be permanently deleted.",
       "success_delete": "Sale deleted successfully",
-      "error_delete": "Error deleting sale"
+      "error_delete": "Error deleting sale",
+      "person_name_placeholder": "E.g. Jane Smith",
+      "count_singular": "({count} sale)",
+      "count_plural": "({count} sales)",
+      "edit_aria": "Edit sale for {person}",
+      "delete_aria": "Delete sale for {person}",
+      "validation": {
+        "item_required": "Item is required",
+        "quantity_positive": "Quantity must be greater than 0",
+        "total_price_positive": "Total price must be greater than 0",
+        "date_required": "Date is required"
+      }
+    },
+    "validation": {
+      "event_required": "Event is required",
+      "name_required": "Name is required",
+      "name_max": "Name is too long",
+      "total_amount_min": "Amount must be greater than or equal to 0",
+      "installments_min": "Must be a positive integer"
     }
   },
   "calendar": {
@@ -3807,7 +3864,152 @@
       "donation_update_success": "Donation updated successfully",
       "donation_delete_error": "Error deleting the donation",
       "donation_delete_success": "Donation deleted successfully",
-      "anonymous_donor": "Anonymous"
+      "anonymous_donor": "Anonymous",
+      "fetch_campaigns_error": "Error fetching campaigns",
+      "fetch_categories_error": "Error fetching donation categories",
+      "fetch_donations_error": "Error fetching donations"
+    },
+    "page": {
+      "title": "Donations",
+      "description": "Church donations management",
+      "summary": {
+        "section_label": "Financial summary",
+        "monthly_incomes": "Monthly Income",
+        "monthly_expenses": "Monthly Expenses",
+        "donations": "Donations",
+        "vs_previous_month": "{percentage}% vs previous month",
+        "monthly_surplus": "Monthly surplus"
+      }
+    },
+    "stats": {
+      "section_label": "Donation statistics",
+      "loading": "Loading...",
+      "monthly_title": "Monthly Donations",
+      "monthly_subtitle": "Current month income",
+      "total_collected_title": "Total Collected",
+      "total_collected_subtitle": "All records",
+      "total_records_title": "Total Records",
+      "record_singular": "registered donation",
+      "record_plural": "registered donations"
+    },
+    "types": {
+      "anonymous": "Anonymous",
+      "identified": "Identified",
+      "member": "Member"
+    },
+    "table": {
+      "search_placeholder": "Search by donor...",
+      "empty_message": "No donations found.",
+      "created": "Created",
+      "updated": "Updated",
+      "columns": {
+        "date": "Date",
+        "donor": "Donor",
+        "amount": "Amount",
+        "type": "Type",
+        "metadata": "Metadata"
+      }
+    },
+    "donors_section": {
+      "title": "Donors",
+      "description": "List of registered donations"
+    },
+    "form": {
+      "create_title": "Create New Donation",
+      "edit_title": "Edit Donation",
+      "create_description": "Enter the details for the new donation.",
+      "edit_description": "Update the donation details."
+    },
+    "fields": {
+      "campaign": "Campaign",
+      "campaign_placeholder": "Select Campaign",
+      "campaign_search": "Search campaign...",
+      "campaign_empty": "No campaigns found.",
+      "date": "Date",
+      "date_placeholder": "Select date",
+      "donor_group_label": "Donor information",
+      "donor": "Donor",
+      "donor_placeholder": "Donor name",
+      "member": "Member",
+      "member_placeholder": "Select Member",
+      "member_empty": "No members found.",
+      "donor_member_hint": "Enter the donor's name or select a system member.",
+      "amount": "Amount",
+      "amount_placeholder": "0.00",
+      "type": "Donation type",
+      "type_placeholder": "Select type",
+      "note": "Note",
+      "note_placeholder": "Write an optional note..."
+    },
+    "actions": {
+      "export": "Export",
+      "new_donation": "New Donation",
+      "create_donation": "Create Donation",
+      "update_donation": "Update Donation",
+      "cancel": "Cancel",
+      "saving": "Saving..."
+    },
+    "campaigns": {
+      "section_label": "Fundraising campaigns",
+      "actions": {
+        "donation_categories": "Donation Categories",
+        "new_campaign": "New Campaign",
+        "create_campaign": "Create Campaign",
+        "update_campaign": "Update Campaign",
+        "create_category": "Create category",
+        "edit_campaign_aria": "Edit campaign {name}"
+      },
+      "card": {
+        "goal": "Goal: {amount}",
+        "progress": "Progress",
+        "progress_aria": "{name} progress: {progress}%",
+        "collected": "Collected",
+        "donor_singular": "{count} donor",
+        "donor_plural": "{count} donors",
+        "participants": "Participants"
+      },
+      "empty": {
+        "title": "No campaigns available",
+        "description": "Create a new campaign to start collecting donations."
+      },
+      "form": {
+        "create_title": "Create New Campaign",
+        "edit_title": "Edit: {name}",
+        "create_description": "Set up a new fundraising campaign for the church.",
+        "edit_description": "Update the campaign details."
+      },
+      "fields": {
+        "name": "Campaign Name",
+        "name_placeholder": "E.g.: New temple construction",
+        "description": "Description",
+        "description_placeholder": "Describe the purpose and goals of the campaign...",
+        "goal": "Goal ($)",
+        "goal_placeholder": "50000.00",
+        "category": "Category",
+        "category_placeholder": "Select Category",
+        "category_search": "Search category...",
+        "category_empty": "No categories found.",
+        "start_date": "Start Date",
+        "start_date_placeholder": "Start date",
+        "end_date": "End Date",
+        "end_date_placeholder": "End date",
+        "church": "Church",
+        "church_placeholder": "Select church",
+        "church_empty": "No churches found."
+      }
+    },
+    "validation": {
+      "amount_required": "Amount is required",
+      "amount_positive": "Amount must be greater than 0",
+      "date_invalid": "Invalid date",
+      "type_required": "You must select a donation type",
+      "campaign_required": "You must select a campaign",
+      "name_min": "Name must be at least 3 characters",
+      "description_min": "Description must be at least 10 characters",
+      "goal_required": "Goal is required",
+      "goal_positive": "Must be greater than 0",
+      "category_required": "You must select a category",
+      "end_date_after_start": "End date must be after start date"
     }
   },
   "expense-categories": {
@@ -3835,6 +4037,28 @@
   "feedback": {
     "messages": {
       "send_error": "Could not send the feedback"
+    },
+    "title": "Send Feedback",
+    "trigger": "Feedback",
+    "close": "Close",
+    "open_aria": "Open feedback",
+    "close_aria": "Close feedback",
+    "close_panel_aria": "Close feedback panel",
+    "type_group_aria": "Feedback type",
+    "type_option_aria": "Feedback type: {type}",
+    "types": {
+      "bug_report": "Bug Report",
+      "feature_idea": "Feature Idea",
+      "general": "General"
+    },
+    "message_label": "Feedback message",
+    "placeholder": "Share your thoughts...",
+    "characters_remaining": "{remaining} of {max} characters remaining",
+    "submit": "Send Feedback",
+    "sending": "Sending…",
+    "success": {
+      "title": "Thank you for your feedback!",
+      "description": "Your message has been received. We will review it soon."
     }
   },
   "imports": {
@@ -3866,7 +4090,131 @@
       "update_error": "Error updating the income",
       "update_success": "Income updated successfully",
       "delete_error": "Error deleting the income",
-      "delete_success": "Income deleted successfully"
+      "delete_success": "Income deleted successfully",
+      "fetch_error": "Error fetching incomes",
+      "not_invoiced_fetch_error": "Error fetching uninvoiced incomes",
+      "stats_fetch_error": "Error fetching income statistics",
+      "siigo_send_success": "Income sent to Siigo successfully",
+      "siigo_send_error": "Error sending to Siigo"
+    },
+    "page": {
+      "title": "Incomes",
+      "description": "Here you can view the recorded incomes.",
+      "breadcrumb": "Incomes"
+    },
+    "table": {
+      "search_placeholder": "Search by income name...",
+      "empty_message": "No incomes found.",
+      "categories_link": "Income Categories",
+      "actions": "Actions",
+      "open_actions": "More actions for {name}",
+      "send_to_siigo": "Send to Siigo"
+    },
+    "columns": {
+      "name": "Income Name",
+      "category": "Category",
+      "no_category": "Uncategorized",
+      "church": "Church",
+      "date": "Date",
+      "donor": "Donor",
+      "amount": "Amount",
+      "metadata": "Metadata",
+      "created_at": "Created: {date}",
+      "updated_at": "Updated: {date}"
+    },
+    "form": {
+      "new_income": "New Income",
+      "create_title": "Create New Income",
+      "edit_title": "Edit Income",
+      "create_description": "Enter the details for the new income.",
+      "edit_description": "Update the income details.",
+      "church": "Church",
+      "church_placeholder": "Select Church",
+      "name": "Income Name",
+      "name_placeholder": "Income",
+      "category": "Category",
+      "category_placeholder": "Select Category",
+      "category_search_placeholder": "Search category...",
+      "category_empty": "No categories found.",
+      "create_categories": "Create categories",
+      "date": "Date",
+      "date_placeholder": "Select a date",
+      "donor": "Donor",
+      "donor_placeholder": "Donor name",
+      "member": "Member",
+      "member_placeholder": "Select Member",
+      "donor_or_member_hint": "Enter the donor's name or select a member from the system.",
+      "amount": "Amount",
+      "cancel": "Cancel",
+      "saving": "Saving...",
+      "submit_create": "Create Income",
+      "submit_update": "Update Income"
+    },
+    "form_multiple": {
+      "trigger_button": "Create multiple incomes",
+      "title": "Create multiple incomes",
+      "description": "Record multiple incomes at once under the same category",
+      "group_name": "Group Name",
+      "group_name_placeholder": "E.g.: Sunday Tithes 11/20",
+      "section_title": "Incomes",
+      "add_row": "Add Income",
+      "col_donor_member": "Donor / Member",
+      "col_amount": "Amount",
+      "col_date": "Date",
+      "or_separator": "OR",
+      "remove_row": "Remove income {index}",
+      "donor_or_member_hint": "Enter the donor's name or select a member from the system.",
+      "submit": "Save Incomes"
+    },
+    "combobox": {
+      "placeholder": "Select income...",
+      "placeholder_optional": "Select income (optional)...",
+      "search_placeholder": "Search by name...",
+      "loading": "Loading incomes...",
+      "empty": "No incomes found.",
+      "clear": "Clear selection"
+    },
+    "stats": {
+      "loading": "Loading...",
+      "total_title": "Total Incomes",
+      "total_subtitle": "All records",
+      "current_month_title": "Current Month",
+      "current_month_subtitle": "Current month incomes",
+      "month_records_title": "Month Records",
+      "month_records_singular": "{count} record this month",
+      "month_records_plural": "{count} records this month"
+    },
+    "charts": {
+      "loading": "Loading data...",
+      "no_data": "No data available",
+      "category": {
+        "title": "Incomes by Category",
+        "description": "Current month distribution",
+        "total": "Total: {amount}",
+        "active_singular": "{count} active category",
+        "active_plural": "{count} active categories"
+      },
+      "trend": {
+        "title": "Income Trend",
+        "series_incomes": "Incomes",
+        "series_count": "Count",
+        "growth": "Trending up by {percentage}% this month",
+        "decline": "Trending down by {percentage}% this month",
+        "no_change": "No change this month",
+        "footer_subtitle": "Showing total incomes for the last {months} months"
+      }
+    },
+    "validation": {
+      "amount_required": "Amount is required",
+      "amount_positive": "Amount must be greater than 0",
+      "category_name_min": "Category name must be at least 2 characters",
+      "color_invalid": "Must be a valid hexadecimal color",
+      "name_required": "Name is required",
+      "category_required": "You must select a category",
+      "date_invalid": "Invalid date",
+      "church_required": "Church is required",
+      "donor_or_member_required": "You must enter a member or a donor",
+      "min_one_income": "You must add at least one income"
     }
   },
   "inventories": {
@@ -3882,7 +4230,8 @@
       "save": "Save changes",
       "create": "Create asset",
       "cancel": "Cancel",
-      "saving": "Saving..."
+      "saving": "Saving...",
+      "view_detail": "View asset record"
     },
     "conditions": {
       "all": "All conditions",
@@ -3915,7 +4264,12 @@
       "church": "Church",
       "church_placeholder": "Select church",
       "created_at": "Creation Date",
-      "updated_at": "Last Updated"
+      "updated_at": "Last Updated",
+      "requires_maintenance": "Requires Periodic Maintenance?",
+      "requires_maintenance_description": "Enable automatic reminders and alerts when the asset requires technical inspection.",
+      "maintenance_frequency_days": "Maintenance Frequency (Days)",
+      "maintenance_frequency_placeholder": "E.g. 90 (quarterly), 180 (biannual), 365 (annual)",
+      "next_maintenance_at": "Next Maintenance Date (Estimated)"
     },
     "filters": {
       "search_placeholder": "Search by name or code...",
@@ -3931,7 +4285,8 @@
       "location_required": "Location is required",
       "quantity_min": "Quantity must be greater than or equal to 0",
       "acquisition_value_min": "Acquisition value must be greater than or equal to 0",
-      "church_required": "You must select a church"
+      "church_required": "You must select a church",
+      "maintenance_frequency_min": "Frequency must be at least 1 day"
     },
     "messages": {
       "create_error": "Error creating the asset",
@@ -3940,7 +4295,191 @@
       "update_success": "Asset updated successfully",
       "delete_error": "Error deleting the asset",
       "delete_success": "Asset deleted successfully",
-      "name_desc": "Name: {name}"
+      "name_desc": "Name: {name}",
+      "fetch_list_error": "Error fetching inventory",
+      "fetch_detail_error": "Error fetching asset",
+      "fetch_maintenances_error": "Error fetching maintenances",
+      "fetch_tasks_error": "Error fetching associated tasks",
+      "maintenance_create_success": "Maintenance logged successfully",
+      "maintenance_create_error": "Error logging maintenance",
+      "maintenance_update_success": "Maintenance updated successfully",
+      "maintenance_update_error": "Error updating maintenance",
+      "maintenance_delete_success": "Maintenance deleted successfully",
+      "maintenance_delete_error": "Error deleting maintenance"
+    },
+    "detail": {
+      "breadcrumb": "Asset Details",
+      "title": "Asset Record",
+      "description": "Periodic maintenance history, receipts, and follow-up tasks",
+      "back_to_inventory": "Back to inventory",
+      "unassigned": "Unassigned",
+      "health": {
+        "good": "Maintenance Up to Date",
+        "due_soon": "Maintenance Due Soon",
+        "overdue": "Maintenance Overdue",
+        "pending": "Maintenance Pending"
+      },
+      "actions": {
+        "qr_label": "QR Label"
+      },
+      "kpi": {
+        "acquisition_value": "Acquisition Value",
+        "purchased_on": "Purchased on {date}",
+        "no_date_recorded": "No date recorded",
+        "maintenance_expenses": "Maintenance Expenses",
+        "interventions_recorded_one": "{count} recorded intervention",
+        "interventions_recorded_other": "{count} recorded interventions",
+        "tco": "Total Cost (TCO)",
+        "tco_subtitle": "Acquisition + Maintenances",
+        "next_maintenance": "Next Maintenance",
+        "not_scheduled": "Not scheduled",
+        "frequency_days": "Frequency: every {days} days",
+        "not_periodic": "No periodic maintenance required"
+      },
+      "tco_alert": {
+        "title": "Financial Viability Alert (TCO)",
+        "description": "Cumulative maintenance expenses ({expenses}) represent {ratio} of the asset's purchase value. Evaluating replacement with a new asset instead of future corrective repairs is recommended."
+      },
+      "tabs": {
+        "maintenances": "Maintenance History ({count})",
+        "tasks": "Linked Tasks ({count})",
+        "specs": "Technical Specifications"
+      },
+      "specs": {
+        "no_description": "No description",
+        "quantity_one": "{count} unit",
+        "quantity_other": "{count} units",
+        "not_applicable": "Not applicable",
+        "last_maintenance": "Last Maintenance Performed",
+        "no_previous_maintenance": "No previous maintenance",
+        "internal_notes": "Internal Notes"
+      }
+    },
+    "maintenances": {
+      "register_button": "Log Maintenance",
+      "cost": "Cost",
+      "technician": "Technician",
+      "more_actions": "More actions for {title}",
+      "view_receipt": "View Receipt",
+      "attached_receipt": "Attached receipt",
+      "view_associated_task": "View associated task",
+      "types": {
+        "preventive": "Preventive",
+        "corrective": "Corrective",
+        "inspection": "Inspection",
+        "emergency": "Emergency"
+      },
+      "types_full": {
+        "preventive": "Preventive (Periodic)",
+        "corrective": "Corrective (Repair)",
+        "inspection": "Inspection / Review",
+        "emergency": "Emergency"
+      },
+      "statuses": {
+        "completed": "Completed",
+        "in_progress": "In Progress",
+        "scheduled": "Scheduled",
+        "cancelled": "Cancelled"
+      },
+      "filters": {
+        "search_placeholder": "Search maintenance or technician...",
+        "search_aria": "Search maintenance records",
+        "type_placeholder": "Type",
+        "type_aria": "Filter by maintenance type",
+        "all_types": "All types",
+        "status_placeholder": "Status",
+        "status_aria": "Filter by maintenance status",
+        "all_statuses": "All statuses"
+      },
+      "empty": {
+        "title": "No maintenance records found",
+        "description": "Start by logging the first intervention or periodic service for this asset."
+      },
+      "delete_dialog": {
+        "title": "Delete maintenance record",
+        "description": "Are you sure you want to delete this maintenance record? This action cannot be undone."
+      }
+    },
+    "maintenance_sheet": {
+      "create_title": "Log Maintenance",
+      "edit_title": "Edit Maintenance",
+      "asset_label": "Asset",
+      "fields": {
+        "title": "Title or Work Performed",
+        "title_placeholder": "E.g. Filter replacement, motor check, calibration...",
+        "type": "Maintenance Type",
+        "status": "Status",
+        "performed_by": "Performed by (Technician / Vendor)",
+        "performed_by_placeholder": "Company or person name",
+        "performed_at": "Date",
+        "notes": "Notes or Technical Details",
+        "notes_placeholder": "Details about replaced parts, vendor warranty, recommendations for next service..."
+      },
+      "expense": {
+        "title": "Did it Incur a Monetary Expense?",
+        "description": "Record the cost of parts and labor and attach the receipt.",
+        "amount": "Expense Amount ($)",
+        "evidence_label": "Expense Evidence (Invoice / Receipt / Photo)",
+        "select_file": "Select receipt",
+        "file_hint": "PDF, JPG, PNG or WEBP (max. 10MB)",
+        "remove_file": "Remove attached file",
+        "sync_finance": "Sync with Finances",
+        "sync_finance_description": "Automatically record as an expense in the church accounting."
+      },
+      "task": {
+        "title": "Create Follow-up Task?",
+        "description": "Create a task in the tasks module and notify the person in charge.",
+        "assignee": "Task Assignee",
+        "assignee_placeholder": "Select responsible user...",
+        "priority": "Priority",
+        "due_date": "Due Date"
+      },
+      "actions": {
+        "create": "Log Maintenance",
+        "update": "Update Maintenance"
+      }
+    },
+    "evidence_modal": {
+      "title": "Maintenance Receipt",
+      "download": "Download",
+      "open_in_tab": "Open in new tab",
+      "preview_title": "Receipt preview",
+      "image_alt": "Receipt for {title}"
+    },
+    "qr_dialog": {
+      "title": "QR Label for Physical Asset",
+      "description": "Print and attach this label to the asset for quick mobile access and maintenance logging.",
+      "default_church": "Church",
+      "qr_alt": "QR code for {name} ({code})",
+      "generating": "Generating QR...",
+      "scan_hint": "Scan for logbook and maintenance",
+      "download": "Download Image",
+      "print": "Print Label"
+    },
+    "tasks": {
+      "empty": {
+        "title": "No maintenance tasks recorded",
+        "description": "You can create tasks assigned to members or technicians when scheduling or logging maintenance."
+      },
+      "schedule_task": "Schedule Task",
+      "linked_count_one": "{count} linked task",
+      "linked_count_other": "{count} linked tasks",
+      "view_kanban": "View Kanban board",
+      "default_tag": "Maintenance",
+      "progress_aria": "Progress for {title}: {percent}%",
+      "statuses": {
+        "backlog": "Backlog",
+        "todo": "To Do",
+        "in_progress": "In Progress",
+        "in_review": "In Review",
+        "done": "Done"
+      },
+      "priorities": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "urgent": "Urgent"
+      }
     }
   },
   "profile": {

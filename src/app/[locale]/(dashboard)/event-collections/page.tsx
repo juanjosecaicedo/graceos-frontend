@@ -1,13 +1,21 @@
 "use client"
 
+import { useState } from "react"
+import { Plus } from "lucide-react"
 import { useTranslation } from "@/context/i18n-context"
+import { PERMISSIONS } from "@/lib/permissions"
 import { LayoutPage } from "../layoutPage"
 import { EventCollectionList } from "@/modules/event-collections/components/EventCollectionList"
-import { Button } from "@/components/ui/button"
-import { Plus } from "lucide-react"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { EventCollectionForm } from "@/modules/event-collections/components/EventCollectionForm"
-import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
 
 export default function EventCollectionsPage() {
   const { t } = useTranslation()
@@ -15,25 +23,27 @@ export default function EventCollectionsPage() {
 
   return (
     <LayoutPage
-      title={t("eventCollections.page.title") || "Recaudos de Eventos"}
-      description={t("eventCollections.page.description") || "Gestiona cobros, inscripciones y ventas de productos para tus eventos."}
-      permission_view="view_events"
+      title={t("eventCollections.page.title")}
+      description={t("eventCollections.page.description")}
+      permission_view={PERMISSIONS.EVENTS.VIEW}
       breadcrumbs={[
-        { label: t("eventCollections.page.breadcrumbs") || "Recaudos" },
+        { label: t("eventCollections.page.breadcrumbs") },
       ]}
       toolbar={
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button>
-              <Plus className="mr-2 h-4 w-4" />
-              Nuevo Recaudo
+              <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+              {t("eventCollections.list.new_eventCollection")}
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-[500px]">
             <DialogHeader>
-              <DialogTitle>Crear Nuevo Recaudo</DialogTitle>
+              <DialogTitle>
+                {t("eventCollections.page.create_dialog_title")}
+              </DialogTitle>
               <DialogDescription>
-                Configura un nuevo sistema de recaudación para un evento existente. Puedes habilitar pagos por cuotas.
+                {t("eventCollections.page.create_dialog_desc")}
               </DialogDescription>
             </DialogHeader>
             <div className="mt-4">

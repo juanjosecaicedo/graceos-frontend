@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Download, Printer, QrCode as QrCodeIcon, Tag } from "lucide-react";
+import { useTranslation } from "@/context/i18n-context";
 import { InventoryResource } from "../types";
 
 interface InventoryQrDialogProps {
@@ -25,11 +26,14 @@ export function InventoryQrDialog({
   onOpenChange,
   inventory,
 }: InventoryQrDialogProps) {
+  const { t } = useTranslation();
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const printRef = useRef<HTMLDivElement>(null);
 
   const attributes = inventory.attributes;
-  const churchName = attributes.church?.data?.attributes?.name || "GraceOS Church";
+  const churchName =
+    attributes.church?.data?.attributes?.name ||
+    t("inventories.qr_dialog.default_church");
 
   useEffect(() => {
     if (open && typeof window !== "undefined") {
@@ -64,11 +68,11 @@ export function InventoryQrDialog({
       <DialogContent className="max-w-md p-6">
         <DialogHeader className="pb-2 border-b">
           <DialogTitle className="text-base font-semibold flex items-center gap-2">
-            <QrCodeIcon className="size-4 text-primary" />
-            Etiqueta QR para Equipo Físico
+            <QrCodeIcon className="size-4 text-primary" aria-hidden="true" />
+            {t("inventories.qr_dialog.title")}
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            Imprime y adhiere esta etiqueta en el equipo para acceso y registro rápido de mantenimientos desde dispositivos móviles.
+            {t("inventories.qr_dialog.description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -79,7 +83,7 @@ export function InventoryQrDialog({
             className="w-72 bg-white text-zinc-900 border-2 border-dashed border-zinc-300 rounded-xl p-4 shadow-sm flex flex-col items-center text-center space-y-2 select-none"
           >
             <div className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">
-              <Tag className="size-3 text-primary" />
+              <Tag className="size-3 text-primary" aria-hidden="true" />
               <span>{churchName}</span>
             </div>
 
@@ -88,12 +92,19 @@ export function InventoryQrDialog({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={qrDataUrl}
-                  alt={`QR ${attributes.name}`}
+                  alt={t("inventories.qr_dialog.qr_alt", {
+                    name: attributes.name,
+                    code: attributes.code,
+                  })}
                   className="size-44 object-contain"
                 />
               ) : (
-                <div className="size-44 flex items-center justify-center text-xs text-zinc-400">
-                  Generando QR...
+                <div
+                  className="size-44 flex items-center justify-center text-xs text-zinc-400"
+                  role="status"
+                  aria-live="polite"
+                >
+                  {t("inventories.qr_dialog.generating")}
                 </div>
               )}
             </div>
@@ -111,7 +122,7 @@ export function InventoryQrDialog({
             </div>
 
             <div className="pt-1 text-[9px] text-zinc-400 font-mono">
-              Escanear para bitácora y mantenimiento
+              {t("inventories.qr_dialog.scan_hint")}
             </div>
           </div>
         </div>
@@ -124,8 +135,8 @@ export function InventoryQrDialog({
             disabled={!qrDataUrl}
             className="gap-1.5 text-xs"
           >
-            <Download className="size-3.5" />
-            Descargar Imagen
+            <Download className="size-3.5" aria-hidden="true" />
+            {t("inventories.qr_dialog.download")}
           </Button>
 
           <Button
@@ -135,8 +146,8 @@ export function InventoryQrDialog({
             disabled={!qrDataUrl}
             className="gap-1.5 text-xs"
           >
-            <Printer className="size-3.5" />
-            Imprimir Etiqueta
+            <Printer className="size-3.5" aria-hidden="true" />
+            {t("inventories.qr_dialog.print")}
           </Button>
         </DialogFooter>
       </DialogContent>

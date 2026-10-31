@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useEventCollections, useDeleteEventCollection } from "../hooks/useEventCollections";
+import {
+  useEventCollections,
+  useDeleteEventCollection,
+} from "../hooks/useEventCollections";
 import { EventCollectionResource } from "../types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -40,16 +43,22 @@ export function EventCollectionList({ onNew }: EventCollectionListProps) {
   const deleteMutation = useDeleteEventCollection();
   const { t } = useTranslation();
 
-  const [editTarget, setEditTarget] = useState<EventCollectionResource | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<EventCollectionResource | null>(null);
+  const [editTarget, setEditTarget] =
+    useState<EventCollectionResource | null>(null);
+  const [deleteTarget, setDeleteTarget] =
+    useState<EventCollectionResource | null>(null);
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
     try {
       await deleteMutation.mutateAsync(deleteTarget.id);
-      toast.success("Recaudo eliminado correctamente");
+      toast.success(t("eventCollections.list.success_delete"), {
+        position: "top-right",
+      });
     } catch {
-      toast.error("Error al eliminar el recaudo");
+      toast.error(t("eventCollections.list.error_delete"), {
+        position: "top-right",
+      });
     } finally {
       setDeleteTarget(null);
     }
@@ -57,7 +66,11 @@ export function EventCollectionList({ onNew }: EventCollectionListProps) {
 
   if (isLoading) {
     return (
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div
+        className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+        role="status"
+        aria-label={t("common.loading")}
+      >
         {[1, 2, 3].map((i) => (
           <Skeleton key={i} className="h-[200px] w-full rounded-xl" />
         ))}
@@ -97,7 +110,7 @@ export function EventCollectionList({ onNew }: EventCollectionListProps) {
 
                 <div className="mt-4 flex flex-col gap-2">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Calendar className="size-4" />
+                    <Calendar className="size-4" aria-hidden="true" />
                     <span>
                       {t("eventCollections.list.created")}: {attrs.created_at}
                     </span>
@@ -105,9 +118,10 @@ export function EventCollectionList({ onNew }: EventCollectionListProps) {
 
                   {attrs.allow_installments > 1 && (
                     <div className="flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400">
-                      <Info className="size-4" />
+                      <Info className="size-4" aria-hidden="true" />
                       <span>
-                        {attrs.allow_installments} {t("eventCollections.list.allow_installments")}
+                        {attrs.allow_installments}{" "}
+                        {t("eventCollections.list.allow_installments")}
                       </span>
                     </div>
                   )}
@@ -120,26 +134,37 @@ export function EventCollectionList({ onNew }: EventCollectionListProps) {
                 </div>
 
                 <div className="mt-4 flex gap-2">
-                  <Link href={`/event-collections/${ec.id}`} className="flex-1">
-                    <Button variant="secondary" size="sm" className="w-full">
-                      <Wallet data-icon="inline-start" />
-                      {t("eventCollections.list.payments")}
-                    </Button>
-                  </Link>
                   <Button
-                    variant="outline"
+                    variant="secondary"
                     size="sm"
-                    onClick={() => setEditTarget(ec)}
+                    className="flex-1"
+                    asChild
                   >
-                    <Pencil data-icon="inline-start" />
+                    <Link href={`/event-collections/${ec.id}`}>
+                      <Wallet data-icon="inline-start" aria-hidden="true" />
+                      {t("eventCollections.list.payments")}
+                    </Link>
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
+                    aria-label={t("eventCollections.list.edit_aria", {
+                      name: attrs.name,
+                    })}
+                    onClick={() => setEditTarget(ec)}
+                  >
+                    <Pencil data-icon="inline-start" aria-hidden="true" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    aria-label={t("eventCollections.list.delete_aria", {
+                      name: attrs.name,
+                    })}
                     onClick={() => setDeleteTarget(ec)}
                     className="text-destructive hover:text-destructive"
                   >
-                    <Trash2 data-icon="inline-start" />
+                    <Trash2 data-icon="inline-start" aria-hidden="true" />
                   </Button>
                 </div>
               </CardContent>
@@ -148,15 +173,26 @@ export function EventCollectionList({ onNew }: EventCollectionListProps) {
         })}
 
         <Card
-          className="flex h-full min-h-[240px] cursor-pointer flex-col items-center justify-center border-dashed bg-transparent transition-all hover:bg-muted/40 group"
+          role="button"
+          tabIndex={0}
+          aria-label={t("eventCollections.list.new_eventCollection")}
+          className="flex h-full min-h-[240px] cursor-pointer flex-col items-center justify-center border-dashed bg-transparent transition-all hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group"
           onClick={onNew}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onNew?.();
+            }
+          }}
         >
           <div className="flex flex-col items-center gap-4">
             <div className="rounded-full border p-4 transition-transform group-hover:scale-110">
-              <Plus className="size-8" />
+              <Plus className="size-8" aria-hidden="true" />
             </div>
             <div className="text-center">
-              <p className="font-semibold">{t("eventCollections.list.new_eventCollection")}</p>
+              <p className="font-semibold">
+                {t("eventCollections.list.new_eventCollection")}
+              </p>
               <p className="text-xs text-muted-foreground">
                 {t("eventCollections.list.new_eventCollection_desc")}
               </p>
@@ -166,12 +202,15 @@ export function EventCollectionList({ onNew }: EventCollectionListProps) {
       </div>
 
       {/* Edit dialog */}
-      <Dialog open={!!editTarget} onOpenChange={(open) => !open && setEditTarget(null)}>
+      <Dialog
+        open={!!editTarget}
+        onOpenChange={(open) => !open && setEditTarget(null)}
+      >
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
-            <DialogTitle>Editar Recaudo</DialogTitle>
+            <DialogTitle>{t("eventCollections.list.edit_title")}</DialogTitle>
             <DialogDescription>
-              Actualiza los datos del recaudo de evento.
+              {t("eventCollections.list.edit_desc")}
             </DialogDescription>
           </DialogHeader>
           <div className="mt-4">
@@ -186,22 +225,28 @@ export function EventCollectionList({ onNew }: EventCollectionListProps) {
       </Dialog>
 
       {/* Delete confirmation */}
-      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+      <AlertDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>¿Eliminar recaudo?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {t("eventCollections.list.delete_title")}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              Esta acción no se puede deshacer. El recaudo{" "}
-              <strong>{deleteTarget?.attributes.name}</strong> será eliminado permanentemente.
+              {t("eventCollections.list.delete_desc", {
+                name: deleteTarget?.attributes.name ?? "",
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Eliminar
+              {t("common.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

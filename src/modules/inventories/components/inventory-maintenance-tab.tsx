@@ -25,8 +25,20 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { InventoryEvidenceModal } from "./inventory-evidence-modal";
+import { formatInventoryDate, formatInventoryNumber } from "../utils/format";
+import { useTranslation } from "@/context/i18n-context";
 import {
   Calendar,
   Eye,
@@ -48,40 +60,25 @@ interface InventoryMaintenanceTabProps {
   onEditMaintenanceClick: (maintenance: InventoryMaintenanceResource) => void;
 }
 
-const TYPE_CONFIG: Record<
+const TYPE_VARIANT: Record<
   InventoryMaintenanceType,
-  {
-    label: string;
-    variant: "default" | "secondary" | "outline" | "destructive";
-  }
+  "default" | "secondary" | "outline" | "destructive"
 > = {
-  preventive: { label: "Preventivo", variant: "default" },
-  corrective: { label: "Correctivo", variant: "destructive" },
-  inspection: { label: "Inspección", variant: "secondary" },
-  emergency: { label: "Emergencia", variant: "destructive" },
+  preventive: "default",
+  corrective: "destructive",
+  inspection: "secondary",
+  emergency: "destructive",
 };
 
-const STATUS_CONFIG: Record<
-  InventoryMaintenanceStatus,
-  { label: string; color: string }
-> = {
-  completed: {
-    label: "Completado",
-    color:
-      "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200",
-  },
-  in_progress: {
-    label: "En Progreso",
-    color: "text-blue-600 bg-blue-50 dark:bg-blue-950/40 border-blue-200",
-  },
-  scheduled: {
-    label: "Programado",
-    color: "text-amber-600 bg-amber-50 dark:bg-amber-950/40 border-amber-200",
-  },
-  cancelled: {
-    label: "Cancelado",
-    color: "text-zinc-500 bg-zinc-50 dark:bg-zinc-900 border-zinc-200",
-  },
+const STATUS_COLOR: Record<InventoryMaintenanceStatus, string> = {
+  completed:
+    "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200",
+  in_progress:
+    "text-blue-600 bg-blue-50 dark:bg-blue-950/40 border-blue-200",
+  scheduled:
+    "text-amber-600 bg-amber-50 dark:bg-amber-950/40 border-amber-200",
+  cancelled:
+    "text-zinc-500 bg-zinc-50 dark:bg-zinc-900 border-zinc-200",
 };
 
 export function InventoryMaintenanceTab({
@@ -89,6 +86,7 @@ export function InventoryMaintenanceTab({
   onNewMaintenanceClick,
   onEditMaintenanceClick,
 }: InventoryMaintenanceTabProps) {
+  const { t, locale } = useTranslation();
   const [filters, setFilters] = useState<MaintenanceFilters>({
     search: "",
     type: "all",
@@ -101,6 +99,9 @@ export function InventoryMaintenanceTab({
     fileName: string | null;
     title: string;
   }>({ url: null, fileName: null, title: "" });
+  const [maintenanceToDelete, setMaintenanceToDelete] = useState<
+    string | number | null
+  >(null);
 
   const { data: response, isLoading } = useInventoryMaintenances(inventoryId, {
     search: filters.search || undefined,
@@ -122,13 +123,10 @@ export function InventoryMaintenanceTab({
     setEvidenceModalOpen(true);
   };
 
-  const handleDelete = (maintenanceId: string | number) => {
-    if (
-      confirm(
-        "¿Estás seguro de que deseas eliminar este registro de mantenimiento?",
-      )
-    ) {
-      deleteMaintenance.mutate(maintenanceId);
+  const handleConfirmDelete = () => {
+    if (maintenanceToDelete !== null) {
+      deleteMaintenance.mutate(maintenanceToDelete);
+      setMaintenanceToDelete(null);
     }
   };
 
@@ -138,13 +136,19 @@ export function InventoryMaintenanceTab({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="flex flex-1 items-center gap-2 flex-wrap">
           <div className="relative flex-1 min-w-[180px] max-w-sm">
-            <Search className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Search
+              className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
             <Input
               value={filters.search || ""}
               onChange={(e) =>
                 setFilters((prev) => ({ ...prev, search: e.target.value }))
               }
-              placeholder="Buscar mantenimiento o técnico..."
+              placeholder={t(
+                "inventories.maintenances.filters.search_placeholder",
+              )}
+              aria-label={t("inventories.maintenances.filters.search_aria")}
               className="h-8 pl-8 text-xs"
             />
           </div>
@@ -155,15 +159,32 @@ export function InventoryMaintenanceTab({
               setFilters((prev) => ({ ...prev, type: val as never }))
             }
           >
-            <SelectTrigger className="h-8 w-32 text-xs">
-              <SelectValue placeholder="Tipo" />
+            <SelectTrigger
+              className="h-8 w-36 text-xs"
+              aria-label={t("inventories.maintenances.filters.type_aria")}
+            >
+              <SelectValue
+                placeholder={t(
+                  "inventories.maintenances.filters.type_placeholder",
+                )}
+              />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Todos los tipos</SelectItem>
-              <SelectItem value="preventive">Preventivo</SelectItem>
-              <SelectItem value="corrective">Correctivo</SelectItem>
-              <SelectItem value="inspection">Inspección</SelectItem>
-              <SelectItem value="emergency">Emergencia</SelectItem>
+              <SelectItem value="all">
+                {t("inventories.maintenances.filters.all_types")}
+              </SelectItem>
+              <SelectItem value="preventive">
+                {t("inventories.maintenances.types.preventive")}
+              </SelectItem>
+              <SelectItem value="corrective">
+                {t("inventories.maintenances.types.corrective")}
+              </SelectItem>
+              <SelectItem value="inspection">
+                {t("inventories.maintenances.types.inspection")}
+              </SelectItem>
+              <SelectItem value="emergency">
+                {t("inventories.maintenances.types.emergency")}
+              </SelectItem>
             </SelectContent>
           </Select>
 
@@ -173,15 +194,32 @@ export function InventoryMaintenanceTab({
               setFilters((prev) => ({ ...prev, status: val as never }))
             }
           >
-            <SelectTrigger className="h-8 w-32 text-xs">
-              <SelectValue placeholder="Estado" />
+            <SelectTrigger
+              className="h-8 w-36 text-xs"
+              aria-label={t("inventories.maintenances.filters.status_aria")}
+            >
+              <SelectValue
+                placeholder={t(
+                  "inventories.maintenances.filters.status_placeholder",
+                )}
+              />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Todos los estados</SelectItem>
-              <SelectItem value="completed">Completado</SelectItem>
-              <SelectItem value="in_progress">En Progreso</SelectItem>
-              <SelectItem value="scheduled">Programado</SelectItem>
-              <SelectItem value="cancelled">Cancelado</SelectItem>
+              <SelectItem value="all">
+                {t("inventories.maintenances.filters.all_statuses")}
+              </SelectItem>
+              <SelectItem value="completed">
+                {t("inventories.maintenances.statuses.completed")}
+              </SelectItem>
+              <SelectItem value="in_progress">
+                {t("inventories.maintenances.statuses.in_progress")}
+              </SelectItem>
+              <SelectItem value="scheduled">
+                {t("inventories.maintenances.statuses.scheduled")}
+              </SelectItem>
+              <SelectItem value="cancelled">
+                {t("inventories.maintenances.statuses.cancelled")}
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -192,14 +230,14 @@ export function InventoryMaintenanceTab({
           onClick={onNewMaintenanceClick}
           className="h-8 gap-1.5 text-xs shrink-0"
         >
-          <Plus className="size-3.5" />
-          Registrar Mantenimiento
+          <Plus className="size-3.5" aria-hidden="true" />
+          {t("inventories.maintenances.register_button")}
         </Button>
       </div>
 
       {/* Main List */}
       {isLoading ? (
-        <div className="space-y-3">
+        <div className="space-y-3" aria-busy="true">
           <Skeleton className="h-24 w-full rounded-xl" />
           <Skeleton className="h-24 w-full rounded-xl" />
           <Skeleton className="h-24 w-full rounded-xl" />
@@ -207,15 +245,14 @@ export function InventoryMaintenanceTab({
       ) : maintenances.length === 0 ? (
         <div className="text-center py-12 px-4 border border-dashed rounded-xl bg-muted/10 space-y-3">
           <div className="size-10 rounded-full bg-primary/10 text-primary mx-auto flex items-center justify-center">
-            <Wrench className="size-5" />
+            <Wrench className="size-5" aria-hidden="true" />
           </div>
           <div className="space-y-1">
             <p className="text-sm font-semibold">
-              No se encontraron registros de mantenimiento
+              {t("inventories.maintenances.empty.title")}
             </p>
             <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-              Comienza registrando la primera intervención o servicio periódico
-              para este activo.
+              {t("inventories.maintenances.empty.description")}
             </p>
           </div>
           <Button
@@ -224,22 +261,26 @@ export function InventoryMaintenanceTab({
             onClick={onNewMaintenanceClick}
             className="text-xs gap-1.5 mt-2"
           >
-            <Plus className="size-3.5" />
-            Registrar Mantenimiento
+            <Plus className="size-3.5" aria-hidden="true" />
+            {t("inventories.maintenances.register_button")}
           </Button>
         </div>
       ) : (
         <div className="space-y-3">
           {maintenances.map((m) => {
             const attr = m.attributes;
-            const typeInfo = TYPE_CONFIG[attr.type] || {
-              label: attr.type_label || attr.type,
-              variant: "outline",
-            };
-            const statusInfo = STATUS_CONFIG[attr.status] || {
-              label: attr.status_label || attr.status,
-              color: "text-zinc-600 bg-zinc-100",
-            };
+            const typeVariant = TYPE_VARIANT[attr.type] ?? "outline";
+            const typeLabel =
+              attr.type in TYPE_VARIANT
+                ? t(`inventories.maintenances.types.${attr.type}`)
+                : attr.type_label || attr.type;
+
+            const statusColor =
+              STATUS_COLOR[attr.status] ?? "text-zinc-600 bg-zinc-100";
+            const statusLabel =
+              attr.status in STATUS_COLOR
+                ? t(`inventories.maintenances.statuses.${attr.status}`)
+                : attr.status_label || attr.status;
 
             return (
               <div
@@ -250,21 +291,21 @@ export function InventoryMaintenanceTab({
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
-                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${statusInfo.color}`}
+                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${statusColor}`}
                       >
-                        {statusInfo.label}
+                        {statusLabel}
                       </span>
 
                       <Badge
-                        variant={typeInfo.variant}
+                        variant={typeVariant}
                         className="text-[10px] px-2 py-0"
                       >
-                        {typeInfo.label}
+                        {typeLabel}
                       </Badge>
 
                       <span className="text-[11px] text-muted-foreground flex items-center gap-1 font-medium">
-                        <Calendar className="size-3" />
-                        {attr.performed_at}
+                        <Calendar className="size-3" aria-hidden="true" />
+                        {formatInventoryDate(attr.performed_at, locale)}
                       </span>
                     </div>
 
@@ -277,18 +318,30 @@ export function InventoryMaintenanceTab({
                     {attr.has_expense && (
                       <div className="text-right">
                         <span className="text-[10px] uppercase font-mono font-semibold text-muted-foreground block">
-                          Costo
+                          {t("inventories.maintenances.cost")}
                         </span>
-                        <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                          ${Number(attr.expense_amount || 0).toLocaleString()}
+                        <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                          $
+                          {formatInventoryNumber(
+                            attr.expense_amount || 0,
+                            locale,
+                          )}
                         </span>
                       </div>
                     )}
 
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="size-8">
-                          <MoreVertical className="size-4" />
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-8"
+                          aria-label={t(
+                            "inventories.maintenances.more_actions",
+                            { title: attr.title },
+                          )}
+                        >
+                          <MoreVertical className="size-4" aria-hidden="true" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="text-xs">
@@ -296,24 +349,24 @@ export function InventoryMaintenanceTab({
                           onClick={() => onEditMaintenanceClick(m)}
                           className="gap-2"
                         >
-                          <Pencil className="size-3.5" />
-                          Editar
+                          <Pencil className="size-3.5" aria-hidden="true" />
+                          {t("common.edit")}
                         </DropdownMenuItem>
                         {attr.evidence_url && (
                           <DropdownMenuItem
                             onClick={() => handleOpenEvidence(m)}
                             className="gap-2"
                           >
-                            <Eye className="size-3.5" />
-                            Ver Comprobante
+                            <Eye className="size-3.5" aria-hidden="true" />
+                            {t("inventories.maintenances.view_receipt")}
                           </DropdownMenuItem>
                         )}
                         <DropdownMenuItem
-                          onClick={() => handleDelete(m.id)}
+                          onClick={() => setMaintenanceToDelete(m.id)}
                           className="gap-2 text-destructive focus:text-destructive"
                         >
-                          <Trash2 className="size-3.5" />
-                          Eliminar
+                          <Trash2 className="size-3.5" aria-hidden="true" />
+                          {t("common.delete")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -328,8 +381,11 @@ export function InventoryMaintenanceTab({
 
                 <div className="flex items-center justify-between text-xs pt-1 border-t flex-wrap gap-2">
                   <div className="flex items-center gap-1.5 text-muted-foreground">
-                    <User className="size-3.5 text-primary" />
-                    <span>Técnico:</span>
+                    <User
+                      className="size-3.5 text-primary"
+                      aria-hidden="true"
+                    />
+                    <span>{t("inventories.maintenances.technician")}:</span>
                     <span className="font-medium text-foreground">
                       {attr.performed_by_name}
                     </span>
@@ -343,8 +399,8 @@ export function InventoryMaintenanceTab({
                         onClick={() => handleOpenEvidence(m)}
                         className="h-7 text-[11px] gap-1 text-primary border-primary/20 hover:bg-primary/5"
                       >
-                        <FileText className="size-3" />
-                        Comprobante adjunto
+                        <FileText className="size-3" aria-hidden="true" />
+                        {t("inventories.maintenances.attached_receipt")}
                       </Button>
                     )}
 
@@ -356,8 +412,11 @@ export function InventoryMaintenanceTab({
                         className="h-7 text-[11px] gap-1 text-muted-foreground"
                       >
                         <Link href="/tasks">
-                          <ListTodo className="size-3 text-blue-500" />
-                          Ver tarea asociada
+                          <ListTodo
+                            className="size-3 text-blue-500"
+                            aria-hidden="true"
+                          />
+                          {t("inventories.maintenances.view_associated_task")}
                         </Link>
                       </Button>
                     )}
@@ -368,6 +427,34 @@ export function InventoryMaintenanceTab({
           })}
         </div>
       )}
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog
+        open={maintenanceToDelete !== null}
+        onOpenChange={(open) => {
+          if (!open) setMaintenanceToDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t("inventories.maintenances.delete_dialog.title")}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("inventories.maintenances.delete_dialog.description")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={handleConfirmDelete}
+            >
+              {t("common.delete")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Evidence Viewer Modal */}
       <InventoryEvidenceModal

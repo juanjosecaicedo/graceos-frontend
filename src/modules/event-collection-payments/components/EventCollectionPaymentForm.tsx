@@ -1,9 +1,10 @@
 "use client";
 
+import { useId, useMemo } from "react";
 import { useForm, Controller, Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  createEventCollectionPaymentSchema,
+  getCreateEventCollectionPaymentSchema,
   CreateEventCollectionPaymentInput,
 } from "../validations";
 import {
@@ -14,6 +15,8 @@ import {
   EventCollectionPaymentResource,
   PAYMENT_METHODS,
   PAYMENT_STATUSES,
+  PaymentMethod,
+  PaymentStatus,
 } from "../types";
 import { useMembers } from "@/modules/members/hooks/useMembersQueries";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -30,17 +33,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
-
-const PAYMENT_METHOD_LABELS: Record<string, string> = {
-  cash: "Efectivo",
-  transfer: "Transferencia",
-  card: "Tarjeta",
-};
-
-const PAYMENT_STATUS_LABELS: Record<string, string> = {
-  completed: "Completado",
-  pending: "Pendiente",
-};
+import { useTranslation } from "@/context/i18n-context";
 
 interface EventCollectionPaymentFormProps {
   event_collection_id: number;
@@ -53,6 +46,8 @@ export function EventCollectionPaymentForm({
   initialData,
   onSuccess,
 }: EventCollectionPaymentFormProps) {
+  const { t } = useTranslation();
+  const formId = useId();
   const createMutation = useCreateEventCollectionPayment();
   const updateMutation = useUpdateEventCollectionPayment();
   const { data: membersData, isLoading: isLoadingMembers } = useMembers({
@@ -60,10 +55,31 @@ export function EventCollectionPaymentForm({
   });
 
   const attrs = initialData?.attributes;
+  const schema = useMemo(() => getCreateEventCollectionPaymentSchema(t), [t]);
+
+  const getMethodLabel = (method: PaymentMethod) => {
+    switch (method) {
+      case "cash":
+        return t("eventCollections.payments.method_cash");
+      case "transfer":
+        return t("eventCollections.payments.method_transfer");
+      case "card":
+        return t("eventCollections.payments.method_card");
+    }
+  };
+
+  const getStatusLabel = (status: PaymentStatus) => {
+    switch (status) {
+      case "completed":
+        return t("eventCollections.payments.status_completed");
+      case "pending":
+        return t("eventCollections.payments.status_pending");
+    }
+  };
 
   const form = useForm<CreateEventCollectionPaymentInput>({
     resolver: zodResolver(
-      createEventCollectionPaymentSchema,
+      schema,
     ) as Resolver<CreateEventCollectionPaymentInput>,
     defaultValues: attrs
       ? {
@@ -96,14 +112,20 @@ export function EventCollectionPaymentForm({
     try {
       if (initialData) {
         await updateMutation.mutateAsync({ id: initialData.id, ...payload });
-        toast.success("Pago actualizado correctamente");
+        toast.success(t("eventCollections.payments.success_update"), {
+          position: "top-right",
+        });
       } else {
         await createMutation.mutateAsync(payload);
-        toast.success("Pago registrado correctamente");
+        toast.success(t("eventCollections.payments.success_create"), {
+          position: "top-right",
+        });
       }
       onSuccess?.();
     } catch {
-      toast.error("Error al guardar el pago");
+      toast.error(t("eventCollections.payments.error_save"), {
+        position: "top-right",
+      });
     }
   };
 
@@ -116,49 +138,76 @@ export function EventCollectionPaymentForm({
       <Controller
         control={form.control}
         name="member_id"
-        render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>Miembro (opcional)</FieldLabel>
-            <Select
-              onValueChange={(val) =>
-                field.onChange(val === "none" ? undefined : parseInt(val))
-              }
-              value={field.value?.toString() ?? "none"}
-              disabled={isLoadingMembers}
-            >
-              <SelectTrigger id={field.name} aria-invalid={fieldState.invalid}>
-                <SelectValue placeholder="Selecciona un miembro..." />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">— Ninguno —</SelectItem>
-                {members.map((m) => (
-                  <SelectItem key={m.id} value={m.id.toString()}>
-                    {m.attributes.first_name} {m.attributes.last_name}
+        render={({ field, fieldState }) => {
+          const inputId = `${formId}-${field.name}`;
+          const errorId = `${inputId}-error`;
+          return (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={inputId}>
+                {t("eventCollections.payments.member")}
+              </FieldLabel>
+              <Select
+                onValueChange={(val) =>
+                  field.onChange(val === "none" ? undefined : parseInt(val))
+                }
+                value={field.value?.toString() ?? "none"}
+                disabled={isLoadingMembers}
+              >
+                <SelectTrigger
+                  id={inputId}
+                  aria-invalid={fieldState.invalid}
+                  aria-describedby={fieldState.invalid ? errorId : undefined}
+                >
+                  <SelectValue
+                    placeholder={t("eventCollections.payments.select_member")}
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">
+                    {t("eventCollections.payments.none_member")}
                   </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-          </Field>
-        )}
+                  {members.map((m) => (
+                    <SelectItem key={m.id} value={m.id.toString()}>
+                      {m.attributes.first_name} {m.attributes.last_name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {fieldState.invalid && (
+                <FieldError id={errorId} errors={[fieldState.error]} />
+              )}
+            </Field>
+          );
+        }}
       />
 
       {/* Person name (visible when no member selected) */}
       <Controller
         control={form.control}
         name="person_name"
-        render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>Nombre de persona externa</FieldLabel>
-            <Input
-              id={field.name}
-              aria-invalid={fieldState.invalid}
-              placeholder="Ej: Juan Pérez"
-              {...field}
-            />
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-          </Field>
-        )}
+        render={({ field, fieldState }) => {
+          const inputId = `${formId}-${field.name}`;
+          const errorId = `${inputId}-error`;
+          return (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={inputId}>
+                {t("eventCollections.payments.person_name")}
+              </FieldLabel>
+              <Input
+                id={inputId}
+                aria-invalid={fieldState.invalid}
+                aria-describedby={fieldState.invalid ? errorId : undefined}
+                placeholder={t(
+                  "eventCollections.payments.person_name_placeholder",
+                )}
+                {...field}
+              />
+              {fieldState.invalid && (
+                <FieldError id={errorId} errors={[fieldState.error]} />
+              )}
+            </Field>
+          );
+        }}
       />
 
       <Separator />
@@ -168,38 +217,56 @@ export function EventCollectionPaymentForm({
         <Controller
           control={form.control}
           name="amount"
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>Monto</FieldLabel>
-              <Input
-                id={field.name}
-                aria-invalid={fieldState.invalid}
-                type="number"
-                min={0}
-                step="0.01"
-                {...field}
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
+          render={({ field, fieldState }) => {
+            const inputId = `${formId}-${field.name}`;
+            const errorId = `${inputId}-error`;
+            return (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={inputId}>
+                  {t("eventCollections.payments.amount")}
+                </FieldLabel>
+                <Input
+                  id={inputId}
+                  aria-invalid={fieldState.invalid}
+                  aria-describedby={fieldState.invalid ? errorId : undefined}
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  {...field}
+                />
+                {fieldState.invalid && (
+                  <FieldError id={errorId} errors={[fieldState.error]} />
+                )}
+              </Field>
+            );
+          }}
         />
 
         {/* Payment date */}
         <Controller
           control={form.control}
           name="payment_date"
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>Fecha de pago</FieldLabel>
-              <Input
-                id={field.name}
-                aria-invalid={fieldState.invalid}
-                type="date"
-                {...field}
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
+          render={({ field, fieldState }) => {
+            const inputId = `${formId}-${field.name}`;
+            const errorId = `${inputId}-error`;
+            return (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={inputId}>
+                  {t("eventCollections.payments.payment_date")}
+                </FieldLabel>
+                <Input
+                  id={inputId}
+                  aria-invalid={fieldState.invalid}
+                  aria-describedby={fieldState.invalid ? errorId : undefined}
+                  type="date"
+                  {...field}
+                />
+                {fieldState.invalid && (
+                  <FieldError id={errorId} errors={[fieldState.error]} />
+                )}
+              </Field>
+            );
+          }}
         />
       </div>
 
@@ -208,48 +275,72 @@ export function EventCollectionPaymentForm({
         <Controller
           control={form.control}
           name="payment_method"
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>Método de pago</FieldLabel>
-              <Select onValueChange={field.onChange} value={field.value}>
-                <SelectTrigger id={field.name} aria-invalid={fieldState.invalid}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {PAYMENT_METHODS.map((m) => (
-                    <SelectItem key={m} value={m}>
-                      {PAYMENT_METHOD_LABELS[m]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
+          render={({ field, fieldState }) => {
+            const inputId = `${formId}-${field.name}`;
+            const errorId = `${inputId}-error`;
+            return (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={inputId}>
+                  {t("eventCollections.payments.payment_method")}
+                </FieldLabel>
+                <Select onValueChange={field.onChange} value={field.value}>
+                  <SelectTrigger
+                    id={inputId}
+                    aria-invalid={fieldState.invalid}
+                    aria-describedby={fieldState.invalid ? errorId : undefined}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PAYMENT_METHODS.map((m) => (
+                      <SelectItem key={m} value={m}>
+                        {getMethodLabel(m)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {fieldState.invalid && (
+                  <FieldError id={errorId} errors={[fieldState.error]} />
+                )}
+              </Field>
+            );
+          }}
         />
 
         {/* Status */}
         <Controller
           control={form.control}
           name="status"
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>Estado</FieldLabel>
-              <Select onValueChange={field.onChange} value={field.value}>
-                <SelectTrigger id={field.name} aria-invalid={fieldState.invalid}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {PAYMENT_STATUSES.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {PAYMENT_STATUS_LABELS[s]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
+          render={({ field, fieldState }) => {
+            const inputId = `${formId}-${field.name}`;
+            const errorId = `${inputId}-error`;
+            return (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={inputId}>
+                  {t("eventCollections.payments.status")}
+                </FieldLabel>
+                <Select onValueChange={field.onChange} value={field.value}>
+                  <SelectTrigger
+                    id={inputId}
+                    aria-invalid={fieldState.invalid}
+                    aria-describedby={fieldState.invalid ? errorId : undefined}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PAYMENT_STATUSES.map((s) => (
+                      <SelectItem key={s} value={s}>
+                        {getStatusLabel(s)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {fieldState.invalid && (
+                  <FieldError id={errorId} errors={[fieldState.error]} />
+                )}
+              </Field>
+            );
+          }}
         />
       </div>
 
@@ -257,24 +348,35 @@ export function EventCollectionPaymentForm({
       <Controller
         control={form.control}
         name="notes"
-        render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>Notas (opcional)</FieldLabel>
-            <Textarea
-              id={field.name}
-              aria-invalid={fieldState.invalid}
-              placeholder="Observaciones sobre el pago..."
-              rows={2}
-              {...field}
-            />
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-          </Field>
-        )}
+        render={({ field, fieldState }) => {
+          const inputId = `${formId}-${field.name}`;
+          const errorId = `${inputId}-error`;
+          return (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={inputId}>
+                {t("eventCollections.payments.notes")}
+              </FieldLabel>
+              <Textarea
+                id={inputId}
+                aria-invalid={fieldState.invalid}
+                aria-describedby={fieldState.invalid ? errorId : undefined}
+                placeholder={t("eventCollections.payments.notes_placeholder")}
+                rows={2}
+                {...field}
+              />
+              {fieldState.invalid && (
+                <FieldError id={errorId} errors={[fieldState.error]} />
+              )}
+            </Field>
+          );
+        }}
       />
 
       <Button type="submit" disabled={isLoading} className="w-full">
-        {isLoading && <Spinner data-icon="inline-start" />}
-        {initialData ? "Actualizar pago" : "Registrar pago"}
+        {isLoading && <Spinner data-icon="inline-start" aria-hidden="true" />}
+        {initialData
+          ? t("eventCollections.payments.submit_update")
+          : t("eventCollections.payments.submit_create")}
       </Button>
     </form>
   );

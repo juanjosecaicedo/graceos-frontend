@@ -37,6 +37,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Pencil, Trash2, Package } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { toast } from "sonner";
+import { useTranslation } from "@/context/i18n-context";
 import { EventCollectionItemForm } from "./EventCollectionItemForm";
 
 interface EventCollectionItemsTableProps {
@@ -46,20 +47,27 @@ interface EventCollectionItemsTableProps {
 export function EventCollectionItemsTable({
   event_collection_id,
 }: EventCollectionItemsTableProps) {
+  const { t } = useTranslation();
   const { data, isLoading } = useEventCollectionItems({ event_collection_id });
   const deleteMutation = useDeleteEventCollectionItem();
 
-  const [editTarget, setEditTarget] = useState<EventCollectionItemResource | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<EventCollectionItemResource | null>(null);
+  const [editTarget, setEditTarget] =
+    useState<EventCollectionItemResource | null>(null);
+  const [deleteTarget, setDeleteTarget] =
+    useState<EventCollectionItemResource | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
     try {
       await deleteMutation.mutateAsync(deleteTarget.id);
-      toast.success("Artículo eliminado correctamente");
+      toast.success(t("eventCollections.items.success_delete"), {
+        position: "top-right",
+      });
     } catch {
-      toast.error("Error al eliminar el artículo");
+      toast.error(t("eventCollections.items.error_delete"), {
+        position: "top-right",
+      });
     } finally {
       setDeleteTarget(null);
     }
@@ -71,35 +79,50 @@ export function EventCollectionItemsTable({
     <>
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h3 className="text-lg font-semibold">Artículos en venta</h3>
+          <h3 className="text-lg font-semibold">
+            {t("eventCollections.items.title")}
+          </h3>
           <p className="text-sm text-muted-foreground">
-            Gestiona los artículos disponibles para este recaudo
+            {t("eventCollections.items.subtitle")}
           </p>
         </div>
         <Button size="sm" onClick={() => setCreateOpen(true)}>
-          <Plus data-icon="inline-start" />
-          Nuevo artículo
+          <Plus data-icon="inline-start" aria-hidden="true" />
+          {t("eventCollections.items.new")}
         </Button>
       </div>
 
       {isLoading ? (
-        <div className="space-y-2">
+        <div
+          className="space-y-2"
+          role="status"
+          aria-label={t("common.loading")}
+        >
           {[1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-12 w-full" />
           ))}
         </div>
       ) : items.length === 0 ? (
         <div className="flex flex-col items-center justify-center h-48 rounded-lg border border-dashed gap-3">
-          <Package className="size-10 text-muted-foreground" />
+          <Package
+            className="size-10 text-muted-foreground"
+            aria-hidden="true"
+          />
           <div className="text-center">
-            <p className="text-sm font-medium">Sin artículos</p>
+            <p className="text-sm font-medium">
+              {t("eventCollections.items.empty")}
+            </p>
             <p className="text-xs text-muted-foreground">
-              Crea el primer artículo disponible para este recaudo
+              {t("eventCollections.items.empty_desc")}
             </p>
           </div>
-          <Button size="sm" variant="outline" onClick={() => setCreateOpen(true)}>
-            <Plus data-icon="inline-start" />
-            Agregar artículo
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setCreateOpen(true)}
+          >
+            <Plus data-icon="inline-start" aria-hidden="true" />
+            {t("eventCollections.items.add")}
           </Button>
         </div>
       ) : (
@@ -107,11 +130,17 @@ export function EventCollectionItemsTable({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Nombre</TableHead>
-                <TableHead>Descripción</TableHead>
-                <TableHead className="text-right">Precio</TableHead>
-                <TableHead className="text-center">Stock</TableHead>
-                <TableHead className="text-right">Acciones</TableHead>
+                <TableHead>{t("eventCollections.items.name")}</TableHead>
+                <TableHead>{t("eventCollections.items.description")}</TableHead>
+                <TableHead className="text-right">
+                  {t("eventCollections.items.price")}
+                </TableHead>
+                <TableHead className="text-center">
+                  {t("eventCollections.items.stock")}
+                </TableHead>
+                <TableHead className="text-right">
+                  {t("eventCollections.items.actions")}
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -136,17 +165,23 @@ export function EventCollectionItemsTable({
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label={t("eventCollections.items.edit_aria", {
+                            name: attrs.name,
+                          })}
                           onClick={() => setEditTarget(item)}
                         >
-                          <Pencil className="size-4" />
+                          <Pencil className="size-4" aria-hidden="true" />
                         </Button>
                         <Button
                           variant="ghost"
                           size="icon"
                           className="text-destructive hover:text-destructive"
+                          aria-label={t("eventCollections.items.delete_aria", {
+                            name: attrs.name,
+                          })}
                           onClick={() => setDeleteTarget(item)}
                         >
-                          <Trash2 className="size-4" />
+                          <Trash2 className="size-4" aria-hidden="true" />
                         </Button>
                       </div>
                     </TableCell>
@@ -162,9 +197,9 @@ export function EventCollectionItemsTable({
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="sm:max-w-[460px]">
           <DialogHeader>
-            <DialogTitle>Nuevo artículo</DialogTitle>
+            <DialogTitle>{t("eventCollections.items.form_create")}</DialogTitle>
             <DialogDescription>
-              Agrega un artículo disponible para venta en este recaudo.
+              {t("eventCollections.items.form_create_desc")}
             </DialogDescription>
           </DialogHeader>
           <div className="mt-2">
@@ -177,12 +212,15 @@ export function EventCollectionItemsTable({
       </Dialog>
 
       {/* Edit dialog */}
-      <Dialog open={!!editTarget} onOpenChange={(open) => !open && setEditTarget(null)}>
+      <Dialog
+        open={!!editTarget}
+        onOpenChange={(open) => !open && setEditTarget(null)}
+      >
         <DialogContent className="sm:max-w-[460px]">
           <DialogHeader>
-            <DialogTitle>Editar artículo</DialogTitle>
+            <DialogTitle>{t("eventCollections.items.form_edit")}</DialogTitle>
             <DialogDescription>
-              Actualiza los datos del artículo.
+              {t("eventCollections.items.form_edit_desc")}
             </DialogDescription>
           </DialogHeader>
           <div className="mt-2">
@@ -204,19 +242,22 @@ export function EventCollectionItemsTable({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>¿Eliminar artículo?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {t("eventCollections.items.delete_title")}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              Esta acción no se puede deshacer. El artículo{" "}
-              <strong>{deleteTarget?.attributes.name}</strong> será eliminado permanentemente.
+              {t("eventCollections.items.delete_desc", {
+                name: deleteTarget?.attributes.name ?? "",
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Eliminar
+              {t("common.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
