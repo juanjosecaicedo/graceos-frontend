@@ -45,6 +45,7 @@ import DateField from "@/components/form/date-field";
 import PriceField from "@/components/form/price-field";
 import ChruchComboboxField from "@/components/church-field";
 import Link from "next/link";
+import { useTranslation } from "@/context/i18n-context";
 
 interface CampaignFormDialogProps {
   isOpen: boolean;
@@ -65,28 +66,36 @@ export function CampaignFormDialog({
   onReset,
   categories,
 }: CampaignFormDialogProps) {
-  const comboboxId = useId();
+  const { t } = useTranslation();
+  const baseId = useId();
+  const nameFieldId = `${baseId}-name`;
+  const descriptionFieldId = `${baseId}-description`;
+  const categoryFieldId = `${baseId}-categoryId`;
+  const comboboxId = `${baseId}-category-listbox`;
+  const churchFieldId = `${baseId}-churchId`;
   const [categoryOpen, setCategoryOpen] = useState(false);
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         <Button onClick={onReset}>
-          <Plus className="mr-2 h-4 w-4" />
-          Nueva Campaña
+          <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+          {t("donations.campaigns.actions.new_campaign")}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {selectedCampaign
-              ? `Editar: ${selectedCampaign.attributes.name}`
-              : "Crear Nueva Campaña"}
+              ? t("donations.campaigns.form.edit_title", {
+                  name: selectedCampaign.attributes.name,
+                })
+              : t("donations.campaigns.form.create_title")}
           </DialogTitle>
           <DialogDescription>
             {selectedCampaign
-              ? "Actualiza los datos de la campaña."
-              : "Configura una nueva campaña de donaciones para la iglesia."}
+              ? t("donations.campaigns.form.edit_description")
+              : t("donations.campaigns.form.create_description")}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -96,14 +105,14 @@ export function CampaignFormDialog({
               name="name"
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>
-                    Nombre de la Campaña
+                  <FieldLabel htmlFor={nameFieldId}>
+                    {t("donations.campaigns.fields.name")}
                   </FieldLabel>
                   <Input
                     {...field}
-                    id={field.name}
+                    id={nameFieldId}
                     aria-invalid={fieldState.invalid}
-                    placeholder="Ej: Construcción del nuevo templo"
+                    placeholder={t("donations.campaigns.fields.name_placeholder")}
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -117,12 +126,16 @@ export function CampaignFormDialog({
               name="description"
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>Descripción</FieldLabel>
+                  <FieldLabel htmlFor={descriptionFieldId}>
+                    {t("donations.campaigns.fields.description")}
+                  </FieldLabel>
                   <Textarea
                     {...field}
-                    id={field.name}
+                    id={descriptionFieldId}
                     aria-invalid={fieldState.invalid}
-                    placeholder="Describe el propósito y objetivos de la campaña..."
+                    placeholder={t(
+                      "donations.campaigns.fields.description_placeholder",
+                    )}
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -135,8 +148,8 @@ export function CampaignFormDialog({
               <PriceField
                 form={form}
                 name="goal"
-                label="Meta ($)"
-                placeholder="50000.00"
+                label={t("donations.campaigns.fields.goal")}
+                placeholder={t("donations.campaigns.fields.goal_placeholder")}
               />
 
               <Controller
@@ -147,14 +160,17 @@ export function CampaignFormDialog({
                     data-invalid={fieldState.invalid}
                     className="flex flex-col"
                   >
-                    <FieldLabel htmlFor={field.name}>Categoría</FieldLabel>
+                    <FieldLabel htmlFor={categoryFieldId}>
+                      {t("donations.campaigns.fields.category")}
+                    </FieldLabel>
                     <Popover
                       open={categoryOpen}
                       onOpenChange={setCategoryOpen}
                     >
                       <PopoverTrigger asChild>
                         <Button
-                          id={field.name}
+                          id={categoryFieldId}
+                          type="button"
                           aria-invalid={fieldState.invalid}
                           variant="outline"
                           role="combobox"
@@ -169,8 +185,11 @@ export function CampaignFormDialog({
                             ? categories.find(
                                 (c) => Number(c.id) === field.value,
                               )?.attributes.name
-                            : "Seleccionar Categoría"}
-                          <ChevronsUpDown className="opacity-50" />
+                            : t("donations.campaigns.fields.category_placeholder")}
+                          <ChevronsUpDown
+                            className="opacity-50"
+                            aria-hidden="true"
+                          />
                         </Button>
                       </PopoverTrigger>
                       <PopoverContent
@@ -179,12 +198,14 @@ export function CampaignFormDialog({
                       >
                         <Command>
                           <CommandInput
-                            placeholder="Buscar categoría..."
+                            placeholder={t(
+                              "donations.campaigns.fields.category_search",
+                            )}
                             className="h-9"
                           />
                           <CommandList>
                             <CommandEmpty>
-                              No se encontraron categorías.
+                              {t("donations.campaigns.fields.category_empty")}
                             </CommandEmpty>
                             <CommandGroup>
                               {categories.map((category) => (
@@ -203,9 +224,11 @@ export function CampaignFormDialog({
                                   <ColorDot
                                     color={category.attributes.color}
                                     className="mr-2"
+                                    aria-hidden="true"
                                   />
                                   {category.attributes.name}
                                   <Check
+                                    aria-hidden="true"
                                     className={cn(
                                       "ml-auto",
                                       Number(category.id) === field.value
@@ -225,7 +248,7 @@ export function CampaignFormDialog({
                         className="text-sm underline mt-1"
                         href="/finances/donation-categories"
                       >
-                        Crear categoría
+                        {t("donations.campaigns.actions.create_category")}
                       </Link>
                     )}
                     {fieldState.invalid && (
@@ -240,14 +263,18 @@ export function CampaignFormDialog({
               <DateField
                 form={form}
                 name="startDate"
-                label="Fecha de Inicio"
-                placeholder="Fecha de inicio"
+                label={t("donations.campaigns.fields.start_date")}
+                placeholder={t(
+                  "donations.campaigns.fields.start_date_placeholder",
+                )}
               />
               <DateField
                 form={form}
                 name="endDate"
-                label="Fecha de Fin"
-                placeholder="Fecha de fin"
+                label={t("donations.campaigns.fields.end_date")}
+                placeholder={t(
+                  "donations.campaigns.fields.end_date_placeholder",
+                )}
               />
             </div>
 
@@ -256,16 +283,21 @@ export function CampaignFormDialog({
               name="churchId"
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>Iglesia</FieldLabel>
+                  <FieldLabel htmlFor={churchFieldId}>
+                    {t("donations.campaigns.fields.church")}
+                  </FieldLabel>
                   <ChruchComboboxField
                     type="openField"
-                    id={field.name}
+                    id={churchFieldId}
                     aria-invalid={fieldState.invalid}
                     value={field.value ? Number(field.value) : undefined}
                     onChange={(val) =>
                       field.onChange(val ? Number(val) : undefined)
                     }
-                    placeholder="Seleccionar iglesia"
+                    placeholder={t(
+                      "donations.campaigns.fields.church_placeholder",
+                    )}
+                    emptyMessage={t("donations.campaigns.fields.church_empty")}
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -281,7 +313,7 @@ export function CampaignFormDialog({
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Cancelar
+              {t("donations.actions.cancel")}
             </Button>
             <Button
               type="submit"
@@ -289,10 +321,10 @@ export function CampaignFormDialog({
               disabled={form.formState.isSubmitting}
             >
               {form.formState.isSubmitting
-                ? "Guardando..."
+                ? t("donations.actions.saving")
                 : selectedCampaign
-                  ? "Actualizar Campaña"
-                  : "Crear Campaña"}
+                  ? t("donations.campaigns.actions.update_campaign")
+                  : t("donations.campaigns.actions.create_campaign")}
             </Button>
           </DialogFooter>
         </form>

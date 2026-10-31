@@ -8,9 +8,11 @@ import {
 } from "../types";
 import { toast } from "sonner";
 import { ApiError } from "@/types/Api";
+import { useTranslation } from "@/context/i18n-context";
 
 export const useInventoryMaintenancesMutations = (inventoryId: string | number) => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const createMaintenance = useMutation<
     { message: string; maintenance: { data: InventoryMaintenanceResource } },
@@ -24,10 +26,14 @@ export const useInventoryMaintenancesMutations = (inventoryId: string | number) 
       queryClient.invalidateQueries({ queryKey: inventoryKeys.tasks(inventoryId) });
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       queryClient.invalidateQueries({ queryKey: inventoryKeys.all });
-      toast.success(res?.message || "Mantenimiento registrado exitosamente");
+      toast.success(res?.message || t("inventories.messages.maintenance_create_success"), {
+        position: "top-right",
+      });
     },
     onError: (error) => {
-      toast.error(error.message || "Error al registrar el mantenimiento");
+      toast.error(error.message || t("inventories.messages.maintenance_create_error"), {
+        position: "top-right",
+      });
     },
   });
 
@@ -42,10 +48,14 @@ export const useInventoryMaintenancesMutations = (inventoryId: string | number) 
       queryClient.invalidateQueries({ queryKey: inventoryKeys.maintenances(inventoryId) });
       queryClient.invalidateQueries({ queryKey: inventoryKeys.detail(inventoryId) });
       queryClient.invalidateQueries({ queryKey: inventoryKeys.all });
-      toast.success(res?.message || "Mantenimiento actualizado exitosamente");
+      toast.success(res?.message || t("inventories.messages.maintenance_update_success"), {
+        position: "top-right",
+      });
     },
     onError: (error) => {
-      toast.error(error.message || "Error al actualizar el mantenimiento");
+      toast.error(error.message || t("inventories.messages.maintenance_update_error"), {
+        position: "top-right",
+      });
     },
   });
 
@@ -60,10 +70,14 @@ export const useInventoryMaintenancesMutations = (inventoryId: string | number) 
       queryClient.invalidateQueries({ queryKey: inventoryKeys.maintenances(inventoryId) });
       queryClient.invalidateQueries({ queryKey: inventoryKeys.detail(inventoryId) });
       queryClient.invalidateQueries({ queryKey: inventoryKeys.all });
-      toast.success(res?.message || "Mantenimiento eliminado exitosamente");
+      toast.success(res?.message || t("inventories.messages.maintenance_delete_success"), {
+        position: "top-right",
+      });
     },
     onError: (error) => {
-      toast.error(error.message || "Error al eliminar el mantenimiento");
+      toast.error(error.message || t("inventories.messages.maintenance_delete_error"), {
+        position: "top-right",
+      });
     },
   });
 

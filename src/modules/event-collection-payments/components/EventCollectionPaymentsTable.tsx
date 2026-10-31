@@ -5,7 +5,11 @@ import {
   useEventCollectionPayments,
   useDeleteEventCollectionPayment,
 } from "../hooks/useEventCollectionPayments";
-import { EventCollectionPaymentResource } from "../types";
+import {
+  EventCollectionPaymentResource,
+  PaymentMethod,
+  PaymentStatus,
+} from "../types";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -37,18 +41,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Pencil, Trash2, Wallet, User } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { toast } from "sonner";
+import { useTranslation } from "@/context/i18n-context";
 import { EventCollectionPaymentForm } from "./EventCollectionPaymentForm";
-
-const STATUS_LABELS: Record<string, string> = {
-  completed: "Completado",
-  pending: "Pendiente",
-};
-
-const METHOD_LABELS: Record<string, string> = {
-  cash: "Efectivo",
-  transfer: "Transferencia",
-  card: "Tarjeta",
-};
 
 interface EventCollectionPaymentsTableProps {
   event_collection_id: number;
@@ -57,20 +51,53 @@ interface EventCollectionPaymentsTableProps {
 export function EventCollectionPaymentsTable({
   event_collection_id,
 }: EventCollectionPaymentsTableProps) {
-  const { data, isLoading } = useEventCollectionPayments({ event_collection_id });
+  const { t } = useTranslation();
+  const { data, isLoading } = useEventCollectionPayments({
+    event_collection_id,
+  });
   const deleteMutation = useDeleteEventCollectionPayment();
 
-  const [editTarget, setEditTarget] = useState<EventCollectionPaymentResource | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<EventCollectionPaymentResource | null>(null);
+  const [editTarget, setEditTarget] =
+    useState<EventCollectionPaymentResource | null>(null);
+  const [deleteTarget, setDeleteTarget] =
+    useState<EventCollectionPaymentResource | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
+
+  const getMethodLabel = (method: PaymentMethod | string) => {
+    switch (method) {
+      case "cash":
+        return t("eventCollections.payments.method_cash");
+      case "transfer":
+        return t("eventCollections.payments.method_transfer");
+      case "card":
+        return t("eventCollections.payments.method_card");
+      default:
+        return method;
+    }
+  };
+
+  const getStatusLabel = (status: PaymentStatus | string) => {
+    switch (status) {
+      case "completed":
+        return t("eventCollections.payments.status_completed");
+      case "pending":
+        return t("eventCollections.payments.status_pending");
+      default:
+        return status;
+    }
+  };
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
     try {
       await deleteMutation.mutateAsync(deleteTarget.id);
-      toast.success("Pago eliminado correctamente");
+      toast.success(t("eventCollections.payments.success_delete"), {
+        position: "top-right",
+      });
     } catch {
-      toast.error("Error al eliminar el pago");
+      toast.error(t("eventCollections.payments.error_delete"), {
+        position: "top-right",
+      });
     } finally {
       setDeleteTarget(null);
     }
@@ -88,42 +115,57 @@ export function EventCollectionPaymentsTable({
 
   const totalAmount = payments.reduce(
     (sum, p) => sum + parseFloat(p.attributes.amount),
-    0
+    0,
   );
 
   return (
     <>
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h3 className="text-lg font-semibold">Historial de pagos</h3>
+          <h3 className="text-lg font-semibold">
+            {t("eventCollections.payments.title")}
+          </h3>
           <p className="text-sm text-muted-foreground">
-            Registra y gestiona los aportes recibidos
+            {t("eventCollections.payments.subtitle")}
           </p>
         </div>
         <Button size="sm" onClick={() => setCreateOpen(true)}>
-          <Plus data-icon="inline-start" />
-          Registrar pago
+          <Plus data-icon="inline-start" aria-hidden="true" />
+          {t("eventCollections.payments.new")}
         </Button>
       </div>
 
       {isLoading ? (
-        <div className="space-y-2">
+        <div
+          className="space-y-2"
+          role="status"
+          aria-label={t("common.loading")}
+        >
           {[1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-12 w-full" />
           ))}
         </div>
       ) : payments.length === 0 ? (
         <div className="flex flex-col items-center justify-center h-48 rounded-lg border border-dashed gap-3">
-          <Wallet className="size-10 text-muted-foreground" />
+          <Wallet
+            className="size-10 text-muted-foreground"
+            aria-hidden="true"
+          />
           <div className="text-center">
-            <p className="text-sm font-medium">Sin pagos registrados</p>
+            <p className="text-sm font-medium">
+              {t("eventCollections.payments.empty")}
+            </p>
             <p className="text-xs text-muted-foreground">
-              Registra el primer pago para este recaudo
+              {t("eventCollections.payments.empty_desc")}
             </p>
           </div>
-          <Button size="sm" variant="outline" onClick={() => setCreateOpen(true)}>
-            <Plus data-icon="inline-start" />
-            Registrar pago
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setCreateOpen(true)}
+          >
+            <Plus data-icon="inline-start" aria-hidden="true" />
+            {t("eventCollections.payments.new")}
           </Button>
         </div>
       ) : (
@@ -132,27 +174,45 @@ export function EventCollectionPaymentsTable({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Persona</TableHead>
-                  <TableHead className="text-right">Monto</TableHead>
-                  <TableHead>Método</TableHead>
-                  <TableHead>Fecha</TableHead>
-                  <TableHead>Estado</TableHead>
-                  <TableHead>Notas</TableHead>
-                  <TableHead className="text-right">Acciones</TableHead>
+                  <TableHead>
+                    {t("eventCollections.payments.col_person")}
+                  </TableHead>
+                  <TableHead className="text-right">
+                    {t("eventCollections.payments.col_amount")}
+                  </TableHead>
+                  <TableHead>
+                    {t("eventCollections.payments.col_method")}
+                  </TableHead>
+                  <TableHead>
+                    {t("eventCollections.payments.col_date")}
+                  </TableHead>
+                  <TableHead>
+                    {t("eventCollections.payments.col_status")}
+                  </TableHead>
+                  <TableHead>
+                    {t("eventCollections.payments.col_notes")}
+                  </TableHead>
+                  <TableHead className="text-right">
+                    {t("eventCollections.payments.col_actions")}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {payments.map((payment: EventCollectionPaymentResource) => {
                   const attrs = payment.attributes;
+                  const displayName = getDisplayName(payment);
                   return (
                     <TableRow key={payment.id}>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           {attrs.member?.data ? (
-                            <User className="size-3.5 text-muted-foreground shrink-0" />
+                            <User
+                              className="size-3.5 text-muted-foreground shrink-0"
+                              aria-hidden="true"
+                            />
                           ) : null}
                           <span className="font-medium text-sm">
-                            {getDisplayName(payment)}
+                            {displayName}
                           </span>
                         </div>
                       </TableCell>
@@ -160,16 +220,20 @@ export function EventCollectionPaymentsTable({
                         {formatPrice(parseFloat(attrs.amount))}
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
-                        {METHOD_LABELS[attrs.payment_method] ?? attrs.payment_method}
+                        {getMethodLabel(attrs.payment_method)}
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {attrs.payment_date}
                       </TableCell>
                       <TableCell>
                         <Badge
-                          variant={attrs.status === "completed" ? "default" : "secondary"}
+                          variant={
+                            attrs.status === "completed"
+                              ? "default"
+                              : "secondary"
+                          }
                         >
-                          {STATUS_LABELS[attrs.status] ?? attrs.status}
+                          {getStatusLabel(attrs.status)}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground max-w-[160px] truncate">
@@ -180,17 +244,25 @@ export function EventCollectionPaymentsTable({
                           <Button
                             variant="ghost"
                             size="icon"
+                            aria-label={t(
+                              "eventCollections.payments.edit_aria",
+                              { person: displayName },
+                            )}
                             onClick={() => setEditTarget(payment)}
                           >
-                            <Pencil className="size-4" />
+                            <Pencil className="size-4" aria-hidden="true" />
                           </Button>
                           <Button
                             variant="ghost"
                             size="icon"
                             className="text-destructive hover:text-destructive"
+                            aria-label={t(
+                              "eventCollections.payments.delete_aria",
+                              { person: displayName },
+                            )}
                             onClick={() => setDeleteTarget(payment)}
                           >
-                            <Trash2 className="size-4" />
+                            <Trash2 className="size-4" aria-hidden="true" />
                           </Button>
                         </div>
                       </TableCell>
@@ -204,11 +276,17 @@ export function EventCollectionPaymentsTable({
           {/* Total summary */}
           <div className="flex justify-end mt-3">
             <p className="text-sm text-muted-foreground">
-              Total recaudado:{" "}
+              {t("eventCollections.payments.total_label")}:{" "}
               <span className="font-semibold text-foreground">
                 {formatPrice(totalAmount)}
-              </span>
-              {" "}({payments.length} pago{payments.length !== 1 ? "s" : ""})
+              </span>{" "}
+              {payments.length === 1
+                ? t("eventCollections.payments.count_singular", {
+                    count: payments.length,
+                  })
+                : t("eventCollections.payments.count_plural", {
+                    count: payments.length,
+                  })}
             </p>
           </div>
         </>
@@ -218,9 +296,11 @@ export function EventCollectionPaymentsTable({
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
-            <DialogTitle>Registrar pago</DialogTitle>
+            <DialogTitle>
+              {t("eventCollections.payments.form_create")}
+            </DialogTitle>
             <DialogDescription>
-              Ingresa los datos del pago recibido para este recaudo.
+              {t("eventCollections.payments.form_create_desc")}
             </DialogDescription>
           </DialogHeader>
           <div className="mt-2">
@@ -233,12 +313,17 @@ export function EventCollectionPaymentsTable({
       </Dialog>
 
       {/* Edit dialog */}
-      <Dialog open={!!editTarget} onOpenChange={(open) => !open && setEditTarget(null)}>
+      <Dialog
+        open={!!editTarget}
+        onOpenChange={(open) => !open && setEditTarget(null)}
+      >
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
-            <DialogTitle>Editar pago</DialogTitle>
+            <DialogTitle>
+              {t("eventCollections.payments.form_edit")}
+            </DialogTitle>
             <DialogDescription>
-              Actualiza los datos del pago.
+              {t("eventCollections.payments.form_edit_desc")}
             </DialogDescription>
           </DialogHeader>
           <div className="mt-2">
@@ -260,21 +345,25 @@ export function EventCollectionPaymentsTable({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>¿Eliminar pago?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {t("eventCollections.payments.delete_title")}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              Esta acción no se puede deshacer. El pago de{" "}
-              <strong>{deleteTarget ? formatPrice(parseFloat(deleteTarget.attributes.amount)) : ""}</strong>{" "}
-              de <strong>{deleteTarget ? getDisplayName(deleteTarget) : ""}</strong> será
-              eliminado permanentemente.
+              {t("eventCollections.payments.delete_desc", {
+                amount: deleteTarget
+                  ? formatPrice(parseFloat(deleteTarget.attributes.amount))
+                  : "",
+                person: deleteTarget ? getDisplayName(deleteTarget) : "",
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Eliminar
+              {t("common.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

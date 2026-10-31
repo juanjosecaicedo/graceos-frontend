@@ -18,5 +18,4 @@ interface IncomeCategory {
   updatedAt: string
 }
 
-export interface Filters extends BaseFilters {
-}
+export type Filters = BaseFilters;

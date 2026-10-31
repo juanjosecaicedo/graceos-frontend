@@ -37,6 +37,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Pencil, Trash2, ShoppingCart, User } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { toast } from "sonner";
+import { useTranslation } from "@/context/i18n-context";
 import { EventCollectionSaleForm } from "./EventCollectionSaleForm";
 
 interface EventCollectionSalesTableProps {
@@ -46,20 +47,27 @@ interface EventCollectionSalesTableProps {
 export function EventCollectionSalesTable({
   event_collection_id,
 }: EventCollectionSalesTableProps) {
+  const { t } = useTranslation();
   const { data, isLoading } = useEventCollectionSales({ event_collection_id });
   const deleteMutation = useDeleteEventCollectionSale();
 
-  const [editTarget, setEditTarget] = useState<EventCollectionSaleResource | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<EventCollectionSaleResource | null>(null);
+  const [editTarget, setEditTarget] =
+    useState<EventCollectionSaleResource | null>(null);
+  const [deleteTarget, setDeleteTarget] =
+    useState<EventCollectionSaleResource | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
     try {
       await deleteMutation.mutateAsync(deleteTarget.id);
-      toast.success("Venta eliminada correctamente");
+      toast.success(t("eventCollections.sales.success_delete"), {
+        position: "top-right",
+      });
     } catch {
-      toast.error("Error al eliminar la venta");
+      toast.error(t("eventCollections.sales.error_delete"), {
+        position: "top-right",
+      });
     } finally {
       setDeleteTarget(null);
     }
@@ -77,7 +85,7 @@ export function EventCollectionSalesTable({
 
   const totalRevenue = sales.reduce(
     (sum, s) => sum + parseFloat(s.attributes.total_price),
-    0
+    0,
   );
 
   const totalUnits = sales.reduce((sum, s) => sum + s.attributes.quantity, 0);
@@ -86,35 +94,50 @@ export function EventCollectionSalesTable({
     <>
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h3 className="text-lg font-semibold">Registro de ventas</h3>
+          <h3 className="text-lg font-semibold">
+            {t("eventCollections.sales.title")}
+          </h3>
           <p className="text-sm text-muted-foreground">
-            Gestiona las ventas de artículos de este recaudo
+            {t("eventCollections.sales.subtitle")}
           </p>
         </div>
         <Button size="sm" onClick={() => setCreateOpen(true)}>
-          <Plus data-icon="inline-start" />
-          Registrar venta
+          <Plus data-icon="inline-start" aria-hidden="true" />
+          {t("eventCollections.sales.new")}
         </Button>
       </div>
 
       {isLoading ? (
-        <div className="space-y-2">
+        <div
+          className="space-y-2"
+          role="status"
+          aria-label={t("common.loading")}
+        >
           {[1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-12 w-full" />
           ))}
         </div>
       ) : sales.length === 0 ? (
         <div className="flex flex-col items-center justify-center h-48 rounded-lg border border-dashed gap-3">
-          <ShoppingCart className="size-10 text-muted-foreground" />
+          <ShoppingCart
+            className="size-10 text-muted-foreground"
+            aria-hidden="true"
+          />
           <div className="text-center">
-            <p className="text-sm font-medium">Sin ventas registradas</p>
+            <p className="text-sm font-medium">
+              {t("eventCollections.sales.empty")}
+            </p>
             <p className="text-xs text-muted-foreground">
-              Registra la primera venta de artículos de este recaudo
+              {t("eventCollections.sales.empty_desc")}
             </p>
           </div>
-          <Button size="sm" variant="outline" onClick={() => setCreateOpen(true)}>
-            <Plus data-icon="inline-start" />
-            Registrar venta
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setCreateOpen(true)}
+          >
+            <Plus data-icon="inline-start" aria-hidden="true" />
+            {t("eventCollections.sales.new")}
           </Button>
         </div>
       ) : (
@@ -123,29 +146,45 @@ export function EventCollectionSalesTable({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Persona</TableHead>
-                  <TableHead>Artículo (ID)</TableHead>
-                  <TableHead className="text-right">Cant.</TableHead>
-                  <TableHead className="text-right">Total</TableHead>
-                  <TableHead>Fecha</TableHead>
-                  <TableHead className="text-right">Acciones</TableHead>
+                  <TableHead>
+                    {t("eventCollections.sales.col_person")}
+                  </TableHead>
+                  <TableHead>{t("eventCollections.sales.col_item")}</TableHead>
+                  <TableHead className="text-right">
+                    {t("eventCollections.sales.col_quantity")}
+                  </TableHead>
+                  <TableHead className="text-right">
+                    {t("eventCollections.sales.col_total")}
+                  </TableHead>
+                  <TableHead>{t("eventCollections.sales.col_date")}</TableHead>
+                  <TableHead className="text-right">
+                    {t("eventCollections.sales.col_actions")}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {sales.map((sale: EventCollectionSaleResource) => {
                   const attrs = sale.attributes;
+                  const displayName = getDisplayName(sale);
                   return (
                     <TableRow key={sale.id}>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           {attrs.member?.data ? (
-                            <User className="size-3.5 text-muted-foreground shrink-0" />
+                            <User
+                              className="size-3.5 text-muted-foreground shrink-0"
+                              aria-hidden="true"
+                            />
                           ) : null}
-                          <span className="font-medium text-sm">{getDisplayName(sale)}</span>
+                          <span className="font-medium text-sm">
+                            {displayName}
+                          </span>
                         </div>
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
-                        <Badge variant="outline">#{attrs.event_collection_item_id}</Badge>
+                        <Badge variant="outline">
+                          #{attrs.event_collection_item_id}
+                        </Badge>
                       </TableCell>
                       <TableCell className="text-right">
                         <span className="font-medium">{attrs.quantity}</span>
@@ -161,17 +200,24 @@ export function EventCollectionSalesTable({
                           <Button
                             variant="ghost"
                             size="icon"
+                            aria-label={t("eventCollections.sales.edit_aria", {
+                              person: displayName,
+                            })}
                             onClick={() => setEditTarget(sale)}
                           >
-                            <Pencil className="size-4" />
+                            <Pencil className="size-4" aria-hidden="true" />
                           </Button>
                           <Button
                             variant="ghost"
                             size="icon"
                             className="text-destructive hover:text-destructive"
+                            aria-label={t(
+                              "eventCollections.sales.delete_aria",
+                              { person: displayName },
+                            )}
                             onClick={() => setDeleteTarget(sale)}
                           >
-                            <Trash2 className="size-4" />
+                            <Trash2 className="size-4" aria-hidden="true" />
                           </Button>
                         </div>
                       </TableCell>
@@ -185,15 +231,23 @@ export function EventCollectionSalesTable({
           {/* Summary footer */}
           <div className="flex justify-end mt-3 gap-6">
             <p className="text-sm text-muted-foreground">
-              Unidades vendidas:{" "}
-              <span className="font-semibold text-foreground">{totalUnits}</span>
+              {t("eventCollections.sales.total_units")}:{" "}
+              <span className="font-semibold text-foreground">
+                {totalUnits}
+              </span>
             </p>
             <p className="text-sm text-muted-foreground">
-              Total ingresos:{" "}
+              {t("eventCollections.sales.total_revenue")}:{" "}
               <span className="font-semibold text-foreground">
                 {formatPrice(totalRevenue)}
               </span>{" "}
-              ({sales.length} venta{sales.length !== 1 ? "s" : ""})
+              {sales.length === 1
+                ? t("eventCollections.sales.count_singular", {
+                    count: sales.length,
+                  })
+                : t("eventCollections.sales.count_plural", {
+                    count: sales.length,
+                  })}
             </p>
           </div>
         </>
@@ -203,9 +257,9 @@ export function EventCollectionSalesTable({
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
-            <DialogTitle>Registrar venta</DialogTitle>
+            <DialogTitle>{t("eventCollections.sales.form_create")}</DialogTitle>
             <DialogDescription>
-              Ingresa los datos de la venta de artículo para este recaudo.
+              {t("eventCollections.sales.form_create_desc")}
             </DialogDescription>
           </DialogHeader>
           <div className="mt-2">
@@ -218,11 +272,16 @@ export function EventCollectionSalesTable({
       </Dialog>
 
       {/* Edit dialog */}
-      <Dialog open={!!editTarget} onOpenChange={(open) => !open && setEditTarget(null)}>
+      <Dialog
+        open={!!editTarget}
+        onOpenChange={(open) => !open && setEditTarget(null)}
+      >
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
-            <DialogTitle>Editar venta</DialogTitle>
-            <DialogDescription>Actualiza los datos de la venta.</DialogDescription>
+            <DialogTitle>{t("eventCollections.sales.form_edit")}</DialogTitle>
+            <DialogDescription>
+              {t("eventCollections.sales.form_edit_desc")}
+            </DialogDescription>
           </DialogHeader>
           <div className="mt-2">
             {editTarget && (
@@ -243,25 +302,25 @@ export function EventCollectionSalesTable({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>¿Eliminar venta?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {t("eventCollections.sales.delete_title")}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              Esta acción no se puede deshacer. La venta de{" "}
-              <strong>
-                {deleteTarget
+              {t("eventCollections.sales.delete_desc", {
+                amount: deleteTarget
                   ? formatPrice(parseFloat(deleteTarget.attributes.total_price))
-                  : ""}
-              </strong>{" "}
-              de <strong>{deleteTarget ? getDisplayName(deleteTarget) : ""}</strong> será
-              eliminada permanentemente.
+                  : "",
+                person: deleteTarget ? getDisplayName(deleteTarget) : "",
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Eliminar
+              {t("common.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

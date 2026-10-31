@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { Pie, PieChart, Cell, Legend } from "recharts"
+import { Pie, PieChart, Cell, Legend } from "recharts";
 import {
   Card,
   CardContent,
@@ -8,89 +8,99 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@/components/ui/card";
 import {
   ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@/components/ui/chart"
-import { Category } from "../../types/stats"
-
+} from "@/components/ui/chart";
+import { Category } from "../../types/stats";
+import { useTranslation } from "@/context/i18n-context";
 
 interface IncomeCategoryChartProps {
-  churchIds?: number[]
-  data: Category[]
-  isLoading: boolean
-  title?: string
-  description?: string
+  churchIds?: number[];
+  data: Category[];
+  isLoading: boolean;
+  title?: string;
+  description?: string;
   filters?: {
-    startDate?: Date
-    endDate?: Date
-  }
+    startDate?: Date;
+    endDate?: Date;
+  };
 }
 
 const COLORS = [
-  'hsl(var(--chart-1))',
-  'hsl(var(--chart-2))',
-  'hsl(var(--chart-3))',
-  'hsl(var(--chart-4))',
-  'hsl(var(--chart-5))',
-]
+  "hsl(var(--chart-1))",
+  "hsl(var(--chart-2))",
+  "hsl(var(--chart-3))",
+  "hsl(var(--chart-4))",
+  "hsl(var(--chart-5))",
+];
 
-const formatCurrency = (value: number) => {
-  return new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
+const formatCurrency = (value: number, locale: string) => {
+  return new Intl.NumberFormat(locale === "en" ? "en-US" : "es-CO", {
+    style: "currency",
+    currency: "COP",
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(value)
-}
+  }).format(value);
+};
 
 export function IncomeCategoryChart({
-  churchIds: _churchIds,
   data,
   isLoading,
-  title = "Ingresos por Categoría",
-  description = "Distribución del mes actual",
-  filters: _filters,
+  title,
+  description,
 }: IncomeCategoryChartProps) {
+  const { t, locale } = useTranslation();
+  const resolvedTitle = title ?? t("incomes.charts.category.title");
+  const resolvedDescription =
+    description ?? t("incomes.charts.category.description");
 
   if (isLoading) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{title}</CardTitle>
-          <CardDescription>{description}</CardDescription>
+          <CardTitle>{resolvedTitle}</CardTitle>
+          <CardDescription>{resolvedDescription}</CardDescription>
         </CardHeader>
         <CardContent className="h-[300px] flex items-center justify-center">
-          <div className="text-muted-foreground">Cargando datos...</div>
+          <div
+            role="status"
+            aria-live="polite"
+            className="text-muted-foreground"
+          >
+            {t("incomes.charts.loading")}
+          </div>
         </CardContent>
       </Card>
-    )
+    );
   }
 
   if (data.length === 0) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{title}</CardTitle>
-          <CardDescription>{description}</CardDescription>
+          <CardTitle>{resolvedTitle}</CardTitle>
+          <CardDescription>{resolvedDescription}</CardDescription>
         </CardHeader>
         <CardContent className="h-[300px] flex items-center justify-center">
-          <div className="text-muted-foreground">No hay datos disponibles</div>
+          <div className="text-muted-foreground">
+            {t("incomes.charts.no_data")}
+          </div>
         </CardContent>
       </Card>
-    )
+    );
   }
 
-  const totalAmount = data.reduce((sum, item) => sum + item.total, 0)
+  const totalAmount = data.reduce((sum, item) => sum + item.total, 0);
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
+        <CardTitle>{resolvedTitle}</CardTitle>
+        <CardDescription>{resolvedDescription}</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer
@@ -98,12 +108,12 @@ export function IncomeCategoryChart({
             acc[item.category_name] = {
               label: item.category_name,
               color: item.category_color || COLORS[index % COLORS.length],
-            }
-            return acc
+            };
+            return acc;
           }, {} as ChartConfig)}
           className="mx-auto aspect-square max-h-[300px]"
         >
-          <PieChart>
+          <PieChart accessibilityLayer>
             <ChartTooltip
               content={
                 <ChartTooltipContent
@@ -111,7 +121,9 @@ export function IncomeCategoryChart({
                   formatter={(value, name) => (
                     <div className="flex items-center gap-2">
                       <span className="font-medium">{name}:</span>
-                      <span className="font-bold">{formatCurrency(Number(value))}</span>
+                      <span className="font-bold">
+                        {formatCurrency(Number(value), locale)}
+                      </span>
                       <span className="text-muted-foreground text-xs">
                         ({((Number(value) / totalAmount) * 100).toFixed(1)}%)
                       </span>
@@ -127,7 +139,9 @@ export function IncomeCategoryChart({
               cx="50%"
               cy="50%"
               outerRadius={80}
-              label={(entry) => `${(entry as unknown as Category).percentage.toFixed(1)}%`}
+              label={(entry) =>
+                `${(entry as unknown as Category).percentage.toFixed(1)}%`
+              }
             >
               {data.map((entry, index) => (
                 <Cell
@@ -142,12 +156,19 @@ export function IncomeCategoryChart({
       </CardContent>
       <CardFooter className="flex-col items-start gap-2 text-sm">
         <div className="flex gap-2 leading-none font-medium">
-          Total: {formatCurrency(totalAmount)}
+          {t("incomes.charts.category.total", {
+            amount: formatCurrency(totalAmount, locale),
+          })}
         </div>
         <div className="text-muted-foreground leading-none">
-          {data.length} categoría{data.length !== 1 ? 's' : ''} activa{data.length !== 1 ? 's' : ''}
+          {t(
+            data.length === 1
+              ? "incomes.charts.category.active_singular"
+              : "incomes.charts.category.active_plural",
+            { count: data.length },
+          )}
         </div>
       </CardFooter>
     </Card>
-  )
+  );
 }

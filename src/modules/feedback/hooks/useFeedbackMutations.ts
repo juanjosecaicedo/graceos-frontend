@@ -16,6 +16,7 @@ export const useFeedbackMutations = () => {
     onError: (error) => {
       toast.error(t("feedback.messages.send_error"), {
         description: error.message,
+        position: "top-right",
       });
     },
   });

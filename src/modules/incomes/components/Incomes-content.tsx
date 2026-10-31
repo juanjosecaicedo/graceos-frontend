@@ -1,9 +1,17 @@
+"use client";
+
 import { useMemo, useState } from "react";
-import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
+import {
+  PermissionGuard,
+  usePermissions,
+} from "@/components/auth/permission-guard";
 import { clearPrice, handleGenericFilterChange } from "@/lib/utils";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { IncomeFormData, incomeSchema } from "@/modules/incomes/validations";
+import {
+  IncomeFormData,
+  getIncomeSchema,
+} from "@/modules/incomes/validations";
 import { DataTable } from "@/components/data-table";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -12,7 +20,7 @@ import { useIncomes } from "@/modules/incomes/hooks/useIncomeQueries";
 import { useIncomesMutations } from "@/modules/incomes/hooks/useIncomesMutations";
 import FormMultiple from "./form-multiple";
 import { IncomeStatsCards } from "./stats/income-stats-cards";
-import { incomeColumns } from "./income-columns";
+import { getIncomeColumns } from "./income-columns";
 import { IncomeFormDialog } from "./income-form-dialog";
 import {
   DropdownMenu,
@@ -26,15 +34,20 @@ import { Send, MoreHorizontal } from "lucide-react";
 import { useSettings } from "@/context/settings-context";
 import { useIncomeCategories } from "@/modules/income-categories/hooks/useIncomeCategoriesQueries";
 import { toast } from "sonner";
+import { useTranslation } from "@/context/i18n-context";
+import { PERMISSIONS } from "@/lib/permissions";
 
 export default function IncomesContent() {
+  const { t, locale } = useTranslation();
   const { get } = useSettings();
   const billingSoftware = get<string>("finance_billing_software");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [selectedIncome, setSelectedIncome] = useState<IncomeResource | null>(null);
+  const [selectedIncome, setSelectedIncome] = useState<IncomeResource | null>(
+    null,
+  );
   const permissions = usePermissions();
-  const canEdit = permissions.hasPermission("edit_incomes");
-  const canDelete = permissions.hasPermission("delete_incomes");
+  const canEdit = permissions.hasPermission(PERMISSIONS.INCOMES.EDIT);
+  const canDelete = permissions.hasPermission(PERMISSIONS.INCOMES.DELETE);
 
   const [filtersData, setFiltersData] = useState<Filters>({
     search: "",
@@ -53,13 +66,16 @@ export default function IncomesContent() {
         id: Number(c.id),
         name: c.attributes.name,
       })),
-    [categoriesData]
+    [categoriesData],
   );
 
   const { create, update, destroy, isLoading } = useIncomesMutations();
 
-  const form = useForm({
-    resolver: zodResolver(incomeSchema),
+  const schema = useMemo(() => getIncomeSchema(t), [t]);
+  const columns = useMemo(() => getIncomeColumns(t, locale), [t, locale]);
+
+  const form = useForm<IncomeFormData>({
+    resolver: zodResolver(schema),
     defaultValues: {
       name: "",
       amount: 0,
@@ -68,9 +84,9 @@ export default function IncomesContent() {
     },
   });
 
-  const onSubmit = async (data: IncomeFormData) => {
+  const onSubmit = async (formData: IncomeFormData) => {
     if (!selectedIncome) {
-      create.mutate(data, {
+      create.mutate(formData, {
         onSuccess: () => {
           form.reset();
           setIsDialogOpen(false);
@@ -79,14 +95,14 @@ export default function IncomesContent() {
       });
     } else {
       update.mutate(
-        { id: selectedIncome.id, ...data },
+        { id: selectedIncome.id, ...formData },
         {
           onSuccess: () => {
             form.reset();
             setIsDialogOpen(false);
             setSelectedIncome(null);
           },
-        }
+        },
       );
     }
   };
@@ -112,17 +128,22 @@ export default function IncomesContent() {
 
   const handleSendToSiigo = async (income: IncomeResource) => {
     try {
-      const response = await fetch(`/api/finances/incomes/${income.id}/send-siigo`, {
-        method: "POST",
-      });
+      const response = await fetch(
+        `/api/finances/incomes/${income.id}/send-siigo`,
+        {
+          method: "POST",
+        },
+      );
       const result = await response.json();
       if (!response.ok) {
-        throw new Error(result.error || "Error al enviar a Siigo");
+        throw new Error(result.error || t("incomes.messages.siigo_send_error"));
       }
-      toast.success("Ingreso enviado a Siigo correctamente");
+      toast.success(t("incomes.messages.siigo_send_success"));
       refetch();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Error al enviar a Siigo");
+      toast.error(
+        e instanceof Error ? e.message : t("incomes.messages.siigo_send_error"),
+      );
     }
   };
 
@@ -136,19 +157,23 @@ export default function IncomesContent() {
   const customActions = (income: IncomeResource) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm">
-          <MoreHorizontal className="h-4 w-4" />
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-label={t("incomes.table.open_actions", {
+            name: income.attributes.name,
+          })}
+        >
+          <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+        <DropdownMenuLabel>{t("incomes.table.actions")}</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {billingSoftware === "siigo" && (
-          <DropdownMenuItem onClick={() => handleSendToSiigo(income)}>
-            <Send className="mr-2 h-4 w-4" />
-            Enviar a Siigo
-          </DropdownMenuItem>
-        )}
+        <DropdownMenuItem onClick={() => handleSendToSiigo(income)}>
+          <Send className="mr-2 h-4 w-4" aria-hidden="true" />
+          {t("incomes.table.send_to_siigo")}
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -157,10 +182,10 @@ export default function IncomesContent() {
     <div>
       <IncomeStatsCards churchId={filtersData.church_id} />
       <DataTable
-        columns={incomeColumns}
+        columns={columns}
         data={incomes}
         searchKey="attributes.name"
-        searchPlaceholder="Buscar por nombre del ingreso..."
+        searchPlaceholder={t("incomes.table.search_placeholder")}
         filters={[]}
         loading={isLoadingData}
         onEdit={canEdit ? handleEdit : undefined}
@@ -181,9 +206,11 @@ export default function IncomesContent() {
           handleGenericFilterChange("church_id", churchId, setFiltersData);
         }}
         toolbar={
-          <PermissionGuard permissions={["create_incomes"]}>
+          <PermissionGuard permissions={[PERMISSIONS.INCOMES.CREATE]}>
             <Button variant="link" asChild>
-              <Link href="/finances/income-categories">Categorías de Ingresos</Link>
+              <Link href="/finances/income-categories">
+                {t("incomes.table.categories_link")}
+              </Link>
             </Button>
             <FormMultiple />
             <IncomeFormDialog
@@ -197,10 +224,10 @@ export default function IncomesContent() {
             />
           </PermissionGuard>
         }
-        actions={customActions}
+        actions={billingSoftware === "siigo" ? customActions : undefined}
         enableSelection={false}
         enableSorting={true}
-        emptyMessage="No se encontraron ingresos."
+        emptyMessage={t("incomes.table.empty_message")}
         showConfirmOnDelete={true}
       />
     </div>

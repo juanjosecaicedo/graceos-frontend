@@ -36,6 +36,7 @@ import Link from "next/link";
 import MemberComboboxField from "@/components/member-field";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useTranslation } from "@/context/i18n-context";
 
 interface IncomeFormDialogProps {
   isOpen: boolean;
@@ -56,6 +57,7 @@ export function IncomeFormDialog({
   onReset,
   incomeCategories,
 }: IncomeFormDialogProps) {
+  const { t } = useTranslation();
   const comboboxId = useId();
   const [categoryOpen, setCategoryOpen] = useState(false);
   const watchedChurchId = useWatch({
@@ -67,19 +69,21 @@ export function IncomeFormDialog({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         <Button onClick={onReset}>
-          <Plus className="mr-2 h-4 w-4" />
-          Nuevo Ingreso
+          <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+          {t("incomes.form.new_income")}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {selectedIncome ? "Editar Ingreso" : "Crear Nuevo Ingreso"}
+            {selectedIncome
+              ? t("incomes.form.edit_title")
+              : t("incomes.form.create_title")}
           </DialogTitle>
           <DialogDescription>
             {selectedIncome
-              ? "Actualiza los datos del ingreso."
-              : "Ingresa los datos del nuevo ingreso"}
+              ? t("incomes.form.edit_description")
+              : t("incomes.form.create_description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -90,7 +94,9 @@ export function IncomeFormDialog({
               name="churchId"
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>Iglesia</FieldLabel>
+                  <FieldLabel htmlFor={field.name}>
+                    {t("incomes.form.church")}
+                  </FieldLabel>
                   <ChruchComboboxField
                     type="openField"
                     id={field.name}
@@ -99,7 +105,7 @@ export function IncomeFormDialog({
                     onChange={(val) =>
                       field.onChange(val ? Number(val) : undefined)
                     }
-                    placeholder="Seleccionar Iglesia"
+                    placeholder={t("incomes.form.church_placeholder")}
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -114,12 +120,12 @@ export function IncomeFormDialog({
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor={field.name}>
-                    Nombre del Ingreso
+                    {t("incomes.form.name")}
                   </FieldLabel>
                   <Input
                     id={field.name}
                     aria-invalid={fieldState.invalid}
-                    placeholder="Ingreso"
+                    placeholder={t("incomes.form.name_placeholder")}
                     {...field}
                   />
                   {fieldState.invalid && (
@@ -139,7 +145,9 @@ export function IncomeFormDialog({
                   data-invalid={fieldState.invalid}
                   className="flex flex-col"
                 >
-                  <FieldLabel htmlFor={field.name}>Categoria</FieldLabel>
+                  <FieldLabel htmlFor={field.name}>
+                    {t("incomes.form.category")}
+                  </FieldLabel>
                   <Popover open={categoryOpen} onOpenChange={setCategoryOpen}>
                     <PopoverTrigger asChild>
                       <Button
@@ -158,21 +166,31 @@ export function IncomeFormDialog({
                           ? incomeCategories.find(
                               (category) => category.id === field.value,
                             )?.name
-                          : "Seleccionar Categoría"}
-                        <ChevronsUpDown className="opacity-50" />
+                          : t("incomes.form.category_placeholder")}
+                        <ChevronsUpDown
+                          className="opacity-50"
+                          aria-hidden="true"
+                        />
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent id={comboboxId} className="w-[220px] p-0">
                       <Command>
                         <CommandInput
-                          placeholder="Buscar categoria..."
+                          placeholder={t(
+                            "incomes.form.category_search_placeholder",
+                          )}
                           className="h-9"
                         />
                         <CommandList>
-                          <CommandEmpty>
-                            No se encontraron categorías.
-                            <Link href="/finances/income-categories">
-                              Crear categorias
+                          <CommandEmpty className="py-4 text-center text-sm">
+                            <p className="text-muted-foreground">
+                              {t("incomes.form.category_empty")}
+                            </p>
+                            <Link
+                              href="/finances/income-categories"
+                              className="mt-1 inline-block text-primary underline underline-offset-4"
+                            >
+                              {t("incomes.form.create_categories")}
                             </Link>
                           </CommandEmpty>
                           <CommandGroup>
@@ -187,6 +205,7 @@ export function IncomeFormDialog({
                               >
                                 {category.name}
                                 <Check
+                                  aria-hidden="true"
                                   className={cn(
                                     "ml-auto",
                                     category.id === field.value
@@ -211,61 +230,68 @@ export function IncomeFormDialog({
             <DateField
               form={form}
               name="date"
-              label="Fecha"
-              placeholder="Selecione una fecha"
+              label={t("incomes.form.date")}
+              placeholder={t("incomes.form.date_placeholder")}
             />
           </div>
 
-          <div className="mt-3 border border-gray-200 rounded-md p-2">
+          <div className="mt-3 rounded-md border border-border p-3">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <Controller
                 control={form.control}
                 name="donor"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>Donante</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>
+                      {t("incomes.form.donor")}
+                    </FieldLabel>
                     <Input
                       id={field.name}
                       aria-invalid={fieldState.invalid}
-                      placeholder="Nombre del donante"
+                      placeholder={t("incomes.form.donor_placeholder")}
                       {...field}
                     />
                     {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
+                      <FieldError
+                        aria-live="polite"
+                        errors={[fieldState.error]}
+                      />
                     )}
                   </Field>
                 )}
               />
 
-              <div className="mt-2">
+              <div>
                 <Controller
                   control={form.control}
                   name="memberId"
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel htmlFor={field.name}>Miembro</FieldLabel>
+                      <FieldLabel htmlFor={field.name}>
+                        {t("incomes.form.member")}
+                      </FieldLabel>
                       <MemberComboboxField
                         field={field}
                         type="formField"
-                        placeholder="Seleccionar Miembro"
+                        placeholder={t("incomes.form.member_placeholder")}
                         filterChurchId={watchedChurchId}
                       />
                       {fieldState.invalid && (
-                        <FieldError errors={[fieldState.error]} />
+                        <FieldError
+                          aria-live="polite"
+                          errors={[fieldState.error]}
+                        />
                       )}
                     </Field>
                   )}
                 />
               </div>
             </div>
-            {form.formState.errors.donor && (
-              <p className="mt-2 text-sm text-red-600">
-                {form.formState.errors.donor.message}
-              </p>
-            )}
-            <div className="mt-3 text-sm bg-yellow-100 rounded-md p-2 text-yellow-950">
-              Ingrese el nombre del donante o seleccione un miembro del sistema
-              o ingresa un nuevo miembro.
+            <div
+              role="note"
+              className="mt-3 rounded-md border border-amber-500/20 bg-amber-500/10 p-2 text-sm text-amber-900 dark:text-amber-300"
+            >
+              {t("incomes.form.donor_or_member_hint")}
             </div>
           </div>
 
@@ -273,7 +299,7 @@ export function IncomeFormDialog({
             <PriceField
               form={form}
               name="amount"
-              label="Monto"
+              label={t("incomes.form.amount")}
               placeholder="0.00"
             />
           </div>
@@ -284,14 +310,14 @@ export function IncomeFormDialog({
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Cancelar
+              {t("incomes.form.cancel")}
             </Button>
             <Button type="submit" className="ml-2">
               {form.formState.isSubmitting
-                ? "Guardando..."
+                ? t("incomes.form.saving")
                 : selectedIncome
-                  ? "Actualizar Ingreso"
-                  : "Crear Ingreso"}
+                  ? t("incomes.form.submit_update")
+                  : t("incomes.form.submit_create")}
             </Button>
           </DialogFooter>
         </form>

@@ -1,7 +1,8 @@
-"use client"
+"use client";
 
-import { TrendingUp, TrendingDown } from "lucide-react"
-import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts"
+import { useMemo } from "react";
+import { TrendingUp, TrendingDown } from "lucide-react";
+import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 import {
   Card,
   CardContent,
@@ -9,133 +10,165 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@/components/ui/card";
 import {
   ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@/components/ui/chart"
-import { Trend } from "../../types/stats"
+} from "@/components/ui/chart";
+import { Trend } from "../../types/stats";
+import { useTranslation } from "@/context/i18n-context";
 
-// Tipos para los datos del gráfico
 interface MonthlyData {
-  month: string
-  month_name: string
-  total: number
-  count: number
-  avg_amount: number
+  month: string;
+  month_name: string;
+  total: number;
+  count: number;
+  avg_amount: number;
 }
 
 interface IncomeTrendChartProps {
-  churchIds?: number[]
-  data: Trend[]
-  isLoading: boolean
-  months?: number
-  title?: string
-  description?: string
+  churchIds?: number[];
+  data: Trend[];
+  isLoading: boolean;
+  months?: number;
+  title?: string;
+  description?: string;
 }
 
-const chartConfig = {
-  total: {
-    label: "Ingresos",
-    color: "hsl(var(--chart-1))",
-  },
-  count: {
-    label: "Cantidad",
-    color: "hsl(var(--chart-2))",
-  },
-} satisfies ChartConfig
-
-// Función para formatear moneda
-const formatCurrency = (value: number) => {
-  return new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
+const formatCurrency = (value: number, locale: string) => {
+  return new Intl.NumberFormat(locale === "en" ? "en-US" : "es-CO", {
+    style: "currency",
+    currency: "COP",
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(value)
-}
+  }).format(value);
+};
 
-// Función para formatear nombres de mes
-const MONTH_ABBRS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
+const formatMonthShort = (year: number, month: number, locale: string) => {
+  const date = new Date(year, month - 1, 1);
+  const shortMonth = new Intl.DateTimeFormat(
+    locale === "en" ? "en-US" : "es-ES",
+    { month: "short" },
+  )
+    .format(date)
+    .replace(/\.$/, "");
+  return `${shortMonth.charAt(0).toUpperCase()}${shortMonth.slice(1)} ${year}`;
+};
 
-// Función para calcular la tendencia
+const formatMonthLong = (year: number, month: number, locale: string) => {
+  const date = new Date(year, month - 1, 1);
+  const longMonth = new Intl.DateTimeFormat(
+    locale === "en" ? "en-US" : "es-ES",
+    { month: "long", year: "numeric" },
+  ).format(date);
+  return `${longMonth.charAt(0).toUpperCase()}${longMonth.slice(1)}`;
+};
+
 const calculateTrend = (data: MonthlyData[]) => {
-  if (data.length < 2) return { percentage: 0, direction: 'neutral' as const }
+  if (data.length < 2) return { percentage: 0, direction: "neutral" as const };
 
-  const lastMonth = Number(data[data.length - 1].total)
-  const previousMonth = Number(data[data.length - 2].total)
+  const lastMonth = Number(data[data.length - 1].total);
+  const previousMonth = Number(data[data.length - 2].total);
 
-  if (previousMonth === 0) return { percentage: 0, direction: 'neutral' as const }
+  if (previousMonth === 0)
+    return { percentage: 0, direction: "neutral" as const };
 
-  const percentage = ((lastMonth - previousMonth) / previousMonth) * 100
-  const direction = percentage >= 0 ? 'up' as const : 'down' as const
+  const percentage = ((lastMonth - previousMonth) / previousMonth) * 100;
+  const direction = percentage >= 0 ? ("up" as const) : ("down" as const);
 
   return {
     percentage: Math.abs(Math.round(percentage * 100) / 100),
-    direction
-  }
-}
+    direction,
+  };
+};
 
 export function IncomeTrendChart({
-  churchIds: _churchIds,
   data,
   isLoading,
   months = 6,
-  title = "Tendencia de Ingresos",
+  title,
   description,
 }: IncomeTrendChartProps) {
+  const { t, locale } = useTranslation();
+  const resolvedTitle = title ?? t("incomes.charts.trend.title");
 
+  const chartConfig = useMemo(
+    () =>
+      ({
+        total: {
+          label: t("incomes.charts.trend.series_incomes"),
+          color: "hsl(var(--chart-1))",
+        },
+        count: {
+          label: t("incomes.charts.trend.series_count"),
+          color: "hsl(var(--chart-2))",
+        },
+      }) satisfies ChartConfig,
+    [t],
+  );
 
-  const formattedData = data.map((item) => ({
-    month: `${MONTH_ABBRS[item.month - 1]} ${item.year}`,
-    month_name: item.month_name,
-    total: item.total,
-    count: item.count,
-    avg_amount: item.avg_amount,
-  }))
+  const formattedData = useMemo(
+    () =>
+      data.map((item) => ({
+        month: formatMonthShort(item.year, item.month, locale),
+        month_name: formatMonthLong(item.year, item.month, locale),
+        total: item.total,
+        count: item.count,
+        avg_amount: item.avg_amount,
+      })),
+    [data, locale],
+  );
 
-  const trend = calculateTrend(formattedData)
+  const trend = useMemo(() => calculateTrend(formattedData), [formattedData]);
 
-  // Generar descripción automática si no se proporciona
-  const chartDescription = description || (() => {
-    if (data.length === 0) return ''
-    return `${data[0].month_name} - ${data[data.length - 1].month_name}`
-  })()
+  const chartDescription =
+    description ??
+    (formattedData.length > 0
+      ? `${formattedData[0].month_name} - ${formattedData[formattedData.length - 1].month_name}`
+      : "");
 
   if (isLoading) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{title}</CardTitle>
+          <CardTitle>{resolvedTitle}</CardTitle>
           <CardDescription>{chartDescription}</CardDescription>
         </CardHeader>
         <CardContent className="h-[300px] flex items-center justify-center">
-          <div className="text-muted-foreground">Cargando datos...</div>
+          <div
+            role="status"
+            aria-live="polite"
+            className="text-muted-foreground"
+          >
+            {t("incomes.charts.loading")}
+          </div>
         </CardContent>
       </Card>
-    )
+    );
   }
 
   if (data.length === 0) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{title}</CardTitle>
+          <CardTitle>{resolvedTitle}</CardTitle>
           <CardDescription>{chartDescription}</CardDescription>
         </CardHeader>
         <CardContent className="h-[300px] flex items-center justify-center">
-          <div className="text-muted-foreground">No hay datos disponibles</div>
+          <div className="text-muted-foreground">
+            {t("incomes.charts.no_data")}
+          </div>
         </CardContent>
       </Card>
-    )
+    );
   }
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle>{resolvedTitle}</CardTitle>
         <CardDescription>{chartDescription}</CardDescription>
       </CardHeader>
       <CardContent>
@@ -162,13 +195,12 @@ export function IncomeTrendChart({
               axisLine={false}
               tickMargin={8}
               tickFormatter={(value) => {
-                // Formato corto para el eje Y
                 if (value >= 1000000) {
-                  return `$${(value / 1000000).toFixed(1)}M`
+                  return `$${(value / 1000000).toFixed(1)}M`;
                 } else if (value >= 1000) {
-                  return `$${(value / 1000).toFixed(0)}K`
+                  return `$${(value / 1000).toFixed(0)}K`;
                 }
-                return `$${value}`
+                return `$${value}`;
               }}
             />
             <ChartTooltip
@@ -178,15 +210,18 @@ export function IncomeTrendChart({
                   indicator="line"
                   labelFormatter={(_, payload) => {
                     if (payload && payload[0]) {
-                      return payload[0].payload.month
+                      return payload[0].payload.month;
                     }
-                    return ''
+                    return "";
                   }}
                   formatter={(value, name) => {
-                    if (name === 'total') {
-                      return [formatCurrency(Number(value)), 'Ingresos']
+                    if (name === "total") {
+                      return [
+                        formatCurrency(Number(value), locale),
+                        t("incomes.charts.trend.series_incomes"),
+                      ];
                     }
-                    return [value, name]
+                    return [value, name];
                   }}
                 />
               }
@@ -207,25 +242,35 @@ export function IncomeTrendChart({
         </ChartContainer>
       </CardContent>
       <CardFooter className="flex-col items-start gap-2 text-sm">
-        <div className="flex gap-2 leading-none font-medium">
-          {trend.direction === 'up' ? (
+        <div className="flex items-center gap-2 leading-none font-medium">
+          {trend.direction === "up" ? (
             <>
-              Crecimiento del {trend.percentage}% este mes{' '}
-              <TrendingUp className="h-4 w-4 text-green-500" />
+              {t("incomes.charts.trend.growth", {
+                percentage: trend.percentage,
+              })}
+              <TrendingUp
+                className="h-4 w-4 text-green-600 dark:text-green-400"
+                aria-hidden="true"
+              />
             </>
-          ) : trend.direction === 'down' ? (
+          ) : trend.direction === "down" ? (
             <>
-              Disminución del {trend.percentage}% este mes{' '}
-              <TrendingDown className="h-4 w-4 text-red-500" />
+              {t("incomes.charts.trend.decline", {
+                percentage: trend.percentage,
+              })}
+              <TrendingDown
+                className="h-4 w-4 text-red-600 dark:text-red-400"
+                aria-hidden="true"
+              />
             </>
           ) : (
-            <>Sin cambios este mes</>
+            <>{t("incomes.charts.trend.no_change")}</>
           )}
         </div>
         <div className="text-muted-foreground leading-none">
-          Mostrando ingresos totales de los últimos {months} meses
+          {t("incomes.charts.trend.footer_subtitle", { months })}
         </div>
       </CardFooter>
     </Card>
-  )
+  );
 }

@@ -27,7 +27,7 @@ export function InventoryEditContent({ id }: InventoryEditContentProps) {
 
   if (isLoading) {
     return (
-      <Card>
+      <Card aria-busy="true">
         <CardHeader className="space-y-2">
           <Skeleton className="h-6 w-48" />
           <Skeleton className="h-4 w-72" />
@@ -76,7 +76,7 @@ export function InventoryEditContent({ id }: InventoryEditContentProps) {
     responsible_id: attrs.responsible_id ?? undefined,
     church_id: attrs.church_id ?? undefined,
     requires_maintenance: attrs.requires_maintenance ?? false,
-    maintenance_frequency_days: attrs.maintenance_frequency_days ?? undefined,
+    maintenance_frequency_days: attrs.maintenance_frequency_days || undefined,
     next_maintenance_at: attrs.next_maintenance_at || undefined,
   };
 

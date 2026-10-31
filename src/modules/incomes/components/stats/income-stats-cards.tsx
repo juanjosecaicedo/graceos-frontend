@@ -1,75 +1,114 @@
-"use client"
+"use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { DollarSign, TrendingUp, Calendar } from "lucide-react"
-import { useIncomeStats } from "../../hooks/useIncomeQueries"
-import { formatPrice } from "@/lib/utils"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DollarSign, TrendingUp, Calendar } from "lucide-react";
+import { useIncomeStats } from "../../hooks/useIncomeQueries";
+import { formatPrice } from "@/lib/utils";
+import { useTranslation } from "@/context/i18n-context";
 
 interface StatsCardsProps {
-  churchId?: number
-  year?: number
+  churchId?: number;
+  year?: number;
 }
 
 export function IncomeStatsCards({ churchId, year }: StatsCardsProps) {
-  const { data, isLoading } = useIncomeStats({ churchId, year })
+  const { t } = useTranslation();
+  const { data, isLoading } = useIncomeStats({ churchId, year });
 
   if (isLoading) {
     return (
-      <div className="grid gap-4 md:grid-cols-3 mb-5">
+      <div
+        aria-busy="true"
+        aria-live="polite"
+        className="grid gap-4 md:grid-cols-3 mb-5"
+      >
         {[1, 2, 3].map((i) => (
           <Card key={i}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Cargando...</CardTitle>
+              <CardTitle className="text-sm font-medium">
+                {t("incomes.stats.loading")}
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="h-8 bg-muted animate-pulse rounded" />
+              <div
+                aria-hidden="true"
+                className="h-8 bg-muted animate-pulse rounded"
+              />
             </CardContent>
           </Card>
         ))}
       </div>
-    )
+    );
   }
 
-  if (!data?.data) return null
+  if (!data?.data) return null;
+
+  const monthCount = data.data.current_month.count;
 
   return (
     <div className="grid gap-4 md:grid-cols-3 mb-5">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Total de Ingresos</CardTitle>
-          <DollarSign className="h-4 w-4 text-muted-foreground" />
+          <CardTitle className="text-sm font-medium">
+            {t("incomes.stats.total_title")}
+          </CardTitle>
+          <DollarSign
+            className="h-4 w-4 text-muted-foreground"
+            aria-hidden="true"
+          />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold text-green-600">
+          <div className="text-2xl font-bold text-green-600 dark:text-green-400">
             {formatPrice(data.data.total_all_time)}
           </div>
-          <p className="text-xs text-muted-foreground mt-1">Todos los registros</p>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Mes Actual</CardTitle>
-          <Calendar className="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">{formatPrice(data.data.current_month.total)}</div>
-          <p className="text-xs text-muted-foreground mt-1">Ingresos del mes en curso</p>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Registros del Mes</CardTitle>
-          <TrendingUp className="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">{data.data.current_month.count}</div>
           <p className="text-xs text-muted-foreground mt-1">
-            {data.data.current_month.count === 1 ? "registro" : "registros"} este mes
+            {t("incomes.stats.total_subtitle")}
+          </p>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium">
+            {t("incomes.stats.current_month_title")}
+          </CardTitle>
+          <Calendar
+            className="h-4 w-4 text-muted-foreground"
+            aria-hidden="true"
+          />
+        </CardHeader>
+        <CardContent>
+          <div className="text-2xl font-bold">
+            {formatPrice(data.data.current_month.total)}
+          </div>
+          <p className="text-xs text-muted-foreground mt-1">
+            {t("incomes.stats.current_month_subtitle")}
+          </p>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium">
+            {t("incomes.stats.month_records_title")}
+          </CardTitle>
+          <TrendingUp
+            className="h-4 w-4 text-muted-foreground"
+            aria-hidden="true"
+          />
+        </CardHeader>
+        <CardContent>
+          <div className="text-2xl font-bold">{monthCount}</div>
+          <p className="text-xs text-muted-foreground mt-1">
+            {t(
+              monthCount === 1
+                ? "incomes.stats.month_records_singular"
+                : "incomes.stats.month_records_plural",
+              { count: monthCount },
+            )}
           </p>
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

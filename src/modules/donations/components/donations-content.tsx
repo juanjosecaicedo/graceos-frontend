@@ -11,7 +11,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   DonationFormData,
-  donationSchema,
+  getDonationSchema,
 } from "@/modules/donations/validations";
 import { handleGenericFilterChange } from "@/lib/utils";
 import { DonationResource, Filters } from "@/modules/donations/types/donations";
@@ -19,8 +19,10 @@ import { CampaignResource } from "@/modules/donations/types/campaigns";
 import { useDonations } from "@/modules/donations/hooks/useDonationsQueries";
 import { useDonationsMutations } from "@/modules/donations/hooks/useDonationsMutations";
 import { DonationStatsCards } from "./donation-stats-cards";
-import { donationColumns } from "./donation-columns";
+import { getDonationColumns } from "./donation-columns";
 import { DonationFormDialog } from "./donation-form-dialog";
+import { useTranslation } from "@/context/i18n-context";
+import { PERMISSIONS } from "@/lib/permissions";
 
 interface DonationsContentProps {
   campaigns: CampaignResource[];
@@ -31,12 +33,13 @@ export default function DonationsContent({
   campaigns,
   churchId,
 }: DonationsContentProps) {
+  const { t, locale } = useTranslation();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedDonation, setSelectedDonation] =
     useState<DonationResource | null>(null);
   const permissions = usePermissions();
-  const canEdit = permissions.hasPermission("edit_donations");
-  const canDelete = permissions.hasPermission("delete_donations");
+  const canEdit = permissions.hasPermission(PERMISSIONS.DONATIONS.EDIT);
+  const canDelete = permissions.hasPermission(PERMISSIONS.DONATIONS.DELETE);
 
   const [filtersData, setFiltersData] = useState<Filters>({
     search: "",
@@ -51,6 +54,7 @@ export default function DonationsContent({
   } = useDonations(filtersData);
 
   const donations = useMemo(() => data?.data ?? [], [data]);
+  const columns = useMemo(() => getDonationColumns(t, locale), [t, locale]);
 
   const pagination = useMemo(
     () => ({
@@ -68,8 +72,10 @@ export default function DonationsContent({
     isLoading: isLoadingMutations,
   } = useDonationsMutations();
 
+  const schema = useMemo(() => getDonationSchema(t), [t]);
+
   const form = useForm<DonationFormData>({
-    resolver: zodResolver(donationSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       amount: 0,
       date: new Date(),
@@ -145,10 +151,10 @@ export default function DonationsContent({
         isLoading={loadingDonations}
       />
       <DataTable
-        columns={donationColumns}
+        columns={columns}
         data={donations}
         searchKey="attributes.donor"
-        searchPlaceholder="Buscar por donante..."
+        searchPlaceholder={t("donations.table.search_placeholder")}
         filters={[]}
         loading={isLoading}
         onEdit={canEdit ? handleEdit : undefined}
@@ -164,7 +170,7 @@ export default function DonationsContent({
           },
         }}
         toolbar={
-          <PermissionGuard permissions={["create_donations"]}>
+          <PermissionGuard permissions={[PERMISSIONS.DONATIONS.CREATE]}>
             <DonationFormDialog
               isOpen={isDialogOpen}
               onOpenChange={setIsDialogOpen}
@@ -179,7 +185,7 @@ export default function DonationsContent({
         }
         enableSelection={false}
         enableSorting={true}
-        emptyMessage="No se encontraron donativos."
+        emptyMessage={t("donations.table.empty_message")}
         showConfirmOnDelete={true}
       />
     </>

@@ -29,7 +29,11 @@ export function EventCollectionDetails({ id }: { id: number }) {
 
   if (isLoading || !response?.data) {
     return (
-      <div className="space-y-6">
+      <div
+        className="space-y-6"
+        role="status"
+        aria-label={t("common.loading")}
+      >
         <Skeleton className="h-12 w-1/3" />
         <div className="grid gap-6 md:grid-cols-3">
           <Skeleton className="h-32" />
@@ -48,14 +52,21 @@ export function EventCollectionDetails({ id }: { id: number }) {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-4">
-          <Link href="/event-collections">
-            <Button variant="outline" size="icon">
-              <ArrowLeft className="size-4" />
-            </Button>
-          </Link>
+          <Button
+            variant="outline"
+            size="icon"
+            asChild
+            aria-label={t("common.back_to_list")}
+          >
+            <Link href="/event-collections">
+              <ArrowLeft className="size-4" aria-hidden="true" />
+            </Link>
+          </Button>
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold tracking-tight">{attrs.name}</h1>
+              <h1 className="text-2xl font-bold tracking-tight">
+                {attrs.name}
+              </h1>
               <Badge variant={attrs.is_active ? "default" : "secondary"}>
                 {attrs.is_active
                   ? t("eventCollections.list.active")
@@ -63,11 +74,12 @@ export function EventCollectionDetails({ id }: { id: number }) {
               </Badge>
             </div>
             <p className="text-sm text-muted-foreground mt-1">
-              {attrs.description ?? t("eventCollections.details.financial_management")}
+              {attrs.description ??
+                t("eventCollections.details.financial_management")}
             </p>
             {attrs.event?.data && (
               <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                <Calendar className="size-3" />
+                <Calendar className="size-3" aria-hidden="true" />
                 {attrs.event.data.attributes.title}
               </p>
             )}
@@ -84,7 +96,10 @@ export function EventCollectionDetails({ id }: { id: number }) {
             <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
               {t("eventCollections.details.collection_goal")}
             </CardTitle>
-            <Wallet className="size-4 text-muted-foreground" />
+            <Wallet
+              className="size-4 text-muted-foreground"
+              aria-hidden="true"
+            />
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold">
@@ -92,7 +107,9 @@ export function EventCollectionDetails({ id }: { id: number }) {
             </div>
             {attrs.allow_installments > 1 && (
               <p className="mt-2 text-sm text-muted-foreground">
-                Hasta <span className="font-semibold">{attrs.allow_installments}</span> cuotas
+                {t("eventCollections.details.up_to_installments", {
+                  count: attrs.allow_installments,
+                })}
               </p>
             )}
           </CardContent>
@@ -103,7 +120,10 @@ export function EventCollectionDetails({ id }: { id: number }) {
             <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
               {t("eventCollections.details.total_collected")}
             </CardTitle>
-            <Plus className="size-4 text-muted-foreground" />
+            <Plus
+              className="size-4 text-muted-foreground"
+              aria-hidden="true"
+            />
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold">{formatPrice(0)}</div>
@@ -118,7 +138,10 @@ export function EventCollectionDetails({ id }: { id: number }) {
             <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
               {t("eventCollections.details.sales_income")}
             </CardTitle>
-            <ShoppingCart className="size-4 text-muted-foreground" />
+            <ShoppingCart
+              className="size-4 text-muted-foreground"
+              aria-hidden="true"
+            />
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold">{formatPrice(0)}</div>
@@ -133,21 +156,23 @@ export function EventCollectionDetails({ id }: { id: number }) {
       <Tabs defaultValue="payments" className="w-full">
         <TabsList>
           <TabsTrigger value="payments">
-            <History data-icon="inline-start" />
+            <History data-icon="inline-start" aria-hidden="true" />
             {t("eventCollections.details.payments")}
           </TabsTrigger>
           <TabsTrigger value="items">
-            <Package data-icon="inline-start" />
+            <Package data-icon="inline-start" aria-hidden="true" />
             {t("eventCollections.details.inventory")}
           </TabsTrigger>
           <TabsTrigger value="sales">
-            <ShoppingCart data-icon="inline-start" />
+            <ShoppingCart data-icon="inline-start" aria-hidden="true" />
             {t("eventCollections.details.sales")}
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="payments" className="mt-6">
-          <EventCollectionPaymentsTable event_collection_id={parseInt(ec.id)} />
+          <EventCollectionPaymentsTable
+            event_collection_id={parseInt(ec.id)}
+          />
         </TabsContent>
 
         <TabsContent value="items" className="mt-6">

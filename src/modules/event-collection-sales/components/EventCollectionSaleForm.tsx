@@ -1,9 +1,10 @@
 "use client";
 
+import { useId, useMemo } from "react";
 import { useForm, Controller, Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  createEventCollectionSaleSchema,
+  getCreateEventCollectionSaleSchema,
   CreateEventCollectionSaleInput,
 } from "../validations";
 import {
@@ -27,6 +28,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Separator } from "@/components/ui/separator";
 import { formatPrice } from "@/lib/utils";
 import { toast } from "sonner";
+import { useTranslation } from "@/context/i18n-context";
 
 interface EventCollectionSaleFormProps {
   event_collection_id: number;
@@ -39,6 +41,8 @@ export function EventCollectionSaleForm({
   initialData,
   onSuccess,
 }: EventCollectionSaleFormProps) {
+  const { t } = useTranslation();
+  const formId = useId();
   const createMutation = useCreateEventCollectionSale();
   const updateMutation = useUpdateEventCollectionSale();
 
@@ -51,11 +55,10 @@ export function EventCollectionSaleForm({
   });
 
   const attrs = initialData?.attributes;
+  const schema = useMemo(() => getCreateEventCollectionSaleSchema(t), [t]);
 
   const form = useForm<CreateEventCollectionSaleInput>({
-    resolver: zodResolver(
-      createEventCollectionSaleSchema,
-    ) as Resolver<CreateEventCollectionSaleInput>,
+    resolver: zodResolver(schema) as Resolver<CreateEventCollectionSaleInput>,
     defaultValues: attrs
       ? {
           event_collection_item_id: attrs.event_collection_item_id,
@@ -82,14 +85,20 @@ export function EventCollectionSaleForm({
     try {
       if (initialData) {
         await updateMutation.mutateAsync({ id: initialData.id, ...payload });
-        toast.success("Venta actualizada correctamente");
+        toast.success(t("eventCollections.sales.success_update"), {
+          position: "top-right",
+        });
       } else {
         await createMutation.mutateAsync(payload);
-        toast.success("Venta registrada correctamente");
+        toast.success(t("eventCollections.sales.success_create"), {
+          position: "top-right",
+        });
       }
       onSuccess?.();
     } catch {
-      toast.error("Error al guardar la venta");
+      toast.error(t("eventCollections.sales.error_save"), {
+        position: "top-right",
+      });
     }
   };
 
@@ -103,31 +112,45 @@ export function EventCollectionSaleForm({
       <Controller
         control={form.control}
         name="event_collection_item_id"
-        render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>Artículo</FieldLabel>
-            <Select
-              onValueChange={(val) => field.onChange(parseInt(val))}
-              value={field.value > 0 ? field.value.toString() : ""}
-              disabled={isLoadingItems}
-            >
-              <SelectTrigger id={field.name} aria-invalid={fieldState.invalid}>
-                <SelectValue placeholder="Selecciona un artículo..." />
-              </SelectTrigger>
-              <SelectContent>
-                {items.map((item) => (
-                  <SelectItem key={item.id} value={item.id.toString()}>
-                    {item.attributes.name}{" "}
-                    <span className="text-muted-foreground">
-                      — {formatPrice(parseFloat(item.attributes.price))}
-                    </span>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-          </Field>
-        )}
+        render={({ field, fieldState }) => {
+          const inputId = `${formId}-${field.name}`;
+          const errorId = `${inputId}-error`;
+          return (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={inputId}>
+                {t("eventCollections.sales.item")}
+              </FieldLabel>
+              <Select
+                onValueChange={(val) => field.onChange(parseInt(val))}
+                value={field.value > 0 ? field.value.toString() : ""}
+                disabled={isLoadingItems}
+              >
+                <SelectTrigger
+                  id={inputId}
+                  aria-invalid={fieldState.invalid}
+                  aria-describedby={fieldState.invalid ? errorId : undefined}
+                >
+                  <SelectValue
+                    placeholder={t("eventCollections.sales.select_item")}
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  {items.map((item) => (
+                    <SelectItem key={item.id} value={item.id.toString()}>
+                      {item.attributes.name}{" "}
+                      <span className="text-muted-foreground">
+                        — {formatPrice(parseFloat(item.attributes.price))}
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {fieldState.invalid && (
+                <FieldError id={errorId} errors={[fieldState.error]} />
+              )}
+            </Field>
+          );
+        }}
       />
 
       <Separator />
@@ -136,51 +159,76 @@ export function EventCollectionSaleForm({
       <Controller
         control={form.control}
         name="member_id"
-        render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>Miembro (opcional)</FieldLabel>
-            <Select
-              onValueChange={(val) =>
-                field.onChange(val === "none" ? undefined : parseInt(val))
-              }
-              value={field.value?.toString() ?? "none"}
-              disabled={isLoadingMembers}
-            >
-              <SelectTrigger id={field.name} aria-invalid={fieldState.invalid}>
-                <SelectValue placeholder="Selecciona un miembro..." />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">— Ninguno —</SelectItem>
-                {members.map((m) => (
-                  <SelectItem key={m.id} value={m.id.toString()}>
-                    {m.attributes.first_name} {m.attributes.last_name}
+        render={({ field, fieldState }) => {
+          const inputId = `${formId}-${field.name}`;
+          const errorId = `${inputId}-error`;
+          return (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={inputId}>
+                {t("eventCollections.sales.member")}
+              </FieldLabel>
+              <Select
+                onValueChange={(val) =>
+                  field.onChange(val === "none" ? undefined : parseInt(val))
+                }
+                value={field.value?.toString() ?? "none"}
+                disabled={isLoadingMembers}
+              >
+                <SelectTrigger
+                  id={inputId}
+                  aria-invalid={fieldState.invalid}
+                  aria-describedby={fieldState.invalid ? errorId : undefined}
+                >
+                  <SelectValue
+                    placeholder={t("eventCollections.sales.select_member")}
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">
+                    {t("eventCollections.sales.none_member")}
                   </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-          </Field>
-        )}
+                  {members.map((m) => (
+                    <SelectItem key={m.id} value={m.id.toString()}>
+                      {m.attributes.first_name} {m.attributes.last_name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {fieldState.invalid && (
+                <FieldError id={errorId} errors={[fieldState.error]} />
+              )}
+            </Field>
+          );
+        }}
       />
 
       {/* Person name (for external buyers) */}
       <Controller
         control={form.control}
         name="person_name"
-        render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>
-              Nombre de persona externa
-            </FieldLabel>
-            <Input
-              id={field.name}
-              aria-invalid={fieldState.invalid}
-              placeholder="Ej: Jane Smith"
-              {...field}
-            />
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-          </Field>
-        )}
+        render={({ field, fieldState }) => {
+          const inputId = `${formId}-${field.name}`;
+          const errorId = `${inputId}-error`;
+          return (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={inputId}>
+                {t("eventCollections.sales.person_name")}
+              </FieldLabel>
+              <Input
+                id={inputId}
+                aria-invalid={fieldState.invalid}
+                aria-describedby={fieldState.invalid ? errorId : undefined}
+                placeholder={t(
+                  "eventCollections.sales.person_name_placeholder",
+                )}
+                {...field}
+              />
+              {fieldState.invalid && (
+                <FieldError id={errorId} errors={[fieldState.error]} />
+              )}
+            </Field>
+          );
+        }}
       />
 
       <Separator />
@@ -190,40 +238,58 @@ export function EventCollectionSaleForm({
         <Controller
           control={form.control}
           name="quantity"
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>Cantidad</FieldLabel>
-              <Input
-                id={field.name}
-                aria-invalid={fieldState.invalid}
-                type="number"
-                min={1}
-                step={1}
-                {...field}
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
+          render={({ field, fieldState }) => {
+            const inputId = `${formId}-${field.name}`;
+            const errorId = `${inputId}-error`;
+            return (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={inputId}>
+                  {t("eventCollections.sales.quantity")}
+                </FieldLabel>
+                <Input
+                  id={inputId}
+                  aria-invalid={fieldState.invalid}
+                  aria-describedby={fieldState.invalid ? errorId : undefined}
+                  type="number"
+                  min={1}
+                  step={1}
+                  {...field}
+                />
+                {fieldState.invalid && (
+                  <FieldError id={errorId} errors={[fieldState.error]} />
+                )}
+              </Field>
+            );
+          }}
         />
 
         {/* Total price */}
         <Controller
           control={form.control}
           name="total_price"
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>Precio total</FieldLabel>
-              <Input
-                id={field.name}
-                aria-invalid={fieldState.invalid}
-                type="number"
-                min={0}
-                step="0.01"
-                {...field}
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
+          render={({ field, fieldState }) => {
+            const inputId = `${formId}-${field.name}`;
+            const errorId = `${inputId}-error`;
+            return (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={inputId}>
+                  {t("eventCollections.sales.total_price")}
+                </FieldLabel>
+                <Input
+                  id={inputId}
+                  aria-invalid={fieldState.invalid}
+                  aria-describedby={fieldState.invalid ? errorId : undefined}
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  {...field}
+                />
+                {fieldState.invalid && (
+                  <FieldError id={errorId} errors={[fieldState.error]} />
+                )}
+              </Field>
+            );
+          }}
         />
       </div>
 
@@ -231,23 +297,34 @@ export function EventCollectionSaleForm({
       <Controller
         control={form.control}
         name="sale_date"
-        render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>Fecha de venta</FieldLabel>
-            <Input
-              id={field.name}
-              aria-invalid={fieldState.invalid}
-              type="date"
-              {...field}
-            />
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-          </Field>
-        )}
+        render={({ field, fieldState }) => {
+          const inputId = `${formId}-${field.name}`;
+          const errorId = `${inputId}-error`;
+          return (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={inputId}>
+                {t("eventCollections.sales.sale_date")}
+              </FieldLabel>
+              <Input
+                id={inputId}
+                aria-invalid={fieldState.invalid}
+                aria-describedby={fieldState.invalid ? errorId : undefined}
+                type="date"
+                {...field}
+              />
+              {fieldState.invalid && (
+                <FieldError id={errorId} errors={[fieldState.error]} />
+              )}
+            </Field>
+          );
+        }}
       />
 
       <Button type="submit" disabled={isLoading} className="w-full">
-        {isLoading && <Spinner data-icon="inline-start" />}
-        {initialData ? "Actualizar venta" : "Registrar venta"}
+        {isLoading && <Spinner data-icon="inline-start" aria-hidden="true" />}
+        {initialData
+          ? t("eventCollections.sales.submit_update")
+          : t("eventCollections.sales.submit_create")}
       </Button>
     </form>
   );

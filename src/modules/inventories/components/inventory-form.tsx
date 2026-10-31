@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +19,7 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
+import { Label } from "@/components/ui/label";
 import ChurchField from "@/components/forms/ChurchField";
 import DateField from "@/components/form/date-field";
 import PriceField from "@/components/form/price-field";
@@ -73,6 +74,11 @@ export function InventoryForm({
       maintenance_frequency_days: initialData?.maintenance_frequency_days ?? undefined,
       next_maintenance_at: initialData?.next_maintenance_at ?? undefined,
     },
+  });
+
+  const requiresMaintenance = useWatch({
+    control: form.control,
+    name: "requires_maintenance",
   });
 
   return (
@@ -307,13 +313,21 @@ export function InventoryForm({
 
         {/* Mantenimiento Periódico */}
         <div className="rounded-xl border p-4 bg-muted/20 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-2">
-              <Wrench className="size-4 text-primary" />
+              <Wrench className="size-4 text-primary shrink-0" aria-hidden="true" />
               <div>
-                <p className="text-xs font-semibold">¿Requiere Mantenimiento Periódico?</p>
-                <p className="text-[11px] text-muted-foreground">
-                  Activa recordatorios y alertas automáticas cuando el equipo necesite revisión técnica.
+                <Label
+                  htmlFor="requires_maintenance"
+                  className="text-xs font-semibold cursor-pointer"
+                >
+                  {t("inventories.fields.requires_maintenance")}
+                </Label>
+                <p
+                  id="requires_maintenance_desc"
+                  className="text-[11px] text-muted-foreground"
+                >
+                  {t("inventories.fields.requires_maintenance_description")}
                 </p>
               </div>
             </div>
@@ -322,6 +336,8 @@ export function InventoryForm({
               control={form.control}
               render={({ field }) => (
                 <Switch
+                  id="requires_maintenance"
+                  aria-describedby="requires_maintenance_desc"
                   checked={Boolean(field.value)}
                   onCheckedChange={field.onChange}
                   disabled={isSubmitting}
@@ -330,7 +346,7 @@ export function InventoryForm({
             />
           </div>
 
-          {form.watch("requires_maintenance") && (
+          {requiresMaintenance && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t">
               <Controller
                 name="maintenance_frequency_days"
@@ -338,20 +354,28 @@ export function InventoryForm({
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor={field.name}>
-                      Frecuencia de Mantenimiento (Días)
+                      {t("inventories.fields.maintenance_frequency_days")}
                     </FieldLabel>
                     <Input
                       {...field}
                       id={field.name}
                       type="number"
                       min="1"
-                      placeholder="Ej. 90 (trimestral), 180 (semestral), 365 (anual)"
+                      placeholder={t(
+                        "inventories.fields.maintenance_frequency_placeholder",
+                      )}
                       aria-invalid={fieldState.invalid}
                       disabled={isSubmitting}
                       value={field.value ?? ""}
-                      onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : undefined)}
+                      onChange={(e) =>
+                        field.onChange(
+                          e.target.value ? Number(e.target.value) : undefined,
+                        )
+                      }
                     />
-                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
                   </Field>
                 )}
               />
@@ -359,8 +383,8 @@ export function InventoryForm({
               <DateField
                 form={form}
                 name="next_maintenance_at"
-                label="Fecha Próximo Mantenimiento (Estimada)"
-                placeholder="Seleccionar fecha..."
+                label={t("inventories.fields.next_maintenance_at")}
+                placeholder={t("forms.date_field.placeholder")}
                 disabled={isSubmitting}
               />
             </div>
@@ -398,7 +422,9 @@ export function InventoryForm({
           <Link href="/inventory">{t("inventories.actions.cancel")}</Link>
         </Button>
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {isSubmitting && (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+          )}
           {isSubmitting
             ? t("inventories.actions.saving")
             : mode === "create"

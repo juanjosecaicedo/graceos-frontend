@@ -160,7 +160,10 @@
     "page": {
       "title": "Recaudos de Eventos",
       "description": "Gestiona cobros, inscripciones y ventas de productos para tus eventos.",
-      "breadcrumbs": "Recaudos"
+      "breadcrumbs": "Recaudos",
+      "create_dialog_title": "Crear Nuevo Recaudo",
+      "create_dialog_desc": "Configura un nuevo sistema de recaudación para un evento existente. Puedes habilitar pagos por cuotas.",
+      "detail_breadcrumb": "Detalles de Colecta"
     },
     "list": {
       "total_goal": "Meta Total",
@@ -171,7 +174,15 @@
       "new_eventCollection": "Nuevo Recaudo",
       "new_eventCollection_desc": "Configura una nueva colecta para un evento",
       "active": "Activo",
-      "inactive": "Inactivo"
+      "inactive": "Inactivo",
+      "edit_title": "Editar Recaudo",
+      "edit_desc": "Actualiza los datos del recaudo de evento.",
+      "edit_aria": "Editar recaudo {name}",
+      "delete_aria": "Eliminar recaudo {name}",
+      "delete_title": "¿Eliminar recaudo?",
+      "delete_desc": "Esta acción no se puede deshacer. El recaudo \"{name}\" será eliminado permanentemente.",
+      "success_delete": "Recaudo eliminado correctamente",
+      "error_delete": "Error al eliminar el recaudo"
     },
     "form": {
       "event": "Evento",
@@ -184,7 +195,9 @@
       "submit_update": "Actualizar Recaudo",
       "success_create": "Recaudo creado correctamente",
       "success_update": "Recaudo actualizado correctamente",
-      "error_save": "Error al guardar el recaudo"
+      "error_save": "Error al guardar el recaudo",
+      "title_placeholder": "Ej: Inscripción Retiro 2024",
+      "description_placeholder": "Descripción opcional..."
     },
     "payment": {
       "member": "Miembro (Opcional)",
@@ -199,7 +212,8 @@
       "date": "Fecha",
       "submit": "Registrar Pago",
       "success": "Pago registrado correctamente",
-      "error": "Error al registrar el pago"
+      "error": "Error al registrar el pago",
+      "coming_soon": "Gestión de pagos próximamente"
     },
     "details": {
       "collection_goal": "Meta de Recaudación",
@@ -225,7 +239,8 @@
       "items_soon": "Gestión de artículos próximamente",
       "sales_soon": "Registro de ventas próximamente",
       "options": "Opciones",
-      "financial_management": "Gestión financiera del evento"
+      "financial_management": "Gestión financiera del evento",
+      "up_to_installments": "Hasta {count} cuotas"
     },
     "items": {
       "title": "Artículos en venta",
@@ -249,9 +264,20 @@
       "success_update": "Artículo actualizado correctamente",
       "error_save": "Error al guardar el artículo",
       "delete_title": "¿Eliminar artículo?",
-      "delete_desc": "Esta acción no se puede deshacer. El artículo será eliminado permanentemente.",
+      "delete_desc": "Esta acción no se puede deshacer. El artículo \"{name}\" será eliminado permanentemente.",
       "success_delete": "Artículo eliminado correctamente",
-      "error_delete": "Error al eliminar el artículo"
+      "error_delete": "Error al eliminar el artículo",
+      "name_placeholder": "Ej: Camiseta de la iglesia",
+      "description_placeholder": "Descripción opcional...",
+      "edit_aria": "Editar artículo {name}",
+      "delete_aria": "Eliminar artículo {name}",
+      "validation": {
+        "collection_required": "La colecta es requerida",
+        "name_required": "El nombre es requerido",
+        "name_max": "El nombre es muy largo",
+        "price_min": "El precio debe ser mayor o igual a 0",
+        "stock_min": "El stock debe ser mayor o igual a 0"
+      }
     },
     "payments": {
       "title": "Historial de pagos",
@@ -291,9 +317,22 @@
       "success_update": "Pago actualizado correctamente",
       "error_save": "Error al guardar el pago",
       "delete_title": "¿Eliminar pago?",
-      "delete_desc": "Esta acción no se puede deshacer. El pago será eliminado permanentemente.",
+      "delete_desc": "Esta acción no se puede deshacer. El pago de {amount} de {person} será eliminado permanentemente.",
       "success_delete": "Pago eliminado correctamente",
-      "error_delete": "Error al eliminar el pago"
+      "error_delete": "Error al eliminar el pago",
+      "person_name_placeholder": "Ej: Juan Pérez",
+      "notes_placeholder": "Observaciones sobre el pago...",
+      "count_singular": "({count} pago)",
+      "count_plural": "({count} pagos)",
+      "edit_aria": "Editar pago de {person}",
+      "delete_aria": "Eliminar pago de {person}",
+      "validation": {
+        "collection_required": "La colecta es requerida",
+        "amount_positive": "El monto debe ser mayor a 0",
+        "date_required": "La fecha es requerida",
+        "invalid_method": "Método de pago inválido",
+        "invalid_status": "Estado inválido"
+      }
     },
     "sales": {
       "title": "Registro de ventas",
@@ -328,9 +367,27 @@
       "success_update": "Venta actualizada correctamente",
       "error_save": "Error al guardar la venta",
       "delete_title": "¿Eliminar venta?",
-      "delete_desc": "Esta acción no se puede deshacer. La venta será eliminada permanentemente.",
+      "delete_desc": "Esta acción no se puede deshacer. La venta de {amount} de {person} será eliminada permanentemente.",
       "success_delete": "Venta eliminada correctamente",
-      "error_delete": "Error al eliminar la venta"
+      "error_delete": "Error al eliminar la venta",
+      "person_name_placeholder": "Ej: Jane Smith",
+      "count_singular": "({count} venta)",
+      "count_plural": "({count} ventas)",
+      "edit_aria": "Editar venta de {person}",
+      "delete_aria": "Eliminar venta de {person}",
+      "validation": {
+        "item_required": "El artículo es requerido",
+        "quantity_positive": "La cantidad debe ser mayor a 0",
+        "total_price_positive": "El precio total debe ser mayor a 0",
+        "date_required": "La fecha es requerida"
+      }
+    },
+    "validation": {
+      "event_required": "El evento es requerido",
+      "name_required": "El nombre es requerido",
+      "name_max": "El nombre es muy largo",
+      "total_amount_min": "El monto debe ser mayor o igual a 0",
+      "installments_min": "Debe ser un número entero positivo"
     }
   },
   "members": {
@@ -3807,7 +3864,152 @@
       "donation_update_success": "Donativo actualizado correctamente",
       "donation_delete_error": "Error al eliminar el donativo",
       "donation_delete_success": "Donativo eliminado correctamente",
-      "anonymous_donor": "Anónimo"
+      "anonymous_donor": "Anónimo",
+      "fetch_campaigns_error": "Error al obtener las campañas",
+      "fetch_categories_error": "Error al obtener las categorías de donación",
+      "fetch_donations_error": "Error al obtener las donaciones"
+    },
+    "page": {
+      "title": "Donaciones",
+      "description": "Gestión de donaciones de la iglesia",
+      "summary": {
+        "section_label": "Resumen financiero",
+        "monthly_incomes": "Ingresos del Mes",
+        "monthly_expenses": "Gastos del Mes",
+        "donations": "Donaciones",
+        "vs_previous_month": "{percentage}% vs mes anterior",
+        "monthly_surplus": "Superávit del mes"
+      }
+    },
+    "stats": {
+      "section_label": "Estadísticas de donativos",
+      "loading": "Cargando...",
+      "monthly_title": "Donaciones del Mes",
+      "monthly_subtitle": "Ingresos del mes en curso",
+      "total_collected_title": "Total Recaudado",
+      "total_collected_subtitle": "Todos los registros",
+      "total_records_title": "Registros Totales",
+      "record_singular": "donativo registrado",
+      "record_plural": "donativos registrados"
+    },
+    "types": {
+      "anonymous": "Anónimo",
+      "identified": "Identificado",
+      "member": "Miembro"
+    },
+    "table": {
+      "search_placeholder": "Buscar por donante...",
+      "empty_message": "No se encontraron donativos.",
+      "created": "Creado",
+      "updated": "Actualizado",
+      "columns": {
+        "date": "Fecha",
+        "donor": "Donante",
+        "amount": "Monto",
+        "type": "Tipo",
+        "metadata": "Metadatos"
+      }
+    },
+    "donors_section": {
+      "title": "Donantes",
+      "description": "Listado de donativos registrados"
+    },
+    "form": {
+      "create_title": "Crear Nuevo Donativo",
+      "edit_title": "Editar Donativo",
+      "create_description": "Ingresa los datos del nuevo donativo.",
+      "edit_description": "Actualiza los datos del donativo."
+    },
+    "fields": {
+      "campaign": "Campaña",
+      "campaign_placeholder": "Seleccionar Campaña",
+      "campaign_search": "Buscar campaña...",
+      "campaign_empty": "No se encontraron campañas.",
+      "date": "Fecha",
+      "date_placeholder": "Seleccionar fecha",
+      "donor_group_label": "Información del donante",
+      "donor": "Donante",
+      "donor_placeholder": "Nombre del donante",
+      "member": "Miembro",
+      "member_placeholder": "Seleccionar Miembro",
+      "member_empty": "No se encontraron miembros.",
+      "donor_member_hint": "Ingrese el nombre del donante o seleccione un miembro del sistema.",
+      "amount": "Monto",
+      "amount_placeholder": "0.00",
+      "type": "Tipo de donación",
+      "type_placeholder": "Seleccionar tipo",
+      "note": "Nota",
+      "note_placeholder": "Escribe una nota opcional..."
+    },
+    "actions": {
+      "export": "Exportar",
+      "new_donation": "Nuevo Donativo",
+      "create_donation": "Crear Donativo",
+      "update_donation": "Actualizar Donativo",
+      "cancel": "Cancelar",
+      "saving": "Guardando..."
+    },
+    "campaigns": {
+      "section_label": "Campañas de recaudación",
+      "actions": {
+        "donation_categories": "Categorías de Donaciones",
+        "new_campaign": "Nueva Campaña",
+        "create_campaign": "Crear Campaña",
+        "update_campaign": "Actualizar Campaña",
+        "create_category": "Crear categoría",
+        "edit_campaign_aria": "Editar campaña {name}"
+      },
+      "card": {
+        "goal": "Meta: {amount}",
+        "progress": "Progreso",
+        "progress_aria": "Progreso de {name}: {progress}%",
+        "collected": "Recaudado",
+        "donor_singular": "{count} donante",
+        "donor_plural": "{count} donantes",
+        "participants": "Participantes"
+      },
+      "empty": {
+        "title": "No hay campañas disponibles",
+        "description": "Crea una nueva campaña para comenzar a recaudar donaciones."
+      },
+      "form": {
+        "create_title": "Crear Nueva Campaña",
+        "edit_title": "Editar: {name}",
+        "create_description": "Configura una nueva campaña de donaciones para la iglesia.",
+        "edit_description": "Actualiza los datos de la campaña."
+      },
+      "fields": {
+        "name": "Nombre de la Campaña",
+        "name_placeholder": "Ej: Construcción del nuevo templo",
+        "description": "Descripción",
+        "description_placeholder": "Describe el propósito y objetivos de la campaña...",
+        "goal": "Meta ($)",
+        "goal_placeholder": "50000.00",
+        "category": "Categoría",
+        "category_placeholder": "Seleccionar Categoría",
+        "category_search": "Buscar categoría...",
+        "category_empty": "No se encontraron categorías.",
+        "start_date": "Fecha de Inicio",
+        "start_date_placeholder": "Fecha de inicio",
+        "end_date": "Fecha de Fin",
+        "end_date_placeholder": "Fecha de fin",
+        "church": "Iglesia",
+        "church_placeholder": "Seleccionar iglesia",
+        "church_empty": "No se encontraron iglesias."
+      }
+    },
+    "validation": {
+      "amount_required": "El monto es requerido",
+      "amount_positive": "El monto debe ser mayor a 0",
+      "date_invalid": "Fecha inválida",
+      "type_required": "Debe seleccionar un tipo de donación",
+      "campaign_required": "Debe seleccionar una campaña",
+      "name_min": "El nombre debe tener al menos 3 caracteres",
+      "description_min": "La descripción debe tener al menos 10 caracteres",
+      "goal_required": "La meta es requerida",
+      "goal_positive": "Debe ser mayor a 0",
+      "category_required": "Debe seleccionar una categoría",
+      "end_date_after_start": "La fecha de fin debe ser mayor a la fecha de inicio"
     }
   },
   "expense-categories": {
@@ -3835,6 +4037,28 @@
   "feedback": {
     "messages": {
       "send_error": "No se pudo enviar el feedback"
+    },
+    "title": "Enviar Feedback",
+    "trigger": "Feedback",
+    "close": "Cerrar",
+    "open_aria": "Abrir feedback",
+    "close_aria": "Cerrar feedback",
+    "close_panel_aria": "Cerrar panel de feedback",
+    "type_group_aria": "Tipo de feedback",
+    "type_option_aria": "Tipo de feedback: {type}",
+    "types": {
+      "bug_report": "Reporte de Error",
+      "feature_idea": "Idea de Mejora",
+      "general": "General"
+    },
+    "message_label": "Mensaje de feedback",
+    "placeholder": "Comparte tus pensamientos...",
+    "characters_remaining": "{remaining} de {max} caracteres restantes",
+    "submit": "Enviar Feedback",
+    "sending": "Enviando…",
+    "success": {
+      "title": "¡Gracias por tu feedback!",
+      "description": "Tu mensaje ha sido recibido. Lo revisaremos pronto."
     }
   },
   "imports": {
@@ -3866,7 +4090,131 @@
       "update_error": "Error al actualizar el ingreso",
       "update_success": "Ingreso actualizado correctamente",
       "delete_error": "Error al eliminar el ingreso",
-      "delete_success": "Ingreso eliminado correctamente"
+      "delete_success": "Ingreso eliminado correctamente",
+      "fetch_error": "Error al obtener los ingresos",
+      "not_invoiced_fetch_error": "Error al obtener los ingresos sin facturar",
+      "stats_fetch_error": "Error al obtener las estadísticas de ingresos",
+      "siigo_send_success": "Ingreso enviado a Siigo correctamente",
+      "siigo_send_error": "Error al enviar a Siigo"
+    },
+    "page": {
+      "title": "Ingresos",
+      "description": "Aquí puedes ver los ingresos registrados.",
+      "breadcrumb": "Ingresos"
+    },
+    "table": {
+      "search_placeholder": "Buscar por nombre del ingreso...",
+      "empty_message": "No se encontraron ingresos.",
+      "categories_link": "Categorías de Ingresos",
+      "actions": "Acciones",
+      "open_actions": "Más acciones para {name}",
+      "send_to_siigo": "Enviar a Siigo"
+    },
+    "columns": {
+      "name": "Nombre del Ingreso",
+      "category": "Categoría",
+      "no_category": "Sin categoría",
+      "church": "Iglesia",
+      "date": "Fecha",
+      "donor": "Donante",
+      "amount": "Monto",
+      "metadata": "Metadatos",
+      "created_at": "Creado: {date}",
+      "updated_at": "Actualizado: {date}"
+    },
+    "form": {
+      "new_income": "Nuevo Ingreso",
+      "create_title": "Crear Nuevo Ingreso",
+      "edit_title": "Editar Ingreso",
+      "create_description": "Ingresa los datos del nuevo ingreso.",
+      "edit_description": "Actualiza los datos del ingreso.",
+      "church": "Iglesia",
+      "church_placeholder": "Seleccionar Iglesia",
+      "name": "Nombre del Ingreso",
+      "name_placeholder": "Ingreso",
+      "category": "Categoría",
+      "category_placeholder": "Seleccionar Categoría",
+      "category_search_placeholder": "Buscar categoría...",
+      "category_empty": "No se encontraron categorías.",
+      "create_categories": "Crear categorías",
+      "date": "Fecha",
+      "date_placeholder": "Seleccione una fecha",
+      "donor": "Donante",
+      "donor_placeholder": "Nombre del donante",
+      "member": "Miembro",
+      "member_placeholder": "Seleccionar Miembro",
+      "donor_or_member_hint": "Ingrese el nombre del donante o seleccione un miembro del sistema.",
+      "amount": "Monto",
+      "cancel": "Cancelar",
+      "saving": "Guardando...",
+      "submit_create": "Crear Ingreso",
+      "submit_update": "Actualizar Ingreso"
+    },
+    "form_multiple": {
+      "trigger_button": "Crear múltiples ingresos",
+      "title": "Crear múltiples ingresos",
+      "description": "Registra múltiples ingresos de una sola vez con la misma categoría",
+      "group_name": "Nombre del Grupo",
+      "group_name_placeholder": "Ej: Diezmos Domingo 20/11",
+      "section_title": "Ingresos",
+      "add_row": "Agregar Ingreso",
+      "col_donor_member": "Donante / Miembro",
+      "col_amount": "Monto",
+      "col_date": "Fecha",
+      "or_separator": "O",
+      "remove_row": "Eliminar ingreso {index}",
+      "donor_or_member_hint": "Ingrese el nombre del donante o seleccione un miembro del sistema.",
+      "submit": "Guardar Ingresos"
+    },
+    "combobox": {
+      "placeholder": "Seleccionar ingreso...",
+      "placeholder_optional": "Seleccionar ingreso (opcional)...",
+      "search_placeholder": "Buscar por nombre...",
+      "loading": "Cargando ingresos...",
+      "empty": "No se encontraron ingresos.",
+      "clear": "Limpiar selección"
+    },
+    "stats": {
+      "loading": "Cargando...",
+      "total_title": "Total de Ingresos",
+      "total_subtitle": "Todos los registros",
+      "current_month_title": "Mes Actual",
+      "current_month_subtitle": "Ingresos del mes en curso",
+      "month_records_title": "Registros del Mes",
+      "month_records_singular": "{count} registro este mes",
+      "month_records_plural": "{count} registros este mes"
+    },
+    "charts": {
+      "loading": "Cargando datos...",
+      "no_data": "No hay datos disponibles",
+      "category": {
+        "title": "Ingresos por Categoría",
+        "description": "Distribución del mes actual",
+        "total": "Total: {amount}",
+        "active_singular": "{count} categoría activa",
+        "active_plural": "{count} categorías activas"
+      },
+      "trend": {
+        "title": "Tendencia de Ingresos",
+        "series_incomes": "Ingresos",
+        "series_count": "Cantidad",
+        "growth": "Crecimiento del {percentage}% este mes",
+        "decline": "Disminución del {percentage}% este mes",
+        "no_change": "Sin cambios este mes",
+        "footer_subtitle": "Mostrando ingresos totales de los últimos {months} meses"
+      }
+    },
+    "validation": {
+      "amount_required": "El monto es requerido",
+      "amount_positive": "El monto debe ser mayor a 0",
+      "category_name_min": "El nombre de la categoría debe tener al menos 2 caracteres",
+      "color_invalid": "Debe ser un color hexadecimal válido",
+      "name_required": "El nombre es requerido",
+      "category_required": "Debe seleccionar una categoría",
+      "date_invalid": "Fecha inválida",
+      "church_required": "La iglesia es requerida",
+      "donor_or_member_required": "Debe ingresar un miembro o un donante",
+      "min_one_income": "Debe agregar al menos un ingreso"
     }
   },
   "inventories": {
@@ -3882,7 +4230,8 @@
       "save": "Guardar cambios",
       "create": "Crear activo",
       "cancel": "Cancelar",
-      "saving": "Guardando..."
+      "saving": "Guardando...",
+      "view_detail": "Ver hoja de vida"
     },
     "conditions": {
       "all": "Todas las condiciones",
@@ -3915,7 +4264,12 @@
       "church": "Iglesia",
       "church_placeholder": "Seleccionar iglesia",
       "created_at": "Fecha de Creación",
-      "updated_at": "Última Actualización"
+      "updated_at": "Última Actualización",
+      "requires_maintenance": "¿Requiere Mantenimiento Periódico?",
+      "requires_maintenance_description": "Activa recordatorios y alertas automáticas cuando el equipo necesite revisión técnica.",
+      "maintenance_frequency_days": "Frecuencia de Mantenimiento (Días)",
+      "maintenance_frequency_placeholder": "Ej. 90 (trimestral), 180 (semestral), 365 (anual)",
+      "next_maintenance_at": "Fecha Próximo Mantenimiento (Estimada)"
     },
     "filters": {
       "search_placeholder": "Buscar por nombre o código...",
@@ -3931,7 +4285,8 @@
       "location_required": "La ubicación es obligatoria",
       "quantity_min": "La cantidad debe ser mayor o igual a 0",
       "acquisition_value_min": "El valor de adquisición debe ser mayor o igual a 0",
-      "church_required": "Debes seleccionar una iglesia"
+      "church_required": "Debes seleccionar una iglesia",
+      "maintenance_frequency_min": "La frecuencia debe ser de al menos 1 día"
     },
     "messages": {
       "create_error": "Error al crear el activo",
@@ -3940,7 +4295,191 @@
       "update_success": "Activo actualizado correctamente",
       "delete_error": "Error al eliminar el activo",
       "delete_success": "Activo eliminado correctamente",
-      "name_desc": "Nombre: {name}"
+      "name_desc": "Nombre: {name}",
+      "fetch_list_error": "Error al obtener el inventario",
+      "fetch_detail_error": "Error al obtener el activo",
+      "fetch_maintenances_error": "Error al obtener los mantenimientos",
+      "fetch_tasks_error": "Error al obtener las tareas asociadas",
+      "maintenance_create_success": "Mantenimiento registrado exitosamente",
+      "maintenance_create_error": "Error al registrar el mantenimiento",
+      "maintenance_update_success": "Mantenimiento actualizado exitosamente",
+      "maintenance_update_error": "Error al actualizar el mantenimiento",
+      "maintenance_delete_success": "Mantenimiento eliminado exitosamente",
+      "maintenance_delete_error": "Error al eliminar el mantenimiento"
+    },
+    "detail": {
+      "breadcrumb": "Detalle del Activo",
+      "title": "Hoja de Vida del Activo",
+      "description": "Historial de mantenimientos periódicos, evidencias y tareas de seguimiento",
+      "back_to_inventory": "Volver al inventario",
+      "unassigned": "Sin asignar",
+      "health": {
+        "good": "Mantenimiento al Día",
+        "due_soon": "Mantenimiento Próximo",
+        "overdue": "Mantenimiento Vencido",
+        "pending": "Mantenimiento Pendiente"
+      },
+      "actions": {
+        "qr_label": "Etiqueta QR"
+      },
+      "kpi": {
+        "acquisition_value": "Valor Adquisición",
+        "purchased_on": "Comprado el {date}",
+        "no_date_recorded": "Sin fecha registrada",
+        "maintenance_expenses": "Gasto Mantenimientos",
+        "interventions_recorded_one": "{count} intervención registrada",
+        "interventions_recorded_other": "{count} intervenciones registradas",
+        "tco": "Costo Total (TCO)",
+        "tco_subtitle": "Adquisición + Mantenimientos",
+        "next_maintenance": "Próximo Mantenimiento",
+        "not_scheduled": "No programado",
+        "frequency_days": "Frecuencia: cada {days} días",
+        "not_periodic": "No requiere periódico"
+      },
+      "tco_alert": {
+        "title": "Alerta de Viabilidad Financiera (TCO)",
+        "description": "El gasto acumulado en mantenimientos ({expenses}) representa el {ratio} del valor de compra del equipo. Se recomienda evaluar la sustitución por un activo nuevo en lugar de futuras reparaciones correctivas."
+      },
+      "tabs": {
+        "maintenances": "Historial de Mantenimientos ({count})",
+        "tasks": "Tareas Vinculadas ({count})",
+        "specs": "Especificaciones Técnicas"
+      },
+      "specs": {
+        "no_description": "Sin descripción",
+        "quantity_one": "{count} unidad",
+        "quantity_other": "{count} unidades",
+        "not_applicable": "No aplica",
+        "last_maintenance": "Último Mantenimiento Realizado",
+        "no_previous_maintenance": "Sin mantenimientos previos",
+        "internal_notes": "Notas Internas"
+      }
+    },
+    "maintenances": {
+      "register_button": "Registrar Mantenimiento",
+      "cost": "Costo",
+      "technician": "Técnico",
+      "more_actions": "Más acciones para {title}",
+      "view_receipt": "Ver Comprobante",
+      "attached_receipt": "Comprobante adjunto",
+      "view_associated_task": "Ver tarea asociada",
+      "types": {
+        "preventive": "Preventivo",
+        "corrective": "Correctivo",
+        "inspection": "Inspección",
+        "emergency": "Emergencia"
+      },
+      "types_full": {
+        "preventive": "Preventivo (Periódico)",
+        "corrective": "Correctivo (Reparación)",
+        "inspection": "Inspección / Revisión",
+        "emergency": "Emergencia"
+      },
+      "statuses": {
+        "completed": "Completado",
+        "in_progress": "En Progreso",
+        "scheduled": "Programado",
+        "cancelled": "Cancelado"
+      },
+      "filters": {
+        "search_placeholder": "Buscar mantenimiento o técnico...",
+        "search_aria": "Buscar registros de mantenimiento",
+        "type_placeholder": "Tipo",
+        "type_aria": "Filtrar por tipo de mantenimiento",
+        "all_types": "Todos los tipos",
+        "status_placeholder": "Estado",
+        "status_aria": "Filtrar por estado de mantenimiento",
+        "all_statuses": "Todos los estados"
+      },
+      "empty": {
+        "title": "No se encontraron registros de mantenimiento",
+        "description": "Comienza registrando la primera intervención o servicio periódico para este activo."
+      },
+      "delete_dialog": {
+        "title": "Eliminar registro de mantenimiento",
+        "description": "¿Estás seguro de que deseas eliminar este registro de mantenimiento? Esta acción no se puede deshacer."
+      }
+    },
+    "maintenance_sheet": {
+      "create_title": "Registrar Mantenimiento",
+      "edit_title": "Editar Mantenimiento",
+      "asset_label": "Artículo",
+      "fields": {
+        "title": "Título o Trabajo Realizado",
+        "title_placeholder": "Ej. Cambio de filtros, revisión de motor, calibración...",
+        "type": "Tipo de Mantenimiento",
+        "status": "Estado",
+        "performed_by": "Realizado por (Técnico / Proveedor)",
+        "performed_by_placeholder": "Nombre de empresa o persona",
+        "performed_at": "Fecha",
+        "notes": "Observaciones o Detalles Técnicos",
+        "notes_placeholder": "Detalles sobre piezas reemplazadas, garantía del proveedor, recomendaciones para el siguiente servicio..."
+      },
+      "expense": {
+        "title": "¿Generó Gasto Monetario?",
+        "description": "Registra el costo de repuestos, mano de obra y adjunta el comprobante.",
+        "amount": "Valor del Gasto ($)",
+        "evidence_label": "Evidencia del Gasto (Factura / Recibo / Foto)",
+        "select_file": "Seleccionar comprobante",
+        "file_hint": "PDF, JPG, PNG o WEBP (máx. 10MB)",
+        "remove_file": "Quitar archivo adjunto",
+        "sync_finance": "Sincronizar con Finanzas",
+        "sync_finance_description": "Registrar automáticamente como egreso en la contabilidad de la iglesia."
+      },
+      "task": {
+        "title": "¿Generar Tarea de Seguimiento?",
+        "description": "Crea una tarea en el módulo de tareas y notifica al encargado de la iglesia.",
+        "assignee": "Encargado de la Tarea",
+        "assignee_placeholder": "Seleccionar usuario responsable...",
+        "priority": "Prioridad",
+        "due_date": "Fecha Límite"
+      },
+      "actions": {
+        "create": "Registrar Mantenimiento",
+        "update": "Actualizar Mantenimiento"
+      }
+    },
+    "evidence_modal": {
+      "title": "Comprobante de Mantenimiento",
+      "download": "Descargar",
+      "open_in_tab": "Abrir en pestaña",
+      "preview_title": "Vista previa del comprobante",
+      "image_alt": "Comprobante de {title}"
+    },
+    "qr_dialog": {
+      "title": "Etiqueta QR para Equipo Físico",
+      "description": "Imprime y adhiere esta etiqueta en el equipo para acceso y registro rápido de mantenimientos desde dispositivos móviles.",
+      "default_church": "Iglesia",
+      "qr_alt": "Código QR para {name} ({code})",
+      "generating": "Generando QR...",
+      "scan_hint": "Escanear para bitácora y mantenimiento",
+      "download": "Descargar Imagen",
+      "print": "Imprimir Etiqueta"
+    },
+    "tasks": {
+      "empty": {
+        "title": "Sin tareas de mantenimiento registradas",
+        "description": "Puedes generar tareas asignadas a miembros o técnicos al programar o registrar mantenimientos."
+      },
+      "schedule_task": "Programar Tarea",
+      "linked_count_one": "{count} tarea vinculada",
+      "linked_count_other": "{count} tareas vinculadas",
+      "view_kanban": "Ver tablero Kanban",
+      "default_tag": "Mantenimiento",
+      "progress_aria": "Progreso de {title}: {percent}%",
+      "statuses": {
+        "backlog": "Pendiente (Backlog)",
+        "todo": "Por Hacer",
+        "in_progress": "En Progreso",
+        "in_review": "En Revisión",
+        "done": "Completada"
+      },
+      "priorities": {
+        "low": "Baja",
+        "medium": "Media",
+        "high": "Alta",
+        "urgent": "Urgente"
+      }
     }
   },
   "profile": {

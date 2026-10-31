@@ -1,13 +1,34 @@
 import { z } from "zod";
+import type { TFunction } from "@/context/i18n-context";
 
-export const createEventCollectionSchema = z.object({
-  event_id: z.number().int().positive("El evento es requerido"),
-  name: z.string().min(1, "El nombre es requerido").max(255, "El nombre es muy largo"),
-  description: z.string().optional(),
-  total_amount: z.coerce.number().min(0, "El monto debe ser mayor o igual a 0"),
-  allow_installments: z.coerce.number().int().min(0, "Debe ser un número entero positivo").default(1),
-  is_active: z.boolean().default(true),
-});
+export const getCreateEventCollectionSchema = (t: TFunction) =>
+  z.object({
+    event_id: z
+      .number()
+      .int()
+      .positive(t("eventCollections.validation.event_required")),
+    name: z
+      .string()
+      .min(1, t("eventCollections.validation.name_required"))
+      .max(255, t("eventCollections.validation.name_max")),
+    description: z.string().optional(),
+    total_amount: z.coerce
+      .number()
+      .min(0, t("eventCollections.validation.total_amount_min")),
+    allow_installments: z.coerce
+      .number()
+      .int()
+      .min(0, t("eventCollections.validation.installments_min"))
+      .default(1),
+    is_active: z.boolean().default(true),
+  });
+
+export const getUpdateEventCollectionSchema = (t: TFunction) =>
+  getCreateEventCollectionSchema(t).partial();
+
+export const createEventCollectionSchema = getCreateEventCollectionSchema(
+  (key) => key,
+);
 
 export const updateEventCollectionSchema = createEventCollectionSchema.partial();
 
@@ -18,6 +39,12 @@ export const eventCollectionsQuerySchema = z.object({
   event_id: z.coerce.number().optional(),
 });
 
-export type CreateEventCollectionInput = z.infer<typeof createEventCollectionSchema>;
-export type UpdateEventCollectionInput = z.infer<typeof updateEventCollectionSchema>;
-export type EventCollectionQueryInput = z.infer<typeof eventCollectionsQuerySchema>;
+export type CreateEventCollectionInput = z.infer<
+  typeof createEventCollectionSchema
+>;
+export type UpdateEventCollectionInput = z.infer<
+  typeof updateEventCollectionSchema
+>;
+export type EventCollectionQueryInput = z.infer<
+  typeof eventCollectionsQuerySchema
+>;
