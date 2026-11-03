@@ -93,12 +93,6 @@ export const navigationItems: NavSection[] = [
         icon: Users,
         items: [
           {
-            title: "sidebar.items.users",
-            url: "/users",
-            icon: User,
-            permissions: ["view_users"],
-          },
-          {
             title: "sidebar.items.members",
             url: "/members",
             icon: Users,
@@ -314,6 +308,12 @@ export const navigationItems: NavSection[] = [
         title: "sidebar.sections.administration",
         icon: Shield,
         items: [
+          {
+            title: "sidebar.items.users",
+            url: "/users",
+            icon: User,
+            permissions: ["view_users"],
+          },
           {
             title: "sidebar.items.roles",
             url: "/roles",

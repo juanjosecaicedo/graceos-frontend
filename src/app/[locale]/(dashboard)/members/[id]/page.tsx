@@ -1,35 +1,23 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
-import { connection } from "next/server";
+import { locale } from "next/root-params";
 import { __ } from "@/lib/i18n";
 import PageContent from "./page-content";
+
+// DashboardShell omits children on SSR while client auth resolves, preventing segment validation.
+export const instant = false;
 
 type PageProps = {
   params: Promise<{ locale: string; id: string }>;
 };
 
-export async function generateMetadata({
-  params,
-}: PageProps): Promise<Metadata> {
-  const { locale } = await params;
+export async function generateMetadata(): Promise<Metadata> {
+  const currentLocale = await locale();
 
   return {
-    title: await __("members.detail.title", {}, locale),
+    title: await __("members.detail.title", {}, currentLocale),
   };
 }
 
-async function DynamicMarker() {
-  await connection();
-  return null;
-}
-
 export default function Page({ params }: PageProps) {
-  return (
-    <>
-      <PageContent params={params} />
-      <Suspense>
-        <DynamicMarker />
-      </Suspense>
-    </>
-  );
+  return <PageContent params={params} />;
 }

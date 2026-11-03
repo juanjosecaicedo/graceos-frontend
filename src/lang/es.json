@@ -3480,7 +3480,14 @@
       "event_notif": "Notificaciones de Eventos",
       "news_notif": "Notificaciones de Noticias",
       "no_config": "Sin configuración registrada",
-      "not_found": "Iglesia no encontrada"
+      "not_found": "Iglesia no encontrada",
+      "total_members": "Total Miembros",
+      "has_most_members": "",
+      "facebook_url": "Facebook",
+      "instagram_url": "Instagram",
+      "tiktok_url": "TikTok",
+      "youtube_url": "YouTube",
+      "website_url": "Website"
     },
     "config": {
       "title": "Configuración de la iglesia",
@@ -3641,7 +3648,9 @@
         "location": "Ubicación",
         "status": "Estado",
         "parent": "Iglesia Madre",
-        "country": "País"
+        "country": "País",
+        "total_members": "Total Members",
+        "has_most_members": "Tiene la mayoría de los miembros"
       }
     },
     "form": {

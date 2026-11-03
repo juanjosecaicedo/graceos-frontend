@@ -26,6 +26,7 @@ export interface ChurchAttributes {
     }
   }
   district: { data: { name: string } } | null
+  meta_data: ChurchMetaData
   created_at: string
   updated_at: string
 }
@@ -258,4 +259,14 @@ export interface ChurchTreeResponse {
     edges: ChurchFlowEdge[]
     tree: ChurchTreeHierarchyNode[]
   }
+}
+
+export interface ChurchMetaData {
+  facebook_url: string,
+  instagram_url: string,
+  tiktok_url: string,
+  website_url: string,
+  youtube_url: string,
+  total_members: number,
+  has_most_members: boolean,
 }

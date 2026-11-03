@@ -3480,7 +3480,14 @@
       "event_notif": "Event Notifications",
       "news_notif": "News Notifications",
       "no_config": "No configuration registered",
-      "not_found": "Church not found"
+      "not_found": "Church not found",
+      "total_members": "Total Members",
+      "has_most_members": "Tiene la mayoría de los miembros",
+      "facebook_url": "Facebook",
+      "instagram_url": "Instagram",
+      "tiktok_url": "TikTok",
+      "youtube_url": "YouTube",
+      "website_url": "Website"
     },
     "config": {
       "title": "Church Configuration",
@@ -3641,7 +3648,9 @@
         "location": "Location",
         "status": "Status",
         "parent": "Parent",
-        "country": "Country"
+        "country": "Country",
+        "total_members": "Total Members",
+        "has_most_members": "Has Most Members"
       }
     },
     "form": {

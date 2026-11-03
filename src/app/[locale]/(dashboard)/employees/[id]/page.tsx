@@ -5,6 +5,7 @@ import PageContent from "./page-content";
 type PageProps = {
   params: Promise<{ locale: string; id: string }>;
 };
+export const instant = false;
 
 export async function generateMetadata({
   params,
