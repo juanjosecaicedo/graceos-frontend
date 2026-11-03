@@ -1,16 +1,21 @@
-'use client'
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage";
-import InvoicesContent from "@/modules/invoices/components/invoices-content";
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function InvoicesPage() {
-  return (
-    <LayoutPage
-      breadcrumbs={[{ label: 'Facturas' }]}
-      permission_view={'view_invoices'}
-      title="Facturas"
-      description="Aquí puedes ver y gestionar las facturas.">
-      <InvoicesContent />
-    </LayoutPage>
-  )
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+
+  return {
+    title: await __("invoices.page.title", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

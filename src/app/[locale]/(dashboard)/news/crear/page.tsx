@@ -1,34 +1,21 @@
-'use client'
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { PERMISSIONS } from "@/lib/permissions"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { NewsForm } from "@/modules/news/components/NewsForm"
-import { useTranslation } from "@/context/i18n-context"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function CreateNewsPage() {
-  const { t } = useTranslation()
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
 
-  return (
-    <LayoutPage
-      permission_view={PERMISSIONS.NEWS.CREATE}
-      title={t("news.form.create_title")}
-      description={t("news.form.create_page_desc")}
-      backUrl="/news"
-      breadcrumbs={[
-        { label: t("news.page.breadcrumbs"), href: "/news" },
-        { label: t("news.form.create_title") },
-      ]}
-    >
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("news.form.create_title")}</CardTitle>
-          <CardDescription>{t("news.form.create_desc")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <NewsForm mode="create" />
-        </CardContent>
-      </Card>
-    </LayoutPage>
-  )
+  return {
+    title: await __("news.form.create_title", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

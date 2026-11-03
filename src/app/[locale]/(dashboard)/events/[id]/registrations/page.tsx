@@ -1,27 +1,21 @@
-'use client'
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { use } from "react"
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { PERMISSIONS } from "@/lib/permissions"
-import { EventRegistrationsContent } from "@/modules/events/components/event-registrations-content"
-import { useTranslation } from "@/context/i18n-context"
+type PageProps = {
+  params: Promise<{ locale: string; id: string }>;
+};
 
-export default function EventRegistrationsPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params)
-  const { t } = useTranslation()
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
 
-  return (
-    <LayoutPage
-      permission_view={PERMISSIONS.EVENTS.VIEW}
-      title={t("events.registrations.event_title") || "Inscripciones del Evento"}
-      description={t("events.registrations.event_description") || "Listado de participantes e historial de pagos para este evento."}
-      backUrl="/events"
-      breadcrumbs={[
-        { label: t("events.page.breadcrumbs") || "Eventos", href: "/events" },
-        { label: t("events.registrations.title") || "Inscripciones" },
-      ]}
-    >
-      <EventRegistrationsContent eventId={id} />
-    </LayoutPage>
-  )
+  return {
+    title: await __("events.registrations.event_title", {}, locale),
+  };
+}
+
+export default function Page({ params }: PageProps) {
+  return <PageContent params={params} />;
 }

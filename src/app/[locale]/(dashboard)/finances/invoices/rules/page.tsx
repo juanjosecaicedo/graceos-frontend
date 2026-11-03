@@ -1,5 +1,20 @@
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
 import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage";
 import InvoiceRulesContent from "@/modules/invoices/components/invoice-rules-content";
+
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+
+  return {
+    title: await __("page_titles.invoice_rules", {}, locale),
+  };
+}
 
 export default function InvoiceRulesPage() {
   return (

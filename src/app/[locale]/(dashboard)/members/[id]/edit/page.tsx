@@ -1,30 +1,21 @@
-'use client'
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { useParams } from "next/navigation"
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { MemberEditContent } from "@/modules/members/components/member-edit-content"
-import { useMember } from "@/modules/members/hooks/useMembersQueries"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function EditMemberPage() {
-  const params = useParams()
-  const memberId = params.id as string
-  const { data } = useMember(memberId)
-  const member = data?.data
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
 
-  const memberName = member ? `${member.attributes.first_name} ${member.attributes.last_name}` : "Editar Miembro"
+  return {
+    title: await __("page_titles.members_edit", {}, locale),
+  };
+}
 
-  return (
-    <LayoutPage
-      breadcrumbs={[
-        { href: '/members', label: 'Miembros' },
-        { label: memberName }
-      ]}
-      permission_view={'edit_members'}
-      title="Editar Miembro"
-      description="Actualiza la información del miembro"
-      backUrl="/members"
-    >
-      <MemberEditContent memberId={memberId} />
-    </LayoutPage>
-  )
+export default function Page() {
+  return <PageContent />;
 }

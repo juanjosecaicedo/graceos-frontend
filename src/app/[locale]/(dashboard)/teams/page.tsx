@@ -1,21 +1,21 @@
-"use client"
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { LayoutPage } from "../layoutPage"
-import TeamsContent from "@/modules/teams/components/teams-content"
-import { PERMISSIONS } from "@/lib/permissions"
-import { useTranslation } from "@/context/i18n-context"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function TeamsPage() {
-  const { t } = useTranslation()
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
 
-  return (
-    <LayoutPage
-      title={t("teams.page.title")}
-      description={t("teams.page.description")}
-      permission_view={PERMISSIONS.TEAMS.VIEW}
-      breadcrumbs={[{ label: t("teams.page.breadcrumbs"), href: "/teams" }]}
-    >
-      <TeamsContent />
-    </LayoutPage>
-  )
+  return {
+    title: await __("teams.page.title", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

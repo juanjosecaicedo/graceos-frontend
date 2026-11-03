@@ -1,68 +1,21 @@
-"use client"
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { useTranslation } from "@/context/i18n-context"
-import { useParams } from "next/navigation"
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { InvoiceForm } from "@/modules/invoices/components/InvoiceForm"
-import { useInvoiceQuery } from "@/modules/invoices/hooks/useInvoicesQueries"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function EditInvoicePage() {
-  const { t } = useTranslation()
-  const params = useParams()
-  const id = params.id as string
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
 
-  const { data, isLoading, isError } = useInvoiceQuery(id)
+  return {
+    title: await __("invoices.page.edit_title", {}, locale),
+  };
+}
 
-  if (isLoading) {
-    return (
-      <LayoutPage
-        breadcrumbs={[
-          { label: t("invoices.page.breadcrumbs"), href: "/finances/invoices" },
-          { label: t("invoices.page.edit_breadcrumb") },
-        ]}
-        permission_view="edit_invoices"
-        title={t("invoices.page.edit_title")}
-        backUrl="/finances/invoices"
-      >
-        <div className="flex items-center justify-center py-12 text-muted-foreground">
-          Cargando factura...
-        </div>
-      </LayoutPage>
-    )
-  }
-
-  if (isError || !data?.data) {
-    return (
-      <LayoutPage
-        breadcrumbs={[
-          { label: t("invoices.page.breadcrumbs"), href: "/finances/invoices" },
-          { label: t("invoices.page.edit_breadcrumb") },
-        ]}
-        permission_view="edit_invoices"
-        title={t("invoices.page.edit_title")}
-        backUrl="/finances/invoices"
-      >
-        <div className="flex items-center justify-center py-12 text-destructive">
-          Factura no encontrada.
-        </div>
-      </LayoutPage>
-    )
-  }
-
-  const invoice = data.data
-
-  return (
-    <LayoutPage
-      breadcrumbs={[
-        { label: t("invoices.page.breadcrumbs"), href: "/finances/invoices" },
-        { label: t("invoices.page.edit_breadcrumb") },
-      ]}
-      permission_view="edit_invoices"
-      title={t("invoices.page.edit_title")}
-      description={t("invoices.page.edit_description")}
-      backUrl="/finances/invoices"
-    >
-      <InvoiceForm mode="edit" id={invoice.id} initial_data={invoice.attributes} />
-    </LayoutPage>
-  )
+export default function Page() {
+  return <PageContent />;
 }

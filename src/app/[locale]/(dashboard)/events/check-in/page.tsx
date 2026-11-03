@@ -1,25 +1,21 @@
-'use client'
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { PERMISSIONS } from "@/lib/permissions"
-import { EventCheckInScanner } from "@/modules/events/components/event-check-in-scanner"
-import { useTranslation } from "@/context/i18n-context"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function CheckInPage() {
-  const { t } = useTranslation()
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
 
-  return (
-    <LayoutPage
-      permission_view={PERMISSIONS.EVENTS.VIEW}
-      title={t("events.checkin.title") || "Escáner & Check-in de Eventos"}
-      description={t("events.checkin.description") || "Verifica y confirma la asistencia de los participantes mediante escáner QR o código."}
-      backUrl="/events"
-      breadcrumbs={[
-        { label: t("events.page.breadcrumbs") || "Eventos", href: "/events" },
-        { label: t("events.checkin.title") || "Check-in QR" },
-      ]}
-    >
-      <EventCheckInScanner />
-    </LayoutPage>
-  )
+  return {
+    title: await __("events.checkin.title", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

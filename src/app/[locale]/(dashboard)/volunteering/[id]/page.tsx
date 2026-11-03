@@ -1,32 +1,21 @@
-'use client'
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { use } from "react"
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { VolunteerOpportunityDetailContent } from "@/modules/volunteer-opportunities/components/volunteer-opportunity-detail-content"
-import { PERMISSIONS } from "@/lib/permissions"
-import { useTranslation } from "@/context/i18n-context"
+type PageProps = {
+  params: Promise<{ locale: string; id: string }>;
+};
 
-interface Props {
-  params: Promise<{ id: string }>
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+
+  return {
+    title: await __("volunteering.opportunities.detail_title", {}, locale),
+  };
 }
 
-
-export default function VolunteerOpportunityDetailPage({ params }: Props) {
-  const { id } = use(params)
-  const { t } = useTranslation()
-
-  return (
-    <LayoutPage
-      breadcrumbs={[
-        { href: "/volunteering", label: t("volunteering.title") },
-        { label: t("volunteering.opportunities.detail_breadcrumb") },
-      ]}
-      permission_view={PERMISSIONS.VOLUNTEER_OPPORTUNITIES.VIEW}
-      title={t("volunteering.opportunities.detail_title")}
-      description={t("volunteering.opportunities.detail_description")}
-      backUrl="/volunteering"
-    >
-      <VolunteerOpportunityDetailContent opportunityId={id} />
-    </LayoutPage>
-  )
+export default function Page({ params }: PageProps) {
+  return <PageContent params={params} />;
 }

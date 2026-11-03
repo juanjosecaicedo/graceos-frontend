@@ -1,17 +1,21 @@
-"use client"
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import CoursesContent from "@/modules/schools-training/components/courses-content";
-import { LayoutPage } from "../layoutPage";
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function SchoolsTrainingPage() {
-  return (
-    <LayoutPage
-      title="Escuelas y Formación"
-      description="Gestiona cursos de capacitación, lecciones académicas y seguimiento de estudiantes."
-      permission_view="view_inventory"
-      breadcrumbs={[{ label: "Escuelas y Formación", href: "/schools-training" }]}
-    >
-      <CoursesContent />
-    </LayoutPage>
-  );
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+
+  return {
+    title: await __("page_titles.schools_training", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

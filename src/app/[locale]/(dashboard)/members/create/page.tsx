@@ -1,17 +1,21 @@
-'use client'
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { LayoutPage } from "../../layoutPage"
-import { MemberCreateContent } from "@/modules/members/components/member-create-content"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function CreateMemberPage() {
-  return (
-    <LayoutPage
-      breadcrumbs={[{ href: '/members', label: 'Miembros' }, { label: 'Nuevo Miembro' }]}
-      permission_view={'create_members'}
-      title="Nuevo Miembro"
-      description="Registra un nuevo miembro de la iglesia"
-      backUrl="/members">
-      <MemberCreateContent />
-    </LayoutPage>
-  )
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+
+  return {
+    title: await __("page_titles.members_create", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

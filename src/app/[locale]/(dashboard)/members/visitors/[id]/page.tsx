@@ -1,30 +1,21 @@
-'use client'
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { use } from "react"
-import { useTranslation } from "@/context/i18n-context"
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import VisitorDetailContent from "@/modules/members/components/visitor-detail-content"
+type PageProps = {
+  params: Promise<{ locale: string; id: string }>;
+};
 
-interface Props {
-  params: Promise<{ id: string }>
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+
+  return {
+    title: await __("members.visitors.follow_ups.page_title", {}, locale),
+  };
 }
 
-export default function VisitorDetailPage({ params }: Props) {
-  const { id } = use(params)
-  const { t } = useTranslation()
-
-  return (
-    <LayoutPage
-      breadcrumbs={[
-        { href: '/members/visitors', label: t('members.visitors.title') },
-        { label: t('members.visitors.follow_ups.breadcrumb') },
-      ]}
-      permission_view={'view_members'}
-      title={t("members.visitors.follow_ups.page_title")}
-      description={t("members.visitors.follow_ups.page_description")}
-      backUrl="/members/visitors"
-    >
-      <VisitorDetailContent memberId={id} />
-    </LayoutPage>
-  )
+export default function Page({ params }: PageProps) {
+  return <PageContent params={params} />;
 }

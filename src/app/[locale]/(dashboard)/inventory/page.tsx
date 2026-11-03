@@ -1,21 +1,21 @@
-"use client";
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { InventoriesContent } from "@/modules/inventories/components/inventories-content";
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage";
-import { useTranslation } from "@/context/i18n-context";
-import { PERMISSIONS } from "@/lib/permissions";
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function InventoryPage() {
-  const { t } = useTranslation();
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
 
-  return (
-    <LayoutPage
-      breadcrumbs={[{ label: t("inventories.title") }]}
-      permission_view={PERMISSIONS.INVENTORY.VIEW}
-      title={t("inventories.title")}
-      description={t("inventories.description")}
-    >
-      <InventoriesContent />
-    </LayoutPage>
-  );
+  return {
+    title: await __("inventories.title", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

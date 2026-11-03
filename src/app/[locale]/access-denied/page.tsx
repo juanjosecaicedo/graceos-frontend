@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -8,6 +10,19 @@ import {
 } from "@/components/ui/card";
 import { AlertTriangle, ArrowLeft, Home, Shield } from "lucide-react";
 import Link from "next/link";
+
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+
+  return {
+    title: await __("unauthorized.title", {}, locale),
+  };
+}
 
 export default function AccessDeniedPage() {
   return (

@@ -1,24 +1,21 @@
-'use client'
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { PERMISSIONS } from "@/lib/permissions"
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { useTranslation } from "@/context/i18n-context"
-import ChurchTreeContent from "@/modules/churches/components/church-tree-content"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function ChurchesTreePage() {
-  const { t } = useTranslation()
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
 
-  return (
-    <LayoutPage
-      permission_view={PERMISSIONS.CHURCHES.VIEW}
-      breadcrumbs={[
-        { label: t("churches.page.breadcrumbs"), href: "/churches" },
-        { label: t("churches.tree.breadcrumb") },
-      ]}
-      title={t("churches.tree.title")}
-      description={t("churches.tree.description")}
-    >
-      <ChurchTreeContent />
-    </LayoutPage>
-  )
+  return {
+    title: await __("churches.tree.title", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

@@ -1,19 +1,21 @@
-'use client'
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { EmployeesContent } from "@/modules/employees/components/employees-content"
-import { useTranslation } from "@/context/i18n-context"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function EmployeesPage() {
-  const { t } = useTranslation()
-  return (
-    <LayoutPage
-      breadcrumbs={[{ label: t("employees.title") }]}
-      permission_view="view_employees"
-      title={t("employees.title")}
-      description={t("employees.description")}
-    >
-      <EmployeesContent />
-    </LayoutPage>
-  )
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+
+  return {
+    title: await __("employees.title", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

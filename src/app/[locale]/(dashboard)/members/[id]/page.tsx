@@ -1,31 +1,35 @@
-'use client'
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { connection } from "next/server";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { use } from "react"
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { MemberDetailContent } from "@/modules/members/components/member-detail-content"
-import { useTranslation } from "@/context/i18n-context"
-import { PERMISSIONS } from "@/lib/permissions"
+type PageProps = {
+  params: Promise<{ locale: string; id: string }>;
+};
 
-interface Props {
-  params: Promise<{ id: string }>
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+
+  return {
+    title: await __("members.detail.title", {}, locale),
+  };
 }
 
-export default function MemberDetailPage({ params }: Props) {
-  const { id } = use(params)
-  const { t } = useTranslation()
+async function DynamicMarker() {
+  await connection();
+  return null;
+}
 
+export default function Page({ params }: PageProps) {
   return (
-    <LayoutPage
-      breadcrumbs={[
-        { href: "/members", label: t("members.title") },
-        { label: t("members.detail.breadcrumb") },
-      ]}
-      permission_view={PERMISSIONS.MEMBERS.VIEW}
-      title={t("members.detail.title")}
-      description={t("members.detail.description")}
-      backUrl="/members"
-    >
-      <MemberDetailContent memberId={id} />
-    </LayoutPage>
-  )
+    <>
+      <PageContent params={params} />
+      <Suspense>
+        <DynamicMarker />
+      </Suspense>
+    </>
+  );
 }

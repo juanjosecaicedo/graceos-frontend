@@ -1,24 +1,21 @@
-"use client"
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { AbsenceForm } from "@/modules/absences/components/absence-form"
-import { useTranslation } from "@/context/i18n-context"
-import { PERMISSIONS } from "@/lib/permissions"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function CreateAbsencePage() {
-  const { t } = useTranslation()
-  return (
-    <LayoutPage
-      breadcrumbs={[
-        { href: "/absences", label: t("absences.title") },
-        { label: t("absences.create.title") },
-      ]}
-      permission_view={PERMISSIONS.ABSENCES.CREATE}
-      title={t("absences.create.title")}
-      description={t("absences.create.description")}
-      backUrl="/absences"
-    >
-      <AbsenceForm mode="create" />
-    </LayoutPage>
-  )
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+
+  return {
+    title: await __("absences.create.title", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

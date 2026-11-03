@@ -6,12 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
-import {
-  Calendar,
-  ExternalLink,
-  Flag,
-  ListTodo,
-} from "lucide-react";
+import { Calendar, ExternalLink, Flag, ListTodo } from "lucide-react";
 import Link from "next/link";
 import UserAvatar from "@/components/user-avatar";
 import { useTranslation } from "@/context/i18n-context";

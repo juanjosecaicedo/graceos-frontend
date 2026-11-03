@@ -1,24 +1,21 @@
-"use client"
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { useTranslation } from "@/context/i18n-context"
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { InvoiceForm } from "@/modules/invoices/components/InvoiceForm"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function CreateInvoicePage() {
-  const { t } = useTranslation()
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
 
-  return (
-    <LayoutPage
-      breadcrumbs={[
-        { label: t("invoices.page.breadcrumbs"), href: "/finances/invoices" },
-        { label: t("invoices.page.create_breadcrumb") },
-      ]}
-      permission_view="create_invoices"
-      title={t("invoices.page.create_title")}
-      description={t("invoices.page.create_description")}
-      backUrl="/finances/invoices"
-    >
-      <InvoiceForm mode="create" />
-    </LayoutPage>
-  )
+  return {
+    title: await __("invoices.page.create_title", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

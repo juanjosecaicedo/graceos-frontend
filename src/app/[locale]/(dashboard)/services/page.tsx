@@ -1,18 +1,21 @@
-"use client"
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { LayoutPage } from "../layoutPage";
-import ServicesContent from "@/modules/services/components/services-content";
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
 
-export default function ServicesPage() {
-  return (
-    <LayoutPage
-      title="Servicios o Cultos"
-      description="Gestión la programación de los servicios de la iglesia"
-      permission_view="view_services"
-      breadcrumbs={[{ label: "Servicios", href: "/services" }]}
-    >
-      <ServicesContent />
-    </LayoutPage>
-  )
+  return {
+    title: await __("page_titles.services", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

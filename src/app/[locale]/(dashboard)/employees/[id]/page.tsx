@@ -1,30 +1,21 @@
-'use client'
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { use } from "react"
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { EmployeeDetailContent } from "@/modules/employees/components/employee-detail-content"
-import { useTranslation } from "@/context/i18n-context"
+type PageProps = {
+  params: Promise<{ locale: string; id: string }>;
+};
 
-interface Props {
-  params: Promise<{ id: string }>
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+
+  return {
+    title: await __("employees.detail.title", {}, locale),
+  };
 }
 
-export default function EmployeeDetailPage({ params }: Props) {
-  const { id } = use(params)
-  const { t } = useTranslation()
-
-  return (
-    <LayoutPage
-      breadcrumbs={[
-        { href: "/employees", label: t("employees.title") },
-        { label: t("employees.detail.breadcrumb") },
-      ]}
-      permission_view="view_employees"
-      title={t("employees.detail.title")}
-      description={t("employees.detail.description")}
-      backUrl="/employees"
-    >
-      <EmployeeDetailContent employeeId={id} />
-    </LayoutPage>
-  )
+export default function Page({ params }: PageProps) {
+  return <PageContent params={params} />;
 }

@@ -1,23 +1,21 @@
-'use client'
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { useTranslation } from "@/context/i18n-context"
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { VisitorCreateForm } from "@/modules/members/components/visitor-create-form"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function CreateVisitorPage() {
-  const { t } = useTranslation()
-  return (
-    <LayoutPage
-      breadcrumbs={[
-        { href: '/members/visitors', label: t('members.visitors.title') },
-        { label: t('members.visitors.create.title') },
-      ]}
-      permission_view={'create_members'}
-      title={t("members.visitors.create.title")}
-      description={t("members.visitors.create.description")}
-      backUrl="/members/visitors"
-    >
-      <VisitorCreateForm />
-    </LayoutPage>
-  )
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+
+  return {
+    title: await __("members.visitors.create.title", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

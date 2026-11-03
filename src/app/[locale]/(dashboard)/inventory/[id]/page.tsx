@@ -1,31 +1,21 @@
-'use client'
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { use } from "react"
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { InventoryDetailContent } from "@/modules/inventories/components/inventory-detail-content"
-import { useTranslation } from "@/context/i18n-context"
-import { PERMISSIONS } from "@/lib/permissions"
+type PageProps = {
+  params: Promise<{ locale: string; id: string }>;
+};
 
-interface Props {
-  params: Promise<{ id: string }>
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+
+  return {
+    title: await __("inventories.detail.title", {}, locale),
+  };
 }
 
-export default function InventoryDetailPage({ params }: Props) {
-  const { id } = use(params)
-  const { t } = useTranslation()
-
-  return (
-    <LayoutPage
-      breadcrumbs={[
-        { href: "/inventory", label: t("inventories.title") },
-        { label: t("inventories.detail.breadcrumb") },
-      ]}
-      permission_view={PERMISSIONS.INVENTORY.VIEW}
-      title={t("inventories.detail.title")}
-      description={t("inventories.detail.description")}
-      backUrl="/inventory"
-    >
-      <InventoryDetailContent inventoryId={id} />
-    </LayoutPage>
-  )
+export default function Page({ params }: PageProps) {
+  return <PageContent params={params} />;
 }
