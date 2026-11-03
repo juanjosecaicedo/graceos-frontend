@@ -1,23 +1,21 @@
-"use client"
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { LayoutPage } from "../layoutPage"
-import NewsContent from "@/modules/news/components/news-content"
-import { PERMISSIONS } from "@/lib/permissions"
-import { useTranslation } from "@/context/i18n-context"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function NewsPage() {
-  const { t } = useTranslation()
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
 
-  return (
-    <LayoutPage
-      title={t("news.page.title") || "Noticias y Novedades"}
-      description={t("news.page.description") || "Muro de anuncios, comunicados y publicaciones de la iglesia"}
-      permission_view={PERMISSIONS.NEWS.VIEW}
-      breadcrumbs={[
-        { label: t("news.page.breadcrumbs") || "Noticias" },
-      ]}
-    >
-      <NewsContent />
-    </LayoutPage>
-  )
+  return {
+    title: await __("news.page.title", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

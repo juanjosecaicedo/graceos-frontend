@@ -251,7 +251,9 @@ function MaintenanceSheetForm({
               </Label>
               <Select
                 value={status}
-                onValueChange={(v) => setStatus(v as InventoryMaintenanceStatus)}
+                onValueChange={(v) =>
+                  setStatus(v as InventoryMaintenanceStatus)
+                }
               >
                 <SelectTrigger id="maint-status" className="h-9 text-xs">
                   <SelectValue />

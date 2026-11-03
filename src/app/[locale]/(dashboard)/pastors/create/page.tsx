@@ -1,23 +1,21 @@
-'use client'
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { PastorForm } from "@/modules/pastors/components/pastor-form"
-import { useTranslation } from "@/context/i18n-context"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function CrearPastorPage() {
-  const { t } = useTranslation()
-  return (
-    <LayoutPage
-      breadcrumbs={[
-        { href: "/pastors", label: t("pastors.title") },
-        { label: t("pastors.create.title") },
-      ]}
-      permission_view="create_pastors"
-      title={t("pastors.create.title")}
-      description={t("pastors.create.description")}
-      backUrl="/pastors"
-    >
-      <PastorForm mode="create" />
-    </LayoutPage>
-  )
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+
+  return {
+    title: await __("pastors.create.title", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

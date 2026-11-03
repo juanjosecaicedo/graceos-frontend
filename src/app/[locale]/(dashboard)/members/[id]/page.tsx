@@ -1,31 +1,23 @@
-'use client'
+import type { Metadata } from "next";
+import { locale } from "next/root-params";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { use } from "react"
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { MemberDetailContent } from "@/modules/members/components/member-detail-content"
-import { useTranslation } from "@/context/i18n-context"
-import { PERMISSIONS } from "@/lib/permissions"
+// DashboardShell omits children on SSR while client auth resolves, preventing segment validation.
+export const instant = false;
 
-interface Props {
-  params: Promise<{ id: string }>
+type PageProps = {
+  params: Promise<{ locale: string; id: string }>;
+};
+
+export async function generateMetadata(): Promise<Metadata> {
+  const currentLocale = await locale();
+
+  return {
+    title: await __("members.detail.title", {}, currentLocale),
+  };
 }
 
-export default function MemberDetailPage({ params }: Props) {
-  const { id } = use(params)
-  const { t } = useTranslation()
-
-  return (
-    <LayoutPage
-      breadcrumbs={[
-        { href: "/members", label: t("members.title") },
-        { label: t("members.detail.breadcrumb") },
-      ]}
-      permission_view={PERMISSIONS.MEMBERS.VIEW}
-      title={t("members.detail.title")}
-      description={t("members.detail.description")}
-      backUrl="/members"
-    >
-      <MemberDetailContent memberId={id} />
-    </LayoutPage>
-  )
+export default function Page({ params }: PageProps) {
+  return <PageContent params={params} />;
 }

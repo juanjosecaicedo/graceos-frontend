@@ -1,17 +1,21 @@
-"use client"
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { LayoutPage } from "../layoutPage"
-import QrGeneratorContent from "@/modules/qr-codes/components/qr-generator-content"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function QrGeneratorPage() {
-  return (
-    <LayoutPage
-      title="Generador de Códigos QR"
-      description="Crea y guarda códigos QR personalizados"
-      permission_view="view_qr_codes"
-      breadcrumbs={[{ label: "Generador QR", href: "/qr-generator" }]}
-    >
-      <QrGeneratorContent />
-    </LayoutPage>
-  )
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+
+  return {
+    title: await __("page_titles.qr_generator", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

@@ -1,35 +1,21 @@
-'use client'
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { use } from "react"
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { PERMISSIONS } from "@/lib/permissions"
-import { useTranslation } from "@/context/i18n-context"
-import { useChurch } from "@/modules/churches/hooks/useChurchesQueries"
-import { ChurchConfigForm } from "@/modules/churches/components/ChurchConfigForm"
+type PageProps = {
+  params: Promise<{ locale: string; id: string }>;
+};
 
-interface Props {
-  params: Promise<{ id: string }>
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+
+  return {
+    title: await __("churches.config.title", {}, locale),
+  };
 }
 
-export default function ChurchConfigPage({ params }: Props) {
-  const { id } = use(params)
-  const { t } = useTranslation()
-  const { data: churchData } = useChurch(id)
-  const churchName = churchData?.data?.attributes.name
-
-  return (
-    <LayoutPage
-      permission_view={PERMISSIONS.CHURCHES.EDIT}
-      title={t("churches.config.title")}
-      description={churchName ?? t("churches.config.description")}
-      backUrl={`/churches/${id}`}
-      breadcrumbs={[
-        { label: t("churches.page.breadcrumbs"), href: "/churches" },
-        { label: churchName ?? t("churches.detail.breadcrumb"), href: `/churches/${id}` },
-        { label: t("churches.config.breadcrumb") },
-      ]}
-    >
-      <ChurchConfigForm churchId={id} />
-    </LayoutPage>
-  )
+export default function Page({ params }: PageProps) {
+  return <PageContent params={params} />;
 }

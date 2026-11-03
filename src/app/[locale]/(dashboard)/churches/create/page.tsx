@@ -1,45 +1,21 @@
-'use client'
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { Suspense } from "react"
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { PERMISSIONS } from "@/lib/permissions"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { ChurchForm } from "@/modules/churches/components/ChurchForm"
-import { useTranslation } from "@/context/i18n-context"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-function CreateChurchContent() {
-  const { t } = useTranslation()
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
 
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("churches.form.create")}</CardTitle>
-        <CardDescription>{t("churches.form.create_desc")}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Suspense>
-          <ChurchForm mode="create" />
-        </Suspense>
-      </CardContent>
-    </Card>
-  )
+  return {
+    title: await __("churches.form.btn_new", {}, locale),
+  };
 }
 
-export default function CreateChurchPage() {
-  const { t } = useTranslation()
-
-  return (
-    <LayoutPage
-      permission_view={PERMISSIONS.CHURCHES.CREATE}
-      title={t("churches.form.btn_new")}
-      description={t("churches.form.create_desc")}
-      backUrl="/churches"
-      breadcrumbs={[
-        { label: t("churches.page.breadcrumbs"), href: "/churches" },
-        { label: t("churches.form.btn_new") },
-      ]}
-    >
-      <CreateChurchContent />
-    </LayoutPage>
-  )
+export default function Page() {
+  return <PageContent />;
 }

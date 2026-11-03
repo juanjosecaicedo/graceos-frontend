@@ -3480,7 +3480,14 @@
       "event_notif": "Event Notifications",
       "news_notif": "News Notifications",
       "no_config": "No configuration registered",
-      "not_found": "Church not found"
+      "not_found": "Church not found",
+      "total_members": "Total Members",
+      "has_most_members": "Tiene la mayoría de los miembros",
+      "facebook_url": "Facebook",
+      "instagram_url": "Instagram",
+      "tiktok_url": "TikTok",
+      "youtube_url": "YouTube",
+      "website_url": "Website"
     },
     "config": {
       "title": "Church Configuration",
@@ -3641,7 +3648,9 @@
         "location": "Location",
         "status": "Status",
         "parent": "Parent",
-        "country": "Country"
+        "country": "Country",
+        "total_members": "Total Members",
+        "has_most_members": "Has Most Members"
       }
     },
     "form": {
@@ -5408,5 +5417,34 @@
       "tax_delete_error": "Error deleting tax responsibility",
       "tax_name_desc": "Responsibility: {name}"
     }
+  },
+  "page_titles": {
+    "appointment_detail": "Appointment Details",
+    "attendance": "Attendance",
+    "chat": "Chat",
+    "districts": "Districts",
+    "exports": "Export Center",
+    "donation_categories": "Donation Categories",
+    "expense_categories": "Expense Categories",
+    "expenses": "Expenses",
+    "income_categories": "Income Categories",
+    "invoice_rules": "Billing Rules",
+    "invoice_rules_create": "New Billing Rule",
+    "invoice_rules_edit": "Edit Billing Rule",
+    "finance_stats": "Financial Statistics",
+    "imports": "Import Center",
+    "members_create": "New Member",
+    "members_edit": "Edit Member",
+    "posts": "Posts",
+    "profile": "My Profile",
+    "qr_generator": "QR Code Generator",
+    "schools_training": "Schools & Training",
+    "schools_training_detail": "Course Details",
+    "services": "Church Services",
+    "register_absences_lookup": "Absence Lookup",
+    "register_absences": "Absence Request",
+    "register_appointments_lookup": "Appointment Lookup",
+    "register_appointments": "Book Appointment",
+    "register_member": "Member Registration"
   }
 }

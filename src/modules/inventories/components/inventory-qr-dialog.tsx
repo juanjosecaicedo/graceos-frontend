@@ -116,9 +116,7 @@ export function InventoryQrDialog({
               <p className="text-xs font-semibold text-zinc-800 line-clamp-1 max-w-[240px]">
                 {attributes.name}
               </p>
-              <p className="text-[11px] text-zinc-500">
-                {attributes.location}
-              </p>
+              <p className="text-[11px] text-zinc-500">{attributes.location}</p>
             </div>
 
             <div className="pt-1 text-[9px] text-zinc-400 font-mono">

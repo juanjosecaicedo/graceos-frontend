@@ -1,23 +1,21 @@
-"use client"
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { useTranslation } from "@/context/i18n-context"
-import { LayoutPage } from "../layoutPage"
-import { PERMISSIONS } from "@/lib/permissions"
-import NotificationsContent from "@/modules/notifications/components/notifications-content"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function NotificationsPage() {
-  const { t } = useTranslation()
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
 
-  return (
-    <LayoutPage
-      title={t("notifications.title")}
-      description={t("notifications.description")}
-      permission_view={PERMISSIONS.NOTIFICATIONS.VIEW}
-      breadcrumbs={[
-        { label: t("notifications.title") },
-      ]}
-    >
-      <NotificationsContent />
-    </LayoutPage>
-  )
+  return {
+    title: await __("notifications.title", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

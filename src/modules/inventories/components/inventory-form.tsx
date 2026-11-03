@@ -71,7 +71,8 @@ export function InventoryForm({
       responsible_id: initialData?.responsible_id ?? undefined,
       church_id: initialData?.church_id ?? undefined,
       requires_maintenance: initialData?.requires_maintenance ?? false,
-      maintenance_frequency_days: initialData?.maintenance_frequency_days ?? undefined,
+      maintenance_frequency_days:
+        initialData?.maintenance_frequency_days ?? undefined,
       next_maintenance_at: initialData?.next_maintenance_at ?? undefined,
     },
   });
@@ -315,7 +316,10 @@ export function InventoryForm({
         <div className="rounded-xl border p-4 bg-muted/20 space-y-4">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-2">
-              <Wrench className="size-4 text-primary shrink-0" aria-hidden="true" />
+              <Wrench
+                className="size-4 text-primary shrink-0"
+                aria-hidden="true"
+              />
               <div>
                 <Label
                   htmlFor="requires_maintenance"

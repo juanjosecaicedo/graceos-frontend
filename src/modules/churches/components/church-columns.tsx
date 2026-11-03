@@ -1,7 +1,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { ColorDot } from "@/components/ui/color-dot";
-import { MapPin } from "lucide-react";
+import { MapPin, TrophyIcon, UsersIcon } from "lucide-react";
 import { ChurchResource } from "@/modules/churches/types";
 import type { TFunction } from "@/context/i18n-context";
 import { getCountryByCode } from "@/constants/countries";
@@ -38,12 +38,24 @@ export const getChurchColumns = (t: TFunction): ColumnDef<ChurchResource>[] => [
     id: "name",
     header: t("churches.table.columns.name"),
     cell: ({ row }) => {
-      const { name, foundation_date, color } = row.original.attributes;
+      const { name, foundation_date, color, meta_data } =
+        row.original.attributes;
       return (
         <div className="flex items-center gap-2">
           <ColorDot color={color} />
-          <div>
-            <div className="font-semibold">{name}</div>
+          <div
+            title={
+              meta_data.has_most_members
+                ? t("churches.table.columns.has_most_members")
+                : ""
+            }
+          >
+            <div className="font-semibold flex items-center gap-1.5">
+              <div>{name}</div>
+              {meta_data?.has_most_members && (
+                <TrophyIcon className="h-4 w-4 text-yellow-500" />
+              )}
+            </div>
             {foundation_date && (
               <div className="text-xs text-muted-foreground">
                 {t("churches.table.founded")}:{" "}
@@ -111,6 +123,17 @@ export const getChurchColumns = (t: TFunction): ColumnDef<ChurchResource>[] => [
       }
       return <></>;
     },
+  },
+  {
+    accessorFn: (row) => row.attributes.meta_data?.total_members,
+    id: "total_members",
+    header: t("churches.table.columns.total_members"),
+    cell: ({ row }) => (
+      <Badge variant="secondary" className="flex items-center gap-1.5">
+        <span>{row.original.attributes.meta_data?.total_members ?? "-"}</span>
+        <UsersIcon className="h-4 w-4" />
+      </Badge>
+    ),
   },
   {
     accessorFn: (row) => row.attributes.city,

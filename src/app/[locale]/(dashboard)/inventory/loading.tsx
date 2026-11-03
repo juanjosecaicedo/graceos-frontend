@@ -1,5 +1,5 @@
-import { Skeleton } from "@/components/ui/skeleton"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 export default function InventoryLoading() {
   return (
@@ -70,5 +70,5 @@ export default function InventoryLoading() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

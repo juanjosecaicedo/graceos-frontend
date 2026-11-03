@@ -1,23 +1,21 @@
-"use client"
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { AuditLogsContent } from "@/modules/audit-logs/components/audit-logs-content"
-import { PERMISSIONS } from "@/lib/permissions"
-import { useTranslation } from "@/context/i18n-context"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function AuditLogsPage() {
-  const { t } = useTranslation()
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
 
-  return (
-    <LayoutPage
-      permission_view={PERMISSIONS.AUDIT_LOGS.VIEW}
-      title={t("audit_logs.title") || "Registros de auditoría"}
-      description={t("audit_logs.description") || "Registro de actividades y trazabilidad de operaciones en el sistema"}
-      breadcrumbs={[
-        { label: t("audit_logs.breadcrumbs.audit") || "Auditoría" }
-      ]}
-    >
-      <AuditLogsContent />
-    </LayoutPage>
-  )
+  return {
+    title: await __("audit_logs.title", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

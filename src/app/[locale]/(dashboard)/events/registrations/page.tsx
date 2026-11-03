@@ -1,25 +1,21 @@
-'use client'
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { PERMISSIONS } from "@/lib/permissions"
-import { EventRegistrationsContent } from "@/modules/events/components/event-registrations-content"
-import { useTranslation } from "@/context/i18n-context"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function RegistrationsPage() {
-  const { t } = useTranslation()
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
 
-  return (
-    <LayoutPage
-      permission_view={PERMISSIONS.EVENTS.VIEW}
-      title={t("events.registrations.title") || "Gestión de Inscripciones"}
-      description={t("events.registrations.description") || "Administra las inscripciones, asistencia y estado de pago de los participantes."}
-      backUrl="/events"
-      breadcrumbs={[
-        { label: t("events.page.breadcrumbs") || "Eventos", href: "/events" },
-        { label: t("events.registrations.title") || "Inscripciones" },
-      ]}
-    >
-      <EventRegistrationsContent />
-    </LayoutPage>
-  )
+  return {
+    title: await __("events.registrations.title", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

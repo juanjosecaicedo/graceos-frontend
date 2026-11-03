@@ -1,31 +1,21 @@
-'use client'
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { use } from "react"
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { PERMISSIONS } from "@/lib/permissions"
-import { useTranslation } from "@/context/i18n-context"
-import ChurchDetailContent from "@/modules/churches/components/church-detail-content"
+type PageProps = {
+  params: Promise<{ locale: string; id: string }>;
+};
 
-interface Props {
-  params: Promise<{ id: string }>
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+
+  return {
+    title: await __("churches.detail.title", {}, locale),
+  };
 }
 
-export default function ChurchDetailPage({ params }: Props) {
-  const { id } = use(params)
-  const { t } = useTranslation()
-
-  return (
-    <LayoutPage
-      permission_view={PERMISSIONS.CHURCHES.VIEW}
-      breadcrumbs={[
-        { href: "/churches", label: t("churches.page.breadcrumbs") },
-        { label: t("churches.detail.breadcrumb") },
-      ]}
-      title={t("churches.detail.title")}
-      description={t("churches.detail.description")}
-      backUrl="/churches"
-    >
-      <ChurchDetailContent churchId={id} />
-    </LayoutPage>
-  )
+export default function Page({ params }: PageProps) {
+  return <PageContent params={params} />;
 }

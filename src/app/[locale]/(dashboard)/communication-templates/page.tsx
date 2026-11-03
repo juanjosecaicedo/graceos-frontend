@@ -1,21 +1,21 @@
-'use client'
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { PERMISSIONS } from "@/lib/permissions"
-import { CommunicationTemplatesContent } from "@/modules/communication-templates/components/communication-templates-content"
-import { useTranslation } from "@/context/i18n-context"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function CommunicationTemplatesPage() {
-  const { t } = useTranslation()
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
 
-  return (
-    <LayoutPage
-      permission_view={PERMISSIONS.COMMUNICATION_TEMPLATES.VIEW}
-      title={t("communication_templates.page.title") || "Plantillas de Comunicación"}
-      description={t("communication_templates.page.description") || "Gestión de plantillas de comunicación para emails y mensajes de WhatsApp"}
-      breadcrumbs={[{ label: t("communication_templates.page.breadcrumb") || "Plantillas" }]}
-    >
-      <CommunicationTemplatesContent />
-    </LayoutPage>
-  )
+  return {
+    title: await __("communication_templates.page.title", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

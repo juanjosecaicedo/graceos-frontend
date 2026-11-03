@@ -1,21 +1,21 @@
-'use client'
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { LayoutPage } from "../layoutPage"
-import { VolunteerOpportunitiesContent } from "@/modules/volunteer-opportunities/components/volunteer-opportunities-content"
-import { PERMISSIONS } from "@/lib/permissions"
-import { useTranslation } from "@/context/i18n-context"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function VolunteeringPage() {
-  const { t } = useTranslation()
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
 
-  return (
-    <LayoutPage
-      breadcrumbs={[{ label: t("volunteering.title") }]}
-      permission_view={PERMISSIONS.VOLUNTEER_OPPORTUNITIES.VIEW}
-      title={t("volunteering.title")}
-      description={t("volunteering.description")}
-    >
-      <VolunteerOpportunitiesContent />
-    </LayoutPage>
-  )
+  return {
+    title: await __("volunteering.title", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

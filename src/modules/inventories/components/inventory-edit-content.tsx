@@ -93,10 +93,14 @@ export function InventoryEditContent({ id }: InventoryEditContentProps) {
       expiration_date: formData.expiration_date || undefined,
       description: formData.description || undefined,
       notes: formData.notes || undefined,
-      responsible_id: formData.responsible_id ? Number(formData.responsible_id) : undefined,
+      responsible_id: formData.responsible_id
+        ? Number(formData.responsible_id)
+        : undefined,
       church_id: Number(formData.church_id),
       requires_maintenance: Boolean(formData.requires_maintenance),
-      maintenance_frequency_days: formData.maintenance_frequency_days ? Number(formData.maintenance_frequency_days) : undefined,
+      maintenance_frequency_days: formData.maintenance_frequency_days
+        ? Number(formData.maintenance_frequency_days)
+        : undefined,
       next_maintenance_at: formData.next_maintenance_at || undefined,
     });
     router.push("/inventory");

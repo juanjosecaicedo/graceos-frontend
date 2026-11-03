@@ -1,35 +1,21 @@
-"use client"
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { use } from "react"
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { AuditLogDetailContent } from "@/modules/audit-logs/components/audit-log-detail-content"
-import { useAuditLog } from "@/modules/audit-logs/hooks/useAuditLogsQueries"
-import { PERMISSIONS } from "@/lib/permissions"
-import { useTranslation } from "@/context/i18n-context"
+type PageProps = {
+  params: Promise<{ locale: string; id: string }>;
+};
 
-export default function AuditLogDetailPage({
-  params
-}: {
-  params: Promise<{ id: string }>
-}) {
-  const { id } = use(params)
-  const { t } = useTranslation()
-  const { data: logResource, isLoading } = useAuditLog(id)
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
 
-  const entityName = logResource?.attributes?.entity ? ` - ${logResource.attributes.entity}` : ""
+  return {
+    title: await __("audit_logs.detail.title", {}, locale),
+  };
+}
 
-  return (
-    <LayoutPage
-      permission_view={PERMISSIONS.AUDIT_LOGS.VIEW}
-      title={`${t("audit_logs.detail.title") || "Detalle de Auditoría"}${entityName}`}
-      description={t("audit_logs.detail.description") || "Información detallada de la operación realizada y trazabilidad de cambios"}
-      backUrl="/audit-logs"
-      breadcrumbs={[
-        { label: t("audit_logs.breadcrumbs.audit") || "Auditoría", href: "/audit-logs" },
-        { label: `#${id}` }
-      ]}
-    >
-      <AuditLogDetailContent logResource={logResource} isLoading={isLoading} />
-    </LayoutPage>
-  )
+export default function Page({ params }: PageProps) {
+  return <PageContent params={params} />;
 }

@@ -1,21 +1,21 @@
-"use client";
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage";
-import IncomesContent from "@/modules/incomes/components/Incomes-content";
-import { useTranslation } from "@/context/i18n-context";
-import { PERMISSIONS } from "@/lib/permissions";
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function IncomesPage() {
-  const { t } = useTranslation();
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
 
-  return (
-    <LayoutPage
-      breadcrumbs={[{ label: t("incomes.page.breadcrumb") }]}
-      permission_view={PERMISSIONS.INCOMES.VIEW}
-      title={t("incomes.page.title")}
-      description={t("incomes.page.description")}
-    >
-      <IncomesContent />
-    </LayoutPage>
-  );
+  return {
+    title: await __("incomes.page.title", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

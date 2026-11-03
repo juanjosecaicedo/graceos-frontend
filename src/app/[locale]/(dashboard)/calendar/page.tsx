@@ -1,21 +1,21 @@
-"use client"
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { LayoutPage } from "../layoutPage"
-import { PERMISSIONS } from "@/lib/permissions"
-import { useTranslation } from "@/context/i18n-context"
-import CalendarContent from "@/modules/calendar/components/calendar-content"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function CalendarPage() {
-  const { t } = useTranslation()
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
 
-  return (
-    <LayoutPage
-      title={t("calendar.title")}
-      description={t("calendar.description")}
-      permission_view={PERMISSIONS.EVENTS.VIEW}
-      breadcrumbs={[{ label: t("calendar.title"), href: "/calendar" }]}
-    >
-      <CalendarContent />
-    </LayoutPage>
-  )
+  return {
+    title: await __("calendar.title", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

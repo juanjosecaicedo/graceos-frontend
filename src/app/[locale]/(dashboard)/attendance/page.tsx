@@ -1,17 +1,21 @@
-"use client"
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { LayoutPage } from "../layoutPage"
-import AttendancesContent from "@/modules/attendances/components/attendances-content"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function AttendancePage() {
-  return (
-    <LayoutPage
-      title="Asistencia"
-      description="Registro y seguimiento de asistencia a cultos y eventos"
-      permission_view="view_attendance"
-      breadcrumbs={[{ label: "Asistencia", href: "/attendance" }]}
-    >
-      <AttendancesContent />
-    </LayoutPage>
-  )
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+
+  return {
+    title: await __("page_titles.attendance", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

@@ -1,30 +1,21 @@
-'use client'
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { LayoutPage } from "../../layoutPage"
-import { Card, CardContent } from "@/components/ui/card"
-import { VolunteerOpportunityForm } from "@/modules/volunteer-opportunities/components/volunteer-opportunity-form"
-import { PERMISSIONS } from "@/lib/permissions"
-import { useTranslation } from "@/context/i18n-context"
+type PageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function CreateVolunteerOpportunityPage() {
-  const { t } = useTranslation()
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
 
-  return (
-    <LayoutPage
-      breadcrumbs={[
-        { href: "/volunteering", label: t("volunteering.title") },
-        { label: t("volunteering.opportunities.create_title") },
-      ]}
-      permission_view={PERMISSIONS.VOLUNTEER_OPPORTUNITIES.CREATE}
-      title={t("volunteering.opportunities.create_title")}
-      description={t("volunteering.opportunities.create_description")}
-      backUrl="/volunteering"
-    >
-      <Card>
-        <CardContent className="pt-6">
-          <VolunteerOpportunityForm mode="create" />
-        </CardContent>
-      </Card>
-    </LayoutPage>
-  )
+  return {
+    title: await __("volunteering.opportunities.create_title", {}, locale),
+  };
+}
+
+export default function Page() {
+  return <PageContent />;
 }

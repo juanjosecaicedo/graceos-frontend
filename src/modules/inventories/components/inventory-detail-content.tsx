@@ -175,7 +175,10 @@ export function InventoryDetailContent({
 
             <div className="flex items-center gap-4 text-xs text-muted-foreground flex-wrap">
               <div className="flex items-center gap-1">
-                <Building2 className="size-3.5 text-primary" aria-hidden="true" />
+                <Building2
+                  className="size-3.5 text-primary"
+                  aria-hidden="true"
+                />
                 <span>{churchName}</span>
               </div>
               <div className="flex items-center gap-1">

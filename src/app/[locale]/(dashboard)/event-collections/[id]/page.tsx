@@ -1,31 +1,21 @@
-"use client"
+import type { Metadata } from "next";
+import { __ } from "@/lib/i18n";
+import PageContent from "./page-content";
 
-import { use } from "react"
-import { useTranslation } from "@/context/i18n-context"
-import { PERMISSIONS } from "@/lib/permissions"
-import { LayoutPage } from "../../layoutPage"
-import { EventCollectionDetails } from "@/modules/event-collections/components"
+type PageProps = {
+  params: Promise<{ locale: string; id: string }>;
+};
 
-export default function EventCollectionPage({
+export async function generateMetadata({
   params,
-}: {
-  params: Promise<{ id: string }>
-}) {
-  const { t } = useTranslation()
-  const { id } = use(params)
+}: PageProps): Promise<Metadata> {
+  const { locale } = await params;
 
-  return (
-    <LayoutPage
-      permission_view={PERMISSIONS.EVENTS.VIEW}
-      breadcrumbs={[
-        {
-          label: t("eventCollections.page.breadcrumbs"),
-          href: "/event-collections",
-        },
-        { label: t("eventCollections.page.detail_breadcrumb") },
-      ]}
-    >
-      <EventCollectionDetails id={parseInt(id)} />
-    </LayoutPage>
-  )
+  return {
+    title: await __("eventCollections.page.detail_breadcrumb", {}, locale),
+  };
+}
+
+export default function Page({ params }: PageProps) {
+  return <PageContent params={params} />;
 }
