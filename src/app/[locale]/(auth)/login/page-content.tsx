@@ -258,15 +258,7 @@ function LoginContent() {
 export default function LoginPage() {
   return (
     <AuthLayout title="login.title">
-      <Suspense
-        fallback={
-          <div className="flex flex-col items-center justify-center py-12 gap-3">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
-        }
-      >
-        <LoginContent />
-      </Suspense>
+      <LoginContent />
     </AuthLayout>
   );
 }

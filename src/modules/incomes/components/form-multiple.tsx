@@ -117,15 +117,20 @@ export default function FormMultiple() {
             {t("incomes.form_multiple.trigger_button")}
           </Button>
         </DialogTrigger>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>{t("incomes.form_multiple.title")}</DialogTitle>
-            <DialogDescription>
+        <DialogContent className="w-[min(95vw,1200px)] max-w-[1200px] sm:max-w-[1200px] max-h-[82vh] overflow-hidden p-5 sm:p-6">
+          <DialogHeader className="space-y-2">
+            <DialogTitle className="text-2xl font-semibold tracking-tight">
+              {t("incomes.form_multiple.title")}
+            </DialogTitle>
+            <DialogDescription className="text-sm text-muted-foreground">
               {t("incomes.form_multiple.description")}
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="space-y-5 overflow-y-auto pr-1"
+          >
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Controller
                 control={form.control}
@@ -186,10 +191,7 @@ export default function FormMultiple() {
                     <FieldLabel htmlFor={field.name}>
                       {t("incomes.form.category")}
                     </FieldLabel>
-                    <Popover
-                      open={categoryOpen}
-                      onOpenChange={setCategoryOpen}
-                    >
+                    <Popover open={categoryOpen} onOpenChange={setCategoryOpen}>
                       <PopoverTrigger asChild>
                         <Button
                           id={field.name}
@@ -214,10 +216,7 @@ export default function FormMultiple() {
                           />
                         </Button>
                       </PopoverTrigger>
-                      <PopoverContent
-                        id={comboboxId}
-                        className="w-[220px] p-0"
-                      >
+                      <PopoverContent id={comboboxId} className="w-[220px] p-0">
                         <Command>
                           <CommandInput
                             placeholder={t(
@@ -264,9 +263,9 @@ export default function FormMultiple() {
               />
             </div>
 
-            <div className="border rounded-lg p-4">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="text-lg font-semibold">
+            <div className="rounded-xl border bg-muted/20 p-4 shadow-sm">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <h3 className="text-lg font-semibold text-foreground">
                   {t("incomes.form_multiple.section_title")}
                 </h3>
                 <Button
@@ -281,6 +280,7 @@ export default function FormMultiple() {
                       date: new Date(),
                     })
                   }
+                  className="shrink-0"
                 >
                   <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
                   {t("incomes.form_multiple.add_row")}
@@ -288,19 +288,19 @@ export default function FormMultiple() {
               </div>
 
               <div className="overflow-x-auto">
-                <Table>
+                <Table className="min-w-[720px]">
                   <TableHeader>
                     <TableRow>
-                      <TableHead>
+                      <TableHead className="min-w-[260px] text-sm font-medium">
                         {t("incomes.form_multiple.col_donor_member")}
                       </TableHead>
-                      <TableHead>
+                      <TableHead className="min-w-[170px] text-sm font-medium">
                         {t("incomes.form_multiple.col_amount")}
                       </TableHead>
-                      <TableHead>
+                      <TableHead className="min-w-[170px] text-sm font-medium">
                         {t("incomes.form_multiple.col_date")}
                       </TableHead>
-                      <TableHead className="w-[50px]">
+                      <TableHead className="w-[50px] text-sm font-medium">
                         <span className="sr-only">
                           {t("incomes.table.actions")}
                         </span>
@@ -312,44 +312,49 @@ export default function FormMultiple() {
                       <TableRow key={itemField.id}>
                         <TableCell>
                           <div>
-                            <div className="flex gap-2 items-center">
-                              <Controller
-                                control={form.control}
-                                name={`incomes.${index}.donor`}
-                                render={({ field, fieldState }) => (
-                                  <Input
-                                    aria-invalid={fieldState.invalid}
-                                    aria-label={t(
-                                      "incomes.form.donor_placeholder",
-                                    )}
-                                    placeholder={t(
-                                      "incomes.form.donor_placeholder",
-                                    )}
-                                    {...field}
-                                  />
-                                )}
-                              />
+                            <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+                              <div className="min-w-0">
+                                <Controller
+                                  control={form.control}
+                                  name={`incomes.${index}.donor`}
+                                  render={({ field, fieldState }) => (
+                                    <Input
+                                      aria-invalid={fieldState.invalid}
+                                      aria-label={t(
+                                        "incomes.form.donor_placeholder",
+                                      )}
+                                      placeholder={t(
+                                        "incomes.form.donor_placeholder",
+                                      )}
+                                      className="w-full"
+                                      {...field}
+                                    />
+                                  )}
+                                />
+                              </div>
                               <span
                                 aria-hidden="true"
-                                className="text-xs font-medium text-muted-foreground"
+                                className="shrink-0 text-center text-xs font-medium text-muted-foreground"
                               >
                                 {t("incomes.form_multiple.or_separator")}
                               </span>
-                              <Controller
-                                control={form.control}
-                                name={`incomes.${index}.memberId`}
-                                render={({ field }) => (
-                                  <MemberComboboxField
-                                    field={field}
-                                    type="formField"
-                                    placeholder={t(
-                                      "incomes.form.member_placeholder",
-                                    )}
-                                    filterChurchId={watchedChurchId}
-                                    className="space-y-0"
-                                  />
-                                )}
-                              />
+                              <div className="min-w-0">
+                                <Controller
+                                  control={form.control}
+                                  name={`incomes.${index}.memberId`}
+                                  render={({ field }) => (
+                                    <MemberComboboxField
+                                      field={field}
+                                      type="formField"
+                                      placeholder={t(
+                                        "incomes.form.member_placeholder",
+                                      )}
+                                      filterChurchId={watchedChurchId}
+                                      className="w-full space-y-0"
+                                    />
+                                  )}
+                                />
+                              </div>
                             </div>
                             {form.formState.errors.incomes?.[index]?.donor && (
                               <p
