@@ -42,11 +42,10 @@ export default function PublicMemberRegistrationPage() {
               </div>
             </div>
             <CardTitle className="text-3xl font-bold tracking-tight">
-              ¡Registro Exitoso!
+              {t("register.member.success.title")}
             </CardTitle>
             <CardDescription className="text-lg">
-              Gracias por registrarte como miembro. Tu información ha sido
-              guardada correctamente.
+              {t("register.member.success.description")}
             </CardDescription>
           </CardHeader>
         </Card>
@@ -59,10 +58,10 @@ export default function PublicMemberRegistrationPage() {
       <div className="w-full max-w-4xl space-y-8">
         <div className="text-center space-y-2">
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl text-primary">
-            Registro de Miembro
+            {t("register.member.title")}
           </h1>
           <p className="text-xl text-muted-foreground">
-            Únete a nuestra comunidad completando el siguiente formulario.
+            {t("register.member.description")}
           </p>
         </div>
 
@@ -78,7 +77,7 @@ export default function PublicMemberRegistrationPage() {
           <CardContent className="pt-8 register-member-public">
             <MemberFormStepper
               onSubmit={handleSubmit}
-              submitButtonText="Finalizar Registro"
+              submitButtonText={t("register.member.submit_button")}
               isSubmitting={isLoading}
               isPublic={true}
             />
@@ -86,8 +85,7 @@ export default function PublicMemberRegistrationPage() {
         </Card>
 
         <div className="text-center text-sm text-muted-foreground">
-          © {currentYear} Sistema de Administración de Iglesia.
-          Todos los derechos reservados.
+          © {currentYear} {t("register.member.footer.company")}. {t("register.member.footer.rights")}
         </div>
       </div>
     </div>

@@ -2,25 +2,20 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { CourseResource } from "@/modules/schools-training/types";
 
-const LEVEL_LABELS: Record<string, string> = {
-  basic: 'Básico',
-  intermediate: 'Intermedio',
-}
-
 const STATUS_VARIANTS: Record<string, 'default' | 'secondary' | 'outline'> = {
   active: 'default',
   inactive: 'secondary',
 }
 
-export const courseColumns: ColumnDef<CourseResource>[] = [
+export const getCourseColumns = (t: (key: string, params?: Record<string, string | number>) => string): ColumnDef<CourseResource>[] => [
   {
     accessorKey: 'attributes.name',
-    header: 'Nombre del Curso',
+    header: t('schools.table.name'),
     cell: ({ row }) => row.original.attributes.name,
   },
   {
     accessorKey: 'attributes.description',
-    header: 'Descripción',
+    header: t('schools.table.description'),
     cell: ({ row }) => (
       <p className="text-sm text-gray-500 max-w-xs truncate">
         {row.original.attributes.description ?? '—'}
@@ -29,33 +24,37 @@ export const courseColumns: ColumnDef<CourseResource>[] = [
   },
   {
     accessorKey: 'attributes.level',
-    header: 'Nivel',
+    header: t('schools.table.level'),
     cell: ({ row }) => (
       <Badge variant="outline">
-        {LEVEL_LABELS[row.original.attributes.level] ?? row.original.attributes.level}
+        {row.original.attributes.level === 'basic'
+          ? t('schools.levels.basic')
+          : t('schools.levels.intermediate')}
       </Badge>
     ),
   },
   {
     accessorKey: 'attributes.status',
-    header: 'Estado',
+    header: t('schools.table.status'),
     cell: ({ row }) => (
       <Badge variant={STATUS_VARIANTS[row.original.attributes.status] ?? 'outline'}>
-        {row.original.attributes.status === 'active' ? 'Activo' : 'Inactivo'}
+        {row.original.attributes.status === 'active' ? t('schools.status.active') : t('schools.status.inactive')}
       </Badge>
     ),
   },
   {
     id: 'metadata',
-    header: 'Metadatos',
+    header: t('schools.table.metadata'),
     cell: ({ row }) => {
       const { created_at, updated_at } = row.original.attributes;
       return (
         <div className="text-xs text-gray-500">
-          <div>Creado: {created_at}</div>
-          <div>Actualizado: {updated_at}</div>
+          <div>{t('schools.table.created_at')}: {created_at}</div>
+          <div>{t('schools.table.updated_at')}: {updated_at}</div>
         </div>
       );
     },
   },
 ];
+
+export const courseColumns = getCourseColumns((key) => key);

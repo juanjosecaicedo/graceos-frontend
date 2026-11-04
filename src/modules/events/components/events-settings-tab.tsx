@@ -38,13 +38,8 @@ export function EventsSettingsTab() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>
-            {t("events.settings.title") ||
-              "Configuración del Módulo de Eventos"}
-          </CardTitle>
-          <CardDescription>
-            {t("common.loading") || "Cargando..."}
-          </CardDescription>
+          <CardTitle>{t("events.settings.title")}</CardTitle>
+          <CardDescription>{t("common.loading")}</CardDescription>
         </CardHeader>
       </Card>
     );
@@ -56,15 +51,9 @@ export function EventsSettingsTab() {
         <CardHeader>
           <div className="flex items-center gap-2">
             <Calendar className="h-5 w-5 text-primary" />
-            <CardTitle>
-              {t("events.settings.title") ||
-                "Configuración del Módulo de Eventos"}
-            </CardTitle>
+            <CardTitle>{t("events.settings.title")}</CardTitle>
           </div>
-          <CardDescription>
-            {t("events.settings.description") ||
-              "Administra las reglas de inscripción, notificaciones y acceso de invitados para los eventos."}
-          </CardDescription>
+          <CardDescription>{t("events.settings.description")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="flex flex-row items-center justify-between rounded-lg border p-4 shadow-2xs">
@@ -72,12 +61,11 @@ export function EventsSettingsTab() {
               <div className="flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 text-emerald-600" />
                 <Label className="text-base font-semibold">
-                  Habilitar módulo de eventos
+                  {t("events.settings.enable_module")}
                 </Label>
               </div>
               <p className="text-sm text-muted-foreground">
-                Activa o desactiva la gestión global de eventos en la
-                plataforma.
+                {t("events.settings.enable_module_description")}
               </p>
             </div>
             <Switch
@@ -93,12 +81,11 @@ export function EventsSettingsTab() {
               <div className="flex items-center gap-2">
                 <Users className="h-4 w-4 text-blue-600" />
                 <Label className="text-base font-semibold">
-                  Permitir inscripciones públicas desde la web/app
+                  {t("events.settings.allow_public_registration")}
                 </Label>
               </div>
               <p className="text-sm text-muted-foreground">
-                Permite que los usuarios puedan inscribirse a eventos públicos
-                desde el portal web o la app móvil.
+                {t("events.settings.allow_public_registration_description")}
               </p>
             </div>
             <Switch
@@ -117,12 +104,11 @@ export function EventsSettingsTab() {
               <div className="flex items-center gap-2">
                 <Users className="h-4 w-4 text-purple-600" />
                 <Label className="text-base font-semibold">
-                  Permitir inscripciones de invitados (no miembros)
+                  {t("events.settings.allow_guest_registration")}
                 </Label>
               </div>
               <p className="text-sm text-muted-foreground">
-                Habilita el registro de asistentes externos que no cuentan con
-                cuenta de miembro en la iglesia.
+                {t("events.settings.allow_guest_registration_description")}
               </p>
             </div>
             <Switch
@@ -141,12 +127,11 @@ export function EventsSettingsTab() {
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-indigo-600" />
                 <Label className="text-base font-semibold">
-                  Auto-confirmar inscripciones a eventos gratuitos
+                  {t("events.settings.auto_confirm_free")}
                 </Label>
               </div>
               <p className="text-sm text-muted-foreground">
-                Las inscripciones sin costo se marcarán automáticamente como
-                &quot;Confirmadas&quot; al momento de registrarse.
+                {t("events.settings.auto_confirm_free_description")}
               </p>
             </div>
             <Switch
@@ -166,21 +151,17 @@ export function EventsSettingsTab() {
                 <div className="flex items-center gap-2">
                   <Bell className="h-4 w-4 text-amber-600" />
                   <Label className="text-base font-semibold">
-                    Enviar recordatorios automáticos
+                    {t("events.settings.send_reminders")}
                   </Label>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Envía notificaciones de recordatorio por correo/push a los
-                  inscritos confirmados.
+                  {t("events.settings.send_reminders_description")}
                 </p>
               </div>
               <Switch
                 checked={formData.events_send_reminders}
                 onCheckedChange={(checked) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    events_send_reminders: checked,
-                  }))
+                  setFormData((prev) => ({ ...prev, events_send_reminders: checked }))
                 }
               />
             </div>
@@ -188,7 +169,7 @@ export function EventsSettingsTab() {
             {formData.events_send_reminders && (
               <div className="pt-3 border-t border-border/50 max-w-xs space-y-2">
                 <Label htmlFor="reminder_days" className="text-sm font-medium">
-                  Días de anticipación para recordatorios
+                  {t("events.settings.reminder_days_before")}
                 </Label>
                 <div className="flex items-center gap-2">
                   <Input
@@ -208,7 +189,7 @@ export function EventsSettingsTab() {
                     }
                   />
                   <span className="text-sm text-muted-foreground whitespace-nowrap">
-                    días antes
+                    {t("events.settings.days_before")}
                   </span>
                 </div>
               </div>
@@ -217,7 +198,7 @@ export function EventsSettingsTab() {
 
           <div className="flex justify-end pt-2">
             <Button type="submit" disabled={isSaving}>
-              {isSaving ? "Guardando..." : "Guardar Ajustes"}
+              {isSaving ? t("events.settings.saving") : t("events.settings.save")}
             </Button>
           </div>
         </CardContent>

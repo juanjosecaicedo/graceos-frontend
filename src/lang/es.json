@@ -831,7 +831,18 @@
     "save_changes": "Guardar cambios",
     "close": "Cerrar",
     "select": "Seleccione",
-    "create": "Crear"
+    "create": "Crear",
+    "saving": "Guardando...",
+    "refresh": "Refrescar",
+    "days": {
+      "monday": "Lunes",
+      "tuesday": "Martes",
+      "wednesday": "Miércoles",
+      "thursday": "Jueves",
+      "friday": "Viernes",
+      "saturday": "Sábado",
+      "sunday": "Domingo"
+    }
   },
   "settings": {
     "page_title": "Configuración del Sistema",
@@ -2056,8 +2067,22 @@
       "description": "Verifica y confirma la asistencia de los participantes mediante escáner QR o código."
     },
     "settings": {
-      "title": "Configuración del Módulo de Eventos",
-      "description": "Administra las reglas de inscripción, notificaciones y acceso de invitados para los eventos."
+      "title": "Configuración del módulo de eventos",
+      "description": "Administra las reglas de inscripción, notificaciones y acceso de invitados para los eventos.",
+      "enable_module": "Habilitar módulo de eventos",
+      "enable_module_description": "Activa o desactiva la gestión global de eventos en la plataforma.",
+      "allow_public_registration": "Permitir inscripciones públicas desde la web/app",
+      "allow_public_registration_description": "Permite que los usuarios puedan inscribirse a eventos públicos desde el portal web o la app móvil.",
+      "allow_guest_registration": "Permitir inscripciones de invitados (no miembros)",
+      "allow_guest_registration_description": "Habilita el registro de asistentes externos que no cuentan con cuenta de miembro en la iglesia.",
+      "auto_confirm_free": "Auto-confirmar inscripciones a eventos gratuitos",
+      "auto_confirm_free_description": "Las inscripciones sin costo se marcarán automáticamente como \"Confirmadas\" al momento de registrarse.",
+      "send_reminders": "Enviar recordatorios automáticos",
+      "send_reminders_description": "Envía notificaciones de recordatorio por correo/push a los inscritos confirmados.",
+      "reminder_days_before": "Días de anticipación para recordatorios",
+      "days_before": "días antes",
+      "saving": "Guardando...",
+      "save": "Guardar Ajustes"
     },
     "schedule": {
       "title": "Cronograma de Actividades",
@@ -2214,6 +2239,31 @@
       "unpublish": "Despublicar",
       "archive": "Archivar",
       "delete": "Eliminar"
+    },
+    "time": {
+      "recently": "Recientemente",
+      "just_now": "Hace un momento",
+      "minutes_ago": "Hace {count} min",
+      "hours_ago": "Hace {count} h",
+      "days_ago": "Hace {count} días"
+    },
+    "read_more": "Ver más",
+    "full_image": "Ver imagen completa",
+    "loading_more": "Cargando más publicaciones...",
+    "social": {
+      "comment": "Comentar",
+      "share": "Compartir",
+      "share_success": "Enlace de la noticia copiado al portapapeles"
+    },
+    "composer": {
+      "placeholder": "Crear una noticia, anuncio o testimonio...",
+      "image": "Imagen",
+      "event": "Evento",
+      "announcement": "Comunicado"
+    },
+    "featured": {
+      "title": "Noticias Destacadas",
+      "empty": "Sin noticias destacadas aún."
     },
     "empty": {
       "title": "No hay noticias",
@@ -2601,7 +2651,15 @@
       "active": "Pastores Activos",
       "total_list": "Total en lista",
       "active_contracts": "Contratos Vigentes",
-      "expiring_credentials": "Credenciales por Vencer"
+      "expiring_credentials": "Credenciales por Vencer",
+      "ministry_body": "Cuerpo Pastoral",
+      "total_pastors_desc": "Pastores registrados en el sistema",
+      "active_badge": "{percentage}% Activos",
+      "active_desc": "En ejercicio de ministerio",
+      "records": "Registros",
+      "total_list_desc": "Total de perfiles ministeriales",
+      "ministerial": "Ministeriales",
+      "active_contracts_desc": "Contratos ministeriales vigentes"
     },
     "columns": {
       "pastor": "Pastor",
@@ -2783,7 +2841,18 @@
     },
     "church_field": {
       "placeholder": "Seleccione una iglesia",
-      "empty_message": "No hay iglesias"
+      "empty_message": "No hay iglesias",
+      "no_other_churches": "No hay otras iglesias",
+      "select_type": "Seleccionar tipo",
+      "select_district": "Seleccionar distrito",
+      "all_districts": "Todos los distritos",
+      "clear": "Limpiar",
+      "type_all": "Todas",
+      "type_church": "Iglesia",
+      "type_child_church": "Iglesia Hija",
+      "type_cell": "Célula",
+      "type_preaching_point": "Punto de predicación",
+      "type_mission_field": "Campo misionero"
     },
     "church_multi_select": {
       "placeholder": "Seleccione iglesias",
@@ -2791,7 +2860,9 @@
       "show_less": "Mostrar menos",
       "more_items": "+{count} más",
       "no_permission": "No tienes permisos para asignar iglesias",
-      "error_loading": "Error desconocido"
+      "error_loading": "Error desconocido",
+      "filter_by_district": "Filtrar por distrito (Opcional)",
+      "all_districts": "Todos los distritos"
     }
   },
   "appointments": {
@@ -3353,28 +3424,46 @@
     "form": {
       "type_label": "Tipo de plantilla",
       "type_desc": "Canal de distribución del mensaje.",
+      "type_placeholder": "Seleccione el tipo de plantilla",
+      "type_option_email": "Email (HTML)",
+      "type_option_whatsapp": "WhatsApp (Texto)",
       "key_label": "Llave",
       "key_desc": "Llave de la plantilla.",
-      "key_placeholder": "Ej: Confirmación de registro a evento",
+      "key_placeholder": "Seleccione la llave",
       "entity_type_label": "Tipo de entidad",
       "entity_type_desc": "Define las variables en el panel lateral.",
+      "entity_type_placeholder": "Seleccione el tipo de entidad",
       "name_label": "Nombre de la plantilla",
       "name_placeholder": "Ej: Confirmación de registro a evento",
       "subject_label": "Asunto del correo",
       "subject_placeholder": "Ej: Hola {{name}}, confirmamos tu registro",
       "content_label": "Contenido de la plantilla",
+      "content_placeholder": "<p>Hola {{name}}, ...</p>",
       "content_desc": "Inserta variables dinámicas con el formato {{variable}}.",
       "locale_label": "Idioma",
+      "locale_placeholder": "Seleccione el idioma",
+      "locale_option_es": "Español (es)",
       "church_label": "Iglesia",
       "available_variables": "Variables disponibles",
       "no_variables": "Selecciona un tipo de entidad para ver sus variables dinámicas.",
+      "copy_variable": "Copiar variable",
+      "copy_variable_title": "Copiar {{variable}}",
       "btn_cancel": "Cancelar",
       "btn_create": "Crear plantilla",
       "btn_update": "Actualizar plantilla",
       "btn_saving": "Guardando...",
-      "search": "Search...",
+      "search": "Buscar...",
       "church_placeholder": "Seleccione una iglesia",
-      "preview_subject": "Asunto:"
+      "preview_subject": "Asunto:",
+      "load_default_description": "Cargar plantillas predefinidas del sistema para la iglesia seleccionada."
+    },
+    "validation": {
+      "name_required": "El nombre es requerido",
+      "content_required": "El cuerpo es requerido",
+      "entity_type_required": "El tipo de entidad es requerido",
+      "locale_required": "El idioma es requerido",
+      "church_required": "La iglesia es requerida",
+      "key_required": "La llave es requerida"
     },
     "stats": {
       "total_templates": "Total Plantillas",
@@ -3399,6 +3488,7 @@
     },
     "messages": {
       "load_error": "Error al cargar la plantilla",
+      "load_success": "Plantillas cargadas con éxito",
       "create_success": "Plantilla creada correctamente",
       "update_success": "Plantilla actualizada correctamente"
     }
@@ -3855,6 +3945,34 @@
       "delete_error": "Error al eliminar el distrito",
       "delete_success": "Distrito eliminado correctamente",
       "name_desc": "Nombre: {name}"
+    },
+    "page": {
+      "title": "Distritos",
+      "description": "Gestión de distritos de las iglesias",
+      "breadcrumb": "Distritos",
+      "search_placeholder": "Buscar nombre..."
+    },
+    "columns": {
+      "name": "Nombre",
+      "description": "Descripción"
+    },
+    "actions": {
+      "new": "Nuevo Distrito"
+    },
+    "form": {
+      "create_title": "Crear Nuevo Distrito",
+      "edit_title": "Editar Distrito",
+      "create_description": "Ingresa los datos del nuevo Distrito del sistema.",
+      "edit_description": "Actualiza los datos del Distrito seleccionado.",
+      "name": "Nombre",
+      "name_placeholder": "Distrito A",
+      "name_hint": "Nombre del distrito.",
+      "description": "Descripción",
+      "description_placeholder": "Descripción",
+      "description_hint": "(opcional) Agrega una descripción detallada del distrito.",
+      "create": "Crear Distrito",
+      "update": "Actualizar Distrito",
+      "saving": "Guardando..."
     }
   },
   "donations": {
@@ -4040,7 +4158,86 @@
       "update_success": "Gasto actualizado correctamente",
       "delete_error": "Error al eliminar el gasto",
       "delete_success": "Gasto eliminado correctamente",
-      "name_desc": "Nombre: {name}"
+      "name_desc": "Nombre: {name}",
+      "siigo_send_success": "Gasto enviado a Siigo correctamente",
+      "siigo_send_error": "Error al enviar a Siigo"
+    },
+    "table": {
+      "search_placeholder": "Buscar por nombre del gasto...",
+      "empty_message": "No se encontraron gastos.",
+      "categories_link": "Categorías de Gastos",
+      "actions": "Acciones",
+      "send_to_siigo": "Enviar a Siigo"
+    },
+    "columns": {
+      "name": "Nombre del Gasto",
+      "category": "Categoría",
+      "no_category": "Sin categoría",
+      "church": "Iglesia",
+      "date": "Fecha",
+      "amount": "Monto",
+      "metadata": "Metadatos",
+      "created_at": "Creado: {date}",
+      "updated_at": "Actualizado: {date}"
+    },
+    "form": {
+      "new_expense": "Nuevo Gasto",
+      "create_title": "Crear Nuevo Gasto",
+      "edit_title": "Editar Gasto",
+      "create_description": "Ingresa los datos del nuevo gasto.",
+      "edit_description": "Actualiza los datos del gasto.",
+      "church": "Iglesia",
+      "church_placeholder": "Seleccionar Iglesia",
+      "name": "Nombre del Gasto",
+      "name_placeholder": "Gasto",
+      "category": "Categoría",
+      "category_placeholder": "Seleccionar Categoría",
+      "category_search_placeholder": "Buscar categoría...",
+      "category_empty": "No se encontraron categorías.",
+      "create_categories": "Crear categoría",
+      "date": "Fecha",
+      "date_placeholder": "Seleccione una fecha",
+      "amount": "Monto",
+      "cancel": "Cancelar",
+      "saving": "Guardando...",
+      "submit_create": "Crear Gasto",
+      "submit_update": "Actualizar Gasto",
+      "select_expense": "Seleccionar gasto...",
+      "select_expense_optional": "Seleccionar gasto (opcional)...",
+      "clear_selection": "Limpiar selección",
+      "loading_expenses": "Cargando gastos..."
+    },
+    "validation": {
+      "name_min": "El nombre es requerido",
+      "category_name_min": "El nombre de la categoría debe tener al menos 2 caracteres",
+      "category_required": "Debe seleccionar una categoría",
+      "amount_required": "El monto es requerido",
+      "amount_positive": "El monto debe ser mayor a 0",
+      "date_invalid": "Fecha inválida",
+      "church_required": "Debe seleccionar una iglesia"
+    },
+    "stats": {
+      "loading": "Cargando...",
+      "loading_data": "Cargando datos...",
+      "no_data": "No hay datos disponibles",
+      "total_expenses": "Total de Gastos",
+      "all_records": "Todos los registros",
+      "current_month": "Mes Actual",
+      "current_month_total": "Gastos del mes en curso",
+      "month_records": "Registros del Mes",
+      "month_record_single": "gasto registrado",
+      "month_record_plural": "gastos registrados",
+      "trend_title": "Tendencia de Gastos",
+      "chart_label": "Gastos",
+      "trend_increase": "Incremento del {percentage}% este mes",
+      "trend_decrease": "Reducción del {percentage}% este mes",
+      "trend_flat": "Sin cambios este mes",
+      "trend_summary": "Mostrando gastos totales de los últimos {months} meses",
+      "category_title": "Gastos por Categoría",
+      "category_description": "Distribución del mes actual",
+      "total": "Total",
+      "active_category_single": "categoría activa",
+      "active_category_plural": "categorías activas"
     }
   },
   "feedback": {
@@ -4075,6 +4272,34 @@
       "success": "Importación completada",
       "success_desc": "{created} creados, {updated} actualizados, {skipped} omitidos",
       "error": "Error al importar"
+    },
+    "page": {
+      "title": "Centro de Importaciones",
+      "description": "Importa datos masivamente desde archivos CSV o Excel.",
+      "breadcrumb": "Importaciones"
+    },
+    "form": {
+      "title": "Configuración de importación",
+      "description": "Selecciona la entidad, descarga la plantilla, complétala y súbela para importar.",
+      "entity": "Entidad",
+      "entity_placeholder": "Selecciona una entidad...",
+      "format": "Formato",
+      "download_template": "Descargar plantilla ({format})",
+      "file_label": "Archivo a importar",
+      "drop_here": "Arrastra tu archivo aquí",
+      "drop_hint": "o haz clic para seleccionar — CSV, XLSX",
+      "file_size": "{size} KB — clic para cambiar",
+      "importing": "Importando...",
+      "import": "Importar"
+    },
+    "result": {
+      "title": "Resultado de la importación",
+      "total": "Total",
+      "created": "Creados",
+      "updated": "Actualizados",
+      "skipped": "Omitidos",
+      "errors": "Errores en {count} fila(s)",
+      "row": "Fila {row}"
     }
   },
   "income-categories": {
@@ -4503,6 +4728,94 @@
       "logout_all_error": "Error al cerrar las sesiones",
       "deactivate_success": "Cuenta desactivada.",
       "deactivate_error": "Error al desactivar la cuenta"
+    },
+    "page": {
+      "title": "Mi Perfil",
+      "description": "Gestiona tu información personal y configuración de cuenta"
+    },
+    "status": {
+      "active": "Activo",
+      "system": "Sistema"
+    },
+    "actions": {
+      "edit_profile": "Editar perfil",
+      "save_changes": "Guardar cambios",
+      "change": "Cambiar",
+      "change_password": "Cambiar contraseña",
+      "revoke_other_sessions": "Cerrar otras sesiones",
+      "logout_session": "Cerrar sesión",
+      "deactivate": "Desactivar"
+    },
+    "forms": {
+      "edit_profile": {
+        "title": "Editar perfil",
+        "description": "Actualiza tu información personal",
+        "full_name": "Nombre completo",
+        "full_name_placeholder": "Tu nombre completo",
+        "email": "Correo electrónico",
+        "email_placeholder": "correo@ejemplo.com",
+        "phone": "Teléfono",
+        "phone_placeholder": "+57 300 000 0000",
+        "color": "Color de perfil"
+      },
+      "password": {
+        "title": "Cambiar contraseña",
+        "description": "Ingresa tu contraseña actual y luego la nueva contraseña",
+        "current": "Contraseña actual",
+        "current_placeholder": "Tu contraseña actual",
+        "new": "Nueva contraseña",
+        "new_placeholder": "Mínimo 8 caracteres",
+        "confirm": "Confirmar nueva contraseña",
+        "confirm_placeholder": "Repite la nueva contraseña"
+      }
+    },
+    "sections": {
+      "personal": {
+        "title": "Información personal",
+        "description": "Tus datos básicos de perfil"
+      },
+      "password": {
+        "title": "Contraseña",
+        "description": "Cambia tu contraseña de acceso al sistema",
+        "label": "Contraseña"
+      },
+      "sessions": {
+        "title": "Sesiones activas",
+        "description": "Dispositivos con sesión iniciada en tu cuenta",
+        "empty": "No hay sesiones activas",
+        "current": "Actual",
+        "created": "Creada {date}",
+        "inactive": "Sin actividad reciente"
+      },
+      "danger": {
+        "title": "Zona peligrosa",
+        "description": "Acciones irreversibles sobre tu cuenta",
+        "deactivate_account": "Desactivar cuenta",
+        "deactivate_description": "Tu cuenta será desactivada y todas las sesiones serán revocadas"
+      }
+    },
+    "fields": {
+      "name": "Nombre",
+      "email": "Correo electrónico",
+      "phone": "Teléfono",
+      "role": "Rol"
+    },
+    "dialogs": {
+      "revoke_all": {
+        "title": "¿Cerrar todas las otras sesiones?",
+        "description": "Todos los dispositivos excepto el actual serán desconectados.",
+        "confirm": "Sí, cerrar sesiones"
+      },
+      "revoke_session": {
+        "title": "¿Cerrar esta sesión?",
+        "description": "El dispositivo \"{device}\" será desconectado.",
+        "confirm": "Cerrar sesión"
+      },
+      "deactivate": {
+        "title": "¿Desactivar tu cuenta?",
+        "description": "Esta acción desactivará tu cuenta y revocará todas las sesiones activas. Perderás acceso al sistema inmediatamente.",
+        "confirm": "Sí, desactivar cuenta"
+      }
     }
   },
   "two_factor": {
@@ -4596,6 +4909,86 @@
       "vcard": "Tarjeta de Contacto",
       "event": "Evento"
     },
+    "presets": {
+      "classic": "Clásico",
+      "church_blue": "Azul Iglesia",
+      "emerald": "Verde Esmeralda",
+      "purple": "Púrpura Real",
+      "dark": "Oscuro"
+    },
+    "form": {
+      "website_url": "URL del sitio web",
+      "website_url_placeholder": "https://ejemplo.com",
+      "email": "Correo electrónico",
+      "email_placeholder": "ejemplo@correo.com",
+      "subject_optional": "Asunto (opcional)",
+      "subject_placeholder": "Asunto del correo",
+      "message_optional": "Mensaje (opcional)",
+      "message_placeholder": "Mensaje del correo",
+      "phone": "Número de teléfono",
+      "phone_placeholder": "+57 300 123 4567",
+      "wifi_name": "Nombre de la red (SSID)",
+      "wifi_name_placeholder": "Mi_WiFi_Iglesia",
+      "wifi_password": "Contraseña",
+      "wifi_password_placeholder": "Contraseña de WiFi",
+      "wifi_security": "Tipo de seguridad",
+      "no_password": "Sin contraseña",
+      "hidden_network": "Red oculta",
+      "first_name": "Nombre",
+      "first_name_placeholder": "Juan",
+      "last_name": "Apellido",
+      "last_name_placeholder": "Pérez",
+      "organization": "Organización",
+      "organization_placeholder": "Iglesia Central",
+      "role": "Cargo",
+      "role_placeholder": "Pastor",
+      "email_contact_placeholder": "juan@iglesia.com",
+      "website": "Sitio web",
+      "website_placeholder": "https://iglesia.com",
+      "address": "Dirección",
+      "address_placeholder": "Calle 123, Ciudad, País",
+      "event_title": "Título del evento",
+      "event_title_placeholder": "Conferencia Anual",
+      "description": "Descripción",
+      "event_description_placeholder": "Descripción del evento",
+      "location": "Ubicación",
+      "location_placeholder": "Iglesia Central",
+      "start_date": "Fecha inicio",
+      "start_time": "Hora inicio",
+      "end_date_optional": "Fecha fin (opcional)",
+      "end_time_optional": "Hora fin (opcional)",
+      "text_to_encode": "Texto a codificar",
+      "text_placeholder": "Escribe el texto que quieres convertir en código QR..."
+    },
+    "settings": {
+      "size": "Tamaño",
+      "error_correction": "Corrección de errores",
+      "error_low": "Baja (7%)",
+      "error_medium": "Media (15%)",
+      "error_high": "Alta (25%)",
+      "error_very_high": "Muy Alta (30%)",
+      "margin": "Margen",
+      "palette": "Paletas predefinidas",
+      "code_color": "Color del código",
+      "background_color": "Color de fondo",
+      "use_gradient": "Usar gradiente",
+      "gradient_start": "Color inicial",
+      "gradient_end": "Color final",
+      "gradient_direction": "Dirección",
+      "direction_horizontal": "Horizontal →",
+      "direction_vertical": "Vertical ↓",
+      "direction_diagonal": "Diagonal ↘",
+      "dot_style": "Estilo de puntos",
+      "square": "Cuadrados",
+      "rounded": "Redondeados",
+      "dots": "Círculos",
+      "classy": "Elegante",
+      "corner_style": "Estilo de esquinas",
+      "corner_square": "Cuadradas",
+      "corner_rounded": "Redondeadas",
+      "corner_extra_rounded": "Muy redondeadas",
+      "error_level_label": "Nivel de error"
+    },
     "tabs": {
       "basic": "Básico",
       "design": "Diseño",
@@ -4646,7 +5039,8 @@
       "generate_error": "Error al generar el código QR",
       "fill_required": "Por favor, completa la información requerida",
       "downloaded": "Código QR descargado",
-      "copied": "Código QR copiado al portapapeles"
+      "copied": "Código QR copiado al portapapeles",
+      "loaded": "\"{name}\" cargado en el editor"
     }
   },
   "roles": {
@@ -4737,6 +5131,39 @@
     }
   },
   "services": {
+    "title": "Servicios",
+    "description": "Gestiona los servicios y cultos de la iglesia.",
+    "breadcrumbs": "Servicios",
+    "table": {
+      "name": "Nombre del servicio",
+      "description": "Descripción",
+      "day": "Día",
+      "start_time": "Hora de inicio",
+      "end_time": "Hora de fin",
+      "search_placeholder": "Buscar servicios...",
+      "empty": "No se encontraron servicios."
+    },
+    "form": {
+      "new_service": "Nuevo Servicio",
+      "create_service": "Crear Servicio",
+      "edit_service": "Editar Servicio",
+      "create_description": "Ingresa los datos del nuevo servicio.",
+      "edit_description": "Actualiza los datos del servicio seleccionado.",
+      "name": "Nombre",
+      "name_placeholder": "Nombre del servicio",
+      "description": "Descripción",
+      "description_placeholder": "Descripción del servicio",
+      "day": "Día",
+      "select_day": "Selecciona un día",
+      "expected_attendees": "Asistentes esperados",
+      "start_time": "Hora de inicio",
+      "end_time": "Hora de finalización",
+      "church": "Iglesia",
+      "select_church": "Selecciona una iglesia",
+      "saving": "Guardando...",
+      "create_button": "Crear Servicio",
+      "update_button": "Actualizar Servicio"
+    },
     "messages": {
       "create_error": "Error al crear el servicio",
       "create_success": "Servicio creado correctamente",
@@ -4896,35 +5323,154 @@
     "edit_course": "Editar Curso",
     "course_details": "Detalles del Curso",
     "back_to_courses": "Volver a Cursos",
+    "view": {
+      "grid": "Mosaico",
+      "table": "Tabla"
+    },
     "stats": {
       "total_courses": "Total Cursos",
       "active_courses": "Cursos Activos",
       "basic_level": "Nivel Básico",
-      "intermediate_level": "Nivel Intermedio"
+      "intermediate_level": "Nivel Intermedio",
+      "catalog_description": "Catálogo de cursos disponibles",
+      "active_description": "Cursos con estado activo",
+      "basic_description": "Cursos de nivel básico",
+      "intermediate_description": "Cursos de nivel intermedio"
     },
     "tabs": {
       "lessons": "Programa de Lecciones",
       "enrollments": "Estudiantes & Inscripciones"
     },
+    "table": {
+      "name": "Nombre",
+      "description": "Descripción",
+      "level": "Nivel",
+      "status": "Estado",
+      "metadata": "Metadatos",
+      "created_at": "Creado",
+      "updated_at": "Actualizado"
+    },
+    "filters": {
+      "all_levels": "Todos los niveles",
+      "all_statuses": "Todos los estados",
+      "search": "Buscar cursos...",
+      "status": "Estado"
+    },
+    "levels": {
+      "basic": "Básico",
+      "intermediate": "Intermedio"
+    },
+    "status": {
+      "active": "Activo",
+      "inactive": "Inactivo"
+    },
+    "card": {
+      "no_description": "Sin descripción",
+      "program": "Programa",
+      "view_detail": "Ver detalle"
+    },
+    "form": {
+      "new_course": "Nuevo curso",
+      "create_course": "Crear curso",
+      "edit_course": "Editar curso",
+      "create_description": "Ingresa los datos del nuevo curso.",
+      "edit_description": "Actualiza los datos del curso seleccionado.",
+      "name_label": "Nombre del curso",
+      "name_placeholder": "Nombre del curso",
+      "description_label": "Descripción",
+      "description_placeholder": "Describe el objetivo y contenido del curso...",
+      "level_label": "Nivel",
+      "level_placeholder": "Selecciona un nivel",
+      "status_label": "Estado",
+      "status_placeholder": "Selecciona un estado",
+      "church_label": "Iglesia",
+      "church_placeholder": "Selecciona una iglesia",
+      "saving": "Guardando...",
+      "create_course_button": "Crear curso",
+      "update_course": "Actualizar curso"
+    },
     "lessons": {
       "title": "Lecciones Académicas",
       "add_lesson": "Agregar Lección",
       "edit_lesson": "Editar Lección",
+      "create_lesson": "Crear Nueva Lección",
+      "new_lesson": "Nueva Lección",
       "view_lesson": "Ver Lección",
       "empty": "No hay lecciones registradas en este curso.",
+      "empty_message": "No se encontraron lecciones.",
       "order": "Orden",
       "duration": "Duración (min)",
       "video_url": "URL del Video",
-      "published": "Publicado"
+      "published": "Publicada",
+      "published_only": "Publicadas",
+      "unpublished": "No publicadas",
+      "draft": "Borrador",
+      "minutes": "min",
+      "lesson_number": "Lección #{number}",
+      "with_video": "Con Video",
+      "video_resource": "Recurso en Video",
+      "watch_video": "Ver video",
+      "content_title": "Contenido de la Lección",
+      "empty_content": "Sin contenido descriptivo adjunto a esta lección.",
+      "name": "Nombre de la Lección",
+      "course_id": "ID Curso",
+      "video": "Video",
+      "search_placeholder": "Buscar por nombre de lección...",
+      "create_description": "Ingresa los datos de la nueva lección.",
+      "edit_description": "Actualiza los datos de la lección seleccionada.",
+      "name_label": "Nombre de la Lección*",
+      "name_placeholder": "Nombre",
+      "course_id_label": "ID del Curso*",
+      "course_id_placeholder": "ID del curso",
+      "content_label": "Contenido",
+      "content_placeholder": "Contenido de la lección",
+      "order_label": "Orden*",
+      "order_placeholder": "1",
+      "duration_label": "Duración (min)*",
+      "duration_placeholder": "45",
+      "video_label": "URL del Video",
+      "video_placeholder": "https://youtu.be/...",
+      "create_button": "Crear Lección",
+      "update_lesson": "Actualizar Lección"
     },
     "enrollments": {
       "title": "Estudiantes Inscritos",
       "enroll_member": "Inscribir Estudiante",
       "select_member": "Seleccionar Miembro",
       "empty": "No hay estudiantes inscritos en este curso.",
-      "progress": "Progreso Académico",
+      "empty_message": "No se encontraron inscripciones.",
+      "progress": "Progreso",
       "status_active": "Activo",
-      "status_complete": "Completado"
+      "status_complete": "Completado",
+      "search_placeholder": "Buscar inscripciones...",
+      "new_enrollment": "Nueva Inscripción",
+      "edit_enrollment": "Editar Inscripción",
+      "create_enrollment": "Crear Inscripción",
+      "create_description": "Registra la inscripción de un miembro a un curso.",
+      "edit_description": "Actualiza los datos de la inscripción.",
+      "course_id_label": "ID del Curso*",
+      "course_id_placeholder": "ID del curso",
+      "member_label": "Miembro*",
+      "member_placeholder": "Selecciona un miembro",
+      "enrolled_at_label": "Fecha de Inscripción*",
+      "status_label": "Estado*",
+      "status_placeholder": "Selecciona un estado",
+      "progress_label": "Progreso (%)",
+      "progress_placeholder": "0",
+      "completed_at_label": "Fecha de Finalización",
+      "create_button": "Crear Inscripción",
+      "update_enrollment": "Actualizar Inscripción",
+      "member_id": "ID Miembro",
+      "course_id": "ID Curso",
+      "enrolled_at": "Fecha Inscripción",
+      "status": "Estado",
+      "completed_at": "Fecha Completado"
+    },
+    "empty": {
+      "title": "No se encontraron cursos",
+      "description": "Intenta ajustar los filtros de búsqueda o crea un nuevo curso para comenzar.",
+      "create_first": "Crear Primer Curso",
+      "message": "No se encontraron cursos."
     }
   },
   "chat": {
@@ -5446,5 +5992,138 @@
     "register_appointments_lookup": "Consulta de Citas",
     "register_appointments": "Agendar Cita",
     "register_member": "Registro de Miembro"
+  },
+  "attendance": {
+    "page": {
+      "title": "Asistencia",
+      "description": "Registro y seguimiento de asistencia a cultos y eventos",
+      "breadcrumb": "Asistencia"
+    }
+  },
+  "exports": {
+    "page": {
+      "title": "Centro de Exportaciones",
+      "description": "Exporta datos de la iglesia con filtros avanzados y previsualización en tiempo real.",
+      "breadcrumb": "Exportaciones"
+    },
+    "form": {
+      "title": "Configuración de Exportación"
+    },
+    "actions": {
+      "title": "Acciones",
+      "refresh_preview": "Actualizar previsualización",
+      "download_format": "Descargar en formato:",
+      "excel": "Excel (.xlsx)",
+      "csv": "CSV (.csv)"
+    },
+    "summary": {
+      "total_records": "Total registros:"
+    },
+    "messages": {
+      "load_error_title": "Oops!",
+      "load_error_description": "No se pudo cargar el esquema de exportaciones.",
+      "preview_error_title": "Oops!",
+      "preview_error_description": "No se pudo cargar la previsualización.",
+      "export_error": "Error al exportar",
+      "export_error_title": "Oops!",
+      "export_error_default": "Ocurrió un error al exportar.",
+      "export_success_title": "Exportación completada",
+      "export_success_description": "El archivo \"{filename}\" ha sido descargado."
+    }
+  },
+  "access_denied": {
+    "title": "Acceso Denegado",
+    "description": "No tienes permisos suficientes para acceder a esta página",
+    "reason_title": "¿Por qué veo este mensaje?",
+    "reason_1": "Tu rol actual no incluye los permisos necesarios",
+    "reason_2": "La página requiere permisos específicos que no tienes",
+    "reason_3": "Tu cuenta puede estar pendiente de activación",
+    "dashboard": "Ir al Dashboard",
+    "back": "Volver Atrás",
+    "help_title": "¿Necesitas acceso a esta página?",
+    "help_message": "Contacta a tu administrador para solicitar los permisos necesarios."
+  },
+  "register": {
+    "absences": {
+      "badge": "Gestión de Personal & Membresía",
+      "title": "Solicitud de Ausencias",
+      "description": "Registra tus solicitudes de vacaciones, permisos o incapacidades médicas y consulta el historial de tus solicitudes.",
+      "loading": {
+        "session": "Verificando sesión..."
+      },
+      "messages": {
+        "not_staff": "Solo los pastores y empleados pueden registrar solicitudes de ausencia."
+      },
+      "actions": {
+        "portal": "Mis Solicitudes",
+        "new": "Nueva Solicitud"
+      },
+      "card": {
+        "history": "Historial de Ausencias",
+        "new": "Nueva Solicitud de Ausencia",
+        "my": "Mis Solicitudes de Ausencia",
+        "greeting": "Hola {name}.",
+        "member_description": "Como miembro de la iglesia, puedes consultar el historial de ausencias registradas.",
+        "form_description": "Completa los datos para registrar tu solicitud de ausencia.",
+        "portal_description": "Revisa el estado de tus solicitudes o registra una nueva."
+      },
+      "footer": {
+        "security": "Sistema Seguro de Administración Pastoral y de Personal",
+        "company": "Iglesia GraceOS",
+        "rights": "Todos los derechos reservados."
+      },
+      "lookup": {
+        "badge": "Identificación de Personal & Pastores",
+        "title": "Consulta tu Documento",
+        "description": "Ingresa tu cédula o documento registrado para gestionar tus ausencias y permisos.",
+        "not_staff": "Ingresaste como miembro general. La creación de ausencias está reservada para pastores y colaboradores contratados.",
+        "security": "Sistema Seguro de Administración Pastoral y de Personal",
+        "company": "Iglesia GraceOS",
+        "rights": "Todos los derechos reservados."
+      }
+    },
+    "appointments": {
+      "badge": "Atención Pastoral & Consejería",
+      "title": "Agendar Cita",
+      "description": "Agenda una cita con nosotros completando el siguiente formulario o consulta tus citas previas.",
+      "loading": {
+        "session": "Verificando sesión de miembro..."
+      },
+      "lookup": {
+        "badge": "Identificación de Miembro",
+        "title": "Consulta tu Documento",
+        "description": "Ingresa tu cédula o documento registrado para ingresar a tus citas.",
+        "security": "Sistema Seguro de Administración Pastoral",
+        "company": "Iglesia GraceOS",
+        "rights": "Todos los derechos reservados."
+      },
+      "card": {
+        "title": "Agendar Cita",
+        "greeting": "Hola {name}.",
+        "message": "Gestiona tus citas o solicita una nueva."
+      },
+      "actions": {
+        "portal": "Mis Citas",
+        "new": "Nueva Cita"
+      },
+      "footer": {
+        "security": "Sistema Seguro de Administración Pastoral",
+        "company": "Iglesia GraceOS",
+        "rights": "Todos los derechos reservados."
+      }
+    },
+    "member": {
+      "success": {
+        "title": "¡Registro Exitoso!",
+        "description": "Gracias por registrarte como miembro. Tu información ha sido guardada correctamente."
+      },
+      "title": "Registro de Miembro",
+      "description": "Únete a nuestra comunidad completando el siguiente formulario.",
+      "submit_button": "Finalizar Registro",
+      "footer": {
+        "company": "Sistema de Administración de Iglesia",
+        "rights": "Todos los derechos reservados."
+      }
+    }
   }
 }

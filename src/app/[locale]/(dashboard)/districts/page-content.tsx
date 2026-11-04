@@ -2,6 +2,7 @@
 
 import { PERMISSIONS } from "@/lib/permissions";
 import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage";
+import { useTranslation } from '@/context/i18n-context';
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
@@ -39,6 +40,7 @@ interface DistrictFormData {
 }
 
 export default function DistrictsPage() {
+  const { t } = useTranslation();
   const [filtersData, setFiltersData] = useState<Filters>({
     search: "",
     page: 1,
@@ -91,12 +93,12 @@ export default function DistrictsPage() {
     {
       accessorFn: (row) => row.attributes.name,
       id: "name",
-      header: "Nombre",
+      header: t('districts.columns.name'),
     },
     {
       accessorFn: (row) => row.attributes.description,
       id: "description",
-      header: "Descripción",
+      header: t('districts.columns.description'),
       cell: ({ row }) => <div>{row.original.attributes.description}</div>,
     },
   ];
@@ -130,14 +132,14 @@ export default function DistrictsPage() {
   return (
     <LayoutPage
       permission_view={PERMISSIONS.DISTRICTS.VIEW}
-      breadcrumbs={[{ label: "Dístritos" }]}
-      title="Distritos"
-      description="Gestión districtos de las iglesias"
+      breadcrumbs={[{ label: t('districts.page.breadcrumb') }]}
+      title={t('districts.page.title')}
+      description={t('districts.page.description')}
     >
       <DataTable
         columns={columns}
         data={districts}
-        searchPlaceholder="Buscar nombre..."
+        searchPlaceholder={t('districts.page.search_placeholder')}
         onSearchChange={(value) => {
           setFiltersData((prev) => ({
             ...prev,
@@ -162,20 +164,20 @@ export default function DistrictsPage() {
                   }}
                 >
                   <Plus className="mr-2 h-4 w-4" />
-                  Nuevo Distrito
+                  {t('districts.actions.new')}
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle>
                     {selectedDistrict
-                      ? "Editar Distrito"
-                      : "Crear Nuevo Distrito"}
+                      ? t('districts.form.edit_title')
+                      : t('districts.form.create_title')}
                   </DialogTitle>
                   <DialogDescription>
                     {selectedDistrict
-                      ? "Actualiza los datos del Distrito seleccionado."
-                      : "Ingresa los datos del nuevo Distrito del sistema."}
+                      ? t('districts.form.edit_description')
+                      : t('districts.form.create_description')}
                   </DialogDescription>
                 </DialogHeader>
                 <form
@@ -187,15 +189,15 @@ export default function DistrictsPage() {
                     name="name"
                     render={({ field, fieldState }) => (
                       <Field data-invalid={fieldState.invalid}>
-                        <FieldLabel htmlFor={field.name}>Nombre</FieldLabel>
+                        <FieldLabel htmlFor={field.name}>{t('districts.form.name')}</FieldLabel>
                         <Input
                           id={field.name}
-                          placeholder="Distrito A"
+                          placeholder={t('districts.form.name_placeholder')}
                           aria-invalid={fieldState.invalid}
                           {...field}
                         />
                         <FieldDescription>
-                          Nombre del distrito.
+                          {t('districts.form.name_hint')}
                         </FieldDescription>
                         {fieldState.invalid && (
                           <FieldError errors={[fieldState.error]} />
@@ -209,17 +211,16 @@ export default function DistrictsPage() {
                     render={({ field, fieldState }) => (
                       <Field data-invalid={fieldState.invalid}>
                         <FieldLabel htmlFor={field.name}>
-                          Descripción
+                          {t('districts.form.description')}
                         </FieldLabel>
                         <Textarea
                           id={field.name}
-                          placeholder="Descripción"
+                          placeholder={t('districts.form.description_placeholder')}
                           aria-invalid={fieldState.invalid}
                           {...field}
                         />
                         <FieldDescription>
-                          (opcional) Agrega una descripción detallada del
-                          distrito.
+                          {t('districts.form.description_hint')}
                         </FieldDescription>
                         {fieldState.invalid && (
                           <FieldError errors={[fieldState.error]} />
@@ -233,10 +234,10 @@ export default function DistrictsPage() {
                       disabled={form.formState.isSubmitting}
                     >
                       {form.formState.isSubmitting
-                        ? "Guardando..."
+                        ? t('districts.form.saving')
                         : selectedDistrict
-                          ? "Actualizar Distrito"
-                          : "Crear Distrito"}
+                          ? t('districts.form.update')
+                          : t('districts.form.create')}
                     </Button>
                   </DialogFooter>
                 </form>

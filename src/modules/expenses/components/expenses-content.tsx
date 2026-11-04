@@ -6,13 +6,16 @@ import { PermissionGuard, usePermissions } from "@/components/auth/permission-gu
 import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ExpenseFormData, expenseSchema } from "@/modules/expenses/validations";
+import {
+  ExpenseFormData,
+  buildExpenseSchema,
+} from "@/modules/expenses/validations";
 import Link from "next/link";
 import { handleGenericFilterChange } from "@/lib/utils";
 import { ExpenseResource, Filters } from "@/modules/expenses/types/expenses";
 import { useExpenses } from "../hooks/useExpensesQueries";
 import { useExpensesMutations } from "../hooks/useExpensesMutations";
-import { expenseColumns } from "./expense-columns";
+import { getExpenseColumns } from "./expense-columns";
 import { ExpenseFormDialog } from "./expense-form-dialog";
 import {
   DropdownMenu,
@@ -26,9 +29,10 @@ import { Send, MoreHorizontal } from "lucide-react";
 import { useSettings } from "@/context/settings-context";
 import { useExpenseCategories } from "@/modules/expense-categories/hooks/useExpenseCategoriesQueries";
 import { toast } from "sonner";
-
+import { useTranslation } from "@/context/i18n-context";
 
 export default function ExpensesContent() {
+  const { t, locale } = useTranslation();
   const { get } = useSettings();
   const billingSoftware = get<string>("finance_billing_software");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -54,7 +58,7 @@ export default function ExpensesContent() {
         id: Number(c.id),
         name: c.attributes.name,
       })) ?? [],
-    [categoriesData]
+    [categoriesData],
   );
 
   const pagination = useMemo(
@@ -63,13 +67,13 @@ export default function ExpensesContent() {
       pageSize: data?.meta?.per_page ?? 10,
       total: data?.meta?.total ?? 0,
     }),
-    [data]
+    [data],
   );
 
   const { create, update, destroy, isLoading: isLoadingExpensesMutations } = useExpensesMutations();
 
-  const form = useForm({
-    resolver: zodResolver(expenseSchema),
+  const form = useForm<ExpenseFormData>({
+    resolver: zodResolver(buildExpenseSchema(t)),
     defaultValues: {
       name: "",
       amount: 0,
@@ -112,14 +116,14 @@ export default function ExpensesContent() {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || "Error al enviar a Siigo");
+        throw new Error(result.error || t("expenses.messages.siigo_send_error"));
       }
 
-      toast.success("Gasto enviado a Siigo correctamente");
+      toast.success(t("expenses.messages.siigo_send_success"));
       refetch();
     } catch (e) {
-      toast.error("Error al enviar a Siigo", {
-        description: e instanceof Error ? e.message : "Error desconocido",
+      toast.error(t("expenses.messages.siigo_send_error"), {
+        description: e instanceof Error ? e.message : t("common.unknown_error"),
       });
     }
   };
@@ -139,12 +143,12 @@ export default function ExpensesContent() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+        <DropdownMenuLabel>{t("expenses.table.actions")}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {billingSoftware === "siigo" && (
           <DropdownMenuItem onClick={() => handleSendToSiigo(expense)}>
             <Send className="mr-2 h-4 w-4" />
-            Enviar a Siigo
+            {t("expenses.table.send_to_siigo")}
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>
@@ -154,10 +158,10 @@ export default function ExpensesContent() {
   return (
     <>
       <DataTable
-        columns={expenseColumns}
+        columns={getExpenseColumns(t, locale)}
         data={expenses}
         searchKey="attributes.name"
-        searchPlaceholder="Buscar por nombre del gasto..."
+        searchPlaceholder={t("expenses.table.search_placeholder")}
         filters={[]}
         loading={isLoading}
         onEdit={canEdit ? handleEdit : undefined}
@@ -178,7 +182,9 @@ export default function ExpensesContent() {
         toolbar={
           <PermissionGuard permissions={["create_expenses"]}>
             <Button variant="link" asChild>
-              <Link href="/finances/expense-categories">Categorías de Gastos</Link>
+              <Link href="/finances/expense-categories">
+                {t("expenses.table.categories_link")}
+              </Link>
             </Button>
             <ExpenseFormDialog
               isOpen={isDialogOpen}
@@ -194,7 +200,7 @@ export default function ExpensesContent() {
         actions={customActions}
         enableSelection={false}
         enableSorting={true}
-        emptyMessage="No se encontraron gastos."
+        emptyMessage={t("expenses.table.empty_message")}
         showConfirmOnDelete={true}
       />
     </>

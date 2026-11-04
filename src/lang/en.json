@@ -185,7 +185,18 @@
     "save_changes": "Save changes",
     "close": "Close",
     "select": "Select",
-    "create": "Create"
+    "create": "Create",
+    "saving": "Saving...",
+    "refresh": "Refresh",
+    "days": {
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday",
+      "sunday": "Sunday"
+    }
   },
   "settings": {
     "page_title": "System Settings",
@@ -1822,8 +1833,22 @@
       "description": "Verify and confirm attendance using QR scanner or code."
     },
     "settings": {
-      "title": "Events Module Configuration",
-      "description": "Manage registration rules, notifications, and guest access for events."
+      "title": "Event module settings",
+      "description": "Manage registration rules, notifications, and guest access for events.",
+      "enable_module": "Enable event module",
+      "enable_module_description": "Enable or disable global event management on the platform.",
+      "allow_public_registration": "Allow public registrations from the web/app",
+      "allow_public_registration_description": "Allow users to register for public events from the web portal or mobile app.",
+      "allow_guest_registration": "Allow guest registrations (non-members)",
+      "allow_guest_registration_description": "Enable registration for external attendees who do not have a church member account.",
+      "auto_confirm_free": "Auto-confirm free event registrations",
+      "auto_confirm_free_description": "Free registrations will be automatically marked as \"Confirmed\" when submitted.",
+      "send_reminders": "Send automatic reminders",
+      "send_reminders_description": "Send reminder notifications by email/push to confirmed registrants.",
+      "reminder_days_before": "Reminder lead time",
+      "days_before": "days before",
+      "saving": "Saving...",
+      "save": "Save Settings"
     },
     "schedule": {
       "title": "Activity Schedule",
@@ -2215,6 +2240,31 @@
       "archive": "Archive",
       "delete": "Delete"
     },
+    "time": {
+      "recently": "Recently",
+      "just_now": "Just now",
+      "minutes_ago": "{count} min ago",
+      "hours_ago": "{count} h ago",
+      "days_ago": "{count} days ago"
+    },
+    "read_more": "Read more",
+    "full_image": "View full image",
+    "loading_more": "Loading more posts...",
+    "social": {
+      "comment": "Comment",
+      "share": "Share",
+      "share_success": "News link copied to clipboard"
+    },
+    "composer": {
+      "placeholder": "Create a story, announcement or testimony...",
+      "image": "Image",
+      "event": "Event",
+      "announcement": "Announcement"
+    },
+    "featured": {
+      "title": "Featured News",
+      "empty": "No featured news yet."
+    },
     "empty": {
       "title": "No news",
       "filtered": "No news found with the applied filters.",
@@ -2601,7 +2651,15 @@
       "active": "Active Pastors",
       "total_list": "Total in list",
       "active_contracts": "Active Contracts",
-      "expiring_credentials": "Expiring Credentials"
+      "expiring_credentials": "Expiring Credentials",
+      "ministry_body": "Pastoral Body",
+      "total_pastors_desc": "Pastors registered in the system",
+      "active_badge": "{percentage}% Active",
+      "active_desc": "In ministry service",
+      "records": "Records",
+      "total_list_desc": "Total ministerial profiles",
+      "ministerial": "Ministerial",
+      "active_contracts_desc": "Current ministerial contracts"
     },
     "columns": {
       "pastor": "Pastor",
@@ -2783,7 +2841,18 @@
     },
     "church_field": {
       "placeholder": "Select a church",
-      "empty_message": "No churches found"
+      "empty_message": "No churches found",
+      "no_other_churches": "No other churches",
+      "select_type": "Select type",
+      "select_district": "Select district",
+      "all_districts": "All districts",
+      "clear": "Clear",
+      "type_all": "All",
+      "type_church": "Church",
+      "type_child_church": "Daughter church",
+      "type_cell": "Cell",
+      "type_preaching_point": "Preaching point",
+      "type_mission_field": "Mission field"
     },
     "church_multi_select": {
       "placeholder": "Select churches",
@@ -2791,7 +2860,9 @@
       "show_less": "Show less",
       "more_items": "+{count} more",
       "no_permission": "You don't have permissions to assign churches",
-      "error_loading": "Unknown error"
+      "error_loading": "Unknown error",
+      "filter_by_district": "Filter by district (optional)",
+      "all_districts": "All districts"
     }
   },
   "appointments": {
@@ -3353,28 +3424,46 @@
     "form": {
       "type_label": "Template Type",
       "type_desc": "Message distribution channel.",
+      "type_placeholder": "Select the template type",
+      "type_option_email": "Email (HTML)",
+      "type_option_whatsapp": "WhatsApp (Text)",
       "key_label": "Key",
       "key_desc": "Unique identifier for the template.",
-      "key_placeholder": "Ex: Event registration confirmation",
+      "key_placeholder": "Select the key",
       "entity_type_label": "Entity Type",
       "entity_type_desc": "Defines the variables in the side panel.",
+      "entity_type_placeholder": "Select the entity type",
       "name_label": "Template Name",
       "name_placeholder": "Ex: Event registration confirmation",
       "subject_label": "Email Subject",
       "subject_placeholder": "Ex: Hello {{name}}, we confirm your registration",
       "content_label": "Template Content",
+      "content_placeholder": "<p>Hello {{name}}, ...</p>",
       "content_desc": "Insert dynamic variables with format {{variable}}.",
       "locale_label": "Language",
+      "locale_placeholder": "Select the language",
+      "locale_option_es": "Spanish (es)",
       "church_label": "Church",
       "available_variables": "Available Variables",
       "no_variables": "Select an entity type to view its dynamic variables.",
+      "copy_variable": "Copy variable",
+      "copy_variable_title": "Copy {{variable}}",
       "btn_cancel": "Cancel",
       "btn_create": "Create template",
       "btn_update": "Update template",
       "btn_saving": "Saving...",
       "search": "Search...",
       "church_placeholder": "Select a church",
-      "preview_subject": "Subject:"
+      "preview_subject": "Subject:",
+      "load_default_description": "Load the system's predefined templates for the selected church."
+    },
+    "validation": {
+      "name_required": "The name is required",
+      "content_required": "The body is required",
+      "entity_type_required": "The entity type is required",
+      "locale_required": "The language is required",
+      "church_required": "The church is required",
+      "key_required": "The key is required"
     },
     "stats": {
       "total_templates": "Total Templates",
@@ -3399,6 +3488,7 @@
     },
     "messages": {
       "load_error": "Error loading template",
+      "load_success": "Templates loaded successfully",
       "create_success": "Template created successfully",
       "update_success": "Template updated successfully"
     }
@@ -3855,6 +3945,34 @@
       "delete_error": "Error deleting the district",
       "delete_success": "District deleted successfully",
       "name_desc": "Name: {name}"
+    },
+    "page": {
+      "title": "Districts",
+      "description": "Manage church districts",
+      "breadcrumb": "Districts",
+      "search_placeholder": "Search by name..."
+    },
+    "columns": {
+      "name": "Name",
+      "description": "Description"
+    },
+    "actions": {
+      "new": "New District"
+    },
+    "form": {
+      "create_title": "Create New District",
+      "edit_title": "Edit District",
+      "create_description": "Enter the details for the new system district.",
+      "edit_description": "Update the selected district information.",
+      "name": "Name",
+      "name_placeholder": "District A",
+      "name_hint": "District name.",
+      "description": "Description",
+      "description_placeholder": "Description",
+      "description_hint": "(optional) Add a detailed description for the district.",
+      "create": "Create District",
+      "update": "Update District",
+      "saving": "Saving..."
     }
   },
   "donations": {
@@ -4040,7 +4158,86 @@
       "update_success": "Expense updated successfully",
       "delete_error": "Error deleting the expense",
       "delete_success": "Expense deleted successfully",
-      "name_desc": "Name: {name}"
+      "name_desc": "Name: {name}",
+      "siigo_send_success": "Expense sent to Siigo successfully",
+      "siigo_send_error": "Error sending to Siigo"
+    },
+    "table": {
+      "search_placeholder": "Search by expense name...",
+      "empty_message": "No expenses found.",
+      "categories_link": "Expense Categories",
+      "actions": "Actions",
+      "send_to_siigo": "Send to Siigo"
+    },
+    "columns": {
+      "name": "Expense Name",
+      "category": "Category",
+      "no_category": "Uncategorized",
+      "church": "Church",
+      "date": "Date",
+      "amount": "Amount",
+      "metadata": "Metadata",
+      "created_at": "Created: {date}",
+      "updated_at": "Updated: {date}"
+    },
+    "form": {
+      "new_expense": "New Expense",
+      "create_title": "Create New Expense",
+      "edit_title": "Edit Expense",
+      "create_description": "Enter the details for the new expense.",
+      "edit_description": "Update the expense details.",
+      "church": "Church",
+      "church_placeholder": "Select Church",
+      "name": "Expense Name",
+      "name_placeholder": "Expense",
+      "category": "Category",
+      "category_placeholder": "Select Category",
+      "category_search_placeholder": "Search category...",
+      "category_empty": "No categories found.",
+      "create_categories": "Create category",
+      "date": "Date",
+      "date_placeholder": "Select a date",
+      "amount": "Amount",
+      "cancel": "Cancel",
+      "saving": "Saving...",
+      "submit_create": "Create Expense",
+      "submit_update": "Update Expense",
+      "select_expense": "Select expense...",
+      "select_expense_optional": "Select expense (optional)...",
+      "clear_selection": "Clear selection",
+      "loading_expenses": "Loading expenses..."
+    },
+    "validation": {
+      "name_min": "The name is required",
+      "category_name_min": "The category name must be at least 2 characters long",
+      "category_required": "Please select a category",
+      "amount_required": "The amount is required",
+      "amount_positive": "The amount must be greater than 0",
+      "date_invalid": "Invalid date",
+      "church_required": "Please select a church"
+    },
+    "stats": {
+      "loading": "Loading...",
+      "loading_data": "Loading data...",
+      "no_data": "No data available",
+      "total_expenses": "Total Expenses",
+      "all_records": "All records",
+      "current_month": "Current Month",
+      "current_month_total": "Expenses of the current month",
+      "month_records": "Monthly Records",
+      "month_record_single": "expense recorded",
+      "month_record_plural": "expenses recorded",
+      "trend_title": "Expense Trend",
+      "chart_label": "Expenses",
+      "trend_increase": "Increase of {percentage}% this month",
+      "trend_decrease": "Decrease of {percentage}% this month",
+      "trend_flat": "No change this month",
+      "trend_summary": "Showing total expenses from the last {months} months",
+      "category_title": "Expenses by Category",
+      "category_description": "Current month distribution",
+      "total": "Total",
+      "active_category_single": "active category",
+      "active_category_plural": "active categories"
     }
   },
   "feedback": {
@@ -4072,9 +4269,35 @@
   },
   "imports": {
     "messages": {
-      "success": "Import completed",
-      "success_desc": "{created} created, {updated} updated, {skipped} skipped",
-      "error": "Error importing"
+      "download_error": "Error downloading the template"
+    },
+    "page": {
+      "title": "Import Center",
+      "description": "Import data in bulk from CSV or Excel files.",
+      "breadcrumb": "Imports"
+    },
+    "form": {
+      "title": "Import settings",
+      "description": "Select the entity, download the template, fill it in, and upload it to import.",
+      "entity": "Entity",
+      "entity_placeholder": "Select an entity...",
+      "format": "Format",
+      "download_template": "Download template ({format})",
+      "file_label": "File to import",
+      "drop_here": "Drag your file here",
+      "drop_hint": "or click to select — CSV, XLSX",
+      "file_size": "{size} KB — click to change",
+      "importing": "Importing...",
+      "import": "Import"
+    },
+    "result": {
+      "title": "Import result",
+      "total": "Total",
+      "created": "Created",
+      "updated": "Updated",
+      "skipped": "Skipped",
+      "errors": "Errors in {count} row(s)",
+      "row": "Row {row}"
     }
   },
   "income-categories": {
@@ -4503,6 +4726,94 @@
       "logout_all_error": "Error closing the sessions",
       "deactivate_success": "Account deactivated.",
       "deactivate_error": "Error deactivating the account"
+    },
+    "page": {
+      "title": "My Profile",
+      "description": "Manage your personal information and account settings"
+    },
+    "status": {
+      "active": "Active",
+      "system": "System"
+    },
+    "actions": {
+      "edit_profile": "Edit profile",
+      "save_changes": "Save changes",
+      "change": "Change",
+      "change_password": "Change password",
+      "revoke_other_sessions": "Close other sessions",
+      "logout_session": "Log out",
+      "deactivate": "Deactivate"
+    },
+    "forms": {
+      "edit_profile": {
+        "title": "Edit profile",
+        "description": "Update your personal information",
+        "full_name": "Full name",
+        "full_name_placeholder": "Your full name",
+        "email": "Email",
+        "email_placeholder": "name@example.com",
+        "phone": "Phone",
+        "phone_placeholder": "+1 555 000 0000",
+        "color": "Profile color"
+      },
+      "password": {
+        "title": "Change password",
+        "description": "Enter your current password and then your new one.",
+        "current": "Current password",
+        "current_placeholder": "Your current password",
+        "new": "New password",
+        "new_placeholder": "At least 8 characters",
+        "confirm": "Confirm new password",
+        "confirm_placeholder": "Repeat the new password"
+      }
+    },
+    "sections": {
+      "personal": {
+        "title": "Personal information",
+        "description": "Your basic profile data"
+      },
+      "password": {
+        "title": "Password",
+        "description": "Change your account access password",
+        "label": "Password"
+      },
+      "sessions": {
+        "title": "Active sessions",
+        "description": "Devices currently signed in to your account",
+        "empty": "No active sessions",
+        "current": "Current",
+        "created": "Created {date}",
+        "inactive": "No recent activity"
+      },
+      "danger": {
+        "title": "Danger zone",
+        "description": "Irreversible actions on your account",
+        "deactivate_account": "Deactivate account",
+        "deactivate_description": "Your account will be deactivated and all sessions will be revoked"
+      }
+    },
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "role": "Role"
+    },
+    "dialogs": {
+      "revoke_all": {
+        "title": "Close all other sessions?",
+        "description": "All devices except the current one will be disconnected.",
+        "confirm": "Yes, close sessions"
+      },
+      "revoke_session": {
+        "title": "Close this session?",
+        "description": "The device \"{device}\" will be disconnected.",
+        "confirm": "Log out"
+      },
+      "deactivate": {
+        "title": "Deactivate your account?",
+        "description": "This action will deactivate your account and revoke all active sessions. You will lose access to the system immediately.",
+        "confirm": "Yes, deactivate account"
+      }
     }
   },
   "two_factor": {
@@ -4596,6 +4907,86 @@
       "vcard": "Contact Card",
       "event": "Event"
     },
+    "presets": {
+      "classic": "Classic",
+      "church_blue": "Church Blue",
+      "emerald": "Emerald Green",
+      "purple": "Royal Purple",
+      "dark": "Dark"
+    },
+    "form": {
+      "website_url": "Website URL",
+      "website_url_placeholder": "https://example.com",
+      "email": "Email address",
+      "email_placeholder": "example@email.com",
+      "subject_optional": "Subject (optional)",
+      "subject_placeholder": "Email subject",
+      "message_optional": "Message (optional)",
+      "message_placeholder": "Email message",
+      "phone": "Phone number",
+      "phone_placeholder": "+1 415 555 0123",
+      "wifi_name": "Network name (SSID)",
+      "wifi_name_placeholder": "My_Church_WiFi",
+      "wifi_password": "Password",
+      "wifi_password_placeholder": "WiFi password",
+      "wifi_security": "Security type",
+      "no_password": "No password",
+      "hidden_network": "Hidden network",
+      "first_name": "First name",
+      "first_name_placeholder": "John",
+      "last_name": "Last name",
+      "last_name_placeholder": "Smith",
+      "organization": "Organization",
+      "organization_placeholder": "Central Church",
+      "role": "Role",
+      "role_placeholder": "Pastor",
+      "email_contact_placeholder": "john@church.com",
+      "website": "Website",
+      "website_placeholder": "https://church.com",
+      "address": "Address",
+      "address_placeholder": "123 Main St, City, Country",
+      "event_title": "Event title",
+      "event_title_placeholder": "Annual Conference",
+      "description": "Description",
+      "event_description_placeholder": "Event description",
+      "location": "Location",
+      "location_placeholder": "Central Church",
+      "start_date": "Start date",
+      "start_time": "Start time",
+      "end_date_optional": "End date (optional)",
+      "end_time_optional": "End time (optional)",
+      "text_to_encode": "Text to encode",
+      "text_placeholder": "Write the text you want to convert into a QR code..."
+    },
+    "settings": {
+      "size": "Size",
+      "error_correction": "Error correction",
+      "error_low": "Low (7%)",
+      "error_medium": "Medium (15%)",
+      "error_high": "High (25%)",
+      "error_very_high": "Very High (30%)",
+      "margin": "Margin",
+      "palette": "Predefined palettes",
+      "code_color": "Code color",
+      "background_color": "Background color",
+      "use_gradient": "Use gradient",
+      "gradient_start": "Start color",
+      "gradient_end": "End color",
+      "gradient_direction": "Direction",
+      "direction_horizontal": "Horizontal →",
+      "direction_vertical": "Vertical ↓",
+      "direction_diagonal": "Diagonal ↘",
+      "dot_style": "Dot style",
+      "square": "Squares",
+      "rounded": "Rounded",
+      "dots": "Circles",
+      "classy": "Elegant",
+      "corner_style": "Corner style",
+      "corner_square": "Square",
+      "corner_rounded": "Rounded",
+      "corner_extra_rounded": "Very rounded",
+      "error_level_label": "Error level"
+    },
     "tabs": {
       "basic": "Basic",
       "design": "Design",
@@ -4646,7 +5037,8 @@
       "generate_error": "Error generating QR code",
       "fill_required": "Please complete the required information",
       "downloaded": "QR Code downloaded",
-      "copied": "QR Code copied to clipboard"
+      "copied": "QR Code copied to clipboard",
+      "loaded": "\"{name}\" loaded in the editor"
     }
   },
   "roles": {
@@ -4737,6 +5129,39 @@
     }
   },
   "services": {
+    "title": "Services",
+    "description": "Manage church services and worship schedules.",
+    "breadcrumbs": "Services",
+    "table": {
+      "name": "Service name",
+      "description": "Description",
+      "day": "Day",
+      "start_time": "Start time",
+      "end_time": "End time",
+      "search_placeholder": "Search services...",
+      "empty": "No services found."
+    },
+    "form": {
+      "new_service": "New Service",
+      "create_service": "Create Service",
+      "edit_service": "Edit Service",
+      "create_description": "Enter the new service information.",
+      "edit_description": "Update the selected service information.",
+      "name": "Name",
+      "name_placeholder": "Service name",
+      "description": "Description",
+      "description_placeholder": "Service description",
+      "day": "Day",
+      "select_day": "Select a day",
+      "expected_attendees": "Expected attendees",
+      "start_time": "Start time",
+      "end_time": "End time",
+      "church": "Church",
+      "select_church": "Select a church",
+      "saving": "Saving...",
+      "create_button": "Create Service",
+      "update_button": "Update Service"
+    },
     "messages": {
       "create_error": "Error creating the service",
       "create_success": "Service created successfully",
@@ -4896,35 +5321,154 @@
     "edit_course": "Edit Course",
     "course_details": "Course Details",
     "back_to_courses": "Back to Courses",
+    "view": {
+      "grid": "Grid",
+      "table": "Table"
+    },
     "stats": {
       "total_courses": "Total Courses",
       "active_courses": "Active Courses",
       "basic_level": "Basic Level",
-      "intermediate_level": "Intermediate Level"
+      "intermediate_level": "Intermediate Level",
+      "catalog_description": "Available course catalog",
+      "active_description": "Courses currently active",
+      "basic_description": "Basic-level courses",
+      "intermediate_description": "Intermediate-level courses"
     },
     "tabs": {
       "lessons": "Lesson Syllabus",
       "enrollments": "Students & Enrollments"
     },
+    "table": {
+      "name": "Name",
+      "description": "Description",
+      "level": "Level",
+      "status": "Status",
+      "metadata": "Metadata",
+      "created_at": "Created",
+      "updated_at": "Updated"
+    },
+    "filters": {
+      "all_levels": "All levels",
+      "all_statuses": "All statuses",
+      "search": "Search courses...",
+      "status": "Status"
+    },
+    "levels": {
+      "basic": "Basic",
+      "intermediate": "Intermediate"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "card": {
+      "no_description": "No description",
+      "program": "Program",
+      "view_detail": "View detail"
+    },
+    "form": {
+      "new_course": "New course",
+      "create_course": "Create course",
+      "edit_course": "Edit course",
+      "create_description": "Enter the details for the new course.",
+      "edit_description": "Update the selected course details.",
+      "name_label": "Course name",
+      "name_placeholder": "Course name",
+      "description_label": "Description",
+      "description_placeholder": "Describe the course goals and content...",
+      "level_label": "Level",
+      "level_placeholder": "Select a level",
+      "status_label": "Status",
+      "status_placeholder": "Select a status",
+      "church_label": "Church",
+      "church_placeholder": "Select a church",
+      "saving": "Saving...",
+      "create_course_button": "Create course",
+      "update_course": "Update course"
+    },
     "lessons": {
       "title": "Academic Lessons",
       "add_lesson": "Add Lesson",
       "edit_lesson": "Edit Lesson",
+      "create_lesson": "Create New Lesson",
+      "new_lesson": "New Lesson",
       "view_lesson": "View Lesson",
       "empty": "No lessons registered in this course.",
+      "empty_message": "No lessons found.",
       "order": "Order",
       "duration": "Duration (min)",
       "video_url": "Video URL",
-      "published": "Published"
+      "published": "Published",
+      "published_only": "Published",
+      "unpublished": "Unpublished",
+      "draft": "Draft",
+      "minutes": "min",
+      "lesson_number": "Lesson #{number}",
+      "with_video": "With video",
+      "video_resource": "Video Resource",
+      "watch_video": "Watch video",
+      "content_title": "Lesson Content",
+      "empty_content": "No descriptive content attached to this lesson.",
+      "name": "Lesson Name",
+      "course_id": "Course ID",
+      "video": "Video",
+      "search_placeholder": "Search by lesson name...",
+      "create_description": "Enter the details for the new lesson.",
+      "edit_description": "Update the selected lesson details.",
+      "name_label": "Lesson Name*",
+      "name_placeholder": "Name",
+      "course_id_label": "Course ID*",
+      "course_id_placeholder": "Course ID",
+      "content_label": "Content",
+      "content_placeholder": "Lesson content",
+      "order_label": "Order*",
+      "order_placeholder": "1",
+      "duration_label": "Duration (min)*",
+      "duration_placeholder": "45",
+      "video_label": "Video URL",
+      "video_placeholder": "https://youtu.be/...",
+      "create_button": "Create Lesson",
+      "update_lesson": "Update Lesson"
     },
     "enrollments": {
       "title": "Enrolled Students",
       "enroll_member": "Enroll Student",
       "select_member": "Select Member",
       "empty": "No students enrolled in this course.",
-      "progress": "Academic Progress",
+      "empty_message": "No enrollments found.",
+      "progress": "Progress",
       "status_active": "Active",
-      "status_complete": "Completed"
+      "status_complete": "Completed",
+      "search_placeholder": "Search enrollments...",
+      "new_enrollment": "New Enrollment",
+      "edit_enrollment": "Edit Enrollment",
+      "create_enrollment": "Create Enrollment",
+      "create_description": "Register a member enrollment in a course.",
+      "edit_description": "Update the selected enrollment details.",
+      "course_id_label": "Course ID*",
+      "course_id_placeholder": "Course ID",
+      "member_label": "Member*",
+      "member_placeholder": "Select a member",
+      "enrolled_at_label": "Enrollment Date*",
+      "status_label": "Status*",
+      "status_placeholder": "Select a status",
+      "progress_label": "Progress (%)",
+      "progress_placeholder": "0",
+      "completed_at_label": "Completion Date",
+      "create_button": "Create Enrollment",
+      "update_enrollment": "Update Enrollment",
+      "member_id": "Member ID",
+      "course_id": "Course ID",
+      "enrolled_at": "Enrollment Date",
+      "status": "Status",
+      "completed_at": "Completion Date"
+    },
+    "empty": {
+      "title": "No courses found",
+      "description": "Try adjusting your search filters or create a new course to get started.",
+      "create_first": "Create First Course",
+      "message": "No courses found."
     }
   },
   "chat": {
@@ -5446,5 +5990,138 @@
     "register_appointments_lookup": "Appointment Lookup",
     "register_appointments": "Book Appointment",
     "register_member": "Member Registration"
+  },
+  "attendance": {
+    "page": {
+      "title": "Attendance",
+      "description": "Record and track attendance for worship services and events",
+      "breadcrumb": "Attendance"
+    }
+  },
+  "exports": {
+    "page": {
+      "title": "Export Center",
+      "description": "Export church data with advanced filters and real-time preview.",
+      "breadcrumb": "Exports"
+    },
+    "form": {
+      "title": "Export Settings"
+    },
+    "actions": {
+      "title": "Actions",
+      "refresh_preview": "Refresh preview",
+      "download_format": "Download format:",
+      "excel": "Excel (.xlsx)",
+      "csv": "CSV (.csv)"
+    },
+    "summary": {
+      "total_records": "Total records:"
+    },
+    "messages": {
+      "load_error_title": "Oops!",
+      "load_error_description": "Could not load the export schema.",
+      "preview_error_title": "Oops!",
+      "preview_error_description": "Could not load the preview.",
+      "export_error": "Error exporting",
+      "export_error_title": "Oops!",
+      "export_error_default": "An error occurred while exporting.",
+      "export_success_title": "Export completed",
+      "export_success_description": "The file \"{filename}\" has been downloaded."
+    }
+  },
+  "access_denied": {
+    "title": "Access Denied",
+    "description": "You do not have sufficient permissions to access this page",
+    "reason_title": "Why am I seeing this message?",
+    "reason_1": "Your current role does not include the required permissions",
+    "reason_2": "The page requires specific permissions you do not have",
+    "reason_3": "Your account may be pending activation",
+    "dashboard": "Go to Dashboard",
+    "back": "Go Back",
+    "help_title": "Do you need access to this page?",
+    "help_message": "Contact your administrator to request the required permissions."
+  },
+  "register": {
+    "absences": {
+      "badge": "Staff & Membership Management",
+      "title": "Absence Requests",
+      "description": "Submit your vacation, leave, or medical leave requests and review your request history.",
+      "loading": {
+        "session": "Verifying session..."
+      },
+      "messages": {
+        "not_staff": "Only pastors and employees can submit absence requests."
+      },
+      "actions": {
+        "portal": "My Requests",
+        "new": "New Request"
+      },
+      "card": {
+        "history": "Absence History",
+        "new": "New Absence Request",
+        "my": "My Absence Requests",
+        "greeting": "Hello {name}.",
+        "member_description": "As a church member, you can review the history of recorded absences.",
+        "form_description": "Complete the details to submit your absence request.",
+        "portal_description": "Review the status of your requests or submit a new one."
+      },
+      "footer": {
+        "security": "Secure Pastoral and Staff Administration System",
+        "company": "GraceOS Church",
+        "rights": "All rights reserved."
+      },
+      "lookup": {
+        "badge": "Staff & Pastors Identification",
+        "title": "Check Your Document",
+        "description": "Enter your ID or registered document to manage your absences and leave requests.",
+        "not_staff": "You entered as a general member. Absence creation is reserved for pastors and contracted staff.",
+        "security": "Secure Pastoral and Staff Administration System",
+        "company": "GraceOS Church",
+        "rights": "All rights reserved."
+      }
+    },
+    "appointments": {
+      "badge": "Pastoral Care & Counseling",
+      "title": "Book an Appointment",
+      "description": "Book an appointment with us by completing the form below or review your previous appointments.",
+      "loading": {
+        "session": "Verifying member session..."
+      },
+      "lookup": {
+        "badge": "Member Identification",
+        "title": "Check Your Document",
+        "description": "Enter your ID or registered document to access your appointments.",
+        "security": "Secure Pastoral Administration System",
+        "company": "GraceOS Church",
+        "rights": "All rights reserved."
+      },
+      "card": {
+        "title": "Book an Appointment",
+        "greeting": "Hello {name}.",
+        "message": "Manage your appointments or request a new one."
+      },
+      "actions": {
+        "portal": "My Appointments",
+        "new": "New Appointment"
+      },
+      "footer": {
+        "security": "Secure Pastoral Administration System",
+        "company": "GraceOS Church",
+        "rights": "All rights reserved."
+      }
+    },
+    "member": {
+      "success": {
+        "title": "Registration Successful!",
+        "description": "Thank you for registering as a member. Your information has been saved successfully."
+      },
+      "title": "Member Registration",
+      "description": "Join our community by completing the form below.",
+      "submit_button": "Finish Registration",
+      "footer": {
+        "company": "Church Administration System",
+        "rights": "All rights reserved."
+      }
+    }
   }
 }

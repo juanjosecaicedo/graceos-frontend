@@ -33,7 +33,7 @@ interface Props {
 }
 
 export function ChurchHistoriesTab({ pastorId }: Props) {
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
   const { data, isLoading } = usePastorChurchHistories(pastorId)
   const { destroy } = useChurchHistoriesMutations(pastorId)
 
@@ -101,10 +101,10 @@ export function ChurchHistoriesTab({ pastorId }: Props) {
                             </p>
                           )}
                           <p className="text-xs text-muted-foreground mt-1">
-                            {new Date(a.start_date).toLocaleDateString("es", { year: "numeric", month: "short" })}
+                            {new Date(a.start_date).toLocaleDateString(locale === "en" ? "en-US" : "es-CO", { year: "numeric", month: "short" })}
                             {" — "}
                             {a.end_date
-                              ? new Date(a.end_date).toLocaleDateString("es", { year: "numeric", month: "short" })
+                              ? new Date(a.end_date).toLocaleDateString(locale === "en" ? "en-US" : "es-CO", { year: "numeric", month: "short" })
                               : t("pastors.church_history.present")}
                           </p>
                           {a.reason_for_leaving && (
@@ -163,7 +163,7 @@ export function ChurchHistoriesTab({ pastorId }: Props) {
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={async () => { if (deleteId) { await destroy.mutateAsync(deleteId); setDeleteId(null) } }}
             >
-              Eliminar
+              {t("common.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

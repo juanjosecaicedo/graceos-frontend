@@ -108,7 +108,7 @@ export default function AppointmentPage() {
         <div className="text-center space-y-3">
           <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
           <p className="text-muted-foreground text-sm font-medium">
-            Verificando sesión de miembro...
+            {t("register.appointments.loading.session")}
           </p>
         </div>
       </div>
@@ -121,14 +121,13 @@ export default function AppointmentPage() {
         <div className="text-center space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold tracking-wide uppercase">
             <CalendarCheck className="h-4 w-4" />
-            <span>Atención Pastoral & Consejería</span>
+            <span>{t("register.appointments.badge")}</span>
           </div>
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl text-primary">
-            Agendar Cita
+            {t("register.appointments.title")}
           </h1>
           <p className="text-lg text-muted-foreground max-w-xl mx-auto">
-            Agenda una cita con nosotros completando el siguiente formulario o
-            consulta tus citas previas.
+            {t("register.appointments.description")}
           </p>
         </div>
 
@@ -141,12 +140,11 @@ export default function AppointmentPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <CardTitle className="text-2xl">
-                      {t("appointments.title")}
+                      {t("register.appointments.card.title")}
                     </CardTitle>
                     <CardDescription>
-                      Hola{" "}
-                      <strong>{member.full_name || member.first_name}</strong>.
-                      Gestiona tus citas o solicita una nueva.
+                      {t("register.appointments.card.greeting", { name: member.full_name || member.first_name })}{" "}
+                      {t("register.appointments.card.message")}
                     </CardDescription>
                   </div>
                   <div className="flex items-center gap-2">
@@ -156,7 +154,7 @@ export default function AppointmentPage() {
                       onClick={() => setViewMode("portal")}
                     >
                       <ListOrdered className="h-4 w-4 mr-1.5" />
-                      Mis Citas
+                      {t("register.appointments.actions.portal")}
                     </Button>
                     <Button
                       variant={viewMode === "form" ? "default" : "outline"}
@@ -164,7 +162,7 @@ export default function AppointmentPage() {
                       onClick={() => setViewMode("form")}
                     >
                       <PlusCircle className="h-4 w-4 mr-1.5" />
-                      Nueva Cita
+                      {t("register.appointments.actions.new")}
                     </Button>
                   </div>
                 </div>
@@ -191,11 +189,10 @@ export default function AppointmentPage() {
         <div className="text-center space-y-2 text-xs text-muted-foreground pt-4 border-t border-border/40">
           <div className="flex items-center justify-center gap-1.5 font-medium">
             <ShieldCheck className="h-4 w-4 text-emerald-500" />
-            <span>Sistema Seguro de Administración Pastoral</span>
+            <span>{t("register.appointments.footer.security")}</span>
           </div>
           <p>
-            © {currentYear} Iglesia GraceOS. Todos los derechos
-            reservados.
+            © {currentYear} {t("register.appointments.footer.company")}. {t("register.appointments.footer.rights")}
           </p>
         </div>
       </div>

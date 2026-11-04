@@ -19,10 +19,12 @@ import {
 } from "@/modules/schools-training/types";
 import { useLessons } from "../hooks/useLessonsQueries";
 import { useLessonsMutations } from "../hooks/useLessonsMutations";
-import { lessonColumns } from "./lesson-columns";
+import { getLessonColumns } from "./lesson-columns";
 import { LessonFormDialog } from "./lesson-form-dialog";
+import { useTranslation } from "@/context/i18n-context";
 
 export default function LessonsContent() {
+  const { t } = useTranslation();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selected, setSelected] = useState<CourseLessonResource | null>(null);
 
@@ -57,7 +59,7 @@ export default function LessonsContent() {
   const filters: DataTableFilter[] = [
     {
       key: "is_published",
-      label: "Publicada",
+      label: t('schools.lessons.published'),
       onChange: (value) => {
         handleGenericFilterChange(
           "is_published",
@@ -70,9 +72,9 @@ export default function LessonsContent() {
           ? "all"
           : String(filtersData.is_published),
       options: [
-        { label: "Todas", value: "all" },
-        { label: "Publicadas", value: "true" },
-        { label: "No publicadas", value: "false" },
+        { label: t('common.all'), value: "all" },
+        { label: t('schools.lessons.published_only'), value: "true" },
+        { label: t('schools.lessons.unpublished'), value: "false" },
       ],
     },
   ];
@@ -118,10 +120,10 @@ export default function LessonsContent() {
 
   return (
     <DataTable
-      columns={lessonColumns}
+      columns={getLessonColumns(t)}
       data={lessons}
       searchKey="attributes.name"
-      searchPlaceholder="Buscar por nombre de lección..."
+      searchPlaceholder={t('schools.lessons.search_placeholder')}
       filters={filters}
       loading={isLoading || isMutationLoading}
       onEdit={canEdit ? handleEdit : undefined}
@@ -150,7 +152,7 @@ export default function LessonsContent() {
       }
       enableSelection={false}
       enableSorting={true}
-      emptyMessage="No se encontraron lecciones."
+      emptyMessage={t('schools.lessons.empty_message')}
       showConfirmOnDelete={true}
     />
   );

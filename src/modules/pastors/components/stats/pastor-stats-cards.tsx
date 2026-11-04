@@ -59,12 +59,12 @@ export function PastorStatsCards() {
               variant="outline"
               className="text-[11px] font-medium bg-primary/5 text-primary border-primary/20"
             >
-              Cuerpo Pastoral
+              {t("pastors.stats.ministry_body")}
             </Badge>
           </div>
           <Progress value={100} className="h-1.5" />
           <p className="text-xs text-muted-foreground">
-            Pastores registrados en el sistema
+            {t("pastors.stats.total_pastors_desc")}
           </p>
         </CardContent>
       </Card>
@@ -88,12 +88,12 @@ export function PastorStatsCards() {
               variant="outline"
               className="text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
             >
-              {activePercentage}% Activos
+              {t("pastors.stats.active_badge", { percentage: activePercentage })}
             </Badge>
           </div>
           <Progress value={activePercentage} className="h-1.5" />
           <p className="text-xs text-muted-foreground">
-            En ejercicio de ministerio
+            {t("pastors.stats.active_desc")}
           </p>
         </CardContent>
       </Card>
@@ -117,12 +117,12 @@ export function PastorStatsCards() {
               variant="outline"
               className="text-[11px] font-medium bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/25"
             >
-              Registros
+              {t("pastors.stats.records")}
             </Badge>
           </div>
           <Progress value={100} className="h-1.5" />
           <p className="text-xs text-muted-foreground">
-            Total de perfiles ministeriales
+            {t("pastors.stats.total_list_desc")}
           </p>
         </CardContent>
       </Card>
@@ -146,12 +146,12 @@ export function PastorStatsCards() {
               variant="outline"
               className="text-[11px] font-medium bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25"
             >
-              Ministeriales
+              {t("pastors.stats.ministerial")}
             </Badge>
           </div>
           <Progress value={100} className="h-1.5" />
           <p className="text-xs text-muted-foreground">
-            Contratos ministeriales vigentes
+            {t("pastors.stats.active_contracts_desc")}
           </p>
         </CardContent>
       </Card>

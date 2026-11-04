@@ -11,7 +11,6 @@ import {
 import { AlertTriangle, ArrowLeft, Home, Shield } from "lucide-react";
 import Link from "next/link";
 
-
 export async function generateMetadata({
   params,
 }: {
@@ -20,11 +19,17 @@ export async function generateMetadata({
   const { locale } = await params;
 
   return {
-    title: await __("unauthorized.title", {}, locale),
+    title: await __("access_denied.title", {}, locale),
   };
 }
 
-export default function AccessDeniedPage() {
+export default async function AccessDeniedPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-red-50 to-orange-50 p-4">
       <Card className="w-full max-w-md">
@@ -33,10 +38,10 @@ export default function AccessDeniedPage() {
             <Shield className="h-8 w-8 text-red-600" />
           </div>
           <CardTitle className="text-2xl font-bold text-red-900">
-            Acceso Denegado
+            {await __("access_denied.title", {}, locale)}
           </CardTitle>
           <CardDescription className="text-red-700">
-            No tienes permisos suficientes para acceder a esta página
+            {await __("access_denied.description", {}, locale)}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -44,11 +49,11 @@ export default function AccessDeniedPage() {
             <div className="flex items-start space-x-3">
               <AlertTriangle className="h-5 w-5 text-red-500 mt-0.5 shrink-0" />
               <div className="text-sm text-red-800">
-                <p className="font-medium mb-1">¿Por qué veo este mensaje?</p>
+                <p className="font-medium mb-1">{await __("access_denied.reason_title", {}, locale)}</p>
                 <ul className="list-disc list-inside space-y-1 text-red-700">
-                  <li>Tu rol actual no incluye los permisos necesarios</li>
-                  <li>La página requiere permisos específicos que no tienes</li>
-                  <li>Tu cuenta puede estar pendiente de activación</li>
+                  <li>{await __("access_denied.reason_1", {}, locale)}</li>
+                  <li>{await __("access_denied.reason_2", {}, locale)}</li>
+                  <li>{await __("access_denied.reason_3", {}, locale)}</li>
                 </ul>
               </div>
             </div>
@@ -58,24 +63,21 @@ export default function AccessDeniedPage() {
             <Button asChild className="w-full">
               <Link href="/dashboard">
                 <Home className="mr-2 h-4 w-4" />
-                Ir al Dashboard
+                {await __("access_denied.dashboard", {}, locale)}
               </Link>
             </Button>
 
             <Button variant="outline" asChild className="w-full">
               <Link href="javascript:history.back()">
                 <ArrowLeft className="mr-2 h-4 w-4" />
-                Volver Atrás
+                {await __("access_denied.back", {}, locale)}
               </Link>
             </Button>
           </div>
 
           <div className="text-center text-sm text-gray-600">
-            <p>¿Necesitas acceso a esta página?</p>
-            <p>
-              Contacta a tu administrador para solicitar los permisos
-              necesarios.
-            </p>
+            <p>{await __("access_denied.help_title", {}, locale)}</p>
+            <p>{await __("access_denied.help_message", {}, locale)}</p>
           </div>
         </CardContent>
       </Card>

@@ -202,10 +202,10 @@ export default function ChurchMultiSelectField<T extends FieldValues>({
               <div className="mb-2">
                 <Select value={districtId} onValueChange={setDistrictId}>
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Filtrar por distrito (Opcional)" />
+                    <SelectValue placeholder={t("forms.church_multi_select.filter_by_district")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Todos los distritos</SelectItem>
+                    <SelectItem value="all">{t("forms.church_multi_select.all_districts")}</SelectItem>
                     {districtsData?.data.map((district) => (
                       <SelectItem key={district.id} value={String(district.id)}>
                         {district.attributes.name}
@@ -241,7 +241,7 @@ export default function ChurchMultiSelectField<T extends FieldValues>({
 
                           return (
                             <Badge key={val} variant="outline">
-                              {nameLabel || "Cargando..."}
+                              {nameLabel || t("common.loading")}
                               <Button
                                 variant="ghost"
                                 size="icon"

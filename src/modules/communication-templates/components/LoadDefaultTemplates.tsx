@@ -17,7 +17,7 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   LoadDefaultTemplatesFormData,
-  LoadDefaultTemplatesSchema,
+  buildLoadDefaultTemplatesSchema,
 } from "@/modules/communication-templates/validations";
 import {
   Field,
@@ -33,7 +33,7 @@ import { useTranslation } from "@/context/i18n-context";
 export default function LoadDefaultTemplates() {
   const { t } = useTranslation();
   const form = useForm<LoadDefaultTemplatesFormData>({
-    resolver: zodResolver(LoadDefaultTemplatesSchema),
+    resolver: zodResolver(buildLoadDefaultTemplatesSchema(t)),
     defaultValues: {
       church_id: undefined,
       locale: "es",
@@ -57,20 +57,18 @@ export default function LoadDefaultTemplates() {
       );
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
-        throw new Error(
-          err?.message || "Error al cargar las plantillas por defecto",
-        );
+        throw new Error(err?.message || t("communication_templates.messages.load_error"));
       }
-      toast.success("Plantillas cargadas con éxito", { position: "top-right" });
+      toast.success(t("communication_templates.messages.load_success"), {
+        position: "top-right",
+      });
       queryClient.invalidateQueries({
         queryKey: ["communication-templates", "lists"],
       });
       queryClient.invalidateQueries({ queryKey: ["communication-templates"] });
     } catch (e) {
       toast.error(
-        e instanceof Error
-          ? e.message
-          : "Error al cargar las plantillas por defecto",
+        e instanceof Error ? e.message : t("communication_templates.messages.load_error"),
         { position: "top-right" },
       );
     } finally {
@@ -85,8 +83,7 @@ export default function LoadDefaultTemplates() {
       <AlertDialogTrigger asChild>
         <Button variant="outline" size="sm">
           <UploadIcon data-icon="inline-start" />
-          {t("communication_templates.actions.load_defaults") ||
-            "Cargar plantillas"}
+          {t("communication_templates.actions.load_defaults")}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
@@ -97,12 +94,10 @@ export default function LoadDefaultTemplates() {
             </div>
           </div>
           <AlertDialogTitle className="text-center font-bold">
-            {t("communication_templates.actions.load_defaults") ||
-              "Cargar plantillas por defecto"}
+            {t("communication_templates.actions.load_defaults")}
           </AlertDialogTitle>
           <AlertDialogDescription className="text-center text-xs">
-            Cargar plantillas predefinidas del sistema para la iglesia
-            seleccionada.
+            {t("communication_templates.form.load_default_description")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-2">
@@ -113,8 +108,7 @@ export default function LoadDefaultTemplates() {
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor={field.name}>
-                    {t("communication_templates.form.church_label") ||
-                      "Seleccione una iglesia"}
+                    {t("communication_templates.form.church_label")}
                   </FieldLabel>
                   <ChruchComboboxField
                     type="openField"
@@ -135,9 +129,13 @@ export default function LoadDefaultTemplates() {
             />
           </FieldGroup>
           <AlertDialogFooter className="pt-2">
-            <AlertDialogCancel type="button">Cancelar</AlertDialogCancel>
+            <AlertDialogCancel type="button">
+              {t("communication_templates.form.btn_cancel")}
+            </AlertDialogCancel>
             <Button type="submit" disabled={loading}>
-              {loading ? "Cargando..." : "Cargar plantillas"}
+              {loading
+                ? t("communication_templates.form.btn_saving")
+                : t("communication_templates.actions.load_defaults")}
             </Button>
           </AlertDialogFooter>
         </form>

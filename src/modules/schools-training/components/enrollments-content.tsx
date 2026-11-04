@@ -10,10 +10,12 @@ import { enrollmentSchema, EnrollmentFormData } from "@/modules/schools-training
 import { CourseEnrollmentFilters, CourseEnrollmentResource } from "@/modules/schools-training/types";
 import { useEnrollments } from "../hooks/useEnrollmentsQueries";
 import { useEnrollmentsMutations } from "../hooks/useEnrollmentsMutations";
-import { enrollmentColumns } from "./enrollment-columns";
+import { getEnrollmentColumns } from "./enrollment-columns";
 import { EnrollmentFormDialog } from "./enrollment-form-dialog";
+import { useTranslation } from "@/context/i18n-context";
 
 export default function EnrollmentsContent() {
+  const { t } = useTranslation();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selected, setSelected] = useState<CourseEnrollmentResource | null>(null);
 
@@ -40,15 +42,15 @@ export default function EnrollmentsContent() {
   const filters: DataTableFilter[] = [
     {
       key: 'status',
-      label: 'Estado',
+      label: t('schools.table.status'),
       onChange: (value) => {
         handleGenericFilterChange('status', value === 'all' ? undefined : value, setFiltersData);
       },
       value: filtersData.status ?? 'all',
       options: [
-        { label: 'Todos', value: 'all' },
-        { label: 'Activo', value: 'active' },
-        { label: 'Completado', value: 'complete' },
+        { label: t('common.all'), value: 'all' },
+        { label: t('schools.status.active'), value: 'active' },
+        { label: t('schools.enrollments.status_complete'), value: 'complete' },
       ],
     },
   ];
@@ -92,10 +94,10 @@ export default function EnrollmentsContent() {
 
   return (
     <DataTable
-      columns={enrollmentColumns}
+      columns={getEnrollmentColumns(t)}
       data={enrollments}
       searchKey="attributes.member_id"
-      searchPlaceholder="Buscar inscripciones..."
+      searchPlaceholder={t('schools.enrollments.search_placeholder')}
       filters={filters}
       loading={isLoading || isMutationLoading}
       onEdit={canEdit ? handleEdit : undefined}
@@ -124,7 +126,7 @@ export default function EnrollmentsContent() {
       }
       enableSelection={false}
       enableSorting={true}
-      emptyMessage="No se encontraron inscripciones."
+      emptyMessage={t('schools.enrollments.empty_message')}
       showConfirmOnDelete={true}
     />
   );

@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { toast } from "sonner";
 import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage";
+import { useTranslation } from "@/context/i18n-context";
 import { ExportEntitySelector } from "./components/ExportEntitySelector";
 import { DynamicExportFilters } from "./components/DynamicExportFilters";
 import { ExportPreviewTable } from "./components/ExportPreviewTable";
@@ -14,9 +16,9 @@ import {
   useExportSchema,
   useExportPreview,
 } from "@/modules/exports/hooks/useExportsQueries";
-import { toast } from "sonner";
 
 export default function ExportsPage() {
+  const { t } = useTranslation();
   const [selected_entity, setSelectedEntity] = useState<string>("");
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [debounced_filters, setDebouncedFilters] = useState<
@@ -36,11 +38,11 @@ export default function ExportsPage() {
 
   useEffect(() => {
     if (schemaError) {
-      toast.error("Oops!", {
-        description: "No se pudo cargar el esquema de exportaciones.",
+      toast.error(t("exports.messages.load_error_title"), {
+        description: t("exports.messages.load_error_description"),
       });
     }
-  }, [schemaError]);
+  }, [schemaError, t]);
 
   const entities = useMemo(
     () =>
@@ -53,7 +55,6 @@ export default function ExportsPage() {
 
   const schema = (selected_entity && schemaData?.[selected_entity]) || null;
 
-  // Debounce de filtros para recarga de preview
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedFilters(filters);
@@ -72,11 +73,11 @@ export default function ExportsPage() {
 
   useEffect(() => {
     if (previewError) {
-      toast("Oops!", {
-        description: "No se pudo cargar la previsualización.",
+      toast(t("exports.messages.preview_error_title"), {
+        description: t("exports.messages.preview_error_description"),
       });
     }
-  }, [previewError]);
+  }, [previewError, t]);
 
   const preview_columns = previewData?.columns ?? [];
   const preview_rows = previewData?.rows ?? [];
@@ -103,7 +104,7 @@ export default function ExportsPage() {
 
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
-        throw new Error(err?.message || "Error al exportar");
+        throw new Error(err?.message || t("exports.messages.export_error"));
       }
 
       const blob = await response.blob();
@@ -115,7 +116,7 @@ export default function ExportsPage() {
       const filename =
         disposition
           ?.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/)?.[1]
-          ?.replace(/['"]/g, "") || `${selected_entity}_export.csv`;
+          ?.replace(/["']/g, "") || `${selected_entity}_export.csv`;
 
       a.download = filename;
       document.body.appendChild(a);
@@ -123,15 +124,15 @@ export default function ExportsPage() {
       document.body.removeChild(a);
       URL.revokeObjectURL(download_url);
 
-      toast.success("Exportación completada", {
-        description: `El archivo "${filename}" ha sido descargado.`,
+      toast.success(t("exports.messages.export_success_title"), {
+        description: t("exports.messages.export_success_description", { filename }),
       });
     } catch (error) {
-      toast.error("Oops!", {
+      toast.error(t("exports.messages.export_error_title"), {
         description:
           error instanceof Error
             ? error.message
-            : "Ocurrió un error al exportar.",
+            : t("exports.messages.export_error_default"),
       });
     } finally {
       setExporting(false);
@@ -140,16 +141,16 @@ export default function ExportsPage() {
 
   return (
     <LayoutPage
-      title="Centro de Exportaciones"
-      description="Exporta datos de la iglesia con filtros avanzados y previsualización en tiempo real."
+      title={t("exports.page.title")}
+      description={t("exports.page.description")}
       permission_view="view_exports"
-      breadcrumbs={[{ label: "Exportaciones", href: "/exports" }]}
+      breadcrumbs={[{ label: t("exports.page.breadcrumb"), href: "/exports" }]}
     >
       <div className="grid grid-cols-1 gap-6">
         <Card>
           <CardHeader>
             <CardTitle className="text-xl">
-              Configuración de Exportación
+              {t("exports.form.title")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -199,7 +200,7 @@ export default function ExportsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="text-lg text-center">
-                    Acciones
+                    {t("exports.actions.title")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
@@ -215,12 +216,12 @@ export default function ExportsPage() {
                         preview_loading && "animate-spin",
                       )}
                     />
-                    Actualizar previsualización
+                    {t("exports.actions.refresh_preview")}
                   </Button>
 
                   <div className="pt-4 space-y-2">
                     <p className="text-sm font-medium text-muted-foreground mb-2">
-                      Descargar en formato:
+                      {t("exports.actions.download_format")}
                     </p>
 
                     <Button
@@ -233,7 +234,7 @@ export default function ExportsPage() {
                       ) : (
                         <FileSpreadsheet className="mr-2 h-4 w-4 text-green-600" />
                       )}
-                      Excel (.xlsx)
+                      {t("exports.actions.excel")}
                     </Button>
 
                     <Button
@@ -247,7 +248,7 @@ export default function ExportsPage() {
                       ) : (
                         <FileText className="mr-2 h-4 w-4 text-blue-600" />
                       )}
-                      CSV
+                      {t("exports.actions.csv")}
                     </Button>
                   </div>
                 </CardContent>
@@ -257,7 +258,7 @@ export default function ExportsPage() {
                 <CardContent className="pt-6 space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">
-                      Total registros:
+                      {t("exports.summary.total_records")}
                     </span>
                     <span className="font-bold">{total}</span>
                   </div>

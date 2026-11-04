@@ -7,11 +7,11 @@ import { handleGenericFilterChange } from "@/lib/utils"
 import { DataTable, DataTableFilter } from "@/components/data-table"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { courseSchema, CourseFormData } from "@/modules/schools-training/validations"
+import { buildCourseSchema, CourseFormData } from "@/modules/schools-training/validations"
 import { CourseFilters, CourseResource } from "@/modules/schools-training/types"
 import { useCourses } from "../hooks/useCoursesQueries"
 import { useCoursesMutations } from "../hooks/useCoursesMutations"
-import { courseColumns } from "./course-columns"
+import { getCourseColumns } from "./course-columns"
 import { CourseFormDialog } from "./course-form-dialog"
 import { CourseStats } from "./course-stats"
 import { CourseCard } from "./course-card"
@@ -24,7 +24,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 export default function CoursesContent() {
   const router = useRouter()
-  const { locale } = useTranslation()
+  const { locale, t } = useTranslation()
   const { hasPermission } = usePermissions()
   const canEdit = hasPermission('edit_courses')
   const canDelete = hasPermission('delete_courses')
@@ -52,34 +52,34 @@ export default function CoursesContent() {
   const filters: DataTableFilter[] = [
     {
       key: 'level',
-      label: 'Nivel',
+      label: t('schools.table.level'),
       onChange: (value) => {
         handleGenericFilterChange('level', value === 'all' ? undefined : value, setFiltersData)
       },
       value: filtersData.level ?? 'all',
       options: [
-        { label: 'Todos los Niveles', value: 'all' },
-        { label: 'Básico', value: 'basic' },
-        { label: 'Intermedio', value: 'intermediate' },
+        { label: t('schools.filters.all_levels'), value: 'all' },
+        { label: t('schools.levels.basic'), value: 'basic' },
+        { label: t('schools.levels.intermediate'), value: 'intermediate' },
       ],
     },
     {
       key: 'status',
-      label: 'Estado',
+      label: t('schools.table.status'),
       onChange: (value) => {
         handleGenericFilterChange('status', value === 'all' ? undefined : value, setFiltersData);
       },
       value: filtersData.status ?? 'all',
       options: [
-        { label: 'Todos los Estados', value: 'all' },
-        { label: 'Activo', value: 'active' },
-        { label: 'Inactivo', value: 'inactive' },
+        { label: t('schools.filters.all_statuses'), value: 'all' },
+        { label: t('schools.status.active'), value: 'active' },
+        { label: t('schools.status.inactive'), value: 'inactive' },
       ],
     },
   ]
 
   const form = useForm<CourseFormData>({
-    resolver: zodResolver(courseSchema),
+    resolver: zodResolver(buildCourseSchema(locale)),
   })
 
   const onSubmit = async (formData: CourseFormData) => {
@@ -129,7 +129,7 @@ export default function CoursesContent() {
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
-              placeholder="Buscar por nombre..."
+              placeholder={t('schools.filters.search')}
               value={filtersData.search || ''}
               onChange={(e) => handleGenericFilterChange('search', e.target.value, setFiltersData)}
               className="pl-9 bg-background"
@@ -141,12 +141,12 @@ export default function CoursesContent() {
             onValueChange={(val) => handleGenericFilterChange('level', val === 'all' ? undefined : val, setFiltersData)}
           >
             <SelectTrigger className="w-[150px] hidden sm:flex bg-background">
-              <SelectValue placeholder="Nivel" />
+              <SelectValue placeholder={t('schools.table.level')} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Todos los Niveles</SelectItem>
-              <SelectItem value="basic">Básico</SelectItem>
-              <SelectItem value="intermediate">Intermedio</SelectItem>
+              <SelectItem value="all">{t('schools.filters.all_levels')}</SelectItem>
+              <SelectItem value="basic">{t('schools.levels.basic')}</SelectItem>
+              <SelectItem value="intermediate">{t('schools.levels.intermediate')}</SelectItem>
             </SelectContent>
           </Select>
 
@@ -155,18 +155,18 @@ export default function CoursesContent() {
             onValueChange={(val) => handleGenericFilterChange('status', val === 'all' ? undefined : val, setFiltersData)}
           >
             <SelectTrigger className="w-[150px] hidden md:flex bg-background">
-              <SelectValue placeholder="Estado" />
+              <SelectValue placeholder={t('schools.table.status')} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Todos los Estados</SelectItem>
-              <SelectItem value="active">Activo</SelectItem>
-              <SelectItem value="inactive">Inactivo</SelectItem>
+              <SelectItem value="all">{t('schools.filters.all_statuses')}</SelectItem>
+              <SelectItem value="active">{t('schools.status.active')}</SelectItem>
+              <SelectItem value="inactive">{t('schools.status.inactive')}</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
         <div className="flex items-center gap-2 self-end sm:self-auto">
-          <Button variant="outline" size="icon" onClick={() => refetch()} title="Refrescar">
+          <Button variant="outline" size="icon" onClick={() => refetch()} title={t('common.refresh')}>
             <RefreshCw className={`size-4 ${isLoading ? 'animate-spin' : ''}`} />
           </Button>
 
@@ -179,7 +179,7 @@ export default function CoursesContent() {
               onClick={() => setViewMode('grid')}
             >
               <LayoutGrid className="size-3.5" />
-              Mosaico
+              {t('schools.view.grid')}
             </Button>
             <Button
               variant={viewMode === 'table' ? 'secondary' : 'ghost'}
@@ -188,7 +188,7 @@ export default function CoursesContent() {
               onClick={() => setViewMode('table')}
             >
               <List className="size-3.5" />
-              Tabla
+              {t('schools.view.table')}
             </Button>
           </div>
 
@@ -223,13 +223,13 @@ export default function CoursesContent() {
             <div className="p-4 rounded-full bg-primary/10 text-primary">
               <GraduationCap className="size-8" />
             </div>
-            <h3 className="text-lg font-semibold">No se encontraron cursos</h3>
+            <h3 className="text-lg font-semibold">{t('schools.empty.title')}</h3>
             <p className="text-sm text-muted-foreground max-w-sm">
-              Intenta ajustar los filtros de búsqueda o crea un nuevo curso para comenzar.
+              {t('schools.empty.description')}
             </p>
             <PermissionGuard permissions={["create_courses"]}>
               <Button onClick={() => { setSelected(null); form.reset({}); setIsDialogOpen(true); }}>
-                Crear Primer Curso
+                {t('schools.empty.create_first')}
               </Button>
             </PermissionGuard>
           </div>
@@ -248,10 +248,10 @@ export default function CoursesContent() {
         )
       ) : (
         <DataTable
-          columns={courseColumns}
+          columns={getCourseColumns(t)}
           data={courses}
           searchKey="attributes.name"
-          searchPlaceholder="Buscar por nombre..."
+          searchPlaceholder={t('schools.filters.search')}
           filters={filters}
           loading={isLoading || isMutationLoading}
           onEdit={canEdit ? handleEdit : undefined}
@@ -266,7 +266,7 @@ export default function CoursesContent() {
           onChangeChurch={(churchId) => handleGenericFilterChange('church_id', churchId, setFiltersData)}
           enableSelection={false}
           enableSorting={true}
-          emptyMessage="No se encontraron cursos."
+          emptyMessage={t('schools.empty.message')}
           showConfirmOnDelete={true}
         />
       )}

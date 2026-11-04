@@ -26,6 +26,17 @@ import {
 } from "@/components/ui/select";
 import { ServiceResource } from "@/modules/services/types";
 import ChurchField from "@/components/forms/ChurchField";
+import { useTranslation } from "@/context/i18n-context";
+
+const DAY_KEYS = [
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+] as const;
 
 interface ServiceFormDialogProps {
   isOpen: boolean;
@@ -44,23 +55,30 @@ export function ServiceFormDialog({
   selected,
   onReset,
 }: ServiceFormDialogProps) {
+  const { t } = useTranslation();
+
+  const dayOptions = DAYS_OF_WEEK.map((day) => ({
+    ...day,
+    label: t(`common.days.${DAY_KEYS[day.value - 1] ?? "monday"}`),
+  }));
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         <Button onClick={onReset}>
           <Plus className="mr-2 h-4 w-4" />
-          Nuevo Servicio
+          {t('services.form.new_service')}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {selected ? "Editar Servicio" : "Crear Nuevo Servicio"}
+            {selected ? t('services.form.edit_service') : t('services.form.create_service')}
           </DialogTitle>
           <DialogDescription>
             {selected
-              ? "Actualiza los datos del servicio seleccionado."
-              : "Ingresa los datos del nuevo servicio."}
+              ? t('services.form.edit_description')
+              : t('services.form.create_description')}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
@@ -70,11 +88,11 @@ export function ServiceFormDialog({
               name="name"
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>Nombre del Servicio</FieldLabel>
+                  <FieldLabel htmlFor={field.name}>{t('services.form.name')}</FieldLabel>
                   <Input
                     id={field.name}
                     aria-invalid={fieldState.invalid}
-                    placeholder="Nombre"
+                    placeholder={t('services.form.name_placeholder')}
                     {...field}
                   />
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -86,11 +104,11 @@ export function ServiceFormDialog({
               name="description"
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>Descripción</FieldLabel>
+                  <FieldLabel htmlFor={field.name}>{t('services.form.description')}</FieldLabel>
                   <Textarea
                     id={field.name}
                     aria-invalid={fieldState.invalid}
-                    placeholder="Agrega una descripción detallada del servicio."
+                    placeholder={t('services.form.description_placeholder')}
                     className="resize-none"
                     {...field}
                   />
@@ -104,16 +122,16 @@ export function ServiceFormDialog({
                 name="day"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>Día</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>{t('services.form.day')}</FieldLabel>
                     <Select
                       onValueChange={(value) => field.onChange(Number(value))}
                       value={field.value?.toString()}
                     >
                       <SelectTrigger id={field.name} aria-invalid={fieldState.invalid} className="w-full">
-                        <SelectValue placeholder="Seleccione un día" />
+                        <SelectValue placeholder={t('services.form.select_day')} />
                       </SelectTrigger>
                       <SelectContent>
-                        {DAYS_OF_WEEK.map((day, index) => (
+                        {dayOptions.map((day, index) => (
                           <SelectItem key={index} value={day.value?.toString()}>
                             {day.label}
                           </SelectItem>
@@ -129,7 +147,7 @@ export function ServiceFormDialog({
                 name="expected_attendees"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>Asistentes esperados</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>{t('services.form.expected_attendees')}</FieldLabel>
                     <Input
                       id={field.name}
                       aria-invalid={fieldState.invalid}
@@ -151,7 +169,7 @@ export function ServiceFormDialog({
                 name="start_time"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>Hora de inicio*</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>{t('services.form.start_time')}</FieldLabel>
                     <Input
                       id={field.name}
                       aria-invalid={fieldState.invalid}
@@ -169,7 +187,7 @@ export function ServiceFormDialog({
                 name="end_time"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>Hora de fin*</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>{t('services.form.end_time')}</FieldLabel>
                     <Input
                       id={field.name}
                       aria-invalid={fieldState.invalid}
@@ -186,8 +204,8 @@ export function ServiceFormDialog({
             <ChurchField
               form={form}
               name="church_id"
-              label="Iglesia"
-              placeholder="Selecciona una iglesia"
+              label={t('services.form.church')}
+              placeholder={t('services.form.select_church')}
             />
           </FieldGroup>
           <DialogFooter className="mt-5">
@@ -196,7 +214,7 @@ export function ServiceFormDialog({
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Cancelar
+              {t('common.cancel')}
             </Button>
             <Button
               type="submit"
@@ -204,10 +222,10 @@ export function ServiceFormDialog({
               disabled={form.formState.isSubmitting}
             >
               {form.formState.isSubmitting
-                ? "Guardando..."
+                ? t('services.form.saving')
                 : selected
-                  ? "Actualizar Servicio"
-                  : "Crear Servicio"}
+                  ? t('services.form.update_button')
+                  : t('services.form.create_button')}
             </Button>
           </DialogFooter>
         </form>

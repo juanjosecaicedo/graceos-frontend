@@ -24,6 +24,7 @@ import {
 import { EnrollmentFormData } from "@/modules/schools-training/validations";
 import { CourseEnrollmentResource } from "@/modules/schools-training/types";
 import MemberComboboxField from "@/components/member-field";
+import { useTranslation } from "@/context/i18n-context";
 
 interface EnrollmentFormDialogProps {
   isOpen: boolean;
@@ -43,23 +44,25 @@ export function EnrollmentFormDialog({
   selected,
   onReset,
 }: EnrollmentFormDialogProps) {
+  const { t } = useTranslation();
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         <Button onClick={onReset}>
           <Plus className="mr-2 h-4 w-4" />
-          Nueva Inscripción
+          {t('schools.enrollments.new_enrollment')}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {selected ? "Editar Inscripción" : "Crear Inscripción"}
+            {selected ? t('schools.enrollments.edit_enrollment') : t('schools.enrollments.create_enrollment')}
           </DialogTitle>
           <DialogDescription>
             {selected
-              ? "Actualiza los datos de la inscripción."
-              : "Registra la inscripción de un miembro a un curso."}
+              ? t('schools.enrollments.edit_description')
+              : t('schools.enrollments.create_description')}
           </DialogDescription>
         </DialogHeader>
 
@@ -69,11 +72,11 @@ export function EnrollmentFormDialog({
             name="course_id"
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor={field.name}>ID del Curso*</FieldLabel>
+                <FieldLabel htmlFor={field.name}>{t('schools.enrollments.course_id_label')}</FieldLabel>
                 <Input
                   id={field.name}
                   type="number"
-                  placeholder="ID del curso"
+                  placeholder={t('schools.enrollments.course_id_placeholder')}
                   aria-invalid={fieldState.invalid}
                   value={field.value ?? ""}
                   onChange={(e) =>
@@ -96,7 +99,7 @@ export function EnrollmentFormDialog({
             name="member_id"
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor={field.name}>Miembro*</FieldLabel>
+                <FieldLabel htmlFor={field.name}>{t('schools.enrollments.member_label')}</FieldLabel>
                 <MemberComboboxField
                   type="openField"
                   id={field.name}
@@ -109,7 +112,7 @@ export function EnrollmentFormDialog({
                         : undefined,
                     )
                   }
-                  placeholder="Selecciona un miembro"
+                  placeholder={t('schools.enrollments.member_placeholder')}
                 />
                 {fieldState.invalid && (
                   <FieldError errors={[fieldState.error]} />
@@ -124,7 +127,7 @@ export function EnrollmentFormDialog({
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
                 <FieldLabel htmlFor={field.name}>
-                  Fecha de Inscripción*
+                  {t('schools.enrollments.enrolled_at_label')}
                 </FieldLabel>
                 <Input
                   id={field.name}
@@ -145,18 +148,18 @@ export function EnrollmentFormDialog({
               name="status"
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>Estado*</FieldLabel>
+                  <FieldLabel htmlFor={field.name}>{t('schools.enrollments.status_label')}</FieldLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <SelectTrigger
                       id={field.name}
                       aria-invalid={fieldState.invalid}
                       className="w-full"
                     >
-                      <SelectValue placeholder="Selecciona un estado" />
+                      <SelectValue placeholder={t('schools.enrollments.status_placeholder')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="active">Activo</SelectItem>
-                      <SelectItem value="complete">Completado</SelectItem>
+                      <SelectItem value="active">{t('schools.status.active')}</SelectItem>
+                      <SelectItem value="complete">{t('schools.enrollments.status_complete')}</SelectItem>
                     </SelectContent>
                   </Select>
                   {fieldState.invalid && (
@@ -171,13 +174,13 @@ export function EnrollmentFormDialog({
               name="progress"
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>Progreso (%)</FieldLabel>
+                  <FieldLabel htmlFor={field.name}>{t('schools.enrollments.progress_label')}</FieldLabel>
                   <Input
                     id={field.name}
                     type="number"
                     min={0}
                     max={100}
-                    placeholder="0"
+                    placeholder={t('schools.enrollments.progress_placeholder')}
                     aria-invalid={fieldState.invalid}
                     value={field.value ?? 0}
                     onChange={(e) =>
@@ -200,7 +203,7 @@ export function EnrollmentFormDialog({
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
                 <FieldLabel htmlFor={field.name}>
-                  Fecha de Finalización
+                  {t('schools.enrollments.completed_at_label')}
                 </FieldLabel>
                 <Input
                   id={field.name}
@@ -222,7 +225,7 @@ export function EnrollmentFormDialog({
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Cancelar
+              {t('common.cancel')}
             </Button>
             <Button
               type="submit"
@@ -230,10 +233,10 @@ export function EnrollmentFormDialog({
               disabled={form.formState.isSubmitting}
             >
               {form.formState.isSubmitting
-                ? "Guardando..."
+                ? t('common.saving')
                 : selected
-                  ? "Actualizar Inscripción"
-                  : "Crear Inscripción"}
+                  ? t('schools.enrollments.update_enrollment')
+                  : t('schools.enrollments.create_button')}
             </Button>
           </DialogFooter>
         </form>

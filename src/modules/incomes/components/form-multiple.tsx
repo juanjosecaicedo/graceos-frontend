@@ -208,7 +208,7 @@ export default function FormMultiple() {
                         >
                           {field.value
                             ? incomeCategories.find((c) => c.id === field.value)
-                                ?.name
+                              ?.name
                             : t("incomes.form.category_placeholder")}
                           <ChevronsUpDown
                             className="opacity-50"
@@ -294,7 +294,7 @@ export default function FormMultiple() {
                       <TableHead className="min-w-[260px] text-sm font-medium">
                         {t("incomes.form_multiple.col_donor_member")}
                       </TableHead>
-                      <TableHead className="min-w-[170px] text-sm font-medium">
+                      <TableHead className="min-w-[160px] text-sm font-medium">
                         {t("incomes.form_multiple.col_amount")}
                       </TableHead>
                       <TableHead className="min-w-[170px] text-sm font-medium">
@@ -411,15 +411,15 @@ export default function FormMultiple() {
                 </Table>
                 {(form.formState.errors.incomes?.root?.message ||
                   form.formState.errors.incomes?.message) && (
-                  <p
-                    role="alert"
-                    aria-live="polite"
-                    className="mt-2 text-sm text-destructive"
-                  >
-                    {form.formState.errors.incomes?.root?.message ||
-                      form.formState.errors.incomes?.message}
-                  </p>
-                )}
+                    <p
+                      role="alert"
+                      aria-live="polite"
+                      className="mt-2 text-sm text-destructive"
+                    >
+                      {form.formState.errors.incomes?.root?.message ||
+                        form.formState.errors.incomes?.message}
+                    </p>
+                  )}
                 <div
                   role="note"
                   className="mt-3 rounded-md border border-amber-500/20 bg-amber-500/10 p-2 text-sm text-amber-900 dark:text-amber-300"

@@ -35,6 +35,7 @@ import {
 import Link from "next/link";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useTranslation } from "@/context/i18n-context";
 
 interface ExpenseFormDialogProps {
   isOpen: boolean;
@@ -55,6 +56,7 @@ export function ExpenseFormDialog({
   onReset,
   expenseCategories,
 }: ExpenseFormDialogProps) {
+  const { t } = useTranslation();
   const comboboxId = useId();
   const [categoryOpen, setCategoryOpen] = useState(false);
 
@@ -63,18 +65,20 @@ export function ExpenseFormDialog({
       <DialogTrigger asChild>
         <Button onClick={onReset}>
           <Plus className="mr-2 h-4 w-4" />
-          Nuevo Gasto
+          {t("expenses.form.new_expense")}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {selectedExpense ? "Editar Gasto" : "Crear Nuevo Gasto"}
+            {selectedExpense
+              ? t("expenses.form.edit_title")
+              : t("expenses.form.create_title")}
           </DialogTitle>
           <DialogDescription>
             {selectedExpense
-              ? "Actualiza los datos del gasto."
-              : "Ingresa los datos del nuevo gasto."}
+              ? t("expenses.form.edit_description")
+              : t("expenses.form.create_description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -85,7 +89,9 @@ export function ExpenseFormDialog({
               name="churchId"
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>Iglesia</FieldLabel>
+                  <FieldLabel htmlFor={field.name}>
+                    {t("expenses.form.church")}
+                  </FieldLabel>
                   <ChruchComboboxField
                     type="openField"
                     id={field.name}
@@ -94,7 +100,7 @@ export function ExpenseFormDialog({
                     onChange={(val) =>
                       field.onChange(val ? Number(val) : undefined)
                     }
-                    placeholder="Seleccionar Iglesia"
+                    placeholder={t("expenses.form.church_placeholder")}
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -108,11 +114,13 @@ export function ExpenseFormDialog({
               name="name"
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>Nombre del Gasto</FieldLabel>
+                  <FieldLabel htmlFor={field.name}>
+                    {t("expenses.form.name")}
+                  </FieldLabel>
                   <Input
                     id={field.name}
                     aria-invalid={fieldState.invalid}
-                    placeholder="Gasto"
+                    placeholder={t("expenses.form.name_placeholder")}
                     {...field}
                   />
                   {fieldState.invalid && (
@@ -132,7 +140,9 @@ export function ExpenseFormDialog({
                   data-invalid={fieldState.invalid}
                   className="flex flex-col"
                 >
-                  <FieldLabel htmlFor={field.name}>Categoria</FieldLabel>
+                  <FieldLabel htmlFor={field.name}>
+                    {t("expenses.form.category")}
+                  </FieldLabel>
                   <Popover open={categoryOpen} onOpenChange={setCategoryOpen}>
                     <PopoverTrigger asChild>
                       <Button
@@ -151,19 +161,19 @@ export function ExpenseFormDialog({
                           ? expenseCategories.find(
                               (category) => category.id === field.value,
                             )?.name
-                          : "Seleccionar Categoría"}
+                          : t("expenses.form.category_placeholder")}
                         <ChevronsUpDown className="opacity-50" />
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent id={comboboxId} className="w-[220px] p-0">
                       <Command>
                         <CommandInput
-                          placeholder="Buscar categoria..."
+                          placeholder={t("expenses.form.category_search_placeholder")}
                           className="h-9"
                         />
                         <CommandList>
                           <CommandEmpty>
-                            No se encontraron categorías.
+                            {t("expenses.form.category_empty")}
                           </CommandEmpty>
                           <CommandGroup>
                             {expenseCategories.map((category) => (
@@ -196,7 +206,7 @@ export function ExpenseFormDialog({
                       className="text-sm underline"
                       href="/finances/expense-categories"
                     >
-                      Crear categoria
+                      {t("expenses.form.create_categories")}
                     </Link>
                   )}
                   {fieldState.invalid && (
@@ -209,8 +219,8 @@ export function ExpenseFormDialog({
             <DateField
               form={form}
               name="date"
-              label="Fecha"
-              placeholder="Selecione una fecha"
+              label={t("expenses.form.date")}
+              placeholder={t("expenses.form.date_placeholder")}
             />
           </div>
 
@@ -218,7 +228,7 @@ export function ExpenseFormDialog({
             <PriceField
               form={form}
               name="amount"
-              label="Monto"
+              label={t("expenses.form.amount")}
               placeholder="0.00"
             />
           </div>
@@ -229,14 +239,14 @@ export function ExpenseFormDialog({
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Cancelar
+              {t("expenses.form.cancel")}
             </Button>
             <Button type="submit" className="ml-2">
               {form.formState.isSubmitting
-                ? "Guardando..."
+                ? t("expenses.form.saving")
                 : selectedExpense
-                  ? "Actualizar Gasto"
-                  : "Crear Gasto"}
+                  ? t("expenses.form.submit_update")
+                  : t("expenses.form.submit_create")}
             </Button>
           </DialogFooter>
         </form>

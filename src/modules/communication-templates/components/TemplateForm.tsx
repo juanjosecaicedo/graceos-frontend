@@ -36,7 +36,7 @@ import { useTranslation } from "@/context/i18n-context";
 
 import {
   CommunicationTemplateFormData,
-  communicationTemplatesSchema,
+  buildCommunicationTemplatesSchema,
 } from "@/modules/communication-templates/validations";
 import { CommunicationTemplateResource } from "../types";
 import {
@@ -58,7 +58,7 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
   const { copyToClipboard, isCopied, valueCopied } = useCopyToClipboard();
 
   const form = useForm<CommunicationTemplateFormData>({
-    resolver: zodResolver(communicationTemplatesSchema),
+    resolver: zodResolver(buildCommunicationTemplatesSchema(t)),
     defaultValues:
       mode === "edit" && initialData
         ? {
@@ -146,8 +146,7 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
           </div>
           <div>
             <h4 className="text-xs font-bold text-foreground">
-              {t("communication_templates.form.available_variables") ||
-                "Variables disponibles"}
+              {t("communication_templates.form.available_variables")}
             </h4>
             {entityVariablesData && (
               <span className="text-[11px] text-muted-foreground font-mono truncate block">
@@ -160,8 +159,7 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
         <div className="max-h-[60vh] overflow-y-auto space-y-2 pr-1">
           {availableVariables.length === 0 ? (
             <p className="text-xs text-muted-foreground font-mono p-2 text-center border border-dashed rounded-lg">
-              {t("communication_templates.form.no_variables") ||
-                "Selecciona un tipo de entidad para ver sus variables dinámicas."}
+              {t("communication_templates.form.no_variables")}
             </p>
           ) : (
             availableVariables.map((variable) => (
@@ -173,8 +171,10 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
                 />
                 <InputGroupAddon align="inline-end">
                   <InputGroupButton
-                    aria-label="Copiar variable"
-                    title={`Copiar {{${variable}}}`}
+                    aria-label={t("communication_templates.form.copy_variable")}
+                    title={t("communication_templates.form.copy_variable_title", {
+                      variable: `{{${variable}}}`,
+                    })}
                     size="icon-xs"
                     onClick={() => copyToClipboard(`{{${variable}}}`)}
                   >
@@ -209,8 +209,7 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
                       htmlFor={field.name}
                       className="text-xs font-semibold"
                     >
-                      {t("communication_templates.form.type_label") ||
-                        "Tipo de plantilla"}
+                      {t("communication_templates.form.type_label")}
                     </FieldLabel>
                     <Select
                       onValueChange={field.onChange}
@@ -221,20 +220,21 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
                         aria-invalid={fieldState.invalid}
                         className="text-xs w-full"
                       >
-                        <SelectValue placeholder="Seleccione el tipo de plantilla" />
+                        <SelectValue
+                          placeholder={t("communication_templates.form.type_placeholder")}
+                        />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="email" className="text-xs">
-                          Email (HTML)
+                          {t("communication_templates.form.type_option_email")}
                         </SelectItem>
                         <SelectItem value="whatsapp" className="text-xs">
-                          Whatsapp (Texto)
+                          {t("communication_templates.form.type_option_whatsapp")}
                         </SelectItem>
                       </SelectContent>
                     </Select>
                     <FieldDescription className="text-[11px]">
-                      {t("communication_templates.form.type_desc") ||
-                        "Canal de distribución del mensaje."}
+                      {t("communication_templates.form.type_desc")}
                     </FieldDescription>
                     {fieldState.invalid && (
                       <FieldError errors={[fieldState.error]} />
@@ -253,7 +253,7 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
                       htmlFor={field.name}
                       className="text-xs font-semibold"
                     >
-                      {t("communication_templates.form.key_label") || "Llave"}
+                      {t("communication_templates.form.key_label")}
                     </FieldLabel>
                     <Select
                       onValueChange={field.onChange}
@@ -264,7 +264,9 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
                         aria-invalid={fieldState.invalid}
                         className="text-xs w-full"
                       >
-                        <SelectValue placeholder="Seleccione la llave" />
+                        <SelectValue
+                          placeholder={t("communication_templates.form.key_placeholder")}
+                        />
                       </SelectTrigger>
                       <SelectContent>
                         {templateKeys.map((key) => (
@@ -279,8 +281,7 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
                       </SelectContent>
                     </Select>
                     <FieldDescription className="text-[11px]">
-                      {t("communication_templates.form.key_desc") ||
-                        "Llave de la plantilla."}
+                      {t("communication_templates.form.key_desc")}
                     </FieldDescription>
                     {fieldState.invalid && (
                       <FieldError errors={[fieldState.error]} />
@@ -299,8 +300,7 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
                       htmlFor={field.name}
                       className="text-xs font-semibold"
                     >
-                      {t("communication_templates.form.entity_type_label") ||
-                        "Tipo de entidad"}
+                      {t("communication_templates.form.entity_type_label")}
                     </FieldLabel>
                     <Select
                       onValueChange={field.onChange}
@@ -311,7 +311,9 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
                         aria-invalid={fieldState.invalid}
                         className="text-xs w-full"
                       >
-                        <SelectValue placeholder="Seleccione el tipo de entidad" />
+                        <SelectValue
+                          placeholder={t("communication_templates.form.entity_type_placeholder")}
+                        />
                       </SelectTrigger>
                       <SelectContent>
                         {entityTypes.map((entity) => (
@@ -326,8 +328,7 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
                       </SelectContent>
                     </Select>
                     <FieldDescription className="text-[11px]">
-                      {t("communication_templates.form.entity_type_desc") ||
-                        "Define las variables en el panel lateral."}
+                      {t("communication_templates.form.entity_type_desc")}
                     </FieldDescription>
                     {fieldState.invalid && (
                       <FieldError errors={[fieldState.error]} />
@@ -347,17 +348,13 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
                     htmlFor={field.name}
                     className="text-xs font-semibold"
                   >
-                    {t("communication_templates.form.name_label") ||
-                      "Nombre de la plantilla"}
+                    {t("communication_templates.form.name_label")}
                   </FieldLabel>
                   <Input
                     {...field}
                     id={field.name}
                     aria-invalid={fieldState.invalid}
-                    placeholder={
-                      t("communication_templates.form.name_placeholder") ||
-                      "Ej: Confirmación de registro a evento"
-                    }
+                    placeholder={t("communication_templates.form.name_placeholder")}
                     className="text-xs"
                   />
                   {fieldState.invalid && (
@@ -378,17 +375,13 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
                       htmlFor={field.name}
                       className="text-xs font-semibold"
                     >
-                      {t("communication_templates.form.subject_label") ||
-                        "Asunto del correo"}
+                      {t("communication_templates.form.subject_label")}
                     </FieldLabel>
                     <Input
                       {...field}
                       id={field.name}
                       aria-invalid={fieldState.invalid}
-                      placeholder={
-                        t("communication_templates.form.subject_placeholder") ||
-                        "Ej: Hola {{name}}, confirmamos tu registro"
-                      }
+                      placeholder={t("communication_templates.form.subject_placeholder")}
                       className="text-xs font-mono"
                     />
                     {fieldState.invalid && (
@@ -409,20 +402,18 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
                     htmlFor={field.name}
                     className="text-xs font-semibold"
                   >
-                    {t("communication_templates.form.content_label") ||
-                      "Contenido de la plantilla"}
+                    {t("communication_templates.form.content_label")}
                   </FieldLabel>
                   <Textarea
                     {...field}
                     id={field.name}
                     aria-invalid={fieldState.invalid}
                     rows={14}
-                    placeholder="<p>Hola {{name}}, ...</p>"
+                    placeholder={t("communication_templates.form.content_placeholder")}
                     className="font-mono text-xs bg-muted/20 leading-relaxed"
                   />
                   <FieldDescription className="text-[11px]">
-                    {t("communication_templates.form.content_desc") ||
-                      "Inserta variables dinámicas con el formato {{variable}}."}
+                    {t("communication_templates.form.content_desc")}
                   </FieldDescription>
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -442,8 +433,7 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
                       htmlFor={field.name}
                       className="text-xs font-semibold"
                     >
-                      {t("communication_templates.form.locale_label") ||
-                        "Idioma"}
+                      {t("communication_templates.form.locale_label")}
                     </FieldLabel>
                     <Select
                       onValueChange={field.onChange}
@@ -454,11 +444,13 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
                         aria-invalid={fieldState.invalid}
                         className="text-xs w-full"
                       >
-                        <SelectValue placeholder="Seleccione el idioma" />
+                        <SelectValue
+                          placeholder={t("communication_templates.form.locale_placeholder")}
+                        />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="es" className="text-xs">
-                          Español (es)
+                          {t("communication_templates.form.locale_option_es")}
                         </SelectItem>
                       </SelectContent>
                     </Select>
@@ -479,8 +471,7 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
                       htmlFor={field.name}
                       className="text-xs font-semibold"
                     >
-                      {t("communication_templates.form.church_label") ||
-                        "Iglesia"}
+                      {t("communication_templates.form.church_label")}
                     </FieldLabel>
                     <ChruchComboboxField
                       type="openField"
@@ -489,9 +480,7 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
                       onChange={(val) =>
                         field.onChange(val ? Number(val) : undefined)
                       }
-                      placeholder={
-                        t("communication_templates.form.church_placeholder")
-                      }
+                      placeholder={t("communication_templates.form.church_placeholder")}
                     />
                     {fieldState.invalid && (
                       <FieldError errors={[fieldState.error]} />
@@ -510,17 +499,15 @@ export function TemplateForm({ mode, initialData }: TemplateFormProps) {
               onClick={() => router.push("/communication-templates")}
               disabled={isPending}
             >
-              {t("communication_templates.form.btn_cancel") || "Cancelar"}
+              {t("communication_templates.form.btn_cancel")}
             </Button>
             <Button type="submit" size="sm" disabled={isPending}>
               {isPending && <Spinner data-icon="inline-start" />}
               {isPending
-                ? t("communication_templates.form.btn_saving") || "Guardando..."
+                ? t("communication_templates.form.btn_saving")
                 : mode === "edit"
-                  ? t("communication_templates.form.btn_update") ||
-                    "Actualizar plantilla"
-                  : t("communication_templates.form.btn_create") ||
-                    "Crear plantilla"}
+                  ? t("communication_templates.form.btn_update")
+                  : t("communication_templates.form.btn_create")}
             </Button>
           </div>
         </form>
