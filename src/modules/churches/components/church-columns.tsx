@@ -6,6 +6,12 @@ import { ChurchResource } from "@/modules/churches/types";
 import type { TFunction } from "@/context/i18n-context";
 import { getCountryByCode } from "@/constants/countries";
 import Image from "next/image";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { ReactNode } from "react";
 
 const TYPE_KEYS: Record<string, string> = {
   church: "churches.types.church",
@@ -40,16 +46,11 @@ export const getChurchColumns = (t: TFunction): ColumnDef<ChurchResource>[] => [
     cell: ({ row }) => {
       const { name, foundation_date, color, meta_data } =
         row.original.attributes;
-      return (
+
+      const churchContend = (): ReactNode => (
         <div className="flex items-center gap-2">
           <ColorDot color={color} />
-          <div
-            title={
-              meta_data.has_most_members
-                ? t("churches.table.columns.has_most_members")
-                : ""
-            }
-          >
+          <div>
             <div className="font-semibold flex items-center gap-1.5">
               <div>{name}</div>
               {meta_data?.has_most_members && (
@@ -65,6 +66,19 @@ export const getChurchColumns = (t: TFunction): ColumnDef<ChurchResource>[] => [
           </div>
         </div>
       );
+
+      if (meta_data.has_most_members) {
+        return (
+          <Tooltip>
+            <TooltipTrigger>{churchContend()}</TooltipTrigger>
+            <TooltipContent>
+              <p>{t("churches.table.columns.has_most_members")}</p>
+            </TooltipContent>
+          </Tooltip>
+        );
+      }
+
+      return churchContend();
     },
   },
   {
