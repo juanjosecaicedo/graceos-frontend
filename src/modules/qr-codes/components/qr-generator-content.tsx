@@ -147,11 +147,11 @@ export default function QrGeneratorContent() {
   ];
 
   const color_presets = [
-    { name: "Clásico", fg: "#000000", bg: "#FFFFFF" },
-    { name: "Azul Iglesia", fg: "#1E40AF", bg: "#FFFFFF" },
-    { name: "Verde Esmeralda", fg: "#047857", bg: "#FFFFFF" },
-    { name: "Púrpura Real", fg: "#6D28D9", bg: "#FFFFFF" },
-    { name: "Oscuro", fg: "#F3F4F6", bg: "#111827" },
+    { name: t("qr-codes.presets.classic"), fg: "#000000", bg: "#FFFFFF" },
+    { name: t("qr-codes.presets.church_blue"), fg: "#1E40AF", bg: "#FFFFFF" },
+    { name: t("qr-codes.presets.emerald"), fg: "#047857", bg: "#FFFFFF" },
+    { name: t("qr-codes.presets.purple"), fg: "#6D28D9", bg: "#FFFFFF" },
+    { name: t("qr-codes.presets.dark"), fg: "#F3F4F6", bg: "#111827" },
   ];
 
   const generate_content = (): string => {
@@ -252,7 +252,7 @@ export default function QrGeneratorContent() {
     else if (a.type === "phone")
       set_phone_data({ phone: content.replace("tel:", "") });
     else set_qr_text(content);
-    toast.success(`"${a.name}" cargado en el editor`);
+    toast.success(t("qr-codes.messages.loaded", { name: a.name }));
   };
 
   const edit_qr = (qr: QrCodeResource) => {
@@ -295,10 +295,10 @@ export default function QrGeneratorContent() {
       case "url":
         return (
           <div className="flex flex-col gap-2">
-            <Label>URL del sitio web</Label>
+            <Label>{t("qr-codes.form.website_url")}</Label>
             <Input
               type="url"
-              placeholder="https://ejemplo.com"
+              placeholder={t("qr-codes.form.website_url_placeholder")}
               value={url_data.url}
               onChange={(e) => set_url_data({ url: e.target.value })}
             />
@@ -308,10 +308,10 @@ export default function QrGeneratorContent() {
         return (
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
-              <Label>Correo electrónico</Label>
+              <Label>{t("qr-codes.form.email")}</Label>
               <Input
                 type="email"
-                placeholder="ejemplo@correo.com"
+                placeholder={t("qr-codes.form.email_placeholder")}
                 value={email_data.email}
                 onChange={(e) =>
                   set_email_data({ ...email_data, email: e.target.value })
@@ -319,9 +319,9 @@ export default function QrGeneratorContent() {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label>Asunto (opcional)</Label>
+              <Label>{t("qr-codes.form.subject_optional")}</Label>
               <Input
-                placeholder="Asunto del correo"
+                placeholder={t("qr-codes.form.subject_placeholder")}
                 value={email_data.subject}
                 onChange={(e) =>
                   set_email_data({ ...email_data, subject: e.target.value })
@@ -329,9 +329,9 @@ export default function QrGeneratorContent() {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label>Mensaje (opcional)</Label>
+              <Label>{t("qr-codes.form.message_optional")}</Label>
               <Textarea
-                placeholder="Mensaje del correo"
+                placeholder={t("qr-codes.form.message_placeholder")}
                 value={email_data.body}
                 onChange={(e) =>
                   set_email_data({ ...email_data, body: e.target.value })
@@ -344,10 +344,10 @@ export default function QrGeneratorContent() {
       case "phone":
         return (
           <div className="flex flex-col gap-2">
-            <Label>Número de teléfono</Label>
+            <Label>{t("qr-codes.form.phone")}</Label>
             <PhoneInput
               defaultCountry="CO"
-              placeholder="+57 300 123 4567"
+              placeholder={t("qr-codes.form.phone_placeholder")}
               value={phone_data.phone}
               onChange={(val) => set_phone_data({ phone: val || "" })}
             />
@@ -357,9 +357,9 @@ export default function QrGeneratorContent() {
         return (
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
-              <Label>Nombre de la red (SSID)</Label>
+              <Label>{t("qr-codes.form.wifi_name")}</Label>
               <Input
-                placeholder="Mi_WiFi_Iglesia"
+                placeholder={t("qr-codes.form.wifi_name_placeholder")}
                 value={wifi_data.ssid}
                 onChange={(e) =>
                   set_wifi_data({ ...wifi_data, ssid: e.target.value })
@@ -367,10 +367,10 @@ export default function QrGeneratorContent() {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label>Contraseña</Label>
+              <Label>{t("qr-codes.form.wifi_password")}</Label>
               <Input
                 type="password"
-                placeholder="Contraseña de WiFi"
+                placeholder={t("qr-codes.form.wifi_password_placeholder")}
                 value={wifi_data.password}
                 onChange={(e) =>
                   set_wifi_data({ ...wifi_data, password: e.target.value })
@@ -378,7 +378,7 @@ export default function QrGeneratorContent() {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label>Tipo de seguridad</Label>
+              <Label>{t("qr-codes.form.wifi_security")}</Label>
               <Select
                 value={wifi_data.security}
                 onValueChange={(v) =>
@@ -391,7 +391,7 @@ export default function QrGeneratorContent() {
                 <SelectContent>
                   <SelectItem value="WPA">WPA/WPA2</SelectItem>
                   <SelectItem value="WEP">WEP</SelectItem>
-                  <SelectItem value="nopass">Sin contraseña</SelectItem>
+                  <SelectItem value="nopass">{t("qr-codes.form.no_password")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -404,7 +404,7 @@ export default function QrGeneratorContent() {
                 }
               />
               <Label htmlFor="hidden-wifi" className="cursor-pointer">
-                Red oculta
+                {t("qr-codes.form.hidden_network")}
               </Label>
             </div>
           </div>
@@ -414,9 +414,9 @@ export default function QrGeneratorContent() {
           <div className="flex flex-col gap-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-2">
-                <Label>Nombre</Label>
+                <Label>{t("qr-codes.form.first_name")}</Label>
                 <Input
-                  placeholder="Juan"
+                  placeholder={t("qr-codes.form.first_name_placeholder")}
                   value={vcard_data.first_name}
                   onChange={(e) =>
                     set_vcard_data({
@@ -427,9 +427,9 @@ export default function QrGeneratorContent() {
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <Label>Apellido</Label>
+                <Label>{t("qr-codes.form.last_name")}</Label>
                 <Input
-                  placeholder="Pérez"
+                  placeholder={t("qr-codes.form.last_name_placeholder")}
                   value={vcard_data.last_name}
                   onChange={(e) =>
                     set_vcard_data({ ...vcard_data, last_name: e.target.value })
@@ -439,9 +439,9 @@ export default function QrGeneratorContent() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-2">
-                <Label>Organización</Label>
+                <Label>{t("qr-codes.form.organization")}</Label>
                 <Input
-                  placeholder="Iglesia Central"
+                  placeholder={t("qr-codes.form.organization_placeholder")}
                   value={vcard_data.organization}
                   onChange={(e) =>
                     set_vcard_data({
@@ -452,9 +452,9 @@ export default function QrGeneratorContent() {
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <Label>Cargo</Label>
+                <Label>{t("qr-codes.form.role")}</Label>
                 <Input
-                  placeholder="Pastor"
+                  placeholder={t("qr-codes.form.role_placeholder")}
                   value={vcard_data.title}
                   onChange={(e) =>
                     set_vcard_data({ ...vcard_data, title: e.target.value })
@@ -464,10 +464,10 @@ export default function QrGeneratorContent() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-2">
-                <Label>Teléfono</Label>
+                <Label>{t("qr-codes.form.phone")}</Label>
                 <PhoneInput
                   defaultCountry="CO"
-                  placeholder="+57 300 123 4567"
+                  placeholder={t("qr-codes.form.phone_placeholder")}
                   value={vcard_data.phone}
                   onChange={(val) =>
                     set_vcard_data({ ...vcard_data, phone: val || "" })
@@ -475,10 +475,10 @@ export default function QrGeneratorContent() {
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <Label>Email</Label>
+                <Label>{t("qr-codes.form.email")}</Label>
                 <Input
                   type="email"
-                  placeholder="juan@iglesia.com"
+                  placeholder={t("qr-codes.form.email_contact_placeholder")}
                   value={vcard_data.email}
                   onChange={(e) =>
                     set_vcard_data({ ...vcard_data, email: e.target.value })
@@ -487,10 +487,10 @@ export default function QrGeneratorContent() {
               </div>
             </div>
             <div className="flex flex-col gap-2">
-              <Label>Sitio web</Label>
+              <Label>{t("qr-codes.form.website")}</Label>
               <Input
                 type="url"
-                placeholder="https://iglesia.com"
+                placeholder={t("qr-codes.form.website_placeholder")}
                 value={vcard_data.website}
                 onChange={(e) =>
                   set_vcard_data({ ...vcard_data, website: e.target.value })
@@ -498,9 +498,9 @@ export default function QrGeneratorContent() {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label>Dirección</Label>
+              <Label>{t("qr-codes.form.address")}</Label>
               <Textarea
-                placeholder="Calle 123, Ciudad, País"
+                placeholder={t("qr-codes.form.address_placeholder")}
                 value={vcard_data.address}
                 onChange={(e) =>
                   set_vcard_data({ ...vcard_data, address: e.target.value })
@@ -514,9 +514,9 @@ export default function QrGeneratorContent() {
         return (
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
-              <Label>Título del evento</Label>
+              <Label>{t("qr-codes.form.event_title")}</Label>
               <Input
-                placeholder="Conferencia Anual"
+                placeholder={t("qr-codes.form.event_title_placeholder")}
                 value={event_data.title}
                 onChange={(e) =>
                   set_event_data({ ...event_data, title: e.target.value })
@@ -524,9 +524,9 @@ export default function QrGeneratorContent() {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label>Descripción</Label>
+              <Label>{t("qr-codes.form.description")}</Label>
               <Textarea
-                placeholder="Descripción del evento"
+                placeholder={t("qr-codes.form.event_description_placeholder")}
                 value={event_data.description}
                 onChange={(e) =>
                   set_event_data({ ...event_data, description: e.target.value })
@@ -535,9 +535,9 @@ export default function QrGeneratorContent() {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label>Ubicación</Label>
+              <Label>{t("qr-codes.form.location")}</Label>
               <Input
-                placeholder="Iglesia Central"
+                placeholder={t("qr-codes.form.location_placeholder")}
                 value={event_data.location}
                 onChange={(e) =>
                   set_event_data({ ...event_data, location: e.target.value })
@@ -546,7 +546,7 @@ export default function QrGeneratorContent() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-2">
-                <Label>Fecha inicio</Label>
+                <Label>{t("qr-codes.form.start_date")}</Label>
                 <Input
                   type="date"
                   value={event_data.start_date}
@@ -559,7 +559,7 @@ export default function QrGeneratorContent() {
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <Label>Hora inicio</Label>
+                <Label>{t("qr-codes.form.start_time")}</Label>
                 <Input
                   type="time"
                   value={event_data.start_time}
@@ -574,7 +574,7 @@ export default function QrGeneratorContent() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-2">
-                <Label>Fecha fin (opcional)</Label>
+                <Label>{t("qr-codes.form.end_date_optional")}</Label>
                 <Input
                   type="date"
                   value={event_data.end_date}
@@ -584,7 +584,7 @@ export default function QrGeneratorContent() {
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <Label>Hora fin (opcional)</Label>
+                <Label>{t("qr-codes.form.end_time_optional")}</Label>
                 <Input
                   type="time"
                   value={event_data.end_time}
@@ -599,9 +599,9 @@ export default function QrGeneratorContent() {
       default:
         return (
           <div className="flex flex-col gap-2">
-            <Label>Texto a codificar</Label>
+            <Label>{t("qr-codes.form.text_to_encode")}</Label>
             <Textarea
-              placeholder="Escribe el texto que quieres convertir en código QR..."
+              placeholder={t("qr-codes.form.text_placeholder")}
               value={qr_text}
               onChange={(e) => set_qr_text(e.target.value)}
               rows={4}
@@ -678,7 +678,7 @@ export default function QrGeneratorContent() {
               <TabsContent value="basic" className="flex flex-col gap-4 pt-4">
                 <div className="flex flex-col gap-2">
                   <div className="flex justify-between items-center text-xs">
-                    <Label>Tamaño</Label>
+                    <Label>{t("qr-codes.settings.size")}</Label>
                     <span className="font-mono text-muted-foreground">
                       {qr_settings.size}px
                     </span>
@@ -695,7 +695,7 @@ export default function QrGeneratorContent() {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <Label>Corrección de errores</Label>
+                  <Label>{t("qr-codes.settings.error_correction")}</Label>
                   <Select
                     value={qr_settings.error_level}
                     onValueChange={(v) =>
@@ -706,17 +706,17 @@ export default function QrGeneratorContent() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="L">Baja (7%)</SelectItem>
-                      <SelectItem value="M">Media (15%)</SelectItem>
-                      <SelectItem value="Q">Alta (25%)</SelectItem>
-                      <SelectItem value="H">Muy Alta (30%)</SelectItem>
+                      <SelectItem value="L">{t("qr-codes.settings.error_low")}</SelectItem>
+                      <SelectItem value="M">{t("qr-codes.settings.error_medium")}</SelectItem>
+                      <SelectItem value="Q">{t("qr-codes.settings.error_high")}</SelectItem>
+                      <SelectItem value="H">{t("qr-codes.settings.error_very_high")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="flex flex-col gap-2">
                   <div className="flex justify-between items-center text-xs">
-                    <Label>Margen</Label>
+                    <Label>{t("qr-codes.settings.margin")}</Label>
                     <span className="font-mono text-muted-foreground">
                       {qr_settings.margin}px
                     </span>
@@ -738,7 +738,7 @@ export default function QrGeneratorContent() {
                 <div className="flex flex-col gap-2">
                   <Label className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
                     <Palette className="size-3.5" />
-                    <span>Paletas predefinidas</span>
+                    <span>{t("qr-codes.settings.palette")}</span>
                   </Label>
                   <div className="flex flex-wrap gap-2">
                     {color_presets.map((preset) => {
@@ -776,7 +776,7 @@ export default function QrGeneratorContent() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="flex flex-col gap-2">
-                    <Label>Color del código</Label>
+                    <Label>{t("qr-codes.settings.code_color")}</Label>
                     <div className="flex gap-2">
                       <Input
                         type="color"
@@ -802,7 +802,7 @@ export default function QrGeneratorContent() {
                     </div>
                   </div>
                   <div className="flex flex-col gap-2">
-                    <Label>Color de fondo</Label>
+                    <Label>{t("qr-codes.settings.background_color")}</Label>
                     <div className="flex gap-2">
                       <Input
                         type="color"
@@ -841,14 +841,14 @@ export default function QrGeneratorContent() {
                       }
                     />
                     <Label htmlFor="has-gradient" className="cursor-pointer">
-                      Usar gradiente
+                      {t("qr-codes.settings.use_gradient")}
                     </Label>
                   </div>
                   {qr_settings.has_gradient && (
                     <div className="flex flex-col gap-4 pl-4 border-l-2 border-primary/30">
                       <div className="grid grid-cols-2 gap-4">
                         <div className="flex flex-col gap-2">
-                          <Label>Color inicial</Label>
+                          <Label>{t("qr-codes.settings.gradient_start")}</Label>
                           <Input
                             type="color"
                             value={qr_settings.gradient_start_color}
@@ -862,7 +862,7 @@ export default function QrGeneratorContent() {
                           />
                         </div>
                         <div className="flex flex-col gap-2">
-                          <Label>Color final</Label>
+                          <Label>{t("qr-codes.settings.gradient_end")}</Label>
                           <Input
                             type="color"
                             value={qr_settings.gradient_end_color}
@@ -877,7 +877,7 @@ export default function QrGeneratorContent() {
                         </div>
                       </div>
                       <div className="flex flex-col gap-2">
-                        <Label>Dirección</Label>
+                        <Label>{t("qr-codes.settings.gradient_direction")}</Label>
                         <Select
                           value={qr_settings.gradient_direction}
                           onValueChange={(v) =>
@@ -892,12 +892,12 @@ export default function QrGeneratorContent() {
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="to-right">
-                              Horizontal →
+                              {t("qr-codes.settings.direction_horizontal")}
                             </SelectItem>
                             <SelectItem value="to-bottom">
-                              Vertical ↓
+                              {t("qr-codes.settings.direction_vertical")}
                             </SelectItem>
-                            <SelectItem value="diagonal">Diagonal ↘</SelectItem>
+                            <SelectItem value="diagonal">{t("qr-codes.settings.direction_diagonal")}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -911,7 +911,7 @@ export default function QrGeneratorContent() {
                 className="flex flex-col gap-4 pt-4"
               >
                 <div className="flex flex-col gap-2">
-                  <Label>Estilo de puntos</Label>
+                  <Label>{t("qr-codes.settings.dot_style")}</Label>
                   <Select
                     value={qr_settings.dot_style}
                     onValueChange={(v) =>
@@ -922,15 +922,15 @@ export default function QrGeneratorContent() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="square">Cuadrados</SelectItem>
-                      <SelectItem value="rounded">Redondeados</SelectItem>
-                      <SelectItem value="dots">Círculos</SelectItem>
-                      <SelectItem value="classy">Elegante</SelectItem>
+                      <SelectItem value="square">{t("qr-codes.settings.square")}</SelectItem>
+                      <SelectItem value="rounded">{t("qr-codes.settings.rounded")}</SelectItem>
+                      <SelectItem value="dots">{t("qr-codes.settings.dots")}</SelectItem>
+                      <SelectItem value="classy">{t("qr-codes.settings.classy")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="flex flex-col gap-2">
-                  <Label>Estilo de esquinas</Label>
+                  <Label>{t("qr-codes.settings.corner_style")}</Label>
                   <Select
                     value={qr_settings.corner_style}
                     onValueChange={(v) =>
@@ -941,10 +941,10 @@ export default function QrGeneratorContent() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="square">Cuadradas</SelectItem>
-                      <SelectItem value="rounded">Redondeadas</SelectItem>
+                      <SelectItem value="square">{t("qr-codes.settings.corner_square")}</SelectItem>
+                      <SelectItem value="rounded">{t("qr-codes.settings.corner_rounded")}</SelectItem>
                       <SelectItem value="extra-rounded">
-                        Muy redondeadas
+                        {t("qr-codes.settings.corner_extra_rounded")}
                       </SelectItem>
                     </SelectContent>
                   </Select>
@@ -1025,8 +1025,7 @@ export default function QrGeneratorContent() {
 
                 <div className="text-center text-xs text-muted-foreground flex flex-col gap-1">
                   <p className="font-mono">
-                    {qr_settings.size}×{qr_settings.size}px · Error level:{" "}
-                    {qr_settings.error_level}
+                    {qr_settings.size}×{qr_settings.size}px · {t("qr-codes.settings.error_level_label")}: {qr_settings.error_level}
                   </p>
                 </div>
               </>

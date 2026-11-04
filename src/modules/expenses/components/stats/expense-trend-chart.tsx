@@ -16,6 +16,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart"
+import { useTranslation } from "@/context/i18n-context"
 import { Trend } from "../../types/stats"
 
 interface MonthlyData {
@@ -75,9 +76,10 @@ export function ExpenseTrendChart({
   data,
   isLoading,
   months = 6,
-  title = "Tendencia de Gastos",
+  title,
   description,
 }: ExpenseTrendChartProps) {
+  const { t } = useTranslation()
 
   const formattedData = data.map((item) => ({
     month: `${MONTH_ABBRS[item.month - 1]} ${item.year}`,
@@ -88,6 +90,7 @@ export function ExpenseTrendChart({
   }))
 
   const trend = calculateTrend(formattedData)
+  const chartTitle = title || t("expenses.stats.trend_title")
 
   const chartDescription = description || (() => {
     if (data.length === 0) return ''
@@ -98,11 +101,13 @@ export function ExpenseTrendChart({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{title}</CardTitle>
+          <CardTitle>{chartTitle}</CardTitle>
           <CardDescription>{chartDescription}</CardDescription>
         </CardHeader>
         <CardContent className="h-[300px] flex items-center justify-center">
-          <div className="text-muted-foreground">Cargando datos...</div>
+          <div className="text-muted-foreground">
+            {t("expenses.stats.loading_data")}
+          </div>
         </CardContent>
       </Card>
     )
@@ -112,11 +117,13 @@ export function ExpenseTrendChart({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{title}</CardTitle>
+          <CardTitle>{chartTitle}</CardTitle>
           <CardDescription>{chartDescription}</CardDescription>
         </CardHeader>
         <CardContent className="h-[300px] flex items-center justify-center">
-          <div className="text-muted-foreground">No hay datos disponibles</div>
+          <div className="text-muted-foreground">
+            {t("expenses.stats.no_data")}
+          </div>
         </CardContent>
       </Card>
     )
@@ -125,7 +132,7 @@ export function ExpenseTrendChart({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle>{chartTitle}</CardTitle>
         <CardDescription>{chartDescription}</CardDescription>
       </CardHeader>
       <CardContent>
@@ -173,7 +180,7 @@ export function ExpenseTrendChart({
                   }}
                   formatter={(value, name) => {
                     if (name === 'total') {
-                      return [formatCurrency(Number(value)), 'Gastos']
+                      return [formatCurrency(Number(value)), t("expenses.stats.chart_label")]
                     }
                     return [value, name]
                   }}
@@ -199,20 +206,20 @@ export function ExpenseTrendChart({
         <div className="flex gap-2 leading-none font-medium">
           {trend.direction === 'up' ? (
             <>
-              Incremento del {trend.percentage}% este mes{' '}
+              {t("expenses.stats.trend_increase", { percentage: trend.percentage })}{' '}
               <TrendingUp className="h-4 w-4 text-red-500" />
             </>
           ) : trend.direction === 'down' ? (
             <>
-              Reducción del {trend.percentage}% este mes{' '}
+              {t("expenses.stats.trend_decrease", { percentage: trend.percentage })}{' '}
               <TrendingDown className="h-4 w-4 text-green-500" />
             </>
           ) : (
-            <>Sin cambios este mes</>
+            <>{t("expenses.stats.trend_flat")}</>
           )}
         </div>
         <div className="text-muted-foreground leading-none">
-          Mostrando gastos totales de los últimos {months} meses
+          {t("expenses.stats.trend_summary", { months }) || `Mostrando gastos totales de los últimos ${months} meses`}
         </div>
       </CardFooter>
     </Card>

@@ -2,7 +2,9 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { CourseLessonResource } from "@/modules/schools-training/types";
 
-export const lessonColumns: ColumnDef<CourseLessonResource>[] = [
+export const getLessonColumns = (
+  t: (key: string, params?: Record<string, string | number>) => string,
+): ColumnDef<CourseLessonResource>[] => [
   {
     accessorKey: 'attributes.order',
     header: '#',
@@ -12,54 +14,56 @@ export const lessonColumns: ColumnDef<CourseLessonResource>[] = [
   },
   {
     accessorKey: 'attributes.name',
-    header: 'Nombre de la Lección',
+    header: t('schools.lessons.name'),
     cell: ({ row }) => row.original.attributes.name,
   },
   {
     accessorKey: 'attributes.course_id',
-    header: 'ID Curso',
+    header: t('schools.lessons.course_id'),
     cell: ({ row }) => row.original.attributes.course_id,
   },
   {
     accessorKey: 'attributes.duration_minutes',
-    header: 'Duración (min)',
+    header: t('schools.lessons.duration'),
     cell: ({ row }) => (
-      <span className="text-sm">{row.original.attributes.duration_minutes} min</span>
+      <span className="text-sm">{row.original.attributes.duration_minutes} {t('schools.lessons.minutes')}</span>
     ),
   },
   {
     accessorKey: 'attributes.is_published',
-    header: 'Publicada',
+    header: t('schools.lessons.published'),
     cell: ({ row }) => (
       <Badge variant={row.original.attributes.is_published ? 'default' : 'secondary'}>
-        {row.original.attributes.is_published ? 'Sí' : 'No'}
+        {row.original.attributes.is_published ? t('common.yes') : t('common.no')}
       </Badge>
     ),
   },
   {
     accessorKey: 'attributes.video_url',
-    header: 'Video',
+    header: t('schools.lessons.video'),
     cell: ({ row }) => {
       const url = row.original.attributes.video_url;
       if (!url) return <span className="text-gray-400 text-sm">—</span>;
       return (
         <a href={url} target="_blank" rel="noopener noreferrer" className="text-blue-500 text-sm underline truncate max-w-xs block">
-          Ver video
+          {t('schools.lessons.watch_video')}
         </a>
       );
     },
   },
   {
     id: 'metadata',
-    header: 'Metadatos',
+    header: t('schools.table.metadata'),
     cell: ({ row }) => {
       const { created_at, updated_at } = row.original.attributes;
       return (
         <div className="text-xs text-gray-500">
-          <div>Creado: {created_at}</div>
-          <div>Actualizado: {updated_at}</div>
+          <div>{t('schools.table.created_at')}: {created_at}</div>
+          <div>{t('schools.table.updated_at')}: {updated_at}</div>
         </div>
       );
     },
   },
 ];
+
+export const lessonColumns = getLessonColumns((key) => key);

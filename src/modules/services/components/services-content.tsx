@@ -6,15 +6,26 @@ import { DAYS_OF_WEEK, handleGenericFilterChange } from "@/lib/utils";
 import { DataTable, DataTableFilter } from "@/components/data-table";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { serviceSchema, ServiceFormData } from "@/modules/services/validations";
+import { buildServiceSchema, ServiceFormData } from "@/modules/services/validations";
 import { Filters, ServiceResource } from "@/modules/services/types";
 import { useServices } from "../hooks/useServicesQueries";
 import { useServicesMutations } from "../hooks/useServicesMutations";
-import { serviceColumns } from "./service-columns";
+import { getServiceColumns } from "./service-columns";
 import { ServiceFormDialog } from "./service-form-dialog";
+import { useTranslation } from "@/context/i18n-context";
 
+const DAY_KEYS = [
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+] as const;
 
 export default function ServicesContent() {
+  const { t, locale } = useTranslation();
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [selected, setSelected] = useState<ServiceResource | null>(null)
 
@@ -37,24 +48,28 @@ export default function ServicesContent() {
   }), [data])
 
   const { create, update, destroy, isLoading: isMutationLoading } = useServicesMutations()
+  const columns = useMemo(() => getServiceColumns(t), [t])
 
   const filters: DataTableFilter[] = [
     {
       key: 'day',
-      label: 'Día',
+      label: t('services.table.day'),
       onChange: (value) => {
         handleGenericFilterChange('day', value === 'all' ? undefined : Number(value), setFiltersData)
       },
       value: filtersData.day?.toString() ?? 'all',
       options: [
-        { label: 'Todos', value: 'all' },
-        ...DAYS_OF_WEEK.map(day => ({ label: day.label, value: day.value.toString() })),
+        { label: t('common.all'), value: 'all' },
+        ...DAYS_OF_WEEK.map((day) => ({
+          label: t(`common.days.${DAY_KEYS[day.value - 1] ?? 'monday'}`),
+          value: day.value.toString(),
+        })),
       ],
     }
   ]
 
   const form = useForm<ServiceFormData>({
-    resolver: zodResolver(serviceSchema),
+    resolver: zodResolver(buildServiceSchema(locale)),
   })
 
   const onSubmit = async (formData: ServiceFormData) => {
@@ -92,10 +107,10 @@ export default function ServicesContent() {
 
   return (
     <DataTable
-      columns={serviceColumns}
+      columns={columns}
       data={services}
       searchKey="attributes.name"
-      searchPlaceholder="Buscar por nombre del servicio..."
+      searchPlaceholder={t('services.table.search_placeholder')}
       filters={filters}
       loading={isLoading || isMutationLoading}
       onEdit={canEdit ? handleEdit : undefined}
@@ -127,7 +142,7 @@ export default function ServicesContent() {
       }
       enableSelection={false}
       enableSorting={true}
-      emptyMessage="No se encontraron servicios."
+      emptyMessage={t('services.table.empty')}
       showConfirmOnDelete={true}
       timestamps
     />

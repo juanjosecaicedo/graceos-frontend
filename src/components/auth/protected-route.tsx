@@ -136,11 +136,9 @@ export function ProtectedRoute({
                   {t("auth.protected_route.go_to_dashboard")}
                 </Link>
               </Button>
-              <Button asChild>
-                <Link href="javascript:history.back()">
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                  {t("auth.protected_route.go_back")}
-                </Link>
+              <Button type="button" onClick={() => router.back()}>
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                {t("auth.protected_route.go_back")}
               </Button>
             </div>
           </UnauthorizedAlert>

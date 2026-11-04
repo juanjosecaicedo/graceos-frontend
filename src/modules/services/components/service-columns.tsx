@@ -3,15 +3,39 @@ import { Badge } from "@/components/ui/badge";
 import { DAYS_OF_WEEK } from "@/lib/utils";
 import { ServiceResource } from "@/modules/services/types";
 
-export const serviceColumns: ColumnDef<ServiceResource>[] = [
+const DAY_KEYS = [
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+] as const;
+
+const getDayLabel = (
+  value: number | undefined,
+  t: (key: string, params?: Record<string, string | number>) => string,
+) => {
+  if (value === undefined) return "—";
+  const key = DAY_KEYS[value - 1];
+
+  if (!key) return "—";
+
+  return t(`common.days.${key}`);
+};
+
+export const getServiceColumns = (
+  t: (key: string, params?: Record<string, string | number>) => string,
+): ColumnDef<ServiceResource>[] => [
   {
     accessorKey: "attributes.name",
-    header: "Nombre del Servicio",
+    header: t("services.table.name"),
     cell: ({ row }) => row.original.attributes.name,
   },
   {
     accessorKey: "attributes.description",
-    header: "Descripción",
+    header: t("services.table.description"),
     cell: ({ row }) => (
       <p className="text-sm text-gray-500">
         {row.original.attributes.description ?? "—"}
@@ -20,19 +44,16 @@ export const serviceColumns: ColumnDef<ServiceResource>[] = [
   },
   {
     accessorKey: "attributes.day",
-    header: "Día",
+    header: t("services.table.day"),
     cell: ({ row }) => (
       <Badge variant="outline">
-        {
-          DAYS_OF_WEEK.find((day) => day.value === row.original.attributes.day)
-            ?.label
-        }
+        {getDayLabel(row.original.attributes.day, t)}
       </Badge>
     ),
   },
   {
     accessorKey: "attributes.start_time",
-    header: "Hora Inicio",
+    header: t("services.table.start_time"),
     cell: ({ row }) => (
       <span className="text-sm text-gray-500">
         {row.original.attributes.start_time}
@@ -41,7 +62,7 @@ export const serviceColumns: ColumnDef<ServiceResource>[] = [
   },
   {
     accessorKey: "attributes.end_time",
-    header: "Hora Fin",
+    header: t("services.table.end_time"),
     cell: ({ row }) => (
       <span className="text-sm text-gray-500">
         {row.original.attributes.end_time}
@@ -49,3 +70,5 @@ export const serviceColumns: ColumnDef<ServiceResource>[] = [
     ),
   },
 ];
+
+export const serviceColumns = getServiceColumns((key) => key);

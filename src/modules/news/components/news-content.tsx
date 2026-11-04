@@ -115,22 +115,30 @@ function stripHtml(html: string): string {
     .trim();
 }
 
-function formatRelativeTime(dateString: string | null): string {
-  if (!dateString) return "Recientemente";
+function formatRelativeTime(dateString: string | null, locale: string, t: (key: string, params?: Record<string, string | number>) => string): string {
+  if (!dateString) return t("news.time.recently");
   const date = new Date(dateString);
   if (isNaN(date.getTime())) return dateString;
 
   const now = new Date();
   const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+  const localeTag = locale === "en" ? "en-US" : "es-CO";
 
-  if (diffInSeconds < 60) return "Hace un momento";
-  if (diffInSeconds < 3600) return `Hace ${Math.floor(diffInSeconds / 60)} min`;
-  if (diffInSeconds < 86400)
-    return `Hace ${Math.floor(diffInSeconds / 3600)} h`;
-  if (diffInSeconds < 604800)
-    return `Hace ${Math.floor(diffInSeconds / 86400)} días`;
+  if (diffInSeconds < 60) return t("news.time.just_now");
+  if (diffInSeconds < 3600) {
+    const minutes = Math.floor(diffInSeconds / 60);
+    return t("news.time.minutes_ago", { count: minutes });
+  }
+  if (diffInSeconds < 86400) {
+    const hours = Math.floor(diffInSeconds / 3600);
+    return t("news.time.hours_ago", { count: hours });
+  }
+  if (diffInSeconds < 604800) {
+    const days = Math.floor(diffInSeconds / 86400);
+    return t("news.time.days_ago", { count: days });
+  }
 
-  return date.toLocaleDateString("es-CO", { day: "numeric", month: "short" });
+  return date.toLocaleDateString(localeTag, { day: "numeric", month: "short" });
 }
 
 function NewsCardSkeleton() {
@@ -179,7 +187,7 @@ function NewsSocialPost({
   isActing: boolean;
   onOpenImage: (url: string, title: string) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const attrs = item.attributes;
 
   const [liked, setLiked] = useState(false);
@@ -209,7 +217,7 @@ function NewsSocialPost({
   const handleShare = () => {
     if (typeof window !== "undefined") {
       navigator.clipboard.writeText(window.location.href);
-      toast.success("Enlace de la noticia copiado al portapapeles", {
+      toast.success(t("news.social.share_success"), {
         position: "top-right",
       });
     }
@@ -241,7 +249,7 @@ function NewsSocialPost({
               <div className="flex items-center gap-2 text-[11px] text-muted-foreground font-mono">
                 <span className="flex items-center gap-1">
                   <Clock className="size-3" />
-                  {formatRelativeTime(attrs.published_at || attrs.created_at)}
+                  {formatRelativeTime(attrs.published_at || attrs.created_at, locale, t)}
                 </span>
                 <span>•</span>
                 <span
@@ -318,7 +326,7 @@ function NewsSocialPost({
                 onClick={() => setExpandedText(true)}
                 className="ml-1 text-primary font-semibold hover:underline"
               >
-                Ver más
+                {t("news.read_more")}
               </button>
             </>
           )}
@@ -341,7 +349,7 @@ function NewsSocialPost({
           <div className="absolute inset-0 bg-black/20 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center">
             <div className="bg-background/90 text-foreground px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-md">
               <Maximize2 className="size-3.5 text-primary" />
-              <span>Ver imagen completa</span>
+              <span>{t("news.full_image")}</span>
             </div>
           </div>
         </div>
@@ -368,7 +376,7 @@ function NewsSocialPost({
             className="gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
           >
             <MessageSquare className="size-4" />
-            <span>Comentar</span>
+            <span>{t("news.social.comment")}</span>
           </Button>
 
           <Button
@@ -378,7 +386,7 @@ function NewsSocialPost({
             className="gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
           >
             <Share2 className="size-4" />
-            <span className="hidden sm:inline">Compartir</span>
+            <span className="hidden sm:inline">{t("news.social.share")}</span>
           </Button>
         </div>
 
@@ -399,7 +407,7 @@ function NewsSocialPost({
           <Button asChild variant="outline" size="xs" className="gap-1 text-xs">
             <Link href={`/news/${item.id}/editar`}>
               <Edit className="size-3.5" />
-              <span>Editar</span>
+              <span>{t("news.actions.edit")}</span>
             </Link>
           </Button>
         </div>
@@ -410,7 +418,7 @@ function NewsSocialPost({
 
 export default function NewsContent() {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { user } = useAuth();
 
   const userAvatarUrl = user?.avatar ?? undefined;
@@ -560,7 +568,7 @@ export default function NewsContent() {
               >
                 <Link href="/news/crear">
                   <span className="truncate">
-                    Crear una noticia, anuncio o testimonio...
+                    {t("news.composer.placeholder")}
                   </span>
                 </Link>
               </Button>
@@ -575,7 +583,7 @@ export default function NewsContent() {
               >
                 <Link href="/news/crear">
                   <ImageIcon className="size-4 text-blue-500" />
-                  <span>Imagen</span>
+                  <span>{t("news.composer.image")}</span>
                 </Link>
               </Button>
 
@@ -587,7 +595,7 @@ export default function NewsContent() {
               >
                 <Link href="/news/crear">
                   <Calendar className="size-4 text-purple-500" />
-                  <span>Evento</span>
+                  <span>{t("news.composer.event")}</span>
                 </Link>
               </Button>
 
@@ -599,7 +607,7 @@ export default function NewsContent() {
               >
                 <Link href="/news/crear">
                   <Sparkles className="size-4 text-amber-500" />
-                  <span>Comunicado</span>
+                  <span>{t("news.composer.announcement")}</span>
                 </Link>
               </Button>
 
@@ -607,7 +615,7 @@ export default function NewsContent() {
                 <Button asChild size="xs" className="gap-1 rounded-full px-3">
                   <Link href="/news/crear">
                     <Plus data-icon="inline-start" />
-                    <span>Publicar</span>
+                    <span>{t("news.actions.publish")}</span>
                   </Link>
                 </Button>
               </PermissionGuard>
@@ -705,7 +713,7 @@ export default function NewsContent() {
                 {isFetchingNextPage ? (
                   <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
                     <Spinner className="size-4" />
-                    <span>Cargando más publicaciones...</span>
+                    <span>{t("news.loading_more")}</span>
                   </div>
                 ) : !hasNextPage && newsItems.length > 0 ? (
                   <p className="text-xs font-mono text-muted-foreground text-center">
@@ -722,7 +730,7 @@ export default function NewsContent() {
           <Card className="border border-border/80 shadow-2xs p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between border-b border-border/60 pb-2">
               <h3 className="font-bold text-xs text-foreground uppercase tracking-wider font-mono">
-                Noticias Destacadas
+                {t("news.featured.title")}
               </h3>
               <Sparkles className="size-3.5 text-amber-500" />
             </div>
@@ -756,6 +764,8 @@ export default function NewsContent() {
                     <span className="text-[10px] text-muted-foreground font-mono">
                       {formatRelativeTime(
                         n.attributes.published_at || n.attributes.created_at,
+                        locale,
+                        t,
                       )}
                     </span>
                   </div>
@@ -764,7 +774,7 @@ export default function NewsContent() {
 
               {newsItems.length === 0 && (
                 <p className="text-xs text-muted-foreground">
-                  Sin noticias destacadas aún.
+                  {t("news.featured.empty")}
                 </p>
               )}
             </div>

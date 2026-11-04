@@ -57,6 +57,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "@/context/auth-context";
+import { useTranslation } from "@/context/i18n-context";
 import { useProfileQuery } from "@/modules/profile/hooks/useProfileQuery";
 import { useSessionsQuery } from "@/modules/profile/hooks/useSessionsQuery";
 import { useProfileMutations } from "@/modules/profile/hooks/useProfileMutations";
@@ -88,16 +89,17 @@ function DeviceIcon({ device_name }: { device_name: string }) {
   return <Monitor className="size-4 text-muted-foreground" />;
 }
 
-function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString("es-CO", {
+function formatDate(dateStr: string, locale: string) {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-US" : "es-CO", {
     year: "numeric",
     month: "long",
     day: "numeric",
-  });
+  }).format(new Date(dateStr));
 }
 
 export default function ProfilePage() {
   const { user: authUser, isLoading: authLoading } = useAuth();
+  const { locale, t } = useTranslation();
   const { data: profile, isLoading: profileLoading } = useProfileQuery();
   const { data: sessionsData, isLoading: sessionsLoading } = useSessionsQuery();
   const {
@@ -112,7 +114,6 @@ export default function ProfilePage() {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isPasswordOpen, setIsPasswordOpen] = useState(false);
 
-  // Use fresh profile data when available, fall back to auth session data
   const name = profile?.name ?? authUser?.name ?? "";
   const email = profile?.email ?? authUser?.email ?? "";
   const phone = profile?.phone ?? authUser?.phone ?? "";
@@ -163,15 +164,11 @@ export default function ProfilePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Mi Perfil</h1>
-        <p className="text-muted-foreground text-sm">
-          Gestiona tu información personal y configuración de cuenta
-        </p>
+        <h1 className="text-2xl font-bold tracking-tight">{t("profile.page.title")}</h1>
+        <p className="text-muted-foreground text-sm">{t("profile.page.description")}</p>
       </div>
 
-      {/* Hero card */}
       <Card>
         <CardContent className="pt-6">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
@@ -187,7 +184,7 @@ export default function ProfilePage() {
               </Avatar>
               {is_active && (
                 <span className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full bg-emerald-500 ring-2 ring-background">
-                  <span className="sr-only">Activo</span>
+                  <span className="sr-only">{t("profile.status.active")}</span>
                 </span>
               )}
             </div>
@@ -198,7 +195,7 @@ export default function ProfilePage() {
                 {is_system && (
                   <Badge variant="default">
                     <Shield className="mr-1 size-3" data-icon="inline-start" />
-                    Sistema
+                    {t("profile.status.system")}
                   </Badge>
                 )}
               </div>
@@ -221,54 +218,52 @@ export default function ProfilePage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() =>
-                    profileForm.reset({ name, email, phone, color })
-                  }
+                  onClick={() => profileForm.reset({ name, email, phone, color })}
                 >
                   <Pencil data-icon="inline-start" />
-                  Editar perfil
+                  {t("profile.actions.edit_profile")}
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-lg">
                 <form onSubmit={profileForm.handleSubmit(onProfileSubmit)}>
                   <DialogHeader>
-                    <DialogTitle>Editar perfil</DialogTitle>
+                    <DialogTitle>{t("profile.forms.edit_profile.title")}</DialogTitle>
                     <DialogDescription>
-                      Actualiza tu información personal
+                      {t("profile.forms.edit_profile.description")}
                     </DialogDescription>
                   </DialogHeader>
                   <div className="flex flex-col gap-4 py-4">
                     <Field>
-                      <FieldLabel htmlFor="name">Nombre completo</FieldLabel>
+                      <FieldLabel htmlFor="name">{t("profile.forms.edit_profile.full_name")}</FieldLabel>
                       <Input
                         id="name"
                         {...profileForm.register("name")}
-                        placeholder="Tu nombre completo"
+                        placeholder={t("profile.forms.edit_profile.full_name_placeholder")}
                       />
                     </Field>
                     <Field>
                       <FieldLabel htmlFor="email">
-                        Correo electrónico
+                        {t("profile.forms.edit_profile.email")}
                       </FieldLabel>
                       <Input
                         id="email"
                         type="email"
                         {...profileForm.register("email")}
-                        placeholder="correo@ejemplo.com"
+                        placeholder={t("profile.forms.edit_profile.email_placeholder")}
                       />
                     </Field>
                     <Field>
-                      <FieldLabel htmlFor="phone">Teléfono</FieldLabel>
+                      <FieldLabel htmlFor="phone">{t("profile.forms.edit_profile.phone")}</FieldLabel>
                       <Input
                         id="phone"
                         {...profileForm.register("phone")}
-                        placeholder="+57 300 000 0000"
+                        placeholder={t("profile.forms.edit_profile.phone_placeholder")}
                       />
                     </Field>
                     <ColorSelectField
                       control={profileForm.control}
                       name="color"
-                      label="Color de perfil"
+                      label={t("profile.forms.edit_profile.color")}
                     />
                   </div>
                   <DialogFooter>
@@ -277,13 +272,11 @@ export default function ProfilePage() {
                       variant="outline"
                       onClick={() => setIsEditOpen(false)}
                     >
-                      Cancelar
+                      {t("common.cancel")}
                     </Button>
                     <Button type="submit" disabled={updateProfile.isPending}>
-                      {updateProfile.isPending && (
-                        <Spinner className="mr-2 size-4" />
-                      )}
-                      Guardar cambios
+                      {updateProfile.isPending && <Spinner className="mr-2 size-4" />}
+                      {t("profile.actions.save_changes")}
                     </Button>
                   </DialogFooter>
                 </form>
@@ -293,39 +286,38 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
 
-      {/* Información personal */}
       <Card>
         <CardHeader>
-          <CardTitle>Información personal</CardTitle>
-          <CardDescription>Tus datos básicos de perfil</CardDescription>
+          <CardTitle>{t("profile.sections.personal.title")}</CardTitle>
+          <CardDescription>{t("profile.sections.personal.description")}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid gap-6 sm:grid-cols-2">
             <div className="flex flex-col gap-1">
               <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">
                 <User className="size-3.5" />
-                Nombre
+                {t("profile.fields.name")}
               </span>
               <span className="font-medium">{name || "—"}</span>
             </div>
             <div className="flex flex-col gap-1">
               <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">
                 <Mail className="size-3.5" />
-                Correo electrónico
+                {t("profile.fields.email")}
               </span>
               <span className="font-medium">{email || "—"}</span>
             </div>
             <div className="flex flex-col gap-1">
               <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">
                 <Phone className="size-3.5" />
-                Teléfono
+                {t("profile.fields.phone")}
               </span>
               <span className="font-medium">{phone || "—"}</span>
             </div>
             <div className="flex flex-col gap-1">
               <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">
                 <Shield className="size-3.5" />
-                Rol
+                {t("profile.fields.role")}
               </span>
               <span className="font-medium">{role_name}</span>
             </div>
@@ -333,13 +325,10 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
 
-      {/* Contraseña */}
       <Card>
         <CardHeader>
-          <CardTitle>Contraseña</CardTitle>
-          <CardDescription>
-            Cambia tu contraseña de acceso al sistema
-          </CardDescription>
+          <CardTitle>{t("profile.sections.password.title")}</CardTitle>
+          <CardDescription>{t("profile.sections.password.description")}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-between">
@@ -348,7 +337,7 @@ export default function ProfilePage() {
                 <Key className="size-4 text-muted-foreground" />
               </div>
               <div>
-                <p className="text-sm font-medium">Contraseña</p>
+                <p className="text-sm font-medium">{t("profile.sections.password.label")}</p>
                 <p className="text-xs text-muted-foreground">••••••••••••</p>
               </div>
             </div>
@@ -356,48 +345,48 @@ export default function ProfilePage() {
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm">
                   <Key data-icon="inline-start" />
-                  Cambiar
+                  {t("profile.actions.change")}
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-md">
                 <form onSubmit={passwordForm.handleSubmit(onPasswordSubmit)}>
                   <DialogHeader>
-                    <DialogTitle>Cambiar contraseña</DialogTitle>
+                    <DialogTitle>{t("profile.forms.password.title")}</DialogTitle>
                     <DialogDescription>
-                      Ingresa tu contraseña actual y luego la nueva contraseña
+                      {t("profile.forms.password.description")}
                     </DialogDescription>
                   </DialogHeader>
                   <div className="flex flex-col gap-4 py-4">
                     <div className="flex flex-col gap-2">
                       <Label htmlFor="current_password">
-                        Contraseña actual
+                        {t("profile.forms.password.current")}
                       </Label>
                       <Input
                         id="current_password"
                         type="password"
                         {...passwordForm.register("current_password")}
-                        placeholder="Tu contraseña actual"
+                        placeholder={t("profile.forms.password.current_placeholder")}
                       />
                     </div>
                     <Separator />
                     <div className="flex flex-col gap-2">
-                      <Label htmlFor="new_password">Nueva contraseña</Label>
+                      <Label htmlFor="new_password">{t("profile.forms.password.new")}</Label>
                       <Input
                         id="new_password"
                         type="password"
                         {...passwordForm.register("new_password")}
-                        placeholder="Mínimo 8 caracteres"
+                        placeholder={t("profile.forms.password.new_placeholder")}
                       />
                     </div>
                     <div className="flex flex-col gap-2">
                       <Label htmlFor="new_password_confirmation">
-                        Confirmar nueva contraseña
+                        {t("profile.forms.password.confirm")}
                       </Label>
                       <Input
                         id="new_password_confirmation"
                         type="password"
                         {...passwordForm.register("new_password_confirmation")}
-                        placeholder="Repite la nueva contraseña"
+                        placeholder={t("profile.forms.password.confirm_placeholder")}
                       />
                     </div>
                   </div>
@@ -407,13 +396,11 @@ export default function ProfilePage() {
                       variant="outline"
                       onClick={() => setIsPasswordOpen(false)}
                     >
-                      Cancelar
+                      {t("common.cancel")}
                     </Button>
                     <Button type="submit" disabled={changePassword.isPending}>
-                      {changePassword.isPending && (
-                        <Spinner className="mr-2 size-4" />
-                      )}
-                      Cambiar contraseña
+                      {changePassword.isPending && <Spinner className="mr-2 size-4" />}
+                      {t("profile.actions.change_password")}
                     </Button>
                   </DialogFooter>
                 </form>
@@ -423,18 +410,14 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
 
-      {/* Autenticación de dos factores */}
       <TwoFactorCard has2faEnabled={has_2fa_enabled} email={email} />
 
-      {/* Sesiones activas */}
       <Card>
         <CardHeader>
           <div className="flex items-start justify-between">
             <div>
-              <CardTitle>Sesiones activas</CardTitle>
-              <CardDescription>
-                Dispositivos con sesión iniciada en tu cuenta
-              </CardDescription>
+              <CardTitle>{t("profile.sections.sessions.title")}</CardTitle>
+              <CardDescription>{t("profile.sections.sessions.description")}</CardDescription>
             </div>
             {sessions.filter((s) => !s.is_current).length > 0 && (
               <AlertDialog>
@@ -449,25 +432,22 @@ export default function ProfilePage() {
                     ) : (
                       <LogOut data-icon="inline-start" />
                     )}
-                    Cerrar otras sesiones
+                    {t("profile.actions.revoke_other_sessions")}
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
                     <AlertDialogTitle>
-                      ¿Cerrar todas las otras sesiones?
+                      {t("profile.dialogs.revoke_all.title")}
                     </AlertDialogTitle>
                     <AlertDialogDescription>
-                      Todos los dispositivos excepto el actual serán
-                      desconectados.
+                      {t("profile.dialogs.revoke_all.description")}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction
-                      onClick={() => revokeAllSessions.mutate()}
-                    >
-                      Sí, cerrar sesiones
+                    <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => revokeAllSessions.mutate()}>
+                      {t("profile.dialogs.revoke_all.confirm")}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
@@ -479,10 +459,7 @@ export default function ProfilePage() {
           {sessionsLoading ? (
             <div className="flex flex-col gap-3">
               {[1, 2].map((i) => (
-                <div
-                  key={i}
-                  className="flex items-center gap-4 rounded-lg border p-4"
-                >
+                <div key={i} className="flex items-center gap-4 rounded-lg border p-4">
                   <Skeleton className="size-10 rounded-full" />
                   <div className="flex flex-1 flex-col gap-1.5">
                     <Skeleton className="h-4 w-40" />
@@ -493,41 +470,35 @@ export default function ProfilePage() {
             </div>
           ) : sessions.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-6">
-              No hay sesiones activas
+              {t("profile.sections.sessions.empty")}
             </p>
           ) : (
             <div className="flex flex-col gap-3">
               {sessions.map((session) => (
-                <div
-                  key={session.id}
-                  className="flex items-center gap-4 rounded-lg border p-4"
-                >
+                <div key={session.id} className="flex items-center gap-4 rounded-lg border p-4">
                   <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted">
                     <DeviceIcon device_name={session.device_name} />
                   </div>
                   <div className="flex flex-1 flex-col gap-0.5 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium truncate">
-                        {session.device_name}
-                      </span>
+                      <span className="text-sm font-medium truncate">{session.device_name}</span>
                       {session.is_current && (
                         <Badge variant="default" className="shrink-0 text-xs">
-                          <CheckCircle
-                            className="mr-1 size-3"
-                            data-icon="inline-start"
-                          />
-                          Actual
+                          <CheckCircle className="mr-1 size-3" data-icon="inline-start" />
+                          {t("profile.sections.sessions.current")}
                         </Badge>
                       )}
                     </div>
                     <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
                       <span className="flex items-center gap-1">
                         <Clock className="size-3" />
-                        {session.last_used_at_human
-                          ? `Última actividad ${session.last_used_at_human}`
-                          : "Sin actividad reciente"}
+                        {session.last_used_at_human || t("profile.sections.sessions.inactive")}
                       </span>
-                      <span>Creada {formatDate(session.created_at)}</span>
+                      <span>
+                        {t("profile.sections.sessions.created", {
+                          date: formatDate(session.created_at, locale),
+                        })}
+                      </span>
                     </div>
                   </div>
                   {!session.is_current && (
@@ -540,25 +511,24 @@ export default function ProfilePage() {
                           disabled={revokeSession.isPending}
                         >
                           <LogOut className="size-4" />
-                          <span className="sr-only">Cerrar sesión</span>
+                          <span className="sr-only">{t("profile.actions.logout_session")}</span>
                         </Button>
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
                           <AlertDialogTitle>
-                            ¿Cerrar esta sesión?
+                            {t("profile.dialogs.revoke_session.title")}
                           </AlertDialogTitle>
                           <AlertDialogDescription>
-                            El dispositivo &quot;{session.device_name}&quot;
-                            será desconectado.
+                            {t("profile.dialogs.revoke_session.description", {
+                              device: session.device_name,
+                            })}
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                          <AlertDialogAction
-                            onClick={() => revokeSession.mutate(session.id)}
-                          >
-                            Cerrar sesión
+                          <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => revokeSession.mutate(session.id)}>
+                            {t("profile.dialogs.revoke_session.confirm")}
                           </AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>
@@ -571,23 +541,20 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
 
-      {/* Zona peligrosa */}
       <Card className="border-destructive/30 bg-destructive/5">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-destructive">
             <AlertTriangle className="size-5" />
-            Zona peligrosa
+            {t("profile.sections.danger.title")}
           </CardTitle>
-          <CardDescription>
-            Acciones irreversibles sobre tu cuenta
-          </CardDescription>
+          <CardDescription>{t("profile.sections.danger.description")}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium">Desactivar cuenta</p>
+              <p className="text-sm font-medium">{t("profile.sections.danger.deactivate_account")}</p>
               <p className="text-xs text-muted-foreground">
-                Tu cuenta será desactivada y todas las sesiones serán revocadas
+                {t("profile.sections.danger.deactivate_description")}
               </p>
             </div>
             <AlertDialog>
@@ -602,24 +569,23 @@ export default function ProfilePage() {
                   ) : (
                     <Trash2 data-icon="inline-start" />
                   )}
-                  Desactivar
+                  {t("profile.actions.deactivate")}
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>¿Desactivar tu cuenta?</AlertDialogTitle>
+                  <AlertDialogTitle>{t("profile.dialogs.deactivate.title")}</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Esta acción desactivará tu cuenta y revocará todas las
-                    sesiones activas. Perderás acceso al sistema inmediatamente.
+                    {t("profile.dialogs.deactivate.description")}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                  <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
                   <AlertDialogAction
                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                     onClick={handleDeleteAccount}
                   >
-                    Sí, desactivar cuenta
+                    {t("profile.dialogs.deactivate.confirm")}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>

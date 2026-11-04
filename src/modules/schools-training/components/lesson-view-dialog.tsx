@@ -10,6 +10,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Clock, ExternalLink, BookOpen, Video } from "lucide-react";
+import { useTranslation } from "@/context/i18n-context";
 
 interface LessonViewDialogProps {
   isOpen: boolean;
@@ -30,6 +31,7 @@ export function LessonViewDialog({
   onOpenChange,
   lesson,
 }: LessonViewDialogProps) {
+  const { t } = useTranslation();
   if (!lesson) return null;
 
   return (
@@ -41,22 +43,22 @@ export function LessonViewDialog({
               variant="outline"
               className="gap-1 bg-primary/10 text-primary border-primary/20"
             >
-              Lección #{lesson.order}
+              {t('schools.lessons.lesson_number', { number: lesson.order })}
             </Badge>
             <Badge variant={lesson.is_published ? "default" : "secondary"}>
-              {lesson.is_published ? "Publicada" : "Borrador"}
+              {lesson.is_published ? t('schools.lessons.published') : t('schools.lessons.draft')}
             </Badge>
           </div>
           <DialogTitle className="text-xl font-bold">{lesson.name}</DialogTitle>
           <DialogDescription className="flex items-center gap-4 text-xs pt-1">
             <span className="flex items-center gap-1">
               <Clock className="size-3.5 text-muted-foreground" />
-              {lesson.duration_minutes} min
+              {lesson.duration_minutes} {t('schools.lessons.minutes')}
             </span>
             {lesson.video_url && (
               <span className="flex items-center gap-1 text-primary">
                 <Video className="size-3.5" />
-                Con Video
+                {t('schools.lessons.with_video')}
               </span>
             )}
           </DialogDescription>
@@ -67,7 +69,7 @@ export function LessonViewDialog({
             <div className="p-3 bg-muted/40 rounded-lg border flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Video className="size-4 text-primary" />
-                <span className="text-sm font-medium">Recurso en Video</span>
+                <span className="text-sm font-medium">{t('schools.lessons.video_resource')}</span>
               </div>
               <Button
                 size="sm"
@@ -80,7 +82,7 @@ export function LessonViewDialog({
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Ver Video
+                  {t('schools.lessons.watch_video')}
                   <ExternalLink className="size-3" />
                 </a>
               </Button>
@@ -90,11 +92,11 @@ export function LessonViewDialog({
           <div className="space-y-2">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
               <BookOpen className="size-3.5" />
-              Contenido de la Lección
+              {t('schools.lessons.content_title')}
             </h4>
             <div className="p-4 bg-card border rounded-lg text-sm text-foreground leading-relaxed whitespace-pre-wrap">
               {lesson.content ||
-                "Sin contenido descriptivo adjunto a esta lección."}
+                t('schools.lessons.empty_content')}
             </div>
           </div>
         </div>

@@ -25,10 +25,11 @@ import {
   ListOrdered,
   Palmtree,
 } from "lucide-react";
-
+import { useTranslation } from "@/context/i18n-context";
 import { toast } from "sonner";
 
 export default function PublicAbsencesPage() {
+  const { t } = useTranslation();
   const [member, setMember] = useState<MemberLookupData | null>(null);
   const [isInitializing, setIsInitializing] = useState(true);
   const [viewMode, setViewMode] = useState<"portal" | "form">("portal");
@@ -56,7 +57,7 @@ export default function PublicAbsencesPage() {
     if (!member) return;
 
     if (!isStaff) {
-      toast.error("Solo los pastores y empleados pueden registrar solicitudes de ausencia.");
+      toast.error(t("register.absences.messages.not_staff"));
       return;
     }
 
@@ -86,7 +87,7 @@ export default function PublicAbsencesPage() {
         <div className="text-center space-y-3">
           <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
           <p className="text-muted-foreground text-sm font-medium">
-            Verificando sesión...
+            {t("register.absences.loading.session")}
           </p>
         </div>
       </div>
@@ -99,14 +100,13 @@ export default function PublicAbsencesPage() {
         <div className="text-center space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold tracking-wide uppercase">
             <Palmtree className="h-4 w-4" />
-            <span>Gestión de Personal & Membresía</span>
+            <span>{t("register.absences.badge")}</span>
           </div>
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl text-primary">
-            Solicitud de Ausencias
+            {t("register.absences.title")}
           </h1>
           <p className="text-lg text-muted-foreground max-w-xl mx-auto">
-            Registra tus solicitudes de vacaciones, permisos o incapacidades
-            médicas y consulta el historial de tus solicitudes.
+            {t("register.absences.description")}
           </p>
         </div>
 
@@ -120,19 +120,14 @@ export default function PublicAbsencesPage() {
                   <div>
                     <CardTitle className="text-2xl">
                       {!isStaff
-                        ? "Historial de Ausencias"
+                        ? t("register.absences.card.history")
                         : viewMode === "form"
-                        ? "Nueva Solicitud de Ausencia"
-                        : "Mis Solicitudes de Ausencia"}
+                        ? t("register.absences.card.new")
+                        : t("register.absences.card.my")}
                     </CardTitle>
                     <CardDescription>
-                      Hola{" "}
-                      <strong>{member.full_name || member.first_name}</strong>.{" "}
-                      {!isStaff
-                        ? "Como miembro de la iglesia, puedes consultar el historial de ausencias registradas."
-                        : viewMode === "form"
-                        ? "Completa los datos para registrar tu solicitud de ausencia."
-                        : "Revisa el estado de tus solicitudes o registra una nueva."}
+                      {t("register.absences.card.greeting", { name: member.full_name || member.first_name })}{" "}
+                      {!isStaff ? t("register.absences.card.member_description") : viewMode === "form" ? t("register.absences.card.form_description") : t("register.absences.card.portal_description")}
                     </CardDescription>
                   </div>
                   <div className="flex items-center gap-2">
@@ -142,7 +137,7 @@ export default function PublicAbsencesPage() {
                       onClick={() => setViewMode("portal")}
                     >
                       <ListOrdered className="h-4 w-4 mr-1.5" />
-                      Mis Solicitudes
+                      {t("register.absences.actions.portal")}
                     </Button>
                     {isStaff && (
                       <Button
@@ -151,7 +146,7 @@ export default function PublicAbsencesPage() {
                         onClick={() => setViewMode("form")}
                       >
                         <PlusCircle className="h-4 w-4 mr-1.5" />
-                        Nueva Solicitud
+                        {t("register.absences.actions.new")}
                       </Button>
                     )}
                   </div>
@@ -191,10 +186,10 @@ export default function PublicAbsencesPage() {
         <div className="text-center space-y-2 text-xs text-muted-foreground pt-4 border-t border-border/40">
           <div className="flex items-center justify-center gap-1.5 font-medium">
             <ShieldCheck className="h-4 w-4 text-emerald-500" />
-            <span>Sistema Seguro de Administración Pastoral y de Personal</span>
+            <span>{t("register.absences.footer.security")}</span>
           </div>
           <p>
-            © {currentYear} Iglesia GraceOS. Todos los derechos reservados.
+            © {currentYear} {t("register.absences.footer.company")}. {t("register.absences.footer.rights")}
           </p>
         </div>
       </div>

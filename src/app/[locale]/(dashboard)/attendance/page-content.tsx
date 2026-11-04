@@ -1,15 +1,18 @@
 "use client"
 
+import { useTranslation } from '@/context/i18n-context'
 import { LayoutPage } from "../layoutPage"
 import AttendancesContent from "@/modules/attendances/components/attendances-content"
 
 export default function AttendancePage() {
+  const { t } = useTranslation()
+
   return (
     <LayoutPage
-      title="Asistencia"
-      description="Registro y seguimiento de asistencia a cultos y eventos"
+      title={t('attendance.page.title')}
+      description={t('attendance.page.description')}
       permission_view="view_attendance"
-      breadcrumbs={[{ label: "Asistencia", href: "/attendance" }]}
+      breadcrumbs={[{ label: t('attendance.page.breadcrumb'), href: '/attendance' }]}
     >
       <AttendancesContent />
     </LayoutPage>

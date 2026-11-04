@@ -31,6 +31,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { useDistricts } from "@/modules/districts/hooks/useDistrictsQueries";
+import { useTranslation } from "@/context/i18n-context";
 
 interface ChurchFieldAdapter {
   value?: unknown;
@@ -83,6 +84,7 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
     "aria-invalid": ariaInvalid,
   } = props;
   const propsValue = type === "openField" ? props.value : undefined;
+  const { t } = useTranslation();
 
   const [open, setOpen] = useState(false);
   const [internalValue, setInternalValue] = useState<number | undefined>(
@@ -146,9 +148,9 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
   }, [activeQuery.data, inChurch]);
 
   const messageEmpty = useMemo(() => {
-    if (churches.length === 0 && inChurch) return "No hay otras iglesias";
+    if (churches.length === 0 && inChurch) return t("forms.church_field.no_other_churches");
     return emptyMessage;
-  }, [churches, inChurch, emptyMessage]);
+  }, [churches, inChurch, emptyMessage, t]);
 
   const {
     hasNextPage,
@@ -229,12 +231,12 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
   );
 
   const churchTypes = [
-    { value: "all", label: "Todas" },
-    { value: "church", label: "Iglesia" },
-    { value: "child_church", label: "Iglesia Hija" },
-    { value: "cell", label: "Célula" },
-    { value: "preaching_point", label: "Punto de predicación" },
-    { value: "mission_field", label: "Campo misionero" },
+    { value: "all", label: t("forms.church_field.type_all") },
+    { value: "church", label: t("forms.church_field.type_church") },
+    { value: "child_church", label: t("forms.church_field.type_child_church") },
+    { value: "cell", label: t("forms.church_field.type_cell") },
+    { value: "preaching_point", label: t("forms.church_field.type_preaching_point") },
+    { value: "mission_field", label: t("forms.church_field.type_mission_field") },
   ];
 
   return (
@@ -245,7 +247,7 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
           onValueChange={(value) => setChurchType(value)}
         >
           <SelectTrigger className="w-[200px]">
-            <SelectValue placeholder="Seleccionar tipo" />
+            <SelectValue placeholder={t("forms.church_field.select_type")} />
           </SelectTrigger>
           <SelectContent>
             {churchTypes.map((type) => (
@@ -262,10 +264,10 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
           onValueChange={(value) => setDistrictId(value)}
         >
           <SelectTrigger className="w-[200px]">
-            <SelectValue placeholder="Seleccionar distrito" />
+            <SelectValue placeholder={t("forms.church_field.select_district")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Todos los distritos</SelectItem>
+            <SelectItem value="all">{t("forms.church_field.all_districts")}</SelectItem>
             {districtsData?.data.map((district) => (
               <SelectItem key={district.id} value={String(district.id)}>
                 {district.attributes.name}
@@ -346,7 +348,7 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
         <Button
           variant="outline"
           className="border-none px-1"
-          title="Limpiar"
+          title={t("forms.church_field.clear")}
           onClick={handleClear}
         >
           <XIcon size={16} />

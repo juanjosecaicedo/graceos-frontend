@@ -222,7 +222,7 @@ function TwoFactorChallengeContent() {
 
         router.replace(destination);
       } catch {
-        toast.error(t("Oops!"), {
+        toast.error(t("common.error"), {
           description: t("login.connection_error"),
           position: "top-right",
         });

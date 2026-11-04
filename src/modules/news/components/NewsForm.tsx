@@ -4,7 +4,10 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { newsSchema, type NewsFormData } from "@/modules/news/validations";
+import {
+  buildNewsSchema,
+  type NewsFormData,
+} from "@/modules/news/validations";
 import { NewsAttributes } from "@/modules/news/types";
 import { useNewsMutations } from "@/modules/news/hooks/useNewsMutations";
 import { useTranslation } from "@/context/i18n-context";
@@ -34,7 +37,7 @@ interface NewsFormProps {
 
 export function NewsForm({ mode, initial_data, id }: NewsFormProps) {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { create, update } = useNewsMutations();
 
   const [selectedFile, setSelectedFile] = useState<PickedFile | null>(() => {
@@ -59,7 +62,7 @@ export function NewsForm({ mode, initial_data, id }: NewsFormProps) {
   };
 
   const form = useForm<NewsFormData>({
-    resolver: zodResolver(newsSchema) as Resolver<NewsFormData>,
+    resolver: zodResolver(buildNewsSchema(locale)) as Resolver<NewsFormData>,
     defaultValues: {
       title: initial_data?.title ?? "",
       content: initial_data?.content ?? "",

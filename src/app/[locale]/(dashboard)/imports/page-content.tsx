@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { LayoutPage } from '@/app/[locale]/(dashboard)/layoutPage'
+import { useTranslation } from '@/context/i18n-context'
 import { useImportEntities } from '@/modules/imports/hooks/useImportsQueries'
 import { useImportsMutations } from '@/modules/imports/hooks/useImportsMutations'
 import { ImportResult } from '@/modules/imports/types'
@@ -24,6 +25,7 @@ import {
 } from 'lucide-react'
 
 export default function ImportsPage() {
+  const { t } = useTranslation()
   const [selected_entity, setSelectedEntity] = useState<string>('')
   const [selected_format, setSelectedFormat] = useState<string>('xlsx')
   const [file, setFile] = useState<File | null>(null)
@@ -68,7 +70,7 @@ export default function ImportsPage() {
       )
       if (!response.ok) {
         const err = await response.json().catch(() => ({}))
-        throw new Error(err?.message || 'Error al descargar la plantilla')
+        throw new Error(err?.message || t('imports.messages.download_error'))
       }
       const blob = await response.blob()
       const url = URL.createObjectURL(blob)
@@ -80,9 +82,9 @@ export default function ImportsPage() {
       document.body.removeChild(link)
       URL.revokeObjectURL(url)
     } catch (error) {
-      toast.error('Error al descargar la plantilla', {
+      toast.error(t('imports.messages.download_error'), {
         position: 'top-right',
-        description: error instanceof Error ? error.message : 'Error desconocido',
+        description: error instanceof Error ? error.message : t('common.unknown_error'),
       })
     } finally {
       setDownloading(false)
@@ -99,30 +101,30 @@ export default function ImportsPage() {
 
   return (
     <LayoutPage
-      title="Centro de Importaciones"
-      description="Importa datos masivamente desde archivos CSV o Excel."
+      title={t('imports.page.title')}
+      description={t('imports.page.description')}
       permission_view="create_imports"
-      breadcrumbs={[{ label: 'Importaciones', href: '/imports' }]}
+      breadcrumbs={[{ label: t('imports.page.breadcrumb'), href: '/imports' }]}
     >
       <div className="grid grid-cols-1 gap-6">
         <Card>
           <CardHeader>
-            <CardTitle>Configuración de importación</CardTitle>
+            <CardTitle>{t('imports.form.title')}</CardTitle>
             <CardDescription>
-              Selecciona la entidad, descarga la plantilla, complétala y súbela para importar.
+              {t('imports.form.description')}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Entidad</Label>
+                <Label>{t('imports.form.entity')}</Label>
                 <Select
                   value={selected_entity}
                   onValueChange={handleEntityChange}
                   disabled={entities_loading}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Selecciona una entidad..." />
+                    <SelectValue placeholder={t('imports.form.entity_placeholder')} />
                   </SelectTrigger>
                   <SelectContent>
                     {entities.map((entity) => (
@@ -136,7 +138,7 @@ export default function ImportsPage() {
 
               {entity_config && (
                 <div className="space-y-2">
-                  <Label>Formato</Label>
+                  <Label>{t('imports.form.format')}</Label>
                   <Select value={selected_format} onValueChange={setSelectedFormat}>
                     <SelectTrigger>
                       <SelectValue />
@@ -172,13 +174,13 @@ export default function ImportsPage() {
                   ) : (
                     <Download className="mr-2 h-4 w-4" />
                   )}
-                  Descargar plantilla ({selected_format.toUpperCase()})
+                  {t('imports.form.download_template', { format: selected_format.toUpperCase() })}
                 </Button>
 
                 <Separator />
 
                 <div className="space-y-2">
-                  <Label>Archivo a importar</Label>
+                  <Label>{t('imports.form.file_label')}</Label>
                   <div
                     className={`border-2 border-dashed rounded-lg p-10 text-center cursor-pointer transition-colors ${
                       drag_active
@@ -210,15 +212,15 @@ export default function ImportsPage() {
                         )}
                         <p className="font-medium">{file.name}</p>
                         <p className="text-xs text-muted-foreground">
-                          {(file.size / 1024).toFixed(1)} KB — clic para cambiar
+                          {t('imports.form.file_size', { size: (file.size / 1024).toFixed(1) })}
                         </p>
                       </div>
                     ) : (
                       <div className="flex flex-col items-center gap-2">
                         <Upload className="h-8 w-8 text-muted-foreground" />
-                        <p className="font-medium">Arrastra tu archivo aquí</p>
+                        <p className="font-medium">{t('imports.form.drop_here')}</p>
                         <p className="text-xs text-muted-foreground">
-                          o haz clic para seleccionar — CSV, XLSX
+                          {t('imports.form.drop_hint')}
                         </p>
                       </div>
                     )}
@@ -235,7 +237,7 @@ export default function ImportsPage() {
                   ) : (
                     <Upload className="mr-2 h-4 w-4" />
                   )}
-                  {importEntities.isPending ? 'Importando...' : 'Importar'}
+                  {importEntities.isPending ? t('imports.form.importing') : t('imports.form.import')}
                 </Button>
               </>
             )}
@@ -247,26 +249,26 @@ export default function ImportsPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <CheckCircle2 className="h-5 w-5 text-green-500" />
-                Resultado de la importación
+                {t('imports.result.title')}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="text-center p-4 bg-muted/50 rounded-lg">
                   <p className="text-2xl font-bold">{result.total}</p>
-                  <p className="text-sm text-muted-foreground">Total</p>
+                  <p className="text-sm text-muted-foreground">{t('imports.result.total')}</p>
                 </div>
                 <div className="text-center p-4 bg-green-50 dark:bg-green-950/20 rounded-lg">
                   <p className="text-2xl font-bold text-green-600">{result.created}</p>
-                  <p className="text-sm text-muted-foreground">Creados</p>
+                  <p className="text-sm text-muted-foreground">{t('imports.result.created')}</p>
                 </div>
                 <div className="text-center p-4 bg-blue-50 dark:bg-blue-950/20 rounded-lg">
                   <p className="text-2xl font-bold text-blue-600">{result.updated}</p>
-                  <p className="text-sm text-muted-foreground">Actualizados</p>
+                  <p className="text-sm text-muted-foreground">{t('imports.result.updated')}</p>
                 </div>
                 <div className="text-center p-4 bg-yellow-50 dark:bg-yellow-950/20 rounded-lg">
                   <p className="text-2xl font-bold text-yellow-600">{result.skipped}</p>
-                  <p className="text-sm text-muted-foreground">Omitidos</p>
+                  <p className="text-sm text-muted-foreground">{t('imports.result.skipped')}</p>
                 </div>
               </div>
 
@@ -274,12 +276,12 @@ export default function ImportsPage() {
                 <div className="space-y-2">
                   <h3 className="font-medium flex items-center gap-2">
                     <AlertCircle className="h-4 w-4 text-destructive" />
-                    Errores en {result.errors.length} fila(s)
+                    {t('imports.result.errors', { count: result.errors.length })}
                   </h3>
                   <div className="max-h-64 overflow-y-auto space-y-2">
                     {result.errors.map((err, i) => (
                       <Alert key={i} variant="destructive">
-                        <AlertTitle className="text-sm">Fila {err.row}</AlertTitle>
+                        <AlertTitle className="text-sm">{t('imports.result.row', { row: err.row })}</AlertTitle>
                         <AlertDescription>
                           <ul className="list-disc list-inside space-y-0.5">
                             {err.errors.map((e, j) => (

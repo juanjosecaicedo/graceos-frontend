@@ -2,6 +2,7 @@
 
 import { Card, CardContent } from "@/components/ui/card"
 import { CourseResource } from "@/modules/schools-training/types"
+import { useTranslation } from "@/context/i18n-context"
 import { BookOpen, CheckCircle2, GraduationCap, Award } from "lucide-react"
 
 interface CourseStatsProps {
@@ -11,6 +12,7 @@ interface CourseStatsProps {
 }
 
 export function CourseStats({ courses, totalCount, isLoading }: CourseStatsProps) {
+  const { t } = useTranslation()
   const total = totalCount ?? courses.length
   const activeCount = courses.filter(c => c.attributes.status === 'active').length
   const basicCount = courses.filter(c => c.attributes.level === 'basic').length
@@ -18,40 +20,40 @@ export function CourseStats({ courses, totalCount, isLoading }: CourseStatsProps
 
   const stats = [
     {
-      title: "Total Cursos",
-      value: isLoading ? "..." : total,
-      description: "Cursos en el catálogo",
+      title: t('schools.stats.total_courses'),
+      value: isLoading ? '...' : total,
+      description: t('schools.stats.catalog_description'),
       icon: GraduationCap,
-      color: "text-primary",
-      bgColor: "bg-primary/10",
-      borderColor: "border-primary/20",
+      color: 'text-primary',
+      bgColor: 'bg-primary/10',
+      borderColor: 'border-primary/20',
     },
     {
-      title: "Cursos Activos",
-      value: isLoading ? "..." : activeCount,
-      description: "Disponibles para estudiantes",
+      title: t('schools.stats.active_courses'),
+      value: isLoading ? '...' : activeCount,
+      description: t('schools.stats.active_description'),
       icon: CheckCircle2,
-      color: "text-emerald-600 dark:text-emerald-400",
-      bgColor: "bg-emerald-500/10",
-      borderColor: "border-emerald-500/20",
+      color: 'text-emerald-600 dark:text-emerald-400',
+      bgColor: 'bg-emerald-500/10',
+      borderColor: 'border-emerald-500/20',
     },
     {
-      title: "Nivel Básico",
-      value: isLoading ? "..." : basicCount,
-      description: "Fundamentación y discipulado",
+      title: t('schools.stats.basic_level'),
+      value: isLoading ? '...' : basicCount,
+      description: t('schools.stats.basic_description'),
       icon: BookOpen,
-      color: "text-blue-600 dark:text-blue-400",
-      bgColor: "bg-blue-500/10",
-      borderColor: "border-blue-500/20",
+      color: 'text-blue-600 dark:text-blue-400',
+      bgColor: 'bg-blue-500/10',
+      borderColor: 'border-blue-500/20',
     },
     {
-      title: "Nivel Intermedio",
-      value: isLoading ? "..." : intermediateCount,
-      description: "Liderazgo y desarrollo",
+      title: t('schools.stats.intermediate_level'),
+      value: isLoading ? '...' : intermediateCount,
+      description: t('schools.stats.intermediate_description'),
       icon: Award,
-      color: "text-amber-600 dark:text-amber-400",
-      bgColor: "bg-amber-500/10",
-      borderColor: "border-amber-500/20",
+      color: 'text-amber-600 dark:text-amber-400',
+      bgColor: 'bg-amber-500/10',
+      borderColor: 'border-amber-500/20',
     },
   ]
 

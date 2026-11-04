@@ -190,7 +190,7 @@ export default function ChangePasswordPage() {
               ) : (
                 <LogOut className="h-3.5 w-3.5" />
               )}
-              {t("auth.protected_route.back_to_login") || "Cerrar sesión"}
+              {t("auth.protected_route.back_to_login")}
             </button>
           </div>
         </form>

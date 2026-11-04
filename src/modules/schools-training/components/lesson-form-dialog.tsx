@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { LessonFormData } from "@/modules/schools-training/validations";
 import { CourseLessonResource } from "@/modules/schools-training/types";
+import { useTranslation } from "@/context/i18n-context";
 
 interface LessonFormDialogProps {
   isOpen: boolean;
@@ -36,23 +37,25 @@ export function LessonFormDialog({
   selected,
   onReset,
 }: LessonFormDialogProps) {
+  const { t } = useTranslation();
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         <Button onClick={onReset}>
           <Plus className="mr-2 h-4 w-4" />
-          Nueva Lección
+          {t('schools.lessons.new_lesson')}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {selected ? "Editar Lección" : "Crear Nueva Lección"}
+            {selected ? t('schools.lessons.edit_lesson') : t('schools.lessons.create_lesson')}
           </DialogTitle>
           <DialogDescription>
             {selected
-              ? "Actualiza los datos de la lección seleccionada."
-              : "Ingresa los datos de la nueva lección."}
+              ? t('schools.lessons.edit_description')
+              : t('schools.lessons.create_description')}
           </DialogDescription>
         </DialogHeader>
 
@@ -63,11 +66,11 @@ export function LessonFormDialog({
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
                 <FieldLabel htmlFor={field.name}>
-                  Nombre de la Lección*
+                  {t('schools.lessons.name_label')}
                 </FieldLabel>
                 <Input
                   id={field.name}
-                  placeholder="Nombre"
+                  placeholder={t('schools.lessons.name_placeholder')}
                   aria-invalid={fieldState.invalid}
                   {...field}
                 />
@@ -83,11 +86,11 @@ export function LessonFormDialog({
             name="course_id"
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor={field.name}>ID del Curso*</FieldLabel>
+                <FieldLabel htmlFor={field.name}>{t('schools.lessons.course_id_label')}</FieldLabel>
                 <Input
                   id={field.name}
                   type="number"
-                  placeholder="ID del curso"
+                  placeholder={t('schools.lessons.course_id_placeholder')}
                   aria-invalid={fieldState.invalid}
                   value={field.value ?? ""}
                   onChange={(e) =>
@@ -108,10 +111,10 @@ export function LessonFormDialog({
             name="content"
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor={field.name}>Contenido</FieldLabel>
+                <FieldLabel htmlFor={field.name}>{t('schools.lessons.content_label')}</FieldLabel>
                 <Textarea
                   id={field.name}
-                  placeholder="Contenido de la lección"
+                  placeholder={t('schools.lessons.content_placeholder')}
                   className="resize-none"
                   rows={4}
                   aria-invalid={fieldState.invalid}
@@ -130,12 +133,12 @@ export function LessonFormDialog({
               name="order"
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>Orden*</FieldLabel>
+                  <FieldLabel htmlFor={field.name}>{t('schools.lessons.order_label')}</FieldLabel>
                   <Input
                     id={field.name}
                     type="number"
                     min={1}
-                    placeholder="1"
+                    placeholder={t('schools.lessons.order_placeholder')}
                     aria-invalid={fieldState.invalid}
                     value={field.value ?? ""}
                     onChange={(e) =>
@@ -156,12 +159,12 @@ export function LessonFormDialog({
               name="duration_minutes"
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>Duración (min)*</FieldLabel>
+                  <FieldLabel htmlFor={field.name}>{t('schools.lessons.duration_label')}</FieldLabel>
                   <Input
                     id={field.name}
                     type="number"
                     min={1}
-                    placeholder="45"
+                    placeholder={t('schools.lessons.duration_placeholder')}
                     aria-invalid={fieldState.invalid}
                     value={field.value ?? ""}
                     onChange={(e) =>
@@ -183,10 +186,10 @@ export function LessonFormDialog({
             name="video_url"
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor={field.name}>URL del Video</FieldLabel>
+                <FieldLabel htmlFor={field.name}>{t('schools.lessons.video_label')}</FieldLabel>
                 <Input
                   id={field.name}
-                  placeholder="https://youtu.be/..."
+                  placeholder={t('schools.lessons.video_placeholder')}
                   aria-invalid={fieldState.invalid}
                   {...field}
                 />
@@ -208,7 +211,7 @@ export function LessonFormDialog({
                   onCheckedChange={field.onChange}
                 />
                 <FieldLabel htmlFor="is_published" className="cursor-pointer">
-                  Publicada
+                  {t('schools.lessons.published')}
                 </FieldLabel>
               </div>
             )}
@@ -220,7 +223,7 @@ export function LessonFormDialog({
               variant="outline"
               onClick={() => onOpenChange(false)}
             >
-              Cancelar
+              {t('common.cancel')}
             </Button>
             <Button
               type="submit"
@@ -228,10 +231,10 @@ export function LessonFormDialog({
               disabled={form.formState.isSubmitting}
             >
               {form.formState.isSubmitting
-                ? "Guardando..."
+                ? t('common.saving')
                 : selected
-                  ? "Actualizar Lección"
-                  : "Crear Lección"}
+                  ? t('schools.lessons.update_lesson')
+                  : t('schools.lessons.create_button')}
             </Button>
           </DialogFooter>
         </form>

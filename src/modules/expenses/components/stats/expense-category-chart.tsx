@@ -15,6 +15,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart"
+import { useTranslation } from "@/context/i18n-context"
 import { CategoryData } from "../../types/stats"
 
 interface ExpenseCategoryChartProps {
@@ -50,20 +51,25 @@ export function ExpenseCategoryChart({
   churchIds: _churchIds,
   data,
   isLoading,
-  title = "Gastos por Categoría",
-  description = "Distribución del mes actual",
+  title,
+  description,
   filters: _filters,
 }: ExpenseCategoryChartProps) {
+  const { t } = useTranslation()
+  const chartTitle = title || t("expenses.stats.category_title")
+  const chartDescription = description || t("expenses.stats.category_description")
 
   if (isLoading) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{title}</CardTitle>
-          <CardDescription>{description}</CardDescription>
+          <CardTitle>{chartTitle}</CardTitle>
+          <CardDescription>{chartDescription}</CardDescription>
         </CardHeader>
         <CardContent className="h-[300px] flex items-center justify-center">
-          <div className="text-muted-foreground">Cargando datos...</div>
+          <div className="text-muted-foreground">
+            {t("expenses.stats.loading_data")}
+          </div>
         </CardContent>
       </Card>
     )
@@ -73,11 +79,13 @@ export function ExpenseCategoryChart({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{title}</CardTitle>
-          <CardDescription>{description}</CardDescription>
+          <CardTitle>{chartTitle}</CardTitle>
+          <CardDescription>{chartDescription}</CardDescription>
         </CardHeader>
         <CardContent className="h-[300px] flex items-center justify-center">
-          <div className="text-muted-foreground">No hay datos disponibles</div>
+          <div className="text-muted-foreground">
+            {t("expenses.stats.no_data")}
+          </div>
         </CardContent>
       </Card>
     )
@@ -88,8 +96,8 @@ export function ExpenseCategoryChart({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
+        <CardTitle>{chartTitle}</CardTitle>
+        <CardDescription>{chartDescription}</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer
@@ -141,10 +149,10 @@ export function ExpenseCategoryChart({
       </CardContent>
       <CardFooter className="flex-col items-start gap-2 text-sm">
         <div className="flex gap-2 leading-none font-medium">
-          Total: {formatCurrency(totalAmount)}
+          {t("expenses.stats.total")}: {formatCurrency(totalAmount)}
         </div>
         <div className="text-muted-foreground leading-none">
-          {data.length} categoría{data.length !== 1 ? 's' : ''} activa{data.length !== 1 ? 's' : ''}
+          {data.length} {data.length === 1 ? t("expenses.stats.active_category_single") : t("expenses.stats.active_category_plural")}
         </div>
       </CardFooter>
     </Card>

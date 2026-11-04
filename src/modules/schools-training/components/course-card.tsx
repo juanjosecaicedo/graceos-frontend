@@ -10,6 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useTranslation } from "@/context/i18n-context"
 import { GraduationCap, BookOpen, MoreVertical, Edit, Trash2, ArrowRight } from "lucide-react"
 
 interface CourseCardProps {
@@ -21,22 +22,23 @@ interface CourseCardProps {
 
 const LEVEL_CONFIG: Record<string, { label: string; badgeClass: string; icon: typeof BookOpen }> = {
   basic: {
-    label: "Básico",
-    badgeClass: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
+    label: 'basic',
+    badgeClass: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
     icon: BookOpen,
   },
   intermediate: {
-    label: "Intermedio",
-    badgeClass: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+    label: 'intermediate',
+    badgeClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
     icon: GraduationCap,
   },
 }
 
 export function CourseCard({ course, onEdit, onDelete, onSelect }: CourseCardProps) {
+  const { t } = useTranslation()
   const { name, description, level, status } = course.attributes
   const levelInfo = LEVEL_CONFIG[level] || {
     label: level,
-    badgeClass: "bg-muted text-muted-foreground",
+    badgeClass: 'bg-muted text-muted-foreground',
     icon: BookOpen,
   }
   const LevelIcon = levelInfo.icon
@@ -44,7 +46,6 @@ export function CourseCard({ course, onEdit, onDelete, onSelect }: CourseCardPro
 
   return (
     <Card className="group relative flex flex-col justify-between overflow-hidden border border-border/60 hover:border-primary/40 hover:shadow-md transition-all duration-200">
-      {/* Decorative top accent line */}
       <div className={`h-1.5 w-full ${isActive ? 'bg-gradient-to-r from-primary via-blue-500 to-indigo-500' : 'bg-muted-foreground/30'}`} />
 
       <CardHeader className="p-5 pb-3">
@@ -52,10 +53,10 @@ export function CourseCard({ course, onEdit, onDelete, onSelect }: CourseCardPro
           <div className="flex items-center gap-2 flex-wrap">
             <Badge variant="outline" className={`font-medium gap-1 ${levelInfo.badgeClass}`}>
               <LevelIcon className="size-3" />
-              {levelInfo.label}
+              {levelInfo.label === 'basic' ? t('schools.levels.basic') : levelInfo.label === 'intermediate' ? t('schools.levels.intermediate') : levelInfo.label}
             </Badge>
-            <Badge variant={isActive ? "default" : "secondary"} className="text-xs">
-              {isActive ? "Activo" : "Inactivo"}
+            <Badge variant={isActive ? 'default' : 'secondary'} className="text-xs">
+              {isActive ? t('schools.status.active') : t('schools.status.inactive')}
             </Badge>
           </div>
 
@@ -70,7 +71,7 @@ export function CourseCard({ course, onEdit, onDelete, onSelect }: CourseCardPro
                 {onEdit && (
                   <DropdownMenuItem onClick={() => onEdit(course)}>
                     <Edit className="size-4 mr-2" />
-                    Editar
+                    {t('common.edit')}
                   </DropdownMenuItem>
                 )}
                 {onDelete && (
@@ -79,7 +80,7 @@ export function CourseCard({ course, onEdit, onDelete, onSelect }: CourseCardPro
                     onClick={() => onDelete(course.id)}
                   >
                     <Trash2 className="size-4 mr-2" />
-                    Eliminar
+                    {t('common.delete')}
                   </DropdownMenuItem>
                 )}
               </DropdownMenuContent>
@@ -94,13 +95,13 @@ export function CourseCard({ course, onEdit, onDelete, onSelect }: CourseCardPro
 
       <CardContent className="p-5 pt-0 flex-1">
         <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed">
-          {description || "Sin descripción disponible para este curso."}
+          {description || t('schools.card.no_description')}
         </p>
       </CardContent>
 
       <CardFooter className="p-5 pt-3 border-t bg-muted/20 flex items-center justify-between">
         <span className="text-xs text-muted-foreground font-medium">
-          Formación Pastoral
+          {t('schools.card.program')}
         </span>
         <Button
           variant="ghost"
@@ -108,7 +109,7 @@ export function CourseCard({ course, onEdit, onDelete, onSelect }: CourseCardPro
           onClick={() => onSelect(course)}
           className="group/btn gap-1.5 text-primary hover:text-primary hover:bg-primary/10 font-semibold text-xs"
         >
-          Ver Detalle
+          {t('schools.card.view_detail')}
           <ArrowRight className="size-3.5 transition-transform group-hover/btn:translate-x-0.5" />
         </Button>
       </CardFooter>
