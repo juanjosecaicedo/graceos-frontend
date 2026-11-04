@@ -247,19 +247,19 @@ export function PublicAbsencesView({
         <Tabs value={statusFilter} onValueChange={setStatusFilter}>
           <TabsList className="bg-muted/50 p-1">
             <TabsTrigger value="all" className="text-xs">
-              Todas ({absencesCollection?.meta?.total ?? absences.length})
+              {t('absences.tabs.all')} ({absencesCollection?.meta?.total ?? absences.length})
             </TabsTrigger>
             <TabsTrigger value="requested" className="text-xs">
-              Solicitadas
+              {t('absences.status.requested')}
             </TabsTrigger>
             <TabsTrigger value="approved" className="text-xs">
-              Aprobadas
+              {t('absences.status.approved')}
             </TabsTrigger>
             <TabsTrigger value="rejected" className="text-xs">
-              Rechazadas
+              {t('absences.status.rejected')}
             </TabsTrigger>
             <TabsTrigger value="cancelled" className="text-xs">
-              Canceladas
+              {t('absences.status.cancelled')}
             </TabsTrigger>
           </TabsList>
         </Tabs>
@@ -271,7 +271,7 @@ export function PublicAbsencesView({
             className="font-medium shadow-sm hover:shadow"
           >
             <PlusCircle className="h-4 w-4 mr-1.5" />
-            Nueva Solicitud
+            {t('absences.actions.request_absence') || 'New Request'}
           </Button>
         )}
       </div>
@@ -281,7 +281,7 @@ export function PublicAbsencesView({
         <div className="py-16 text-center space-y-3">
           <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto" />
           <p className="text-sm text-muted-foreground">
-            Cargando tus solicitudes de ausencia...
+            {t('common.loading') || 'Loading your absence requests...'}
           </p>
         </div>
       ) : absences.length === 0 ? (
@@ -291,22 +291,22 @@ export function PublicAbsencesView({
           </div>
           <div>
             <h4 className="font-semibold text-lg text-foreground">
-              No tienes solicitudes de ausencia
+              {t('absences.public.empty_title') || 'You have no absence requests'}
             </h4>
             <p className="text-sm text-muted-foreground mt-1">
               {statusFilter === "all"
-                ? "No has registrado ninguna solicitud de ausencia o permiso aún."
-                : `No tienes solicitudes en estado "${statusFilter}".`}
+                ? t('absences.public.empty_description_default') || 'You have not submitted any absence or leave requests yet.'
+                : t('absences.public.empty_description_filtered', { status: statusFilter }) || `You do not have requests in status "${statusFilter}".`}
             </p>
           </div>
           {isStaff ? (
             <Button onClick={onRequestNew} className="shadow-md">
               <PlusCircle className="h-4 w-4 mr-1.5" />
-              Crear Solicitud de Ausencia
+              {t('absences.public.create_request_button') || 'Create absence request'}
             </Button>
           ) : (
             <p className="text-xs text-muted-foreground italic">
-              La creación de solicitudes está reservada para pastores y colaboradores de la iglesia.
+              {t('absences.public.staff_only_message') || 'Request creation is reserved for pastors and church staff.'}
             </p>
           )}
         </div>

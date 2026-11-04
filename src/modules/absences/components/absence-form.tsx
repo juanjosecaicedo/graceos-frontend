@@ -349,15 +349,15 @@ export function AbsenceForm({
         </div>
         <div className="space-y-1.5 max-w-md mx-auto">
           <h3 className="text-lg font-bold text-foreground">
-            Creación no habilitada para miembros generales
+            {t('absences.public.creation_disabled_title') || 'Creation not enabled for general members'}
           </h3>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Las solicitudes de ausencias, vacaciones y permisos aplican únicamente para pastores y personal vinculado contractualmente a la iglesia.
+            {t('absences.public.creation_disabled_description') || 'Absence, vacation, and leave requests are only available to pastors and church staff under contract.'}
           </p>
         </div>
         {onCancel && (
           <Button variant="outline" size="sm" onClick={onCancel}>
-            Volver a mis solicitudes
+            {t('absences.public.back_to_my_requests') || 'Back to my requests'}
           </Button>
         )}
       </div>

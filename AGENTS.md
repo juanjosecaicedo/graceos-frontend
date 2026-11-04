@@ -134,6 +134,18 @@ Autorización en UI: `PermissionGuard` ([src/components/auth/permission-guard.ts
 
 ---
 
+## Reglas para agentes
+
+- Ningún archivo debe superar 100 líneas. Si un componente o lógica crece, se debe dividir en módulos, subcomponentes o utilidades con responsabilidades separadas.
+- Todo cambio debe seguir el patrón de módulos: una responsabilidad por archivo, sin archivos monolíticos ni lógica mezclada en el mismo bloque.
+- Todo formulario nuevo o modificado debe incluir validación con Zod y enlazarla con `react-hook-form` (`zodResolver` o equivalente). No se aceptan validaciones ad hoc, condicionales sueltas ni solo validación HTML nativa.
+- Regla global de i18n: todos los textos visibles en UI deben ser traducibles. No se aceptan strings hardcodeados en JSX, placeholders, toasts, validaciones, títulos, badges, tooltips, mensajes de error, labels, botones ni textos de estado. Cada texto visible debe salir de `t("...")` usando `useTranslation()` del contexto del proyecto y deben agregarse en [src/lang/es.json](src/lang/es.json) y [src/lang/en.json](src/lang/en.json).
+- Cuando se detecte texto literal, el agente debe reemplazarlo por la clave correcta, no dejarlo como valor fijo. Si la traducción no existe, debe agregarse en ambos idiomas con la misma estructura jerárquica (`module.section.key`) y mantener la clave en inglés y en español sincronizadas.
+- Documentación real de traducción: `useTranslation()` expone `{ locale, t }`; se usa como `t("events.form.create")`, `t("auth.protected_route.back_to_login")`, `t("common.loading")` y se soporta interpolación con parámetros como `t("dashboard.birthdays.age_celebration", { age, date })`. Para validaciones Zod, usa mensajes traducibles en el builder del schema (`t("validation...")`) y no texto fijo. En componentes de servidor que no tienen hook, usa `__()` desde [src/lib/i18n.ts](src/lib/i18n.ts) con claves tipo `access_denied.title`.
+- Las reglas anteriores tienen prioridad sobre la conveniencia inmediata: cuando un archivo se vuelva grande o una funcionalidad mezcle responsabilidades, refactorizar antes de continuar.
+
+---
+
 ## Convenciones generales
 
 - Alias de imports: `@/*` → `src/*` (ver `tsconfig.json`).

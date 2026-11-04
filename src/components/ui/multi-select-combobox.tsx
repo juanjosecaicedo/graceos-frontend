@@ -19,6 +19,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
+import { useTranslation } from "@/context/i18n-context";
 
 export interface MultiSelectComboboxProps<
   T extends string | number = string | number,
@@ -37,12 +38,15 @@ export function MultiSelectCombobox<
   options,
   selected = [],
   onChange,
-  placeholder = "Seleccionar...",
-  emptyMessage = "No se encontraron resultados.",
+  placeholder,
+  emptyMessage,
   className,
 }: MultiSelectComboboxProps<T>) {
+  const { t } = useTranslation();
   const [open, setOpen] = React.useState(false);
   const comboboxId = React.useId();
+  const resolvedPlaceholder = placeholder ?? t("forms.multi_select.placeholder") ?? "Select...";
+  const resolvedEmptyMessage = emptyMessage ?? t("forms.multi_select.empty") ?? "No results found.";
 
   const handleSelect = (value: T) => {
     const isSelected = selected.includes(value);
@@ -110,7 +114,7 @@ export function MultiSelectCombobox<
               ))
             ) : (
               <span className="text-muted-foreground truncate">
-                {placeholder}
+                {resolvedPlaceholder}
               </span>
             )}
           </div>
@@ -124,12 +128,12 @@ export function MultiSelectCombobox<
       >
         <Command>
           <CommandInput
-            placeholder="Buscar opción..."
+            placeholder={t("forms.multi_select.search_placeholder") || "Search option..."}
             className="h-8 text-xs"
           />
           <CommandList className="max-h-52">
             <CommandEmpty className="py-2 text-xs text-center text-muted-foreground">
-              {emptyMessage}
+              {resolvedEmptyMessage}
             </CommandEmpty>
             <CommandGroup>
               {options.map((option) => {

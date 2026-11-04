@@ -2823,6 +2823,19 @@
       "search_placeholder": "Search country...",
       "empty": "No country found."
     },
+    "multi_select": {
+      "placeholder": "Select...",
+      "search_placeholder": "Search option...",
+      "empty": "No results found."
+    },
+    "file_dropzone": {
+      "label": "Select a file",
+      "drag_hint": "or drag and drop",
+      "allowed_types": "Allowed types: {types} | Max: {max}MB",
+      "remove_file": "Remove file",
+      "invalid_format": "Format not allowed: {type}",
+      "max_size": "File exceeds {size}MB"
+    },
     "currency_select": {
       "label": "Default currency",
       "placeholder": "Select a currency"
@@ -5601,6 +5614,16 @@
       "details_description": "Dates, category, and justification",
       "select_church": "Select a church...",
       "modal_description": "Fill out the form to register a new absence"
+    },
+    "public": {
+      "creation_disabled_title": "Creation not enabled for general members",
+      "creation_disabled_description": "Absence, vacation, and leave requests are only available to pastors and church staff under contract.",
+      "back_to_my_requests": "Back to my requests",
+      "empty_title": "You have no absence requests",
+      "empty_description_default": "You have not submitted any absence or leave requests yet.",
+      "empty_description_filtered": "You do not have requests in status \"{status}\".",
+      "create_request_button": "Create absence request",
+      "staff_only_message": "Request creation is reserved for pastors and church staff."
     },
     "summary_card": {
       "title": "Request Summary"

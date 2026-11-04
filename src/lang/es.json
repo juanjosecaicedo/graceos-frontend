@@ -2823,6 +2823,19 @@
       "search_placeholder": "Buscar país...",
       "empty": "No se encontraron países."
     },
+    "multi_select": {
+      "placeholder": "Seleccionar...",
+      "search_placeholder": "Buscar opción...",
+      "empty": "No se encontraron resultados."
+    },
+    "file_dropzone": {
+      "label": "Seleccione un archivo",
+      "drag_hint": "o arrastra y suelta",
+      "allowed_types": "Tipos permitidos: {types} | Máx: {max}MB",
+      "remove_file": "Eliminar archivo",
+      "invalid_format": "Formato no permitido: {type}",
+      "max_size": "El archivo supera los {size}MB"
+    },
     "currency_select": {
       "label": "Moneda predeterminada",
       "placeholder": "Seleccione una moneda"
@@ -5603,6 +5616,16 @@
       "details_description": "Fechas, categoría y justificación de la ausencia",
       "select_church": "Selecciona una iglesia...",
       "modal_description": "Completa el formulario para registrar una nueva ausencia"
+    },
+    "public": {
+      "creation_disabled_title": "Creación no habilitada para miembros generales",
+      "creation_disabled_description": "Las solicitudes de ausencias, vacaciones y permisos aplican únicamente para pastores y personal vinculado contractualmente a la iglesia.",
+      "back_to_my_requests": "Volver a mis solicitudes",
+      "empty_title": "No tienes solicitudes de ausencia",
+      "empty_description_default": "No has registrado ninguna solicitud de ausencia o permiso aún.",
+      "empty_description_filtered": "No tienes solicitudes en estado \"{status}\".",
+      "create_request_button": "Crear Solicitud de Ausencia",
+      "staff_only_message": "La creación de solicitudes está reservada para pastores y colaboradores de la iglesia."
     },
     "summary_card": {
       "title": "Resumen de la Solicitud"

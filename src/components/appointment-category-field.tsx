@@ -14,6 +14,7 @@ import {
   usePublicCategories,
 } from "@/modules/appointments/hooks/usePublicAppointments"
 import { AppointmentCategoryResource } from "@/modules/appointments/types"
+import { useTranslation } from "@/context/i18n-context"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 
 interface AppointmentCategoryFieldAdapter {
@@ -48,13 +49,14 @@ interface OpenFieldProps extends BaseAppointmentCategoryComboboxFieldProps {
 export type AppointmentCategoryComboboxFieldProps = FormFieldProps | OpenFieldProps
 
 export default function AppointmentCategoryComboboxField(props: AppointmentCategoryComboboxFieldProps) {
+  const { t } = useTranslation()
   const {
     type,
     field,
     onChange,
-    placeholder = 'Seleccionar categoría...',
-    searchPlaceholder = 'Buscar categoría...',
-    emptyMessage = 'No hay categorías',
+    placeholder = t('appointments.form.category_placeholder') || 'Select category...',
+    searchPlaceholder = t('appointments.filters.search_placeholder') || 'Search category...',
+    emptyMessage = t('appointments.form.category_none') || 'No categories found',
     enabledClearButton,
     className,
     isPublic = false,
@@ -228,7 +230,7 @@ export default function AppointmentCategoryComboboxField(props: AppointmentCateg
         <Button
           variant="outline"
           className="border-none px-1"
-          title="Limpiar"
+          title={t('common.clear') || 'Clear'}
           type="button"
           onClick={handleClear}
         >
