@@ -2,6 +2,7 @@
 
 import React, {useCallback, useId, useState} from 'react'
 import Image from 'next/image'
+import { useTranslation } from '@/context/i18n-context'
 
 export interface Base64File {
   file: File
@@ -22,11 +23,13 @@ export const FileDropzone: React.FC<FileDropzoneProps> = (
     onFileSelect,
     accept = "image/png,image/jpeg,application/pdf,video/mp4,audio/mpeg",
     maxSizeMB = 100,
-    label = "Seleccione un archivo",
+    label,
     value = null,
     id: idProp,
   }) => {
+  const { t } = useTranslation()
   const generatedId = useId()
+  const resolvedLabel = label ?? t('forms.file_dropzone.label') || 'Select a file'
   const id = idProp ?? generatedId
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(value)
@@ -51,13 +54,13 @@ export const FileDropzone: React.FC<FileDropzoneProps> = (
   const handleFile = useCallback(async (file: File) => {
     const acceptedTypes = accept.split(',').map(t => t.trim())
     if (!acceptedTypes.includes(file.type)) {
-      setError(`Formato no permitido: ${file.type}`)
+      setError(t('forms.file_dropzone.invalid_format', { type: file.type }) || `Format not allowed: ${file.type}`)
       return
     }
 
     const maxBytes = maxSizeMB * 1024 * 1024
     if (file.size > maxBytes) {
-      setError(`El archivo supera los ${maxSizeMB}MB`)
+      setError(t('forms.file_dropzone.max_size', { size: maxSizeMB }) || `File exceeds ${maxSizeMB}MB`)
       return
     }
 
@@ -106,8 +109,8 @@ export const FileDropzone: React.FC<FileDropzoneProps> = (
 
         <div className="text-sm">
           <label htmlFor={id} className="cursor-pointer">
-            <span className="text-blue-600 hover:text-blue-500">{label}</span>
-            <span className="text-gray-500"> o arrastra y suelta</span>
+            <span className="text-blue-600 hover:text-blue-500">{resolvedLabel}</span>
+            <span className="text-gray-500"> {t('forms.file_dropzone.drag_hint') || 'or drag and drop'}</span>
           </label>
           <input
             id={id}
@@ -120,7 +123,7 @@ export const FileDropzone: React.FC<FileDropzoneProps> = (
         </div>
 
         <p className="text-xs text-gray-500">
-          Tipos permitidos: {accept.replaceAll(',', ', ')} | Máx: {maxSizeMB}MB
+          {t('forms.file_dropzone.allowed_types', { types: accept.replaceAll(',', ', '), max: maxSizeMB }) || `Allowed types: ${accept.replaceAll(',', ', ')} | Max: ${maxSizeMB}MB`}
         </p>
 
         {error && (
@@ -158,7 +161,7 @@ export const FileDropzone: React.FC<FileDropzoneProps> = (
             onClick={removeFile}
             className="mt-2 text-red-600 hover:text-red-800 text-sm underline"
           >
-            Eliminar archivo
+            {t('forms.file_dropzone.remove_file') || 'Remove file'}
           </button>
         </div>
       )}

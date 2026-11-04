@@ -8,6 +8,7 @@ import { cn } from "cn"
 import { useInfiniteMembers, useMember } from "@/modules/members/hooks/useMembersQueries"
 import { MemberResource } from "@/modules/members/types/members"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
+import { useTranslation } from "@/context/i18n-context"
 
 interface MemberFieldAdapter {
   value?: unknown
@@ -41,10 +42,11 @@ interface OpenFieldProps extends BaseMemberComboboxFieldProps {
 type MemberComboboxFieldProps = FormFieldProps | OpenFieldProps
 
 export default function MemberComboboxField(props: MemberComboboxFieldProps) {
+  const { t } = useTranslation()
   const {
     type, field, onChange,
-    placeholder = 'Seleccionar miembro',
-    emptyMessage = 'No hay miembros',
+    placeholder = t('members.filters.search') || 'Select member...',
+    emptyMessage = t('members.messages.empty_message') || 'No members found',
     enabledClearButton, className, filterPastor, filterChurchId, disabled,
   } = props
   const propsValue = type === 'openField' ? props.value : undefined
@@ -150,7 +152,7 @@ export default function MemberComboboxField(props: MemberComboboxFieldProps) {
         <PopoverContent id={comboboxId} className="p-0 w-(--radix-popover-trigger-width)" align="start">
           <Command shouldFilter={false}>
             <CommandInput
-              placeholder="Buscar miembro..."
+              placeholder={t('members.filters.search') || 'Search members...'}
               className="h-9"
               value={searchValue}
               onValueChange={setSearchValue}
@@ -206,7 +208,7 @@ export default function MemberComboboxField(props: MemberComboboxFieldProps) {
         <Button
           variant="outline"
           className="border-none px-1"
-          title="Limpiar"
+          title={t('common.clear') || 'Clear'}
           type="button"
           onClick={handleClear}
         >

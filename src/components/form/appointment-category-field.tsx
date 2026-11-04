@@ -10,6 +10,7 @@ import {
   usePublicCategories,
 } from "@/modules/appointments/hooks/usePublicAppointments"
 import { AppointmentCategoryResource } from "@/modules/appointments/types"
+import { useTranslation } from "@/context/i18n-context"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 
 interface CategoryFieldAdapter {
@@ -43,12 +44,13 @@ interface OpenFieldProps extends BaseCategoryComboboxFieldProps {
 export type CategoryComboboxFieldProps = FormFieldProps | OpenFieldProps
 
 export default function AppointmentCategoryComboboxField(props: CategoryComboboxFieldProps) {
+  const { t } = useTranslation()
   const {
     type,
     field,
     onChange,
-    placeholder = 'Seleccionar categoría',
-    emptyMessage = 'No hay categorías',
+    placeholder = t('appointments.form.category_placeholder') || 'Select category',
+    emptyMessage = t('appointments.categories.empty') || 'No categories found',
     enabledClearButton,
     className,
     disabled,
@@ -157,7 +159,7 @@ export default function AppointmentCategoryComboboxField(props: CategoryCombobox
         <PopoverContent id={comboboxId} className="p-0 w-(--radix-popover-trigger-width) md:w-md" align="start">
           <Command shouldFilter={false}>
             <CommandInput
-              placeholder="Buscar categoría..."
+              placeholder={t('appointments.filters.search_placeholder') || 'Search category...'}
               className="h-9"
               value={searchValue}
               onValueChange={setSearchValue}
@@ -215,7 +217,7 @@ export default function AppointmentCategoryComboboxField(props: CategoryCombobox
         <Button
           variant="outline"
           className="border-none px-1"
-          title="Limpiar"
+          title={t('common.clear') || 'Clear'}
           type="button"
           onClick={handleClear}
         >
