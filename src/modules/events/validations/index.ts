@@ -8,6 +8,7 @@ export const getEventSchema = (t: (key: string) => string) => z.object({
   category: z.enum(["culto", "reunión", "retiro", "conferencia", "evento_especial", "taller", "otro"], {
     message: t("events.validation.category_required"),
   }),
+  status: z.enum(["active", "inactive", "draft", "completed", "cancelled"]).optional(),
   start_date: z.string().refine((d) => !Number.isNaN(Date.parse(d)), { message: t("events.validation.date_invalid") }),
   end_date: z.string().refine((d) => !Number.isNaN(Date.parse(d)), { message: t("events.validation.date_invalid") }),
   location: z.string().min(2, { message: t("events.validation.location_required") }),

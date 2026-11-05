@@ -62,7 +62,9 @@ export function NewsForm({ mode, initial_data, id }: NewsFormProps) {
   };
 
   const form = useForm<NewsFormData>({
-    resolver: zodResolver(buildNewsSchema(locale)) as Resolver<NewsFormData>,
+    resolver: zodResolver(
+      buildNewsSchema(locale === "en" ? "en" : "es")
+    ) as Resolver<NewsFormData>,
     defaultValues: {
       title: initial_data?.title ?? "",
       content: initial_data?.content ?? "",

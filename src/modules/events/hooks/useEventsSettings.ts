@@ -11,6 +11,7 @@ const SETTINGS_KEYS = [
   "events_auto_confirm_free",
   "events_send_reminders",
   "events_reminder_days_before",
+  "events_mobile_visible_statuses",
 ].join(",");
 
 const defaultSettings: EventsConfiguration = {
@@ -20,6 +21,7 @@ const defaultSettings: EventsConfiguration = {
   events_auto_confirm_free: true,
   events_send_reminders: true,
   events_reminder_days_before: 2,
+  events_mobile_visible_statuses: ["active"],
 };
 
 export function useEventsSettings() {
@@ -34,6 +36,15 @@ export function useEventsSettings() {
       const json = await res.json();
       const rawData = json.data || {};
 
+      let parsedVisibleStatuses = rawData.events_mobile_visible_statuses;
+      if (typeof parsedVisibleStatuses === "string") {
+        try {
+          parsedVisibleStatuses = JSON.parse(parsedVisibleStatuses);
+        } catch {
+          parsedVisibleStatuses = [parsedVisibleStatuses];
+        }
+      }
+
       return {
         events_enabled: rawData.events_enabled ?? defaultSettings.events_enabled,
         events_allow_public_registration: rawData.events_allow_public_registration ?? defaultSettings.events_allow_public_registration,
@@ -41,6 +52,9 @@ export function useEventsSettings() {
         events_auto_confirm_free: rawData.events_auto_confirm_free ?? defaultSettings.events_auto_confirm_free,
         events_send_reminders: rawData.events_send_reminders ?? defaultSettings.events_send_reminders,
         events_reminder_days_before: Number(rawData.events_reminder_days_before ?? defaultSettings.events_reminder_days_before),
+        events_mobile_visible_statuses: Array.isArray(parsedVisibleStatuses)
+          ? parsedVisibleStatuses
+          : defaultSettings.events_mobile_visible_statuses,
       };
     },
   });

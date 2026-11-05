@@ -34,6 +34,7 @@ import {
   MessageSquare,
   Briefcase,
   CalendarOff,
+  CalendarRange,
   CheckSquare,
 } from "lucide-react";
 
@@ -126,6 +127,12 @@ export const navigationItems: NavSection[] = [
             title: "sidebar.items.events",
             url: "/events",
             icon: Calendar,
+            permissions: ["view_events"],
+          },
+          {
+            title: "sidebar.items.planning",
+            url: "/planning",
+            icon: CalendarRange,
             permissions: ["view_events"],
           },
           {

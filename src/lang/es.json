@@ -1256,6 +1256,7 @@
       "teams": "Equipos",
       "tasks": "Tareas",
       "events": "Eventos",
+      "planning": "Planeación",
       "calendar": "Calendario",
       "eventCollections": "Recaudos",
       "attendance": "Asistencia",
@@ -1833,6 +1834,16 @@
     }
   },
   "events": {
+    "statuses": {
+      "draft": "Borrador",
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "completed": "Completado",
+      "cancelled": "Cancelado",
+      "draft_label": "Borrador (Planeación)",
+      "active_label": "Confirmado (Activo)",
+      "inactive_label": "Inactivo"
+    },
     "location_type": {
       "in_person": "Presencial",
       "online": "En Línea (Virtual)",
@@ -1956,7 +1967,9 @@
       "meeting_link_placeholder": "https://zoom.us/j/...",
       "is_paid_label": "¿Es un evento de pago?",
       "is_paid_description": "Determina el valor de la inscripción para los asistentes.",
-      "price_placeholder": "0.00"
+      "price_placeholder": "0.00",
+      "status_label": "Estado",
+      "status_placeholder": "Seleccionar estado"
     },
     "delete_dialog_title": "¿Eliminar evento?",
     "delete_dialog_desc": "Esta acción no se puede deshacer. Esto eliminará permanentemente el evento y sus inscripciones asociadas.",
@@ -2081,6 +2094,11 @@
       "send_reminders_description": "Envía notificaciones de recordatorio por correo/push a los inscritos confirmados.",
       "reminder_days_before": "Días de anticipación para recordatorios",
       "days_before": "días antes",
+      "mobile_visibility_title": "Visibilidad de Planeación en App Móvil",
+      "mobile_visibility_description": "Selecciona los estados en los que los eventos serán visibles para los miembros en la app móvil. Si no seleccionas ningún estado, la visualización de la planeación quedará deshabilitada en la app móvil.",
+      "mobile_visibility_disabled_notice": "La planeación en la app móvil está deshabilitada (no hay estados seleccionados).",
+      "mobile_visibility_select_all": "Seleccionar todos",
+      "mobile_visibility_clear_all": "Desmarcar todos",
       "saving": "Guardando...",
       "save": "Guardar Ajustes"
     },
@@ -2096,6 +2114,65 @@
       "evento_especial": "Evento Especial",
       "taller": "Taller",
       "otro": "Otro"
+    }
+  },
+  "planning": {
+    "title": "Planeación Anual de Eventos",
+    "description": "Programación general de 12 meses, borradores de planeación y detección de choques de horario.",
+    "actions": {
+      "new_event": "Nuevo Evento",
+      "publish_drafts": "Publicar Borradores ({count})",
+      "clear_drafts": "Limpiar Borradores"
+    },
+    "kpi": {
+      "total_events": "Total Eventos",
+      "draft_events": "Borradores",
+      "active_events": "Confirmados / Activos",
+      "conflicts": "Choques / Conflictos",
+      "alert": "Alerta",
+      "no_conflicts": "Sin choques"
+    },
+    "calendar": {
+      "today": "Hoy",
+      "prev_year": "Año anterior",
+      "next_year": "Año siguiente",
+      "updating": "Actualizando..."
+    },
+    "filters": {
+      "church_placeholder": "Filtrar por iglesia...",
+      "status_placeholder": "Estado...",
+      "all_statuses": "Todos los estados",
+      "only_drafts": "Solo Borradores",
+      "only_active": "Solo Activos",
+      "only_conflicts": "⚠️ Con Conflictos",
+      "category_placeholder": "Categoría...",
+      "all_categories": "Todas las categorías",
+      "search_placeholder": "Buscar evento..."
+    },
+    "popover": {
+      "event": "evento",
+      "events": "eventos",
+      "conflict_detected": "Choque de horario detectado:",
+      "conflict_with": "• Con \"{title}\"",
+      "view_details": "Ver detalles",
+      "add_event_day": "Agregar otro evento en este día",
+      "click_to_schedule": "Clic para programar evento"
+    },
+    "create_dialog": {
+      "title": "Programar Evento en Planeación",
+      "description": "Registra un nuevo evento para la programación anual. Puedes guardarlo en borrador o activarlo."
+    },
+    "dialogs": {
+      "publish_title": "Publicar Planeación Anual",
+      "publish_desc": "Se cambiarán todos los eventos en estado Borrador del año {year} a estado Activo. Los miembros podrán visualizarlos e inscribirse si corresponde.",
+      "publish_total": "Total de borradores a publicar:",
+      "publish_confirm": "Confirmar Publicación",
+      "publish_loading": "Publicando...",
+      "clear_title": "Limpiar Borradores de Planeación",
+      "clear_desc": "¿Estás seguro de que deseas eliminar permanentemente los {count} eventos en estado Borrador para el año {year}? Esta acción no se puede deshacer. Los eventos activos no se verán afectados.",
+      "clear_confirm": "Eliminar Borradores",
+      "clear_loading": "Eliminando...",
+      "cancel": "Cancelar"
     }
   },
   "notification_recipients": {
@@ -2683,6 +2760,29 @@
       "retired": "Retirado",
       "suspended": "Suspendido",
       "on_leave": "En Licencia"
+    },
+    "roles": {
+      "senior_pastor": "Pastor Principal",
+      "associate_pastor": "Pastor Asociado",
+      "assistant_pastor": "Pastor Auxiliar",
+      "youth_pastor": "Pastor de Jóvenes",
+      "worship_pastor": "Pastor de Alabanza",
+      "children_pastor": "Pastor de Niños",
+      "executive_pastor": "Pastor Ejecutivo",
+      "missions_pastor": "Pastor de Misiones"
+    },
+    "statuses": {
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "retired": "Retirado",
+      "suspended": "Suspendido",
+      "on_leave": "En Licencia"
+    },
+    "validation": {
+      "member_required": "Debe seleccionar un miembro",
+      "church_required": "Debe seleccionar una iglesia",
+      "pastoral_role_required": "El rol pastoral es requerido",
+      "status_required": "El estado es requerido"
     },
     "form": {
       "member_section": "Datos del Miembro",
@@ -3562,6 +3662,17 @@
       "general_desc": "Ubicación, jerarquía y registro oficial",
       "config_services": "Configuración & Servicios",
       "config_desc": "Parámetros de operación, finanzas y notificaciones",
+      "view_google_maps": "Ver en Google Maps",
+      "no_address": "Sin dirección",
+      "no_city": "Sin ciudad",
+      "gps_label": "GPS",
+      "google_maps": "Google Maps",
+      "official_id": "ID Oficial",
+      "entity_type": "Tipo de Entidad",
+      "parent_church_label": "Iglesia Matriz",
+      "found_date_label": "Fecha de Fundación",
+      "registration_date_label": "Fecha de Registro",
+      "not_registered": "No registrada",
       "location_title": "Ubicación & Dirección",
       "hierarchy_title": "Jerarquía & Tipo",
       "history_title": "Registro & Fechas",
@@ -3590,7 +3701,9 @@
       "instagram_url": "Instagram",
       "tiktok_url": "TikTok",
       "youtube_url": "YouTube",
-      "website_url": "Website"
+      "website_url": "Website",
+      "planning_title": "Programación Anual de Eventos",
+      "planning_desc": "Calendario panorámico de 12 meses, borradores y eventos planeados para esta iglesia."
     },
     "config": {
       "title": "Configuración de la iglesia",

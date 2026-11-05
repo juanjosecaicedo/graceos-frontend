@@ -58,6 +58,8 @@ interface EventFormProps {
   id?: string;
   defaultStartDate?: string;
   defaultEndDate?: string;
+  defaultChurchId?: number;
+  defaultStatus?: EventFormData["status"];
   onSuccess?: () => void;
   onCancel?: () => void;
 }
@@ -74,6 +76,8 @@ export function EventForm({
   id,
   defaultStartDate,
   defaultEndDate,
+  defaultChurchId,
+  defaultStatus = "active",
   onSuccess,
   onCancel,
 }: EventFormProps) {
@@ -141,10 +145,14 @@ export function EventForm({
       start_date: defaultStart,
       end_date: defaultEnd,
       location: initial_data?.location ?? "",
+      status:
+        (initial_data?.status as EventFormData["status"]) ??
+        defaultStatus ??
+        "active",
       category:
         (initial_data?.category as EventFormData["category"]) ?? "culto",
       expected_attendees: initial_data?.expected_attendees ?? 0,
-      church_id: initial_data?.church_id ?? undefined,
+      church_id: initial_data?.church_id ?? defaultChurchId ?? undefined,
       file_id: initial_data?.file_id ?? undefined,
       notification_recipients: initial_data?.notification_recipients ?? {
         mode: "all",
@@ -195,6 +203,7 @@ export function EventForm({
   const onSubmit = async (data: EventFormData) => {
     const payload = {
       ...data,
+      status: data.status ?? defaultStatus ?? "active",
       start_date: toSqlDateTime(data.start_date)!,
       end_date: toSqlDateTime(data.end_date)!,
       registration_start_date: data.requires_registration
@@ -369,7 +378,7 @@ export function EventForm({
           )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           <Controller
             control={form.control}
             name="category"
@@ -403,6 +412,46 @@ export function EventForm({
                     </SelectItem>
                     <SelectItem value="taller">{t("events.categories.taller")}</SelectItem>
                     <SelectItem value="otro">{t("events.categories.otro")}</SelectItem>
+                  </SelectContent>
+                </Select>
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
+          />
+
+          <Controller
+            control={form.control}
+            name="status"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={field.name}>
+                  {t("events.form.status_label") || "Estado"}
+                </FieldLabel>
+                <Select
+                  value={field.value ?? "draft"}
+                  onValueChange={(val) =>
+                    field.onChange(val as EventFormData["status"])
+                  }
+                >
+                  <SelectTrigger
+                    id={field.name}
+                    aria-invalid={fieldState.invalid}
+                    className="w-full"
+                  >
+                    <SelectValue placeholder={t("events.form.status_placeholder") || "Estado..."} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="draft">
+                      {t("events.statuses.draft_label") || "Borrador (Planeación)"}
+                    </SelectItem>
+                    <SelectItem value="active">
+                      {t("events.statuses.active_label") || "Confirmado (Activo)"}
+                    </SelectItem>
+                    <SelectItem value="inactive">
+                      {t("events.statuses.inactive_label") || "Inactivo"}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
                 {fieldState.invalid && (

@@ -1,4 +1,4 @@
-import { EventFilters, EventResource, EventsCollection, RootStatistics } from "@/modules/events/types";
+import { EventFilters, EventPlanningData, EventPlanningFilters, EventResource, EventsCollection, RootStatistics } from "@/modules/events/types";
 import { useQuery, UseQueryOptions } from "@tanstack/react-query";
 import { ApiError } from "@/types/Api";
 import { eventKeys } from "@/modules/events/types/event-keys";
@@ -54,3 +54,18 @@ export const useEventsStatistics = (
     ...options
   })
 }
+
+export const useEventPlanning = (
+  filters: EventPlanningFilters = {},
+  options?: Omit<UseQueryOptions<{ data: EventPlanningData }, ApiError>, 'queryKey' | 'queryFn'>
+) => {
+  return useQuery({
+    queryKey: eventKeys.planning(filters),
+    queryFn: () => eventsApi.getPlanning(filters),
+    meta: {
+      tags: ['events', 'planning'],
+      errorMessage: 'Error al cargar la planeación de eventos',
+    },
+    ...options,
+  });
+};

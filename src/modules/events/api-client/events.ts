@@ -1,5 +1,16 @@
 import { CrudApi } from "@/lib/api/CrudApi";
-import { EventResource, EventsCollection, EventFilters, EventCreateData, EventUpdateData, RootStatistics } from "@/modules/events/types";
+import {
+  EventResource,
+  EventsCollection,
+  EventFilters,
+  EventCreateData,
+  EventUpdateData,
+  RootStatistics,
+  EventPlanningData,
+  EventPlanningFilters,
+  CheckConflictsData,
+  CheckConflictsResponse,
+} from "@/modules/events/types";
 
 class Events extends CrudApi<EventResource, EventsCollection, EventFilters, EventCreateData, EventUpdateData> {
   constructor() {
@@ -7,7 +18,42 @@ class Events extends CrudApi<EventResource, EventsCollection, EventFilters, Even
   }
 
   async getStatistics(): Promise<RootStatistics> {
-    return await this.request<RootStatistics>('events/statistics', { method: 'GET' })
+    return await this.request<RootStatistics>('events/statistics', { method: 'GET' });
+  }
+
+  async getPlanning(filters: EventPlanningFilters = {}): Promise<{ data: EventPlanningData }> {
+    const params = new URLSearchParams();
+    if (filters.year) params.append('year', filters.year.toString());
+    if (filters.church_id) params.append('church_id', filters.church_id.toString());
+    if (filters.status) params.append('status', filters.status);
+    if (filters.category) params.append('category', filters.category);
+    if (filters.only_conflicts !== undefined) params.append('only_conflicts', String(filters.only_conflicts));
+    if (filters.include_drafts !== undefined) params.append('include_drafts', String(filters.include_drafts));
+
+    const qs = params.toString();
+    const endpoint = qs ? `events/planning?${qs}` : 'events/planning';
+    return await this.request<{ data: EventPlanningData }>(endpoint, { method: 'GET' });
+  }
+
+  async publishPlanning(data: { church_id: number; year: number; event_ids?: number[] }): Promise<{ message: string; published_count: number }> {
+    return await this.request<{ message: string; published_count: number }>('events/planning/publish', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async clearPlanningDrafts(data: { church_id: number; year: number; event_ids?: number[] }): Promise<{ message: string; cleared_count: number }> {
+    return await this.request<{ message: string; cleared_count: number }>('events/planning/drafts', {
+      method: 'DELETE',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async checkConflicts(data: CheckConflictsData): Promise<CheckConflictsResponse> {
+    return await this.request<CheckConflictsResponse>('events/check-conflicts', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
   }
 }
 

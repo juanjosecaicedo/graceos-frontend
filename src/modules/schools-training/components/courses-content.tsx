@@ -79,7 +79,7 @@ export default function CoursesContent() {
   ]
 
   const form = useForm<CourseFormData>({
-    resolver: zodResolver(buildCourseSchema(locale)),
+    resolver: zodResolver(buildCourseSchema(locale === "en" ? "en" : "es")),
   })
 
   const onSubmit = async (formData: CourseFormData) => {

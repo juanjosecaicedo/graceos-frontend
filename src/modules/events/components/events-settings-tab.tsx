@@ -14,7 +14,10 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Calendar, Bell, Users, CheckCircle2, ShieldCheck } from "lucide-react";
+import { Calendar, Bell, Users, CheckCircle2, ShieldCheck, Smartphone, AlertTriangle } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { EventStatus } from "@/modules/events/types";
 
 export function EventsSettingsTab() {
   const { t } = useTranslation();
@@ -194,6 +197,132 @@ export function EventsSettingsTab() {
                 </div>
               </div>
             )}
+          </div>
+
+          <div className="rounded-lg border p-4 shadow-2xs space-y-4">
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Smartphone className="h-4 w-4 text-primary" />
+                  <Label className="text-base font-semibold">
+                    {t("events.settings.mobile_visibility_title")}
+                  </Label>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 text-xs text-muted-foreground hover:text-foreground"
+                    onClick={() =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        events_mobile_visible_statuses: [
+                          "draft",
+                          "active",
+                          "inactive",
+                          "completed",
+                          "cancelled",
+                        ] as EventStatus[],
+                      }))
+                    }
+                  >
+                    {t("events.settings.mobile_visibility_select_all")}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 text-xs text-muted-foreground hover:text-foreground"
+                    onClick={() =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        events_mobile_visible_statuses: [],
+                      }))
+                    }
+                  >
+                    {t("events.settings.mobile_visibility_clear_all")}
+                  </Button>
+                </div>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                {t("events.settings.mobile_visibility_description")}
+              </p>
+            </div>
+
+            {(!formData.events_mobile_visible_statuses ||
+              formData.events_mobile_visible_statuses.length === 0) && (
+              <div className="flex items-center gap-2.5 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400 text-xs font-medium">
+                <AlertTriangle className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                <span>{t("events.settings.mobile_visibility_disabled_notice")}</span>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-1">
+              {[
+                {
+                  value: "draft" as EventStatus,
+                  label: t("events.statuses.draft_label") || "Borrador (Planeación)",
+                  badgeColor: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
+                },
+                {
+                  value: "active" as EventStatus,
+                  label: t("events.statuses.active_label") || "Confirmado (Activo)",
+                  badgeColor: "bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/30",
+                },
+                {
+                  value: "inactive" as EventStatus,
+                  label: t("events.statuses.inactive_label") || "Inactivo",
+                  badgeColor: "bg-muted text-muted-foreground border-border",
+                },
+                {
+                  value: "completed" as EventStatus,
+                  label: t("events.statuses.completed") || "Completado",
+                  badgeColor: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
+                },
+                {
+                  value: "cancelled" as EventStatus,
+                  label: t("events.statuses.cancelled") || "Cancelado",
+                  badgeColor: "bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30",
+                },
+              ].map(({ value, label, badgeColor }) => {
+                const isChecked =
+                  formData.events_mobile_visible_statuses?.includes(value) ?? false;
+                return (
+                  <label
+                    key={value}
+                    className={`flex items-center justify-between gap-3 p-3 rounded-lg border transition-all cursor-pointer ${
+                      isChecked
+                        ? "border-primary/50 bg-primary/5 shadow-2xs"
+                        : "border-border/60 bg-card/50 hover:bg-muted/40"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Checkbox
+                        checked={isChecked}
+                        onCheckedChange={(checked) => {
+                          setFormData((prev) => {
+                            const current = prev.events_mobile_visible_statuses ?? [];
+                            const updated = checked
+                              ? [...current, value]
+                              : current.filter((s) => s !== value);
+                            return {
+                              ...prev,
+                              events_mobile_visible_statuses: updated,
+                            };
+                          });
+                        }}
+                      />
+                      <span className="text-xs font-medium text-foreground">{label}</span>
+                    </div>
+                    <Badge variant="outline" className={`text-[10px] font-mono px-1.5 py-0 ${badgeColor}`}>
+                      {value}
+                    </Badge>
+                  </label>
+                );
+              })}
+            </div>
           </div>
 
           <div className="flex justify-end pt-2">
