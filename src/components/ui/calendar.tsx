@@ -54,11 +54,19 @@ function Calendar({
   const resolvedStartMonth = startMonth ?? new Date(defaultStartYear, 0, 1)
   const resolvedEndMonth = endMonth ?? new Date(defaultEndYear, 11, 31)
 
+  const fallbackDefaultMonth =
+    "selected" in props && props.selected instanceof Date
+      ? props.selected
+      : undefined
+
+  const resolvedDefaultMonth = props.defaultMonth ?? fallbackDefaultMonth
+
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
       startMonth={resolvedStartMonth}
       endMonth={resolvedEndMonth}
+      defaultMonth={resolvedDefaultMonth}
       className={cn(
         "group/calendar bg-background p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(8)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,

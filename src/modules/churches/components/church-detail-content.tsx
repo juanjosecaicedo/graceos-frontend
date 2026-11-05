@@ -42,6 +42,7 @@ import { PERMISSIONS } from "@/lib/permissions";
 import { useTranslation } from "@/context/i18n-context";
 import AvatarUpload from "@/components/avatar-upload";
 import type { PickedFile } from "@/components/file-picker";
+import { AnnualPlanningCalendar } from "@/modules/events/components/AnnualPlanningCalendar";
 
 interface Props {
   churchId: string;
@@ -616,6 +617,31 @@ export default function ChurchDetailContent({ churchId }: Props) {
           </Card>
         </div>
       </div>
+
+      {/* Programación y Planeación Anual de la Iglesia */}
+      <Card className="border border-border/80 shadow-2xs">
+        <CardHeader className="pb-3 border-b border-border/80">
+          <div className="flex items-center gap-2.5">
+            <div className="size-9 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center">
+              <Calendar className="size-5" />
+            </div>
+            <div>
+              <CardTitle className="text-lg">
+                {t("churches.detail.planning_title") || "Programación Anual de Eventos"}
+              </CardTitle>
+              <CardDescription>
+                {t("churches.detail.planning_desc") || "Calendario panorámico de 12 meses, borradores y eventos planeados para esta iglesia."}
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="pt-6">
+          <AnnualPlanningCalendar
+            lockedChurchId={Number(churchId)}
+            showHeaderTitle={false}
+          />
+        </CardContent>
+      </Card>
     </div>
   );
 }

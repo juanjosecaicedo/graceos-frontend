@@ -81,6 +81,7 @@ export const useEventsMutations = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: eventKeys.lists() })
       queryClient.invalidateQueries({ queryKey: eventKeys.statistics() })
+      queryClient.invalidateQueries({ queryKey: ['events', 'planning'] })
       toast.success(t("events.messages.create_success"), { position: 'top-right' })
     },
     onError: (error, _variables, context) => {
@@ -153,6 +154,7 @@ export const useEventsMutations = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: eventKeys.lists() })
       queryClient.invalidateQueries({ queryKey: eventKeys.statistics() })
+      queryClient.invalidateQueries({ queryKey: ['events', 'planning'] })
       toast.success(t("events.messages.update_success"), { position: 'top-right' })
     }
   })
@@ -191,6 +193,7 @@ export const useEventsMutations = () => {
     onSuccess: async (_data, id) => {
       queryClient.removeQueries({ queryKey: eventKeys.detail(id) })
       await queryClient.invalidateQueries({ queryKey: eventKeys.statistics() })
+      await queryClient.invalidateQueries({ queryKey: ['events', 'planning'] })
       toast.success(t("events.messages.delete_success"), {
         position: 'top-right',
         description: t("events.messages.delete_success_desc"),
@@ -198,9 +201,53 @@ export const useEventsMutations = () => {
     }
   })
 
+  const publishPlanning = useMutation<
+    { message: string; published_count: number },
+    ApiError,
+    { church_id: number; year: number; event_ids?: number[] }
+  >({
+    mutationFn: (data) => eventsApi.publishPlanning(data),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['events', 'planning'] })
+      queryClient.invalidateQueries({ queryKey: eventKeys.lists() })
+      toast.success(data.message || 'Eventos publicados exitosamente', {
+        position: 'top-right',
+      })
+    },
+    onError: (error) => {
+      toast.error('Error al publicar la planeación', {
+        position: 'top-right',
+        description: error.message,
+      })
+    },
+  })
+
+  const clearPlanningDrafts = useMutation<
+    { message: string; cleared_count: number },
+    ApiError,
+    { church_id: number; year: number; event_ids?: number[] }
+  >({
+    mutationFn: (data) => eventsApi.clearPlanningDrafts(data),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['events', 'planning'] })
+      queryClient.invalidateQueries({ queryKey: eventKeys.lists() })
+      toast.success(data.message || 'Borradores eliminados exitosamente', {
+        position: 'top-right',
+      })
+    },
+    onError: (error) => {
+      toast.error('Error al limpiar borradores', {
+        position: 'top-right',
+        description: error.message,
+      })
+    },
+  })
+
   return {
     createEvent,
     updateEvent,
-    deleteEvent
+    deleteEvent,
+    publishPlanning,
+    clearPlanningDrafts,
   }
 };

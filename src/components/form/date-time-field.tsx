@@ -155,6 +155,8 @@ export default function DateTimeField<T extends FieldValues>({
     [allowPastDates, minDate, maxDate, disabledDate],
   );
 
+  const [calendarMonth, setCalendarMonth] = React.useState<Date | undefined>(undefined);
+
   return (
     <Controller
       control={form.control}
@@ -164,12 +166,13 @@ export default function DateTimeField<T extends FieldValues>({
 
         const handleDateSelect = (selectedDate: Date | undefined) => {
           if (!selectedDate) return;
-          const updated = currentDate ? new Date(currentDate) : new Date();
+          const updated = currentDate ? new Date(currentDate) : new Date(selectedDate);
           updated.setFullYear(
             selectedDate.getFullYear(),
             selectedDate.getMonth(),
             selectedDate.getDate(),
           );
+          setCalendarMonth(selectedDate);
           commitValue(updated);
         };
 
@@ -189,7 +192,13 @@ export default function DateTimeField<T extends FieldValues>({
         return (
           <Field data-invalid={fieldState.invalid} className="flex flex-col">
             {label && <FieldLabel htmlFor={name}>{label}</FieldLabel>}
-            <Popover>
+            <Popover
+              onOpenChange={(open) => {
+                if (open && currentDate) {
+                  setCalendarMonth(currentDate);
+                }
+              }}
+            >
               <PopoverTrigger asChild>
                 <Button
                   id={name}
@@ -219,6 +228,9 @@ export default function DateTimeField<T extends FieldValues>({
                   <Calendar
                     mode="single"
                     selected={currentDate}
+                    month={calendarMonth ?? currentDate}
+                    onMonthChange={setCalendarMonth}
+                    defaultMonth={currentDate}
                     onSelect={handleDateSelect}
                     disabled={isDateDisabled}
                     locale={dateFnsLocale}

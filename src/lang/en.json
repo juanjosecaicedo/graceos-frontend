@@ -582,6 +582,7 @@
       "teams": "Teams",
       "tasks": "Tasks",
       "events": "Events",
+      "planning": "Planning",
       "calendar": "Calendar",
       "eventCollections": "Collections",
       "attendance": "Attendance",
@@ -1599,6 +1600,16 @@
     }
   },
   "events": {
+    "statuses": {
+      "draft": "Draft",
+      "active": "Active",
+      "inactive": "Inactive",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "draft_label": "Draft (Planning)",
+      "active_label": "Confirmed (Active)",
+      "inactive_label": "Inactive"
+    },
     "location_type": {
       "in_person": "In Person",
       "online": "Online (Virtual)",
@@ -1722,7 +1733,9 @@
       "meeting_link_placeholder": "https://zoom.us/j/...",
       "is_paid_label": "Is this a paid event?",
       "is_paid_description": "Determines the registration cost for attendees.",
-      "price_placeholder": "0.00"
+      "price_placeholder": "0.00",
+      "status_label": "Status",
+      "status_placeholder": "Select status"
     },
     "delete_dialog_title": "Delete event?",
     "delete_dialog_desc": "This action cannot be undone. This will permanently delete the event and all associated registrations.",
@@ -1847,6 +1860,11 @@
       "send_reminders_description": "Send reminder notifications by email/push to confirmed registrants.",
       "reminder_days_before": "Reminder lead time",
       "days_before": "days before",
+      "mobile_visibility_title": "Mobile App Planning Visibility",
+      "mobile_visibility_description": "Select the statuses in which events will be visible to members in the mobile app. If no status is selected, planning view will be disabled on the mobile app.",
+      "mobile_visibility_disabled_notice": "Mobile app planning view is disabled (no statuses selected).",
+      "mobile_visibility_select_all": "Select all",
+      "mobile_visibility_clear_all": "Deselect all",
       "saving": "Saving...",
       "save": "Save Settings"
     },
@@ -1862,6 +1880,65 @@
       "evento_especial": "Special Event",
       "taller": "Workshop",
       "otro": "Other"
+    }
+  },
+  "planning": {
+    "title": "Annual Event Planning",
+    "description": "12-month overview schedule, planning drafts, and schedule clash detection.",
+    "actions": {
+      "new_event": "New Event",
+      "publish_drafts": "Publish Drafts ({count})",
+      "clear_drafts": "Clear Drafts"
+    },
+    "kpi": {
+      "total_events": "Total Events",
+      "draft_events": "Drafts",
+      "active_events": "Confirmed / Active",
+      "conflicts": "Clashes / Conflicts",
+      "alert": "Alert",
+      "no_conflicts": "No clashes"
+    },
+    "calendar": {
+      "today": "Today",
+      "prev_year": "Previous year",
+      "next_year": "Next year",
+      "updating": "Updating..."
+    },
+    "filters": {
+      "church_placeholder": "Filter by church...",
+      "status_placeholder": "Status...",
+      "all_statuses": "All statuses",
+      "only_drafts": "Only Drafts",
+      "only_active": "Only Active",
+      "only_conflicts": "⚠️ With Conflicts",
+      "category_placeholder": "Category...",
+      "all_categories": "All categories",
+      "search_placeholder": "Search event..."
+    },
+    "popover": {
+      "event": "event",
+      "events": "events",
+      "conflict_detected": "Schedule clash detected:",
+      "conflict_with": "• With \"{title}\"",
+      "view_details": "View details",
+      "add_event_day": "Add another event on this day",
+      "click_to_schedule": "Click to schedule event"
+    },
+    "create_dialog": {
+      "title": "Schedule Event in Planning",
+      "description": "Record a new event for the annual schedule. You can save it as a draft or activate it."
+    },
+    "dialogs": {
+      "publish_title": "Publish Annual Planning",
+      "publish_desc": "All events in Draft status for the year {year} will be changed to Active. Members will be able to view and register if applicable.",
+      "publish_total": "Total drafts to publish:",
+      "publish_confirm": "Confirm Publication",
+      "publish_loading": "Publishing...",
+      "clear_title": "Clear Planning Drafts",
+      "clear_desc": "Are you sure you want to permanently delete the {count} events in Draft status for the year {year}? This action cannot be undone. Active events will not be affected.",
+      "clear_confirm": "Delete Drafts",
+      "clear_loading": "Deleting...",
+      "cancel": "Cancel"
     }
   },
   "notification_recipients": {
@@ -3613,7 +3690,9 @@
       "instagram_url": "Instagram",
       "tiktok_url": "TikTok",
       "youtube_url": "YouTube",
-      "website_url": "Website"
+      "website_url": "Website",
+      "planning_title": "Annual Event Schedule",
+      "planning_desc": "Panoramic 12-month calendar, drafts, and planned events for this church."
     },
     "config": {
       "title": "Church Configuration",

@@ -3,7 +3,7 @@ import { FileResource } from "@/modules/storage-manager/types/files";
 import type { NotificationRecipients } from "@/types/notifications";
 
 // Enums
-export type EventStatus = 'active' | 'inactive' | 'completed' | 'cancelled';
+export type EventStatus = 'active' | 'inactive' | 'completed' | 'cancelled' | 'draft';
 export type EventRegistrationStatus = 'pending' | 'confirmed' | 'waitlisted' | 'cancelled' | 'attended';
 export type EventRegistrationPaymentStatus = 'free' | 'pending' | 'partial' | 'paid' | 'refunded';
 export type EventLocationType = 'in_person' | 'online' | 'hybrid';
@@ -42,6 +42,17 @@ export interface EventAttributes {
   available_spots?: number;
   is_full: boolean;
   is_registration_open: boolean;
+
+  // Detección de choques / conflictos
+  has_conflict?: boolean;
+  conflicts_with?: Array<{
+    id: number;
+    title: string;
+    start_date?: string;
+    end_date?: string;
+    status?: string;
+    location?: string;
+  }>;
 
   created_at: string;
   updated_at: string;
@@ -165,6 +176,7 @@ export interface EventsConfiguration {
   events_auto_confirm_free: boolean;
   events_send_reminders: boolean;
   events_reminder_days_before: number;
+  events_mobile_visible_statuses: EventStatus[];
 }
 
 export interface RootStatistics {
@@ -190,3 +202,53 @@ export interface EventsByMonthChart {
   monthShort: string;
   events: number;
 }
+
+// Planeación Anual de Eventos
+export interface EventPlanningConflict {
+  id: number;
+  title: string;
+  start_date?: string;
+  end_date?: string;
+  status?: string;
+  location?: string;
+}
+
+export interface EventPlanningSummary {
+  total_events: number;
+  draft_events: number;
+  active_events: number;
+  completed_events: number;
+  conflicts_count: number;
+}
+
+export interface EventPlanningData {
+  year: number;
+  church_id: number | null;
+  summary: EventPlanningSummary;
+  months: Record<number, EventResource[]>;
+  events: EventResource[];
+}
+
+export interface EventPlanningFilters {
+  year?: number;
+  church_id?: number;
+  status?: string;
+  category?: string;
+  only_conflicts?: boolean;
+  include_drafts?: boolean;
+}
+
+export interface CheckConflictsData {
+  church_id: number;
+  start_date: string;
+  end_date?: string;
+  ignore_event_id?: number;
+}
+
+export interface CheckConflictsResponse {
+  has_conflict: boolean;
+  conflicts_count: number;
+  conflicts: EventPlanningConflict[];
+  message?: string | null;
+}
+
