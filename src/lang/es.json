@@ -2684,6 +2684,29 @@
       "suspended": "Suspendido",
       "on_leave": "En Licencia"
     },
+    "roles": {
+      "senior_pastor": "Pastor Principal",
+      "associate_pastor": "Pastor Asociado",
+      "assistant_pastor": "Pastor Auxiliar",
+      "youth_pastor": "Pastor de Jóvenes",
+      "worship_pastor": "Pastor de Alabanza",
+      "children_pastor": "Pastor de Niños",
+      "executive_pastor": "Pastor Ejecutivo",
+      "missions_pastor": "Pastor de Misiones"
+    },
+    "statuses": {
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "retired": "Retirado",
+      "suspended": "Suspendido",
+      "on_leave": "En Licencia"
+    },
+    "validation": {
+      "member_required": "Debe seleccionar un miembro",
+      "church_required": "Debe seleccionar una iglesia",
+      "pastoral_role_required": "El rol pastoral es requerido",
+      "status_required": "El estado es requerido"
+    },
     "form": {
       "member_section": "Datos del Miembro",
       "role_section": "Rol y Estado",

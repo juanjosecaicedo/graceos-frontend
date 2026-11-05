@@ -51,6 +51,17 @@ export const PASTORAL_ROLE_LABELS: Record<PastoralRole, string> = {
   missions_pastor: "Pastor de Misiones",
 }
 
+export const PASTORAL_ROLES: PastoralRole[] = [
+  "senior_pastor",
+  "associate_pastor",
+  "assistant_pastor",
+  "youth_pastor",
+  "worship_pastor",
+  "children_pastor",
+  "executive_pastor",
+  "missions_pastor",
+]
+
 export const PASTOR_STATUS_LABELS: Record<PastorStatus, string> = {
   active: "Activo",
   inactive: "Inactivo",
@@ -58,6 +69,14 @@ export const PASTOR_STATUS_LABELS: Record<PastorStatus, string> = {
   suspended: "Suspendido",
   on_leave: "En Licencia",
 }
+
+export const PASTOR_STATUSES: PastorStatus[] = [
+  "active",
+  "inactive",
+  "retired",
+  "suspended",
+  "on_leave",
+]
 
 
 export interface MemberRef {

@@ -2684,6 +2684,29 @@
       "suspended": "Suspended",
       "on_leave": "On Leave"
     },
+    "roles": {
+      "senior_pastor": "Senior Pastor",
+      "associate_pastor": "Associate Pastor",
+      "assistant_pastor": "Assistant Pastor",
+      "youth_pastor": "Youth Pastor",
+      "worship_pastor": "Worship Pastor",
+      "children_pastor": "Children Pastor",
+      "executive_pastor": "Executive Pastor",
+      "missions_pastor": "Missions Pastor"
+    },
+    "statuses": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "retired": "Retired",
+      "suspended": "Suspended",
+      "on_leave": "On Leave"
+    },
+    "validation": {
+      "member_required": "Please select a member",
+      "church_required": "Please select a church",
+      "pastoral_role_required": "Pastoral role is required",
+      "status_required": "Status is required"
+    },
     "form": {
       "member_section": "Member Data",
       "role_section": "Role & Status",
