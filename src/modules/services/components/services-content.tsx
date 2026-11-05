@@ -69,7 +69,7 @@ export default function ServicesContent() {
   ]
 
   const form = useForm<ServiceFormData>({
-    resolver: zodResolver(buildServiceSchema(locale)),
+    resolver: zodResolver(buildServiceSchema(locale === "en" ? "en" : "es")),
   })
 
   const onSubmit = async (formData: ServiceFormData) => {
