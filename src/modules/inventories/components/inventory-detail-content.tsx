@@ -13,6 +13,7 @@ import { InventoryMaintenanceTab } from "./inventory-maintenance-tab";
 import { InventoryTasksTab } from "./inventory-tasks-tab";
 import { InventoryMaintenanceFormSheet } from "./inventory-maintenance-form-sheet";
 import { InventoryQrDialog } from "./inventory-qr-dialog";
+import { InventoryResponsiblesBadges } from "./inventory-responsibles-badges";
 import { InventoryMaintenanceResource, InventoryCondition } from "../types";
 import { formatInventoryDate, formatInventoryNumber } from "../utils/format";
 import { useTranslation } from "@/context/i18n-context";
@@ -98,9 +99,6 @@ export function InventoryDetailContent({
   const churchId = attr.church_id || 1;
   const churchName =
     attr.church?.data?.attributes?.name || t("inventories.fields.church");
-  const responsibleName =
-    attr.responsible?.data?.attributes?.full_name ||
-    t("inventories.detail.unassigned");
 
   const conditionVariant = CONDITION_VARIANT[attr.condition] ?? "secondary";
   const conditionLabel =
@@ -185,14 +183,17 @@ export function InventoryDetailContent({
                 <MapPin className="size-3.5 text-primary" aria-hidden="true" />
                 <span>{attr.location}</span>
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5 flex-wrap">
                 <User className="size-3.5 text-primary" aria-hidden="true" />
-                <span>
-                  {t("inventories.fields.responsible")}:{" "}
-                  <span className="font-medium text-foreground">
-                    {responsibleName}
-                  </span>
-                </span>
+                <span>{t("inventories.fields.responsible")}:</span>
+                <InventoryResponsiblesBadges
+                  responsibles={attr.responsibles}
+                  maxVisible={4}
+                  emptyLabel={t("inventories.detail.unassigned")}
+                  moreLabel={(count) =>
+                    t("forms.member_multi_select.more_items", { count })
+                  }
+                />
               </div>
             </div>
           </div>

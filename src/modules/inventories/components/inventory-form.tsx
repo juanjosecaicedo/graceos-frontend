@@ -23,7 +23,9 @@ import { Label } from "@/components/ui/label";
 import ChurchField from "@/components/forms/ChurchField";
 import DateField from "@/components/form/date-field";
 import PriceField from "@/components/form/price-field";
-import MemberComboboxField from "@/components/member-field";
+import MemberMultiSelectField, {
+  type MemberMultiSelectItem,
+} from "@/components/form/member-multi-select-field";
 import { useTranslation } from "@/context/i18n-context";
 import { getInventorySchema, InventoryFormData } from "../validations";
 import { InventoryCondition } from "../types";
@@ -33,6 +35,7 @@ import { Loader2, Wrench } from "lucide-react";
 interface InventoryFormProps {
   mode: "create" | "edit";
   initialData?: Partial<InventoryFormData>;
+  initialResponsibles?: MemberMultiSelectItem[];
   id?: string | number;
   onSubmit: (data: InventoryFormData) => Promise<void>;
   isSubmitting?: boolean;
@@ -50,6 +53,7 @@ const conditionsList: InventoryCondition[] = [
 export function InventoryForm({
   mode,
   initialData,
+  initialResponsibles = [],
   onSubmit,
   isSubmitting = false,
 }: InventoryFormProps) {
@@ -68,7 +72,7 @@ export function InventoryForm({
       expiration_date: initialData?.expiration_date ?? undefined,
       notes: initialData?.notes ?? "",
       description: initialData?.description ?? "",
-      responsible_id: initialData?.responsible_id ?? undefined,
+      responsible: initialData?.responsible ?? [],
       church_id: initialData?.church_id ?? undefined,
       requires_maintenance: initialData?.requires_maintenance ?? false,
       maintenance_frequency_days:
@@ -252,31 +256,13 @@ export function InventoryForm({
             disabled={isSubmitting}
           />
 
-          <Controller
-            name="responsible_id"
-            control={form.control}
-            render={({ field, fieldState }) => (
-              <Field
-                data-invalid={fieldState.invalid}
-                className="flex flex-col"
-              >
-                <FieldLabel htmlFor={field.name}>
-                  {t("inventories.fields.responsible")}
-                </FieldLabel>
-                <MemberComboboxField
-                  id={field.name}
-                  type="openField"
-                  value={field.value ? Number(field.value) : undefined}
-                  onChange={(val) => field.onChange(val ?? undefined)}
-                  placeholder={t("inventories.fields.responsible_placeholder")}
-                  disabled={isSubmitting}
-                  aria-invalid={fieldState.invalid}
-                />
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </Field>
-            )}
+          <MemberMultiSelectField
+            form={form}
+            name="responsible"
+            label={t("inventories.fields.responsible")}
+            placeholder={t("inventories.fields.responsible_placeholder")}
+            initialMembers={initialResponsibles}
+            disabled={isSubmitting}
           />
 
           <ChurchField
