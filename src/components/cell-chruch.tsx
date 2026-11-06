@@ -48,7 +48,7 @@ export default function CellChurch({ name, address, email, id = null }: Porps) {
               href={`/churches/${id}`}
               className="hover:underline hover:text-primary"
             >
-              <SquareArrowOutUpRight size={16} />
+              <SquareArrowOutUpRight size={14} />
             </Link>
           )}
         </div>
