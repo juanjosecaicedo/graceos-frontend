@@ -22,6 +22,7 @@ export default function PublicMemberRegistrationPage() {
   const [currentYear, setCurrentYear] = useState<number>(2026);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCurrentYear(new Date().getFullYear());
   }, []);
 
@@ -85,7 +86,8 @@ export default function PublicMemberRegistrationPage() {
         </Card>
 
         <div className="text-center text-sm text-muted-foreground">
-          © {currentYear} {t("register.member.footer.company")}. {t("register.member.footer.rights")}
+          © {currentYear} {t("register.member.footer.company")}.{" "}
+          {t("register.member.footer.rights")}
         </div>
       </div>
     </div>
