@@ -5,7 +5,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
-import { eventSchema, type EventFormData } from "@/modules/events/validations";
+import {
+  getEventSchema,
+  type EventFormData,
+} from "@/modules/events/validations";
 import {
   EventAttributes,
   EventLocationType,
@@ -136,9 +139,10 @@ export function EventForm({
   };
 
   const { start_date: defaultStart, end_date: defaultEnd } = getDefaultDates();
+  const validationSchema = getEventSchema(t);
 
   const form = useForm<EventFormData>({
-    resolver: zodResolver(eventSchema),
+    resolver: zodResolver(validationSchema),
     defaultValues: {
       title: initial_data?.title ?? "",
       description: initial_data?.description ?? "",
