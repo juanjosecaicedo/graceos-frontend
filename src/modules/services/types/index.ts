@@ -9,7 +9,7 @@ export interface ServiceAttributes {
   church_id: number;
   description?: string;
   expected_attendees?: number;
-  church: {
+  church?: {
     data: Pick<ChurchAttributes, "name" | "address" | "email">;
   };
   created_at: string;
@@ -18,7 +18,6 @@ export interface ServiceAttributes {
 
 export type ServiceResource = ApiResource<ServiceAttributes>;
 export type ServicesCollection = ApiCollection<ServiceAttributes>;
-
 export interface Filters extends BaseFilters {
   church_id?: number;
   day?: number;

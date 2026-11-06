@@ -45,14 +45,17 @@ export const getServiceColumns = (
   {
     accessorKey: "attributes.church.data.name",
     header: t("services.table.church"),
-    cell: ({ row }) => (
-      <CellChurch
-        id={row.original.attributes.church_id}
-        name={row.original.attributes.church.data.name}
-        address={row.original.attributes.church.data.address}
-        email={row.original.attributes.church.data.email}
-      />
-    ),
+    cell: ({ row }) => {
+      if (row.original.attributes.church) {
+        <CellChurch
+          id={row.original.attributes.church_id}
+          name={row.original.attributes.church.data.name}
+          address={row.original.attributes.church.data.address}
+          email={row.original.attributes.church.data.email}
+        />;
+      }
+      return "—";
+    },
   },
   {
     accessorKey: "attributes.day",
