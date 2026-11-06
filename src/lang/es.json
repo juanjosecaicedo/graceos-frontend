@@ -5271,6 +5271,7 @@
     "table": {
       "name": "Nombre del servicio",
       "description": "Descripción",
+      "church":"Iglesia",
       "day": "Día",
       "start_time": "Hora de inicio",
       "end_time": "Hora de fin",

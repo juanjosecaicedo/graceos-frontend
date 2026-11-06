@@ -231,7 +231,7 @@ const shadcnContextMenuExtension = contextMenuExtension.configure({
 
 // Create markdown extension instance for this template
 const markdownExt = new MarkdownExtension().configure({
-  customTransformers: ALL_MARKDOWN_TRANSFORMERS as any,
+  customTransformers: ALL_MARKDOWN_TRANSFORMERS as never,
 });
 
 // Create table extension instance

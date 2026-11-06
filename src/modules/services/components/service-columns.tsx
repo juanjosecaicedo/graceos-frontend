@@ -1,7 +1,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
-import { DAYS_OF_WEEK } from "@/lib/utils";
 import { ServiceResource } from "@/modules/services/types";
+import CellChurch from "@/components/cell-chruch";
 
 const DAY_KEYS = [
   "monday",
@@ -41,6 +41,21 @@ export const getServiceColumns = (
         {row.original.attributes.description ?? "—"}
       </p>
     ),
+  },
+  {
+    accessorKey: "attributes.church.data.name",
+    header: t("services.table.church"),
+    cell: ({ row }) => {
+      if (row.original.attributes.church) {
+        <CellChurch
+          id={row.original.attributes.church_id}
+          name={row.original.attributes.church.data.name}
+          address={row.original.attributes.church.data.address}
+          email={row.original.attributes.church.data.email}
+        />;
+      }
+      return "—";
+    },
   },
   {
     accessorKey: "attributes.day",
