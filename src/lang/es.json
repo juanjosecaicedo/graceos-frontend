@@ -550,7 +550,7 @@
         "church": "Seleccione la iglesia"
       },
       "ministerial": {
-        "membership_date": "Fecha de Membresía",
+        "membership_date": "Fecha de Membresía / Antigüedad *",
         "spiritual_level": "Nivel Espiritual *",
         "select_level": "Seleccionar nivel",
         "is_baptized": "¿Está bautizado?",

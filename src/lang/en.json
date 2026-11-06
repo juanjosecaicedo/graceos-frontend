@@ -851,7 +851,7 @@
         "church": "Select the church"
       },
       "ministerial": {
-        "membership_date": "Membership Date",
+        "membership_date": "Membership Date / Seniority *",
         "spiritual_level": "Spiritual Level *",
         "select_level": "Select level",
         "is_baptized": "Is baptized?",
