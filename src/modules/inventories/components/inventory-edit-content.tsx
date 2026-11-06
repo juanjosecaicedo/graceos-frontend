@@ -62,6 +62,14 @@ export function InventoryEditContent({ id }: InventoryEditContentProps) {
   }
 
   const attrs = item.attributes;
+  const initialResponsibles =
+    attrs.responsibles?.map((member) => ({
+      id: Number(member.id),
+      full_name: member.attributes.full_name,
+      color: member.attributes.color,
+      document_number: member.attributes.document_number,
+    })) ?? [];
+
   const initialData: Partial<InventoryFormData> = {
     name: attrs.name,
     code: attrs.code,
@@ -73,7 +81,9 @@ export function InventoryEditContent({ id }: InventoryEditContentProps) {
     expiration_date: attrs.expiration_date || undefined,
     description: attrs.description || "",
     notes: attrs.notes || "",
-    responsible_id: attrs.responsible_id ?? undefined,
+    responsible: Array.isArray(attrs.responsible)
+      ? attrs.responsible.map(Number)
+      : [],
     church_id: attrs.church_id ?? undefined,
     requires_maintenance: attrs.requires_maintenance ?? false,
     maintenance_frequency_days: attrs.maintenance_frequency_days || undefined,
@@ -93,9 +103,9 @@ export function InventoryEditContent({ id }: InventoryEditContentProps) {
       expiration_date: formData.expiration_date || undefined,
       description: formData.description || undefined,
       notes: formData.notes || undefined,
-      responsible_id: formData.responsible_id
-        ? Number(formData.responsible_id)
-        : undefined,
+      responsible: formData.responsible?.length
+        ? formData.responsible.map(Number)
+        : [],
       church_id: Number(formData.church_id),
       requires_maintenance: Boolean(formData.requires_maintenance),
       maintenance_frequency_days: formData.maintenance_frequency_days
@@ -118,6 +128,7 @@ export function InventoryEditContent({ id }: InventoryEditContentProps) {
           mode="edit"
           id={id}
           initialData={initialData}
+          initialResponsibles={initialResponsibles}
           onSubmit={handleSubmit}
           isSubmitting={update.isPending}
         />

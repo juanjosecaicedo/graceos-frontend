@@ -4,6 +4,7 @@ import { MapPin } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { InventoryCondition, InventoryResource } from "../types";
 import { formatInventoryDate, getIntlLocale } from "../utils/format";
+import { InventoryResponsiblesBadges } from "./inventory-responsibles-badges";
 
 export const getConditionBadge = (
   condition: InventoryCondition | string,
@@ -109,6 +110,20 @@ export const getColumns = (
             {row.original.attributes.location}
           </span>
         </div>
+      ),
+    },
+    {
+      id: "responsible",
+      header: t("inventories.fields.responsible"),
+      cell: ({ row }) => (
+        <InventoryResponsiblesBadges
+          responsibles={row.original.attributes.responsibles}
+          maxVisible={2}
+          emptyLabel={t("inventories.detail.unassigned")}
+          moreLabel={(count) =>
+            t("forms.member_multi_select.more_items", { count })
+          }
+        />
       ),
     },
     {

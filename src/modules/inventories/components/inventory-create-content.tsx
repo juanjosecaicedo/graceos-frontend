@@ -30,7 +30,7 @@ export function InventoryCreateContent() {
       expiration_date: data.expiration_date || undefined,
       description: data.description || undefined,
       notes: data.notes || undefined,
-      responsible_id: data.responsible_id ? Number(data.responsible_id) : undefined,
+      responsible: data.responsible?.length ? data.responsible.map(Number) : [],
       church_id: Number(data.church_id),
       requires_maintenance: Boolean(data.requires_maintenance),
       maintenance_frequency_days: data.maintenance_frequency_days ? Number(data.maintenance_frequency_days) : undefined,

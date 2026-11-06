@@ -28,7 +28,7 @@ export const getInventorySchema = (t: (key: string, values?: Record<string, stri
     expiration_date: z.string().optional().nullable(),
     description: z.string().optional().nullable(),
     notes: z.string().optional().nullable(),
-    responsible_id: z.number().optional().nullable(),
+    responsible: z.array(z.number()).optional().nullable(),
     church_id: z
       .number({
         error: t("inventories.validation.church_required"),

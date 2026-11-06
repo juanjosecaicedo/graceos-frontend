@@ -2976,6 +2976,14 @@
       "error_loading": "Unknown error",
       "filter_by_district": "Filter by district (optional)",
       "all_districts": "All districts"
+    },
+    "member_multi_select": {
+      "placeholder": "Select members",
+      "search_placeholder": "Search member by name or document...",
+      "empty_message": "No members found",
+      "show_less": "Show less",
+      "more_items": "+{count} more",
+      "document_prefix": "ID: {document}"
     }
   },
   "appointments": {
@@ -4617,8 +4625,8 @@
       "expiration_date": "Expiration / Warranty Date",
       "notes": "Notes",
       "notes_placeholder": "Additional notes...",
-      "responsible": "Responsible Person",
-      "responsible_placeholder": "Select responsible person",
+      "responsible": "Responsible Members",
+      "responsible_placeholder": "Select responsible members",
       "church": "Church",
       "church_placeholder": "Select church",
       "created_at": "Creation Date",

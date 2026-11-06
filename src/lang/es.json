@@ -2976,6 +2976,14 @@
       "error_loading": "Error desconocido",
       "filter_by_district": "Filtrar por distrito (Opcional)",
       "all_districts": "Todos los distritos"
+    },
+    "member_multi_select": {
+      "placeholder": "Seleccione miembros",
+      "search_placeholder": "Buscar miembro por nombre o documento...",
+      "empty_message": "No se encontraron miembros",
+      "show_less": "Mostrar menos",
+      "more_items": "+{count} más",
+      "document_prefix": "ID: {document}"
     }
   },
   "appointments": {
@@ -4619,8 +4627,8 @@
       "expiration_date": "Fecha de Vencimiento / Garantía",
       "notes": "Notas",
       "notes_placeholder": "Observaciones adicionales...",
-      "responsible": "Responsable",
-      "responsible_placeholder": "Seleccionar responsable",
+      "responsible": "Responsables",
+      "responsible_placeholder": "Seleccionar responsables",
       "church": "Iglesia",
       "church_placeholder": "Seleccionar iglesia",
       "created_at": "Fecha de Creación",

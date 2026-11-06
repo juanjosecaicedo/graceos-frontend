@@ -47,7 +47,7 @@ export const useInventoriesMutations = () => {
           acquisition_date: newItem.acquisition_date ?? '',
           expiration_date: newItem.expiration_date ?? null,
           notes: newItem.notes ?? null,
-          responsible_id: newItem.responsible_id ?? null,
+          responsible: newItem.responsible ?? [],
           church_id: newItem.church_id ?? null,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
@@ -109,6 +109,9 @@ export const useInventoriesMutations = () => {
                     attributes: {
                       ...item.attributes,
                       ...data,
+                      responsible: data.responsible !== undefined
+                        ? (data.responsible ?? [])
+                        : item.attributes.responsible,
                       acquisition_value: data.acquisition_value !== undefined
                         ? String(data.acquisition_value)
                         : item.attributes.acquisition_value,
