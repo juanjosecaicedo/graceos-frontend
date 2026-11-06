@@ -2,18 +2,25 @@ import { NextResponse } from "next/server"
 import api from "@/lib/api"
 import axios from "axios"
 
+function parseValue(value: unknown): unknown {
+  if (typeof value !== "string") return value
+  if (value === "true") return true
+  if (value === "false") return false
+  if (value.startsWith("{") || value.startsWith("[")) {
+    try { return JSON.parse(value) } catch { }
+  }
+  return value
+}
+
 export async function GET() {
   try {
     const { data } = await api.get("/configurations")
-    // Laravel devuelve configuraciones agrupadas por tipo — aplanar a { key: value }
-    const grouped = data?.data ?? data
-    const flat: Record<string, unknown> = {}
-    for (const group of Object.values(grouped)) {
-      if (group && typeof group === 'object') {
-        Object.assign(flat, group)
-      }
+    const raw = (data?.data ?? data ?? {}) as Record<string, unknown>
+    const configurations: Record<string, unknown> = {}
+    for (const [key, value] of Object.entries(raw)) {
+      configurations[key] = parseValue(value)
     }
-    return NextResponse.json(flat)
+    return NextResponse.json(configurations)
   } catch (error) {
     if (axios.isAxiosError(error)) {
       return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
