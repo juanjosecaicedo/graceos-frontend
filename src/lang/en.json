@@ -817,11 +817,15 @@
       "saving": "Saving...",
       "save_member": "Save Member",
       "update_member": "Update Member",
-      "register_member": "Register Member"
+      "register_member": "Register Member",
+      "personal_desc": "Name, document, contact details, and address",
+      "ministerial_desc": "Baptism, spiritual level, role, and skills",
+      "additional_desc": "Emergency contact, member status, and notes"
     },
     "actions": {
       "new_member": "New Member",
-      "visitors": "Visitors"
+      "visitors": "Visitors",
+      "new_believer": "New Believer"
     },
     "messages": {
       "empty_message": "No members found.",
@@ -891,7 +895,10 @@
       "first_name_min": "First name must be at least 2 characters",
       "last_name_min": "Last name must be at least 2 characters",
       "invalid_email": "Invalid email",
-      "emergency_contact_required": "Emergency contact is required"
+      "emergency_contact_required": "Emergency contact is required",
+      "membership_date_required": "Membership date is required",
+      "baptism_date_required": "Baptism date is required when baptized",
+      "church_required": "You must select a church"
     },
     "detail": {
       "title": "Member Detail",
@@ -936,7 +943,8 @@
       "department": "Department",
       "hire_date": "Hire Date",
       "salary": "Salary",
-      "employment_status": "Employment Status"
+      "employment_status": "Employment Status",
+      "decision_date": "Decision Date"
     },
     "visitors": {
       "title": "Visitors",
@@ -954,10 +962,13 @@
         "visit_date": "Visit Date"
       },
       "actions": {
-        "new_visitor": "New Visitor"
+        "new_visitor": "New Visitor",
+        "convert_to_member": "Convert to member"
       },
       "messages": {
-        "empty_message": "No visitors registered"
+        "empty_message": "No visitors registered",
+        "convert_success": "Visitor converted to member successfully",
+        "convert_error": "Failed to convert visitor to member"
       },
       "form": {
         "title": "Visitor Information",
@@ -997,16 +1008,58 @@
           "notes": "Notes",
           "notes_placeholder": "Notes about the follow-up...",
           "save": "Register Follow-up",
-          "saving": "Saving..."
+          "saving": "Saving...",
+          "edit_title": "Edit Follow-up",
+          "update": "Update Follow-up",
+          "followed_by": "Follow-up Responsible *",
+          "followed_by_placeholder": "Select responsible member..."
         },
         "messages": {
           "empty": "No follow-ups registered for this visitor",
           "create_success": "Follow-up registered successfully",
           "create_error": "Error registering follow-up",
           "delete_success": "Follow-up deleted successfully",
-          "delete_error": "Error deleting follow-up"
+          "delete_error": "Error deleting follow-up",
+          "update_success": "Follow-up updated successfully",
+          "update_error": "Failed to update follow-up"
+        },
+        "validation": {
+          "followed_by_required": "Select the member who performed the follow-up",
+          "followup_date_required": "Follow-up date is required"
         }
       }
+    },
+    "sort": {
+      "first_name": "First name",
+      "last_name": "Last name",
+      "created_at": "Created date",
+      "updated_at": "Last updated"
+    },
+    "new_believer_dialog": {
+      "title": "Register New Believer",
+      "description": "Quickly register someone who made a decision of faith to begin their spiritual follow-up.",
+      "first_name": "First name*",
+      "last_name": "Last name*",
+      "email": "Email",
+      "phone": "Phone",
+      "church": "Church*",
+      "church_placeholder": "Select church...",
+      "gender": "Gender",
+      "select_gender": "Select...",
+      "unspecified": "— Unspecified —",
+      "male": "Male",
+      "female": "Female",
+      "decision_date": "Decision date",
+      "address": "Address",
+      "notes": "Notes / Prayer request",
+      "notes_placeholder": "Consolidation or follow-up notes...",
+      "submit": "Register New Believer",
+      "success": "New believer registered successfully",
+      "error": "Failed to register new believer",
+      "first_name_required": "First name is required.",
+      "last_name_required": "Last name is required.",
+      "church_required": "You must select a church.",
+      "invalid_email": "Enter a valid email address."
     }
   },
   "users": {
@@ -1746,7 +1799,13 @@
       "is_paid_description": "Determines the registration cost for attendees.",
       "price_placeholder": "0.00",
       "status_label": "Status",
-      "status_placeholder": "Select status"
+      "status_placeholder": "Select status",
+      "requires_registration_label": "Requires prior registration?",
+      "registration_section_desc": "Configure capacity limits, registration window, and guest permissions.",
+      "allow_guest_registration_label": "Allow guest registration",
+      "allow_guest_registration_desc": "Allows non-member visitors to register for this event",
+      "is_public_label": "Public visibility & registration",
+      "is_public_desc": "The event will be visible for public registration on web / app"
     },
     "delete_dialog_title": "Delete event?",
     "delete_dialog_desc": "This action cannot be undone. This will permanently delete the event and all associated registrations.",
@@ -1820,7 +1879,35 @@
       },
       "cancel_dialog_title": "Cancel registration?",
       "cancel_dialog_desc": "Are you sure you want to cancel the registration for {name}? This action cannot be undone.",
-      "cancel_dialog_confirm": "Yes, cancel"
+      "cancel_dialog_confirm": "Yes, cancel",
+      "created_error": "Failed to create registration",
+      "updated_error": "Failed to update registration",
+      "deleted_error": "Failed to delete registration",
+      "checkin_error": "Failed to perform check-in",
+      "payment_error": "Failed to record payment",
+      "registrant_member_single": "Member",
+      "registrant_guest_single": "Guest",
+      "new_button": "New Registration",
+      "form": {
+        "title": "Register Participant",
+        "description": "Manually register a church member or guest for an event.",
+        "event_label": "Event*",
+        "event_placeholder": "Select an event...",
+        "event_required": "You must select an event.",
+        "registrant_type_label": "Participant type",
+        "member_label": "Member*",
+        "member_placeholder": "Select a member...",
+        "member_required": "You must select a member.",
+        "guest_name": "Full name*",
+        "guest_name_placeholder": "E.g., Mary Gomez",
+        "guest_name_required": "Guest name is required.",
+        "guest_document": "Document ID (optional)",
+        "guest_phone": "Phone (optional)",
+        "guest_email": "Email (optional)",
+        "invalid_email": "Enter a valid email address.",
+        "notes_label": "Notes (optional)",
+        "submit": "Register Participant"
+      }
     },
     "messages": {
       "load_error": "Error loading events",
@@ -1837,7 +1924,11 @@
       "api_create_error": "Error creating the event",
       "api_update_error": "Error updating the event",
       "export_success": "Export downloaded successfully",
-      "export_error": "Error exporting registration list"
+      "export_error": "Error exporting registration list",
+      "publish_planning_success": "Events published successfully",
+      "publish_planning_error": "Failed to publish event planning",
+      "clear_drafts_success": "Drafts cleared successfully",
+      "clear_drafts_error": "Failed to clear drafts"
     },
     "validation": {
       "title_min": "The title must be at least 3 characters.",
@@ -1845,12 +1936,24 @@
       "category_required": "Select a category.",
       "date_invalid": "Invalid date.",
       "location_required": "Location is required.",
-      "church_required": "Must select a church."
+      "church_required": "Must select a church.",
+      "meeting_link_url": "Enter a valid link starting with http:// or https://."
     },
     "payment_modal": {
       "title": "Record Payment / Installment",
       "amount_label": "Amount to pay",
-      "notes_label": "Notes or receipt (optional)"
+      "notes_label": "Notes or receipt (optional)",
+      "code_label": "Code",
+      "participant": "Participant",
+      "total_cost": "Total Event Cost",
+      "amount_paid": "Amount Paid to Date",
+      "balance_due": "Balance Due",
+      "pay_full": "Pay full balance (${amount})",
+      "amount_positive": "Enter an amount greater than 0.",
+      "exceeds_balance": "Payment amount cannot exceed the remaining balance.",
+      "notes_placeholder": "E.g., Transfer #123456, Cash payment at front desk...",
+      "saving": "Saving...",
+      "confirm": "Confirm Payment"
     },
     "checkin": {
       "title": "Event QR Scanner & Check-in",
@@ -1891,6 +1994,26 @@
       "evento_especial": "Special Event",
       "taller": "Workshop",
       "otro": "Other"
+    },
+    "scanner": {
+      "card_title": "QR Code / Check-in Scanner",
+      "card_desc": "Scan the QR code with your barcode reader or type the registration code (e.g. REG-EVT-X8K9L2).",
+      "input_placeholder": "Scan or type code (REG-EVT-...)",
+      "verifying": "Verifying...",
+      "process": "Process",
+      "scan_another": "Scan another code",
+      "status_success": "Check-in Successful!",
+      "status_already": "Participant Already Checked In",
+      "status_payment_pending": "Check-in with Pending Balance",
+      "status_error": "Registration Error",
+      "msg_already_checked_in": "This participant has already checked in previously.",
+      "msg_payment_pending": "Check-in completed, but there is a pending balance of ${amount}.",
+      "msg_success": "Check-in completed successfully.",
+      "msg_invalid_code": "Invalid or unknown registration code",
+      "participant": "Participant",
+      "code": "Code",
+      "registration_status": "Registration Status",
+      "payment_status": "Payment Status"
     }
   },
   "planning": {
@@ -2158,7 +2281,10 @@
         "date_required": "Date is required",
         "invalid_method": "Invalid payment method",
         "invalid_status": "Invalid status"
-      }
+      },
+      "method_check": "Check",
+      "method_other": "Other",
+      "status_cancelled": "Cancelled"
     },
     "sales": {
       "title": "Sales register",

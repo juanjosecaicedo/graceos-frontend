@@ -42,6 +42,8 @@ export const useCreateEventCollectionSale = () => {
       queryClient.invalidateQueries({
         queryKey: saleKeys.byItem(variables.event_collection_item_id),
       });
+      queryClient.invalidateQueries({ queryKey: ["event-collections"] });
+      queryClient.invalidateQueries({ queryKey: ["event-collection-items"] });
     },
   });
 };
@@ -54,6 +56,8 @@ export const useUpdateEventCollectionSale = () => {
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: saleKeys.lists() });
       queryClient.invalidateQueries({ queryKey: saleKeys.detail(variables.id!) });
+      queryClient.invalidateQueries({ queryKey: ["event-collections"] });
+      queryClient.invalidateQueries({ queryKey: ["event-collection-items"] });
     },
   });
 };
@@ -64,6 +68,8 @@ export const useDeleteEventCollectionSale = () => {
     mutationFn: (id: number | string) => eventCollectionSalesApi.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: saleKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: ["event-collections"] });
+      queryClient.invalidateQueries({ queryKey: ["event-collection-items"] });
     },
   });
 };

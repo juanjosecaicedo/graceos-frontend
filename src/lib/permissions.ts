@@ -26,6 +26,23 @@ export const PERMISSIONS = {
     DELETE: 'delete_events',
   },
 
+  // Event Collections entity
+  EVENT_COLLECTIONS: {
+    CREATE: 'create_event_collections',
+    VIEW: 'view_event_collections',
+    EDIT: 'edit_event_collections',
+    DELETE: 'delete_event_collections',
+  },
+
+  // Event Registrations entity
+  EVENT_REGISTRATIONS: {
+    CREATE: 'create_event_registrations',
+    VIEW: 'view_event_registrations',
+    EDIT: 'edit_event_registrations',
+    DELETE: 'delete_event_registrations',
+    CHECKIN: 'checkin_event_registrations',
+  },
+
   // Members entity
   MEMBERS: {
     CREATE: 'create_members',

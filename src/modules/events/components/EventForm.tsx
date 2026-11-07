@@ -205,9 +205,15 @@ export function EventForm({
   });
 
   const onSubmit = async (data: EventFormData) => {
+    const allowsLink =
+      data.location_type === "online" || data.location_type === "hybrid";
     const payload = {
       ...data,
       status: data.status ?? defaultStatus ?? "active",
+      meeting_link:
+        allowsLink && data.meeting_link?.trim()
+          ? data.meeting_link.trim()
+          : null,
       start_date: toSqlDateTime(data.start_date)!,
       end_date: toSqlDateTime(data.end_date)!,
       registration_start_date: data.requires_registration
@@ -431,7 +437,7 @@ export function EventForm({
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
                 <FieldLabel htmlFor={field.name}>
-                  {t("events.form.status_label") || "Estado"}
+                  {t("events.form.status_label")}
                 </FieldLabel>
                 <Select
                   value={field.value ?? "draft"}
@@ -444,17 +450,17 @@ export function EventForm({
                     aria-invalid={fieldState.invalid}
                     className="w-full"
                   >
-                    <SelectValue placeholder={t("events.form.status_placeholder") || "Estado..."} />
+                    <SelectValue placeholder={t("events.form.status_placeholder")} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="draft">
-                      {t("events.statuses.draft_label") || "Borrador (Planeación)"}
+                      {t("events.statuses.draft_label")}
                     </SelectItem>
                     <SelectItem value="active">
-                      {t("events.statuses.active_label") || "Confirmado (Activo)"}
+                      {t("events.statuses.active_label")}
                     </SelectItem>
                     <SelectItem value="inactive">
-                      {t("events.statuses.inactive_label") || "Inactivo"}
+                      {t("events.statuses.inactive_label")}
                     </SelectItem>
                   </SelectContent>
                 </Select>
@@ -554,8 +560,7 @@ export function EventForm({
             <div className="flex items-center gap-2">
               <Users className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
               <CardTitle className="text-base font-semibold">
-                {t("events.form.registration_section_title") ||
-                  "Inscripción & Aforo"}
+                {t("events.form.registration_section_title")}
               </CardTitle>
             </div>
             <Controller
@@ -567,7 +572,7 @@ export function EventForm({
                     htmlFor={field.name}
                     className="text-sm font-normal text-muted-foreground cursor-pointer"
                   >
-                    ¿Requiere inscripción previa?
+                    {t("events.form.requires_registration_label")}
                   </Label>
                   <Switch
                     id={field.name}
@@ -579,8 +584,7 @@ export function EventForm({
             />
           </div>
           <CardDescription>
-            Configura los límites de aforo, el período de inscripción y
-            permisos de invitados.
+            {t("events.form.registration_section_desc")}
           </CardDescription>
         </CardHeader>
 
@@ -590,17 +594,12 @@ export function EventForm({
               <DateTimeField
                 form={form}
                 name="registration_start_date"
-                label={
-                  t("events.form.reg_start_label") ||
-                  "Inicio de inscripciones"
-                }
+                label={t("events.form.reg_start_label")}
               />
               <DateTimeField
                 form={form}
                 name="registration_end_date"
-                label={
-                  t("events.form.reg_end_label") || "Cierre de inscripciones"
-                }
+                label={t("events.form.reg_end_label")}
                 minDate={
                   watchedRegStartDate
                     ? new Date(watchedRegStartDate)
@@ -613,8 +612,7 @@ export function EventForm({
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor={field.name}>
-                      {t("events.form.max_capacity_label") ||
-                        "Aforo / Capacidad Máxima"}
+                      {t("events.form.max_capacity_label")}
                     </FieldLabel>
                     <Input
                       id={field.name}
@@ -652,11 +650,10 @@ export function EventForm({
                         htmlFor={field.name}
                         className="text-sm font-medium"
                       >
-                        Permitir registro de invitados
+                        {t("events.form.allow_guest_registration_label")}
                       </FieldLabel>
                       <FieldDescription className="text-xs">
-                        Permite que personas no registradas como miembros se
-                        inscriban
+                        {t("events.form.allow_guest_registration_desc")}
                       </FieldDescription>
                     </FieldContent>
                     <Switch
@@ -685,11 +682,10 @@ export function EventForm({
                         htmlFor={field.name}
                         className="text-sm font-medium"
                       >
-                        Visibilidad e inscripción pública
+                        {t("events.form.is_public_label")}
                       </FieldLabel>
                       <FieldDescription className="text-xs">
-                        El evento será visible para inscripciones públicas en
-                        la web / app
+                        {t("events.form.is_public_desc")}
                       </FieldDescription>
                     </FieldContent>
                     <Switch

@@ -1,7 +1,7 @@
 import { ApiCollection, ApiResource } from "@/types/Api";
 
-export const PAYMENT_METHODS = ["cash", "transfer", "card"] as const;
-export const PAYMENT_STATUSES = ["completed", "pending"] as const;
+export const PAYMENT_METHODS = ["cash", "transfer", "card", "check", "other"] as const;
+export const PAYMENT_STATUSES = ["completed", "pending", "cancelled"] as const;
 
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];

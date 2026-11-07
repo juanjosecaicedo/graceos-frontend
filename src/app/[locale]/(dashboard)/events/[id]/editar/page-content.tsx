@@ -24,8 +24,8 @@ function EditEventContent({ params }: { params: Promise<{ id: string }> }) {
     const fetchEvent = async () => {
       try {
         setLoading(true)
-        const result = await eventsApi.get(id) as unknown as { data: EventResource }
-        setEventData(result.data)
+        const result = await eventsApi.get(id)
+        setEventData(result)
       } catch {
         toast.error(t("events.messages.load_error"), { position: 'top-right' })
         router.push('/events')

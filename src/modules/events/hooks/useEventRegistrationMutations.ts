@@ -17,13 +17,11 @@ export function useEventRegistrationMutations() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: eventKeys.registrations() });
       queryClient.invalidateQueries({ queryKey: eventKeys.all });
-      toast.success(t("events.registrations.created_success") || "Inscripción registrada con éxito", {
-        position: 'top-right',
-      });
+      toast.success(t("events.registrations.created_success"), { position: "top-right" });
     },
     onError: (error: unknown) => {
-      const msg = (error as { message?: string })?.message || "Error al registrar inscripción";
-      toast.error(msg, { position: 'top-right' });
+      const msg = (error as { message?: string })?.message || t("events.registrations.created_error");
+      toast.error(msg, { position: "top-right" });
     },
   });
 
@@ -33,13 +31,11 @@ export function useEventRegistrationMutations() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: eventKeys.registrations() });
       queryClient.invalidateQueries({ queryKey: eventKeys.registrationDetail(variables.id) });
-      toast.success(t("events.registrations.updated_success") || "Inscripción actualizada", {
-        position: 'top-right',
-      });
+      toast.success(t("events.registrations.updated_success"), { position: "top-right" });
     },
     onError: (error: unknown) => {
-      const msg = (error as { message?: string })?.message || "Error al actualizar inscripción";
-      toast.error(msg, { position: 'top-right' });
+      const msg = (error as { message?: string })?.message || t("events.registrations.updated_error");
+      toast.error(msg, { position: "top-right" });
     },
   });
 
@@ -48,13 +44,11 @@ export function useEventRegistrationMutations() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: eventKeys.registrations() });
       queryClient.invalidateQueries({ queryKey: eventKeys.all });
-      toast.success(t("events.registrations.deleted_success") || "Inscripción eliminada", {
-        position: 'top-right',
-      });
+      toast.success(t("events.registrations.deleted_success"), { position: "top-right" });
     },
     onError: (error: unknown) => {
-      const msg = (error as { message?: string })?.message || "Error al eliminar inscripción";
-      toast.error(msg, { position: 'top-right' });
+      const msg = (error as { message?: string })?.message || t("events.registrations.deleted_error");
+      toast.error(msg, { position: "top-right" });
     },
   });
 
@@ -63,13 +57,11 @@ export function useEventRegistrationMutations() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: eventKeys.registrations() });
       queryClient.invalidateQueries({ queryKey: eventKeys.all });
-      toast.success(t("events.registrations.checkin_success") || "Check-in realizado correctamente", {
-        position: 'top-right',
-      });
+      toast.success(t("events.registrations.checkin_success"), { position: "top-right" });
     },
     onError: (error: unknown) => {
-      const msg = (error as { message?: string })?.message || "Error al realizar check-in";
-      toast.error(msg, { position: 'top-right' });
+      const msg = (error as { message?: string })?.message || t("events.registrations.checkin_error");
+      toast.error(msg, { position: "top-right" });
     },
   });
 
@@ -79,13 +71,11 @@ export function useEventRegistrationMutations() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: eventKeys.registrations() });
       queryClient.invalidateQueries({ queryKey: eventKeys.registrationDetail(variables.id) });
-      toast.success(t("events.registrations.payment_success") || "Pago registrado exitosamente", {
-        position: 'top-right',
-      });
+      toast.success(t("events.registrations.payment_success"), { position: "top-right" });
     },
     onError: (error: unknown) => {
-      const msg = (error as { message?: string })?.message || "Error al registrar el pago";
-      toast.error(msg, { position: 'top-right' });
+      const msg = (error as { message?: string })?.message || t("events.registrations.payment_error");
+      toast.error(msg, { position: "top-right" });
     },
   });
 

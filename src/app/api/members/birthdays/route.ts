@@ -8,7 +8,10 @@ export async function GET(request: NextRequest) {
     const params: Record<string, string> = {};
 
     const per_page = searchParams.get("per_page");
+    const church_id = searchParams.get("churchId") || searchParams.get("church_id");
+
     if (per_page) params.per_page = per_page;
+    if (church_id) params.church_id = church_id;
 
     const { data } = await api.get("/members/birthdays", { params });
     return NextResponse.json(data);

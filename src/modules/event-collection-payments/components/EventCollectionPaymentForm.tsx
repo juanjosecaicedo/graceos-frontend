@@ -65,6 +65,10 @@ export function EventCollectionPaymentForm({
         return t("eventCollections.payments.method_transfer");
       case "card":
         return t("eventCollections.payments.method_card");
+      case "check":
+        return t("eventCollections.payments.method_check");
+      case "other":
+        return t("eventCollections.payments.method_other");
     }
   };
 
@@ -74,6 +78,8 @@ export function EventCollectionPaymentForm({
         return t("eventCollections.payments.status_completed");
       case "pending":
         return t("eventCollections.payments.status_pending");
+      case "cancelled":
+        return t("eventCollections.payments.status_cancelled");
     }
   };
 

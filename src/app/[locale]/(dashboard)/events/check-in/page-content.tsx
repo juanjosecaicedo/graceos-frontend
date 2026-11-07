@@ -10,13 +10,13 @@ export default function CheckInPage() {
 
   return (
     <LayoutPage
-      permission_view={PERMISSIONS.EVENTS.VIEW}
-      title={t("events.checkin.title") || "Escáner & Check-in de Eventos"}
-      description={t("events.checkin.description") || "Verifica y confirma la asistencia de los participantes mediante escáner QR o código."}
+      permission_view={PERMISSIONS.EVENT_REGISTRATIONS.CHECKIN}
+      title={t("events.checkin.title")}
+      description={t("events.checkin.description")}
       backUrl="/events"
       breadcrumbs={[
-        { label: t("events.page.breadcrumbs") || "Eventos", href: "/events" },
-        { label: t("events.checkin.title") || "Check-in QR" },
+        { label: t("events.page.breadcrumbs"), href: "/events" },
+        { label: t("events.checkin.title") },
       ]}
     >
       <EventCheckInScanner />

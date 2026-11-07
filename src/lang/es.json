@@ -332,7 +332,10 @@
         "date_required": "La fecha es requerida",
         "invalid_method": "Método de pago inválido",
         "invalid_status": "Estado inválido"
-      }
+      },
+      "method_check": "Cheque",
+      "method_other": "Otro",
+      "status_cancelled": "Cancelado"
     },
     "sales": {
       "title": "Registro de ventas",
@@ -507,11 +510,15 @@
       "saving": "Guardando...",
       "save_member": "Guardar Miembro",
       "update_member": "Actualizar Miembro",
-      "register_member": "Registrar Miembro"
+      "register_member": "Registrar Miembro",
+      "personal_desc": "Nombre, documento, datos de contacto y residencia",
+      "ministerial_desc": "Bautismo, nivel espiritual, rol y habilidades",
+      "additional_desc": "Contacto de emergencia, estado del miembro y notas"
     },
     "actions": {
       "new_member": "Nuevo Miembro",
-      "visitors": "Vistantes"
+      "visitors": "Vistantes",
+      "new_believer": "Nuevo Creyente"
     },
     "messages": {
       "empty_message": "No se encontraron miembros.",
@@ -581,7 +588,10 @@
       "first_name_min": "El nombre debe tener al menos 2 caracteres",
       "last_name_min": "El apellido debe tener al menos 2 caracteres",
       "invalid_email": "Correo electrónico inválido",
-      "emergency_contact_required": "El contacto de emergencia es requerido"
+      "emergency_contact_required": "El contacto de emergencia es requerido",
+      "membership_date_required": "La fecha de membresía es obligatoria",
+      "baptism_date_required": "La fecha de bautismo es obligatoria cuando está bautizado",
+      "church_required": "Debes seleccionar una iglesia"
     },
     "detail": {
       "title": "Detalle del Miembro",
@@ -626,7 +636,8 @@
       "department": "Departamento",
       "hire_date": "Fecha de Contratación",
       "salary": "Salario",
-      "employment_status": "Estado Laboral"
+      "employment_status": "Estado Laboral",
+      "decision_date": "Fecha de Decisión"
     },
     "visitors": {
       "title": "Visitantes",
@@ -644,10 +655,13 @@
         "visit_date": "Fecha de visita"
       },
       "actions": {
-        "new_visitor": "Nuevo Visitante"
+        "new_visitor": "Nuevo Visitante",
+        "convert_to_member": "Convertir a miembro"
       },
       "messages": {
-        "empty_message": "No hay visitantes registrados"
+        "empty_message": "No hay visitantes registrados",
+        "convert_success": "Visitante convertido a miembro exitosamente",
+        "convert_error": "Error al convertir el visitante a miembro"
       },
       "form": {
         "title": "Información del Visitante",
@@ -687,16 +701,58 @@
           "notes": "Notas",
           "notes_placeholder": "Notas sobre el seguimiento...",
           "save": "Registrar Seguimiento",
-          "saving": "Guardando..."
+          "saving": "Guardando...",
+          "edit_title": "Editar Seguimiento",
+          "update": "Actualizar Seguimiento",
+          "followed_by": "Responsable del Seguimiento *",
+          "followed_by_placeholder": "Seleccionar miembro responsable..."
         },
         "messages": {
           "empty": "No hay seguimientos registrados para este visitante",
           "create_success": "Seguimiento registrado exitosamente",
           "create_error": "Error al registrar el seguimiento",
           "delete_success": "Seguimiento eliminado exitosamente",
-          "delete_error": "Error al eliminar el seguimiento"
+          "delete_error": "Error al eliminar el seguimiento",
+          "update_success": "Seguimiento actualizado exitosamente",
+          "update_error": "Error al actualizar el seguimiento"
+        },
+        "validation": {
+          "followed_by_required": "Selecciona el miembro que realizó el seguimiento",
+          "followup_date_required": "La fecha de seguimiento es obligatoria"
         }
       }
+    },
+    "sort": {
+      "first_name": "Nombre",
+      "last_name": "Apellido",
+      "created_at": "Fecha de creación",
+      "updated_at": "Última actualización"
+    },
+    "new_believer_dialog": {
+      "title": "Registrar Nuevo Creyente",
+      "description": "Registra rápidamente a una persona que tomó decisión de fe para iniciar su seguimiento espiritual.",
+      "first_name": "Nombres*",
+      "last_name": "Apellidos*",
+      "email": "Correo electrónico",
+      "phone": "Teléfono",
+      "church": "Iglesia*",
+      "church_placeholder": "Selecciona la iglesia...",
+      "gender": "Género",
+      "select_gender": "Seleccionar...",
+      "unspecified": "— Sin especificar —",
+      "male": "Masculino",
+      "female": "Femenino",
+      "decision_date": "Fecha de decisión",
+      "address": "Dirección",
+      "notes": "Notas / Petición de oración",
+      "notes_placeholder": "Observaciones para consolidación o seguimiento...",
+      "submit": "Registrar Nuevo Creyente",
+      "success": "Nuevo creyente registrado exitosamente",
+      "error": "Error al registrar nuevo creyente",
+      "first_name_required": "El nombre es obligatorio.",
+      "last_name_required": "El apellido es obligatorio.",
+      "church_required": "Debes seleccionar una iglesia.",
+      "invalid_email": "Ingresa un correo electrónico válido."
     }
   },
   "users": {
@@ -1980,7 +2036,13 @@
       "is_paid_description": "Determina el valor de la inscripción para los asistentes.",
       "price_placeholder": "0.00",
       "status_label": "Estado",
-      "status_placeholder": "Seleccionar estado"
+      "status_placeholder": "Seleccionar estado",
+      "requires_registration_label": "¿Requiere inscripción previa?",
+      "registration_section_desc": "Configura los límites de aforo, el período de inscripción y permisos de invitados.",
+      "allow_guest_registration_label": "Permitir registro de invitados",
+      "allow_guest_registration_desc": "Permite que personas no registradas como miembros se inscriban",
+      "is_public_label": "Visibilidad e inscripción pública",
+      "is_public_desc": "El evento será visible para inscripciones públicas en la web / app"
     },
     "delete_dialog_title": "¿Eliminar evento?",
     "delete_dialog_desc": "Esta acción no se puede deshacer. Esto eliminará permanentemente el evento y sus inscripciones asociadas.",
@@ -2054,7 +2116,35 @@
       },
       "cancel_dialog_title": "¿Cancelar inscripción?",
       "cancel_dialog_desc": "¿Estás seguro de cancelar la inscripción de {name}? Esta acción no se puede deshacer.",
-      "cancel_dialog_confirm": "Sí, cancelar"
+      "cancel_dialog_confirm": "Sí, cancelar",
+      "created_error": "Error al registrar inscripción",
+      "updated_error": "Error al actualizar inscripción",
+      "deleted_error": "Error al eliminar inscripción",
+      "checkin_error": "Error al realizar check-in",
+      "payment_error": "Error al registrar el pago",
+      "registrant_member_single": "Miembro",
+      "registrant_guest_single": "Invitado",
+      "new_button": "Nueva Inscripción",
+      "form": {
+        "title": "Registrar Participante",
+        "description": "Inscribe manualmente a un miembro o invitado en un evento.",
+        "event_label": "Evento*",
+        "event_placeholder": "Selecciona un evento...",
+        "event_required": "Debes seleccionar un evento.",
+        "registrant_type_label": "Tipo de participante",
+        "member_label": "Miembro*",
+        "member_placeholder": "Selecciona un miembro...",
+        "member_required": "Debes seleccionar un miembro.",
+        "guest_name": "Nombre completo*",
+        "guest_name_placeholder": "Ej: María Gómez",
+        "guest_name_required": "El nombre del invitado es obligatorio.",
+        "guest_document": "Documento (opcional)",
+        "guest_phone": "Teléfono (opcional)",
+        "guest_email": "Correo electrónico (opcional)",
+        "invalid_email": "Ingresa un correo electrónico válido.",
+        "notes_label": "Notas (opcional)",
+        "submit": "Registrar Inscripción"
+      }
     },
     "messages": {
       "load_error": "Error al cargar los eventos",
@@ -2071,7 +2161,11 @@
       "api_create_error": "Error al crear el evento",
       "api_update_error": "Error al actualizar el evento",
       "export_success": "Exportación descargada correctamente",
-      "export_error": "Error al exportar la lista de inscritos"
+      "export_error": "Error al exportar la lista de inscritos",
+      "publish_planning_success": "Eventos publicados exitosamente",
+      "publish_planning_error": "Error al publicar la planeación",
+      "clear_drafts_success": "Borradores eliminados exitosamente",
+      "clear_drafts_error": "Error al limpiar borradores"
     },
     "validation": {
       "title_min": "El título debe tener al menos 3 caracteres.",
@@ -2079,12 +2173,24 @@
       "category_required": "Selecciona una categoría.",
       "date_invalid": "Fecha inválida.",
       "location_required": "La ubicación es requerida.",
-      "church_required": "Debe seleccionar una iglesia."
+      "church_required": "Debe seleccionar una iglesia.",
+      "meeting_link_url": "Ingresa un enlace válido que comience con http:// o https://."
     },
     "payment_modal": {
       "title": "Registrar Pago / Abono",
       "amount_label": "Monto a abonar",
-      "notes_label": "Notas o comprobante (opcional)"
+      "notes_label": "Notas o comprobante (opcional)",
+      "code_label": "Código",
+      "participant": "Participante",
+      "total_cost": "Costo Total del Evento",
+      "amount_paid": "Monto Pagado a la fecha",
+      "balance_due": "Saldo Pendiente",
+      "pay_full": "Saldar total (${amount})",
+      "amount_positive": "Ingresa un monto mayor a 0.",
+      "exceeds_balance": "El monto abonado no puede superar el saldo pendiente.",
+      "notes_placeholder": "Ej: Transferencia Nequi #123456, Pago en efectivo en caja...",
+      "saving": "Guardando...",
+      "confirm": "Confirmar Pago"
     },
     "checkin": {
       "title": "Escáner & Check-in de Eventos",
@@ -2125,6 +2231,26 @@
       "evento_especial": "Evento Especial",
       "taller": "Taller",
       "otro": "Otro"
+    },
+    "scanner": {
+      "card_title": "Escáner de Código QR / Check-in",
+      "card_desc": "Escanea el código QR con tu lector de código de barras o escribe el código de inscripción (ej: REG-EVT-X8K9L2).",
+      "input_placeholder": "Escanea o escribe el código (REG-EVT-...)",
+      "verifying": "Verificando...",
+      "process": "Procesar",
+      "scan_another": "Escanear otro código",
+      "status_success": "¡Check-in Exitoso!",
+      "status_already": "Participante Ya Registrado",
+      "status_payment_pending": "Check-in con Pago Pendiente",
+      "status_error": "Error en Registro",
+      "msg_already_checked_in": "Este participante ya realizó su check-in anteriormente.",
+      "msg_payment_pending": "Check-in realizado, pero tiene un saldo pendiente de ${amount}.",
+      "msg_success": "Check-in realizado con éxito.",
+      "msg_invalid_code": "Código de inscripción no válido o no encontrado",
+      "participant": "Participante",
+      "code": "Código",
+      "registration_status": "Estado de Inscripción",
+      "payment_status": "Estado de Pago"
     }
   },
   "planning": {
@@ -5307,7 +5433,7 @@
     "table": {
       "name": "Nombre del servicio",
       "description": "Descripción",
-      "church":"Iglesia",
+      "church": "Iglesia",
       "day": "Día",
       "start_time": "Hora de inicio",
       "end_time": "Hora de fin",

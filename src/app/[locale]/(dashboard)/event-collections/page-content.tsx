@@ -25,7 +25,7 @@ export default function EventCollectionsPage() {
     <LayoutPage
       title={t("eventCollections.page.title")}
       description={t("eventCollections.page.description")}
-      permission_view={PERMISSIONS.EVENTS.VIEW}
+      permission_view={PERMISSIONS.EVENT_COLLECTIONS.VIEW}
       breadcrumbs={[
         { label: t("eventCollections.page.breadcrumbs") },
       ]}

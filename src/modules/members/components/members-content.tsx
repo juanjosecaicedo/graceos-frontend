@@ -1,16 +1,18 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { DataTable, type DataTableFilter } from "@/components/data-table";
-import type { SortDirection } from "@/components/data-table/types";
+import { DataTable } from "@/components/data-table";
 import { Plus } from "lucide-react";
-import { usePermissions } from "@/components/auth/permission-guard";
+import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
+import { PERMISSIONS } from "@/lib/permissions";
 import { useMembers } from "@/modules/members/hooks/useMembersQueries";
 import { useMembersMutations } from "@/modules/members/hooks/useMembersMutations";
 import { getColumns } from "./member-columns";
 import { MemberStatsCards } from "./stats/member-stats-cards";
+import { NewBelieverDialog } from "./new-believer-dialog";
+import { buildMemberSortOptions, buildMemberTableFilters } from "./members-content-filters";
 import { Filters, MemberResource } from "@/modules/members/types/members";
 import { useTranslation } from "@/context/i18n-context";
 
@@ -20,135 +22,68 @@ export const MembersContent = () => {
   const { t } = useTranslation();
 
   const [filters, setFilters] = useState<Filters>({
+    page: 1,
+    perPage: 15,
     status: "all",
     spiritual_level: "all",
     church_id: undefined,
     search: undefined,
     sortBy: undefined,
     sortOrder: undefined,
-  });
-
-  const { data, isLoading, refetch } = useMembers({
-    ...filters,
-    page: 1,
-    perPage: 100,
     is_visitor: false,
   });
 
+  const { data, isLoading, refetch } = useMembers(filters);
   const { destroy } = useMembersMutations();
 
-  const canEdit = hasPermission("edit_members");
-  const canDelete = hasPermission("delete_members");
-
-  const handleEdit = (member: MemberResource) => {
-    router.push(`/members/${member.id}/edit`);
-  };
-
-  const handleDelete = async (memberId: string | number) => {
-    await destroy.mutateAsync(memberId);
-  };
-
-  const dataTableFilters: DataTableFilter[] = [
-    {
-      key: "status",
-      label: t("members.filters.status"),
-      value: filters.status || "all",
-      onChange: (value) => setFilters((prev) => ({ ...prev, status: value })),
-      options: [
-        { label: t("members.filters.all_status"), value: "all" },
-        { label: t("members.filters.active"), value: "active" },
-        { label: t("members.filters.inactive"), value: "inactive" },
-        { label: t("members.filters.transferred"), value: "transferred" },
-      ],
-    },
-    {
-      key: "spiritual_level",
-      label: t("members.filters.spiritual_level"),
-      value: filters.spiritual_level || "all",
-      onChange: (value) =>
-        setFilters((prev) => ({ ...prev, spiritual_level: value })),
-      options: [
-        { label: t("members.filters.all_levels"), value: "all" },
-        { label: t("members.filters.new_believer"), value: "new_believer" },
-        { label: t("members.filters.growing"), value: "growing" },
-        { label: t("members.filters.mature"), value: "mature" },
-        { label: t("members.filters.leader"), value: "leader" },
-      ],
-    },
-  ];
-
-  const filteredMembers = useMemo(() => {
-    const members = data?.data || [];
-    return members.filter((member: MemberResource) => {
-      const attrs = member.attributes;
-      const matchesStatus =
-        filters.status === "all" || attrs.status === filters.status;
-      const matchesLevel =
-        filters.spiritual_level === "all" ||
-        attrs.spiritual_level === filters.spiritual_level;
-      return matchesStatus && matchesLevel;
-    });
-  }, [data, filters]);
+  const canEdit = hasPermission(PERMISSIONS.MEMBERS.EDIT);
+  const canDelete = hasPermission(PERMISSIONS.MEMBERS.DELETE);
 
   return (
     <div className="space-y-6 min-w-0">
       <MemberStatsCards churchId={filters.church_id} />
-
       <DataTable
         columns={getColumns(t)}
-        data={filteredMembers}
+        data={data?.data ?? []}
         searchKey="id"
         searchPlaceholder={t("members.filters.search")}
-        filters={dataTableFilters}
+        filters={buildMemberTableFilters(filters, setFilters, t)}
         loading={isLoading}
-        onEdit={canEdit ? handleEdit : undefined}
-        onDelete={canDelete ? handleDelete : undefined}
-        onRowClick={(member: MemberResource) =>
-          router.push(`/members/${member.id}`)
-        }
-        showConfirmOnDelete={true}
-        enableColumnVisibility={true}
+        pagination={{
+          page: filters.page ?? 1,
+          pageSize: filters.perPage ?? 15,
+          total: data?.meta?.total ?? 0,
+          onPageChange: (page) => setFilters((prev) => ({ ...prev, page })),
+          onPageSizeChange: (perPage) => setFilters((prev) => ({ ...prev, perPage, page: 1 })),
+        }}
+        onEdit={canEdit ? (m: MemberResource) => router.push(`/members/${m.id}/edit`) : undefined}
+        onDelete={canDelete ? async (id) => { await destroy.mutateAsync(id); } : undefined}
+        onRowClick={(m: MemberResource) => router.push(`/members/${m.id}`)}
+        showConfirmOnDelete
+        enableColumnVisibility
         enableColumnOrdering
         enableColumnSizing
         storageKey="members_column_order"
         onRefresh={refetch}
-        onChangeChurch={(churchId) =>
-          setFilters((prev) => ({
-            ...prev,
-            church_id: churchId ? Number(churchId) : undefined,
-          }))
-        }
-        onSearchChange={(search) => setFilters((prev) => ({ ...prev, search }))}
-        sortOptions={[
-          { value: "first_name", label: "Nombre" },
-          { value: "last_name", label: "Apellido" },
-          { value: "created_at", label: "Fecha de creación" },
-          { value: "updated_at", label: "Última actualización" },
-        ]}
+        onChangeChurch={(churchId) => setFilters((prev) => ({ ...prev, church_id: churchId ? Number(churchId) : undefined, page: 1 }))}
+        onSearchChange={(search) => setFilters((prev) => ({ ...prev, search: search || undefined, page: 1 }))}
+        sortOptions={buildMemberSortOptions(t)}
         sortKey={filters.sortBy}
-        sortDirection={filters.sortOrder as SortDirection | undefined}
-        onSortChange={(key, direction) =>
-          setFilters((prev) => ({
-            ...prev,
-            sortBy: key || undefined,
-            sortOrder: key ? direction : undefined,
-          }))
-        }
+        sortDirection={filters.sortOrder}
+        onSortChange={(key, dir) => setFilters((prev) => ({ ...prev, sortBy: key || undefined, sortOrder: key ? dir : undefined, page: 1 }))}
         toolbar={
-          <div className="flex gap-2">
-            <Button onClick={() => router.push("/members/visitors")}>
-              {t("members.actions.visitors")}
-            </Button>
-            <Button onClick={() => router.push("/members/create")}>
-              <Plus className="mr-2 h-4 w-4" />
-              {t("members.actions.new_member")}
-            </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => router.push("/members/visitors")}>{t("members.actions.visitors")}</Button>
+            <NewBelieverDialog key={filters.church_id ?? "none"} defaultChurchId={filters.church_id} />
+            <PermissionGuard permissions={[PERMISSIONS.MEMBERS.CREATE]}>
+              <Button onClick={() => router.push("/members/create")}><Plus className="mr-2 h-4 w-4" />{t("members.actions.new_member")}</Button>
+            </PermissionGuard>
           </div>
         }
         enableSelection={false}
-        enableSorting={true}
+        enableSorting
         emptyMessage={t("members.messages.empty_message")}
-        timestamps={true}
+        timestamps
       />
     </div>
   );
