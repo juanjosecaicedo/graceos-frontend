@@ -365,8 +365,8 @@ export default function GeneralFinancialForm({
                     {t("churches.config.billing.cost_center_label")}
                   </FieldLabel>
                   <Select
-                    onValueChange={(val) => field.onChange(val)}
-                    value={field.value?.toString() || ""}
+                    onValueChange={(val) => field.onChange(val === "none" ? "" : val)}
+                    value={field.value?.toString() || "none"}
                   >
                     <SelectTrigger id={field.name} aria-invalid={fieldState.invalid} disabled={loadingCostCenters}>
                       <SelectValue
@@ -380,6 +380,9 @@ export default function GeneralFinancialForm({
                       />
                     </SelectTrigger>
                     <SelectContent>
+                      <SelectItem value="none">
+                        {t("common.none")}
+                      </SelectItem>
                       {costCenters.map((cc) => (
                         <SelectItem key={cc.id} value={cc.id.toString()}>
                           {cc.name} ({cc.code})
@@ -407,8 +410,8 @@ export default function GeneralFinancialForm({
                     {t("churches.config.billing.income_doc_label")}
                   </FieldLabel>
                   <Select
-                    onValueChange={(val) => field.onChange(val)}
-                    value={field.value?.toString() || ""}
+                    onValueChange={(val) => field.onChange(val === "none" ? "" : val)}
+                    value={field.value?.toString() || "none"}
                   >
                     <SelectTrigger id={field.name} aria-invalid={fieldState.invalid}>
                       <SelectValue
@@ -418,6 +421,9 @@ export default function GeneralFinancialForm({
                       />
                     </SelectTrigger>
                     <SelectContent>
+                      <SelectItem value="none">
+                        {t("common.none")}
+                      </SelectItem>
                       <SelectItem value="RC">
                         {t("churches.config.billing.income_doc_rc")}
                       </SelectItem>

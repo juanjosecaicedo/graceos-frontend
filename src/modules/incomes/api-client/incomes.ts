@@ -37,6 +37,19 @@ class Incomes extends CrudApi<{ data: IncomeResource }, IncomesCollection, Filte
       method: "GET",
     });
   }
+
+  async sendToSiigo(
+    id: string | number,
+    data: { customer_identification: string; type?: string },
+  ) {
+    return this.request<{ message: string; income?: IncomeResource }>(
+      `${this.resourcePath}/${id}/send-to-siigo`,
+      {
+        method: "POST",
+        body: JSON.stringify(data),
+      },
+    );
+  }
 }
 
 export const IncomesApi = new Incomes();

@@ -44,6 +44,7 @@ export default function ChurchResponsiblesContent() {
         { label: t('churches.responsibles.statuses.active'), value: 'active' },
         { label: t('churches.responsibles.statuses.inactive'), value: 'inactive' },
         { label: t('churches.responsibles.statuses.development'), value: 'development' },
+        { label: t('churches.statuses.closed'), value: 'closed' },
       ],
     },
     {
@@ -56,6 +57,8 @@ export default function ChurchResponsiblesContent() {
         { label: t('churches.responsibles.types.church'), value: 'church' },
         { label: t('churches.responsibles.types.child_church'), value: 'child_church' },
         { label: t('churches.responsibles.types.cell'), value: 'cell' },
+        { label: t('churches.types.preaching_point'), value: 'preaching_point' },
+        { label: t('churches.types.mission_field'), value: 'mission_field' },
       ],
     },
   ]

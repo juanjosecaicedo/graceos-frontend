@@ -153,9 +153,13 @@ export const useChurchesMutations = () => {
       if (context?.previousLists) {
         queryClient.setQueryData(churchKeys.lists(), context.previousLists)
       }
+      const reasons = (error.details as { reasons?: string[] } | undefined)?.reasons
+      const description = Array.isArray(reasons) && reasons.length > 0
+        ? reasons.join(' • ')
+        : error.message
       toast.error(t("churches.messages.delete_error"), {
         position: 'top-right',
-        description: error.message,
+        description,
       })
     },
     onSuccess: (_data, id) => {

@@ -7,6 +7,17 @@ import type {
   UpdateInvoiceBody,
 } from "../types/invoices"
 
+export interface SendInvoiceToProviderPayload {
+  type?: string
+  provider?: "dataico" | "siigo"
+  mail?: boolean
+  stamp?: boolean
+  send_email?: boolean
+  email_addresses?: string[]
+  customer?: Record<string, unknown>
+  supplier_identification?: string
+}
+
 class Invoices extends CrudApi<
   { data: InvoiceResource },
   InvoicesCollection,
@@ -18,15 +29,8 @@ class Invoices extends CrudApi<
     super("/api", "/invoices")
   }
 
-  async sendToProvider(
-    id: string,
-    data: {
-      provider?: "dataico" | "siigo"
-      send_email?: boolean
-      email_addresses?: string[]
-    }
-  ) {
-    return this.request<{ message: string; data?: unknown }>(
+  async sendToProvider(id: string, data: SendInvoiceToProviderPayload) {
+    return this.request<{ message: string; invoice?: InvoiceResource }>(
       `${this.resourcePath}/${id}/send`,
       {
         method: "POST",

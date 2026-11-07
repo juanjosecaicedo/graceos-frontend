@@ -17,6 +17,7 @@ export interface ExpenseAttributes {
   date: string;
   category_id: number;
   church_id: number;
+  status?: string;
   provider_expense_id: string | null;
   church: { data: ExpenseChurchData };
   category: { data: ExpenseCategoryData };

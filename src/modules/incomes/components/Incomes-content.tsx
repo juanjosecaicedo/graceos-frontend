@@ -16,8 +16,10 @@ import { DataTable } from "@/components/data-table";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Filters, IncomeResource } from "@/modules/incomes/types/incomes";
+import { IncomesApi } from "@/modules/incomes/api-client/incomes";
 import { useIncomes } from "@/modules/incomes/hooks/useIncomeQueries";
 import { useIncomesMutations } from "@/modules/incomes/hooks/useIncomesMutations";
+import { SiigoIdentificationDialog } from "@/components/finances/siigo-identification-dialog";
 import FormMultiple from "./form-multiple";
 import { IncomeStatsCards } from "./stats/income-stats-cards";
 import { getIncomeColumns } from "./income-columns";
@@ -45,6 +47,9 @@ export default function IncomesContent() {
   const [selectedIncome, setSelectedIncome] = useState<IncomeResource | null>(
     null,
   );
+  const [siigoTargetIncome, setSiigoTargetIncome] =
+    useState<IncomeResource | null>(null);
+  const [sendingSiigo, setSendingSiigo] = useState(false);
   const permissions = usePermissions();
   const canEdit = permissions.hasPermission(PERMISSIONS.INCOMES.EDIT);
   const canDelete = permissions.hasPermission(PERMISSIONS.INCOMES.DELETE);
@@ -126,24 +131,22 @@ export default function IncomesContent() {
     setSelectedIncome(null);
   };
 
-  const handleSendToSiigo = async (income: IncomeResource) => {
+  const handleSendToSiigo = async (identification: string) => {
+    if (!siigoTargetIncome) return;
+    setSendingSiigo(true);
     try {
-      const response = await fetch(
-        `/api/finances/incomes/${income.id}/send-siigo`,
-        {
-          method: "POST",
-        },
-      );
-      const result = await response.json();
-      if (!response.ok) {
-        throw new Error(result.error || t("incomes.messages.siigo_send_error"));
-      }
+      await IncomesApi.sendToSiigo(siigoTargetIncome.id, {
+        customer_identification: identification,
+      });
       toast.success(t("incomes.messages.siigo_send_success"));
       refetch();
     } catch (e) {
       toast.error(
         e instanceof Error ? e.message : t("incomes.messages.siigo_send_error"),
       );
+      throw e;
+    } finally {
+      setSendingSiigo(false);
     }
   };
 
@@ -170,10 +173,12 @@ export default function IncomesContent() {
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>{t("incomes.table.actions")}</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => handleSendToSiigo(income)}>
-          <Send className="mr-2 h-4 w-4" aria-hidden="true" />
-          {t("incomes.table.send_to_siigo")}
-        </DropdownMenuItem>
+        {income.attributes.status !== "sent" && (
+          <DropdownMenuItem onClick={() => setSiigoTargetIncome(income)}>
+            <Send className="mr-2 h-4 w-4" aria-hidden="true" />
+            {t("incomes.table.send_to_siigo")}
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -229,6 +234,16 @@ export default function IncomesContent() {
         enableSorting={true}
         emptyMessage={t("incomes.table.empty_message")}
         showConfirmOnDelete={true}
+      />
+      <SiigoIdentificationDialog
+        open={Boolean(siigoTargetIncome)}
+        onOpenChange={(open) => !open && setSiigoTargetIncome(null)}
+        mode="customer"
+        defaultIdentification={
+          siigoTargetIncome?.attributes.memeber?.data?.document_number ?? ""
+        }
+        isPending={sendingSiigo}
+        onConfirm={handleSendToSiigo}
       />
     </div>
   );

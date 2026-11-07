@@ -1,15 +1,7 @@
 "use client";
 
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Dispatch, SetStateAction, useState } from "react";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { UserAttributes } from "@/types/users";
 import { z } from "zod";
@@ -19,113 +11,73 @@ import ChurchMultiSelect from "@/components/form/church-multi-select-field";
 import { Spinner } from "@/components/ui/spinner";
 import { useQueryClient } from "@tanstack/react-query";
 import { userKeys } from "@/lib/cache/user-keys";
-
 import { useTranslation } from "@/context/i18n-context";
+import { toast } from "sonner";
 
-// As FormSchema is defined outside component, we need a way to translate its errors.
-// We can update the validation inside the component or pass t function.
-// For now, let's keep it simple or redefine it inside the component.
+type AssignChurchState = { user: UserAttributes; showDialog: boolean; churchIds: number[] } | null;
+const assignChurchesSchema = z.object({ churchIds: z.array(z.number()) });
 
 export default function AssignChurches({
   userToAssignChurch,
-  // RENOMBRADO: 'setUserToAssignChurch' a 'setUserToAssignChurchAction'
   setUserToAssignChurchAction,
 }: {
-  userToAssignChurch: {
-    user: UserAttributes;
-    showDialog: boolean;
-    churchIds: number[];
-  } | null;
-  // RENOMBRADO: 'setUserToAssignChurch' a 'setUserToAssignChurchAction'
-  setUserToAssignChurchAction: Dispatch<
-    SetStateAction<{
-      user: UserAttributes;
-      showDialog: boolean;
-      churchIds: number[];
-    } | null>
-  >;
+  userToAssignChurch: AssignChurchState;
+  setUserToAssignChurchAction: Dispatch<SetStateAction<AssignChurchState>>;
 }) {
   const [loading, setLoading] = useState(false);
   const queryClient = useQueryClient();
   const { t } = useTranslation();
 
-  const FormSchema = z.object({
-    churchIds: z
-      .array(z.number())
-      .nonempty(t("users.messages.select_at_least_one_church")),
+  const form = useForm<z.infer<typeof assignChurchesSchema>>({
+    resolver: zodResolver(assignChurchesSchema),
+    defaultValues: { churchIds: userToAssignChurch?.churchIds ?? [] },
   });
 
-  const form = useForm<z.infer<typeof FormSchema>>({
-    resolver: zodResolver(FormSchema),
-    defaultValues: {
-      churchIds: [],
-    },
-  });
+  useEffect(() => {
+    if (userToAssignChurch) form.reset({ churchIds: userToAssignChurch.churchIds ?? [] });
+  }, [userToAssignChurch, form]);
 
-  if (!userToAssignChurch) {
-    return <></>;
-  }
-
+  if (!userToAssignChurch) return null;
   const fullName = `${userToAssignChurch.user.name}`;
 
-  const onSubmit = async (data: z.infer<typeof FormSchema>) => {
+  const onSubmit = async (data: z.infer<typeof assignChurchesSchema>) => {
     try {
       setLoading(true);
-      await fetch(`/api/users/assign-churches`, {
+      const res = await fetch("/api/users/assign-churches", {
         method: "POST",
-        body: JSON.stringify({
-          id: userToAssignChurch.user.id,
-          ...data,
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: userToAssignChurch.user.id, church_ids: data.churchIds }),
       });
-
-      queryClient.invalidateQueries({ queryKey: userKeys.list({}) });
-      // USO DEL NUEVO PROP
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(payload?.message || t("users.messages.assign_churches_error"));
+      toast.success(t("users.messages.assign_churches_success"));
+      await queryClient.invalidateQueries({ queryKey: userKeys.all });
       setUserToAssignChurchAction(null);
-    } catch (e) {
-      console.error("Error al asignar iglesias:", e);
+    } catch (error) {
+      toast.error(t("users.messages.assign_churches_error"), {
+        description: error instanceof Error ? error.message : undefined,
+      });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <Dialog
-      open={userToAssignChurch.showDialog}
-      onOpenChange={(open) => {
-        // USO DEL NUEVO PROP
-        setUserToAssignChurchAction({
-          user: userToAssignChurch.user,
-          showDialog: open,
-          churchIds: userToAssignChurch.churchIds,
-        });
-      }}
-    >
+    <Dialog open={userToAssignChurch.showDialog} onOpenChange={(open) => setUserToAssignChurchAction({ ...userToAssignChurch, showDialog: open })}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>
-            {t("users.assign_churches.title", { fullName })}
-          </DialogTitle>
-          <DialogDescription>
-            {t("users.assign_churches.description", { fullName })}
-          </DialogDescription>
+          <DialogTitle>{t("users.assign_churches.title", { fullName })}</DialogTitle>
+          <DialogDescription>{t("users.assign_churches.description", { fullName })}</DialogDescription>
         </DialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-          <ChurchMultiSelect
-            form={form}
-            name={"churchIds"}
-            label={t("users.assign_churches.select_churches")}
-            defaultValue={userToAssignChurch.churchIds}
-          />
+          <ChurchMultiSelect form={form} name="churchIds" label={t("users.assign_churches.select_churches")} defaultValue={userToAssignChurch.churchIds} />
           <DialogFooter>
             <DialogClose asChild>
               <Button variant="outline">{t("common.cancel")}</Button>
             </DialogClose>
             <Button type="submit" disabled={loading}>
               {loading && <Spinner />}
-              {loading
-                ? t("users.assign_churches.assigning")
-                : t("users.assign_churches.assign")}
+              {loading ? t("users.assign_churches.assigning") : t("users.assign_churches.assign")}
             </Button>
           </DialogFooter>
         </form>

@@ -57,7 +57,7 @@ interface FinanceSettingsTabProps {
   siigoMetadata: SiigoMetadata;
   loadingSiigoMetadata: boolean;
   onLoadSiigoMetadata: () => void;
-  onLoadSiigoPaymentTypes: (documentId: number) => Promise<void>;
+  onLoadSiigoPaymentTypes: (docTypeOrId: string | number) => Promise<void>;
 }
 
 export function FinanceSettingsTab({

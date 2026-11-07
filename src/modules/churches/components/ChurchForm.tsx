@@ -65,8 +65,9 @@ export function ChurchForm({ mode, initial_data, id }: ChurchFormProps) {
       color: initial_data?.color ?? DEFAULT_COLOR,
       district_id: initial_data?.district_id ?? null,
       parent_id: initial_data?.parent_id ?? null,
-      responsible_id: null,
-      assistant_id: null,
+      responsible_id: initial_data?.responsible_id ?? null,
+      assistant_id: initial_data?.assistant_id ?? null,
+      logo_id: initial_data?.logo_id ?? null,
       country: initial_data?.country ?? "co",
     },
   });

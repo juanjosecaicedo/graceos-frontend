@@ -32,23 +32,23 @@ export function SiigoImportDialog() {
       : siigoCustomer.name;
 
     const person_type = siigoCustomer.person_type === "Person"
-      ? "Persona natural"
-      : "Persona jurídica";
+      ? "Natural person"
+      : "Legal person";
 
     const business_partner_type = siigoCustomer.type === "Customer"
-      ? "Cliente"
+      ? "Client"
       : siigoCustomer.type === "Supplier"
-        ? "Proveedor"
-        : "Proveedor y Cliente";
+        ? "Supplier"
+        : "Supplier and Client";
 
     create.mutate({
-      document_type: "Cédula de ciudadanía",
+      document_type: person_type === "Legal person" ? "NIT" : "CC",
       document: siigoCustomer.identification,
-      name,
+      name: name.slice(0, 50),
       commercial_name: siigoCustomer.commercial_name || "",
       person_type,
       business_partner_type,
-      sector: "Comercial",
+      sector: "Commercial",
       address: siigoCustomer.address?.address || "No especificada",
       city: siigoCustomer.address?.city?.city_name || "Desconocida",
       state: siigoCustomer.address?.city?.state_name || "Desconocido",

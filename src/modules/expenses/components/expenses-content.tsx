@@ -13,8 +13,10 @@ import {
 import Link from "next/link";
 import { handleGenericFilterChange } from "@/lib/utils";
 import { ExpenseResource, Filters } from "@/modules/expenses/types/expenses";
+import { ExpensesApi } from "@/modules/expenses/api-client/expenses";
 import { useExpenses } from "../hooks/useExpensesQueries";
 import { useExpensesMutations } from "../hooks/useExpensesMutations";
+import { SiigoIdentificationDialog } from "@/components/finances/siigo-identification-dialog";
 import { getExpenseColumns } from "./expense-columns";
 import { ExpenseFormDialog } from "./expense-form-dialog";
 import {
@@ -37,6 +39,8 @@ export default function ExpensesContent() {
   const billingSoftware = get<string>("finance_billing_software");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedExpense, setSelectedExpense] = useState<ExpenseResource | null>(null);
+  const [siigoTargetExpense, setSiigoTargetExpense] = useState<ExpenseResource | null>(null);
+  const [sendingSiigo, setSendingSiigo] = useState(false);
   const permissions = usePermissions();
   const canEdit = permissions.hasPermission("edit_expenses");
   const canDelete = permissions.hasPermission("delete_expenses");
@@ -108,23 +112,22 @@ export default function ExpensesContent() {
     destroy.mutate(id);
   };
 
-  const handleSendToSiigo = async (expense: ExpenseResource) => {
+  const handleSendToSiigo = async (identification: string) => {
+    if (!siigoTargetExpense) return;
+    setSendingSiigo(true);
     try {
-      const response = await fetch(`/api/finances/expenses/${expense.id}/send-siigo`, {
-        method: "POST",
+      await ExpensesApi.sendToSiigo(siigoTargetExpense.id, {
+        supplier_identification: identification,
       });
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || t("expenses.messages.siigo_send_error"));
-      }
-
       toast.success(t("expenses.messages.siigo_send_success"));
       refetch();
     } catch (e) {
       toast.error(t("expenses.messages.siigo_send_error"), {
         description: e instanceof Error ? e.message : t("common.unknown_error"),
       });
+      throw e;
+    } finally {
+      setSendingSiigo(false);
     }
   };
 
@@ -145,8 +148,8 @@ export default function ExpensesContent() {
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>{t("expenses.table.actions")}</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {billingSoftware === "siigo" && (
-          <DropdownMenuItem onClick={() => handleSendToSiigo(expense)}>
+        {billingSoftware === "siigo" && expense.attributes.status !== "sent" && (
+          <DropdownMenuItem onClick={() => setSiigoTargetExpense(expense)}>
             <Send className="mr-2 h-4 w-4" />
             {t("expenses.table.send_to_siigo")}
           </DropdownMenuItem>
@@ -202,6 +205,13 @@ export default function ExpensesContent() {
         enableSorting={true}
         emptyMessage={t("expenses.table.empty_message")}
         showConfirmOnDelete={true}
+      />
+      <SiigoIdentificationDialog
+        open={Boolean(siigoTargetExpense)}
+        onOpenChange={(open) => !open && setSiigoTargetExpense(null)}
+        mode="supplier"
+        isPending={sendingSiigo}
+        onConfirm={handleSendToSiigo}
       />
     </>
   );

@@ -16,6 +16,8 @@ export interface ChurchAttributes {
   color: string | null
   district_id: number | null
   parent_id: number | null
+  responsible_id: number | null
+  assistant_id: number | null
   parent?: {
     data: ChurchParent
   }
@@ -35,6 +37,7 @@ export type ChurchResource = ApiResource<ChurchAttributes>
 export type ChurchesCollection = ApiCollection<ChurchAttributes>
 
 export interface Filters extends BaseFilters {
+  country?: string
   status?: string
   type?: string
   district_id?: number
@@ -44,8 +47,9 @@ export interface Filters extends BaseFilters {
 export interface CreateData {
   name: string
   type: string
+  country: string
   city: string
-  address: string
+  address?: string
   state?: string
   email?: string
   foundation_date?: string
@@ -162,6 +166,7 @@ export interface ChurchResponsible {
 export interface ChurchResponsiblesFilters {
   perPage?: number
   page?: number
+  church_id?: number | string
   type?: string
   status?: string
   search?: string

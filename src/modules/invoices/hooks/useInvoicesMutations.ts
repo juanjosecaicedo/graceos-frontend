@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { InvoicesApi } from "../api-client/invoices"
+import { InvoicesApi, type SendInvoiceToProviderPayload } from "../api-client/invoices"
 import { toast } from "sonner"; 
 import type { CreateInvoiceBody, UpdateInvoiceBody } from "../types/invoices"
 
@@ -53,7 +53,7 @@ export const useInvoicesMutations = () => {
       data,
     }: {
       id: string
-      data: { provider?: "dataico" | "siigo"; send_email?: boolean; email_addresses?: string[] }
+      data: SendInvoiceToProviderPayload
     }) => InvoicesApi.sendToProvider(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["invoices"] })

@@ -24,21 +24,35 @@ export function SiigoSyncButton({ user }: { user: CommercialUserResource }) {
       const firstName = nameParts[0] || name;
       const lastName = nameParts.slice(1).join(" ") || firstName;
 
-      const personType = person_type === "Persona natural" ? "Person" : "Company";
-      const type = business_partner_type === "Cliente" ? "Customer" : "Supplier";
+      const personType =
+        person_type === "Natural person" || person_type === "Persona natural"
+          ? "Person"
+          : "Company";
+      const type =
+        business_partner_type === "Client" ||
+        business_partner_type === "Supplier and Client" ||
+        business_partner_type === "Cliente"
+          ? "Customer"
+          : "Supplier";
 
       const idTypeMap: Record<string, string> = {
-        "NIT": "31",
+        NIT: "31",
+        CC: "13",
         "Cédula de ciudadanía": "13",
+        CE: "22",
         "Cédula de extranjería": "22",
-        "Pasaporte": "41",
-        "Otro": "13",
+        PA: "41",
+        Pasaporte: "41",
+        Otro: "13",
       };
+      const resolvedIdType = /^\d+$/.test(document_type)
+        ? document_type
+        : idTypeMap[document_type] || "13";
 
       const siigoRequest = {
         type,
         person_type: personType,
-        id_type: idTypeMap[document_type] || "13",
+        id_type: resolvedIdType,
         identification: document,
         name: personType === "Person" ? [firstName, lastName] : [name],
         commercial_name: commercial_name || name,

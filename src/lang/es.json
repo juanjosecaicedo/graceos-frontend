@@ -799,7 +799,9 @@
       "update_success": "Usuario actualizado",
       "update_error": "Error al actualizar el usuario",
       "delete_success": "Usuario eliminado con éxito.",
-      "delete_error": "Error al eliminar usuario"
+      "delete_error": "Error al eliminar usuario",
+      "assign_churches_success": "Iglesias asignadas correctamente",
+      "assign_churches_error": "Error al asignar iglesias"
     }
   },
   "common": {
@@ -981,7 +983,16 @@
       "siigo_purchase_tax_label": "Impuesto por Defecto (Compras)",
       "siigo_purchase_tax_placeholder": "Seleccione Impuesto",
       "siigo_purchase_product_label": "Producto/Servicio (Compras)",
-      "siigo_purchase_product_placeholder": "Seleccione Item"
+      "siigo_purchase_product_placeholder": "Seleccione Item",
+      "siigo_voucher_doc_label": "Doc. Recibos de Caja (Ingresos)",
+      "siigo_voucher_doc_placeholder": "Doc. Recibo de Caja",
+      "siigo_send_dialog_title": "Enviar documento a Siigo",
+      "siigo_customer_id_desc": "Ingrese el número de identificación (cédula o NIT) del tercero en Siigo para emitir el recibo de caja.",
+      "siigo_supplier_id_desc": "Ingrese el número de identificación (NIT o cédula) del proveedor en Siigo para emitir el documento soporte.",
+      "siigo_identification_label": "Identificación / NIT *",
+      "siigo_identification_required": "La identificación es obligatoria",
+      "siigo_cancel": "Cancelar",
+      "siigo_confirm_send": "Enviar a Siigo"
     },
     "notifications": {
       "title": "Configuración de Notificaciones",
@@ -3731,12 +3742,31 @@
       "tabs": {
         "general": "General & Contacto",
         "billing": "Facturación & Finanzas",
+        "messaging": "Notificaciones & Funciones",
         "emails": "Plantillas de Correo"
       },
       "general_title": "Información General & Contacto",
       "general_desc": "Configuración del sitio web oficial, teléfono de contacto y presencia en redes sociales.",
       "billing_title": "Parámetros Financieros & Facturación Siigo",
       "billing_desc": "Moneda contable predeterminada e integración con centros de costo Siigo para expedición de recibos.",
+      "messaging_title": "Notificaciones y Funcionalidades de la Iglesia",
+      "messaging_desc": "Activa o desactiva envíos automáticos, avisos y el registro público de miembros para esta iglesia.",
+      "messaging": {
+        "active": "Activo",
+        "inactive": "Inactivo",
+        "birthday_label": "Mensajes de cumpleaños",
+        "birthday_desc": "Envía felicitaciones automáticas a los miembros en la fecha de su cumpleaños.",
+        "service_reminders_label": "Recordatorios de servicio",
+        "service_reminders_desc": "Notifica con anticipación los horarios de cultos y servicios a la congregación.",
+        "public_registration_label": "Registro público de miembros",
+        "public_registration_desc": "Permite que nuevos asistentes se registren libremente desde la app o sitio web.",
+        "welcome_label": "Mensaje de bienvenida",
+        "welcome_desc": "Envía un mensaje de bienvenida en cuanto se confirma el registro de un nuevo miembro.",
+        "events_label": "Notificaciones de eventos",
+        "events_desc": "Envía alertas a la congregación al publicar o modificar eventos comunitarios.",
+        "news_label": "Notificaciones de noticias",
+        "news_desc": "Notifica a los miembros sobre avisos parroquiales y boletines informativos."
+      },
       "emails_title": "Asignación de Plantillas de Correo",
       "emails_desc": "Vincula las plantillas de comunicación para cada evento o notificación del sistema.",
       "fields": {
@@ -3927,7 +3957,13 @@
       "country_required": "El país es requerido",
       "city_required": "La ciudad es requerida",
       "email_invalid": "El correo electrónico es inválido",
-      "status_required": "El estado es requerido"
+      "status_required": "El estado es requerido",
+      "website_url_invalid": "La URL del sitio web es inválida",
+      "facebook_url_invalid": "La URL de Facebook es inválida",
+      "instagram_url_invalid": "La URL de Instagram es inválida",
+      "tiktok_url_invalid": "La URL de TikTok es inválida",
+      "youtube_url_invalid": "La URL de YouTube es inválida",
+      "currency_required": "La moneda es requerida"
     },
     "messages": {
       "create_error": "Error al crear la iglesia",

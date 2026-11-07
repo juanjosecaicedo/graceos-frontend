@@ -10,6 +10,7 @@ export async function GET(request: NextRequest) {
     const page = searchParams.get("page");
     const per_page = searchParams.get("perPage") || searchParams.get("per_page");
     const search = searchParams.get("search");
+    const country = searchParams.get("country");
     const status = searchParams.get("status");
     const type = searchParams.get("type");
     const district_id = searchParams.get("districtId") || searchParams.get("district_id");
@@ -18,6 +19,7 @@ export async function GET(request: NextRequest) {
     if (page) params.page = page;
     if (per_page) params.per_page = per_page;
     if (search) params.search = search;
+    if (country) params.country = country;
     if (status) params.status = status;
     if (type) params.type = type;
     if (district_id) params.district_id = district_id;

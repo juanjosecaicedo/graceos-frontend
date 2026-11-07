@@ -10,16 +10,18 @@ export function useSiigoMetadata() {
   const loadMetadata = async (docType: string) => {
     try {
       setLoading(true)
-      const metaRes = await fetch('/api/siigo/metadata?type=')
+      const metaRes = await fetch("/api/siigo/metadata?type=")
       const meta = metaRes.ok ? await metaRes.json() : {}
 
       let payments = []
       if (docType) {
         try {
-          const payRes = await fetch(`/api/siigo/metadata?type=payment-types&documentId=${docType}`)
+          const payRes = await fetch(
+            `/api/siigo/metadata?type=payment-types&document_type=${docType}`
+          )
           if (payRes.ok) payments = await payRes.json()
         } catch (e) {
-          console.error('Error fetching initial payment types:', e)
+          console.error("Error fetching initial payment types:", e)
         }
       }
 
@@ -32,19 +34,22 @@ export function useSiigoMetadata() {
         costCenters: meta.costCenters ?? [],
       })
     } catch (error) {
-      console.error('Error loading Siigo metadata:', error)
+      console.error("Error loading Siigo metadata:", error)
     } finally {
       setLoading(false)
     }
   }
 
-  const loadPaymentTypes = async (documentId: number) => {
+  const loadPaymentTypes = async (docTypeOrId: string | number) => {
     try {
-      const res = await fetch(`/api/siigo/metadata?type=payment-types&documentId=${documentId}`)
+      const docType = typeof docTypeOrId === "string" ? docTypeOrId : "FV"
+      const res = await fetch(
+        `/api/siigo/metadata?type=payment-types&document_type=${docType}`
+      )
       const payments = res.ok ? await res.json() : []
-      setMetadata(prev => ({ ...prev, paymentTypes: payments }))
+      setMetadata((prev) => ({ ...prev, paymentTypes: payments }))
     } catch (error) {
-      console.error('Error loading Siigo payment types:', error)
+      console.error("Error loading Siigo payment types:", error)
     }
   }
 

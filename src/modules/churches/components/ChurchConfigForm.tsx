@@ -20,16 +20,18 @@ import { Filters as TemplateFilters } from "@/modules/communication-templates/ty
 import { useSaveChurchMetasMutation } from "@/modules/churches/hooks/useChurchConfigMutations";
 import { useChurchMetas } from "@/modules/churches/hooks/useChurchesQueries";
 import {
-  churchConfigSchema,
+  getChurchConfigSchema,
   type ChurchConfigFormValues,
 } from "@/modules/churches/validations/churcheValidation";
 import GeneralFinancialForm from "@/modules/churches/components/forms/GeneralFinancialForm";
+import MessagingSettingsForm from "@/modules/churches/components/forms/MessagingSettingsForm";
 import EmailTemplatesForm from "@/modules/churches/components/forms/EmailTemplatesForm";
 import { useTranslation } from "@/context/i18n-context";
 import { toast } from "sonner";
 import {
   Globe,
   Receipt,
+  BellRing,
   Mail,
   Save,
   ArrowLeft,
@@ -120,7 +122,7 @@ export function ChurchConfigForm({ churchId }: ChurchConfigFormProps) {
   }, [metasData]);
 
   const form = useForm<ChurchConfigFormValues>({
-    resolver: zodResolver(churchConfigSchema),
+    resolver: zodResolver(getChurchConfigSchema(t)),
     defaultValues,
     mode: "onChange",
   });
@@ -137,9 +139,15 @@ export function ChurchConfigForm({ churchId }: ChurchConfigFormProps) {
 
     const pushEntries = (obj: Record<string, unknown>) => {
       Object.entries(obj).forEach(([name, value]) => {
-        if (value === undefined || value === null || value === "") return;
+        if (value === undefined) return;
         metas[name] =
-          typeof value === "boolean" ? (value ? "1" : "0") : String(value);
+          value === null
+            ? ""
+            : typeof value === "boolean"
+              ? value
+                ? "1"
+                : "0"
+              : String(value);
       });
     };
 
@@ -149,7 +157,6 @@ export function ChurchConfigForm({ churchId }: ChurchConfigFormProps) {
 
     try {
       await saveMetas({ churchId, metas });
-      toast.success(t("churches.config.save_success"));
       router.push(`/churches/${churchId}`);
       router.refresh();
     } catch (error) {
@@ -239,6 +246,13 @@ export function ChurchConfigForm({ churchId }: ChurchConfigFormProps) {
               {t("churches.config.tabs.billing")}
             </TabsTrigger>
             <TabsTrigger
+              value="messaging"
+              className="gap-2 px-4 py-2.5 text-sm data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none"
+            >
+              <BellRing className="size-4 text-muted-foreground group-data-[state=active]/tabs-trigger:text-primary" />
+              {t("churches.config.tabs.messaging")}
+            </TabsTrigger>
+            <TabsTrigger
               value="emails"
               className="gap-2 px-4 py-2.5 text-sm data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none"
             >
@@ -275,6 +289,22 @@ export function ChurchConfigForm({ churchId }: ChurchConfigFormProps) {
               </CardHeader>
               <CardContent>
                 <GeneralFinancialForm section="billing" />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="messaging" className="focus-visible:outline-none">
+            <Card>
+              <CardHeader className="pb-4">
+                <CardTitle className="text-base font-semibold">
+                  {t("churches.config.messaging_title")}
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  {t("churches.config.messaging_desc")}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <MessagingSettingsForm />
               </CardContent>
             </Card>
           </TabsContent>

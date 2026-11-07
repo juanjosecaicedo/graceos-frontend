@@ -335,7 +335,16 @@
       "siigo_purchase_tax_label": "Default Tax (Purchases)",
       "siigo_purchase_tax_placeholder": "Select Tax",
       "siigo_purchase_product_label": "Product/Service (Purchases)",
-      "siigo_purchase_product_placeholder": "Select Item"
+      "siigo_purchase_product_placeholder": "Select Item",
+      "siigo_voucher_doc_label": "Cash Receipt Doc. (Incomes)",
+      "siigo_voucher_doc_placeholder": "Cash Receipt Doc.",
+      "siigo_send_dialog_title": "Send document to Siigo",
+      "siigo_customer_id_desc": "Enter the customer identification number (ID or NIT) in Siigo to issue the cash receipt.",
+      "siigo_supplier_id_desc": "Enter the supplier identification number (NIT or ID) in Siigo to issue the support document.",
+      "siigo_identification_label": "Identification / NIT *",
+      "siigo_identification_required": "Identification is required",
+      "siigo_cancel": "Cancel",
+      "siigo_confirm_send": "Send to Siigo"
     },
     "notifications": {
       "title": "Notification Settings",
@@ -1100,7 +1109,9 @@
       "update_success": "User updated",
       "update_error": "Error updating the user",
       "delete_success": "User deleted successfully.",
-      "delete_error": "Error deleting the user"
+      "delete_error": "Error deleting the user",
+      "assign_churches_success": "Churches assigned successfully",
+      "assign_churches_error": "Error assigning churches"
     }
   },
   "notifications": {
@@ -3731,12 +3742,31 @@
       "tabs": {
         "general": "General & Contact",
         "billing": "Billing & Finance",
+        "messaging": "Notifications & Features",
         "emails": "Email Templates"
       },
       "general_title": "General Information & Contact",
       "general_desc": "Official website configuration, contact phone number, and social media presence.",
       "billing_title": "Financial Parameters & Siigo Billing",
       "billing_desc": "Default currency and integration with Siigo cost centers for issuing receipts.",
+      "messaging_title": "Church Notifications & Features",
+      "messaging_desc": "Enable or disable automated messages, alerts, and public member registration for this church.",
+      "messaging": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "birthday_label": "Birthday messages",
+        "birthday_desc": "Automatically sends birthday greetings to members on their birthday.",
+        "service_reminders_label": "Service reminders",
+        "service_reminders_desc": "Notifies the congregation in advance about service schedules.",
+        "public_registration_label": "Public member registration",
+        "public_registration_desc": "Allows new attendees to register freely from the app or website.",
+        "welcome_label": "Welcome message",
+        "welcome_desc": "Sends a welcome message as soon as a new member registration is confirmed.",
+        "events_label": "Event notifications",
+        "events_desc": "Sends alerts to the congregation when community events are published or updated.",
+        "news_label": "News notifications",
+        "news_desc": "Notifies members about announcements and newsletters."
+      },
       "emails_title": "Email Template Assignment",
       "emails_desc": "Link communication templates for each system event or notification.",
       "fields": {
@@ -3927,7 +3957,13 @@
       "country_required": "Country is required",
       "city_required": "City is required",
       "email_invalid": "The email is invalid",
-      "status_required": "Status is required"
+      "status_required": "Status is required",
+      "website_url_invalid": "The website URL is invalid",
+      "facebook_url_invalid": "The Facebook URL is invalid",
+      "instagram_url_invalid": "The Instagram URL is invalid",
+      "tiktok_url_invalid": "The TikTok URL is invalid",
+      "youtube_url_invalid": "The YouTube URL is invalid",
+      "currency_required": "Currency is required"
     },
     "messages": {
       "create_error": "Error creating the church",

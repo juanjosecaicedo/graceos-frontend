@@ -138,11 +138,6 @@ export default function ChurchDetailContent({ churchId }: Props) {
     if (!churchId || !attrs) return;
     update.mutate({
       id: churchId,
-      name: attrs.name,
-      type: attrs.type,
-      city: attrs.city,
-      address: attrs.address,
-      status: attrs.status,
       logo_id: file ? file.id : null,
     });
   };

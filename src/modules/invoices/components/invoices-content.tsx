@@ -68,7 +68,13 @@ export default function InvoicesContent() {
   ) => {
     await sendToProvider.mutateAsync({
       id: invoice.id,
-      data: { provider, send_email: true },
+      data: {
+        type: invoice.attributes.type ?? "sale",
+        provider,
+        mail: true,
+        stamp: true,
+        send_email: true,
+      },
     })
     refetch()
   }
