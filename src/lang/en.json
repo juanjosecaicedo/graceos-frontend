@@ -2671,7 +2671,9 @@
     "validation": {
       "church_required": "Church or campus is required",
       "type_required": "Contract type is required",
-      "start_date_required": "Start date is required"
+      "start_date_required": "Start date is required",
+      "end_date_after_start": "End date must be after the start date.",
+      "invalid_salary": "Salary must be a number greater than or equal to zero."
     },
     "form": {
       "church": "Church / Campus",
@@ -2813,6 +2815,12 @@
       "update_error": "Error updating employee.",
       "delete_success": "Employee deleted successfully.",
       "delete_error": "Error deleting employee."
+    },
+    "validation": {
+      "member_required": "You must select a member.",
+      "church_required": "You must select a church.",
+      "position_required": "Position is required.",
+      "hire_date_required": "Hire date is required."
     }
   },
   "pastors": {
@@ -2919,7 +2927,12 @@
       "member_required": "Please select a member",
       "church_required": "Please select a church",
       "pastoral_role_required": "Pastoral role is required",
-      "status_required": "Status is required"
+      "status_required": "Status is required",
+      "church_name_required": "Church name is required.",
+      "role_required": "Role is required.",
+      "start_date_required": "Start date is required.",
+      "end_date_after_start": "End date must be after the start date.",
+      "credential_expiry_after_ordination": "Credential expiry must be after the ordination date."
     },
     "form": {
       "member_section": "Member Data",
@@ -5421,7 +5434,11 @@
       "lesson_update_error": "Error updating the lesson",
       "lesson_update_success": "Lesson updated successfully",
       "lesson_delete_error": "Error deleting the lesson",
-      "lesson_delete_success": "Lesson deleted successfully"
+      "lesson_delete_success": "Lesson deleted successfully",
+      "progress_save_error": "Error updating progress",
+      "progress_save_success": "Progress updated successfully",
+      "progress_delete_error": "Error deleting progress",
+      "progress_delete_success": "Progress deleted successfully"
     }
   },
   "services": {
@@ -5627,10 +5644,12 @@
       "active_courses": "Active Courses",
       "basic_level": "Basic Level",
       "intermediate_level": "Intermediate Level",
+      "advanced_level": "Advanced Level",
       "catalog_description": "Available course catalog",
       "active_description": "Courses currently active",
       "basic_description": "Basic-level courses",
-      "intermediate_description": "Intermediate-level courses"
+      "intermediate_description": "Intermediate-level courses",
+      "advanced_description": "Advanced-level courses"
     },
     "tabs": {
       "lessons": "Lesson Syllabus",
@@ -5653,7 +5672,8 @@
     },
     "levels": {
       "basic": "Basic",
-      "intermediate": "Intermediate"
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
     },
     "status": {
       "active": "Active",
@@ -5737,6 +5757,7 @@
       "progress": "Progress",
       "status_active": "Active",
       "status_complete": "Completed",
+      "status_canceled": "Canceled",
       "search_placeholder": "Search enrollments...",
       "new_enrollment": "New Enrollment",
       "edit_enrollment": "Edit Enrollment",
@@ -5756,10 +5777,49 @@
       "create_button": "Create Enrollment",
       "update_enrollment": "Update Enrollment",
       "member_id": "Member ID",
+      "member_name": "Student / Member",
       "course_id": "Course ID",
       "enrolled_at": "Enrollment Date",
       "status": "Status",
       "completed_at": "Completion Date"
+    },
+    "detail": {
+      "delete_lesson_title": "Delete lesson?",
+      "delete_lesson_desc": "This action cannot be undone. The lesson and associated progress records will be removed.",
+      "delete_enrollment_title": "Delete enrollment?",
+      "delete_enrollment_desc": "The student enrollment in this training course will be canceled.",
+      "course_not_found": "Course not found",
+      "load_error": "Could not load course details",
+      "progress_error": "Could not save lesson progress",
+      "progress_delete_error": "Could not delete lesson progress",
+      "search_students": "Search student by name...",
+      "no_students_found": "No students found.",
+      "all_lessons_completed": "All lessons completed",
+      "lessons_count": "{count} lessons",
+      "duration_total": "Total duration: {minutes} min",
+      "enrolled_count": "{count} enrolled",
+      "average_progress": "Average progress: {progress}%",
+      "completed_lessons_count": "{completed} of {total} lessons completed",
+      "toggle_progress": "View lessons",
+      "hide_progress": "Hide lessons",
+      "enroll_student": "Enroll Student",
+      "add_lesson": "Add Lesson",
+      "back": "Back to Courses",
+      "general_info": "General Information",
+      "syllabus": "Syllabus"
+    },
+    "validation": {
+      "name_min": "Name must be at least 2 characters long",
+      "level_required": "Level is required",
+      "status_required": "Status is required",
+      "church_required": "Church is required",
+      "enrolled_at_required": "Enrollment date is required",
+      "course_required": "Course is required",
+      "member_required": "Member is required",
+      "order_required": "Order is required",
+      "duration_required": "Duration is required",
+      "duration_min": "Duration must be at least 1 minute",
+      "invalid_url": "Invalid URL"
     },
     "empty": {
       "title": "No courses found",
@@ -5897,7 +5957,11 @@
       "details_section": "Absence Details",
       "details_description": "Dates, category, and justification",
       "select_church": "Select a church...",
-      "modal_description": "Fill out the form to register a new absence"
+      "modal_description": "Fill out the form to register a new absence",
+      "document": "Document",
+      "half_day_hint": "Use 0.5 to register a half day.",
+      "request_as": "Request as:",
+      "requester_title": "Absence requester"
     },
     "public": {
       "creation_disabled_title": "Creation not enabled for general members",
@@ -5907,7 +5971,21 @@
       "empty_description_default": "You have not submitted any absence or leave requests yet.",
       "empty_description_filtered": "You do not have requests in status \"{status}\".",
       "create_request_button": "Create absence request",
-      "staff_only_message": "Request creation is reserved for pastors and church staff."
+      "staff_only_message": "Request creation is reserved for pastors and church staff.",
+      "back": "Go back",
+      "cancel_title": "Cancel this absence request?",
+      "cancel_description": "This will cancel your absence request scheduled from {start} to {end}. You can create a new request at any time.",
+      "cancelling": "Cancelling...",
+      "confirm_cancel": "Yes, cancel request",
+      "date_format": "MMMM d, yyyy",
+      "entity": "Entity",
+      "logout": "Log out",
+      "member_access_title": "Read-only access for members",
+      "member_access_description": "Submitting new absence, leave or vacation requests is reserved for pastors and contracted church staff. You can review here the history of previous requests assigned to you.",
+      "member_badge": "Member",
+      "rejection_reason": "Rejection reason",
+      "vacation_days_left": "{count} vacation days available",
+      "view_attachment": "View attached proof"
     },
     "summary_card": {
       "title": "Request Summary"
@@ -6032,7 +6110,10 @@
       "batch_reject_error": "Failed to reject selected absences.",
       "settings_update_success": "Absence settings updated successfully.",
       "settings_update_error": "Failed to update absence settings.",
-      "confirm_delete": "Are you sure you want to delete this absence record?"
+      "confirm_delete": "Are you sure you want to delete this absence record?",
+      "empty": "No absences registered.",
+      "cancel_success": "Request cancelled successfully.",
+      "cancel_error": "The request could not be cancelled."
     },
     "validation": {
       "church_required": "Church is required.",
@@ -6043,6 +6124,14 @@
       "end_date_after_start": "End date cannot be earlier than start date.",
       "invalid_days": "Days count must be greater than 0.",
       "insufficient_vacation_days": "You do not have enough accrued vacation days available. Available: {available}, requested: {requested}."
+    },
+    "search_placeholder": "Search by name or reason...",
+    "batch": {
+      "approve": "Approve selected",
+      "reject": "Reject selected",
+      "clear": "Clear selection",
+      "select_row": "Select request",
+      "selected_count": "{count} request(s) selected"
     }
   },
   "tasks": {

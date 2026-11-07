@@ -1,0 +1,58 @@
+"use client";
+
+import { CourseResource } from "@/modules/schools-training/types";
+import { DataTable, DataTableFilter } from "@/components/data-table";
+import { getCourseColumns } from "./course-columns";
+import { useTranslation } from "@/context/i18n-context";
+
+interface CoursesTableViewProps {
+  courses: CourseResource[];
+  isLoading: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+  filters: DataTableFilter[];
+  pagination: { page: number; pageSize: number; total: number };
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (size: number) => void;
+  onEdit: (course: CourseResource) => void;
+  onDelete: (id: string | number) => void;
+  onRefresh: () => void;
+}
+
+export function CoursesTableView({
+  courses,
+  isLoading,
+  canEdit,
+  canDelete,
+  filters,
+  pagination,
+  onPageChange,
+  onPageSizeChange,
+  onEdit,
+  onDelete,
+  onRefresh,
+}: CoursesTableViewProps) {
+  const { t } = useTranslation();
+
+  return (
+    <DataTable
+      columns={getCourseColumns(t)}
+      data={courses}
+      searchKey="attributes.name"
+      searchPlaceholder={t("schools.filters.search")}
+      filters={filters}
+      loading={isLoading}
+      onEdit={canEdit ? onEdit : undefined}
+      onDelete={canDelete ? onDelete : undefined}
+      onRefresh={onRefresh}
+      pagination={{
+        ...pagination,
+        onPageChange,
+        onPageSizeChange,
+      }}
+      emptyMessage={t("schools.empty.message")}
+      showConfirmOnDelete
+    />
+  );
+}
+

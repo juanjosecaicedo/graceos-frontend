@@ -10,6 +10,7 @@ export async function GET(request: NextRequest) {
     const allowed = [
       "page",
       "per_page",
+      "perPage",
       "church_id",
       "absentable_type",
       "absentable_id",
@@ -24,7 +25,9 @@ export async function GET(request: NextRequest) {
     ]
     for (const key of allowed) {
       const val = searchParams.get(key)
-      if (val) params[key] = val
+      if (val && val !== "all") {
+        params[key === "perPage" ? "per_page" : key] = val
+      }
     }
 
     const { data } = await api.get("/absences", { params })

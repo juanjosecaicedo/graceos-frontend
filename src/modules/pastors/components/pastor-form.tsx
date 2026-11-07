@@ -57,7 +57,8 @@ export function PastorForm({ pastor, mode }: Props) {
         await create.mutateAsync(values);
         router.push("/pastors");
       } else if (pastor) {
-        const { member_id: _, ...updateFields } = values;
+        const { member_id: _memberId, ...updateFields } = values;
+        void _memberId;
         const payload: PastorUpdateData = { id: pastor.id, ...updateFields };
         await update.mutateAsync(payload);
         router.push(`/pastors/${pastor.id}`);

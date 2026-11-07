@@ -8,6 +8,7 @@ import {
   PublicAbsenceCategoryOption,
   PublicAbsenceTypeOption,
 } from "../types"
+import { buildAbsenceFormData } from "../utils/form-data"
 
 export interface PublicAbsenceTypesResponse {
   categories: PublicAbsenceCategoryOption[]
@@ -36,29 +37,10 @@ class PublicAbsencesApi extends BaseApi {
     data: PublicCreateAbsenceData
   ): Promise<{ message?: string; absence: AbsenceResource }> {
     if (data.certificate) {
-      const formData = new FormData()
-      Object.entries(data).forEach(([key, val]) => {
-        if (val !== undefined && val !== null) {
-          if (key === "certificate" && val instanceof File) {
-            formData.append("certificate", val)
-          } else {
-            formData.append(key, String(val))
-          }
-        }
-      })
-
-      return this.request<{ message?: string; absence: AbsenceResource }>("", {
-        method: "POST",
-        body: formData,
-        headers: { "Content-Type": "" },
-      })
+      const formData = buildAbsenceFormData(data as unknown as Record<string, unknown>)
+      return this.request("", { method: "POST", body: formData, headers: { "Content-Type": "" } })
     }
-
-    return this.request<{ message?: string; absence: AbsenceResource }>("", {
-      method: "POST",
-      body: JSON.stringify(data),
-      headers: { "Content-Type": "application/json" },
-    })
+    return this.request("", { method: "POST", body: JSON.stringify(data) })
   }
 
   async cancelAbsence(
@@ -66,25 +48,18 @@ class PublicAbsencesApi extends BaseApi {
     params: { member_id?: string | number; document_number?: string } = {}
   ): Promise<{ message?: string; absence: AbsenceResource }> {
     const qs = this.createQueryStringFromFilters(params)
-    return this.request<{ message?: string; absence: AbsenceResource }>(
-      `/${id}/cancel${qs ? `?${qs}` : ""}`,
-      { method: "DELETE" }
-    )
+    return this.request(`/${id}/cancel${qs ? `?${qs}` : ""}`, { method: "DELETE" })
   }
 
   async getVacationBalance(
     params: { member_id?: string | number; document_number?: string } = {}
   ): Promise<{ data: VacationBalance }> {
     const qs = this.createQueryStringFromFilters(params)
-    return this.request<{ data: VacationBalance }>(`/vacation-balance${qs ? `?${qs}` : ""}`, {
-      method: "GET",
-    })
+    return this.request(`/vacation-balance${qs ? `?${qs}` : ""}`, { method: "GET" })
   }
 
   async getTypes(): Promise<PublicAbsenceTypesResponse> {
-    return this.request<PublicAbsenceTypesResponse>("/types", {
-      method: "GET",
-    })
+    return this.request("/types", { method: "GET" })
   }
 }
 

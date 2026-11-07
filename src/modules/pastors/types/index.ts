@@ -1,4 +1,10 @@
-import { ApiCollection, ApiResource, BaseFilters } from "@/types/Api"
+import { ApiResource } from "@/types/Api"
+import type { ContractAttributes, ChurchRef } from "@/modules/contracts/types"
+import type { ChurchHistoryAttributes } from "./church-histories"
+
+export * from "./church-histories"
+export * from "./dto"
+export * from "@/modules/contracts/types"
 
 export type PastoralRole =
   | "senior_pastor"
@@ -12,45 +18,6 @@ export type PastoralRole =
 
 export type PastorStatus = "active" | "inactive" | "retired" | "suspended" | "on_leave"
 
-import {
-  type ContractType,
-  type ContractStatus,
-  type SalaryType,
-  type ContractAttributes,
-  type ContractResource,
-  type ContractsCollection,
-  type ContractCreateData,
-  type ContractUpdateData,
-  CONTRACT_TYPE_LABELS,
-  CONTRACT_STATUS_LABELS,
-  SALARY_TYPE_LABELS,
-} from "@/modules/contracts/types"
-
-export {
-  type ContractType,
-  type ContractStatus,
-  type SalaryType,
-  type ContractAttributes,
-  type ContractResource,
-  type ContractsCollection,
-  type ContractCreateData,
-  type ContractUpdateData,
-  CONTRACT_TYPE_LABELS,
-  CONTRACT_STATUS_LABELS,
-  SALARY_TYPE_LABELS,
-}
-
-export const PASTORAL_ROLE_LABELS: Record<PastoralRole, string> = {
-  senior_pastor: "Pastor Principal",
-  associate_pastor: "Pastor Asociado",
-  assistant_pastor: "Pastor Auxiliar",
-  youth_pastor: "Pastor de Jóvenes",
-  worship_pastor: "Pastor de Alabanza",
-  children_pastor: "Pastor de Niños",
-  executive_pastor: "Pastor Ejecutivo",
-  missions_pastor: "Pastor de Misiones",
-}
-
 export const PASTORAL_ROLES: PastoralRole[] = [
   "senior_pastor",
   "associate_pastor",
@@ -62,22 +29,26 @@ export const PASTORAL_ROLES: PastoralRole[] = [
   "missions_pastor",
 ]
 
-export const PASTOR_STATUS_LABELS: Record<PastorStatus, string> = {
-  active: "Activo",
-  inactive: "Inactivo",
-  retired: "Retirado",
-  suspended: "Suspendido",
-  on_leave: "En Licencia",
+export const PASTORAL_ROLE_LABELS: Record<PastoralRole, string> = {
+  senior_pastor: "pastors.roles.senior_pastor",
+  associate_pastor: "pastors.roles.associate_pastor",
+  assistant_pastor: "pastors.roles.assistant_pastor",
+  youth_pastor: "pastors.roles.youth_pastor",
+  worship_pastor: "pastors.roles.worship_pastor",
+  children_pastor: "pastors.roles.children_pastor",
+  executive_pastor: "pastors.roles.executive_pastor",
+  missions_pastor: "pastors.roles.missions_pastor",
 }
 
-export const PASTOR_STATUSES: PastorStatus[] = [
-  "active",
-  "inactive",
-  "retired",
-  "suspended",
-  "on_leave",
-]
+export const PASTOR_STATUSES: PastorStatus[] = ["active", "inactive", "retired", "suspended", "on_leave"]
 
+export const PASTOR_STATUS_LABELS: Record<PastorStatus, string> = {
+  active: "pastors.statuses.active",
+  inactive: "pastors.statuses.inactive",
+  retired: "pastors.statuses.retired",
+  suspended: "pastors.statuses.suspended",
+  on_leave: "pastors.statuses.on_leave",
+}
 
 export interface MemberRef {
   data: {
@@ -88,34 +59,9 @@ export interface MemberRef {
     email: string | null
     phone: string | null
     address?: string | null
+    city?: string | null
     color?: string
   }
-}
-
-export interface ChurchRef {
-  data: {
-    id?: number
-    name: string
-    address: string | null
-    email: string | null
-  }
-}
-
-
-export interface ChurchHistoryAttributes {
-  pastor_id: number
-  church_id: number | null
-  church_name: string
-  church_location: string | null
-  role: string
-  start_date: string
-  end_date: string | null
-  is_current: boolean
-  reason_for_leaving: string | null
-  notes: string | null
-  church: ChurchRef | null
-  created_at: string
-  updated_at: string
 }
 
 export interface PastorAttributes {
@@ -132,64 +78,8 @@ export interface PastorAttributes {
   member: MemberRef | null
   church: ChurchRef | null
   active_contract: { data: ApiResource<ContractAttributes> } | null
+  contracts?: ApiResource<ContractAttributes>[]
   church_histories?: ApiResource<ChurchHistoryAttributes>[]
   created_at: string
   updated_at: string
-}
-
-export interface PastorsMeta {
-  total_pastors: number
-  active_pastors: number
-  current_page: number
-  last_page: number
-  per_page: number
-  total: number
-}
-
-export type PastorResource = ApiResource<PastorAttributes>
-export type PastorsCollection = ApiCollection<PastorAttributes, PastorsMeta>
-
-export type ChurchHistoryResource = ApiResource<ChurchHistoryAttributes>
-export type ChurchHistoriesCollection = ApiCollection<ChurchHistoryAttributes>
-
-export interface PastorFilters extends BaseFilters {
-  church_id?: number
-  status?: string
-  pastoral_role?: string
-  sort_by?: string
-  sort_order?: "asc" | "desc"
-}
-
-export interface PastorCreateData {
-  member_id: number
-  church_id: number
-  pastoral_role: PastoralRole
-  status?: PastorStatus
-  ordination_date?: string
-  ordination_church?: string
-  credential_number?: string
-  credential_expiry_date?: string
-  bio?: string
-  notes?: string
-}
-
-export interface PastorUpdateData extends Partial<Omit<PastorCreateData, "member_id">> {
-  id: string | number
-}
-
-export interface ChurchHistoryCreateData {
-  pastor_id: number
-  church_id?: number | null
-  church_name: string
-  church_location?: string
-  role: string
-  start_date: string
-  end_date?: string | null
-  is_current?: boolean
-  reason_for_leaving?: string | null
-  notes?: string | null
-}
-
-export interface ChurchHistoryUpdateData extends Partial<Omit<ChurchHistoryCreateData, "pastor_id">> {
-  id: string | number
 }

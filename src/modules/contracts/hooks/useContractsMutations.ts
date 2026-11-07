@@ -18,15 +18,16 @@ export const useContractsMutations = (
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
-  const parentKey = [parentType, String(parentId)]
-  const contractsKey = [parentType, String(parentId), "contracts"]
+  const invalidateParentAndContracts = () => {
+    queryClient.invalidateQueries({ queryKey: [parentType] })
+    queryClient.invalidateQueries({ queryKey: [parentType, String(parentId), "contracts"] })
+  }
 
   const create = useMutation<{ message: string; contract: ContractResource }, ApiError, ContractCreateData>({
     mutationFn: (data) => ContractsApi.createContract(parentType, parentId, data),
     onSuccess: (res) => {
       toast.success(res.message ?? t("contracts.messages.create_success"), { position: "top-right" })
-      queryClient.invalidateQueries({ queryKey: contractsKey })
-      queryClient.invalidateQueries({ queryKey: parentKey })
+      invalidateParentAndContracts()
     },
     onError: (error) => {
       toast.error(t("contracts.messages.create_error"), { description: error.message, position: "top-right" })
@@ -37,8 +38,7 @@ export const useContractsMutations = (
     mutationFn: ({ id, ...data }) => ContractsApi.updateContract(id, data),
     onSuccess: (res) => {
       toast.success(res.message ?? t("contracts.messages.update_success"), { position: "top-right" })
-      queryClient.invalidateQueries({ queryKey: contractsKey })
-      queryClient.invalidateQueries({ queryKey: parentKey })
+      invalidateParentAndContracts()
     },
     onError: (error) => {
       toast.error(t("contracts.messages.update_error"), { description: error.message, position: "top-right" })
@@ -49,8 +49,7 @@ export const useContractsMutations = (
     mutationFn: (id) => ContractsApi.deleteContract(id),
     onSuccess: () => {
       toast.success(t("contracts.messages.delete_success"), { position: "top-right" })
-      queryClient.invalidateQueries({ queryKey: contractsKey })
-      queryClient.invalidateQueries({ queryKey: parentKey })
+      invalidateParentAndContracts()
     },
     onError: (error) => {
       toast.error(t("contracts.messages.delete_error"), { description: error.message, position: "top-right" })

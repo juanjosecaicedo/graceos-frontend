@@ -1,101 +1,10 @@
 import { ApiCollection, ApiResource, BaseFilters } from "@/types/Api"
+import type { AbsenceCategory, AbsenceStatus, AbsenceType } from "./constants"
+import type { AbsentablePersonRef, ApproverRef } from "./public"
 
-export type AbsenceCategory = "vacation" | "illness" | "other"
-
-export type AbsenceType =
-  // Vacation
-  | "vacation"
-  // Illness
-  | "medical_disability"
-  | "medical_appointment"
-  | "care_leave"
-  // Other
-  | "paternity_leave"
-  | "maternity_leave"
-  | "family_illness"
-  | "bereavement"
-  | "unpaid_leave"
-  | "personal"
-
-export type AbsenceStatus = "requested" | "approved" | "rejected" | "cancelled"
-
-export const ABSENCE_CATEGORY_LABELS: Record<AbsenceCategory, string> = {
-  vacation: "absences.categories.vacation",
-  illness: "absences.categories.illness",
-  other: "absences.categories.other",
-}
-
-export const ABSENCE_TYPE_LABELS: Record<AbsenceType, string> = {
-  vacation: "absences.types.vacation",
-  medical_disability: "absences.types.medical_disability",
-  medical_appointment: "absences.types.medical_appointment",
-  care_leave: "absences.types.care_leave",
-  paternity_leave: "absences.types.paternity_leave",
-  maternity_leave: "absences.types.maternity_leave",
-  family_illness: "absences.types.family_illness",
-  bereavement: "absences.types.bereavement",
-  unpaid_leave: "absences.types.unpaid_leave",
-  personal: "absences.types.personal",
-}
-
-export const ABSENCE_STATUS_LABELS: Record<AbsenceStatus, string> = {
-  requested: "absences.statuses.requested",
-  approved: "absences.statuses.approved",
-  rejected: "absences.statuses.rejected",
-  cancelled: "absences.statuses.cancelled",
-}
-
-export const CATEGORY_TYPES: Record<AbsenceCategory, AbsenceType[]> = {
-  vacation: ["vacation"],
-  illness: ["medical_disability", "medical_appointment", "care_leave"],
-  other: [
-    "paternity_leave",
-    "maternity_leave",
-    "family_illness",
-    "bereavement",
-    "unpaid_leave",
-    "personal",
-  ],
-}
-
-export interface AbsentablePersonRef {
-  data: {
-    id: number
-    position?: string | null
-    pastoral_role?: string | null
-    employee_code?: string | null
-    hire_date?: string | null
-    status?: string
-    member?: {
-      data: {
-        id: number
-        first_name: string
-        last_name: string
-        full_name?: string
-        email: string | null
-        phone: string | null
-        color?: string
-      }
-    } | null
-  }
-}
-
-export interface ApproverRef {
-  data: {
-    id: number
-    name: string
-    email: string
-  }
-}
-
-export interface BatchApproveAbsencesData {
-  ids: (number | string)[]
-}
-
-export interface BatchRejectAbsencesData {
-  ids: (number | string)[]
-  rejection_reason: string
-}
+export * from "./constants"
+export * from "./public"
+export * from "./dto"
 
 export interface AbsenceAttributes {
   church_id: number
@@ -132,12 +41,7 @@ export interface AbsenceAttributes {
   updated_at: string
   absentable?: AbsentablePersonRef | null
   approver?: ApproverRef | null
-  church?: {
-    data: {
-      id?: number
-      name: string
-    }
-  } | null
+  church?: { data: { id?: number; name: string } } | null
 }
 
 export interface AbsencesMeta {
@@ -190,66 +94,3 @@ export interface AbsenceSettings {
   maternity_days: number
   max_unpaid_days: number
 }
-
-export interface CreateAbsenceData {
-  church_id: number
-  absentable_type: "employee" | "pastor" | string
-  absentable_id: number
-  category: AbsenceCategory
-  type: AbsenceType
-  status?: AbsenceStatus
-  start_date: string
-  end_date: string
-  days_count?: number
-  is_paid?: boolean
-  reason?: string
-  entity_name?: string
-  notes?: string
-  certificate?: File | null
-}
-
-export interface UpdateAbsenceData extends Partial<CreateAbsenceData> {
-  id?: string | number
-}
-
-export interface RejectAbsenceData {
-  rejection_reason: string
-}
-
-export interface PublicCreateAbsenceData {
-  member_id?: string | number
-  document_number?: string
-  absentable_type?: "employee" | "pastor" | "member" | string
-  category: AbsenceCategory
-  type: AbsenceType
-  start_date: string
-  end_date: string
-  days_count?: number
-  is_paid?: boolean
-  reason?: string
-  entity_name?: string
-  notes?: string
-  certificate?: File | null
-}
-
-export interface PublicAbsenceFilters {
-  member_id?: string | number
-  document_number?: string
-  page?: number
-  per_page?: number
-  category?: AbsenceCategory | string
-  status?: AbsenceStatus | string
-  [key: string]: unknown
-}
-
-export interface PublicAbsenceCategoryOption {
-  value: AbsenceCategory
-  label: string
-}
-
-export interface PublicAbsenceTypeOption {
-  value: AbsenceType
-  label: string
-  category: AbsenceCategory
-}
-

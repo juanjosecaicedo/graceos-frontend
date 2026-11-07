@@ -299,6 +299,27 @@ export const PERMISSIONS = {
     DELETE: 'delete_courses',
   },
 
+  COURSE_LESSONS: {
+    CREATE: 'create_course_lessons',
+    VIEW: 'view_course_lessons',
+    EDIT: 'edit_course_lessons',
+    DELETE: 'delete_course_lessons',
+  },
+
+  COURSE_ENROLLMENTS: {
+    CREATE: 'create_course_enrollments',
+    VIEW: 'view_course_enrollments',
+    EDIT: 'edit_course_enrollments',
+    DELETE: 'delete_course_enrollments',
+  },
+
+  COURSE_LESSON_PROGRESS: {
+    CREATE: 'create_course_lesson_progress',
+    VIEW: 'view_course_lesson_progress',
+    EDIT: 'edit_course_lesson_progress',
+    DELETE: 'delete_course_lesson_progress',
+  },
+
   // Audit Logs entity
   AUDIT_LOGS: {
     CREATE: 'create_audit_logs',

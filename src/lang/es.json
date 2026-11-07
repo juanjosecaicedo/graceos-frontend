@@ -2671,7 +2671,9 @@
     "validation": {
       "church_required": "La iglesia o sede es obligatoria",
       "type_required": "El tipo de contrato es obligatorio",
-      "start_date_required": "La fecha de inicio es obligatoria"
+      "start_date_required": "La fecha de inicio es obligatoria",
+      "end_date_after_start": "La fecha de fin debe ser posterior a la fecha de inicio.",
+      "invalid_salary": "El salario debe ser un número mayor o igual a cero."
     },
     "form": {
       "church": "Iglesia / Sede",
@@ -2813,6 +2815,12 @@
       "update_error": "Error al actualizar el empleado.",
       "delete_success": "Empleado eliminado exitosamente.",
       "delete_error": "Error al eliminar el empleado."
+    },
+    "validation": {
+      "member_required": "Debes seleccionar un miembro.",
+      "church_required": "Debes seleccionar una iglesia.",
+      "position_required": "El cargo es obligatorio.",
+      "hire_date_required": "La fecha de contratación es obligatoria."
     }
   },
   "pastors": {
@@ -2919,7 +2927,12 @@
       "member_required": "Debe seleccionar un miembro",
       "church_required": "Debe seleccionar una iglesia",
       "pastoral_role_required": "El rol pastoral es requerido",
-      "status_required": "El estado es requerido"
+      "status_required": "El estado es requerido",
+      "church_name_required": "El nombre de la iglesia es obligatorio.",
+      "role_required": "El cargo o rol es obligatorio.",
+      "start_date_required": "La fecha de inicio es obligatoria.",
+      "end_date_after_start": "La fecha de fin debe ser posterior a la fecha de inicio.",
+      "credential_expiry_after_ordination": "El vencimiento de la credencial debe ser posterior a la fecha de ordenación."
     },
     "form": {
       "member_section": "Datos del Miembro",
@@ -5423,7 +5436,11 @@
       "lesson_update_error": "Error al actualizar la lección",
       "lesson_update_success": "Lección actualizada correctamente",
       "lesson_delete_error": "Error al eliminar la lección",
-      "lesson_delete_success": "Lección eliminada correctamente"
+      "lesson_delete_success": "Lección eliminada correctamente",
+      "progress_save_error": "Error al actualizar el progreso",
+      "progress_save_success": "Progreso actualizado correctamente",
+      "progress_delete_error": "Error al eliminar el progreso",
+      "progress_delete_success": "Progreso eliminado correctamente"
     }
   },
   "services": {
@@ -5629,10 +5646,12 @@
       "active_courses": "Cursos Activos",
       "basic_level": "Nivel Básico",
       "intermediate_level": "Nivel Intermedio",
+      "advanced_level": "Nivel Avanzado",
       "catalog_description": "Catálogo de cursos disponibles",
       "active_description": "Cursos con estado activo",
       "basic_description": "Cursos de nivel básico",
-      "intermediate_description": "Cursos de nivel intermedio"
+      "intermediate_description": "Cursos de nivel intermedio",
+      "advanced_description": "Cursos de nivel avanzado"
     },
     "tabs": {
       "lessons": "Programa de Lecciones",
@@ -5655,7 +5674,8 @@
     },
     "levels": {
       "basic": "Básico",
-      "intermediate": "Intermedio"
+      "intermediate": "Intermedio",
+      "advanced": "Avanzado"
     },
     "status": {
       "active": "Activo",
@@ -5739,6 +5759,7 @@
       "progress": "Progreso",
       "status_active": "Activo",
       "status_complete": "Completado",
+      "status_canceled": "Cancelado",
       "search_placeholder": "Buscar inscripciones...",
       "new_enrollment": "Nueva Inscripción",
       "edit_enrollment": "Editar Inscripción",
@@ -5758,10 +5779,49 @@
       "create_button": "Crear Inscripción",
       "update_enrollment": "Actualizar Inscripción",
       "member_id": "ID Miembro",
+      "member_name": "Estudiante / Miembro",
       "course_id": "ID Curso",
       "enrolled_at": "Fecha Inscripción",
       "status": "Estado",
       "completed_at": "Fecha Completado"
+    },
+    "detail": {
+      "delete_lesson_title": "¿Eliminar lección?",
+      "delete_lesson_desc": "Esta acción no se puede deshacer. Se eliminará la lección y los registros de progreso asociados.",
+      "delete_enrollment_title": "¿Eliminar inscripción?",
+      "delete_enrollment_desc": "Se cancelará la inscripción del estudiante a este curso de formación.",
+      "course_not_found": "Curso no encontrado",
+      "load_error": "No se pudieron cargar los detalles del curso",
+      "progress_error": "No se pudo guardar el progreso de la lección",
+      "progress_delete_error": "No se pudo eliminar el progreso de la lección",
+      "search_students": "Buscar estudiante por nombre...",
+      "no_students_found": "No se encontraron estudiantes.",
+      "all_lessons_completed": "Todas las lecciones completadas",
+      "lessons_count": "{count} lecciones",
+      "duration_total": "Duración total: {minutes} min",
+      "enrolled_count": "{count} inscritos",
+      "average_progress": "Progreso promedio: {progress}%",
+      "completed_lessons_count": "{completed} de {total} lecciones completadas",
+      "toggle_progress": "Ver lecciones",
+      "hide_progress": "Ocultar lecciones",
+      "enroll_student": "Inscribir Estudiante",
+      "add_lesson": "Agregar Lección",
+      "back": "Volver a Cursos",
+      "general_info": "Información General",
+      "syllabus": "Plan de Estudios"
+    },
+    "validation": {
+      "name_min": "El nombre debe tener al menos 2 caracteres",
+      "level_required": "El nivel es requerido",
+      "status_required": "El estado es requerido",
+      "church_required": "La iglesia es requerida",
+      "enrolled_at_required": "La fecha de inscripción es requerida",
+      "course_required": "El curso es requerido",
+      "member_required": "El miembro es requerido",
+      "order_required": "El orden es requerido",
+      "duration_required": "La duración es requerida",
+      "duration_min": "La duración debe ser al menos 1 minuto",
+      "invalid_url": "URL inválida"
     },
     "empty": {
       "title": "No se encontraron cursos",
@@ -5899,7 +5959,11 @@
       "details_section": "Detalles de la Ausencia",
       "details_description": "Fechas, categoría y justificación de la ausencia",
       "select_church": "Selecciona una iglesia...",
-      "modal_description": "Completa el formulario para registrar una nueva ausencia"
+      "modal_description": "Completa el formulario para registrar una nueva ausencia",
+      "document": "Documento",
+      "half_day_hint": "Usa 0.5 para registrar medio día.",
+      "request_as": "Solicitar como:",
+      "requester_title": "Solicitante de la ausencia"
     },
     "public": {
       "creation_disabled_title": "Creación no habilitada para miembros generales",
@@ -5909,7 +5973,21 @@
       "empty_description_default": "No has registrado ninguna solicitud de ausencia o permiso aún.",
       "empty_description_filtered": "No tienes solicitudes en estado \"{status}\".",
       "create_request_button": "Crear Solicitud de Ausencia",
-      "staff_only_message": "La creación de solicitudes está reservada para pastores y colaboradores de la iglesia."
+      "staff_only_message": "La creación de solicitudes está reservada para pastores y colaboradores de la iglesia.",
+      "back": "Volver",
+      "cancel_title": "¿Cancelar esta solicitud de ausencia?",
+      "cancel_description": "Esta acción cancelará tu solicitud de ausencia programada del {start} al {end}. Podrás crear una nueva solicitud en cualquier momento.",
+      "cancelling": "Cancelando...",
+      "confirm_cancel": "Sí, cancelar solicitud",
+      "date_format": "d 'de' MMMM, yyyy",
+      "entity": "Entidad",
+      "logout": "Salir",
+      "member_access_title": "Acceso de consulta para miembros",
+      "member_access_description": "El registro de nuevas solicitudes de ausencias, permisos o vacaciones está reservado únicamente para pastores y colaboradores contratados de la iglesia. Puedes consultar aquí el historial de solicitudes previas si te fueron asignadas.",
+      "member_badge": "Miembro",
+      "rejection_reason": "Motivo de rechazo",
+      "vacation_days_left": "{count} días de vacaciones disponibles",
+      "view_attachment": "Ver comprobante adjunto"
     },
     "summary_card": {
       "title": "Resumen de la Solicitud"
@@ -6034,7 +6112,10 @@
       "batch_reject_error": "Error al rechazar las ausencias seleccionadas.",
       "settings_update_success": "Configuración de ausencias actualizada correctamente.",
       "settings_update_error": "Error al actualizar la configuración.",
-      "confirm_delete": "¿Estás seguro de que deseas eliminar este registro de ausencia?"
+      "confirm_delete": "¿Estás seguro de que deseas eliminar este registro de ausencia?",
+      "empty": "No hay ausencias registradas.",
+      "cancel_success": "Solicitud cancelada correctamente.",
+      "cancel_error": "No se pudo cancelar la solicitud."
     },
     "validation": {
       "church_required": "La iglesia es obligatoria.",
@@ -6045,6 +6126,14 @@
       "end_date_after_start": "La fecha de fin no puede ser anterior a la de inicio.",
       "invalid_days": "El número de días debe ser mayor a 0.",
       "insufficient_vacation_days": "No cuentas con suficientes días de vacaciones disponibles. Disponibles: {available}, solicitados: {requested}."
+    },
+    "search_placeholder": "Buscar por nombre o motivo...",
+    "batch": {
+      "approve": "Aprobar seleccionadas",
+      "reject": "Rechazar seleccionadas",
+      "clear": "Limpiar selección",
+      "select_row": "Seleccionar solicitud",
+      "selected_count": "{count} solicitud(es) seleccionada(s)"
     }
   },
   "tasks": {
