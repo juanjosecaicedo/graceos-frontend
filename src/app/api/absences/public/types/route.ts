@@ -9,13 +9,10 @@ export async function GET() {
         "X-Public-Api-Key": process.env.NEXT_PUBLIC_API_KEY,
       },
     })
-
     return NextResponse.json(data)
   } catch (error) {
     if (axios.isAxiosError(error)) {
-      return NextResponse.json(error.response?.data, {
-        status: error.response?.status ?? 500,
-      })
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
     }
     return NextResponse.json({ message: "Internal Server Error" }, { status: 500 })
   }

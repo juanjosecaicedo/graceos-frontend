@@ -5,6 +5,7 @@ import {
   EventCollectionFilters,
   EventCollectionCreateData,
   EventCollectionUpdateData,
+  EventCollectionStats,
 } from "@/modules/event-collections/types";
 
 class EventCollections extends CrudApi<
@@ -16,6 +17,12 @@ class EventCollections extends CrudApi<
 > {
   constructor() {
     super("/api/", "event-collections");
+  }
+
+  async getStats(id: number | string): Promise<EventCollectionStats> {
+    return this.request<EventCollectionStats>(`event-collections/${id}/stats`, {
+      method: "GET",
+    });
   }
 }
 

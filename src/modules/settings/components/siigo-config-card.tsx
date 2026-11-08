@@ -22,13 +22,14 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { FinanceFormData } from "../validations";
 import { SiigoMetadata } from "../types";
 import { useTranslation } from "@/context/i18n-context";
+import { SiigoVoucherField } from "./siigo-voucher-field";
 
 interface SiigoConfigCardProps {
   form: UseFormReturn<FinanceFormData>;
   metadata: SiigoMetadata;
   loadingMetadata: boolean;
   onLoadMetadata: () => void;
-  onLoadPaymentTypes: (documentId: number) => Promise<void>;
+  onLoadPaymentTypes: (docTypeOrId: string | number) => Promise<void>;
 }
 
 export function SiigoConfigCard({
@@ -140,7 +141,7 @@ export function SiigoConfigCard({
 interface SiigoSectionProps {
   form: UseFormReturn<FinanceFormData>;
   metadata: SiigoMetadata;
-  onLoadPaymentTypes: (documentId: number) => Promise<void>;
+  onLoadPaymentTypes: (docTypeOrId: string | number) => Promise<void>;
 }
 
 function SiigoCostCenterField({
@@ -184,6 +185,7 @@ function SiigoCostCenterField({
           </Field>
         )}
       />
+      <SiigoVoucherField form={form} metadata={metadata} />
     </div>
   );
 }
@@ -211,7 +213,7 @@ function SiigoSalesSection({
               <Select
                 onValueChange={(val) => {
                   field.onChange(parseInt(val));
-                  onLoadPaymentTypes(parseInt(val));
+                  onLoadPaymentTypes("FV");
                 }}
                 value={field.value?.toString()}
               >
@@ -377,7 +379,7 @@ function SiigoPurchasesSection({
               <Select
                 onValueChange={(val) => {
                   field.onChange(parseInt(val));
-                  onLoadPaymentTypes(parseInt(val));
+                  onLoadPaymentTypes("FC");
                 }}
                 value={field.value?.toString()}
               >

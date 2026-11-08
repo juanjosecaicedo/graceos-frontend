@@ -2,12 +2,13 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { EventCollectionFilters, EventCollectionCreateData, EventCollectionUpdateData } from "@/modules/event-collections/types";
 import { eventCollectionsApi } from "../api-client/event-collections";
 
-const eventCollectionKeys = {
+export const eventCollectionKeys = {
   all: ["event-collections"] as const,
   lists: () => [...eventCollectionKeys.all, "list"] as const,
   list: (filters: EventCollectionFilters) => [...eventCollectionKeys.lists(), filters] as const,
   details: () => [...eventCollectionKeys.all, "detail"] as const,
   detail: (id: number | string) => [...eventCollectionKeys.details(), id] as const,
+  stats: (id: number | string) => [...eventCollectionKeys.detail(id), "stats"] as const,
 };
 
 export const useEventCollections = (filters: EventCollectionFilters = {}) => {
@@ -23,6 +24,14 @@ export const useEventCollection = (id: number) => {
   return useQuery({
     queryKey: eventCollectionKeys.detail(id),
     queryFn: () => eventCollectionsApi.get(id),
+    enabled: !!id,
+  });
+};
+
+export const useEventCollectionStats = (id: number) => {
+  return useQuery({
+    queryKey: eventCollectionKeys.stats(id),
+    queryFn: () => eventCollectionsApi.getStats(id),
     enabled: !!id,
   });
 };

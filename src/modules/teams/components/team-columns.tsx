@@ -1,14 +1,14 @@
-import { ColumnDef } from "@tanstack/react-table"
-import { AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { ColorDot } from "@/components/ui/color-dot"
-import { Plus } from "lucide-react"
-import type { TeamAttributes, TeamMemberData, TeamMember } from "@/modules/teams/types"
-import type { ApiResource } from "@/types/Api"
-import CellChurch from "@/components/cell-chruch"
-import UserAvatar from "@/components/user-avatar"
+import { ColumnDef } from "@tanstack/react-table";
+import { AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { ColorDot } from "@/components/ui/color-dot";
+import { Plus } from "lucide-react";
+import type { TeamAttributes, TeamMemberData, TeamMember } from "@/modules/teams/types";
+import type { ApiResource } from "@/types/Api";
+import CellChurch from "@/components/cell-chruch";
+import UserAvatar from "@/components/user-avatar";
 
-type Team = ApiResource<TeamAttributes> & { id: string }
+type Team = ApiResource<TeamAttributes> & { id: string };
 
 function toTeamMember(item: TeamMemberData): TeamMember {
   return {
@@ -19,35 +19,32 @@ function toTeamMember(item: TeamMemberData): TeamMember {
     email: item.attributes.member.data.email,
     color: item.attributes.member.data.color,
     is_leader: item.attributes.is_leader,
-  }
+  };
 }
 
 interface Options {
-  t: (key: string) => string
-  onManageMembers: (teamId: number, churchId: number, members: TeamMember[]) => void
+  t: (key: string) => string;
+  onManageMembers: (teamId: number, churchId: number, members: TeamMember[]) => void;
 }
 
 export function getTeamColumns({ t, onManageMembers }: Options): ColumnDef<Team>[] {
   return [
     {
-      accessorKey: 'attributes.name',
-      id: 'name',
+      accessorKey: "attributes.name",
+      id: "name",
       header: t("teams.table.name"),
-      cell: ({ row }) => {
-        const { color } = row.original.attributes;
-        return (
-          <div className="flex items-center gap-2">
-            <ColorDot color={color} />
-            {row.original.attributes.name}
-          </div>
-        )
-      },
+      cell: ({ row }) => (
+        <div className="flex items-center gap-2">
+          <ColorDot color={row.original.attributes.color} />
+          {row.original.attributes.name}
+        </div>
+      ),
     },
     {
       accessorKey: "attributes.church",
-      header: "Iglesia",
+      header: t("teams.table.church"),
       cell: ({ row }) => {
-        const { church } = row.original.attributes
+        const { church } = row.original.attributes;
         return (
           <CellChurch
             id={row.original.attributes.church_id}
@@ -55,26 +52,22 @@ export function getTeamColumns({ t, onManageMembers }: Options): ColumnDef<Team>
             address={church?.data.address}
             email={church?.data.email}
           />
-        )
+        );
       },
     },
     {
-      id: 'members',
+      id: "members",
       header: t("teams.table.members"),
       cell: ({ row }) => {
-        const team = row.original
-        const members = team.attributes.members ?? []
+        const team = row.original;
+        const members = team.attributes.members ?? [];
         return (
           <AvatarGroup
             className="cursor-pointer"
             title={t("teams.table.add_member")}
-            onClick={() => onManageMembers(
-              Number(team.id),
-              team.attributes.church_id,
-              members.map(toTeamMember)
-            )}
+            onClick={() => onManageMembers(Number(team.id), team.attributes.church_id, members.map(toTeamMember))}
           >
-            {members.map(m => (
+            {members.map((m) => (
               <Tooltip key={m.id}>
                 <TooltipTrigger asChild>
                   <UserAvatar
@@ -88,12 +81,10 @@ export function getTeamColumns({ t, onManageMembers }: Options): ColumnDef<Team>
                 </TooltipContent>
               </Tooltip>
             ))}
-            <AvatarGroupCount className="h-8 w-8">
-              <Plus className="h-4 w-4" />
-            </AvatarGroupCount>
+            <AvatarGroupCount className="h-8 w-8"><Plus className="h-4 w-4" /></AvatarGroupCount>
           </AvatarGroup>
-        )
+        );
       },
     },
-  ]
+  ];
 }

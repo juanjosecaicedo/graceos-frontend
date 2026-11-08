@@ -1,46 +1,25 @@
 import { z } from "zod";
 
-export const generalFinancialSchema = z.object({
-  website_url: z
-    .url({
-      message: "La URL del sitio web es inválida",
-    })
-    .optional()
-    .or(z.literal("").transform(() => undefined)),
-  facebook_url: z
-    .url({
-      message: "La URL de Facebook es inválida",
-    })
-    .optional()
-    .or(z.literal("").transform(() => undefined)),
-  instagram_url: z
-    .url({
-      message: "La URL de Instagram es inválida",
-    })
-    .optional()
-    .or(z.literal("").transform(() => undefined)),
-  tiktok_url: z
-    .url({
-      message: "La URL de TikTok es inválida",
-    })
-    .optional()
-    .or(z.literal("").transform(() => undefined)),
-  youtube_url: z
-    .url({
-      message: "La URL de YouTube es inválida",
-    })
-    .optional()
-    .or(z.literal("").transform(() => undefined)),
-  phone: z.string().optional(),
-  currency: z
-    .string()
-    .trim()
-    .min(1, { message: "La moneda es requerida" })
-    .max(10),
-  cost_center: z.string().optional(),
-  income_document: z.string().optional(),
-  enable_external_events_visibility: z.boolean().optional(),
-});
+const optionalUrl = (message: string) =>
+  z.url({ message }).optional().or(z.literal(""));
+
+export const getGeneralFinancialSchema = (t: (key: string) => string) =>
+  z.object({
+    website_url: optionalUrl(t("churches.validation.website_url_invalid")),
+    facebook_url: optionalUrl(t("churches.validation.facebook_url_invalid")),
+    instagram_url: optionalUrl(t("churches.validation.instagram_url_invalid")),
+    tiktok_url: optionalUrl(t("churches.validation.tiktok_url_invalid")),
+    youtube_url: optionalUrl(t("churches.validation.youtube_url_invalid")),
+    phone: z.string().optional(),
+    currency: z
+      .string()
+      .trim()
+      .min(1, { message: t("churches.validation.currency_required") })
+      .max(10),
+    cost_center: z.string().optional(),
+    income_document: z.string().optional(),
+    enable_external_events_visibility: z.boolean().optional(),
+  });
 
 export const messagingSettingsSchema = z.object({
   enable_birthday_messages: z.boolean().optional(),
@@ -62,11 +41,15 @@ export const emailTemplatesSchema = z.object({
   news_mail_template: z.string().optional(),
 });
 
-export const churchConfigSchema = z.object({
-  general: generalFinancialSchema,
-  messaging: messagingSettingsSchema,
-  emails: emailTemplatesSchema,
-});
+export const getChurchConfigSchema = (t: (key: string) => string) =>
+  z.object({
+    general: getGeneralFinancialSchema(t),
+    messaging: messagingSettingsSchema,
+    emails: emailTemplatesSchema,
+  });
+
+export const generalFinancialSchema = getGeneralFinancialSchema((k) => k);
+export const churchConfigSchema = getChurchConfigSchema((k) => k);
 
 export type GeneralFinancialFormValues = z.infer<typeof generalFinancialSchema>;
 export type MessagingSettingsFormValues = z.infer<typeof messagingSettingsSchema>;

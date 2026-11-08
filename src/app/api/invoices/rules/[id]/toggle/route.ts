@@ -3,12 +3,31 @@ import api from "@/lib/api"
 import axios from "axios"
 
 export async function POST(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
   try {
-    const { data } = await api.post(`/invoices/rules/${id}/toggle`)
+    let isActive: boolean | undefined
+    try {
+      const body = await request.json()
+      if (typeof body?.is_active === "boolean") {
+        isActive = body.is_active
+      } else if (typeof body?.active === "boolean") {
+        isActive = body.active
+      }
+    } catch {
+      // Body may be empty
+    }
+
+    if (isActive === undefined) {
+      const { data: current } = await api.get(`/invoice-rules/${id}`)
+      const currentActive =
+        current?.data?.attributes?.is_active ?? current?.data?.is_active ?? false
+      isActive = !currentActive
+    }
+
+    const { data } = await api.put(`/invoice-rules/${id}`, { is_active: isActive })
     return NextResponse.json(data)
   } catch (error) {
     if (axios.isAxiosError(error)) {

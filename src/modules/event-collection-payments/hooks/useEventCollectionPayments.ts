@@ -43,6 +43,7 @@ export const useCreateEventCollectionPayment = () => {
       queryClient.invalidateQueries({
         queryKey: paymentKeys.byCollection(variables.event_collection_id),
       });
+      queryClient.invalidateQueries({ queryKey: ["event-collections"] });
     },
   });
 };
@@ -55,6 +56,7 @@ export const useUpdateEventCollectionPayment = () => {
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: paymentKeys.lists() });
       queryClient.invalidateQueries({ queryKey: paymentKeys.detail(variables.id!) });
+      queryClient.invalidateQueries({ queryKey: ["event-collections"] });
     },
   });
 };
@@ -65,6 +67,7 @@ export const useDeleteEventCollectionPayment = () => {
     mutationFn: (id: number | string) => eventCollectionPaymentsApi.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: paymentKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: ["event-collections"] });
     },
   });
 };

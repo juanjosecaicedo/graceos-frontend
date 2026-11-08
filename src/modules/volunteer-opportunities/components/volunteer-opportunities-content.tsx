@@ -18,7 +18,7 @@ import { useTranslation } from "@/context/i18n-context"
 
 export function VolunteerOpportunitiesContent() {
   const router = useRouter()
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
   const { hasPermission } = useAuth()
 
   const [filters, setFilters] = useState<VolunteerOpportunityFilters>({
@@ -61,7 +61,7 @@ export function VolunteerOpportunitiesContent() {
         loading={isLoading}
         filters={dataTableFilters}
         onSearchChange={(value) => setFilters((prev) => ({ ...prev, search: value || undefined, page: 1 }))}
-        onRowClick={(item: VolunteerOpportunityResource) => router.push(`/volunteering/${item.id}`)}
+        onRowClick={(item: VolunteerOpportunityResource) => router.push(`/${locale}/volunteering/${item.id}`)}
         pagination={{
           page: data?.meta?.current_page ?? 1,
           pageSize: data?.meta?.per_page ?? 10,
@@ -71,7 +71,7 @@ export function VolunteerOpportunitiesContent() {
         }}
         onEdit={
           hasPermission(PERMISSIONS.VOLUNTEER_OPPORTUNITIES.EDIT)
-            ? (item: VolunteerOpportunityResource) => router.push(`/volunteering/${item.id}/edit`)
+            ? (item: VolunteerOpportunityResource) => router.push(`/${locale}/volunteering/${item.id}/edit`)
             : undefined
         }
         onDelete={
@@ -84,7 +84,7 @@ export function VolunteerOpportunitiesContent() {
         toolbar={
           <PermissionGuard permissions={[PERMISSIONS.VOLUNTEER_OPPORTUNITIES.CREATE]}>
             <Button asChild>
-              <Link href="/volunteering/create">
+              <Link href={`/${locale}/volunteering/create`}>
                 <Plus className="mr-2 h-4 w-4" />
                 {t("volunteering.opportunities.form.btn_new")}
               </Link>

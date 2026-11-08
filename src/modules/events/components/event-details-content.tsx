@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEvent } from "@/modules/events/hooks/useEvents";
-import type { EventAttributes } from "@/modules/events/types";
 import { EventRegistrationsContent } from "@/modules/events/components/event-registrations-content";
 import { useTranslation } from "@/context/i18n-context";
 import {
@@ -39,10 +38,7 @@ interface EventDetailsContentProps {
 export function EventDetailsContent({ id }: EventDetailsContentProps) {
   const { t } = useTranslation();
   const { data: eventResource, isLoading, isError } = useEvent(id);
-  const attr =
-    eventResource?.attributes ||
-    (eventResource as unknown as { data?: { attributes?: EventAttributes } })
-      ?.data?.attributes;
+  const attr = eventResource?.attributes;
 
   if (isLoading) {
     return (

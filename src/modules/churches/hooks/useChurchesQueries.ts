@@ -5,11 +5,12 @@ import { ChurchApi } from "../api-client/church"
 import { churchKeys } from "../types/church-keys"
 
 export const useChurchTree = (
+  params: { district_id?: string | number; status?: string } = {},
   options?: Omit<UseQueryOptions<ChurchTreeResponse, ApiError>, 'queryKey'>
 ) => {
   return useQuery({
-    queryKey: churchKeys.tree(),
-    queryFn: () => ChurchApi.getTree(),
+    queryKey: churchKeys.tree(params),
+    queryFn: () => ChurchApi.getTree(params),
     meta: {
       tags: ['churches', 'tree'],
       errorMessage: 'Error al obtener el árbol de iglesias'

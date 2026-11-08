@@ -137,6 +137,12 @@ export interface EventRegistration {
 export type EventRegistrationResource = ApiResource<EventRegistration>;
 export type EventRegistrationsCollection = ApiCollection<EventRegistration>;
 
+export interface CheckInResponse {
+  message: string;
+  already_checked_in?: boolean;
+  data: EventRegistrationResource;
+}
+
 export interface EventRegistrationFilters {
   search?: string;
   event_id?: string | number;

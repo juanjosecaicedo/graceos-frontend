@@ -12,19 +12,14 @@ function parseValue(value: unknown): unknown {
   return value
 }
 
-async function fetchFlatConfigurations(): Promise<Record<string, unknown>> {
+async function fetchConfigurations(): Promise<Record<string, unknown>> {
   const { data } = await api.get('/configurations')
-  const grouped = data?.data ?? data
-  const flat: Record<string, unknown> = {}
-  for (const group of Object.values(grouped)) {
-    if (group && typeof group === 'object') {
-      Object.assign(flat, group)
-    }
+  const raw = (data?.data ?? data ?? {}) as Record<string, unknown>
+  const configurations: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(raw)) {
+    configurations[key] = parseValue(value)
   }
-  for (const key of Object.keys(flat)) {
-    flat[key] = parseValue(flat[key])
-  }
-  return flat
+  return configurations
 }
 
 export async function GET(request: NextRequest) {
@@ -32,20 +27,20 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const keys = searchParams.get('keys')
 
-    const flat = await fetchFlatConfigurations()
+    const configurations = await fetchConfigurations()
 
     if (keys) {
       const keyArray = keys.split(',').map(k => k.trim())
       const filtered: Record<string, unknown> = {}
       for (const key of keyArray) {
-        if (key in flat) {
-          filtered[key] = flat[key]
+        if (key in configurations) {
+          filtered[key] = configurations[key]
         }
       }
       return NextResponse.json({ data: filtered })
     }
 
-    return NextResponse.json({ data: flat })
+    return NextResponse.json({ data: configurations })
   } catch (error) {
     if (axios.isAxiosError(error)) {
       return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })

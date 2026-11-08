@@ -1,9 +1,7 @@
 import {useQuery, UseQueryOptions} from "@tanstack/react-query";
 import {ApiError} from "@/types/Api";
 import {Root, Filters} from "@/modules/commercial-users/types/tax-responsibilities";
-import {
-  taxResponsibilitiesApi
-} from "@/modules/commercial-users/api-client/tex-responsibilities";
+import { taxResponsibilitiesApi } from "@/modules/commercial-users/api-client/tax-responsibilities";
 
 export const useTaxResponsibilitiesQuery = (
     filters: Filters,

@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Bell, BellRing, Eye, CheckCheck } from "lucide-react"
+import { Bell, BellRing, CheckCheck } from "lucide-react"
 import { useTranslation } from "@/context/i18n-context"
 import { NotificationStats as NotificationStatsType } from "@/modules/notifications/types"
 import { Progress } from "@/components/ui/progress"
@@ -42,12 +42,14 @@ export default function NotificationStats({ stats }: { stats: NotificationStatsT
             {stats.unread > 0 && (
               <Badge variant="secondary" className="gap-1 text-[11px] font-normal bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20">
                 <span className="size-1.5 rounded-full bg-amber-500 animate-pulse" />
-                Pendientes
+                {t("notifications.stats.pending")}
               </Badge>
             )}
           </div>
           <p className="text-xs text-muted-foreground">
-            {stats.unread === 1 ? "1 mensaje por revisar" : `${stats.unread} mensajes por revisar`}
+            {stats.unread === 1
+              ? t("notifications.stats.pending_review_singular")
+              : t("notifications.stats.pending_review", { count: stats.unread })}
           </p>
         </CardContent>
       </Card>
@@ -72,4 +74,3 @@ export default function NotificationStats({ stats }: { stats: NotificationStatsT
     </div>
   )
 }
-

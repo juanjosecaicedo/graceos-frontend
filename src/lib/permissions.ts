@@ -26,6 +26,23 @@ export const PERMISSIONS = {
     DELETE: 'delete_events',
   },
 
+  // Event Collections entity
+  EVENT_COLLECTIONS: {
+    CREATE: 'create_event_collections',
+    VIEW: 'view_event_collections',
+    EDIT: 'edit_event_collections',
+    DELETE: 'delete_event_collections',
+  },
+
+  // Event Registrations entity
+  EVENT_REGISTRATIONS: {
+    CREATE: 'create_event_registrations',
+    VIEW: 'view_event_registrations',
+    EDIT: 'edit_event_registrations',
+    DELETE: 'delete_event_registrations',
+    CHECKIN: 'checkin_event_registrations',
+  },
+
   // Members entity
   MEMBERS: {
     CREATE: 'create_members',
@@ -280,6 +297,27 @@ export const PERMISSIONS = {
     VIEW: 'view_courses',
     EDIT: 'edit_courses',
     DELETE: 'delete_courses',
+  },
+
+  COURSE_LESSONS: {
+    CREATE: 'create_course_lessons',
+    VIEW: 'view_course_lessons',
+    EDIT: 'edit_course_lessons',
+    DELETE: 'delete_course_lessons',
+  },
+
+  COURSE_ENROLLMENTS: {
+    CREATE: 'create_course_enrollments',
+    VIEW: 'view_course_enrollments',
+    EDIT: 'edit_course_enrollments',
+    DELETE: 'delete_course_enrollments',
+  },
+
+  COURSE_LESSON_PROGRESS: {
+    CREATE: 'create_course_lesson_progress',
+    VIEW: 'view_course_lesson_progress',
+    EDIT: 'edit_course_lesson_progress',
+    DELETE: 'delete_course_lesson_progress',
   },
 
   // Audit Logs entity

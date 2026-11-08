@@ -53,3 +53,16 @@ export interface EventCollectionCreateData {
 }
 
 export type EventCollectionUpdateData = Partial<EventCollectionCreateData>;
+
+export interface EventCollectionStats {
+  total_amount: number;
+  collected_amount: number;
+  remaining_amount: number;
+  progress_percentage: number;
+  is_goal_reached: boolean;
+  is_active: boolean;
+  payments_count: number;
+  contributors_count: number;
+  sales_revenue: number;
+  items_count: number;
+}

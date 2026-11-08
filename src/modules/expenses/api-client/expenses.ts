@@ -23,6 +23,19 @@ class Expenses extends CrudApi<{ data: ExpenseResource }, ExpensesCollection, Fi
       method: "GET",
     });
   }
+
+  async sendToSiigo(
+    id: string | number,
+    data: { supplier_identification: string },
+  ) {
+    return this.request<{ message: string; expense?: ExpenseResource }>(
+      `${this.resourcePath}/${id}/send-to-siigo`,
+      {
+        method: "POST",
+        body: JSON.stringify(data),
+      },
+    );
+  }
 }
 
 export const ExpensesApi = new Expenses();

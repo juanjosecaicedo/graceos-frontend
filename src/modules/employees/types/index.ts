@@ -55,6 +55,7 @@ export interface EmployeesMeta {
   total_employees: number
   active_employees: number
   total_departments: number
+  active_contracts?: number
   current_page: number
   last_page: number
   per_page: number

@@ -6,7 +6,11 @@ import { MemberResource } from "@/modules/members/types/members";
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const params: Record<string, string | number | string[]> = { is_active: 1, per_page: 100 };
+    const params: Record<string, string | number | string[]> = {
+      status: "active",
+      is_visitor: 0,
+      per_page: 100,
+    };
 
     const search = searchParams.get("search");
     const church_id = searchParams.get("churchId") || searchParams.get("church_id");
@@ -24,6 +28,7 @@ export async function GET(request: NextRequest) {
       email: member.attributes.email,
       phone: member.attributes.phone,
       spiritual_level: member.attributes.spiritual_level,
+      color: member.attributes.color,
     }));
 
     return NextResponse.json({ data: formattedMembers, total: formattedMembers.length });

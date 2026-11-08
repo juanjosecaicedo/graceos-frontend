@@ -12,13 +12,42 @@ import {
   CheckConflictsResponse,
 } from "@/modules/events/types";
 
+type EventEnvelope = EventResource | { data?: EventResource; event?: EventResource };
+
+function unwrapEvent(res: EventEnvelope): EventResource {
+  if ("attributes" in res) return res;
+  return (res.event ?? res.data) as EventResource;
+}
+
 class Events extends CrudApi<EventResource, EventsCollection, EventFilters, EventCreateData, EventUpdateData> {
   constructor() {
     super('/api/', 'events');
   }
 
-  async getStatistics(): Promise<RootStatistics> {
-    return await this.request<RootStatistics>('events/statistics', { method: 'GET' });
+  override async get(id: string | number): Promise<EventResource> {
+    const res = await this.request<EventEnvelope>(`events/${id}`, { method: 'GET' });
+    return unwrapEvent(res);
+  }
+
+  override async create(data: EventCreateData): Promise<EventResource> {
+    const res = await this.request<EventEnvelope>('events', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+    return unwrapEvent(res);
+  }
+
+  override async update(id: string | number, data: Partial<EventUpdateData>): Promise<EventResource> {
+    const res = await this.request<EventEnvelope>(`events/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+    return unwrapEvent(res);
+  }
+
+  async getStatistics(churchId?: number): Promise<RootStatistics> {
+    const endpoint = churchId ? `events/statistics?church_id=${churchId}` : 'events/statistics';
+    return await this.request<RootStatistics>(endpoint, { method: 'GET' });
   }
 
   async getPlanning(filters: EventPlanningFilters = {}): Promise<{ data: EventPlanningData }> {

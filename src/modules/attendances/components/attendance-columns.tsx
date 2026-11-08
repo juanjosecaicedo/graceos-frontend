@@ -5,10 +5,12 @@ import { CalendarClock } from "lucide-react";
 import UserAvatar from "@/components/user-avatar";
 import CellChurch from "@/components/cell-chruch";
 
-export const attendanceColumns: ColumnDef<AttendanceResource>[] = [
+export const getAttendanceColumns = (
+  t: (key: string, params?: Record<string, string | number>) => string,
+): ColumnDef<AttendanceResource>[] => [
   {
     accessorKey: "attributes.member",
-    header: "Miembro",
+    header: t("attendances.table.member"),
     cell: ({ row }) => {
       const member = row.original.attributes.member?.data;
       if (!member) return <span className="text-muted-foreground">—</span>;
@@ -32,14 +34,14 @@ export const attendanceColumns: ColumnDef<AttendanceResource>[] = [
   },
   {
     id: "reference",
-    header: "Servicio / Evento",
+    header: t("attendances.table.reference"),
     cell: ({ row }) => {
       const { service, event } = row.original.attributes;
       if (service?.data) {
         return (
           <div>
             <Badge variant="secondary" className="mb-1">
-              Servicio
+              {t("attendances.table.service")}
             </Badge>
             <p className="text-sm">{service.data.name}</p>
           </div>
@@ -50,7 +52,7 @@ export const attendanceColumns: ColumnDef<AttendanceResource>[] = [
           <div>
             <Badge variant="outline" className="mb-1">
               <CalendarClock className="h-3 w-3 mr-2" />
-              Evento
+              {t("attendances.table.event")}
             </Badge>
             <p className="text-sm">{event.data.title}</p>
           </div>
@@ -61,7 +63,7 @@ export const attendanceColumns: ColumnDef<AttendanceResource>[] = [
   },
   {
     accessorKey: "attributes.church",
-    header: "Iglesia",
+    header: t("attendances.table.church"),
     cell: ({ row }) => {
       const church = row.original.attributes.church?.data;
       return church ? (
@@ -78,7 +80,7 @@ export const attendanceColumns: ColumnDef<AttendanceResource>[] = [
   },
   {
     accessorKey: "attributes.created_at",
-    header: "Registrado",
+    header: t("attendances.table.registered"),
     cell: ({ row }) => (
       <span className="text-sm text-muted-foreground">
         {row.original.attributes.created_at}
@@ -86,3 +88,5 @@ export const attendanceColumns: ColumnDef<AttendanceResource>[] = [
     ),
   },
 ];
+
+export const attendanceColumns = getAttendanceColumns((key) => key);

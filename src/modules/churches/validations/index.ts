@@ -12,7 +12,7 @@ export const getChurchSchema = (t: (key: string) => string) => z.object({
   email: z
     .email({ message: t("churches.validation.email_invalid") })
     .optional()
-    .or(z.literal("").transform(() => undefined)),
+    .or(z.literal("")),
   foundation_date: z.string().optional(),
   status: z.enum(["active", "development", "inactive", "closed"], {
     message: t("churches.validation.status_required"),

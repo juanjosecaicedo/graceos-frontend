@@ -1,67 +1,59 @@
 import { CrudApi } from "@/lib/api/CrudApi";
 import { MemberBirthdayAttributes } from "@/modules/members/types";
-import { AvailableMember, MemberResource, MembersCollection, Filters, CreateData, UpdateData, VisitorCreateData, VisitorFollowUpCreateData, VisitorFollowUpsCollection, VisitorFollowUpResource } from "@/modules/members/types/members";
+import {
+  AvailableMember,
+  CreateData,
+  Filters,
+  MemberLookupData,
+  MemberLookupResponse,
+  MemberResource,
+  MembersCollection,
+  UpdateData,
+  VisitorCreateData,
+  VisitorFollowUpCreateData,
+  VisitorFollowUpResource,
+  VisitorFollowUpsCollection,
+} from "@/modules/members/types/members";
 import { MemberStats } from "@/modules/members/types/stats";
 import { ApiCollection } from "@/types/Api";
 
-export interface MemberLookupData {
-  id: number | string;
-  first_name: string;
-  last_name: string;
-  full_name: string;
-  email: string;
-  phone: string;
-  document_type: string;
-  document_number: string;
-  church_id: number | string | null;
-  color?: string | null;
-  is_employee?: boolean;
-  employee_id?: number | null;
-  is_pastor?: boolean;
-  pastor_id?: number | null;
-}
-
-export interface MemberLookupResponse {
-  data: MemberLookupData;
-}
+export type { MemberLookupData, MemberLookupResponse };
 
 class Members extends CrudApi<{ data: MemberResource }, MembersCollection, Filters, CreateData, UpdateData> {
   constructor() {
-    super('/api', '/members');
+    super("/api", "/members");
   }
 
-  async getBirthdays() {
-    return this.request<ApiCollection<MemberBirthdayAttributes>>(`/members/birthdays`);
+  async getBirthdays(churchId?: number | string) {
+    const qs = churchId ? `?church_id=${encodeURIComponent(String(churchId))}` : "";
+    return this.request<ApiCollection<MemberBirthdayAttributes>>(`/members/birthdays${qs}`);
   }
 
   async getStats(filters: { churchId?: number }) {
-    const queryString = this.createQueryStringFromFilters(filters)
-    return this.request<MemberStats>(`${this.resourcePath}/statistics?${queryString}`, {
-      method: 'GET'
-    });
+    const queryString = this.createQueryStringFromFilters(filters);
+    return this.request<MemberStats>(`${this.resourcePath}/statistics?${queryString}`, { method: "GET" });
   }
 
   async getAvailable(churchId?: number | null) {
-    const qs = churchId ? `?church_id=${churchId}` : ''
-    return this.request<{ data: AvailableMember[] }>(`${this.resourcePath}/available${qs}`)
+    const qs = churchId ? `?church_id=${churchId}` : "";
+    return this.request<{ data: AvailableMember[] }>(`${this.resourcePath}/available${qs}`);
   }
 
   async publicRegister(data: CreateData) {
     return this.request<{ data: MemberResource }>(`/public/members/register`, {
-      method: 'POST',
-      body: JSON.stringify(data)
+      method: "POST",
+      body: JSON.stringify(data),
     });
   }
 
   async createVisitor(data: VisitorCreateData) {
-    const payload = Object.assign(data, {
-      is_visitor: true,
-      spiritual_level: "new_believer"
-    })
+    const payload = { ...data, is_visitor: true, spiritual_level: "new_believer" };
+    return this.request<{ data: MemberResource }>(`/members`, { method: "POST", body: JSON.stringify(payload) });
+  }
 
-    return this.request<{ data: MemberResource }>(`/members`, {
-      method: 'POST',
-      body: JSON.stringify(payload)
+  async convertToMember(memberId: string | number) {
+    return this.request<{ data: MemberResource; message?: string }>(`/members/${memberId}/convert-to-member`, {
+      method: "POST",
     });
   }
 
@@ -69,17 +61,22 @@ class Members extends CrudApi<{ data: MemberResource }, MembersCollection, Filte
     return this.request<VisitorFollowUpsCollection>(`/members/${memberId}/visitor-follow-ups`);
   }
 
-  async createFollowUp(memberId: string | number, data: VisitorFollowUpCreateData): Promise<{ data: VisitorFollowUpResource }> {
+  async createFollowUp(memberId: string | number, data: VisitorFollowUpCreateData) {
     return this.request<{ data: VisitorFollowUpResource }>(`/members/${memberId}/visitor-follow-ups`, {
-      method: 'POST',
-      body: JSON.stringify(data)
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateFollowUp(memberId: string | number, followUpId: string | number, data: Partial<VisitorFollowUpCreateData>) {
+    return this.request<{ data: VisitorFollowUpResource }>(`/members/${memberId}/visitor-follow-ups/${followUpId}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
     });
   }
 
   async deleteFollowUp(memberId: string | number, followUpId: string | number): Promise<void> {
-    return this.request<void>(`/members/${memberId}/visitor-follow-ups/${followUpId}`, {
-      method: 'DELETE'
-    });
+    return this.request<void>(`/members/${memberId}/visitor-follow-ups/${followUpId}`, { method: "DELETE" });
   }
 
   async lookup(documentNumber: string) {

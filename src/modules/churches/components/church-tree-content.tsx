@@ -48,7 +48,6 @@ import {
   Users,
   Search,
   Maximize2,
-  RotateCcw,
   LayoutGrid,
   List,
   ChevronRight,
@@ -204,15 +203,17 @@ function ChurchTreeCanvas() {
     let missionFields = 0
     let totalMembers = 0
 
-    const districtSet = new Set<string>()
+    const districtMap = new Map<number, string>()
 
     rawNodes.forEach((node) => {
       const data = node.data
       if (data.type === 'church') mainChurches++
       else if (data.type === 'child_church') childChurches++
-      else if (data.type === 'mission_field' || data.type === 'cell') missionFields++
+      else if (data.type === 'mission_field' || data.type === 'cell' || data.type === 'preaching_point') missionFields++
       totalMembers += data.total_members || 0
-      if (data.district?.name) districtSet.add(data.district.name)
+      if (data.district?.id && data.district?.name) {
+        districtMap.set(data.district.id, data.district.name)
+      }
     })
 
     return {
@@ -221,7 +222,7 @@ function ChurchTreeCanvas() {
       childChurches,
       missionFields,
       totalMembers,
-      districts: Array.from(districtSet),
+      districts: Array.from(districtMap.entries()).map(([id, name]) => ({ id, name })),
     }
   }, [rawNodes])
 
@@ -407,9 +408,26 @@ function ChurchTreeCanvas() {
                 <SelectItem value="church">{t('churches.types.church')}</SelectItem>
                 <SelectItem value="child_church">{t('churches.types.child_church')}</SelectItem>
                 <SelectItem value="cell">{t('churches.types.cell')}</SelectItem>
+                <SelectItem value="preaching_point">{t('churches.types.preaching_point')}</SelectItem>
                 <SelectItem value="mission_field">{t('churches.types.mission_field')}</SelectItem>
               </SelectContent>
             </Select>
+
+            {stats.districts.length > 0 && (
+              <Select value={selectedDistrict} onValueChange={setSelectedDistrict}>
+                <SelectTrigger className="h-9 w-[150px] text-xs bg-background/90 backdrop-blur shadow-sm">
+                  <SelectValue placeholder={t('churches.tree.filter_district')} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">{t('churches.tree.filter_district')}</SelectItem>
+                  {stats.districts.map((d) => (
+                    <SelectItem key={d.id} value={String(d.id)}>
+                      {d.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
 
             {/* Layout Direction Selector */}
             <Select value={layoutDir} onValueChange={(val) => setLayoutDir(val as LayoutDirection)}>

@@ -5,7 +5,6 @@ import {
   PastorResource,
   PastorsCollection,
   PastorFilters,
-  ContractsCollection,
   ChurchHistoriesCollection,
 } from "@/modules/pastors/types"
 
@@ -27,17 +26,6 @@ export const usePastor = (
     queryKey: ["pastors", "show", id],
     queryFn: () => PastorsApi.getById(id),
     enabled: !!id,
-    ...options,
-  })
-
-export const usePastorContracts = (
-  pastorId: string | number,
-  options?: Omit<UseQueryOptions<ContractsCollection, ApiError>, "queryKey">
-) =>
-  useQuery({
-    queryKey: ["pastors", pastorId, "contracts"],
-    queryFn: () => PastorsApi.getContracts(pastorId),
-    enabled: !!pastorId,
     ...options,
   })
 

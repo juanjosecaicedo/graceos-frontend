@@ -1,125 +1,72 @@
-'use client'
+"use client";
 
-import { useMemo, useState } from "react"
-import { DataTable, DataTableFilter } from "@/components/data-table"
-import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard"
-import { handleGenericFilterChange } from "@/lib/utils"
-import { Filters, AttendanceResource, BulkCreateData, UpdateData } from "@/modules/attendances/types"
-import { useAttendances } from "../hooks/useAttendancesQueries"
-import { useAttendancesMutations } from "../hooks/useAttendancesMutations"
-import { attendanceColumns } from "./attendance-columns"
-import { AttendanceFormDialog } from "./attendance-form-dialog"
-import { useServices } from "@/modules/services/hooks/useServicesQueries"
-import { useEvents } from "@/modules/events/hooks/useEvents"
+import { useMemo } from "react";
+import { DataTable, DataTableFilter } from "@/components/data-table";
+import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
+import { handleGenericFilterChange } from "@/lib/utils";
+import { getAttendanceColumns } from "./attendance-columns";
+import { AttendanceFormDialog } from "./attendance-form-dialog";
+import { useAttendancesContentState } from "../hooks/useAttendancesContentState";
 
 export default function AttendancesContent() {
-  const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [selected, setSelected] = useState<AttendanceResource | null>(null)
+  const s = useAttendancesContentState();
+  const { hasPermission } = usePermissions();
+  const canEdit = hasPermission("edit_attendance");
+  const canDelete = hasPermission("delete_attendance");
 
-  const { hasPermission } = usePermissions()
-  //const canEdit = hasPermission('edit_attendance')
-  const canEdit = false
-  const canDelete = hasPermission('delete_attendance')
-
-  const [filtersData, setFiltersData] = useState<Filters>({
-    page: 1,
-    perPage: 10,
-  })
-
-  const { data, isLoading, refetch } = useAttendances(filtersData)
-  const attendances = useMemo(() => data?.data ?? [], [data])
-  const pagination = useMemo(() => ({
-    page: data?.meta?.current_page ?? 1,
-    pageSize: data?.meta?.per_page ?? 10,
-    total: data?.meta?.total ?? 0,
-  }), [data])
-
-  const { create: _create, bulkCreate, update, destroy, isLoading: isMutationLoading } = useAttendancesMutations()
-
-  const { data: servicesData } = useServices({ perPage: 100 }, { staleTime: 5 * 60 * 1000 })
-  const services = useMemo(() => servicesData?.data ?? [], [servicesData])
-
-  const { data: eventsData } = useEvents({ per_page: 100 }, { staleTime: 5 * 60 * 1000 })
-  const events = useMemo(() => eventsData?.data ?? [], [eventsData])
+  const columns = useMemo(() => getAttendanceColumns(s.t), [s.t]);
 
   const filters: DataTableFilter[] = [
     {
-      key: 'service_id',
-      label: 'Servicio',
+      key: "service_id",
+      label: s.t("attendances.table.service"),
       onChange: (value) => {
-        handleGenericFilterChange('service_id', value === 'all' ? undefined : Number(value), setFiltersData)
+        handleGenericFilterChange("service_id", value === "all" ? undefined : Number(value), s.setFiltersData);
       },
-      value: filtersData.service_id?.toString() ?? 'all',
+      value: s.filtersData.service_id?.toString() ?? "all",
       options: [
-        { label: 'Todos', value: 'all' },
-        ...services.map((s) => ({ label: s.attributes.name, value: s.id.toString() })),
+        { label: s.t("common.all"), value: "all" },
+        ...s.services.map((svc) => ({ label: svc.attributes.name, value: svc.id.toString() })),
       ],
     },
-  ]
-
-  const handleBulkSubmit = async (data: BulkCreateData) => {
-    await bulkCreate.mutateAsync(data)
-    setIsDialogOpen(false)
-    setSelected(null)
-  }
-
-  const handleUpdateSubmit = async (data: UpdateData) => {
-    await update.mutateAsync(data)
-    setIsDialogOpen(false)
-    setSelected(null)
-  }
-
-  const handleEdit = (attendance: AttendanceResource) => {
-    setSelected(attendance)
-    setIsDialogOpen(true)
-  }
-
-  const handleDelete = async (id: string | number) => {
-    await destroy.mutateAsync(id)
-  }
-
-  const handleReset = () => {
-    setSelected(null)
-  }
+  ];
 
   return (
     <DataTable
-      columns={attendanceColumns}
-      data={attendances}
+      columns={columns}
+      data={s.attendances}
       searchKey="attributes.member"
-      searchPlaceholder="Buscar por miembro..."
+      searchPlaceholder={s.t("attendances.table.search_placeholder")}
       filters={filters}
-      loading={isLoading || isMutationLoading}
-      onEdit={canEdit ? handleEdit : undefined}
-      onDelete={canDelete ? handleDelete : undefined}
-      onRefresh={refetch}
+      loading={s.isLoading}
+      onEdit={canEdit ? s.handleEdit : undefined}
+      onDelete={canDelete ? s.handleDelete : undefined}
+      onRefresh={s.refetch}
       pagination={{
-        ...pagination,
-        onPageChange: (page) => handleGenericFilterChange('page', page, setFiltersData),
-        onPageSizeChange: (pageSize) => handleGenericFilterChange('perPage', pageSize, setFiltersData),
+        ...s.pagination,
+        onPageChange: (page) => handleGenericFilterChange("page", page, s.setFiltersData),
+        onPageSizeChange: (pageSize) => handleGenericFilterChange("perPage", pageSize, s.setFiltersData),
       }}
-      onChangeChurch={(churchId) => {
-        handleGenericFilterChange('church_id', churchId, setFiltersData)
-      }}
+      onChangeChurch={(churchId) => handleGenericFilterChange("church_id", churchId, s.setFiltersData)}
       toolbar={
         <PermissionGuard permissions={["create_attendance"]}>
           <AttendanceFormDialog
-            isOpen={isDialogOpen}
-            onOpenChange={setIsDialogOpen}
-            onBulkSubmit={handleBulkSubmit}
-            onUpdateSubmit={handleUpdateSubmit}
-            selected={selected}
-            onReset={handleReset}
-            services={services}
-            events={events}
-            isSubmitting={isMutationLoading}
+            isOpen={s.isDialogOpen}
+            onOpenChange={s.setIsDialogOpen}
+            onBulkSubmit={s.handleBulkSubmit}
+            onUpdateSubmit={s.handleUpdateSubmit}
+            selected={s.selected}
+            onReset={s.handleReset}
+            services={s.services}
+            events={s.events}
+            isSubmitting={s.isLoading}
           />
         </PermissionGuard>
       }
       enableSelection={false}
       enableSorting={true}
-      emptyMessage="No se encontraron registros de asistencia."
+      emptyMessage={s.t("attendances.table.empty")}
       showConfirmOnDelete={true}
     />
-  )
+  );
 }

@@ -9,6 +9,7 @@ export interface IncomesMetaExtras {
 export interface IncomeMemberData {
   first_name: string;
   last_name: string;
+  document_number?: string;
   email: string;
   phone: string;
   address: string;

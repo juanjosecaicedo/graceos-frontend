@@ -4,7 +4,7 @@ import axios from "axios"
 
 export async function GET() {
   try {
-    const { data } = await api.get("/siigo/const-centers")
+    const { data } = await api.get("/siigo/cost-centers")
     return NextResponse.json(data)
   } catch (error) {
     if (axios.isAxiosError(error)) {

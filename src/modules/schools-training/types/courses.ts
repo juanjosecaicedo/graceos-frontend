@@ -1,0 +1,36 @@
+import { ApiCollection, ApiResource, BaseFilters } from "@/types/Api";
+
+export type CourseLevel = "basic" | "intermediate" | "advanced";
+export type CourseStatus = "active" | "inactive";
+
+export interface CourseAttributes {
+  name: string;
+  description: string | null;
+  level: CourseLevel;
+  status: CourseStatus;
+  church_id: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export type CourseResource = ApiResource<CourseAttributes>;
+export type CoursesCollection = ApiCollection<CourseAttributes>;
+
+export interface CourseFilters extends BaseFilters {
+  church_id?: number;
+  level?: string;
+  status?: string;
+}
+
+export interface CreateCourseData {
+  name: string;
+  description?: string | null;
+  level: CourseLevel;
+  status: CourseStatus;
+  church_id: number;
+}
+
+export interface UpdateCourseData extends Partial<CreateCourseData> {
+  id: string | number;
+}
+

@@ -1,21 +1,21 @@
-'use client'
+"use client";
 
-import { use } from "react"
-import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage"
-import { Card, CardContent } from "@/components/ui/card"
-import { Skeleton } from "@/components/ui/skeleton"
-import { VolunteerOpportunityForm } from "@/modules/volunteer-opportunities/components/volunteer-opportunity-form"
-import { useVolunteerOpportunity } from "@/modules/volunteer-opportunities/hooks/useVolunteerOpportunities"
-import { PERMISSIONS } from "@/lib/permissions"
-import { useTranslation } from "@/context/i18n-context"
+import { use } from "react";
+import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { VolunteerOpportunityForm } from "@/modules/volunteer-opportunities/components/volunteer-opportunity-form";
+import { useVolunteerOpportunity } from "@/modules/volunteer-opportunities/hooks/useVolunteerOpportunities";
+import { PERMISSIONS } from "@/lib/permissions";
+import { useTranslation } from "@/context/i18n-context";
 
 interface Props {
-  params: Promise<{ id: string }>
+  params: Promise<{ id: string }>;
 }
 
 function EditContent({ id }: { id: string }) {
-  const { t } = useTranslation()
-  const { data, isLoading } = useVolunteerOpportunity(id)
+  const { t } = useTranslation();
+  const { data, isLoading } = useVolunteerOpportunity(id);
 
   if (isLoading) {
     return (
@@ -24,32 +24,36 @@ function EditContent({ id }: { id: string }) {
         <Skeleton className="h-24 w-full" />
         <Skeleton className="h-10 w-full" />
       </div>
-    )
+    );
   }
 
-  const opportunity = data?.data
+  const opportunity = data?.data;
   if (!opportunity) {
-    return <div className="py-8 text-center text-sm text-muted-foreground">{t("volunteering.opportunities.not_found")}</div>
+    return (
+      <div className="py-8 text-center text-sm text-muted-foreground">
+        {t("volunteering.opportunities.not_found")}
+      </div>
+    );
   }
 
-  return <VolunteerOpportunityForm mode="edit" id={opportunity.id} initial_data={opportunity.attributes} />
+  return <VolunteerOpportunityForm mode="edit" id={opportunity.id} initial_data={opportunity.attributes} />;
 }
 
 export default function EditVolunteerOpportunityPage({ params }: Props) {
-  const { id } = use(params)
-  const { t } = useTranslation()
+  const { id } = use(params);
+  const { t, locale } = useTranslation();
 
   return (
     <LayoutPage
       breadcrumbs={[
-        { href: "/volunteering", label: t("volunteering.title") },
-        { href: `/volunteering/${id}`, label: t("volunteering.opportunities.detail_breadcrumb") },
+        { href: `/${locale}/volunteering`, label: t("volunteering.title") },
+        { href: `/${locale}/volunteering/${id}`, label: t("volunteering.opportunities.detail_breadcrumb") },
         { label: t("volunteering.opportunities.edit_title") },
       ]}
       permission_view={PERMISSIONS.VOLUNTEER_OPPORTUNITIES.EDIT}
       title={t("volunteering.opportunities.edit_title")}
       description={t("volunteering.opportunities.edit_description")}
-      backUrl={`/volunteering/${id}`}
+      backUrl={`/${locale}/volunteering/${id}`}
     >
       <Card>
         <CardContent className="pt-6">
@@ -57,5 +61,5 @@ export default function EditVolunteerOpportunityPage({ params }: Props) {
         </CardContent>
       </Card>
     </LayoutPage>
-  )
+  );
 }

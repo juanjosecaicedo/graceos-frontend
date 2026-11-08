@@ -1,208 +1,96 @@
-'use client'
+"use client"
 
-import { useMemo, useState } from "react";
-import { DataTable } from "@/components/data-table";
-import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
-import { Button } from "@/components/ui/button";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  ExpenseFormData,
-  buildExpenseSchema,
-} from "@/modules/expenses/validations";
-import Link from "next/link";
-import { handleGenericFilterChange } from "@/lib/utils";
-import { ExpenseResource, Filters } from "@/modules/expenses/types/expenses";
-import { useExpenses } from "../hooks/useExpensesQueries";
-import { useExpensesMutations } from "../hooks/useExpensesMutations";
-import { getExpenseColumns } from "./expense-columns";
-import { ExpenseFormDialog } from "./expense-form-dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Send, MoreHorizontal } from "lucide-react";
-import { useSettings } from "@/context/settings-context";
-import { useExpenseCategories } from "@/modules/expense-categories/hooks/useExpenseCategoriesQueries";
-import { toast } from "sonner";
-import { useTranslation } from "@/context/i18n-context";
+import { useMemo } from "react"
+import { DataTable } from "@/components/data-table"
+import { usePermissions } from "@/components/auth/permission-guard"
+import { handleGenericFilterChange } from "@/lib/utils"
+import { SiigoIdentificationDialog } from "@/components/finances/siigo-identification-dialog"
+import { getExpenseColumns } from "./expense-columns"
+import { ExpensesCustomActions } from "./expenses-custom-actions"
+import { ExpensesToolbar } from "./expenses-toolbar"
+import { useExpensesContentState } from "./useExpensesContentState"
+import { useSettings } from "@/context/settings-context"
+import { useTranslation } from "@/context/i18n-context"
 
 export default function ExpensesContent() {
-  const { t, locale } = useTranslation();
-  const { get } = useSettings();
-  const billingSoftware = get<string>("finance_billing_software");
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [selectedExpense, setSelectedExpense] = useState<ExpenseResource | null>(null);
-  const permissions = usePermissions();
-  const canEdit = permissions.hasPermission("edit_expenses");
-  const canDelete = permissions.hasPermission("delete_expenses");
+  const { t, locale } = useTranslation()
+  const { get } = useSettings()
+  const billingSoftware = get<string>("finance_billing_software")
+  const permissions = usePermissions()
+  const columns = useMemo(() => getExpenseColumns(t, locale), [t, locale])
 
-  const [filtersData, setFiltersData] = useState<Filters>({
-    search: "",
-    page: 1,
-    perPage: 10,
-  });
-
-  const { data, isLoading: loadingExpenses, refetch } = useExpenses(filtersData);
-  const { data: categoriesData } = useExpenseCategories({ perPage: 100 });
-
-  const expenses = useMemo(() => data?.data ?? [], [data]);
-
-  const expenseCategories = useMemo(
-    () =>
-      categoriesData?.data.map((c) => ({
-        id: Number(c.id),
-        name: c.attributes.name,
-      })) ?? [],
-    [categoriesData],
-  );
-
-  const pagination = useMemo(
-    () => ({
-      page: data?.meta?.current_page ?? 1,
-      pageSize: data?.meta?.per_page ?? 10,
-      total: data?.meta?.total ?? 0,
-    }),
-    [data],
-  );
-
-  const { create, update, destroy, isLoading: isLoadingExpensesMutations } = useExpensesMutations();
-
-  const form = useForm<ExpenseFormData>({
-    resolver: zodResolver(buildExpenseSchema(t)),
-    defaultValues: {
-      name: "",
-      amount: 0,
-      date: new Date(),
-    },
-  });
-
-  const onSubmit = async (formData: ExpenseFormData) => {
-    if (!selectedExpense) {
-      create.mutate(formData);
-    } else {
-      update.mutate({ id: selectedExpense.id, ...formData });
-    }
-    form.reset();
-    setIsDialogOpen(false);
-    setSelectedExpense(null);
-  };
-
-  const handleEdit = (expense: ExpenseResource) => {
-    setSelectedExpense(expense);
-    form.reset({
-      name: expense.attributes.name,
-      amount: Number(expense.attributes.amount),
-      date: new Date(expense.attributes.date),
-      categoryId: expense.attributes.category_id,
-      churchId: expense.attributes.church_id,
-    });
-    setIsDialogOpen(true);
-  };
-
-  const handleDelete = async (id: string | number) => {
-    destroy.mutate(id);
-  };
-
-  const handleSendToSiigo = async (expense: ExpenseResource) => {
-    try {
-      const response = await fetch(`/api/finances/expenses/${expense.id}/send-siigo`, {
-        method: "POST",
-      });
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || t("expenses.messages.siigo_send_error"));
-      }
-
-      toast.success(t("expenses.messages.siigo_send_success"));
-      refetch();
-    } catch (e) {
-      toast.error(t("expenses.messages.siigo_send_error"), {
-        description: e instanceof Error ? e.message : t("common.unknown_error"),
-      });
-    }
-  };
-
-  const handleReset = () => {
-    setSelectedExpense(null);
-    form.reset({});
-  };
-
-  const isLoading = loadingExpenses || isLoadingExpensesMutations;
-
-  const customActions = (expense: ExpenseResource) => (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm">
-          <MoreHorizontal className="h-4 w-4" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuLabel>{t("expenses.table.actions")}</DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        {billingSoftware === "siigo" && (
-          <DropdownMenuItem onClick={() => handleSendToSiigo(expense)}>
-            <Send className="mr-2 h-4 w-4" />
-            {t("expenses.table.send_to_siigo")}
-          </DropdownMenuItem>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
+  const {
+    isDialogOpen,
+    setIsDialogOpen,
+    selectedExpense,
+    setSelectedExpense,
+    siigoTargetExpense,
+    setSiigoTargetExpense,
+    sendingSiigo,
+    setFiltersData,
+    data,
+    expenseCategories,
+    isLoading,
+    refetch,
+    destroy,
+    form,
+    onSubmit,
+    handleEdit,
+    handleSendToSiigo,
+  } = useExpensesContentState(t)
 
   return (
     <>
       <DataTable
-        columns={getExpenseColumns(t, locale)}
-        data={expenses}
+        columns={columns}
+        data={data?.data ?? []}
         searchKey="attributes.name"
         searchPlaceholder={t("expenses.table.search_placeholder")}
         filters={[]}
         loading={isLoading}
-        onEdit={canEdit ? handleEdit : undefined}
-        onDelete={canDelete ? handleDelete : undefined}
+        onEdit={permissions.hasPermission("edit_expenses") ? handleEdit : undefined}
+        onDelete={permissions.hasPermission("delete_expenses") ? (id) => destroy.mutate(id) : undefined}
         onRefresh={refetch}
         pagination={{
-          ...pagination,
-          onPageChange: (page) => {
-            handleGenericFilterChange("page", page, setFiltersData);
-          },
-          onPageSizeChange: (pageSize) => {
-            handleGenericFilterChange("perPage", pageSize, setFiltersData);
-          },
+          page: data?.meta?.current_page ?? 1,
+          pageSize: data?.meta?.per_page ?? 10,
+          total: data?.meta?.total ?? 0,
+          onPageChange: (p) => handleGenericFilterChange("page", p, setFiltersData),
+          onPageSizeChange: (ps) => handleGenericFilterChange("perPage", ps, setFiltersData),
         }}
-        onChangeChurch={(churchId) => {
-          handleGenericFilterChange("church_id", churchId, setFiltersData);
-        }}
+        onChangeChurch={(cId) => handleGenericFilterChange("church_id", cId, setFiltersData)}
         toolbar={
-          <PermissionGuard permissions={["create_expenses"]}>
-            <Button variant="link" asChild>
-              <Link href="/finances/expense-categories">
-                {t("expenses.table.categories_link")}
-              </Link>
-            </Button>
-            <ExpenseFormDialog
-              isOpen={isDialogOpen}
-              onOpenChange={setIsDialogOpen}
-              form={form}
-              onSubmit={onSubmit}
-              selectedExpense={selectedExpense}
-              onReset={handleReset}
-              expenseCategories={expenseCategories}
-            />
-          </PermissionGuard>
+          <ExpensesToolbar
+            isDialogOpen={isDialogOpen}
+            setIsDialogOpen={setIsDialogOpen}
+            form={form}
+            onSubmit={onSubmit}
+            selectedExpense={selectedExpense}
+            onReset={() => { setSelectedExpense(null); form.reset({}) }}
+            expenseCategories={expenseCategories}
+            t={t}
+          />
         }
-        actions={customActions}
+        actions={(exp) => (
+          <ExpensesCustomActions
+            expense={exp}
+            billingSoftware={billingSoftware}
+            onSendToSiigo={setSiigoTargetExpense}
+            t={t}
+          />
+        )}
         enableSelection={false}
         enableSorting={true}
         emptyMessage={t("expenses.table.empty_message")}
         showConfirmOnDelete={true}
       />
+      <SiigoIdentificationDialog
+        open={Boolean(siigoTargetExpense)}
+        onOpenChange={(open) => !open && setSiigoTargetExpense(null)}
+        mode="supplier"
+        isPending={sendingSiigo}
+        onConfirm={handleSendToSiigo}
+      />
     </>
-  );
+  )
 }

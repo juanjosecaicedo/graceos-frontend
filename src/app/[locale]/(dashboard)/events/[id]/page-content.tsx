@@ -11,17 +11,17 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
   const { id } = use(params)
   const { t } = useTranslation()
   const { data: eventResource } = useEvent(id)
-  const attr = eventResource?.attributes || (eventResource as any)?.data?.attributes
-  const eventTitle = attr?.title || t("events.details.title") || "Detalles del Evento"
+  const attr = eventResource?.attributes
+  const eventTitle = attr?.title || t("events.details.title")
 
   return (
     <LayoutPage
       permission_view={PERMISSIONS.EVENTS.VIEW}
       title={eventTitle}
-      description={t("events.details.description") || "Información general, metadatos e inscripciones del evento."}
+      description={t("events.details.description")}
       backUrl="/events"
       breadcrumbs={[
-        { label: t("events.page.breadcrumbs") || "Eventos", href: "/events" },
+        { label: t("events.page.breadcrumbs"), href: "/events" },
         { label: eventTitle },
       ]}
     >

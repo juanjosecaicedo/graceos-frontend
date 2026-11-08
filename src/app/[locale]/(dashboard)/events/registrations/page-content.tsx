@@ -10,13 +10,13 @@ export default function RegistrationsPage() {
 
   return (
     <LayoutPage
-      permission_view={PERMISSIONS.EVENTS.VIEW}
-      title={t("events.registrations.title") || "Gestión de Inscripciones"}
-      description={t("events.registrations.description") || "Administra las inscripciones, asistencia y estado de pago de los participantes."}
+      permission_view={PERMISSIONS.EVENT_REGISTRATIONS.VIEW}
+      title={t("events.registrations.title")}
+      description={t("events.registrations.description")}
       backUrl="/events"
       breadcrumbs={[
-        { label: t("events.page.breadcrumbs") || "Eventos", href: "/events" },
-        { label: t("events.registrations.title") || "Inscripciones" },
+        { label: t("events.page.breadcrumbs"), href: "/events" },
+        { label: t("events.registrations.title") },
       ]}
     >
       <EventRegistrationsContent />

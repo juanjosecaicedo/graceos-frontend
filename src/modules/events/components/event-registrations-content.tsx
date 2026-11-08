@@ -8,6 +8,9 @@ import { useEvents } from "@/modules/events/hooks/useEvents"
 import { EventRegistration, EventRegistrationFilters } from "@/modules/events/types"
 import { getEventRegistrationsColumns } from "@/modules/events/components/event-registrations-columns"
 import { RegistrationPaymentModal } from "@/modules/events/components/registration-payment-modal"
+import { CreateRegistrationDialog } from "@/modules/events/components/create-registration-dialog"
+import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard"
+import { PERMISSIONS } from "@/lib/permissions"
 import { DataTable } from "@/components/data-table"
 import { useTranslation } from "@/context/i18n-context"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -31,6 +34,8 @@ interface EventRegistrationsContentProps {
 
 export function EventRegistrationsContent({ eventId }: EventRegistrationsContentProps) {
   const { t } = useTranslation()
+  const { hasPermission } = usePermissions()
+  const canDelete = hasPermission(PERMISSIONS.EVENT_REGISTRATIONS.DELETE)
 
   // State for Filters
   const [filters, setFilters] = useState<EventRegistrationFilters>({
@@ -138,12 +143,12 @@ export function EventRegistrationsContent({ eventId }: EventRegistrationsContent
         ? [
             {
               key: "event_id",
-              label: t("events.registrations.filter_event") || "Evento",
+              label: t("events.registrations.filter_event"),
               value: filters.event_id ? String(filters.event_id) : "all",
               onChange: (val: string) =>
                 setFilters((prev) => ({ ...prev, event_id: val === "all" ? undefined : val, page: 1 })),
               options: [
-                { label: t("events.registrations.all_events") || "Todos los eventos", value: "all" },
+                { label: t("events.registrations.all_events"), value: "all" },
                 ...eventsList.map((e) => ({ label: e.title, value: String(e.id) })),
               ],
             },
@@ -151,43 +156,43 @@ export function EventRegistrationsContent({ eventId }: EventRegistrationsContent
         : []),
       {
         key: "status",
-        label: t("events.registrations.filter_status") || "Estado inscripción",
+        label: t("events.registrations.filter_status"),
         value: filters.status || "all",
         onChange: (val: string) =>
           setFilters((prev) => ({ ...prev, status: val === "all" ? undefined : val, page: 1 })),
         options: [
-          { label: t("events.registrations.all_statuses") || "Todos los estados", value: "all" },
-          { label: t("events.registrations.status_confirmed") || "Confirmado", value: "confirmed" },
-          { label: t("events.registrations.status_pending") || "Pendiente", value: "pending" },
-          { label: t("events.registrations.status_waitlisted") || "Lista de espera", value: "waitlisted" },
-          { label: t("events.registrations.status_attended") || "Asistió", value: "attended" },
-          { label: t("events.registrations.status_cancelled") || "Cancelado", value: "cancelled" },
+          { label: t("events.registrations.all_statuses"), value: "all" },
+          { label: t("events.registrations.status_confirmed"), value: "confirmed" },
+          { label: t("events.registrations.status_pending"), value: "pending" },
+          { label: t("events.registrations.status_waitlisted"), value: "waitlisted" },
+          { label: t("events.registrations.status_attended"), value: "attended" },
+          { label: t("events.registrations.status_cancelled"), value: "cancelled" },
         ],
       },
       {
         key: "payment_status",
-        label: t("events.registrations.filter_payment") || "Estado de pago",
+        label: t("events.registrations.filter_payment"),
         value: filters.payment_status || "all",
         onChange: (val: string) =>
           setFilters((prev) => ({ ...prev, payment_status: val === "all" ? undefined : val, page: 1 })),
         options: [
-          { label: t("events.registrations.all_payments") || "Todos los pagos", value: "all" },
-          { label: t("events.registrations.payment_paid") || "Pagado", value: "paid" },
-          { label: t("events.registrations.payment_partial") || "Parcial", value: "partial" },
-          { label: t("events.registrations.payment_pending") || "Por Pagar", value: "pending" },
-          { label: t("events.registrations.payment_free") || "Gratis", value: "free" },
+          { label: t("events.registrations.all_payments"), value: "all" },
+          { label: t("events.registrations.payment_paid"), value: "paid" },
+          { label: t("events.registrations.payment_partial"), value: "partial" },
+          { label: t("events.registrations.payment_pending"), value: "pending" },
+          { label: t("events.registrations.payment_free"), value: "free" },
         ],
       },
       {
         key: "registrant_type",
-        label: t("events.registrations.filter_registrant") || "Tipo asistente",
+        label: t("events.registrations.filter_registrant"),
         value: filters.registrant_type || "all",
         onChange: (val: string) =>
           setFilters((prev) => ({ ...prev, registrant_type: val === "all" ? undefined : val, page: 1 })),
         options: [
-          { label: t("events.registrations.all_registrants") || "Todos (Miembro/Invitado)", value: "all" },
-          { label: t("events.registrations.registrant_member") || "Miembros", value: "member" },
-          { label: t("events.registrations.registrant_guest") || "Invitados", value: "guest" },
+          { label: t("events.registrations.all_registrants"), value: "all" },
+          { label: t("events.registrations.registrant_member"), value: "member" },
+          { label: t("events.registrations.registrant_guest"), value: "guest" },
         ],
       },
     ],
@@ -203,7 +208,7 @@ export function EventRegistrationsContent({ eventId }: EventRegistrationsContent
         <Card className="border border-border/80 shadow-2xs">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              {t("events.registrations.capacity_occupancy") || "Aforo / Ocupación"}
+              {t("events.registrations.capacity_occupancy")}
             </CardTitle>
             <Users className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
           </CardHeader>
@@ -213,7 +218,7 @@ export function EventRegistrationsContent({ eventId }: EventRegistrationsContent
               {counters.maxCap > 0 && (
                 <span className="text-muted-foreground text-sm font-normal">
                   {" "}
-                  / {counters.maxCap} {t("events.registrations.capacity_spots") || "cupos"}
+                  / {counters.maxCap} {t("events.registrations.capacity_spots")}
                 </span>
               )}
             </div>
@@ -221,12 +226,12 @@ export function EventRegistrationsContent({ eventId }: EventRegistrationsContent
               <div className="space-y-1.5 mt-2">
                 <Progress value={counters.capacityPercentage} className="h-2" />
                 <p className="text-xs text-muted-foreground">
-                  {counters.capacityPercentage}% {t("events.registrations.capacity_consumed") || "del aforo consumido"}
+                  {counters.capacityPercentage}% {t("events.registrations.capacity_consumed")}
                 </p>
               </div>
             ) : (
               <p className="text-xs text-muted-foreground mt-1">
-                {t("events.registrations.no_capacity_limit") || "Sin límite de capacidad configurado"}
+                {t("events.registrations.no_capacity_limit")}
               </p>
             )}
           </CardContent>
@@ -235,7 +240,7 @@ export function EventRegistrationsContent({ eventId }: EventRegistrationsContent
         <Card className="border border-border/80 shadow-2xs">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              {t("events.registrations.pending_registrations") || "Inscripciones Pendientes"}
+              {t("events.registrations.pending_registrations")}
             </CardTitle>
             <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
           </CardHeader>
@@ -244,7 +249,7 @@ export function EventRegistrationsContent({ eventId }: EventRegistrationsContent
               {counters.pendingCount}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
-              {t("events.registrations.pending_desc") || "Pendientes por pago o confirmación"}
+              {t("events.registrations.pending_desc")}
             </p>
           </CardContent>
         </Card>
@@ -252,7 +257,7 @@ export function EventRegistrationsContent({ eventId }: EventRegistrationsContent
         <Card className="border border-border/80 shadow-2xs">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              {t("events.registrations.confirmed_attendance") || "Asistencia Confirmada"}
+              {t("events.registrations.confirmed_attendance")}
             </CardTitle>
             <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           </CardHeader>
@@ -261,7 +266,7 @@ export function EventRegistrationsContent({ eventId }: EventRegistrationsContent
               {counters.attendedCount}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
-              {t("events.registrations.confirmed_desc") || "Check-in realizado en el evento"}
+              {t("events.registrations.confirmed_desc")}
             </p>
           </CardContent>
         </Card>
@@ -269,7 +274,7 @@ export function EventRegistrationsContent({ eventId }: EventRegistrationsContent
         <Card className="border border-border/80 shadow-2xs">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              {t("events.registrations.total_collected") || "Total Recaudado"}
+              {t("events.registrations.total_collected")}
             </CardTitle>
             <DollarSign className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           </CardHeader>
@@ -278,7 +283,7 @@ export function EventRegistrationsContent({ eventId }: EventRegistrationsContent
               ${counters.totalCollected.toLocaleString("es-CO", { minimumFractionDigits: 2 })}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
-              {t("events.registrations.collected_desc") || "Cobrado en abonos / inscripciones"}
+              {t("events.registrations.collected_desc")}
             </p>
           </CardContent>
         </Card>
@@ -291,10 +296,10 @@ export function EventRegistrationsContent({ eventId }: EventRegistrationsContent
         loading={isLoading}
         enableSearch
         onSearchChange={(val) => setFilters((prev) => ({ ...prev, search: val, page: 1 }))}
-        searchPlaceholder={t("events.registrations.search_placeholder") || "Buscar por código, nombre o correo..."}
+        searchPlaceholder={t("events.registrations.search_placeholder")}
         filters={tableFilters}
         onRefresh={refetch}
-        onDelete={handleDeleteRegistration}
+        onDelete={canDelete ? handleDeleteRegistration : undefined}
         showConfirmOnDelete={true}
         deleteConfirmTitle={t("events.registrations.cancel_dialog_title")}
         deleteConfirmDescription={t("events.registrations.cancel_dialog_desc")}
@@ -305,45 +310,51 @@ export function EventRegistrationsContent({ eventId }: EventRegistrationsContent
           return (
             <div className="flex items-center gap-1.5 justify-end">
               {!isAttended && (
-                <Button
-                  variant="outline"
-                  size="xs"
-                  className="h-8 gap-1 border-indigo-500/30 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-500/10"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    handleCheckIn(reg)
-                  }}
-                >
-                  <UserCheck className="h-3.5 w-3.5 text-indigo-600" />
-                  <span>{t("events.registrations.actions.checkin") || "Check-in"}</span>
-                </Button>
+                <PermissionGuard permissions={[PERMISSIONS.EVENT_REGISTRATIONS.CHECKIN]}>
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    className="h-8 gap-1 border-indigo-500/30 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-500/10"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleCheckIn(reg)
+                    }}
+                  >
+                    <UserCheck className="h-3.5 w-3.5 text-indigo-600" />
+                    <span>{t("events.registrations.actions.checkin")}</span>
+                  </Button>
+                </PermissionGuard>
               )}
 
               {hasBalance && (
-                <Button
-                  variant="outline"
-                  size="xs"
-                  className="h-8 gap-1 border-emerald-500/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    handleOpenPaymentModal(reg)
-                  }}
-                >
-                  <DollarSign className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>{t("events.registrations.actions.pay") || "Abonar"}</span>
-                </Button>
+                <PermissionGuard permissions={[PERMISSIONS.EVENT_REGISTRATIONS.EDIT]}>
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    className="h-8 gap-1 border-emerald-500/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleOpenPaymentModal(reg)
+                    }}
+                  >
+                    <DollarSign className="h-3.5 w-3.5 text-emerald-600" />
+                    <span>{t("events.registrations.actions.pay")}</span>
+                  </Button>
+                </PermissionGuard>
               )}
             </div>
           )
         }}
         toolbar={
           <div className="flex items-center gap-2">
-            <Button asChild variant="outline" size="sm" className="gap-2 border-indigo-500/30 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-500/10">
-              <Link href="/events/check-in">
-                <QrCode className="h-4 w-4" />
-                <span>{t("events.registrations.scanner_checkin") || "Escáner / Check-in"}</span>
-              </Link>
-            </Button>
+            <PermissionGuard permissions={[PERMISSIONS.EVENT_REGISTRATIONS.CHECKIN]}>
+              <Button asChild variant="outline" size="sm" className="gap-2 border-indigo-500/30 text-indigo-700 dark:text-indigo-400 hover:bg-indigo-500/10">
+                <Link href="/events/check-in">
+                  <QrCode className="h-4 w-4" />
+                  <span>{t("events.registrations.scanner_checkin")}</span>
+                </Link>
+              </Button>
+            </PermissionGuard>
 
             <Button
               variant="outline"
@@ -353,8 +364,10 @@ export function EventRegistrationsContent({ eventId }: EventRegistrationsContent
               disabled={isExporting}
             >
               <Download className="h-4 w-4" />
-              <span>{isExporting ? t("events.registrations.exporting") || "Exportando..." : t("events.registrations.export_button") || "Exportar Excel/CSV"}</span>
+              <span>{isExporting ? t("events.registrations.exporting") : t("events.registrations.export_button")}</span>
             </Button>
+
+            <CreateRegistrationDialog defaultEventId={eventId} />
           </div>
         }
         pagination={{

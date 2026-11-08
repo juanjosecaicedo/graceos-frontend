@@ -36,8 +36,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    await api.delete(`/churches/${id}`);
-    return NextResponse.json({ message: "Iglesia eliminada correctamente" });
+    const { data } = await api.delete(`/churches/${id}`);
+    return NextResponse.json(data);
   } catch (error) {
     if (axios.isAxiosError(error)) {
       return NextResponse.json(error.response?.data, {

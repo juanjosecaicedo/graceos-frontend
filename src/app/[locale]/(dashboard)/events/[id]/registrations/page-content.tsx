@@ -12,13 +12,13 @@ export default function EventRegistrationsPage({ params }: { params: Promise<{ i
 
   return (
     <LayoutPage
-      permission_view={PERMISSIONS.EVENTS.VIEW}
-      title={t("events.registrations.event_title") || "Inscripciones del Evento"}
-      description={t("events.registrations.event_description") || "Listado de participantes e historial de pagos para este evento."}
+      permission_view={PERMISSIONS.EVENT_REGISTRATIONS.VIEW}
+      title={t("events.registrations.event_title")}
+      description={t("events.registrations.event_description")}
       backUrl="/events"
       breadcrumbs={[
-        { label: t("events.page.breadcrumbs") || "Eventos", href: "/events" },
-        { label: t("events.registrations.title") || "Inscripciones" },
+        { label: t("events.page.breadcrumbs"), href: "/events" },
+        { label: t("events.registrations.title") },
       ]}
     >
       <EventRegistrationsContent eventId={id} />

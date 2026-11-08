@@ -30,7 +30,7 @@ export default function EventsContent() {
   });
   const { data: eventsData, isLoading: eventsLoading } = useEvents(filters);
   const { data: evetStatisticsData, isLoading: statisticsLoading } =
-    useEventsStatistics();
+    useEventsStatistics(filters.church_id);
 
   const { deleteEvent } = useEventsMutations();
 
@@ -97,20 +97,22 @@ export default function EventsContent() {
         enableColumnSizing
         toolbar={
           <div className="flex items-center gap-2">
-            <Button asChild variant="outline" size="sm">
-              <Link href="/events/check-in">
-                <QrCode data-icon="inline-start" />
-                <span>{t("events.actions.qr_scanner") || "Escáner QR"}</span>
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/events/registrations">
-                <Users data-icon="inline-start" />
-                <span>
-                  {t("events.actions.registrations") || "Inscripciones"}
-                </span>
-              </Link>
-            </Button>
+            <PermissionGuard permissions={[PERMISSIONS.EVENT_REGISTRATIONS.CHECKIN]}>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/events/check-in">
+                  <QrCode data-icon="inline-start" />
+                  <span>{t("events.actions.qr_scanner")}</span>
+                </Link>
+              </Button>
+            </PermissionGuard>
+            <PermissionGuard permissions={[PERMISSIONS.EVENT_REGISTRATIONS.VIEW]}>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/events/registrations">
+                  <Users data-icon="inline-start" />
+                  <span>{t("events.actions.registrations")}</span>
+                </Link>
+              </Button>
+            </PermissionGuard>
             <PermissionGuard permissions={[PERMISSIONS.EVENTS.CREATE]}>
               <Button asChild size="sm">
                 <Link href="/events/crear">

@@ -229,7 +229,7 @@ export default function DashboardContent() {
         </div>
       </div>
 
-      <TodaysBirthdays />
+      <TodaysBirthdays church={church} />
 
       {/* Dashboard Filters Toolbar */}
       <DashboardFilters

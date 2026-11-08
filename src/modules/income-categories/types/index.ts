@@ -11,7 +11,7 @@ export interface IncomeCategoryAttributes {
 export type IncomeCategoryResource = ApiResource<IncomeCategoryAttributes>;
 export type IncomeCategoriesCollection = ApiCollection<IncomeCategoryAttributes>;
 
-export interface Filters extends BaseFilters {}
+export type Filters = BaseFilters;
 
 export interface CreateData {
   name: string;

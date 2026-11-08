@@ -71,6 +71,10 @@ export function EventCollectionPaymentsTable({
         return t("eventCollections.payments.method_transfer");
       case "card":
         return t("eventCollections.payments.method_card");
+      case "check":
+        return t("eventCollections.payments.method_check");
+      case "other":
+        return t("eventCollections.payments.method_other");
       default:
         return method;
     }
@@ -82,6 +86,8 @@ export function EventCollectionPaymentsTable({
         return t("eventCollections.payments.status_completed");
       case "pending":
         return t("eventCollections.payments.status_pending");
+      case "cancelled":
+        return t("eventCollections.payments.status_cancelled");
       default:
         return status;
     }
@@ -230,7 +236,9 @@ export function EventCollectionPaymentsTable({
                           variant={
                             attrs.status === "completed"
                               ? "default"
-                              : "secondary"
+                              : attrs.status === "cancelled"
+                                ? "destructive"
+                                : "secondary"
                           }
                         >
                           {getStatusLabel(attrs.status)}

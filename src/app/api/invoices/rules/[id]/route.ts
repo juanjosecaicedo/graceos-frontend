@@ -8,7 +8,7 @@ export async function GET(
 ) {
   const { id } = await params
   try {
-    const { data } = await api.get(`/invoices/rules/${id}`)
+    const { data } = await api.get(`/invoice-rules/${id}`)
     return NextResponse.json(data)
   } catch (error) {
     if (axios.isAxiosError(error)) {
@@ -24,8 +24,16 @@ export async function PUT(
 ) {
   const { id } = await params
   const body = await request.json()
+  const payload = {
+    ...body,
+    ...(body.active !== undefined && { is_active: body.active }),
+    ...(body.churchId !== undefined && { church_id: body.churchId }),
+  }
+  delete payload.active
+  delete payload.churchId
+
   try {
-    const { data } = await api.put(`/invoices/rules/${id}`, body)
+    const { data } = await api.put(`/invoice-rules/${id}`, payload)
     return NextResponse.json(data)
   } catch (error) {
     if (axios.isAxiosError(error)) {
@@ -41,7 +49,7 @@ export async function DELETE(
 ) {
   const { id } = await params
   try {
-    const { data } = await api.delete(`/invoices/rules/${id}`)
+    const { data } = await api.delete(`/invoice-rules/${id}`)
     return NextResponse.json(data)
   } catch (error) {
     if (axios.isAxiosError(error)) {

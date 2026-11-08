@@ -7,10 +7,22 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const params: Record<string, string> = {}
 
-    const allowed = ["page", "per_page", "church_id", "status", "pastoral_role", "search", "sort_by", "sort_order"]
+    const allowed = [
+      "page",
+      "per_page",
+      "perPage",
+      "church_id",
+      "status",
+      "pastoral_role",
+      "search",
+      "sort_by",
+      "sort_order",
+    ]
     for (const key of allowed) {
       const val = searchParams.get(key)
-      if (val) params[key] = val
+      if (val && val !== "all") {
+        params[key === "perPage" ? "per_page" : key] = val
+      }
     }
 
     const { data } = await api.get("/pastors", { params })
@@ -19,7 +31,7 @@ export async function GET(request: NextRequest) {
     if (axios.isAxiosError(error)) {
       return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
     }
-    return NextResponse.json({ message: "Error interno" }, { status: 500 })
+    return NextResponse.json({ message: "Internal Server Error" }, { status: 500 })
   }
 }
 
@@ -32,6 +44,6 @@ export async function POST(request: NextRequest) {
     if (axios.isAxiosError(error)) {
       return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
     }
-    return NextResponse.json({ message: "Error interno" }, { status: 500 })
+    return NextResponse.json({ message: "Internal Server Error" }, { status: 500 })
   }
 }

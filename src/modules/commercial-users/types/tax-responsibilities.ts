@@ -14,8 +14,7 @@ export interface Responsibility {
   updatedAt: string
 }
 
-export interface Filters extends BaseFilters {
-}
+export type Filters = BaseFilters;
 
 export type CreateData = Omit<Responsibility, 'id' | 'createdAt' | 'updatedAt'>
 

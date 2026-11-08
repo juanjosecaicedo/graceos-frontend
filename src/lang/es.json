@@ -332,7 +332,10 @@
         "date_required": "La fecha es requerida",
         "invalid_method": "Método de pago inválido",
         "invalid_status": "Estado inválido"
-      }
+      },
+      "method_check": "Cheque",
+      "method_other": "Otro",
+      "status_cancelled": "Cancelado"
     },
     "sales": {
       "title": "Registro de ventas",
@@ -507,11 +510,15 @@
       "saving": "Guardando...",
       "save_member": "Guardar Miembro",
       "update_member": "Actualizar Miembro",
-      "register_member": "Registrar Miembro"
+      "register_member": "Registrar Miembro",
+      "personal_desc": "Nombre, documento, datos de contacto y residencia",
+      "ministerial_desc": "Bautismo, nivel espiritual, rol y habilidades",
+      "additional_desc": "Contacto de emergencia, estado del miembro y notas"
     },
     "actions": {
       "new_member": "Nuevo Miembro",
-      "visitors": "Vistantes"
+      "visitors": "Vistantes",
+      "new_believer": "Nuevo Creyente"
     },
     "messages": {
       "empty_message": "No se encontraron miembros.",
@@ -581,7 +588,10 @@
       "first_name_min": "El nombre debe tener al menos 2 caracteres",
       "last_name_min": "El apellido debe tener al menos 2 caracteres",
       "invalid_email": "Correo electrónico inválido",
-      "emergency_contact_required": "El contacto de emergencia es requerido"
+      "emergency_contact_required": "El contacto de emergencia es requerido",
+      "membership_date_required": "La fecha de membresía es obligatoria",
+      "baptism_date_required": "La fecha de bautismo es obligatoria cuando está bautizado",
+      "church_required": "Debes seleccionar una iglesia"
     },
     "detail": {
       "title": "Detalle del Miembro",
@@ -626,7 +636,8 @@
       "department": "Departamento",
       "hire_date": "Fecha de Contratación",
       "salary": "Salario",
-      "employment_status": "Estado Laboral"
+      "employment_status": "Estado Laboral",
+      "decision_date": "Fecha de Decisión"
     },
     "visitors": {
       "title": "Visitantes",
@@ -644,10 +655,13 @@
         "visit_date": "Fecha de visita"
       },
       "actions": {
-        "new_visitor": "Nuevo Visitante"
+        "new_visitor": "Nuevo Visitante",
+        "convert_to_member": "Convertir a miembro"
       },
       "messages": {
-        "empty_message": "No hay visitantes registrados"
+        "empty_message": "No hay visitantes registrados",
+        "convert_success": "Visitante convertido a miembro exitosamente",
+        "convert_error": "Error al convertir el visitante a miembro"
       },
       "form": {
         "title": "Información del Visitante",
@@ -687,16 +701,58 @@
           "notes": "Notas",
           "notes_placeholder": "Notas sobre el seguimiento...",
           "save": "Registrar Seguimiento",
-          "saving": "Guardando..."
+          "saving": "Guardando...",
+          "edit_title": "Editar Seguimiento",
+          "update": "Actualizar Seguimiento",
+          "followed_by": "Responsable del Seguimiento *",
+          "followed_by_placeholder": "Seleccionar miembro responsable..."
         },
         "messages": {
           "empty": "No hay seguimientos registrados para este visitante",
           "create_success": "Seguimiento registrado exitosamente",
           "create_error": "Error al registrar el seguimiento",
           "delete_success": "Seguimiento eliminado exitosamente",
-          "delete_error": "Error al eliminar el seguimiento"
+          "delete_error": "Error al eliminar el seguimiento",
+          "update_success": "Seguimiento actualizado exitosamente",
+          "update_error": "Error al actualizar el seguimiento"
+        },
+        "validation": {
+          "followed_by_required": "Selecciona el miembro que realizó el seguimiento",
+          "followup_date_required": "La fecha de seguimiento es obligatoria"
         }
       }
+    },
+    "sort": {
+      "first_name": "Nombre",
+      "last_name": "Apellido",
+      "created_at": "Fecha de creación",
+      "updated_at": "Última actualización"
+    },
+    "new_believer_dialog": {
+      "title": "Registrar Nuevo Creyente",
+      "description": "Registra rápidamente a una persona que tomó decisión de fe para iniciar su seguimiento espiritual.",
+      "first_name": "Nombres*",
+      "last_name": "Apellidos*",
+      "email": "Correo electrónico",
+      "phone": "Teléfono",
+      "church": "Iglesia*",
+      "church_placeholder": "Selecciona la iglesia...",
+      "gender": "Género",
+      "select_gender": "Seleccionar...",
+      "unspecified": "— Sin especificar —",
+      "male": "Masculino",
+      "female": "Femenino",
+      "decision_date": "Fecha de decisión",
+      "address": "Dirección",
+      "notes": "Notas / Petición de oración",
+      "notes_placeholder": "Observaciones para consolidación o seguimiento...",
+      "submit": "Registrar Nuevo Creyente",
+      "success": "Nuevo creyente registrado exitosamente",
+      "error": "Error al registrar nuevo creyente",
+      "first_name_required": "El nombre es obligatorio.",
+      "last_name_required": "El apellido es obligatorio.",
+      "church_required": "Debes seleccionar una iglesia.",
+      "invalid_email": "Ingresa un correo electrónico válido."
     }
   },
   "users": {
@@ -799,7 +855,9 @@
       "update_success": "Usuario actualizado",
       "update_error": "Error al actualizar el usuario",
       "delete_success": "Usuario eliminado con éxito.",
-      "delete_error": "Error al eliminar usuario"
+      "delete_error": "Error al eliminar usuario",
+      "assign_churches_success": "Iglesias asignadas correctamente",
+      "assign_churches_error": "Error al asignar iglesias"
     }
   },
   "common": {
@@ -981,7 +1039,16 @@
       "siigo_purchase_tax_label": "Impuesto por Defecto (Compras)",
       "siigo_purchase_tax_placeholder": "Seleccione Impuesto",
       "siigo_purchase_product_label": "Producto/Servicio (Compras)",
-      "siigo_purchase_product_placeholder": "Seleccione Item"
+      "siigo_purchase_product_placeholder": "Seleccione Item",
+      "siigo_voucher_doc_label": "Doc. Recibos de Caja (Ingresos)",
+      "siigo_voucher_doc_placeholder": "Doc. Recibo de Caja",
+      "siigo_send_dialog_title": "Enviar documento a Siigo",
+      "siigo_customer_id_desc": "Ingrese el número de identificación (cédula o NIT) del tercero en Siigo para emitir el recibo de caja.",
+      "siigo_supplier_id_desc": "Ingrese el número de identificación (NIT o cédula) del proveedor en Siigo para emitir el documento soporte.",
+      "siigo_identification_label": "Identificación / NIT *",
+      "siigo_identification_required": "La identificación es obligatoria",
+      "siigo_cancel": "Cancelar",
+      "siigo_confirm_send": "Enviar a Siigo"
     },
     "notifications": {
       "title": "Configuración de Notificaciones",
@@ -1399,7 +1466,10 @@
       "this_month": "Este mes: {count}",
       "of_total": "{percentage}% del total",
       "average": "Promedio",
-      "receive_notifications": "Reciben notificaciones"
+      "receive_notifications": "Reciben notificaciones",
+      "pending": "Pendientes",
+      "pending_review": "{count} mensajes por revisar",
+      "pending_review_singular": "1 mensaje por revisar"
     },
     "filters": {
       "search_placeholder": "Buscar notificaciones...",
@@ -1563,14 +1633,29 @@
       "with_leader": "Con Líder",
       "leader_desc": "Equipos con líder asignado",
       "apps": "Apps Disponibles",
-      "apps_desc": "Aplicaciones móviles"
+      "apps_desc": "Aplicaciones móviles",
+      "total_members": "Total Integrantes",
+      "members_desc": "Miembros asignados a equipos",
+      "leaders": "Líderes de Equipo",
+      "ministries": "Ministerios",
+      "active_badge": "Activos",
+      "servers_badge": "Servidores",
+      "in_charge_badge": "Encargados"
     },
     "table": {
       "name": "Nombre del equipo",
       "members": "Miembros",
       "add_member": "Agregar miembro",
       "search": "Buscar equipos...",
-      "new_team": "Nuevo Equipo"
+      "new_team": "Nuevo Equipo",
+      "church": "Iglesia",
+      "empty": "No se encontraron equipos."
+    },
+    "validation": {
+      "name_required": "El nombre del equipo es obligatorio",
+      "color_required": "El color es obligatorio",
+      "church_required": "La iglesia es obligatoria",
+      "apk_url_invalid": "Debe ser una URL válida"
     },
     "form": {
       "create_title": "Crear Nuevo Equipo",
@@ -1606,6 +1691,7 @@
       "update_error": "Error al actualizar el equipo"
     },
     "members_form": {
+      "leader": "Líder",
       "title": "Miembros del equipo",
       "desc": "Aquí puedes administrar los miembros del equipo seleccionado.",
       "warning": "¡Aviso!",
@@ -1772,7 +1858,20 @@
       "actions_count": ":count acción(es)",
       "search_placeholder": "Buscar reglas...",
       "new_rule": "Nueva Regla",
-      "empty_message": "No se encontraron reglas de facturación."
+      "empty_message": "No se encontraron reglas de facturación.",
+      "messages": {
+        "created": "Regla creada",
+        "created_description": "La regla ha sido creada exitosamente",
+        "create_error": "No se pudo crear la regla",
+        "updated": "Regla actualizada",
+        "updated_description": "La regla ha sido actualizada exitosamente",
+        "update_error": "No se pudo actualizar la regla",
+        "deleted": "Regla eliminada",
+        "deleted_description": "La regla ha sido eliminada exitosamente",
+        "delete_error": "No se pudo eliminar la regla",
+        "toggled": "Regla actualizada",
+        "toggled_description": "El estado de la regla ha sido actualizado"
+      }
     },
     "rule_form": {
       "new_title": "Nueva Regla de Facturación",
@@ -1831,6 +1930,20 @@
       "updating": "Actualizando...",
       "create": "Crear Regla",
       "update": "Actualizar Regla"
+    },
+    "messages": {
+      "created": "Factura creada",
+      "created_description": "La factura ha sido creada exitosamente",
+      "create_error": "No se pudo crear la factura",
+      "updated": "Factura actualizada",
+      "updated_description": "La factura ha sido actualizada exitosamente",
+      "update_error": "No se pudo actualizar la factura",
+      "deleted": "Factura eliminada",
+      "deleted_description": "La factura ha sido eliminada exitosamente",
+      "delete_error": "No se pudo eliminar la factura",
+      "sent": "Factura enviada",
+      "sent_description": "La factura ha sido enviada al proveedor exitosamente",
+      "send_error": "No se pudo enviar la factura"
     }
   },
   "events": {
@@ -1969,7 +2082,13 @@
       "is_paid_description": "Determina el valor de la inscripción para los asistentes.",
       "price_placeholder": "0.00",
       "status_label": "Estado",
-      "status_placeholder": "Seleccionar estado"
+      "status_placeholder": "Seleccionar estado",
+      "requires_registration_label": "¿Requiere inscripción previa?",
+      "registration_section_desc": "Configura los límites de aforo, el período de inscripción y permisos de invitados.",
+      "allow_guest_registration_label": "Permitir registro de invitados",
+      "allow_guest_registration_desc": "Permite que personas no registradas como miembros se inscriban",
+      "is_public_label": "Visibilidad e inscripción pública",
+      "is_public_desc": "El evento será visible para inscripciones públicas en la web / app"
     },
     "delete_dialog_title": "¿Eliminar evento?",
     "delete_dialog_desc": "Esta acción no se puede deshacer. Esto eliminará permanentemente el evento y sus inscripciones asociadas.",
@@ -2043,7 +2162,35 @@
       },
       "cancel_dialog_title": "¿Cancelar inscripción?",
       "cancel_dialog_desc": "¿Estás seguro de cancelar la inscripción de {name}? Esta acción no se puede deshacer.",
-      "cancel_dialog_confirm": "Sí, cancelar"
+      "cancel_dialog_confirm": "Sí, cancelar",
+      "created_error": "Error al registrar inscripción",
+      "updated_error": "Error al actualizar inscripción",
+      "deleted_error": "Error al eliminar inscripción",
+      "checkin_error": "Error al realizar check-in",
+      "payment_error": "Error al registrar el pago",
+      "registrant_member_single": "Miembro",
+      "registrant_guest_single": "Invitado",
+      "new_button": "Nueva Inscripción",
+      "form": {
+        "title": "Registrar Participante",
+        "description": "Inscribe manualmente a un miembro o invitado en un evento.",
+        "event_label": "Evento*",
+        "event_placeholder": "Selecciona un evento...",
+        "event_required": "Debes seleccionar un evento.",
+        "registrant_type_label": "Tipo de participante",
+        "member_label": "Miembro*",
+        "member_placeholder": "Selecciona un miembro...",
+        "member_required": "Debes seleccionar un miembro.",
+        "guest_name": "Nombre completo*",
+        "guest_name_placeholder": "Ej: María Gómez",
+        "guest_name_required": "El nombre del invitado es obligatorio.",
+        "guest_document": "Documento (opcional)",
+        "guest_phone": "Teléfono (opcional)",
+        "guest_email": "Correo electrónico (opcional)",
+        "invalid_email": "Ingresa un correo electrónico válido.",
+        "notes_label": "Notas (opcional)",
+        "submit": "Registrar Inscripción"
+      }
     },
     "messages": {
       "load_error": "Error al cargar los eventos",
@@ -2060,7 +2207,11 @@
       "api_create_error": "Error al crear el evento",
       "api_update_error": "Error al actualizar el evento",
       "export_success": "Exportación descargada correctamente",
-      "export_error": "Error al exportar la lista de inscritos"
+      "export_error": "Error al exportar la lista de inscritos",
+      "publish_planning_success": "Eventos publicados exitosamente",
+      "publish_planning_error": "Error al publicar la planeación",
+      "clear_drafts_success": "Borradores eliminados exitosamente",
+      "clear_drafts_error": "Error al limpiar borradores"
     },
     "validation": {
       "title_min": "El título debe tener al menos 3 caracteres.",
@@ -2068,12 +2219,24 @@
       "category_required": "Selecciona una categoría.",
       "date_invalid": "Fecha inválida.",
       "location_required": "La ubicación es requerida.",
-      "church_required": "Debe seleccionar una iglesia."
+      "church_required": "Debe seleccionar una iglesia.",
+      "meeting_link_url": "Ingresa un enlace válido que comience con http:// o https://."
     },
     "payment_modal": {
       "title": "Registrar Pago / Abono",
       "amount_label": "Monto a abonar",
-      "notes_label": "Notas o comprobante (opcional)"
+      "notes_label": "Notas o comprobante (opcional)",
+      "code_label": "Código",
+      "participant": "Participante",
+      "total_cost": "Costo Total del Evento",
+      "amount_paid": "Monto Pagado a la fecha",
+      "balance_due": "Saldo Pendiente",
+      "pay_full": "Saldar total (${amount})",
+      "amount_positive": "Ingresa un monto mayor a 0.",
+      "exceeds_balance": "El monto abonado no puede superar el saldo pendiente.",
+      "notes_placeholder": "Ej: Transferencia Nequi #123456, Pago en efectivo en caja...",
+      "saving": "Guardando...",
+      "confirm": "Confirmar Pago"
     },
     "checkin": {
       "title": "Escáner & Check-in de Eventos",
@@ -2114,6 +2277,26 @@
       "evento_especial": "Evento Especial",
       "taller": "Taller",
       "otro": "Otro"
+    },
+    "scanner": {
+      "card_title": "Escáner de Código QR / Check-in",
+      "card_desc": "Escanea el código QR con tu lector de código de barras o escribe el código de inscripción (ej: REG-EVT-X8K9L2).",
+      "input_placeholder": "Escanea o escribe el código (REG-EVT-...)",
+      "verifying": "Verificando...",
+      "process": "Procesar",
+      "scan_another": "Escanear otro código",
+      "status_success": "¡Check-in Exitoso!",
+      "status_already": "Participante Ya Registrado",
+      "status_payment_pending": "Check-in con Pago Pendiente",
+      "status_error": "Error en Registro",
+      "msg_already_checked_in": "Este participante ya realizó su check-in anteriormente.",
+      "msg_payment_pending": "Check-in realizado, pero tiene un saldo pendiente de ${amount}.",
+      "msg_success": "Check-in realizado con éxito.",
+      "msg_invalid_code": "Código de inscripción no válido o no encontrado",
+      "participant": "Participante",
+      "code": "Código",
+      "registration_status": "Estado de Inscripción",
+      "payment_status": "Estado de Pago"
     }
   },
   "planning": {
@@ -2397,7 +2580,12 @@
     },
     "pagination": {
       "info": "Página {page} de {total} · {count} noticias"
-    }
+    },
+    "sidebar": {
+      "categories": "Categorías de Anuncios"
+    },
+    "end_of_news": "Has llegado al final de las noticias.",
+    "editorial": "GraceOS Editorial"
   },
   "richEditor": {
     "placeholder": "Empieza a escribir...",
@@ -2534,7 +2722,9 @@
     "validation": {
       "church_required": "La iglesia o sede es obligatoria",
       "type_required": "El tipo de contrato es obligatorio",
-      "start_date_required": "La fecha de inicio es obligatoria"
+      "start_date_required": "La fecha de inicio es obligatoria",
+      "end_date_after_start": "La fecha de fin debe ser posterior a la fecha de inicio.",
+      "invalid_salary": "El salario debe ser un número mayor o igual a cero."
     },
     "form": {
       "church": "Iglesia / Sede",
@@ -2676,6 +2866,12 @@
       "update_error": "Error al actualizar el empleado.",
       "delete_success": "Empleado eliminado exitosamente.",
       "delete_error": "Error al eliminar el empleado."
+    },
+    "validation": {
+      "member_required": "Debes seleccionar un miembro.",
+      "church_required": "Debes seleccionar una iglesia.",
+      "position_required": "El cargo es obligatorio.",
+      "hire_date_required": "La fecha de contratación es obligatoria."
     }
   },
   "pastors": {
@@ -2782,7 +2978,12 @@
       "member_required": "Debe seleccionar un miembro",
       "church_required": "Debe seleccionar una iglesia",
       "pastoral_role_required": "El rol pastoral es requerido",
-      "status_required": "El estado es requerido"
+      "status_required": "El estado es requerido",
+      "church_name_required": "El nombre de la iglesia es obligatorio.",
+      "role_required": "El cargo o rol es obligatorio.",
+      "start_date_required": "La fecha de inicio es obligatoria.",
+      "end_date_after_start": "La fecha de fin debe ser posterior a la fecha de inicio.",
+      "credential_expiry_after_ordination": "El vencimiento de la credencial debe ser posterior a la fecha de ordenación."
     },
     "form": {
       "member_section": "Datos del Miembro",
@@ -3440,6 +3641,21 @@
     }
   },
   "attendances": {
+    "table": {
+      "member": "Miembro",
+      "reference": "Servicio / Evento",
+      "service": "Servicio",
+      "event": "Evento",
+      "church": "Iglesia",
+      "registered": "Registrado",
+      "search_placeholder": "Buscar por miembro...",
+      "empty": "No se encontraron registros de asistencia."
+    },
+    "validation": {
+      "member_required": "El miembro es requerido",
+      "service_or_event_required": "Debe seleccionar un servicio o evento",
+      "members_min": "Debe seleccionar al menos un miembro"
+    },
     "messages": {
       "create_error": "Error al registrar la asistencia",
       "create_success": "Asistencia registrada correctamente",
@@ -3590,7 +3806,13 @@
       "total_templates": "Total Plantillas",
       "email_templates": "Plantillas Email",
       "whatsapp_templates": "Plantillas WhatsApp",
-      "entity_types": "Entidades Conectadas"
+      "entity_types": "Entidades Conectadas",
+      "system_badge": "Sistema",
+      "registered_desc": "Plantillas registradas",
+      "email_desc": "Formatos HTML para correo",
+      "whatsapp_desc": "Mensajes de texto directo",
+      "modules_badge": "Módulos",
+      "entities_desc": "Orígenes de datos dinámicos"
     },
     "columns": {
       "name": "Nombre",
@@ -3731,12 +3953,31 @@
       "tabs": {
         "general": "General & Contacto",
         "billing": "Facturación & Finanzas",
+        "messaging": "Notificaciones & Funciones",
         "emails": "Plantillas de Correo"
       },
       "general_title": "Información General & Contacto",
       "general_desc": "Configuración del sitio web oficial, teléfono de contacto y presencia en redes sociales.",
       "billing_title": "Parámetros Financieros & Facturación Siigo",
       "billing_desc": "Moneda contable predeterminada e integración con centros de costo Siigo para expedición de recibos.",
+      "messaging_title": "Notificaciones y Funcionalidades de la Iglesia",
+      "messaging_desc": "Activa o desactiva envíos automáticos, avisos y el registro público de miembros para esta iglesia.",
+      "messaging": {
+        "active": "Activo",
+        "inactive": "Inactivo",
+        "birthday_label": "Mensajes de cumpleaños",
+        "birthday_desc": "Envía felicitaciones automáticas a los miembros en la fecha de su cumpleaños.",
+        "service_reminders_label": "Recordatorios de servicio",
+        "service_reminders_desc": "Notifica con anticipación los horarios de cultos y servicios a la congregación.",
+        "public_registration_label": "Registro público de miembros",
+        "public_registration_desc": "Permite que nuevos asistentes se registren libremente desde la app o sitio web.",
+        "welcome_label": "Mensaje de bienvenida",
+        "welcome_desc": "Envía un mensaje de bienvenida en cuanto se confirma el registro de un nuevo miembro.",
+        "events_label": "Notificaciones de eventos",
+        "events_desc": "Envía alertas a la congregación al publicar o modificar eventos comunitarios.",
+        "news_label": "Notificaciones de noticias",
+        "news_desc": "Notifica a los miembros sobre avisos parroquiales y boletines informativos."
+      },
       "emails_title": "Asignación de Plantillas de Correo",
       "emails_desc": "Vincula las plantillas de comunicación para cada evento o notificación del sistema.",
       "fields": {
@@ -3927,7 +4168,13 @@
       "country_required": "El país es requerido",
       "city_required": "La ciudad es requerida",
       "email_invalid": "El correo electrónico es inválido",
-      "status_required": "El estado es requerido"
+      "status_required": "El estado es requerido",
+      "website_url_invalid": "La URL del sitio web es inválida",
+      "facebook_url_invalid": "La URL de Facebook es inválida",
+      "instagram_url_invalid": "La URL de Instagram es inválida",
+      "tiktok_url_invalid": "La URL de TikTok es inválida",
+      "youtube_url_invalid": "La URL de YouTube es inválida",
+      "currency_required": "La moneda es requerida"
     },
     "messages": {
       "create_error": "Error al crear la iglesia",
@@ -5261,17 +5508,28 @@
       "lesson_update_error": "Error al actualizar la lección",
       "lesson_update_success": "Lección actualizada correctamente",
       "lesson_delete_error": "Error al eliminar la lección",
-      "lesson_delete_success": "Lección eliminada correctamente"
+      "lesson_delete_success": "Lección eliminada correctamente",
+      "progress_save_error": "Error al actualizar el progreso",
+      "progress_save_success": "Progreso actualizado correctamente",
+      "progress_delete_error": "Error al eliminar el progreso",
+      "progress_delete_success": "Progreso eliminado correctamente"
     }
   },
   "services": {
+    "validation": {
+      "name_min": "El nombre debe tener al menos 2 caracteres",
+      "start_time_required": "La hora de inicio es requerida",
+      "end_time_required": "La hora de fin es requerida",
+      "church_required": "La iglesia es requerida",
+      "day_required": "El día es requerido"
+    },
     "title": "Servicios",
     "description": "Gestiona los servicios y cultos de la iglesia.",
     "breadcrumbs": "Servicios",
     "table": {
       "name": "Nombre del servicio",
       "description": "Descripción",
-      "church":"Iglesia",
+      "church": "Iglesia",
       "day": "Día",
       "start_time": "Hora de inicio",
       "end_time": "Hora de fin",
@@ -5467,10 +5725,12 @@
       "active_courses": "Cursos Activos",
       "basic_level": "Nivel Básico",
       "intermediate_level": "Nivel Intermedio",
+      "advanced_level": "Nivel Avanzado",
       "catalog_description": "Catálogo de cursos disponibles",
       "active_description": "Cursos con estado activo",
       "basic_description": "Cursos de nivel básico",
-      "intermediate_description": "Cursos de nivel intermedio"
+      "intermediate_description": "Cursos de nivel intermedio",
+      "advanced_description": "Cursos de nivel avanzado"
     },
     "tabs": {
       "lessons": "Programa de Lecciones",
@@ -5493,7 +5753,8 @@
     },
     "levels": {
       "basic": "Básico",
-      "intermediate": "Intermedio"
+      "intermediate": "Intermedio",
+      "advanced": "Avanzado"
     },
     "status": {
       "active": "Activo",
@@ -5577,6 +5838,7 @@
       "progress": "Progreso",
       "status_active": "Activo",
       "status_complete": "Completado",
+      "status_canceled": "Cancelado",
       "search_placeholder": "Buscar inscripciones...",
       "new_enrollment": "Nueva Inscripción",
       "edit_enrollment": "Editar Inscripción",
@@ -5596,10 +5858,49 @@
       "create_button": "Crear Inscripción",
       "update_enrollment": "Actualizar Inscripción",
       "member_id": "ID Miembro",
+      "member_name": "Estudiante / Miembro",
       "course_id": "ID Curso",
       "enrolled_at": "Fecha Inscripción",
       "status": "Estado",
       "completed_at": "Fecha Completado"
+    },
+    "detail": {
+      "delete_lesson_title": "¿Eliminar lección?",
+      "delete_lesson_desc": "Esta acción no se puede deshacer. Se eliminará la lección y los registros de progreso asociados.",
+      "delete_enrollment_title": "¿Eliminar inscripción?",
+      "delete_enrollment_desc": "Se cancelará la inscripción del estudiante a este curso de formación.",
+      "course_not_found": "Curso no encontrado",
+      "load_error": "No se pudieron cargar los detalles del curso",
+      "progress_error": "No se pudo guardar el progreso de la lección",
+      "progress_delete_error": "No se pudo eliminar el progreso de la lección",
+      "search_students": "Buscar estudiante por nombre...",
+      "no_students_found": "No se encontraron estudiantes.",
+      "all_lessons_completed": "Todas las lecciones completadas",
+      "lessons_count": "{count} lecciones",
+      "duration_total": "Duración total: {minutes} min",
+      "enrolled_count": "{count} inscritos",
+      "average_progress": "Progreso promedio: {progress}%",
+      "completed_lessons_count": "{completed} de {total} lecciones completadas",
+      "toggle_progress": "Ver lecciones",
+      "hide_progress": "Ocultar lecciones",
+      "enroll_student": "Inscribir Estudiante",
+      "add_lesson": "Agregar Lección",
+      "back": "Volver a Cursos",
+      "general_info": "Información General",
+      "syllabus": "Plan de Estudios"
+    },
+    "validation": {
+      "name_min": "El nombre debe tener al menos 2 caracteres",
+      "level_required": "El nivel es requerido",
+      "status_required": "El estado es requerido",
+      "church_required": "La iglesia es requerida",
+      "enrolled_at_required": "La fecha de inscripción es requerida",
+      "course_required": "El curso es requerido",
+      "member_required": "El miembro es requerido",
+      "order_required": "El orden es requerido",
+      "duration_required": "La duración es requerida",
+      "duration_min": "La duración debe ser al menos 1 minuto",
+      "invalid_url": "URL inválida"
     },
     "empty": {
       "title": "No se encontraron cursos",
@@ -5737,7 +6038,11 @@
       "details_section": "Detalles de la Ausencia",
       "details_description": "Fechas, categoría y justificación de la ausencia",
       "select_church": "Selecciona una iglesia...",
-      "modal_description": "Completa el formulario para registrar una nueva ausencia"
+      "modal_description": "Completa el formulario para registrar una nueva ausencia",
+      "document": "Documento",
+      "half_day_hint": "Usa 0.5 para registrar medio día.",
+      "request_as": "Solicitar como:",
+      "requester_title": "Solicitante de la ausencia"
     },
     "public": {
       "creation_disabled_title": "Creación no habilitada para miembros generales",
@@ -5747,7 +6052,21 @@
       "empty_description_default": "No has registrado ninguna solicitud de ausencia o permiso aún.",
       "empty_description_filtered": "No tienes solicitudes en estado \"{status}\".",
       "create_request_button": "Crear Solicitud de Ausencia",
-      "staff_only_message": "La creación de solicitudes está reservada para pastores y colaboradores de la iglesia."
+      "staff_only_message": "La creación de solicitudes está reservada para pastores y colaboradores de la iglesia.",
+      "back": "Volver",
+      "cancel_title": "¿Cancelar esta solicitud de ausencia?",
+      "cancel_description": "Esta acción cancelará tu solicitud de ausencia programada del {start} al {end}. Podrás crear una nueva solicitud en cualquier momento.",
+      "cancelling": "Cancelando...",
+      "confirm_cancel": "Sí, cancelar solicitud",
+      "date_format": "d 'de' MMMM, yyyy",
+      "entity": "Entidad",
+      "logout": "Salir",
+      "member_access_title": "Acceso de consulta para miembros",
+      "member_access_description": "El registro de nuevas solicitudes de ausencias, permisos o vacaciones está reservado únicamente para pastores y colaboradores contratados de la iglesia. Puedes consultar aquí el historial de solicitudes previas si te fueron asignadas.",
+      "member_badge": "Miembro",
+      "rejection_reason": "Motivo de rechazo",
+      "vacation_days_left": "{count} días de vacaciones disponibles",
+      "view_attachment": "Ver comprobante adjunto"
     },
     "summary_card": {
       "title": "Resumen de la Solicitud"
@@ -5872,7 +6191,10 @@
       "batch_reject_error": "Error al rechazar las ausencias seleccionadas.",
       "settings_update_success": "Configuración de ausencias actualizada correctamente.",
       "settings_update_error": "Error al actualizar la configuración.",
-      "confirm_delete": "¿Estás seguro de que deseas eliminar este registro de ausencia?"
+      "confirm_delete": "¿Estás seguro de que deseas eliminar este registro de ausencia?",
+      "empty": "No hay ausencias registradas.",
+      "cancel_success": "Solicitud cancelada correctamente.",
+      "cancel_error": "No se pudo cancelar la solicitud."
     },
     "validation": {
       "church_required": "La iglesia es obligatoria.",
@@ -5883,6 +6205,14 @@
       "end_date_after_start": "La fecha de fin no puede ser anterior a la de inicio.",
       "invalid_days": "El número de días debe ser mayor a 0.",
       "insufficient_vacation_days": "No cuentas con suficientes días de vacaciones disponibles. Disponibles: {available}, solicitados: {requested}."
+    },
+    "search_placeholder": "Buscar por nombre o motivo...",
+    "batch": {
+      "approve": "Aprobar seleccionadas",
+      "reject": "Rechazar seleccionadas",
+      "clear": "Limpiar selección",
+      "select_row": "Seleccionar solicitud",
+      "selected_count": "{count} solicitud(es) seleccionada(s)"
     }
   },
   "tasks": {
@@ -5918,7 +6248,8 @@
       "add_task": "Añadir tarea aquí",
       "quick_add": "Agregar tarea",
       "select": "Seleccionar",
-      "save": "Guardar"
+      "save": "Guardar",
+      "edit": "Editar"
     },
     "general": {
       "active_church": "Congregación activa:",
@@ -5927,7 +6258,8 @@
       "unassigned": "Sin asignar",
       "no_cards": "Sin tarjetas",
       "saving": "Guardando...",
-      "loading": "Cargando..."
+      "loading": "Cargando...",
+      "no_due_date": "Sin fecha"
     },
     "form": {
       "create_title": "Nueva tarea",
@@ -5945,7 +6277,13 @@
       "completion": "Progreso",
       "linked_to": "Vinculado a",
       "pick_date": "Elegir fecha",
-      "no_link": "Sin vinculación"
+      "no_link": "Sin vinculación",
+      "church_required": "La iglesia es obligatoria",
+      "title_required": "El título es obligatorio",
+      "title_max": "El título no puede exceder 80 caracteres",
+      "title_placeholder": "Ej. Redactar el boletín dominical para los diáconos",
+      "description_max": "La descripción no puede exceder 280 caracteres",
+      "description_placeholder": "Describe qué se debe hacer, objetivos y posibles bloqueos..."
     },
     "tags": {
       "title": "Categorías de Tareas",
@@ -5961,7 +6299,14 @@
       "preview": "Vista previa",
       "cancel": "Cancelar",
       "save": "Guardar categoría",
-      "edit_title": "Editar categoría"
+      "edit_title": "Editar categoría",
+      "church_required": "La iglesia es obligatoria",
+      "name_required": "El nombre es obligatorio",
+      "name_max": "El nombre no puede exceder 80 caracteres",
+      "name_placeholder": "Ej. Pastoral, Alabanza, Jóvenes...",
+      "color_required": "El color es obligatorio",
+      "description_placeholder": "Breve nota sobre el propósito o alcance de esta categoría...",
+      "no_search_results": "No se encontraron categorías que coincidan"
     },
     "feedback": {
       "task_created": "Tarea creada exitosamente",
@@ -6269,6 +6614,108 @@
         "company": "Sistema de Administración de Iglesia",
         "rights": "Todos los derechos reservados."
       }
+    }
+  },
+  "income_categories": {
+    "title": "Categorías de Ingresos",
+    "breadcrumb_incomes": "Ingresos",
+    "breadcrumb_categories": "Categorías de Ingresos",
+    "search_placeholder": "Buscar por nombre...",
+    "empty_message": "No se encontraron categorías de ingresos.",
+    "back_to_incomes": "Volver atrás",
+    "new_category": "Nueva Categoría de Ingreso",
+    "edit_title": "Editar Categoría de Ingreso",
+    "create_title": "Crear Nueva Categoría de Ingreso",
+    "edit_desc": "Actualiza los datos de la categoría seleccionada.",
+    "create_desc": "Ingresa los datos de la nueva categoría.",
+    "name_label": "Nombre de Categoría",
+    "name_placeholder": "Diezmo",
+    "color_label": "Color de Categoría",
+    "description_label": "Descripción",
+    "description_placeholder": "Descripción de la categoría",
+    "cancel": "Cancelar",
+    "submit_create": "Crear Categoría",
+    "submit_update": "Actualizar Categoría",
+    "saving": "Guardando...",
+    "columns": {
+      "name": "Nombre",
+      "description": "Descripción",
+      "no_description": "Sin descripción",
+      "color": "Color",
+      "metadata": "Metadatos",
+      "created": "Creado:",
+      "updated": "Actualizado:"
+    }
+  },
+  "expense_categories": {
+    "title": "Categorías de Gastos",
+    "breadcrumb_expenses": "Gastos",
+    "breadcrumb_categories": "Categorías de Gastos",
+    "search_placeholder": "Buscar por nombre...",
+    "empty_message": "No se encontraron categorías de gastos.",
+    "back_to_expenses": "Volver atrás",
+    "new_category": "Nueva Categoría de Gasto",
+    "edit_title": "Editar Categoría de Gasto",
+    "create_title": "Crear Nueva Categoría de Gasto",
+    "edit_desc": "Actualiza los datos de la categoría seleccionada.",
+    "create_desc": "Ingresa los datos de la nueva categoría.",
+    "name_label": "Nombre de Categoría",
+    "name_placeholder": "Servicios Públicos",
+    "color_label": "Color de Categoría",
+    "description_label": "Descripción",
+    "description_placeholder": "Descripción de la categoría",
+    "cancel": "Cancelar",
+    "submit_create": "Crear Categoría",
+    "submit_update": "Actualizar Categoría",
+    "saving": "Guardando...",
+    "create_success": "Categoría creada",
+    "update_success": "Categoría actualizada",
+    "delete_success": "Categoría eliminada",
+    "create_error": "Error al crear la categoría",
+    "update_error": "Error al actualizar la categoría",
+    "delete_error": "Error al eliminar la categoría",
+    "columns": {
+      "name": "Nombre",
+      "description": "Descripción",
+      "no_description": "Sin descripción",
+      "color": "Color",
+      "metadata": "Metadatos",
+      "created": "Creado:",
+      "updated": "Actualizado:"
+    }
+  },
+  "donation_categories": {
+    "title": "Categorías de Donaciones",
+    "breadcrumb_donations": "Donaciones",
+    "breadcrumb_categories": "Categorías de Donaciones",
+    "search_placeholder": "Buscar por nombre...",
+    "empty_message": "No se encontraron categorías de donaciones.",
+    "back_to_donations": "Volver a donaciones",
+    "new_category": "Nueva Categoría",
+    "edit_title": "Editar Categoría",
+    "create_title": "Crear Nueva Categoría",
+    "edit_desc": "Actualiza los datos de la categoría seleccionada.",
+    "create_desc": "Ingresa los datos de la nueva categoría.",
+    "name_label": "Nombre de Categoría",
+    "name_placeholder": "Diezmo",
+    "color_label": "Color de Categoría",
+    "description_label": "Descripción",
+    "description_placeholder": "Descripción de la categoría",
+    "cancel": "Cancelar",
+    "submit_create": "Crear Categoría",
+    "submit_update": "Actualizar Categoría",
+    "saving": "Guardando...",
+    "create_success": "Categoría creada exitosamente",
+    "update_success": "Categoría actualizada exitosamente",
+    "delete_success": "Categoría eliminada exitosamente",
+    "columns": {
+      "name": "Nombre",
+      "description": "Descripción",
+      "no_description": "Sin descripción",
+      "color": "Color",
+      "metadata": "Metadatos",
+      "created": "Creado:",
+      "updated": "Actualizado:"
     }
   }
 }

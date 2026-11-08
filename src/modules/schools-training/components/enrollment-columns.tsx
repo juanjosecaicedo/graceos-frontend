@@ -3,59 +3,62 @@ import { Badge } from "@/components/ui/badge";
 import { CourseEnrollmentResource } from "@/modules/schools-training/types";
 
 export const getEnrollmentColumns = (
-  t: (key: string, params?: Record<string, string | number>) => string,
+  t: (key: string, params?: Record<string, string | number>) => string
 ): ColumnDef<CourseEnrollmentResource>[] => [
   {
-    accessorKey: 'attributes.member_id',
-    header: t('schools.enrollments.member_id'),
-    cell: ({ row }) => row.original.attributes.member_id,
-  },
-  {
-    accessorKey: 'attributes.course_id',
-    header: t('schools.enrollments.course_id'),
-    cell: ({ row }) => row.original.attributes.course_id,
-  },
-  {
-    accessorKey: 'attributes.enrolled_at',
-    header: t('schools.enrollments.enrolled_at'),
+    accessorKey: "attributes.member_name",
+    header: t("schools.enrollments.member_name"),
     cell: ({ row }) => (
-      <span className="text-sm">{row.original.attributes.enrolled_at}</span>
-    ),
-  },
-  {
-    accessorKey: 'attributes.status',
-    header: t('schools.enrollments.status'),
-    cell: ({ row }) => (
-      <Badge variant={row.original.attributes.status === 'complete' ? 'default' : 'secondary'}>
-        {row.original.attributes.status === 'complete' ? t('schools.enrollments.status_complete') : t('schools.status.active')}
-      </Badge>
-    ),
-  },
-  {
-    accessorKey: 'attributes.progress',
-    header: t('schools.enrollments.progress'),
-    cell: ({ row }) => (
-      <span className="text-sm">{row.original.attributes.progress}%</span>
-    ),
-  },
-  {
-    accessorKey: 'attributes.completed_at',
-    header: t('schools.enrollments.completed_at'),
-    cell: ({ row }) => (
-      <span className="text-sm text-gray-500">
-        {row.original.attributes.completed_at ?? '—'}
+      <span className="font-medium text-foreground">
+        {row.original.attributes.member_name || `ID #${row.original.attributes.member_id}`}
       </span>
     ),
   },
   {
-    id: 'metadata',
-    header: t('schools.table.metadata'),
+    accessorKey: "attributes.enrolled_at",
+    header: t("schools.enrollments.enrolled_at"),
+    cell: ({ row }) => (
+      <span className="text-xs text-muted-foreground">{row.original.attributes.enrolled_at}</span>
+    ),
+  },
+  {
+    accessorKey: "attributes.status",
+    header: t("schools.enrollments.status"),
+    cell: ({ row }) => {
+      const status = row.original.attributes.status;
+      const variant = status === "complete" ? "default" : status === "canceled" ? "destructive" : "secondary";
+      return (
+        <Badge variant={variant} className="text-xs">
+          {t(`schools.enrollments.status_${status}`)}
+        </Badge>
+      );
+    },
+  },
+  {
+    accessorKey: "attributes.progress",
+    header: t("schools.enrollments.progress"),
+    cell: ({ row }) => (
+      <div className="flex items-center gap-2">
+        <span className="text-xs font-semibold">{row.original.attributes.progress}%</span>
+      </div>
+    ),
+  },
+  {
+    accessorKey: "attributes.completed_at",
+    header: t("schools.enrollments.completed_at"),
+    cell: ({ row }) => (
+      <span className="text-xs text-muted-foreground">{row.original.attributes.completed_at ?? "—"}</span>
+    ),
+  },
+  {
+    id: "metadata",
+    header: t("schools.table.metadata"),
     cell: ({ row }) => {
       const { created_at, updated_at } = row.original.attributes;
       return (
-        <div className="text-xs text-gray-500">
-          <div>{t('schools.table.created_at')}: {created_at}</div>
-          <div>{t('schools.table.updated_at')}: {updated_at}</div>
+        <div className="text-xs text-muted-foreground">
+          <div>{t("schools.table.created_at")}: {created_at}</div>
+          <div>{t("schools.table.updated_at")}: {updated_at}</div>
         </div>
       );
     },

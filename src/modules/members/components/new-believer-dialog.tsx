@@ -1,0 +1,50 @@
+"use client";
+
+import { useState } from "react";
+import { Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { PermissionGuard } from "@/components/auth/permission-guard";
+import { PERMISSIONS } from "@/lib/permissions";
+import { useTranslation } from "@/context/i18n-context";
+import { NewBelieverForm } from "@/modules/members/components/new-believer-form";
+
+export function NewBelieverDialog({
+  defaultChurchId,
+}: {
+  defaultChurchId?: number;
+}) {
+  const [open, setOpen] = useState(false);
+  const { t } = useTranslation();
+
+  return (
+    <PermissionGuard permissions={[PERMISSIONS.MEMBERS.CREATE]}>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button variant="outline" className="gap-2">
+            <Sparkles className="h-4 w-4 text-amber-500" />
+            <span>{t("members.actions.new_believer")}</span>
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-[540px] max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{t("members.new_believer_dialog.title")}</DialogTitle>
+            <DialogDescription>{t("members.new_believer_dialog.description")}</DialogDescription>
+          </DialogHeader>
+          <NewBelieverForm
+            defaultChurchId={defaultChurchId}
+            onSuccess={() => setOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
+    </PermissionGuard>
+  );
+}
+

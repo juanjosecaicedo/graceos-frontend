@@ -4,7 +4,6 @@ import { ApiError } from "@/types/Api";
 import { eventKeys } from "@/modules/events/types/event-keys";
 import { eventsApi } from "@/modules/events/api-client/events";
 
-
 export const useEvents = (
   filters: EventFilters,
   options?: Omit<UseQueryOptions<EventsCollection, ApiError>, 'queryKey' | 'queryFn'>
@@ -14,15 +13,14 @@ export const useEvents = (
     queryFn: () => eventsApi.index(filters),
     meta: {
       tags: ['events', 'lists'],
-      errorMessage: 'Error al cargar los eventos',
     },
     staleTime: 0,
     refetchOnMount: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
     ...options,
-  })
-}
+  });
+};
 
 export const useEvent = (
   id: string | number,
@@ -35,25 +33,24 @@ export const useEvent = (
     staleTime: 0,
     meta: {
       tags: ['events', 'detail'],
-      errorMessage: 'Error al cargar el evento',
     },
     ...options,
-  })
-}
+  });
+};
 
 export const useEventsStatistics = (
+  churchId?: number,
   options?: Omit<UseQueryOptions<RootStatistics, ApiError>, 'queryKey' | 'queryFn'>
 ) => {
   return useQuery({
-    queryKey: eventKeys.statistics(),
-    queryFn: () => eventsApi.getStatistics(),
+    queryKey: eventKeys.statistics(churchId),
+    queryFn: () => eventsApi.getStatistics(churchId),
     meta: {
       tags: ['events', 'statistics'],
-      errorMessage: 'Error al cargar las estadisticas',
     },
-    ...options
-  })
-}
+    ...options,
+  });
+};
 
 export const useEventPlanning = (
   filters: EventPlanningFilters = {},
@@ -64,7 +61,6 @@ export const useEventPlanning = (
     queryFn: () => eventsApi.getPlanning(filters),
     meta: {
       tags: ['events', 'planning'],
-      errorMessage: 'Error al cargar la planeación de eventos',
     },
     ...options,
   });

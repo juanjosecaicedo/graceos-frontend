@@ -65,3 +65,10 @@ export const useAbsenceSettings = (
     queryFn: () => absencesApi.getSettings(),
     ...options,
   })
+
+export const useAbsenceTypes = () =>
+  useQuery({
+    queryKey: ["absences", "types"],
+    queryFn: () => absencesApi.getTypes(),
+    staleTime: 1000 * 60 * 30,
+  })

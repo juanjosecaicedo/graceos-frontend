@@ -335,7 +335,16 @@
       "siigo_purchase_tax_label": "Default Tax (Purchases)",
       "siigo_purchase_tax_placeholder": "Select Tax",
       "siigo_purchase_product_label": "Product/Service (Purchases)",
-      "siigo_purchase_product_placeholder": "Select Item"
+      "siigo_purchase_product_placeholder": "Select Item",
+      "siigo_voucher_doc_label": "Cash Receipt Doc. (Incomes)",
+      "siigo_voucher_doc_placeholder": "Cash Receipt Doc.",
+      "siigo_send_dialog_title": "Send document to Siigo",
+      "siigo_customer_id_desc": "Enter the customer identification number (ID or NIT) in Siigo to issue the cash receipt.",
+      "siigo_supplier_id_desc": "Enter the supplier identification number (NIT or ID) in Siigo to issue the support document.",
+      "siigo_identification_label": "Identification / NIT *",
+      "siigo_identification_required": "Identification is required",
+      "siigo_cancel": "Cancel",
+      "siigo_confirm_send": "Send to Siigo"
     },
     "notifications": {
       "title": "Notification Settings",
@@ -808,11 +817,15 @@
       "saving": "Saving...",
       "save_member": "Save Member",
       "update_member": "Update Member",
-      "register_member": "Register Member"
+      "register_member": "Register Member",
+      "personal_desc": "Name, document, contact details, and address",
+      "ministerial_desc": "Baptism, spiritual level, role, and skills",
+      "additional_desc": "Emergency contact, member status, and notes"
     },
     "actions": {
       "new_member": "New Member",
-      "visitors": "Visitors"
+      "visitors": "Visitors",
+      "new_believer": "New Believer"
     },
     "messages": {
       "empty_message": "No members found.",
@@ -882,7 +895,10 @@
       "first_name_min": "First name must be at least 2 characters",
       "last_name_min": "Last name must be at least 2 characters",
       "invalid_email": "Invalid email",
-      "emergency_contact_required": "Emergency contact is required"
+      "emergency_contact_required": "Emergency contact is required",
+      "membership_date_required": "Membership date is required",
+      "baptism_date_required": "Baptism date is required when baptized",
+      "church_required": "You must select a church"
     },
     "detail": {
       "title": "Member Detail",
@@ -927,7 +943,8 @@
       "department": "Department",
       "hire_date": "Hire Date",
       "salary": "Salary",
-      "employment_status": "Employment Status"
+      "employment_status": "Employment Status",
+      "decision_date": "Decision Date"
     },
     "visitors": {
       "title": "Visitors",
@@ -945,10 +962,13 @@
         "visit_date": "Visit Date"
       },
       "actions": {
-        "new_visitor": "New Visitor"
+        "new_visitor": "New Visitor",
+        "convert_to_member": "Convert to member"
       },
       "messages": {
-        "empty_message": "No visitors registered"
+        "empty_message": "No visitors registered",
+        "convert_success": "Visitor converted to member successfully",
+        "convert_error": "Failed to convert visitor to member"
       },
       "form": {
         "title": "Visitor Information",
@@ -988,16 +1008,58 @@
           "notes": "Notes",
           "notes_placeholder": "Notes about the follow-up...",
           "save": "Register Follow-up",
-          "saving": "Saving..."
+          "saving": "Saving...",
+          "edit_title": "Edit Follow-up",
+          "update": "Update Follow-up",
+          "followed_by": "Follow-up Responsible *",
+          "followed_by_placeholder": "Select responsible member..."
         },
         "messages": {
           "empty": "No follow-ups registered for this visitor",
           "create_success": "Follow-up registered successfully",
           "create_error": "Error registering follow-up",
           "delete_success": "Follow-up deleted successfully",
-          "delete_error": "Error deleting follow-up"
+          "delete_error": "Error deleting follow-up",
+          "update_success": "Follow-up updated successfully",
+          "update_error": "Failed to update follow-up"
+        },
+        "validation": {
+          "followed_by_required": "Select the member who performed the follow-up",
+          "followup_date_required": "Follow-up date is required"
         }
       }
+    },
+    "sort": {
+      "first_name": "First name",
+      "last_name": "Last name",
+      "created_at": "Created date",
+      "updated_at": "Last updated"
+    },
+    "new_believer_dialog": {
+      "title": "Register New Believer",
+      "description": "Quickly register someone who made a decision of faith to begin their spiritual follow-up.",
+      "first_name": "First name*",
+      "last_name": "Last name*",
+      "email": "Email",
+      "phone": "Phone",
+      "church": "Church*",
+      "church_placeholder": "Select church...",
+      "gender": "Gender",
+      "select_gender": "Select...",
+      "unspecified": "— Unspecified —",
+      "male": "Male",
+      "female": "Female",
+      "decision_date": "Decision date",
+      "address": "Address",
+      "notes": "Notes / Prayer request",
+      "notes_placeholder": "Consolidation or follow-up notes...",
+      "submit": "Register New Believer",
+      "success": "New believer registered successfully",
+      "error": "Failed to register new believer",
+      "first_name_required": "First name is required.",
+      "last_name_required": "Last name is required.",
+      "church_required": "You must select a church.",
+      "invalid_email": "Enter a valid email address."
     }
   },
   "users": {
@@ -1100,7 +1162,9 @@
       "update_success": "User updated",
       "update_error": "Error updating the user",
       "delete_success": "User deleted successfully.",
-      "delete_error": "Error deleting the user"
+      "delete_error": "Error deleting the user",
+      "assign_churches_success": "Churches assigned successfully",
+      "assign_churches_error": "Error assigning churches"
     }
   },
   "notifications": {
@@ -1137,7 +1201,10 @@
       "this_month": "This month: {count}",
       "of_total": "{percentage}% of total",
       "average": "Average",
-      "receive_notifications": "Receive notifications"
+      "receive_notifications": "Receive notifications",
+      "pending": "Pending",
+      "pending_review": "{count} messages to review",
+      "pending_review_singular": "1 message to review"
     },
     "filters": {
       "search_placeholder": "Search notifications...",
@@ -1329,14 +1396,29 @@
       "with_leader": "With Leader",
       "leader_desc": "Teams with assigned leader",
       "apps": "Available Apps",
-      "apps_desc": "Mobile applications"
+      "apps_desc": "Mobile applications",
+      "total_members": "Total Members",
+      "members_desc": "Members assigned to teams",
+      "leaders": "Team Leaders",
+      "ministries": "Ministries",
+      "active_badge": "Active",
+      "servers_badge": "Servers",
+      "in_charge_badge": "Leaders"
     },
     "table": {
       "name": "Team Name",
       "members": "Members",
       "add_member": "Add member",
       "search": "Search teams...",
-      "new_team": "New Team"
+      "new_team": "New Team",
+      "church": "Church",
+      "empty": "No teams found."
+    },
+    "validation": {
+      "name_required": "Team name is required",
+      "color_required": "Color is required",
+      "church_required": "Church is required",
+      "apk_url_invalid": "Must be a valid URL"
     },
     "form": {
       "create_title": "Create New Team",
@@ -1372,6 +1454,7 @@
       "update_error": "Error updating the team"
     },
     "members_form": {
+      "leader": "Leader",
       "title": "Team members",
       "desc": "Here you can manage the members of the selected team.",
       "warning": "Warning!",
@@ -1538,7 +1621,20 @@
       "actions_count": ":count action(s)",
       "search_placeholder": "Search rules...",
       "new_rule": "New Rule",
-      "empty_message": "No billing rules found."
+      "empty_message": "No billing rules found.",
+      "messages": {
+        "created": "Rule created",
+        "created_description": "The rule has been created successfully",
+        "create_error": "Could not create the rule",
+        "updated": "Rule updated",
+        "updated_description": "The rule has been updated successfully",
+        "update_error": "Could not update the rule",
+        "deleted": "Rule deleted",
+        "deleted_description": "The rule has been deleted successfully",
+        "delete_error": "Could not delete the rule",
+        "toggled": "Rule updated",
+        "toggled_description": "The rule status has been updated"
+      }
     },
     "rule_form": {
       "new_title": "New Billing Rule",
@@ -1597,6 +1693,20 @@
       "updating": "Updating...",
       "create": "Create Rule",
       "update": "Update Rule"
+    },
+    "messages": {
+      "created": "Invoice created",
+      "created_description": "The invoice has been created successfully",
+      "create_error": "Could not create the invoice",
+      "updated": "Invoice updated",
+      "updated_description": "The invoice has been updated successfully",
+      "update_error": "Could not update the invoice",
+      "deleted": "Invoice deleted",
+      "deleted_description": "The invoice has been deleted successfully",
+      "delete_error": "Could not delete the invoice",
+      "sent": "Invoice sent",
+      "sent_description": "The invoice has been sent to provider successfully",
+      "send_error": "Could not send the invoice"
     }
   },
   "events": {
@@ -1735,7 +1845,13 @@
       "is_paid_description": "Determines the registration cost for attendees.",
       "price_placeholder": "0.00",
       "status_label": "Status",
-      "status_placeholder": "Select status"
+      "status_placeholder": "Select status",
+      "requires_registration_label": "Requires prior registration?",
+      "registration_section_desc": "Configure capacity limits, registration window, and guest permissions.",
+      "allow_guest_registration_label": "Allow guest registration",
+      "allow_guest_registration_desc": "Allows non-member visitors to register for this event",
+      "is_public_label": "Public visibility & registration",
+      "is_public_desc": "The event will be visible for public registration on web / app"
     },
     "delete_dialog_title": "Delete event?",
     "delete_dialog_desc": "This action cannot be undone. This will permanently delete the event and all associated registrations.",
@@ -1809,7 +1925,35 @@
       },
       "cancel_dialog_title": "Cancel registration?",
       "cancel_dialog_desc": "Are you sure you want to cancel the registration for {name}? This action cannot be undone.",
-      "cancel_dialog_confirm": "Yes, cancel"
+      "cancel_dialog_confirm": "Yes, cancel",
+      "created_error": "Failed to create registration",
+      "updated_error": "Failed to update registration",
+      "deleted_error": "Failed to delete registration",
+      "checkin_error": "Failed to perform check-in",
+      "payment_error": "Failed to record payment",
+      "registrant_member_single": "Member",
+      "registrant_guest_single": "Guest",
+      "new_button": "New Registration",
+      "form": {
+        "title": "Register Participant",
+        "description": "Manually register a church member or guest for an event.",
+        "event_label": "Event*",
+        "event_placeholder": "Select an event...",
+        "event_required": "You must select an event.",
+        "registrant_type_label": "Participant type",
+        "member_label": "Member*",
+        "member_placeholder": "Select a member...",
+        "member_required": "You must select a member.",
+        "guest_name": "Full name*",
+        "guest_name_placeholder": "E.g., Mary Gomez",
+        "guest_name_required": "Guest name is required.",
+        "guest_document": "Document ID (optional)",
+        "guest_phone": "Phone (optional)",
+        "guest_email": "Email (optional)",
+        "invalid_email": "Enter a valid email address.",
+        "notes_label": "Notes (optional)",
+        "submit": "Register Participant"
+      }
     },
     "messages": {
       "load_error": "Error loading events",
@@ -1826,7 +1970,11 @@
       "api_create_error": "Error creating the event",
       "api_update_error": "Error updating the event",
       "export_success": "Export downloaded successfully",
-      "export_error": "Error exporting registration list"
+      "export_error": "Error exporting registration list",
+      "publish_planning_success": "Events published successfully",
+      "publish_planning_error": "Failed to publish event planning",
+      "clear_drafts_success": "Drafts cleared successfully",
+      "clear_drafts_error": "Failed to clear drafts"
     },
     "validation": {
       "title_min": "The title must be at least 3 characters.",
@@ -1834,12 +1982,24 @@
       "category_required": "Select a category.",
       "date_invalid": "Invalid date.",
       "location_required": "Location is required.",
-      "church_required": "Must select a church."
+      "church_required": "Must select a church.",
+      "meeting_link_url": "Enter a valid link starting with http:// or https://."
     },
     "payment_modal": {
       "title": "Record Payment / Installment",
       "amount_label": "Amount to pay",
-      "notes_label": "Notes or receipt (optional)"
+      "notes_label": "Notes or receipt (optional)",
+      "code_label": "Code",
+      "participant": "Participant",
+      "total_cost": "Total Event Cost",
+      "amount_paid": "Amount Paid to Date",
+      "balance_due": "Balance Due",
+      "pay_full": "Pay full balance (${amount})",
+      "amount_positive": "Enter an amount greater than 0.",
+      "exceeds_balance": "Payment amount cannot exceed the remaining balance.",
+      "notes_placeholder": "E.g., Transfer #123456, Cash payment at front desk...",
+      "saving": "Saving...",
+      "confirm": "Confirm Payment"
     },
     "checkin": {
       "title": "Event QR Scanner & Check-in",
@@ -1880,6 +2040,26 @@
       "evento_especial": "Special Event",
       "taller": "Workshop",
       "otro": "Other"
+    },
+    "scanner": {
+      "card_title": "QR Code / Check-in Scanner",
+      "card_desc": "Scan the QR code with your barcode reader or type the registration code (e.g. REG-EVT-X8K9L2).",
+      "input_placeholder": "Scan or type code (REG-EVT-...)",
+      "verifying": "Verifying...",
+      "process": "Process",
+      "scan_another": "Scan another code",
+      "status_success": "Check-in Successful!",
+      "status_already": "Participant Already Checked In",
+      "status_payment_pending": "Check-in with Pending Balance",
+      "status_error": "Registration Error",
+      "msg_already_checked_in": "This participant has already checked in previously.",
+      "msg_payment_pending": "Check-in completed, but there is a pending balance of ${amount}.",
+      "msg_success": "Check-in completed successfully.",
+      "msg_invalid_code": "Invalid or unknown registration code",
+      "participant": "Participant",
+      "code": "Code",
+      "registration_status": "Registration Status",
+      "payment_status": "Payment Status"
     }
   },
   "planning": {
@@ -2147,7 +2327,10 @@
         "date_required": "Date is required",
         "invalid_method": "Invalid payment method",
         "invalid_status": "Invalid status"
-      }
+      },
+      "method_check": "Check",
+      "method_other": "Other",
+      "status_cancelled": "Cancelled"
     },
     "sales": {
       "title": "Sales register",
@@ -2397,7 +2580,12 @@
     },
     "pagination": {
       "info": "Page {page} of {total} · {count} news"
-    }
+    },
+    "sidebar": {
+      "categories": "Announcement Categories"
+    },
+    "end_of_news": "You have reached the end of the news.",
+    "editorial": "GraceOS Editorial"
   },
   "richEditor": {
     "placeholder": "Start writing...",
@@ -2534,7 +2722,9 @@
     "validation": {
       "church_required": "Church or campus is required",
       "type_required": "Contract type is required",
-      "start_date_required": "Start date is required"
+      "start_date_required": "Start date is required",
+      "end_date_after_start": "End date must be after the start date.",
+      "invalid_salary": "Salary must be a number greater than or equal to zero."
     },
     "form": {
       "church": "Church / Campus",
@@ -2676,6 +2866,12 @@
       "update_error": "Error updating employee.",
       "delete_success": "Employee deleted successfully.",
       "delete_error": "Error deleting employee."
+    },
+    "validation": {
+      "member_required": "You must select a member.",
+      "church_required": "You must select a church.",
+      "position_required": "Position is required.",
+      "hire_date_required": "Hire date is required."
     }
   },
   "pastors": {
@@ -2782,7 +2978,12 @@
       "member_required": "Please select a member",
       "church_required": "Please select a church",
       "pastoral_role_required": "Pastoral role is required",
-      "status_required": "Status is required"
+      "status_required": "Status is required",
+      "church_name_required": "Church name is required.",
+      "role_required": "Role is required.",
+      "start_date_required": "Start date is required.",
+      "end_date_after_start": "End date must be after the start date.",
+      "credential_expiry_after_ordination": "Credential expiry must be after the ordination date."
     },
     "form": {
       "member_section": "Member Data",
@@ -3440,6 +3641,21 @@
     }
   },
   "attendances": {
+    "table": {
+      "member": "Member",
+      "reference": "Service / Event",
+      "service": "Service",
+      "event": "Event",
+      "church": "Church",
+      "registered": "Registered",
+      "search_placeholder": "Search by member...",
+      "empty": "No attendance records found."
+    },
+    "validation": {
+      "member_required": "Member is required",
+      "service_or_event_required": "Must select a service or event",
+      "members_min": "At least one member must be selected"
+    },
     "messages": {
       "create_error": "Error registering attendance",
       "create_success": "Attendance recorded successfully",
@@ -3590,7 +3806,13 @@
       "total_templates": "Total Templates",
       "email_templates": "Email Templates",
       "whatsapp_templates": "WhatsApp Templates",
-      "entity_types": "Connected Entities"
+      "entity_types": "Connected Entities",
+      "system_badge": "System",
+      "registered_desc": "Registered templates",
+      "email_desc": "HTML formats for email",
+      "whatsapp_desc": "Direct text messages",
+      "modules_badge": "Modules",
+      "entities_desc": "Dynamic data sources"
     },
     "columns": {
       "name": "Name",
@@ -3731,12 +3953,31 @@
       "tabs": {
         "general": "General & Contact",
         "billing": "Billing & Finance",
+        "messaging": "Notifications & Features",
         "emails": "Email Templates"
       },
       "general_title": "General Information & Contact",
       "general_desc": "Official website configuration, contact phone number, and social media presence.",
       "billing_title": "Financial Parameters & Siigo Billing",
       "billing_desc": "Default currency and integration with Siigo cost centers for issuing receipts.",
+      "messaging_title": "Church Notifications & Features",
+      "messaging_desc": "Enable or disable automated messages, alerts, and public member registration for this church.",
+      "messaging": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "birthday_label": "Birthday messages",
+        "birthday_desc": "Automatically sends birthday greetings to members on their birthday.",
+        "service_reminders_label": "Service reminders",
+        "service_reminders_desc": "Notifies the congregation in advance about service schedules.",
+        "public_registration_label": "Public member registration",
+        "public_registration_desc": "Allows new attendees to register freely from the app or website.",
+        "welcome_label": "Welcome message",
+        "welcome_desc": "Sends a welcome message as soon as a new member registration is confirmed.",
+        "events_label": "Event notifications",
+        "events_desc": "Sends alerts to the congregation when community events are published or updated.",
+        "news_label": "News notifications",
+        "news_desc": "Notifies members about announcements and newsletters."
+      },
       "emails_title": "Email Template Assignment",
       "emails_desc": "Link communication templates for each system event or notification.",
       "fields": {
@@ -3927,7 +4168,13 @@
       "country_required": "Country is required",
       "city_required": "City is required",
       "email_invalid": "The email is invalid",
-      "status_required": "Status is required"
+      "status_required": "Status is required",
+      "website_url_invalid": "The website URL is invalid",
+      "facebook_url_invalid": "The Facebook URL is invalid",
+      "instagram_url_invalid": "The Instagram URL is invalid",
+      "tiktok_url_invalid": "The TikTok URL is invalid",
+      "youtube_url_invalid": "The YouTube URL is invalid",
+      "currency_required": "Currency is required"
     },
     "messages": {
       "create_error": "Error creating the church",
@@ -5259,10 +5506,21 @@
       "lesson_update_error": "Error updating the lesson",
       "lesson_update_success": "Lesson updated successfully",
       "lesson_delete_error": "Error deleting the lesson",
-      "lesson_delete_success": "Lesson deleted successfully"
+      "lesson_delete_success": "Lesson deleted successfully",
+      "progress_save_error": "Error updating progress",
+      "progress_save_success": "Progress updated successfully",
+      "progress_delete_error": "Error deleting progress",
+      "progress_delete_success": "Progress deleted successfully"
     }
   },
   "services": {
+    "validation": {
+      "name_min": "Name must be at least 2 characters long",
+      "start_time_required": "Start time is required",
+      "end_time_required": "End time is required",
+      "church_required": "Church is required",
+      "day_required": "Day is required"
+    },
     "title": "Services",
     "description": "Manage church services and worship schedules.",
     "breadcrumbs": "Services",
@@ -5465,10 +5723,12 @@
       "active_courses": "Active Courses",
       "basic_level": "Basic Level",
       "intermediate_level": "Intermediate Level",
+      "advanced_level": "Advanced Level",
       "catalog_description": "Available course catalog",
       "active_description": "Courses currently active",
       "basic_description": "Basic-level courses",
-      "intermediate_description": "Intermediate-level courses"
+      "intermediate_description": "Intermediate-level courses",
+      "advanced_description": "Advanced-level courses"
     },
     "tabs": {
       "lessons": "Lesson Syllabus",
@@ -5491,7 +5751,8 @@
     },
     "levels": {
       "basic": "Basic",
-      "intermediate": "Intermediate"
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
     },
     "status": {
       "active": "Active",
@@ -5575,6 +5836,7 @@
       "progress": "Progress",
       "status_active": "Active",
       "status_complete": "Completed",
+      "status_canceled": "Canceled",
       "search_placeholder": "Search enrollments...",
       "new_enrollment": "New Enrollment",
       "edit_enrollment": "Edit Enrollment",
@@ -5594,10 +5856,49 @@
       "create_button": "Create Enrollment",
       "update_enrollment": "Update Enrollment",
       "member_id": "Member ID",
+      "member_name": "Student / Member",
       "course_id": "Course ID",
       "enrolled_at": "Enrollment Date",
       "status": "Status",
       "completed_at": "Completion Date"
+    },
+    "detail": {
+      "delete_lesson_title": "Delete lesson?",
+      "delete_lesson_desc": "This action cannot be undone. The lesson and associated progress records will be removed.",
+      "delete_enrollment_title": "Delete enrollment?",
+      "delete_enrollment_desc": "The student enrollment in this training course will be canceled.",
+      "course_not_found": "Course not found",
+      "load_error": "Could not load course details",
+      "progress_error": "Could not save lesson progress",
+      "progress_delete_error": "Could not delete lesson progress",
+      "search_students": "Search student by name...",
+      "no_students_found": "No students found.",
+      "all_lessons_completed": "All lessons completed",
+      "lessons_count": "{count} lessons",
+      "duration_total": "Total duration: {minutes} min",
+      "enrolled_count": "{count} enrolled",
+      "average_progress": "Average progress: {progress}%",
+      "completed_lessons_count": "{completed} of {total} lessons completed",
+      "toggle_progress": "View lessons",
+      "hide_progress": "Hide lessons",
+      "enroll_student": "Enroll Student",
+      "add_lesson": "Add Lesson",
+      "back": "Back to Courses",
+      "general_info": "General Information",
+      "syllabus": "Syllabus"
+    },
+    "validation": {
+      "name_min": "Name must be at least 2 characters long",
+      "level_required": "Level is required",
+      "status_required": "Status is required",
+      "church_required": "Church is required",
+      "enrolled_at_required": "Enrollment date is required",
+      "course_required": "Course is required",
+      "member_required": "Member is required",
+      "order_required": "Order is required",
+      "duration_required": "Duration is required",
+      "duration_min": "Duration must be at least 1 minute",
+      "invalid_url": "Invalid URL"
     },
     "empty": {
       "title": "No courses found",
@@ -5735,7 +6036,11 @@
       "details_section": "Absence Details",
       "details_description": "Dates, category, and justification",
       "select_church": "Select a church...",
-      "modal_description": "Fill out the form to register a new absence"
+      "modal_description": "Fill out the form to register a new absence",
+      "document": "Document",
+      "half_day_hint": "Use 0.5 to register a half day.",
+      "request_as": "Request as:",
+      "requester_title": "Absence requester"
     },
     "public": {
       "creation_disabled_title": "Creation not enabled for general members",
@@ -5745,7 +6050,21 @@
       "empty_description_default": "You have not submitted any absence or leave requests yet.",
       "empty_description_filtered": "You do not have requests in status \"{status}\".",
       "create_request_button": "Create absence request",
-      "staff_only_message": "Request creation is reserved for pastors and church staff."
+      "staff_only_message": "Request creation is reserved for pastors and church staff.",
+      "back": "Go back",
+      "cancel_title": "Cancel this absence request?",
+      "cancel_description": "This will cancel your absence request scheduled from {start} to {end}. You can create a new request at any time.",
+      "cancelling": "Cancelling...",
+      "confirm_cancel": "Yes, cancel request",
+      "date_format": "MMMM d, yyyy",
+      "entity": "Entity",
+      "logout": "Log out",
+      "member_access_title": "Read-only access for members",
+      "member_access_description": "Submitting new absence, leave or vacation requests is reserved for pastors and contracted church staff. You can review here the history of previous requests assigned to you.",
+      "member_badge": "Member",
+      "rejection_reason": "Rejection reason",
+      "vacation_days_left": "{count} vacation days available",
+      "view_attachment": "View attached proof"
     },
     "summary_card": {
       "title": "Request Summary"
@@ -5870,7 +6189,10 @@
       "batch_reject_error": "Failed to reject selected absences.",
       "settings_update_success": "Absence settings updated successfully.",
       "settings_update_error": "Failed to update absence settings.",
-      "confirm_delete": "Are you sure you want to delete this absence record?"
+      "confirm_delete": "Are you sure you want to delete this absence record?",
+      "empty": "No absences registered.",
+      "cancel_success": "Request cancelled successfully.",
+      "cancel_error": "The request could not be cancelled."
     },
     "validation": {
       "church_required": "Church is required.",
@@ -5881,6 +6203,14 @@
       "end_date_after_start": "End date cannot be earlier than start date.",
       "invalid_days": "Days count must be greater than 0.",
       "insufficient_vacation_days": "You do not have enough accrued vacation days available. Available: {available}, requested: {requested}."
+    },
+    "search_placeholder": "Search by name or reason...",
+    "batch": {
+      "approve": "Approve selected",
+      "reject": "Reject selected",
+      "clear": "Clear selection",
+      "select_row": "Select request",
+      "selected_count": "{count} request(s) selected"
     }
   },
   "tasks": {
@@ -5916,7 +6246,8 @@
       "add_task": "Add task here",
       "quick_add": "Add task",
       "select": "Select",
-      "save": "Save"
+      "save": "Save",
+      "edit": "Edit"
     },
     "general": {
       "active_church": "Active congregation:",
@@ -5925,7 +6256,8 @@
       "unassigned": "Unassigned",
       "no_cards": "No cards",
       "saving": "Saving...",
-      "loading": "Loading..."
+      "loading": "Loading...",
+      "no_due_date": "No due date"
     },
     "form": {
       "create_title": "New Task",
@@ -5943,7 +6275,13 @@
       "completion": "Completion",
       "linked_to": "Linked To",
       "pick_date": "Pick a date",
-      "no_link": "No link"
+      "no_link": "No link",
+      "church_required": "Church is required",
+      "title_required": "Title is required",
+      "title_max": "Title cannot exceed 80 characters",
+      "title_placeholder": "e.g. Prepare Sunday bulletin for deacons",
+      "description_max": "Description cannot exceed 280 characters",
+      "description_placeholder": "Describe what needs to be done, goals, or blockers..."
     },
     "tags": {
       "title": "Task Categories",
@@ -5959,7 +6297,14 @@
       "preview": "Preview",
       "cancel": "Cancel",
       "save": "Save category",
-      "edit_title": "Edit tag"
+      "edit_title": "Edit tag",
+      "church_required": "Church is required",
+      "name_required": "Name is required",
+      "name_max": "Name cannot exceed 80 characters",
+      "name_placeholder": "e.g. Pastoral, Worship, Youth...",
+      "color_required": "Color is required",
+      "description_placeholder": "Short note about the scope or purpose of this category...",
+      "no_search_results": "No matching categories found"
     },
     "feedback": {
       "task_created": "Task created successfully",
@@ -6267,6 +6612,108 @@
         "company": "Church Administration System",
         "rights": "All rights reserved."
       }
+    }
+  },
+  "income_categories": {
+    "title": "Income Categories",
+    "breadcrumb_incomes": "Incomes",
+    "breadcrumb_categories": "Income Categories",
+    "search_placeholder": "Search by name...",
+    "empty_message": "No income categories found.",
+    "back_to_incomes": "Go back",
+    "new_category": "New Income Category",
+    "edit_title": "Edit Income Category",
+    "create_title": "Create New Income Category",
+    "edit_desc": "Update the data for the selected category.",
+    "create_desc": "Enter the details for the new category.",
+    "name_label": "Category Name",
+    "name_placeholder": "Tithe",
+    "color_label": "Category Color",
+    "description_label": "Description",
+    "description_placeholder": "Category description",
+    "cancel": "Cancel",
+    "submit_create": "Create Category",
+    "submit_update": "Update Category",
+    "saving": "Saving...",
+    "columns": {
+      "name": "Name",
+      "description": "Description",
+      "no_description": "No description",
+      "color": "Color",
+      "metadata": "Metadata",
+      "created": "Created:",
+      "updated": "Updated:"
+    }
+  },
+  "expense_categories": {
+    "title": "Expense Categories",
+    "breadcrumb_expenses": "Expenses",
+    "breadcrumb_categories": "Expense Categories",
+    "search_placeholder": "Search by name...",
+    "empty_message": "No expense categories found.",
+    "back_to_expenses": "Go back",
+    "new_category": "New Expense Category",
+    "edit_title": "Edit Expense Category",
+    "create_title": "Create New Expense Category",
+    "edit_desc": "Update the data for the selected category.",
+    "create_desc": "Enter the details for the new category.",
+    "name_label": "Category Name",
+    "name_placeholder": "Utilities",
+    "color_label": "Category Color",
+    "description_label": "Description",
+    "description_placeholder": "Category description",
+    "cancel": "Cancel",
+    "submit_create": "Create Category",
+    "submit_update": "Update Category",
+    "saving": "Saving...",
+    "create_success": "Category created",
+    "update_success": "Category updated",
+    "delete_success": "Category deleted",
+    "create_error": "Error creating category",
+    "update_error": "Error updating category",
+    "delete_error": "Error deleting category",
+    "columns": {
+      "name": "Name",
+      "description": "Description",
+      "no_description": "No description",
+      "color": "Color",
+      "metadata": "Metadata",
+      "created": "Created:",
+      "updated": "Updated:"
+    }
+  },
+  "donation_categories": {
+    "title": "Donation Categories",
+    "breadcrumb_donations": "Donations",
+    "breadcrumb_categories": "Donation Categories",
+    "search_placeholder": "Search by name...",
+    "empty_message": "No donation categories found.",
+    "back_to_donations": "Back to donations",
+    "new_category": "New Category",
+    "edit_title": "Edit Category",
+    "create_title": "Create New Category",
+    "edit_desc": "Update details for the selected category.",
+    "create_desc": "Enter details for the new category.",
+    "name_label": "Category Name",
+    "name_placeholder": "Tithe",
+    "color_label": "Category Color",
+    "description_label": "Description",
+    "description_placeholder": "Category description",
+    "cancel": "Cancel",
+    "submit_create": "Create Category",
+    "submit_update": "Update Category",
+    "saving": "Saving...",
+    "create_success": "Category created successfully",
+    "update_success": "Category updated successfully",
+    "delete_success": "Category deleted successfully",
+    "columns": {
+      "name": "Name",
+      "description": "Description",
+      "no_description": "No description",
+      "color": "Color",
+      "metadata": "Metadata",
+      "created": "Created:",
+      "updated": "Updated:"
     }
   }
 }

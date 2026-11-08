@@ -77,7 +77,7 @@ export interface ContractCreateData {
   salary_currency?: string
   salary_type?: SalaryType
   benefits?: string[]
-  notes?: string
+  notes?: string | null
   church_id: number
   [key: string]: unknown
 }

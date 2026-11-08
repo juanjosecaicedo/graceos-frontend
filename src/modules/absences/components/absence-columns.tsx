@@ -2,46 +2,19 @@
 
 import { ColumnDef } from "@tanstack/react-table"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import {
-  Palmtree,
-  Stethoscope,
-  Clock,
-  FileText,
-  MoreHorizontal,
-  CheckCircle2,
-  XCircle,
-  Eye,
-  Trash2,
-  Calendar,
-  Building2,
-  Briefcase,
-  UserCheck,
-} from "lucide-react"
-import {
-  AbsenceResource,
-  AbsenceCategory,
-  AbsenceStatus,
-  ABSENCE_CATEGORY_LABELS,
-  ABSENCE_TYPE_LABELS,
-  ABSENCE_STATUS_LABELS,
-} from "../types"
+import { Checkbox } from "@/components/ui/checkbox"
 import type { TFunction } from "@/context/i18n-context"
-import UserAvatar from "@/components/user-avatar"
-import Link from "next/link"
+import { ABSENCE_STATUS_LABELS, ABSENCE_TYPE_LABELS, AbsenceResource, AbsenceStatus } from "../types"
+import {
+  AbsenceBeneficiaryCell,
+  AbsenceCategoryBadge,
+  AbsenceCertificateCell,
+  AbsenceEntityLine,
+  AbsencePeriodCell,
+} from "./cells/absence-cells"
+import { AbsenceRowActions } from "./cells/absence-row-actions"
 
-const STATUS_VARIANTS: Record<
-  AbsenceStatus,
-  "default" | "secondary" | "destructive" | "outline"
-> = {
+const STATUS_VARIANTS: Record<AbsenceStatus, "default" | "secondary" | "destructive" | "outline"> = {
   requested: "secondary",
   approved: "default",
   rejected: "destructive",
@@ -56,254 +29,71 @@ interface AbsenceColumnsOptions {
   canApprove?: boolean
   canEdit?: boolean
   canDelete?: boolean
+  selectedIds?: string[]
+  onToggleSelect?: (id: string, checked: boolean) => void
 }
 
 export const getAbsenceColumns = ({
   t,
-  onApprove,
-  onReject,
-  onDelete,
   canApprove = true,
   canEdit = true,
   canDelete = true,
-}: AbsenceColumnsOptions): ColumnDef<AbsenceResource>[] => {
-  return [
-    {
-      id: "beneficiary",
-      header: t("absences.columns.beneficiary"),
-      cell: ({ row }) => {
-        const attrs = row.original.attributes
-        const fullName = attrs.person_name || `ID #${attrs.absentable_id}`
-        const color = attrs.person_color ?? undefined
-        const avatarUrl = attrs.person_avatar ?? undefined
-        const isEmployee = attrs.absentable_type.toLowerCase().includes("employee")
-        const roleOrPos =
-          attrs.person_role ||
-          (isEmployee ? t("absences.employee") : t("absences.pastor"))
-
-        return (
-          <div className="flex items-center gap-3">
-            <UserAvatar
-              name={fullName}
-              avatar={avatarUrl}
-              color={color}
-              className="size-9 font-semibold text-xs shrink-0"
+  selectedIds,
+  onToggleSelect,
+  ...handlers
+}: AbsenceColumnsOptions): ColumnDef<AbsenceResource>[] => [
+  ...(onToggleSelect
+    ? [{
+        id: "select",
+        header: "",
+        cell: ({ row }) =>
+          row.original.attributes.status === "requested" ? (
+            <Checkbox
+              aria-label={t("absences.batch.select_row")}
+              checked={selectedIds?.includes(String(row.original.id)) ?? false}
+              onCheckedChange={(v) => onToggleSelect(String(row.original.id), v === true)}
+              onClick={(e) => e.stopPropagation()}
             />
-            <div className="flex flex-col min-w-0">
-              <span className="font-semibold text-xs text-foreground truncate">
-                {fullName}
-              </span>
-              <span className="text-[11px] text-muted-foreground truncate flex items-center gap-1">
-                {isEmployee ? (
-                  <Briefcase className="size-3 text-muted-foreground" />
-                ) : (
-                  <UserCheck className="size-3 text-muted-foreground" />
-                )}
-                {roleOrPos}
-              </span>
-            </div>
-          </div>
-        )
-      },
+          ) : null,
+      } as ColumnDef<AbsenceResource>]
+    : []),
+  { id: "beneficiary", header: t("absences.columns.beneficiary"), cell: ({ row }) => <AbsenceBeneficiaryCell absence={row.original} t={t} /> },
+  { id: "category", header: t("absences.columns.category"), cell: ({ row }) => <AbsenceCategoryBadge category={row.original.attributes.category} t={t} /> },
+  {
+    id: "type",
+    header: t("absences.columns.type"),
+    cell: ({ row }) => {
+      const { type, entity_name, reason } = row.original.attributes
+      return (
+        <div className="flex flex-col gap-0.5 max-w-[200px]">
+          <span className="font-medium text-xs text-foreground truncate">{t(ABSENCE_TYPE_LABELS[type] ?? type)}</span>
+          <AbsenceEntityLine entity={entity_name} reason={reason} />
+        </div>
+      )
     },
-    {
-      id: "category",
-      header: t("absences.columns.category"),
-      cell: ({ row }) => {
-        const category = row.original.attributes.category
-        const icons: Record<AbsenceCategory, React.ElementType> = {
-          vacation: Palmtree,
-          illness: Stethoscope,
-          other: Clock,
-        }
-        const colors: Record<AbsenceCategory, string> = {
-          vacation: "bg-amber-500/10 text-amber-600 border-amber-500/20",
-          illness: "bg-rose-500/10 text-rose-600 border-rose-500/20",
-          other: "bg-blue-500/10 text-blue-600 border-blue-500/20",
-        }
-        const Icon = icons[category] ?? Clock
-
-        return (
-          <Badge
-            variant="outline"
-            className={`font-medium text-xs py-0.5 px-2 gap-1.5 ${colors[category]}`}
-          >
-            <Icon className="size-3" />
-            {t(ABSENCE_CATEGORY_LABELS[category] ?? category)}
-          </Badge>
-        )
-      },
+  },
+  { id: "period", header: t("absences.columns.period"), cell: ({ row }) => <AbsencePeriodCell absence={row.original} t={t} /> },
+  {
+    id: "status",
+    header: t("absences.columns.status"),
+    cell: ({ row }) => {
+      const { status, rejection_reason } = row.original.attributes
+      return (
+        <div className="flex flex-col gap-1 items-start">
+          <Badge variant={STATUS_VARIANTS[status] ?? "outline"} className="text-xs font-mono">{t(ABSENCE_STATUS_LABELS[status] ?? status)}</Badge>
+          {status === "rejected" && rejection_reason && (
+            <span className="text-[10px] text-destructive truncate max-w-[160px]" title={rejection_reason}>{rejection_reason}</span>
+          )}
+        </div>
+      )
     },
-    {
-      id: "type",
-      header: t("absences.columns.type"),
-      cell: ({ row }) => {
-        const { type, entity_name, reason } = row.original.attributes
-        return (
-          <div className="flex flex-col gap-0.5 max-w-[200px]">
-            <span className="font-medium text-xs text-foreground truncate">
-              {t(ABSENCE_TYPE_LABELS[type] ?? type)}
-            </span>
-            {entity_name ? (
-              <span className="text-[11px] text-muted-foreground truncate flex items-center gap-1">
-                <Building2 className="size-3 shrink-0" />
-                {entity_name}
-              </span>
-            ) : reason ? (
-              <span className="text-[11px] text-muted-foreground truncate">
-                {reason}
-              </span>
-            ) : null}
-          </div>
-        )
-      },
-    },
-    {
-      id: "period",
-      header: t("absences.columns.period"),
-      cell: ({ row }) => {
-        const { date, start_date, end_date, days_count, is_paid } = row.original.attributes
-        const displayDate = date || start_date
-        const isSingleDay = !end_date || start_date === end_date || Boolean(date)
-
-        return (
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-1.5 text-xs text-foreground font-mono">
-              <Calendar className="size-3.5 text-muted-foreground shrink-0" />
-              {isSingleDay ? (
-                <span>{displayDate}</span>
-              ) : (
-                <>
-                  <span>{start_date}</span>
-                  <span className="text-muted-foreground">→</span>
-                  <span>{end_date}</span>
-                </>
-              )}
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Badge variant="outline" className="text-[10px] py-0 px-1.5 font-mono">
-                {days_count} {days_count === 1 ? t("absences.day") : t("absences.days")}
-              </Badge>
-              {!is_paid && (
-                <Badge variant="destructive" className="text-[10px] py-0 px-1.5">
-                  {t("absences.unpaid")}
-                </Badge>
-              )}
-            </div>
-          </div>
-        )
-      },
-    },
-    {
-      id: "status",
-      header: t("absences.columns.status"),
-      cell: ({ row }) => {
-        const { status, rejection_reason } = row.original.attributes
-        return (
-          <div className="flex flex-col gap-1 items-start">
-            <Badge
-              variant={STATUS_VARIANTS[status] ?? "outline"}
-              className="text-xs font-mono"
-            >
-              {t(ABSENCE_STATUS_LABELS[status] ?? status)}
-            </Badge>
-            {status === "rejected" && rejection_reason && (
-              <span className="text-[10px] text-destructive truncate max-w-[160px]" title={rejection_reason}>
-                {rejection_reason}
-              </span>
-            )}
-          </div>
-        )
-      },
-    },
-    {
-      id: "certificate",
-      header: t("absences.columns.certificate"),
-      cell: ({ row }) => {
-        const { certificate_url, certificate_name } = row.original.attributes
-        if (!certificate_url) {
-          return <span className="text-xs text-muted-foreground font-mono">—</span>
-        }
-
-        return (
-          <a
-            href={certificate_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs text-primary hover:underline font-medium"
-            title={certificate_name || t("absences.view_certificate")}
-          >
-            <FileText className="size-3.5" />
-            <span className="truncate max-w-[110px]">
-              {certificate_name || t("absences.view_certificate")}
-            </span>
-          </a>
-        )
-      },
-    },
-    {
-      id: "actions",
-      header: "",
-      cell: ({ row }) => {
-        const absence = row.original
-        const { status } = absence.attributes
-
-        return (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="size-8 p-0">
-                <span className="sr-only">Open menu</span>
-                <MoreHorizontal className="size-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44">
-              <DropdownMenuLabel className="text-xs">
-                {t("common.actions")}
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-
-              {status === "requested" && canApprove && (
-                <>
-                  <DropdownMenuItem
-                    onClick={() => onApprove?.(absence)}
-                    className="text-emerald-600 focus:text-emerald-700 font-medium cursor-pointer"
-                  >
-                    <CheckCircle2 className="mr-2 size-4 text-emerald-600" />
-                    {t("absences.actions.approve")}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => onReject?.(absence)}
-                    className="text-destructive focus:text-destructive font-medium cursor-pointer"
-                  >
-                    <XCircle className="mr-2 size-4 text-destructive" />
-                    {t("absences.actions.reject")}
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                </>
-              )}
-
-              {canEdit && (
-                <DropdownMenuItem asChild>
-                  <Link href={`/absences/${absence.id}/edit`} className="cursor-pointer">
-                    <Eye className="mr-2 size-4" />
-                    {t("common.edit")}
-                  </Link>
-                </DropdownMenuItem>
-              )}
-
-              {canDelete && (
-                <DropdownMenuItem
-                  onClick={() => onDelete?.(absence)}
-                  className="text-destructive focus:text-destructive cursor-pointer"
-                >
-                  <Trash2 className="mr-2 size-4" />
-                  {t("common.delete")}
-                </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )
-      },
-    },
-  ]
-}
+  },
+  { id: "certificate", header: t("absences.columns.certificate"), cell: ({ row }) => <AbsenceCertificateCell absence={row.original} t={t} /> },
+  {
+    id: "actions",
+    header: "",
+    cell: ({ row }) => (
+      <AbsenceRowActions absence={row.original} t={t} canApprove={canApprove} canEdit={canEdit} canDelete={canDelete} {...handlers} />
+    ),
+  },
+]

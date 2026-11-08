@@ -32,7 +32,7 @@ export interface CommercialUserAttributes {
 export type CommercialUserResource = ApiResource<CommercialUserAttributes>;
 export type CommercialUsersCollection = ApiCollection<CommercialUserAttributes>;
 
-export interface Filters extends BaseFilters {}
+export type Filters = BaseFilters;
 
 export interface CreateData {
   document_type: string;

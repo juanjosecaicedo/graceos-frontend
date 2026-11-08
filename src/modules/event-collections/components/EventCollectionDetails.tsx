@@ -1,6 +1,6 @@
 "use client";
 
-import { useEventCollection } from "../hooks/useEventCollections";
+import { useEventCollection, useEventCollectionStats } from "../hooks/useEventCollections";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +25,7 @@ import { EventCollectionSalesTable } from "@/modules/event-collection-sales/comp
 
 export function EventCollectionDetails({ id }: { id: number }) {
   const { data: response, isLoading } = useEventCollection(id);
+  const { data: stats } = useEventCollectionStats(id);
   const { t } = useTranslation();
 
   if (isLoading || !response?.data) {
@@ -126,7 +127,9 @@ export function EventCollectionDetails({ id }: { id: number }) {
             />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{formatPrice(0)}</div>
+            <div className="text-3xl font-bold">
+              {formatPrice(stats?.collected_amount ?? attrs.collected_amount ?? 0)}
+            </div>
             <p className="mt-2 text-sm text-muted-foreground">
               {t("eventCollections.details.contributions")}
             </p>
@@ -144,7 +147,9 @@ export function EventCollectionDetails({ id }: { id: number }) {
             />
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{formatPrice(0)}</div>
+            <div className="text-3xl font-bold">
+              {formatPrice(stats?.sales_revenue ?? 0)}
+            </div>
             <p className="mt-2 text-sm text-muted-foreground">
               {t("eventCollections.details.items_sold")}
             </p>

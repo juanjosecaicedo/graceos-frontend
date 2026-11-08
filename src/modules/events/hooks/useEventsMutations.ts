@@ -80,7 +80,7 @@ export const useEventsMutations = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: eventKeys.lists() })
-      queryClient.invalidateQueries({ queryKey: eventKeys.statistics() })
+      queryClient.invalidateQueries({ queryKey: eventKeys.statisticsAll() })
       queryClient.invalidateQueries({ queryKey: ['events', 'planning'] })
       toast.success(t("events.messages.create_success"), { position: 'top-right' })
     },
@@ -153,7 +153,7 @@ export const useEventsMutations = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: eventKeys.lists() })
-      queryClient.invalidateQueries({ queryKey: eventKeys.statistics() })
+      queryClient.invalidateQueries({ queryKey: eventKeys.statisticsAll() })
       queryClient.invalidateQueries({ queryKey: ['events', 'planning'] })
       toast.success(t("events.messages.update_success"), { position: 'top-right' })
     }
@@ -192,7 +192,7 @@ export const useEventsMutations = () => {
     },
     onSuccess: async (_data, id) => {
       queryClient.removeQueries({ queryKey: eventKeys.detail(id) })
-      await queryClient.invalidateQueries({ queryKey: eventKeys.statistics() })
+      await queryClient.invalidateQueries({ queryKey: eventKeys.statisticsAll() })
       await queryClient.invalidateQueries({ queryKey: ['events', 'planning'] })
       toast.success(t("events.messages.delete_success"), {
         position: 'top-right',
@@ -210,12 +210,13 @@ export const useEventsMutations = () => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['events', 'planning'] })
       queryClient.invalidateQueries({ queryKey: eventKeys.lists() })
-      toast.success(data.message || 'Eventos publicados exitosamente', {
+      queryClient.invalidateQueries({ queryKey: eventKeys.statisticsAll() })
+      toast.success(data.message || t("events.messages.publish_planning_success"), {
         position: 'top-right',
       })
     },
     onError: (error) => {
-      toast.error('Error al publicar la planeación', {
+      toast.error(t("events.messages.publish_planning_error"), {
         position: 'top-right',
         description: error.message,
       })
@@ -231,12 +232,13 @@ export const useEventsMutations = () => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['events', 'planning'] })
       queryClient.invalidateQueries({ queryKey: eventKeys.lists() })
-      toast.success(data.message || 'Borradores eliminados exitosamente', {
+      queryClient.invalidateQueries({ queryKey: eventKeys.statisticsAll() })
+      toast.success(data.message || t("events.messages.clear_drafts_success"), {
         position: 'top-right',
       })
     },
     onError: (error) => {
-      toast.error('Error al limpiar borradores', {
+      toast.error(t("events.messages.clear_drafts_error"), {
         position: 'top-right',
         description: error.message,
       })
