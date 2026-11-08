@@ -7,9 +7,10 @@ export async function GET(request: NextRequest) {
 
   const params: Record<string, string | number> = {}
   if (searchParams.get("churchId")) params.church_id = Number(searchParams.get("churchId"))
+  if (searchParams.get("church_id")) params.church_id = Number(searchParams.get("church_id"))
 
   try {
-    const { data } = await api.get("/invoices/rules", { params })
+    const { data } = await api.get("/invoice-rules", { params })
     return NextResponse.json(data)
   } catch (error) {
     if (axios.isAxiosError(error)) {
@@ -21,8 +22,16 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const body = await request.json()
+  const payload = {
+    ...body,
+    is_active: body.is_active ?? body.active,
+    church_id: body.church_id ?? body.churchId,
+  }
+  delete payload.active
+  delete payload.churchId
+
   try {
-    const { data } = await api.post("/invoices/rules", body)
+    const { data } = await api.post("/invoice-rules", payload)
     return NextResponse.json(data, { status: 201 })
   } catch (error) {
     if (axios.isAxiosError(error)) {

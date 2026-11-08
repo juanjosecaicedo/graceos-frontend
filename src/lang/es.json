@@ -1839,7 +1839,20 @@
       "actions_count": ":count acción(es)",
       "search_placeholder": "Buscar reglas...",
       "new_rule": "Nueva Regla",
-      "empty_message": "No se encontraron reglas de facturación."
+      "empty_message": "No se encontraron reglas de facturación.",
+      "messages": {
+        "created": "Regla creada",
+        "created_description": "La regla ha sido creada exitosamente",
+        "create_error": "No se pudo crear la regla",
+        "updated": "Regla actualizada",
+        "updated_description": "La regla ha sido actualizada exitosamente",
+        "update_error": "No se pudo actualizar la regla",
+        "deleted": "Regla eliminada",
+        "deleted_description": "La regla ha sido eliminada exitosamente",
+        "delete_error": "No se pudo eliminar la regla",
+        "toggled": "Regla actualizada",
+        "toggled_description": "El estado de la regla ha sido actualizado"
+      }
     },
     "rule_form": {
       "new_title": "Nueva Regla de Facturación",
@@ -1898,6 +1911,20 @@
       "updating": "Actualizando...",
       "create": "Crear Regla",
       "update": "Actualizar Regla"
+    },
+    "messages": {
+      "created": "Factura creada",
+      "created_description": "La factura ha sido creada exitosamente",
+      "create_error": "No se pudo crear la factura",
+      "updated": "Factura actualizada",
+      "updated_description": "La factura ha sido actualizada exitosamente",
+      "update_error": "No se pudo actualizar la factura",
+      "deleted": "Factura eliminada",
+      "deleted_description": "La factura ha sido eliminada exitosamente",
+      "delete_error": "No se pudo eliminar la factura",
+      "sent": "Factura enviada",
+      "sent_description": "La factura ha sido enviada al proveedor exitosamente",
+      "send_error": "No se pudo enviar la factura"
     }
   },
   "events": {
@@ -6169,7 +6196,8 @@
       "add_task": "Añadir tarea aquí",
       "quick_add": "Agregar tarea",
       "select": "Seleccionar",
-      "save": "Guardar"
+      "save": "Guardar",
+      "edit": "Editar"
     },
     "general": {
       "active_church": "Congregación activa:",
@@ -6178,7 +6206,8 @@
       "unassigned": "Sin asignar",
       "no_cards": "Sin tarjetas",
       "saving": "Guardando...",
-      "loading": "Cargando..."
+      "loading": "Cargando...",
+      "no_due_date": "Sin fecha"
     },
     "form": {
       "create_title": "Nueva tarea",
@@ -6196,7 +6225,13 @@
       "completion": "Progreso",
       "linked_to": "Vinculado a",
       "pick_date": "Elegir fecha",
-      "no_link": "Sin vinculación"
+      "no_link": "Sin vinculación",
+      "church_required": "La iglesia es obligatoria",
+      "title_required": "El título es obligatorio",
+      "title_max": "El título no puede exceder 80 caracteres",
+      "title_placeholder": "Ej. Redactar el boletín dominical para los diáconos",
+      "description_max": "La descripción no puede exceder 280 caracteres",
+      "description_placeholder": "Describe qué se debe hacer, objetivos y posibles bloqueos..."
     },
     "tags": {
       "title": "Categorías de Tareas",
@@ -6212,7 +6247,14 @@
       "preview": "Vista previa",
       "cancel": "Cancelar",
       "save": "Guardar categoría",
-      "edit_title": "Editar categoría"
+      "edit_title": "Editar categoría",
+      "church_required": "La iglesia es obligatoria",
+      "name_required": "El nombre es obligatorio",
+      "name_max": "El nombre no puede exceder 80 caracteres",
+      "name_placeholder": "Ej. Pastoral, Alabanza, Jóvenes...",
+      "color_required": "El color es obligatorio",
+      "description_placeholder": "Breve nota sobre el propósito o alcance de esta categoría...",
+      "no_search_results": "No se encontraron categorías que coincidan"
     },
     "feedback": {
       "task_created": "Tarea creada exitosamente",
@@ -6520,6 +6562,108 @@
         "company": "Sistema de Administración de Iglesia",
         "rights": "Todos los derechos reservados."
       }
+    }
+  },
+  "income_categories": {
+    "title": "Categorías de Ingresos",
+    "breadcrumb_incomes": "Ingresos",
+    "breadcrumb_categories": "Categorías de Ingresos",
+    "search_placeholder": "Buscar por nombre...",
+    "empty_message": "No se encontraron categorías de ingresos.",
+    "back_to_incomes": "Volver atrás",
+    "new_category": "Nueva Categoría de Ingreso",
+    "edit_title": "Editar Categoría de Ingreso",
+    "create_title": "Crear Nueva Categoría de Ingreso",
+    "edit_desc": "Actualiza los datos de la categoría seleccionada.",
+    "create_desc": "Ingresa los datos de la nueva categoría.",
+    "name_label": "Nombre de Categoría",
+    "name_placeholder": "Diezmo",
+    "color_label": "Color de Categoría",
+    "description_label": "Descripción",
+    "description_placeholder": "Descripción de la categoría",
+    "cancel": "Cancelar",
+    "submit_create": "Crear Categoría",
+    "submit_update": "Actualizar Categoría",
+    "saving": "Guardando...",
+    "columns": {
+      "name": "Nombre",
+      "description": "Descripción",
+      "no_description": "Sin descripción",
+      "color": "Color",
+      "metadata": "Metadatos",
+      "created": "Creado:",
+      "updated": "Actualizado:"
+    }
+  },
+  "expense_categories": {
+    "title": "Categorías de Gastos",
+    "breadcrumb_expenses": "Gastos",
+    "breadcrumb_categories": "Categorías de Gastos",
+    "search_placeholder": "Buscar por nombre...",
+    "empty_message": "No se encontraron categorías de gastos.",
+    "back_to_expenses": "Volver atrás",
+    "new_category": "Nueva Categoría de Gasto",
+    "edit_title": "Editar Categoría de Gasto",
+    "create_title": "Crear Nueva Categoría de Gasto",
+    "edit_desc": "Actualiza los datos de la categoría seleccionada.",
+    "create_desc": "Ingresa los datos de la nueva categoría.",
+    "name_label": "Nombre de Categoría",
+    "name_placeholder": "Servicios Públicos",
+    "color_label": "Color de Categoría",
+    "description_label": "Descripción",
+    "description_placeholder": "Descripción de la categoría",
+    "cancel": "Cancelar",
+    "submit_create": "Crear Categoría",
+    "submit_update": "Actualizar Categoría",
+    "saving": "Guardando...",
+    "create_success": "Categoría creada",
+    "update_success": "Categoría actualizada",
+    "delete_success": "Categoría eliminada",
+    "create_error": "Error al crear la categoría",
+    "update_error": "Error al actualizar la categoría",
+    "delete_error": "Error al eliminar la categoría",
+    "columns": {
+      "name": "Nombre",
+      "description": "Descripción",
+      "no_description": "Sin descripción",
+      "color": "Color",
+      "metadata": "Metadatos",
+      "created": "Creado:",
+      "updated": "Actualizado:"
+    }
+  },
+  "donation_categories": {
+    "title": "Categorías de Donaciones",
+    "breadcrumb_donations": "Donaciones",
+    "breadcrumb_categories": "Categorías de Donaciones",
+    "search_placeholder": "Buscar por nombre...",
+    "empty_message": "No se encontraron categorías de donaciones.",
+    "back_to_donations": "Volver a donaciones",
+    "new_category": "Nueva Categoría",
+    "edit_title": "Editar Categoría",
+    "create_title": "Crear Nueva Categoría",
+    "edit_desc": "Actualiza los datos de la categoría seleccionada.",
+    "create_desc": "Ingresa los datos de la nueva categoría.",
+    "name_label": "Nombre de Categoría",
+    "name_placeholder": "Diezmo",
+    "color_label": "Color de Categoría",
+    "description_label": "Descripción",
+    "description_placeholder": "Descripción de la categoría",
+    "cancel": "Cancelar",
+    "submit_create": "Crear Categoría",
+    "submit_update": "Actualizar Categoría",
+    "saving": "Guardando...",
+    "create_success": "Categoría creada exitosamente",
+    "update_success": "Categoría actualizada exitosamente",
+    "delete_success": "Categoría eliminada exitosamente",
+    "columns": {
+      "name": "Nombre",
+      "description": "Descripción",
+      "no_description": "Sin descripción",
+      "color": "Color",
+      "metadata": "Metadatos",
+      "created": "Creado:",
+      "updated": "Actualizado:"
     }
   }
 }

@@ -1,51 +1,32 @@
-'use client'
+"use client";
 
-import * as React from "react"
-import { Check, ChevronsUpDown, Loader2 } from "lucide-react"
-import { cn } from "cn"
-import { Button } from "@/components/ui/button"
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
-import { useTranslation } from "@/context/i18n-context"
-import { useCommercialUsersQuery } from "../hooks/useCommercialUsersQueries"
-import { CommercialUserResource } from "../types/commercial-users"
+import * as React from "react";
+import { ChevronsUpDown, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandList } from "@/components/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useTranslation } from "@/context/i18n-context";
+import { useCommercialUsersQuery } from "../hooks/useCommercialUsersQueries";
+import { CommercialUserResource } from "../types/commercial-users";
+import { CommercialUserComboboxItem } from "./commercial-user-combobox-item";
 
 interface CommercialUserComboboxProps {
-  value?: string
-  onSelect: (user: CommercialUserResource | null) => void
-  disabled?: boolean
+  value?: string;
+  onSelect: (user: CommercialUserResource | null) => void;
+  disabled?: boolean;
 }
 
-export function CommercialUserCombobox({
-  value,
-  onSelect,
-  disabled = false
-}: CommercialUserComboboxProps) {
-  const { t } = useTranslation()
-  const [open, setOpen] = React.useState(false)
-  const [search, setSearch] = React.useState("")
-  const comboboxId = React.useId()
+export function CommercialUserCombobox({ value, onSelect, disabled = false }: CommercialUserComboboxProps) {
+  const { t } = useTranslation();
+  const [open, setOpen] = React.useState(false);
+  const [search, setSearch] = React.useState("");
+  const comboboxId = React.useId();
 
-  const { data, isLoading } = useCommercialUsersQuery({
-    search: search,
-    page: 1,
-    perPage: 100
-  })
+  const { data, isLoading } = useCommercialUsersQuery({ search, page: 1, perPage: 100 });
 
   const selectedName = value
-    ? data?.data.find((user) => user.id === value)?.attributes.name || t("commercial_users.select_user")
-    : t("commercial_users.select_commercial_user")
+    ? data?.data.find((u) => u.id === value)?.attributes.name || t("commercial_users.select_user")
+    : t("commercial_users.select_commercial_user");
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -65,11 +46,7 @@ export function CommercialUserCombobox({
       </PopoverTrigger>
       <PopoverContent id={comboboxId} className="w-[400px] p-0">
         <Command shouldFilter={false}>
-          <CommandInput
-            placeholder={t("commercial_users.search_placeholder")}
-            value={search}
-            onValueChange={setSearch}
-          />
+          <CommandInput placeholder={t("commercial_users.search_placeholder")} value={search} onValueChange={setSearch} />
           <CommandList>
             {isLoading ? (
               <div className="py-6 text-center text-sm text-muted-foreground" role="status">
@@ -81,28 +58,15 @@ export function CommercialUserCombobox({
                 <CommandEmpty>{t("commercial_users.empty")}</CommandEmpty>
                 <CommandGroup>
                   {data?.data.map((user) => (
-                    <CommandItem
+                    <CommercialUserComboboxItem
                       key={user.id}
-                      value={user.id}
+                      user={user}
+                      isSelected={value === user.id}
                       onSelect={() => {
-                        onSelect(user)
-                        setOpen(false)
+                        onSelect(user);
+                        setOpen(false);
                       }}
-                    >
-                      <Check
-                        className={cn(
-                          "mr-2 h-4 w-4",
-                          value === user.id ? "opacity-100" : "opacity-0"
-                        )}
-                        aria-hidden="true"
-                      />
-                      <div className="flex flex-col">
-                        <span className="font-medium">{user.attributes.name}</span>
-                        <span className="text-xs text-muted-foreground">
-                          {user.attributes.document} - {user.attributes.contact_information?.data?.attributes.email}
-                        </span>
-                      </div>
-                    </CommandItem>
+                    />
                   ))}
                 </CommandGroup>
               </>
@@ -111,5 +75,5 @@ export function CommercialUserCombobox({
         </Command>
       </PopoverContent>
     </Popover>
-  )
+  );
 }

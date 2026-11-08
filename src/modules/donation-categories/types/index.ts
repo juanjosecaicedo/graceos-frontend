@@ -11,7 +11,7 @@ export interface DonationCategoryAttributes {
 export type DonationCategoryResource = ApiResource<DonationCategoryAttributes>;
 export type DonationCategoriesCollection = ApiCollection<DonationCategoryAttributes>;
 
-export interface Filters extends BaseFilters {}
+export type Filters = BaseFilters;
 
 export interface CreateData {
   name: string;

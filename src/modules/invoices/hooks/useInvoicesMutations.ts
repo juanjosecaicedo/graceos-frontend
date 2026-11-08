@@ -1,21 +1,24 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { toast } from "sonner"
+import { useTranslation } from "@/context/i18n-context"
 import { InvoicesApi, type SendInvoiceToProviderPayload } from "../api-client/invoices"
-import { toast } from "sonner"; 
 import type { CreateInvoiceBody, UpdateInvoiceBody } from "../types/invoices"
 
 export const useInvoicesMutations = () => {
   const queryClient = useQueryClient()
-
+  const { t } = useTranslation()
 
   const createInvoice = useMutation({
     mutationFn: (data: CreateInvoiceBody) => InvoicesApi.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["invoices"] })
-      toast.success("Factura creada", { description: "La factura ha sido creada exitosamente" })
+      toast.success(t("invoices.messages.created"), {
+        description: t("invoices.messages.created_description"),
+      })
     },
     onError: (error: Error) => {
-      toast.error("Error", {
-        description: error.message || "No se pudo crear la factura",
+      toast.error(t("common.error"), {
+        description: error.message || t("invoices.messages.create_error"),
       })
     },
   })
@@ -25,11 +28,13 @@ export const useInvoicesMutations = () => {
       InvoicesApi.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["invoices"] })
-      toast.success("Factura actualizada", { description: "La factura ha sido actualizada exitosamente" })
+      toast.success(t("invoices.messages.updated"), {
+        description: t("invoices.messages.updated_description"),
+      })
     },
     onError: (error: Error) => {
-      toast.error("Error", {
-        description: error.message || "No se pudo actualizar la factura",
+      toast.error(t("common.error"), {
+        description: error.message || t("invoices.messages.update_error"),
       })
     },
   })
@@ -38,30 +43,29 @@ export const useInvoicesMutations = () => {
     mutationFn: (id: string) => InvoicesApi.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["invoices"] })
-      toast.success("Factura eliminada", { description: "La factura ha sido eliminada exitosamente" })
+      toast.success(t("invoices.messages.deleted"), {
+        description: t("invoices.messages.deleted_description"),
+      })
     },
     onError: (error: Error) => {
-      toast.error("Error", {
-        description: error.message || "No se pudo eliminar la factura",
+      toast.error(t("common.error"), {
+        description: error.message || t("invoices.messages.delete_error"),
       })
     },
   })
 
   const sendToProvider = useMutation({
-    mutationFn: ({
-      id,
-      data,
-    }: {
-      id: string
-      data: SendInvoiceToProviderPayload
-    }) => InvoicesApi.sendToProvider(id, data),
+    mutationFn: ({ id, data }: { id: string; data: SendInvoiceToProviderPayload }) =>
+      InvoicesApi.sendToProvider(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["invoices"] })
-      toast.success("Factura enviada", { description: "La factura ha sido enviada al proveedor exitosamente" })
+      toast.success(t("invoices.messages.sent"), {
+        description: t("invoices.messages.sent_description"),
+      })
     },
     onError: (error: Error) => {
-      toast.error("Error", {
-        description: error.message || "No se pudo enviar la factura",
+      toast.error(t("common.error"), {
+        description: error.message || t("invoices.messages.send_error"),
       })
     },
   })

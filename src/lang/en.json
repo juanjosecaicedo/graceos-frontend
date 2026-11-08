@@ -1602,7 +1602,20 @@
       "actions_count": ":count action(s)",
       "search_placeholder": "Search rules...",
       "new_rule": "New Rule",
-      "empty_message": "No billing rules found."
+      "empty_message": "No billing rules found.",
+      "messages": {
+        "created": "Rule created",
+        "created_description": "The rule has been created successfully",
+        "create_error": "Could not create the rule",
+        "updated": "Rule updated",
+        "updated_description": "The rule has been updated successfully",
+        "update_error": "Could not update the rule",
+        "deleted": "Rule deleted",
+        "deleted_description": "The rule has been deleted successfully",
+        "delete_error": "Could not delete the rule",
+        "toggled": "Rule updated",
+        "toggled_description": "The rule status has been updated"
+      }
     },
     "rule_form": {
       "new_title": "New Billing Rule",
@@ -1661,6 +1674,20 @@
       "updating": "Updating...",
       "create": "Create Rule",
       "update": "Update Rule"
+    },
+    "messages": {
+      "created": "Invoice created",
+      "created_description": "The invoice has been created successfully",
+      "create_error": "Could not create the invoice",
+      "updated": "Invoice updated",
+      "updated_description": "The invoice has been updated successfully",
+      "update_error": "Could not update the invoice",
+      "deleted": "Invoice deleted",
+      "deleted_description": "The invoice has been deleted successfully",
+      "delete_error": "Could not delete the invoice",
+      "sent": "Invoice sent",
+      "sent_description": "The invoice has been sent to provider successfully",
+      "send_error": "Could not send the invoice"
     }
   },
   "events": {
@@ -6167,7 +6194,8 @@
       "add_task": "Add task here",
       "quick_add": "Add task",
       "select": "Select",
-      "save": "Save"
+      "save": "Save",
+      "edit": "Edit"
     },
     "general": {
       "active_church": "Active congregation:",
@@ -6176,7 +6204,8 @@
       "unassigned": "Unassigned",
       "no_cards": "No cards",
       "saving": "Saving...",
-      "loading": "Loading..."
+      "loading": "Loading...",
+      "no_due_date": "No due date"
     },
     "form": {
       "create_title": "New Task",
@@ -6194,7 +6223,13 @@
       "completion": "Completion",
       "linked_to": "Linked To",
       "pick_date": "Pick a date",
-      "no_link": "No link"
+      "no_link": "No link",
+      "church_required": "Church is required",
+      "title_required": "Title is required",
+      "title_max": "Title cannot exceed 80 characters",
+      "title_placeholder": "e.g. Prepare Sunday bulletin for deacons",
+      "description_max": "Description cannot exceed 280 characters",
+      "description_placeholder": "Describe what needs to be done, goals, or blockers..."
     },
     "tags": {
       "title": "Task Categories",
@@ -6210,7 +6245,14 @@
       "preview": "Preview",
       "cancel": "Cancel",
       "save": "Save category",
-      "edit_title": "Edit tag"
+      "edit_title": "Edit tag",
+      "church_required": "Church is required",
+      "name_required": "Name is required",
+      "name_max": "Name cannot exceed 80 characters",
+      "name_placeholder": "e.g. Pastoral, Worship, Youth...",
+      "color_required": "Color is required",
+      "description_placeholder": "Short note about the scope or purpose of this category...",
+      "no_search_results": "No matching categories found"
     },
     "feedback": {
       "task_created": "Task created successfully",
@@ -6518,6 +6560,108 @@
         "company": "Church Administration System",
         "rights": "All rights reserved."
       }
+    }
+  },
+  "income_categories": {
+    "title": "Income Categories",
+    "breadcrumb_incomes": "Incomes",
+    "breadcrumb_categories": "Income Categories",
+    "search_placeholder": "Search by name...",
+    "empty_message": "No income categories found.",
+    "back_to_incomes": "Go back",
+    "new_category": "New Income Category",
+    "edit_title": "Edit Income Category",
+    "create_title": "Create New Income Category",
+    "edit_desc": "Update the data for the selected category.",
+    "create_desc": "Enter the details for the new category.",
+    "name_label": "Category Name",
+    "name_placeholder": "Tithe",
+    "color_label": "Category Color",
+    "description_label": "Description",
+    "description_placeholder": "Category description",
+    "cancel": "Cancel",
+    "submit_create": "Create Category",
+    "submit_update": "Update Category",
+    "saving": "Saving...",
+    "columns": {
+      "name": "Name",
+      "description": "Description",
+      "no_description": "No description",
+      "color": "Color",
+      "metadata": "Metadata",
+      "created": "Created:",
+      "updated": "Updated:"
+    }
+  },
+  "expense_categories": {
+    "title": "Expense Categories",
+    "breadcrumb_expenses": "Expenses",
+    "breadcrumb_categories": "Expense Categories",
+    "search_placeholder": "Search by name...",
+    "empty_message": "No expense categories found.",
+    "back_to_expenses": "Go back",
+    "new_category": "New Expense Category",
+    "edit_title": "Edit Expense Category",
+    "create_title": "Create New Expense Category",
+    "edit_desc": "Update the data for the selected category.",
+    "create_desc": "Enter the details for the new category.",
+    "name_label": "Category Name",
+    "name_placeholder": "Utilities",
+    "color_label": "Category Color",
+    "description_label": "Description",
+    "description_placeholder": "Category description",
+    "cancel": "Cancel",
+    "submit_create": "Create Category",
+    "submit_update": "Update Category",
+    "saving": "Saving...",
+    "create_success": "Category created",
+    "update_success": "Category updated",
+    "delete_success": "Category deleted",
+    "create_error": "Error creating category",
+    "update_error": "Error updating category",
+    "delete_error": "Error deleting category",
+    "columns": {
+      "name": "Name",
+      "description": "Description",
+      "no_description": "No description",
+      "color": "Color",
+      "metadata": "Metadata",
+      "created": "Created:",
+      "updated": "Updated:"
+    }
+  },
+  "donation_categories": {
+    "title": "Donation Categories",
+    "breadcrumb_donations": "Donations",
+    "breadcrumb_categories": "Donation Categories",
+    "search_placeholder": "Search by name...",
+    "empty_message": "No donation categories found.",
+    "back_to_donations": "Back to donations",
+    "new_category": "New Category",
+    "edit_title": "Edit Category",
+    "create_title": "Create New Category",
+    "edit_desc": "Update details for the selected category.",
+    "create_desc": "Enter details for the new category.",
+    "name_label": "Category Name",
+    "name_placeholder": "Tithe",
+    "color_label": "Category Color",
+    "description_label": "Description",
+    "description_placeholder": "Category description",
+    "cancel": "Cancel",
+    "submit_create": "Create Category",
+    "submit_update": "Update Category",
+    "saving": "Saving...",
+    "create_success": "Category created successfully",
+    "update_success": "Category updated successfully",
+    "delete_success": "Category deleted successfully",
+    "columns": {
+      "name": "Name",
+      "description": "Description",
+      "no_description": "No description",
+      "color": "Color",
+      "metadata": "Metadata",
+      "created": "Created:",
+      "updated": "Updated:"
     }
   }
 }

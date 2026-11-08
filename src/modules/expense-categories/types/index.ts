@@ -11,7 +11,7 @@ export interface ExpenseCategoryAttributes {
 export type ExpenseCategoryResource = ApiResource<ExpenseCategoryAttributes>;
 export type ExpenseCategoriesCollection = ApiCollection<ExpenseCategoryAttributes>;
 
-export interface Filters extends BaseFilters {}
+export type Filters = BaseFilters;
 
 export interface CreateData {
   name: string;
