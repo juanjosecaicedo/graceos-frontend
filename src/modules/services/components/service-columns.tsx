@@ -47,12 +47,14 @@ export const getServiceColumns = (
     header: t("services.table.church"),
     cell: ({ row }) => {
       if (row.original.attributes.church) {
-        <CellChurch
-          id={row.original.attributes.church_id}
-          name={row.original.attributes.church.data.name}
-          address={row.original.attributes.church.data.address}
-          email={row.original.attributes.church.data.email}
-        />;
+        return (
+          <CellChurch
+            id={row.original.attributes.church_id}
+            name={row.original.attributes.church.data.name}
+            address={row.original.attributes.church.data.address}
+            email={row.original.attributes.church.data.email}
+          />
+        );
       }
       return "—";
     },

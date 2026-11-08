@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { CourseResource } from "@/modules/schools-training/types";
@@ -8,14 +9,20 @@ const STATUS_VARIANTS: Record<string, "default" | "secondary" | "outline"> = {
 };
 
 export const getCourseColumns = (
-  t: (key: string, params?: Record<string, string | number>) => string
+  t: (key: string, params?: Record<string, string | number>) => string,
+  locale?: string,
 ): ColumnDef<CourseResource>[] => [
   {
     accessorKey: "attributes.name",
     header: t("schools.table.name"),
-    cell: ({ row }) => (
-      <span className="font-medium text-foreground">{row.original.attributes.name}</span>
-    ),
+    cell: ({ row }) => {
+      const href = locale ? `/${locale}/schools-training/${row.original.id}` : `/schools-training/${row.original.id}`;
+      return (
+        <Link href={href} className="font-medium text-foreground hover:text-primary hover:underline transition-colors">
+          {row.original.attributes.name}
+        </Link>
+      );
+    },
   },
   {
     accessorKey: "attributes.description",
@@ -58,5 +65,3 @@ export const getCourseColumns = (
     },
   },
 ];
-
-export const courseColumns = getCourseColumns((key) => key);

@@ -32,11 +32,11 @@ export function CoursesTableView({
   onDelete,
   onRefresh,
 }: CoursesTableViewProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
 
   return (
     <DataTable
-      columns={getCourseColumns(t)}
+      columns={getCourseColumns(t, locale)}
       data={courses}
       searchKey="attributes.name"
       searchPlaceholder={t("schools.filters.search")}

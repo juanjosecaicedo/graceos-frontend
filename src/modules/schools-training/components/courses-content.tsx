@@ -21,7 +21,7 @@ import { PERMISSIONS } from "@/lib/permissions";
 
 export default function CoursesContent() {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { hasPermission } = usePermissions();
   const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -84,7 +84,7 @@ export default function CoursesContent() {
         </div>
       </div>
       {viewMode === "grid" ? (
-        <CoursesGridView courses={courses} isLoading={isLoading || isMutating} canEdit={hasPermission(PERMISSIONS.COURSES.EDIT)} canDelete={hasPermission(PERMISSIONS.COURSES.DELETE)} onEdit={handleEdit} onDelete={(id) => destroy.mutate(id)} onSelect={(c) => router.push(`/schools-training/${c.id}`)} />
+        <CoursesGridView courses={courses} isLoading={isLoading || isMutating} canEdit={hasPermission(PERMISSIONS.COURSES.EDIT)} canDelete={hasPermission(PERMISSIONS.COURSES.DELETE)} onEdit={handleEdit} onDelete={(id) => destroy.mutate(id)} onSelect={(c) => router.push(`/${locale}/schools-training/${c.id}`)} />
       ) : (
         <CoursesTableView courses={courses} isLoading={isLoading || isMutating} canEdit={hasPermission(PERMISSIONS.COURSES.EDIT)} canDelete={hasPermission(PERMISSIONS.COURSES.DELETE)} filters={filters} pagination={pagination} onPageChange={(p) => handleGenericFilterChange("page", p, setFiltersData)} onPageSizeChange={(s) => handleGenericFilterChange("perPage", s, setFiltersData)} onEdit={handleEdit} onDelete={(id) => destroy.mutate(id)} onRefresh={refetch} />
       )}

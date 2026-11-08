@@ -22,6 +22,7 @@ export interface TeamAttributes {
   name: string
   color: string
   church_id: number
+  apk_url?: string | null
   members: TeamMemberData[]
   church: {
     data: {
@@ -48,6 +49,7 @@ export interface CreateTeamData {
   name: string
   color: string
   church_id: number | undefined
+  apk_url?: string | null
 }
 
 export interface UpdateTeamData extends Partial<CreateTeamData> {

@@ -1201,7 +1201,10 @@
       "this_month": "This month: {count}",
       "of_total": "{percentage}% of total",
       "average": "Average",
-      "receive_notifications": "Receive notifications"
+      "receive_notifications": "Receive notifications",
+      "pending": "Pending",
+      "pending_review": "{count} messages to review",
+      "pending_review_singular": "1 message to review"
     },
     "filters": {
       "search_placeholder": "Search notifications...",
@@ -1393,14 +1396,29 @@
       "with_leader": "With Leader",
       "leader_desc": "Teams with assigned leader",
       "apps": "Available Apps",
-      "apps_desc": "Mobile applications"
+      "apps_desc": "Mobile applications",
+      "total_members": "Total Members",
+      "members_desc": "Members assigned to teams",
+      "leaders": "Team Leaders",
+      "ministries": "Ministries",
+      "active_badge": "Active",
+      "servers_badge": "Servers",
+      "in_charge_badge": "Leaders"
     },
     "table": {
       "name": "Team Name",
       "members": "Members",
       "add_member": "Add member",
       "search": "Search teams...",
-      "new_team": "New Team"
+      "new_team": "New Team",
+      "church": "Church",
+      "empty": "No teams found."
+    },
+    "validation": {
+      "name_required": "Team name is required",
+      "color_required": "Color is required",
+      "church_required": "Church is required",
+      "apk_url_invalid": "Must be a valid URL"
     },
     "form": {
       "create_title": "Create New Team",
@@ -1436,6 +1454,7 @@
       "update_error": "Error updating the team"
     },
     "members_form": {
+      "leader": "Leader",
       "title": "Team members",
       "desc": "Here you can manage the members of the selected team.",
       "warning": "Warning!",
@@ -2561,7 +2580,12 @@
     },
     "pagination": {
       "info": "Page {page} of {total} · {count} news"
-    }
+    },
+    "sidebar": {
+      "categories": "Announcement Categories"
+    },
+    "end_of_news": "You have reached the end of the news.",
+    "editorial": "GraceOS Editorial"
   },
   "richEditor": {
     "placeholder": "Start writing...",
@@ -3617,6 +3641,21 @@
     }
   },
   "attendances": {
+    "table": {
+      "member": "Member",
+      "reference": "Service / Event",
+      "service": "Service",
+      "event": "Event",
+      "church": "Church",
+      "registered": "Registered",
+      "search_placeholder": "Search by member...",
+      "empty": "No attendance records found."
+    },
+    "validation": {
+      "member_required": "Member is required",
+      "service_or_event_required": "Must select a service or event",
+      "members_min": "At least one member must be selected"
+    },
     "messages": {
       "create_error": "Error registering attendance",
       "create_success": "Attendance recorded successfully",
@@ -3767,7 +3806,13 @@
       "total_templates": "Total Templates",
       "email_templates": "Email Templates",
       "whatsapp_templates": "WhatsApp Templates",
-      "entity_types": "Connected Entities"
+      "entity_types": "Connected Entities",
+      "system_badge": "System",
+      "registered_desc": "Registered templates",
+      "email_desc": "HTML formats for email",
+      "whatsapp_desc": "Direct text messages",
+      "modules_badge": "Modules",
+      "entities_desc": "Dynamic data sources"
     },
     "columns": {
       "name": "Name",
@@ -5469,6 +5514,13 @@
     }
   },
   "services": {
+    "validation": {
+      "name_min": "Name must be at least 2 characters long",
+      "start_time_required": "Start time is required",
+      "end_time_required": "End time is required",
+      "church_required": "Church is required",
+      "day_required": "Day is required"
+    },
     "title": "Services",
     "description": "Manage church services and worship schedules.",
     "breadcrumbs": "Services",

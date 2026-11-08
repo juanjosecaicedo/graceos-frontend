@@ -15,7 +15,7 @@ interface CourseDetailHeaderProps {
 
 export function CourseDetailHeader({ course, lessons, enrollments }: CourseDetailHeaderProps) {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { name, level, status } = course.attributes;
 
   const totalDuration = lessons.reduce((acc, l) => acc + (l.attributes.duration_minutes || 0), 0);
@@ -25,7 +25,12 @@ export function CourseDetailHeader({ course, lessons, enrollments }: CourseDetai
 
   return (
     <div className="space-y-4">
-      <Button variant="ghost" size="sm" onClick={() => router.push("/schools-training")} className="gap-1.5 text-xs text-muted-foreground hover:text-foreground -ml-2">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => router.push(`/${locale}/schools-training`)}
+        className="gap-1.5 text-xs text-muted-foreground hover:text-foreground -ml-2"
+      >
         <ArrowLeft className="size-4" />
         {t("schools.detail.back")}
       </Button>
@@ -48,26 +53,25 @@ export function CourseDetailHeader({ course, lessons, enrollments }: CourseDetai
           )}
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center shrink-0">
-          <div className="p-2.5 rounded-lg bg-muted/40 border">
-            <BookOpen className="size-4 mx-auto text-primary mb-1" />
-            <p className="text-xs text-muted-foreground">{t("schools.detail.lessons_count", { count: lessons.length })}</p>
+        <div className="flex items-center gap-4 text-xs text-muted-foreground border-t md:border-t-0 md:border-l md:pl-6 pt-3 md:pt-0">
+          <div className="flex items-center gap-1.5">
+            <BookOpen className="size-4 text-primary" />
+            <span>{t("schools.detail.lessons_count", { count: lessons.length })}</span>
           </div>
-          <div className="p-2.5 rounded-lg bg-muted/40 border">
-            <Clock className="size-4 mx-auto text-amber-500 mb-1" />
-            <p className="text-xs text-muted-foreground">{totalDuration} min</p>
+          <div className="flex items-center gap-1.5">
+            <Clock className="size-4 text-primary" />
+            <span>{totalDuration} min</span>
           </div>
-          <div className="p-2.5 rounded-lg bg-muted/40 border">
-            <Users className="size-4 mx-auto text-blue-500 mb-1" />
-            <p className="text-xs text-muted-foreground">{t("schools.detail.enrolled_count", { count: enrollments.length })}</p>
+          <div className="flex items-center gap-1.5">
+            <Users className="size-4 text-primary" />
+            <span>{t("schools.detail.students_count", { count: enrollments.length })}</span>
           </div>
-          <div className="p-2.5 rounded-lg bg-muted/40 border">
-            <Award className="size-4 mx-auto text-emerald-500 mb-1" />
-            <p className="text-xs text-muted-foreground">{avgProgress}% avg</p>
+          <div className="flex items-center gap-1.5">
+            <Award className="size-4 text-primary" />
+            <span>{avgProgress}% {t("schools.detail.avg_progress")}</span>
           </div>
         </div>
       </div>
     </div>
   );
 }
-

@@ -24,7 +24,7 @@ interface VolunteerOpportunityFormProps {
 
 export function VolunteerOpportunityForm({ mode, initial_data, id }: VolunteerOpportunityFormProps) {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { createOpportunity, updateOpportunity } = useVolunteerOpportunitiesMutations();
 
   const form = useForm<VolunteerOpportunityFormData>({
@@ -50,7 +50,7 @@ export function VolunteerOpportunityForm({ mode, initial_data, id }: VolunteerOp
     } else {
       await updateOpportunity.mutateAsync({ id: id!, data: { ...data, id: id! } });
     }
-    router.push("/volunteering");
+    router.push(`/${locale}/volunteering`);
     router.refresh();
   };
 
@@ -61,7 +61,7 @@ export function VolunteerOpportunityForm({ mode, initial_data, id }: VolunteerOp
         <VolunteerOpportunityScheduleFields form={form} mode={mode} />
       </FieldGroup>
       <div className="flex justify-end gap-2 pt-2">
-        <Button type="button" variant="outline" onClick={() => router.push("/volunteering")}>
+        <Button type="button" variant="outline" onClick={() => router.push(`/${locale}/volunteering`)}>
           {t("common.cancel")}
         </Button>
         <Button type="submit" disabled={isSubmitting}>

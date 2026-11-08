@@ -1466,7 +1466,10 @@
       "this_month": "Este mes: {count}",
       "of_total": "{percentage}% del total",
       "average": "Promedio",
-      "receive_notifications": "Reciben notificaciones"
+      "receive_notifications": "Reciben notificaciones",
+      "pending": "Pendientes",
+      "pending_review": "{count} mensajes por revisar",
+      "pending_review_singular": "1 mensaje por revisar"
     },
     "filters": {
       "search_placeholder": "Buscar notificaciones...",
@@ -1630,14 +1633,29 @@
       "with_leader": "Con Líder",
       "leader_desc": "Equipos con líder asignado",
       "apps": "Apps Disponibles",
-      "apps_desc": "Aplicaciones móviles"
+      "apps_desc": "Aplicaciones móviles",
+      "total_members": "Total Integrantes",
+      "members_desc": "Miembros asignados a equipos",
+      "leaders": "Líderes de Equipo",
+      "ministries": "Ministerios",
+      "active_badge": "Activos",
+      "servers_badge": "Servidores",
+      "in_charge_badge": "Encargados"
     },
     "table": {
       "name": "Nombre del equipo",
       "members": "Miembros",
       "add_member": "Agregar miembro",
       "search": "Buscar equipos...",
-      "new_team": "Nuevo Equipo"
+      "new_team": "Nuevo Equipo",
+      "church": "Iglesia",
+      "empty": "No se encontraron equipos."
+    },
+    "validation": {
+      "name_required": "El nombre del equipo es obligatorio",
+      "color_required": "El color es obligatorio",
+      "church_required": "La iglesia es obligatoria",
+      "apk_url_invalid": "Debe ser una URL válida"
     },
     "form": {
       "create_title": "Crear Nuevo Equipo",
@@ -1673,6 +1691,7 @@
       "update_error": "Error al actualizar el equipo"
     },
     "members_form": {
+      "leader": "Líder",
       "title": "Miembros del equipo",
       "desc": "Aquí puedes administrar los miembros del equipo seleccionado.",
       "warning": "¡Aviso!",
@@ -2561,7 +2580,12 @@
     },
     "pagination": {
       "info": "Página {page} de {total} · {count} noticias"
-    }
+    },
+    "sidebar": {
+      "categories": "Categorías de Anuncios"
+    },
+    "end_of_news": "Has llegado al final de las noticias.",
+    "editorial": "GraceOS Editorial"
   },
   "richEditor": {
     "placeholder": "Empieza a escribir...",
@@ -3617,6 +3641,21 @@
     }
   },
   "attendances": {
+    "table": {
+      "member": "Miembro",
+      "reference": "Servicio / Evento",
+      "service": "Servicio",
+      "event": "Evento",
+      "church": "Iglesia",
+      "registered": "Registrado",
+      "search_placeholder": "Buscar por miembro...",
+      "empty": "No se encontraron registros de asistencia."
+    },
+    "validation": {
+      "member_required": "El miembro es requerido",
+      "service_or_event_required": "Debe seleccionar un servicio o evento",
+      "members_min": "Debe seleccionar al menos un miembro"
+    },
     "messages": {
       "create_error": "Error al registrar la asistencia",
       "create_success": "Asistencia registrada correctamente",
@@ -3767,7 +3806,13 @@
       "total_templates": "Total Plantillas",
       "email_templates": "Plantillas Email",
       "whatsapp_templates": "Plantillas WhatsApp",
-      "entity_types": "Entidades Conectadas"
+      "entity_types": "Entidades Conectadas",
+      "system_badge": "Sistema",
+      "registered_desc": "Plantillas registradas",
+      "email_desc": "Formatos HTML para correo",
+      "whatsapp_desc": "Mensajes de texto directo",
+      "modules_badge": "Módulos",
+      "entities_desc": "Orígenes de datos dinámicos"
     },
     "columns": {
       "name": "Nombre",
@@ -5471,6 +5516,13 @@
     }
   },
   "services": {
+    "validation": {
+      "name_min": "El nombre debe tener al menos 2 caracteres",
+      "start_time_required": "La hora de inicio es requerida",
+      "end_time_required": "La hora de fin es requerida",
+      "church_required": "La iglesia es requerida",
+      "day_required": "El día es requerido"
+    },
     "title": "Servicios",
     "description": "Gestiona los servicios y cultos de la iglesia.",
     "breadcrumbs": "Servicios",

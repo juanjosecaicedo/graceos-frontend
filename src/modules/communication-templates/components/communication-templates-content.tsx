@@ -1,85 +1,40 @@
-"use client"
+"use client";
 
-import { useMemo, useState } from "react"
-import { useRouter } from "next/navigation"
-
-import { DataTable } from "@/components/data-table"
-import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard"
-import { Button } from "@/components/ui/button"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { EyeIcon, Plus, RefreshCw } from "lucide-react"
-
-import { Filters, CommunicationTemplateResource } from "@/modules/communication-templates/types"
-import { useCommunicationTemplates, useEntityTypes } from "@/modules/communication-templates/hooks/useCommunicationTemplatesQueries"
-import { useCommunicationTemplatesMutations } from "@/modules/communication-templates/hooks/useCommunicationTemplatesMutations"
-import { TemplateStatsCards } from "./template-stats-cards"
-import { getTemplateColumns } from "./template-columns"
-import LoadDefaultTemplates from "./LoadDefaultTemplates"
-import { handleGenericFilterChange } from "@/lib/utils"
-import { useTranslation } from "@/context/i18n-context"
-import { PERMISSIONS } from "@/lib/permissions"
+import { DataTable } from "@/components/data-table";
+import { PermissionGuard } from "@/components/auth/permission-guard";
+import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { EyeIcon, Plus, RefreshCw } from "lucide-react";
+import { TemplateStatsCards } from "./template-stats-cards";
+import { getTemplateColumns } from "./template-columns";
+import LoadDefaultTemplates from "./LoadDefaultTemplates";
+import { handleGenericFilterChange } from "@/lib/utils";
+import { PERMISSIONS } from "@/lib/permissions";
+import { useCommunicationTemplatesContentState } from "../hooks/useCommunicationTemplatesContentState";
 
 export function CommunicationTemplatesContent() {
-  const router = useRouter()
-  const { t } = useTranslation()
-
-  const [filtersData, setFiltersData] = useState<Filters>({
-    search: '',
-    church_id: undefined,
-    page: 1,
-    perPage: 10,
-  })
-
-  const permissions = usePermissions()
-  const canEdit = permissions.hasPermission(PERMISSIONS.COMMUNICATION_TEMPLATES.EDIT)
-  const canDelete = permissions.hasPermission(PERMISSIONS.COMMUNICATION_TEMPLATES.DELETE)
-
-  const { data: templateData, isLoading, refetch } = useCommunicationTemplates(filtersData)
-  const templates = useMemo(() => templateData?.data ?? [], [templateData])
-  const pagination = useMemo(() => ({
-    page: templateData?.meta.current_page ?? 1,
-    pageSize: templateData?.meta.per_page ?? 10,
-    total: templateData?.meta.total ?? 0,
-  }), [templateData])
-
-  const { data: entityTypesData } = useEntityTypes()
-  const entityTypes = useMemo(() => entityTypesData?.data ?? [], [entityTypesData])
-
-  const { destroy, isLoading: mutationLoading } = useCommunicationTemplatesMutations()
-
-  const handleEdit = (item: CommunicationTemplateResource) => {
-    router.push(`/communication-templates/${item.id}/edit`)
-  }
-
-  const handleDelete = async (id: string | number) => {
-    try {
-      await destroy.mutateAsync(id)
-    } catch {
-      // handled by mutation's onError
-    }
-  }
+  const state = useCommunicationTemplatesContentState();
 
   return (
     <div className="flex flex-col gap-6">
       <TemplateStatsCards />
-
       <DataTable
-        columns={getTemplateColumns(t, entityTypes)}
-        data={templates}
-        searchPlaceholder={t("communication_templates.form.search") || "Buscar por nombre..."}
+        columns={getTemplateColumns(state.t, state.entityTypes)}
+        data={state.templates}
+        searchPlaceholder={state.t("communication_templates.form.search")}
         onSearchChange={(value) =>
-          setFiltersData((prev) => ({ ...prev, search: value, page: 1 }))
+          state.setFiltersData((prev) => ({ ...prev, search: value, page: 1 }))
         }
         filters={[]}
         pagination={{
-          page: pagination.page,
-          pageSize: pagination.pageSize,
-          total: pagination.total,
-          onPageChange: (page) => handleGenericFilterChange('page', page, setFiltersData),
-          onPageSizeChange: (pageSize) => handleGenericFilterChange('perPage', pageSize, setFiltersData),
+          page: state.pagination.page,
+          pageSize: state.pagination.pageSize,
+          total: state.pagination.total,
+          onPageChange: (p) => handleGenericFilterChange("page", p, state.setFiltersData),
+          onPageSizeChange: (ps) => handleGenericFilterChange("perPage", ps, state.setFiltersData),
         }}
-        loading={isLoading || mutationLoading}
-        onRefresh={refetch}
+        loading={state.isLoading}
+        onRefresh={state.refetch}
         actions={(item) => (
           <Tooltip>
             <TooltipTrigger asChild>
@@ -88,18 +43,18 @@ export function CommunicationTemplatesContent() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Button variant="ghost" size="sm" aria-label={t("communication_templates.actions.preview") || "Vista previa"}>
+                <Button variant="ghost" size="sm" aria-label={state.t("communication_templates.actions.preview")}>
                   <EyeIcon className="size-4" />
                 </Button>
               </a>
             </TooltipTrigger>
-            <TooltipContent>{t("communication_templates.actions.preview") || "Vista previa"}</TooltipContent>
+            <TooltipContent>{state.t("communication_templates.actions.preview")}</TooltipContent>
           </Tooltip>
         )}
-        onEdit={canEdit ? handleEdit : undefined}
-        onDelete={canDelete ? handleDelete : undefined}
-        showConfirmOnDelete={true}
-        onChangeChurch={(value) => handleGenericFilterChange('church_id', value, setFiltersData)}
+        onEdit={state.canEdit ? state.handleEdit : undefined}
+        onDelete={state.canDelete ? state.handleDelete : undefined}
+        showConfirmOnDelete
+        onChangeChurch={(value) => handleGenericFilterChange("church_id", value, state.setFiltersData)}
         timestamps
         toolbar={
           <PermissionGuard permissions={[PERMISSIONS.COMMUNICATION_TEMPLATES.CREATE]}>
@@ -107,18 +62,18 @@ export function CommunicationTemplatesContent() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => handleGenericFilterChange('church_id', undefined, setFiltersData)}
+              onClick={() => handleGenericFilterChange("church_id", undefined, state.setFiltersData)}
             >
               <RefreshCw data-icon="inline-start" />
-              <span>{t("communication_templates.actions.clear_filter") || "Limpiar"}</span>
+              <span>{state.t("communication_templates.actions.clear_filter")}</span>
             </Button>
-            <Button size="sm" onClick={() => router.push('/communication-templates/create')}>
+            <Button size="sm" onClick={state.handleCreate}>
               <Plus data-icon="inline-start" />
-              {t("communication_templates.actions.new_template") || "Nueva plantilla"}
+              {state.t("communication_templates.actions.new_template")}
             </Button>
           </PermissionGuard>
         }
       />
     </div>
-  )
+  );
 }

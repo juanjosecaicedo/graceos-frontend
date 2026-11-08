@@ -22,7 +22,7 @@ export function VolunteerOpportunityDetailHeader({
   attributes: a,
   opportunityId,
 }: VolunteerOpportunityDetailHeaderProps) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
 
   return (
     <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between pb-4">
@@ -59,7 +59,7 @@ export function VolunteerOpportunityDetailHeader({
 
       <PermissionGuard permissions={[PERMISSIONS.VOLUNTEER_OPPORTUNITIES.EDIT]}>
         <Button asChild variant="outline" size="sm" className="shrink-0">
-          <Link href={`/volunteering/${opportunityId}/edit`}>
+          <Link href={`/${locale}/volunteering/${opportunityId}/edit`}>
             <Pencil data-icon="inline-start" />
             {t("common.edit")}
           </Link>
