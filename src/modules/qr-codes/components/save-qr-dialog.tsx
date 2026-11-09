@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import {
   Dialog,
@@ -7,26 +7,23 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Spinner } from "@/components/ui/spinner"
-import { Save } from "lucide-react"
-import Image from "next/image"
-import { useTranslation } from "@/context/i18n-context"
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { Save } from "lucide-react";
+import { useTranslation } from "@/context/i18n-context";
+import { SaveQrDialogBody } from "./save-qr-dialog-body";
 
 interface SaveQrDialogProps {
-  is_open: boolean
-  on_open_change: (open: boolean) => void
-  qr_image: string
-  qr_type: string
-  name: string
-  on_name_change: (name: string) => void
-  on_submit: () => void
-  is_editing: boolean
-  is_submitting: boolean
+  is_open: boolean;
+  on_open_change: (open: boolean) => void;
+  qr_image: string;
+  qr_type: string;
+  name: string;
+  on_name_change: (name: string) => void;
+  on_submit: () => void;
+  is_editing: boolean;
+  is_submitting: boolean;
 }
 
 export function SaveQrDialog({
@@ -40,7 +37,7 @@ export function SaveQrDialog({
   is_editing,
   is_submitting,
 }: SaveQrDialogProps) {
-  const { t } = useTranslation()
+  const { t } = useTranslation();
 
   return (
     <Dialog open={is_open} onOpenChange={on_open_change}>
@@ -54,41 +51,13 @@ export function SaveQrDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col gap-4 py-2">
-          {qr_image && (
-            <div className="flex justify-center">
-              <div className="p-3 bg-white rounded-xl border border-border shadow-2xs">
-                <Image
-                  src={qr_image}
-                  alt="Vista previa del QR"
-                  width={128}
-                  height={128}
-                  unoptimized
-                  className="size-32 object-contain"
-                />
-              </div>
-            </div>
-          )}
-
-          <div className="flex items-center justify-center gap-2">
-            <span className="text-xs text-muted-foreground">{t("qr-codes.type_label")}:</span>
-            <Badge variant="secondary" className="capitalize text-xs">
-              {t(`qr-codes.types.${qr_type}`) || qr_type}
-            </Badge>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="qr-name">{t("qr-codes.dialog.name_label")}</Label>
-            <Input
-              id="qr-name"
-              placeholder={t("qr-codes.dialog.name_placeholder")}
-              value={name}
-              onChange={(e) => on_name_change(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && name.trim() && on_submit()}
-              autoFocus
-            />
-          </div>
-        </div>
+        <SaveQrDialogBody
+          qr_image={qr_image}
+          qr_type={qr_type}
+          name={name}
+          on_name_change={on_name_change}
+          on_enter={on_submit}
+        />
 
         <DialogFooter className="pt-2">
           <Button variant="outline" onClick={() => on_open_change(false)}>
@@ -110,5 +79,5 @@ export function SaveQrDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

@@ -1,75 +1,42 @@
 "use client";
 
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Dispatch, SetStateAction, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import { useForm } from "react-hook-form";
-import ChurchMultiSelect from "@/components/form/church-multi-select-field";
-import { Spinner } from "@/components/ui/spinner";
 import { useQueryClient } from "@tanstack/react-query";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import ChurchMultiSelect from "@/components/form/church-multi-select-field";
 import { userKeys } from "@/lib/cache/user-keys";
 import { useTranslation } from "@/context/i18n-context";
 import type { UserResource } from "@/modules/users/types";
 
-interface AssignChurchesForm {
-  church_ids: number[];
+interface Props {
+  userToAssignChurch: { user: UserResource; showDialog: boolean; churchIds: number[] } | null;
+  setUserToAssignChurchAction: Dispatch<SetStateAction<{ user: UserResource; showDialog: boolean; churchIds: number[] } | null>>;
 }
 
-export default function AssignChurches({
-  userToAssignChurch,
-  setUserToAssignChurchAction,
-}: {
-  userToAssignChurch: {
-    user: UserResource;
-    showDialog: boolean;
-    churchIds: number[];
-  } | null;
-  setUserToAssignChurchAction: Dispatch<
-    SetStateAction<{
-      user: UserResource;
-      showDialog: boolean;
-      churchIds: number[];
-    } | null>
-  >;
-}) {
+export default function AssignChurches({ userToAssignChurch, setUserToAssignChurchAction }: Props) {
   const [loading, setLoading] = useState(false);
   const queryClient = useQueryClient();
   const { t } = useTranslation();
+  const form = useForm<{ church_ids: number[] }>({ defaultValues: { church_ids: [] } });
 
-  const form = useForm<AssignChurchesForm>({
-    defaultValues: { church_ids: [] },
-  });
-
-  if (!userToAssignChurch) {
-    return <></>;
-  }
-
+  if (!userToAssignChurch) return null;
   const fullName = userToAssignChurch.user.attributes.name;
 
-  const onSubmit = async (data: AssignChurchesForm) => {
+  const onSubmit = async (data: { church_ids: number[] }) => {
     try {
       setLoading(true);
       await fetch("/api/users/assign-churches", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          user_id: Number(userToAssignChurch.user.id),
-          church_ids: data.church_ids,
-        }),
+        body: JSON.stringify({ user_id: Number(userToAssignChurch.user.id), church_ids: data.church_ids }),
       });
-
       queryClient.invalidateQueries({ queryKey: userKeys.list({}) });
       setUserToAssignChurchAction(null);
     } catch (e) {
-      console.error("Error al asignar iglesias:", e);
+      console.error("Error assigning churches:", e);
     } finally {
       setLoading(false);
     }
@@ -78,22 +45,12 @@ export default function AssignChurches({
   return (
     <Dialog
       open={userToAssignChurch.showDialog}
-      onOpenChange={(open) => {
-        setUserToAssignChurchAction({
-          user: userToAssignChurch.user,
-          showDialog: open,
-          churchIds: userToAssignChurch.churchIds,
-        });
-      }}
+      onOpenChange={(open) => setUserToAssignChurchAction({ ...userToAssignChurch, showDialog: open })}
     >
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>
-            {t("users.assign_churches.title", { fullName })}
-          </DialogTitle>
-          <DialogDescription>
-            {t("users.assign_churches.description", { fullName })}
-          </DialogDescription>
+          <DialogTitle>{t("users.assign_churches.title", { fullName })}</DialogTitle>
+          <DialogDescription>{t("users.assign_churches.description", { fullName })}</DialogDescription>
         </DialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <ChurchMultiSelect
@@ -108,9 +65,7 @@ export default function AssignChurches({
             </DialogClose>
             <Button type="submit" disabled={loading}>
               {loading && <Spinner />}
-              {loading
-                ? t("users.assign_churches.assigning")
-                : t("users.assign_churches.assign")}
+              {loading ? t("users.assign_churches.assigning") : t("users.assign_churches.assign")}
             </Button>
           </DialogFooter>
         </form>

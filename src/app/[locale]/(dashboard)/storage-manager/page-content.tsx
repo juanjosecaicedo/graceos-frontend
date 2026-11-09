@@ -1,4 +1,4 @@
-'use client'
+'use client';
 
 import { Suspense, useMemo } from "react";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -12,17 +12,22 @@ import { useTranslation } from "@/context/i18n-context";
 function StorageManagerContent() {
   const searchParams = useSearchParams();
   const folderId = searchParams.get('id') || undefined;
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
 
   const { data: folderPath } = useFolderBreadcrumbs(folderId);
 
   const breadcrumbs = useMemo(() => {
-    const base = [{ label: t("storage_manager.home"), href: '/storage-manager' }];
+    const base = [{ label: t("storage_manager.home"), href: `/${locale}/storage-manager` }];
     if (folderPath) {
-      base.push(...folderPath);
+      base.push(
+        ...folderPath.map((item) => ({
+          ...item,
+          href: item.href.startsWith(`/${locale}`) ? item.href : `/${locale}${item.href}`,
+        }))
+      );
     }
     return base;
-  }, [folderPath, t]);
+  }, [folderPath, t, locale]);
 
   return (
     <LayoutPage

@@ -3,40 +3,15 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { getEcho } from "@/lib/echo";
 import { useAuth } from "@/context/auth-context";
-import { chatApi } from "../api/chatApi";
+import { useChatHeartbeat } from "./useChatHeartbeat";
 import type { PresenceUser } from "../types";
 
 export function useChatPresence() {
   const { user } = useAuth();
   const [onlineUsers, setOnlineUsers] = useState<Map<number, PresenceUser>>(new Map());
 
-  // Heartbeat to keep last_seen_at updated in backend
-  useEffect(() => {
-    if (!user?.id) return;
+  useChatHeartbeat(user?.id);
 
-    chatApi.sendHeartbeat().catch(() => {});
-
-    const interval = setInterval(() => {
-      if (typeof document !== "undefined" && document.visibilityState === "visible") {
-        chatApi.sendHeartbeat().catch(() => {});
-      }
-    }, 120000);
-
-    const onVisibilityChange = () => {
-      if (document.visibilityState === "visible") {
-        chatApi.sendHeartbeat().catch(() => {});
-      }
-    };
-
-    window.addEventListener("visibilitychange", onVisibilityChange);
-
-    return () => {
-      clearInterval(interval);
-      window.removeEventListener("visibilitychange", onVisibilityChange);
-    };
-  }, [user?.id]);
-
-  // Subscribe to Reverb presence channel
   useEffect(() => {
     if (!user?.id || typeof window === "undefined") return;
 
@@ -93,9 +68,5 @@ export function useChatPresence() {
 
   const onlineUserIds = useMemo(() => Array.from(onlineUsers.keys()), [onlineUsers]);
 
-  return {
-    onlineUsers,
-    onlineUserIds,
-    isUserOnline,
-  };
+  return { onlineUsers, onlineUserIds, isUserOnline };
 }

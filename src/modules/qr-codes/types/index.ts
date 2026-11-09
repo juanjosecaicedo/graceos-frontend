@@ -36,7 +36,7 @@ export interface QrCodeAttributes {
 export type QrCodeResource = ApiResource<QrCodeAttributes>
 export type QrCodesCollection = ApiCollection<QrCodeAttributes>
 
-export interface Filters extends BaseFilters {}
+export type Filters = BaseFilters
 
 export interface CreateData {
   name: string
