@@ -8,37 +8,31 @@ import { useUsersMutations } from "@/modules/users/hooks/useUsersMutations";
 import type { Role, PaginatedResponse } from "@/modules/users/types";
 import type { UserFormData } from "@/modules/users/validations";
 import { useTranslation } from "@/context/i18n-context";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PERMISSIONS } from "@/lib/permissions";
 import { toast } from "sonner";
 
 export default function CreateUserPage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const router = useRouter();
   const { create } = useUsersMutations();
-
   const [roles, setRoles] = useState<Role[]>([]);
 
   useEffect(() => {
+    let isMounted = true;
     const fetchRoles = async () => {
       try {
         const response = await fetch("/api/roles/field");
-        if (!response.ok) throw new Error("Failed to fetch roles");
-        const data: PaginatedResponse<Role> = await response.json();
-        setRoles(data.data);
+        if (response.ok && isMounted) {
+          const data: PaginatedResponse<Role> = await response.json();
+          setRoles(data.data);
+        }
       } catch {
-        toast.error(t("common.error"), {
-          description: t("users.messages.fetch_roles_error"),
-        });
+        toast.error(t("common.error"), { description: t("users.messages.fetch_roles_error") });
       }
     };
     fetchRoles();
+    return () => { isMounted = false; };
   }, [t]);
 
   const handleSubmit = async (data: UserFormData) => {
@@ -53,7 +47,7 @@ export default function CreateUserPage() {
       request_new_password: data.request_new_password,
       roles: data.roles,
     });
-    router.push("/users");
+    router.push(`/${locale}/users`);
   };
 
   return (
@@ -61,29 +55,22 @@ export default function CreateUserPage() {
       title={t("users.form.create_title")}
       description={t("users.form.create_description")}
       permission_view={PERMISSIONS.USERS.CREATE}
-      backUrl="/users"
+      backUrl={`/${locale}/users`}
       breadcrumbs={[
-        { label: t("users.title"), href: "/users" },
+        { label: t("users.title"), href: `/${locale}/users` },
         { label: t("users.form.create_title") },
       ]}
     >
       <div className="max-w-3xl mx-auto">
         <Card className="border-border/80 shadow-2xs">
           <CardHeader className="border-b border-border/40 pb-4">
-            <CardTitle className="text-base font-semibold">
-              {t("users.form.create_title")}
-            </CardTitle>
+            <CardTitle className="text-base font-semibold">{t("users.form.create_title")}</CardTitle>
             <CardDescription className="text-xs text-muted-foreground">
               {t("users.form.create_description")}
             </CardDescription>
           </CardHeader>
           <CardContent className="pt-6">
-            <UserForm
-              mode="create"
-              roles={roles}
-              onSubmit={handleSubmit}
-              isSubmitting={create.isPending}
-            />
+            <UserForm mode="create" roles={roles} onSubmit={handleSubmit} isSubmitting={create.isPending} />
           </CardContent>
         </Card>
       </div>
