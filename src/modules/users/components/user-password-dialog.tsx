@@ -86,3 +86,4 @@ export function UserPasswordDialog({ open, onOpenChange, userId }: Props) {
     </Dialog>
   );
 }
+

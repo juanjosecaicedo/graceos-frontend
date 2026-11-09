@@ -74,3 +74,4 @@ export function useUsersTableState() {
     handleRefresh: () => queryClient.invalidateQueries({ queryKey: userKeys.list(filtersData) }),
   };
 }
+

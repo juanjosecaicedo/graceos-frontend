@@ -38,7 +38,7 @@ export default function UsersContent() {
       onChange: (v) => handleGenericFilterChange("is_active", v, state.setFiltersData),
       options: [
         { label: t("users.filters.all_statuses"), value: "all" },
-        ...STATUS.map((s) => ({ ...s, label: s.value === 1 ? t("users.status.active") : t("users.status.inactive") })),
+        ...STATUS.map((s) => ({ ...s, label: s.value === "1" ? t("users.status.active") : t("users.status.inactive") })),
       ],
     },
   ];

@@ -13,7 +13,8 @@ export type FeedbackResource = ApiResource<FeedbackAttributes>;
 
 export interface FeedbackResponse {
   message: string | null;
-  feedback: FeedbackResource;
+  feedback?: FeedbackResource;
+  data?: FeedbackResource;
 }
 
 export interface CreateFeedbackInput {

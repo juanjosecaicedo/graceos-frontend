@@ -33,3 +33,4 @@ export function UserIdentityCell({ user, systemUserText }: Props) {
     </div>
   );
 }
+

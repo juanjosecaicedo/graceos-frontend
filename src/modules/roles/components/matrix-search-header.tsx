@@ -47,3 +47,4 @@ export function MatrixSearchHeader({ search, onSearchChange }: MatrixHeaderProps
     </CardHeader>
   );
 }
+
