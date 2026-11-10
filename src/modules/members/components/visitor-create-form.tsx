@@ -35,7 +35,7 @@ export function VisitorCreateForm() {
       address: "",
       birth_date: "",
       gender: "",
-      marital_status: "",
+      marital_status: undefined,
     },
   });
 

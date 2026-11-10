@@ -860,6 +860,7 @@
         "marital_married": "Married",
         "marital_divorced": "Divorced",
         "marital_widowed": "Widowed",
+        "marital_free_union": "Free Union",
         "color": "Color",
         "church": "Select the church"
       },

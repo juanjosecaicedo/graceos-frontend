@@ -1,11 +1,9 @@
 import { z } from "zod";
 import type { TFunction } from "@/context/i18n-context";
+import { MARITAL_STATUS_VALUES } from "@/modules/members/types/members";
 
 const getColorSchema = (t: TFunction) =>
-  z
-    .string()
-    .regex(/^#[0-9A-F]{6}$/i, t("members.validation.invalid_color"))
-    .default("#3B82F6");
+  z.string().regex(/^#[0-9A-F]{6}$/i, t("members.validation.invalid_color")).default("#3B82F6");
 
 export const getMemberFormSchema = (t: TFunction, isPublic = false) => {
   const personalInfoSchema = z.object({
@@ -18,7 +16,7 @@ export const getMemberFormSchema = (t: TFunction, isPublic = false) => {
     address: z.string().default(""),
     birthDate: z.string().default(""),
     gender: z.enum(["male", "female", "other"]).optional(),
-    maritalStatus: z.enum(["single", "married", "divorced", "widowed"]).optional(),
+    maritalStatus: z.enum(MARITAL_STATUS_VALUES).optional(),
     color: getColorSchema(t),
     churchId: isPublic
       ? z.number({ error: t("members.validation.church_required") }).positive(t("members.validation.church_required"))
@@ -62,35 +60,4 @@ export const getMemberFormSchema = (t: TFunction, isPublic = false) => {
   });
 };
 
-export const memberFormSchema = z.object({
-  personal: z.object({
-    firstName: z.string(),
-    lastName: z.string(),
-    documentType: z.enum(["national_id", "passport", "foreign_id", "identity_card", "other"]).optional(),
-    documentNumber: z.string(),
-    email: z.string(),
-    phone: z.string(),
-    address: z.string(),
-    birthDate: z.string(),
-    gender: z.enum(["male", "female", "other"]).optional(),
-    maritalStatus: z.enum(["single", "married", "divorced", "widowed"]).optional(),
-    color: z.string(),
-    churchId: z.number().nullable(),
-  }),
-  ministerial: z.object({
-    membershipDate: z.string(),
-    baptized: z.boolean(),
-    baptismDate: z.string(),
-    spiritualLevel: z.enum(["new_believer", "growing", "mature", "leader"]),
-    isPastor: z.boolean(),
-    skills: z.array(z.string()),
-    availability: z.string(),
-  }),
-  additional: z.object({
-    emergencyContact: z.object({ name: z.string(), phone: z.string(), relationship: z.string() }),
-    status: z.enum(["active", "inactive", "transferred"]),
-    notes: z.string(),
-  }),
-});
-
-export type MemberFormValues = z.infer<typeof memberFormSchema>;
+export type MemberFormValues = z.infer<ReturnType<typeof getMemberFormSchema>>;

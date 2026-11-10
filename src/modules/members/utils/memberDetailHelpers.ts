@@ -8,17 +8,15 @@ export const getStatusVariant = (status: string): BadgeVariant => {
   return "outline";
 };
 
-export const getStatusLabel = (status: string, t: TFunction) => {
-  const map: Record<string, string> = {
+export const getStatusLabel = (status: string, t: TFunction) =>
+  ({
     activo: t("members.filters.active"),
     inactivo: t("members.filters.inactive"),
     transferido: t("members.filters.transferred"),
     active: t("members.filters.active"),
     inactive: t("members.filters.inactive"),
     transferred: t("members.filters.transferred"),
-  };
-  return map[status] || status;
-};
+  })[status] || status;
 
 export const getLevelVariant = (level: string): BadgeVariant => {
   if (level === "leader") return "default";
@@ -56,6 +54,7 @@ export const getMaritalLabel = (status: string, t: TFunction) =>
     married: t("members.form_fields.personal.marital_married"),
     divorced: t("members.form_fields.personal.marital_divorced"),
     widowed: t("members.form_fields.personal.marital_widowed"),
+    free_union: t("members.form_fields.personal.marital_free_union"),
   })[status] || status;
 
 export const toTagList = (value: string[] | string | null | undefined): string[] => {
@@ -71,7 +70,11 @@ export const formatLongDate = (date: string | null | undefined, locale = "es") =
   if (!date) return null;
   const parsed = new Date(`${date}T00:00:00`);
   if (Number.isNaN(parsed.getTime())) return date;
-  return parsed.toLocaleDateString(locale === "en" ? "en-US" : "es-CO", { year: "numeric", month: "long", day: "numeric" });
+  return parsed.toLocaleDateString(locale === "en" ? "en-US" : "es-CO", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 };
 
 export const getEmergencyContact = (

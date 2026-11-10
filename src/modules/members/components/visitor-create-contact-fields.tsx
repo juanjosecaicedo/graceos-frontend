@@ -1,23 +1,13 @@
 "use client";
 
-import { Controller, UseFormReturn } from "react-hook-form";
+import { UseFormReturn } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useTranslation } from "@/context/i18n-context";
 import type { VisitorFormValues } from "../validations/visitorValidation";
+import { GenderSelectField, MaritalStatusSelectField } from "./forms/DemographicSelectFields";
 
-export function VisitorCreateContactFields({
-  form,
-}: {
-  form: UseFormReturn<VisitorFormValues>;
-}) {
+export function VisitorCreateContactFields({ form }: { form: UseFormReturn<VisitorFormValues> }) {
   const { t } = useTranslation();
   const errors = form.formState.errors;
 
@@ -46,49 +36,9 @@ export function VisitorCreateContactFields({
           <Input id="birth_date" type="date" {...form.register("birth_date")} aria-invalid={!!errors.birth_date} />
           {errors.birth_date && <FieldError errors={[errors.birth_date]} />}
         </Field>
-        <Controller
-          control={form.control}
-          name="gender"
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="gender">{t("members.form_fields.personal.gender")}</FieldLabel>
-              <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger id="gender" aria-invalid={fieldState.invalid}>
-                  <SelectValue placeholder={t("members.form_fields.personal.select_gender")} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="male">{t("members.form_fields.personal.gender_male")}</SelectItem>
-                  <SelectItem value="female">{t("members.form_fields.personal.gender_female")}</SelectItem>
-                  <SelectItem value="other">{t("members.form_fields.personal.gender_other")}</SelectItem>
-                </SelectContent>
-              </Select>
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
-        <Controller
-          control={form.control}
-          name="marital_status"
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="marital_status">{t("members.form_fields.personal.marital_status")}</FieldLabel>
-              <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger id="marital_status" aria-invalid={fieldState.invalid}>
-                  <SelectValue placeholder={t("members.form_fields.personal.select_marital")} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="single">{t("members.form_fields.personal.marital_single")}</SelectItem>
-                  <SelectItem value="married">{t("members.form_fields.personal.marital_married")}</SelectItem>
-                  <SelectItem value="divorced">{t("members.form_fields.personal.marital_divorced")}</SelectItem>
-                  <SelectItem value="widowed">{t("members.form_fields.personal.marital_widowed")}</SelectItem>
-                </SelectContent>
-              </Select>
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
+        <GenderSelectField control={form.control} name="gender" />
+        <MaritalStatusSelectField control={form.control} name="marital_status" />
       </div>
     </>
   );
 }
-
