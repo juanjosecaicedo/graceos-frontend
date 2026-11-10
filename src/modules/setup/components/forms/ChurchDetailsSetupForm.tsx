@@ -4,14 +4,8 @@ import { useFormContext } from "react-hook-form";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import type { SetupFormValues } from "../../validations/setupFormValidation";
+import { ChurchLocaleSelectFields } from "./ChurchLocaleSelectFields";
 
 export default function ChurchDetailsSetupForm() {
   const form = useFormContext<SetupFormValues>();
@@ -63,11 +57,7 @@ export default function ChurchDetailsSetupForm() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="appPhone">Teléfono</Label>
-          <Input
-            id="appPhone"
-            {...form.register("churchDetails.app_phone")}
-            placeholder="3222122122"
-          />
+          <Input id="appPhone" {...form.register("churchDetails.app_phone")} placeholder="3222122122" />
         </div>
         <div className="space-y-2">
           <Label htmlFor="appWebsite">Sitio Web</Label>
@@ -82,56 +72,7 @@ export default function ChurchDetailsSetupForm() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="systemTimezone">Zona Horaria *</Label>
-          <Select
-            value={form.watch("churchDetails.system_timezone")}
-            onValueChange={(value) =>
-              form.setValue("churchDetails.system_timezone", value)
-            }
-          >
-            <SelectTrigger
-              className={errors?.system_timezone ? "border-red-500" : ""}
-            >
-              <SelectValue placeholder="Seleccionar zona horaria" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="America/Bogota">Bogotá (GMT-5)</SelectItem>
-              <SelectItem value="America/Mexico_City">
-                Ciudad de México (GMT-6)
-              </SelectItem>
-              <SelectItem value="America/New_York">
-                Nueva York (GMT-5)
-              </SelectItem>
-              <SelectItem value="America/Argentina/Buenos_Aires">
-                Buenos Aires (GMT-3)
-              </SelectItem>
-              <SelectItem value="Europe/Madrid">Madrid (GMT+1)</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="systemLanguage">Idioma *</Label>
-          <Select
-            value={form.watch("churchDetails.system_language")}
-            onValueChange={(value) =>
-              form.setValue("churchDetails.system_language", value)
-            }
-          >
-            <SelectTrigger
-              className={errors?.system_language ? "border-red-500" : ""}
-            >
-              <SelectValue placeholder="Seleccionar idioma" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="es">Español</SelectItem>
-              <SelectItem value="en">English</SelectItem>
-              <SelectItem value="pt">Português</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <ChurchLocaleSelectFields />
     </div>
   );
 }

@@ -1,0 +1,33 @@
+import {
+  addDays as addDaysFns,
+  subDays as subDaysFns,
+  startOfDay as startOfDayFns,
+  endOfDay as endOfDayFns,
+  startOfWeek as startOfWeekFns,
+  endOfWeek as endOfWeekFns,
+  startOfMonth as startOfMonthFns,
+  endOfMonth as endOfMonthFns,
+  isBefore,
+  isAfter,
+  isEqual,
+  differenceInDays,
+  differenceInHours,
+  differenceInMinutes,
+} from "date-fns";
+
+export const dateMath = {
+  addDays: (baseDate: Date, days: number) => addDaysFns(baseDate, days),
+  subDays: (baseDate: Date, days: number) => subDaysFns(baseDate, days),
+  startOfDay: (date: Date) => startOfDayFns(date),
+  endOfDay: (date: Date) => endOfDayFns(date),
+  startOfWeek: (date: Date) => startOfWeekFns(date, { weekStartsOn: 0 }),
+  endOfWeek: (date: Date) => endOfWeekFns(date, { weekStartsOn: 0 }),
+  startOfMonth: (date: Date) => startOfMonthFns(date),
+  endOfMonth: (date: Date) => endOfMonthFns(date),
+  isBefore: (date1: Date, date2: Date) => isBefore(date1, date2),
+  isAfter: (date1: Date, date2: Date) => isAfter(date1, date2),
+  isEqual: (date1: Date, date2: Date) => isEqual(date1, date2),
+  diffInDays: (date1: Date, date2: Date) => differenceInDays(date1, date2),
+  diffInHours: (date1: Date, date2: Date) => differenceInHours(date1, date2),
+  diffInMinutes: (date1: Date, date2: Date) => differenceInMinutes(date1, date2),
+};
