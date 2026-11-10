@@ -553,6 +553,7 @@
         "marital_married": "Casado",
         "marital_divorced": "Divorciado",
         "marital_widowed": "Viudo",
+        "marital_free_union": "Unión Libre",
         "color": "Color",
         "church": "Seleccione la iglesia"
       },

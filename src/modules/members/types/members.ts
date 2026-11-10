@@ -12,7 +12,7 @@ export interface MemberAttributes {
   address: string | null;
   birth_date: string | null;
   gender: string | null;
-  marital_status: string | null;
+  marital_status: MaritalStatus | null;
   membership_date: string;
   made_decision?: boolean;
   decision_date?: string | null;
@@ -45,6 +45,9 @@ export type MemberResource = ApiResource<MemberAttributes>;
 export type MembersCollection = ApiCollection<MemberAttributes, MembersMeta>;
 export type DocumentTypes = "national_id" | "passport" | "foreign_id" | "identity_card" | "other";
 
+export const MARITAL_STATUS_VALUES = ["single", "married", "divorced", "widowed", "free_union"] as const;
+export type MaritalStatus = (typeof MARITAL_STATUS_VALUES)[number];
+
 export interface Filters extends BaseFilters {
   status?: string;
   spiritual_level?: string;
@@ -64,7 +67,7 @@ export interface CreateData {
   address?: string;
   birth_date?: string;
   gender?: string;
-  marital_status?: string;
+  marital_status?: MaritalStatus | null;
   made_decision?: boolean;
   decision_date?: string;
   baptized?: boolean;
