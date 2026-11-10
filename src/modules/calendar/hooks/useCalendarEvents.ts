@@ -23,15 +23,8 @@ import { PERMISSIONS } from "@/lib/permissions"
 const SQL_DATETIME_FORMAT = "yyyy-MM-dd HH:mm:ss"
 
 /**
- * Merges events + appointments (range-scoped, refetched on every calendar
- * navigation) with services (church-scoped only, fetched once and expanded
- * client-side via recurrence) into the CalendarEvent[] the reui calendar
- * consumes. Each source is skipped entirely when the user lacks its view
- * permission, so a partial-access user still gets a working calendar.
- *
- * @param churchId Optional narrowing filter (from the calendar's church
- *   combobox); omitted, the backend scopes results to the user's own
- *   accessible churches, same as the events/appointments listing pages.
+ * Merges events, appointments (range-scoped) and weekly services into CalendarEvent[].
+ * Each source is skipped when the user lacks view permission.
  */
 export function useCalendarEvents(churchId?: number) {
   const { hasPermission } = usePermissions()

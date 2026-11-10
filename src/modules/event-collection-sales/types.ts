@@ -8,6 +8,12 @@ export interface NestedMemberData {
   address: string | null;
 }
 
+export interface NestedItemData {
+  name: string;
+  description?: string | null;
+  price?: string;
+}
+
 export interface EventCollectionSaleAttributes {
   person_name: string | null;
   quantity: number;
@@ -17,6 +23,9 @@ export interface EventCollectionSaleAttributes {
   member_id: number | null;
   member: {
     data: NestedMemberData;
+  } | null;
+  item?: {
+    data: NestedItemData;
   } | null;
   created_at: string;
   updated_at: string;

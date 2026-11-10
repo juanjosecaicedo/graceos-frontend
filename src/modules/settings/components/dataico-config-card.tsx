@@ -1,6 +1,6 @@
 "use client";
 
-import { Controller, UseFormReturn } from "react-hook-form";
+import { UseFormReturn } from "react-hook-form";
 import {
   Card,
   CardContent,
@@ -8,10 +8,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { FieldGroup } from "@/components/ui/field";
 import { FinanceFormData } from "../validations";
 import { useTranslation } from "@/context/i18n-context";
+import { DataicoInputField } from "./dataico/DataicoInputField";
 
 interface DataicoConfigCardProps {
   form: UseFormReturn<FinanceFormData>;
@@ -33,67 +33,25 @@ export function DataicoConfigCard({ form }: DataicoConfigCardProps) {
       <CardContent className="space-y-4">
         <FieldGroup className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
-            <Controller
+            <DataicoInputField
               control={form.control}
               name="finance_dataico_config.account_id"
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>
-                    {t("settings.finance.dataico_account_id_label")}
-                  </FieldLabel>
-                  <Input
-                    id={field.name}
-                    aria-invalid={fieldState.invalid}
-                    placeholder={t(
-                      "settings.finance.dataico_account_id_placeholder",
-                    )}
-                    {...field}
-                  />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                </Field>
-              )}
+              label={t("settings.finance.dataico_account_id_label")}
+              placeholder={t("settings.finance.dataico_account_id_placeholder")}
             />
-            <Controller
+            <DataicoInputField
               control={form.control}
               name="finance_dataico_config.auth_token"
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>
-                    {t("settings.finance.dataico_auth_token_label")}
-                  </FieldLabel>
-                  <Input
-                    id={field.name}
-                    aria-invalid={fieldState.invalid}
-                    type="password"
-                    placeholder={t(
-                      "settings.finance.dataico_auth_token_placeholder",
-                    )}
-                    {...field}
-                  />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                </Field>
-              )}
+              label={t("settings.finance.dataico_auth_token_label")}
+              placeholder={t("settings.finance.dataico_auth_token_placeholder")}
+              type="password"
             />
           </div>
-          <Controller
+          <DataicoInputField
             control={form.control}
             name="finance_dataico_config.user_email"
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor={field.name}>
-                  {t("settings.finance.dataico_user_email_label")}
-                </FieldLabel>
-                <Input
-                  id={field.name}
-                  aria-invalid={fieldState.invalid}
-                  placeholder={t(
-                    "settings.finance.dataico_user_email_placeholder",
-                  )}
-                  {...field}
-                />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-              </Field>
-            )}
+            label={t("settings.finance.dataico_user_email_label")}
+            placeholder={t("settings.finance.dataico_user_email_placeholder")}
           />
         </FieldGroup>
       </CardContent>
