@@ -10,7 +10,7 @@ export interface DistrictAttributes {
 export type DistrictResource = ApiResource<DistrictAttributes>
 export type DistrictsCollection = ApiCollection<DistrictAttributes>
 
-export interface Filters extends BaseFilters {}
+export type Filters = BaseFilters;
 
 export interface CreateData {
   name: string
