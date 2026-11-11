@@ -1,5 +1,5 @@
 import { BaseApi } from "@/lib/api/baseApi";
-import type { DailyVerseSettings } from "../types";
+import type { DailyVerseSettings, PlatformTimezoneOption } from "../types";
 
 class DailyVerseSettingsApi extends BaseApi {
   constructor() {
@@ -22,6 +22,18 @@ class DailyVerseSettingsApi extends BaseApi {
   }
 }
 
+class PlatformTimezonesApi extends BaseApi {
+  constructor() {
+    super("/api");
+  }
+
+  async list(): Promise<{ data: PlatformTimezoneOption[] }> {
+    return this.request<{ data: PlatformTimezoneOption[] }>("/timezones", {
+      method: "GET",
+    });
+  }
+}
+
 class ChurchDailyVerseToggleApi extends BaseApi {
   constructor() {
     super("/api/churches");
@@ -36,5 +48,6 @@ class ChurchDailyVerseToggleApi extends BaseApi {
 }
 
 export const dailyVerseSettingsApi = new DailyVerseSettingsApi();
+export const platformTimezonesApi = new PlatformTimezonesApi();
 export const churchDailyVerseToggleApi = new ChurchDailyVerseToggleApi();
 

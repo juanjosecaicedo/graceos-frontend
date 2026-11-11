@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { usePermissions } from "@/components/auth/permission-guard";
-import { useChurches } from "@/modules/churches/hooks/useChurchesQueries";
+import ChruchComboboxField from "@/components/church-field";
 import { useTranslation } from "@/context/i18n-context";
 import { PERMISSIONS } from "@/lib/permissions";
 import { useDailyVerseAssignments } from "../hooks/useDailyVerseAssignments";
@@ -57,9 +57,6 @@ export function AssignmentsDashboardContent() {
   const mm = String(month).padStart(2, "0");
   const lastDay = new Date(year, month, 0).getDate();
 
-  const { data: churchesData } = useChurches({ perPage: 200 });
-  const churches = churchesData?.data ?? [];
-
   const { data, isLoading } = useDailyVerseAssignments({
     status: status !== "all" ? (status as DailyVerseAssignmentStatus) : undefined,
     church_id: churchId !== "all" ? Number(churchId) : undefined,
@@ -68,9 +65,9 @@ export function AssignmentsDashboardContent() {
       ? {
           from_date: `${year}-${mm}-01`,
           to_date: `${year}-${mm}-${String(lastDay).padStart(2, "0")}`,
-          perPage: 100,
+          per_page: 100,
         }
-      : { page, perPage: 15 }),
+      : { page, per_page: 15 }),
   });
 
   const assignments = data?.data ?? [];
@@ -163,27 +160,19 @@ export function AssignmentsDashboardContent() {
             </SelectContent>
           </Select>
 
-          <Select
-            value={churchId}
-            onValueChange={(val) => {
-              setChurchId(val);
-              setPage(1);
-            }}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder={t("daily_verse.member_picker.all_churches")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">
-                {t("daily_verse.member_picker.all_churches")}
-              </SelectItem>
-              {churches.map((church) => (
-                <SelectItem key={church.id} value={String(church.id)}>
-                  {church.attributes.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="flex items-center gap-1 min-w-0">
+            <ChruchComboboxField
+              type="openField"
+              enabledClearButton
+              value={churchId !== "all" ? Number(churchId) : null}
+              onChange={(val) => {
+                setChurchId(val ? String(val) : "all");
+                setPage(1);
+              }}
+              placeholder={t("daily_verse.member_picker.all_churches")}
+              className="flex-1 min-w-0 font-normal"
+            />
+          </div>
         </CardContent>
       </Card>
 
