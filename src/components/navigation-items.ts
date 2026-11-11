@@ -36,6 +36,10 @@ import {
   CalendarOff,
   CalendarRange,
   CheckSquare,
+  BookOpen,
+  Globe,
+  BarChart3,
+  BookMarked,
 } from "lucide-react";
 
 export type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
@@ -45,6 +49,7 @@ export interface NavSubItem {
   url: string;
   icon?: React.ElementType;
   permissions?: string[];
+  allowSystem?: boolean;
   badge?: { key: string; variant?: BadgeVariant; className?: string };
 }
 
@@ -53,6 +58,7 @@ export interface NavItem {
   url?: string;
   icon: React.ElementType;
   permissions?: string[];
+  allowSystem?: boolean;
   badge?: { key: string; variant?: BadgeVariant; className?: string };
   items?: NavSubItem[];
 }
@@ -344,6 +350,46 @@ export const navigationItems: NavSection[] = [
             url: "/settings",
             icon: Settings,
             permissions: ["view_settings"],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: "sidebar.sections.platform",
+    items: [
+      {
+        title: "sidebar.items.daily_verses_group",
+        icon: Globe,
+        allowSystem: true,
+        items: [
+          {
+            title: "sidebar.items.daily_verses",
+            url: "/platform/daily-verses",
+            icon: BookOpen,
+            permissions: ["daily_verses.view", "daily_verses.assign"],
+            allowSystem: true,
+          },
+          {
+            title: "sidebar.items.daily_verses_stats",
+            url: "/platform/daily-verses/stats",
+            icon: BarChart3,
+            permissions: ["daily_verses.stats"],
+            allowSystem: true,
+          },
+          {
+            title: "sidebar.items.daily_verses_fallback",
+            url: "/platform/daily-verses/fallback-verses",
+            icon: BookMarked,
+            permissions: ["daily_verses.view", "daily_verses.settings"],
+            allowSystem: true,
+          },
+          {
+            title: "sidebar.items.daily_verses_settings",
+            url: "/platform/daily-verses/settings",
+            icon: Settings,
+            permissions: ["daily_verses.settings"],
+            allowSystem: true,
           },
         ],
       },

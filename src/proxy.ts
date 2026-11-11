@@ -103,10 +103,11 @@ export const proxy = withAuth(
       return response
     }
 
-    // 5. Always-public routes (setup, register forms)
+    // 5. Always-public routes (setup, register forms, daily-verse token links)
     if (
       pathnameWithoutLocale === "/setup" ||
-      pathnameWithoutLocale.startsWith("/register")
+      pathnameWithoutLocale.startsWith("/register") ||
+      pathnameWithoutLocale.startsWith("/daily-verse/")
     ) {
       const response = NextResponse.next()
       response.headers.set("x-next-locale", locale)

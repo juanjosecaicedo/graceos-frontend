@@ -384,4 +384,15 @@ export const PERMISSIONS = {
     DELETE: 'delete_tasks',
     MANAGE_TAGS: 'manage_task_tags',
   },
+
+  // Daily Verses (Platform Global)
+  DAILY_VERSES: {
+    VIEW: 'daily_verses.view',
+    CREATE: 'daily_verses.create',
+    ASSIGN: 'daily_verses.assign',
+    APPROVE: 'daily_verses.approve',
+    REASSIGN: 'daily_verses.reassign',
+    SETTINGS: 'daily_verses.settings',
+    STATS: 'daily_verses.stats',
+  },
 } as const;

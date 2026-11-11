@@ -901,7 +901,10 @@
       "friday": "Viernes",
       "saturday": "Sábado",
       "sunday": "Domingo"
-    }
+    },
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "confirm": "Confirmar"
   },
   "settings": {
     "page_title": "Configuración del Sistema",
@@ -1311,7 +1314,8 @@
       "finances": "Finanzas",
       "pastoral": "Pastoral",
       "tools": "Herramientas",
-      "administration": "Administración"
+      "administration": "Administración",
+      "platform": "Plataforma"
     },
     "items": {
       "dashboard": "Dashboard",
@@ -1356,7 +1360,12 @@
       "audit_logs": "Registros de Auditoría",
       "backups": "Backups",
       "settings": "Configuración",
-      "donations": "Donaciones"
+      "donations": "Donaciones",
+      "daily_verses_group": "Versículos Diarios",
+      "daily_verses": "Asignaciones",
+      "daily_verses_stats": "Estadísticas Globales",
+      "daily_verses_fallback": "Biblioteca de Respaldo",
+      "daily_verses_settings": "Configuración Global"
     },
     "status_inactivo": "Inactivo"
   },
@@ -6730,6 +6739,276 @@
       "metadata": "Metadatos",
       "created": "Creado:",
       "updated": "Actualizado:"
+    }
+  },
+  "daily_verse": {
+    "page": {
+      "title": "Versículos Diarios",
+      "description": "Programación global del versículo diario para toda la plataforma y seguimiento de entregas.",
+      "breadcrumb": "Versículos Diarios"
+    },
+    "nav": {
+      "stats": "Estadísticas",
+      "settings": "Configuración"
+    },
+    "views": {
+      "calendar": "Calendario",
+      "list": "Lista"
+    },
+    "calendar": {
+      "sun": "Dom",
+      "mon": "Lun",
+      "tue": "Mar",
+      "wed": "Mié",
+      "thu": "Jue",
+      "fri": "Vie",
+      "sat": "Sáb",
+      "unassigned": "Sin asignar"
+    },
+    "filters": {
+      "all_statuses": "Todos los estados",
+      "from_date": "Desde",
+      "to_date": "Hasta",
+      "search": "Buscar miembro, iglesia o texto..."
+    },
+    "table": {
+      "date": "Fecha",
+      "member": "Miembro",
+      "church": "Iglesia",
+      "status": "Estado",
+      "reference": "Referencia"
+    },
+    "list": {
+      "empty": "No se encontraron asignaciones con los filtros actuales."
+    },
+    "actions": {
+      "new_assignment": "Nueva asignación",
+      "save_assignment": "Guardar asignación",
+      "assign": "Asignar",
+      "view": "Ver detalle",
+      "notify": "Notificar ahora",
+      "reassign": "Reasignar",
+      "confirm_reassign": "Confirmar reasignación",
+      "approve": "Aprobar",
+      "request_changes": "Solicitar cambios",
+      "publish": "Publicar"
+    },
+    "statuses": {
+      "scheduled": "Programado",
+      "notified": "Notificado",
+      "accepted": "Aceptado",
+      "submitted": "Enviado",
+      "approved": "Aprobado",
+      "changes_requested": "Cambios solicitados",
+      "published": "Publicado",
+      "rejected": "Rechazado",
+      "expired": "Expirado",
+      "reassigned": "Reasignado",
+      "cancelled": "Cancelado"
+    },
+    "actor_types": {
+      "admin": "Administrador",
+      "member": "Miembro",
+      "system": "Sistema"
+    },
+    "create": {
+      "title": "Nueva asignación de versículo diario",
+      "description": "Designa a un miembro de cualquier iglesia para compartir el versículo y video de una fecha.",
+      "breadcrumb": "Crear asignación",
+      "section_details": "Detalles de la asignación"
+    },
+    "edit": {
+      "title": "Editar asignación",
+      "description": "Modifica la fecha programada o las notas administrativas de la asignación."
+    },
+    "reassign": {
+      "title": "Reasignar versículo diario",
+      "page_title": "Reasignar miembro",
+      "page_description": "Designa a un nuevo miembro para cubrir esta fecha manteniendo el historial de la asignación anterior.",
+      "subtitle": "Fecha {date} · Miembro actual: {member}",
+      "new_member": "Nuevo miembro",
+      "reason": "Motivo de reasignación (opcional)",
+      "reason_placeholder": "Ej. El miembro anterior indicó conflicto de horario..."
+    },
+    "detail": {
+      "title": "Detalle de asignación",
+      "description": "Vista completa del estado, previsualización móvil, video, métricas e historial.",
+      "not_found": "No se encontró la asignación solicitada.",
+      "card_preview": "Vista previa de Card (Home App)",
+      "story_preview": "Vista previa de Historia 1",
+      "video_player": "Video adjunto",
+      "status_history": "Historial de estados",
+      "no_logs": "Sin registros de cambios de estado aún.",
+      "cancel_prompt": "Ingresa el motivo de cancelación (opcional):",
+      "request_changes_prompt": "Describe qué cambios debe realizar el miembro:",
+      "reason_placeholder": "Escribe el motivo o indicaciones para el miembro..."
+    },
+    "form": {
+      "assigned_date": "Fecha asignada",
+      "member": "Miembro designado",
+      "notes": "Notas internas (opcional)",
+      "notes_placeholder": "Indicaciones o notas para seguimiento administrativo...",
+      "notify_immediately": "Enviar notificación inmediatamente"
+    },
+    "member_picker": {
+      "search_placeholder": "Buscar por nombre, correo o documento...",
+      "all_churches": "Todas las iglesias",
+      "suggestion_hint": "Ordenado priorizando a quienes no han participado recientemente y equilibrando entre iglesias.",
+      "empty": "No se encontraron miembros disponibles.",
+      "never_assigned": "Nunca asignado",
+      "last_date": "Última vez: {date}",
+      "no_contact": "Sin email ni teléfono"
+    },
+    "preview": {
+      "card_badge": "Versículo del día",
+      "watch_story": "Ver historia y video",
+      "empty_verse": "Aquí se mostrará el texto del versículo...",
+      "empty_reference": "Libro Cap:Vers",
+      "story_1": "Historia 1 · Versículo",
+      "story_2": "Historia 2 · Video",
+      "no_video": "El miembro aún no ha subido un video."
+    },
+    "theme": {
+      "presets": "Paletas predefinidas",
+      "background_type": "Tipo de fondo",
+      "solid": "Color sólido",
+      "gradient": "Degradado",
+      "font": "Tipografía",
+      "fonts": {
+        "sans": "Sans Serif",
+        "serif": "Serif",
+        "display": "Display",
+        "mono": "Monoespaciada"
+      },
+      "alignment": "Alineación",
+      "align_left": "Izquierda",
+      "align_center": "Centro",
+      "align_right": "Derecha",
+      "background_color": "Color de fondo",
+      "gradient_end": "Fin del degradado",
+      "text_color": "Color de letra",
+      "contrast_ok": "Contraste WCAG AA: {ratio}:1 (mínimo {min}:1)",
+      "contrast_low": "Contraste bajo: {ratio}:1 (mínimo {min}:1)"
+    },
+    "content": {
+      "verse_section": "Contenido del versículo",
+      "verse_text": "Texto del versículo",
+      "book": "Libro",
+      "chapter": "Capítulo",
+      "verses": "Versículos",
+      "bible_version": "Versión de la Biblia",
+      "video_section": "Video corto vertical",
+      "video_optional": "(opcional según configuración)",
+      "video_limits": "Máximo {duration}s · {size} MB · Formatos: {formats}",
+      "select_video": "Seleccionar archivo de video",
+      "theme_section": "Tema y diseño visual",
+      "guidelines_title": "Pautas para tu grabación",
+      "guidelines_checkbox": "Confirmo que leí y cumplo todas las pautas anteriores",
+      "submit_btn": "Enviar versículo diario"
+    },
+    "public": {
+      "link_unavailable_title": "Enlace no disponible",
+      "link_unavailable_desc": "Este enlace es inválido, ha expirado o ya fue utilizado.",
+      "respond_title": "Invitación a compartir el Versículo Diario",
+      "respond_subtitle": "Has sido designado(a) para bendecir a toda la plataforma con un versículo y video corto.",
+      "assigned_by": "Designado por",
+      "accept_btn": "Aceptar y continuar",
+      "reject_btn": "No puedo participar",
+      "confirm_reject": "Confirmar rechazo",
+      "reject_reason_label": "Motivo (opcional)",
+      "reject_reason_placeholder": "Comparte brevemente el motivo para que el equipo pueda reasignar la fecha...",
+      "rejected_done_title": "Respuesta registrada",
+      "rejected_done_desc": "Hemos avisado al equipo administrador para reasignar la fecha. ¡Gracias por avisarnos a tiempo!",
+      "content_title": "Subir Versículo Diario",
+      "content_subtitle": "Fecha asignada: {date} · Iglesia: {church}",
+      "changes_requested_title": "Se solicitaron cambios en tu envío",
+      "submit_success_title": "¡Versículo enviado con éxito!",
+      "edit_again": "Editar mi envío"
+    },
+    "stats": {
+      "page_title": "Estadísticas de Versículos Diarios",
+      "page_description": "Métricas globales de vistas de historias, reproducción de video y participación por iglesia.",
+      "assignments_summary": "Resumen de asignaciones",
+      "total_assignments": "Total asignaciones",
+      "published_count": "Publicados",
+      "unique_viewers": "Espectadores únicos",
+      "total_opens": "Aperturas totales",
+      "story_1_opens": "Aperturas Historia 1",
+      "story_2_opens": "Aperturas Historia 2",
+      "completion_rate": "Pase a Historia 2",
+      "avg_video_progress": "Progreso promedio de video",
+      "by_church_chart": "Vistas por iglesia",
+      "by_church_table": "Desglose por iglesia"
+    },
+    "fallback": {
+      "page_title": "Biblioteca de Respaldo",
+      "page_description": "Versículos globales de respaldo para el Plan B cuando no exista un versículo programado para hoy.",
+      "breadcrumb": "Biblioteca de respaldo",
+      "create_btn": "Agregar respaldo",
+      "create_title": "Crear versículo de respaldo",
+      "edit_title": "Editar versículo de respaldo",
+      "empty": "No hay versículos registrados en la biblioteca de respaldo.",
+      "title_col": "Título / Etiqueta",
+      "order_col": "Orden",
+      "is_active": "Activo en rotación"
+    },
+    "settings": {
+      "page_title": "Configuración Global de Versículos Diarios",
+      "page_description": "Reglas de plataforma para notificaciones, video, flujo de aprobación, contraste, Plan B y retención.",
+      "notifications_section": "Zona horaria y notificaciones",
+      "timezone": "Zona horaria de plataforma",
+      "channel_mail": "Correo electrónico (SES)",
+      "channel_whatsapp": "WhatsApp (integración existente)",
+      "notice_days_before": "Días de anticipación del aviso",
+      "response_deadline_hours": "Plazo para responder (horas)",
+      "reminder_count": "Cantidad máxima de recordatorios",
+      "reminder_interval_hours": "Intervalo entre recordatorios (horas)",
+      "alert_roles": "Roles destinatarios de alertas (separados por coma)",
+      "flow_section": "Flujo de aprobación, carga y Plan B",
+      "publish_time": "Hora diaria de publicación",
+      "upload_deadline_hours": "Cierre de carga (horas antes)",
+      "require_approval": "Requiere aprobación administrativa previa",
+      "allow_edit_after_submit": "Permitir al miembro editar tras enviar",
+      "fallback_strategy": "Estrategia Plan B",
+      "fallback_last": "Mostrar último versículo publicado",
+      "fallback_library": "Usar biblioteca global de respaldo",
+      "fallback_none": "No mostrar nada",
+      "content_and_app_section": "Contenido, video, contraste, pautas y App",
+      "video_required": "Video obligatorio",
+      "video_max_duration": "Duración máxima de video (seg)",
+      "video_max_size_mb": "Peso máximo de video (MB)",
+      "max_length": "Longitud máxima del versículo",
+      "contrast_min_ratio": "Contraste mínimo (WCAG)",
+      "contrast_enforcement": "Validación de contraste",
+      "enforcement_block": "Bloquear si no cumple",
+      "enforcement_warn": "Solo advertir",
+      "story_duration_seconds": "Duración de Historia 1 en App (seg)",
+      "video_retention_days": "Retención de videos en S3 (días)",
+      "video_autoplay": "Autoplay del video en Historia 2",
+      "metrics_enabled": "Registrar métricas de visualización",
+      "bible_versions": "Versiones de Biblia (separadas por coma)",
+      "guidelines_es": "Pautas de grabación (Español, una por línea)",
+      "guidelines_en": "Pautas de grabación (Inglés, una por línea)",
+      "church_opt_out_title": "Visibilidad por iglesia (Opt-out)",
+      "church_opt_out_desc": "Cada iglesia puede habilitar o deshabilitar la visualización del Versículo Diario global en su app.",
+      "opt_in_active": "Visible en app",
+      "opt_out_inactive": "Oculto (Opt-out)"
+    },
+    "validation": {
+      "assigned_date_required": "Selecciona una fecha para la asignación.",
+      "member_required": "Selecciona un miembro designado.",
+      "verse_text_required": "Ingresa el texto del versículo.",
+      "verse_text_max": "El versículo supera el máximo de {max} caracteres.",
+      "reference_book_required": "Ingresa el libro bíblico.",
+      "reference_chapter_required": "Ingresa un número de capítulo válido.",
+      "reference_verses_required": "Ingresa los versículos (ej. 16 o 1-3).",
+      "bible_version_required": "Selecciona una versión de la Biblia.",
+      "video_required": "Debes subir un video corto.",
+      "guidelines_required": "Debes confirmar que leíste y cumples las pautas.",
+      "contrast_blocked": "El contraste ({ratio}:1) es inferior al mínimo exigido ({min}:1).",
+      "video_format": "Formato de video no permitido. Usa: {formats}.",
+      "video_size": "El video supera el peso máximo de {max} MB.",
+      "video_duration": "El video supera la duración máxima de {max} segundos."
     }
   }
 }

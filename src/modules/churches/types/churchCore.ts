@@ -28,6 +28,7 @@ export interface ChurchAttributes {
   email: string | null;
   foundation_date: string | null;
   status: "active" | "development" | "inactive" | "closed";
+  daily_verse_enabled?: boolean;
   latitude: string | null;
   longitude: string | null;
   color: string | null;
