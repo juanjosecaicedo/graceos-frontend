@@ -40,11 +40,17 @@ interface NavMainProps {
 }
 
 export function NavMain({ sections, badgeValues = {} }: NavMainProps) {
-  const { hasAnyPermission } = useAuth();
+  const { user, hasAnyPermission } = useAuth();
   const { locale, t } = useTranslation();
   const pathname = usePathname();
   const { state, isMobile } = useSidebar();
   const isCollapsed = state === "collapsed" && !isMobile;
+
+  const canSeeNavItem = (item: { permissions?: string[]; allowSystem?: boolean }) => {
+    if (!item.permissions?.length) return true;
+    if (item.allowSystem && user?.is_system) return true;
+    return hasAnyPermission(item.permissions);
+  };
 
   // Helper to prefix URLs with locale
   const l = (url: string) => `/${locale}${url}`;
@@ -66,9 +72,7 @@ export function NavMain({ sections, badgeValues = {} }: NavMainProps) {
   const renderItem = (item: NavItem) => {
     // 1. Items with collapsible subitems
     if (item.items && item.items.length > 0) {
-      const visibleSubItems = item.items.filter(
-        (sub) => !sub.permissions?.length || hasAnyPermission(sub.permissions),
-      );
+      const visibleSubItems = item.items.filter((sub) => canSeeNavItem(sub));
 
       if (visibleSubItems.length === 0) return null;
 
@@ -252,7 +256,7 @@ export function NavMain({ sections, badgeValues = {} }: NavMainProps) {
     }
 
     // 2. Direct single items (Dashboard, Notifications, etc.)
-    if (item.permissions?.length && !hasAnyPermission(item.permissions)) {
+    if (!canSeeNavItem(item)) {
       return null;
     }
 
@@ -309,15 +313,16 @@ export function NavMain({ sections, badgeValues = {} }: NavMainProps) {
   return (
     <>
       {sections.map((section, idx) => {
+        const renderedItems = section.items.map((item) => renderItem(item)).filter(Boolean);
+        if (renderedItems.length === 0) return null;
+
         return (
           <SidebarGroup key={section.title || idx}>
             {section.title && (
               <SidebarGroupLabel>{t(section.title)}</SidebarGroupLabel>
             )}
             <SidebarGroupContent>
-              <SidebarMenu>
-                {section.items.map((item) => renderItem(item))}
-              </SidebarMenu>
+              <SidebarMenu>{renderedItems}</SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
         );
