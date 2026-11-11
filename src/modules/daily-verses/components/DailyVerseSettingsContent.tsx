@@ -1,11 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { Check, ChevronsUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { MultiSelectCombobox } from "@/components/ui/multi-select-combobox";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Select,
   SelectContent,
@@ -16,8 +27,11 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useTranslation } from "@/context/i18n-context";
+import { useRolesField } from "@/modules/roles/hooks/useRolesQueries";
+import { cn } from "cn";
 import {
   useDailyVerseSettings,
+  usePlatformTimezones,
   useUpdateDailyVerseSettings,
 } from "../hooks/useDailyVerseSettings";
 import type {
@@ -30,9 +44,46 @@ import { DailyVerseChurchOptOutCard } from "./DailyVerseChurchOptOutCard";
 export function DailyVerseSettingsContent() {
   const { t } = useTranslation();
   const { data, isLoading } = useDailyVerseSettings();
+  const { data: timezonesData } = usePlatformTimezones();
+  const { data: rolesData } = useRolesField();
   const updateMutation = useUpdateDailyVerseSettings();
   const [draft, setDraft] = useState<DailyVerseSettings | null>(null);
+  const [timezoneOpen, setTimezoneOpen] = useState(false);
   const form = draft ?? data?.data ?? null;
+  const currentTimezone = form?.timezone;
+  const currentAlertRoles = form?.alert_role_names;
+  const timezonesList = timezonesData?.data;
+  const rolesList = rolesData?.data;
+
+  const timezoneOptions = useMemo(() => {
+    const items = timezonesList ?? [];
+    if (currentTimezone && !items.some((tz) => tz.value === currentTimezone)) {
+      return [
+        { value: currentTimezone, label: currentTimezone, region: "", offset: "" },
+        ...items,
+      ];
+    }
+    return items;
+  }, [timezonesList, currentTimezone]);
+
+  const roleOptions = useMemo(() => {
+    const map = new Map<string, { value: string; label: string }>();
+    for (const role of rolesList ?? []) {
+      const name = role.attributes?.name;
+      if (name) map.set(name, { value: name, label: name });
+    }
+    for (const existing of currentAlertRoles ?? []) {
+      if (existing && !map.has(existing)) {
+        map.set(existing, { value: existing, label: existing });
+      }
+    }
+    return Array.from(map.values());
+  }, [rolesList, currentAlertRoles]);
+
+  const selectedTimezoneLabel =
+    timezoneOptions.find((tz) => tz.value === form?.timezone)?.label ??
+    form?.timezone ??
+    "";
 
   const setForm = (
     updater:
@@ -74,10 +125,54 @@ export function DailyVerseSettingsContent() {
           <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Field>
               <FieldLabel>{t("daily_verse.settings.timezone")}</FieldLabel>
-              <Input
-                value={form.timezone}
-                onChange={(e) => setForm({ ...form, timezone: e.target.value })}
-              />
+              <Popover open={timezoneOpen} onOpenChange={setTimezoneOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    role="combobox"
+                    aria-expanded={timezoneOpen}
+                    className="w-full justify-between font-normal"
+                  >
+                    <span className="truncate">
+                      {selectedTimezoneLabel || t("daily_verse.settings.timezone_placeholder")}
+                    </span>
+                    <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-80 p-0" align="start">
+                  <Command>
+                    <CommandInput
+                      placeholder={t("daily_verse.settings.timezone_search_placeholder")}
+                    />
+                    <CommandList>
+                      <CommandEmpty>
+                        {t("daily_verse.settings.timezone_empty")}
+                      </CommandEmpty>
+                      <CommandGroup>
+                        {timezoneOptions.map((tz) => (
+                          <CommandItem
+                            key={tz.value}
+                            value={`${tz.label} ${tz.value}`}
+                            onSelect={() => {
+                              setForm({ ...form, timezone: tz.value });
+                              setTimezoneOpen(false);
+                            }}
+                          >
+                            <span className="truncate">{tz.label}</span>
+                            <Check
+                              className={cn(
+                                "ml-auto size-4 shrink-0",
+                                form.timezone === tz.value ? "opacity-100" : "opacity-0",
+                              )}
+                            />
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
             </Field>
             <Field>
               <FieldLabel>{t("daily_verse.settings.publish_time")}</FieldLabel>
@@ -190,14 +285,17 @@ export function DailyVerseSettingsContent() {
             </div>
             <Field className="md:col-span-2">
               <FieldLabel>{t("daily_verse.settings.alert_roles")}</FieldLabel>
-              <Input
-                value={form.alert_role_names.join(", ")}
-                onChange={(e) =>
+              <MultiSelectCombobox<string>
+                options={roleOptions}
+                selected={form.alert_role_names}
+                onChange={(roles) =>
                   setForm({
                     ...form,
-                    alert_role_names: e.target.value.split(",").map((s) => s.trim()).filter(Boolean),
+                    alert_role_names: roles,
                   })
                 }
+                placeholder={t("daily_verse.settings.alert_roles_placeholder")}
+                emptyMessage={t("daily_verse.settings.alert_roles_empty")}
               />
             </Field>
           </CardContent>

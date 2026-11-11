@@ -6963,7 +6963,7 @@
       "response_deadline_hours": "Plazo para responder (horas)",
       "reminder_count": "Cantidad máxima de recordatorios",
       "reminder_interval_hours": "Intervalo entre recordatorios (horas)",
-      "alert_roles": "Roles destinatarios de alertas (separados por coma)",
+      "alert_roles": "Roles destinatarios de alertas",
       "flow_section": "Flujo de aprobación, carga y Plan B",
       "publish_time": "Hora diaria de publicación",
       "upload_deadline_hours": "Cierre de carga (horas antes)",
@@ -6992,7 +6992,14 @@
       "church_opt_out_title": "Visibilidad por iglesia (Opt-out)",
       "church_opt_out_desc": "Cada iglesia puede habilitar o deshabilitar la visualización del Versículo Diario global en su app.",
       "opt_in_active": "Visible en app",
-      "opt_out_inactive": "Oculto (Opt-out)"
+      "opt_out_inactive": "Oculto (Opt-out)",
+      "church_search_placeholder": "Buscar iglesia por nombre...",
+      "church_opt_out_empty": "No se encontraron iglesias.",
+      "alert_roles_placeholder": "Seleccionar roles...",
+      "alert_roles_empty": "No se encontraron roles.",
+      "timezone_placeholder": "Seleccionar zona horaria...",
+      "timezone_search_placeholder": "Buscar país, ciudad o UTC...",
+      "timezone_empty": "No se encontró la zona horaria."
     },
     "validation": {
       "assigned_date_required": "Selecciona una fecha para la asignación.",

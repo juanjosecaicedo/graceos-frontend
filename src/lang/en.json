@@ -6961,7 +6961,7 @@
       "response_deadline_hours": "Response deadline (hours)",
       "reminder_count": "Maximum reminders count",
       "reminder_interval_hours": "Reminder interval (hours)",
-      "alert_roles": "Alert recipient roles (comma-separated)",
+      "alert_roles": "Alert recipient roles",
       "flow_section": "Approval flow, uploads & Plan B",
       "publish_time": "Daily publish time",
       "upload_deadline_hours": "Upload deadline (hours before)",
@@ -6990,7 +6990,14 @@
       "church_opt_out_title": "Per-church visibility (Opt-out)",
       "church_opt_out_desc": "Each church can opt in or opt out of displaying the global Daily Verse card in its app.",
       "opt_in_active": "Visible in app",
-      "opt_out_inactive": "Hidden (Opt-out)"
+      "opt_out_inactive": "Hidden (Opt-out)",
+      "church_search_placeholder": "Search church by name...",
+      "church_opt_out_empty": "No churches found.",
+      "alert_roles_placeholder": "Select roles...",
+      "alert_roles_empty": "No roles found.",
+      "timezone_placeholder": "Select timezone...",
+      "timezone_search_placeholder": "Search country, city or UTC...",
+      "timezone_empty": "No timezone found."
     },
     "validation": {
       "assigned_date_required": "Please select a date for the assignment.",

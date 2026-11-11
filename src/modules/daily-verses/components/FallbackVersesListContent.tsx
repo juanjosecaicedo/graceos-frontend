@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,12 +22,14 @@ import { useFallbackVerseMutations, useFallbackVerses } from "../hooks/useFallba
 export function FallbackVersesListContent() {
   const { t, locale } = useTranslation();
   const { isSystem, hasPermission } = usePermissions();
-  const { data, isLoading } = useFallbackVerses({ perPage: 50 });
+  const [page, setPage] = useState(1);
+  const { data, isLoading } = useFallbackVerses({ page, per_page: 15 });
   const { remove } = useFallbackVerseMutations();
 
   const canCreate = isSystem || hasPermission(PERMISSIONS.DAILY_VERSES.CREATE) || hasPermission(PERMISSIONS.DAILY_VERSES.SETTINGS);
   const canDelete = isSystem || hasPermission(PERMISSIONS.DAILY_VERSES.SETTINGS);
   const items = data?.data ?? [];
+  const meta = data?.meta;
 
   return (
     <div className="space-y-4">
@@ -112,6 +115,32 @@ export function FallbackVersesListContent() {
           </Table>
         </CardContent>
       </Card>
+
+      {meta && meta.last_page > 1 && (
+        <div className="flex items-center justify-end gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={page <= 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          >
+            {t("common.previous")}
+          </Button>
+          <span className="text-xs text-muted-foreground">
+            {meta.current_page} / {meta.last_page}
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={page >= meta.last_page}
+            onClick={() => setPage((p) => p + 1)}
+          >
+            {t("common.next")}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

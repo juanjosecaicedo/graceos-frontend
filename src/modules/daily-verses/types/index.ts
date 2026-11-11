@@ -349,3 +349,10 @@ export interface FallbackVerseInput {
   is_active: boolean;
   sort_order: number;
 }
+
+export interface PlatformTimezoneOption {
+  value: string;
+  label: string;
+  region: string;
+  offset: string;
+}

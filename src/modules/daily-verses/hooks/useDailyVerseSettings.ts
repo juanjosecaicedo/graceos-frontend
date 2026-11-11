@@ -4,6 +4,7 @@ import { churchKeys } from "@/modules/churches/types/church-keys";
 import {
   churchDailyVerseToggleApi,
   dailyVerseSettingsApi,
+  platformTimezonesApi,
 } from "../api-client/settings";
 import { dailyVerseKeys } from "../types/daily-verse-keys";
 import type { DailyVerseSettings } from "../types";
@@ -12,6 +13,14 @@ export function useDailyVerseSettings() {
   return useQuery({
     queryKey: dailyVerseKeys.settings(),
     queryFn: () => dailyVerseSettingsApi.getSettings(),
+  });
+}
+
+export function usePlatformTimezones() {
+  return useQuery({
+    queryKey: ["platform", "timezones"],
+    queryFn: () => platformTimezonesApi.list(),
+    staleTime: Infinity,
   });
 }
 

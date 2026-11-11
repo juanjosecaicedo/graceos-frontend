@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import api from "@/lib/api";
-import { handleProxyError } from "@/lib/api/route-error";
+import { extractPaginatedParams, handleProxyError } from "@/lib/api/route-error";
 
 export async function GET(request: NextRequest) {
   try {
-    const { searchParams } = new URL(request.url);
     const { data } = await api.get("/daily-verses/fallback-verses", {
-      params: Object.fromEntries(searchParams),
+      params: extractPaginatedParams(request.url),
     });
     return NextResponse.json(data);
   } catch (error) {
@@ -23,4 +22,3 @@ export async function POST(request: NextRequest) {
     return handleProxyError(error);
   }
 }
-

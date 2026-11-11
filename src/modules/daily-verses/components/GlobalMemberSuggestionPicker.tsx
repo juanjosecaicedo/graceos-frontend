@@ -4,14 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Building2, Check, Loader2, Search, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { useChurches } from "@/modules/churches/hooks/useChurchesQueries";
+import ChruchComboboxField from "@/components/church-field";
 import { useTranslation } from "@/context/i18n-context";
 import { cn } from "cn";
 import { useSuggestedMembersInfinite } from "../hooks/useDailyVerseAssignments";
@@ -31,7 +24,7 @@ export function GlobalMemberSuggestionPicker({
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [churchId, setChurchId] = useState<string>("all");
+  const [churchId, setChurchId] = useState<number | undefined>(undefined);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -39,12 +32,9 @@ export function GlobalMemberSuggestionPicker({
     return () => clearTimeout(timer);
   }, [search]);
 
-  const { data: churchesData } = useChurches({ perPage: 200 });
-  const churches = churchesData?.data ?? [];
-
   const query = useSuggestedMembersInfinite({
     search: debouncedSearch || undefined,
-    church_id: churchId !== "all" ? Number(churchId) : undefined,
+    church_id: churchId,
     per_page: 20,
   });
 
@@ -86,21 +76,16 @@ export function GlobalMemberSuggestionPicker({
           />
         </div>
 
-        <Select value={churchId} onValueChange={setChurchId}>
-          <SelectTrigger>
-            <SelectValue placeholder={t("daily_verse.member_picker.all_churches")} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">
-              {t("daily_verse.member_picker.all_churches")}
-            </SelectItem>
-            {churches.map((church) => (
-              <SelectItem key={church.id} value={String(church.id)}>
-                {church.attributes.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="flex items-center gap-1 min-w-0">
+          <ChruchComboboxField
+            type="openField"
+            enabledClearButton
+            value={churchId ?? null}
+            onChange={(val) => setChurchId(val)}
+            placeholder={t("daily_verse.member_picker.all_churches")}
+            className="flex-1 min-w-0 font-normal"
+          />
+        </div>
       </div>
 
       <div className="max-h-72 overflow-y-auto rounded-lg border divide-y">
