@@ -18,6 +18,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useTranslation } from "@/context/i18n-context";
 import { dailyVerseFallbackVersesApi } from "../api-client/fallback-verses";
+import { useBibleBooks } from "../hooks/useBibleBooks";
 import { useDailyVerseSettings } from "../hooks/useDailyVerseSettings";
 import { useFallbackVerse, useFallbackVerseMutations } from "../hooks/useFallbackVerses";
 import type { FallbackVerseInput } from "../types";
@@ -49,7 +50,10 @@ export function FallbackVerseFormContent({ id }: { id?: string }) {
   const router = useRouter();
   const { data: existingData, isLoading } = useFallbackVerse(id ?? "", Boolean(id));
   const { data: settingsRes } = useDailyVerseSettings();
+  const { data: booksData } = useBibleBooks();
   const { create, update } = useFallbackVerseMutations();
+
+  const books = booksData?.data ?? [];
 
   const settings = settingsRes?.data;
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
@@ -121,7 +125,10 @@ export function FallbackVerseFormContent({ id }: { id?: string }) {
     router.push(`/${locale}/platform/daily-verses/fallback-verses`);
   };
 
-  const reference = `${form.reference_book} ${form.reference_chapter}:${form.reference_verses}`.trim();
+  const selectedBookLabel =
+    books.find((b) => b.value === form.reference_book)?.label ?? form.reference_book;
+
+  const reference = `${selectedBookLabel} ${form.reference_chapter}:${form.reference_verses}`.trim();
 
   return (
     <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -164,11 +171,21 @@ export function FallbackVerseFormContent({ id }: { id?: string }) {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <Field className="col-span-2 sm:col-span-1">
               <FieldLabel>{t("daily_verse.content.book")}</FieldLabel>
-              <Input
-                required
+              <Select
                 value={form.reference_book}
-                onChange={(e) => setForm((p) => ({ ...p, reference_book: e.target.value }))}
-              />
+                onValueChange={(val) => setForm((p) => ({ ...p, reference_book: val }))}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder={t("daily_verse.content.book")} />
+                </SelectTrigger>
+                <SelectContent className="max-h-72">
+                  {books.map((b) => (
+                    <SelectItem key={b.value} value={b.value}>
+                      {b.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </Field>
             <Field>
               <FieldLabel>{t("daily_verse.content.chapter")}</FieldLabel>

@@ -249,8 +249,12 @@ export function PublicContentFormContent({ token }: { token: string }) {
     );
   }
 
-  const formattedRef = form.reference_book
-    ? `${form.reference_book} ${form.reference_chapter}:${form.reference_verses}`
+  const books = meta.config.bible_books ?? [];
+  const selectedBookLabel =
+    books.find((b) => b.value === form.reference_book)?.label ?? form.reference_book;
+
+  const formattedRef = selectedBookLabel
+    ? `${selectedBookLabel} ${form.reference_chapter}:${form.reference_verses}`
     : "";
 
   return (
@@ -299,10 +303,21 @@ export function PublicContentFormContent({ token }: { token: string }) {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <Field className="col-span-2 sm:col-span-1" data-invalid={Boolean(errors.reference_book)}>
                     <FieldLabel>{t("daily_verse.content.book")}</FieldLabel>
-                    <Input
+                    <Select
                       value={form.reference_book}
-                      onChange={(e) => setForm((p) => ({ ...p, reference_book: e.target.value }))}
-                    />
+                      onValueChange={(val) => setForm((p) => ({ ...p, reference_book: val }))}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder={t("daily_verse.content.book")} />
+                      </SelectTrigger>
+                      <SelectContent className="max-h-72">
+                        {books.map((b) => (
+                          <SelectItem key={b.value} value={b.value}>
+                            {b.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     {errors.reference_book && <FieldError errors={[{ message: errors.reference_book }]} />}
                   </Field>
                   <Field data-invalid={Boolean(errors.reference_chapter)}>

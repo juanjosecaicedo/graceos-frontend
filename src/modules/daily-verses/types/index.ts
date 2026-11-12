@@ -43,6 +43,11 @@ export interface DailyVerseStatusLogAttributes {
   created_at: string;
 }
 
+export interface BibleBookOption {
+  value: string;
+  label: string;
+}
+
 export interface DailyVerseAttributes {
   assignment_id: number;
   member_id: number;
@@ -52,6 +57,7 @@ export interface DailyVerseAttributes {
   verse_date: string;
   verse_text: string;
   reference_book: string;
+  book?: BibleBookOption;
   reference_chapter: number;
   reference_verses: string;
   formatted_reference: string;
@@ -123,6 +129,7 @@ export interface DailyVerseFallbackAttributes {
   title: string | null;
   verse_text: string;
   reference_book: string;
+  book?: BibleBookOption;
   reference_chapter: number;
   reference_verses: string;
   formatted_reference: string;
@@ -251,6 +258,7 @@ export interface PublicRespondData {
 
 export interface PublicContentConfig {
   bible_versions: string[];
+  bible_books?: BibleBookOption[];
   max_length: number;
   video_required: boolean;
   video_max_duration_seconds: number;
@@ -313,6 +321,7 @@ export interface UpdateDailyVerseAssignmentInput {
 export interface SubmitDailyVerseContentInput {
   verse_text: string;
   reference_book: string;
+  book?: BibleBookOption;
   reference_chapter: number;
   reference_verses: string;
   bible_version: string;
@@ -334,6 +343,7 @@ export interface FallbackVerseInput {
   title?: string | null;
   verse_text: string;
   reference_book: string;
+  book?: BibleBookOption;
   reference_chapter: number;
   reference_verses: string;
   bible_version: string;
