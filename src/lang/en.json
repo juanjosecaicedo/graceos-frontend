@@ -632,7 +632,8 @@
       "daily_verses": "Assignments",
       "daily_verses_stats": "Global Statistics",
       "daily_verses_fallback": "Fallback Library",
-      "daily_verses_settings": "Global Settings"
+      "daily_verses_settings": "Global Settings",
+      "documentation": "Documentation"
     },
     "status_inactivo": "Inactive"
   },
@@ -7032,6 +7033,67 @@
       "video_format": "Unsupported video format. Allowed: {formats}.",
       "video_size": "Video exceeds maximum size of {max} MB.",
       "video_duration": "Video exceeds maximum duration of {max} seconds."
+    }
+  },
+  "docs": {
+    "title": "Documentation",
+    "subtitle": "GraceOS user guide and reference",
+    "back_to_dashboard": "Back to Dashboard",
+    "floating_button": "View documentation",
+    "floating_hide": "Hide documentation button",
+    "floating_show": "Show documentation button",
+    "search": {
+      "placeholder": "Search documentation...",
+      "button": "Search",
+      "empty": "No results found.",
+      "group_modules": "Modules"
+    },
+    "toc": {
+      "title": "On this page"
+    },
+    "nav": {
+      "previous": "Previous",
+      "next": "Next",
+      "open_menu": "Open documentation menu"
+    },
+    "home": {
+      "welcome": "Welcome to GraceOS Documentation",
+      "description": "Explore guides, modules, and system permissions to get the most out of your church workspace.",
+      "browse_modules": "Browse modules",
+      "read_guide": "Read guide"
+    },
+    "callout": {
+      "info": "Info",
+      "warning": "Warning",
+      "danger": "Danger",
+      "tip": "Tip",
+      "important": "Important"
+    },
+    "badge": {
+      "estable": "Stable",
+      "beta": "Beta",
+      "proximamente": "Coming soon"
+    },
+    "permissions": {
+      "title": "Required permissions",
+      "roles_label": "Roles",
+      "codes_label": "Permission codes"
+    },
+    "code": {
+      "copy": "Copy",
+      "copied": "Copied"
+    },
+    "screenshot": {
+      "label": "Screenshot"
+    },
+    "categories": {
+      "core": "Core",
+      "administration": "Administration",
+      "people": "People",
+      "ministry": "Ministry",
+      "finances": "Finances",
+      "communications": "Communications",
+      "platform": "Platform"
     }
   }
 }

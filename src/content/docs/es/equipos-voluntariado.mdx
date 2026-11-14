@@ -1,0 +1,246 @@
+---
+title: Equipos, Tareas y Voluntariado
+description: Organización de equipos y ministerios, tablero Kanban de tareas con etiquetas y gestión de oportunidades y vinculaciones de voluntariado.
+status: estable
+category: ministry
+order: 3
+roles: [ADMIN, Pastor, Volunteer]
+---
+
+## Resumen y para qué sirve
+
+Este módulo reúne tres herramientas clave para coordinar el trabajo ministerial y el servicio de la congregación:
+
+- **Equipos y Ministerios**: permite crear los equipos de trabajo de cada iglesia (como Adoración, Ujieres, Ministerio Infantil o Jóvenes), asignar miembros desde el directorio y designar líderes de equipo.
+- **Tablero de Tareas**: ofrece un tablero visual tipo Kanban organizado por columnas de estado, donde los equipos pueden planificar actividades, asignar responsables, definir prioridades, medir el porcentaje de avance y clasificar tareas con categorías personalizadas por color.
+- **Voluntariado**: centraliza las convocatorias de servicio con control de cupos, fechas y habilidades requeridas, así como la gestión de inscripciones (aprobación, rechazo, lista de espera y retiro), incluyendo el portal de autogestión para que los miembros se postulen por su cuenta.
+
+---
+
+## Quién puede usarlo
+
+El acceso se controla mediante el rol y los permisos asignados en **Usuarios y Roles**. En la configuración inicial del sistema:
+
+- **Administrador (ADMIN)**: tiene acceso completo para gestionar equipos, integrantes, tareas, categorías de tareas, oportunidades de voluntariado, vinculaciones y configuración del módulo.
+- **Pastor**: por defecto puede consultar, crear y editar oportunidades de voluntariado, consultar y gestionar vinculaciones de voluntarios, y administrar completamente el tablero de tareas y sus categorías. No tiene acceso por defecto a **Equipos** ni a eliminar oportunidades o vinculaciones.
+- **Voluntario (Volunteer)**: por defecto puede consultar oportunidades de voluntariado y registrar o consultar vinculaciones, pero no puede aprobar, rechazar ni retirar inscripciones de otras personas, ni acceder a **Equipos** o **Tareas**.
+
+<Permissions
+  roles={["ADMIN", "Pastor", "Volunteer"]}
+  permissions={[
+    "view_teams",
+    "create_teams",
+    "edit_teams",
+    "delete_teams",
+    "view_tasks",
+    "create_tasks",
+    "edit_tasks",
+    "delete_tasks",
+    "manage_task_tags",
+    "view_volunteer_opportunities",
+    "create_volunteer_opportunities",
+    "edit_volunteer_opportunities",
+    "delete_volunteer_opportunities",
+    "view_volunteer_enrollments",
+    "create_volunteer_enrollments",
+    "edit_volunteer_enrollments",
+    "delete_volunteer_enrollments",
+  ]}
+/>
+
+<Callout type="info" title="Alcance por iglesia">
+  Los equipos, los integrantes, las tareas, las categorías de tareas y las
+  oportunidades de voluntariado pertenecen a una iglesia específica. Cada
+  usuario solo puede ver y gestionar registros de sus iglesias asignadas, salvo
+  los usuarios globales del sistema.
+</Callout>
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Crear equipos y asignar integrantes
+
+<Steps>
+  <Step title="Consultar equipos y estadísticas">
+    Ingresa a **Equipos y Ministerios** desde el menú lateral para ver las
+    tarjetas de resumen (total de equipos, integrantes y líderes) y la tabla de
+    equipos registrados en tus iglesias.
+  </Step>
+  <Step title="Crear o editar un equipo">
+    Haz clic en **Nuevo Equipo**, ingresa el **Nombre del equipo**, elige un
+    **Color** identificador y selecciona la **Iglesia** a la que pertenece.
+    Desde las acciones de la fila puedes editar estos datos o eliminar el equipo.
+  </Step>
+  <Step title="Agregar miembros y designar líderes">
+    En la tabla, haz clic en **Agregar miembro** sobre el equipo deseado.
+    Selecciona miembros disponibles de esa misma iglesia en el buscador, activa
+    el interruptor de **Líder** para quienes coordinan el ministerio y haz clic
+    en **Guardar**. También puedes retirar integrantes desde esta ventana.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/equipos-listado.png"
+  title="Listado de equipos y gestión de integrantes"
+  description="Tabla de equipos con tarjetas de resumen superiores y ventana modal para agregar miembros y marcar líderes."
+/>
+
+### 2. Organizar el trabajo en el tablero de tareas
+
+<Steps>
+  <Step title="Seleccionar congregación y filtrar el tablero">
+    Ingresa a **Tareas** desde el menú lateral. Si administras varias sedes,
+    elige la **Congregación activa** en la parte superior. Puedes filtrar las
+    tarjetas por título, **Categoría**, **Responsable** o **Prioridad**.
+  </Step>
+  <Step title="Gestionar categorías de tareas">
+    Haz clic en **Categorías** para abrir el gestor de etiquetas de la iglesia.
+    Puedes crear, editar o eliminar categorías indicando su **Nombre de la
+    categoría**, **Color** y una **Descripción (opcional)**.
+  </Step>
+  <Step title="Crear tareas y moverlas entre columnas">
+    Haz clic en **Nueva tarea** (o en **Añadir tarea aquí** dentro de cualquier
+    columna) para abrir el panel lateral. Completa el título, descripción,
+    estado, categoría, prioridad, salud, responsable, fecha de entrega y
+    porcentaje de progreso. Para actualizar el avance en el día a día, arrastra
+    las tarjetas entre las cinco columnas del tablero o reordénalas dentro de la
+    misma columna.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/equipos-tareas-kanban.png"
+  title="Tablero Kanban de tareas"
+  description="Columnas de estado (Por planificar, Por hacer, En progreso, En revisión y Completada) con barra de filtros y panel lateral de edición."
+/>
+
+### 3. Publicar oportunidades de voluntariado y gestionar inscripciones
+
+<Steps>
+  <Step title="Publicar una oportunidad de voluntariado">
+    Ingresa a **Voluntariado** y haz clic en **Nueva oportunidad**. Completa el
+    título, descripción, habilidades requeridas, compromiso de tiempo, fechas de
+    inicio y fin, cantidad de voluntarios necesarios, estado inicial e iglesia.
+  </Step>
+  <Step title="Revisar cupos y vincular miembros">
+    Haz clic sobre una oportunidad en la tabla para abrir su vista de detalle.
+    Allí verás el indicador de cobertura (**Inscritos**, **Requeridos**,
+    **Disponibles** y porcentaje de cobertura) y el listado de voluntarios
+    inscritos. Puedes usar **Vincular miembro** para inscribir directamente a un
+    miembro de la iglesia.
+  </Step>
+  <Step title="Aprobar, rechazar o retirar vinculaciones">
+    En la tabla de **Voluntarios inscritos**, usa las acciones disponibles según
+    el estado de cada solicitud: **Aprobar** solicitudes pendientes o en lista de
+    espera, **Rechazar** indicando un motivo obligatorio, **Retirar** a un
+    voluntario o **Eliminar** el registro.
+  </Step>
+  <Step title="Ajustar reglas globales de voluntariado">
+    Desde **Configuración** (pestaña de **Voluntariado**), los administradores
+    pueden habilitar o deshabilitar el módulo, definir si se aplica límite de
+    cupo, permitir lista de espera, exigir aprobación manual, restringir a una
+    sola vinculación activa por miembro, permitir el autoretiro y configurar las
+    horas de antelación requeridas.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/equipos-voluntariado.png"
+  title="Detalle de oportunidad de voluntariado"
+  description="Barra de progreso de cobertura de cupos, datos de la convocatoria y tabla de voluntarios inscritos con acciones de aprobación y retiro."
+/>
+
+---
+
+## Campos y opciones
+
+### Equipos y miembros de equipo
+
+| Campo | Tipo | Obligatorio | Descripción y reglas |
+| :--- | :--- | :--- | :--- |
+| Nombre del equipo | Texto | Sí | Nombre visible del equipo o ministerio (máximo 255 caracteres). |
+| Color | Selector de color | Sí | Color identificador del equipo dentro del listado. |
+| Iglesia | Selector | Sí | Sede a la que pertenece el equipo; determina qué miembros pueden agregarse. |
+| Miembro | Selector | Sí (al asignar) | Persona del directorio perteneciente a la misma iglesia del equipo. |
+| Líder | Interruptor | No | Marca al integrante como líder o encargado del equipo. |
+
+### Tareas y categorías
+
+| Campo | Tipo | Obligatorio | Descripción y reglas |
+| :--- | :--- | :--- | :--- |
+| Título | Texto | Sí | Nombre corto de la tarea (máximo 80 caracteres). |
+| Descripción | Texto largo | No | Detalle de lo que se debe hacer, objetivos o bloqueos (máximo 280 caracteres). |
+| Estado | Lista desplegable | No | Columna del tablero: **Por planificar**, **Por hacer**, **En progreso**, **En revisión** o **Completada**. |
+| Categoría | Lista desplegable | No | Etiqueta de clasificación perteneciente a la iglesia activa. |
+| Prioridad | Lista desplegable | No | Nivel de urgencia: **Baja**, **Media**, **Alta** o **Urgente**. |
+| Salud | Lista desplegable | No | Situación actual: **Sin iniciar**, **A tiempo**, **En riesgo**, **Bloqueada** o **En espera**. |
+| Responsable | Lista desplegable | No | Usuario del sistema encargado de ejecutar la tarea (o **Sin asignar**). |
+| Fecha de entrega | Selector de fecha | No | Fecha límite estimada para completar la tarea. |
+| Progreso | Control numérico | No | Porcentaje de avance de `0 %` a `100 %` en incrementos de `5 %`. |
+| Nombre de la categoría | Texto | Sí (en categorías) | Nombre de la etiqueta de tarea (máximo 80 caracteres). |
+| Color de categoría | Selector de color | Sí (en categorías) | Color distintivo de la etiqueta en las tarjetas del tablero. |
+
+### Oportunidades de voluntariado y vinculaciones
+
+| Campo | Tipo | Obligatorio | Descripción y reglas |
+| :--- | :--- | :--- | :--- |
+| Título | Texto | Sí | Nombre de la convocatoria (mínimo 3 caracteres en el formulario, máximo 255). |
+| Descripción | Texto largo | Sí | Detalle de funciones y responsabilidades (mínimo 10 caracteres, máximo 5000). |
+| Habilidades requeridas | Etiquetas | No | Lista de habilidades sugeridas (se agregan escribiendo y presionando Enter). |
+| Compromiso de tiempo | Texto | No | Dedicación esperada, por ejemplo horarios o días de servicio (máximo 500 caracteres). |
+| Fecha de inicio | Fecha | Sí | Día en que inicia la oportunidad de servicio. |
+| Fecha de fin | Fecha | Sí | Día de finalización; debe ser igual o posterior a la fecha de inicio. |
+| Voluntarios necesarios | Número entero | Sí | Cupo mínimo de `1` voluntario requerido. |
+| Estado (oportunidad) | Lista desplegable | No | **Abierta**, **Cerrada**, **Completada** o **Cancelada**. |
+| Iglesia | Selector | Sí | Iglesia que organiza la convocatoria. |
+| Miembro (vinculación) | Selector | Sí (al vincular) | Miembro de la misma iglesia que se postula o es inscrito. |
+| Notas (vinculación) | Texto largo | No | Comentarios adicionales de disponibilidad o contexto (máximo 1000 caracteres). |
+| Motivo (rechazo) | Texto | Sí (al rechazar) | Explicación obligatoria al rechazar una vinculación (mínimo 3 caracteres). |
+
+---
+
+## Reglas de negocio y datos importantes
+
+- **Integrantes únicos por equipo**: un mismo miembro no puede ser agregado dos veces al mismo equipo, y tanto el equipo como el miembro deben pertenecer a la misma iglesia (o a las iglesias autorizadas del usuario).
+- **Permisos de gestión de integrantes**: agregar, marcar como líder o retirar integrantes de un equipo requiere permiso de **edición de equipos**; no existe un permiso separado para miembros de equipo.
+- **Estados de vinculación de voluntarios**: una inscripción puede estar en estado **Pendiente**, **Aprobado**, **Rechazado**, **En lista de espera**, **Retirado** o **Completado**. Los estados **Pendiente**, **Aprobado** y **Completado** ocupan cupo frente al total de **Voluntarios necesarios**.
+- **Flujo automático según configuración de voluntariado**:
+  - Si **Habilitar módulo de voluntariado** está desactivado, el sistema muestra un aviso superior y bloquea nuevas vinculaciones tanto en el panel como en la app de miembros.
+  - Si **Aplicar límite de cupo** está activo y la oportunidad ya alcanzó su cupo: si **Permitir lista de espera** está activo, la inscripción entra como **En lista de espera**; si no, se rechaza por cupo lleno.
+  - Si hay cupos disponibles y **Requerir aprobación** está activo, la inscripción queda **Pendiente** hasta que un coordinador la apruebe o rechace; si no se requiere aprobación, queda **Aprobado** de inmediato.
+  - Si **Permitir múltiples vinculaciones activas por miembro** está desactivado, un miembro que ya tenga una vinculación ocupando cupo no podrá inscribirse en otra oportunidad.
+- **Autoretiro de miembros vs. retiro administrativo**: los miembros pueden cancelar su propia inscripción desde el portal o app móvil si **Permitir autoretiro** está activo y cumplen con las **Horas de antelación para retiro** antes de la fecha de inicio. En cambio, cuando un coordinador usa la acción **Retirar** desde el panel administrativo, el sistema permite retirar al miembro sin validar esa antelación mínima.
+- **Cierre automático de oportunidades vencidas**: las oportunidades en estado **Abierta** cuya fecha de fin ya pasó se marcan automáticamente como **Completada** cuando se ejecuta la tarea de cierre programada.
+- **Categorías predeterminadas de tareas**: cada iglesia cuenta de inicio con categorías preconfiguradas (como Pastoral, Alabanza, Evangelismo, Jóvenes, Niños / Escuela Dominical, Eventos, Mantenimiento y Administración) que pueden editarse o ampliarse.
+
+<Callout type="warning" title="Inconsistencia de permisos al guardar la configuración de voluntariado">
+  Aunque la configuración del módulo de voluntariado está pensada para quien
+  administra oportunidades, el sistema valida internamente el permiso de **crear
+  oportunidades de voluntariado** al guardar cambios en **Configuración**. Por
+  eso, un usuario con rol **Pastor** (que por defecto puede ver y editar
+  oportunidades, pero también tiene crear) podrá guardar ajustes, mientras que
+  un rol personalizado que solo tenga permiso de edición sin permiso de creación
+  recibirá un error de autorización al guardar.
+</Callout>
+
+---
+
+## Errores comunes y solución
+
+- **No encuentro a un miembro al intentar agregarlo a un equipo**: verifica que el miembro pertenezca a la misma iglesia que el equipo y que no esté ya incluido en la lista actual del equipo.
+- **No puedo guardar los cambios al mover una tarjeta en Tareas**: confirma que cuentas con el permiso de edición de tareas sobre la iglesia seleccionada y recarga el tablero si la sesión expiró.
+- **Error al vincular un miembro a una oportunidad de voluntariado**:
+  - Revisa si aparece el aviso de **Módulo de voluntariado deshabilitado** en la parte superior; un administrador debe activarlo en **Configuración**.
+  - Si indica que el miembro ya tiene una vinculación activa, activa la opción de múltiples vinculaciones en **Configuración** o finaliza/retira su vinculación anterior.
+  - Si indica cupo lleno, amplía el número de **Voluntarios necesarios** o habilita **Permitir lista de espera**.
+- **Un miembro no puede retirarse por su cuenta de una oportunidad**: verifica en **Configuración** que **Permitir autoretiro** esté habilitado y que aún falten más horas que las configuradas en **Horas de antelación para retiro** antes de la fecha de inicio.
+
+---
+
+## Módulos relacionados
+
+- [Miembros y Visitantes](/es/docs/miembros): directorio de personas disponibles para asignar a equipos y oportunidades de voluntariado.
+- [Eventos y Colecciones](/es/docs/eventos): coordinación de actividades generales donde participan los equipos ministeriales.
+- [Inventario](/es/docs/inventario): seguimiento de activos que también pueden generar tareas vinculadas.
+- [Configuración](/es/docs/configuracion): ajustes globales del módulo de voluntariado y reglas de inscripción.

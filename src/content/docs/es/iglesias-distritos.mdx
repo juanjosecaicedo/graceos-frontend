@@ -1,0 +1,244 @@
+---
+title: Iglesias y Distritos
+description: Red jerárquica de sedes, distritos, responsables, metadatos y configuración por iglesia.
+status: estable
+category: administration
+order: 2
+roles: [ADMIN, Pastor]
+---
+
+## Resumen y para qué sirve
+
+El módulo de **Iglesias y Distritos** administra la estructura territorial y organizacional de la red de sedes. Permite agrupar iglesias por distritos, crear y editar sedes con sus datos de ubicación e imagen institucional, definir su relación jerárquica (iglesia principal, iglesia hija, célula, punto de predicación o campo misionero), visualizar el árbol organizacional interactivo, consultar el directorio de responsables y configurar los ajustes operativos de cada iglesia (canales digitales, facturación, mensajería y plantillas de correo).
+
+---
+
+## Quién puede usarlo
+
+El acceso a este módulo depende del rol y de los permisos asignados al usuario, además de las iglesias que tenga vinculadas en su cuenta. En la configuración inicial de roles:
+
+- **ADMIN**: cuenta con todos los permisos de iglesias, distritos y configuración del versículo diario.
+- **Pastor**: solo tiene asignado el permiso para consultar iglesias (no incluye creación, edición ni eliminación de iglesias, ni permisos de distritos).
+- **Volunteer**: no tiene permisos sobre iglesias ni distritos.
+
+<Permissions
+  roles={["ADMIN", "Pastor"]}
+  permissions={[
+    "view_churches",
+    "create_churches",
+    "edit_churches",
+    "delete_churches",
+    "view_districts",
+    "create_districts",
+    "edit_districts",
+    "delete_districts",
+    "daily_verses.settings",
+  ]}
+/>
+
+- **Ver iglesias (`view_churches`)**: permite consultar el listado de iglesias, ver el detalle de una sede, abrir el árbol jerárquico y consultar el directorio de responsables.
+- **Crear iglesias (`create_churches`)**: habilita la creación de nuevas iglesias o sedes.
+- **Editar iglesias (`edit_churches`)**: habilita la edición de sedes, la gestión de su configuración operativa y el cambio de estado del versículo diario para las iglesias asignadas al usuario.
+- **Eliminar iglesias (`delete_churches`)**: permite eliminar iglesias, siempre que no tengan registros vinculados que lo impidan.
+- **Gestionar distritos (`view_districts`, `create_districts`, `edit_districts`, `delete_districts`)**: controlan la consulta, creación, edición y eliminación de distritos sin restricción por iglesia asignada.
+- **Configuración de versículo diario (`daily_verses.settings`)**: permite activar o desactivar el versículo diario para cualquier iglesia desde la pantalla de configuración de versículos diarios.
+
+<Callout type="info" title="Alcance por iglesia">
+  En **Iglesias**, para consultar, editar o eliminar una sede específica necesitas tener el permiso correspondiente **y además** ser Usuario Global o tener esa iglesia asignada en tu cuenta. En cambio, en **Distritos** solo se verifica el permiso, sin filtrar por iglesia.
+</Callout>
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Gestionar distritos
+
+Los distritos permiten agrupar las iglesias por zonas o regiones desde la sección **Distritos** (`/districts`).
+
+<Steps>
+  <Step title="Consultar y buscar distritos">
+    Ingresa a **Distritos** para ver la tabla paginada (10 registros por página en pantalla). Puedes filtrar por nombre usando el buscador superior.
+  </Step>
+  <Step title="Crear o editar mediante ventana emergente">
+    Haz clic en **Nuevo Distrito** o en la acción de editar de una fila para abrir la ventana de registro. Ingresa el **Nombre** (obligatorio, único y de máximo 50 caracteres) y una **Descripción** opcional, y guarda los cambios.
+  </Step>
+  <Step title="Eliminar un distrito">
+    Usa la acción de eliminar en la fila correspondiente y confirma en el cuadro de diálogo.
+  </Step>
+</Steps>
+
+### 2. Listar, crear y editar iglesias
+
+El directorio de **Iglesias y Células** (`/churches`) centraliza la consulta y administración de sedes.
+
+<Steps>
+  <Step title="Explorar y filtrar sedes">
+    En el listado, busca por nombre o aplica filtros por país, distrito, estado, tipo o iglesia matriz. Al hacer clic en una fila accedes al detalle de la sede; también dispones de botones para editar, abrir su configuración, eliminar con confirmación, ver el árbol jerárquico o crear una nueva sede.
+  </Step>
+  <Step title="Crear o editar una iglesia">
+    En el formulario de creación o edición, completa las cuatro secciones: datos básicos, ubicación, identidad visual y jerarquía (donde asignas el **Pastor / Responsable**, **Asistente**, **Iglesia Matriz** y **Distrito**).
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/iglesias-arbol.png"
+  title="Directorio y formulario de iglesias"
+  description="Tabla de sedes con filtros por distrito, estado y tipo, junto a las acciones de detalle, edición, configuración y árbol jerárquico."
+/>
+
+### 3. Visualizar la jerarquía y el árbol de iglesias
+
+La relación entre iglesias principales y sedes hijas se representa gráficamente en **Árbol de Iglesias** (`/churches/tree`).
+
+<Steps>
+  <Step title="Abrir el mapa jerárquico">
+    Haz clic en **Ver Árbol** desde la barra superior del listado de iglesias. El mapa mostrará únicamente las sedes visibles para tu cuenta.
+  </Step>
+  <Step title="Navegar, filtrar y cambiar orientación">
+    Revisa las tarjetas resumen (Total Nodos, Iglesias Matriz, Iglesias Hijas, Campos Misioneros y Total Miembros), alterna la orientación del diagrama entre horizontal (izquierda a derecha) y vertical (arriba a abajo), usa el buscador o filtra nodos en pantalla por tipo y distrito.
+  </Step>
+  <Step title="Consultar el detalle de un nodo">
+    Haz clic sobre cualquier nodo del mapa para abrir el panel lateral con la información resumida y accesos directos a **Ver Detalle Completo** y **Editar Iglesia**.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/iglesias-configuracion.png"
+  title="Árbol jerárquico interactivo de iglesias"
+  description="Grafo interactivo con orientación horizontal/vertical, tarjetas de resumen y panel lateral de detalle por sede."
+/>
+
+### 4. Consultar responsables de iglesia
+
+El directorio `/church-responsibles` ofrece una vista de solo lectura con las personas asignadas como responsable principal o asistente en las iglesias visibles para tu cuenta.
+
+<Steps>
+  <Step title="Filtrar responsables">
+    Filtra por iglesia, tipo de iglesia, estado del miembro o busca por nombre, apellido, correo electrónico o nombre de la iglesia.
+  </Step>
+</Steps>
+
+### 5. Configurar ajustes operativos por iglesia
+
+Cada sede cuenta con una pantalla de **Configuración de la iglesia**, organizada en cuatro pestañas (si dejas un campo vacío y guardas, ese ajuste se elimina):
+
+<Steps>
+  <Step title="General">
+    Configura teléfono, sitio web, redes sociales (Facebook, Instagram, TikTok, YouTube) y la visibilidad externa de eventos.
+  </Step>
+  <Step title="Facturación">
+    Define la moneda de operación, el centro de costo y el documento de ingresos.
+  </Step>
+  <Step title="Mensajería">
+    Activa o desactiva el registro público de miembros y los interruptores para mensajes de cumpleaños, recordatorios de culto, bienvenida a nuevos miembros, notificaciones de eventos y notificaciones de noticias.
+  </Step>
+  <Step title="Correos (plantillas)">
+    Asocia las plantillas de comunicación para cumpleaños, recordatorios de culto, bienvenida a nuevos miembros, evento nuevo, actualización de evento, cancelación de evento, recordatorio de evento y noticias.
+  </Step>
+</Steps>
+
+### 6. Activar o desactivar el versículo diario por iglesia
+
+La preferencia de versículo diario (activa por defecto) no se edita dentro de la configuración individual de la iglesia, sino desde la pantalla de configuración de versículos diarios. Allí se listan las iglesias (15 por página, con buscador) junto a un interruptor para activarlo o desactivarlo por sede.
+
+---
+
+## Campos y opciones
+
+### Campos de Distrito
+
+| Campo | Tipo | Obligatorio | Reglas y notas |
+| --- | --- | --- | --- |
+| **Nombre** | Texto | Sí | Debe ser único; máximo 50 caracteres. |
+| **Descripción** | Texto | No | Descripción libre opcional del distrito. |
+| **Coordinador** | Relación con miembro | No | Existe internamente en el sistema, pero no aparece en el formulario ni en el listado. |
+
+### Campos de Iglesia
+
+| Campo | Tipo | Obligatorio | Reglas y notas |
+| --- | --- | --- | --- |
+| **Nombre** | Texto | Sí | Máximo 100 caracteres. |
+| **Tipo** | Selección | Sí | Opciones: Iglesia, Iglesia hija, Célula, Punto de predicación, Campo misionero (por defecto Iglesia). |
+| **País** | Texto / Selección | Sí | Máximo 50 caracteres (por defecto Colombia). |
+| **Ciudad** | Texto | Sí | Máximo 50 caracteres. |
+| **Dirección** | Texto | Obligatoria en formulario | En pantalla exige mínimo 3 caracteres (máximo 150 caracteres). |
+| **Estado / Departamento** | Texto | No | Máximo 50 caracteres. |
+| **Correo electrónico** | Correo electrónico | No | Formato de correo válido; máximo 100 caracteres. |
+| **Fecha de fundación** | Fecha | No | Formato estándar de fecha (`AAAA-MM-DD`). |
+| **Estado** | Selección | No (Activo por defecto) | Opciones: Activo, En desarrollo, Inactivo, Cerrado. |
+| **Versículo diario** | Interruptor (Sí / No) | No (activo por defecto) | Se cambia desde la configuración de versículos diarios o al editar la iglesia. |
+| **Latitud** | Texto | No | Coordenada geográfica; máximo 12 caracteres. |
+| **Longitud** | Texto | No | Coordenada geográfica; máximo 12 caracteres. |
+| **Color** | Selección de color | No | Color identificador de la sede (usa un color por defecto si se omite). |
+| **Logotipo** | Imagen | No | Archivo de imagen válido (`jpg`, `jpeg`, `png`, `gif`, `webp`, `svg`). |
+| **Distrito / Red** | Selección | No | Debe corresponder a un distrito registrado. |
+| **Iglesia Matriz** | Selección | No | Sede superior en la jerarquía organizacional. |
+| **Pastor / Responsable** | Selección de miembro | No | Miembro responsable principal de la sede. |
+| **Asistente** | Selección de miembro | No | Miembro asistente responsable de la sede. |
+
+### Configuración por iglesia
+
+Cada campo de configuración acepta textos de hasta 1000 caracteres; si dejas un campo vacío al guardar, el ajuste se borra.
+
+| Categoría | Opciones disponibles | Notas |
+| --- | --- | --- |
+| **General** | Teléfono, Sitio web, Facebook, Instagram, TikTok, YouTube, Visibilidad externa de eventos | Canales de contacto, redes sociales y visibilidad pública de eventos. |
+| **Facturación** | Moneda de operación, Centro de costo, Documento de ingresos | Parámetros contables y de ingresos por sede. |
+| **Mensajería y registro** | Registro público de miembros, Mensajes de cumpleaños, Recordatorios de culto, Bienvenida a nuevos miembros, Notificaciones de eventos, Notificaciones de noticias | Interruptores para habilitar o pausar cada flujo automático. |
+| **Plantillas de correo** | Cumpleaños, Recordatorios de culto, Bienvenida a nuevos miembros, Evento nuevo, Actualización de evento, Cancelación de evento, Recordatorio de evento, Noticias | Cada plantilla seleccionada debe existir y corresponder al tipo de evento configurado. |
+
+---
+
+## Reglas de negocio y datos importantes
+
+### Alcance multi-iglesia
+
+Los usuarios que no son Usuarios Globales solo pueden ver en el listado, en el árbol jerárquico y en el directorio de responsables las iglesias que tienen asignadas en su cuenta.
+
+### Prevención de bucles al dibujar el árbol
+
+Aunque el formulario no bloquea guardar relaciones circulares entre iglesias, el mapa jerárquico detecta las sedes ya recorridas para evitar que la pantalla entre en un bucle infinito al dibujar el árbol.
+
+### Restricciones para eliminar una iglesia
+
+Antes de eliminar una sede, el sistema verifica que no existan elementos activos vinculados. Impedirá la eliminación y mostrará los motivos si la iglesia tiene:
+
+- Iglesias hijas asociadas.
+- Registros de inventario, ingresos, plantillas de comunicación o archivos propiedad de esa sede.
+- Miembros pertenecientes a la iglesia que tengan ingresos registrados, figuren como responsables en inventario, estén asignados como coordinadores de un distrito o sean responsables/asistentes de otra iglesia.
+
+### Directorio público de iglesias
+
+La plataforma dispone de un enlace protegido para integraciones externas que expone información básica de las sedes (servicios, logotipo, configuración pública, estado de versículo diario y total de miembros), omitiendo datos internos como responsables, distrito o iglesia matriz.
+
+<Callout type="warning" title="Inconsistencias y limitaciones actuales del módulo">
+  Ten en cuenta las siguientes diferencias actuales al usar este módulo:
+
+  - **Enlace de Responsables oculto en el menú lateral**: El acceso a **Responsables de iglesia** puede no aparecer en el menú lateral debido a una diferencia interna en la validación del permiso. Si tienes permiso para ver iglesias, puedes entrar directamente a `/church-responsibles`.
+  - **Validación en Distritos**: La ventana para crear o editar distritos no valida el límite de caracteres antes de enviar el formulario, por lo que si superas los 50 caracteres verás el error recién al intentar guardar.
+  - **Coordinador de distrito sin pantalla de edición**: Aunque el sistema revisa si un miembro es coordinador de distrito al intentar eliminar una iglesia, actualmente no hay forma de asignar o ver ese coordinador desde la interfaz.
+  - **Obligatoriedad del campo Dirección**: El formulario exige una dirección de al menos 3 caracteres para guardar una iglesia, aunque el servidor la permite vacía.
+  - **Sin validación de jerarquía circular**: Ni el formulario ni el servidor impiden asignar una iglesia como su propia iglesia matriz o crear una referencia circular; verifica bien la jerarquía antes de guardar.
+</Callout>
+
+---
+
+## Errores comunes y solución
+
+| Situación en pantalla | Causa más frecuente | Cómo resolverlo |
+| --- | --- | --- |
+| **Acceso denegado al entrar o editar una iglesia** | Te falta el permiso requerido o la iglesia consultada no está asignada a tu cuenta. | Solicita al administrador verificar los permisos de tu rol y las iglesias asignadas a tu usuario. |
+| **El enlace de Responsables no aparece en el menú** | Diferencia interna en la verificación de permisos del menú lateral. | Ingresa directamente a `/church-responsibles` si cuentas con permiso para ver iglesias. |
+| **Error al crear o editar un distrito** | El nombre del distrito ya existe o supera los 50 caracteres permitidos. | Usa un nombre único de máximo 50 caracteres. |
+| **Error al guardar iglesia o su configuración** | Tipo, estado o color inválido; el logotipo no es un archivo de imagen; o la plantilla de correo seleccionada no corresponde al evento configurado. | Revisa los valores seleccionados y verifica que el logotipo sea una imagen válida y la plantilla coincida con el tipo de notificación. |
+| **No se puede eliminar la iglesia** | La sede tiene iglesias hijas, inventario, ingresos, plantillas, archivos o miembros vinculados como responsables en otras entidades. | Reasigna o elimina primero las dependencias indicadas en el mensaje en pantalla antes de volver a intentar. |
+
+---
+
+## Módulos relacionados
+
+- [Miembros y Visitantes](/es/docs/miembros): administra las personas asignadas como responsables o asistentes y utiliza la opción de registro público de miembros.
+- [Usuarios y Roles](/es/docs/usuarios-roles): gestiona los roles, permisos y la asignación de iglesias a cada usuario.
+- [Configuración](/es/docs/configuracion): incluye la activación o desactivación del versículo diario por iglesia.
+- [Dashboard](/es/docs/dashboard): muestra indicadores generales filtrados según las iglesias asignadas al usuario.
+- [Personal y Contratos](/es/docs/personal-contratos): administra contratos y personal asociados a las distintas sedes.

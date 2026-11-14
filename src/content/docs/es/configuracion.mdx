@@ -1,0 +1,188 @@
+---
+title: Configuración
+description: Ajustes globales de la plataforma, apariencia, reglas de membresía, notificaciones, seguridad y respaldos.
+status: estable
+category: core
+order: 3
+roles: [ADMIN]
+---
+
+## Resumen y para qué sirve
+
+El módulo de **Configuración** centraliza los ajustes generales de toda la plataforma **GraceOS**. Desde aquí los administradores definen la identidad de la iglesia (nombre, datos de contacto, redes sociales, logo, banner y color principal), el idioma y la zona horaria del sistema, las reglas de membresía, los widgets visibles en el Panel Principal, los parámetros financieros y de facturación electrónica, los canales de notificación, el servidor de correo saliente (SMTP), las opciones por módulo, las políticas de seguridad y los respaldos de configuración.
+
+---
+
+## Quién puede usarlo
+
+El acceso y la modificación de la configuración están pensados exclusivamente para el rol **ADMIN**. De forma predeterminada, ni **Pastor** ni **Volunteer** tienen permisos para ver ni editar esta sección.
+
+<Permissions
+  roles={["ADMIN"]}
+  permissions={["view_settings", "edit_settings"]}
+/>
+
+- **Ver Configuración (`view_settings`)**: muestra la entrada **Configuración** en el menú lateral.
+- **Editar Configuración (`edit_settings`)**: permite guardar cambios en las pestañas de configuración y subir o eliminar el logo de la iglesia.
+
+<Callout type="warning" title="Nota sobre el acceso directo a Configuración">
+  Aunque la opción **Configuración** se oculta en el menú para quienes no tienen permiso, cualquier usuario que conozca la dirección web directa puede abrir la pantalla; sin embargo, el sistema bloqueará cualquier intento de guardar cambios si no cuenta con el permiso de administrador correspondiente. Además, en la pestaña **Voluntariado**, el botón de guardar verifica el permiso de edición de oportunidades de voluntariado.
+</Callout>
+
+---
+
+## Flujo principal paso a paso
+
+Al entrar a **Configuración**, en la parte superior verás cuatro tarjetas de resumen: **Iglesia**, **Plan** (Enterprise v1), **Idioma** y **Zona Horaria**. Debajo encontrarás las pestañas organizadas en cinco grupos: **General**, **Finanzas**, **Comunicación**, **Seguridad y Datos** y **Módulos**.
+
+### 1. General: Iglesia, Membresía y Dashboard
+
+<Steps>
+  <Step title="Editar identidad, contacto y redes sociales">
+    En la pestaña **Iglesia**, actualiza el **Nombre de la Iglesia**, **Email de Contacto**, **Dirección**, **Teléfono**, **Sitio Web** y los enlaces de **Redes Sociales** (Facebook, Instagram, TikTok y YouTube).
+  </Step>
+  <Step title="Configurar idioma y zona horaria">
+    Elige la **Zona Horaria** y el idioma del sistema (**Español** o **Inglés**). Al cambiar el idioma, la página se recargará automáticamente en el idioma elegido.
+  </Step>
+  <Step title="Subir o eliminar el logo, el banner y el color primario">
+    En **Logo**, al subir una imagen se guarda de inmediato (sin esperar al botón general de guardar) y también puedes eliminarla en cualquier momento. En **Banner de la Iglesia**, arrastra o selecciona una imagen (PNG o JPEG) y selecciona la **Carpeta de medios**. En **Color primario de la aplicación**, elige uno de los 10 colores sugeridos o selecciona un color personalizado para los botones y enlaces del sistema.
+  </Step>
+  <Step title="Definir reglas de membresía y widgets del panel">
+    En la pestaña **Membresía**, activa o desactiva la **Aprobación Automática**, si deseas **Requerir Bautismo** y la **Edad Mínima** (de 0 a 100 años). En la pestaña **Dashboard**, marca qué tarjetas financieras deseas mostrar en el Panel Principal (**Widget de Ingresos**, **Widget de Gastos** y **Widget de Donaciones**).
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/configuracion-general.png"
+  title="Configuración general: Iglesia y Apariencia"
+  description="Vista de Configuración con las 4 tarjetas resumen superiores, navegación lateral por bloques y formulario de identidad, logo, banner y selector de color primario."
+/>
+
+### 2. Finanzas y Facturación
+
+<Steps>
+  <Step title="Ajustar moneda, diezmo y donaciones">
+    En la pestaña **Facturación**, selecciona la **Moneda** principal, define el **Porcentaje de Diezmo Sugerido (%)** (de 0 a 100) y decide si deseas **Habilitar Donaciones en Línea**.
+  </Step>
+  <Step title="Configurar software de facturación electrónica">
+    En **Software de Facturación**, elige entre **Dataico** (ingresando tu Account ID, Auth Token y Email de Usuario) o **Siigo** (ingresando tu Usuario y Clave de Acceso, y luego cargando los tipos de documentos, vendedores, métodos de pago, impuestos y centros de costo desde tu cuenta).
+  </Step>
+</Steps>
+
+### 3. Comunicación: Notificaciones y Correo (SMTP)
+
+<Steps>
+  <Step title="Activar canales de notificación">
+    En la pestaña **Notificaciones**, activa o desactiva **Notificaciones por Email** y **Notificaciones WhatsApp** según los canales que utilice tu iglesia.
+  </Step>
+  <Step title="Configurar el servidor de correo (SMTP)">
+    En la pestaña **Correo (SMTP)**, ingresa el **Servidor SMTP**, **Puerto**, **Usuario**, **Contraseña**, **Correo remitente** y **Nombre remitente** para que el sistema pueda enviar correos de recuperación de contraseña y avisos.
+  </Step>
+</Steps>
+
+### 4. Módulos, Seguridad y Respaldos
+
+<Steps>
+  <Step title="Ajustar parámetros por módulo">
+    En el grupo **Módulos** (**Citas**, **Voluntariado**, **Eventos** y **Ausencias**), configura las preferencias específicas de cada área y guarda los cambios.
+  </Step>
+  <Step title="Configurar políticas de seguridad y auditoría">
+    En la pestaña **Seguridad**, define el **Tiempo de Sesión (minutos)**, la **Expiración de Contraseña (días)**, los **Intentos de Login Permitidos**, si deseas mantener activo el **Registro de Auditoría**, el **Purgado de Registro de Auditoría** automático y los **Días de Retención del Registro de Auditoría**.
+  </Step>
+  <Step title="Crear o restaurar respaldos de configuración">
+    En la pestaña **Respaldos**, puedes descargar un archivo de respaldo con todas las configuraciones actuales, restaurar configuraciones desde un archivo JSON guardado previamente, validar que no falten datos requeridos, restaurar los valores por defecto o limpiar la caché del sistema.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/configuracion-finanzas.png"
+  title="Pestaña de Seguridad y Datos"
+  description="Formulario de políticas de sesión, contraseñas, intentos de acceso y retención del registro de auditoría."
+/>
+
+---
+
+## Campos y opciones
+
+### Iglesia, Membresía y Dashboard
+
+| Campo visible | Tipo / Opciones | Valor inicial habitual | Regla |
+| --- | --- | --- | --- |
+| **Nombre de la Iglesia** | Texto | `GraceOS` | Obligatorio |
+| **Email de Contacto** | Correo electrónico | Vacío | Opcional; si se escribe, debe ser un correo válido |
+| **Dirección** | Texto | Vacío | Opcional |
+| **Teléfono** | Texto | Vacío | Opcional |
+| **Sitio Web**, **Facebook**, **Instagram**, **TikTok**, **YouTube** | Enlace web | Vacío | Opcional; si se escribe, debe ser una URL válida |
+| **Zona Horaria** | Selector | `America/Bogota` | Obligatorio |
+| **Idioma** | **Español** / **Inglés** | Español (o idioma actual) | Obligatorio |
+| **Logo** | Archivo de imagen | Vacío | PNG, JPG, JPEG o WebP de máximo **5 MB** |
+| **Banner de la Iglesia** | Archivo de imagen | Vacío | PNG o JPEG de máximo **100 MB** |
+| **Carpetas de medios** | Selector | Ninguna | Obligatorio al guardar la pestaña Iglesia |
+| **Color primario de la aplicación** | Selector de color | Verde institucional | Código de color válido |
+| **Aprobación Automática** | Interruptor | Desactivado | Aprueba automáticamente nuevas solicitudes de membresía |
+| **Requerir Bautismo** | Interruptor | Activado | Exige bautismo para unirse como miembro |
+| **Edad Mínima** | Número | `12` | Entre `0` y `100` años |
+| **Widget de Ingresos**, **Widget de Gastos**, **Widget de Donaciones** | Casillas | Activados | Controlan la visibilidad de tarjetas y gráficas en el Panel Principal |
+
+### Finanzas, Notificaciones, SMTP y Seguridad
+
+| Campo visible | Tipo / Opciones | Valor inicial habitual | Regla / Notas |
+| --- | --- | --- | --- |
+| **Moneda** | Selector | `COP` | Moneda principal para reportes y formularios |
+| **Porcentaje de Diezmo Sugerido (%)** | Número | `10` | Entre `0` y `100` |
+| **Habilitar Donaciones en Línea** | Interruptor | Desactivado | Permite donaciones desde el sistema |
+| **Software de Facturación** | **Siigo** / **Dataico** | Dataico / Siigo | Muestra los campos de credenciales del proveedor elegido |
+| **Configuración de Dataico** | Credenciales | — | **Account ID**, **Auth Token** y **Email de Usuario** obligatorios al elegir Dataico |
+| **Configuración de Siigo** | Credenciales y catálogos | — | **Usuario** y **Clave de Acceso** obligatorios al elegir Siigo, más selección de documentos, impuestos y centros de costo |
+| **Notificaciones por Email** | Interruptor | Activado | Habilita avisos por correo |
+| **Notificaciones WhatsApp** | Interruptor | Activado / Desactivado | Habilita avisos por WhatsApp |
+| **Servidor SMTP**, **Puerto**, **Nombre remitente** | Texto / Número | — | Obligatorios al configurar correo saliente (junto con usuario, contraseña y correo remitente) |
+| **Tiempo de Sesión (minutos)** | Número | `30` | Minutos antes de cerrar sesión por inactividad |
+| **Expiración de Contraseña (días)** | Número | `90` | Días tras los cuales se exige cambiar la contraseña |
+| **Intentos de Login Permitidos** | Número | `5` | Intentos fallidos antes del bloqueo temporal de 15 minutos |
+| **Registro de Auditoría** | Interruptor | Activado | Guarda historial de acciones del sistema |
+| **Habilitar Purgado de Registro de Auditoría** | Interruptor | Desactivado | Elimina registros antiguos automáticamente |
+| **Días de Retención del Registro de Auditoría** | Número | `30` / `365` | Días que se conservan los registros antes de purgarse |
+
+---
+
+## Reglas de negocio y datos importantes
+
+<Callout type="info" title="Alcance global de la configuración">
+  - **Aplica a toda la plataforma**: los ajustes guardados en **Configuración** son globales para toda la institución (no cambian por sede o iglesia individual).
+  - **Actualización del logo**: cuando subes un logo nuevo, el anterior se reemplaza y se elimina automáticamente; si usas la opción para quitarlo, la barra lateral volverá a mostrar el estilo predeterminado.
+</Callout>
+
+<Callout type="warning" title="Limitaciones actuales que debes tener en cuenta">
+  Ten presentes los siguientes detalles del funcionamiento actual en esta pantalla:
+
+  1. **Prueba de correo SMTP no disponible desde esta pantalla**: aunque en la pestaña **Correo (SMTP)** aparece el bloque **Probar SMTP** con el botón **Enviar prueba**, actualmente esa prueba directa no está disponible y mostrará un error al presionarla. Guarda tus datos SMTP y verifica el envío desde un módulo que envíe correos reales (como recuperación de contraseña o notificaciones).
+  2. **Opciones visibles pero sin efecto en pantalla**:
+     - En **Notificaciones**, la opción de mensajes de texto (SMS) no se muestra disponible para edición.
+     - En **Dashboard**, la casilla **Widget de Gastos** se guarda normalmente, pero actualmente no muestra ni oculta ningún bloque en el Panel Principal.
+     - La opción de **Autenticación de Dos Factores** global en **Seguridad** no tiene un interruptor visible en pantalla (cada usuario la activa desde **Mi Perfil**).
+  3. **Sincronización del color primario**: si cambias el color primario, este se actualiza en tu navegador al abrir **Configuración** y guardar; otros usuarios verán el nuevo color cuando visiten esta pantalla o actualicen su configuración local.
+  4. **Campos personalizados y pruebas directas de WhatsApp**: aunque el sistema cuenta con soporte interno para campos personalizados en iglesias/miembros y pruebas de conexión WhatsApp, estas herramientas aún no tienen una pantalla dedicada dentro de **Configuración**.
+</Callout>
+
+---
+
+## Errores comunes y solución
+
+| Qué ves en pantalla o situación | Por qué ocurre | Cómo solucionarlo |
+| --- | --- | --- |
+| **Error de permisos al intentar guardar** | Tu usuario no tiene el permiso para editar configuraciones (o, en la pestaña **Voluntariado**, el permiso para editar oportunidades de voluntariado). | Pide a un usuario con rol **ADMIN** que realice el cambio o te asigne los permisos necesarios. |
+| **El logo no se sube o muestra error de validación** | El archivo no es una imagen válida o supera el tamaño máximo permitido de **5 MB**. | Convierte la imagen a formato **PNG, JPG, JPEG o WebP** y asegúrate de que pese menos de **5 MB**. |
+| **Error al guardar la pestaña Iglesia** | Falta el **Nombre de la Iglesia**, no elegiste una **Carpeta de medios**, o escribiste un correo o URL de red social con formato inválido. | Revisa que el nombre no esté vacío, selecciona una carpeta de medios y verifica que los enlaces comiencen con `https://`. |
+| **Error al presionar "Enviar prueba" en Correo (SMTP)** | La función de prueba rápida desde esta pestaña no está conectada actualmente. | Guarda la configuración SMTP con el botón principal y prueba el envío desde otro módulo (por ejemplo, enviando una notificación o un correo de prueba de usuario). |
+| **No cargan las listas de Siigo** | El **Usuario** o la **Clave de Acceso** de Siigo son incorrectos o no tienen conexión con la cuenta. | Verifica tus credenciales de Siigo y vuelve a hacer clic en **Cargar opciones de Siigo**. |
+
+---
+
+## Módulos relacionados
+
+- [Miembros y Visitantes](/es/docs/miembros): aplica las reglas de aprobación automática, bautismo obligatorio y edad mínima configuradas en **Membresía**.
+- [Usuarios y Roles](/es/docs/usuarios-roles): gestiona los roles y permisos que determinan quién puede ver y editar esta pantalla.
+- [Panel Principal](/es/docs/dashboard): muestra u oculta los bloques financieros según los widgets activados en **Dashboard**.
+- **Finanzas**: utiliza la moneda, el porcentaje de diezmo y las credenciales de Dataico o Siigo configuradas en **Facturación**.
+- **Comunicaciones y Noticias**: utiliza los canales habilitados en **Notificaciones** y el servidor configurado en **Correo (SMTP)**.

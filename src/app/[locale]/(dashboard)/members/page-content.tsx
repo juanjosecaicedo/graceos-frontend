@@ -15,6 +15,7 @@ export default function MembersPage() {
       permission_view={'view_members'}
       title={t("members.title")}
       description={t("members.description")}
+      docsUrl="/docs/miembros"
     >
       <MembersContent />
     </LayoutPage>

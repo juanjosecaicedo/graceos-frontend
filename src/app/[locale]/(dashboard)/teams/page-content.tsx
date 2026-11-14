@@ -14,6 +14,7 @@ export default function TeamsPage() {
       description={t("teams.page.description")}
       permission_view={PERMISSIONS.TEAMS.VIEW}
       breadcrumbs={[{ label: t("teams.page.breadcrumbs"), href: "/teams" }]}
+      docsUrl="/docs/equipos-voluntariado"
     >
       <TeamsContent />
     </LayoutPage>

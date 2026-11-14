@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Tabs, TabsContent } from "@/components/ui/tabs"
 import { useWatch } from "react-hook-form"
 import { useTranslation } from "@/context/i18n-context"
+import { FloatingDocsButton } from "@/modules/docs/components/FloatingDocsButton"
 import { AppointmentsSettingsTab } from "@/modules/appointments/components/appointments-settings-tab"
 import { VolunteerOpportunitiesSettingsTab } from "@/modules/volunteer-opportunities/components/volunteer-opportunities-settings-tab"
 import { EventsSettingsTab } from "@/modules/events/components/events-settings-tab"
@@ -140,6 +141,7 @@ export default function SettingsPage() {
           </Tabs>
         </main>
       </div>
+      <FloatingDocsButton docsUrl="/docs/configuracion" />
     </div>
   )
 }

@@ -1365,7 +1365,8 @@
       "daily_verses": "Asignaciones",
       "daily_verses_stats": "Estadísticas Globales",
       "daily_verses_fallback": "Biblioteca de Respaldo",
-      "daily_verses_settings": "Configuración Global"
+      "daily_verses_settings": "Configuración Global",
+      "documentation": "Documentación"
     },
     "status_inactivo": "Inactivo"
   },
@@ -7034,6 +7035,67 @@
       "video_format": "Formato de video no permitido. Usa: {formats}.",
       "video_size": "El video supera el peso máximo de {max} MB.",
       "video_duration": "El video supera la duración máxima de {max} segundos."
+    }
+  },
+  "docs": {
+    "title": "Documentación",
+    "subtitle": "Guía de uso y referencia de GraceOS",
+    "back_to_dashboard": "Volver al Dashboard",
+    "floating_button": "Ver documentación",
+    "floating_hide": "Ocultar botón de documentación",
+    "floating_show": "Mostrar botón de documentación",
+    "search": {
+      "placeholder": "Buscar en la documentación...",
+      "button": "Buscar",
+      "empty": "No se encontraron resultados.",
+      "group_modules": "Módulos"
+    },
+    "toc": {
+      "title": "En esta página"
+    },
+    "nav": {
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "open_menu": "Abrir menú de documentación"
+    },
+    "home": {
+      "welcome": "Bienvenido a la documentación de GraceOS",
+      "description": "Explora las guías, módulos y permisos del sistema para sacar el máximo provecho a tu iglesia.",
+      "browse_modules": "Explorar módulos",
+      "read_guide": "Leer guía"
+    },
+    "callout": {
+      "info": "Información",
+      "warning": "Advertencia",
+      "danger": "Peligro",
+      "tip": "Consejo",
+      "important": "Importante"
+    },
+    "badge": {
+      "estable": "Estable",
+      "beta": "Beta",
+      "proximamente": "Próximamente"
+    },
+    "permissions": {
+      "title": "Permisos requeridos",
+      "roles_label": "Roles",
+      "codes_label": "Códigos de permiso"
+    },
+    "code": {
+      "copy": "Copiar",
+      "copied": "Copiado"
+    },
+    "screenshot": {
+      "label": "Captura de pantalla"
+    },
+    "categories": {
+      "core": "Núcleo",
+      "administration": "Administración",
+      "people": "Personas",
+      "ministry": "Ministerio",
+      "finances": "Finanzas",
+      "communications": "Comunicaciones",
+      "platform": "Plataforma"
     }
   }
 }

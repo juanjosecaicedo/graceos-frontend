@@ -1,0 +1,274 @@
+---
+title: Facturación
+description: Emisión de facturas de venta y compra, gestión de ítems, reglas automáticas de facturación, usuarios comerciales e integración contable con Siigo.
+status: beta
+category: finances
+order: 2
+roles: [ADMIN]
+---
+
+## Resumen y para qué sirve
+
+El módulo de **Facturación** permite administrar todo el ciclo de facturación de la iglesia desde un solo lugar. Desde aquí puedes crear facturas de **venta** o de **compra**, asociarles ítems manualmente o importarlos directamente desde **Ingresos** y **Gastos** pendientes de facturar, configurar **reglas automáticas de facturación**, gestionar el directorio de **Usuarios Comerciales** (clientes y proveedores) y enviar documentos electrónicos o soportes contables hacia **Siigo**.
+
+---
+
+## Quién puede usarlo
+
+El acceso a este módulo se controla mediante el rol del usuario y los permisos asignados en **Usuarios y Roles**. En la configuración inicial del sistema, únicamente el rol **Administrador (ADMIN)** cuenta con acceso completo a facturación y usuarios comerciales.
+
+<Permissions
+  roles={["ADMIN"]}
+  permissions={[
+    "view_invoices",
+    "create_invoices",
+    "edit_invoices",
+    "delete_invoices",
+    "view_commercial_users",
+    "create_commercial_users",
+    "edit_commercial_users",
+    "delete_commercial_users",
+  ]}
+/>
+
+- **Facturas y Reglas de Facturación**: ver el listado de facturas y reglas, crear nuevas facturas o reglas, editarlas y eliminarlas.
+- **Usuarios Comerciales**: consultar, registrar, editar y eliminar clientes y proveedores, así como importarlos o sincronizarlos desde Siigo.
+
+<Callout type="warning" title="Diferencia de permisos en Usuarios Comerciales y catálogo interno">
+  En el menú lateral, la opción **Usuarios Comerciales** aparece visible para
+  cualquier usuario que tenga permiso para ver **Finanzas**, pero al intentar
+  abrir la pantalla el sistema exige el permiso específico para **ver usuarios
+  comerciales**. Si ves la opción en el menú pero recibes un aviso de acceso
+  denegado, solicita a un administrador que te asigne el permiso correspondiente.
+  Además, los permisos de **Facturas** y **Usuarios Comerciales** se validan
+  internamente aunque aún no figuren agrupados en el catálogo visual de
+  algunas pantallas.
+</Callout>
+
+<Callout type="info" title="Alcance por iglesia">
+  Las facturas y las reglas de facturación pertenecen a una iglesia específica,
+  por lo que cada usuario solo puede consultar y administrar las de sus iglesias
+  asignadas. En cambio, el directorio de **Usuarios Comerciales** es compartido
+  entre iglesias para evitar duplicar clientes y proveedores.
+</Callout>
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Configurar la integración con Siigo
+
+<Steps>
+  <Step title="Activar Siigo en Configuración Financiera">
+    Ingresa a **Configuración → Finanzas**, selecciona **Siigo** como software
+    de facturación e introduce tu **Usuario** y **Clave de Acceso** de Siigo.
+  </Step>
+  <Step title="Cargar opciones contables de Siigo">
+    Haz clic en **Cargar opciones de Siigo** para que el sistema consulte
+    automáticamente tus centros de costo, tipos de comprobante (facturas de
+    venta, facturas de compra y recibos de caja), vendedores, medios de pago,
+    impuestos y productos o servicios.
+  </Step>
+  <Step title="Definir valores por defecto y guardar">
+    Selecciona el **Centro de Costo** general y los valores predeterminados
+    para **Facturación (Ventas)**, **Gastos (Compras)** y **Recibos de Caja
+    (Ingresos)**, y guarda los cambios.
+  </Step>
+</Steps>
+
+### 2. Gestionar Usuarios Comerciales (clientes y proveedores)
+
+<Steps>
+  <Step title="Abrir el directorio de Usuarios Comerciales">
+    Ingresa a **Finanzas → Usuarios Comerciales** desde el menú lateral para
+    consultar la lista de clientes y proveedores registrados.
+  </Step>
+  <Step title="Crear o editar un usuario comercial">
+    Haz clic en **Nuevo Usuario Comercial** (o en **Editar** sobre un registro
+    existente). Completa el paso **1. Datos generales** (tipo y número de
+    documento, nombre o razón social, tipo de persona, tipo de socio y sector) y
+    el paso **2. Contacto** (dirección, ciudad, departamento, país, teléfonos y
+    correo electrónico).
+  </Step>
+  <Step title="Importar o sincronizar desde Siigo">
+    Si ya tienes terceros creados en Siigo, haz clic en **Importar de Siigo**
+    para traer clientes puntuales desde la tabla o usar **Sincronizar todos**
+    para importar todo tu directorio de Siigo.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/facturacion-listado.png"
+  title="Directorio de Usuarios Comerciales e importación desde Siigo"
+  description="Tabla de clientes y proveedores con el botón de creación en dos pasos y el diálogo de sincronización con Siigo."
+/>
+
+### 3. Crear, editar y enviar una Factura
+
+<Steps>
+  <Step title="Crear una nueva factura">
+    Ingresa a **Finanzas → Facturas** y haz clic en **Nueva Factura**. Elige si
+    es **Factura de Ventas** o **Factura de Compras**, selecciona la **Iglesia**,
+    el **Prefijo** opcional, la **Fecha de Emisión** y la **Fecha de Vencimiento**.
+  </Step>
+  <Step title="Agregar ítems o vincular Ingresos y Gastos">
+    Según el tipo de factura, puedes agregar **Ingresos** pendientes de facturar
+    (en ventas) o **Gastos** pendientes de facturar (en compras) directamente
+    como ítems. Después de crear la factura, también puedes abrir **Gestionar
+    Items** desde el menú de acciones de la tabla para añadir, editar o eliminar
+    líneas manualmente con cantidad, precio unitario, descuento e IVA.
+  </Step>
+  <Step title="Completar datos del cliente o proveedor y guardar">
+    Selecciona un **Usuario Comercial** existente para autocompletar sus datos o
+    escribe manualmente el **Nombre del Cliente**, **Identificación** y **Email**,
+    agrega **Notas** si lo necesitas y haz clic en **Crear Factura**.
+  </Step>
+  <Step title="Enviar a Siigo">
+    En el listado de facturas, abre el menú de acciones de una factura en estado
+    **Borrador** y selecciona **Enviar a Siigo**. Si la factura está en estado
+    **Enviada**, podrás consultar su estado desde el proveedor.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/facturacion-reglas.png"
+  title="Listado y formulario de Facturas"
+  description="Tabla principal de facturas con filtros por tipo, estado e iglesia, acceso a Gestión de Items, Reglas de facturación y envío a Siigo."
+/>
+
+### 4. Configurar Reglas de Facturación automática
+
+<Steps>
+  <Step title="Abrir el módulo de reglas">
+    Desde **Finanzas → Facturas**, haz clic en **Reglas de facturación** y
+    luego en **Nueva Regla**.
+  </Step>
+  <Step title="Definir datos generales y prioridad">
+    Asigna un **Nombre**, selecciona la **Iglesia**, escribe una
+    **Descripción** opcional, define la **Prioridad** (a mayor número, mayor
+    prioridad de ejecución) y activa o desactiva la regla con el interruptor
+    **Activa**.
+  </Step>
+  <Step title="Agregar condiciones y acciones">
+    Añade una o más **Condiciones** (por ejemplo, cuando el monto total sea
+    mayor que cierto valor) y una o más **Acciones** (modificar campo, calcular
+    impuesto, aplicar descuento, asignar cliente o agregar nota). Guarda la
+    regla para que pueda aplicarse a las facturas.
+  </Step>
+</Steps>
+
+---
+
+## Campos y opciones
+
+### Formulario de Factura
+
+| Campo | Obligatorio | Descripción |
+| --- | --- | --- |
+| **Tipo de Factura** | Sí | Permite elegir entre **Factura de Ventas** o **Factura de Compras**. Al cambiarlo se limpian los ítems temporales. |
+| **Iglesia** | Sí | Iglesia a la que pertenece la factura. |
+| **Prefijo (Opcional)** | No | Prefijo del consecutivo de la factura (máximo 20 caracteres, ej. `FACT`). |
+| **Fecha de Emisión** | No | Fecha de emisión de la factura. |
+| **Fecha de Vencimiento (Opcional)** | No | Debe ser igual o posterior a la fecha de emisión. |
+| **Usuario Comercial (Opcional)** | No | Selector con búsqueda para autocompletar nombre, identificación y correo del tercero. |
+| **Nombre del Cliente** | No | Nombre completo o razón social del cliente o proveedor. |
+| **Identificación** | No | Número de documento o NIT del cliente o proveedor. |
+| **Email** | No | Correo electrónico válido del cliente o proveedor. |
+| **Notas (Opcional)** | No | Observaciones adicionales visibles para la factura. |
+| **Enviar al proveedor inmediatamente** | No | Opción para intentar enviar la factura automáticamente al crearla. |
+
+### Gestión de Ítems de Factura
+
+| Campo | Obligatorio | Descripción |
+| --- | --- | --- |
+| **Descripción** | Sí | Descripción del producto o servicio facturado. |
+| **SKU** | No | Código interno o referencia del producto. |
+| **Unidad de Medida** | No | Unidad del ítem: **Unidad (UND)**, **Kilogramo (KG)**, **Libra (LB)**, **Metro (M)**, **Litro (L)** u **Hora (HR)**. |
+| **Cantidad** | Sí | Cantidad de unidades del ítem. |
+| **Precio Unitario** | Sí | Valor unitario antes de impuestos o descuentos. |
+| **Descuento (%)** | No | Porcentaje de descuento aplicado al ítem. |
+| **IVA (%)** | No | Porcentaje de impuesto IVA aplicado al ítem. |
+
+### Formulario de Usuario Comercial (2 pasos)
+
+| Campo | Paso | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| **Tipo de documento** | 1. Datos generales | Sí | **NIT**, **Cédula de ciudadanía**, **Cédula de extranjería**, **Pasaporte** u **Otro**. |
+| **Documento** | 1. Datos generales | Sí | Número de identificación único en el sistema (máximo 50 caracteres). |
+| **Nombre** | 1. Datos generales | Sí | Nombre completo o razón social (máximo 50 caracteres). |
+| **Nombre comercial** | 1. Datos generales | No | Nombre comercial o de establecimiento (máximo 150 caracteres). |
+| **Tipo de persona** | 1. Datos generales | No | **Persona natural** o **Persona jurídica**. |
+| **Tipo socio** | 1. Datos generales | No | **Proveedor**, **Cliente** o **Proveedor y Cliente**. |
+| **Sector** | 1. Datos generales | No | **Comercial**, **Industrial**, **Servicios** u **Otro**. |
+| **CIIU** | 1. Datos generales | No | Código de actividad económica (opcional). |
+| **Dirección** | 2. Contacto | Sí | Dirección física del tercero (al registrar datos de contacto). |
+| **Ciudad** | 2. Contacto | Sí | Ciudad de ubicación. |
+| **Estado/Departamento** | 2. Contacto | Sí | Departamento o estado. |
+| **País** | 2. Contacto | Sí | País de residencia o domicilio fiscal. |
+| **Código postal** | 2. Contacto | No | Código postal (opcional). |
+| **Teléfono** | 2. Contacto | Sí | Teléfono principal de contacto. |
+| **Teléfono 2** | 2. Contacto | No | Teléfono secundario opcional. |
+| **Email** | 2. Contacto | Sí | Correo electrónico de contacto válido. |
+
+### Reglas de Facturación
+
+| Sección / Campo | Obligatorio | Descripción |
+| --- | --- | --- |
+| **Nombre** | Sí | Nombre identificador de la regla (ej. `Aplicar IVA 19%`). |
+| **Iglesia** | Sí | Iglesia donde aplica la regla. |
+| **Descripción (Opcional)** | No | Explicación breve de lo que hace la regla. |
+| **Prioridad** | No | Número entero desde `0`. Las reglas con mayor número se evalúan primero. |
+| **Activa** | No | Activa o pausa la regla directamente desde el formulario o la tabla. |
+| **Condiciones** | Sí (mín. 1) | Campo a evaluar (**Monto Total de Factura**, **Nombre del Cliente**, **Email del Cliente**, **Notas de Factura**, **Número de Items**, **Identificación Cliente**), operador (**Igual a**, **Mayor que**, **Menor que**, **Contiene**) y valor. |
+| **Acciones** | Sí (mín. 1) | Tipo de acción (**Modificar Campo**, **Calcular Impuesto**, **Aplicar Descuento**, **Asignar Cliente**, **Agregar Nota**) y valor a aplicar. |
+
+---
+
+## Reglas de negocio y datos importantes
+
+- **Estados de una factura**: toda factura puede estar en estado **Borrador**, **Enviada**, **Pagada**, **Cancelada** o **Error**. Solo las facturas en estado **Borrador** muestran la acción directa para enviarse al proveedor contable.
+- **Envío de Ingresos y Gastos individuales a Siigo**: además de las facturas completas, desde el módulo de [Finanzas](/es/docs/finanzas) puedes enviar ingresos individuales como recibos de caja y gastos individuales como documentos soporte a Siigo ingresando la identificación del tercero o proveedor.
+- **Sincronización con Siigo**: el sistema permite tanto importar clientes puntuales desde Siigo como sincronizar todo el listado de terceros en lote. Si un cliente no tiene dirección o teléfono en Siigo, el sistema completa valores por defecto para poder registrarlo.
+
+<Callout type="warning" title="Inconsistencia en listas de Usuarios Comerciales">
+  En el formulario de **Usuarios Comerciales**, las opciones visibles para
+  **Tipo de persona** (*Persona natural*, *Persona jurídica*), **Tipo socio**
+  (*Proveedor*, *Cliente*, *Proveedor y Cliente*) y **Sector** (*Comercial*,
+  *Industrial*, *Servicios*, *Otro*) están en español, mientras que el sistema
+  central espera esos valores en inglés al momento de guardarlos. Si recibes un
+  error de validación al elegir alguno de estos tres campos, deja esos campos
+  sin seleccionar o comunícalo al equipo de soporte para su ajuste.
+</Callout>
+
+<Callout type="warning" title="Responsabilidades Fiscales sin pantalla de edición">
+  El sistema cuenta con soporte interno para asociar **Responsabilidades
+  Fiscales** a cada usuario comercial (por ejemplo, régimen o responsabilidades
+  tributarias para facturación electrónica), pero actualmente no existe una
+  pestaña o selector visible en el formulario de **Usuarios Comerciales** para
+  agregarlas o modificarlas desde la interfaz.
+</Callout>
+
+<Callout type="warning" title="Proveedor de facturación Dataico vs. Siigo">
+  Aunque en la configuración financiera y en algunas acciones de facturas aún
+  aparece la opción de **Dataico**, la integración activa y operativa para el
+  envío de facturas de venta, facturas de compra y sincronización de terceros es
+  **Siigo**. Se recomienda configurar **Siigo** como software de facturación.
+</Callout>
+
+---
+
+## Errores comunes y solución
+
+- **No aparece el botón "Enviar a Siigo" en una factura**: verifica que la factura esté en estado **Borrador** y que en **Configuración → Finanzas** hayas seleccionado **Siigo** como software de facturación y guardado tus credenciales.
+- **Error al enviar una factura o ingreso a Siigo**: confirma que cargaste las opciones de Siigo en **Configuración → Finanzas** (centro de costo, documento de factura o recibo de caja, vendedor y medio de pago) y que el cliente o proveedor tenga una **Identificación / NIT** válida.
+- **"El documento ya existe" al crear un usuario comercial**: cada número de documento es único en todo el sistema. Busca primero el tercero en la tabla de **Usuarios Comerciales** (o usa **Importar de Siigo**) antes de crear uno nuevo.
+- **Error al crear una factura con fecha de vencimiento**: la **Fecha de Vencimiento** no puede ser anterior a la **Fecha de Emisión**.
+- **Mensaje de acceso denegado al abrir Usuarios Comerciales desde el menú**: solicita a un administrador que revise tus permisos en [Usuarios y Roles](/es/docs/usuarios-roles) para asegurarse de que tienes asignado el permiso de ver usuarios comerciales, además del de finanzas.
+
+---
+
+## Módulos relacionados
+
+- [Finanzas](/es/docs/finanzas) — Registro de ingresos, egresos, donaciones y envío individual de comprobantes a Siigo.
+- [Configuración](/es/docs/configuracion) — Configuración de credenciales, centros de costo, comprobantes y medios de pago de Siigo.
+- [Usuarios y Roles](/es/docs/usuarios-roles) — Asignación de permisos para facturación y usuarios comerciales.

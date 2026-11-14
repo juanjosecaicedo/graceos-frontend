@@ -1,0 +1,249 @@
+---
+title: Versículo Diario
+description: Programación global del versículo diario, flujo de aprobación, biblioteca de respaldo, estadísticas y enlaces públicos para colaboradores.
+status: beta
+category: platform
+order: 1
+roles: [ADMIN]
+---
+
+## Resumen y para qué sirve
+
+El módulo de **Versículo Diario** permite administrar de forma centralizada y global el devocional diario que se muestra en la aplicación móvil para todas las iglesias de la plataforma.
+
+Desde este panel puedes:
+- **Programar asignaciones** en vista de **Calendario** o **Lista**, designando a un miembro de cualquier iglesia para cada fecha.
+- **Gestionar el ciclo de participación** mediante enlaces públicos seguros (sin que el miembro necesite iniciar sesión) para que acepte o rechace la invitación y luego suba el versículo, diseñe su tarjeta visual y adjunte un video corto vertical.
+- **Revisar, aprobar, solicitar cambios, reasignar, cancelar o publicar** cada entrega antes de que salga al aire.
+- **Administrar la Biblioteca de Respaldo (Plan B)** con versículos listos para mostrarse automáticamente cuando no exista un versículo programado para el día.
+- **Consultar Estadísticas Globales** de alcance, aperturas de historias, reproducción de video y desglose por iglesia.
+- **Configurar reglas globales** de horarios, canales de aviso, límites de video, contraste visual, pautas de grabación y controlar qué iglesias participan (Opt-out).
+
+---
+
+## Quién puede usarlo
+
+Este es un módulo de **plataforma global** (no pertenece a una sola iglesia). En la configuración inicial del sistema, el rol **Administrador (ADMIN)** y los usuarios globales del sistema tienen acceso completo. Otros roles solo pueden acceder a las secciones para las que reciban permisos explícitos en **Usuarios y Roles**.
+
+<Permissions
+  roles={["ADMIN"]}
+  permissions={[
+    "daily_verses.view",
+    "daily_verses.create",
+    "daily_verses.assign",
+    "daily_verses.approve",
+    "daily_verses.reassign",
+    "daily_verses.settings",
+    "daily_verses.stats",
+  ]}
+/>
+
+- **Ver asignaciones y biblioteca de respaldo**: permite consultar el calendario, la lista, el detalle de asignaciones y la biblioteca de respaldo.
+- **Asignar y crear**: permite crear nuevas asignaciones de fechas y crear o editar versículos de respaldo.
+- **Reasignar**: permite cambiar al miembro asignado manteniendo el historial, o cancelar una asignación.
+- **Aprobar**: permite aprobar entregas, solicitar cambios al colaborador o publicar manualmente un versículo.
+- **Configuración y Estadísticas**: permiten modificar las reglas globales de la plataforma y consultar métricas de visualización.
+
+<Callout type="info" title="Enlaces públicos para miembros colaboradores">
+  Los miembros designados **no necesitan usuario ni permiso administrativo**
+  para participar. Reciben un enlace único y seguro por correo o WhatsApp para
+  responder a la invitación y otro enlace para subir su versículo y video.
+</Callout>
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Programar y notificar una asignación
+
+<Steps>
+  <Step title="Explorar el calendario o lista de asignaciones">
+    Ingresa a **Versículos Diarios** desde el menú lateral. Alterna entre la
+    vista **Calendario** (donde ves los días asignados y los marcados como
+    **Sin asignar**) y la vista **Lista** con filtros por estado, rango de
+    fechas y buscador.
+  </Step>
+  <Step title="Crear una nueva asignación">
+    Haz clic en **Nueva asignación** (o en un día libre del calendario). Elige
+    la **Fecha asignada**, busca y selecciona al **Miembro designado** (el
+    selector prioriza a quienes no han participado recientemente y equilibra
+    entre iglesias), agrega **Notas internas** opcionales y decide si deseas
+    **Enviar notificación inmediatamente**.
+  </Step>
+  <Step title="Editar o reasignar si es necesario">
+    Desde el detalle de la asignación puedes cambiar la fecha o notas mediante
+    **Editar**, enviar manualmente el aviso con **Notificar ahora**, usar
+    **Reasignar** para designar a otro miembro indicando el motivo, o cancelar la
+    asignación.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/versiculo-asignaciones.png"
+  title="Calendario y lista de asignaciones del Versículo Diario"
+  description="Tablero principal con selector de vista Calendario/Lista, barra de filtros, indicador de cobertura mensual y acceso a estadísticas, respaldo y configuración."
+/>
+
+### 2. Respuesta y carga de contenido por el miembro (enlaces públicos)
+
+<Steps>
+  <Step title="Responder a la invitación">
+    El miembro abre su enlace de invitación. Allí ve la fecha asignada y quién
+    lo designó, y elige **Aceptar y continuar** (lo que lo redirige al
+    formulario de carga) o **No puedo participar** (pudiendo indicar un motivo
+    para que el equipo reasigne la fecha).
+  </Step>
+  <Step title="Redactar el versículo y diseñar la tarjeta">
+    En el formulario de carga, el miembro escribe el **Texto del versículo**,
+    selecciona el **Libro**, **Capítulo**, **Versículos** y **Versión de la
+    Biblia**, y personaliza el **Tema y diseño visual** (paletas predefinidas,
+    fondo sólido o degradado, tipografía, alineación y color de letra) viendo en
+    tiempo real la **Vista previa de Card** e **Historia 1** junto con el
+    indicador de contraste WCAG.
+  </Step>
+  <Step title="Subir el video corto y confirmar pautas">
+    Adjunta un **Video corto vertical** (respetando la duración máxima, peso y
+    formatos permitidos), marca la casilla de confirmación de **Pautas para tu
+    grabación** y presiona **Enviar versículo diario**.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/versiculo-crear.png"
+  title="Formulario público de carga de versículo y vista previa móvil"
+  description="Pantalla pública del colaborador con campos del versículo, diseñador de tema visual, carga de video vertical y vista previa de tarjeta e historia."
+/>
+
+### 3. Revisión, aprobación y publicación
+
+<Steps>
+  <Step title="Revisar la entrega en el detalle">
+    Al abrir una asignación en estado **Enviado**, el administrador puede
+    revisar la **Vista previa de Card (Home App)**, la **Vista previa de
+    Historia 1**, reproducir el **Video adjunto** y consultar el **Historial de
+    estados**.
+  </Step>
+  <Step title="Aprobar, solicitar cambios o publicar">
+    Si requiere ajustes, haz clic en **Solicitar cambios** e indica qué debe
+    corregir el miembro (recibirá un aviso para editar su envío). Si todo está
+    correcto, haz clic en **Aprobar** (para que se publique automáticamente en la
+    fecha y hora configuradas) o en **Publicar** para publicarlo de inmediato.
+  </Step>
+</Steps>
+
+### 4. Biblioteca de Respaldo (Plan B), Estadísticas y Configuración Global
+
+<Steps>
+  <Step title="Administrar la Biblioteca de Respaldo">
+    Ingresa a **Biblioteca de Respaldo** para crear, editar, activar o eliminar
+    versículos de emergencia. Cada registro incluye título opcional, texto y
+    referencia bíblica, diseño visual, video opcional, orden de rotación y el
+    estado **Activo en rotación**.
+  </Step>
+  <Step title="Consultar Estadísticas Globales">
+    En **Estadísticas Globales** filtra por rango de fechas (**7 días**,
+    **30 días**, **Todo** o fechas personalizadas) para ver el resumen de
+    asignaciones, tasa de publicación, espectadores únicos, aperturas de
+    Historia 1 y Historia 2, tasa de pase a Historia 2, progreso promedio de
+    video y el desglose por iglesia.
+  </Step>
+  <Step title="Ajustar la Configuración Global y visibilidad por iglesia">
+    En **Configuración Global** define la zona horaria de plataforma, canales de
+    notificación, tiempos de anticipación y recordatorios, reglas de aprobación,
+    estrategia de Plan B, límites de video, validación de contraste, pautas en
+    español e inglés, y activa o desactiva la visibilidad por iglesia en la
+    sección **Visibilidad por iglesia (Opt-out)**.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/versiculo-asignaciones.png"
+  title="Estadísticas globales y configuración del Versículo Diario"
+  description="Panel de métricas con tarjetas de alcance, embudo de historias, gráfico por iglesia y configuración global de reglas y opt-out."
+/>
+
+---
+
+## Campos y opciones
+
+### Nueva asignación y reasignación
+
+| Campo | Ubicación | Obligatorio | Descripción / Valores permitidos |
+| :--- | :--- | :---: | :--- |
+| **Fecha asignada** | Nueva / Editar asignación | Sí | Fecha calendario en la que se publicará el versículo. |
+| **Miembro designado / Nuevo miembro** | Nueva asignación / Reasignar | Sí | Miembro de cualquier iglesia; el buscador muestra cuándo fue asignado por última vez. |
+| **Notas internas (opcional)** | Nueva / Editar asignación | No | Indicaciones administrativas internas (hasta 1000 caracteres). |
+| **Enviar notificación inmediatamente** | Nueva asignación | No | Si se marca, envía el enlace de invitación al guardar la asignación. |
+| **Motivo de reasignación** | Reasignar | No | Texto explicativo que queda registrado en el historial de estados. |
+
+### Contenido del versículo (colaborador y Biblioteca de Respaldo)
+
+| Campo | Ubicación | Obligatorio | Descripción / Valores permitidos |
+| :--- | :--- | :---: | :--- |
+| **Texto del versículo** | Carga pública / Respaldo | Sí | Contenido del versículo (respaldo hasta 2000 caracteres; carga pública según límite global configurado). |
+| **Libro / Capítulo / Versículos** | Carga pública / Respaldo | Sí | Referencia bíblica completa (ej. Salmos, 23, 1-3). |
+| **Versión de la Biblia** | Carga pública / Respaldo | Sí | Versión seleccionada de la lista configurada en la plataforma (ej. RVR1960, NVI). |
+| **Video corto vertical** | Carga pública / Respaldo | Según config. | Video en formato permitido (por ejemplo MP4, MOV o WebM), sujeto a duración y peso máximos globales. |
+| **Tema y diseño visual** | Carga pública / Respaldo | Sí | Fondo (**Color sólido** o **Degradado**), colores, **Tipografía** (**Sans Serif**, **Serif**, **Display**, **Monoespaciada**) y **Alineación** (**Izquierda**, **Centro**, **Derecha**). |
+| **Título / Etiqueta** | Biblioteca de Respaldo | No | Nombre interno para identificar el versículo de respaldo (hasta 150 caracteres). |
+| **Orden / Activo en rotación** | Biblioteca de Respaldo | No | Orden numérico de rotación e interruptor para incluirlo en el Plan B. |
+
+### Configuración Global
+
+| Campo | Sección | Descripción / Valores permitidos |
+| :--- | :--- | :--- |
+| **Zona horaria de plataforma** | Zona horaria y notificaciones | Zona horaria usada para programar envíos, vencimientos y publicación diaria. |
+| **Canales de notificación** | Zona horaria y notificaciones | **Correo electrónico (SES)** y/o **WhatsApp**. |
+| **Días de anticipación / Plazo para responder** | Zona horaria y notificaciones | Días previos a la fecha asignada para notificar (0–90) y horas límite para responder (1–336). |
+| **Recordatorios y roles de alerta** | Zona horaria y notificaciones | Cantidad máxima de recordatorios (0–10), intervalo en horas (1–168) y roles destinatarios de alertas. |
+| **Hora diaria de publicación / Cierre de carga** | Flujo de aprobación y Plan B | Hora del día para publicar automáticamente y horas previas de cierre de carga (0–168). |
+| **Requiere aprobación / Permitir editar** | Flujo de aprobación y Plan B | Define si el administrador debe aprobar antes de publicar y si el miembro puede editar tras enviar. |
+| **Estrategia Plan B** | Flujo de aprobación y Plan B | **Mostrar último versículo publicado**, **Usar biblioteca global de respaldo** o **No mostrar nada**. |
+| **Límites de video y texto** | Contenido, video y App | Video obligatorio, duración máxima (5–600 s), peso máximo (1–1024 MB) y longitud máxima de texto (50–2000 caracteres). |
+| **Contraste mínimo (WCAG) y validación** | Contenido, video y App | Ratio mínimo (1–21) y acción si no cumple: **Bloquear si no cumple** o **Solo advertir**. |
+| **Duración Historia 1 / Retención S3 / Autoplay / Métricas** | Contenido, video y App | Duración de historia (3–60 s), días de retención de videos antes de depuración, autoplay en Historia 2 y registro de vistas. |
+| **Visibilidad por iglesia (Opt-out)** | Configuración | Interruptor por iglesia para mostrar u ocultar el Versículo Diario global en su aplicación móvil. |
+
+---
+
+## Reglas de negocio y datos importantes
+
+- **Estados de una asignación**: una asignación transita por **Programado**, **Notificado**, **Aceptado**, **Enviado**, **Cambios solicitados** (si el administrador pide ajustes), **Aprobado** y **Publicado**; también puede terminar en **Rechazado**, **Expirado**, **Reasignado** o **Cancelado**.
+- **Automatizaciones programadas**: el sistema ejecuta tareas automáticas en segundo plano según la zona horaria de la plataforma:
+  - Envío horario de notificaciones pendientes cuando llega el día de anticipación configurado.
+  - Envío horario de recordatorios a colaboradores que aún no responden o no suben su contenido.
+  - Expiración automática cada 15 minutos de asignaciones cuyo plazo de respuesta o de carga ya venció.
+  - Publicación automática cada 5 minutos al alcanzar la **Hora diaria de publicación** (publica asignaciones **Aprobadas**, o también **Enviadas** si no se exige aprobación previa).
+  - Depuración diaria de videos antiguos según los **días de retención** configurados.
+- **Aplicación del Plan B**: si llega la hora de publicación y no hay un versículo asignado listo para el día actual, la app móvil aplica la **Estrategia Plan B** configurada.
+
+<Callout type="warning" title="Diferencias de permisos en Biblioteca de Respaldo y textos de configuración">
+  1. Para **eliminar** un versículo de la Biblioteca de Respaldo, el usuario
+  necesita específicamente el permiso de **Configuración** de versículos
+  diarios; tener solo permiso de creación o visualización no habilita el
+  borrado.
+  2. La edición de **Configuración Global** está reservada a quienes tienen el
+  permiso de configuración, y el interruptor de **Visibilidad por iglesia
+  (Opt-out)** actualiza cada iglesia de forma independiente.
+</Callout>
+
+---
+
+## Errores comunes y solución
+
+| Situación | Causa habitual | Cómo solucionarlo |
+| :--- | :--- | :--- |
+| El colaborador ve *"Enlace no disponible"*. | El enlace público expiró por vencer el plazo, fue cancelado, reasignado o ya no es válido. | Revisa el estado de la asignación en el tablero; si expiró o se reasignó, crea o reasigna la fecha para generar un nuevo enlace. |
+| El colaborador no puede enviar el formulario por contraste bajo. | La configuración exige **Bloquear si no cumple** y la combinación de color de fondo y letra no alcanza el contraste WCAG mínimo. | Cambia el color de fondo o de texto (o usa una paleta predefinida) hasta que el indicador muestre el contraste aprobado. |
+| El video no se carga en el formulario público. | Supera la duración máxima en segundos, el peso máximo en MB o usa un formato no permitido. | Recorta o comprime el video dentro de los límites indicados en pantalla y vuelve a intentarlo. |
+| El versículo del día no se publicó a la hora esperada. | La asignación sigue en estado **Enviado** estando activa la opción **Requiere aprobación administrativa previa**, o no tiene contenido cargado. | Abre el detalle de la asignación y haz clic en **Aprobar** o **Publicar** manualmente. |
+| Una iglesia no ve el Versículo Diario en su app móvil. | La iglesia tiene desactivada la visibilidad en **Visibilidad por iglesia (Opt-out)** o no hay versículo activo ni Plan B. | Verifica en **Configuración Global** que la iglesia aparezca como **Visible en app** y revisa la programación o el Plan B. |
+
+---
+
+## Módulos relacionados
+
+- [Iglesias y Distritos](/es/docs/iglesias-distritos) — Gestión de iglesias participantes y su visibilidad de Versículo Diario.
+- [Miembros](/es/docs/miembros) — Directorio de miembros elegibles para ser designados en el calendario.
+- [Comunicaciones y Noticias](/es/docs/comunicaciones) — Canales de comunicación y notificaciones hacia los miembros.
+- [Usuarios y Roles](/es/docs/usuarios-roles) — Asignación de permisos globales para administrar Versículos Diarios.

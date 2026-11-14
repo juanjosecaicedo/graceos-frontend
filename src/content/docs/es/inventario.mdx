@@ -1,0 +1,210 @@
+---
+title: Inventario
+description: Registro de activos fijos de la iglesia, hoja de vida, etiqueta QR, mantenimientos, gastos asociados y tareas de seguimiento.
+status: estable
+category: ministry
+order: 5
+roles: [ADMIN]
+---
+
+## Resumen y para qué sirve
+
+El módulo de **Inventario** permite llevar el control de todos los activos fijos y equipos de cada iglesia (equipos de sonido, mobiliario, instrumentos, computadores, aires acondicionados, entre otros). Desde aquí puedes registrar cada bien con su código único, ubicación, condición física, valor de adquisición y responsables, así como consultar su **Hoja de Vida del Activo** para revisar el historial completo de mantenimientos, comprobantes de gasto, tareas vinculadas y generar una **Etiqueta QR** lista para imprimir y pegar en el equipo.
+
+Además, si activas el mantenimiento periódico en un activo, el sistema calcula automáticamente la próxima fecha de revisión y envía alertas diarias por correo electrónico cuando un mantenimiento está próximo a vencer o ya se encuentra vencido.
+
+---
+
+## Quién puede usarlo
+
+El acceso al módulo se controla según el rol y los permisos asignados en **Usuarios y Roles**. En la configuración inicial del sistema:
+
+- **Administrador (ADMIN)**: tiene acceso completo para ver, crear, editar y eliminar activos del inventario, así como para gestionar sus mantenimientos y consultar las tareas asociadas.
+- **Pastor** y **Voluntario (Volunteer)**: por defecto no tienen permisos asignados para este módulo. Si necesitan consultar el inventario o registrar mantenimientos, un administrador debe asignarles los permisos correspondientes.
+
+<Permissions
+  roles={["ADMIN"]}
+  permissions={[
+    "view_inventory",
+    "create_inventory",
+    "edit_inventory",
+    "delete_inventory",
+    "view_inventory_maintenances",
+    "create_inventory_maintenances",
+    "edit_inventory_maintenances",
+    "delete_inventory_maintenances",
+  ]}
+/>
+
+<Callout type="info" title="Alcance por iglesia">
+  Cada usuario solo puede ver y gestionar los activos y mantenimientos que
+  pertenecen a sus iglesias asignadas. Solo los usuarios globales del sistema
+  pueden operar sobre el inventario de todas las iglesias.
+</Callout>
+
+<Callout type="warning" title="Permisos de mantenimiento y acceso por rol">
+  En la configuración inicial, únicamente el rol **Administrador** cuenta con
+  permisos de inventario; los roles **Pastor** y **Voluntario** reciben acceso
+  denegado si intentan ingresar sin una asignación manual previa. Por otro lado,
+  si un usuario recibe permisos de inventario generales (ver, crear, editar o
+  eliminar activos), el sistema también le permite consultar y gestionar los
+  mantenimientos de esos equipos aunque no tenga asignados por separado los
+  permisos específicos de mantenimiento.
+</Callout>
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Consultar el inventario y registrar un nuevo activo
+
+<Steps>
+  <Step title="Abrir el listado de inventario">
+    Ingresa a **Inventario** desde el menú lateral. Puedes buscar activos por
+    **nombre o código**, filtrar por **Condición** o **Iglesia**, y abrir la
+    **Hoja de Vida** de cualquier equipo o editar sus datos desde la tabla.
+  </Step>
+  <Step title="Crear un nuevo activo">
+    Haz clic en **Agregar Activo** y completa la información básica (código
+    único, nombre, condición, ubicación, cantidad e iglesia), los datos
+    financieros y de garantía (valor de adquisición, fecha de adquisición, fecha
+    de vencimiento o garantía y miembros responsables) y, si aplica, la
+    configuración de mantenimiento periódico.
+  </Step>
+  <Step title="Editar un activo existente">
+    Desde la tabla principal o desde la **Hoja de Vida del Activo**, selecciona
+    **Editar** para actualizar la condición física, ubicación, responsables o
+    parámetros de mantenimiento del equipo.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/inventario-listado.png"
+  title="Listado de activos e inventario"
+  description="Tabla principal de inventario con barra de búsqueda, filtro por condición, responsables asignados y botón Agregar Activo."
+/>
+
+### 2. Consultar la Hoja de Vida y generar la Etiqueta QR
+
+<Steps>
+  <Step title="Abrir la Hoja de Vida del Activo">
+    Haz clic en **Ver hoja de vida** sobre cualquier activo de la tabla. En la
+    parte superior verás el estado de salud del mantenimiento (al día, próximo,
+    vencido o pendiente) y cuatro tarjetas de resumen: **Valor Adquisición**,
+    **Gasto en Mantenimiento**, **Costo Total (TCO)** y **Total
+    Mantenimientos**.
+  </Step>
+  <Step title="Generar o imprimir la Etiqueta QR">
+    Haz clic en **Etiqueta QR** en el encabezado del activo. Se abrirá una
+    vista previa con el código QR del equipo, su nombre, código e iglesia.
+    Puedes descargarla como imagen o imprimirla para adherirla físicamente al
+    equipo y acceder rápido a su bitácora desde cualquier dispositivo móvil.
+  </Step>
+</Steps>
+
+### 3. Registrar mantenimientos, gastos y tareas vinculadas
+
+<Steps>
+  <Step title="Registrar una intervención o mantenimiento">
+    En la pestaña **Mantenimientos** (o mediante el botón **Registrar
+    Mantenimiento** del encabezado), indica el título del trabajo realizado, el
+    tipo (preventivo, correctivo, inspección o emergencia), el estado, quién lo
+    realizó (técnico, proveedor o miembro de la iglesia) y la fecha.
+  </Step>
+  <Step title="Registrar costo, comprobante y sincronización con Finanzas">
+    Si la intervención tuvo costo, activa **¿Generó Gasto Monetario?**, ingresa
+    el **Valor del Gasto ($)** y adjunta el comprobante en PDF o imagen. Al
+    registrar un mantenimiento nuevo, también puedes activar **Sincronizar con
+    Finanzas** para crear automáticamente el egreso pagado en el módulo de
+    Finanzas.
+  </Step>
+  <Step title="Generar una tarea de seguimiento">
+    Si necesitas hacer seguimiento posterior, activa **¿Generar Tarea de
+    Seguimiento?**, elige el usuario encargado, la prioridad y la fecha límite.
+    La tarea aparecerá en la pestaña **Tareas** del activo y en el tablero
+    general de Tareas, y el encargado recibirá una notificación.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/inventario-detalle.png"
+  title="Hoja de Vida del Activo y panel de mantenimientos"
+  description="Vista de detalle del activo con tarjetas de TCO, pestañas de Mantenimientos y Tareas, y panel lateral para registrar un mantenimiento."
+/>
+
+---
+
+## Campos y opciones
+
+### Formulario de activo
+
+| Campo | Obligatorio | Descripción y opciones |
+| :--- | :--- | :--- |
+| **Código** | Sí | Identificador único del activo en toda la iglesia (ej. `INV-2026-001`). No puede repetirse. |
+| **Nombre** | Sí | Nombre corto del equipo o bien (máximo 50 caracteres). |
+| **Condición** | Sí | Estado físico actual: **Nuevo**, **Usado**, **Bueno**, **Reparado**, **Dañado** o **Fuera de Servicio**. |
+| **Ubicación** | Sí | Lugar físico donde se encuentra el activo (ej. Salón principal, Oficina). |
+| **Cantidad** | Sí | Número de unidades disponibles (entero mayor o igual a 0). |
+| **Iglesia** | Sí | Sede o iglesia a la que pertenece el activo. |
+| **Valor de Adquisición** | Sí | Costo inicial de compra del activo (mayor o igual a 0). |
+| **Fecha de Adquisición** | No | Fecha en que se adquirió el bien. |
+| **Fecha de Vencimiento / Garantía** | No | Fecha límite de garantía o vida útil estimada. Debe ser igual o posterior a la fecha de adquisición. |
+| **Responsables** | No | Uno o más miembros de la iglesia encargados del cuidado del activo. |
+| **Descripción** | No | Detalles técnicos o características adicionales del equipo. |
+| **¿Requiere Mantenimiento Periódico?** | No | Interruptor para activar alertas y cálculo automático de fechas de revisión. |
+| **Frecuencia de Mantenimiento (Días)** | No | Cantidad de días entre cada revisión técnica (mínimo 1 día, ej. 90, 180 o 365). |
+| **Fecha Próximo Mantenimiento (Estimada)** | No | Fecha estimada del siguiente mantenimiento preventivo. |
+| **Notas** | No | Observaciones generales sobre el activo. |
+
+### Formulario de mantenimiento
+
+| Campo | Obligatorio | Descripción y opciones |
+| :--- | :--- | :--- |
+| **Título o Trabajo Realizado** | Sí | Resumen de la intervención realizada (máximo 150 caracteres). |
+| **Tipo de Mantenimiento** | Sí | **Preventivo (Periódico)**, **Correctivo (Reparación)**, **Inspección / Revisión** o **Emergencia**. |
+| **Estado** | Sí | **Programado**, **En Progreso**, **Completado** o **Cancelado**. |
+| **Realizado por (Técnico / Proveedor)** | Sí | Nombre del técnico, proveedor externo o persona responsable (máximo 150 caracteres). También puede asociarse un miembro de la iglesia. |
+| **Fecha** | Sí | Fecha en que se realizó o programó el mantenimiento. |
+| **Observaciones o Detalles Técnicos** | No | Detalles sobre repuestos, garantía del proveedor o recomendaciones. |
+| **¿Generó Gasto Monetario?** | No | Activa el registro del **Valor del Gasto ($)** y la carga de **Evidencia del Gasto** (PDF, JPG, PNG o WEBP de hasta 10 MB). |
+| **Sincronizar con Finanzas** | No | Disponible solo al crear un mantenimiento con gasto. Registra automáticamente un egreso pagado en **Finanzas**. |
+| **¿Generar Tarea de Seguimiento?** | No | Disponible solo al crear un mantenimiento. Permite asignar **Encargado de la Tarea**, **Prioridad** (Baja, Media, Alta, Urgente) y **Fecha Límite**. |
+
+---
+
+## Reglas de negocio y datos importantes
+
+- **Recálculo automático de fechas de mantenimiento**: cada vez que creas, editas o eliminas un mantenimiento, el sistema busca el mantenimiento en estado **Completado** más reciente para actualizar la fecha de último mantenimiento y, si el activo tiene frecuencia configurada, calcula automáticamente la **próxima fecha de mantenimiento** sumando los días de frecuencia. Si aún no hay mantenimientos completados y no se definió fecha manual, toma como base la fecha de adquisición (o la fecha actual).
+- **Indicadores de salud y Costo Total (TCO)**: en la Hoja de Vida del Activo se muestra el **Costo Total (TCO)**, que suma el valor de adquisición más todos los gastos de mantenimiento registrados. Si el gasto acumulado en mantenimientos supera el **60 %** del valor de adquisición, el sistema muestra una alerta visual recomendando evaluar el reemplazo del equipo.
+- **Alertas automáticas diarias**: todos los días a las **08:00 a. m.** (según la zona horaria del sistema), el sistema revisa los activos que requieren mantenimiento cuya próxima fecha esté vencida o dentro de los próximos **7 días**, y envía una notificación por correo electrónico a todos los usuarios activos asignados a esa iglesia. (En la pantalla de detalle del activo, el indicador visual de "Mantenimiento Próximo" comienza a mostrarse desde los **15 días** previos).
+- **Eliminación de evidencias**: si reemplazas o eliminas un registro de mantenimiento que tenía un comprobante adjunto, el archivo anterior se elimina del almacenamiento.
+
+<Callout type="warning" title="Comportamientos importantes al sincronizar y validar fechas">
+  - **Sincronización con Finanzas**: la opción para crear el egreso automático
+    en Finanzas solo aparece al **registrar un mantenimiento nuevo** (no al
+    editarlo) y asigna automáticamente la primera categoría de gastos disponible
+    de la iglesia sin permitir elegirla en ese formulario. Además, si luego
+    editas o eliminas el mantenimiento, el gasto ya creado en Finanzas no se
+    modifica ni se elimina automáticamente.
+  - **Fecha de garantía o vencimiento**: si ingresas una fecha de vencimiento o
+    garantía anterior a la fecha de adquisición, el formulario web no bloquea el
+    envío previamente y el sistema mostrará un error al intentar guardar.
+</Callout>
+
+---
+
+## Errores comunes y solución
+
+- **El código del activo ya existe**: el campo **Código** debe ser único en todo el sistema. Verifica si el código ya está asignado a otro equipo (incluso de otra sede) y usa un código distinto.
+- **Error al guardar por fecha de vencimiento**: asegúrate de que la **Fecha de Vencimiento / Garantía** sea igual o posterior a la **Fecha de Adquisición**.
+- **No aparece la opción "Sincronizar con Finanzas"**: esta opción solo se muestra cuando estás creando un mantenimiento nuevo y tienes activado **¿Generó Gasto Monetario?**. Si estás editando un mantenimiento existente, deberás registrar o ajustar el gasto directamente desde el módulo de **Finanzas**.
+- **El archivo de comprobante es rechazado**: verifica que el comprobante sea un archivo **PDF, JPG, PNG o WEBP** y que no supere los **10 MB**.
+- **No se puede asignar un responsable o encargado de tarea**: tanto los responsables del activo como el encargado de la tarea deben pertenecer a la misma iglesia del activo.
+
+---
+
+## Módulos relacionados
+
+- [Finanzas y Donaciones](/es/docs/finanzas) — Registro automático de egresos cuando sincronizas un mantenimiento con gasto.
+- [Miembros y Visitantes](/es/docs/miembros) — Selección de miembros como responsables del activo o ejecutores de mantenimientos.
+- [Iglesias y Distritos](/es/docs/iglesias-distritos) — Asignación de cada activo a su sede correspondiente.

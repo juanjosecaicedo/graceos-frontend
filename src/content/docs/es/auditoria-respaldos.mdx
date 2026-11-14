@@ -1,0 +1,175 @@
+---
+title: Auditoría y Respaldos
+description: Registros de auditoría de cambios y gestión de copias de seguridad de la base de datos.
+status: estable
+category: administration
+order: 3
+roles: [ADMIN]
+---
+
+## Resumen y para qué sirve
+
+El módulo de **Auditoría y Respaldos** reúne dos herramientas administrativas clave para el control, la trazabilidad y la continuidad operativa de GraceOS:
+
+- **Registros de auditoría (`/audit-logs`)**: permiten consultar quién creó, modificó o eliminó información en más de 40 secciones del sistema (como iglesias, pastores, citas, facturas, cursos, tareas, noticias, equipos y respaldos manuales), junto con la comparativa de valores anteriores y posteriores, la fecha, la dirección IP y el navegador utilizado.
+- **Copias de seguridad (`/backups`)**: permiten a los Usuarios Globales generar respaldos manuales de la base de datos en segundo plano, monitorear su estado, descargar los archivos comprimidos (`.sql.gz`) y eliminar copias antiguas.
+
+---
+
+## Quién puede usarlo
+
+En la configuración inicial de roles, únicamente el rol **ADMIN** recibe los permisos de auditoría y respaldos. Los roles **Pastor** y **Volunteer** no tienen asignado ninguno de estos permisos por defecto.
+
+<Permissions
+  roles={["ADMIN"]}
+  permissions={[
+    "view_audit_logs",
+    "view_backups",
+    "create_backups",
+    "delete_backups",
+  ]}
+/>
+
+- **Ver registros de auditoría (`view_audit_logs`)**: habilita el acceso al listado de auditoría y a la vista de detalle de cada registro.
+- **Ver copias de seguridad (`view_backups`)**: permite consultar la lista de copias de seguridad y descargar respaldos completados. **Requiere además que la cuenta esté marcada como Usuario Global**.
+- **Crear copias de seguridad (`create_backups`)**: habilita el botón para generar un respaldo manual de la base de datos (requiere también ser Usuario Global).
+- **Eliminar copias de seguridad (`delete_backups`)**: permite eliminar copias de seguridad existentes (requiere también ser Usuario Global).
+
+<Callout type="info" title="Alcance por Usuario Global y por iglesia">
+  - **Auditoría (`/audit-logs`)**: los Usuarios Globales ven los registros de todas las iglesias; los demás usuarios con permiso para ver auditoría ven en el listado únicamente los registros de las iglesias que tienen asignadas.
+  - **Respaldos (`/backups`)**: todas las acciones sobre copias de seguridad (listar, ver, crear y eliminar) exigen **simultáneamente** ser Usuario Global y contar con el permiso correspondiente. En GraceOS no existe una opción para editar o restaurar respaldos desde la aplicación.
+</Callout>
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Consultar y filtrar registros de auditoría
+
+Desde el menú lateral, ingresa a **Registros de auditoría** (`/audit-logs`) para visualizar el historial de cambios del sistema.
+
+<Steps>
+  <Step title="Revisar las tarjetas resumen">
+    En la parte superior verás el total de registros encontrados, la cantidad de entidades monitoreadas disponibles y el estado general de protección de auditoría.
+  </Step>
+  <Step title="Aplicar filtros y paginación">
+    Filtra la tabla por **Acción** (`CREÓ`, `ACTUALIZÓ`, `ELIMINÓ`), por **Entidad** o por **Rango de fechas**, y navega entre páginas según sea necesario.
+  </Step>
+  <Step title="Abrir el detalle del registro">
+    Haz clic en el icono del ojo en la fila deseada para abrir el detalle. Allí verás la cabecera con la acción, entidad y resultado, además de las tarjetas de **Usuario Ejecutante** y **Contexto de Red y Cliente** (Dirección IP con botón de copia y Navegador).
+  </Step>
+  <Step title="Inspeccionar cambios o datos completos">
+    Si el evento corresponde a una actualización con datos previos y posteriores, se abrirá por defecto la pestaña **Comparativa de Cambios** resaltando los campos modificados (Antes y Después), junto a la pestaña de datos completos en formato JSON. En eventos de creación o eliminación se muestran los datos completos con opción de copia.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/auditoria-listado.png"
+  title="Listado y detalle de registros de auditoría"
+  description="Tabla de eventos auditados con filtros por acción, entidad y rango de fechas, y vista de detalle con comparativa de cambios."
+/>
+
+### 2. Generar, descargar y eliminar copias de seguridad
+
+Los Usuarios Globales con permisos de respaldo pueden gestionar las copias desde **Copias de seguridad** (`/backups`).
+
+<Steps>
+  <Step title="Verificar acceso y consultar el estado">
+    Al entrar a la pantalla, el sistema valida que seas Usuario Global y tengas el permiso correspondiente (de lo contrario mostrará una pantalla de **Acceso restringido**). La tabla muestra 10 copias por página y se actualiza automáticamente cada **5 segundos** mientras exista algún respaldo en estado **En proceso**.
+  </Step>
+  <Step title="Crear un respaldo manual">
+    Si tienes permiso para crear copias, haz clic en **Crear backup**. El sistema inicia el proceso en segundo plano y la fila aparecerá inicialmente como **En proceso** hasta pasar a **Completado** o **Fallido**.
+  </Step>
+  <Step title="Descargar un respaldo completado">
+    En las filas con estado **Completado**, haz clic en **Descargar** para bajar el archivo comprimido `.sql.gz` a tu equipo.
+  </Step>
+  <Step title="Eliminar un respaldo">
+    Si cuentas con permiso de eliminación, haz clic en eliminar y confirma en el cuadro de diálogo. El sistema quita la fila de la tabla y borra el archivo de forma permanente.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/respaldos-listado.png"
+  title="Gestión de copias de seguridad"
+  description="Listado de respaldos con tipo (manual o programado), estado, tamaño, descarga de archivo y eliminación."
+/>
+
+---
+
+## Campos y opciones
+
+### Filtros y columnas de Auditoría
+
+| Elemento | Tipo / Valores | Uso en pantalla | Notas |
+| --- | --- | --- | --- |
+| **Acción** | `CREÓ`, `ACTUALIZÓ`, `ELIMINÓ` | Filtro y columna | Permite filtrar y visualizar el tipo de operación realizada. |
+| **Entidad** | Lista de secciones | Filtro y columna | Muestra las secciones auditadas accesibles para tu cuenta y el identificador del registro. |
+| **Rango de fechas** | Fecha inicial y final | Filtro | La fecha final debe ser igual o posterior a la fecha inicial. |
+| **Usuario** | Nombre y correo o `"Sistema"` | Columna | Muestra quién ejecutó la acción, o `"Sistema"` si fue una tarea automática. |
+| **Resultado** | `Éxito` / `Fallo` | Columna | Indica si la operación registrada se completó correctamente. |
+| **Fecha** | Fecha y hora | Columna | Momento exacto en que se registró la operación. |
+| **Comparativa de Cambios** | Antes / Después | Pestaña en detalle | Resalta los valores previos y nuevos en eventos de actualización. |
+
+### Columnas y opciones de Respaldos
+
+| Elemento | Tipo / Valores | Origen | Notas |
+| --- | --- | --- | --- |
+| **Archivo** | Texto (`backup_AAAA_MM_DD_HHMMSS.sql.gz`) | Generado automáticamente | Nombre del archivo comprimido guardado por el sistema. |
+| **Tipo** | `Manual`, `Programado` | Automático | Indica si fue iniciado manualmente desde la pantalla o por la tarea nocturna automática. |
+| **Estado** | `En proceso`, `Completado`, `Fallido` | Automático | Refleja el avance actual de la copia de seguridad. |
+| **Tamaño** | Tamaño formateado | Automático | Peso del archivo generado en el servidor. |
+| **Creado / Finalizado** | Fecha y hora | Automático | Momento en que inició y terminó el respaldo. |
+
+---
+
+## Reglas de negocio y datos importantes
+
+### Tareas programadas automáticas
+
+El sistema ejecuta tres tareas automáticas diarias en horario nocturno (usando la zona horaria configurada del sistema, por defecto `America/Bogota`):
+
+- **02:00 — Respaldo automático diario**: genera una copia de seguridad programada de la base de datos.
+- **02:30 — Limpieza de respaldos antiguos**: elimina las copias de seguridad con una antigüedad mayor al período de retención configurado (por defecto **7 días**).
+- **03:00 — Purga de registros de auditoría**: cuando la limpieza automática de auditoría está activada en Configuración (desactivada por defecto), elimina los registros más antiguos que el período de retención configurado (por defecto **365 días**).
+
+### Reglas de registro de auditoría
+
+- La auditoría global se activa o desactiva desde [Configuración](/es/docs/configuracion), donde también se configuran la purga automática y los días de retención.
+- En eventos de actualización, solo se guarda un registro si realmente cambió algún dato visible (se omiten campos internos o marcas automáticas de fecha).
+- **Excepción en respaldos**: los respaldos programados automáticos **no** generan registro de auditoría; únicamente los respaldos manuales quedan auditados.
+
+<Callout type="danger" title="Eliminación irreversible y ausencia de restauración en la aplicación">
+  - **Eliminar un respaldo es definitivo**: al confirmar la eliminación en **Copias de seguridad**, se borra tanto el archivo descargable como su registro en el sistema, sin posibilidad de recuperación.
+  - **La limpieza automática elimina historial antiguo**: los respaldos anteriores a la ventana de retención (7 días por defecto) y los registros de auditoría cuando la purga automática esté habilitada se eliminan automáticamente cada madrugada.
+  - **Limitación actual — sin restauración desde la aplicación**: la restauración de respaldos no se puede hacer desde GraceOS; requiere intervención técnica directamente sobre el servidor de base de datos, evaluando el riesgo de sobrescribir datos recientes.
+</Callout>
+
+<Callout type="warning" title="Limitaciones conocidas en la pantalla de Auditoría y Respaldos">
+  Ten en cuenta los siguientes comportamientos actuales del sistema:
+
+  1. **Filtros no disponibles en Auditoría**: la pantalla de auditoría permite filtrar por acción, entidad y rango de fechas, pero no ofrece filtros para buscar por usuario específico, por iglesia o por resultado (éxito/fallo).
+  2. **Detalle de auditoría sin restricción por iglesia**: aunque el listado de auditoría muestra solo los registros de tus iglesias asignadas, al abrir el detalle mediante un enlace directo no se restringe por sede.
+  3. **Mensaje de error oculto en respaldos fallidos**: cuando una copia de seguridad termina con estado **Fallido**, la tabla no muestra en pantalla el motivo técnico del fallo.
+  4. **Enlace de Respaldos visible en el menú para usuarios no globales**: el menú lateral muestra el acceso a **Copias de seguridad** a cualquier usuario que tenga el permiso de ver respaldos, aunque no sea Usuario Global; al ingresar, verá la pantalla de **Acceso restringido**.
+</Callout>
+
+---
+
+## Errores comunes y solución
+
+| Situación en pantalla | Causa más frecuente | Cómo resolverlo |
+| --- | --- | --- |
+| **Ves la pantalla de "Acceso restringido" en Copias de seguridad** | Tu cuenta tiene permiso para ver respaldos, pero no está marcada como **Usuario Global**, o le falta el permiso para crear o eliminar. | Solicita al administrador técnico que verifique que tu cuenta sea Usuario Global y cuente con los permisos de copias de seguridad. |
+| **Acceso denegado en Registros de auditoría** | Tu cuenta no tiene asignado el permiso para ver registros de auditoría. | Asigna el permiso correspondiente al rol desde [Usuarios y Roles](/es/docs/usuarios-roles). |
+| **No puedes descargar un respaldo** | El respaldo aún está **En proceso**, terminó como **Fallido** o el archivo ya fue eliminado. | Espera a que el estado cambie a **Completado** (la tabla se actualiza cada 5 segundos mientras está en proceso) o genera un nuevo respaldo manual. |
+| **Error al aplicar filtros de fecha en Auditoría** | La fecha final seleccionada es anterior a la fecha inicial. | Corrige el rango de fechas para que la fecha final sea igual o posterior a la inicial y vuelve a consultar. |
+| **El respaldo aparece en estado "Fallido"** | Ocurrió un problema interno en el servidor al generar o guardar el archivo de respaldo. | Contacta al soporte técnico para revisar el espacio disponible y los registros del servidor, ya que el detalle del error no se muestra en la tabla. |
+
+---
+
+## Módulos relacionados
+
+- [Configuración](/es/docs/configuracion): activa o desactiva la auditoría global, la purga automática de registros y los días de retención.
+- [Usuarios y Roles](/es/docs/usuarios-roles): administra los permisos de auditoría y copias de seguridad.
+- [Iglesias y Distritos](/es/docs/iglesias-distritos): define las sedes por las cuales se filtra el listado de auditoría para usuarios no globales.
+- [Panel Principal](/es/docs/dashboard): resume la actividad general del sistema accesible para los administradores.

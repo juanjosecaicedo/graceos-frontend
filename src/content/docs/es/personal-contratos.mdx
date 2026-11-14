@@ -1,0 +1,303 @@
+---
+title: Pastores, Empleados y Contratos
+description: Gestión de pastores, empleados, contratos laborales, historial pastoral y solicitudes de ausencia.
+status: estable
+category: people
+order: 2
+roles: [ADMIN]
+---
+
+## Resumen y para qué sirve
+
+El módulo de **Pastores, Empleados y Contratos** centraliza la administración del personal ministerial y laboral de cada iglesia. Permite registrar pastores y empleados a partir de miembros existentes, gestionar sus **contratos**, llevar la línea de tiempo del **historial de iglesias** de cada pastor y administrar **solicitudes de ausencia** (vacaciones, incapacidades y permisos) con control de saldo y flujo de aprobación.
+
+Además, incluye un **portal público de autogestión** (`/register/absences` y `/register/absences/lookup`) para que el personal pueda consultar su balance de vacaciones, revisar el estado de sus solicitudes, cancelar peticiones pendientes y enviar nuevas ausencias sin iniciar sesión.
+
+---
+
+## Quién puede usarlo
+
+En la configuración inicial del sistema, únicamente el rol **ADMIN** cuenta con todos los permisos de este módulo. Los roles **Pastor** y **Voluntario** no reciben permisos de pastores, empleados, contratos, historial pastoral ni ausencias por defecto, aunque un administrador puede asignarlos a roles personalizados.
+
+<Permissions
+  roles={["ADMIN"]}
+  permissions={[
+    "view_pastors",
+    "create_pastors",
+    "edit_pastors",
+    "delete_pastors",
+    "view_pastor_contracts",
+    "create_pastor_contracts",
+    "edit_pastor_contracts",
+    "delete_pastor_contracts",
+    "view_pastor_church_histories",
+    "create_pastor_church_histories",
+    "edit_pastor_church_histories",
+    "delete_pastor_church_histories",
+    "view_employees",
+    "create_employees",
+    "edit_employees",
+    "delete_employees",
+    "view_contracts",
+    "create_contracts",
+    "edit_contracts",
+    "delete_contracts",
+    "view_absences",
+    "create_absences",
+    "edit_absences",
+    "delete_absences",
+    "approve_absences",
+    "edit_settings",
+  ]}
+/>
+
+- **Pastores**: permiten consultar el directorio y ficha de pastores, registrarlos, editarlos y eliminarlos.
+- **Empleados**: habilitan las mismas operaciones sobre el registro de empleados.
+- **Contratos**: permiten ver, crear, editar y eliminar contratos tanto desde los permisos generales de contratos como desde los permisos de pastores o empleados según corresponda.
+- **Historial pastoral**: permite consultar, agregar, editar y eliminar el historial de iglesias de un pastor.
+- **Ausencias y aprobación**: permite ver, crear, editar o eliminar solicitudes de ausencia; aprobar o rechazar solicitudes requiere el permiso específico de **Aprobar ausencias** (o ser administrador del sistema).
+- **Configuración de ausencias**: permite ajustar los días de vacaciones, anticipación mínima y topes de permisos desde el panel de configuración.
+
+<Callout type="info" title="Alcance por iglesia (multi-iglesia) y portal público">
+  La información de pastores, empleados, contratos y ausencias se filtra según las iglesias asignadas al usuario. Los usuarios estándar solo pueden consultar, crear, editar o aprobar registros de sus propias iglesias. Por su parte, el portal público de ausencias (`/register/absences` y `/register/absences/lookup`) funciona sin iniciar sesión y permite a cada persona identificarse mediante su número de documento.
+</Callout>
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Gestionar pastores
+
+En la sección **Pastores** se muestran tarjetas de resumen (como el total de pastores y pastores activos) y una tabla con filtros por iglesia, estado y búsqueda por texto.
+
+<Steps>
+  <Step title="Crear un pastor">
+    Haz clic en **Nuevo pastor**, selecciona un **miembro existente** (cada miembro solo puede registrarse una vez como pastor), elige la iglesia, el rol pastoral, el estado y, si aplica, los datos de ordenación y credencial. Al guardar, el sistema marca automáticamente al miembro como pastor en su ficha personal.
+  </Step>
+  <Step title="Consultar y editar la ficha pastoral">
+    Abre el detalle del pastor para navegar por sus cuatro pestañas: **Perfil**, **Contratos**, **Historial de Iglesias** y **Ausencias**, o entra a editar para actualizar su información.
+  </Step>
+  <Step title="Eliminar un pastor">
+    Al eliminar un pastor, el sistema borra sus contratos asociados y desmarca la condición de pastor en la ficha del miembro vinculado.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/personal-pastor-detalle.png"
+  title="Ficha de detalle del pastor con cuatro pestañas"
+  description="Vista de detalle del pastor mostrando las pestañas Perfil, Contratos, Historial de Iglesias y Ausencias."
+/>
+
+### 2. Gestionar empleados
+
+En la sección **Empleados** se visualizan indicadores clave (total de empleados, empleados activos, departamentos y contratos activos) junto a la tabla filtrable por iglesia, estado, departamento y búsqueda.
+
+<Steps>
+  <Step title="Registrar un empleado">
+    Haz clic en **Nuevo empleado**, vincula un **miembro existente** (cada miembro solo puede registrarse una vez como empleado), define la iglesia, el cargo o puesto, la fecha de contratación y datos opcionales como código de empleado, departamento, horario y estado.
+  </Step>
+  <Step title="Consultar contratos y ausencias">
+    Abre la ficha del empleado para revisar las tres pestañas disponibles: **General**, **Contratos** y **Ausencias**. Desde la opción de editar puedes modificar los datos laborales. Al eliminar un empleado, también se eliminan sus contratos asociados.
+  </Step>
+</Steps>
+
+### 3. Administrar contratos (pastores y empleados)
+
+Los contratos se gestionan directamente desde la pestaña **Contratos** dentro de la ficha del pastor o del empleado, ordenados del más reciente al más antiguo según la fecha de inicio.
+
+<Steps>
+  <Step title="Crear o editar un contrato">
+    Usa los botones de acción de la pestaña para abrir la ventana del contrato. Selecciona el tipo de contrato, estado, fechas de inicio y fin, salario, moneda, periodicidad, beneficios y notas.
+  </Step>
+  <Step title="Guardar o eliminar">
+    Al confirmar, el contrato queda vinculado al pastor o empleado correspondiente y puedes editarlo o eliminarlo desde la misma lista cuando sea necesario.
+  </Step>
+</Steps>
+
+### 4. Registrar el historial pastoral de iglesias
+
+En la pestaña **Historial de Iglesias** de la ficha del pastor se muestra una línea de tiempo cronológica (ordenada desde la fecha de inicio más reciente) con las congregaciones anteriores o actuales del pastor.
+
+<Steps>
+  <Step title="Agregar o editar un registro">
+    Abre la ventana de historial, indica si la iglesia pertenece al sistema o ingresa el nombre y la ubicación manualmente, define el rol desempeñado, las fechas, si es la iglesia actual y el motivo de salida cuando corresponda.
+  </Step>
+  <Step title="Actualización automática de iglesia actual">
+    Si marcas la casilla **Iglesia actual**, el sistema desmarca automáticamente cualquier otro registro previo que estuviera marcado como actual para ese pastor.
+  </Step>
+</Steps>
+
+### 5. Administrar ausencias y aprobación (panel administrativo)
+
+En la sección **Ausencias** se presentan tarjetas de estado diario (de vacaciones hoy, incapacidad o enfermedad hoy, otros permisos hoy y solicitudes pendientes), pestañas por categoría (**Todas**, **Vacaciones**, **Enfermedad e Incapacidad**, **Otros Permisos**) y filtros por estado, tipo de beneficiario, iglesia y búsqueda. También puedes consultar las ausencias desde la pestaña **Ausencias** del pastor o empleado.
+
+<Steps>
+  <Step title="Solicitar una ausencia">
+    Haz clic en **Nueva ausencia** (o edita una existente). Selecciona la iglesia, el tipo de beneficiario (**Empleado** o **Pastor**), la persona, la categoría, el tipo de ausencia, el rango de fechas y el número de días (admite medios días escribiendo `0.5`). Si eliges **Vacaciones**, el formulario muestra el **Balance de Vacaciones** en tiempo real; si eliges **Enfermedad**, habilita los campos de entidad médica y comprobante adjunto (PDF, JPG, JPEG o PNG de hasta 10 MB).
+  </Step>
+  <Step title="Aprobar o rechazar solicitudes">
+    Quienes cuenten con permiso de aprobación pueden aprobar o rechazar una solicitud desde las acciones de la tabla o seleccionar varias filas para usar la **barra de acciones en lote**. Al rechazar una solicitud, es obligatorio escribir un motivo.
+  </Step>
+  <Step title="Configurar políticas de ausencia">
+    En **Configuración** (pestaña **Ausencias**) se ajustan los días de vacaciones por año, si se requiere aprobación administrativa, los días mínimos de anticipación y los topes por tipo de permiso.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/personal-ausencias.png"
+  title="Listado administrativo de ausencias y acciones en lote"
+  description="Vista de ausencias con tarjetas de resumen, pestañas por categoría, filtros y barra flotante para aprobar o rechazar en lote."
+/>
+
+### 6. Autogestión en el portal público de ausencias
+
+<Steps>
+  <Step title="Identificarse con documento">
+    El colaborador ingresa al portal público (`/register/absences/lookup`) y digita su número de documento para consultar su perfil (la sesión se conserva en el navegador mientras navega).
+  </Step>
+  <Step title="Consultar balance, cancelar o solicitar">
+    Si la persona es pastor o empleado, visualiza su balance de vacaciones, su historial filtrable por estado (**Todas**, **Solicitada**, **Aprobada**, **Rechazada**, **Cancelada**), la opción de **cancelar** solicitudes que aún estén en estado **Solicitada** y el botón para crear una nueva solicitud (`/register/absences`). Si no pertenece al personal contratado ni pastoral, solo podrá consultar su historial y el envío de nuevas solicitudes estará bloqueado.
+  </Step>
+</Steps>
+
+---
+
+## Campos y opciones
+
+### Campos de pastores
+
+| Campo | Tipo / Opciones | Requerido | Reglas y notas |
+| --- | --- | --- | --- |
+| **Miembro** | Selector de miembro | Sí (al crear) | Debe existir en el directorio (de la misma iglesia) y no estar registrado previamente como pastor. No se puede cambiar al editar. |
+| **Iglesia** | Selector de iglesia | Sí (al crear) / Opcional (al editar) | Debe pertenecer a las iglesias asignadas al usuario. |
+| **Rol Pastoral** | Pastor Principal, Pastor Asociado, Pastor Auxiliar, Pastor de Jóvenes, Pastor de Alabanza, Pastor de Niños, Pastor Ejecutivo, Pastor de Misiones | Sí | Rol ministerial del pastor. |
+| **Estado** | Activo, Inactivo, Retirado, Suspendido, En Licencia | Opcional | Inicia por defecto en **Activo**. |
+| **Fecha de Ordenación** | Fecha | No | Fecha de ordenación ministerial. |
+| **Iglesia de Ordenación** | Texto | No | Máximo 150 caracteres. |
+| **Número de Credencial** | Texto | No | Máximo 100 caracteres. |
+| **Vencimiento de Credencial** | Fecha | No | Si se ingresa, debe ser igual o posterior a la **Fecha de Ordenación**. |
+| **Biografía** | Texto largo | No | Reseña biográfica del pastor. |
+| **Notas internas** | Texto largo | No | Observaciones privadas (no visibles al público). |
+
+### Campos de empleados
+
+| Campo | Tipo / Opciones | Requerido | Reglas y notas |
+| --- | --- | --- | --- |
+| **Miembro** | Selector de miembro | Sí (al crear) / Opcional (al editar) | Debe existir en el directorio y no estar registrado previamente como empleado. |
+| **Iglesia** | Selector de iglesia | Sí (al crear) / Opcional (al editar) | Sede a la que pertenece el empleado. |
+| **Cargo / Puesto** | Texto | Sí | Cargo del empleado; máximo 100 caracteres. |
+| **Fecha de Contratación** | Fecha | Sí | Se usa como fecha base prioritaria para calcular el balance de vacaciones. |
+| **Código de Empleado** | Texto | No | Código interno (tiene botón para generar código automático); máximo 50 caracteres. |
+| **Departamento** | Texto | No | Área o departamento; máximo 100 caracteres. |
+| **Estado** | Activo, Inactivo, Terminado, En Licencia | Opcional | Estado laboral actual. |
+| **Horario / Jornada Laboral** | Texto | No | Horario asignado; máximo 255 caracteres. |
+| **Notas Internas** | Texto largo | No | Observaciones internas sobre el colaborador. |
+
+### Campos de contratos
+
+| Campo | Tipo / Opciones | Requerido | Reglas y notas |
+| --- | --- | --- | --- |
+| **Iglesia / Sede** | Selector de iglesia | Sí (al crear) | Si se omite al crear desde la ficha, toma automáticamente la iglesia del pastor o empleado. |
+| **Tipo de Contrato** | Permanente, Temporal, Medio Tiempo, Voluntario, Contratista, Pasante | Sí | Tipo de vinculación contractual. |
+| **Estado** | Activo, Vencido, Terminado, Pendiente | Opcional | Estado del contrato. |
+| **Fecha de Inicio** | Fecha | Sí | Fecha de inicio de vigencia. |
+| **Fecha de Fin** | Fecha | No | Dejar vacío si es indefinido. Si se ingresa, debe ser posterior a la **Fecha de Inicio**. |
+| **Salario / Remuneración** | Numérico | No | Valor mayor o igual a `0`. |
+| **Moneda** | Texto | Opcional | Por defecto `COP`; máximo 10 caracteres. |
+| **Periodicidad** | Mensual, Semanal, Quincenal, Anual, Por Hora | Opcional | Frecuencia del pago. |
+| **Beneficios** | Lista de textos | No | Lista de beneficios agregados uno a uno; máximo 100 caracteres por cada beneficio. |
+| **Notas** | Texto largo | No | Condiciones especiales u observaciones del contrato. |
+
+### Campos de historial pastoral
+
+| Campo | Tipo / Opciones | Requerido | Reglas y notas |
+| --- | --- | --- | --- |
+| **Iglesia del sistema (opcional)** | Selector de iglesia | No | Permite vincular una iglesia del sistema o dejarla como iglesia externa. |
+| **Nombre de la Iglesia** | Texto | Sí | Máximo 150 caracteres. |
+| **Ubicación** | Texto | No | Ciudad o ubicación; máximo 150 caracteres. |
+| **Rol** | Texto | Sí | Cargo ejercido en esa iglesia; máximo 100 caracteres. |
+| **Fecha de Inicio** | Fecha | Sí | Fecha de inicio en esa iglesia. |
+| **Fecha de Fin** | Fecha | No | Debe ser posterior a la **Fecha de Inicio**. Se limpia automáticamente si marcas **Iglesia actual**. |
+| **Iglesia actual** | Casilla (Sí / No) | Opcional | Si se marca, desmarca automáticamente cualquier otra entrada marcada como actual del mismo pastor. |
+| **Motivo de salida** | Texto | No | Se oculta cuando **Iglesia actual** está marcado. |
+| **Notas** | Texto largo | No | Notas adicionales. |
+
+### Campos de ausencias
+
+| Campo | Tipo / Opciones | Requerido | Reglas y notas |
+| --- | --- | --- | --- |
+| **Iglesia / Sede** | Selector de iglesia | Sí (panel admin) | En el portal público se toma automáticamente del miembro consultado. |
+| **Tipo de Beneficiario** | Empleado, Pastor | Sí (panel admin) | Define si se busca entre empleados o pastores. |
+| **Solicitante de la ausencia** | Selector de persona | Sí (panel admin) | Debe pertenecer a la iglesia seleccionada. En el portal público se identifica por documento. |
+| **Categoría** | Vacaciones, Enfermedad, Otros Permisos | Sí | Agrupa los tipos de ausencia disponibles. |
+| **Tipo de Ausencia** | **Vacaciones**: Vacaciones · **Enfermedad**: Incapacidad Médica, Cita Médica, Licencia de Cuidado · **Otros Permisos**: Permiso Parental / Paternidad, Permiso Materno / Maternidad, Enfermedad de Familiar, Luto / Fallecimiento Familiar, Vacaciones No Retribuidas, Permiso Personal | Sí | Las opciones dependen de la **Categoría** elegida. |
+| **Fecha de Inicio** | Fecha | Sí | En solicitudes de vacaciones desde el portal público, debe cumplir la anticipación mínima configurada (por defecto 15 días). |
+| **Fecha de Fin** | Fecha | Sí | Debe ser igual o posterior a la **Fecha de Inicio**. |
+| **Número de Días** | Decimal (mínimo `0.5`) | Sí | Usa `0.5` para registrar medio día. En vacaciones no puede superar los días disponibles en el balance. |
+| **Ausencia Remunerada** | Interruptor (Sí / No) | Sí | Activo por defecto; se desactiva automáticamente al elegir **Vacaciones No Retribuidas**. |
+| **Motivo** | Texto | No | Máximo 1000 caracteres. |
+| **Entidad Médica o Clínica** | Texto | No | Visible solo cuando la categoría es **Enfermedad**; máximo 150 caracteres. |
+| **Comprobante / Certificado de Incapacidad** | Archivo (PDF, JPG, JPEG o PNG) | No | Visible en **Enfermedad**; tamaño máximo de 10 MB. |
+| **Notas Internas** | Texto largo | No | Máximo 1000 caracteres. |
+
+### Parámetros de configuración de ausencias
+
+| Parámetro | Tipo / Rango | Valor por defecto | Descripción |
+| --- | --- | --- | --- |
+| **Días de Vacaciones por Año** | Numérico (`1` a `90`) | `15` | Días de vacaciones otorgados por cada año trabajado. |
+| **Requerir Aprobación Administrativa** | Interruptor (Sí / No) | Activado | Define si las solicitudes entran como **Solicitada** o se aprueban automáticamente. |
+| **Días de Anticipación Mínima** | Entero (`0` a `180`) | `15` | Días mínimos de antelación exigidos en solicitudes de vacaciones desde el portal público. |
+| **Días de Licencia por Luto** | Entero (`1` a `60`) | `5` | Límite máximo de días para licencia por luto o fallecimiento familiar. |
+| **Días de Licencia de Paternidad** | Entero (`1` a `180`) | `14` | Límite máximo de días para permiso de paternidad. |
+| **Días de Licencia de Maternidad** | Entero (`1` a `365`) | `126` | Límite máximo de días para permiso de maternidad. |
+| **Máximo de Días No Remunerados** | Entero (`1` a `365`) | `30` | Límite máximo de días para vacaciones no retribuidas. |
+
+---
+
+## Reglas de negocio y datos importantes
+
+### Alertas de vencimiento de contratos
+
+- Tanto **Pastores** como **Empleados** mantienen visible su contrato activo más reciente dentro de su ficha.
+- El sistema revisa automáticamente los contratos activos de **Pastores** cuya fecha de fin esté entre **hoy y los próximos 30 días** y envía una notificación por correo al correo institucional configurado en **Configuración**.
+
+### Registro diario y cálculo del balance de vacaciones
+
+- **Registro por día**: al crear una ausencia por un rango de fechas, el sistema guarda un registro por cada día calendario del rango. Si la solicitud es de un solo día con medio día (`0.5`), guarda esa fracción; en rangos de varios días, cada día cuenta como `1.0`.
+- **Cálculo del balance de vacaciones**: para calcular los días disponibles, el sistema toma como fecha base la **Fecha de Contratación** (en empleados), o en su defecto la fecha de inicio, fecha de membresía o fecha de registro. Con los meses trabajados calcula:
+  - **Días acumulados**: proporción de los meses trabajados frente a los **Días de Vacaciones por Año** configurados.
+  - **Días usados**: suma de días de vacaciones en estado **Aprobada**.
+  - **Días pendientes**: suma de días de vacaciones en estado **Solicitada**.
+  - **Días disponibles**: días acumulados menos los días usados y los días pendientes (nunca menor a `0`).
+
+<Callout type="warning" title="Limitaciones actuales del sistema">
+  Ten en cuenta las siguientes particularidades actuales al operar este módulo:
+
+  - **Portal público exclusivo para personal**: en el portal público de ausencias, únicamente los **Pastores** y **Empleados** pueden enviar nuevas solicitudes. Los demás miembros de la iglesia solo pueden consultar su historial.
+  - **Límites de longitud en textos**: algunos campos tienen límites estrictos de caracteres (por ejemplo, 50 caracteres en código de empleado; 100 en cargo, departamento, rol o credencial; 150 en iglesia de ordenación, nombre/ubicación de iglesia o entidad médica; 255 en horario; 1000 en motivo y notas). Si superas esos límites, el sistema mostrará un error al intentar guardar.
+  - **Motivo al rechazar una ausencia**: al rechazar una solicitud, escribe un motivo de al menos **3 caracteres**; si escribes solo 1 o 2 caracteres, el sistema rechazará el envío al guardar.
+  - **Topes por tipo de permiso y anticipación mínima**: los límites máximos de días para luto, paternidad, maternidad y días no remunerados, así como los días mínimos de anticipación en el portal público, se verifican al enviar el formulario; si se superan, verás el aviso de error tras hacer clic en guardar.
+  - **Notificaciones de contratos por vencer**: las alertas automáticas por correo de contratos próximos a vencer (en los siguientes 30 días) aplican únicamente para contratos de **Pastores**; los contratos de **Empleados** no generan esta alerta automática por ahora.
+</Callout>
+
+---
+
+## Errores comunes y solución
+
+| Situación o mensaje en pantalla | Causa más frecuente | Cómo resolverlo |
+| --- | --- | --- |
+| **Acceso denegado** | El usuario no tiene el permiso requerido o intenta consultar, editar o aprobar registros de una iglesia que no tiene asignada; en el portal público, intenta consultar o cancelar una solicitud que no corresponde al documento ingresado. | Solicita al administrador revisar tus permisos y las iglesias asignadas, o verifica el documento ingresado en el portal público. |
+| **No se encontró el registro** | El registro fue eliminado o el número de documento buscado en el portal público no coincide con ningún miembro registrado. | Confirma el número de documento o actualiza la lista antes de abrir el registro. |
+| **El miembro ya es pastor o empleado** | La persona seleccionada ya tiene un registro activo como pastor o como empleado en el sistema. | Busca y edita el registro existente de ese pastor o empleado en lugar de crear uno nuevo. |
+| **Error en fechas o longitud de texto** | La fecha de vencimiento de credencial es anterior a la de ordenación, la fecha de fin no es posterior a la de inicio, o algún campo supera el límite de caracteres permitido. | Ajusta las fechas en orden cronológico y acorta el texto en el campo señalado. |
+| **Saldo insuficiente, tope excedido o falta de anticipación** | Los días de vacaciones solicitados superan el balance disponible, superan el límite permitido para ese tipo de licencia, o la solicitud pública de vacaciones no cumple los días de anticipación mínima. | Reduce la cantidad de días solicitados, elige una fecha de inicio con mayor anticipación o pide al administrador revisar la configuración de ausencias. |
+| **Error al rechazar, cancelar o adjuntar archivo** | El motivo de rechazo tiene menos de 3 caracteres, intentas cancelar una solicitud pública que ya fue aprobada o rechazada, o el certificado no es PDF/JPG/JPEG/PNG o pesa más de 10 MB. | Escribe al menos 3 caracteres en el motivo de rechazo, verifica que la solicitud siga en estado **Solicitada** y adjunta un archivo válido de hasta 10 MB. |
+
+---
+
+## Módulos relacionados
+
+- [Miembros y Visitantes](/es/docs/miembros): todo pastor y empleado debe vincularse a un miembro previamente registrado en el directorio.
+- [Iglesias y Distritos](/es/docs/iglesias-distritos): define las sedes utilizadas para filtrar pastores, empleados, contratos y ausencias, además de las iglesias del historial pastoral.
+- [Configuración](/es/docs/configuracion): aloja la pestaña de políticas de ausencias (días de vacaciones, aprobación y topes) y el correo institucional para alertas de contratos por vencer.
+- [Usuarios y Roles](/es/docs/usuarios-roles): permite asignar permisos de personal, contratos y ausencias a roles distintos de `ADMIN`.

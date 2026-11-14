@@ -1,0 +1,248 @@
+---
+title: Finanzas y Donaciones
+description: Centro financiero, estadísticas anuales, ingresos, gastos, categorías contables, campañas de recaudación y donativos.
+status: estable
+category: finances
+order: 1
+roles: [ADMIN, Pastor]
+---
+
+## Resumen y para qué sirve
+
+El módulo de **Finanzas y Donaciones** centraliza la gestión económica de cada iglesia. Permite llevar el registro detallado de **ingresos** (diezmos, ofrendas, aportes), **gastos** (servicios públicos, mantenimientos, compras), **categorías contables** con color identificador, **campañas de recaudación** con meta y fechas de vigencia, y **donativos** individuales (anónimos, de miembros o de donantes externos).
+
+Además, ofrece un **resumen financiero principal** con indicadores del mes en curso, un tablero de **estadísticas anuales y balance financiero** por iglesia y por año, y la opción de enviar ingresos o gastos directamente a **Siigo** cuando la iglesia tiene configurada la integración contable.
+
+---
+
+## Quién puede usarlo
+
+El acceso a cada sección financiera se controla mediante permisos independientes en **Usuarios y Roles**. En la configuración inicial del sistema:
+
+- **Administrador (ADMIN)**: tiene acceso completo para consultar el centro financiero, ver estadísticas, y crear, editar o eliminar ingresos, gastos, categorías, campañas de recaudación y donativos.
+- **Pastor**: por defecto solo tiene asignado el permiso general de vista del módulo financiero, pero **no** los permisos granulares para ver o gestionar ingresos, gastos, categorías, campañas o donativos. Para operar en esas pantallas, un administrador debe asignarle los permisos específicos que requiera.
+- **Voluntario (Volunteer)**: no tiene acceso a ninguna sección financiera por defecto.
+
+<Permissions
+  roles={["ADMIN", "Pastor"]}
+  permissions={[
+    "view_finances",
+    "view_incomes",
+    "create_incomes",
+    "edit_incomes",
+    "delete_incomes",
+    "view_income_categories",
+    "create_income_categories",
+    "edit_income_categories",
+    "delete_income_categories",
+    "view_expenses",
+    "create_expenses",
+    "edit_expenses",
+    "delete_expenses",
+    "view_expense_categories",
+    "create_expense_categories",
+    "edit_expense_categories",
+    "delete_expense_categories",
+    "view_donation_categories",
+    "create_donation_categories",
+    "edit_donation_categories",
+    "delete_donation_categories",
+    "view_fundraising_campaigns",
+    "create_fundraising_campaigns",
+    "edit_fundraising_campaigns",
+    "delete_fundraising_campaigns",
+    "view_donations",
+    "create_donations",
+    "edit_donations",
+    "delete_donations",
+  ]}
+/>
+
+<Callout type="info" title="Alcance por iglesia">
+  Los ingresos, gastos, campañas de recaudación y donativos están aislados por
+  iglesia: cada usuario solo puede ver y gestionar los movimientos de las
+  iglesias que tiene asignadas. En cambio, las **categorías de ingresos, gastos
+  y donaciones** son catálogos compartidos para todo el sistema.
+</Callout>
+
+<Callout type="warning" title="Diferencias importantes en permisos y pantallas">
+  - **Acceso del rol Pastor**: aunque el rol Pastor aparece habilitado para el
+    módulo financiero general, en la configuración inicial no incluye permisos
+    para ver ni editar ingresos, gastos, campañas, donativos ni categorías; si
+    un Pastor ingresa a esas secciones sin permisos adicionales asignados, el
+    sistema bloqueará la información.
+  - **Pantalla de Estadísticas Financieras**: la vista de estadísticas
+    anuales verifica únicamente el permiso general del panel principal para
+    mostrar la página, pero los datos de ingresos y gastos dentro de ella exigen
+    tener permisos de consulta de ingresos y gastos; además, algunos títulos del
+    balance anual pueden mostrarse con su clave interna si no están traducidos.
+  - **Centro principal de Finanzas y Donaciones**: la pantalla principal
+    muestra el resumen del mes y las campañas; si el usuario no tiene permisos
+    de campañas o donativos, las tarjetas y tablas quedarán restringidas por el
+    servidor aunque la vista abra.
+</Callout>
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Consultar el centro financiero y las estadísticas anuales
+
+<Steps>
+  <Step title="Revisar el resumen financiero del mes">
+    Ingresa a **Finanzas** desde el menú lateral. En la parte superior verás
+    las tarjetas de resumen con los **Ingresos del Mes**, **Gastos del Mes** (y
+    su variación porcentual frente al mes anterior) y **Donaciones** del mes.
+  </Step>
+  <Step title="Analizar estadísticas y balance anual">
+    Accede a la vista de **Estadísticas Financieras** para consultar el balance
+    anual entre ingresos y gastos, con indicador de salud financiera (Excelente,
+    Bueno, Estable, Advertencia o Crítico) y gráficos de tendencia mensual y
+    distribución por categoría. Puedes filtrar los resultados por **Iglesia** y
+    por **Año**.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/finanzas-centro.png"
+  title="Centro financiero y estadísticas anuales"
+  description="Tarjetas de resumen mensual, selector de iglesia y año, indicador de balance financiero y gráficos de ingresos y gastos."
+/>
+
+### 2. Configurar categorías de ingresos, gastos y donaciones
+
+<Steps>
+  <Step title="Crear categorías de ingresos y gastos">
+    Antes de registrar movimientos, ingresa a **Categorías de Ingresos** o
+    **Categorías de Gastos** (también accesibles desde el botón correspondiente
+    en la tabla de ingresos o gastos). Haz clic en **Nueva Categoría**, asigna
+    un nombre único, una descripción opcional y un color identificador.
+  </Step>
+  <Step title="Crear categorías de donaciones">
+    Ingresa a **Categorías de Donaciones** para definir los tipos de campañas
+    que manejará la iglesia (por ejemplo, Pro-Templo, Misiones o Ayuda Social),
+    indicando nombre, descripción y color.
+  </Step>
+</Steps>
+
+### 3. Registrar ingresos y gastos (y enviarlos a Siigo)
+
+<Steps>
+  <Step title="Registrar un ingreso">
+    Ve a **Ingresos** y haz clic en **Nuevo Ingreso**. Selecciona la
+    **Iglesia**, escribe el **Nombre del Ingreso**, elige la **Categoría** y la
+    **Fecha**, ingresa el **Monto** y, si lo deseas, indica el nombre del
+    **Donante** o selecciona un **Miembro** de la iglesia.
+  </Step>
+  <Step title="Registrar un gasto">
+    Ve a **Gastos** y haz clic en **Nuevo Gasto**. Selecciona la **Iglesia**,
+    ingresa el **Nombre del Gasto**, elige la **Categoría**, la **Fecha** y el
+    **Monto**. También puedes crear una categoría nueva directamente desde el
+    selector si aún no existe.
+  </Step>
+  <Step title="Enviar un movimiento a Siigo (opcional)">
+    En el menú de acciones de cualquier ingreso o gasto que aún no haya sido
+    enviado, selecciona **Enviar a Siigo** para generar el documento contable en
+    tu cuenta conectada.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/finanzas-ingresos.png"
+  title="Listado y formulario de ingresos y gastos"
+  description="Tabla de movimientos con buscador, acceso directo a categorías, menú de acciones con envío a Siigo y diálogo de creación."
+/>
+
+### 4. Gestionar campañas de recaudación y donativos
+
+<Steps>
+  <Step title="Crear una campaña de recaudación">
+    En la vista principal de **Finanzas** (sección de campañas), haz clic en
+    **Nueva Campaña**. Ingresa el nombre, descripción, meta económica, categoría
+    de donación, fechas de inicio y finalización e iglesia asociada. Cada
+    campaña muestra una tarjeta con su progreso hacia la meta.
+  </Step>
+  <Step title="Registrar un donativo">
+    En la sección inferior de donativos, haz clic en **Nuevo Donativo**. Elige
+    la **Campaña**, la **Fecha**, el **Monto**, el **Tipo de donante**, el
+    nombre del donante o el miembro asociado y una nota opcional.
+  </Step>
+</Steps>
+
+---
+
+## Campos y opciones
+
+### Ingresos y Gastos
+
+| Campo | Obligatorio | Aplica a | Descripción y opciones |
+| :--- | :--- | :--- | :--- |
+| **Iglesia** | Sí | Ingresos y Gastos | Sede a la que pertenece el movimiento. |
+| **Nombre del Ingreso / Gasto** | Sí | Ingresos y Gastos | Concepto corto del movimiento (máximo 50 caracteres). |
+| **Categoría** | Sí | Ingresos y Gastos | Categoría contable asociada (permite búsqueda y creación rápida). |
+| **Fecha** | Sí | Ingresos y Gastos | Fecha en que se recibió el ingreso o se realizó el gasto. |
+| **Monto** | Sí | Ingresos y Gastos | Valor monetario mayor o igual a 0. |
+| **Donante** | No | Solo Ingresos | Nombre en texto libre de quien aporta (útil para personas externas, máximo 100 caracteres). |
+| **Miembro** | No | Solo Ingresos | Miembro registrado de la iglesia que realiza el aporte. |
+
+### Categorías (Ingresos, Gastos y Donaciones)
+
+| Campo | Obligatorio | Descripción y opciones |
+| :--- | :--- | :--- |
+| **Nombre de Categoría** | Sí | Nombre único dentro del catálogo correspondiente (máximo 255 caracteres). |
+| **Color de Categoría** | No | Color identificador para distinguir la categoría en tablas y gráficos. |
+| **Descripción** | No | Detalle opcional sobre el uso de la categoría. |
+
+### Campañas de Recaudación y Donativos
+
+| Campo | Obligatorio | Aplica a | Descripción y opciones |
+| :--- | :--- | :--- | :--- |
+| **Nombre** | Sí | Campaña | Título de la campaña de recaudación (máximo 255 caracteres). |
+| **Meta** | Sí | Campaña | Monto objetivo a recaudar (mayor o igual a 0). |
+| **Categoría** | Sí | Campaña | Categoría de donación a la que pertenece la campaña. |
+| **Iglesia** | Sí | Campaña | Sede responsable de la campaña. |
+| **Fecha de inicio / Fecha de fin** | No | Campaña | Rango de vigencia; si se indican ambas, la fecha de fin debe ser igual o posterior a la de inicio. |
+| **Descripción** | No | Campaña | Propósito o detalles de la campaña. |
+| **Campaña** | Sí | Donativo | Campaña de la misma iglesia a la que se asigna el donativo. |
+| **Fecha** | Sí | Donativo | Fecha en que se recibe el donativo. |
+| **Monto** | Sí | Donativo | Valor del donativo (mayor o igual a 0). |
+| **Tipo** | Sí | Donativo | Tipo de donante: **Anónimo**, **Identificado** o **Miembro**. |
+| **Donante / Miembro** | No | Donativo | Nombre del donante (máximo 100 caracteres) o miembro registrado de la iglesia. |
+| **Nota** | No | Donativo | Observación adicional sobre el donativo. |
+
+---
+
+## Reglas de negocio y datos importantes
+
+- **Integración con Inventario**: cuando registras un mantenimiento con gasto en el módulo de **Inventario** y activas la sincronización con Finanzas, el sistema crea automáticamente un gasto en estado pagado dentro de la iglesia correspondiente.
+- **Envío a Siigo**: una vez que un ingreso o gasto ha sido marcado como enviado a Siigo, la opción **Enviar a Siigo** deja de mostrarse en su menú de acciones para evitar duplicados.
+- **Indicador de salud financiera**: en **Estadísticas Financieras**, el sistema compara el balance neto frente al total de ingresos del año seleccionado y clasifica la salud financiera desde **Crítico** hasta **Excelente**.
+- **Registro masivo de ingresos**: el servidor admite el registro de múltiples ingresos agrupados bajo un mismo nombre, iglesia y categoría, pero requiere contar tanto con permiso de creación como de edición de ingresos.
+
+<Callout type="warning" title="Inconsistencia en el tipo de donativo 'Identificado'">
+  Al crear o editar un donativo, si seleccionas la opción **Identificado** en el
+  campo **Tipo**, el sistema puede rechazar el guardado con un error de
+  validación, ya que el servidor espera el tipo para donantes externos con un
+  valor interno distinto. Mientras se corrige esta diferencia, utiliza las
+  opciones **Anónimo** o **Miembro** (junto con el campo **Donante** o
+  **Nota** si necesitas dejar constancia de un aportante externo).
+</Callout>
+
+---
+
+## Errores comunes y solución
+
+- **Error al guardar por nombre muy largo**: tanto en ingresos como en gastos, el nombre del movimiento tiene un límite máximo de **50 caracteres**. Si necesitas incluir más detalle, usa un título breve.
+- **El nombre de la categoría ya existe**: los nombres de categorías de ingresos, gastos y donaciones deben ser únicos en todo el sistema. Revisa el listado antes de crear una nueva.
+- **No aparecen miembros en el selector de donante o ingreso**: asegúrate de haber seleccionado primero la **Iglesia** (o una **Campaña** perteneciente a esa iglesia), ya que la lista de miembros se filtra según la sede.
+- **Error al crear una campaña por fechas**: verifica que la **Fecha de fin** sea igual o posterior a la **Fecha de inicio**.
+- **Error al enviar un ingreso o gasto a Siigo**: comprueba que la iglesia tenga configurada y activa la integración con Siigo en **Configuración** y que las reglas de facturación o categorías requeridas estén completas.
+
+---
+
+## Módulos relacionados
+
+- [Facturación Electrónica y Siigo](/es/docs/facturacion) — Configuración de conexión contable, reglas y envío de comprobantes a Siigo.
+- [Inventario](/es/docs/inventario) — Gastos de mantenimiento sincronizados automáticamente como egresos.
+- [Miembros y Visitantes](/es/docs/miembros) — Selección de miembros como aportantes en ingresos y donativos.
+- [Iglesias y Distritos](/es/docs/iglesias-distritos) — Sedes a las que se asignan ingresos, gastos y campañas.

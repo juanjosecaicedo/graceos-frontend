@@ -16,6 +16,7 @@ export default function EventsPage() {
       breadcrumbs={[
         { label: t("events.page.breadcrumbs") },
       ]}
+      docsUrl="/docs/eventos"
     >
       <EventsContent />
     </LayoutPage>

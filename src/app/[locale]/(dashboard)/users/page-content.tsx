@@ -14,6 +14,7 @@ export default function UsersPage() {
       description={t("users.description")}
       permission_view={PERMISSIONS.USERS.VIEW}
       breadcrumbs={[{ label: t("users.title"), href: "/users" }]}
+      docsUrl="/docs/usuarios-roles"
     >
       <UsersContent />
     </LayoutPage>
