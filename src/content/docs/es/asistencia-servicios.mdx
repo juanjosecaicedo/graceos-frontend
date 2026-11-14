@@ -1,0 +1,234 @@
+---
+title: Asistencia y Servicios
+description: Gestión de servicios recurrentes, toma de asistencia individual o masiva y seguimiento de participación.
+status: estable
+category: ministry
+order: 2
+roles: [ADMIN, Volunteer]
+---
+
+## Resumen y para qué sirve
+
+El módulo de **Asistencia y Servicios** permite administrar los servicios o cultos recurrentes de cada iglesia y llevar el control de asistencia de los miembros tanto a los cultos semanales como a eventos puntuales.
+
+Desde el panel administrativo puedes configurar los horarios de los servicios recurrentes, registrar la asistencia de múltiples miembros en un solo paso, editar o eliminar registros existentes y consultar el historial filtrado por iglesia o servicio. Adicionalmente, el sistema cuenta con herramientas de autoservicio para que los miembros consulten sus servicios del día y registren su propia asistencia desde integraciones externas, así como recordatorios automáticos por correo antes de cada servicio.
+
+---
+
+## Quién puede usarlo
+
+El acceso a las pantallas y acciones de este módulo se controla por rol y por permisos asignados en **Usuarios y Roles**. En la configuración inicial:
+
+- **Administrador (ADMIN)**: tiene acceso completo para ver, crear, editar y eliminar tanto servicios como registros de asistencia.
+- **Voluntario (Volunteer)**: por defecto solo puede registrar asistencias nuevas (sin acceso para ver el historial ni gestionar servicios).
+- **Pastor**: por defecto no tiene permisos asignados en este módulo; un administrador debe habilitarlos si necesita consultar o gestionar servicios y asistencias.
+
+<Permissions
+  roles={["ADMIN", "Volunteer"]}
+  permissions={[
+    "view_services",
+    "create_services",
+    "edit_services",
+    "delete_services",
+    "view_attendance",
+    "create_attendance",
+    "edit_attendance",
+    "delete_attendance",
+  ]}
+/>
+
+Los permisos disponibles cubren las siguientes acciones:
+
+- **Servicios**: ver el listado y detalle de servicios recurrentes, crear nuevos servicios, editar sus horarios o eliminarlos.
+- **Asistencia**: consultar el historial de asistencia, tomar asistencia (de forma masiva desde la pantalla), corregir un registro existente o eliminarlo.
+
+<Callout type="info" title="Alcance por iglesia">
+  Tanto los servicios como las asistencias están delimitados por iglesia. Los
+  usuarios solo pueden ver, crear, editar o eliminar registros de sus iglesias
+  asignadas. Al registrar una asistencia, el sistema verifica que el miembro y
+  el servicio o evento pertenezcan a tus iglesias autorizadas. Solo los usuarios
+  globales del sistema pueden operar sobre todas las iglesias.
+</Callout>
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Gestionar servicios recurrentes
+
+En la sección **Servicios** verás la tabla de cultos o reuniones semanales, con filtros por día de la semana, iglesia y un campo de búsqueda.
+
+<Steps>
+  <Step title="Abrir el formulario de creación">
+    Si tienes permiso para crear servicios, haz clic en **Nuevo Servicio** para
+    abrir la ventana de registro.
+  </Step>
+  <Step title="Completar los datos del servicio">
+    Selecciona la **Iglesia**, escribe el **Nombre** del culto, elige el
+    **Día** de la semana, define la **Hora de inicio** y la **Hora de
+    finalización**, y opcionalmente añade una **Descripción** y la cantidad de
+    **Asistentes esperados**.
+  </Step>
+  <Step title="Guardar, editar o eliminar">
+    Haz clic en **Crear Servicio** para guardarlo. Desde el menú de acciones de
+    cada fila en la tabla puedes editar los datos del servicio o eliminarlo tras
+    confirmar la acción.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/asistencia-servicios.png"
+  title="Listado y modal de servicios recurrentes"
+  description="Tabla de servicios con filtros por día e iglesia, junto a la ventana emergente para crear o editar horarios."
+/>
+
+### 2. Tomar asistencia masiva y gestionar registros
+
+En la sección **Asistencia** verás el historial de participaciones con filtros por servicio e iglesia. La tabla muestra el nombre y correo del miembro, si asistió a un **Servicio** o **Evento**, la iglesia y la fecha de registro.
+
+<Steps>
+  <Step title="Iniciar la toma de asistencia">
+    Haz clic en el botón de toma de asistencia desde la barra superior. En la
+    aplicación web, todo registro nuevo se realiza en modo masivo para marcar a
+    varios miembros a la vez.
+  </Step>
+  <Step title="Elegir servicio o evento">
+    Selecciona si la asistencia corresponde a un **Servicio** o a un **Evento**
+    y elige la actividad específica. Al seleccionarla, la lista de miembros se
+    filtra automáticamente para mostrar solo a las personas de esa iglesia.
+  </Step>
+  <Step title="Seleccionar miembros y guardar">
+    Busca y marca a los miembros en la lista (puedes desplazarte hacia abajo
+    para cargar más personas) o usa la opción **Seleccionar todos los
+    filtrados** para marcar toda la lista de una vez. Al confirmar, se guarda la
+    asistencia de todas las personas seleccionadas.
+  </Step>
+  <Step title="Editar o eliminar un registro">
+    En las acciones de cada fila, si tienes permiso de edición, puedes cambiar el
+    miembro o el servicio/evento asociado a ese registro. Si tienes permiso para
+    eliminar, puedes borrar el registro previa confirmación.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/asistencia-registro.png"
+  title="Toma de asistencia masiva en /attendance"
+  description="Ventana emergente con selector de servicio o evento y lista de miembros con selección múltiple."
+/>
+
+### 3. Autoservicio de asistencia para miembros
+
+Si la iglesia utiliza integraciones externas (como una aplicación móvil o portal para miembros), los miembros pueden:
+
+- **Consultar servicios pendientes del día**: ver los servicios de su iglesia en los que aún no han registrado su asistencia hoy.
+- **Consultar su historial**: revisar sus asistencias anteriores ordenadas de la más reciente a la más antigua.
+- **Registrar su propia asistencia**: marcar su presencia en un servicio o evento de su misma iglesia (el sistema impide registros duplicados).
+- **Ver el detalle de una asistencia**: consultar únicamente los registros que le pertenecen.
+
+---
+
+## Campos y opciones
+
+### Servicios recurrentes
+
+| Campo                | Tipo      | Obligatorio | Descripción / Opciones disponibles                                                     |
+| :------------------- | :-------- | :---------- | :------------------------------------------------------------------------------------- |
+| Iglesia              | Selección | Sí          | Iglesia a la que pertenece el servicio.                                                |
+| Nombre               | Texto     | Sí          | Nombre del culto o reunión (mínimo 2 caracteres en pantalla, máximo 50 al guardar).    |
+| Día                  | Selección | Sí          | Día de la semana, de Lunes a Domingo.                                                  |
+| Hora de inicio       | Hora      | Sí          | Hora en que comienza el servicio.                                                      |
+| Hora de finalización | Hora      | Sí          | Hora en que termina el servicio (debe ser posterior a la hora de inicio).              |
+| Descripción          | Texto     | No          | Detalles adicionales sobre el servicio (máximo 255 caracteres).                        |
+| Asistentes esperados | Número    | No          | Cantidad estimada de personas que asistirán (mínimo 0; por defecto `0`).               |
+
+### Toma de asistencia (masiva y edición)
+
+| Campo              | Tipo               | Obligatorio | Descripción / Opciones disponibles                                                                 |
+| :----------------- | :----------------- | :---------- | :------------------------------------------------------------------------------------------------- |
+| Servicio o Evento  | Selección          | Sí          | Debes elegir un servicio recurrente o un evento al que corresponde la asistencia.                  |
+| Miembros / Miembro | Selección múltiple | Sí          | Al tomar asistencia nueva puedes marcar uno o varios miembros; al editar solo puedes elegir uno.   |
+| Fecha              | Automática         | No          | El sistema registra automáticamente la fecha actual (la pantalla no muestra un selector de fecha). |
+
+<Callout type="info" title="Selección obligatoria de servicio o evento">
+  No es posible guardar una asistencia sin asociarla primero a un servicio o a
+  un evento.
+</Callout>
+
+---
+
+## Reglas de negocio y datos importantes
+
+- **Horarios únicos por servicio**: no pueden existir dos servicios en la misma iglesia, el mismo día y a la misma hora de inicio.
+- **Control de asistencias duplicadas**:
+  - **En servicios**: un miembro puede asistir al mismo servicio en distintas fechas, pero solo puede tener una asistencia registrada por día.
+  - **En eventos**: un miembro solo puede registrar una asistencia por evento.
+- **Recordatorios automáticos**: el sistema envía recordatorios por correo a los miembros activos de la iglesia que tengan correo configurado antes del día de cada servicio programado (por defecto 1 día antes, según la configuración global).
+- **Registro nuevo siempre en modo masivo**: aunque al editar se modifica un registro individual, al crear asistencias nuevas desde la pantalla siempre se utiliza el selector múltiple.
+
+### Limitaciones y notas del sistema actual
+
+<Callout type="warning" title="Acceso al menú lateral de Servicios">
+  Actualmente, el enlace hacia **Servicios** en el menú lateral requiere
+  tener permiso de visualización de **Inventario** además del permiso propio de
+  **Servicios**. Si un usuario puede ver servicios pero no inventario, no verá
+  el acceso directo en el menú lateral.
+</Callout>
+
+<Callout type="warning" title="Formularios en ventana emergente">
+  Tanto **Servicios** como **Asistencia** abren ventanas emergentes en la misma
+  pantalla para crear o editar registros, en lugar de abrir páginas dedicadas.
+</Callout>
+
+<Callout type="warning" title="Diferencias entre el formulario de Servicios y lo que acepta el sistema">
+  El formulario en pantalla pide la **Hora de finalización** como obligatoria,
+  aunque el sistema permite dejarla vacía. Por otro lado, la pantalla no
+  advierte antes de guardar si el nombre supera los 50 caracteres, si la
+  descripción supera los 255 caracteres o si la hora de finalización es anterior
+  a la de inicio; esos errores aparecerán al intentar guardar.
+</Callout>
+
+<Callout type="warning" title="Fecha de asistencia no editable en pantalla">
+  El sistema guarda una fecha específica para controlar que no haya asistencias
+  repetidas en el mismo día, pero la pantalla de toma de asistencia no incluye
+  un campo para elegir fecha (siempre usa la fecha de hoy) y la tabla muestra la
+  fecha en que se creó el registro.
+</Callout>
+
+<Callout type="warning" title="Nota sobre el buscador de las tablas">
+  Actualmente el buscador de las tablas de **Servicios** y **Asistencia** no
+  filtra los resultados desde el servidor. Usa los filtros desplegables de día,
+  iglesia o servicio para acotar la lista.
+</Callout>
+
+<Callout type="warning" title="Validaciones básicas en el formulario de Asistencia">
+  La ventana de toma de asistencia realiza comprobaciones básicas en pantalla
+  antes de habilitar el botón de guardar, por lo que algunas reglas específicas
+  se validan directamente al enviar el registro.
+</Callout>
+
+<Callout type="warning" title="Orden de los días de la semana">
+  En el sistema, los días de la semana están ordenados de Lunes a Domingo. En
+  pantalla simplemente verás el nombre de cada día para seleccionarlo sin
+  preocuparte por su numeración.
+</Callout>
+
+---
+
+## Errores comunes y solución
+
+| Síntoma en pantalla | Causa probable | Cómo resolverlo |
+| :--- | :--- | :--- |
+| **No tienes permiso para ver o modificar** | Tu usuario no tiene el permiso requerido o el registro pertenece a una iglesia que no tienes asignada. | Solicita a un administrador que revise tus permisos en **Usuarios y Roles** y confirme tus iglesias asignadas. |
+| **No se encuentra el servicio o asistencia** | El registro fue eliminado o el servicio/evento no corresponde a la iglesia del miembro. | Actualiza la página y verifica que el servicio o evento pertenezca a la misma iglesia del miembro. |
+| **El formulario no permite guardar** | Falta elegir un servicio o evento, la hora de finalización es igual o anterior a la hora de inicio, o algún texto supera el límite permitido. | Revisa que hayas seleccionado un servicio o evento, que la hora de fin sea posterior a la de inicio y que el nombre no supere 50 caracteres. |
+| **Error inesperado al guardar** | Intentaste crear un servicio en la misma iglesia, día y hora de inicio que otro ya existente, o registrar a un miembro que ya tiene asistencia hoy en ese servicio o en ese evento. | Revisa la tabla para confirmar que no exista ya ese horario de servicio o que el miembro no haya sido marcado previamente en la misma fecha o evento. |
+
+---
+
+## Módulos relacionados
+
+- [Miembros y Visitantes](/es/docs/miembros): gestión de los miembros que se seleccionan al tomar asistencia y destinatarios de los recordatorios.
+- [Eventos](/es/docs/eventos): creación y administración de eventos a los que también se puede registrar asistencia.
+- [Iglesias y Distritos](/es/docs/iglesias-distritos): configuración de las iglesias a las que pertenecen los servicios y el alcance multi-iglesia.
+- [Usuarios y Roles](/es/docs/usuarios-roles): asignación de permisos de servicios y asistencia a roles como Administrador, Pastor y Voluntario.
+- [Configuración](/es/docs/configuracion): parámetros globales que controlan el envío de recordatorios automáticos de servicios.

@@ -1,8 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { HTTP_STATUS } from "@/lib/http-status";
 import api from "@/lib/api";
 
-export async function GET(_request: NextRequest) {
+export async function GET() {
   try {
     const { data: raw } = await api.get("/statistics");
     const st = raw?.data ?? {};
@@ -15,15 +15,22 @@ export async function GET(_request: NextRequest) {
     const currentMonthIdx = new Date().getMonth(); // 0 to 11
     const monthsData = st.financial?.income_vs_expenses?.tooltip_data ?? [];
     const currentMonthData = monthsData[currentMonthIdx] ?? {};
-    const prevMonthData = monthsData[currentMonthIdx > 0 ? currentMonthIdx - 1 : 0] ?? {};
+    const prevMonthData =
+      monthsData[currentMonthIdx > 0 ? currentMonthIdx - 1 : 0] ?? {};
 
     const expenseCurrent = Number(currentMonthData.expenses ?? 0);
     const expensePrev = Number(prevMonthData.expenses ?? 0);
-    const expenseGrowth = expensePrev > 0
-      ? Number((((expenseCurrent - expensePrev) / expensePrev) * 100).toFixed(2))
-      : 0;
+    const expenseGrowth =
+      expensePrev > 0
+        ? Number(
+            (((expenseCurrent - expensePrev) / expensePrev) * 100).toFixed(2),
+          )
+        : 0;
 
-    const donationTotal = Number(st.financial?.donation_types?.summary?.total?.replace(/[^0-9.-]+/g, "") ?? 0);
+    const donationTotal = Number(
+      st.financial?.donation_types?.summary?.total?.replace(/[^0-9.-]+/g, "") ??
+        0,
+    );
 
     const data = {
       incomes: {
@@ -64,7 +71,7 @@ export async function GET(_request: NextRequest) {
       },
       {
         status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      }
+      },
     );
   }
 }

@@ -1,0 +1,226 @@
+---
+title: Usuarios y Roles
+description: Gestión de cuentas, matriz de permisos, roles y asignación de usuarios a iglesias.
+status: estable
+category: administration
+order: 1
+roles: [ADMIN]
+---
+
+## Resumen y para qué sirve
+
+El módulo de **Usuarios y Roles** centraliza la administración de cuentas de acceso a la plataforma, la asignación de iglesias por usuario y la configuración de roles junto con su matriz de permisos.
+
+Desde la sección de **Usuarios** (`/users`) puedes consultar el directorio de cuentas (con filtros por búsqueda, estado activo/inactivo y roles), crear y editar usuarios, activar o desactivar cuentas directamente desde la tabla, cambiar contraseñas y asignar las iglesias a las que cada persona tiene acceso. Desde **Roles y Permisos** (`/roles`) administras los roles disponibles (crear, editar, duplicar y eliminar) y configuras qué acciones puede realizar cada rol en la matriz interactiva de permisos.
+
+---
+
+## Quién puede usarlo
+
+Por defecto, el rol **ADMIN** cuenta con todos los permisos del sistema. Los roles **Pastor** (17 permisos base, como consultar el panel principal, miembros, iglesias, eventos, finanzas, voluntarios y tareas) y **Volunteer** (6 permisos base, como consultar el panel principal, eventos, registrar asistencia y tareas de voluntarios) no tienen permisos sobre usuarios ni sobre roles asignados por defecto.
+
+<Permissions
+  roles={["ADMIN"]}
+  permissions={[
+    "view_users",
+    "create_users",
+    "edit_users",
+    "delete_users",
+    "assign_churches_to_users",
+    "view_roles",
+    "create_roles",
+    "edit_roles",
+    "delete_roles",
+    "view_role_permissions",
+    "edit_role_permissions",
+  ]}
+/>
+
+- **Ver usuarios (`view_users`)**: permite consultar el directorio de usuarios y abrir el detalle de cada cuenta.
+- **Crear usuarios (`create_users`)**: habilita el acceso al formulario para registrar nuevas cuentas de acceso.
+- **Editar usuarios (`edit_users`)**: permite modificar los datos de una cuenta y activar o desactivar usuarios directamente desde el listado.
+- **Eliminar usuarios (`delete_users`)**: permite eliminar cuentas de usuario (excepto tu propia cuenta en sesión).
+- **Asignar iglesias (`assign_churches_to_users`)**: autoriza vincular o desvincular iglesias a la cuenta de un usuario.
+- **Gestionar roles (`view_roles`, `create_roles`, `edit_roles`, `delete_roles`)**: permisos para consultar, crear, editar y eliminar roles en la pantalla de Roles y Permisos.
+- **Gestionar matriz de permisos (`view_role_permissions`, `edit_role_permissions`)**: permisos para consultar y activar o desactivar permisos por rol en la matriz.
+
+<Callout type="warning" title="Nota de seguridad sobre Roles y Matriz de Permisos">
+  Actualmente, el módulo de **Roles y Permisos** no restringe el acceso a nivel de servidor para usuarios que ya iniciaron sesión, y la pantalla de roles y la matriz de permisos tampoco bloquean su visualización o edición en la interfaz según los permisos del rol. Por ello, asegúrate de otorgar acceso a la plataforma únicamente a personal de confianza mientras se refuerza esta protección.
+</Callout>
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Consultar y gestionar el listado de usuarios (`/users`)
+
+En la pantalla principal de **Usuarios** verás tarjetas de resumen (Total de usuarios, Usuarios activos, Roles del sistema y Roles asignados) junto con la tabla paginada de cuentas.
+
+<Steps>
+  <Step title="Filtrar cuentas">
+    Usa el buscador por nombre o correo electrónico, el filtro por estado (**Activo** / **Inactivo**) y el filtro por roles. La tabla muestra todos los usuarios registrados **excepto tu propia cuenta en sesión**.
+  </Step>
+  <Step title="Activar o desactivar un usuario">
+    Desde la columna **Estado** en la tabla, activa o desactiva el interruptor para habilitar o suspender el acceso de la cuenta sin necesidad de abrir el formulario de edición.
+  </Step>
+  <Step title="Editar o eliminar">
+    Usa el botón de editar en la fila correspondiente para modificar los datos del usuario, o la opción de eliminar para borrar su cuenta previa confirmación.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/usuarios-listado.png"
+  title="Listado de usuarios y filtros"
+  description="Vista de /users con métricas de usuarios activos/inactivos, filtros por rol y tabla con interruptor de estado, botón de iglesias y acciones."
+/>
+
+### 2. Crear un nuevo usuario
+
+Accede desde el botón **Nuevo Usuario** en la parte superior del listado.
+
+<Steps>
+  <Step title="Esperar la carga de roles">
+    Al abrir el formulario, el sistema carga automáticamente la lista de roles disponibles para que puedas asignarlos.
+  </Step>
+  <Step title="Completar datos de la cuenta">
+    Ingresa el nombre, correo electrónico, contraseña (mínimo 6 caracteres), confirmación de contraseña, teléfono opcional, color identificador (azul `#3B82F6` por defecto), al menos un rol y las opciones de estado (**Activo**, **Solicitar cambio de contraseña** y, si eres Usuario Global, **Usuario Global**).
+  </Step>
+  <Step title="Guardar usuario">
+    Haz clic en **Crear Usuario**. El sistema cifra la contraseña de forma segura y asigna los roles seleccionados.
+  </Step>
+</Steps>
+
+### 3. Editar un usuario y cambiar su contraseña
+
+Desde la tabla de usuarios, entra a la opción de edición de la cuenta que deseas actualizar.
+
+<Steps>
+  <Step title="Actualizar datos generales">
+    Modifica el nombre, correo, teléfono, color, roles o estado y guarda con **Actualizar Usuario**. Al editar, la contraseña no es obligatoria a menos que desees asignarle una nueva.
+  </Step>
+  <Step title="Cambiar contraseña desde el diálogo">
+    El formulario incluye el botón **Cambiar contraseña** para abrir una ventana emergente y definir una nueva clave para ese usuario.
+  </Step>
+</Steps>
+
+<Callout type="warning" title="Limitación actual al cambiar contraseña desde el diálogo">
+  Actualmente, al guardar una nueva clave desde la ventana emergente **Cambiar contraseña**, puede producirse un error de validación porque el campo de confirmación no coincide con lo esperado por el servidor. Si esto ocurre, te recomendamos actualizar la contraseña directamente desde los campos principales del formulario o contactar al soporte técnico.
+</Callout>
+
+### 4. Asignar iglesias a un usuario
+
+Desde el listado de usuarios puedes definir qué iglesias puede ver y administrar cada cuenta.
+
+<Steps>
+  <Step title="Abrir el selector de iglesias">
+    En la tabla de **Usuarios**, haz clic en el botón `+` dentro de la columna **Iglesias asignadas** de la persona correspondiente.
+  </Step>
+  <Step title="Seleccionar iglesias y confirmar">
+    Marca o desmarca las iglesias a las que tendrá acceso el usuario y guarda los cambios.
+  </Step>
+  <Step title="Actualización de accesos">
+    El sistema reemplaza las asignaciones anteriores por tu nueva selección. Si desmarcas todas las iglesias y guardas, el usuario quedará sin sedes asignadas.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/usuarios-crear.png"
+  title="Diálogo de asignación masiva de iglesias"
+  description="Ventana abierta desde la tabla de usuarios para seleccionar múltiples iglesias."
+/>
+
+### 5. Administrar roles y matriz de permisos (`/roles`)
+
+La pantalla de **Roles y Permisos** reúne en un solo lugar las tarjetas de resumen, el listado expandible de roles, la ventana para crear/editar/duplicar roles y la matriz interactiva de permisos.
+
+<Steps>
+  <Step title="Crear, editar o duplicar un rol">
+    Haz clic en **Crear Rol Personalizado** o usa las acciones de cada rol para editarlo o duplicarlo. Ten en cuenta que al duplicar un rol se copia el nombre con el sufijo **(Copia)**, pero **no se copian los permisos** del rol original, por lo que deberás marcarlos manualmente en la matriz.
+  </Step>
+  <Step title="Consultar la matriz de permisos">
+    En la parte inferior verás la **Matriz de Permisos**, donde las filas muestran los permisos agrupados por módulo y las columnas representan cada rol. Puedes usar el buscador para encontrar un permiso específico.
+  </Step>
+  <Step title="Activar o desactivar un permiso">
+    Haz clic directamente sobre cualquier celda de la matriz para conceder o quitar ese permiso al rol correspondiente.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/usuarios-roles-matriz.png"
+  title="Gestión de roles y matriz de permisos"
+  description="Vista de /roles con tarjetas de resumen, listado de roles y matriz de permisos agrupados por módulo."
+/>
+
+---
+
+## Campos y opciones
+
+### Campos de Usuario
+
+| Campo | Tipo / Formato | Obligatorio | Reglas y notas |
+| :--- | :--- | :--- | :--- |
+| **Nombre completo** | Texto (máx. 255 caracteres) | Sí al crear / Opcional al editar | Nombre visible del usuario en la plataforma. |
+| **Correo electrónico** | Correo electrónico | Sí | Debe ser único; no puede repetirse con otra cuenta registrada. |
+| **Contraseña** | Texto (mín. 6 caracteres) | Sí al crear / Opcional al editar | Se almacena cifrada de forma segura. |
+| **Confirmar contraseña** | Texto (mín. 6 caracteres) | Sí al crear / Si cambias contraseña | Debe coincidir exactamente con la contraseña ingresada. |
+| **Teléfono** | Texto (máx. 20 caracteres) | No | Número de contacto opcional. |
+| **Color** | Color hexadecimal (`#RRGGBB`) | Sí al crear / Opcional al editar | Color identificador de la cuenta; por defecto usa `#3B82F6`. |
+| **Rol** | Selección múltiple | Mínimo 1 en el formulario | Define los permisos del usuario dentro del sistema. |
+| **Activo** | Interruptor (Sí / No) | No (activo por defecto) | Determina si la cuenta puede iniciar sesión. |
+| **Solicitar cambio de contraseña** | Casilla de verificación | No | Exige que el usuario cambie su contraseña en su próximo inicio de sesión. |
+| **Usuario Global** | Casilla de verificación | No | Otorga acceso a todas las iglesias; solo otro Usuario Global puede activarlo. |
+| **Notas adicionales** | Texto | No | Campo visible en el formulario, pero actualmente no se guarda en el sistema. |
+| **Iglesias asignadas** | Relación con sedes | Solo lectura en detalle | Sedes vinculadas a la cuenta desde la tabla de usuarios. |
+
+### Campos de Rol
+
+| Campo | Tipo / Formato | Obligatorio | Reglas y notas |
+| :--- | :--- | :--- | :--- |
+| **Nombre del rol** | Texto (máx. 255 caracteres) | Sí | Debe ser único; no puede repetirse con otro rol existente. |
+| **Ámbito (Guard)** | Texto | Sí en el formulario | Valor por defecto `"web"` para acceso desde la plataforma web. |
+
+### Asignación de iglesias a un usuario
+
+| Campo | Tipo | Reglas y notas |
+| :--- | :--- | :--- |
+| **Usuario** | Cuenta existente | Usuario al que se le configurará el acceso por sede. |
+| **Iglesias seleccionadas** | Selección múltiple | Lista de sedes habilitadas; si se guarda vacía, se retiran todas las asignaciones previas. |
+
+---
+
+## Reglas de negocio y datos importantes
+
+- **Listado sin filtrado por iglesia**: La pantalla de usuarios muestra todas las cuentas registradas en la plataforma (excepto tu propia cuenta), sin restringir la lista por las iglesias asignadas.
+- **Prevención de autoeliminación**: Por seguridad, ningún usuario puede eliminar su propia cuenta desde el sistema.
+- **Protección de Usuarios Globales**: Únicamente una cuenta marcada como **Usuario Global** puede asignar o quitar esa condición a otra cuenta. Además, los Usuarios Globales omiten las restricciones por sede y tienen acceso a todas las iglesias.
+- **Sin protección especial sobre el rol ADMIN**: Actualmente, el sistema no bloquea la edición, eliminación ni el cambio de permisos del rol `ADMIN`. Evita modificar o eliminar este rol sin respaldo administrativo para no perder acceso a la configuración.
+
+<Callout type="warning" title="Limitaciones actuales detectadas en el módulo">
+  Ten en cuenta los siguientes comportamientos actuales al trabajar con usuarios y roles:
+
+  - El campo **Notas adicionales** del formulario de usuario no se guarda actualmente en el sistema.
+  - La casilla **Solicitar cambio de contraseña** permanece oculta al editar un usuario existente.
+  - El botón `+` en la columna **Iglesias asignadas** se muestra incluso si tu cuenta no tiene permiso para asignar iglesias, y si ocurre un rechazo de permisos es posible que no veas un mensaje de error en pantalla.
+  - Al crear o editar un rol, o al modificar permisos en la matriz, la lista superior de roles y la matriz inferior pueden tardar en reflejarse entre sí hasta que recargues la página.
+</Callout>
+
+---
+
+## Errores comunes y solución
+
+| Síntoma en pantalla | Causa más frecuente | Cómo resolverlo |
+| :--- | :--- | :--- |
+| **No puedes eliminar un usuario o ves acceso denegado** | Tu cuenta no tiene permiso para eliminar usuarios o estás intentando eliminar tu propia cuenta. | Solicita a otro administrador con permisos que elimine la cuenta; no es posible autoeliminarse. |
+| **No se guardan las iglesias asignadas a un usuario** | Tu cuenta no tiene el permiso para asignar iglesias ni es Usuario Global. | Pide al administrador que agregue el permiso de asignación de iglesias a tu rol. |
+| **Error de validación al crear o editar usuario** | El correo electrónico ya pertenece a otra cuenta, no seleccionaste ningún rol o las contraseñas no coinciden. | Verifica que el correo sea único, asigna al menos un rol y confirma que ambas contraseñas sean idénticas. |
+| **Error al guardar en el diálogo "Cambiar contraseña"** | Desajuste interno en la validación de confirmación de contraseña dentro de la ventana emergente. | Cambia la contraseña desde los campos principales de edición si están disponibles o solicita asistencia técnica. |
+| **No se puede crear o renombrar un rol** | Ya existe otro rol registrado con exactamente el mismo nombre. | Ingresa un nombre de rol diferente y único. |
+| **El rol o permiso nuevo no aparece actualizado en la pantalla** | La lista de roles y la matriz de permisos no se actualizaron juntas tras el último cambio. | Recarga la página de **Roles y Permisos** para refrescar toda la vista. |
+
+---
+
+## Módulos relacionados
+
+- [Iglesias y Distritos](/es/docs/iglesias-distritos) — Administración de las sedes disponibles para asignar a cada usuario.
+- [Configuración](/es/docs/configuracion) — Ajustes globales de la plataforma y permisos de administración.
+- [Miembros y Visitantes](/es/docs/miembros) — Directorio de membresía con alcance según las iglesias asignadas al usuario.

@@ -1365,7 +1365,8 @@
       "daily_verses": "Asignaciones",
       "daily_verses_stats": "Estadísticas Globales",
       "daily_verses_fallback": "Biblioteca de Respaldo",
-      "daily_verses_settings": "Configuración Global"
+      "daily_verses_settings": "Configuración Global",
+      "documentation": "Documentación"
     },
     "status_inactivo": "Inactivo"
   },
@@ -6763,7 +6764,9 @@
       "thu": "Jue",
       "fri": "Vie",
       "sat": "Sáb",
-      "unassigned": "Sin asignar"
+      "unassigned": "Sin asignar",
+      "today": "Hoy",
+      "coverage": "{assigned} / {total} días asignados"
     },
     "filters": {
       "all_statuses": "Todos los estados",
@@ -6938,7 +6941,23 @@
       "completion_rate": "Pase a Historia 2",
       "avg_video_progress": "Progreso promedio de video",
       "by_church_chart": "Vistas por iglesia",
-      "by_church_table": "Desglose por iglesia"
+      "by_church_table": "Desglose por iglesia",
+      "clear_filters": "Limpiar",
+      "preset_7d": "7 días",
+      "preset_30d": "30 días",
+      "preset_all": "Todo",
+      "publish_rate": "Tasa de publicación",
+      "reach_title": "Alcance y aperturas",
+      "opens_per_viewer": "{ratio} aperturas / espectador",
+      "story_funnel_title": "Retención de historias",
+      "video_engagement_title": "Reproducción de video",
+      "avg_progress_hint": "Porcentaje promedio visto del video",
+      "top_churches_hint": "Top {count} iglesias por actividad",
+      "churches_count": "{count} iglesias",
+      "empty_church_title": "Sin datos por iglesia",
+      "empty_church_desc": "No se registraron vistas de historias en el rango de fechas seleccionado.",
+      "load_error": "No pudimos cargar las estadísticas.",
+      "retry": "Reintentar"
     },
     "fallback": {
       "page_title": "Biblioteca de Respaldo",
@@ -7016,6 +7035,67 @@
       "video_format": "Formato de video no permitido. Usa: {formats}.",
       "video_size": "El video supera el peso máximo de {max} MB.",
       "video_duration": "El video supera la duración máxima de {max} segundos."
+    }
+  },
+  "docs": {
+    "title": "Documentación",
+    "subtitle": "Guía de uso y referencia de GraceOS",
+    "back_to_dashboard": "Volver al Dashboard",
+    "floating_button": "Ver documentación",
+    "floating_hide": "Ocultar botón de documentación",
+    "floating_show": "Mostrar botón de documentación",
+    "search": {
+      "placeholder": "Buscar en la documentación...",
+      "button": "Buscar",
+      "empty": "No se encontraron resultados.",
+      "group_modules": "Módulos"
+    },
+    "toc": {
+      "title": "En esta página"
+    },
+    "nav": {
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "open_menu": "Abrir menú de documentación"
+    },
+    "home": {
+      "welcome": "Bienvenido a la documentación de GraceOS",
+      "description": "Explora las guías, módulos y permisos del sistema para sacar el máximo provecho a tu iglesia.",
+      "browse_modules": "Explorar módulos",
+      "read_guide": "Leer guía"
+    },
+    "callout": {
+      "info": "Información",
+      "warning": "Advertencia",
+      "danger": "Peligro",
+      "tip": "Consejo",
+      "important": "Importante"
+    },
+    "badge": {
+      "estable": "Estable",
+      "beta": "Beta",
+      "proximamente": "Próximamente"
+    },
+    "permissions": {
+      "title": "Permisos requeridos",
+      "roles_label": "Roles",
+      "codes_label": "Códigos de permiso"
+    },
+    "code": {
+      "copy": "Copiar",
+      "copied": "Copiado"
+    },
+    "screenshot": {
+      "label": "Captura de pantalla"
+    },
+    "categories": {
+      "core": "Núcleo",
+      "administration": "Administración",
+      "people": "Personas",
+      "ministry": "Ministerio",
+      "finances": "Finanzas",
+      "communications": "Comunicaciones",
+      "platform": "Plataforma"
     }
   }
 }

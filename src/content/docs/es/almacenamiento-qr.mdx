@@ -1,0 +1,215 @@
+---
+title: Almacenamiento y Códigos QR
+description: Gestión de carpetas, archivos con visibilidad entre iglesias, generador de códigos QR personalizados, y exportación e importación de datos.
+status: estable
+category: communications
+order: 2
+roles: [ADMIN]
+---
+
+## Resumen y para qué sirve
+
+Este módulo reúne las herramientas de gestión documental y utilidades operativas de la iglesia:
+
+- **Archivos y Carpetas (Almacenamiento)**: permite organizar documentos, imágenes, videos, audios, presentaciones y archivos comprimidos en carpetas jerárquicas, previsualizarlos en línea, descargarlos y controlar qué iglesias pueden ver cada archivo.
+- **Generador de Códigos QR**: permite crear códigos QR personalizados (sitios web, texto libre, correo electrónico, teléfono, red WiFi, tarjeta de contacto o evento), ajustar su diseño visual (colores, degradados, estilo de puntos y esquinas, tamaño, margen y nivel de corrección de errores), descargarlos o copiarlos y guardarlos para reutilizarlos.
+- **Centro de Exportaciones e Importaciones** (herramientas complementarias): permiten extraer listados filtrados de la plataforma en formato CSV o Excel, así como descargar plantillas y cargar registros de forma masiva.
+
+---
+
+## Quién puede usarlo
+
+El acceso depende del rol y de los permisos asignados en **Usuarios y Roles**. En la configuración inicial del sistema, únicamente el rol **Administrador (ADMIN)** cuenta con todos los permisos de estas herramientas.
+
+<Permissions
+  roles={["ADMIN"]}
+  permissions={[
+    "view_folders",
+    "create_folders",
+    "edit_folders",
+    "delete_folders",
+    "view_files",
+    "create_files",
+    "edit_files",
+    "delete_files",
+    "view_qr_codes",
+    "create_qr_codes",
+    "edit_qr_codes",
+    "delete_qr_codes",
+    "view_exports",
+    "create_imports",
+  ]}
+/>
+
+- **Carpetas y Archivos**: los permisos de carpetas controlan la navegación, creación, renombrado y eliminación de carpetas; los permisos de archivos controlan la consulta, carga, edición, eliminación y configuración de privacidad entre iglesias.
+- **Generador de Códigos QR**: permite consultar el generador y los códigos guardados, crear nuevos códigos, actualizar su diseño o nombre y eliminarlos.
+- **Exportaciones e Importaciones**: requieren permisos específicos para consultar y descargar exportaciones o realizar cargas masivas de datos.
+
+<Callout type="warning" title="Diferencia de permisos en la privacidad de archivos">
+  En la configuración actual del sistema, el control para asignar o quitar qué
+  iglesias pueden ver un archivo requiere permisos de creación y eliminación de
+  archivos además del permiso de edición. Si un usuario tiene permiso para
+  editar archivos pero no para crearlos o eliminarlos, podría recibir un aviso de
+  acceso denegado al guardar la privacidad.
+</Callout>
+
+<Callout type="info" title="Alcance por iglesia en archivos">
+  Un usuario solo puede ver, editar o eliminar archivos que pertenezcan a sus
+  iglesias asignadas o que hayan sido compartidos explícitamente con alguna de
+  ellas mediante la configuración de privacidad. Los usuarios globales del
+  sistema tienen acceso a los archivos de todas las iglesias.
+</Callout>
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Organizar carpetas y subir archivos
+
+<Steps>
+  <Step title="Crear una carpeta">
+    Ingresa a **Carpetas y Archivos** desde el menú lateral y haz clic en
+    **Nueva Carpeta**. Escribe el nombre de la carpeta, elige un color
+    identificador y, si lo deseas, selecciona una **Carpeta padre** para
+    anidarla (o déjala en la raíz).
+  </Step>
+  <Step title="Entrar a una carpeta y elegir la iglesia propietaria">
+    Haz clic sobre una carpeta para abrirla. Dentro de la carpeta verás el panel
+    de carga: antes de arrastrar o seleccionar archivos, elige la **Iglesia**
+    propietaria en el selector superior.
+  </Step>
+  <Step title="Subir, previsualizar y gestionar archivos">
+    Arrastra hasta 10 archivos simultáneamente o haz clic para examinarlos en
+    tu equipo. Una vez subidos, puedes hacer clic en un archivo para abrir su
+    **Vista previa**, usar el menú de acciones para **Renombrar** o **Eliminar**,
+    descargarlo o configurar su privacidad.
+  </Step>
+  <Step title="Compartir visibilidad entre iglesias">
+    En la tabla de archivos dentro de la carpeta, haz clic en el botón de
+    **Privacidad** (icono de escudo) junto al archivo y selecciona las iglesias
+    que podrán visualizarlo. Haz clic en **Guardar** para aplicar los cambios.
+  </Step>
+</Steps>
+
+<Callout type="warning" title="Límite de carga y texto de privacidad">
+  Ten en cuenta dos detalles importantes en la pantalla de archivos:
+  1. Solo es posible subir archivos **dentro de una carpeta**; la vista raíz
+  únicamente permite crear y explorar carpetas.
+  2. La ventana de carga limita cada archivo a un máximo de **50 MB** (aunque
+  el servidor admite hasta 100 MB) y un máximo de **10 archivos por lote**.
+  3. El texto descriptivo de la ventana **Privacidad del archivo** menciona
+  enlaces públicos sin autenticación, pero en la práctica la herramienta
+  configura **qué iglesias internas tienen permiso para ver el archivo**, no
+  genera enlaces públicos abiertos.
+</Callout>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/almacenamiento-gestor.png"
+  title="Gestor de carpetas, archivos y carga"
+  description="Vista de carpeta abierta con lista de archivos, selector de iglesia propietaria, zona de carga y botón de privacidad por archivo."
+/>
+
+### 2. Crear, personalizar y guardar códigos QR
+
+<Steps>
+  <Step title="Seleccionar el tipo de código QR">
+    Ingresa a **Generador QR** y elige uno de los siete tipos disponibles:
+    **Sitio Web (URL)**, **Texto**, **Correo Electrónico**, **Teléfono**,
+    **Red WiFi**, **Tarjeta de Contacto** o **Evento**.
+  </Step>
+  <Step title="Completar el contenido">
+    Llena los campos propios del tipo seleccionado (por ejemplo, la URL del
+    sitio web, el nombre y contraseña de la red WiFi o los datos de contacto).
+  </Step>
+  <Step title="Personalizar diseño y opciones avanzadas">
+    Usa las pestañas **Básico** (tamaño, corrección de errores y margen),
+    **Diseño** (paletas predefinidas, color del código, color de fondo,
+    gradiente, estilo de puntos y estilo de esquinas) y **Avanzado** para ajustar
+    el aspecto visual del código.
+  </Step>
+  <Step title="Generar, descargar, copiar o guardar">
+    Haz clic en **Generar Código QR** para ver el resultado en el panel de
+    **Vista Previa**. Desde allí puedes **Descargar** la imagen en formato PNG,
+    **Copiar** el código al portapapeles o hacer clic en **Guardar** para
+    asignarle un nombre y conservarlo en **Mis Códigos QR Guardados**.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/almacenamiento-qr.png"
+  title="Generador y biblioteca de códigos QR"
+  description="Panel de configuración por pestañas a la izquierda, vista previa con botones de descarga/copia/guardado a la derecha y cuadrícula de códigos guardados abajo."
+/>
+
+### 3. Exportaciones e importaciones masivas (referencia rápida)
+
+<Steps>
+  <Step title="Exportar datos">
+    Ingresa a **Exportaciones**, selecciona la entidad que deseas extraer,
+    aplica los filtros disponibles para verificar los registros en la vista
+    previa y descarga el archivo en formato **CSV** o **Excel (XLSX)**.
+  </Step>
+  <Step title="Importar datos">
+    Ingresa a **Importaciones**, selecciona la entidad a cargar, descarga la
+    **plantilla** oficial (Excel o CSV), complétala con tus datos y súbela para
+    procesar la carga masiva y revisar el resumen de filas exitosas o con error.
+  </Step>
+</Steps>
+
+---
+
+## Campos y opciones
+
+### Carpetas y Archivos
+
+| Campo o control | Ubicación | Obligatorio | Descripción / Valores permitidos |
+| :--- | :--- | :---: | :--- |
+| **Nombre de la carpeta** | Nueva / Renombrar carpeta | Sí | Nombre visible de la carpeta (máximo 50 caracteres). |
+| **Color de la carpeta** | Nueva carpeta | No | Color identificador elegido de la paleta del sistema. |
+| **Carpeta padre** | Nueva carpeta | No | Carpeta contenedora o **Raíz (Sin carpeta)** para nivel superior. |
+| **Iglesia** | Carga de archivos | Sí | Iglesia propietaria del archivo que vas a subir. |
+| **Zona de carga** | Dentro de una carpeta | Sí | Hasta 10 archivos por lote, máximo 50 MB por archivo en la interfaz. |
+| **Privacidad** | Fila de archivo en carpeta | No | Selección múltiple de iglesias autorizadas para ver el archivo. |
+
+### Generador de Códigos QR
+
+| Campo o pestaña | Sección | Obligatorio | Descripción / Valores permitidos |
+| :--- | :--- | :---: | :--- |
+| **Tipo de código QR** | Configuración | Sí | **Sitio Web (URL)**, **Texto**, **Correo Electrónico**, **Teléfono**, **Red WiFi**, **Tarjeta de Contacto** o **Evento**. |
+| **Tamaño** | Pestaña Básico | No | Dimensión del QR en píxeles (entre 100 y 1000). |
+| **Corrección de errores** | Pestaña Básico | No | **Baja (7%)**, **Media (15%)**, **Alta (25%)** o **Muy Alta (30%)**. |
+| **Margen** | Pestaña Básico | No | Espacio blanco alrededor del código (entre 0 y 50). |
+| **Paletas predefinidas** | Pestaña Diseño | No | **Clásico**, **Azul Iglesia**, **Verde Esmeralda**, **Púrpura Real** u **Oscuro**. |
+| **Color del código / fondo** | Pestaña Diseño | No | Selector de color en formato hexadecimal; opción **Usar gradiente** (horizontal, vertical o diagonal). |
+| **Estilo de puntos / esquinas** | Pestaña Diseño | No | Puntos **Cuadrados**, **Redondeados**, **Círculos** o **Elegante**; esquinas **Cuadradas**, **Redondeadas** o **Muy redondeadas**. |
+| **Nombre del código QR** | Guardar código QR | Sí | Nombre identificador para guardar o actualizar el QR (máximo 50 caracteres). |
+
+---
+
+## Reglas de negocio y datos importantes
+
+- **Previsualización integrada**: el gestor de archivos permite previsualizar directamente imágenes, video, audio, PDF, texto plano, JSON y XML. Para documentos de Office (Word, Excel y PowerPoint), la vista previa utiliza un visor externo en línea; si no carga, puedes descargar el archivo directamente.
+- **Eliminación definitiva**: al eliminar una carpeta o un archivo, el sistema solicita confirmación y elimina el registro de forma permanente (junto con el archivo físico almacenado).
+- **Códigos QR guardados**: al guardar un código QR, se almacena tanto la imagen generada como su configuración de diseño y contenido, por lo que luego puedes usar **Cargar** o **Editar** en cualquier tarjeta de **Mis Códigos QR Guardados** para modificarlo sin empezar desde cero.
+- **Privacidad de archivos**: un archivo siempre es visible para los usuarios de su iglesia propietaria; agregar iglesias en **Privacidad** amplía el acceso a esas otras iglesias.
+
+---
+
+## Errores comunes y solución
+
+| Situación | Causa habitual | Cómo solucionarlo |
+| :--- | :--- | :--- |
+| Aparece el aviso *"Debes seleccionar una iglesia antes de subir archivos"*. | Intentaste arrastrar o elegir archivos sin seleccionar antes la iglesia propietaria. | Selecciona una **Iglesia** en el desplegable superior de la zona de carga y vuelve a elegir los archivos. |
+| No ves el recuadro para subir archivos. | Estás en la vista principal (**Inicio**) de Carpetas y Archivos. | Entra en una carpeta existente o crea una **Nueva Carpeta** y ábrela para habilitar la zona de carga. |
+| El archivo es rechazado al intentar subirlo. | Supera el límite de 50 MB de la interfaz o el lote excede 10 archivos. | Reduce el peso del archivo o divídelo en lotes de máximo 10 archivos. |
+| La vista previa de un archivo Word o Excel no carga. | El archivo es privado o el visor en línea no puede acceder a él. | Haz clic en **Descargar** para abrir el documento directamente en tu equipo. |
+| Al hacer clic en **Guardar** un código QR aparece un mensaje para completar datos. | Aún no has generado la vista previa del código o falta información obligatoria del tipo elegido. | Completa los campos del formulario, presiona **Generar Código QR** y luego haz clic en **Guardar**. |
+
+---
+
+## Módulos relacionados
+
+- [Comunicaciones y Noticias](/es/docs/comunicaciones) — Uso de material gráfico, comunicados y plantillas en la iglesia.
+- [Eventos y Colecciones](/es/docs/eventos) — Códigos QR y registro de asistencia en eventos.
+- [Usuarios y Roles](/es/docs/usuarios-roles) — Asignación de permisos para carpetas, archivos, códigos QR, exportaciones e importaciones.
+- [Iglesias y Distritos](/es/docs/iglesias-distritos) — Iglesias disponibles como propietarias o destinatarias de visibilidad de archivos.

@@ -90,6 +90,11 @@ export const navigationItems: NavSection[] = [
         icon: Bell,
         permissions: ["view_notifications"],
       },
+      {
+        title: "sidebar.items.documentation",
+        url: "/docs",
+        icon: BookOpen,
+      },
     ],
   },
   {

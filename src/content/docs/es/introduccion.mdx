@@ -1,0 +1,232 @@
+---
+title: Introducción y Acceso
+description: Primeros pasos, inicio de sesión, autenticación 2FA, recuperación de contraseña, perfil y sesiones activas.
+status: estable
+category: core
+order: 1
+roles: [ADMIN, Pastor, Volunteer]
+---
+
+## Resumen y para qué sirve
+
+Este módulo reúne todo lo relacionado con el ingreso y la seguridad personal en **GraceOS**: iniciar sesión con correo y contraseña, confirmar el acceso mediante verificación en dos pasos (**2FA**) con aplicación autenticadora o códigos de recuperación, recuperar una contraseña olvidada, cambiar la contraseña (de forma voluntaria o cuando el sistema lo solicita), actualizar tus datos personales, revisar tus sesiones activas en otros dispositivos y desactivar tu propia cuenta.
+
+---
+
+## Quién puede usarlo
+
+Las pantallas de acceso y gestión de perfil están disponibles para cualquier persona con una cuenta registrada y activa en la plataforma, sin necesidad de permisos especiales adicionales.
+
+<Permissions roles={["ADMIN", "Pastor", "Volunteer"]} permissions={[]} />
+
+- **Personas sin sesión iniciada**: pueden entrar a la pantalla de inicio de sesión, a la verificación en dos pasos (cuando acaban de ingresar su correo y contraseña) y a las pantallas de recuperación de contraseña.
+- **Usuarios con sesión iniciada (Administrador, Pastor o Voluntario)**: pueden ingresar a **Mi Perfil**, activar o desactivar la verificación en dos pasos, administrar sus sesiones activas y cambiar su contraseña.
+- **Usuarios con cambio de contraseña pendiente**: si tu contraseña expiró o un administrador marcó tu cuenta para actualizarla, el sistema te llevará únicamente a la pantalla de **Cambiar contraseña** hasta que completes el cambio.
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Iniciar sesión
+
+<Steps>
+  <Step title="Ingresar tus datos de acceso">
+    En la pantalla de inicio de sesión, escribe tu **Correo electrónico** y tu
+    **Contraseña**, y haz clic en **Iniciar Sesión**.
+  </Step>
+  <Step title="Acceso directo (sin verificación en dos pasos)">
+    Si tu cuenta no tiene activada la verificación en dos pasos, ingresarás
+    directamente al **Panel Principal** (o a la página que intentabas abrir
+    antes). Si tu contraseña expiró o requiere cambio obligatorio, el sistema te
+    llevará primero a la pantalla **Cambiar contraseña**.
+  </Step>
+  <Step title="Acceso con verificación en dos pasos (2FA)">
+    Si tu cuenta tiene la verificación en dos pasos activada, el sistema te
+    llevará a la pantalla de **Verificación en dos pasos** para confirmar tu
+    identidad antes de entrar.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/introduccion-login.png"
+  title="Pantalla de inicio de sesión"
+  description="Formulario de acceso con correo electrónico, contraseña y enlace de recuperación de contraseña."
+/>
+
+### 2. Verificación en dos pasos (2FA)
+
+<Steps>
+  <Step title="Ingresar el código de 6 dígitos o un código de recuperación">
+    En la pantalla de **Verificación en dos pasos** verás el correo de tu cuenta
+    y un reloj en cuenta regresiva de **5 minutos**. Escribe el código de 6
+    dígitos que aparece en tu aplicación autenticadora (se enviará
+    automáticamente al completar los 6 números) o haz clic en **¿Perdiste tu
+    teléfono? Usar un código de recuperación** para ingresar uno de tus códigos
+    de respaldo de un solo uso.
+  </Step>
+  <Step title="Completar el ingreso">
+    Una vez confirmado el código, el sistema validará tu identidad y te llevará
+    al **Panel Principal**. Si usaste un código de recuperación, ese código
+    quedará gastado y no podrá volver a utilizarse.
+  </Step>
+  <Step title="Si se termina el tiempo">
+    Si pasan los 5 minutos sin completar la verificación, la pantalla te
+    devolverá automáticamente al inicio de sesión para que vuelvas a ingresar
+    tus datos.
+  </Step>
+</Steps>
+
+### 3. Recuperar contraseña olvidada
+
+<Steps>
+  <Step title="Solicitar el código de recuperación">
+    En el inicio de sesión, haz clic en **¿Olvidó su contraseña?**. Escribe tu
+    **Correo electrónico** y presiona **Enviar código**. Recibirás un código
+    numérico de 6 dígitos en tu correo y la pantalla avanzará al siguiente paso.
+  </Step>
+  <Step title="Verificar el código recibido">
+    Ingresa el código de 6 dígitos que llegó a tu correo. Si no lo ves, revisa
+    la carpeta de spam o espera **60 segundos** para poder usar el botón
+    **Reenviar código**. El código tiene una validez de **60 minutos**.
+  </Step>
+  <Step title="Crear la nueva contraseña">
+    Escribe tu **Nueva contraseña** y confírmala. De forma predeterminada
+    aparece marcada la opción **Cerrar sesión en otros dispositivos por
+    seguridad** para proteger tu cuenta. Al guardar, volverás al inicio de
+    sesión.
+  </Step>
+</Steps>
+
+### 4. Cambiar contraseña (obligatorio y voluntario)
+
+- **Cambio obligatorio**: si tu contraseña venció o un administrador solicitó que la cambies, al iniciar sesión no podrás navegar a otros módulos hasta completar el formulario de **Cambiar contraseña** (ingresando tu contraseña actual, la nueva contraseña y su confirmación). Si prefieres salir, puedes usar el botón para volver al inicio de sesión.
+- **Cambio voluntario**: dentro de **Mi Perfil**, en la sección **Contraseña**, haz clic en **Cambiar contraseña** e ingresa tu contraseña actual, la nueva contraseña y su confirmación.
+
+### 5. Mi Perfil, verificación en dos pasos y sesiones activas
+
+<Steps>
+  <Step title="Consultar y editar tus datos personales">
+    En **Mi Perfil** puedes ver tus iniciales con el color asignado, el estado
+    de tu cuenta, tu nombre, correo electrónico, teléfono y rol. Haz clic en
+    **Editar perfil** para modificar tu **Nombre completo**, **Correo
+    electrónico**, **Teléfono** o **Color de perfil**.
+  </Step>
+  <Step title="Activar, regenerar o desactivar la verificación en dos pasos">
+    En la tarjeta de **Autenticación en dos pasos**, al activar la función verás
+    un código QR para escanearlo con tu aplicación autenticadora (como Google
+    Authenticator o Authy). Luego ingresa el código de 6 dígitos que genera tu
+    aplicación para confirmar. El sistema te entregará **8 códigos de
+    recuperación** descargables para emergencias. Para generar códigos nuevos o
+    desactivar la protección, deberás confirmar con tu **Contraseña actual**.
+  </Step>
+  <Step title="Administrar sesiones activas">
+    En **Sesiones activas** verás los dispositivos donde tu cuenta está abierta,
+    con la etiqueta **Actual** en el dispositivo que estás usando, su última
+    actividad y fecha de creación. Puedes cerrar la sesión de un dispositivo
+    específico o hacer clic en **Cerrar otras sesiones** para desconectar todos
+    los demás.
+  </Step>
+  <Step title="Desactivar tu cuenta">
+    En la sección **Zona peligrosa**, la opción **Desactivar cuenta** te pedirá
+    confirmación para desactivar tu acceso y cerrar todas tus sesiones
+    inmediatamente.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/introduccion-perfil.png"
+  title="Perfil de usuario, 2FA y sesiones activas"
+  description="Vista del perfil con edición de datos, configuración de código QR para 2FA y listado de dispositivos conectados."
+/>
+
+---
+
+## Campos y opciones
+
+### Inicio de sesión
+
+| Campo                  | Tipo               | Obligatorio | Qué debes ingresar                                    |
+| ---------------------- | ------------------ | ----------- | ----------------------------------------------------- |
+| **Correo electrónico** | Correo electrónico | Sí          | Un correo electrónico válido registrado en el sistema |
+| **Contraseña**         | Contraseña         | Sí          | Tu contraseña de acceso (mínimo 6 caracteres)         |
+
+### Verificación en dos pasos (2FA)
+
+| Pantalla / Acción              | Campo                                   | Obligatorio                  | Qué debes ingresar                                                    |
+| ------------------------------ | --------------------------------------- | ---------------------------- | --------------------------------------------------------------------- |
+| Verificar acceso               | **Código de autenticación (6 dígitos)** | Sí (si usas la app)          | Los 6 números que muestra tu aplicación autenticadora                 |
+| Verificar acceso               | **Código de recuperación**              | Sí (si perdiste tu teléfono) | Uno de tus 8 códigos de respaldo guardados (sin espacios adicionales) |
+| Activar 2FA en perfil          | **Código de autenticación (6 dígitos)** | Sí                           | Los 6 números generados tras escanear el código QR                    |
+| Desactivar o regenerar códigos | **Contraseña actual**                   | Sí                           | Tu contraseña vigente para confirmar que eres tú                      |
+
+### Recuperación de contraseña
+
+| Paso                   | Campo                                                 | Obligatorio | Qué debes ingresar                                                    |
+| ---------------------- | ----------------------------------------------------- | ----------- | --------------------------------------------------------------------- |
+| Solicitar código       | **Correo electrónico**                                | Sí          | El correo con el que inicias sesión                                   |
+| Verificar código       | **Código de verificación (6 dígitos)**                | Sí          | El código de 6 dígitos recibido en tu correo                          |
+| Restablecer contraseña | **Nueva contraseña**                                  | Sí          | Tu nueva contraseña (mínimo 6 caracteres)                             |
+| Restablecer contraseña | **Confirmar nueva contraseña**                        | Sí          | Repite exactamente la nueva contraseña                                |
+| Restablecer contraseña | **Cerrar sesión en otros dispositivos por seguridad** | No          | Casilla marcada por defecto; desconecta otros dispositivos al guardar |
+
+### Cambio de contraseña (obligatorio y desde Mi Perfil)
+
+| Campo                          | Obligatorio | Regla                                                                      |
+| ------------------------------ | ----------- | -------------------------------------------------------------------------- |
+| **Contraseña actual**          | Sí          | Debe coincidir con tu contraseña vigente                                   |
+| **Nueva contraseña**           | Sí          | Debe tener al menos **8 caracteres** y ser distinta a la contraseña actual |
+| **Confirmar nueva contraseña** | Sí          | Debe coincidir exactamente con la nueva contraseña                         |
+
+### Edición de perfil
+
+| Campo                  | Obligatorio    | Regla                                                       |
+| ---------------------- | -------------- | ----------------------------------------------------------- |
+| **Nombre completo**    | Sí (al editar) | Máximo 255 caracteres                                       |
+| **Correo electrónico** | Sí (al editar) | Debe ser un correo válido y no estar usado por otra persona |
+| **Teléfono**           | No             | Máximo 20 caracteres                                        |
+| **Color de perfil**    | Sí (al editar) | Color elegido de la paleta para identificar tus iniciales   |
+
+---
+
+## Reglas de negocio y datos importantes
+
+- **Bloqueo temporal por intentos fallidos**: si te equivocas al escribir tu contraseña **5 veces seguidas** (o el límite configurado por tu iglesia en **Configuración**), tu cuenta se bloqueará temporalmente durante **15 minutos**. Al iniciar sesión correctamente, el contador vuelve a cero.
+- **Límite de intentos en recuperación y 2FA**:
+  - Por seguridad, solo puedes solicitar o verificar códigos de recuperación hasta **5 veces por minuto**. Si fallas **5 veces** seguidas al ingresar el código dentro de 15 minutos, el código se anula y deberás solicitar uno nuevo.
+  - En la verificación en dos pasos, tienes un máximo de **10 intentos por minuto**. Si superas el límite de códigos incorrectos, la verificación se cancela y deberás iniciar sesión nuevamente.
+- **Duración de la sesión**: las sesiones inactivas caducan según el tiempo configurado por el administrador (por defecto **30 minutos**). Si vuelves a iniciar sesión desde el mismo navegador o dispositivo, la sesión anterior de ese dispositivo se reemplaza automáticamente.
+- **Vigencia de la contraseña**: por defecto, las contraseñas caducan cada **90 días** (según la configuración de seguridad de la iglesia). Cuando caduque o un administrador lo solicite, el sistema te pedirá crear una nueva al entrar.
+
+<Callout type="warning" title="Limitaciones actuales que debes tener en cuenta">
+  Ten presentes estos comportamientos actuales de la aplicación en las pantallas de acceso y perfil:
+
+- **Recuperación de contraseña desde el enlace "¿Olvidó su contraseña?"**: actualmente el paso final para guardar la nueva contraseña presenta un inconveniente técnico y puede mostrar un error al intentar guardarla. Si necesitas restablecer tu contraseña con urgencia, solicita ayuda a un administrador.
+- **Desactivar cuenta desde Mi Perfil**: actualmente la ventana de confirmación no solicita tu contraseña antes de confirmar, por lo que al intentar desactivar tu propia cuenta el sistema puede rechazar la acción. Si necesitas desactivar tu acceso, pídele a un administrador que desactive tu usuario.
+- **Longitud mínima al cambiar contraseña**: aunque en pantalla se indiquen 6 caracteres en algunos formularios, el sistema exige un mínimo de **8 caracteres** al cambiar la contraseña (y que sea diferente a la actual). Usa siempre al menos 8 caracteres para evitar errores.
+- **Cambio obligatorio tras recuperar contraseña**: si tu cuenta tenía pendiente un cambio obligatorio de contraseña y usas la recuperación de contraseña, el sistema te volverá a pedir el cambio al iniciar sesión.
+
+</Callout>
+
+---
+
+## Errores comunes y solución
+
+| Qué ves en pantalla o situación                                       | Por qué ocurre                                                                                     | Cómo solucionarlo                                                                                          |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **"Correo o contraseña incorrectos"**                                 | El correo tiene un error de escritura o la contraseña no coincide.                                 | Revisa que no tengas activadas las mayúsculas y verifica tu correo antes de intentar de nuevo.             |
+| **"Su cuenta ha sido bloqueada temporalmente..."**                    | Se superaron los intentos fallidos seguidos de inicio de sesión.                                   | Espera **15 minutos** antes de volver a intentarlo o solicita ayuda a un administrador.                    |
+| **"Tu cuenta se encuentra inactiva"**                                 | Un administrador desactivó tu acceso al sistema.                                                   | Comunícate con el administrador de tu iglesia para que reactive tu cuenta.                                 |
+| **"La sesión de verificación expiró o superó el límite de intentos"** | Pasaron más de 5 minutos en la pantalla de 2FA o ingresaste códigos incorrectos repetidas veces.   | Haz clic en **Cancelar y volver al inicio de sesión** e ingresa nuevamente.                                |
+| **"Código de verificación inválido o expirado"**                      | El código de 6 dígitos ingresado no coincide o ya pasaron más de 60 minutos desde que se envió.    | Verifica el último correo recibido o espera 60 segundos para presionar **Reenviar código**.                |
+| **Error al cambiar la contraseña**                                    | La contraseña actual es incorrecta, la nueva tiene menos de 8 caracteres o es igual a la anterior. | Ingresa tu contraseña actual exacta y elige una nueva de al menos **8 caracteres** distinta a la anterior. |
+| **Error al guardar el perfil con un correo nuevo**                    | Ese correo electrónico ya pertenece a otro usuario registrado.                                     | Usa un correo diferente que no esté asignado a otra cuenta.                                                |
+| **Mensaje de error al intentar activar o desactivar 2FA**             | La página tenía información desactualizada sobre el estado de tu verificación en dos pasos.        | Recarga la página de **Mi Perfil** y vuelve a intentar la acción.                                          |
+
+---
+
+## Módulos relacionados
+
+- [Panel Principal](/es/docs/dashboard): la pantalla de inicio que ves al completar tu ingreso.
+- [Usuarios y Roles](/es/docs/usuarios-roles): administración de cuentas, activación de usuarios, cambio obligatorio de contraseña y asignación de roles.
+- [Configuración](/es/docs/configuracion): donde el administrador define los intentos máximos de acceso, la duración de la sesión y la vigencia de las contraseñas.
+- [Iglesias y Distritos](/es/docs/iglesias-distritos): define a qué iglesias tienes acceso una vez iniciada tu sesión.

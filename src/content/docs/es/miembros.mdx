@@ -1,0 +1,222 @@
+---
+title: Miembros y Visitantes
+description: Directorio de membresía, registro de visitantes, conversión a miembro, cumpleaños y seguimiento espiritual.
+status: estable
+category: people
+order: 1
+roles: [ADMIN, Pastor]
+---
+
+## Resumen y para qué sirve
+
+El módulo de **Miembros y Visitantes** centraliza la gestión de las personas que asisten a la iglesia. Permite administrar el directorio oficial de membresía, registrar nuevos creyentes, llevar el control de visitantes con su historial de seguimientos, convertir visitantes en miembros activos, visualizar los cumpleaños próximos y consultar la puntuación de seguimiento espiritual de cada miembro.
+
+Además, cuenta con un **formulario de registro público** para que nuevas personas puedan inscribirse directamente sin iniciar sesión, sujeto a las reglas configuradas por cada iglesia.
+
+---
+
+## Quién puede usarlo
+
+El acceso a este módulo y a sus distintas acciones depende del rol asignado y de los permisos específicos del usuario. Por defecto, el rol **ADMIN** cuenta con todos los permisos; el rol **Pastor** puede ver, crear y editar miembros y visitantes (sin eliminar ni consultar seguimiento espiritual por defecto); y el rol **Voluntario** no tiene acceso a este módulo.
+
+<Permissions
+  roles={["ADMIN", "Pastor"]}
+  permissions={[
+    "view_members",
+    "create_members",
+    "edit_members",
+    "delete_members",
+    "view_spiritual_tracking",
+  ]}
+/>
+
+- **Ver miembros**: permite consultar el directorio de miembros y visitantes, abrir su ficha de detalle, revisar el historial de seguimientos de visitantes y ver la tarjeta de cumpleaños en el panel principal.
+- **Crear miembros**: habilita el registro de nuevos miembros, visitantes y el registro rápido de nuevos creyentes.
+- **Editar miembros**: permite actualizar la información de una persona, convertir un visitante en miembro y registrar, editar o eliminar seguimientos de visitantes.
+- **Eliminar miembros**: permite borrar registros de miembros o visitantes.
+- **Ver seguimiento espiritual**: habilita el acceso a la pantalla de **Seguimiento Espiritual**.
+
+<Callout type="info" title="Alcance por iglesia (multi-iglesia)">
+  Los usuarios estándar solo pueden ver, crear, editar o eliminar miembros y visitantes pertenecientes a las iglesias que tienen asignadas. Únicamente los administradores globales del sistema pueden consultar registros de todas las iglesias.
+</Callout>
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Crear un miembro
+
+Desde el directorio de **Miembros**, haz clic en **Nuevo miembro** para abrir el formulario guiado en tres pasos.
+
+<Steps>
+  <Step title="Paso 1: Información personal">
+    Completa el nombre y apellido (obligatorios), tipo y número de documento, correo electrónico, teléfono (con prefijo predeterminado de Colombia), dirección, fecha de nacimiento, género, estado civil, color identificador y la iglesia a la que pertenece.
+  </Step>
+  <Step title="Paso 2: Información ministerial">
+    Indica la fecha de membresía o antigüedad (obligatoria) y el nivel espiritual. Si marcas la casilla **¿Está bautizado?**, deberás ingresar obligatoriamente la **Fecha de Bautismo**. También puedes marcar si es pastor, agregar habilidades como etiquetas y escribir su disponibilidad separada por comas.
+  </Step>
+  <Step title="Paso 3: Información adicional y guardar">
+    Registra el contacto de emergencia (nombre, teléfono y parentesco), selecciona el estado del miembro (**Activo**, **Inactivo** o **Transferido**), añade notas adicionales opcionales y guarda el registro.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/miembros-crear.png"
+  title="Formulario de creación de miembro en 3 pasos"
+  description="Vista del asistente paso a paso con datos personales, información ministerial y contacto de emergencia."
+/>
+
+### 2. Registrar un nuevo creyente
+
+Tanto desde **Miembros** como desde **Seguimiento Espiritual** puedes usar el botón **Nuevo creyente** para abrir una ventana de registro rápido.
+
+<Steps>
+  <Step title="Completar datos básicos">
+    Ingresa nombre, apellido, correo electrónico, teléfono, iglesia, género, fecha de decisión, dirección y notas.
+  </Step>
+  <Step title="Guardar registro">
+    Al confirmar, el sistema registra a la persona directamente con decisión de fe tomada, usando la fecha ingresada como fecha de decisión y membresía, con nivel espiritual **Nuevo creyente** y estado **Activo**.
+  </Step>
+</Steps>
+
+### 3. Registrar un visitante y hacer seguimiento
+
+Los visitantes se gestionan en la sección **Visitantes** para darles acompañamiento antes de integrarlos como miembros formales.
+
+<Steps>
+  <Step title="Registrar al visitante">
+    En la sección de **Visitantes**, haz clic en **Nuevo visitante**. Completa nombre, apellido, fecha de visita (por defecto la fecha actual), iglesia (obligatoria) y los datos de contacto o demográficos disponibles. El sistema lo guardará automáticamente como visitante con nivel espiritual **Nuevo creyente**.
+  </Step>
+  <Step title="Registrar un seguimiento">
+    Abre la ficha del visitante. En el panel izquierdo podrás crear o editar seguimientos eligiendo al responsable del seguimiento (filtrado entre los miembros de la misma iglesia), la fecha del seguimiento, la próxima fecha sugerida, el método de contacto, el resultado y las notas.
+  </Step>
+  <Step title="Consultar el historial">
+    En el panel derecho verás la lista de seguimientos ordenados del más reciente al más antiguo, con opciones para editar o eliminar cada registro si cuentas con permiso para editar miembros.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/miembros-visitantes.png"
+  title="Ficha de visitante e historial de seguimientos"
+  description="Panel dividido con la información del visitante, el formulario de nuevo seguimiento y la línea de tiempo de contactos."
+/>
+
+### 4. Convertir un visitante en miembro
+
+Cuando un visitante completa su proceso de integración, puedes convertirlo en miembro desde la tabla de visitantes (botón de conversión) o desde su ficha de detalle. El sistema cambia su condición de visitante a miembro formal y actualiza su fecha de membresía al día actual.
+
+### 5. Consultar cumpleaños y seguimiento espiritual
+
+- **Cumpleaños**: en el panel principal, la tarjeta de cumpleaños muestra los miembros activos que cumplen años hoy (con animación de confeti) y en los próximos 10 días.
+- **Seguimiento espiritual**: en la pantalla de **Seguimiento Espiritual**, selecciona primero una iglesia obligatoria para cargar los miembros ordenados de mayor a menor puntuación (de 0 a 100 puntos), junto con tarjetas resumen (total, activos, bautizados y puntaje promedio), barra de búsqueda y filtro por estado.
+
+### 6. Registro público de miembros
+
+Las personas externas pueden registrarse sin iniciar sesión desde el enlace público `/register/member`. El formulario reutiliza los mismos pasos de creación de miembro, pero oculta el selector de estado y la casilla de pastor, y exige seleccionar la iglesia.
+
+---
+
+## Campos y opciones
+
+### Campos de miembros y visitantes
+
+| Campo | Tipo / Opciones | Requerido | Reglas y notas |
+| --- | --- | --- | --- |
+| **Nombre** | Texto | Sí | Mínimo 2 caracteres y máximo 100 (en el registro rápido de nuevo creyente permite escribir más, pero se recomienda no superar 100 caracteres). |
+| **Apellido** | Texto | Sí | Mínimo 2 caracteres y máximo 100. |
+| **Tipo de Documento** | Cédula, Pasaporte, Cédula de Extranjería, Tarjeta de Identidad, Otro | No | Tipo de documento de identidad. |
+| **Número de Documento** | Texto | No | Máximo 50 caracteres. |
+| **Email** | Correo electrónico | No | Máximo 255 caracteres; no puede repetirse con el correo de otro miembro registrado. |
+| **Teléfono** | Teléfono | No | Máximo 20 caracteres; prefijo predeterminado de Colombia en el formulario. |
+| **Dirección** | Texto | No | Dirección de residencia. |
+| **Fecha de Nacimiento** | Fecha | No | En el registro público de miembros, valida que la persona cumpla la edad mínima configurada por la iglesia. |
+| **Género** | Masculino, Femenino, Otro | No | En el registro rápido de nuevo creyente solo se muestran las opciones Masculino y Femenino. |
+| **Estado Civil** | Soltero, Casado, Divorciado, Viudo, Unión Libre | No | En el formulario público de registro de miembros no selecciones **Unión Libre** (ver advertencia abajo). |
+| **Fecha de Membresía / Antigüedad** | Fecha | Sí | Representa la fecha de membresía, la **Fecha de visita** (en visitantes) o la **Fecha de decisión** (en nuevos creyentes). |
+| **¿Está bautizado?** | Casilla (Sí / No) | No | Desmarcada por defecto. En el registro público es obligatoria si la iglesia exige bautismo para nuevos miembros. |
+| **Fecha de Bautismo** | Fecha | Condicional | Obligatoria si marcaste la casilla **¿Está bautizado?**. |
+| **¿Es pastor?** | Casilla (Sí / No) | No | Desmarcada por defecto; oculta y desactivada en el registro público. |
+| **Nivel Espiritual** | Nuevo Creyente, En Crecimiento, Maduro, Líder | No | Por defecto se asigna **Nuevo Creyente**. |
+| **Habilidades y Talentos** | Lista de etiquetas | No | Habilidades o dones del miembro. |
+| **Disponibilidad** | Lista de textos | No | Se escribe separada por comas (por ejemplo: *Domingos, Sábados*). |
+| **Contacto de Emergencia** | Nombre, Teléfono y Parentesco | Condicional | En el formulario de miembro, el campo **Nombre** del contacto de emergencia es obligatorio. |
+| **Estado del Miembro** | Activo, Inactivo, Transferido | No | Por defecto **Activo**. En el registro público depende de si la iglesia tiene activada la aprobación automática (**Activo** o **Inactivo**). |
+| **Notas Adicionales** | Texto largo | No | Observaciones sobre la persona (en nuevo creyente admite hasta 1000 caracteres). |
+| **Color** | Selector de color (9 colores disponibles) | No | Por defecto azul o el color configurado para la iglesia. |
+| **Iglesia** | Selector de iglesia | Condicional | Obligatoria para visitantes, nuevos creyentes, registro público y usuarios con múltiples iglesias asignadas. |
+
+### Campos de seguimiento de visitantes
+
+| Campo | Tipo / Opciones | Requerido | Reglas y notas |
+| --- | --- | --- | --- |
+| **Responsable del Seguimiento** | Selector de miembro | Sí | Debe ser un miembro perteneciente a la misma iglesia del visitante. |
+| **Fecha de Seguimiento** | Fecha | Sí | Fecha en que se realizó el contacto. |
+| **Próxima Fecha de Seguimiento** | Fecha | No | Fecha programada para el próximo contacto. |
+| **Método de Contacto** | Llamada Telefónica, WhatsApp, Visita, Correo, En Persona | Sí | Canal utilizado para contactar al visitante. |
+| **Resultado** | Sin Respuesta, Interesado, No Interesado, Volverá, Convertido | Sí | Resultado obtenido en el seguimiento. |
+| **Notas** | Texto largo | No | Observaciones o detalles de la conversación. |
+
+---
+
+## Reglas de negocio y datos importantes
+
+### Cálculo del nivel espiritual
+
+El sistema calcula automáticamente una puntuación sobre **100 puntos** únicamente para miembros formales (no visitantes) sumando siete criterios:
+
+- **Asistencia a eventos**: hasta **30 puntos** según la proporción de asistencias respecto al total de eventos de la iglesia (con tope en el 100 %).
+- **Asistencia a servicios o cultos**: hasta **20 puntos** según las asistencias respecto al total de servicios por las semanas transcurridas desde la fecha de membresía (mínimo 1 semana).
+- **Antigüedad**: hasta **15 puntos** de forma progresiva hasta alcanzar 5 años desde la fecha de membresía.
+- **Equipo o ministerio**: **5 puntos** por pertenecer a un equipo, o **10 puntos** si es líder del equipo.
+- **Pastor**: **10 puntos** si tiene marcada la casilla **¿Es pastor?**.
+- **Responsable de iglesia**: **10 puntos** si figura como responsable principal de la iglesia.
+- **Bautismo**: **5 puntos** si tiene marcada la casilla **¿Está bautizado?**.
+
+Según el puntaje obtenido, la pantalla clasifica visualmente al miembro en: **Líder** (75 o más), **Maduro** (50 a 74), **En crecimiento** (25 a 49) y **Nuevo creyente** (menos de 25).
+
+### Tareas automáticas diarias
+
+Todos los días a las **09:00** (según la zona horaria configurada), el sistema ejecuta dos procesos automáticos:
+
+- **Felicitación de cumpleaños**: busca miembros con estado **Activo**, fecha de nacimiento igual al día actual y correo registrado; si la iglesia tiene una plantilla de cumpleaños configurada, les envía un correo personalizado.
+- **Alerta de nuevos creyentes sin seguimiento**: busca miembros activos que hayan registrado una decisión de fe hace 5 días o más y no tengan ningún seguimiento registrado, y notifica por correo a todos los pastores activos con correo electrónico de esa misma iglesia.
+
+<Callout type="important" title="Reglas del registro público por iglesia">
+  El formulario público (`/register/member`) aplica las políticas configuradas en cada iglesia: la iglesia debe tener habilitado el registro público, puede exigir que la persona esté bautizada o cumpla una edad mínima, y define si el nuevo miembro ingresa como **Activo** o **Inactivo** según tenga activada o no la aprobación automática.
+</Callout>
+
+<Callout type="warning" title="Limitaciones actuales del sistema">
+  Ten en cuenta las siguientes particularidades actuales al usar este módulo:
+
+  - **Acceso de Pastores a Seguimiento Espiritual**: por defecto, el rol Pastor puede ver, crear y editar miembros, pero **no** tiene habilitado el permiso para ver el **Seguimiento Espiritual**. Si un pastor ve un mensaje de acceso denegado al entrar a esa pantalla, un administrador debe asignarle ese permiso manualmente.
+  - **Contacto de emergencia en el formulario de miembro**: al crear o editar un miembro desde el panel, el campo **Nombre** del contacto de emergencia es obligatorio para poder guardar.
+  - **Unión Libre en el registro público**: en el formulario público de registro de miembros no selecciones **Unión Libre**, ya que el sistema aún no permite guardarlo desde esa pantalla y mostrará un error al enviar.
+  - **Registro rápido de nuevo creyente**: solo muestra los géneros **Masculino** y **Femenino** (no incluye **Otro**), y si escribes más de 100 caracteres en el nombre o apellido el sistema no permitirá guardar el registro.
+  - **Límite de 100 miembros en Seguimiento Espiritual**: la pantalla de Seguimiento Espiritual muestra como máximo 100 miembros por iglesia y busca únicamente entre esos registros cargados; si una iglesia supera los 100 miembros, los restantes no aparecerán en esa vista.
+  - **Registros antiguos de nivel espiritual**: si existen datos migrados o antiguos con niveles anteriores, los formularios actuales solo permiten trabajar con **Nuevo Creyente**, **En Crecimiento**, **Maduro** y **Líder**.
+</Callout>
+
+---
+
+## Errores comunes y solución
+
+| Situación o mensaje en pantalla | Causa más frecuente | Cómo resolverlo |
+| --- | --- | --- |
+| **No permite guardar el miembro** | El correo electrónico ya está registrado en otro miembro, se marcó **¿Está bautizado?** sin ingresar la **Fecha de Bautismo**, o falta el nombre del contacto de emergencia. | Verifica que el correo no esté duplicado en el directorio, completa la fecha de bautismo si corresponde y llena el nombre del contacto de emergencia. |
+| **Error al enviar el registro público** | La iglesia no tiene habilitado el registro público, exige bautismo, exige una edad mínima mayor, o se eligió **Unión Libre**. | Revisa la configuración de la iglesia, verifica los requisitos de edad o bautismo y selecciona otro estado civil distinto a **Unión Libre**. |
+| **Error al guardar el seguimiento de visitante** | El responsable seleccionado no pertenece a la misma iglesia que el visitante. | Selecciona un responsable que pertenezca a la misma iglesia del visitante. |
+| **Mensaje de acceso denegado** | Falta el permiso requerido (por ejemplo, el permiso de seguimiento espiritual en pastores) o intentas consultar una iglesia que no tienes asignada. | Solicita al administrador revisar tus permisos y las iglesias asignadas a tu usuario. |
+| **No se puede convertir en miembro** | La persona seleccionada ya fue convertida anteriormente y ya figura como miembro formal. | Actualiza la lista; si ya aparece como miembro, edita directamente su ficha desde el directorio de **Miembros**. |
+
+---
+
+## Módulos relacionados
+
+- [Panel Principal](/es/docs/dashboard): muestra la tarjeta diaria de cumpleaños y los próximos cumpleaños de los siguientes 10 días.
+- [Iglesias y Distritos](/es/docs/iglesias-distritos): define las sedes a las que se asocian miembros, visitantes y responsables de iglesia.
+- [Equipos, Tareas y Voluntariado](/es/docs/equipos-voluntariado): pertenecer o liderar un equipo suma puntos al nivel espiritual del miembro.
+- [Asistencia y Servicios](/es/docs/asistencia-servicios): la asistencia a cultos aporta hasta 20 puntos en el cálculo espiritual.
+- [Eventos y Colecciones](/es/docs/eventos): la asistencia a eventos aporta hasta 30 puntos en el cálculo espiritual.
+- [Comunicaciones y Noticias](/es/docs/comunicaciones): gestiona las plantillas de correo utilizadas en las felicitaciones automáticas de cumpleaños.
+- [Configuración](/es/docs/configuracion): controla los parámetros del registro público de miembros (aprobación automática, bautismo obligatorio y edad mínima).
+- [Usuarios y Roles](/es/docs/usuarios-roles): permite asignar permisos como el acceso a Seguimiento Espiritual a pastores u otros roles.

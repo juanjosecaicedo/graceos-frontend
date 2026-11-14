@@ -2,7 +2,13 @@
 
 import { useTranslation } from "@/context/i18n-context";
 import { Button } from "@/components/ui/button";
-import { Calendar as CalendarIcon, CheckCircle2, Plus, Trash2 } from "lucide-react";
+import {
+  Calendar as CalendarIcon,
+  CheckCircle2,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import { cn } from "cn";
 
 interface Props {
   showHeaderTitle?: boolean;
@@ -30,14 +36,21 @@ export function PlanningHeaderActions({
   const { t } = useTranslation();
 
   return (
-    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div
+      className={cn(
+        "flex flex-col md:flex-row md:items-center  gap-4",
+        showHeaderTitle ? "justify-between" : "w-full justify-end",
+      )}
+    >
       {showHeaderTitle && (
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <CalendarIcon className="size-6 text-primary" />
             <span>{t("planning.title")}</span>
           </h2>
-          <p className="text-sm text-muted-foreground mt-0.5">{t("planning.description")}</p>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            {t("planning.description")}
+          </p>
         </div>
       )}
 
@@ -56,7 +69,11 @@ export function PlanningHeaderActions({
             className="gap-1.5 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/10"
           >
             <CheckCircle2 className="size-4" />
-            <span>{t("planning.actions.publish_drafts", { count: draftEventsCount })}</span>
+            <span>
+              {t("planning.actions.publish_drafts", {
+                count: draftEventsCount,
+              })}
+            </span>
           </Button>
         )}
 
