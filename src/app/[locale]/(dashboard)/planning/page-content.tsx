@@ -18,8 +18,7 @@ export default function PlanningPageContent() {
       permission_view={PERMISSIONS.EVENTS.VIEW}
       breadcrumbs={[{ label: t("sidebar.items.planning"), href: "/planning" }]}
     >
-      <AnnualPlanningCalendar />
+      <AnnualPlanningCalendar showHeaderTitle={false} />
     </LayoutPage>
   );
 }
-

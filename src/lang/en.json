@@ -6761,7 +6761,9 @@
       "thu": "Thu",
       "fri": "Fri",
       "sat": "Sat",
-      "unassigned": "Unassigned"
+      "unassigned": "Unassigned",
+      "today": "Today",
+      "coverage": "{assigned} / {total} days assigned"
     },
     "filters": {
       "all_statuses": "All statuses",
@@ -6936,7 +6938,23 @@
       "completion_rate": "Story 2 completion",
       "avg_video_progress": "Avg video playback",
       "by_church_chart": "Views by church",
-      "by_church_table": "Breakdown by church"
+      "by_church_table": "Breakdown by church",
+      "clear_filters": "Clear",
+      "preset_7d": "7 days",
+      "preset_30d": "30 days",
+      "preset_all": "All time",
+      "publish_rate": "Publish rate",
+      "reach_title": "Reach & opens",
+      "opens_per_viewer": "{ratio} opens / viewer",
+      "story_funnel_title": "Story retention",
+      "video_engagement_title": "Video engagement",
+      "avg_progress_hint": "Average video playback reached",
+      "top_churches_hint": "Top {count} churches by activity",
+      "churches_count": "{count} churches",
+      "empty_church_title": "No church data yet",
+      "empty_church_desc": "No story views were recorded for the selected date range.",
+      "load_error": "We could not load the statistics.",
+      "retry": "Retry"
     },
     "fallback": {
       "page_title": "Fallback Verse Library",

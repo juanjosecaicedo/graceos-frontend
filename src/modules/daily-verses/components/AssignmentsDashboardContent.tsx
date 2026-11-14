@@ -1,49 +1,27 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { BarChart3, CalendarDays, List, Plus, Search, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { usePermissions } from "@/components/auth/permission-guard";
-import ChruchComboboxField from "@/components/church-field";
 import { useTranslation } from "@/context/i18n-context";
 import { PERMISSIONS } from "@/lib/permissions";
 import { useDailyVerseAssignments } from "../hooks/useDailyVerseAssignments";
 import type { DailyVerseAssignmentStatus } from "../types";
 import { AssignmentsCalendarView } from "./AssignmentsCalendarView";
 import { AssignmentsListView } from "./AssignmentsListView";
-
-const STATUSES: DailyVerseAssignmentStatus[] = [
-  "scheduled",
-  "notified",
-  "accepted",
-  "submitted",
-  "approved",
-  "changes_requested",
-  "published",
-  "rejected",
-  "expired",
-  "reassigned",
-  "cancelled",
-];
+import { AssignmentsFilterBar } from "./dashboard/AssignmentsFilterBar";
+import { AssignmentsToolbar } from "./dashboard/AssignmentsToolbar";
 
 export function AssignmentsDashboardContent() {
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
   const { isSystem, hasPermission } = usePermissions();
 
   const canAssign = isSystem || hasPermission(PERMISSIONS.DAILY_VERSES.ASSIGN);
-  const canReassign = isSystem || hasPermission(PERMISSIONS.DAILY_VERSES.REASSIGN);
+  const canReassign =
+    isSystem || hasPermission(PERMISSIONS.DAILY_VERSES.REASSIGN);
   const canStats = isSystem || hasPermission(PERMISSIONS.DAILY_VERSES.STATS);
-  const canSettings = isSystem || hasPermission(PERMISSIONS.DAILY_VERSES.SETTINGS);
+  const canSettings =
+    isSystem || hasPermission(PERMISSIONS.DAILY_VERSES.SETTINGS);
 
   const now = new Date();
   const [viewMode, setViewMode] = useState<"calendar" | "list">("calendar");
@@ -58,7 +36,8 @@ export function AssignmentsDashboardContent() {
   const lastDay = new Date(year, month, 0).getDate();
 
   const { data, isLoading } = useDailyVerseAssignments({
-    status: status !== "all" ? (status as DailyVerseAssignmentStatus) : undefined,
+    status:
+      status !== "all" ? (status as DailyVerseAssignmentStatus) : undefined,
     church_id: churchId !== "all" ? Number(churchId) : undefined,
     search: search.trim() || undefined,
     ...(viewMode === "calendar"
@@ -75,106 +54,37 @@ export function AssignmentsDashboardContent() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant={viewMode === "calendar" ? "default" : "outline"}
-            size="sm"
-            onClick={() => setViewMode("calendar")}
-          >
-            <CalendarDays className="size-4 mr-1.5" />
-            {t("daily_verse.views.calendar")}
-          </Button>
-          <Button
-            type="button"
-            variant={viewMode === "list" ? "default" : "outline"}
-            size="sm"
-            onClick={() => setViewMode("list")}
-          >
-            <List className="size-4 mr-1.5" />
-            {t("daily_verse.views.list")}
-          </Button>
-        </div>
+      <AssignmentsToolbar
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+        canStats={canStats}
+        canSettings={canSettings}
+        canAssign={canAssign}
+      />
 
-        <div className="flex flex-wrap items-center gap-2">
-          {canStats && (
-            <Button variant="outline" size="sm" asChild>
-              <Link href={`/${locale}/platform/daily-verses/stats`}>
-                <BarChart3 className="size-4 mr-1.5" />
-                {t("daily_verse.nav.stats")}
-              </Link>
-            </Button>
-          )}
-          {canSettings && (
-            <Button variant="outline" size="sm" asChild>
-              <Link href={`/${locale}/platform/daily-verses/settings`}>
-                <Settings className="size-4 mr-1.5" />
-                {t("daily_verse.nav.settings")}
-              </Link>
-            </Button>
-          )}
-          {canAssign && (
-            <Button size="sm" asChild>
-              <Link href={`/${locale}/platform/daily-verses/create`}>
-                <Plus className="size-4 mr-1.5" />
-                {t("daily_verse.actions.new_assignment")}
-              </Link>
-            </Button>
-          )}
-        </div>
-      </div>
-
-      <Card>
-        <CardContent className="pt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="relative">
-            <Search className="size-4 text-muted-foreground absolute left-3 top-2.5" />
-            <Input
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              placeholder={t("daily_verse.filters.search")}
-              className="pl-9"
-            />
-          </div>
-
-          <Select
-            value={status}
-            onValueChange={(val) => {
-              setStatus(val);
-              setPage(1);
-            }}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder={t("daily_verse.filters.all_statuses")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t("daily_verse.filters.all_statuses")}</SelectItem>
-              {STATUSES.map((s) => (
-                <SelectItem key={s} value={s}>
-                  {t(`daily_verse.statuses.${s}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <div className="flex items-center gap-1 min-w-0">
-            <ChruchComboboxField
-              type="openField"
-              enabledClearButton
-              value={churchId !== "all" ? Number(churchId) : null}
-              onChange={(val) => {
-                setChurchId(val ? String(val) : "all");
-                setPage(1);
-              }}
-              placeholder={t("daily_verse.member_picker.all_churches")}
-              className="flex-1 min-w-0 font-normal"
-            />
-          </div>
-        </CardContent>
-      </Card>
+      <AssignmentsFilterBar
+        search={search}
+        status={status}
+        churchId={churchId}
+        onSearchChange={(val) => {
+          setSearch(val);
+          setPage(1);
+        }}
+        onStatusChange={(val) => {
+          setStatus(val);
+          setPage(1);
+        }}
+        onChurchChange={(val) => {
+          setChurchId(val);
+          setPage(1);
+        }}
+        onClearFilters={() => {
+          setSearch("");
+          setStatus("all");
+          setChurchId("all");
+          setPage(1);
+        }}
+      />
 
       {viewMode === "calendar" ? (
         <AssignmentsCalendarView
@@ -182,6 +92,7 @@ export function AssignmentsDashboardContent() {
           month={month}
           assignments={assignments}
           canAssign={canAssign}
+          isLoading={isLoading}
           onChangeMonth={(y, m) => {
             setYear(y);
             setMonth(m);
@@ -206,7 +117,7 @@ export function AssignmentsDashboardContent() {
               >
                 {t("common.previous")}
               </Button>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs tabular-nums text-muted-foreground">
                 {meta.current_page} / {meta.last_page}
               </span>
               <Button

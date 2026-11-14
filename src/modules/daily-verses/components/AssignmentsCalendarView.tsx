@@ -1,159 +1,94 @@
 "use client";
 
-import Link from "next/link";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "@/context/i18n-context";
-import { cn } from "cn";
 import type { DailyVerseAssignmentResource } from "../types";
-import { getAssignmentStatusStyle } from "../utils/status-styles";
+import { buildMonthGrid, formatLocalDateKey, indexAssignmentsByDate } from "../utils/calendarGrid";
+import { CalendarDayCell } from "./dashboard/CalendarDayCell";
 
 interface Props {
   year: number;
   month: number;
   assignments: DailyVerseAssignmentResource[];
   canAssign: boolean;
+  isLoading?: boolean;
   onChangeMonth: (year: number, month: number) => void;
 }
 
-export function AssignmentsCalendarView({
-  year,
-  month,
-  assignments,
-  canAssign,
-  onChangeMonth,
-}: Props) {
+export function AssignmentsCalendarView({ year, month, assignments, canAssign, isLoading = false, onChangeMonth }: Props) {
   const { t, locale } = useTranslation();
+  const now = new Date();
+  const todayStr = formatLocalDateKey(now);
+  const isCurrentMonth = year === now.getFullYear() && month === now.getMonth() + 1;
 
-  const firstDay = new Date(year, month - 1, 1);
-  const daysInMonth = new Date(year, month, 0).getDate();
-  const startWeekday = (firstDay.getDay() + 6) % 7;
-
-  const byDate = new Map<string, DailyVerseAssignmentResource>();
-  assignments.forEach((item) => {
-    const key = item.attributes.active_date || item.attributes.assigned_date;
-    if (item.attributes.active_date || !byDate.has(key)) {
-      byDate.set(key, item);
-    }
-  });
-
-  const monthTitle = firstDay.toLocaleDateString(locale === "en" ? "en-US" : "es-CO", {
+  const { daysInMonth, cells } = buildMonthGrid(year, month);
+  const byDate = indexAssignmentsByDate(assignments);
+  const monthTitle = new Date(year, month - 1, 1).toLocaleDateString(locale === "en" ? "en-US" : "es-CO", {
     month: "long",
     year: "numeric",
   });
 
-  const handlePrev = () => {
-    if (month === 1) onChangeMonth(year - 1, 12);
-    else onChangeMonth(year, month - 1);
-  };
+  const WEEKDAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
-  const handleNext = () => {
-    if (month === 12) onChangeMonth(year + 1, 1);
-    else onChangeMonth(year, month + 1);
-  };
-
-  const weekdays = [
-    t("daily_verse.calendar.mon"),
-    t("daily_verse.calendar.tue"),
-    t("daily_verse.calendar.wed"),
-    t("daily_verse.calendar.thu"),
-    t("daily_verse.calendar.fri"),
-    t("daily_verse.calendar.sat"),
-    t("daily_verse.calendar.sun"),
-  ];
-
-  const cells: Array<{ day: number | null; dateStr?: string }> = [];
-  for (let i = 0; i < startWeekday; i++) cells.push({ day: null });
-  for (let d = 1; d <= daysInMonth; d++) {
-    const mm = String(month).padStart(2, "0");
-    const dd = String(d).padStart(2, "0");
-    cells.push({ day: d, dateStr: `${year}-${mm}-${dd}` });
-  }
+  const handlePrev = () => (month === 1 ? onChangeMonth(year - 1, 12) : onChangeMonth(year, month - 1));
+  const handleNext = () => (month === 12 ? onChangeMonth(year + 1, 1) : onChangeMonth(year, month + 1));
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between pb-3">
-        <CardTitle className="capitalize">{monthTitle}</CardTitle>
-        <div className="flex items-center gap-2">
-          <Button type="button" variant="outline" size="icon" onClick={handlePrev}>
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
+        <div className="flex items-center gap-3">
+          <CardTitle className="capitalize">{monthTitle}</CardTitle>
+          <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
+            {t("daily_verse.calendar.coverage", { assigned: byDate.size, total: daysInMonth })}
+          </span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          {!isCurrentMonth && (
+            <Button type="button" variant="outline" size="sm" onClick={() => onChangeMonth(now.getFullYear(), now.getMonth() + 1)}>
+              {t("daily_verse.calendar.today")}
+            </Button>
+          )}
+          <Button type="button" variant="outline" size="icon-sm" onClick={handlePrev} aria-label={t("common.previous")}>
             <ChevronLeft className="size-4" />
           </Button>
-          <Button type="button" variant="outline" size="icon" onClick={handleNext}>
+          <Button type="button" variant="outline" size="icon-sm" onClick={handleNext} aria-label={t("common.next")}>
             <ChevronRight className="size-4" />
           </Button>
         </div>
       </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-7 gap-2 text-center text-xs font-medium text-muted-foreground mb-2">
-          {weekdays.map((w) => (
-            <div key={w}>{w}</div>
-          ))}
-        </div>
-        <div className="grid grid-cols-7 gap-2">
-          {cells.map((cell, idx) => {
-            if (!cell.day || !cell.dateStr) {
-              return <div key={`empty-${idx}`} className="min-h-24 rounded-lg bg-muted/20" />;
-            }
-            const item = byDate.get(cell.dateStr);
-            const attrs = item?.attributes;
-
-            return (
-              <div
-                key={cell.dateStr}
-                className={cn(
-                  "min-h-24 rounded-lg border p-2 flex flex-col justify-between gap-1 text-left transition-colors",
-                  item ? "bg-card hover:border-primary/40" : "bg-muted/10",
-                )}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold">{cell.day}</span>
-                  {!item && canAssign && (
-                    <Link
-                      href={`/${locale}/platform/daily-verses/create?date=${cell.dateStr}`}
-                      className="text-muted-foreground hover:text-primary"
-                      title={t("daily_verse.actions.assign")}
-                    >
-                      <Plus className="size-3.5" />
-                    </Link>
-                  )}
-                </div>
-
-                {item && attrs ? (
-                  <Link
-                    href={`/${locale}/platform/daily-verses/${item.id}`}
-                    className="space-y-1 block"
-                  >
-                    <p className="text-xs font-medium truncate">
-                      {attrs.member_name}
-                    </p>
-                    {attrs.member_church_name && (
-                      <p className="text-[10px] text-muted-foreground truncate">
-                        {attrs.member_church_name}
-                      </p>
-                    )}
-                    <Badge
-                      variant="outline"
-                      className={cn(
-                        "text-[10px] px-1.5 py-0",
-                        getAssignmentStatusStyle(attrs.status),
-                      )}
-                    >
-                      {attrs.status_label}
-                    </Badge>
-                  </Link>
+      <CardContent className="overflow-x-auto">
+        <div className="min-w-[640px]">
+          <div className="mb-2 grid grid-cols-7 gap-2 text-center text-xs font-medium text-muted-foreground">
+            {WEEKDAY_KEYS.map((key) => <div key={key}>{t(`daily_verse.calendar.${key}`)}</div>)}
+          </div>
+          {isLoading ? (
+            <div className="grid grid-cols-7 gap-2">
+              {cells.map((_, idx) => <Skeleton key={idx} className="min-h-26 w-full rounded-lg" />)}
+            </div>
+          ) : (
+            <div className="grid grid-cols-7 gap-2">
+              {cells.map((cell, idx) =>
+                cell.day && cell.dateStr ? (
+                  <CalendarDayCell
+                    key={cell.dateStr}
+                    day={cell.day}
+                    dateStr={cell.dateStr}
+                    isToday={cell.dateStr === todayStr}
+                    isWeekend={idx % 7 >= 5}
+                    item={byDate.get(cell.dateStr)}
+                    canAssign={canAssign}
+                  />
                 ) : (
-                  <span className="text-[11px] text-muted-foreground/60">
-                    {t("daily_verse.calendar.unassigned")}
-                  </span>
-                )}
-              </div>
-            );
-          })}
+                  <div key={`empty-${idx}`} className="min-h-26 rounded-lg bg-muted/15" />
+                ),
+              )}
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>
   );
 }
-
