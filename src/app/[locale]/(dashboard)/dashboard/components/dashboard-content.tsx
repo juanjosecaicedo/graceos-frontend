@@ -49,7 +49,6 @@ import LowSpiritualLevelAlert from "@/modules/spiritual-tracking/components/low-
 import VisitorsAlert from "@/modules/members/components/visitors-alert";
 import { DateRange } from "react-day-picker";
 import { format } from "date-fns";
-import { FeedbackButton } from "@/modules/feedback/components/FeedbackButton";
 import { useSettings } from "@/context/settings-context";
 import { DashboardFilters } from "./dashboard-filters";
 
@@ -456,8 +455,6 @@ export default function DashboardContent() {
           </CardContent>
         </Card>
       </div>
-
-      <FeedbackButton />
 
       {/* Quick Actions & Recent Activity Grid */}
       <div className="grid gap-6 grid-cols-1 lg:grid-cols-2">

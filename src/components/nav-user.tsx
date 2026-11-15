@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import {
   ChevronsUpDown,
+  MessageSquare,
   Settings,
   UserCircle,
 } from "lucide-react";
@@ -24,6 +26,7 @@ import Link from "next/link";
 import UserAvatar from "@/components/user-avatar";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { useTranslation } from "@/context/i18n-context";
+import { FeedbackDialog } from "@/modules/feedback/components/FeedbackDialog";
 
 interface NavUserProps {
   user: {
@@ -39,6 +42,7 @@ interface NavUserProps {
 export function NavUser({ user }: NavUserProps) {
   const { isMobile } = useSidebar();
   const { locale, t } = useTranslation();
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   const l = (url: string) => `/${locale}${url}`;
 
@@ -104,6 +108,10 @@ export function NavUser({ user }: NavUserProps) {
                 {t("sidebar.my_profile")}
               </Link>
             </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setFeedbackOpen(true)} className="cursor-pointer">
+              <MessageSquare className="mr-2 h-4 w-4" />
+              {t("feedback.trigger")}
+            </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href={l("/settings")} className="cursor-pointer">
                 <Settings className="mr-2 h-4 w-4" />
@@ -115,6 +123,7 @@ export function NavUser({ user }: NavUserProps) {
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>
+      <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
     </SidebarMenu>
   );
 }

@@ -1,10 +1,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import { HelpCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useTranslation } from "@/context/i18n-context";
+import { getDocsUrlForPath } from "../config/docs-route-map";
 
 const STORAGE_KEY = "graceos_docs_button_hidden_v1";
 const CHANGE_EVENT = "graceos-docs-btn-visibility";
@@ -30,7 +32,8 @@ function resolveDocsHref(docsUrl: string, locale: string): string {
     : `/${locale}${normalized}`;
 }
 
-export function FloatingDocsButton({ docsUrl }: { docsUrl: string }) {
+export function FloatingDocsButton({ docsUrl }: { docsUrl?: string }) {
+  const pathname = usePathname();
   const { locale, t } = useTranslation();
   const hidden = useSyncExternalStore(subscribe, getSnapshot, () => false);
 
@@ -63,7 +66,7 @@ export function FloatingDocsButton({ docsUrl }: { docsUrl: string }) {
     );
   }
 
-  const href = resolveDocsHref(docsUrl, locale);
+  const href = resolveDocsHref(docsUrl ?? getDocsUrlForPath(pathname), locale);
   const label = t("docs.floating_button");
 
   return (
