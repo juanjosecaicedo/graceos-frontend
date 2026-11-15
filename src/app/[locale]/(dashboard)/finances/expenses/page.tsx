@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { __ } from "@/lib/i18n";
 import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage";
+import { Skeleton } from "@/components/ui/skeleton";
 import ExpensesContent from "@/modules/expenses/components/expenses-content";
 
 
@@ -23,7 +25,9 @@ export default function ExpensesPage() {
       permission_view={'view_expenses'}
       title="Gastos"
       description="Aquí puedes ver los gastos registrados.">
-      <ExpensesContent />
+      <Suspense fallback={<Skeleton className="h-[420px] w-full rounded-xl" />}>
+        <ExpensesContent />
+      </Suspense>
     </LayoutPage>
   )
 }

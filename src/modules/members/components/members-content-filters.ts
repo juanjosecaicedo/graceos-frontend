@@ -1,19 +1,33 @@
 import type { DataTableFilter, SortOption } from "@/components/data-table/types";
 import type { TFunction } from "@/context/i18n-context";
-import type { Filters } from "@/modules/members/types/members";
 
-export function buildMemberTableFilters(
-  filters: Filters,
-  setFilters: React.Dispatch<React.SetStateAction<Filters>>,
-  t: TFunction,
-): DataTableFilter[] {
+export const MEMBERS_TABLE_SCHEMA = {
+  status: { type: "string", defaultValue: "all", allowedValues: ["all", "active", "inactive", "transferred"] },
+  spiritual_level: { type: "string", defaultValue: "all", allowedValues: ["all", "new_believer", "growing", "mature", "leader"] },
+  church_id: { type: "number" },
+} as const;
+
+interface MemberFilterHandlers {
+  status: string;
+  spiritualLevel: string;
+  onStatusChange: (value: string) => void;
+  onSpiritualLevelChange: (value: string) => void;
+  t: TFunction;
+}
+
+export function buildMemberTableFilters({
+  status,
+  spiritualLevel,
+  onStatusChange,
+  onSpiritualLevelChange,
+  t,
+}: MemberFilterHandlers): DataTableFilter[] {
   return [
     {
       key: "status",
       label: t("members.filters.status"),
-      value: filters.status || "all",
-      onChange: (value: string) =>
-        setFilters((prev) => ({ ...prev, status: value, page: 1 })),
+      value: status || "all",
+      onChange: onStatusChange,
       options: [
         { label: t("members.filters.all_status"), value: "all" },
         { label: t("members.filters.active"), value: "active" },
@@ -24,9 +38,8 @@ export function buildMemberTableFilters(
     {
       key: "spiritual_level",
       label: t("members.filters.spiritual_level"),
-      value: filters.spiritual_level || "all",
-      onChange: (value: string) =>
-        setFilters((prev) => ({ ...prev, spiritual_level: value, page: 1 })),
+      value: spiritualLevel || "all",
+      onChange: onSpiritualLevelChange,
       options: [
         { label: t("members.filters.all_levels"), value: "all" },
         { label: t("members.filters.new_believer"), value: "new_believer" },

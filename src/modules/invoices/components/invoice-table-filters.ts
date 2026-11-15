@@ -1,11 +1,16 @@
-import type { InvoiceFilters } from "@/modules/invoices/types/invoices"
 import type { TFunction } from "@/context/i18n-context"
-import { handleGenericFilterChange } from "@/lib/utils"
-import type { Dispatch, SetStateAction } from "react"
+
+interface InvoiceFilterValues {
+  type: string
+  status: string
+  provider: string
+}
+
+type SetInvoiceFilter = (key: "type" | "status" | "provider", value: string) => void
 
 export function getInvoiceTableFilters(
-  filters_data: InvoiceFilters,
-  set_filters_data: Dispatch<SetStateAction<InvoiceFilters>>,
+  filters: InvoiceFilterValues,
+  setFilter: SetInvoiceFilter,
   t: TFunction
 ) {
   return [
@@ -17,8 +22,8 @@ export function getInvoiceTableFilters(
         { label: t("invoices.form.type_sale"), value: "sale" },
         { label: t("invoices.form.type_purchase"), value: "purchase" },
       ],
-      value: filters_data.type ?? "all",
-      onChange: (val?: string) => handleGenericFilterChange("type", val, set_filters_data),
+      value: filters.type || "all",
+      onChange: (val?: string) => setFilter("type", val ?? "all"),
     },
     {
       key: "status",
@@ -31,8 +36,8 @@ export function getInvoiceTableFilters(
         { label: t("invoices.filters.status_cancelled"), value: "cancelled" },
         { label: t("invoices.filters.status_error"), value: "error" },
       ],
-      value: filters_data.status ?? "all",
-      onChange: (val?: string) => handleGenericFilterChange("status", val, set_filters_data),
+      value: filters.status || "all",
+      onChange: (val?: string) => setFilter("status", val ?? "all"),
     },
     {
       key: "provider",
@@ -42,8 +47,8 @@ export function getInvoiceTableFilters(
         { label: "Dataico", value: "dataico" },
         { label: "Siigo", value: "siigo" },
       ],
-      value: filters_data.provider ?? "all",
-      onChange: (val?: string) => handleGenericFilterChange("provider", val, set_filters_data),
+      value: filters.provider || "all",
+      onChange: (val?: string) => setFilter("provider", val ?? "all"),
     },
   ]
 }

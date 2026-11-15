@@ -53,8 +53,14 @@ export interface DataTableProps<TData extends RowData = RowData, TValue = unknow
   deleteConfirmButtonText?: string
   deleteCancelButtonText?: string
   onRowClick?: (item: TData) => void
+  /** Valor controlado del input de búsqueda (ej. sincronizado con URL) */
+  searchValue?: string
   onSearchChange?: (value: string) => void
+  /** Valor controlado del filtro de iglesia */
+  churchValue?: number | null
   onChangeChurch?: (id: number | undefined) => void
+  /** Callback atómico para limpiar todos los filtros */
+  onResetFilters?: () => void
   /** Opciones disponibles para ordenar */
   sortOptions?: { value: string; label: string }[]
   /** Clave de sort actualmente seleccionada */
@@ -108,7 +114,9 @@ export interface DataTableToolbarProps {
   searchPlaceholder?: string
   filters?: DataTableFilter[]
   onRefresh?: () => void
+  churchValue?: number | null
   onChangeChurch?: (id: number | undefined) => void
+  onResetFilters?: () => void
   children?: React.ReactNode
   /** Opciones disponibles para ordenar (value + label) */
   sortOptions?: SortOption[]

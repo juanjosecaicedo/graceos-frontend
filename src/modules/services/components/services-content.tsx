@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
-import { DAYS_OF_WEEK, handleGenericFilterChange } from "@/lib/utils";
+import { DAYS_OF_WEEK } from "@/lib/utils";
 import { DataTable, DataTableFilter } from "@/components/data-table";
 import { getServiceColumns } from "./service-columns";
 import { ServiceFormDialog } from "./service-form-dialog";
@@ -14,6 +14,7 @@ const DAY_KEYS = [
 
 export default function ServicesContent() {
   const state = useServicesContentState();
+  const { urlState } = state;
   const { hasPermission } = usePermissions();
   const canEdit = hasPermission("edit_services");
   const canDelete = hasPermission("delete_services");
@@ -24,10 +25,8 @@ export default function ServicesContent() {
     {
       key: "day",
       label: state.t("services.table.day"),
-      onChange: (value) => {
-        handleGenericFilterChange("day", value === "all" ? undefined : Number(value), state.setFiltersData);
-      },
-      value: state.filtersData.day?.toString() ?? "all",
+      onChange: (value: string) => urlState.setFilter("day", value),
+      value: urlState.filters.day,
       options: [
         { label: state.t("common.all"), value: "all" },
         ...DAYS_OF_WEEK.map((day) => ({
@@ -44,17 +43,23 @@ export default function ServicesContent() {
       data={state.services}
       searchKey="attributes.name"
       searchPlaceholder={state.t("services.table.search_placeholder")}
+      searchValue={urlState.search}
+      onSearchChange={urlState.setSearch}
+      onResetFilters={urlState.resetFilters}
       filters={filters}
       loading={state.isLoading}
       onEdit={canEdit ? state.handleEdit : undefined}
       onDelete={canDelete ? state.handleDelete : undefined}
       onRefresh={state.refetch}
       pagination={{
-        ...state.pagination,
-        onPageChange: (p) => handleGenericFilterChange("page", p, state.setFiltersData),
-        onPageSizeChange: (ps) => handleGenericFilterChange("perPage", ps, state.setFiltersData),
+        page: urlState.page,
+        pageSize: urlState.perPage,
+        total: state.total,
+        onPageChange: urlState.setPage,
+        onPageSizeChange: urlState.setPageSize,
       }}
-      onChangeChurch={(id) => handleGenericFilterChange("church_id", id, state.setFiltersData)}
+      churchValue={urlState.filters.church_id ?? null}
+      onChangeChurch={(id) => urlState.setFilter("church_id", id)}
       toolbar={
         <PermissionGuard permissions={["create_services"]}>
           <ServiceFormDialog

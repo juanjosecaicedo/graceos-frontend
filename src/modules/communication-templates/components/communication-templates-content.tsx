@@ -8,12 +8,12 @@ import { EyeIcon, Plus, RefreshCw } from "lucide-react";
 import { TemplateStatsCards } from "./template-stats-cards";
 import { getTemplateColumns } from "./template-columns";
 import LoadDefaultTemplates from "./LoadDefaultTemplates";
-import { handleGenericFilterChange } from "@/lib/utils";
 import { PERMISSIONS } from "@/lib/permissions";
 import { useCommunicationTemplatesContentState } from "../hooks/useCommunicationTemplatesContentState";
 
 export function CommunicationTemplatesContent() {
   const state = useCommunicationTemplatesContentState();
+  const { urlState } = state;
 
   return (
     <div className="flex flex-col gap-6">
@@ -22,16 +22,16 @@ export function CommunicationTemplatesContent() {
         columns={getTemplateColumns(state.t, state.entityTypes)}
         data={state.templates}
         searchPlaceholder={state.t("communication_templates.form.search")}
-        onSearchChange={(value) =>
-          state.setFiltersData((prev) => ({ ...prev, search: value, page: 1 }))
-        }
+        searchValue={urlState.search}
+        onSearchChange={urlState.setSearch}
         filters={[]}
+        onResetFilters={urlState.resetFilters}
         pagination={{
-          page: state.pagination.page,
-          pageSize: state.pagination.pageSize,
+          page: urlState.page,
+          pageSize: urlState.perPage,
           total: state.pagination.total,
-          onPageChange: (p) => handleGenericFilterChange("page", p, state.setFiltersData),
-          onPageSizeChange: (ps) => handleGenericFilterChange("perPage", ps, state.setFiltersData),
+          onPageChange: urlState.setPage,
+          onPageSizeChange: urlState.setPageSize,
         }}
         loading={state.isLoading}
         onRefresh={state.refetch}
@@ -54,7 +54,8 @@ export function CommunicationTemplatesContent() {
         onEdit={state.canEdit ? state.handleEdit : undefined}
         onDelete={state.canDelete ? state.handleDelete : undefined}
         showConfirmOnDelete
-        onChangeChurch={(value) => handleGenericFilterChange("church_id", value, state.setFiltersData)}
+        churchValue={urlState.filters.church_id ?? null}
+        onChangeChurch={(value) => urlState.setFilter("church_id", value)}
         timestamps
         toolbar={
           <PermissionGuard permissions={[PERMISSIONS.COMMUNICATION_TEMPLATES.CREATE]}>
@@ -62,7 +63,7 @@ export function CommunicationTemplatesContent() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => handleGenericFilterChange("church_id", undefined, state.setFiltersData)}
+              onClick={() => urlState.setFilter("church_id", undefined)}
             >
               <RefreshCw data-icon="inline-start" />
               <span>{state.t("communication_templates.actions.clear_filter")}</span>

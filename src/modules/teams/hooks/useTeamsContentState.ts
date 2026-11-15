@@ -1,14 +1,11 @@
 import { useState, useMemo } from "react";
 import { useTranslation } from "@/context/i18n-context";
+import { useTableUrlState } from "@/hooks/use-table-url-state";
 import { useTeams } from "@/modules/teams/hooks/useTeamsQueries";
 import { useTeamsMutations } from "@/modules/teams/hooks/useTeamsMutations";
 import { getTeamColumns } from "@/modules/teams/components/team-columns";
 import type {
-  Filters,
-  TeamMember,
-  TeamAttributes,
-  CreateTeamData,
-  UpdateTeamData,
+  Filters, TeamMember, TeamAttributes, CreateTeamData, UpdateTeamData,
 } from "@/modules/teams/types";
 import type { ApiResource } from "@/types/Api";
 
@@ -22,18 +19,29 @@ interface MemberDialogState {
 }
 
 const INITIAL_MEMBER_DIALOG: MemberDialogState = {
-  open: false,
-  teamId: null,
-  churchId: null,
-  members: [],
+  open: false, teamId: null, churchId: null, members: [],
 };
+
+const TEAMS_TABLE_SCHEMA = {
+  church_id: { type: "number" },
+} as const;
 
 export const useTeamsContentState = () => {
   const { t } = useTranslation();
-  const [filters, setFilters] = useState<Filters>({ page: 1, per_page: 10 });
+  const urlState = useTableUrlState({ schema: TEAMS_TABLE_SCHEMA, defaultPage: 1, defaultPageSize: 10 });
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedTeam, setSelectedTeam] = useState<Team | null>(null);
   const [memberDialog, setMemberDialog] = useState<MemberDialogState>(INITIAL_MEMBER_DIALOG);
+
+  const filters: Filters = useMemo(
+    () => ({
+      search: urlState.search || undefined,
+      church_id: urlState.filters.church_id,
+      page: urlState.page,
+      per_page: urlState.perPage,
+    }),
+    [urlState.search, urlState.filters.church_id, urlState.page, urlState.perPage],
+  );
 
   const { data, isLoading } = useTeams(filters);
   const { create, update, destroy, isLoading: isMutating } = useTeamsMutations();
@@ -78,7 +86,7 @@ export const useTeamsContentState = () => {
   };
 
   return {
-    t, filters, setFilters, isFormOpen, setIsFormOpen, selectedTeam, setSelectedTeam,
+    t, urlState, isFormOpen, setIsFormOpen, selectedTeam, setSelectedTeam,
     memberDialog, setMemberDialog, INITIAL_MEMBER_DIALOG, teams, totalItems,
     isLoading: isLoading || isMutating, isSubmitting: create.isPending || update.isPending,
     columns, handleCreate, handleUpdate, handleEdit, handleDelete, handleDialogClose,

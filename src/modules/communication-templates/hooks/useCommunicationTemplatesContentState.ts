@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Filters, CommunicationTemplateResource } from "../types";
 import {
@@ -11,17 +11,31 @@ import { useCommunicationTemplatesMutations } from "../hooks/useCommunicationTem
 import { usePermissions } from "@/components/auth/permission-guard";
 import { PERMISSIONS } from "@/lib/permissions";
 import { useTranslation } from "@/context/i18n-context";
+import { useTableUrlState } from "@/hooks/use-table-url-state";
+
+const TEMPLATES_TABLE_SCHEMA = {
+  church_id: { type: "number" },
+} as const;
 
 export function useCommunicationTemplatesContentState() {
   const router = useRouter();
   const { t, locale } = useTranslation();
 
-  const [filtersData, setFiltersData] = useState<Filters>({
-    search: "",
-    church_id: undefined,
-    page: 1,
-    perPage: 10,
+  const urlState = useTableUrlState({
+    schema: TEMPLATES_TABLE_SCHEMA,
+    defaultPage: 1,
+    defaultPageSize: 10,
   });
+
+  const filtersData: Filters = useMemo(
+    () => ({
+      search: urlState.search,
+      church_id: urlState.filters.church_id,
+      page: urlState.page,
+      perPage: urlState.perPage,
+    }),
+    [urlState.search, urlState.filters.church_id, urlState.page, urlState.perPage],
+  );
 
   const permissions = usePermissions();
   const canEdit = permissions.hasPermission(PERMISSIONS.COMMUNICATION_TEMPLATES.EDIT);
@@ -59,8 +73,7 @@ export function useCommunicationTemplatesContentState() {
   return {
     t,
     locale,
-    filtersData,
-    setFiltersData,
+    urlState,
     canEdit,
     canDelete,
     templates,

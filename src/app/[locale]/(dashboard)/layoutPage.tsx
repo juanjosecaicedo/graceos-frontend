@@ -1,7 +1,6 @@
 "use client";
 
 import { PermissionGuard } from "@/components/auth/permission-guard";
-import { FloatingDocsButton } from "@/modules/docs/components/FloatingDocsButton";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -22,7 +21,6 @@ export function LayoutPage({
   title = "",
   description = "",
   backUrl = undefined,
-  docsUrl = undefined,
   breadcrumbs = [],
 }: {
   children: React.ReactNode;
@@ -61,7 +59,6 @@ export function LayoutPage({
         </div>
         {children}
       </div>
-      {docsUrl && <FloatingDocsButton docsUrl={docsUrl} />}
     </PermissionGuard>
   );
 }

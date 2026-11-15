@@ -71,18 +71,24 @@ export function DataTableToolbar({
   filters = [],
   onRefresh,
   children,
+  churchValue,
   onChangeChurch,
+  onResetFilters,
   sortOptions,
   sortKey: sortKeyProp,
   sortDirection: sortDirectionProp,
   onSortChange,
 }: DataTableToolbarProps) {
   const { data: dataChurches } = useChurchesFromField();
-  const [church, setChurch] = useState<number | null>(null);
-  const [sortKey, setSortKey] = useState<string>(sortKeyProp ?? "");
-  const [sortDirection, setSortDirection] = useState<SortDirection>(
+  const [internalChurch, setInternalChurch] = useState<number | null>(null);
+  const [internalSortKey, setInternalSortKey] = useState<string>(sortKeyProp ?? "");
+  const [internalSortDirection, setInternalSortDirection] = useState<SortDirection>(
     sortDirectionProp ?? "asc",
   );
+  const church = churchValue !== undefined ? churchValue : internalChurch;
+  const sortKey = sortKeyProp !== undefined ? sortKeyProp : internalSortKey;
+  const sortDirection =
+    sortDirectionProp !== undefined ? sortDirectionProp : internalSortDirection;
   const [isRefreshing, setIsRefreshing] = useState(false);
   const { t, locale } = useTranslation();
 
@@ -112,6 +118,10 @@ export function DataTableToolbar({
 
   const handleReset = () => {
     onSearchChange?.("");
+    if (onResetFilters) {
+      onResetFilters();
+      return;
+    }
     filters.forEach((f) => {
       if (f.type === "date-range") {
         f.onDateChange?.(undefined);
@@ -130,22 +140,22 @@ export function DataTableToolbar({
         f.onChange?.(defaultOpt ? defaultOpt.value : "");
       }
     });
-    setChurch(null);
+    setInternalChurch(null);
     onChangeChurch?.(undefined);
     if (hasSortOptions) {
-      setSortKey("");
-      setSortDirection("asc");
+      setInternalSortKey("");
+      setInternalSortDirection("asc");
       onSortChange?.("", "asc");
     }
   };
 
   const handleSortKeyChange = (value: string) => {
-    setSortKey(value);
+    setInternalSortKey(value);
     onSortChange?.(value, sortDirection);
   };
 
   const handleSortDirectionChange = (value: SortDirection) => {
-    setSortDirection(value);
+    setInternalSortDirection(value);
     if (sortKey) {
       onSortChange?.(sortKey, value);
     }
@@ -293,7 +303,7 @@ export function DataTableToolbar({
                         value={church}
                         onChange={(value) => {
                           onChangeChurch(value);
-                          setChurch(value ?? null);
+                          setInternalChurch(value ?? null);
                         }}
                         placeholder="Seleccionar iglesia"
                         emptyMessage="No hay iglesias"
@@ -359,6 +369,19 @@ export function DataTableToolbar({
                 </div>
               </DropdownMenuContent>
             </DropdownMenu>
+          )}
+
+          {isFiltered && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={handleReset}
+              className="h-9 gap-1.5 px-2.5 text-xs text-muted-foreground hover:text-destructive"
+            >
+              <RotateCcw className="size-3.5" />
+              <span>{t("data_table.clean")}</span>
+            </Button>
           )}
 
           {onRefresh && (
@@ -552,7 +575,7 @@ export function DataTableToolbar({
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  setChurch(null);
+                  setInternalChurch(null);
                   onChangeChurch?.(undefined);
                 }}
                 className="ml-0.5 inline-flex items-center justify-center rounded-xs p-0.5 hover:bg-muted-foreground/20 text-muted-foreground hover:text-foreground transition-colors"

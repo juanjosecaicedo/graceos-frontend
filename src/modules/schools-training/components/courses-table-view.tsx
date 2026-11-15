@@ -10,6 +10,9 @@ interface CoursesTableViewProps {
   isLoading: boolean;
   canEdit: boolean;
   canDelete: boolean;
+  searchValue: string;
+  onSearchChange: (value: string) => void;
+  onResetFilters: () => void;
   filters: DataTableFilter[];
   pagination: { page: number; pageSize: number; total: number };
   onPageChange: (page: number) => void;
@@ -24,6 +27,9 @@ export function CoursesTableView({
   isLoading,
   canEdit,
   canDelete,
+  searchValue,
+  onSearchChange,
+  onResetFilters,
   filters,
   pagination,
   onPageChange,
@@ -40,7 +46,10 @@ export function CoursesTableView({
       data={courses}
       searchKey="attributes.name"
       searchPlaceholder={t("schools.filters.search")}
+      searchValue={searchValue}
+      onSearchChange={onSearchChange}
       filters={filters}
+      onResetFilters={onResetFilters}
       loading={isLoading}
       onEdit={canEdit ? onEdit : undefined}
       onDelete={canDelete ? onDelete : undefined}

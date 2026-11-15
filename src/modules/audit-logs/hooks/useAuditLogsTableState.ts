@@ -1,26 +1,29 @@
-import { useState, useMemo } from "react";
-import type { DateRange } from "react-day-picker";
+import { useMemo } from "react";
 import { useTranslation } from "@/context/i18n-context";
-import { handleGenericFilterChange } from "@/lib/utils";
+import { dateRangeFromUrl, dateRangeToUrl, useTableUrlState } from "@/hooks/use-table-url-state";
 import type { DataTableFilter } from "@/components/data-table";
 import { useAuditLogs } from "./useAuditLogsQueries";
 import type { AuditLogFilters } from "../types";
 
+const AUDIT_LOGS_TABLE_SCHEMA = {
+  action: { type: "string", defaultValue: "all", allowedValues: ["all", "CREATED", "UPDATED", "DELETED"] },
+  entity: { type: "string", defaultValue: "all" },
+  date_range: { type: "date-range", fromKey: "date_from", toKey: "date_to" },
+} as const;
+
 export function useAuditLogsTableState() {
   const { t, locale } = useTranslation();
-  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
-  const [filtersData, setFiltersData] = useState<AuditLogFilters>({
-    page: 1, per_page: 10, action: "all", entity: "all",
-  });
+  const urlState = useTableUrlState({ schema: AUDIT_LOGS_TABLE_SCHEMA, defaultPage: 1, defaultPageSize: 10 });
+  const dateRange = useMemo(() => dateRangeFromUrl(urlState.filters.date_range), [urlState.filters.date_range]);
 
-  const dateFromStr = dateRange?.from ? dateRange.from.toISOString().split("T")[0] : undefined;
-  const dateToStr = dateRange?.to ? dateRange.to.toISOString().split("T")[0] : undefined;
-
-  const activeFilters = useMemo(() => ({
-    ...filtersData,
-    ...(dateFromStr && { date_from: dateFromStr }),
-    ...(dateToStr && { date_to: dateToStr }),
-  }), [filtersData, dateFromStr, dateToStr]);
+  const activeFilters: AuditLogFilters = useMemo(() => ({
+    page: urlState.page,
+    per_page: urlState.perPage,
+    action: urlState.filters.action,
+    entity: urlState.filters.entity,
+    ...(urlState.filters.date_range?.from && { date_from: urlState.filters.date_range.from }),
+    ...(urlState.filters.date_range?.to && { date_to: urlState.filters.date_range.to }),
+  }), [urlState.page, urlState.perPage, urlState.filters]);
 
   const { data: logsCollection, isLoading, isFetching, refetch } = useAuditLogs(activeFilters);
   const logs = useMemo(() => logsCollection?.data ?? [], [logsCollection]);
@@ -28,8 +31,8 @@ export function useAuditLogsTableState() {
 
   const filters: DataTableFilter[] = useMemo(() => [
     {
-      key: "action", label: t("audit_logs.filters.action") || "Acción", value: filtersData.action || "all",
-      onChange: (val) => handleGenericFilterChange("action", val, setFiltersData),
+      key: "action", label: t("audit_logs.filters.action") || "Acción", value: urlState.filters.action,
+      onChange: (val) => urlState.setFilter("action", val),
       options: [
         { label: t("audit_logs.filters.all_actions") || "Todas las acciones", value: "all" },
         { label: `${t("audit_logs.badge.created") || "Creado"} (CREATED)`, value: "CREATED" },
@@ -38,8 +41,8 @@ export function useAuditLogsTableState() {
       ],
     },
     {
-      key: "entity", label: t("audit_logs.filters.entity") || "Entidad", value: filtersData.entity || "all",
-      onChange: (val) => handleGenericFilterChange("entity", val, setFiltersData),
+      key: "entity", label: t("audit_logs.filters.entity") || "Entidad", value: urlState.filters.entity,
+      onChange: (val) => urlState.setFilter("entity", val),
       options: [
         { label: t("audit_logs.filters.all_entities") || "Todas las entidades", value: "all" },
         ...entitiesList.map((ent) => ({ label: ent.label, value: ent.key })),
@@ -48,12 +51,12 @@ export function useAuditLogsTableState() {
     {
       key: "date_range", label: t("audit_logs.filters.date_range") || "Rango de fechas", type: "date-range",
       dateValue: dateRange,
-      onDateChange: (newRange) => { setDateRange(newRange); setFiltersData((prev) => ({ ...prev, page: 1 })); },
+      onDateChange: (newRange) => urlState.setFilter("date_range", dateRangeToUrl(newRange)),
     },
-  ], [filtersData.action, filtersData.entity, entitiesList, dateRange, t]);
+  ], [urlState, entitiesList, dateRange, t]);
 
   return {
-    t, locale, logsCollection, logs, isLoading, isFetching, refetch, filters, filtersData, setFiltersData,
+    t, locale, logsCollection, logs, isLoading, isFetching, refetch, filters, urlState,
   };
 }
 

@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { usePermissions } from "@/components/auth/permission-guard";
 import { PERMISSIONS } from "@/lib/permissions";
 import { useTranslation } from "@/context/i18n-context";
+import { useTableUrlState } from "@/hooks/use-table-url-state";
 import { DonationFormData, getDonationSchema } from "@/modules/donations/validations";
 import { DonationResource, Filters } from "@/modules/donations/types/donations";
 import { CampaignResource } from "@/modules/donations/types/campaigns";
@@ -27,12 +28,18 @@ interface Props {
   churchId?: number;
 }
 
+const DONATIONS_TABLE_SCHEMA = {} as const;
+
 export function useDonationsContentState({ campaigns, churchId }: Props) {
   const { t, locale } = useTranslation();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedDonation, setSelectedDonation] = useState<DonationResource | null>(null);
   const permissions = usePermissions();
-  const [filtersData, setFiltersData] = useState<Filters>({ search: "", page: 1, perPage: 10 });
+  const urlState = useTableUrlState({ schema: DONATIONS_TABLE_SCHEMA, defaultPage: 1, defaultPageSize: 10 });
+  const filtersData: Filters = useMemo(
+    () => ({ search: urlState.search, page: urlState.page, perPage: urlState.perPage }),
+    [urlState.search, urlState.page, urlState.perPage]
+  );
 
   const { data, isLoading: loadingDonations, refetch } = useDonations(filtersData);
   const { create, update, destroy, isLoading: isLoadingMutations } = useDonationsMutations();
@@ -68,28 +75,15 @@ export function useDonationsContentState({ campaigns, churchId }: Props) {
     setIsDialogOpen(true);
   };
 
-  const handleReset = () => {
-    setSelectedDonation(null);
-    form.reset(DEFAULT_VALUES);
-  };
+  const handleReset = () => { setSelectedDonation(null); form.reset(DEFAULT_VALUES); };
 
   return {
-    t,
-    locale,
-    isDialogOpen,
-    setIsDialogOpen,
-    selectedDonation,
+    t, locale, isDialogOpen, setIsDialogOpen, selectedDonation,
     canEdit: permissions.hasPermission(PERMISSIONS.DONATIONS.EDIT),
     canDelete: permissions.hasPermission(PERMISSIONS.DONATIONS.DELETE),
-    filtersData,
-    setFiltersData,
-    data,
-    refetch,
+    urlState, data, refetch,
     isLoading: loadingDonations || isLoadingMutations,
-    form,
-    campaignChurchId,
-    onSubmit,
-    handleEdit,
+    form, campaignChurchId, onSubmit, handleEdit,
     handleDelete: (id: string | number) => destroy.mutate(id),
     handleReset,
   };

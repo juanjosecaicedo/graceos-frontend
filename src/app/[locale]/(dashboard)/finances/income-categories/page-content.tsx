@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { ProtectedRoute } from "@/components/auth/protected-route"
@@ -8,6 +8,7 @@ import { DataTable } from "@/components/data-table"
 import { usePermissions } from "@/components/auth/permission-guard"
 import { useBreadcrumbs } from "@/context/BreadcrumbContext"
 import { useTranslation } from "@/context/i18n-context"
+import { useTableUrlState } from "@/hooks/use-table-url-state"
 import { incomeCategorySchema, IncomeCategoryFormData } from "@/modules/incomes/validations"
 import { useIncomeCategories } from "@/modules/income-categories/hooks/useIncomeCategoriesQueries"
 import { useIncomeCategoriesMutations } from "@/modules/income-categories/hooks/useIncomeCategoriesMutations"
@@ -16,15 +17,20 @@ import { getIncomeCategoryColumns } from "@/modules/income-categories/components
 import { IncomeCategoryDialog } from "@/modules/income-categories/components/income-category-dialog"
 import { IncomeCategoryToolbar } from "@/modules/income-categories/components/income-category-toolbar"
 
+const SCHEMA = {} as const
+
 function IncomeCategoriesContent() {
   const { t } = useTranslation()
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState<IncomeCategoryResource | null>(null)
-  const [filters, setFilters] = useState<Filters>({ page: 1, perPage: 15 })
-  const [searchTerm, setSearchTerm] = useState("")
+  const urlState = useTableUrlState({ schema: SCHEMA, defaultPage: 1, defaultPageSize: 15, allowedPageSizes: [5, 10, 15, 25, 50] })
+  const filters: Filters = useMemo(
+    () => ({ page: urlState.page, perPage: urlState.perPage, ...(urlState.search && { search: urlState.search }) }),
+    [urlState.page, urlState.perPage, urlState.search]
+  )
   const permissions = usePermissions()
   const { setBreadcrumbs } = useBreadcrumbs()
-  const { data, isLoading } = useIncomeCategories({ ...filters, ...(searchTerm && { search: searchTerm }) })
+  const { data, isLoading, refetch } = useIncomeCategories(filters)
   const { create, update, destroy, isLoading: isMutating } = useIncomeCategoriesMutations()
   const form = useForm<IncomeCategoryFormData>({
     resolver: zodResolver(incomeCategorySchema),
@@ -52,6 +58,9 @@ function IncomeCategoriesContent() {
         data={data?.data ?? []}
         searchKey="attributes.name"
         searchPlaceholder={t("income_categories.search_placeholder")}
+        searchValue={urlState.search}
+        onSearchChange={urlState.setSearch}
+        onResetFilters={urlState.resetFilters}
         loading={isLoading || isMutating}
         onEdit={permissions.hasPermission("edit_income_categories") ? (cat) => {
           setSelectedCategory(cat)
@@ -59,14 +68,10 @@ function IncomeCategoriesContent() {
           setIsDialogOpen(true)
         } : undefined}
         onDelete={permissions.hasPermission("delete_income_categories") ? (id) => destroy.mutate(id) : undefined}
-        onRefresh={() => setFilters((prev) => ({ ...prev }))}
-        onSearchChange={setSearchTerm}
+        onRefresh={() => refetch()}
         pagination={{
-          page: data?.meta?.current_page ?? 1,
-          pageSize: data?.meta?.per_page ?? 15,
-          total: data?.meta?.total ?? 0,
-          onPageChange: (page) => setFilters((prev) => ({ ...prev, page })),
-          onPageSizeChange: (perPage) => setFilters((prev) => ({ ...prev, perPage })),
+          page: urlState.page, pageSize: urlState.perPage, total: data?.meta?.total ?? 0,
+          onPageChange: urlState.setPage, onPageSizeChange: urlState.setPageSize,
         }}
         toolbar={<IncomeCategoryToolbar onNew={() => { setSelectedCategory(null); form.reset(); setIsDialogOpen(true) }} t={t} />}
         enableSelection={false}
@@ -88,9 +93,5 @@ function IncomeCategoriesContent() {
 }
 
 export default function IncomeCategoriesPage() {
-  return (
-    <ProtectedRoute requiredPermissions={["view_income_categories"]}>
-      <IncomeCategoriesContent />
-    </ProtectedRoute>
-  )
+  return <ProtectedRoute requiredPermissions={["view_income_categories"]}><IncomeCategoriesContent /></ProtectedRoute>
 }

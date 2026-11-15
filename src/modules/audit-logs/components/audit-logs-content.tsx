@@ -2,21 +2,14 @@
 
 import { useMemo } from "react";
 import { DataTable } from "@/components/data-table";
-import { handleGenericFilterChange } from "@/lib/utils";
 import { getAuditLogColumns } from "./audit-log-columns";
 import { AuditLogStatsCards } from "./audit-log-stats-cards";
 import { useAuditLogsTableState } from "../hooks/useAuditLogsTableState";
 
 export function AuditLogsContent() {
   const {
-    t, locale, logsCollection, logs, isLoading, isFetching, refetch, filters, setFiltersData,
+    t, locale, logsCollection, logs, isLoading, isFetching, refetch, filters, urlState,
   } = useAuditLogsTableState();
-
-  const pagination = useMemo(() => ({
-    page: logsCollection?.meta.current_page ?? 1,
-    pageSize: logsCollection?.meta.per_page ?? 10,
-    total: logsCollection?.meta.total ?? 0,
-  }), [logsCollection]);
 
   const columns = useMemo(() => getAuditLogColumns(t, locale), [t, locale]);
 
@@ -28,13 +21,16 @@ export function AuditLogsContent() {
         data={logs}
         loading={isLoading || isFetching}
         onRefresh={refetch}
+        searchValue={urlState.search}
+        onSearchChange={urlState.setSearch}
         filters={filters}
+        onResetFilters={urlState.resetFilters}
         pagination={{
-          page: pagination.page,
-          pageSize: pagination.pageSize,
-          total: pagination.total,
-          onPageChange: (p) => handleGenericFilterChange("page", p, setFiltersData),
-          onPageSizeChange: (ps) => handleGenericFilterChange("per_page", ps, setFiltersData),
+          page: urlState.page,
+          pageSize: urlState.perPage,
+          total: logsCollection?.meta.total ?? 0,
+          onPageChange: urlState.setPage,
+          onPageSizeChange: urlState.setPageSize,
         }}
         enableSelection={false}
         enableSorting={false}

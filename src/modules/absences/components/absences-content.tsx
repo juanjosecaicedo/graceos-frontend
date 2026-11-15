@@ -1,80 +1,70 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 import { DataTable, type DataTableFilter } from "@/components/data-table"
-import { useTranslation } from "@/context/i18n-context"
-import { useAbsencesMutations } from "../hooks/useAbsencesMutations"
-import { useAbsences, useAbsenceStatistics } from "../hooks/useAbsencesQueries"
-import { AbsenceFilters, AbsenceResource } from "../types"
 import { getAbsenceColumns } from "./absence-columns"
 import { AbsenceBatchBar } from "./absence-batch-bar"
 import { AbsenceCategoryTabs } from "./absence-category-tabs"
 import { AbsenceStatsCards } from "./absence-stats-cards"
 import { ApproveRejectDialog } from "./approve-reject-dialog"
-
-type DialogState = { mode: "approve" | "reject"; item: AbsenceResource | null } | null
+import { useAbsencesContentState } from "../hooks/useAbsencesContentState"
 
 export function AbsencesContent() {
-  const { t } = useTranslation()
-  const [tab, setTab] = useState("all")
-  const [filters, setFilters] = useState<AbsenceFilters>({})
-  const [page, setPage] = useState(1)
-  const [perPage, setPerPage] = useState(15)
-  const [selected, setSelected] = useState<string[]>([])
-  const [dialog, setDialog] = useState<DialogState>(null)
-
-  const { data: stats, isLoading: statsLoading } = useAbsenceStatistics()
-  const query = { ...filters, category: tab !== "all" ? tab : undefined, page, per_page: perPage }
-  const { data, isLoading, refetch } = useAbsences(query)
-  const { approve, reject, batchApprove, batchReject, destroy, isLoading: busy } = useAbsencesMutations()
-
-  const update = (patch: Partial<AbsenceFilters>) => { setFilters((p) => ({ ...p, ...patch })); setPage(1); setSelected([]) }
-  const toggle = (id: string, checked: boolean) => setSelected((p) => (checked ? [...p, id] : p.filter((x) => x !== id)))
+  const s = useAbsencesContentState()
+  const { t, urlState, selected, setSelected, dialog, setDialog } = s
 
   const columns = useMemo(
     () => getAbsenceColumns({
       t,
       selectedIds: selected,
-      onToggleSelect: toggle,
+      onToggleSelect: s.toggle,
       onApprove: (item) => setDialog({ mode: "approve", item }),
       onReject: (item) => setDialog({ mode: "reject", item }),
-      onDelete: (item) => { if (confirm(t("absences.messages.confirm_delete"))) destroy.mutate(item.id) },
+      onDelete: (item) => { if (confirm(t("absences.messages.confirm_delete"))) s.destroy.mutate(item.id) },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [t, selected],
   )
 
-  const handleApprove = async () => {
-    if (dialog?.item) await approve.mutateAsync(dialog.item.id)
-    else { await batchApprove.mutateAsync(selected); setSelected([]) }
-  }
-  const handleReject = async (reason: string) => {
-    if (dialog?.item) await reject.mutateAsync({ id: dialog.item.id, data: { rejection_reason: reason } })
-    else { await batchReject.mutateAsync({ ids: selected, rejection_reason: reason }); setSelected([]) }
-  }
-
-  const statusOptions = ["requested", "approved", "rejected", "cancelled"].map((s) => ({ label: t(`absences.statuses.${s}`), value: s }))
+  const statusOptions = ["requested", "approved", "rejected", "cancelled"].map((st) => ({
+    label: t(`absences.statuses.${st}`), value: st,
+  }))
   const dataTableFilters: DataTableFilter[] = [
-    { key: "status", label: t("absences.columns.status"), value: filters.status ?? "all", onChange: (v: string) => update({ status: v === "all" ? undefined : v }), options: [{ label: t("common.all"), value: "all" }, ...statusOptions] },
-    { key: "beneficiary_type", label: t("absences.beneficiary_type"), value: filters.absentable_type ?? "all", onChange: (v: string) => update({ absentable_type: v === "all" ? undefined : v }), options: [{ label: t("common.all"), value: "all" }, { label: t("absences.employees"), value: "employee" }, { label: t("absences.pastors"), value: "pastor" }] },
+    {
+      key: "status", label: t("absences.columns.status"), value: urlState.filters.status,
+      onChange: (v: string) => { urlState.setFilter("status", v); setSelected([]) },
+      options: [{ label: t("common.all"), value: "all" }, ...statusOptions],
+    },
+    {
+      key: "beneficiary_type", label: t("absences.beneficiary_type"), value: urlState.filters.absentable_type,
+      onChange: (v: string) => { urlState.setFilter("absentable_type", v); setSelected([]) },
+      options: [
+        { label: t("common.all"), value: "all" },
+        { label: t("absences.employees"), value: "employee" },
+        { label: t("absences.pastors"), value: "pastor" },
+      ],
+    },
   ]
 
   return (
     <div className="flex flex-col gap-6 pb-12">
-      <AbsenceStatsCards stats={stats} isLoading={statsLoading} />
+      <AbsenceStatsCards stats={s.stats} isLoading={s.statsLoading} />
       <div className="space-y-4">
-        <AbsenceCategoryTabs value={tab} onChange={(v) => { setTab(v); setPage(1); setSelected([]) }} />
-        <AbsenceBatchBar count={selected.length} disabled={busy} onApprove={() => setDialog({ mode: "approve", item: null })} onReject={() => setDialog({ mode: "reject", item: null })} onClear={() => setSelected([])} />
+        <AbsenceCategoryTabs value={urlState.filters.category} onChange={(v) => { urlState.setFilter("category", v); setSelected([]) }} />
+        <AbsenceBatchBar count={selected.length} disabled={s.busy} onApprove={() => setDialog({ mode: "approve", item: null })} onReject={() => setDialog({ mode: "reject", item: null })} onClear={() => setSelected([])} />
         <DataTable
           columns={columns}
-          data={data?.data ?? []}
+          data={s.data?.data ?? []}
           filters={dataTableFilters}
-          loading={isLoading}
+          loading={s.isLoading}
           searchPlaceholder={t("absences.search_placeholder")}
-          onSearchChange={(s) => update({ search: s || undefined })}
-          onChangeChurch={(church_id) => update({ church_id })}
-          onRefresh={refetch}
-          pagination={data?.meta ? { page, pageSize: perPage, total: data.meta.total, onPageChange: (p) => { setPage(p); setSelected([]) }, onPageSizeChange: (s) => { setPerPage(s); setPage(1); setSelected([]) } } : undefined}
+          searchValue={urlState.search}
+          onSearchChange={(val) => { urlState.setSearch(val); setSelected([]) }}
+          churchValue={urlState.filters.church_id ?? null}
+          onChangeChurch={(church_id) => { urlState.setFilter("church_id", church_id ?? undefined); setSelected([]) }}
+          onResetFilters={() => { urlState.resetFilters(); setSelected([]) }}
+          onRefresh={s.refetch}
+          pagination={s.data?.meta ? { page: urlState.page, pageSize: urlState.perPage, total: s.data.meta.total, onPageChange: (p) => { urlState.setPage(p); setSelected([]) }, onPageSizeChange: (sz) => { urlState.setPageSize(sz); setSelected([]) } } : undefined}
           emptyMessage={t("absences.messages.empty")}
         />
       </div>
@@ -84,9 +74,9 @@ export function AbsencesContent() {
         mode={dialog?.mode ?? null}
         isOpen={!!dialog}
         onClose={() => setDialog(null)}
-        onApprove={handleApprove}
-        onReject={handleReject}
-        isLoading={busy}
+        onApprove={s.handleApprove}
+        onReject={s.handleReject}
+        isLoading={s.busy}
       />
     </div>
   )

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { usePermissions } from "@/components/auth/permission-guard";
-import { handleGenericFilterChange } from "@/lib/utils";
+import { useTableUrlState } from "@/hooks/use-table-url-state";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { getCourseSchema, CourseFormData } from "@/modules/schools-training/validations";
@@ -19,6 +19,11 @@ import { Button } from "@/components/ui/button";
 import { LayoutGrid, List } from "lucide-react";
 import { PERMISSIONS } from "@/lib/permissions";
 
+const COURSES_TABLE_SCHEMA = {
+  level: { type: "string", defaultValue: "all", allowedValues: ["all", "basic", "intermediate", "advanced"] },
+  status: { type: "string", defaultValue: "all", allowedValues: ["all", "active", "inactive"] },
+} as const;
+
 export default function CoursesContent() {
   const router = useRouter();
   const { t, locale } = useTranslation();
@@ -26,15 +31,16 @@ export default function CoursesContent() {
   const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selected, setSelected] = useState<CourseResource | null>(null);
-  const [filtersData, setFiltersData] = useState<CourseFilters>({ search: "", page: 1, perPage: 12 });
+  const urlState = useTableUrlState({ schema: COURSES_TABLE_SCHEMA, defaultPage: 1, defaultPageSize: 12, allowedPageSizes: [5, 10, 12, 25, 50] });
+  const filtersData: CourseFilters = useMemo(() => ({
+    search: urlState.search, page: urlState.page, perPage: urlState.perPage,
+    level: urlState.filters.level === "all" ? undefined : urlState.filters.level,
+    status: urlState.filters.status === "all" ? undefined : urlState.filters.status,
+  }), [urlState.search, urlState.page, urlState.perPage, urlState.filters.level, urlState.filters.status]);
 
   const { data, isLoading, refetch } = useCourses(filtersData);
   const courses = useMemo(() => data?.data || [], [data]);
-  const pagination = useMemo(() => ({
-    page: data?.meta?.current_page || 1,
-    pageSize: data?.meta?.per_page || 12,
-    total: data?.meta?.total || 0,
-  }), [data]);
+  const pagination = useMemo(() => ({ page: urlState.page, pageSize: urlState.perPage, total: data?.meta?.total || 0 }), [urlState.page, urlState.perPage, data]);
 
   const { create, update, destroy, isLoading: isMutating } = useCoursesMutations();
   const form = useForm<CourseFormData>({
@@ -60,15 +66,15 @@ export default function CoursesContent() {
     {
       key: "level",
       label: t("schools.table.level"),
-      onChange: (v: string) => handleGenericFilterChange("level", v === "all" ? undefined : v, setFiltersData),
-      value: filtersData.level ?? "all",
+      onChange: (v: string) => urlState.setFilter("level", v),
+      value: urlState.filters.level,
       options: [{ label: t("schools.filters.all_levels"), value: "all" }, { label: t("schools.levels.basic"), value: "basic" }, { label: t("schools.levels.intermediate"), value: "intermediate" }, { label: t("schools.levels.advanced"), value: "advanced" }],
     },
     {
       key: "status",
       label: t("schools.table.status"),
-      onChange: (v: string) => handleGenericFilterChange("status", v === "all" ? undefined : v, setFiltersData),
-      value: filtersData.status ?? "all",
+      onChange: (v: string) => urlState.setFilter("status", v),
+      value: urlState.filters.status,
       options: [{ label: t("schools.filters.all_statuses"), value: "all" }, { label: t("schools.status.active"), value: "active" }, { label: t("schools.status.inactive"), value: "inactive" }],
     },
   ];
@@ -86,7 +92,7 @@ export default function CoursesContent() {
       {viewMode === "grid" ? (
         <CoursesGridView courses={courses} isLoading={isLoading || isMutating} canEdit={hasPermission(PERMISSIONS.COURSES.EDIT)} canDelete={hasPermission(PERMISSIONS.COURSES.DELETE)} onEdit={handleEdit} onDelete={(id) => destroy.mutate(id)} onSelect={(c) => router.push(`/${locale}/schools-training/${c.id}`)} />
       ) : (
-        <CoursesTableView courses={courses} isLoading={isLoading || isMutating} canEdit={hasPermission(PERMISSIONS.COURSES.EDIT)} canDelete={hasPermission(PERMISSIONS.COURSES.DELETE)} filters={filters} pagination={pagination} onPageChange={(p) => handleGenericFilterChange("page", p, setFiltersData)} onPageSizeChange={(s) => handleGenericFilterChange("perPage", s, setFiltersData)} onEdit={handleEdit} onDelete={(id) => destroy.mutate(id)} onRefresh={refetch} />
+        <CoursesTableView courses={courses} isLoading={isLoading || isMutating} canEdit={hasPermission(PERMISSIONS.COURSES.EDIT)} canDelete={hasPermission(PERMISSIONS.COURSES.DELETE)} searchValue={urlState.search} onSearchChange={urlState.setSearch} onResetFilters={urlState.resetFilters} filters={filters} pagination={pagination} onPageChange={urlState.setPage} onPageSizeChange={urlState.setPageSize} onEdit={handleEdit} onDelete={(id) => destroy.mutate(id)} onRefresh={refetch} />
       )}
     </div>
   );

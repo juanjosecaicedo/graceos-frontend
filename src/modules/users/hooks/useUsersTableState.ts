@@ -3,10 +3,16 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useTranslation } from "@/context/i18n-context";
 import { userKeys } from "@/lib/cache/user-keys";
+import { useTableUrlState } from "@/hooks/use-table-url-state";
 import { useUsers } from "./useUsersQueries";
 import { useUsersMutations } from "./useUsersMutations";
 import { useRolesField } from "@/modules/roles/hooks/useRolesQueries";
 import type { Filters, UserResource, UsersCollection } from "../types";
+
+const USERS_TABLE_SCHEMA = {
+  roles: { type: "multi" },
+  is_active: { type: "string", defaultValue: "all", allowedValues: ["all", "1", "0"] },
+} as const;
 
 export function useUsersTableState() {
   const { t } = useTranslation();
@@ -18,14 +24,34 @@ export function useUsersTableState() {
     churchIds: number[];
   } | null>(null);
 
-  const [filtersData, setFiltersData] = useState<Filters>({
-    search: "", roles: [], is_active: "all", page: 1, per_page: 10,
+  const urlState = useTableUrlState({
+    schema: USERS_TABLE_SCHEMA,
+    defaultPage: 1,
+    defaultPageSize: 10,
   });
+
+  const { data: rolesData, error: rolesError } = useRolesField();
+  const roles = useMemo(() => rolesData?.data ?? [], [rolesData]);
+
+  const validRoles = useMemo(() => {
+    if (roles.length === 0) return urlState.filters.roles;
+    const available = new Set(roles.map((r) => r.attributes.name));
+    return urlState.filters.roles.filter((r) => available.has(r));
+  }, [roles, urlState.filters.roles]);
+
+  const filtersData: Filters = useMemo(
+    () => ({
+      search: urlState.search,
+      roles: validRoles,
+      is_active: urlState.filters.is_active,
+      page: urlState.page,
+      per_page: urlState.perPage,
+    }),
+    [urlState.search, validRoles, urlState.filters.is_active, urlState.page, urlState.perPage],
+  );
 
   const { data: usersData, isLoading: loadingUsers } = useUsers(filtersData);
   const { destroy, isLoading: mutationLoading } = useUsersMutations();
-  const { data: rolesData, error: rolesError } = useRolesField();
-  const roles = useMemo(() => rolesData?.data ?? [], [rolesData]);
   const users = useMemo(() => usersData?.data || [], [usersData]);
 
   useEffect(() => {
@@ -64,7 +90,7 @@ export function useUsersTableState() {
     roles,
     users,
     filtersData,
-    setFiltersData,
+    urlState,
     selectedUser,
     setSelectedUser,
     userToAssignChurch,
@@ -74,4 +100,3 @@ export function useUsersTableState() {
     handleRefresh: () => queryClient.invalidateQueries({ queryKey: userKeys.list(filtersData) }),
   };
 }
-

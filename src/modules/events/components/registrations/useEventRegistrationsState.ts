@@ -1,23 +1,36 @@
 import { useState, useMemo } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/context/i18n-context";
+import { useTableUrlState } from "@/hooks/use-table-url-state";
 import { useEventRegistrations } from "@/modules/events/hooks/useEventRegistrations";
 import { useEventRegistrationMutations } from "@/modules/events/hooks/useEventRegistrationMutations";
 import { useEvents } from "@/modules/events/hooks/useEvents";
 import { eventRegistrationsApi } from "@/modules/events/api-client/event-registrations";
 import { EventRegistration, EventRegistrationFilters } from "@/modules/events/types";
 
+const REGISTRATIONS_TABLE_SCHEMA = {
+  event_id: { type: "string", defaultValue: "all" }, status: { type: "string", defaultValue: "all" },
+  payment_status: { type: "string", defaultValue: "all" }, registrant_type: { type: "string", defaultValue: "all" },
+} as const;
+
 export function useEventRegistrationsState(eventId?: string) {
   const { t } = useTranslation();
-  const [filters, setFilters] = useState<EventRegistrationFilters>({
-    event_id: eventId || undefined,
-    search: "",
-    status: undefined,
-    payment_status: undefined,
-    registrant_type: undefined,
-    page: 1,
-    per_page: 15,
+  const urlState = useTableUrlState({
+    schema: REGISTRATIONS_TABLE_SCHEMA, defaultPage: 1, defaultPageSize: 15, allowedPageSizes: [5, 10, 15, 25, 50],
   });
+  const f = urlState.filters;
+  const filters: EventRegistrationFilters = useMemo(
+    () => ({
+      event_id: eventId || (f.event_id !== "all" ? f.event_id : undefined),
+      search: urlState.search,
+      status: f.status !== "all" ? f.status : undefined,
+      payment_status: f.payment_status !== "all" ? f.payment_status : undefined,
+      registrant_type: f.registrant_type !== "all" ? f.registrant_type : undefined,
+      page: urlState.page, per_page: urlState.perPage,
+    }),
+    [eventId, f, urlState.search, urlState.page, urlState.perPage],
+  );
+
   const [selectedRegistration, setSelectedRegistration] = useState<EventRegistration | null>(null);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -77,7 +90,7 @@ export function useEventRegistrationsState(eventId?: string) {
   };
 
   return {
-    filters, setFilters, selectedRegistration, paymentModalOpen, setPaymentModalOpen,
+    filters, urlState, selectedRegistration, paymentModalOpen, setPaymentModalOpen,
     isExporting, response, isLoading, refetch, registrationsList, eventsList, counters,
     handleCheckIn: (reg: EventRegistration) => checkInRegistration.mutateAsync(reg.registration_code),
     handleOpenPaymentModal: (reg: EventRegistration) => { setSelectedRegistration(reg); setPaymentModalOpen(true); },

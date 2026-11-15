@@ -1,19 +1,19 @@
-import type { Dispatch, SetStateAction } from "react";
 import type { DataTableFilter } from "@/components/data-table";
-import type { Filters } from "@/modules/churches/types";
 import type { TFunction } from "@/context/i18n-context";
 
 export function useChurchesTableFilters(
-  filtersData: Filters,
-  setFiltersData: Dispatch<SetStateAction<Filters>>,
+  status: string,
+  type: string,
+  onStatusChange: (value: string) => void,
+  onTypeChange: (value: string) => void,
   t: TFunction
 ): DataTableFilter[] {
   return [
     {
       key: "status",
       label: t("churches.filters.status"),
-      value: (filtersData.status as string) ?? "all",
-      onChange: (value) => setFiltersData((prev) => ({ ...prev, status: value === "all" ? undefined : value, page: 1 })),
+      value: status,
+      onChange: onStatusChange,
       options: [
         { label: t("churches.filters.status_all"), value: "all" },
         { label: t("churches.statuses.active"), value: "active" },
@@ -25,8 +25,8 @@ export function useChurchesTableFilters(
     {
       key: "type",
       label: t("churches.filters.type"),
-      value: (filtersData.type as string) ?? "all",
-      onChange: (value) => setFiltersData((prev) => ({ ...prev, type: value === "all" ? undefined : value, page: 1 })),
+      value: type,
+      onChange: onTypeChange,
       options: [
         { label: t("churches.filters.type_all"), value: "all" },
         { label: t("churches.types.church"), value: "church" },

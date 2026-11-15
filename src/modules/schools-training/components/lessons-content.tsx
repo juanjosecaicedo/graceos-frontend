@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
-import { handleGenericFilterChange } from "@/lib/utils";
+import { useTableUrlState } from "@/hooks/use-table-url-state";
 import { DataTable, DataTableFilter } from "@/components/data-table";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,21 +15,28 @@ import { LessonFormDialog } from "./lesson-form-dialog";
 import { useTranslation } from "@/context/i18n-context";
 import { PERMISSIONS } from "@/lib/permissions";
 
+const LESSONS_TABLE_SCHEMA = {
+  is_published: { type: "string", defaultValue: "all", allowedValues: ["all", "true", "false"] },
+} as const;
+
 export default function LessonsContent({ courseId }: { courseId?: number | string }) {
   const { t } = useTranslation();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selected, setSelected] = useState<CourseLessonResource | null>(null);
   const { hasPermission } = usePermissions();
 
-  const [filtersData, setFiltersData] = useState<CourseLessonFilters>({
-    search: "", page: 1, perPage: 10, course_id: courseId ? Number(courseId) : undefined,
-  });
+  const urlState = useTableUrlState({ schema: LESSONS_TABLE_SCHEMA, defaultPage: 1, defaultPageSize: 10 });
+  const filtersData: CourseLessonFilters = useMemo(() => ({
+    search: urlState.search, page: urlState.page, perPage: urlState.perPage,
+    course_id: courseId ? Number(courseId) : undefined,
+    is_published: urlState.filters.is_published === "all" ? undefined : urlState.filters.is_published === "true",
+  }), [urlState.search, urlState.page, urlState.perPage, courseId, urlState.filters.is_published]);
 
   const { data, isLoading, refetch } = useLessons(filtersData);
   const lessons = useMemo(() => data?.data || [], [data]);
   const pagination = useMemo(() => ({
-    page: data?.meta?.current_page || 1, pageSize: data?.meta?.per_page || 10, total: data?.meta?.total || 0,
-  }), [data]);
+    page: urlState.page, pageSize: urlState.perPage, total: data?.meta?.total || 0,
+  }), [urlState.page, urlState.perPage, data]);
 
   const { create, update, destroy, isLoading: isMutating } = useLessonsMutations();
   const form = useForm<LessonFormData>({
@@ -55,8 +62,8 @@ export default function LessonsContent({ courseId }: { courseId?: number | strin
     {
       key: "is_published",
       label: t("schools.lessons.published"),
-      onChange: (v) => handleGenericFilterChange("is_published", v === "all" ? undefined : v === "true", setFiltersData),
-      value: filtersData.is_published === undefined ? "all" : String(filtersData.is_published),
+      onChange: (v) => urlState.setFilter("is_published", v),
+      value: urlState.filters.is_published,
       options: [{ label: t("common.all"), value: "all" }, { label: t("schools.lessons.published_only"), value: "true" }, { label: t("schools.lessons.unpublished"), value: "false" }],
     },
   ];
@@ -67,12 +74,15 @@ export default function LessonsContent({ courseId }: { courseId?: number | strin
       data={lessons}
       searchKey="attributes.name"
       searchPlaceholder={t("schools.lessons.search_placeholder")}
+      searchValue={urlState.search}
+      onSearchChange={urlState.setSearch}
       filters={filters}
+      onResetFilters={urlState.resetFilters}
       loading={isLoading || isMutating}
       onEdit={hasPermission(PERMISSIONS.COURSE_LESSONS.EDIT) ? handleEdit : undefined}
       onDelete={hasPermission(PERMISSIONS.COURSE_LESSONS.DELETE) ? (id) => destroy.mutate(id) : undefined}
       onRefresh={refetch}
-      pagination={{ ...pagination, onPageChange: (p) => handleGenericFilterChange("page", p, setFiltersData), onPageSizeChange: (s) => handleGenericFilterChange("perPage", s, setFiltersData) }}
+      pagination={{ ...pagination, onPageChange: urlState.setPage, onPageSizeChange: urlState.setPageSize }}
       toolbar={
         <PermissionGuard permissions={[PERMISSIONS.COURSE_LESSONS.CREATE]}>
           <LessonFormDialog isOpen={isDialogOpen} onOpenChange={setIsDialogOpen} form={form} onSubmit={onSubmit} selected={selected} onReset={() => { setSelected(null); form.reset({ is_published: false, order: lessons.length + 1, duration_minutes: 45, course_id: courseId ? Number(courseId) : undefined }); }} hideCourseId={Boolean(courseId)} />

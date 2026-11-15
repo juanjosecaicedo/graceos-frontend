@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { ProtectedRoute } from "@/components/auth/protected-route"
@@ -8,6 +8,7 @@ import { DataTable } from "@/components/data-table"
 import { usePermissions } from "@/components/auth/permission-guard"
 import { useBreadcrumbs } from "@/context/BreadcrumbContext"
 import { useTranslation } from "@/context/i18n-context"
+import { useTableUrlState } from "@/hooks/use-table-url-state"
 import { getDonationCategorySchema, DonationCategoryFormData } from "@/modules/donation-categories/validations"
 import { useDonationCategories } from "@/modules/donation-categories/hooks/useDonationCategoriesQueries"
 import { useDonationCategoriesMutations } from "@/modules/donation-categories/hooks/useDonationCategoriesMutations"
@@ -16,15 +17,20 @@ import { getDonationCategoryColumns } from "@/modules/donation-categories/compon
 import { DonationCategoryDialog } from "@/modules/donation-categories/components/donation-category-dialog"
 import { DonationCategoryToolbar } from "@/modules/donation-categories/components/donation-category-toolbar"
 
+const SCHEMA = {} as const
+
 function DonationCategoriesContent() {
   const { t } = useTranslation()
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState<DonationCategoryResource | null>(null)
-  const [filters, setFilters] = useState<Filters>({ page: 1, perPage: 10 })
-  const [searchTerm, setSearchTerm] = useState("")
+  const urlState = useTableUrlState({ schema: SCHEMA, defaultPage: 1, defaultPageSize: 10 })
+  const filters: Filters = useMemo(
+    () => ({ page: urlState.page, perPage: urlState.perPage, ...(urlState.search && { search: urlState.search }) }),
+    [urlState.page, urlState.perPage, urlState.search]
+  )
   const permissions = usePermissions()
   const { setBreadcrumbs } = useBreadcrumbs()
-  const { data, isLoading } = useDonationCategories({ ...filters, ...(searchTerm && { search: searchTerm }) })
+  const { data, isLoading, refetch } = useDonationCategories(filters)
   const { create, update, destroy, isLoading: isMutating } = useDonationCategoriesMutations()
 
   const form = useForm<DonationCategoryFormData>({
@@ -53,6 +59,9 @@ function DonationCategoriesContent() {
         data={data?.data ?? []}
         searchKey="attributes.name"
         searchPlaceholder={t("donation_categories.search_placeholder")}
+        searchValue={urlState.search}
+        onSearchChange={urlState.setSearch}
+        onResetFilters={urlState.resetFilters}
         loading={isLoading || isMutating}
         onEdit={permissions.hasPermission("edit_donation_categories") ? (cat) => {
           setSelectedCategory(cat)
@@ -60,14 +69,10 @@ function DonationCategoriesContent() {
           setIsDialogOpen(true)
         } : undefined}
         onDelete={permissions.hasPermission("delete_donation_categories") ? (id) => destroy.mutate(id) : undefined}
-        onRefresh={() => setFilters((prev) => ({ ...prev }))}
-        onSearchChange={setSearchTerm}
+        onRefresh={() => refetch()}
         pagination={{
-          page: data?.meta?.current_page ?? 1,
-          pageSize: data?.meta?.per_page ?? 10,
-          total: data?.meta?.total ?? 0,
-          onPageChange: (p) => setFilters((prev) => ({ ...prev, page: p })),
-          onPageSizeChange: (ps) => setFilters((prev) => ({ ...prev, perPage: ps })),
+          page: urlState.page, pageSize: urlState.perPage, total: data?.meta?.total ?? 0,
+          onPageChange: urlState.setPage, onPageSizeChange: urlState.setPageSize,
         }}
         toolbar={<DonationCategoryToolbar onNew={() => { setSelectedCategory(null); form.reset(); setIsDialogOpen(true) }} t={t} />}
         enableSelection={false}
@@ -89,9 +94,5 @@ function DonationCategoriesContent() {
 }
 
 export default function DonationCategoriesPage() {
-  return (
-    <ProtectedRoute requiredPermissions={["view_donation_categories"]}>
-      <DonationCategoriesContent />
-    </ProtectedRoute>
-  )
+  return <ProtectedRoute requiredPermissions={["view_donation_categories"]}><DonationCategoriesContent /></ProtectedRoute>
 }

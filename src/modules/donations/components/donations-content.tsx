@@ -3,7 +3,6 @@
 import { useMemo } from "react";
 import { DataTable } from "@/components/data-table";
 import { PermissionGuard } from "@/components/auth/permission-guard";
-import { handleGenericFilterChange } from "@/lib/utils";
 import { CampaignResource } from "@/modules/donations/types/campaigns";
 import { DonationStatsCards } from "./donation-stats-cards";
 import { getDonationColumns } from "./donation-columns";
@@ -18,17 +17,9 @@ interface DonationsContentProps {
 
 export default function DonationsContent({ campaigns, churchId }: DonationsContentProps) {
   const state = useDonationsContentState({ campaigns, churchId });
+  const { urlState } = state;
   const donations = useMemo(() => state.data?.data ?? [], [state.data]);
   const columns = useMemo(() => getDonationColumns(state.t, state.locale), [state.t, state.locale]);
-
-  const pagination = useMemo(
-    () => ({
-      page: state.data?.meta?.current_page ?? 1,
-      pageSize: state.data?.meta?.per_page ?? 10,
-      total: state.data?.meta?.total ?? 0,
-    }),
-    [state.data]
-  );
 
   return (
     <>
@@ -43,15 +34,20 @@ export default function DonationsContent({ campaigns, churchId }: DonationsConte
         data={donations}
         searchKey="attributes.donor"
         searchPlaceholder={state.t("donations.table.search_placeholder")}
+        searchValue={urlState.search}
+        onSearchChange={urlState.setSearch}
         filters={[]}
+        onResetFilters={urlState.resetFilters}
         loading={state.isLoading}
         onEdit={state.canEdit ? state.handleEdit : undefined}
         onDelete={state.canDelete ? state.handleDelete : undefined}
         onRefresh={state.refetch}
         pagination={{
-          ...pagination,
-          onPageChange: (page) => handleGenericFilterChange("page", page, state.setFiltersData),
-          onPageSizeChange: (pageSize) => handleGenericFilterChange("perPage", pageSize, state.setFiltersData),
+          page: urlState.page,
+          pageSize: urlState.perPage,
+          total: state.data?.meta?.total ?? 0,
+          onPageChange: urlState.setPage,
+          onPageSizeChange: urlState.setPageSize,
         }}
         toolbar={
           <PermissionGuard permissions={[PERMISSIONS.DONATIONS.CREATE]}>

@@ -105,8 +105,11 @@ export function DataTable<TData extends RowData = RowData>({
   deleteConfirmButtonText = "Eliminar",
   deleteCancelButtonText = "Cancelar",
   onRowClick,
+  searchValue: externalSearchValue,
   onSearchChange,
+  churchValue,
   onChangeChurch,
+  onResetFilters,
   actions,
   sortOptions,
   sortKey,
@@ -115,7 +118,16 @@ export function DataTable<TData extends RowData = RowData>({
   onSortChange,
 }: DataTableProps<TData>) {
   "use no memo";
-  const [searchValue, setSearchValue] = useState("");
+  const [searchValue, setSearchValue] = useState(externalSearchValue ?? "");
+  const [prevExternalSearch, setPrevExternalSearch] = useState(externalSearchValue);
+  if (
+    externalSearchValue !== undefined &&
+    externalSearchValue !== prevExternalSearch
+  ) {
+    setPrevExternalSearch(externalSearchValue);
+    setSearchValue(externalSearchValue);
+  }
+  const lastEmittedSearchRef = useRef(externalSearchValue ?? "");
   const [sorting, setSorting] = useState<SortingState>([]);
   const [rowSelection, setRowSelection] = useState({});
   const [internalPagination, setInternalPagination] = useState<PaginationState>(
@@ -625,12 +637,20 @@ export function DataTable<TData extends RowData = RowData>({
 
   useEffect(() => {
     if (!onSearchChangeRef.current) return;
-    const timer = setTimeout(
-      () => onSearchChangeRef.current?.(searchValue),
-      400,
-    );
+    if (
+      externalSearchValue !== undefined &&
+      searchValue === externalSearchValue
+    ) {
+      lastEmittedSearchRef.current = searchValue;
+      return;
+    }
+    if (searchValue === lastEmittedSearchRef.current) return;
+    const timer = setTimeout(() => {
+      lastEmittedSearchRef.current = searchValue;
+      onSearchChangeRef.current?.(searchValue);
+    }, 400);
     return () => clearTimeout(timer);
-  }, [searchValue]);
+  }, [searchValue, externalSearchValue]);
 
   return (
     <Card className="bg-muted/40 p-1 dark:bg-accent/40 border border-border/80 rounded-2xl shadow-2xs min-w-0 max-w-full">
@@ -643,7 +663,9 @@ export function DataTable<TData extends RowData = RowData>({
             searchPlaceholder={searchPlaceholder}
             filters={filters}
             onRefresh={onRefresh}
+            churchValue={churchValue}
             onChangeChurch={onChangeChurch}
+            onResetFilters={onResetFilters}
             enableSearch={enableSearch}
             sortOptions={sortOptions}
             sortKey={sortKey}

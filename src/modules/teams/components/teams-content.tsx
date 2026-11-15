@@ -12,7 +12,6 @@ import {
 import { Plus } from "lucide-react";
 import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
 import { DataTable } from "@/components/data-table";
-import { handleGenericFilterChange } from "@/lib/utils";
 import { TeamStatsCards } from "./team-stats-cards";
 import TeamForm from "./team-form";
 import FormMemberTeams from "./form-member-teams";
@@ -20,6 +19,7 @@ import { useTeamsContentState } from "../hooks/useTeamsContentState";
 
 export default function TeamsContent() {
   const s = useTeamsContentState();
+  const { urlState } = s;
   const permissions = usePermissions();
   const canEdit = permissions.hasPermission("edit_teams");
   const canDelete = permissions.hasPermission("delete_teams");
@@ -35,16 +35,20 @@ export default function TeamsContent() {
         loading={s.isLoading}
         searchKey="name"
         searchPlaceholder={s.t("teams.table.search")}
+        searchValue={urlState.search}
+        onSearchChange={urlState.setSearch}
+        onResetFilters={urlState.resetFilters}
         onEdit={canEdit ? s.handleEdit : undefined}
         onDelete={canDelete ? s.handleDelete : undefined}
         pagination={{
-          page: s.filters.page ?? 1,
-          pageSize: s.filters.per_page ?? 10,
+          page: urlState.page,
+          pageSize: urlState.perPage,
           total: s.totalItems,
-          onPageChange: (page) => s.setFilters((prev) => ({ ...prev, page })),
-          onPageSizeChange: (per_page) => s.setFilters((prev) => ({ ...prev, per_page, page: 1 })),
+          onPageChange: urlState.setPage,
+          onPageSizeChange: urlState.setPageSize,
         }}
-        onChangeChurch={(churchId) => handleGenericFilterChange("church_id", churchId, s.setFilters)}
+        churchValue={urlState.filters.church_id ?? null}
+        onChangeChurch={(churchId) => urlState.setFilter("church_id", churchId)}
         toolbar={
           <PermissionGuard permissions={["create_teams"]}>
             <Dialog open={s.isFormOpen} onOpenChange={(v) => { if (!v) s.handleDialogClose(); }}>
