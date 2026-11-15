@@ -5,8 +5,6 @@ import { PermissionGuard } from "@/components/auth/permission-guard";
 import { DataTable, DataTableFilter } from "@/components/data-table";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
-import { handleGenericFilterChange } from "@/lib/utils";
-import { AppointmentStatus, AppointmentType } from "@/modules/appointments/types";
 import { createAppointmentColumns } from "./appointment-columns";
 import { AppointmentsRowActions } from "./appointments-row-actions";
 import { AppointmentsModals } from "./appointments-modals";
@@ -14,12 +12,13 @@ import { useAppointmentsContentState } from "../hooks/useAppointmentsContentStat
 
 export default function AppointmentsContent() {
   const s = useAppointmentsContentState();
+  const { urlState } = s;
   const columns = useMemo(() => createAppointmentColumns(s.t, s.locale), [s.t, s.locale]);
 
   const filters: DataTableFilter[] = [
     {
-      key: "status", label: s.t("appointments.filters.status_label"), value: s.filtersData.status ?? "all",
-      onChange: (v) => handleGenericFilterChange("status", v === "all" ? undefined : v as AppointmentStatus, s.setFiltersData),
+      key: "status", label: s.t("appointments.filters.status_label"), value: urlState.filters.status,
+      onChange: (v) => urlState.setFilter("status", v),
       options: [
         { label: s.t("appointments.filters.all"), value: "all" },
         ...(["pending", "confirmed", "completed", "cancelled", "rejected", "absent"] as const).map((st) => ({
@@ -28,8 +27,8 @@ export default function AppointmentsContent() {
       ],
     },
     {
-      key: "type", label: s.t("appointments.filters.type_label"), value: s.filtersData.type ?? "all",
-      onChange: (v) => handleGenericFilterChange("type", v === "all" ? undefined : v as AppointmentType, s.setFiltersData),
+      key: "type", label: s.t("appointments.filters.type_label"), value: urlState.filters.type,
+      onChange: (v) => urlState.setFilter("type", v),
       options: [
         { label: s.t("appointments.filters.all"), value: "all" },
         { label: s.t("appointments.form.type_in_person"), value: "in_person" },
@@ -42,13 +41,17 @@ export default function AppointmentsContent() {
     <>
       <DataTable
         columns={columns} data={s.appointments} searchKey="attributes.member.data.first_name"
-        searchPlaceholder={s.t("appointments.filters.search_placeholder")} filters={filters} loading={s.isLoading}
+        searchPlaceholder={s.t("appointments.filters.search_placeholder")}
+        searchValue={urlState.search} onSearchChange={urlState.setSearch}
+        filters={filters} onResetFilters={urlState.resetFilters} loading={s.isLoading}
         onDelete={s.canDelete ? (id) => s.destroy.mutate(id) : undefined} onRefresh={s.refetch}
         onRowClick={(row) => s.router.push(`/${s.locale}/appointments/${row.id}`)}
         pagination={{
-          ...s.pagination,
-          onPageChange: (p) => handleGenericFilterChange("page", p, s.setFiltersData),
-          onPageSizeChange: (ps) => handleGenericFilterChange("perPage", ps, s.setFiltersData),
+          page: urlState.page,
+          pageSize: urlState.perPage,
+          total: s.total,
+          onPageChange: urlState.setPage,
+          onPageSizeChange: urlState.setPageSize,
         }}
         toolbar={
           <div className="flex items-center gap-2">

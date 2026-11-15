@@ -2,7 +2,6 @@
 
 import { useMemo } from "react"
 import { usePermissions } from "@/components/auth/permission-guard"
-import { handleGenericFilterChange } from "@/lib/utils"
 import { DataTable } from "@/components/data-table"
 import { SiigoIdentificationDialog } from "@/components/finances/siigo-identification-dialog"
 import { IncomeStatsCards } from "./stats/income-stats-cards"
@@ -30,7 +29,7 @@ export default function IncomesContent() {
     setSiigoTargetIncome,
     sendingSiigo,
     filtersData,
-    setFiltersData,
+    urlState,
     data,
     incomeCategories,
     isLoading,
@@ -50,19 +49,23 @@ export default function IncomesContent() {
         data={data?.data ?? []}
         searchKey="attributes.name"
         searchPlaceholder={t("incomes.table.search_placeholder")}
+        searchValue={urlState.search}
+        onSearchChange={urlState.setSearch}
         filters={[]}
+        onResetFilters={urlState.resetFilters}
         loading={isLoading}
         onEdit={permissions.hasPermission(PERMISSIONS.INCOMES.EDIT) ? handleEdit : undefined}
         onDelete={permissions.hasPermission(PERMISSIONS.INCOMES.DELETE) ? (id) => destroy.mutate(id) : undefined}
         onRefresh={refetch}
         pagination={{
-          page: data?.meta?.current_page ?? 1,
-          pageSize: data?.meta?.per_page ?? 10,
+          page: urlState.page,
+          pageSize: urlState.perPage,
           total: data?.meta?.total ?? 0,
-          onPageChange: (p) => handleGenericFilterChange("page", p, setFiltersData),
-          onPageSizeChange: (ps) => handleGenericFilterChange("perPage", ps, setFiltersData),
+          onPageChange: urlState.setPage,
+          onPageSizeChange: urlState.setPageSize,
         }}
-        onChangeChurch={(cId) => handleGenericFilterChange("church_id", cId, setFiltersData)}
+        churchValue={urlState.filters.church_id ?? null}
+        onChangeChurch={(cId) => urlState.setFilter("church_id", cId ?? undefined)}
         toolbar={
           <IncomesToolbar
             isDialogOpen={isDialogOpen}

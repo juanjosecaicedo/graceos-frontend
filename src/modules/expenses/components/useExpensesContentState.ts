@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
 import type { TFunction } from "@/context/i18n-context"
+import { useTableUrlState } from "@/hooks/use-table-url-state"
 import { ExpenseFormData, buildExpenseSchema } from "@/modules/expenses/validations"
 import { ExpenseResource, Filters } from "@/modules/expenses/types/expenses"
 import { ExpensesApi } from "@/modules/expenses/api-client/expenses"
@@ -10,12 +11,17 @@ import { useExpenses } from "../hooks/useExpensesQueries"
 import { useExpensesMutations } from "../hooks/useExpensesMutations"
 import { useExpenseCategories } from "@/modules/expense-categories/hooks/useExpenseCategoriesQueries"
 
+const EXPENSES_TABLE_SCHEMA = { church_id: { type: "number" } } as const
+
 export function useExpensesContentState(t: TFunction) {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [selectedExpense, setSelectedExpense] = useState<ExpenseResource | null>(null)
   const [siigoTargetExpense, setSiigoTargetExpense] = useState<ExpenseResource | null>(null)
   const [sendingSiigo, setSendingSiigo] = useState(false)
-  const [filtersData, setFiltersData] = useState<Filters>({ search: "", page: 1, perPage: 10 })
+  const urlState = useTableUrlState({ schema: EXPENSES_TABLE_SCHEMA, defaultPage: 1, defaultPageSize: 10 })
+  const filtersData: Filters = useMemo(() => ({
+    search: urlState.search, page: urlState.page, perPage: urlState.perPage, church_id: urlState.filters.church_id,
+  }), [urlState.search, urlState.page, urlState.perPage, urlState.filters.church_id])
 
   const { data, isLoading: loadingExpenses, refetch } = useExpenses(filtersData)
   const { data: categoriesData } = useExpenseCategories({ perPage: 100 })
@@ -75,8 +81,7 @@ export function useExpensesContentState(t: TFunction) {
     siigoTargetExpense,
     setSiigoTargetExpense,
     sendingSiigo,
-    filtersData,
-    setFiltersData,
+    urlState,
     data,
     expenseCategories,
     isLoading: loadingExpenses || isMutating,

@@ -1,15 +1,13 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { DataTable } from "@/components/data-table"
 import { usePermissions } from "@/components/auth/permission-guard"
-import { handleGenericFilterChange } from "@/lib/utils"
-import type { InvoiceResource, InvoiceFilters } from "@/modules/invoices/types/invoices"
+import type { InvoiceResource } from "@/modules/invoices/types/invoices"
 import { useSettings } from "@/context/settings-context"
 import { useTranslation } from "@/context/i18n-context"
-import { useInvoicesQueries } from "../hooks/useInvoicesQueries"
-import { useInvoicesMutations } from "../hooks/useInvoicesMutations"
+import { useInvoicesTableState } from "../hooks/useInvoicesTableState"
 import { getInvoiceColumns } from "./invoice-columns"
 import { InvoiceItemsDialog } from "./invoice-items-dialog"
 import { InvoiceCustomActions } from "./invoice-custom-actions"
@@ -24,34 +22,15 @@ export default function InvoicesContent() {
   const [is_dialog_open, set_is_dialog_open] = useState(false)
   const [selected_invoice, set_selected_invoice] = useState<InvoiceResource | null>(null)
   const permissions = usePermissions()
-  const [filters_data, set_filters_data] = useState<InvoiceFilters>({ page: 1, per_page: 10 })
-  const { invoices: query_result } = useInvoicesQueries(filters_data)
-  const { data, isLoading: loading, refetch } = query_result
-  const { deleteInvoice, sendToProvider } = useInvoicesMutations()
-
-  const invoices = useMemo(() => data?.data ?? [], [data])
-  const pagination = useMemo(
-    () => ({
-      page: data?.meta?.current_page ?? 1,
-      pageSize: data?.meta?.per_page ?? 10,
-      total: data?.meta?.total ?? 0,
-    }),
-    [data]
-  )
-
-  const handleSend = async (inv: InvoiceResource, provider: "dataico" | "siigo") => {
-    await sendToProvider.mutateAsync({
-      id: inv.id,
-      data: {
-        type: inv.attributes.type ?? "sale",
-        provider,
-        mail: true,
-        stamp: true,
-        send_email: true,
-      },
-    })
-    refetch()
-  }
+  const {
+    urlState,
+    invoices,
+    total,
+    loading,
+    refetch,
+    deleteInvoice,
+    handleSend,
+  } = useInvoicesTableState()
 
   return (
     <>
@@ -60,8 +39,11 @@ export default function InvoicesContent() {
         data={invoices}
         searchKey="customer_name"
         searchPlaceholder={t("invoices.table.search_placeholder")}
-        filters={getInvoiceTableFilters(filters_data, set_filters_data, t)}
-        loading={loading || deleteInvoice.isPending || sendToProvider.isPending}
+        searchValue={urlState.search}
+        onSearchChange={urlState.setSearch}
+        filters={getInvoiceTableFilters(urlState.filters, urlState.setFilter, t)}
+        onResetFilters={urlState.resetFilters}
+        loading={loading}
         onDelete={permissions.hasPermission("delete_invoices") ? async (id) => {
           await deleteInvoice.mutateAsync(String(id))
           refetch()
@@ -69,11 +51,14 @@ export default function InvoicesContent() {
         onEdit={permissions.hasPermission("edit_invoices") ? (i) => router.push(`/finances/invoices/${i.id}/edit`) : undefined}
         onRefresh={refetch}
         pagination={{
-          ...pagination,
-          onPageChange: (p) => handleGenericFilterChange("page", p, set_filters_data),
-          onPageSizeChange: (ps) => handleGenericFilterChange("per_page", ps, set_filters_data),
+          page: urlState.page,
+          pageSize: urlState.perPage,
+          total,
+          onPageChange: urlState.setPage,
+          onPageSizeChange: urlState.setPageSize,
         }}
-        onChangeChurch={(cId) => handleGenericFilterChange("church_id", cId, set_filters_data)}
+        churchValue={urlState.filters.church_id ?? null}
+        onChangeChurch={(cId) => urlState.setFilter("church_id", cId ?? undefined)}
         toolbar={<InvoicesToolbar t={t} />}
         actions={(inv) => (
           <InvoiceCustomActions

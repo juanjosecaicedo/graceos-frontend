@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
 import { DataTable, type DataTableFilter } from "@/components/data-table";
 import { useTranslation } from "@/context/i18n-context";
-import { handleGenericFilterChange, STATUS } from "@/lib/utils";
+import { STATUS } from "@/lib/utils";
 import { getUserColumns } from "@/modules/users/components/user-columns";
 import AssignChurches from "@/modules/users/components/assign-churches";
 import { UserStatsCards } from "@/modules/users/components/users-stats-cards";
@@ -20,6 +20,7 @@ export default function UsersContent() {
   const canEdit = permissions.hasPermission("edit_users");
   const canDelete = permissions.hasPermission("delete_users");
   const state = useUsersTableState();
+  const { urlState } = state;
 
   const columns = useMemo(() => getUserColumns({
     t,
@@ -30,12 +31,12 @@ export default function UsersContent() {
   const filters: DataTableFilter[] = [
     {
       key: "role", label: t("users.filters.role"), value: state.filtersData.roles || [], isMulti: true,
-      onChange: (v) => handleGenericFilterChange("roles", v, state.setFiltersData),
+      onChange: (v: string[]) => urlState.setFilter("roles", v),
       options: state.roles.map((r) => ({ label: r.attributes.name, value: r.attributes.name })),
     },
     {
       key: "status", label: t("users.filters.status"), value: state.filtersData.is_active || "all",
-      onChange: (v) => handleGenericFilterChange("is_active", v, state.setFiltersData),
+      onChange: (v: string) => urlState.setFilter("is_active", v),
       options: [
         { label: t("users.filters.all_statuses"), value: "all" },
         ...STATUS.map((s) => ({ ...s, label: s.value === "1" ? t("users.status.active") : t("users.status.inactive") })),
@@ -45,9 +46,9 @@ export default function UsersContent() {
 
   const meta = state.usersData?.meta;
   const pagination = {
-    page: meta?.current_page || 1, pageSize: meta?.per_page || 10, total: meta?.total || 0,
-    onPageChange: (p: number) => handleGenericFilterChange("page", p, state.setFiltersData),
-    onPageSizeChange: (ps: number) => handleGenericFilterChange("per_page", ps, state.setFiltersData),
+    page: urlState.page, pageSize: urlState.perPage, total: meta?.total || 0,
+    onPageChange: urlState.setPage,
+    onPageSizeChange: urlState.setPageSize,
   };
 
   return (
@@ -55,11 +56,12 @@ export default function UsersContent() {
       <UserStatsCards usersData={state.usersData} isLoading={state.loadingUsers} />
       <DataTable
         columns={columns} data={state.users} searchKey="name" searchPlaceholder={t("users.filters.search")}
-        filters={filters} loading={state.loadingUsers || state.mutationLoading}
+        searchValue={urlState.search} onSearchChange={urlState.setSearch}
+        filters={filters} onResetFilters={urlState.resetFilters}
+        loading={state.loadingUsers || state.mutationLoading}
         onEdit={canEdit ? (u) => router.push(`/${locale}/users/${u.id}/edit`) : undefined}
         onDelete={canDelete ? (id) => state.handleDelete(id) : undefined}
         onRefresh={state.handleRefresh} pagination={pagination}
-        onSearchChange={(v) => handleGenericFilterChange("search", v, state.setFiltersData)}
         toolbar={
           <PermissionGuard permissions={["create_users"]}>
             <Button onClick={() => router.push(`/${locale}/users/create`)}>

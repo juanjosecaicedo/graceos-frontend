@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
 import { clearPrice } from "@/lib/utils"
 import type { TFunction } from "@/context/i18n-context"
+import { useTableUrlState } from "@/hooks/use-table-url-state"
 import { IncomeFormData, getIncomeSchema } from "@/modules/incomes/validations"
 import { Filters, IncomeResource } from "@/modules/incomes/types/incomes"
 import { IncomesApi } from "@/modules/incomes/api-client/incomes"
@@ -11,12 +12,19 @@ import { useIncomes } from "@/modules/incomes/hooks/useIncomeQueries"
 import { useIncomesMutations } from "@/modules/incomes/hooks/useIncomesMutations"
 import { useIncomeCategories } from "@/modules/income-categories/hooks/useIncomeCategoriesQueries"
 
+const INCOMES_TABLE_SCHEMA = { church_id: { type: "number" } } as const
+
 export function useIncomesContentState(t: TFunction) {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [selectedIncome, setSelectedIncome] = useState<IncomeResource | null>(null)
   const [siigoTargetIncome, setSiigoTargetIncome] = useState<IncomeResource | null>(null)
   const [sendingSiigo, setSendingSiigo] = useState(false)
-  const [filtersData, setFiltersData] = useState<Filters>({ search: "", page: 1, perPage: 10 })
+
+  const urlState = useTableUrlState({ schema: INCOMES_TABLE_SCHEMA, defaultPage: 1, defaultPageSize: 10 })
+  const filtersData: Filters = useMemo(
+    () => ({ search: urlState.search, page: urlState.page, perPage: urlState.perPage, church_id: urlState.filters.church_id }),
+    [urlState.search, urlState.page, urlState.perPage, urlState.filters.church_id]
+  )
 
   const { data, isLoading: incomesLoading, refetch } = useIncomes(filtersData)
   const { data: categoriesData } = useIncomeCategories({ perPage: 100 })
@@ -68,24 +76,11 @@ export function useIncomesContentState(t: TFunction) {
   }
 
   return {
-    isDialogOpen,
-    setIsDialogOpen,
-    selectedIncome,
-    setSelectedIncome,
-    siigoTargetIncome,
-    setSiigoTargetIncome,
-    sendingSiigo,
-    filtersData,
-    setFiltersData,
-    data,
-    incomeCategories,
+    isDialogOpen, setIsDialogOpen, selectedIncome, setSelectedIncome,
+    siigoTargetIncome, setSiigoTargetIncome, sendingSiigo,
+    filtersData, urlState, data, incomeCategories,
     isLoading: incomesLoading || isLoading,
-    refetch,
-    destroy,
-    form,
-    onSubmit,
-    handleEdit,
-    handleSendToSiigo,
+    refetch, destroy, form, onSubmit, handleEdit, handleSendToSiigo,
   }
 }
 

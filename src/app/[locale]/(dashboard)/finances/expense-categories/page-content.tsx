@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -9,6 +9,7 @@ import { DataTable } from "@/components/data-table"
 import { usePermissions } from "@/components/auth/permission-guard"
 import { useBreadcrumbs } from "@/context/BreadcrumbContext"
 import { useTranslation } from "@/context/i18n-context"
+import { useTableUrlState } from "@/hooks/use-table-url-state"
 import { expenseCategorySchema } from "@/modules/expenses/validations"
 import { useExpenseCategories } from "@/modules/expense-categories/hooks/useExpenseCategoriesQueries"
 import { useExpenseCategoriesMutations } from "@/modules/expense-categories/hooks/useExpenseCategoriesMutations"
@@ -19,16 +20,20 @@ import { ExpenseCategoryToolbar } from "@/modules/expense-categories/components/
 
 type FormInput = z.input<typeof expenseCategorySchema>
 type FormOutput = z.output<typeof expenseCategorySchema>
+const SCHEMA = {} as const
 
 function ExpenseCategoriesContent() {
   const { t } = useTranslation()
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState<ExpenseCategoryResource | null>(null)
-  const [filters, setFilters] = useState<Filters>({ page: 1, perPage: 15 })
-  const [searchTerm, setSearchTerm] = useState("")
+  const urlState = useTableUrlState({ schema: SCHEMA, defaultPage: 1, defaultPageSize: 15, allowedPageSizes: [5, 10, 15, 25, 50] })
+  const filters: Filters = useMemo(
+    () => ({ page: urlState.page, perPage: urlState.perPage, ...(urlState.search && { search: urlState.search }) }),
+    [urlState.page, urlState.perPage, urlState.search]
+  )
   const permissions = usePermissions()
   const { setBreadcrumbs } = useBreadcrumbs()
-  const { data, isLoading } = useExpenseCategories({ ...filters, ...(searchTerm && { search: searchTerm }) })
+  const { data, isLoading, refetch } = useExpenseCategories(filters)
   const { create, update, destroy, isLoading: isMutating } = useExpenseCategoriesMutations()
   const form = useForm<FormInput, unknown, FormOutput>({
     resolver: zodResolver(expenseCategorySchema),
@@ -53,6 +58,9 @@ function ExpenseCategoriesContent() {
         data={data?.data ?? []}
         searchKey="attributes.name"
         searchPlaceholder={t("expense_categories.search_placeholder")}
+        searchValue={urlState.search}
+        onSearchChange={urlState.setSearch}
+        onResetFilters={urlState.resetFilters}
         loading={isLoading || isMutating}
         onEdit={permissions.hasPermission("edit_expense_categories") ? (cat) => {
           setSelectedCategory(cat)
@@ -60,14 +68,10 @@ function ExpenseCategoriesContent() {
           setIsDialogOpen(true)
         } : undefined}
         onDelete={permissions.hasPermission("delete_expense_categories") ? (id) => destroy.mutate(id) : undefined}
-        onRefresh={() => setFilters((prev) => ({ ...prev }))}
-        onSearchChange={setSearchTerm}
+        onRefresh={() => refetch()}
         pagination={{
-          page: data?.meta?.current_page ?? 1,
-          pageSize: data?.meta?.per_page ?? 15,
-          total: data?.meta?.total ?? 0,
-          onPageChange: (p) => setFilters((prev) => ({ ...prev, page: p })),
-          onPageSizeChange: (ps) => setFilters((prev) => ({ ...prev, perPage: ps })),
+          page: urlState.page, pageSize: urlState.perPage, total: data?.meta?.total ?? 0,
+          onPageChange: urlState.setPage, onPageSizeChange: urlState.setPageSize,
         }}
         toolbar={<ExpenseCategoryToolbar onNew={() => { setSelectedCategory(null); form.reset(); setIsDialogOpen(true) }} t={t} />}
         enableSelection={false}
@@ -89,9 +93,5 @@ function ExpenseCategoriesContent() {
 }
 
 export default function ExpenseCategoriesPage() {
-  return (
-    <ProtectedRoute requiredPermissions={["view_expense_categories"]}>
-      <ExpenseCategoriesContent />
-    </ProtectedRoute>
-  )
+  return <ProtectedRoute requiredPermissions={["view_expense_categories"]}><ExpenseCategoriesContent /></ProtectedRoute>
 }

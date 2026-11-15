@@ -3,7 +3,6 @@
 import { useMemo } from "react"
 import { DataTable } from "@/components/data-table"
 import { usePermissions } from "@/components/auth/permission-guard"
-import { handleGenericFilterChange } from "@/lib/utils"
 import { SiigoIdentificationDialog } from "@/components/finances/siigo-identification-dialog"
 import { getExpenseColumns } from "./expense-columns"
 import { ExpensesCustomActions } from "./expenses-custom-actions"
@@ -27,7 +26,7 @@ export default function ExpensesContent() {
     siigoTargetExpense,
     setSiigoTargetExpense,
     sendingSiigo,
-    setFiltersData,
+    urlState,
     data,
     expenseCategories,
     isLoading,
@@ -46,19 +45,23 @@ export default function ExpensesContent() {
         data={data?.data ?? []}
         searchKey="attributes.name"
         searchPlaceholder={t("expenses.table.search_placeholder")}
+        searchValue={urlState.search}
+        onSearchChange={urlState.setSearch}
         filters={[]}
+        onResetFilters={urlState.resetFilters}
         loading={isLoading}
         onEdit={permissions.hasPermission("edit_expenses") ? handleEdit : undefined}
         onDelete={permissions.hasPermission("delete_expenses") ? (id) => destroy.mutate(id) : undefined}
         onRefresh={refetch}
         pagination={{
-          page: data?.meta?.current_page ?? 1,
-          pageSize: data?.meta?.per_page ?? 10,
+          page: urlState.page,
+          pageSize: urlState.perPage,
           total: data?.meta?.total ?? 0,
-          onPageChange: (p) => handleGenericFilterChange("page", p, setFiltersData),
-          onPageSizeChange: (ps) => handleGenericFilterChange("perPage", ps, setFiltersData),
+          onPageChange: urlState.setPage,
+          onPageSizeChange: urlState.setPageSize,
         }}
-        onChangeChurch={(cId) => handleGenericFilterChange("church_id", cId, setFiltersData)}
+        churchValue={urlState.filters.church_id ?? null}
+        onChangeChurch={(cId) => urlState.setFilter("church_id", cId ?? undefined)}
         toolbar={
           <ExpensesToolbar
             isDialogOpen={isDialogOpen}

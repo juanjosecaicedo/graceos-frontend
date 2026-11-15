@@ -1,16 +1,17 @@
 import { useMemo } from "react";
-import { EventRegistrationFilters } from "@/modules/events/types";
 
 interface EventOption {
   id: string;
   title: string;
 }
 
+type RegistrationFilterKey = "event_id" | "status" | "payment_status" | "registrant_type";
+
 export function useRegistrationTableFilters(
   eventId: string | undefined,
   eventsList: EventOption[],
-  filters: EventRegistrationFilters,
-  setFilters: React.Dispatch<React.SetStateAction<EventRegistrationFilters>>,
+  filterValues: Record<RegistrationFilterKey, string>,
+  setFilter: (key: RegistrationFilterKey, value: string) => void,
   t: (key: string) => string,
 ) {
   return useMemo(
@@ -20,9 +21,8 @@ export function useRegistrationTableFilters(
             {
               key: "event_id",
               label: t("events.registrations.filter_event"),
-              value: filters.event_id ? String(filters.event_id) : "all",
-              onChange: (val: string) =>
-                setFilters((prev) => ({ ...prev, event_id: val === "all" ? undefined : val, page: 1 })),
+              value: filterValues.event_id,
+              onChange: (val: string) => setFilter("event_id", val),
               options: [
                 { label: t("events.registrations.all_events"), value: "all" },
                 ...eventsList.map((e) => ({ label: e.title, value: String(e.id) })),
@@ -33,9 +33,8 @@ export function useRegistrationTableFilters(
       {
         key: "status",
         label: t("events.registrations.filter_status"),
-        value: filters.status || "all",
-        onChange: (val: string) =>
-          setFilters((prev) => ({ ...prev, status: val === "all" ? undefined : val, page: 1 })),
+        value: filterValues.status,
+        onChange: (val: string) => setFilter("status", val),
         options: [
           { label: t("events.registrations.all_statuses"), value: "all" },
           { label: t("events.registrations.status_confirmed"), value: "confirmed" },
@@ -48,9 +47,8 @@ export function useRegistrationTableFilters(
       {
         key: "payment_status",
         label: t("events.registrations.filter_payment"),
-        value: filters.payment_status || "all",
-        onChange: (val: string) =>
-          setFilters((prev) => ({ ...prev, payment_status: val === "all" ? undefined : val, page: 1 })),
+        value: filterValues.payment_status,
+        onChange: (val: string) => setFilter("payment_status", val),
         options: [
           { label: t("events.registrations.all_payments"), value: "all" },
           { label: t("events.registrations.payment_paid"), value: "paid" },
@@ -62,9 +60,8 @@ export function useRegistrationTableFilters(
       {
         key: "registrant_type",
         label: t("events.registrations.filter_registrant"),
-        value: filters.registrant_type || "all",
-        onChange: (val: string) =>
-          setFilters((prev) => ({ ...prev, registrant_type: val === "all" ? undefined : val, page: 1 })),
+        value: filterValues.registrant_type,
+        onChange: (val: string) => setFilter("registrant_type", val),
         options: [
           { label: t("events.registrations.all_registrants"), value: "all" },
           { label: t("events.registrations.registrant_member"), value: "member" },
@@ -72,6 +69,6 @@ export function useRegistrationTableFilters(
         ],
       },
     ],
-    [eventId, eventsList, filters.event_id, filters.payment_status, filters.registrant_type, filters.status, setFilters, t],
+    [eventId, eventsList, filterValues, setFilter, t],
   );
 }

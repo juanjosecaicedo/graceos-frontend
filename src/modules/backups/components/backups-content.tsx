@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from "react"
 import { useTranslation } from "@/context/i18n-context"
 import { useAuth } from "@/context/auth-context"
 import { PERMISSIONS } from "@/lib/permissions"
+import { useTableUrlState } from "@/hooks/use-table-url-state"
 import { Button } from "@/components/ui/button"
 import { DataTable } from "@/components/data-table"
 import { DatabaseBackup, Download, Loader2 } from "lucide-react"
@@ -13,6 +13,8 @@ import { getBackupColumns } from "@/modules/backups/components/backup-columns"
 import { backupsApi } from "@/modules/backups/api-client/backups"
 import type { BackupItem } from "@/modules/backups/types"
 
+const BACKUPS_TABLE_SCHEMA = {} as const
+
 export default function BackupsContent() {
   const { t } = useTranslation()
   const { permissions } = useAuth()
@@ -20,10 +22,9 @@ export default function BackupsContent() {
   const canCreate = permissions.includes(PERMISSIONS.BACKUPS.CREATE)
   const canDelete = permissions.includes(PERMISSIONS.BACKUPS.DELETE)
 
-  const [page, setPage] = useState(1)
-  const [perPage, setPerPage] = useState(10)
+  const urlState = useTableUrlState({ schema: BACKUPS_TABLE_SCHEMA, defaultPage: 1, defaultPageSize: 10 })
 
-  const { data, isFetching: loading, refetch } = useBackups({ page, per_page: perPage })
+  const { data, isFetching: loading, refetch } = useBackups({ page: urlState.page, per_page: urlState.perPage })
   const { createBackup, deleteBackup } = useBackupsMutations()
 
   const backups = data?.data ?? []
@@ -47,12 +48,13 @@ export default function BackupsContent() {
       enableSelection={false}
       enableSorting={false}
       emptyMessage={t("backups.table.empty")}
+      onResetFilters={urlState.resetFilters}
       pagination={{
-        page,
-        pageSize: perPage,
+        page: urlState.page,
+        pageSize: urlState.perPage,
         total,
-        onPageChange: setPage,
-        onPageSizeChange: setPerPage,
+        onPageChange: urlState.setPage,
+        onPageSizeChange: urlState.setPageSize,
       }}
       actions={(item: BackupItem) =>
         item.status === "completed" ? (

@@ -1,31 +1,42 @@
 import { useMemo, useState } from "react";
 import { Filters, AttendanceResource, BulkCreateData, UpdateData } from "@/modules/attendances/types";
+import { useTableUrlState } from "@/hooks/use-table-url-state";
 import { useAttendances } from "./useAttendancesQueries";
 import { useAttendancesMutations } from "./useAttendancesMutations";
 import { useServices } from "@/modules/services/hooks/useServicesQueries";
 import { useEvents } from "@/modules/events/hooks/useEvents";
 import { useTranslation } from "@/context/i18n-context";
 
+const ATTENDANCES_TABLE_SCHEMA = {
+  service_id: { type: "number" },
+  church_id: { type: "number" },
+} as const;
+
 export const useAttendancesContentState = () => {
   const { t } = useTranslation();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selected, setSelected] = useState<AttendanceResource | null>(null);
 
-  const [filtersData, setFiltersData] = useState<Filters>({
-    page: 1,
-    perPage: 10,
+  const urlState = useTableUrlState({
+    schema: ATTENDANCES_TABLE_SCHEMA,
+    defaultPage: 1,
+    defaultPageSize: 10,
   });
+
+  const filtersData: Filters = useMemo(
+    () => ({
+      search: urlState.search || undefined,
+      service_id: urlState.filters.service_id,
+      church_id: urlState.filters.church_id,
+      page: urlState.page,
+      perPage: urlState.perPage,
+    }),
+    [urlState.search, urlState.filters.service_id, urlState.filters.church_id, urlState.page, urlState.perPage],
+  );
 
   const { data, isLoading, refetch } = useAttendances(filtersData);
   const attendances = useMemo(() => data?.data ?? [], [data]);
-  const pagination = useMemo(
-    () => ({
-      page: data?.meta?.current_page ?? 1,
-      pageSize: data?.meta?.per_page ?? 10,
-      total: data?.meta?.total ?? 0,
-    }),
-    [data],
-  );
+  const total = data?.meta?.total ?? 0;
 
   const { bulkCreate, update, destroy, isLoading: isMutationLoading } = useAttendancesMutations();
 
@@ -66,9 +77,9 @@ export const useAttendancesContentState = () => {
     setIsDialogOpen,
     selected,
     filtersData,
-    setFiltersData,
+    urlState,
     attendances,
-    pagination,
+    total,
     isLoading: isLoading || isMutationLoading,
     refetch,
     services,

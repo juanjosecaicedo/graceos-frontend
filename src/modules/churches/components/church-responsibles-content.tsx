@@ -1,32 +1,27 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from '@/context/i18n-context'
 import { DataTable, DataTableFilter } from '@/components/data-table'
+import { useTableUrlState } from '@/hooks/use-table-url-state'
 import { useChurchResponsibles } from '@/modules/churches/hooks/useChurchesQueries'
 import { getChurchResponsiblesColumns } from '@/modules/churches/components/church-responsibles-columns'
 
-interface ChurchResponsiblesFiltersState {
-  page: number
-  perPage: number
-  type?: string
-  status?: string
-  search?: string
-}
+const CHURCH_RESPONSIBLES_SCHEMA = {
+  status: { type: 'string', defaultValue: 'all', allowedValues: ['all', 'active', 'inactive', 'development', 'closed'] },
+  type: { type: 'string', defaultValue: 'all', allowedValues: ['all', 'church', 'child_church', 'cell', 'preaching_point', 'mission_field'] },
+} as const
 
 export default function ChurchResponsiblesContent() {
   const { t } = useTranslation()
-  const [filtersData, setFiltersData] = useState<ChurchResponsiblesFiltersState>({
-    page: 1,
-    perPage: 10,
-  })
+  const urlState = useTableUrlState({ schema: CHURCH_RESPONSIBLES_SCHEMA, defaultPage: 1, defaultPageSize: 10 })
 
   const { data, isLoading, refetch } = useChurchResponsibles({
-    page: filtersData.page,
-    perPage: filtersData.perPage,
-    type: filtersData.type && filtersData.type !== 'all' ? filtersData.type : undefined,
-    status: filtersData.status && filtersData.status !== 'all' ? filtersData.status : undefined,
-    search: filtersData.search,
+    page: urlState.page,
+    perPage: urlState.perPage,
+    type: urlState.filters.type !== 'all' ? urlState.filters.type : undefined,
+    status: urlState.filters.status !== 'all' ? urlState.filters.status : undefined,
+    search: urlState.search,
   })
 
   const items = useMemo(() => data?.data ?? [], [data])
@@ -37,8 +32,8 @@ export default function ChurchResponsiblesContent() {
     {
       key: 'status',
       label: t('churches.responsibles.filters.status'),
-      value: filtersData.status ?? 'all',
-      onChange: (value) => setFiltersData(prev => ({ ...prev, status: value, page: 1 })),
+      value: urlState.filters.status,
+      onChange: (value: string) => urlState.setFilter('status', value),
       options: [
         { label: t('churches.responsibles.filters.status_all'), value: 'all' },
         { label: t('churches.responsibles.statuses.active'), value: 'active' },
@@ -50,8 +45,8 @@ export default function ChurchResponsiblesContent() {
     {
       key: 'type',
       label: t('churches.responsibles.filters.type'),
-      value: filtersData.type ?? 'all',
-      onChange: (value) => setFiltersData(prev => ({ ...prev, type: value, page: 1 })),
+      value: urlState.filters.type,
+      onChange: (value: string) => urlState.setFilter('type', value),
       options: [
         { label: t('churches.responsibles.filters.type_all'), value: 'all' },
         { label: t('churches.responsibles.types.church'), value: 'church' },
@@ -73,13 +68,15 @@ export default function ChurchResponsiblesContent() {
       enableSelection={false}
       enableSorting={true}
       searchPlaceholder={t('churches.responsibles.table.search_placeholder')}
-      onSearchChange={(value) => setFiltersData(prev => ({ ...prev, search: value, page: 1 }))}
+      searchValue={urlState.search}
+      onSearchChange={urlState.setSearch}
+      onResetFilters={urlState.resetFilters}
       pagination={{
-        page: filtersData.page,
-        pageSize: filtersData.perPage,
+        page: urlState.page,
+        pageSize: urlState.perPage,
         total,
-        onPageChange: (page) => setFiltersData(prev => ({ ...prev, page })),
-        onPageSizeChange: (perPage) => setFiltersData(prev => ({ ...prev, perPage, page: 1 })),
+        onPageChange: urlState.setPage,
+        onPageSizeChange: urlState.setPageSize,
       }}
     />
   )

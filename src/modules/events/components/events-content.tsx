@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { EventResource, EventFilters } from "@/modules/events/types";
 import { useEvents, useEventsStatistics } from "@/modules/events/hooks/useEvents";
@@ -8,33 +8,40 @@ import Statistics from "@/modules/events/components/statistics";
 import { DataTable } from "@/components/data-table";
 import { useEventsMutations } from "@/modules/events/hooks/useEventsMutations";
 import { getEventColumns } from "./event-columns";
-import { handleGenericFilterChange } from "@/lib/utils";
+import { useTableUrlState } from "@/hooks/use-table-url-state";
 import { useTranslation } from "@/context/i18n-context";
 import { EventsToolbar } from "./list/EventsToolbar";
+
+const EVENTS_TABLE_SCHEMA = {
+  church_id: { type: "number" },
+} as const;
 
 export default function EventsContent() {
   const router = useRouter();
   const { t } = useTranslation();
 
-  const [filters, setFilters] = useState<EventFilters>({
-    search: "",
-    page: 1,
-    per_page: 10,
+  const urlState = useTableUrlState({
+    schema: EVENTS_TABLE_SCHEMA,
+    defaultPage: 1,
+    defaultPageSize: 10,
   });
+
+  const filters: EventFilters = useMemo(
+    () => ({
+      search: urlState.search,
+      church_id: urlState.filters.church_id,
+      page: urlState.page,
+      per_page: urlState.perPage,
+    }),
+    [urlState.search, urlState.filters.church_id, urlState.page, urlState.perPage],
+  );
+
   const { data: eventsData, isLoading: eventsLoading } = useEvents(filters);
   const { data: evetStatisticsData, isLoading: statisticsLoading } =
     useEventsStatistics(filters.church_id);
   const { deleteEvent } = useEventsMutations();
 
   const events = useMemo(() => eventsData?.data || [], [eventsData]);
-  const pagination = useMemo(
-    () => ({
-      page: eventsData?.meta?.current_page || 1,
-      pageSize: eventsData?.meta?.per_page || 10,
-      total: eventsData?.meta?.total || 0,
-    }),
-    [eventsData],
-  );
   const columns = useMemo(() => getEventColumns(t), [t]);
 
   return (
@@ -51,15 +58,17 @@ export default function EventsContent() {
         }}
         onRowClick={(event: EventResource) => router.push(`/events/${event.id}`)}
         pagination={{
-          page: pagination.page,
-          pageSize: pagination.pageSize,
-          total: pagination.total,
-          onPageChange: (page) => handleGenericFilterChange("page", page, setFilters),
-          onPageSizeChange: (pageSize) =>
-            handleGenericFilterChange("per_page", pageSize, setFilters),
+          page: urlState.page,
+          pageSize: urlState.perPage,
+          total: eventsData?.meta?.total || 0,
+          onPageChange: urlState.setPage,
+          onPageSizeChange: urlState.setPageSize,
         }}
-        onChangeChurch={(value) => handleGenericFilterChange("church_id", value, setFilters)}
-        onSearchChange={(value) => handleGenericFilterChange("search", value, setFilters)}
+        churchValue={urlState.filters.church_id ?? null}
+        onChangeChurch={(value) => urlState.setFilter("church_id", value ?? undefined)}
+        searchValue={urlState.search}
+        onSearchChange={urlState.setSearch}
+        onResetFilters={urlState.resetFilters}
         showConfirmOnDelete={true}
         deleteConfirmTitle={t("events.delete_dialog_title")}
         deleteConfirmDescription={t("events.delete_dialog_desc")}

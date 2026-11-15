@@ -2,13 +2,13 @@
 
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/data-table";
-import type { SortDirection } from "@/components/data-table/types";
 import { Eye, Plus } from "lucide-react";
 import { useInventoriesContentState } from "../hooks/useInventoriesContentState";
 import { getColumns } from "./inventory-columns";
 
 export function InventoriesContent() {
   const s = useInventoriesContentState();
+  const { urlState } = s;
   const meta = s.data?.meta;
   const items = s.data?.data || [];
 
@@ -20,7 +20,9 @@ export function InventoriesContent() {
         filters={s.dataTableFilters}
         searchPlaceholder={s.t("inventories.filters.search_placeholder")}
         loading={s.isLoading || s.isMutating}
-        onSearchChange={(v) => s.setFilters((prev) => ({ ...prev, search: v, page: 1 }))}
+        searchValue={urlState.search}
+        onSearchChange={urlState.setSearch}
+        onResetFilters={urlState.resetFilters}
         onRowClick={(item) => s.router.push(`/${s.locale}/inventory/${item.id}`)}
         actions={(item) => (
           <Button
@@ -37,11 +39,12 @@ export function InventoriesContent() {
         showConfirmOnDelete={true}
         onRefresh={s.refetch}
         pagination={meta ? {
-          page: meta.current_page, pageSize: meta.per_page, total: meta.total,
-          onPageChange: (page) => s.setFilters((prev) => ({ ...prev, page })),
-          onPageSizeChange: (perPage) => s.setFilters((prev) => ({ ...prev, perPage, page: 1 })),
+          page: urlState.page, pageSize: urlState.perPage, total: meta.total,
+          onPageChange: urlState.setPage,
+          onPageSizeChange: urlState.setPageSize,
         } : undefined}
-        onChangeChurch={(id) => s.setFilters((prev) => ({ ...prev, church_id: id ? Number(id) : undefined, page: 1 }))}
+        churchValue={urlState.filters.church_id ?? null}
+        onChangeChurch={(id) => urlState.setFilter("church_id", id)}
         sortOptions={[
           { value: "code", label: s.t("inventories.fields.code") },
           { value: "name", label: s.t("inventories.fields.name") },
@@ -49,9 +52,9 @@ export function InventoriesContent() {
           { value: "acquisition_value", label: s.t("inventories.fields.acquisition_value") },
           { value: "created_at", label: s.t("inventories.fields.created_at") },
         ]}
-        sortKey={s.filters.sortBy}
-        sortDirection={s.filters.sortOrder as SortDirection | undefined}
-        onSortChange={(k, dir) => s.setFilters((prev) => ({ ...prev, sortBy: k || undefined, sortOrder: k ? dir : undefined }))}
+        sortKey={urlState.sortKey || undefined}
+        sortDirection={urlState.sortKey ? urlState.sortDirection : undefined}
+        onSortChange={(k, dir) => urlState.setSort(k, dir)}
         toolbar={s.canCreate ? (
           <Button onClick={() => s.router.push(`/${s.locale}/inventory/create`)}>
             <Plus className="mr-2 h-4 w-4" aria-hidden="true" />

@@ -23,7 +23,14 @@ export function EventRegistrationsContent({ eventId }: EventRegistrationsContent
   const { hasPermission } = usePermissions();
   const canDelete = hasPermission(PERMISSIONS.EVENT_REGISTRATIONS.DELETE);
   const state = useEventRegistrationsState(eventId);
-  const tableFilters = useRegistrationTableFilters(eventId, state.eventsList, state.filters, state.setFilters, t);
+  const { urlState } = state;
+  const tableFilters = useRegistrationTableFilters(
+    eventId,
+    state.eventsList,
+    urlState.filters,
+    urlState.setFilter,
+    t,
+  );
   const columns = useMemo(() => getEventRegistrationsColumns(t), [t]);
 
   return (
@@ -34,9 +41,11 @@ export function EventRegistrationsContent({ eventId }: EventRegistrationsContent
         data={state.registrationsList}
         loading={state.isLoading}
         enableSearch
-        onSearchChange={(val) => state.setFilters((prev) => ({ ...prev, search: val, page: 1 }))}
+        searchValue={urlState.search}
+        onSearchChange={urlState.setSearch}
         searchPlaceholder={t("events.registrations.search_placeholder")}
         filters={tableFilters}
+        onResetFilters={urlState.resetFilters}
         onRefresh={state.refetch}
         onDelete={canDelete ? async (id) => { await state.handleDeleteRegistration(id); } : undefined}
         showConfirmOnDelete={true}
@@ -60,12 +69,11 @@ export function EventRegistrationsContent({ eventId }: EventRegistrationsContent
           />
         }
         pagination={{
-          page: state.response?.meta?.current_page || 1,
-          pageSize: state.response?.meta?.per_page || 15,
+          page: urlState.page,
+          pageSize: urlState.perPage,
           total: state.response?.meta?.total || state.registrationsList.length,
-          onPageChange: (page: number) => state.setFilters((prev) => ({ ...prev, page })),
-          onPageSizeChange: (pageSize: number) =>
-            state.setFilters((prev) => ({ ...prev, per_page: pageSize, page: 1 })),
+          onPageChange: urlState.setPage,
+          onPageSizeChange: urlState.setPageSize,
         }}
       />
       <RegistrationPaymentModal
