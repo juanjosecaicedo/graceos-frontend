@@ -8,9 +8,10 @@ import { useTranslation } from "@/context/i18n-context";
 import { getAcronym } from "@/lib/utils";
 import type { DocumentTypes, MemberAttributes } from "@/modules/members/types/members";
 import { MemberInfoRow } from "./member-detail-sidebar";
+import { MemberFamilyPreferencesTab } from "./member-family-preferences-tab";
 import { formatLongDate, getDocumentTypeLabel, getEmergencyContact, getGenderLabel, getLevelLabel, getMaritalLabel, prettifyTag, toTagList } from "../utils/memberDetailHelpers";
 
-export function MemberDetailTabs({ attrs }: { attrs: MemberAttributes }) {
+export function MemberDetailTabs({ memberId, attrs }: { memberId: string; attrs: MemberAttributes }) {
   const { t, locale } = useTranslation();
   const documentLabel = attrs.document_type
     ? `${getAcronym(attrs.document_type as DocumentTypes) ?? getDocumentTypeLabel(attrs.document_type, t)}: ${attrs.document_number ?? "—"}`
@@ -25,6 +26,7 @@ export function MemberDetailTabs({ attrs }: { attrs: MemberAttributes }) {
         <TabsList className="mb-4">
           <TabsTrigger value="profile" className="gap-1.5"><User className="h-3.5 w-3.5" />{t("members.detail.tab_profile")}</TabsTrigger>
           <TabsTrigger value="ministerial" className="gap-1.5"><Droplet className="h-3.5 w-3.5" />{t("members.detail.tab_ministerial")}</TabsTrigger>
+          <TabsTrigger value="family" className="gap-1.5"><Users className="h-3.5 w-3.5" />{t("members.detail.tab_family")}</TabsTrigger>
         </TabsList>
         <TabsContent value="profile" className="space-y-4">
           <Card>
@@ -84,6 +86,9 @@ export function MemberDetailTabs({ attrs }: { attrs: MemberAttributes }) {
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
+        <TabsContent value="family">
+          <MemberFamilyPreferencesTab memberId={memberId} />
         </TabsContent>
       </Tabs>
     </div>

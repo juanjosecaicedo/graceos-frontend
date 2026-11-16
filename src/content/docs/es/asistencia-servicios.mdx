@@ -116,13 +116,33 @@ En la sección **Asistencia** verás el historial de participaciones con filtros
   description="Ventana emergente con selector de servicio o evento y lista de miembros con selección múltiple."
 />
 
-### 3. Autoservicio de asistencia para miembros
+### 3. Carnet Digital con QR Dinámico (HMAC-SHA256) y Check-in Rápido
 
-Si la iglesia utiliza integraciones externas (como una aplicación móvil o portal para miembros), los miembros pueden:
+El sistema incluye un flujo de **Check-in Rápido por código QR** con firma criptográfica rotativa para agilizar el ingreso a cultos y eventos sin riesgo de suplantación por capturas de pantalla estáticas:
 
+<Steps>
+  <Step title="Presentar el Carnet Digital en la App Móvil">
+    El miembro abre la opción **Carnet** en su aplicación móvil (`GET /api/v1/public/member/digital-card`). Si aún no tenía un carnet activo, el sistema lo emite automáticamente con un código único (`card_code`) y genera un `qr_token` firmado con **HMAC-SHA256** válido durante **5 minutos (`300 segundos`)**. La pantalla muestra una cuenta regresiva en vivo y renueva el token automáticamente cuando restan 15 segundos.
+  </Step>
+  <Step title="Escanear o ingresar el QR en el Panel Administrativo (/attendance)">
+    En la barra superior de **Asistencia** (`/attendance`), los usuarios con permiso `create_attendance` hacen clic en **Check-in por QR**. Se abre el diálogo de validación donde se selecciona el **Servicio** o **Evento** destino y se escanea o pega el `qr_token` del miembro (`POST /api/v1/attendances/scan-qr`).
+  </Step>
+  <Step title="Confirmación y notificación Push FCM">
+    El servidor verifica la firma HMAC-SHA256, la vigencia dentro de la ventana de 5 minutos, que el carnet esté activo, que la iglesia del carnet coincida con el servicio o evento y que no exista asistencia duplicada. Al confirmar, crea el registro de asistencia y envía una notificación Push FCM (`AttendanceCheckInNotification`) al dispositivo del miembro.
+  </Step>
+  <Step title="Regenerar el Carnet Digital desde el detalle del miembro">
+    Si un miembro extravía su dispositivo o requiere invalidar sus códigos previos, un usuario con permiso `edit_members` puede abrir la ficha del miembro (`/members/[id]`) y pulsar **Regenerar Carnet** (`POST /api/v1/members/{member}/card/regenerate`), lo que genera un nuevo `card_code` y rota el secreto `qr_secret`, anulando de inmediato cualquier QR anterior.
+  </Step>
+</Steps>
+
+### 4. Autoservicio de asistencia y racha semanal para miembros
+
+En la aplicación móvil, los miembros cuentan además con:
+
+- **Resumen y racha semanal de asistencia (`GET /api/v1/public/member/attendances/summary`)**: tarjeta superior en **Mis Asistencias** que presenta el total histórico de asistencias (`total_attendances`), el desglose entre **Servicios** (`total_services`) y **Eventos** (`total_events`), la fecha de última asistencia y la **racha de semanas consecutivas asistiendo (`streak_weeks`)**.
 - **Consultar servicios pendientes del día**: ver los servicios de su iglesia en los que aún no han registrado su asistencia hoy.
 - **Consultar su historial**: revisar sus asistencias anteriores ordenadas de la más reciente a la más antigua.
-- **Registrar su propia asistencia**: marcar su presencia en un servicio o evento de su misma iglesia (el sistema impide registros duplicados).
+- **Registrar su propia asistencia con validación de ventana horaria (`POST /api/v1/public/member/attendances`)**: marcar su presencia en un servicio o evento de su misma iglesia; el servidor impide registros duplicados y **rechaza fechas futuras (`422`), eventos inactivos/cerrados o fechas fuera del rango `start_date`/`end_date` del evento**.
 - **Ver el detalle de una asistencia**: consultar únicamente los registros que le pertenecen.
 
 ---

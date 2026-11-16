@@ -5,12 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import UserAvatar from "@/components/user-avatar";
-import { Calendar, Landmark, Mail, MapPin, Pencil, Phone } from "lucide-react";
+import { Calendar, Landmark, Mail, MapPin, Pencil, Phone, QrCode } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "@/context/i18n-context";
 import { PermissionGuard } from "@/components/auth/permission-guard";
 import { PERMISSIONS } from "@/lib/permissions";
 import type { MemberAttributes } from "@/modules/members/types/members";
+import { useRegenerateMemberCard } from "../hooks/useRegenerateMemberCard";
 import {
   formatLongDate,
   getLevelLabel,
@@ -49,6 +50,7 @@ export function MemberDetailSidebar({
 }) {
   const router = useRouter();
   const { t, locale } = useTranslation();
+  const regenerateCard = useRegenerateMemberCard();
 
   return (
     <div className="space-y-4">
@@ -79,10 +81,10 @@ export function MemberDetailSidebar({
             </div>
             <PermissionGuard permissions={[PERMISSIONS.MEMBERS.EDIT]}>
               <Separator />
-              <Button className="w-full" variant="outline" size="sm" onClick={() => router.push(`/members/${memberId}/edit`)}>
-                <Pencil className="mr-2 h-3.5 w-3.5" />
-                {t("members.detail.edit_member")}
-              </Button>
+              <div className="w-full space-y-2">
+                <Button className="w-full" variant="outline" size="sm" onClick={() => router.push(`/members/${memberId}/edit`)}><Pencil className="mr-2 h-3.5 w-3.5" />{t("members.detail.edit_member")}</Button>
+                <Button className="w-full" variant="outline" size="sm" disabled={regenerateCard.isPending} onClick={() => regenerateCard.mutate(memberId)}><QrCode className="mr-2 h-3.5 w-3.5" />{t("members.detail.regenerate_card")}</Button>
+              </div>
             </PermissionGuard>
           </div>
         </CardContent>

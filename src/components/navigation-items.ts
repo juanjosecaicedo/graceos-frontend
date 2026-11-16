@@ -243,6 +243,12 @@ export const navigationItems: NavSection[] = [
             permissions: ["view_donations"],
           },
           {
+            title: "sidebar.items.donation_certificates",
+            url: "/finances/donation-certificates",
+            icon: FileTextIcon,
+            permissions: ["view_incomes", "view_donations"],
+          },
+          {
             title: "sidebar.items.stats",
             url: "/finances/stats",
             icon: ChartNetwork,
@@ -277,6 +283,42 @@ export const navigationItems: NavSection[] = [
             url: "/spiritual-tracking",
             icon: Heart,
             permissions: ["view_spiritual_tracking"],
+          },
+          {
+            title: "sidebar.items.prayer_requests",
+            url: "/prayer-requests",
+            icon: HeartHandshake,
+            permissions: ["view_prayer_requests"],
+          },
+          {
+            title: "sidebar.items.small_groups",
+            url: "/small-groups",
+            icon: Users,
+            permissions: ["view_small_groups"],
+          },
+          {
+            title: "sidebar.items.reading_plans",
+            url: "/reading-plans",
+            icon: BookOpen,
+            permissions: ["view_reading_plans"],
+          },
+          {
+            title: "sidebar.items.sermons",
+            url: "/sermons",
+            icon: BookMarked,
+            permissions: ["view_sermons"],
+          },
+          {
+            title: "sidebar.items.pastoral_visits",
+            url: "/pastoral-visits",
+            icon: UserCheck,
+            permissions: ["view_pastoral_visits"],
+          },
+          {
+            title: "sidebar.items.testimonies",
+            url: "/testimonies",
+            icon: MessageSquare,
+            permissions: ["view_testimonies"],
           },
           {
             title: "sidebar.items.volunteering",

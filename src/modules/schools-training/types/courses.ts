@@ -8,6 +8,7 @@ export interface CourseAttributes {
   description: string | null;
   level: CourseLevel;
   status: CourseStatus;
+  is_public_to_members: boolean;
   church_id: number;
   created_at: string;
   updated_at: string;
@@ -27,6 +28,7 @@ export interface CreateCourseData {
   description?: string | null;
   level: CourseLevel;
   status: CourseStatus;
+  is_public_to_members?: boolean;
   church_id: number;
 }
 

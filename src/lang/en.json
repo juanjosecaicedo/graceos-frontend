@@ -616,6 +616,9 @@
       "pastoral_agenda": "Pastoral Agenda",
       "appointments": "Appointments",
       "spiritual_tracking": "Spiritual Tracking",
+      "prayer_requests": "Prayer Requests",
+      "small_groups": "Small Groups",
+      "reading_plans": "Reading Plans",
       "volunteering": "Volunteering",
       "qr_generator": "QR Generator",
       "communication_templates": "Communication Templates",
@@ -628,12 +631,16 @@
       "backups": "Backups",
       "settings": "Settings",
       "donations": "Donations",
+      "donation_certificates": "Donation Certificates",
       "daily_verses_group": "Daily Verses",
       "daily_verses": "Assignments",
       "daily_verses_stats": "Global Statistics",
       "daily_verses_fallback": "Fallback Library",
       "daily_verses_settings": "Global Settings",
-      "documentation": "Documentation"
+      "documentation": "Documentation",
+      "sermons": "Sermons",
+      "pastoral_visits": "Pastoral Visits",
+      "testimonies": "Testimonies"
     },
     "status_inactivo": "Inactive"
   },
@@ -845,6 +852,8 @@
       "update_success": "Member updated successfully",
       "delete_error": "Error deleting member",
       "delete_success": "Member deleted successfully",
+      "regenerate_card_success": "Digital card regenerated successfully",
+      "regenerate_card_error": "Error regenerating digital card",
       "name_desc": "Name: {name}"
     },
     "form_fields": {
@@ -917,8 +926,10 @@
       "breadcrumb": "Detail",
       "not_found": "Member not found",
       "edit_member": "Edit member",
+      "regenerate_card": "Regenerate digital card",
       "tab_profile": "Profile",
       "tab_ministerial": "Ministerial",
+      "tab_family": "Family & Preferences",
       "tab_employment": "Employment",
       "personal_info": "Personal Information",
       "document": "Document",
@@ -956,6 +967,29 @@
       "salary": "Salary",
       "employment_status": "Employment Status",
       "decision_date": "Decision Date"
+    },
+    "preferences": {
+      "title": "Channel & Privacy Preferences",
+      "empty": "No preferences recorded.",
+      "notify_push": "Push Notifications",
+      "notify_whatsapp": "WhatsApp Notifications",
+      "notify_email": "Email Notifications",
+      "show_birthday_in_community": "Show birthday in community",
+      "preferred_language": "Preferred language"
+    },
+    "family": {
+      "title": "Family / Household",
+      "empty": "This member is not linked to a registered family.",
+      "no_members": "No family members linked.",
+      "primary_contact": "Primary contact",
+      "relationships": {
+        "head": "Head of household",
+        "spouse": "Spouse",
+        "child": "Child",
+        "parent": "Parent",
+        "sibling": "Sibling",
+        "other": "Other"
+      }
     },
     "visitors": {
       "title": "Visitors",
@@ -3676,7 +3710,8 @@
     "validation": {
       "member_required": "Member is required",
       "service_or_event_required": "Must select a service or event",
-      "members_min": "At least one member must be selected"
+      "members_min": "At least one member must be selected",
+      "qr_token_required": "QR token is required"
     },
     "messages": {
       "create_error": "Error registering attendance",
@@ -3686,7 +3721,24 @@
       "update_error": "Error updating attendance",
       "update_success": "Attendance updated successfully",
       "delete_error": "Error deleting attendance",
-      "delete_success": "Attendance deleted successfully"
+      "delete_success": "Attendance deleted successfully",
+      "scan_qr_success": "QR check-in recorded successfully",
+      "scan_qr_error": "Error recording QR check-in"
+    },
+    "qr_checkin": {
+      "button": "QR Check-in",
+      "title": "Quick QR Check-in",
+      "description": "Select the service or event and scan or paste the member's digital card QR token.",
+      "type_service": "Service",
+      "type_event": "Event",
+      "service_label": "Service",
+      "service_placeholder": "Select service...",
+      "event_label": "Event",
+      "event_placeholder": "Select event...",
+      "date_label": "Date (optional)",
+      "token_label": "QR Token",
+      "token_placeholder": "Scan or paste QR token...",
+      "submit": "Record Check-in"
     },
     "form": {
       "trigger_button": "Record Attendance",
@@ -5785,7 +5837,9 @@
     "card": {
       "no_description": "No description",
       "program": "Program",
-      "view_detail": "View detail"
+      "view_detail": "View detail",
+      "public_to_members": "Public",
+      "private_to_members": "Admin only"
     },
     "form": {
       "new_course": "New course",
@@ -5803,6 +5857,8 @@
       "status_placeholder": "Select a status",
       "church_label": "Church",
       "church_placeholder": "Select a church",
+      "is_public_to_members_label": "Visible to members",
+      "is_public_to_members_description": "Allows members to browse and enroll from the mobile app.",
       "saving": "Saving...",
       "create_course_button": "Create course",
       "update_course": "Update course"
@@ -5884,7 +5940,9 @@
       "course_id": "Course ID",
       "enrolled_at": "Enrollment Date",
       "status": "Status",
-      "completed_at": "Completion Date"
+      "completed_at": "Completion Date",
+      "certificate_issued": "Certificate issued",
+      "certificate_code": "Code"
     },
     "detail": {
       "delete_lesson_title": "Delete lesson?",
@@ -7094,6 +7152,552 @@
       "finances": "Finances",
       "communications": "Communications",
       "platform": "Platform"
+    }
+  },
+  "prayer_requests": {
+    "title": "Prayer Requests",
+    "description": "Manage and moderate church prayer requests.",
+    "list": {
+      "breadcrumb": "Prayer Requests",
+      "new_button": "New request",
+      "empty": "No prayer requests found.",
+      "delete_title": "Delete prayer request?",
+      "delete_description": "This action cannot be undone. The request will be permanently deleted."
+    },
+    "filters": {
+      "all": "All",
+      "status_label": "Status",
+      "visibility_label": "Visibility",
+      "search_placeholder": "Search by title or description..."
+    },
+    "status": {
+      "active": "Active",
+      "answered": "Answered",
+      "archived": "Archived"
+    },
+    "visibility": {
+      "public": "Public",
+      "pastoral_only": "Pastoral Team Only",
+      "anonymous": "Anonymous"
+    },
+    "columns": {
+      "request": "Request",
+      "author": "Author",
+      "anonymous_on_wall": "Anonymous on wall",
+      "visibility": "Visibility",
+      "status": "Status",
+      "prayers_count": "Prayers",
+      "created_at": "Date"
+    },
+    "actions": {
+      "view": "View detail",
+      "mark_answered": "Mark as answered",
+      "approve": "Approve",
+      "archive": "Archive",
+      "unarchive": "Unarchive",
+      "delete": "Delete"
+    },
+    "detail": {
+      "title": "Prayer Request Detail",
+      "not_found": "Prayer request not found.",
+      "moderated_badge": "Moderated",
+      "author_label": "Requested by",
+      "anonymous_pastoral_notice": "Visible for pastoral care only (anonymous on wall)",
+      "answered_section_title": "Answered prayer",
+      "no_answered_note": "Marked as answered without an additional note.",
+      "actions_title": "Actions",
+      "metadata_title": "Information",
+      "church_label": "Church",
+      "created_at_label": "Created",
+      "updated_at_label": "Updated",
+      "moderated_at_label": "Moderated"
+    },
+    "answer_dialog": {
+      "title": "Mark as answered",
+      "description": "Add an optional testimony or gratitude note.",
+      "note_label": "Answered note (optional)",
+      "note_placeholder": "E.g. God answered this prayer...",
+      "submit": "Confirm answered"
+    },
+    "create": {
+      "title": "New Prayer Request",
+      "description": "Create a prayer request on behalf of a member.",
+      "breadcrumb": "New",
+      "card_title": "Request details"
+    },
+    "form": {
+      "member_label": "Member",
+      "member_placeholder": "Select member...",
+      "title_label": "Title",
+      "title_placeholder": "E.g. Prayer for family healing",
+      "visibility_label": "Visibility",
+      "description_label": "Description",
+      "description_placeholder": "Describe the prayer request...",
+      "submit_create": "Create request"
+    },
+    "validation": {
+      "member_required": "Please select a member.",
+      "title_min": "Title must be at least 3 characters.",
+      "title_max": "Title cannot exceed 255 characters.",
+      "description_min": "Description must be at least 5 characters.",
+      "answered_note_max": "Note cannot exceed 2000 characters."
+    },
+    "messages": {
+      "create_success": "Prayer request created.",
+      "create_error": "Failed to create prayer request.",
+      "update_success": "Prayer request updated.",
+      "update_error": "Failed to update prayer request.",
+      "delete_success": "Prayer request deleted.",
+      "delete_error": "Failed to delete prayer request.",
+      "moderate_error": "Failed to moderate prayer request.",
+      "moderate_approve_success": "Prayer request approved.",
+      "moderate_archive_success": "Prayer request archived.",
+      "moderate_unarchive_success": "Prayer request unarchived.",
+      "answer_success": "Prayer request marked as answered.",
+      "answer_error": "Failed to mark prayer request as answered."
+    }
+  },
+  "donation_certificates": {
+    "title": "Tithe & Offering Certificates",
+    "description": "View and issue annual donation certificates for church members.",
+    "list": {
+      "breadcrumb": "Donation Certificates",
+      "empty": "No donation certificates found."
+    },
+    "filters": {
+      "year_label": "Year",
+      "all_years": "All years"
+    },
+    "columns": {
+      "certificate_number": "Certificate #",
+      "member": "Member",
+      "year": "Year",
+      "total_amount": "Annual Total",
+      "delivery": "Delivery",
+      "church": "Church"
+    },
+    "generate_dialog": {
+      "button": "Generate certificate",
+      "title": "Generate Annual Certificate",
+      "description": "Calculates the member's total tithes and offerings for the selected year and issues a certificate.",
+      "member_label": "Member",
+      "member_placeholder": "Select member...",
+      "year_label": "Fiscal year",
+      "send_notification_label": "Send via Email / WhatsApp to member",
+      "submit": "Issue certificate"
+    },
+    "validation": {
+      "member_required": "Please select a member.",
+      "year_invalid": "Enter a valid year."
+    },
+    "messages": {
+      "generate_success": "Certificate generated successfully.",
+      "generate_error": "Failed to generate certificate."
+    }
+  },
+  "small_groups": {
+    "title": "Small Groups & Cells",
+    "description": "Manage small groups, members, join requests, and weekly sessions.",
+    "list": {
+      "breadcrumb": "Small Groups",
+      "new_button": "New group",
+      "empty": "No small groups found.",
+      "delete_title": "Delete small group?",
+      "delete_description": "This action cannot be undone."
+    },
+    "filters": {
+      "all": "All",
+      "category_label": "Category",
+      "day_label": "Day",
+      "status_label": "Status",
+      "search_placeholder": "Search by name or address..."
+    },
+    "categories": {
+      "general": "General",
+      "youth": "Youth",
+      "couples": "Couples",
+      "men": "Men",
+      "women": "Women",
+      "kids": "Kids"
+    },
+    "days": {
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday",
+      "sunday": "Sunday"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "roles": {
+      "member": "Member",
+      "co_leader": "Co-leader",
+      "leader": "Leader"
+    },
+    "member_status": {
+      "pending": "Pending",
+      "active": "Active",
+      "left": "Left"
+    },
+    "columns": {
+      "name": "Group",
+      "category": "Category",
+      "schedule": "Schedule",
+      "leader": "Leader",
+      "members": "Members",
+      "status": "Status"
+    },
+    "create": {
+      "title": "New Small Group",
+      "description": "Create a new cell or small group.",
+      "breadcrumb": "New",
+      "card_title": "Group details"
+    },
+    "form": {
+      "name_label": "Name",
+      "name_placeholder": "E.g. North Cell",
+      "category_label": "Category",
+      "status_label": "Status",
+      "day_label": "Meeting day",
+      "day_placeholder": "Select day...",
+      "time_label": "Time",
+      "leader_label": "Leader",
+      "leader_placeholder": "Select leader...",
+      "capacity_label": "Max capacity",
+      "address_label": "Address",
+      "description_label": "Description",
+      "is_open_label": "Open to new join requests",
+      "submit_create": "Create group",
+      "submit_update": "Save changes"
+    },
+    "detail": {
+      "title": "Small Group Detail",
+      "not_found": "Small group not found.",
+      "edit_title": "Edit Small Group",
+      "members_title": "Members & Requests",
+      "members_empty": "No members in this group yet."
+    },
+    "sessions": {
+      "title": "Weekly Sessions",
+      "empty": "No sessions recorded yet.",
+      "new_button": "New session",
+      "dialog_title": "Record Weekly Session",
+      "date_label": "Date",
+      "topic_label": "Topic",
+      "visitors_label": "Visitors",
+      "visitors_count": "Visitors",
+      "notes_label": "Notes",
+      "attendance_label": "Member attendance",
+      "submit": "Save session"
+    },
+    "validation": {
+      "name_min": "Name must be at least 2 characters.",
+      "date_required": "Date is required.",
+      "topic_min": "Topic must be at least 2 characters."
+    },
+    "messages": {
+      "create_success": "Small group created successfully.",
+      "create_error": "Failed to create small group.",
+      "update_success": "Small group updated successfully.",
+      "update_error": "Failed to update small group.",
+      "delete_success": "Small group deleted successfully.",
+      "delete_error": "Failed to delete small group.",
+      "approve_success": "Join request approved.",
+      "approve_error": "Failed to approve request.",
+      "reject_success": "Join request rejected.",
+      "reject_error": "Failed to reject request.",
+      "session_success": "Session recorded successfully.",
+      "session_error": "Failed to record session."
+    }
+  },
+  "reading_plans": {
+    "title": "Bible Reading Plans & Devotionals",
+    "description": "Create and manage Bible reading plans and daily devotionals.",
+    "list": {
+      "breadcrumb": "Reading Plans",
+      "new_button": "New plan",
+      "empty": "No reading plans found.",
+      "delete_title": "Delete reading plan?",
+      "delete_description": "This action cannot be undone."
+    },
+    "filters": {
+      "all": "All",
+      "category_label": "Category",
+      "status_label": "Status",
+      "search_placeholder": "Search by title or description..."
+    },
+    "categories": {
+      "devotional": "Devotional",
+      "bible_book": "Bible Book",
+      "topical": "Topical",
+      "new_believer": "New Believer"
+    },
+    "status": {
+      "published": "Published",
+      "draft": "Draft"
+    },
+    "columns": {
+      "title": "Plan",
+      "global": "Global",
+      "category": "Category",
+      "duration": "Duration",
+      "days_unit": "days",
+      "status": "Status"
+    },
+    "create": {
+      "title": "New Reading Plan",
+      "description": "Create a new Bible reading plan or devotional.",
+      "breadcrumb": "New",
+      "card_title": "Plan details"
+    },
+    "form": {
+      "title_label": "Title",
+      "title_placeholder": "E.g. 7 Days of Faith",
+      "category_label": "Category",
+      "duration_label": "Duration (days)",
+      "description_label": "Description",
+      "is_published_label": "Published to members",
+      "submit_create": "Create plan",
+      "submit_update": "Save changes"
+    },
+    "detail": {
+      "title": "Reading Plan Detail",
+      "not_found": "Reading plan not found.",
+      "edit_title": "Edit Reading Plan"
+    },
+    "days": {
+      "title": "Days & Readings",
+      "empty": "No days configured in this plan yet.",
+      "add_button": "Add day",
+      "dialog_title": "Add Day to Plan",
+      "day_prefix": "Day",
+      "day_number_label": "Day number",
+      "title_label": "Day title",
+      "scripture_label": "Scripture reference",
+      "content_label": "Devotional content",
+      "reflection_label": "Reflection question (optional)",
+      "submit": "Save day"
+    },
+    "validation": {
+      "title_min": "Title must be at least 2 characters.",
+      "duration_min": "Duration must be at least 1 day.",
+      "scripture_min": "Enter a valid scripture reference.",
+      "content_min": "Content must be at least 5 characters."
+    },
+    "messages": {
+      "create_success": "Reading plan created successfully.",
+      "create_error": "Failed to create reading plan.",
+      "update_success": "Reading plan updated successfully.",
+      "update_error": "Failed to update reading plan.",
+      "delete_success": "Reading plan deleted successfully.",
+      "delete_error": "Failed to delete reading plan.",
+      "day_add_success": "Day added successfully.",
+      "day_add_error": "Failed to add day.",
+      "day_remove_success": "Day removed successfully.",
+      "day_remove_error": "Failed to remove day."
+    }
+  },
+  "sermons": {
+    "title": "Sermon Library",
+    "description": "Manage sermons, series and resources for members.",
+    "list": {
+      "breadcrumb": "Sermons",
+      "new_button": "New sermon",
+      "empty": "No sermons found.",
+      "delete_title": "Delete sermon?",
+      "delete_description": "This action cannot be undone."
+    },
+    "filters": {
+      "all": "All",
+      "status_label": "Status",
+      "search_placeholder": "Search by title or speaker..."
+    },
+    "status": {
+      "published": "Published",
+      "draft": "Draft"
+    },
+    "columns": {
+      "title": "Sermon",
+      "speaker": "Speaker",
+      "series": "Series",
+      "date": "Date",
+      "views": "Views",
+      "status": "Status"
+    },
+    "create": {
+      "title": "New Sermon",
+      "description": "Register a new sermon.",
+      "breadcrumb": "New",
+      "card_title": "Sermon details"
+    },
+    "detail": {
+      "title": "Sermon Detail",
+      "not_found": "Sermon not found."
+    },
+    "form": {
+      "title_label": "Title",
+      "speaker_name_label": "Speaker",
+      "scripture_reference_label": "Scripture reference",
+      "video_url_label": "Video URL",
+      "audio_url_label": "Audio URL",
+      "study_guide_url_label": "Study guide URL",
+      "preached_at_label": "Date",
+      "duration_label": "Duration (min)",
+      "series_label": "Series",
+      "series_placeholder": "No series",
+      "description_label": "Description",
+      "is_published_label": "Published to members",
+      "submit_create": "Create sermon",
+      "submit_update": "Save changes"
+    },
+    "validation": {
+      "title_min": "Title must be at least 2 characters.",
+      "speaker_min": "Speaker is required.",
+      "date_required": "Date is required.",
+      "url_invalid": "Enter a valid URL."
+    },
+    "messages": {
+      "create_success": "Sermon created.",
+      "create_error": "Failed to create sermon.",
+      "update_success": "Sermon updated.",
+      "update_error": "Failed to update sermon.",
+      "delete_success": "Sermon deleted.",
+      "delete_error": "Failed to delete sermon."
+    }
+  },
+  "pastoral_visits": {
+    "title": "Pastoral Care & Visits",
+    "description": "Manage home, hospital visits and absence alerts.",
+    "list": {
+      "breadcrumb": "Pastoral Visits",
+      "new_button": "New visit",
+      "empty": "No visits found.",
+      "delete_title": "Delete visit?",
+      "delete_description": "This action cannot be undone."
+    },
+    "filters": {
+      "all": "All",
+      "status_label": "Status",
+      "reason_label": "Reason"
+    },
+    "status": {
+      "pending": "Pending",
+      "scheduled": "Scheduled",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "types": {
+      "home_visit": "Home visit",
+      "hospital": "Hospital",
+      "phone_call": "Phone call",
+      "counseling": "Counseling"
+    },
+    "reasons": {
+      "absence_alert": "Absence alert",
+      "new_member": "New member",
+      "illness": "Illness",
+      "bereavement": "Bereavement",
+      "requested": "Requested",
+      "other": "Other"
+    },
+    "columns": {
+      "member": "Member",
+      "visit_type": "Type",
+      "reason": "Reason",
+      "assigned": "Assigned to",
+      "scheduled_at": "Scheduled",
+      "status": "Status"
+    },
+    "actions": {
+      "complete": "Mark as completed"
+    },
+    "complete_dialog": {
+      "title": "Complete visit",
+      "description": "Record the outcome of the visit.",
+      "outcome_label": "Outcome",
+      "notes_label": "Notes (optional)",
+      "submit": "Complete"
+    },
+    "create": {
+      "title": "New Pastoral Visit",
+      "description": "Schedule a pastoral care visit.",
+      "breadcrumb": "New",
+      "card_title": "Visit details"
+    },
+    "form": {
+      "member_label": "Member",
+      "member_placeholder": "Select member...",
+      "type_label": "Visit type",
+      "reason_label": "Reason",
+      "assigned_label": "Assign to",
+      "assigned_placeholder": "Select responsible...",
+      "scheduled_label": "Date and time",
+      "notes_label": "Notes",
+      "submit_create": "Create visit"
+    },
+    "validation": {
+      "member_required": "Please select a member.",
+      "outcome_min": "Outcome must be at least 2 characters."
+    },
+    "messages": {
+      "create_success": "Visit created.",
+      "create_error": "Failed to create visit.",
+      "complete_success": "Visit completed.",
+      "complete_error": "Failed to complete visit.",
+      "delete_success": "Visit deleted.",
+      "delete_error": "Failed to delete visit."
+    }
+  },
+  "testimonies": {
+    "title": "Testimonies Wall",
+    "description": "Moderate testimonies shared by members.",
+    "list": {
+      "breadcrumb": "Testimonies",
+      "empty": "No testimonies found.",
+      "delete_title": "Delete testimony?",
+      "delete_description": "This action cannot be undone."
+    },
+    "filters": {
+      "all": "All",
+      "status_label": "Status",
+      "category_label": "Category",
+      "search_placeholder": "Search by title or content..."
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "categories": {
+      "healing": "Healing",
+      "provision": "Provision",
+      "salvation": "Salvation",
+      "family": "Family",
+      "answered_prayer": "Answered prayer",
+      "other": "Other"
+    },
+    "columns": {
+      "testimony": "Testimony",
+      "author": "Author",
+      "anonymous_on_wall": "Anonymous on wall",
+      "category": "Category",
+      "status": "Status",
+      "encouragements": "Encouragements"
+    },
+    "actions": {
+      "approve": "Approve",
+      "reject": "Reject"
+    },
+    "messages": {
+      "moderate_error": "Failed to moderate testimony.",
+      "moderate_approve_success": "Testimony approved.",
+      "moderate_reject_success": "Testimony rejected.",
+      "delete_success": "Testimony deleted.",
+      "delete_error": "Failed to delete testimony."
     }
   }
 }

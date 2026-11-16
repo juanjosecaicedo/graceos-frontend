@@ -395,4 +395,53 @@ export const PERMISSIONS = {
     SETTINGS: 'daily_verses.settings',
     STATS: 'daily_verses.stats',
   },
+
+  // Prayer Requests entity
+  PRAYER_REQUESTS: {
+    VIEW: 'view_prayer_requests',
+    CREATE: 'create_prayer_requests',
+    EDIT: 'edit_prayer_requests',
+    DELETE: 'delete_prayer_requests',
+    MODERATE: 'moderate_prayer_requests',
+  },
+
+  // Small Groups entity
+  SMALL_GROUPS: {
+    VIEW: 'view_small_groups',
+    CREATE: 'create_small_groups',
+    EDIT: 'edit_small_groups',
+    DELETE: 'delete_small_groups',
+    MANAGE_SESSIONS: 'manage_small_group_sessions',
+  },
+
+  // Reading Plans entity
+  READING_PLANS: {
+    VIEW: 'view_reading_plans',
+    CREATE: 'create_reading_plans',
+    EDIT: 'edit_reading_plans',
+    DELETE: 'delete_reading_plans',
+  },
+
+  // Sermons entity
+  SERMONS: {
+    VIEW: 'view_sermons',
+    CREATE: 'create_sermons',
+    EDIT: 'edit_sermons',
+    DELETE: 'delete_sermons',
+  },
+
+  // Pastoral visits entity
+  PASTORAL_VISITS: {
+    VIEW: 'view_pastoral_visits',
+    CREATE: 'create_pastoral_visits',
+    EDIT: 'edit_pastoral_visits',
+    DELETE: 'delete_pastoral_visits',
+  },
+
+  // Testimonies entity
+  TESTIMONIES: {
+    VIEW: 'view_testimonies',
+    MODERATE: 'moderate_testimonies',
+    DELETE: 'delete_testimonies',
+  },
 } as const;

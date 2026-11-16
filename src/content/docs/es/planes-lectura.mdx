@@ -1,0 +1,122 @@
+---
+title: Planes de Lectura Bíblica y Devocionales
+description: Creación de planes devocionales por días, seguimiento de lectura, racha diaria y notas personales de los miembros.
+status: estable
+category: ministry
+order: 8
+roles: [ADMIN, Pastor]
+---
+
+## Resumen y para qué sirve
+
+El módulo de **Planes de Lectura Bíblica y Devocionales** (`/reading-plans`) permite diseñar planes estructurados día por día con pasajes bíblicos, reflexiones devocionales y preguntas de aplicación práctica:
+
+- **En el Panel Administrativo (`/reading-plans`)**: los administradores y pastores pueden crear planes de lectura (locales para su iglesia o globales), definir su duración en días, clasificarlos por categoría (*Devocional*, *Libro Bíblico*, *Temático* o *Nuevo Creyente*), publicarlos y administrar el contenido de cada día (`day_number`, título, cita bíblica, contenido devocional y pregunta de reflexión).
+- **En la Aplicación Móvil (sección Lectura)**: los miembros exploran los planes publicados, inician un plan, leen el devocional de cada día, guardan una **nota personal de reflexión** al completar el día, llevan el control de su **racha de días consecutivos (`streak_days`)** y reciben una notificación Push FCM de felicitación al completar el 100 % del plan.
+
+---
+
+## Quién puede usarlo
+
+<Permissions
+  roles={["ADMIN", "Pastor"]}
+  permissions={[
+    "view_reading_plans",
+    "create_reading_plans",
+    "edit_reading_plans",
+    "delete_reading_plans",
+  ]}
+/>
+
+- **Ver planes de lectura (`view_reading_plans`)**: permite consultar el listado de planes y abrir la estructura de días devocionales en `/reading-plans/[id]`.
+- **Crear planes (`create_reading_plans`)**: habilita el registro de nuevos planes de lectura.
+- **Editar planes (`edit_reading_plans`)**: permite modificar los datos del plan y agregar, actualizar o eliminar días devocionales (`POST / DELETE /reading-plans/{id}/days`).
+- **Eliminar planes (`delete_reading_plans`)**: permite borrar un plan de lectura.
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Crear un Plan de Lectura Bíblica
+
+<Steps>
+  <Step title="Abrir el listado de Planes de Lectura">
+    Ingresa a **Pastoral → Planes de Lectura** (`/reading-plans`) en el menú lateral y haz clic en **Nuevo Plan** (`/reading-plans/create`).
+  </Step>
+  <Step title="Configurar datos generales del plan">
+    Escribe el **Título**, la **Descripción**, la **Duración en días** (`duration_days`), elige la **Categoría** (**Devocional**, **Libro Bíblico**, **Temático** o **Nuevo Creyente**) y marca si el plan está **Publicado (`is_published`)** para que sea visible en la aplicación móvil.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/planes-lectura-detalle.png"
+  title="Gestión de Planes de Lectura y Días Devocionales"
+  description="Detalle de un plan de lectura con su lista ordenada de días, citas bíblicas y diálogo para agregar o editar devocionales."
+/>
+
+### 2. Agregar y organizar los días devocionales
+
+<Steps>
+  <Step title="Entrar al detalle del plan">
+    Haz clic sobre el plan creado para abrir `/reading-plans/[id]`.
+  </Step>
+  <Step title="Añadir cada día del plan">
+    Haz clic en **Agregar Día**. Ingresa el **Número de día** (`day_number`, único dentro del plan), el **Título del día**, la **Referencia Bíblica** (ej. *Juan 15:1-11*), el **Contenido Devocional** y opcionalmente una **Pregunta de Reflexión** para guiar las notas personales del lector.
+  </Step>
+</Steps>
+
+### 3. Lectura diaria, racha y notas en la Aplicación Móvil
+
+<Steps>
+  <Step title="Explorar e iniciar un plan">
+    En la app móvil, el miembro entra a **Lectura**, explora los planes publicados de su iglesia (o globales) y pulsa **Iniciar Plan**.
+  </Step>
+  <Step title="Leer el día y guardar nota personal">
+    Al abrir un día del plan, lee el pasaje bíblico y la enseñanza devocional. Puede escribir su respuesta o reflexión en el campo de **Nota personal** y pulsar **Completar Día**.
+  </Step>
+  <Step title="Seguimiento de racha y finalización">
+    El sistema actualiza automáticamente su porcentaje de avance, el día actual sugerido (`current_day`) y su **racha de días seguidos (`streak_days`)**. Al completar todos los días del plan, recibe una notificación Push FCM (`ReadingPlanCompletedNotification`).
+  </Step>
+</Steps>
+
+---
+
+## Campos y opciones
+
+### Plan de Lectura
+
+| Campo | Tipo / Opciones | Obligatorio | Descripción y reglas |
+| :--- | :--- | :--- | :--- |
+| **Título (`title`)** | Texto | Sí | Nombre del plan de lectura (máximo 255 caracteres). |
+| **Descripción (`description`)** | Texto largo | No | Resumen del propósito y enfoque del plan. |
+| **Duración en días (`duration_days`)** | Número entero | Sí | Total de días previstos para el plan (mínimo `1`). |
+| **Categoría (`category`)** | `devotional`, `bible_book`, `topical`, `new_believer` | No (por defecto `devotional`) | Clasificación temática del plan. |
+| **Publicado (`is_published`)** | Interruptor | No (por defecto `false`) | Solo los planes publicados aparecen en la app móvil para los miembros. |
+
+### Día Devocional
+
+| Campo | Tipo | Obligatorio | Descripción y reglas |
+| :--- | :--- | :--- | :--- |
+| **Día (`day_number`)** | Número entero | Sí | Orden del día dentro del plan (`1`, `2`, `3`...). Si se envía un `day_number` ya existente en el plan, actualiza ese día. |
+| **Título (`title`)** | Texto | Sí | Encabezado de la lectura del día (máximo 255 caracteres). |
+| **Referencia Bíblica (`scripture_reference`)** | Texto | Sí | Cita o pasaje bíblico central del día (máximo 255 caracteres). |
+| **Contenido Devocional (`devotional_content`)** | Texto largo | Sí | Reflexión o explicación del pasaje. |
+| **Pregunta de Reflexión (`reflection_question`)** | Texto largo | No | Pregunta opcional para motivar la nota personal del miembro. |
+
+---
+
+## Reglas de negocio y datos importantes
+
+- **Cálculo de racha diaria (`streak_days`)**: cuando un miembro completa un día de lectura en la app móvil:
+  - Si su última lectura (`last_read_date`) fue el día anterior (`ayer`), su `streak_days` aumenta en `+1`.
+  - Si ya había completado otro día en la misma fecha (`hoy`), mantiene su racha actual sin duplicar el incremento diario.
+  - Si dejó pasar uno o más días sin leer, el contador de racha se reinicia en `1`.
+- **Finalización automática**: cuando la cantidad de días completados por el miembro alcanza el total de días del plan (`days_count`), el progreso se marca con `completed_at` y se dispara `ReadingPlanCompletedNotification` vía `FcmChannel`.
+
+---
+
+## Módulos relacionados
+
+- [Versículo Diario](/es/docs/versiculo-diario): devocional diario en formato historia y video corto.
+- [Biblioteca de Prédicas y Series](/es/docs/predicas-series): enseñanzas en video, audio y guías de estudio.
+- [Miembros y Visitantes](/es/docs/miembros): seguimiento del crecimiento espiritual de la congregación.

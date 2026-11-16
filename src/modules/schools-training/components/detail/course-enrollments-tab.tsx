@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CourseLessonResource, CourseEnrollmentResource } from "@/modules/schools-training/types";
 import { useLessonProgressList } from "@/modules/schools-training/hooks/useProgressQueries";
 import { CourseLessonProgressRow } from "./course-lesson-progress-row";
+import { CourseEnrollmentCertificateBadge } from "./course-enrollment-certificate-badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
@@ -69,6 +70,7 @@ export function CourseEnrollmentsTab({
                   <div className="flex justify-between text-xs text-muted-foreground"><span>{t("schools.enrollments.progress")}</span><span>{progressVal}%</span></div>
                   <Progress value={progressVal} className="h-2" />
                 </div>
+                <CourseEnrollmentCertificateBadge certificate={enr.attributes.certificate} />
                 {isExpanded && (
                   <div className="pt-2 border-t space-y-2">
                     <p className="text-xs font-medium text-muted-foreground">{t("schools.tabs.lessons")}</p>

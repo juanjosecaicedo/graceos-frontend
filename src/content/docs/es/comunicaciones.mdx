@@ -189,7 +189,8 @@ El acceso a **Noticias** y **Plantillas de Comunicación** depende de los permis
 ## Reglas de negocio y datos importantes
 
 - **Carpeta multimedia requerida para imágenes en Noticias**: para subir una imagen en una noticia, el sistema necesita tener configurada una carpeta multimedia predeterminada en **Configuración** y haber seleccionado primero la **Iglesia**.
-- **Notificaciones al publicar noticias**: las noticias permiten definir destinatarios de notificación para avisar a los miembros o equipos cuando se publica un comunicado.
+- **Notificaciones Push FCM al publicar noticias (`NewsPublishedNotification`)**: al publicar una noticia (`PublishNewsController`), además de los canales tradicionales, el sistema envía automáticamente una notificación Push vía **`FcmChannel`** a todos los miembros activos con dispositivos registrados en la app móvil que coincidan con la configuración de destinatarios (`News::isRecipient()`).
+- **Optimización SQL y seguridad en el muro móvil de Noticias (`MemberNewsController`)**: la consulta de noticias para miembros en la app móvil (`GET /api/v1/public/member/news`) aplica filtrado nativo en base de datos mediante JSON (`whereJsonContains` sobre segmentos y `member_ids`) antes de paginar, y valida los parámetros de ordenamiento contra una lista blanca estricta (`published_at`, `created_at`, `title` con dirección `asc` o `desc`).
 - **Privacidad del Chat**: solo los participantes de una conversación pueden ver sus mensajes o enviar nuevos mensajes en ella, y únicamente el autor de un mensaje puede eliminarlo.
 
 <Callout type="warning" title="Diferencia en rutas de creación y edición">

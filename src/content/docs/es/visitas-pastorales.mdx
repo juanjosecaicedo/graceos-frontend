@@ -1,0 +1,112 @@
+---
+title: Cuidado Pastoral y Visitas Domiciliarias
+description: Alertas proactivas por inasistencia prolongada (21 días), programación de visitas domiciliarias o hospitalarias y registro de resultados pastorales.
+status: estable
+category: people
+order: 3
+roles: [ADMIN, Pastor]
+---
+
+## Resumen y para qué sirve
+
+El módulo de **Cuidado Pastoral y Visitas Domiciliarias** (`/pastoral-visits`) permite al equipo pastoral dar acompañamiento cercano y oportuno a los miembros de la congregación, combinando la detección automática de personas ausentes con las solicitudes directas desde la aplicación móvil:
+
+- **Alertas automáticas por inasistencia (21 días)**: mediante el proceso programado `DetectAbsentMembersJob`, el sistema identifica a los miembros activos que no registran ninguna asistencia a servicios o eventos en los últimos **21 días** (y que no tienen ya una visita pendiente o programada) y genera automáticamente una alerta de visita con motivo **Alerta por inasistencia (`absence_alert`)**.
+- **Gestión administrativa (`/pastoral-visits`)**: permite filtrar visitas por estado (*Pendiente*, *Programada*, *Completada*, *Cancelada*) y por motivo (*Alerta de inasistencia*, *Nuevo miembro*, *Enfermedad*, *Duelo*, *Solicitada*, *Otro*), programar nuevas visitas asignando a un pastor o líder visitador, y registrar el **resultado (`outcome`)** al completar la atención.
+- **Solicitud de visita desde la App Móvil**: los miembros pueden solicitar desde su teléfono una visita domiciliaria, hospitalaria, llamada pastoral o consejería, indicando fecha sugerida y notas, y consultar el estado de sus visitas programadas.
+
+---
+
+## Quién puede usarlo
+
+<Permissions
+  roles={["ADMIN", "Pastor"]}
+  permissions={[
+    "view_pastoral_visits",
+    "create_pastoral_visits",
+    "edit_pastoral_visits",
+    "delete_pastoral_visits",
+  ]}
+/>
+
+- **Ver visitas pastorales (`view_pastoral_visits`)**: permite consultar el listado general en `/pastoral-visits` y filtrar alertas de inasistencia.
+- **Crear visitas (`create_pastoral_visits`)**: habilita el formulario para programar una visita pastoral a un miembro de la iglesia.
+- **Editar / completar visitas (`edit_pastoral_visits`)**: permite actualizar la programación y marcar una visita como **Completada** registrando el resultado y las notas de seguimiento.
+- **Eliminar visitas (`delete_pastoral_visits`)**: permite borrar un registro de visita.
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Atender alertas automáticas por inasistencia (21 días)
+
+<Steps>
+  <Step title="Filtrar por Alerta de Inasistencia">
+    Ingresa a **Pastoral → Visitas Pastorales** (`/pastoral-visits`) desde el menú lateral y selecciona en el filtro de **Motivo** la opción **Alerta de inasistencia (`absence_alert`)** junto con el estado **Pendiente**.
+  </Step>
+  <Step title="Coordinar el contacto o visita">
+    Revisa los datos del miembro (nombre, teléfono y dirección incluidos en la fila) para asignarle un visitador o contactarlo telefónicamente o en su domicilio.
+  </Step>
+  <Step title="Completar la visita y registrar el resultado">
+    Una vez realizada la visita o llamada, haz clic en **Completar** en la fila correspondiente. En la ventana emergente, escribe el **Resultado (`outcome`)** y las **Notas pastorales** finales. La visita pasará a estado **Completada** con la fecha `completed_at`.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/visitas-pastorales-listado.png"
+  title="Listado de Visitas Pastorales y Alertas de Inasistencia"
+  description="Tabla con filtros de estado y motivo (incluyendo alertas de 21 días), programación de visita y diálogo de cierre con resultado."
+/>
+
+### 2. Programar una visita pastoral manualmente
+
+<Steps>
+  <Step title="Abrir el formulario de Nueva Visita">
+    Haz clic en **Nueva Visita** (`/pastoral-visits/create`).
+  </Step>
+  <Step title="Seleccionar miembro, visitador y modalidad">
+    Elige al **Miembro a visitar**, opcionalmente al **Miembro / Pastor asignado (`assigned_member_id`)**, el **Tipo de visita** (*Visita domiciliaria*, *Hospital*, *Llamada telefónica* o *Consejería*), el **Motivo** (*Nuevo miembro*, *Enfermedad*, *Duelo*, *Solicitada*, *Alerta de inasistencia* u *Otro*), la **Fecha programada** y las **Notas** previas.
+  </Step>
+</Steps>
+
+### 3. Solicitud de visita desde la Aplicación Móvil
+
+<Steps>
+  <Step title="Solicitar acompañamiento pastoral">
+    En la aplicación móvil, el miembro ingresa a **Visitas Pastorales** y pulsa **Solicitar Visita**.
+  </Step>
+  <Step title="Indicar tipo, motivo y fecha sugerida">
+    Selecciona si requiere visita en casa, hospital, llamada o consejería, elige el motivo, indica opcionalmente una fecha/hora sugerida y añade una nota explicativa. La solicitud aparece de inmediato en `/pastoral-visits` para el equipo pastoral de su iglesia.
+  </Step>
+</Steps>
+
+---
+
+## Campos y opciones
+
+| Campo | Tipo / Opciones | Obligatorio | Descripción y reglas |
+| :--- | :--- | :--- | :--- |
+| **Miembro (`member_id`)** | Selector de miembro | Sí | Miembro de la iglesia que recibirá la visita o atención pastoral. |
+| **Asignado a (`assigned_member_id`)** | Selector de miembro | No | Pastor, líder o servidor encargado de realizar la visita. |
+| **Tipo de visita (`visit_type`)** | `home_visit`, `hospital`, `phone_call`, `counseling` | No (por defecto `home_visit`) | Modalidad de acercamiento pastoral. |
+| **Motivo (`reason`)** | `absence_alert`, `new_member`, `illness`, `bereavement`, `requested`, `other` | No (por defecto `requested`) | Razón que origina la visita. |
+| **Estado (`status`)** | `pending`, `scheduled`, `completed`, `cancelled` | Automático / Editable | Si se indica `scheduled_at` al crearla, inicia como `scheduled`; de lo contrario, como `pending`. |
+| **Fecha programada (`scheduled_at`)** | Fecha y hora | No | Momento acordado para realizar la visita. |
+| **Notas (`notes`)** | Texto largo | No | Indicaciones previas o contexto de la necesidad. |
+| **Resultado (`outcome`)** | Texto largo | No | Conclusión o acuerdos registrados al completar la visita. |
+
+---
+
+## Reglas de negocio y datos importantes
+
+- **Detección inteligente sin duplicados (`DetectAbsentMembersJob`)**: la tarea automática evalúa únicamente miembros con estado **Activo** que no tengan ninguna asistencia registrada en los últimos **21 días**. Si el miembro ya cuenta con una visita en estado **Pendiente** o **Programada**, el sistema no crea una alerta duplicada.
+- **Aislamiento por iglesia**: cada visita pertenece a la iglesia del miembro (`church_id`), garantizando que cada equipo pastoral gestione únicamente los casos de su propia congregación.
+
+---
+
+## Módulos relacionados
+
+- [Asistencia y Servicios](/es/docs/asistencia-servicios): fuente de los registros de asistencia que alimentan la detección de ausencias de 21 días.
+- [Miembros y Visitantes](/es/docs/miembros): ficha del miembro, datos de contacto, familia y seguimiento espiritual.
+- [Citas Pastorales y Escuelas](/es/docs/citas-escuelas): agendamiento de citas de consejería con horarios específicos.
+- [Peticiones de Oración](/es/docs/peticiones-oracion): motivos de oración que pueden requerir una visita domiciliaria o hospitalaria.

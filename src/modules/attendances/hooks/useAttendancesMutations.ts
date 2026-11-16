@@ -5,6 +5,7 @@ import {
   AttendanceResource,
   BulkCreateData,
   CreateData,
+  ScanQrAttendanceData,
   UpdateData,
 } from "../types";
 import { toast } from "sonner";
@@ -71,15 +72,23 @@ export const useAttendancesMutations = () => {
     },
   });
 
+  const scanQr = useMutation<{ data: AttendanceResource; message?: string }, ApiError, ScanQrAttendanceData>({
+    mutationFn: (data) => attendancesApi.scanQr(data),
+    onError: (error) => { toast.error(t("attendances.messages.scan_qr_error"), { description: error.message }); },
+    onSuccess: (res) => { toast.success(res.message || t("attendances.messages.scan_qr_success")); queryClient.invalidateQueries({ queryKey: ["attendances"] }); },
+  });
+
   return {
     create,
     bulkCreate,
     update,
     destroy,
+    scanQr,
     isLoading:
       create.isPending ||
       bulkCreate.isPending ||
       update.isPending ||
-      destroy.isPending,
+      destroy.isPending ||
+      scanQr.isPending,
   };
 };

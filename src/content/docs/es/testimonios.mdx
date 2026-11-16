@@ -1,0 +1,96 @@
+---
+title: Muro de Testimonios
+description: Moderación de testimonios de la congregación, soporte de publicación anónima y reacciones de edificación (« Gloria a Dios »).
+status: estable
+category: communications
+order: 3
+roles: [ADMIN, Pastor]
+---
+
+## Resumen y para qué sirve
+
+El módulo de **Muro de Testimonios** (`/testimonies`) ofrece un espacio seguro y moderado para que los miembros de la iglesia compartan cómo Dios ha obrado en sus vidas (sanidad, provisión, salvación, restauración familiar, oraciones contestadas):
+
+- **Moderación previa en el Panel Administrativo (`/testimonies`)**: todo testimonio enviado desde la aplicación móvil ingresa inicialmente en estado **Pendiente (`pending`)**. Los administradores o pastores con permiso de moderación revisan el contenido y deciden **Aprobar (`approve`)** o **Rechazar (`reject`)** la publicación antes de que sea visible para toda la iglesia.
+- **Soporte de anonimato protegido**: el miembro puede marcar su testimonio como **Anónimo (`is_anonymous`)**. En el panel administrativo se indica con una insignia que es anónimo (mostrando el autor al pastor/administrador para cuidado pastoral), mientras que en el muro público de la aplicación móvil se ocultan por completo los datos del miembro (`member_id` y `member` se entregan como `null`).
+- **Interacción y edificación en App Móvil**: los miembros leen los testimonios aprobados de su iglesia, filtran por categoría y pulsan el botón de reacción **«¡Gloria a Dios! / Me edifica»** (`encourage`), que incrementa el contador de reacciones y envía una notificación Push FCM al autor.
+
+---
+
+## Quién puede usarlo
+
+<Permissions
+  roles={["ADMIN", "Pastor"]}
+  permissions={[
+    "view_testimonies",
+    "moderate_testimonies",
+    "delete_testimonies",
+  ]}
+/>
+
+- **Ver testimonios (`view_testimonies`)**: permite consultar el listado completo de testimonios (pendientes, aprobados y rechazados) en `/testimonies`.
+- **Moderar testimonios (`moderate_testimonies`)**: habilita los botones **Aprobar** y **Rechazar** sobre cualquier testimonio de la iglesia.
+- **Eliminar testimonios (`delete_testimonies`)**: permite borrar permanentemente un testimonio.
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Moderar testimonios pendientes en el panel web
+
+<Steps>
+  <Step title="Filtrar testimonios pendientes">
+    Ingresa a **Pastoral → Testimonios** (`/testimonies`) desde el menú lateral y selecciona el filtro de estado **Pendiente** (también puedes filtrar por **Categoría** o buscar por palabra clave).
+  </Step>
+  <Step title="Revisar contenido y privacidad">
+    Lee el título, el relato completo, la categoría y verifica si el autor solicitó publicación **Anónima** (identificada con su insignia correspondiente).
+  </Step>
+  <Step title="Aprobar o rechazar">
+    Haz clic en **Aprobar** para publicar el testimonio en el muro de la aplicación móvil (registrando `approved_by` y `approved_at`), o en **Rechazar** si el contenido no cumple con las pautas de la congregación.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/testimonios-moderacion.png"
+  title="Moderación del Muro de Testimonios"
+  description="Tabla administrativa de testimonios con filtros por estado y categoría, insignia de anonimato, contador de reacciones y acciones de aprobación o rechazo."
+/>
+
+### 2. Compartir y reaccionar en la Aplicación Móvil
+
+<Steps>
+  <Step title="Compartir un nuevo testimonio">
+    En la app móvil, el miembro entra a **Testimonios** y pulsa **Compartir Testimonio**. Escribe el **Título**, el **Contenido**, elige la **Categoría** (*Sanidad*, *Provisión*, *Salvación*, *Familia*, *Oración contestada* u *Otro*) y decide si desea publicarlo de forma **Anónima**. Al enviar, queda en estado **Pendiente de aprobación** (visible para el propio autor en su pestaña **Mis Testimonios**).
+  </Step>
+  <Step title="Edificar a otros miembros">
+    En el muro de testimonios aprobados, cualquier miembro de la iglesia puede pulsar el botón de reacción (`POST /api/v1/public/member/testimonies/{id}/encourage`). Si aún no había reaccionado, suma `+1` a `encouragements_count` y envía una notificación Push FCM (`TestimonyEncouragedNotification`) al autor del testimonio.
+  </Step>
+</Steps>
+
+---
+
+## Campos y opciones
+
+| Campo | Tipo / Opciones | Obligatorio | Descripción y reglas |
+| :--- | :--- | :--- | :--- |
+| **Título (`title`)** | Texto | Sí | Encabezado breve del testimonio (máximo 255 caracteres). |
+| **Contenido (`content`)** | Texto largo | Sí | Relato completo del testimonio (máximo 5000 caracteres). |
+| **Categoría (`category`)** | `healing`, `provision`, `salvation`, `family`, `answered_prayer`, `other` | No (por defecto `other`) | Clasificación temática: **Sanidad**, **Provisión**, **Salvación**, **Familia**, **Oración contestada** u **Otro**. |
+| **Anónimo (`is_anonymous`)** | Interruptor (`true` / `false`) | No (por defecto `false`) | Oculta la identidad del miembro en las rutas públicas de la aplicación móvil. |
+| **Estado (`status`)** | `pending`, `approved`, `rejected` | Automático / Moderación | Todo testimonio nuevo nace como `pending` hasta ser moderado. |
+| **Reacciones (`encouragements_count`)** | Número entero | Automático | Total de miembros que han reaccionado al testimonio. |
+
+---
+
+## Reglas de negocio y datos importantes
+
+- **Moderación obligatoria antes de publicar**: ningún testimonio enviado desde la app móvil se muestra a otros miembros mientras permanezca en estado `pending` o `rejected`; únicamente el autor puede verlo en su filtro personal (`mine=true`) para conocer su estado de revisión.
+- **Anonimato en capa de serialización pública**: en las rutas públicas (`v1.public.*`), cuando `is_anonymous = true`, el recurso JSON:API transforma `member_id` y `member` en `null` para impedir que cualquier cliente externo conozca quién lo escribió, pero conserva el indicador booleano `is_owner` para que el propio autor reconozca su publicación.
+
+---
+
+## Módulos relacionados
+
+- [Peticiones de Oración](/es/docs/peticiones-oracion): las peticiones marcadas como respondidas suelen complementarse con testimonios en la categoría *Oración contestada*.
+- [Comunicaciones y Noticias](/es/docs/comunicaciones): difusión de anuncios y noticias oficiales de la iglesia.
+- [App Móvil, Notificaciones Push y Seguridad](/es/docs/app-movil-seguridad): arquitectura de notificaciones Push FCM y privacidad en rutas públicas.

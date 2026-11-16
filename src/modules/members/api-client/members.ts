@@ -15,6 +15,7 @@ import {
   VisitorFollowUpsCollection,
 } from "@/modules/members/types/members";
 import { MemberStats } from "@/modules/members/types/stats";
+import { MemberFamilyAndPreferencesResponse } from "@/modules/members/types/family";
 import { ApiCollection } from "@/types/Api";
 
 export type { MemberLookupData, MemberLookupResponse };
@@ -81,6 +82,18 @@ class Members extends CrudApi<{ data: MemberResource }, MembersCollection, Filte
 
   async lookup(documentNumber: string) {
     return this.request<MemberLookupResponse>(`/members/public/lookup?document_number=${encodeURIComponent(documentNumber)}`);
+  }
+
+  async regenerateCard(memberId: string | number) {
+    return this.request<{ data: unknown; message?: string }>(`/members/${memberId}/card/regenerate`, {
+      method: "POST",
+    });
+  }
+
+  async getFamilyAndPreferences(memberId: string | number) {
+    return this.request<MemberFamilyAndPreferencesResponse>(`/members/${memberId}/family`, {
+      method: "GET",
+    });
   }
 }
 

@@ -23,7 +23,7 @@ const LEVEL_CONFIG = {
 
 export function CourseCard({ course, onEdit, onDelete, onSelect }: CourseCardProps) {
   const { t } = useTranslation();
-  const { name, description, level, status } = course.attributes;
+  const { name, description, level, status, is_public_to_members } = course.attributes;
   const levelInfo = LEVEL_CONFIG[level as keyof typeof LEVEL_CONFIG] || LEVEL_CONFIG.basic;
   const LevelIcon = levelInfo.icon;
   const isActive = status === "active";
@@ -40,6 +40,9 @@ export function CourseCard({ course, onEdit, onDelete, onSelect }: CourseCardPro
             </Badge>
             <Badge variant={isActive ? "default" : "secondary"} className="text-xs">
               {t(`schools.status.${status}`)}
+            </Badge>
+            <Badge variant="outline" className="text-xs">
+              {t(is_public_to_members ? "schools.card.public_to_members" : "schools.card.private_to_members")}
             </Badge>
           </div>
           {(onEdit || onDelete) && (
