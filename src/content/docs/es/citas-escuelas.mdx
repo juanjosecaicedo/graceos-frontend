@@ -12,8 +12,8 @@ roles: [ADMIN]
 Este módulo agrupa la atención pastoral personalizada y la formación académica de la iglesia:
 
 - **Citas Pastorales**: permite administrar solicitudes de consejería o atención pastoral (presenciales o virtuales), asignar responsables disponibles sin cruces de horario, compartir enlaces de reunión virtual, confirmar, rechazar o registrar inasistencias, y organizar los motivos de atención mediante **Categorías de Citas**.
-- **Portal Público de Citas**: habilita una página pública donde cualquier miembro registrado puede identificarse con su número de documento para consultar el estado de sus citas, agendar una nueva cita en los horarios disponibles o cancelar una solicitud dentro del plazo permitido.
-- **Escuelas y Formación**: centraliza el catálogo de cursos por nivel, el programa de lecciones (con duración, orden, contenido y video opcional), la inscripción de estudiantes y el seguimiento individual del progreso lección por lección.
+- **Portal Público de Citas y App Móvil**: habilita una página pública y una sección móvil donde cualquier miembro registrado puede identificarse con su número de documento para consultar el estado de sus citas, agendar una nueva cita, **reprogramar una cita existente** o cancelar una solicitud dentro del plazo permitido, recibiendo **notificaciones Push FCM** en cada cambio de estado.
+- **Escuelas, Portal del Estudiante y Certificados UUID**: centraliza el catálogo de cursos por nivel, el interruptor de **visibilidad para miembros en la app móvil (`is_public_to_members`)**, el programa de lecciones, la autoinscripción de estudiantes, el seguimiento del progreso lección por lección y la **emisión automática de certificados con código UUID único (`CourseCertificate`)** al alcanzar el 100 % del curso.
 
 ---
 
@@ -144,11 +144,14 @@ El acceso se controla mediante el rol y los permisos asignados en **Usuarios y R
 ### 3. Gestionar escuelas, lecciones e inscripciones
 
 <Steps>
-  <Step title="Crear un curso de formación">
-    Ingresa a **Escuelas y Formación** desde el menú lateral. Puedes alternar
-    entre la vista de **Mosaico** y **Tabla**, y filtrar por nivel o estado. Haz
-    clic en **Nuevo Curso**, ingresa el nombre, descripción, nivel (**Básico**,
-    **Intermedio** o **Avanzado**), estado (**Activo** o **Inactivo**) e iglesia.
+  <Step title="Crear un curso de formación y definir su visibilidad en App">
+    Ingresa a **Escuelas y Formación** (`/schools-training`) desde el menú
+    lateral. Puedes alternar entre la vista de **Mosaico** y **Tabla**, y
+    filtrar por nivel o estado. Haz clic en **Nuevo Curso**, ingresa el nombre,
+    descripción, nivel (**Básico**, **Intermedio** o **Avanzado**), estado
+    (**Activo** o **Inactivo**), iglesia y activa o desactiva el interruptor
+    **Visible para miembros en App (`is_public_to_members`)**, el cual controla
+    si el curso aparece en el catálogo de autoinscripción de la aplicación móvil.
   </Step>
   <Step title="Agregar el programa de lecciones">
     Haz clic sobre un curso para abrir su detalle y ve a la pestaña **Programa de
@@ -156,20 +159,45 @@ El acceso se controla mediante el rol y los permisos asignados en **Usuarios y R
     en minutos, contenido descriptivo, URL de video opcional y si la lección
     está publicada.
   </Step>
-  <Step title="Inscribir estudiantes y registrar avance">
+  <Step title="Inscribir estudiantes, registrar avance y ver certificados UUID">
     Cambia a la pestaña **Estudiantes & Inscripciones**, haz clic en **Inscribir
     Estudiante** y selecciona al miembro junto con la fecha de inscripción y
     estado. Al expandir la tarjeta de cualquier estudiante verás la lista de
     lecciones del curso para marcar o desmarcar cada lección completada; el
-    porcentaje de progreso del estudiante se actualiza automáticamente.
+    porcentaje de progreso se actualiza automáticamente y, cuando el estudiante
+    cuenta con un certificado emitido, se muestra la insignia **Certificado
+    emitido** junto con su código único `certificate_code` (UUID).
   </Step>
 </Steps>
 
 <ScreenshotPlaceholder
   src="/docs/screenshots/escuelas-curso-detalle.png"
-  title="Detalle del curso y progreso de estudiantes"
-  description="Vista de detalle de un curso con pestañas de Programa de Lecciones y Estudiantes & Inscripciones con barras de progreso."
+  title="Detalle del curso, progreso y certificados UUID"
+  description="Vista de detalle de un curso con pestañas de Programa de Lecciones y Estudiantes & Inscripciones con barras de progreso e insignia de certificado UUID."
 />
+
+### 4. Portal del Estudiante y Certificados en la Aplicación Móvil
+
+<Steps>
+  <Step title="Explorar catálogo y autoinscribirse">
+    En la aplicación móvil (acceso rápido **Cursos**), el miembro consulta los
+    cursos activos y públicos (`is_public_to_members = true`) de su iglesia y
+    pulsa **Inscribirme** (`POST /api/v1/public/member/courses/{course}/enroll`).
+  </Step>
+  <Step title="Estudiar lecciones y marcar avance">
+    Desde el detalle del curso o la pestaña **Mis Cursos**, el estudiante abre
+    cada lección publicada, revisa su contenido o video y pulsa **Marcar como
+    completada** (`POST /api/v1/public/member/course-lessons/{lesson}/complete`).
+  </Step>
+  <Step title="Emisión automática de Certificado UUID al llegar al 100 %">
+    Al completar la última lección del curso, el sistema alcanza el `100 %` de
+    progreso, cambia el estado de la inscripción a completado, genera de forma
+    automática un registro en `course_certificates` con un **código UUID único**
+    (`certificate_code`) y envía una notificación Push FCM
+    (`CourseCompletedNotification`). El estudiante puede abrir y visualizar su
+    certificado digital directamente en la app.
+  </Step>
+</Steps>
 
 ---
 
@@ -222,8 +250,10 @@ El acceso se controla mediante el rol y los permisos asignados en **Usuarios y R
 - **Reglas del portal público y anticipación**:
   - Las solicitudes respetan las configuraciones de **Anticipación mínima (horas)**, **Anticipación máxima (días)**, **Días permitidos** y **Máx. citas por miembro por día** (las citas canceladas o rechazadas no cuentan para el límite diario).
   - Si **Requerir confirmación del responsable** está activo, al asignar un responsable la cita permanece **Pendiente** hasta confirmarse; si está desactivado, pasa a **Confirmada** al asignarse.
-  - Los miembros solo pueden cancelar sus propias citas desde el portal público si cumplen con las **Horas mínimas para cancelar** antes de la fecha programada.
-- **Progreso automático en Escuelas**: cada vez que marcas o desmarcas una lección como completada para un estudiante inscrito, el sistema recalcula automáticamente su porcentaje de avance total en el curso.
+  - Los miembros pueden **cancelar** sus propias citas si cumplen con las **Horas mínimas para cancelar** antes de la fecha programada, y también pueden **reprogramar** una cita desde la aplicación móvil (`PATCH /api/v1/public/member/appointments/{id}/reschedule`) eligiendo una nueva fecha futura que cumpla todas las reglas de agenda (`validateSchedulingRules`).
+  - **Notificaciones Push FCM en Citas**: cuando el destinatario es un miembro con dispositivos registrados en la app móvil, el sistema envía notificaciones Push vía `FcmChannel` al crearse la cita, asignarse responsable, confirmarse, rechazarse, asignarse el enlace de reunión virtual y en el recordatorio previo.
+- **Progreso automático y Certificados UUID en Escuelas**: cada vez que se marca una lección como completada, el sistema recalcula automáticamente el porcentaje de avance total en el curso. Al llegar al **100 %**, emite automáticamente el `CourseCertificate` con `certificate_code` UUID único y envía una notificación Push FCM (`CourseCompletedNotification`).
+- **Visibilidad para miembros (`is_public_to_members`)**: solo los cursos con estado **Activo** y `is_public_to_members = true` se exponen en el catálogo de autoinscripción de la app móvil.
 - **Sin inscripción duplicada en cursos**: un mismo miembro no puede tener más de una inscripción en el mismo curso, y tanto el estudiante como el curso deben pertenecer a la misma iglesia.
 
 <Callout type="warning" title="Estado Completada en citas">

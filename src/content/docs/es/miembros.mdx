@@ -107,12 +107,31 @@ Cuando un visitante completa su proceso de integración, puedes convertirlo en m
 
 ### 5. Consultar cumpleaños y seguimiento espiritual
 
-- **Cumpleaños**: en el panel principal, la tarjeta de cumpleaños muestra los miembros activos que cumplen años hoy (con animación de confeti) y en los próximos 10 días.
-- **Seguimiento espiritual**: en la pantalla de **Seguimiento Espiritual**, selecciona primero una iglesia obligatoria para cargar los miembros ordenados de mayor a menor puntuación (de 0 a 100 puntos), junto con tarjetas resumen (total, activos, bautizados y puntaje promedio), barra de búsqueda y filtro por estado.
+- **Cumpleaños**: en el panel principal, la tarjeta de cumpleaños muestra los miembros activos que cumplen años hoy (con animación de confeti) y en los próximos 10 días. Además, en la aplicación móvil (sección **Comunidad**), los miembros pueden consultar los próximos cumpleaños de su iglesia (`GET /api/v1/public/member/birthdays`), donde solo se exponen datos básicos (`first_name`, `last_name`, `birth_date` en formato `MM-DD` y `color`) y se excluyen automáticamente quienes hayan desactivado la opción **Mostrar mi cumpleaños en la comunidad (`show_birthday_in_community = false`)**.
+- **Seguimiento espiritual y Perfil Espiritual Móvil**: en la pantalla administrativa de **Seguimiento Espiritual**, selecciona primero una iglesia obligatoria para cargar los miembros ordenados de mayor a menor puntuación (de 0 a 100 puntos). A su vez, en la aplicación móvil cada miembro puede consultar su propio **Perfil Espiritual** (`GET /api/v1/public/member/spiritual-profile`) con su puntaje, desglose e hitos (decisión de fe, bautismo, liderazgo y equipos).
 
 ### 6. Registro público de miembros
 
 Las personas externas pueden registrarse sin iniciar sesión desde el enlace público `/register/member`. El formulario reutiliza los mismos pasos de creación de miembro, pero oculta el selector de estado y la casilla de pastor, y exige seleccionar la iglesia.
+
+### 7. Pestaña Familia / Hogar, Preferencias de Canales y Carnet Digital
+
+Tanto desde el detalle administrativo de un miembro (`/members/[id]`) como desde la sección **Mi Perfil** de la aplicación móvil se gestionan el núcleo familiar, las preferencias de comunicación y el carnet digital:
+
+<Steps>
+  <Step title="Consultar Familia y Preferencias en el Panel Administrativo (/members/[id])">
+    Abre la ficha de cualquier miembro y selecciona la pestaña **Familia y Preferencias** (`GET /api/v1/members/{member}/family`). Allí visualizarás el estado de sus canales de notificación (**Push**, **WhatsApp**, **Email**), si autoriza mostrar su cumpleaños en la comunidad, su idioma preferido (`es` o `en`) y la tarjeta de **Núcleo Familiar / Hogar** con los integrantes vinculados y su parentesco (*Jefe de hogar*, *Cónyuge*, *Hijo/a*, *Padre/Madre*, *Hermano/a* u *Otro*).
+  </Step>
+  <Step title="Autogestión de Contacto, Preferencias y Familia en la App Móvil">
+    En la pantalla **Mi Perfil** de la aplicación móvil (`GET / PATCH /api/v1/public/member/profile`), el miembro dispone de tres pestañas:
+    - **Contacto**: permite actualizar únicamente `email`, `phone`, `address`, `marital_status` y `emergency_contact` (protegiendo campos sensibles como `church_id`, `document_number`, `status`, `is_pastor` y `baptized`).
+    - **Preferencias (`PUT /profile/preferences`)**: interruptores para activar o pausar notificaciones Push (`notify_push`), WhatsApp (`notify_whatsapp`), Correo (`notify_email`), visibilidad de cumpleaños (`show_birthday_in_community`) e idioma (`preferred_language`).
+    - **Familia (`POST / DELETE /family/members`)**: permite vincular familiares buscando su número de documento dentro de la **misma iglesia** e indicando el parentesco, o desvincular integrantes.
+  </Step>
+  <Step title="Regenerar Carnet Digital con QR desde la barra lateral">
+    En la barra lateral del detalle del miembro (`/members/[id]`), los usuarios con permiso `edit_members` cuentan con el botón **Regenerar Carnet** (`POST /api/v1/members/{member}/card/regenerate`), que emite un nuevo código de carnet y rota la clave secreta HMAC-SHA256 del código QR del miembro.
+  </Step>
+</Steps>
 
 ---
 
@@ -178,7 +197,7 @@ Según el puntaje obtenido, la pantalla clasifica visualmente al miembro en: **L
 
 Todos los días a las **09:00** (según la zona horaria configurada), el sistema ejecuta dos procesos automáticos:
 
-- **Felicitación de cumpleaños**: busca miembros con estado **Activo**, fecha de nacimiento igual al día actual y correo registrado; si la iglesia tiene una plantilla de cumpleaños configurada, les envía un correo personalizado.
+- **Felicitación multicanal de cumpleaños (`CheckBirthdaysJob`)**: busca a **todos los miembros con estado Activo** cuya fecha de nacimiento coincida con el día actual (incluso si no tienen correo electrónico registrado). Si la iglesia tiene activa la felicitación de cumpleaños y una plantilla configurada, les envía el saludo por **Correo electrónico** (si tienen `email`), por **WhatsApp** (si tienen `phone`) y por **Notificación Push FCM** (`FcmChannel`, si tienen dispositivos registrados en la app móvil).
 - **Alerta de nuevos creyentes sin seguimiento**: busca miembros activos que hayan registrado una decisión de fe hace 5 días o más y no tengan ningún seguimiento registrado, y notifica por correo a todos los pastores activos con correo electrónico de esa misma iglesia.
 
 <Callout type="important" title="Reglas del registro público por iglesia">

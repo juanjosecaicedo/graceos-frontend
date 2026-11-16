@@ -169,6 +169,25 @@ El acceso a cada sección financiera se controla mediante permisos independiente
   </Step>
 </Steps>
 
+### 5. Diezmos y Ofrendas en Línea (Stripe → `incomes`) y Certificados Anuales de Donación
+
+El módulo financiero integra pagos electrónicos de diezmos y ofrendas mediante **Stripe Checkout** que se contabilizan directamente en la tabla oficial de **Ingresos (`incomes`)**, junto con la emisión de **Certificados Anuales de Donación**:
+
+<Steps>
+  <Step title="Dar diezmo u ofrenda en línea desde la App Móvil">
+    En la sección **Ofrendas** de la app móvil, el miembro consulta las categorías de ingreso activas de su iglesia (`GET /api/v1/public/member/offerings/categories`), selecciona el concepto (ej. *Diezmo*, *Ofrenda*, *Misiones*), ingresa el monto y pulsa continuar (`POST /api/v1/public/member/offerings/checkout`). El sistema registra una intención en `online_offerings` (`pending`) y abre el enlace seguro `checkout_url` de **Stripe Checkout**.
+  </Step>
+  <Step title="Confirmación automática vía Webhook firmado e inserción en Ingresos">
+    Cuando Stripe confirma el pago (`checkout.session.completed`), envía el evento a `POST /api/v1/webhooks/stripe`. El servidor verifica la firma criptográfica **HMAC-SHA256** del encabezado `Stripe-Signature`, marca la ofrenda como `paid` y crea de forma **idempotente** el registro oficial en la tabla **`incomes`** vinculado al `member_id`, `church_id` e `income_category_id`, enviando al miembro un comprobante (`OfferingReceiptNotification`) por Push FCM y correo electrónico.
+  </Step>
+  <Step title="Solicitar Certificado Anual desde la App Móvil (con privacidad de montos)">
+    Dado que la app móvil opera con identificación por documento sin contraseña, la pestaña **Certificado Anual** nunca expone montos ni historiales financieros en pantalla. Al solicitar el certificado de un año (`POST /api/v1/public/member/offerings/certificate-request`), el servidor suma todos los `incomes` del miembro en ese año fiscal, genera el certificado con código único (`certificate_number`) y hash de verificación (`verification_hash`), y lo envía directamente al **correo electrónico y/o WhatsApp** registrado del miembro, devolviendo en pantalla únicamente el destino enmascarado (`sent_to_email`, `sent_to_whatsapp`).
+  </Step>
+  <Step title="Consultar y emitir Certificados de Donación en el Panel Web (/finances/donation-certificates)">
+    Desde el menú lateral (**Finanzas → Certificados de Donación**, ruta `/finances/donation-certificates`, permisos `view_incomes` o `view_donations`), los administradores pueden filtrar por **Año** e **Iglesia** todos los certificados emitidos y usar el botón **Generar Certificado** (`POST /api/v1/donation-certificates/generate`) seleccionando al miembro, el año fiscal y si desean enviarle la notificación automáticamente.
+  </Step>
+</Steps>
+
 ---
 
 ## Campos y opciones

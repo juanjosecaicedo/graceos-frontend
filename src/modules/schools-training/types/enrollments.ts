@@ -2,6 +2,12 @@ import { ApiCollection, ApiResource, BaseFilters } from "@/types/Api";
 
 export type EnrollmentStatus = "active" | "complete" | "canceled";
 
+export interface CourseCertificateSummary {
+  id: number;
+  certificate_code: string;
+  issued_at: string;
+}
+
 export interface CourseEnrollmentAttributes {
   enrolled_at: string;
   status: EnrollmentStatus;
@@ -10,6 +16,7 @@ export interface CourseEnrollmentAttributes {
   course_id: number;
   member_id: number;
   member_name?: string | null;
+  certificate?: CourseCertificateSummary | null;
   created_at: string;
   updated_at: string;
 }

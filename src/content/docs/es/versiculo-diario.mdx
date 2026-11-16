@@ -213,7 +213,7 @@ Este es un módulo de **plataforma global** (no pertenece a una sola iglesia). E
   - Envío horario de notificaciones pendientes cuando llega el día de anticipación configurado.
   - Envío horario de recordatorios a colaboradores que aún no responden o no suben su contenido.
   - Expiración automática cada 15 minutos de asignaciones cuyo plazo de respuesta o de carga ya venció.
-  - Publicación automática cada 5 minutos al alcanzar la **Hora diaria de publicación** (publica asignaciones **Aprobadas**, o también **Enviadas** si no se exige aprobación previa).
+  - Publicación automática cada 5 minutos al alcanzar la **Hora diaria de publicación** (`PublishDailyVerseJob`, que publica asignaciones **Aprobadas** o también **Enviadas** si no se exige aprobación previa) y despacha una **notificación Push FCM (`DailyVersePublishedNotification`)** a todos los miembros activos con dispositivos registrados cuya iglesia tenga habilitado el Versículo Diario (`daily_verse_enabled = true`).
   - Depuración diaria de videos antiguos según los **días de retención** configurados.
 - **Aplicación del Plan B**: si llega la hora de publicación y no hay un versículo asignado listo para el día actual, la app móvil aplica la **Estrategia Plan B** configurada.
 

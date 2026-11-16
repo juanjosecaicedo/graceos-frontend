@@ -63,3 +63,10 @@ export interface ChurchData {
 export interface UpdateData extends Partial<CreateData> {
   id: string | number
 }
+
+export interface ScanQrAttendanceData {
+  qr_token: string
+  service_id?: number
+  event_id?: number
+  date?: string
+}

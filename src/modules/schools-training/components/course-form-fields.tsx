@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { CourseFormData } from "@/modules/schools-training/validations";
 import ChruchComboboxField from "@/components/church-field";
 import { useTranslation } from "@/context/i18n-context";
+import { CoursePublicToggleField } from "./course-public-toggle-field";
 
 export function CourseFormFields({ form }: { form: UseFormReturn<CourseFormData> }) {
   const { t } = useTranslation();
@@ -89,6 +90,7 @@ export function CourseFormFields({ form }: { form: UseFormReturn<CourseFormData>
           </Field>
         )}
       />
+      <CoursePublicToggleField form={form} />
     </div>
   );
 }

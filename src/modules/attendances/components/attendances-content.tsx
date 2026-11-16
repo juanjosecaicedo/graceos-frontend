@@ -5,6 +5,7 @@ import { DataTable, DataTableFilter } from "@/components/data-table";
 import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
 import { getAttendanceColumns } from "./attendance-columns";
 import { AttendanceFormDialog } from "./attendance-form-dialog";
+import { AttendanceQrCheckinDialog } from "./attendance-qr-checkin-dialog";
 import { useAttendancesContentState } from "../hooks/useAttendancesContentState";
 
 export default function AttendancesContent() {
@@ -56,17 +57,20 @@ export default function AttendancesContent() {
       onChangeChurch={(churchId) => urlState.setFilter("church_id", churchId ?? undefined)}
       toolbar={
         <PermissionGuard permissions={["create_attendance"]}>
-          <AttendanceFormDialog
-            isOpen={s.isDialogOpen}
-            onOpenChange={s.setIsDialogOpen}
-            onBulkSubmit={s.handleBulkSubmit}
-            onUpdateSubmit={s.handleUpdateSubmit}
-            selected={s.selected}
-            onReset={s.handleReset}
-            services={s.services}
-            events={s.events}
-            isSubmitting={s.isLoading}
-          />
+          <div className="flex items-center gap-2">
+            <AttendanceQrCheckinDialog services={s.services} events={s.events} />
+            <AttendanceFormDialog
+              isOpen={s.isDialogOpen}
+              onOpenChange={s.setIsDialogOpen}
+              onBulkSubmit={s.handleBulkSubmit}
+              onUpdateSubmit={s.handleUpdateSubmit}
+              selected={s.selected}
+              onReset={s.handleReset}
+              services={s.services}
+              events={s.events}
+              isSubmitting={s.isLoading}
+            />
+          </div>
         </PermissionGuard>
       }
       enableSelection={false}

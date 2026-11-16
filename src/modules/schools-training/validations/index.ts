@@ -24,6 +24,7 @@ export const getCourseSchema = (t?: TranslateFn | string) =>
     status: z.enum(["active", "inactive"] as const, {
       message: resolveMessage(t, "schools.validation.status_required", "Status required"),
     }),
+    is_public_to_members: z.boolean(),
     church_id: z.number().min(1, resolveMessage(t, "schools.validation.church_required", "Church required")),
   });
 
