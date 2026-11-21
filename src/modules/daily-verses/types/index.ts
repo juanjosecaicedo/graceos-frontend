@@ -246,6 +246,10 @@ export interface DailyVerseSingleStats {
 }
 
 export interface PublicRespondData {
+  already_accepted?: boolean;
+  content_token?: string | null;
+  content_url?: string | null;
+  redirect_path?: string | null;
   assigned_date: string;
   status: DailyVerseAssignmentStatus;
   status_label: string;
@@ -253,6 +257,7 @@ export interface PublicRespondData {
   church_name: string | null;
   assigned_by_name: string | null;
   response_deadline_at: string | null;
+  upload_deadline_at?: string | null;
   expires_at: string;
 }
 

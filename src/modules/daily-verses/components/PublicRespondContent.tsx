@@ -33,7 +33,12 @@ export function PublicRespondContent({ token }: { token: string }) {
     dailyVersePublicLinksApi
       .getRespond(token)
       .then((res) => {
-        if (active) setData(res.data);
+        if (active) {
+          setData(res.data);
+          if (res.data.already_accepted && res.data.content_token) {
+            router.replace(`/${locale}/daily-verse/content/${res.data.content_token}`);
+          }
+        }
       })
       .catch((err: Error) => {
         if (active) setErrorMsg(err.message);
@@ -44,7 +49,7 @@ export function PublicRespondContent({ token }: { token: string }) {
     return () => {
       active = false;
     };
-  }, [token]);
+  }, [token, locale, router]);
 
   const handleDecision = async (decision: "accept" | "reject") => {
     setSubmitting(true);
@@ -97,6 +102,30 @@ export function PublicRespondContent({ token }: { token: string }) {
             <CardTitle>{t("daily_verse.public.rejected_done_title")}</CardTitle>
             <CardDescription>{t("daily_verse.public.rejected_done_desc")}</CardDescription>
           </CardHeader>
+        </Card>
+      </div>
+    );
+  }
+
+  if (data.already_accepted) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4 bg-muted/20">
+        <Card className="max-w-md w-full text-center">
+          <CardHeader className="space-y-3">
+            <CheckCircle2 className="size-12 text-primary mx-auto" />
+            <CardTitle>{t("daily_verse.public.already_accepted_title")}</CardTitle>
+            <CardDescription>{t("daily_verse.public.already_accepted_desc")}</CardDescription>
+          </CardHeader>
+          {data.content_token && (
+            <CardContent>
+              <Button
+                className="w-full"
+                onClick={() => router.replace(`/${locale}/daily-verse/content/${data.content_token}`)}
+              >
+                {t("daily_verse.public.go_to_content")}
+              </Button>
+            </CardContent>
+          )}
         </Card>
       </div>
     );
