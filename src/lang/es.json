@@ -6852,7 +6852,8 @@
       "confirm_reassign": "Confirmar reasignación",
       "approve": "Aprobar",
       "request_changes": "Solicitar cambios",
-      "publish": "Publicar"
+      "publish": "Publicar",
+      "resend_link": "Reenviar enlace"
     },
     "statuses": {
       "scheduled": "Programado",

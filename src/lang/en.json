@@ -6850,7 +6850,8 @@
       "confirm_reassign": "Confirm reassignment",
       "approve": "Approve",
       "request_changes": "Request changes",
-      "publish": "Publish"
+      "publish": "Publish",
+      "resend_link": "Resend link"
     },
     "statuses": {
       "scheduled": "Scheduled",

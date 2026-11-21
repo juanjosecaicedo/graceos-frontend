@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Eye, Pencil, RefreshCw } from "lucide-react";
+import { Eye, Pencil, RefreshCw, Send } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,6 +16,7 @@ import {
 import { useTranslation } from "@/context/i18n-context";
 import { cn } from "cn";
 import type { DailyVerseAssignmentResource } from "../types";
+import { useDailyVerseAssignmentMutations } from "../hooks/useDailyVerseAssignmentMutations";
 import { getAssignmentStatusStyle } from "../utils/status-styles";
 
 interface Props {
@@ -32,6 +33,7 @@ export function AssignmentsListView({
   isLoading,
 }: Props) {
   const { t, locale } = useTranslation();
+  const mutations = useDailyVerseAssignmentMutations();
 
   return (
     <Card>
@@ -92,7 +94,19 @@ export function AssignmentsListView({
                         {t("daily_verse.actions.view")}
                       </Link>
                     </Button>
-                    {canAssign && !isPublished && attrs.active_date && (
+                    {canAssign && ["notified", "accepted", "changes_requested", "submitted", "expired", "scheduled"].includes(attrs.status) && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={mutations.resendLink.isPending}
+                        onClick={() => mutations.resendLink.mutate(item.id)}
+                        title={t("daily_verse.actions.resend_link")}
+                      >
+                        <Send className="size-4 mr-1" />
+                        {t("daily_verse.actions.resend_link")}
+                      </Button>
+                    )}
+                    {canAssign && !isPublished && (attrs.active_date || attrs.status === "expired") && (
                       <Button variant="ghost" size="sm" asChild>
                         <Link href={`/${locale}/platform/daily-verses/${item.id}/edit`}>
                           <Pencil className="size-4 mr-1" />

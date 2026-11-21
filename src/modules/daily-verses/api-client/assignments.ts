@@ -21,7 +21,7 @@ export class DailyVerseAssignmentsApi extends CrudApi<
 
   async action(
     id: string | number,
-    actionName: "notify" | "reassign" | "cancel" | "approve" | "request-changes" | "publish",
+    actionName: "notify" | "reassign" | "cancel" | "approve" | "request-changes" | "publish" | "resend-link",
     payload: Record<string, unknown> = {},
   ): Promise<{ data: DailyVerseAssignmentResource; message?: string }> {
     return this.request(`${this.resourcePath}/${id}/${actionName}`, {
