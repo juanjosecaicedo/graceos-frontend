@@ -4,6 +4,7 @@ import { handleProxyError } from "@/lib/api/route-error";
 
 const ALLOWED_ACTIONS = new Set([
   "notify",
+  "resend-link",
   "reassign",
   "cancel",
   "approve",
