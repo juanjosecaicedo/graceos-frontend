@@ -121,10 +121,21 @@ export function useDailyVerseAssignmentMutations() {
     onError,
   });
 
+  const resendLink = useMutation({
+    mutationFn: (id: string | number) =>
+      dailyVerseAssignmentsApi.action(id, "resend-link"),
+    onSuccess: (res, id) => {
+      invalidateAll(id);
+      if (res.message) toast.success(res.message, { position: "top-right" });
+    },
+    onError,
+  });
+
   return {
     create,
     update,
     notify,
+    resendLink,
     reassign,
     cancel,
     approve,

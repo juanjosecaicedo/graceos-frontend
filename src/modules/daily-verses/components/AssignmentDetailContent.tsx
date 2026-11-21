@@ -90,7 +90,18 @@ export function AssignmentDetailContent({ id }: { id: string }) {
                 {t("daily_verse.actions.notify")}
               </Button>
             )}
-            {canAssign && isActive && !isPublished && (
+            {canAssign && ["notified", "accepted", "changes_requested", "submitted", "expired", "scheduled"].includes(attrs.status) && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={mutations.resendLink.isPending}
+                onClick={() => mutations.resendLink.mutate(id)}
+              >
+                <Send className="size-4 mr-1.5" />
+                {t("daily_verse.actions.resend_link")}
+              </Button>
+            )}
+            {canAssign && (isActive || attrs.status === "expired") && !isPublished && (
               <Button size="sm" variant="outline" asChild>
                 <Link href={`/${locale}/platform/daily-verses/${id}/edit`}>
                   <Pencil className="size-4 mr-1.5" />
