@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,14 +19,21 @@ export function AssignmentCreateContent() {
   const searchParams = useSearchParams();
   const { create } = useDailyVerseAssignmentMutations();
 
+  const queryDate = searchParams.get("date");
   const [assignedDate, setAssignedDate] = useState(
-    searchParams.get("date") ?? new Date().toISOString().slice(0, 10),
+    queryDate ?? new Date().toISOString().slice(0, 10),
   );
   const [memberId, setMemberId] = useState<number | null>(null);
   const [selectedName, setSelectedName] = useState<string>("");
   const [notes, setNotes] = useState("");
   const [notifyImmediately, setNotifyImmediately] = useState(true);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (queryDate) {
+      setAssignedDate(queryDate);
+    }
+  }, [queryDate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
