@@ -7703,5 +7703,16 @@
       "delete_success": "Testimony deleted.",
       "delete_error": "Failed to delete testimony."
     }
+  },
+  "pwa": {
+    "install": {
+      "title": "Install {appName}",
+      "description": "Install the application on your device for quick and direct access.",
+      "ios_instructions": "To install {appName} on your iPhone or iPad:",
+      "ios_step": "Tap Share and then 'Add to Home Screen'",
+      "button": "Install",
+      "later": "Later",
+      "dismiss": "Dismiss install prompt"
+    }
   }
 }

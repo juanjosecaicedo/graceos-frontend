@@ -7705,5 +7705,16 @@
       "delete_success": "Testimonio eliminado.",
       "delete_error": "Error al eliminar el testimonio."
     }
+  },
+  "pwa": {
+    "install": {
+      "title": "Instalar {appName}",
+      "description": "Instala la aplicación en tu dispositivo para un acceso rápido y directo.",
+      "ios_instructions": "Para instalar {appName} en tu iPhone o iPad:",
+      "ios_step": "Toca Compartir y luego «Agregar a pantalla de inicio»",
+      "button": "Instalar",
+      "later": "Más tarde",
+      "dismiss": "Cerrar aviso de instalación"
+    }
   }
 }

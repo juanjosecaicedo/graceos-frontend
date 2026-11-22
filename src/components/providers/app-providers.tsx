@@ -10,6 +10,7 @@ import { SessionProvider } from "next-auth/react"
 import { AuthProvider } from "@/context/auth-context"
 import { SettingsProvider } from "@/context/settings-context"
 import { Toaster } from "@/components/ui/sonner"
+import { PwaInstallPrompt } from "@/components/pwa/pwa-install-prompt"
 
 interface AppProvidersProps {
   children: React.ReactNode
@@ -36,6 +37,7 @@ export function AppProviders({
             <SessionProvider>
               <AuthProvider>
                 <SettingsProvider>{children}</SettingsProvider>
+                <PwaInstallPrompt />
                 <Toaster />
               </AuthProvider>
             </SessionProvider>

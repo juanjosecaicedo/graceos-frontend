@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "../globals.css";
@@ -6,25 +6,37 @@ import { cn } from "@/lib/utils";
 import { getDictionary } from "@/lib/i18n";
 import { locales } from "@/config/i18n";
 import { AppProviders } from "@/components/providers/app-providers";
+import { THEME_INIT_SCRIPT } from "@/components/providers/theme-color-script";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
+const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+export const viewport: Viewport = {
+  themeColor: "#008236",
+  width: "device-width",
+  initialScale: 1,
+};
 
 export const metadata: Metadata = {
   title: "Sistema de Administración de Iglesia",
   description: "Sistema completo para la gestión de iglesias",
   generator: "graceos.app",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: process.env.NEXT_APP_NAME || "GraceOS",
+  },
+  formatDetection: { telephone: false },
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/android-chrome-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/android-chrome-512x512.png", sizes: "512x512", type: "image/png" },
+    ],
     shortcut: "/favicon-16x16.png",
     apple: "/apple-touch-icon.png",
   },
@@ -53,41 +65,17 @@ export default async function RootLayout({
       lang={locale}
       suppressHydrationWarning
       className={cn(
-        "h-full",
-        "antialiased",
+        "h-full antialiased font-sans",
         geistSans.variable,
         geistMono.variable,
-        "font-sans",
         inter.variable,
       )}
     >
       <head>
-        {/* rendering-hydration-no-flicker: apply primary color before hydration to avoid flash */}
         <Script
           id="theme-primary-color"
           strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{
-            var hex=localStorage.getItem('app_primary_color_v1')||'#008236';
-            if(!hex.startsWith('#'))hex='#'+hex;
-            var clean=hex.replace('#','').slice(0,6);
-            if(clean.length===6){
-              var r=parseInt(clean.slice(0,2),16)/255;
-              var g=parseInt(clean.slice(2,4),16)/255;
-              var b=parseInt(clean.slice(4,6),16)/255;
-              var toLinear=function(c){return c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4)};
-              var lum=0.2126*toLinear(r)+0.7152*toLinear(g)+0.0722*toLinear(b);
-              var fg=lum>0.4?'#0f172a':'#ffffff';
-              var el=document.documentElement;
-              el.style.setProperty('--primary',hex);
-              el.style.setProperty('--primary-foreground',fg);
-              el.style.setProperty('--ring',hex);
-              el.style.setProperty('--sidebar-primary',hex);
-              el.style.setProperty('--sidebar-primary-foreground',fg);
-              el.style.setProperty('--sidebar-ring',hex);
-            }
-          }catch(e){}})();`,
-          }}
+          dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
         />
       </head>
       <body className="min-h-full flex flex-col">
