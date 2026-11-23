@@ -7,12 +7,34 @@ import { useNotifications } from "../hooks/useNotificationsQueries";
 import { useNotificationsMutations } from "../hooks/useNotificationsMutations";
 import { NotificationData } from "../types";
 
-const NOTIFIABLE_ROUTES: Record<string, string> = {
+export const NOTIFIABLE_ROUTES: Record<string, string> = {
   event: "/events",
   "App\\Notifications\\Appointment\\AppointmentCreatedNotification": "/appointments",
+  "App\\Notifications\\Appointment\\AppointmentConfirmedNotification": "/appointments",
+  "App\\Notifications\\Appointment\\AppointmentReminderNotification": "/appointments",
+  "App\\Notifications\\Appointment\\AppointmentRejectedNotification": "/appointments",
+  "App\\Notifications\\ServiceReminderNotification": "/services",
   "App\\Notifications\\Service\\ServiceCreatedNotification": "/services",
   "App\\Notifications\\Volunteer\\VolunteerEnrollmentCreatedNotification": "/volunteering",
+  "App\\Notifications\\Volunteer\\VolunteerEnrollmentApprovedNotification": "/volunteering",
+  "App\\Notifications\\Volunteer\\VolunteerEnrollmentRejectedNotification": "/volunteering",
+  "App\\Notifications\\DailyVerse\\DailyVerseExpiredAlertNotification": "/platform/daily-verses",
+  "App\\Notifications\\DailyVerse\\DailyVerseRejectedAlertNotification": "/platform/daily-verses",
 };
+
+export function resolveNotificationRoute(notification: NotificationData, locale: string): string {
+  const type = notification.type || "";
+  if (type.includes("DailyVerse")) {
+    return `/${locale}/platform/daily-verses`;
+  }
+  const basePath = NOTIFIABLE_ROUTES[type];
+  if (basePath) {
+    return notification.source_id
+      ? `/${locale}${basePath}/${notification.source_id}`
+      : `/${locale}${basePath}`;
+  }
+  return `/${locale}/notifications`;
+}
 
 export function useNotificationsContentState() {
   const { t, locale } = useTranslation();
@@ -51,10 +73,7 @@ export function useNotificationsContentState() {
   });
 
   const resolveNotifiable = (notification: NotificationData): string => {
-    const basePath = NOTIFIABLE_ROUTES[notification.type];
-    return basePath
-      ? `/${locale}${basePath}/${notification.source_id}`
-      : `/${locale}/notifications`;
+    return resolveNotificationRoute(notification, locale);
   };
 
   const handleClearFilters = () => {
@@ -85,4 +104,3 @@ export function useNotificationsContentState() {
     markAllAsRead,
   };
 }
-

@@ -4,6 +4,7 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { cn } from "cn";
 import { NotificationData } from "../types";
 import { getNotificationIcon } from "../utils/notification-icons";
+import { getNotificationDisplayText } from "../utils/resolve-notification-text";
 
 interface NotificationCenterItemProps {
   notification: NotificationData;
@@ -17,6 +18,7 @@ export function NotificationCenterItem({
   const typeInfo = getNotificationIcon(notification.type);
   const IconComponent = typeInfo.icon;
   const isUnread = !notification.read_at;
+  const { title, message } = getNotificationDisplayText(notification);
 
   return (
     <DropdownMenuItem
@@ -33,13 +35,15 @@ export function NotificationCenterItem({
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between gap-1">
           <p className={cn("text-xs tracking-tight truncate", isUnread ? "font-semibold text-foreground" : "font-medium text-foreground/80")}>
-            {notification.title}
+            {title}
           </p>
           {isUnread && <span className="size-1.5 rounded-full bg-primary shrink-0" />}
         </div>
-        <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5 leading-relaxed">
-          {notification.message}
-        </p>
+        {message && (
+          <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5 leading-relaxed">
+            {message}
+          </p>
+        )}
         <p className="text-[10px] text-muted-foreground/70 mt-1">
           {notification.created_at}
         </p>
@@ -47,4 +51,3 @@ export function NotificationCenterItem({
     </DropdownMenuItem>
   );
 }
-

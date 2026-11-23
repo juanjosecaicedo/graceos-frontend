@@ -1,4 +1,4 @@
-import { Bell, Calendar, Clock, Church, Users, LucideIcon } from "lucide-react";
+import { Bell, Calendar, Clock, Church, Users, BookOpen, LucideIcon } from "lucide-react";
 
 export interface NotificationTypeStyle {
   icon: LucideIcon;
@@ -6,6 +6,12 @@ export interface NotificationTypeStyle {
 }
 
 export function getNotificationIcon(type: string): NotificationTypeStyle {
+  if (type.includes("DailyVerse") || type.includes("daily_verse")) {
+    return {
+      icon: BookOpen,
+      color: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+    };
+  }
   if (type.includes("event") || type.includes("Event")) {
     return {
       icon: Calendar,
@@ -35,4 +41,3 @@ export function getNotificationIcon(type: string): NotificationTypeStyle {
     color: "bg-primary/10 text-primary border-primary/20",
   };
 }
-

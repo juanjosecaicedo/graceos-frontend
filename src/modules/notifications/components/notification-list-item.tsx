@@ -6,6 +6,7 @@ import { useTranslation } from "@/context/i18n-context";
 import { NotificationData } from "@/modules/notifications/types";
 import { cn } from "cn";
 import { getNotificationIcon } from "../utils/notification-icons";
+import { getNotificationDisplayText } from "../utils/resolve-notification-text";
 import { NotificationPriorityBadge } from "./notification-priority-badge";
 
 interface NotificationListItemProps {
@@ -22,6 +23,7 @@ export function NotificationListItem({
   const IconComponent = typeInfo.icon;
   const isUnread = !notification.read_at;
   const isClickable = Boolean(notification.notifiable_type && notification.source_id);
+  const { title, message } = getNotificationDisplayText(notification);
 
   return (
     <div
@@ -41,7 +43,7 @@ export function NotificationListItem({
       <div className="flex flex-1 flex-col gap-1.5 min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="font-semibold text-sm tracking-tight text-foreground truncate max-w-[400px]">
-            {notification.title}
+            {title}
           </h3>
           <NotificationPriorityBadge priority={notification.priority} />
           <Badge
@@ -53,9 +55,11 @@ export function NotificationListItem({
           </Badge>
         </div>
 
-        <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
-          {notification.message}
-        </p>
+        {message && (
+          <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
+            {message}
+          </p>
+        )}
 
         <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
           <div className="flex items-center gap-1.5">
@@ -74,4 +78,3 @@ export function NotificationListItem({
     </div>
   );
 }
-
