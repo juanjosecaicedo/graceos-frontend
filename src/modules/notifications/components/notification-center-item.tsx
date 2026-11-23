@@ -25,28 +25,28 @@ export function NotificationCenterItem({
   return (
     <DropdownMenuItem
       className={cn(
-        "flex items-start gap-3 p-3.5 cursor-pointer focus:bg-muted/60 transition-colors",
-        isUnread && "bg-primary/[0.03]"
+        "flex items-start gap-3 p-3 rounded-lg cursor-pointer focus:bg-muted/60 transition-colors",
+        isUnread && "bg-primary/[0.04]"
       )}
       onClick={onClick}
     >
-      <div className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg border", typeInfo.color)}>
+      <div className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg border mt-0.5", typeInfo.color)}>
         <IconComponent className="size-4" />
       </div>
 
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center justify-between gap-1">
-          <p className={cn("text-xs tracking-tight truncate", isUnread ? "font-semibold text-foreground" : "font-medium text-foreground/80")}>
+      <div className="flex-1 min-w-0 space-y-1">
+        <div className="flex items-start justify-between gap-2">
+          <p className={cn("text-xs leading-snug break-words", isUnread ? "font-semibold text-foreground" : "font-medium text-foreground/85")}>
             {title}
           </p>
-          {isUnread && <span className="size-1.5 rounded-full bg-primary shrink-0" />}
+          {isUnread && <span className="mt-1.5 size-2 rounded-full bg-primary shrink-0" />}
         </div>
         {message && (
-          <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5 leading-relaxed">
+          <p className="text-xs text-muted-foreground leading-relaxed break-words">
             {message}
           </p>
         )}
-        <p className="text-[10px] text-muted-foreground/70 mt-1">
+        <p className="text-[11px] text-muted-foreground/75 pt-0.5">
           {notification.created_at}
         </p>
       </div>

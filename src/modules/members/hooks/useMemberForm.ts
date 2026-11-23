@@ -1,11 +1,16 @@
 import { useEffect, useMemo } from "react";
 import { useForm, type Resolver, type UseFormReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { getMemberFormSchema, type MemberFormValues } from "../validations/memberFormValidation";
+import {
+  getMemberFormSchema,
+  type MemberFormValues,
+} from "../validations/memberFormValidation";
 import { DEFAULT_COLOR } from "@/lib/utils";
 import { useTranslation, type TFunction } from "@/context/i18n-context";
 
-export function getDefaultMemberFormValues(initialData?: Partial<MemberFormValues>): MemberFormValues {
+export function getDefaultMemberFormValues(
+  initialData?: Partial<MemberFormValues>,
+): MemberFormValues {
   return {
     personal: {
       firstName: initialData?.personal?.firstName || "",
@@ -25,13 +30,18 @@ export function getDefaultMemberFormValues(initialData?: Partial<MemberFormValue
       membershipDate: initialData?.ministerial?.membershipDate || "",
       baptized: initialData?.ministerial?.baptized ?? false,
       baptismDate: initialData?.ministerial?.baptismDate || "",
-      spiritualLevel: initialData?.ministerial?.spiritualLevel || "new_believer",
+      spiritualLevel:
+        initialData?.ministerial?.spiritualLevel || "new_believer",
       isPastor: initialData?.ministerial?.isPastor ?? false,
       skills: initialData?.ministerial?.skills || [],
       availability: initialData?.ministerial?.availability || "",
     },
     additional: {
-      emergencyContact: initialData?.additional?.emergencyContact || { name: "", phone: "", relationship: "" },
+      emergencyContact: initialData?.additional?.emergencyContact || {
+        name: "",
+        phone: "",
+        relationship: "",
+      },
       status: initialData?.additional?.status || "active",
       notes: initialData?.additional?.notes || "",
     },
@@ -71,11 +81,20 @@ interface UseMemberFormOptions {
   isPublic?: boolean;
 }
 
-export function useMemberForm({ initialData, isPublic = false }: UseMemberFormOptions = {}) {
+export function useMemberForm({
+  initialData,
+  isPublic = false,
+}: UseMemberFormOptions = {}) {
   const { t } = useTranslation();
 
-  const defaultValues = useMemo(() => getDefaultMemberFormValues(initialData), [initialData]);
-  const formSchema = useMemo(() => getMemberFormSchema(t, isPublic), [t, isPublic]);
+  const defaultValues = useMemo(
+    () => getDefaultMemberFormValues(initialData),
+    [initialData],
+  );
+  const formSchema = useMemo(
+    () => getMemberFormSchema(t, isPublic),
+    [t, isPublic],
+  );
   const sections = useMemo(() => getMemberSections(t), [t]);
 
   const form: UseFormReturn<MemberFormValues> = useForm<MemberFormValues>({
@@ -85,8 +104,14 @@ export function useMemberForm({ initialData, isPublic = false }: UseMemberFormOp
   });
 
   useEffect(() => {
-    if (!initialData?.ministerial?.membershipDate && !form.getValues("ministerial.membershipDate")) {
-      form.setValue("ministerial.membershipDate", new Date().toISOString().split("T")[0]);
+    if (
+      !initialData?.ministerial?.membershipDate &&
+      !form.getValues("ministerial.membershipDate")
+    ) {
+      form.setValue(
+        "ministerial.membershipDate",
+        new Date().toISOString().split("T")[0],
+      );
     }
   }, [initialData, form]);
 
