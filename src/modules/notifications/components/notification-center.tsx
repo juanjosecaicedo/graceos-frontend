@@ -16,6 +16,7 @@ import { useTranslation } from "@/context/i18n-context";
 import { useNotifications } from "@/modules/notifications/hooks/useNotificationsQueries";
 import { useNotificationsMutations } from "@/modules/notifications/hooks/useNotificationsMutations";
 import { useNotificationsStream } from "@/modules/notifications/hooks/useNotificationsStream";
+import { resolveNotificationRoute } from "@/modules/notifications/hooks/useNotificationsContentState";
 import { NotificationCenterHeader } from "./notification-center-header";
 import { NotificationCenterItem } from "./notification-center-item";
 
@@ -68,7 +69,7 @@ export function NotificationCenter() {
                   onClick={() => {
                     if (!notification.read_at) markAsRead.mutate(notification.id);
                     setOpen(false);
-                    router.push(`/${locale}/notifications`);
+                    router.push(resolveNotificationRoute(notification, locale));
                   }}
                 />
               ))}

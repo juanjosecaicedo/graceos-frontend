@@ -23,10 +23,16 @@ class NotificationsApiClass extends BaseApi {
       meta?: { last_page?: number; total?: number };
     }>(`/notifications?${params}`);
 
-    const items: NotificationData[] = (result.data || []).map((item) => ({
-      id: item.id,
-      ...item.attributes,
-    }));
+    const items: NotificationData[] = (result.data || []).map((item) => {
+      const attrs = item.attributes || ({} as Omit<NotificationData, "id">);
+      return {
+        id: item.id,
+        ...attrs,
+        title: attrs.title || "",
+        message: attrs.message || "",
+        data: (attrs as unknown as { data?: Record<string, unknown> }).data || {},
+      };
+    });
     const unread = items.filter((item) => !item.read_at).length;
 
     return {

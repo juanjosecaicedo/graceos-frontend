@@ -1305,6 +1305,28 @@
     "recipients_groups": {
       "general": "General",
       "teams": "Teams"
+    },
+    "fallback": {
+      "default_title": "New notification",
+      "default_message": "You have a new update on the platform.",
+      "daily_verse_expired_title": "Daily Verse assignment expired",
+      "daily_verse_expired_with_date": "Daily Verse assignment expired ({date})",
+      "daily_verse_expired_body": "The deadline for {phase} for {member} has expired without being completed.",
+      "daily_verse_phase_upload": "content upload",
+      "daily_verse_phase_response": "confirmation",
+      "daily_verse_default_member": "the designated member",
+      "daily_verse_rejected_title": "Daily Verse rejected",
+      "daily_verse_rejected_with_date": "Daily Verse rejected ({date})",
+      "daily_verse_rejected_body": "{member} rejected the Daily Verse assignment.{reason}",
+      "daily_verse_reason_prefix": " Reason: {reason}",
+      "service_reminder_title": "Service reminder",
+      "service_reminder_named_title": "Service reminder: {name}",
+      "service_reminder_body": "Reminder: the service will start soon.",
+      "service_reminder_time_body": "Reminder: the service will start at {time}.",
+      "appointment_title": "Appointment notification",
+      "appointment_body": "You have an update regarding your appointments.",
+      "volunteer_title": "Volunteering notification",
+      "volunteer_body": "You have an update regarding your volunteer applications."
     }
   },
   "storage_manager": {

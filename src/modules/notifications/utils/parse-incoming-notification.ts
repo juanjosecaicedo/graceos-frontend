@@ -33,7 +33,7 @@ export function parseIncomingNotification(rawPayload: unknown): NotificationData
     : nestedData) as Record<string, unknown> | null;
 
   const notificationId = String(itemData.id ?? itemData.notification_id ?? Date.now());
-  const title = String(itemData.title || itemData.subject || innerData?.title || "Nueva notificación");
+  const title = String(itemData.title || itemData.subject || innerData?.title || "");
   const message = String(itemData.message || itemData.body || itemData.content || innerData?.message || innerData?.body || "");
   const priority = (itemData.priority ?? innerData?.priority ?? null) as NotificationData["priority"];
   const senderId = itemData.sender_id ? String(itemData.sender_id) : innerData?.sender_id ? String(innerData.sender_id) : null;
@@ -54,5 +54,6 @@ export function parseIncomingNotification(rawPayload: unknown): NotificationData
     source_id: sourceId,
     notifiable_type: notifiableType,
     created_at: createdAt,
+    data: (itemData.data || innerData || rawData || {}) as Record<string, unknown>,
   };
 }
