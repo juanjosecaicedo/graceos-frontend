@@ -16,6 +16,7 @@ Sistema de administración de iglesia (multi-iglesia/red de células): miembros,
 
 - **`/laravel-migration-proxy`** — obligatoria para cualquier trabajo en `src/app/api/**` (API Routes que hablan con Laravel) o al adaptar datos/formularios para consumir esa API.
 - **`/modal-to-page-crud`** — obligatoria al crear o migrar un módulo CRUD a páginas dedicadas (`/create`, `/[id]/edit`) en vez de modales.
+- **`/migrate-form-to-field`** — obligatoria para migrar formularios del patrón legado `@/components/ui/form` (`Form`, `FormField`, `FormItem`, `FormControl`, `FormMessage`) al estándar moderno `@/components/ui/field` (`Field`, `FieldLabel`, `FieldError`, `FieldGroup`) con `Controller` de React Hook Form.
 
 Estas skills contienen la plantilla genérica de referencia. Las secciones siguientes documentan las **desviaciones reales verificadas en este código**, que tienen prioridad sobre la plantilla genérica cuando haya conflicto (por ejemplo, i18n).
 
@@ -142,6 +143,10 @@ Autorización en UI: `PermissionGuard` ([src/components/auth/permission-guard.ts
 - Cuando se detecte texto literal, el agente debe reemplazarlo por la clave correcta, no dejarlo como valor fijo. Si la traducción no existe, debe agregarse en ambos idiomas con la misma estructura jerárquica (`module.section.key`) y mantener la clave en inglés y en español sincronizadas.
 - Documentación real de traducción: `useTranslation()` expone `{ locale, t }`; se usa como `t("events.form.create")`, `t("auth.protected_route.back_to_login")`, `t("common.loading")` y se soporta interpolación con parámetros como `t("dashboard.birthdays.age_celebration", { age, date })`. Para validaciones Zod, usa mensajes traducibles en el builder del schema (`t("validation...")`) y no texto fijo. En componentes de servidor que no tienen hook, usa `__()` desde [src/lib/i18n.ts](src/lib/i18n.ts) con claves tipo `access_denied.title`.
 - Las reglas anteriores tienen prioridad sobre la conveniencia inmediata: cuando un archivo se vuelva grande o una funcionalidad mezcle responsabilidades, refactorizar antes de continuar.
+- **Versionado inteligente (`package.json`)**: Al finalizar cambios en el código, incrementa de forma inteligente la key `version` en [package.json](package.json) siguiendo Semantic Versioning (`MAJOR.MINOR.PATCH`) según el alcance e impacto de los cambios realizados:
+  - **PATCH** (`x.x.+1`): Correcciones de bugs, ajustes visuales/UI menores, traducciones (i18n), refactorizaciones internas sin cambios funcionales o ajustes de validación.
+  - **MINOR** (`x.+1.0`): Nuevas funcionalidades, nuevos módulos o páginas CRUD, nuevos componentes reutilizables, nuevos endpoints proxy o mejoras funcionales retrocompatibles.
+  - **MAJOR** (`+1.0.0`): Cambios arquitectónicos profundos, rediseños completos o breaking changes que alteren flujos principales del sistema.
 
 ---
 

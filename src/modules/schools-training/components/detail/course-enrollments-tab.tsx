@@ -29,11 +29,11 @@ export function CourseEnrollmentsTab({
   const allProgress = progressData?.data || [];
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
+    <div className="space-y-4 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">{t("schools.enrollments.title")}</h3>
         {canEnroll && (
-          <Button size="sm" onClick={onOpenEnroll} className="gap-1.5 text-xs h-8">
+          <Button size="sm" onClick={onOpenEnroll} className="gap-1.5 text-xs h-8 shrink-0">
             <UserPlus className="size-3.5" />
             {t("schools.detail.enroll_student")}
           </Button>
@@ -54,16 +54,16 @@ export function CourseEnrollmentsTab({
             const studentProgress = allProgress.filter((p) => p.attributes.enrollment_id === enrollmentId);
 
             return (
-              <div key={enr.id} className="p-4 rounded-xl border bg-card space-y-3">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-bold text-foreground">{enr.attributes.member_name || `ID #${enr.attributes.member_id}`}</p>
+              <div key={enr.id} className="p-4 rounded-xl border bg-card space-y-3 min-w-0">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold text-foreground break-words">{enr.attributes.member_name || `#${enr.attributes.member_id}`}</p>
                     <p className="text-xs text-muted-foreground">{t("schools.enrollments.enrolled_at")}: {enr.attributes.enrolled_at}</p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <Badge variant={enr.attributes.status === "complete" ? "default" : "secondary"} className="text-xs">{t(`schools.enrollments.status_${enr.attributes.status}`)}</Badge>
-                    <Button variant="ghost" size="sm" onClick={() => setExpandedId(isExpanded ? null : enrollmentId)} className="gap-1 text-xs h-7">{isExpanded ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}</Button>
-                    {canDelete && <Button variant="ghost" size="icon" onClick={() => onDeleteEnrollment(enr.id)} className="size-7 text-destructive hover:bg-destructive/10"><Trash2 className="size-3.5" /></Button>}
+                    <Button variant="ghost" size="sm" onClick={() => setExpandedId(isExpanded ? null : enrollmentId)} aria-label={isExpanded ? t("schools.detail.hide_progress") : t("schools.detail.toggle_progress")} className="gap-1 text-xs h-8 px-2">{isExpanded ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}</Button>
+                    {canDelete && <Button variant="ghost" size="icon" onClick={() => onDeleteEnrollment(enr.id)} aria-label={t("common.delete")} className="size-8 text-destructive hover:bg-destructive/10"><Trash2 className="size-3.5" /></Button>}
                   </div>
                 </div>
                 <div className="space-y-1">

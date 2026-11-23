@@ -25,6 +25,7 @@ interface EnrollmentFormDialogProps {
   selected: CourseEnrollmentResource | null;
   onReset: () => void;
   hideCourseId?: boolean;
+  hideTrigger?: boolean;
 }
 
 export function EnrollmentFormDialog({
@@ -35,17 +36,20 @@ export function EnrollmentFormDialog({
   selected,
   onReset,
   hideCourseId,
+  hideTrigger,
 }: EnrollmentFormDialogProps) {
   const { t } = useTranslation();
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>
-        <Button onClick={onReset} className="gap-2 font-medium">
-          <Plus className="size-4" />
-          {t("schools.enrollments.new_enrollment")}
-        </Button>
-      </DialogTrigger>
+      {!hideTrigger && (
+        <DialogTrigger asChild>
+          <Button onClick={onReset} className="gap-2 font-medium">
+            <Plus className="size-4" />
+            {t("schools.enrollments.new_enrollment")}
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-[480px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-lg">
