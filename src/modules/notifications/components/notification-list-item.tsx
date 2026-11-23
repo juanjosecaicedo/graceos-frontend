@@ -23,7 +23,7 @@ export function NotificationListItem({
   const IconComponent = typeInfo.icon;
   const isUnread = !notification.read_at;
   const isClickable = Boolean(notification.notifiable_type && notification.source_id);
-  const { title, message } = getNotificationDisplayText(notification);
+  const { title, message } = getNotificationDisplayText(notification, t);
 
   return (
     <div

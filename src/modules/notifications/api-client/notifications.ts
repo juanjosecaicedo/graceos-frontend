@@ -28,8 +28,9 @@ class NotificationsApiClass extends BaseApi {
       return {
         id: item.id,
         ...attrs,
-        title: attrs.title || "Nueva notificación",
+        title: attrs.title || "",
         message: attrs.message || "",
+        data: (attrs as unknown as { data?: Record<string, unknown> }).data || {},
       };
     });
     const unread = items.filter((item) => !item.read_at).length;

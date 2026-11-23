@@ -1,5 +1,4 @@
 import type { NotificationData } from "../types";
-import { getNotificationDisplayText } from "./resolve-notification-text";
 
 export function parseIncomingNotification(rawPayload: unknown): NotificationData | null {
   if (!rawPayload || typeof rawPayload !== "object") return null;
@@ -43,7 +42,7 @@ export function parseIncomingNotification(rawPayload: unknown): NotificationData
   const notifiableType = String(itemData.notifiable_type || innerData?.notifiable_type || "");
   const createdAt = String(itemData.created_at || innerData?.created_at || new Date().toISOString());
 
-  const rawNotification: NotificationData = {
+  return {
     id: notificationId,
     title,
     message,
@@ -55,16 +54,6 @@ export function parseIncomingNotification(rawPayload: unknown): NotificationData
     source_id: sourceId,
     notifiable_type: notifiableType,
     created_at: createdAt,
-  };
-
-  const resolved = getNotificationDisplayText({
-    ...rawNotification,
-    data: (itemData.data || innerData || rawData || {}) as unknown as Record<string, unknown>,
-  } as unknown as NotificationData);
-
-  return {
-    ...rawNotification,
-    title: resolved.title,
-    message: resolved.message,
+    data: (itemData.data || innerData || rawData || {}) as Record<string, unknown>,
   };
 }

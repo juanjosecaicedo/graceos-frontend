@@ -1570,6 +1570,28 @@
     "recipients_groups": {
       "general": "General",
       "teams": "Equipos"
+    },
+    "fallback": {
+      "default_title": "Nueva notificación",
+      "default_message": "Tienes una nueva actualización en la plataforma.",
+      "daily_verse_expired_title": "Asignación de Versículo Diario expirada",
+      "daily_verse_expired_with_date": "Asignación de Versículo Diario expirada ({date})",
+      "daily_verse_expired_body": "El plazo de {phase} para {member} ha vencido sin completarse.",
+      "daily_verse_phase_upload": "carga de contenido",
+      "daily_verse_phase_response": "confirmación",
+      "daily_verse_default_member": "el miembro designado",
+      "daily_verse_rejected_title": "Versículo Diario rechazado",
+      "daily_verse_rejected_with_date": "Versículo Diario rechazado ({date})",
+      "daily_verse_rejected_body": "{member} rechazó la asignación del Versículo Diario.{reason}",
+      "daily_verse_reason_prefix": " Motivo: {reason}",
+      "service_reminder_title": "Recordatorio de servicio",
+      "service_reminder_named_title": "Recordatorio de servicio: {name}",
+      "service_reminder_body": "Te recordamos que el servicio comenzará pronto.",
+      "service_reminder_time_body": "Te recordamos que el servicio comenzará a las {time}.",
+      "appointment_title": "Notificación de cita",
+      "appointment_body": "Tienes una actualización en tus citas.",
+      "volunteer_title": "Notificación de voluntariado",
+      "volunteer_body": "Tienes una actualización en tus postulaciones de voluntariado."
     }
   },
   "storage_manager": {

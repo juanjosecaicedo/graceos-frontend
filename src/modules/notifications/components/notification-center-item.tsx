@@ -1,6 +1,7 @@
 "use client";
 
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { useTranslation } from "@/context/i18n-context";
 import { cn } from "cn";
 import { NotificationData } from "../types";
 import { getNotificationIcon } from "../utils/notification-icons";
@@ -15,10 +16,11 @@ export function NotificationCenterItem({
   notification,
   onClick,
 }: NotificationCenterItemProps) {
+  const { t } = useTranslation();
   const typeInfo = getNotificationIcon(notification.type);
   const IconComponent = typeInfo.icon;
   const isUnread = !notification.read_at;
-  const { title, message } = getNotificationDisplayText(notification);
+  const { title, message } = getNotificationDisplayText(notification, t);
 
   return (
     <DropdownMenuItem

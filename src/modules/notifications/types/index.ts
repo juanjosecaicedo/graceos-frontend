@@ -10,6 +10,7 @@ export interface NotificationData {
   source_id: string | null
   notifiable_type: string
   created_at: string
+  data?: Record<string, unknown>
 }
 
 export interface RecipientOption {
