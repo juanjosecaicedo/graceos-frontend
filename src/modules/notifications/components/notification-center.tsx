@@ -24,7 +24,6 @@ export function NotificationCenter() {
   const { t, locale } = useTranslation();
   const [open, setOpen] = useState(false);
   const router = useRouter();
-
   useNotificationsStream();
 
   const { data } = useNotifications(1);
@@ -45,23 +44,24 @@ export function NotificationCenter() {
           )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-80 sm:w-96 p-0 border-border/80 shadow-lg" align="end">
-        <NotificationCenterHeader
-          unreadCount={unreadCount}
-          onMarkAllAsRead={() => markAllAsRead.mutate()}
-        />
-
-        <ScrollArea className="h-[320px]">
+      <DropdownMenuContent
+        className="w-[calc(100vw-2rem)] sm:w-[400px] p-0 border-border/80 shadow-lg rounded-xl overflow-hidden"
+        align="end"
+        sideOffset={8}
+        collisionPadding={16}
+      >
+        <NotificationCenterHeader unreadCount={unreadCount} onMarkAllAsRead={() => markAllAsRead.mutate()} />
+        <ScrollArea className="h-[340px]">
           {notificationList.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-10 px-4 text-center">
-              <div className="flex size-10 items-center justify-center rounded-full bg-muted mb-2">
+            <div className="flex flex-col items-center justify-center py-10 px-6 text-center">
+              <div className="flex size-10 items-center justify-center rounded-full bg-muted mb-2.5">
                 <BellOff className="size-5 text-muted-foreground" />
               </div>
               <p className="text-sm font-medium text-foreground">{t("notifications.history.no_notifications")}</p>
               <p className="text-xs text-muted-foreground mt-1">{t("notifications.history.no_notifications_desc")}</p>
             </div>
           ) : (
-            <div className="divide-y divide-border/40">
+            <div className="flex flex-col gap-1 p-2">
               {notificationList.map((notification) => (
                 <NotificationCenterItem
                   key={notification.id}
@@ -76,15 +76,13 @@ export function NotificationCenter() {
             </div>
           )}
         </ScrollArea>
-
         <DropdownMenuSeparator className="m-0" />
-
         <div className="p-2 bg-muted/10">
           <Button
             variant="ghost"
             size="sm"
             asChild
-            className="w-full justify-between h-8 text-xs font-medium text-primary hover:text-primary hover:bg-primary/5"
+            className="w-full justify-between h-9 px-3 text-xs font-medium text-primary hover:text-primary hover:bg-primary/5 rounded-lg"
             onClick={() => setOpen(false)}
           >
             <Link href={`/${locale}/notifications`}>

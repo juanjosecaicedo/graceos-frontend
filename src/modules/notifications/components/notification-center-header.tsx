@@ -18,7 +18,7 @@ export function NotificationCenterHeader({
   const { t } = useTranslation();
 
   return (
-    <DropdownMenuLabel className="flex items-center justify-between p-3.5 bg-muted/30 border-b">
+    <DropdownMenuLabel className="flex items-center justify-between px-4 py-3 bg-muted/30 border-b">
       <div className="flex items-center gap-2">
         <span className="font-semibold text-sm">{t("notifications.title")}</span>
         {unreadCount > 0 && (
