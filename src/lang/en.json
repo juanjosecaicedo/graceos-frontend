@@ -5957,6 +5957,8 @@
       "no_students_found": "No students found.",
       "all_lessons_completed": "All lessons completed",
       "lessons_count": "{count} lessons",
+      "students_count": "{count} students",
+      "avg_progress": "avg. progress",
       "duration_total": "Total duration: {minutes} min",
       "enrolled_count": "{count} enrolled",
       "average_progress": "Average progress: {progress}%",

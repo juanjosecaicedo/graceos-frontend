@@ -28,14 +28,18 @@ export default function CourseDetailPage() {
       permission_view={PERMISSIONS.COURSES.VIEW}
       breadcrumbs={[{ label: s.t("schools.title"), href: `/${s.locale}/schools-training` }, { label: s.course.attributes.name }]}
     >
-      <div className="space-y-6">
+      <div className="space-y-6 min-w-0">
         <CourseDetailHeader course={s.course} lessons={s.lessons} enrollments={s.enrollments} />
-        <Tabs value={s.activeTab} onValueChange={(v) => s.setActiveTab(v as typeof s.activeTab)}>
-          <TabsList className="grid w-full max-w-xs grid-cols-2">
-            <TabsTrigger value="lessons">{s.t("schools.tabs.lessons")}</TabsTrigger>
-            <TabsTrigger value="enrollments">{s.t("schools.tabs.enrollments")}</TabsTrigger>
+        <Tabs value={s.activeTab} onValueChange={(v) => s.setActiveTab(v as typeof s.activeTab)} className="min-w-0">
+          <TabsList className="grid w-full sm:w-fit grid-cols-2 h-auto min-h-9">
+            <TabsTrigger value="lessons" className="text-xs sm:text-sm px-2.5 py-1.5 truncate">
+              {s.t("schools.tabs.lessons")}
+            </TabsTrigger>
+            <TabsTrigger value="enrollments" className="text-xs sm:text-sm px-2.5 py-1.5 truncate">
+              {s.t("schools.tabs.enrollments")}
+            </TabsTrigger>
           </TabsList>
-          <TabsContent value="lessons" className="pt-2">
+          <TabsContent value="lessons" className="pt-2 min-w-0">
             <CourseLessonsTab
               lessons={s.lessons}
               canCreate={hasPermission(PERMISSIONS.COURSE_LESSONS.CREATE)}
@@ -47,7 +51,7 @@ export default function CourseDetailPage() {
               onDeleteLesson={s.setDelLessonId}
             />
           </TabsContent>
-          <TabsContent value="enrollments" className="pt-2">
+          <TabsContent value="enrollments" className="pt-2 min-w-0">
             <CourseEnrollmentsTab
               enrollments={s.enrollments}
               lessons={s.lessons}
@@ -59,8 +63,8 @@ export default function CourseDetailPage() {
           </TabsContent>
         </Tabs>
         <LessonViewDialog isOpen={Boolean(s.viewingLesson)} onOpenChange={(open) => !open && s.setViewingLesson(null)} lesson={s.viewingLesson ? { id: s.viewingLesson.id, name: s.viewingLesson.attributes.name, content: s.viewingLesson.attributes.content, order: s.viewingLesson.attributes.order, duration_minutes: s.viewingLesson.attributes.duration_minutes, is_published: s.viewingLesson.attributes.is_published, video_url: s.viewingLesson.attributes.video_url } : null} />
-        <LessonFormDialog isOpen={s.isLessonOpen} onOpenChange={s.setIsLessonOpen} form={s.lessonForm} onSubmit={s.onLessonSubmit} selected={s.editingLesson} onReset={() => s.setEditingLesson(null)} hideCourseId />
-        <EnrollmentFormDialog isOpen={s.isEnrollOpen} onOpenChange={s.setIsEnrollOpen} form={s.enrollForm} onSubmit={s.onEnrollSubmit} selected={null} onReset={() => {}} hideCourseId />
+        <LessonFormDialog isOpen={s.isLessonOpen} onOpenChange={s.setIsLessonOpen} form={s.lessonForm} onSubmit={s.onLessonSubmit} selected={s.editingLesson} onReset={() => s.setEditingLesson(null)} hideCourseId hideTrigger />
+        <EnrollmentFormDialog isOpen={s.isEnrollOpen} onOpenChange={s.setIsEnrollOpen} form={s.enrollForm} onSubmit={s.onEnrollSubmit} selected={null} onReset={() => {}} hideCourseId hideTrigger />
         <CourseDeleteDialog open={Boolean(s.delLessonId)} onOpenChange={(open) => !open && s.setDelLessonId(null)} title={s.t("schools.detail.delete_lesson_title")} description={s.t("schools.detail.delete_lesson_desc")} onConfirm={async () => { if (s.delLessonId) { await s.deleteLesson.mutateAsync(s.delLessonId); s.setDelLessonId(null); } }} isLoading={s.isLessonLoading} />
         <CourseDeleteDialog open={Boolean(s.delEnrollId)} onOpenChange={(open) => !open && s.setDelEnrollId(null)} title={s.t("schools.detail.delete_enrollment_title")} description={s.t("schools.detail.delete_enrollment_desc")} onConfirm={async () => { if (s.delEnrollId) { await s.deleteEnrollment.mutateAsync(s.delEnrollId); s.setDelEnrollId(null); } }} isLoading={s.isEnrollLoading} />
       </div>

@@ -25,6 +25,7 @@ interface LessonFormDialogProps {
   selected: CourseLessonResource | null;
   onReset: () => void;
   hideCourseId?: boolean;
+  hideTrigger?: boolean;
 }
 
 export function LessonFormDialog({
@@ -35,17 +36,20 @@ export function LessonFormDialog({
   selected,
   onReset,
   hideCourseId,
+  hideTrigger,
 }: LessonFormDialogProps) {
   const { t } = useTranslation();
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>
-        <Button onClick={onReset} className="gap-2 font-medium">
-          <Plus className="size-4" />
-          {t("schools.lessons.new_lesson")}
-        </Button>
-      </DialogTrigger>
+      {!hideTrigger && (
+        <DialogTrigger asChild>
+          <Button onClick={onReset} className="gap-2 font-medium">
+            <Plus className="size-4" />
+            {t("schools.lessons.new_lesson")}
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-[480px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-lg">
