@@ -96,7 +96,7 @@ export function ThemeDesignerFields({
                 theme_background_type: val as "solid" | "gradient",
                 theme_background_gradient_end:
                   val === "gradient"
-                    ? values.theme_background_gradient_end || "#3B82F6"
+                    ? values.theme_background_gradient_end || "#1D4ED8"
                     : null,
               })
             }
@@ -173,14 +173,14 @@ export function ThemeDesignerFields({
             <div className="flex gap-2">
               <Input
                 type="color"
-                value={values.theme_background_gradient_end || "#3B82F6"}
+                value={values.theme_background_gradient_end || "#1D4ED8"}
                 onChange={(e) =>
                   onChange({ theme_background_gradient_end: e.target.value })
                 }
                 className="w-12 p-1 h-9"
               />
               <Input
-                value={values.theme_background_gradient_end || "#3B82F6"}
+                value={values.theme_background_gradient_end || "#1D4ED8"}
                 onChange={(e) =>
                   onChange({ theme_background_gradient_end: e.target.value })
                 }
