@@ -7003,7 +7003,10 @@
       "theme_section": "Theme & visual design",
       "guidelines_title": "Recording guidelines",
       "guidelines_checkbox": "I confirm I have read and followed all the guidelines above",
-      "submit_btn": "Submit daily verse"
+      "submit_btn": "Submit daily verse",
+      "summary_section": "Summary (optional)",
+      "summary_description": "Share a short reflection. If you add one, it will be shown in the app as a third story.",
+      "summary_hint": "You can use bold, lists and links."
     },
     "public": {
       "link_unavailable_title": "Link unavailable",
@@ -7056,7 +7059,8 @@
       "empty_church_title": "No church data yet",
       "empty_church_desc": "No story views were recorded for the selected date range.",
       "load_error": "We could not load the statistics.",
-      "retry": "Retry"
+      "retry": "Retry",
+      "story_3_opens": "Story 3 opens"
     },
     "fallback": {
       "page_title": "Fallback Verse Library",
@@ -7117,7 +7121,21 @@
       "alert_roles_empty": "No roles found.",
       "timezone_placeholder": "Select timezone...",
       "timezone_search_placeholder": "Search country, city or UTC...",
-      "timezone_empty": "No timezone found."
+      "timezone_empty": "No timezone found.",
+      "engagement": {
+        "title": "Reactions and comments",
+        "description": "Control how the community interacts with the verse of the day in the app.",
+        "reactions_group": "Reactions",
+        "comments_group": "Comments",
+        "reactions_enabled": "Allow reactions",
+        "reactions_allow_anonymous": "Anonymous people can react",
+        "comments_enabled": "Allow comments",
+        "comments_allow_anonymous": "Anonymous people can comment",
+        "anonymous_hint": "App users who haven't identified themselves as members.",
+        "comments_max_length": "Comment max length",
+        "summary_max_length": "Summary max length",
+        "summary_max_length_hint": "Text characters (HTML formatting not counted)."
+      }
     },
     "validation": {
       "assigned_date_required": "Please select a date for the assignment.",
@@ -7133,7 +7151,36 @@
       "contrast_blocked": "Contrast ({ratio}:1) is below the required minimum ({min}:1).",
       "video_format": "Unsupported video format. Allowed: {formats}.",
       "video_size": "Video exceeds maximum size of {max} MB.",
-      "video_duration": "Video exceeds maximum duration of {max} seconds."
+      "video_duration": "Video exceeds maximum duration of {max} seconds.",
+      "summary_max": "The summary can't exceed {max} characters.",
+      "comments_max_length_range": "Must be a number between 20 and 2000.",
+      "summary_max_length_range": "Must be a number between 100 and 20000."
+    },
+    "engagement": {
+      "title": "Engagement",
+      "summary_title": "Summary (story 3)",
+      "reactions_total": "Reactions",
+      "visible_comments": "Visible comments",
+      "hidden_comments": "Hidden comments",
+      "reactions": {
+        "love": "Love",
+        "pray": "Praying",
+        "amen": "Amen",
+        "praise": "Praise"
+      },
+      "comments_title": "Comments",
+      "comments_empty": "No comments yet.",
+      "filter_all": "All",
+      "filter_visible": "Visible",
+      "filter_hidden": "Hidden",
+      "anonymous": "Anonymous",
+      "hidden_badge": "Hidden",
+      "hidden_by": "Hidden by {name}",
+      "hide": "Hide",
+      "restore": "Show again",
+      "delete": "Delete",
+      "delete_title": "Delete comment",
+      "delete_message": "The comment will be removed and no longer shown in the app. Do you want to continue?"
     }
   },
   "docs": {

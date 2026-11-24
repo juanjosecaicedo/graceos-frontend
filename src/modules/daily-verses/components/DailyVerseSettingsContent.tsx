@@ -39,7 +39,9 @@ import type {
   DailyVerseFallbackStrategy,
   DailyVerseSettings,
 } from "../types";
+import { collectErrors, engagementSettingsSchema } from "../validations/engagement";
 import { DailyVerseChurchOptOutCard } from "./DailyVerseChurchOptOutCard";
+import { EngagementSettingsCard } from "./settings/EngagementSettingsCard";
 
 export function DailyVerseSettingsContent() {
   const { t } = useTranslation();
@@ -49,6 +51,7 @@ export function DailyVerseSettingsContent() {
   const updateMutation = useUpdateDailyVerseSettings();
   const [draft, setDraft] = useState<DailyVerseSettings | null>(null);
   const [timezoneOpen, setTimezoneOpen] = useState(false);
+  const [engagementErrors, setEngagementErrors] = useState<Record<string, string>>({});
   const form = draft ?? data?.data ?? null;
   const currentTimezone = form?.timezone;
   const currentAlertRoles = form?.alert_role_names;
@@ -112,6 +115,9 @@ export function DailyVerseSettingsContent() {
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    const errors = collectErrors(engagementSettingsSchema(t).safeParse(form));
+    setEngagementErrors(errors);
+    if (Object.keys(errors).length > 0) return;
     updateMutation.mutate(form);
   };
 
@@ -440,6 +446,12 @@ export function DailyVerseSettingsContent() {
             </Field>
           </CardContent>
         </Card>
+
+        <EngagementSettingsCard
+          form={form}
+          errors={engagementErrors}
+          onChange={(patch) => setForm({ ...form, ...patch })}
+        />
 
         <div className="flex justify-end">
           <Button type="submit" disabled={updateMutation.isPending}>

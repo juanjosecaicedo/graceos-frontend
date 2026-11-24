@@ -19,6 +19,7 @@ import { validateContentForm } from "../utils/validation";
 import { DailyVerseCardPreview } from "./DailyVerseCardPreview";
 import { DailyVerseStoryPreview } from "./DailyVerseStoryPreview";
 import { ThemeDesignerFields } from "./ThemeDesignerFields";
+import { SummaryFieldCard } from "./content/SummaryFieldCard";
 
 export function PublicContentFormContent({ token }: { token: string }) {
   const { t } = useTranslation();
@@ -48,6 +49,7 @@ export function PublicContentFormContent({ token }: { token: string }) {
     theme_text_color: "#FFFFFF",
     theme_font: "sans",
     theme_alignment: "center",
+    summary_html: null,
     guidelines_confirmed: false,
   });
 
@@ -77,6 +79,7 @@ export function PublicContentFormContent({ token }: { token: string }) {
             theme_text_color: existing.theme_text_color,
             theme_font: existing.theme_font,
             theme_alignment: existing.theme_alignment,
+            summary_html: existing.summary_html ?? null,
             guidelines_confirmed: existing.guidelines_confirmed,
           });
           setLocalVideoPreviewUrl(existing.video_url);
@@ -399,6 +402,13 @@ export function PublicContentFormContent({ token }: { token: string }) {
                 />
               </CardContent>
             </Card>
+
+            <SummaryFieldCard
+              value={form.summary_html}
+              maxLength={meta.config.summary_max_length ?? 5000}
+              error={errors.summary_html}
+              onChange={(html) => setForm((p) => ({ ...p, summary_html: html }))}
+            />
 
             <Card>
               <CardHeader>

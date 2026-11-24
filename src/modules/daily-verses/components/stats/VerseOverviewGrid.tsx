@@ -62,6 +62,12 @@ export function VerseOverviewGrid({ views }: { views: DailyVerseViewStatsSummary
                 <p className="text-sm font-semibold">{views.story_2_total_opens.toLocaleString()}</p>
                 <p className="text-muted-foreground">{t("daily_verse.stats.story_2_opens")}</p>
               </div>
+              {views.story_3_total_opens !== undefined && (
+                <div>
+                  <p className="text-sm font-semibold">{views.story_3_total_opens.toLocaleString()}</p>
+                  <p className="text-muted-foreground">{t("daily_verse.stats.story_3_opens")}</p>
+                </div>
+              )}
             </div>
           </div>
           <ProgressBar value={views.story_2_completion_rate} />
