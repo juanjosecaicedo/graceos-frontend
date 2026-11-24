@@ -1929,7 +1929,13 @@
       "allow_guest_registration_label": "Allow guest registration",
       "allow_guest_registration_desc": "Allows non-member visitors to register for this event",
       "is_public_label": "Public visibility & registration",
-      "is_public_desc": "The event will be visible for public registration on web / app"
+      "is_public_desc": "The event will be visible for public registration on web / app",
+      "latitude_label": "Latitude (Auto-attendance)",
+      "longitude_label": "Longitude (Auto-attendance)",
+      "search_coordinates_by_address": "Lookup coordinates from location/address",
+      "geocode_address_empty": "Enter the event location or address first.",
+      "geocode_success": "Coordinates resolved from address.",
+      "geocode_not_found": "Could not find coordinates for that address."
     },
     "delete_dialog_title": "Delete event?",
     "delete_dialog_desc": "This action cannot be undone. This will permanently delete the event and all associated registrations.",
@@ -2103,6 +2109,14 @@
       "mobile_visibility_disabled_notice": "Mobile app planning view is disabled (no statuses selected).",
       "mobile_visibility_select_all": "Select all",
       "mobile_visibility_clear_all": "Deselect all",
+      "auto_attendance_title": "Automatic Attendance via Geolocation (Mobile App)",
+      "auto_attendance_description": "Automatically records attendance when an identified member in the mobile app enters the configured radius of their church (on service day) or an active event.",
+      "auto_attendance_radius": "Allowed geofence radius",
+      "meters_unit": "meters",
+      "auto_attendance_services": "Church services",
+      "auto_attendance_services_desc": "Uses member's church latitude and longitude on service days",
+      "auto_attendance_events": "In-person / hybrid events",
+      "auto_attendance_events_desc": "Uses event coordinates or address",
       "saving": "Saving...",
       "save": "Save Settings"
     },
@@ -2537,7 +2551,8 @@
       "Course": "Course",
       "Attendance": "Attendance",
       "CommunicationTemplate": "Communication Template",
-      "File": "File"
+      "File": "File",
+      "DailyVerseAssignment": "Daily Verse Assignment"
     }
   },
   "news": {

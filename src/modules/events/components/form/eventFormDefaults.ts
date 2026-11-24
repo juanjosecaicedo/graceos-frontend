@@ -20,6 +20,8 @@ export function buildEventDefaultValues(
     start_date: defaultStart,
     end_date: defaultEnd,
     location: initial_data?.location ?? "",
+    latitude: initial_data?.latitude ?? "",
+    longitude: initial_data?.longitude ?? "",
     status: (initial_data?.status as EventFormData["status"]) ?? defaultStatus ?? "active",
     category: (initial_data?.category as EventFormData["category"]) ?? "culto",
     expected_attendees: initial_data?.expected_attendees ?? 0,
@@ -46,6 +48,8 @@ export function buildEventPayload(data: EventFormData, defaultStatus: EventFormD
   return {
     ...data,
     status: data.status ?? defaultStatus ?? "active",
+    latitude: data.latitude?.trim() ? data.latitude.trim() : null,
+    longitude: data.longitude?.trim() ? data.longitude.trim() : null,
     meeting_link: allowsLink && data.meeting_link?.trim() ? data.meeting_link.trim() : null,
     start_date: toSqlDateTime(data.start_date)!,
     end_date: toSqlDateTime(data.end_date)!,

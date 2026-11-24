@@ -14,6 +14,8 @@ export interface EventCreateData {
   end_date: string;
   status?: string;
   location: string;
+  latitude?: string | null;
+  longitude?: string | null;
   expected_attendees?: number | null;
   file_id?: number | null;
   church_id: number;

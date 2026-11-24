@@ -10,6 +10,7 @@ import { EventsConfiguration } from "@/modules/events/types";
 import { EventSettingSwitchRow } from "./settings/EventSettingSwitchRow";
 import { EventRemindersSettingCard } from "./settings/EventRemindersSettingCard";
 import { EventMobileVisibilityCard } from "./settings/EventMobileVisibilityCard";
+import { EventAutoAttendanceSettingCard } from "./settings/EventAutoAttendanceSettingCard";
 
 export function EventsSettingsTab() {
   const { t } = useTranslation();
@@ -73,6 +74,17 @@ export function EventsSettingsTab() {
           <EventMobileVisibilityCard
             visibleStatuses={formData.events_mobile_visible_statuses ?? []}
             onChange={(v) => updateField("events_mobile_visible_statuses", v)}
+            t={t}
+          />
+          <EventAutoAttendanceSettingCard
+            enabled={formData.attendance_auto_enabled}
+            radiusMeters={formData.attendance_auto_radius_meters}
+            servicesEnabled={formData.attendance_auto_services_enabled}
+            eventsEnabled={formData.attendance_auto_events_enabled}
+            onEnabledChange={(v) => updateField("attendance_auto_enabled", v)}
+            onRadiusChange={(v) => updateField("attendance_auto_radius_meters", v)}
+            onServicesEnabledChange={(v) => updateField("attendance_auto_services_enabled", v)}
+            onEventsEnabledChange={(v) => updateField("attendance_auto_events_enabled", v)}
             t={t}
           />
           <div className="flex justify-end pt-2">
