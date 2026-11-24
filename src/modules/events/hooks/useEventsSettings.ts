@@ -12,6 +12,10 @@ const SETTINGS_KEYS = [
   "events_send_reminders",
   "events_reminder_days_before",
   "events_mobile_visible_statuses",
+  "attendance_auto_enabled",
+  "attendance_auto_radius_meters",
+  "attendance_auto_services_enabled",
+  "attendance_auto_events_enabled",
 ].join(",");
 
 const defaultSettings: EventsConfiguration = {
@@ -22,6 +26,10 @@ const defaultSettings: EventsConfiguration = {
   events_send_reminders: true,
   events_reminder_days_before: 2,
   events_mobile_visible_statuses: ["active"],
+  attendance_auto_enabled: false,
+  attendance_auto_radius_meters: 100,
+  attendance_auto_services_enabled: true,
+  attendance_auto_events_enabled: true,
 };
 
 export function useEventsSettings() {
@@ -55,6 +63,10 @@ export function useEventsSettings() {
         events_mobile_visible_statuses: Array.isArray(parsedVisibleStatuses)
           ? parsedVisibleStatuses
           : defaultSettings.events_mobile_visible_statuses,
+        attendance_auto_enabled: Boolean(rawData.attendance_auto_enabled ?? defaultSettings.attendance_auto_enabled),
+        attendance_auto_radius_meters: Number(rawData.attendance_auto_radius_meters ?? defaultSettings.attendance_auto_radius_meters),
+        attendance_auto_services_enabled: Boolean(rawData.attendance_auto_services_enabled ?? defaultSettings.attendance_auto_services_enabled),
+        attendance_auto_events_enabled: Boolean(rawData.attendance_auto_events_enabled ?? defaultSettings.attendance_auto_events_enabled),
       };
     },
   });

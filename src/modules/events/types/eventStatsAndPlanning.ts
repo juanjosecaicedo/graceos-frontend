@@ -8,6 +8,10 @@ export interface EventsConfiguration {
   events_send_reminders: boolean;
   events_reminder_days_before: number;
   events_mobile_visible_statuses: EventStatus[];
+  attendance_auto_enabled: boolean;
+  attendance_auto_radius_meters: number;
+  attendance_auto_services_enabled: boolean;
+  attendance_auto_events_enabled: boolean;
 }
 
 export interface RootStatistics {

@@ -2166,7 +2166,13 @@
       "allow_guest_registration_label": "Permitir registro de invitados",
       "allow_guest_registration_desc": "Permite que personas no registradas como miembros se inscriban",
       "is_public_label": "Visibilidad e inscripción pública",
-      "is_public_desc": "El evento será visible para inscripciones públicas en la web / app"
+      "is_public_desc": "El evento será visible para inscripciones públicas en la web / app",
+      "latitude_label": "Latitud (Asistencia automática)",
+      "longitude_label": "Longitud (Asistencia automática)",
+      "search_coordinates_by_address": "Buscar coordenadas según la ubicación/dirección",
+      "geocode_address_empty": "Escribe primero la dirección o ubicación del evento.",
+      "geocode_success": "Coordenadas encontradas a partir de la dirección.",
+      "geocode_not_found": "No se encontraron coordenadas para esa dirección."
     },
     "delete_dialog_title": "¿Eliminar evento?",
     "delete_dialog_desc": "Esta acción no se puede deshacer. Esto eliminará permanentemente el evento y sus inscripciones asociadas.",
@@ -2340,6 +2346,14 @@
       "mobile_visibility_disabled_notice": "La planeación en la app móvil está deshabilitada (no hay estados seleccionados).",
       "mobile_visibility_select_all": "Seleccionar todos",
       "mobile_visibility_clear_all": "Desmarcar todos",
+      "auto_attendance_title": "Asistencia automática por geolocalización (App Móvil)",
+      "auto_attendance_description": "Registra automáticamente la asistencia cuando un miembro con sesión activa en la app móvil entra al radio del lugar de su iglesia (en día de servicio) o de un evento activo.",
+      "auto_attendance_radius": "Radio de cobertura permitido",
+      "meters_unit": "metros",
+      "auto_attendance_services": "Servicios de la iglesia",
+      "auto_attendance_services_desc": "Según latitud y longitud de la iglesia del miembro en día de servicio",
+      "auto_attendance_events": "Eventos presenciales / híbridos",
+      "auto_attendance_events_desc": "Según coordenadas o dirección del evento",
       "saving": "Guardando...",
       "save": "Guardar Ajustes"
     },
@@ -2537,7 +2551,8 @@
       "Course": "Curso",
       "Attendance": "Asistencia",
       "CommunicationTemplate": "Plantilla de comunicación",
-      "File": "Archivo"
+      "File": "Archivo",
+      "DailyVerseAssignment": "Asignación del versículo diario"
     }
   },
   "news": {

@@ -16,6 +16,8 @@ export interface EventAttributes {
   end_date: string;
   status: EventStatus | string;
   location: string;
+  latitude?: string | null;
+  longitude?: string | null;
   expected_attendees: number | null;
   notification_recipients: NotificationRecipients;
   file_id: number | null;
