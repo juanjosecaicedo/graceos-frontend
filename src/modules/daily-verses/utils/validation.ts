@@ -1,5 +1,6 @@
 import type { TFunction } from "@/context/i18n-context";
 import type { PublicContentConfig, SubmitDailyVerseContentInput } from "../types";
+import { summarySchema } from "../validations/engagement";
 import { evaluateThemeContrast } from "./contrast";
 
 export function validateAssignmentForm(
@@ -45,6 +46,10 @@ export function validateContentForm(
   }
   if (config.video_required && !values.video_path) {
     errors.video_path = t("daily_verse.validation.video_required");
+  }
+  const summary = summarySchema(t, config.summary_max_length ?? 5000).safeParse(values.summary_html);
+  if (!summary.success) {
+    errors.summary_html = summary.error.issues[0]?.message ?? "";
   }
   if (!values.guidelines_confirmed) {
     errors.guidelines_confirmed = t("daily_verse.validation.guidelines_required");

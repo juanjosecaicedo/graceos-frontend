@@ -1,4 +1,4 @@
-import type { DailyVerseAssignmentFilters } from "./index";
+import type { DailyVerseAssignmentFilters, DailyVerseCommentFilters } from "./index";
 
 export const dailyVerseKeys = {
   all: ["daily-verses"] as const,
@@ -14,6 +14,10 @@ export const dailyVerseKeys = {
     ["daily-verses", "stats", "global", params] as const,
   verseStats: (id: string | number) =>
     ["daily-verses", "stats", "verse", String(id)] as const,
+  comments: (id: string | number) =>
+    ["daily-verses", "comments", String(id)] as const,
+  commentList: (id: string | number, filters: DailyVerseCommentFilters) =>
+    ["daily-verses", "comments", String(id), filters] as const,
   fallbacks: (filters: Record<string, unknown>) =>
     ["daily-verses", "fallbacks", filters] as const,
   fallbackDetail: (id: string | number) =>

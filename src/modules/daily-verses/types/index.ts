@@ -1,4 +1,7 @@
 import type { ApiCollection, ApiResource, BaseFilters } from "@/types/Api";
+import type { DailyVerseEngagementSummary, DailyVerseGlobalEngagement } from "./engagement";
+
+export * from "./engagement";
 
 export type DailyVerseAssignmentStatus =
   | "scheduled"
@@ -83,6 +86,10 @@ export interface DailyVerseAttributes {
   meets_wcag_aa: boolean;
   guidelines_confirmed: boolean;
   guidelines_confirmed_at: string | null;
+  summary_html?: string | null;
+  has_summary?: boolean;
+  reactions_count?: number;
+  comments_count?: number;
   published_at: string | null;
   created_at: string;
   updated_at: string;
@@ -205,14 +212,22 @@ export interface DailyVerseSettings {
   video_autoplay: boolean;
   metrics_enabled: boolean;
   video_retention_days: number;
+  reactions_enabled: boolean;
+  reactions_allow_anonymous: boolean;
+  comments_enabled: boolean;
+  comments_allow_anonymous: boolean;
+  comments_max_length: number;
+  summary_max_length: number;
 }
 
 export interface DailyVerseViewStatsSummary {
   unique_viewers: number;
   story_1_unique_viewers: number;
   story_2_unique_viewers: number;
+  story_3_unique_viewers?: number;
   story_1_total_opens: number;
   story_2_total_opens: number;
+  story_3_total_opens?: number;
   total_opens: number;
   story_2_completion_rate: number;
   avg_video_progress_percent: number;
@@ -236,6 +251,7 @@ export interface DailyVerseGlobalStats {
   };
   views: DailyVerseViewStatsSummary;
   by_church: DailyVerseChurchStatsRow[];
+  engagement?: DailyVerseGlobalEngagement;
 }
 
 export interface DailyVerseSingleStats {
@@ -243,6 +259,8 @@ export interface DailyVerseSingleStats {
   verse_date: string;
   views: DailyVerseViewStatsSummary;
   by_church: DailyVerseChurchStatsRow[];
+  engagement?: DailyVerseEngagementSummary;
+  hidden_comments_count?: number;
 }
 
 export interface PublicRespondData {
@@ -275,6 +293,7 @@ export interface PublicContentConfig {
   contrast_enforcement: DailyVerseContrastEnforcement;
   allow_edit_after_submit: boolean;
   guidelines: string[];
+  summary_max_length?: number;
 }
 
 export interface PublicContentData {
@@ -341,6 +360,7 @@ export interface SubmitDailyVerseContentInput {
   theme_text_color: string;
   theme_font: string;
   theme_alignment: "left" | "center" | "right";
+  summary_html?: string | null;
   guidelines_confirmed: boolean;
 }
 

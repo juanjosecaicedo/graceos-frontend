@@ -8,6 +8,7 @@ import { useTranslation } from "@/context/i18n-context";
 import { useGlobalDailyVerseStats } from "../hooks/useDailyVerseStats";
 import { VerseMetricsPanel } from "./VerseMetricsPanel";
 import { AssignmentsSummaryCard } from "./stats/AssignmentsSummaryCard";
+import { EngagementSummaryCard } from "./stats/EngagementSummaryCard";
 import { StatsDateFilterBar } from "./stats/StatsDateFilterBar";
 import { StatsLoadingSkeleton } from "./stats/StatsLoadingSkeleton";
 
@@ -77,6 +78,7 @@ export function GlobalStatsContent() {
       {stats && (
         <div className="space-y-4">
           <AssignmentsSummaryCard assignments={stats.assignments} />
+          {stats.engagement && <EngagementSummaryCard engagement={stats.engagement} />}
           <VerseMetricsPanel views={stats.views} byChurch={stats.by_church} />
         </div>
       )}
