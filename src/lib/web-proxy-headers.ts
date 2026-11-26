@@ -1,3 +1,7 @@
+export function isPublicApiPath(url: string | undefined): boolean {
+  return url?.startsWith("/public/") ?? false
+}
+
 /**
  * Tells Laravel the real visitor IP so its public rate limits apply per person
  * instead of to this server. Laravel believes it only with the shared secret.
@@ -14,7 +18,7 @@ export function webProxyHeaders(
   const secret = env.WEB_PROXY_SECRET
 
   // Only relative public API paths, so the secret always goes to Laravel.
-  if (!secret || !url?.startsWith("/public/")) {
+  if (!secret || !isPublicApiPath(url)) {
     return {}
   }
 

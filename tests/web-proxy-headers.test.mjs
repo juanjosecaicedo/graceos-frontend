@@ -1,7 +1,7 @@
 // Run with: node --test tests/web-proxy-headers.test.mjs
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { webProxyHeaders } from "../src/lib/web-proxy-headers.ts"
+import { isPublicApiPath, webProxyHeaders } from "../src/lib/web-proxy-headers.ts"
 
 const env = { WEB_PROXY_SECRET: "s3cret" }
 const incoming = (values) => new Headers(values)
@@ -42,4 +42,12 @@ test("the trusted IP header can be chosen for other proxies", () => {
     webProxyHeaders("/public/churches", behindCloudflare, { ...env, END_USER_IP_HEADER: "cf-connecting-ip" })["X-End-User-Ip"],
     "203.0.113.9",
   )
+})
+
+test("only relative public paths count as the public API", () => {
+  assert.equal(isPublicApiPath("/public/member/absences"), true)
+
+  for (const url of ["/members", "https://evil.example/public/x", "//evil.example/public/x", undefined]) {
+    assert.equal(isPublicApiPath(url), false, String(url))
+  }
 })

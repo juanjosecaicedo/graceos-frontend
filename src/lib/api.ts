@@ -1,5 +1,5 @@
 import axios from "axios";
-import { webProxyHeaders } from "@/lib/web-proxy-headers";
+import { isPublicApiPath, webProxyHeaders } from "@/lib/web-proxy-headers";
 
 const api = axios.create({
   baseURL:
@@ -87,14 +87,18 @@ export async function getForwardHeaders(): Promise<Record<string, string>> {
 api.interceptors.request.use(
   async (config) => {
     if (typeof window === "undefined") {
-      try {
-        const { auth } = await import("@/auth");
-        const session = await auth();
-        if (session?.user?.access_token) {
-          config.headers.set("Authorization", `Bearer ${session.user.access_token}`);
+      // The public API identifies members, not staff: an expired staff token
+      // would only get these calls rejected.
+      if (!isPublicApiPath(config.url)) {
+        try {
+          const { auth } = await import("@/auth");
+          const session = await auth();
+          if (session?.user?.access_token) {
+            config.headers.set("Authorization", `Bearer ${session.user.access_token}`);
+          }
+        } catch {
+          // ignore if auth is unavailable
         }
-      } catch {
-        // ignore if auth is unavailable
       }
 
       try {
