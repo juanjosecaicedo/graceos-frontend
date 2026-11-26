@@ -55,7 +55,17 @@ export default function LessonsContent({ courseId }: { courseId?: number | strin
   const handleEdit = (lesson: CourseLessonResource) => {
     setSelected(lesson);
     setIsDialogOpen(true);
-    form.reset({ name: lesson.attributes.name, content: lesson.attributes.content ?? "", order: lesson.attributes.order, duration_minutes: lesson.attributes.duration_minutes, is_published: lesson.attributes.is_published, video_url: lesson.attributes.video_url ?? "", course_id: lesson.attributes.course_id });
+    form.reset({
+      name: lesson.attributes.name,
+      content: lesson.attributes.content ?? "",
+      order: lesson.attributes.order,
+      duration_minutes: lesson.attributes.duration_minutes,
+      is_published: lesson.attributes.is_published,
+      video_url: lesson.attributes.video_url ?? "",
+      video_file_id: lesson.attributes.video_file_id ?? null,
+      resource_file_ids: lesson.attributes.resource_file_ids ?? [],
+      course_id: lesson.attributes.course_id,
+    });
   };
 
   const filters: DataTableFilter[] = [

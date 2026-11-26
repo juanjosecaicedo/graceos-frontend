@@ -48,6 +48,8 @@ export const getLessonSchema = (t?: TranslateFn | string) =>
     duration_minutes: z.number().min(1, resolveMessage(t, "schools.validation.duration_min", "Min 1 minute")),
     is_published: z.boolean(),
     video_url: z.string().url(resolveMessage(t, "schools.validation.invalid_url", "Invalid URL")).optional().or(z.literal("")).nullable(),
+    video_file_id: z.number().optional().nullable(),
+    resource_file_ids: z.array(z.number()).optional(),
     course_id: z.number().min(1, resolveMessage(t, "schools.validation.course_required", "Course required")),
   });
 
