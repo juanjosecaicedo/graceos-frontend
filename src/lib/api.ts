@@ -1,4 +1,5 @@
 import axios from "axios";
+import { webProxyHeaders } from "@/lib/web-proxy-headers";
 
 const api = axios.create({
   baseURL:
@@ -105,6 +106,20 @@ api.interceptors.request.use(
         }
       } catch {
         // ignore if headers forwarding fails
+      }
+
+      try {
+        const { headers } = await import("next/headers");
+        const proxyHeaders = Object.entries(webProxyHeaders(config.url, await headers(), process.env));
+        for (const [key, value] of proxyHeaders) {
+          config.headers.set(key, value);
+        }
+        if (proxyHeaders.length > 0) {
+          // A redirect would carry the secret to wherever it points.
+          config.maxRedirects = 0;
+        }
+      } catch {
+        // outside a request there is no visitor to report
       }
     }
     return config;
