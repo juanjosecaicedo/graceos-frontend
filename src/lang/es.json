@@ -2350,6 +2350,8 @@
       "auto_attendance_description": "Registra automáticamente la asistencia cuando un miembro con sesión activa en la app móvil entra al radio del lugar de su iglesia (en día de servicio) o de un evento activo.",
       "auto_attendance_radius": "Radio de cobertura permitido",
       "meters_unit": "metros",
+      "auto_attendance_early_minutes": "Margen de llegada anticipada",
+      "minutes_before_unit": "min antes",
       "auto_attendance_services": "Servicios de la iglesia",
       "auto_attendance_services_desc": "Según latitud y longitud de la iglesia del miembro en día de servicio",
       "auto_attendance_events": "Eventos presenciales / híbridos",

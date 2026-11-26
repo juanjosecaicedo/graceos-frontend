@@ -67,7 +67,7 @@ Todas las notificaciones del sistema extienden `BaseNotification` (ejecutándose
 | **Versículo Diario** | `DailyVersePublishedNotification` | Cuando `PublishDailyVerseJob` publica el versículo del día, envía Push FCM a todos los miembros activos con token en iglesias que tengan `daily_verse_enabled = true`. |
 | **Peticiones de Oración** | `PrayerReceivedNotification` | Cuando otro miembro pulsa **«Estoy orando»** sobre una petición en el muro. |
 | **Escuelas y Cursos** | `CourseCompletedNotification` | Cuando el miembro completa el 100 % de las lecciones de un curso y se emite automáticamente su certificado UUID. |
-| **Carnet Digital / Check-in QR** | `AttendanceCheckInNotification` | Al escanear exitosamente el código QR del carnet digital del miembro en `/attendance`. |
+| **Carnet Digital / Check-in QR y Asistencia Automática** | `AttendanceCheckInNotification` | Al escanear exitosamente el código QR del carnet digital del miembro en `/attendance` o al registrarse su **asistencia automática por geolocalización** (`POST /api/v1/public/member/attendances/auto-check-in`). |
 | **Diezmos y Ofrendas en Línea** | `OfferingReceiptNotification`, `DonationCertificateNotification` | Al confirmarse el pago en Stripe (Push FCM + Email) y al solicitar el certificado anual de donación (Email + WhatsApp). |
 | **Grupos Pequeños / Células** | `SmallGroupJoinRequestedNotification`, `SmallGroupJoinApprovedNotification` | Al líder cuando un miembro solicita unirse a su célula, y al miembro cuando su solicitud es aprobada. |
 | **Planes de Lectura** | `ReadingPlanCompletedNotification` | Cuando el miembro completa todos los días de un plan de lectura bíblica. |
@@ -83,8 +83,11 @@ Desde la pantalla de inicio de la aplicación móvil, el miembro cuenta con acce
   <Step title="Reprogramar Citas Pastorales">
     En el detalle de una cita propia (`PATCH /api/v1/public/member/appointments/{id}/reschedule`), el miembro puede elegir una nueva fecha y hora futura (`scheduled_at`). El servidor verifica que sea el titular de la cita y valida todas las reglas de agenda de la iglesia (`validateSchedulingRules`).
   </Step>
-  <Step title="Resumen y Racha Semanal de Asistencias">
-    En la pantalla de **Mis Asistencias**, una tarjeta superior (`GET /api/v1/public/member/attendances/summary`) muestra el total de asistencias (`total_attendances`), desglose entre **Servicios** (`total_services`) y **Eventos** (`total_events`), fecha de última asistencia y la **racha de semanas consecutivas (`streak_weeks`)**. Además, el registro de asistencia (`POST /attendances`) valida que no se envíen fechas futuras ni eventos inactivos o fuera de fecha.
+  <Step title="Resumen, Racha Semanal y Asistencia Automática por Geolocalización">
+    En la pantalla de **Mis Asistencias**, una tarjeta superior (`GET /api/v1/public/member/attendances/summary`) muestra el total de asistencias (`total_attendances`), desglose entre **Servicios** (`total_services`) y **Eventos** (`total_events`), fecha de última asistencia y la **racha de semanas consecutivas (`streak_weeks`)**.
+    Además, cuando la **Asistencia automática por geolocalización** está activa en el sistema:
+    - La app carga el contexto de la iglesia a la que pertenece el miembro (`GET /api/v1/public/member/attendances/auto-context`), incluyendo sus coordenadas, el radio permitido en metros (`radius_meters`), el margen de llegada anticipada (`early_arrival_minutes`), los servicios de ese día y los eventos activos de hoy.
+    - Cuando el miembro con sesión activa se encuentra dentro del radio configurado durante la ventana horaria del servicio o evento (desde `hora_inicio - early_arrival_minutes` hasta `hora_fin`), la app envía automáticamente `POST /api/v1/public/member/attendances/auto-check-in`, muestra una notificación local/Push de confirmación y actualiza el banner de estado de su iglesia en **Mi Asistencia**. Si el servicio aún no ha comenzado, programa un temporizador para evaluar la ubicación automáticamente cuando inicie el horario.
   </Step>
   <Step title="Cancelar Inscripción a Eventos">
     En **Mis Inscripciones a Eventos**, el miembro puede cancelar su propia participación (`DELETE /api/v1/public/member/event-registrations/{id}/cancel`) previa confirmación, cambiando el estado de su registro a `cancelled` y liberando el cupo.

@@ -2113,6 +2113,8 @@
       "auto_attendance_description": "Automatically records attendance when an identified member in the mobile app enters the configured radius of their church (on service day) or an active event.",
       "auto_attendance_radius": "Allowed geofence radius",
       "meters_unit": "meters",
+      "auto_attendance_early_minutes": "Early arrival grace margin",
+      "minutes_before_unit": "min before",
       "auto_attendance_services": "Church services",
       "auto_attendance_services_desc": "Uses member's church latitude and longitude on service days",
       "auto_attendance_events": "In-person / hybrid events",
