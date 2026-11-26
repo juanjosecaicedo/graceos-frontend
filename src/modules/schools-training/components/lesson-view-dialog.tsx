@@ -34,7 +34,7 @@ export function LessonViewDialog({ isOpen, onOpenChange, lesson }: Props) {
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[540px] max-h-[85vh] overflow-y-auto">
+      <DialogContent onContextMenu={(e) => e.preventDefault()} className="sm:max-w-3xl max-h-[90vh] overflow-y-auto select-none">
         <DialogHeader>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
             <Badge variant="outline" className="gap-1 bg-primary/10 text-primary border-primary/20">{t("schools.lessons.lesson_number", { number: lesson.order })}</Badge>
@@ -52,14 +52,11 @@ export function LessonViewDialog({ isOpen, onOpenChange, lesson }: Props) {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-3 pt-2">
+        <div className="space-y-4 pt-2">
           {lesson.video_file?.url ? (
             <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
-              <div className="flex items-center justify-between text-xs font-medium">
-                <span className="flex items-center gap-1.5"><Video className="size-4 text-primary" />{lesson.video_file.name}</span>
-                <a href={lesson.video_file.url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline flex items-center gap-1">{t("schools.lessons.watch_video")} <ExternalLink className="size-3" /></a>
-              </div>
-              <video controls src={lesson.video_file.url} className="w-full rounded-md max-h-56 bg-black" preload="metadata" />
+              <div className="flex items-center gap-1.5 text-xs font-medium"><Video className="size-4 text-primary" /><span className="truncate">{lesson.video_file.name}</span></div>
+              <video controls controlsList="nodownload noremoteplayback" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} src={lesson.video_file.url} className="w-full rounded-md aspect-video max-h-[460px] bg-black" preload="metadata" />
             </div>
           ) : lesson.video_url ? (
             <div className="p-3 bg-muted/40 rounded-lg border flex items-center justify-between">

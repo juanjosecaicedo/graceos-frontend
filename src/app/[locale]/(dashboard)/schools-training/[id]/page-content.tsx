@@ -13,8 +13,10 @@ import { LessonFormDialog } from "@/modules/schools-training/components/lesson-f
 import { EnrollmentFormDialog } from "@/modules/schools-training/components/enrollment-form-dialog";
 import LoadingSpinner from "@/components/loading-spinner";
 import { useCourseDetailPageState } from "@/modules/schools-training/hooks/useCourseDetailPageState";
+import { useDisableInspectGuard } from "@/modules/schools-training/hooks/useDisableInspectGuard";
 
 export default function CourseDetailPage() {
+  useDisableInspectGuard(true);
   const { hasPermission } = usePermissions();
   const s = useCourseDetailPageState();
 
