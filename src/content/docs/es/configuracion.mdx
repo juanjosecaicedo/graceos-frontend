@@ -84,7 +84,7 @@ Al entrar a **Configuración**, en la parte superior verás cuatro tarjetas de r
 
 <Steps>
   <Step title="Ajustar parámetros por módulo">
-    En el grupo **Módulos** (**Citas**, **Voluntariado**, **Eventos** y **Ausencias**), configura las preferencias específicas de cada área y guarda los cambios.
+    En el grupo **Módulos** (**Citas**, **Voluntariado**, **Eventos** y **Ausencias**), configura las preferencias específicas de cada área y guarda los cambios. En la pestaña **Eventos**, además de las reglas de inscripción, recordatorios y visibilidad móvil de planeación, puedes habilitar la **Asistencia automática por geolocalización (App Móvil)**, definiendo el **Radio de cobertura permitido (metros)**, el **Margen de llegada anticipada (minutos antes del inicio)** y si aplica a **Servicios de la iglesia** y/o **Eventos presenciales o híbridos**.
   </Step>
   <Step title="Configurar políticas de seguridad y auditoría">
     En la pestaña **Seguridad**, define el **Tiempo de Sesión (minutos)**, la **Expiración de Contraseña (días)**, los **Intentos de Login Permitidos**, si deseas mantener activo el **Registro de Auditoría**, el **Purgado de Registro de Auditoría** automático y los **Días de Retención del Registro de Auditoría**.
@@ -143,6 +143,22 @@ Al entrar a **Configuración**, en la parte superior verás cuatro tarjetas de r
 | **Registro de Auditoría** | Interruptor | Activado | Guarda historial de acciones del sistema |
 | **Habilitar Purgado de Registro de Auditoría** | Interruptor | Desactivado | Elimina registros antiguos automáticamente |
 | **Días de Retención del Registro de Auditoría** | Número | `30` / `365` | Días que se conservan los registros antes de purgarse |
+
+### Eventos y Asistencia Automática por Geolocalización
+
+| Campo visible | Tipo / Opciones | Valor inicial habitual | Regla / Notas |
+| --- | --- | --- | --- |
+| **Habilitar módulo de eventos** | Interruptor | Activado | Activa o desactiva la gestión global de eventos |
+| **Permitir inscripciones públicas desde la web/app** | Interruptor | Activado | Permite inscripciones desde el portal público y la app móvil |
+| **Permitir inscripciones de invitados (no miembros)** | Interruptor | Activado | Permite el registro de asistentes externos sin cuenta de miembro |
+| **Auto-confirmar inscripciones a eventos gratuitos** | Interruptor | Activado | Marca automáticamente como `Confirmado` los registros sin costo |
+| **Enviar recordatorios automáticos** y **Días de anticipación** | Interruptor / Número | Activado (`1` o `2` días) | Envía recordatorios por correo y Push FCM a los inscritos confirmados |
+| **Visibilidad de Planeación en App Móvil** | Casillas de estado | `Activo` | Define qué estados de eventos (`draft`, `active`, `completed`, etc.) son visibles en el calendario de la app móvil |
+| **Asistencia automática por geolocalización (App Móvil)** (`attendance_auto_enabled`) | Interruptor | Desactivado | Registra automáticamente la asistencia cuando un miembro con sesión activa en la app móvil entra al radio de su iglesia (en día y horario de servicio) o de un evento activo |
+| **Radio de cobertura permitido** (`attendance_auto_radius_meters`) | Número (metros) | `100` m | Distancia máxima en metros (`10` a `10000` m) respecto a las coordenadas de la iglesia o del evento |
+| **Margen de llegada anticipada** (`attendance_auto_early_arrival_minutes`) | Número (minutos) | `15` min | Minutos antes de la hora de inicio (`0` a `240` min) desde los cuales se permite registrar la asistencia automática |
+| **Servicios de la iglesia** (`attendance_auto_services_enabled`) | Interruptor | Activado | Habilita el registro automático en los servicios programados para ese día en la iglesia del miembro |
+| **Eventos presenciales / híbridos** (`attendance_auto_events_enabled`) | Interruptor | Activado | Habilita el registro automático según las coordenadas o dirección del evento |
 
 ---
 

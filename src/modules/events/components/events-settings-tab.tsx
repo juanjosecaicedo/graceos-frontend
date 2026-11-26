@@ -56,33 +56,28 @@ export function EventsSettingsTab() {
         <CardContent className="space-y-6">
           {switchRows.map(({ key, icon, labelKey, descKey }) => (
             <EventSettingSwitchRow
-              key={key}
-              icon={icon}
-              label={t(labelKey)}
-              description={t(descKey)}
-              checked={formData[key]}
-              onCheckedChange={(v) => updateField(key, v)}
+              key={key} icon={icon} label={t(labelKey)} description={t(descKey)}
+              checked={formData[key]} onCheckedChange={(v) => updateField(key, v)}
             />
           ))}
           <EventRemindersSettingCard
-            enabled={formData.events_send_reminders}
-            daysBefore={formData.events_reminder_days_before}
+            enabled={formData.events_send_reminders} daysBefore={formData.events_reminder_days_before}
             onEnabledChange={(v) => updateField("events_send_reminders", v)}
-            onDaysChange={(v) => updateField("events_reminder_days_before", v)}
-            t={t}
+            onDaysChange={(v) => updateField("events_reminder_days_before", v)} t={t}
           />
           <EventMobileVisibilityCard
             visibleStatuses={formData.events_mobile_visible_statuses ?? []}
-            onChange={(v) => updateField("events_mobile_visible_statuses", v)}
-            t={t}
+            onChange={(v) => updateField("events_mobile_visible_statuses", v)} t={t}
           />
           <EventAutoAttendanceSettingCard
             enabled={formData.attendance_auto_enabled}
             radiusMeters={formData.attendance_auto_radius_meters}
+            earlyArrivalMinutes={formData.attendance_auto_early_arrival_minutes}
             servicesEnabled={formData.attendance_auto_services_enabled}
             eventsEnabled={formData.attendance_auto_events_enabled}
             onEnabledChange={(v) => updateField("attendance_auto_enabled", v)}
             onRadiusChange={(v) => updateField("attendance_auto_radius_meters", v)}
+            onEarlyArrivalChange={(v) => updateField("attendance_auto_early_arrival_minutes", v)}
             onServicesEnabledChange={(v) => updateField("attendance_auto_services_enabled", v)}
             onEventsEnabledChange={(v) => updateField("attendance_auto_events_enabled", v)}
             t={t}

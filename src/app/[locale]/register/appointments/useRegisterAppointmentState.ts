@@ -4,26 +4,16 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { MemberLookupData } from "@/modules/members/api-client/members";
-import { getPublicMemberSession, clearPublicMemberSession } from "@/modules/members/utils/publicMemberSession";
+import { useMemberSession } from "@/modules/members/hooks/useMemberSession";
 import { usePublicAppointmentMutations } from "@/modules/appointments/hooks/usePublicAppointments";
 import { appointmentPublicFormSchema } from "@/modules/appointments/components/appointment-public-schema";
 
 export function useRegisterAppointmentState() {
-  const [member, setMember] = useState<MemberLookupData | null>(null);
-  const [isInitializing, setIsInitializing] = useState(true);
+  const { member, setMember, isInitializing, logout: handleLogout } = useMemberSession();
   const [viewMode, setViewMode] = useState<"portal" | "form">("portal");
   const currentYear = new Date().getFullYear();
 
   const { createAppointment, isCreating } = usePublicAppointmentMutations();
-
-  useEffect(() => {
-    const session = getPublicMemberSession();
-    queueMicrotask(() => {
-      if (session) setMember(session);
-      setIsInitializing(false);
-    });
-  }, []);
 
   const form = useForm<z.infer<typeof appointmentPublicFormSchema>>({
     resolver: zodResolver(appointmentPublicFormSchema),
@@ -36,11 +26,6 @@ export function useRegisterAppointmentState() {
   useEffect(() => {
     if (member?.id) form.setValue("member_id", member.id);
   }, [member, form]);
-
-  const handleLogout = () => {
-    clearPublicMemberSession();
-    setMember(null);
-  };
 
   const handleFormSubmit = async (data: z.infer<typeof appointmentPublicFormSchema>) => {
     if (!member) return;

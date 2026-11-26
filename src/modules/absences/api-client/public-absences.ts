@@ -1,4 +1,4 @@
-import { BaseApi } from "@/lib/api/baseApi"
+import { MemberBoundApi } from "@/modules/members/api-client/member-auth"
 import {
   AbsenceResource,
   AbsencesCollection,
@@ -15,7 +15,7 @@ export interface PublicAbsenceTypesResponse {
   types: PublicAbsenceTypeOption[]
 }
 
-class PublicAbsencesApi extends BaseApi {
+class PublicAbsencesApi extends MemberBoundApi {
   constructor() {
     super("/api/absences/public")
   }

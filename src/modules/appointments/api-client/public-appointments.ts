@@ -1,4 +1,4 @@
-import { BaseApi } from '@/lib/api/baseApi'
+import { MemberBoundApi } from '@/modules/members/api-client/member-auth'
 import {
   AppointmentsCollection,
   AppointmentCategoriesCollection,
@@ -23,7 +23,7 @@ export interface AvailableSlotsResponse {
   }
 }
 
-class PublicAppointmentsApi extends BaseApi {
+class PublicAppointmentsApi extends MemberBoundApi {
   constructor() {
     super('/api/appointments/public')
   }

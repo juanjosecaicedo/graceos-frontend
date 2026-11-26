@@ -5,7 +5,6 @@ import {
   CreateData,
   Filters,
   MemberLookupData,
-  MemberLookupResponse,
   MemberResource,
   MembersCollection,
   UpdateData,
@@ -18,7 +17,7 @@ import { MemberStats } from "@/modules/members/types/stats";
 import { MemberFamilyAndPreferencesResponse } from "@/modules/members/types/family";
 import { ApiCollection } from "@/types/Api";
 
-export type { MemberLookupData, MemberLookupResponse };
+export type { MemberLookupData };
 
 class Members extends CrudApi<{ data: MemberResource }, MembersCollection, Filters, CreateData, UpdateData> {
   constructor() {
@@ -78,10 +77,6 @@ class Members extends CrudApi<{ data: MemberResource }, MembersCollection, Filte
 
   async deleteFollowUp(memberId: string | number, followUpId: string | number): Promise<void> {
     return this.request<void>(`/members/${memberId}/visitor-follow-ups/${followUpId}`, { method: "DELETE" });
-  }
-
-  async lookup(documentNumber: string) {
-    return this.request<MemberLookupResponse>(`/members/public/lookup?document_number=${encodeURIComponent(documentNumber)}`);
   }
 
   async regenerateCard(memberId: string | number) {

@@ -50,6 +50,6 @@ export const DOCS_MODULES: readonly DocModuleConfig[] = [
   m("comunicaciones", "Comunicaciones y Noticias", "Publicación de noticias, plantillas de mensajes, notificaciones y chat.", "communications", "estable"),
   m("almacenamiento-qr", "Almacenamiento y Códigos QR", "Gestor de archivos por carpetas con visibilidad y generador de códigos QR.", "communications", "estable"),
   m("testimonios", "Muro de Testimonios", "Moderación de testimonios de la congregación, publicación anónima y reacciones.", "communications", "estable"),
-  m("versiculo-diario", "Versículo Diario", "Devocionales diarios globales, asignaciones, aprobación y analíticas.", "platform", "beta"),
+  m("versiculo-diario", "Versículo Diario", "Devocionales diarios globales, asignaciones, aprobación y analíticas.", "platform", "estable"),
   m("app-movil-seguridad", "App Móvil, Push FCM y Seguridad", "Ecosistema móvil para miembros, notificaciones Push FCM y aislamiento multi-iglesia.", "platform", "estable"),
 ];

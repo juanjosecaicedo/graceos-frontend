@@ -31,9 +31,6 @@ export async function GET(request: NextRequest) {
 
     const { data } = await api.get("/public/member/absences", {
       params,
-      headers: {
-        "X-Public-Api-Key": process.env.NEXT_PUBLIC_API_KEY,
-      },
     })
 
     return NextResponse.json(data)
@@ -62,18 +59,13 @@ export async function POST(request: NextRequest) {
       const { data } = await api.post("/public/member/absences", forwardForm, {
         headers: {
           "Content-Type": "multipart/form-data",
-          "X-Public-Api-Key": process.env.NEXT_PUBLIC_API_KEY,
         },
       })
       return NextResponse.json(data, { status: 201 })
     }
 
     const body = await request.json()
-    const { data } = await api.post("/public/member/absences", body, {
-      headers: {
-        "X-Public-Api-Key": process.env.NEXT_PUBLIC_API_KEY,
-      },
-    })
+    const { data } = await api.post("/public/member/absences", body)
     return NextResponse.json(data, { status: 201 })
   } catch (error) {
     if (axios.isAxiosError(error)) {

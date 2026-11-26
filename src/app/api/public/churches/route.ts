@@ -8,9 +8,6 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const { data } = await api.get('/public/churches', {
       params: Object.fromEntries(searchParams),
-      headers: {
-        'X-Public-Api-Key': process.env.NEXT_PUBLIC_API_KEY
-      }
     })
 
     return NextResponse.json(data)

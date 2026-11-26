@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -12,11 +12,7 @@ import { Button } from "@/components/ui/button";
 import { PublicMemberLookupCard } from "@/modules/appointments/components/PublicMemberLookupCard";
 import { AbsenceForm } from "@/modules/absences/components/absence-form";
 import { PublicAbsencesView } from "@/modules/absences/components/PublicAbsencesView";
-import {
-  getPublicMemberSession,
-  clearPublicMemberSession,
-} from "@/modules/members/utils/publicMemberSession";
-import { MemberLookupData } from "@/modules/members/api-client/members";
+import { useMemberSession } from "@/modules/members/hooks/useMemberSession";
 import { usePublicAbsenceMutations } from "@/modules/absences/hooks/usePublicAbsences";
 import { AbsenceFormData } from "@/modules/absences/validations";
 import {
@@ -30,28 +26,13 @@ import { toast } from "sonner";
 
 export default function PublicAbsencesPage() {
   const { t } = useTranslation();
-  const [member, setMember] = useState<MemberLookupData | null>(null);
-  const [isInitializing, setIsInitializing] = useState(true);
+  const { member, setMember, isInitializing, logout: handleLogout } = useMemberSession();
   const [viewMode, setViewMode] = useState<"portal" | "form">("portal");
   const [currentYear] = useState<number>(() => new Date().getFullYear());
 
   const { createAbsence, isCreating } = usePublicAbsenceMutations();
 
   const isStaff = Boolean(member?.is_pastor || member?.is_employee);
-
-  useEffect(() => {
-    const activeSession = getPublicMemberSession();
-    if (activeSession) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setMember(activeSession);
-    }
-    setIsInitializing(false);
-  }, []);
-
-  const handleLogout = () => {
-    clearPublicMemberSession();
-    setMember(null);
-  };
 
   const handleFormSubmit = async (data: AbsenceFormData) => {
     if (!member) return;

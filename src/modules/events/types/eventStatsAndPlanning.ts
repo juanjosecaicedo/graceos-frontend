@@ -10,6 +10,7 @@ export interface EventsConfiguration {
   events_mobile_visible_statuses: EventStatus[];
   attendance_auto_enabled: boolean;
   attendance_auto_radius_meters: number;
+  attendance_auto_early_arrival_minutes: number;
   attendance_auto_services_enabled: boolean;
   attendance_auto_events_enabled: boolean;
 }

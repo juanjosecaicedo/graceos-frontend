@@ -16,9 +16,6 @@ export async function GET(request: NextRequest) {
 
     const { data } = await api.get('/public/member/appointments/available-categories', {
       params,
-      headers: {
-        'X-Public-Api-Key': process.env.NEXT_PUBLIC_API_KEY
-      }
     })
     return NextResponse.json(data)
   } catch (error) {

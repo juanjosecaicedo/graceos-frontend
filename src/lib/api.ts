@@ -1,5 +1,7 @@
-import axios from "axios";
-import { webProxyHeaders } from "@/lib/web-proxy-headers";
+import axios, { AxiosError } from "axios";
+import { MEMBER_TOKEN_COOKIE } from "@/lib/member-token-cookie";
+import { publicApiRequest } from "@/lib/public-api-request";
+import { isPublicApiPath, webProxyHeaders } from "@/lib/web-proxy-headers";
 
 const api = axios.create({
   baseURL:
@@ -87,14 +89,18 @@ export async function getForwardHeaders(): Promise<Record<string, string>> {
 api.interceptors.request.use(
   async (config) => {
     if (typeof window === "undefined") {
-      try {
-        const { auth } = await import("@/auth");
-        const session = await auth();
-        if (session?.user?.access_token) {
-          config.headers.set("Authorization", `Bearer ${session.user.access_token}`);
+      // The public API identifies members, not staff: an expired staff token
+      // would only get these calls rejected.
+      if (!isPublicApiPath(config.url)) {
+        try {
+          const { auth } = await import("@/auth");
+          const session = await auth();
+          if (session?.user?.access_token) {
+            config.headers.set("Authorization", `Bearer ${session.user.access_token}`);
+          }
+        } catch {
+          // ignore if auth is unavailable
         }
-      } catch {
-        // ignore if auth is unavailable
       }
 
       try {
@@ -108,18 +114,34 @@ api.interceptors.request.use(
         // ignore if headers forwarding fails
       }
 
-      try {
-        const { headers } = await import("next/headers");
-        const proxyHeaders = Object.entries(webProxyHeaders(config.url, await headers(), process.env));
-        for (const [key, value] of proxyHeaders) {
+      if (isPublicApiPath(config.url)) {
+        const { headers, cookies } = await import("next/headers");
+        const incoming = await headers();
+        const decision = publicApiRequest({
+          url: config.url!,
+          method: config.method ?? "get",
+          incoming,
+          token: (await cookies()).get(MEMBER_TOKEN_COOKIE)?.value,
+          env: process.env,
+        });
+
+        if (decision.rejectWith) {
+          // Shaped like a Laravel error so every route handler passes it on.
+          throw new AxiosError("Request refused", undefined, config, undefined, {
+            status: decision.rejectWith,
+            statusText: "",
+            headers: {},
+            config,
+            data: { message: decision.rejectWith === 401 ? "Unauthenticated." : "Forbidden." },
+          });
+        }
+
+        const proxyHeaders = webProxyHeaders(config.url, incoming, process.env);
+        for (const [key, value] of Object.entries({ ...decision.headers, ...proxyHeaders })) {
           config.headers.set(key, value);
         }
-        if (proxyHeaders.length > 0) {
-          // A redirect would carry the secret to wherever it points.
-          config.maxRedirects = 0;
-        }
-      } catch {
-        // outside a request there is no visitor to report
+        // A redirect would carry the secrets to wherever it points.
+        config.maxRedirects = 0;
       }
     }
     return config;

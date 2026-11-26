@@ -2113,6 +2113,8 @@
       "auto_attendance_description": "Automatically records attendance when an identified member in the mobile app enters the configured radius of their church (on service day) or an active event.",
       "auto_attendance_radius": "Allowed geofence radius",
       "meters_unit": "meters",
+      "auto_attendance_early_minutes": "Early arrival grace margin",
+      "minutes_before_unit": "min before",
       "auto_attendance_services": "Church services",
       "auto_attendance_services_desc": "Uses member's church latitude and longitude on service days",
       "auto_attendance_events": "In-person / hybrid events",
@@ -3430,6 +3432,12 @@
       "register_button": "Register as New Member",
       "enter_document": "Please enter your document number.",
       "not_found_msg": "We could not find a registered member with this ID number. If you are not registered yet, you can do so below.",
+      "code_sent": "If the document is registered with an email, we sent you a code. It expires in 10 minutes.",
+      "code_label": "Code",
+      "verify_code": "Verify code",
+      "resend_code": "Resend code",
+      "change_document": "Change document",
+      "error_title": "We could not continue",
       "welcome_toast": "Welcome {name}!"
     },
     "public": {
