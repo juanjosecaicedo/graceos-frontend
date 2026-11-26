@@ -1,6 +1,29 @@
-node_modules
+# Dependencias y salidas de build
+**/node_modules
 .next
 dist
-.env
+out
+coverage
+
+# Secretos
+**/.env*
+
+# Git, editores y agentes
 .git
-*.log
+.gitignore
+.vscode
+.agent
+.agents
+.claude
+.codex
+.impeccable
+.junie
+
+# No necesarios para el build
+Dockerfile
+.dockerignore
+*.md
+skills-lock.json
+package-lock.json
+**/*.log
+**/*.tsbuildinfo
