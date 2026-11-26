@@ -134,7 +134,7 @@ src/
 
     # API Backend Laravel
     NEXT_PUBLIC_LARAVEL_API_URL="http://localhost/api/v1"
-    NEXT_PUBLIC_API_KEY=""
+    PUBLIC_API_KEY=""
     ```
 
 4.  **Iniciar el servidor de desarrollo:**

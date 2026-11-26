@@ -4,11 +4,7 @@ import axios from "axios"
 
 export async function GET() {
   try {
-    const { data } = await api.get("/public/member/absences/types", {
-      headers: {
-        "X-Public-Api-Key": process.env.NEXT_PUBLIC_API_KEY,
-      },
-    })
+    const { data } = await api.get("/public/member/absences/types")
     return NextResponse.json(data)
   } catch (error) {
     if (axios.isAxiosError(error)) {

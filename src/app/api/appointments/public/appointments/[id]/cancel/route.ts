@@ -16,9 +16,6 @@ export async function DELETE(
 
     const { data } = await api.delete(`/public/member/appointments/${id}/cancel`, {
       params: queryParams,
-      headers: {
-        'X-Public-Api-Key': process.env.NEXT_PUBLIC_API_KEY
-      }
     })
     return NextResponse.json(data)
   } catch (error) {

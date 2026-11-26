@@ -3432,6 +3432,12 @@
       "register_button": "Registrarme como Nuevo Miembro",
       "enter_document": "Por favor ingresa tu número de documento.",
       "not_found_msg": "No encontramos un miembro registrado con este número de documento. Si aún no estás registrado, puedes hacerlo a continuación.",
+      "code_sent": "Si el documento está registrado con un correo, te enviamos un código. Vence en 10 minutos.",
+      "code_label": "Código",
+      "verify_code": "Verificar código",
+      "resend_code": "Reenviar código",
+      "change_document": "Cambiar documento",
+      "error_title": "No pudimos continuar",
       "welcome_toast": "¡Bienvenido/a {name}!"
     },
     "public": {
