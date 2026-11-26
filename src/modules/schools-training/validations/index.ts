@@ -26,6 +26,7 @@ export const getCourseSchema = (t?: TranslateFn | string) =>
     }),
     is_public_to_members: z.boolean(),
     church_id: z.number().min(1, resolveMessage(t, "schools.validation.church_required", "Church required")),
+    tutor_ids: z.array(z.number()).optional(),
   });
 
 export const getEnrollmentSchema = (t?: TranslateFn | string) =>

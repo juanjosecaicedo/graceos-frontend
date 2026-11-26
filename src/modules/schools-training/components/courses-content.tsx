@@ -43,21 +43,21 @@ export default function CoursesContent() {
   const pagination = useMemo(() => ({ page: urlState.page, pageSize: urlState.perPage, total: data?.meta?.total || 0 }), [urlState.page, urlState.perPage, data]);
 
   const { create, update, destroy, isLoading: isMutating } = useCoursesMutations();
-  const form = useForm<CourseFormData>({ resolver: zodResolver(getCourseSchema(t)), defaultValues: { status: "active", level: "basic", is_public_to_members: true } });
+  const form = useForm<CourseFormData>({ resolver: zodResolver(getCourseSchema(t)), defaultValues: { status: "active", level: "basic", is_public_to_members: true, tutor_ids: [] } });
 
   const onSubmit = async (formData: CourseFormData) => {
     if (!selected) await create.mutateAsync(formData);
     else await update.mutateAsync({ id: selected.id, ...formData });
     setIsDialogOpen(false);
-    form.reset({ status: "active", level: "basic", is_public_to_members: true });
+    form.reset({ status: "active", level: "basic", is_public_to_members: true, tutor_ids: [] });
     setSelected(null);
   };
 
   const handleEdit = (c: CourseResource) => {
     setSelected(c);
     setIsDialogOpen(true);
-    const { name, description, level, status, is_public_to_members, church_id } = c.attributes;
-    form.reset({ name, description, level, status, is_public_to_members: is_public_to_members ?? true, church_id });
+    const { name, description, level, status, is_public_to_members, church_id, tutor_ids } = c.attributes;
+    form.reset({ name, description, level, status, is_public_to_members: is_public_to_members ?? true, church_id, tutor_ids: tutor_ids ?? [] });
   };
 
   const filters = [
@@ -81,7 +81,7 @@ export default function CoursesContent() {
     <div className="space-y-6">
       <CourseStats courses={courses} totalCount={pagination.total} isLoading={isLoading} />
       <div className="flex items-center justify-between gap-2">
-        <CourseFormDialog isOpen={isDialogOpen} onOpenChange={setIsDialogOpen} form={form} onSubmit={onSubmit} selected={selected} onReset={() => { setSelected(null); form.reset({ status: "active", level: "basic", is_public_to_members: true }); }} />
+        <CourseFormDialog isOpen={isDialogOpen} onOpenChange={setIsDialogOpen} form={form} onSubmit={onSubmit} selected={selected} onReset={() => { setSelected(null); form.reset({ status: "active", level: "basic", is_public_to_members: true, tutor_ids: [] }); }} />
         <div className="flex items-center rounded-lg border bg-muted/40 p-0.5">
           <Button variant={viewMode === "grid" ? "secondary" : "ghost"} size="sm" onClick={() => setViewMode("grid")} className="size-8 p-0"><LayoutGrid className="size-4" /></Button>
           <Button variant={viewMode === "table" ? "secondary" : "ghost"} size="sm" onClick={() => setViewMode("table")} className="size-8 p-0"><List className="size-4" /></Button>

@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useTranslation } from "@/context/i18n-context";
-import { GraduationCap, BookOpen, MoreVertical, Edit, Trash2, ArrowRight, Award } from "lucide-react";
+import { GraduationCap, BookOpen, MoreVertical, Edit, Trash2, ArrowRight, Award, UserCheck } from "lucide-react";
 
 interface CourseCardProps {
   course: CourseResource;
@@ -23,7 +23,7 @@ const LEVEL_CONFIG = {
 
 export function CourseCard({ course, onEdit, onDelete, onSelect }: CourseCardProps) {
   const { t } = useTranslation();
-  const { name, description, level, status, is_public_to_members } = course.attributes;
+  const { name, description, level, status, is_public_to_members, tutors = [] } = course.attributes;
   const levelInfo = LEVEL_CONFIG[level as keyof typeof LEVEL_CONFIG] || LEVEL_CONFIG.basic;
   const LevelIcon = levelInfo.icon;
   const isActive = status === "active";
@@ -38,45 +38,31 @@ export function CourseCard({ course, onEdit, onDelete, onSelect }: CourseCardPro
               <LevelIcon className="size-3" />
               {t(`schools.levels.${level}`)}
             </Badge>
-            <Badge variant={isActive ? "default" : "secondary"} className="text-xs">
-              {t(`schools.status.${status}`)}
-            </Badge>
-            <Badge variant="outline" className="text-xs">
-              {t(is_public_to_members ? "schools.card.public_to_members" : "schools.card.private_to_members")}
-            </Badge>
+            <Badge variant={isActive ? "default" : "secondary"} className="text-xs">{t(`schools.status.${status}`)}</Badge>
+            <Badge variant="outline" className="text-xs">{t(is_public_to_members ? "schools.card.public_to_members" : "schools.card.private_to_members")}</Badge>
           </div>
           {(onEdit || onDelete) && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                <Button variant="ghost" size="icon" className="size-7 text-muted-foreground">
-                  <MoreVertical className="size-4" />
-                </Button>
+                <Button variant="ghost" size="icon" className="size-7 text-muted-foreground"><MoreVertical className="size-4" /></Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                {onEdit && (
-                  <DropdownMenuItem onClick={() => onEdit(course)}>
-                    <Edit className="size-4 mr-2" />
-                    {t("common.edit")}
-                  </DropdownMenuItem>
-                )}
-                {onDelete && (
-                  <DropdownMenuItem className="text-destructive" onClick={() => onDelete(course.id)}>
-                    <Trash2 className="size-4 mr-2" />
-                    {t("common.delete")}
-                  </DropdownMenuItem>
-                )}
+                {onEdit && <DropdownMenuItem onClick={() => onEdit(course)}><Edit className="size-4 mr-2" />{t("common.edit")}</DropdownMenuItem>}
+                {onDelete && <DropdownMenuItem className="text-destructive" onClick={() => onDelete(course.id)}><Trash2 className="size-4 mr-2" />{t("common.delete")}</DropdownMenuItem>}
               </DropdownMenuContent>
             </DropdownMenu>
           )}
         </div>
-        <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1 mt-2">
-          {name}
-        </h3>
+        <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1 mt-2">{name}</h3>
       </CardHeader>
-      <CardContent className="p-4 pt-0 flex-1">
-        <p className="text-xs text-muted-foreground line-clamp-3 leading-relaxed">
-          {description || t("schools.card.no_description")}
-        </p>
+      <CardContent className="p-4 pt-0 flex-1 space-y-2">
+        <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{description || t("schools.card.no_description")}</p>
+        {tutors.length > 0 && (
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground pt-1">
+            <UserCheck className="size-3.5 text-primary shrink-0" />
+            <span className="truncate font-medium">{tutors.map((tu) => tu.full_name).join(", ")}</span>
+          </div>
+        )}
       </CardContent>
       <CardFooter className="p-4 pt-2 border-t bg-muted/20 flex items-center justify-between">
         <span className="text-xs text-muted-foreground font-medium">{t("schools.card.program")}</span>

@@ -5860,6 +5860,7 @@
     "table": {
       "name": "Nombre",
       "description": "Descripción",
+      "tutors": "Tutores / Profesores",
       "level": "Nivel",
       "status": "Estado",
       "metadata": "Metadatos",
@@ -5904,6 +5905,8 @@
       "status_placeholder": "Selecciona un estado",
       "church_label": "Iglesia",
       "church_placeholder": "Selecciona una iglesia",
+      "tutors_label": "Tutores / Profesores",
+      "tutors_placeholder": "Selecciona los miembros tutores o profesores",
       "is_public_to_members_label": "Visible para miembros",
       "is_public_to_members_description": "Permite que los miembros vean y se inscriban desde la app móvil.",
       "saving": "Guardando...",
@@ -6026,7 +6029,8 @@
       "add_lesson": "Agregar Lección",
       "back": "Volver a Cursos",
       "general_info": "Información General",
-      "syllabus": "Plan de Estudios"
+      "syllabus": "Plan de Estudios",
+      "tutors_label": "Tutores / Profesores"
     },
     "validation": {
       "name_min": "El nombre debe tener al menos 2 caracteres",

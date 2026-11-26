@@ -5858,6 +5858,7 @@
     "table": {
       "name": "Name",
       "description": "Description",
+      "tutors": "Tutors / Teachers",
       "level": "Level",
       "status": "Status",
       "metadata": "Metadata",
@@ -5902,6 +5903,8 @@
       "status_placeholder": "Select a status",
       "church_label": "Church",
       "church_placeholder": "Select a church",
+      "tutors_label": "Tutors / Teachers",
+      "tutors_placeholder": "Select member tutors or teachers",
       "is_public_to_members_label": "Visible to members",
       "is_public_to_members_description": "Allows members to browse and enroll from the mobile app.",
       "saving": "Saving...",
@@ -6024,7 +6027,8 @@
       "add_lesson": "Add Lesson",
       "back": "Back to Courses",
       "general_info": "General Information",
-      "syllabus": "Syllabus"
+      "syllabus": "Syllabus",
+      "tutors_label": "Tutors / Teachers"
     },
     "validation": {
       "name_min": "Name must be at least 2 characters long",
