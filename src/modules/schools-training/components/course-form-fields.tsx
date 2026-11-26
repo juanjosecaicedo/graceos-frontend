@@ -1,17 +1,25 @@
 "use client";
 
-import { Controller, UseFormReturn } from "react-hook-form";
+import { Controller, UseFormReturn, useWatch } from "react-hook-form";
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CourseFormData } from "@/modules/schools-training/validations";
+import { CourseTutorSummary } from "@/modules/schools-training/types";
 import ChruchComboboxField from "@/components/church-field";
+import MemberMultiSelectField from "@/components/form/member-multi-select-field";
 import { useTranslation } from "@/context/i18n-context";
 import { CoursePublicToggleField } from "./course-public-toggle-field";
 
-export function CourseFormFields({ form }: { form: UseFormReturn<CourseFormData> }) {
+interface Props {
+  form: UseFormReturn<CourseFormData>;
+  initialTutors?: CourseTutorSummary[];
+}
+
+export function CourseFormFields({ form, initialTutors = [] }: Props) {
   const { t } = useTranslation();
+  const watchedChurchId = useWatch({ control: form.control, name: "church_id" });
 
   return (
     <div className="space-y-3 pt-1">
@@ -79,19 +87,13 @@ export function CourseFormFields({ form }: { form: UseFormReturn<CourseFormData>
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor={field.name}>{t("schools.form.church_label")}</FieldLabel>
-            <ChruchComboboxField
-              type="openField"
-              id={field.name}
-              value={field.value ? Number(field.value) : undefined}
-              onChange={(val) => field.onChange(val !== undefined && val !== null ? Number(val) : undefined)}
-              placeholder={t("schools.form.church_placeholder")}
-            />
+            <ChruchComboboxField type="openField" id={field.name} value={field.value ? Number(field.value) : undefined} onChange={(val) => field.onChange(val !== undefined && val !== null ? Number(val) : undefined)} placeholder={t("schools.form.church_placeholder")} />
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </Field>
         )}
       />
+      <MemberMultiSelectField form={form} name="tutor_ids" label={t("schools.form.tutors_label")} placeholder={t("schools.form.tutors_placeholder")} filterChurchId={watchedChurchId} initialMembers={initialTutors.map((tu) => ({ id: tu.id, full_name: tu.full_name, color: tu.color ?? undefined }))} />
       <CoursePublicToggleField form={form} />
     </div>
   );
 }
-

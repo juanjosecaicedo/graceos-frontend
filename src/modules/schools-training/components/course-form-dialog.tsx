@@ -62,7 +62,7 @@ export function CourseFormDialog({
         </DialogHeader>
 
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-          <CourseFormFields form={form} />
+          <CourseFormFields form={form} initialTutors={selected?.attributes.tutors ?? []} />
           <DialogFooter className="pt-3 border-t gap-2 sm:gap-0">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               {t("common.cancel")}
