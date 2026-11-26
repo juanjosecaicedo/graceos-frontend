@@ -26,6 +26,7 @@ interface LessonFormDialogProps {
   onReset: () => void;
   hideCourseId?: boolean;
   hideTrigger?: boolean;
+  churchId?: number;
 }
 
 export function LessonFormDialog({
@@ -37,6 +38,7 @@ export function LessonFormDialog({
   onReset,
   hideCourseId,
   hideTrigger,
+  churchId,
 }: LessonFormDialogProps) {
   const { t } = useTranslation();
 
@@ -50,7 +52,7 @@ export function LessonFormDialog({
           </Button>
         </DialogTrigger>
       )}
-      <DialogContent className="sm:max-w-[480px] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-[540px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-lg">
             {selected ? t("schools.lessons.edit_lesson") : t("schools.lessons.create_lesson")}
@@ -61,7 +63,7 @@ export function LessonFormDialog({
         </DialogHeader>
 
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-1">
-          <LessonFormFields form={form} hideCourseId={hideCourseId} />
+          <LessonFormFields form={form} hideCourseId={hideCourseId} churchId={churchId} selected={selected} />
           <DialogFooter className="pt-3 border-t gap-2 sm:gap-0">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               {t("common.cancel")}

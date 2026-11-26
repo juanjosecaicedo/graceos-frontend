@@ -6,9 +6,18 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { LessonFormData } from "@/modules/schools-training/validations";
+import { CourseLessonResource } from "@/modules/schools-training/types";
 import { useTranslation } from "@/context/i18n-context";
+import { LessonMediaResourcesSection } from "./lesson-media-resources-section";
 
-export function LessonFormFields({ form, hideCourseId }: { form: UseFormReturn<LessonFormData>; hideCourseId?: boolean }) {
+interface Props {
+  form: UseFormReturn<LessonFormData>;
+  hideCourseId?: boolean;
+  churchId?: number;
+  selected?: CourseLessonResource | null;
+}
+
+export function LessonFormFields({ form, hideCourseId, churchId, selected }: Props) {
   const { t } = useTranslation();
 
   return (
@@ -71,17 +80,7 @@ export function LessonFormFields({ form, hideCourseId }: { form: UseFormReturn<L
           )}
         />
       </div>
-      <Controller
-        control={form.control}
-        name="video_url"
-        render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>{t("schools.lessons.video_label")}</FieldLabel>
-            <Input id={field.name} placeholder={t("schools.lessons.video_placeholder")} value={field.value ?? ""} onChange={field.onChange} />
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-          </Field>
-        )}
-      />
+      <LessonMediaResourcesSection key={selected?.id ?? "new"} form={form} churchId={churchId} initialVideoFile={selected?.attributes.video_file ?? null} initialResources={selected?.attributes.resources ?? []} />
       <Controller
         control={form.control}
         name="is_published"
@@ -95,4 +94,3 @@ export function LessonFormFields({ form, hideCourseId }: { form: UseFormReturn<L
     </div>
   );
 }
-

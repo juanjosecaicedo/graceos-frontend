@@ -3,7 +3,7 @@
 import { CourseResource, CourseLessonResource, CourseEnrollmentResource } from "@/modules/schools-training/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, BookOpen, Clock, Users, Award } from "lucide-react";
+import { ArrowLeft, BookOpen, Clock, Users, Award, PlayCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "@/context/i18n-context";
 
@@ -19,6 +19,7 @@ export function CourseDetailHeader({ course, lessons, enrollments }: CourseDetai
   const { name, level, status } = course.attributes;
 
   const totalDuration = lessons.reduce((acc, l) => acc + (l.attributes.duration_minutes || 0), 0);
+  const totalVideoViews = lessons.reduce((acc, l) => acc + (l.attributes.video_views_total || 0), 0);
   const avgProgress = enrollments.length
     ? Math.round(enrollments.reduce((acc, e) => acc + (parseFloat(e.attributes.progress) || 0), 0) / enrollments.length)
     : 0;
@@ -71,6 +72,10 @@ export function CourseDetailHeader({ course, lessons, enrollments }: CourseDetai
           <div className="flex items-center gap-1.5 min-w-0">
             <Award className="size-4 text-primary shrink-0" />
             <span className="truncate">{avgProgress}% {t("schools.detail.avg_progress")}</span>
+          </div>
+          <div className="flex items-center gap-1.5 min-w-0">
+            <PlayCircle className="size-4 text-primary shrink-0" />
+            <span className="truncate">{t("schools.detail.total_video_views", { count: totalVideoViews })}</span>
           </div>
         </div>
       </div>
