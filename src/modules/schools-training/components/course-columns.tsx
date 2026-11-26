@@ -34,6 +34,23 @@ export const getCourseColumns = (
     ),
   },
   {
+    id: "tutors",
+    header: t("schools.table.tutors"),
+    cell: ({ row }) => {
+      const tutors = row.original.attributes.tutors ?? [];
+      if (tutors.length === 0) return <span className="text-xs text-muted-foreground">—</span>;
+      return (
+        <div className="flex flex-wrap gap-1 max-w-xs">
+          {tutors.map((tutor) => (
+            <Badge key={tutor.id} variant="secondary" className="text-[11px] font-normal">
+              {tutor.full_name}
+            </Badge>
+          ))}
+        </div>
+      );
+    },
+  },
+  {
     accessorKey: "attributes.level",
     header: t("schools.table.level"),
     cell: ({ row }) => (

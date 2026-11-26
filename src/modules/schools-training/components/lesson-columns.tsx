@@ -42,13 +42,25 @@ export const getLessonColumns = (
     accessorKey: 'attributes.video_url',
     header: t('schools.lessons.video'),
     cell: ({ row }) => {
-      const url = row.original.attributes.video_url;
+      const url = row.original.attributes.video_file?.url || row.original.attributes.video_url;
+      const views = row.original.attributes.video_views_total ?? 0;
       if (!url) return <span className="text-gray-400 text-sm">—</span>;
       return (
-        <a href={url} target="_blank" rel="noopener noreferrer" className="text-blue-500 text-sm underline truncate max-w-xs block">
-          {t('schools.lessons.watch_video')}
-        </a>
+        <div className="flex items-center gap-2">
+          <a href={url} target="_blank" rel="noopener noreferrer" className="text-blue-500 text-sm underline truncate max-w-xs block">
+            {t('schools.lessons.watch_video')}
+          </a>
+          <Badge variant="outline" className="text-[11px]">{views} {t('schools.lessons.views_short')}</Badge>
+        </div>
       );
+    },
+  },
+  {
+    id: 'resources',
+    header: t('schools.lessons.resources_label'),
+    cell: ({ row }) => {
+      const count = row.original.attributes.resources?.length ?? 0;
+      return <span className="text-xs text-muted-foreground">{count}</span>;
     },
   },
   {

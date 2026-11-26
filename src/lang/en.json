@@ -2113,6 +2113,8 @@
       "auto_attendance_description": "Automatically records attendance when an identified member in the mobile app enters the configured radius of their church (on service day) or an active event.",
       "auto_attendance_radius": "Allowed geofence radius",
       "meters_unit": "meters",
+      "auto_attendance_early_minutes": "Early arrival grace margin",
+      "minutes_before_unit": "min before",
       "auto_attendance_services": "Church services",
       "auto_attendance_services_desc": "Uses member's church latitude and longitude on service days",
       "auto_attendance_events": "In-person / hybrid events",
@@ -3430,6 +3432,12 @@
       "register_button": "Register as New Member",
       "enter_document": "Please enter your document number.",
       "not_found_msg": "We could not find a registered member with this ID number. If you are not registered yet, you can do so below.",
+      "code_sent": "If the document is registered with an email, we sent you a code. It expires in 10 minutes.",
+      "code_label": "Code",
+      "verify_code": "Verify code",
+      "resend_code": "Resend code",
+      "change_document": "Change document",
+      "error_title": "We could not continue",
       "welcome_toast": "Welcome {name}!"
     },
     "public": {
@@ -5850,6 +5858,7 @@
     "table": {
       "name": "Name",
       "description": "Description",
+      "tutors": "Tutors / Teachers",
       "level": "Level",
       "status": "Status",
       "metadata": "Metadata",
@@ -5894,6 +5903,8 @@
       "status_placeholder": "Select a status",
       "church_label": "Church",
       "church_placeholder": "Select a church",
+      "tutors_label": "Tutors / Teachers",
+      "tutors_placeholder": "Select member tutors or teachers",
       "is_public_to_members_label": "Visible to members",
       "is_public_to_members_description": "Allows members to browse and enroll from the mobile app.",
       "saving": "Saving...",
@@ -5941,6 +5952,15 @@
       "duration_placeholder": "45",
       "video_label": "Video URL",
       "video_placeholder": "https://youtu.be/...",
+      "video_source_youtube": "YouTube / URL",
+      "video_source_storage": "File (Storage)",
+      "upload_video": "Upload or select video",
+      "resources_label": "Resources (Documents)",
+      "add_resource": "Add resource",
+      "resources_count": "{count} resources",
+      "video_views_badge": "{count} views ({viewers} members)",
+      "member_video_views": "Video watched {count} times",
+      "views_short": "views",
       "create_button": "Create Lesson",
       "update_lesson": "Update Lesson"
     },
@@ -5996,6 +6016,7 @@
       "lessons_count": "{count} lessons",
       "students_count": "{count} students",
       "avg_progress": "avg. progress",
+      "total_video_views": "{count} video views",
       "duration_total": "Total duration: {minutes} min",
       "enrolled_count": "{count} enrolled",
       "average_progress": "Average progress: {progress}%",
@@ -6006,7 +6027,8 @@
       "add_lesson": "Add Lesson",
       "back": "Back to Courses",
       "general_info": "General Information",
-      "syllabus": "Syllabus"
+      "syllabus": "Syllabus",
+      "tutors_label": "Tutors / Teachers"
     },
     "validation": {
       "name_min": "Name must be at least 2 characters long",
@@ -7003,7 +7025,10 @@
       "theme_section": "Theme & visual design",
       "guidelines_title": "Recording guidelines",
       "guidelines_checkbox": "I confirm I have read and followed all the guidelines above",
-      "submit_btn": "Submit daily verse"
+      "submit_btn": "Submit daily verse",
+      "summary_section": "Summary (optional)",
+      "summary_description": "Share a short reflection. If you add one, it will be shown in the app as a third story.",
+      "summary_hint": "You can use bold, lists and links."
     },
     "public": {
       "link_unavailable_title": "Link unavailable",
@@ -7056,7 +7081,8 @@
       "empty_church_title": "No church data yet",
       "empty_church_desc": "No story views were recorded for the selected date range.",
       "load_error": "We could not load the statistics.",
-      "retry": "Retry"
+      "retry": "Retry",
+      "story_3_opens": "Story 3 opens"
     },
     "fallback": {
       "page_title": "Fallback Verse Library",
@@ -7117,7 +7143,21 @@
       "alert_roles_empty": "No roles found.",
       "timezone_placeholder": "Select timezone...",
       "timezone_search_placeholder": "Search country, city or UTC...",
-      "timezone_empty": "No timezone found."
+      "timezone_empty": "No timezone found.",
+      "engagement": {
+        "title": "Reactions and comments",
+        "description": "Control how the community interacts with the verse of the day in the app.",
+        "reactions_group": "Reactions",
+        "comments_group": "Comments",
+        "reactions_enabled": "Allow reactions",
+        "reactions_allow_anonymous": "Anonymous people can react",
+        "comments_enabled": "Allow comments",
+        "comments_allow_anonymous": "Anonymous people can comment",
+        "anonymous_hint": "App users who haven't identified themselves as members.",
+        "comments_max_length": "Comment max length",
+        "summary_max_length": "Summary max length",
+        "summary_max_length_hint": "Text characters (HTML formatting not counted)."
+      }
     },
     "validation": {
       "assigned_date_required": "Please select a date for the assignment.",
@@ -7133,7 +7173,36 @@
       "contrast_blocked": "Contrast ({ratio}:1) is below the required minimum ({min}:1).",
       "video_format": "Unsupported video format. Allowed: {formats}.",
       "video_size": "Video exceeds maximum size of {max} MB.",
-      "video_duration": "Video exceeds maximum duration of {max} seconds."
+      "video_duration": "Video exceeds maximum duration of {max} seconds.",
+      "summary_max": "The summary can't exceed {max} characters.",
+      "comments_max_length_range": "Must be a number between 20 and 2000.",
+      "summary_max_length_range": "Must be a number between 100 and 20000."
+    },
+    "engagement": {
+      "title": "Engagement",
+      "summary_title": "Summary (story 3)",
+      "reactions_total": "Reactions",
+      "visible_comments": "Visible comments",
+      "hidden_comments": "Hidden comments",
+      "reactions": {
+        "love": "Love",
+        "pray": "Praying",
+        "amen": "Amen",
+        "praise": "Praise"
+      },
+      "comments_title": "Comments",
+      "comments_empty": "No comments yet.",
+      "filter_all": "All",
+      "filter_visible": "Visible",
+      "filter_hidden": "Hidden",
+      "anonymous": "Anonymous",
+      "hidden_badge": "Hidden",
+      "hidden_by": "Hidden by {name}",
+      "hide": "Hide",
+      "restore": "Show again",
+      "delete": "Delete",
+      "delete_title": "Delete comment",
+      "delete_message": "The comment will be removed and no longer shown in the app. Do you want to continue?"
     }
   },
   "docs": {

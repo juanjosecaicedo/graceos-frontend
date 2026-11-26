@@ -70,9 +70,11 @@ Los permisos se dividen en tres áreas:
   </Step>
   <Step title="Crear un nuevo evento">
     Haz clic en **Nuevo Evento** y completa el título, la descripción, las
-    fechas y horas de inicio y finalización, la ubicación o enlace de reunión, la
-    iglesia que convoca, la audiencia objetivo, la configuración de cobro y las
-    reglas de inscripción.
+    fechas y horas de inicio y finalización, la ubicación o enlace de reunión,
+    las coordenadas geográficas (**Latitud** y **Longitud**, que puedes buscar
+    automáticamente a partir de la dirección escrita o tomar de tu ubicación GPS
+    actual cuando el evento es presencial o híbrido), la iglesia que convoca, la
+    audiencia objetivo, la configuración de cobro y las reglas de inscripción.
   </Step>
   <Step title="Editar un evento existente">
     Desde la tabla principal o desde la vista de detalle del evento, haz clic en
@@ -145,7 +147,12 @@ Los permisos se dividen en tres áreas:
   <Step title="Realizar check-in">
     Abre el **Escáner / Check-in** para leer el código QR del asistente con la
     cámara o escribir manualmente su código de registro. También puedes marcar la
-    asistencia directamente desde la tabla de inscripciones.
+    asistencia directamente desde la tabla de inscripciones. Además, si la
+    **Asistencia automática por geolocalización** está habilitada en
+    **Configuración**, cuando un miembro con sesión activa en la app móvil llega
+    al radio en metros de la ubicación del evento durante su horario activo, el
+    sistema registra automáticamente su asistencia y marca su inscripción
+    confirmada como **Asistió (`attended`)**.
   </Step>
 </Steps>
 
@@ -186,6 +193,8 @@ Los permisos se dividen en tres áreas:
 | Fecha y Hora de finalización | Fecha y hora      | No          | Momento en que termina el evento; debe ser posterior a la fecha de inicio.                         |
 | Estado                       | Selección         | Sí          | **Borrador**, **Activo**, **Inactivo**, **Completado** o **Cancelado**.                            |
 | Ubicación                    | Texto             | No          | Lugar físico o dirección de referencia (máximo 255 caracteres).                                    |
+| Latitud (Asistencia automática) | Número / Texto | No          | Coordenada de latitud (`-90` a `90`) del lugar del evento para check-in automático por proximidad. Incluye botón de búsqueda por dirección y botón de ubicación GPS actual. |
+| Longitud (Asistencia automática)| Número / Texto | No          | Coordenada de longitud (`-180` a `180`) del lugar del evento. Si no se especifica, el sistema geocodifica la dirección (`Ubicación`) o usa como respaldo las coordenadas de la iglesia que convoca. |
 | Asistentes esperados         | Número            | No          | Cantidad estimada de personas (mínimo 0).                                                          |
 | Destinatarios de notificación | Selección        | No          | Personas o grupos que recibirán avisos sobre el evento.                                            |
 | Subir imagen                 | Archivo           | No          | Imagen o archivo adjunto para promocionar o ilustrar el evento.                                    |
@@ -228,6 +237,16 @@ El sistema genera automáticamente el código único de registro (para QR y cons
 | **Artículo**     | **Nombre** (obligatorio, máx. 50 caracteres), **Descripción** (opcional), **Precio** (obligatorio, mín. 0) y **Stock** (cantidad disponible, mín. 0).       | Unidades vendidas, stock disponible, ingresos generados y aviso de agotado. |
 | **Venta**        | **Artículo** (obligatorio), **Miembro** (opcional), **Nombre de persona externa** (opcional, máx. 50 caracteres), **Cantidad** (mín. 1) y **Fecha de venta** (hoy o anterior). | Precio total calculado multiplicando el precio del artículo por la cantidad. |
 | **Pago**         | **Miembro** (opcional), **Nombre de persona externa** (opcional, máx. 255 caracteres), **Monto** (obligatorio, mín. 0.01), **Fecha de pago** (opcional, hoy o anterior), **Método de pago** (Efectivo, Transferencia o Tarjeta), **Estado** (Completado o Pendiente) y **Notas** (opcional, máx. 1000). | Todos los pagos en estado **Completado** se suman al total recaudado.    |
+
+### Configuración de Asistencia Automática por Geolocalización
+
+| Campo | Ubicación | Obligatorio | Descripción / Valores permitidos |
+| :--- | :--- | :---: | :--- |
+| **Activar asistencia automática** | Configuración → Eventos | No | Interruptor maestro para activar el check-in automático por proximidad GPS desde la aplicación móvil. |
+| **Radio de proximidad** | Configuración → Eventos | Sí (si activo) | Distancia máxima en metros (`10` a `10.000` m, por defecto `100` m) para considerar que el miembro llegó al lugar. |
+| **Llegada temprana permitida** | Configuración → Eventos | Sí (si activo) | Minutos previos al inicio del evento (`0` a `240` min, por defecto `30` min) durante los cuales se admite el check-in anticipado. |
+| **Habilitado para Servicios** | Configuración → Eventos | No | Aplica las reglas de asistencia automática a los cultos y servicios regulares de la congregación. |
+| **Habilitado para Eventos** | Configuración → Eventos | No | Aplica las reglas de asistencia automática a los eventos especiales y actividades extraordinarias. |
 
 ---
 

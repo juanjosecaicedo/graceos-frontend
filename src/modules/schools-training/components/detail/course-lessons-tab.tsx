@@ -3,7 +3,7 @@
 import { CourseLessonResource } from "@/modules/schools-training/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Clock, Eye, Edit, Trash2, Plus, Video, BookOpen } from "lucide-react";
+import { Clock, Eye, Edit, Trash2, Plus, Video, BookOpen, Paperclip, PlayCircle } from "lucide-react";
 import { useTranslation } from "@/context/i18n-context";
 
 interface CourseLessonsTabProps {
@@ -41,33 +41,57 @@ export function CourseLessonsTab({
         </div>
       ) : (
         <div className="space-y-2">
-          {lessons.map((l) => (
-            <div key={l.id} className="flex items-start sm:items-center justify-between gap-3 p-3 rounded-xl border bg-card hover:bg-muted/20 transition-colors min-w-0">
-              <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
-                <Badge variant="outline" className="font-mono text-xs size-7 p-0 flex items-center justify-center shrink-0">
-                  #{l.attributes.order}
-                </Badge>
-                <div className="space-y-1 min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className="text-sm font-semibold text-foreground break-words">{l.attributes.name}</p>
-                    <Badge variant={l.attributes.is_published ? "default" : "secondary"} className="text-[10px] h-4 shrink-0">
-                      {l.attributes.is_published ? t("schools.lessons.published") : t("schools.lessons.draft")}
-                    </Badge>
-                  </div>
-                  <div className="flex items-center gap-3 flex-wrap text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1"><Clock className="size-3 shrink-0" />{l.attributes.duration_minutes} {t("schools.lessons.minutes")}</span>
-                    {l.attributes.video_url && <span className="flex items-center gap-1 text-primary"><Video className="size-3 shrink-0" />{t("schools.lessons.video")}</span>}
+          {lessons.map((l) => {
+            const hasVideo = Boolean(l.attributes.video_url || l.attributes.video_file_id);
+            const resourcesCount = l.attributes.resources?.length ?? 0;
+            const viewsTotal = l.attributes.video_views_total ?? 0;
+            const uniqueViewers = l.attributes.video_unique_viewers_count ?? 0;
+
+            return (
+              <div key={l.id} className="flex items-start sm:items-center justify-between gap-3 p-3 rounded-xl border bg-card hover:bg-muted/20 transition-colors min-w-0">
+                <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                  <Badge variant="outline" className="font-mono text-xs size-7 p-0 flex items-center justify-center shrink-0">
+                    #{l.attributes.order}
+                  </Badge>
+                  <div className="space-y-1 min-w-0 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="text-sm font-semibold text-foreground break-words">{l.attributes.name}</p>
+                      <Badge variant={l.attributes.is_published ? "default" : "secondary"} className="text-[10px] h-4 shrink-0">
+                        {l.attributes.is_published ? t("schools.lessons.published") : t("schools.lessons.draft")}
+                      </Badge>
+                    </div>
+                    <div className="flex items-center gap-3 flex-wrap text-xs text-muted-foreground">
+                      <span className="flex items-center gap-1"><Clock className="size-3 shrink-0" />{l.attributes.duration_minutes} {t("schools.lessons.minutes")}</span>
+                      {hasVideo && (
+                        <span className="flex items-center gap-1 text-primary">
+                          <Video className="size-3 shrink-0" />
+                          {l.attributes.video_file_id ? t("schools.lessons.video_source_storage") : t("schools.lessons.video")}
+                        </span>
+                      )}
+                      {hasVideo && (
+                        <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                          <PlayCircle className="size-3 shrink-0" />
+                          {t("schools.lessons.video_views_badge", { count: viewsTotal, viewers: uniqueViewers })}
+                        </span>
+                      )}
+                      {resourcesCount > 0 && (
+                        <span className="flex items-center gap-1">
+                          <Paperclip className="size-3 shrink-0" />
+                          {t("schools.lessons.resources_count", { count: resourcesCount })}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="flex items-center gap-1 shrink-0">
-                <Button variant="ghost" size="icon" onClick={() => onViewLesson(l)} aria-label={t("schools.lessons.view_lesson")} className="size-8 text-muted-foreground"><Eye className="size-3.5" /></Button>
-                {canEdit && <Button variant="ghost" size="icon" onClick={() => onEditLesson(l)} aria-label={t("schools.lessons.edit_lesson")} className="size-8 text-muted-foreground"><Edit className="size-3.5" /></Button>}
-                {canDelete && <Button variant="ghost" size="icon" onClick={() => onDeleteLesson(l.id)} aria-label={t("common.delete")} className="size-8 text-destructive hover:bg-destructive/10"><Trash2 className="size-3.5" /></Button>}
+                <div className="flex items-center gap-1 shrink-0">
+                  <Button variant="ghost" size="icon" onClick={() => onViewLesson(l)} aria-label={t("schools.lessons.view_lesson")} className="size-8 text-muted-foreground"><Eye className="size-3.5" /></Button>
+                  {canEdit && <Button variant="ghost" size="icon" onClick={() => onEditLesson(l)} aria-label={t("schools.lessons.edit_lesson")} className="size-8 text-muted-foreground"><Edit className="size-3.5" /></Button>}
+                  {canDelete && <Button variant="ghost" size="icon" onClick={() => onDeleteLesson(l.id)} aria-label={t("common.delete")} className="size-8 text-destructive hover:bg-destructive/10"><Trash2 className="size-3.5" /></Button>}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

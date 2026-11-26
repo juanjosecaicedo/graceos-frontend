@@ -145,6 +145,29 @@ En la aplicación móvil, los miembros cuentan además con:
 - **Registrar su propia asistencia con validación de ventana horaria (`POST /api/v1/public/member/attendances`)**: marcar su presencia en un servicio o evento de su misma iglesia; el servidor impide registros duplicados y **rechaza fechas futuras (`422`), eventos inactivos/cerrados o fechas fuera del rango `start_date`/`end_date` del evento**.
 - **Ver el detalle de una asistencia**: consultar únicamente los registros que le pertenecen.
 
+### 5. Asistencia Automática por Geolocalización (Servicios y Eventos)
+
+Cuando la **Asistencia automática por geolocalización** está habilitada en **Configuración → Eventos**, la aplicación móvil registra automáticamente la asistencia del miembro identificado sin que tenga que pulsar ningún botón ni escanear códigos QR:
+
+<Steps>
+  <Step title="Cargar el contexto de la iglesia y actividades del día">
+    Al abrir la app móvil o mantener una sesión de miembro activa, el dispositivo consulta `GET /api/v1/public/member/attendances/auto-context?member_id={id}`. El servidor devuelve si la función está activa (`enabled`), el **radio permitido en metros** (`radius_meters`), el **margen de llegada anticipada en minutos** (`early_arrival_minutes`), las coordenadas de la iglesia donde se congrega el miembro (`church.latitude` y `church.longitude`), los **servicios de su iglesia programados para hoy** (`pending_services_today`) y los **eventos activos de hoy** (`pending_events_today`) pendientes de asistencia.
+  </Step>
+  <Step title="Validar horario activo y margen de llegada anticipada">
+    Tanto la app móvil como el servidor validan que el servicio o evento esté dentro de su ventana horaria activa (según la zona horaria del sistema `system_timezone`):
+    - **Servicios**: desde `start_time` menos el **margen de llegada anticipada** configurado (por defecto `15` minutos antes, configurable entre `0` y `240` min) hasta `end_time`. Si el miembro pasa por la iglesia en la mañana y el servicio es en la tarde (por ejemplo a las `17:30`), el sistema no registra la asistencia antes de tiempo (`outside_schedule`) y programa un temporizador automático para verificar la ubicación cuando inicie la ventana del servicio.
+    - **Eventos**: desde `start_date` menos el margen de llegada anticipada hasta `end_date`.
+  </Step>
+  <Step title="Monitoreo de radio en metros (Geovalla / Haversine)">
+    Si hoy hay un servicio o evento activo, la app verifica la distancia en metros entre la ubicación GPS del miembro y:
+    - Las coordenadas (`latitude`, `longitude`) de **su iglesia** para los servicios del día.
+    - Las coordenadas (`latitude`, `longitude`) o dirección geocodificada (`location`) del **evento** para los eventos presenciales o híbridos (con respaldo a las coordenadas de la iglesia organizadora).
+  </Step>
+  <Step title="Registro automático y notificación">
+    Al entrar dentro del radio configurado (`distancia <= radius_meters`) durante el horario activo, la app envía `POST /api/v1/public/member/attendances/auto-check-in`. El servidor recalcula la distancia Haversine, valida la ventana horaria, crea el registro en `Attendance` (y si el miembro tenía una inscripción confirmada en `EventRegistration`, la marca automáticamente como `ATTENDED` con `checked_in_at`), envía la notificación Push/local de confirmación y actualiza el banner de estado en **Mi Asistencia**.
+  </Step>
+</Steps>
+
 ---
 
 ## Campos y opciones
@@ -182,6 +205,9 @@ En la aplicación móvil, los miembros cuentan además con:
 - **Control de asistencias duplicadas**:
   - **En servicios**: un miembro puede asistir al mismo servicio en distintas fechas, pero solo puede tener una asistencia registrada por día.
   - **En eventos**: un miembro solo puede registrar una asistencia por evento.
+- **Asistencia automática por proximidad y horario**:
+  - Solo se ejecuta para miembros con sesión identificada en la app móvil cuando `attendance_auto_enabled` está activo.
+  - Exige cumplir simultáneamente **dos condiciones**: estar dentro del radio en metros configurado (`attendance_auto_radius_meters`, entre `10` y `10000` metros) y encontrarse dentro de la ventana horaria del servicio o evento (incluyendo el margen de llegada anticipada `attendance_auto_early_arrival_minutes`, entre `0` y `240` minutos antes de la hora de inicio).
 - **Recordatorios automáticos**: el sistema envía recordatorios por correo a los miembros activos de la iglesia que tengan correo configurado antes del día de cada servicio programado (por defecto 1 día antes, según la configuración global).
 - **Registro nuevo siempre en modo masivo**: aunque al editar se modifica un registro individual, al crear asistencias nuevas desde la pantalla siempre se utiliza el selector múltiple.
 

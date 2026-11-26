@@ -6,8 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { MembersApi, type MemberLookupData } from "@/modules/members/api-client/members";
-import { setPublicMemberSession } from "@/modules/members/utils/publicMemberSession";
+import type { MemberLookupData } from "@/modules/members/api-client/members";
+import { memberAuthApi } from "@/modules/members/api-client/member-auth";
+import { PublicMemberCodeForm } from "./public-member-code-form";
 import { useTranslation } from "@/context/i18n-context";
 import { Search, UserCheck, AlertCircle, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
@@ -23,30 +24,43 @@ export function PublicMemberLookupCard({ onSuccess }: Props) {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanDoc = documentNumber.trim();
-    if (!cleanDoc) { setErrorMsg(t("appointments.lookup.enter_document")); return; }
-    setIsLoading(true); setErrorMsg(null);
+  const [challengeId, setChallengeId] = useState<string | null>(null);
 
+  const attempt = async (step: () => Promise<void>) => {
+    setIsLoading(true); setErrorMsg(null);
     try {
-      const response = await MembersApi.lookup(cleanDoc);
-      const member = response?.data;
-      if (member && (member.id || member.full_name)) {
-        setPublicMemberSession(member);
-        const name = member.full_name || member.first_name;
-        toast.success(t("appointments.lookup.welcome_toast")?.replace("{name}", name) || `¡Bienvenido/a ${name}!`);
-        onSuccess(member);
-      } else {
-        setErrorMsg(t("appointments.lookup.not_found_msg"));
-      }
+      await step();
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Error";
-      setErrorMsg(message.includes("404") ? t("appointments.lookup.not_found_msg") : message);
+      setErrorMsg(err instanceof Error ? err.message : "Error");
     } finally {
       setIsLoading(false);
     }
   };
+
+  const requestCode = () => attempt(async () => {
+    const response = await memberAuthApi.requestCode(documentNumber.trim());
+    setChallengeId(response.data.challenge_id);
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!documentNumber.trim()) { setErrorMsg(t("appointments.lookup.enter_document")); return; }
+    requestCode();
+  };
+
+  const verifyCode = (code: string) => attempt(async () => {
+    const { data: member } = await memberAuthApi.verifyCode(challengeId!, code);
+    const name = member.full_name || member.first_name;
+    toast.success(t("appointments.lookup.welcome_toast").replace("{name}", name));
+    onSuccess(member);
+  });
+
+  const errorAlert = errorMsg && (
+    <Alert variant="destructive" className="animate-in fade-in slide-in-from-top-2 duration-300">
+      <AlertCircle className="h-4 w-4" /><AlertTitle>{t("appointments.lookup.error_title")}</AlertTitle>
+      <AlertDescription className="text-sm leading-relaxed mt-1">{errorMsg}</AlertDescription>
+    </Alert>
+  );
 
   return (
     <Card className="w-full max-w-lg mx-auto border-none shadow-2xl bg-background/95 backdrop-blur-md overflow-hidden">
@@ -61,6 +75,15 @@ export function PublicMemberLookupCard({ onSuccess }: Props) {
         </div>
       </CardHeader>
       <CardContent className="px-6 py-4">
+        {challengeId ? (
+          <div className="space-y-4">
+            {errorAlert}
+            <PublicMemberCodeForm
+              isLoading={isLoading} onSubmit={verifyCode} onResend={requestCode}
+              onChangeDocument={() => { setChallengeId(null); setErrorMsg(null); }}
+            />
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="space-y-2">
             <Label htmlFor="document_number" className="text-sm font-semibold text-foreground">{t("appointments.lookup.document_label")}</Label>
@@ -73,18 +96,14 @@ export function PublicMemberLookupCard({ onSuccess }: Props) {
               />
             </div>
           </div>
-          {errorMsg && (
-            <Alert variant="destructive" className="animate-in fade-in slide-in-from-top-2 duration-300">
-              <AlertCircle className="h-4 w-4" /><AlertTitle>{t("appointments.lookup.not_found_title")}</AlertTitle>
-              <AlertDescription className="text-sm leading-relaxed mt-1">{errorMsg}</AlertDescription>
-            </Alert>
-          )}
+          {errorAlert}
           <Button type="submit" className="w-full h-12 text-base font-semibold" disabled={isLoading || !documentNumber.trim()}>
             {isLoading ? <span>{t("appointments.lookup.verifying")}</span> : (
               <span className="flex items-center justify-center gap-2">{t("appointments.lookup.submit")}<ArrowRight className="h-5 w-5" /></span>
             )}
           </Button>
         </form>
+        )}
       </CardContent>
       <PublicMemberLookupFooter t={t} />
     </Card>

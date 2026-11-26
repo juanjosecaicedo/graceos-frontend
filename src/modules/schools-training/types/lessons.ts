@@ -1,5 +1,15 @@
 import { ApiCollection, ApiResource, BaseFilters } from "@/types/Api";
 
+export interface LessonFileSummary {
+  id: number;
+  name: string;
+  original_name: string;
+  file_type: string;
+  file_extension: string;
+  size: number;
+  url: string;
+}
+
 export interface CourseLessonAttributes {
   name: string;
   content: string | null;
@@ -7,6 +17,12 @@ export interface CourseLessonAttributes {
   duration_minutes: number;
   is_published: boolean;
   video_url: string | null;
+  video_file_id?: number | null;
+  video_file?: LessonFileSummary | null;
+  resource_file_ids?: number[];
+  resources?: LessonFileSummary[];
+  video_views_total?: number;
+  video_unique_viewers_count?: number;
   course_id: number;
   created_at: string;
   updated_at: string;
@@ -27,6 +43,8 @@ export interface CreateLessonData {
   duration_minutes: number;
   is_published: boolean;
   video_url?: string | null;
+  video_file_id?: number | null;
+  resource_file_ids?: number[];
   course_id: number;
 }
 

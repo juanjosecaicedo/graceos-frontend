@@ -13,8 +13,10 @@ import { LessonFormDialog } from "@/modules/schools-training/components/lesson-f
 import { EnrollmentFormDialog } from "@/modules/schools-training/components/enrollment-form-dialog";
 import LoadingSpinner from "@/components/loading-spinner";
 import { useCourseDetailPageState } from "@/modules/schools-training/hooks/useCourseDetailPageState";
+import { useDisableInspectGuard } from "@/modules/schools-training/hooks/useDisableInspectGuard";
 
 export default function CourseDetailPage() {
+  useDisableInspectGuard(true);
   const { hasPermission } = usePermissions();
   const s = useCourseDetailPageState();
 
@@ -45,9 +47,9 @@ export default function CourseDetailPage() {
               canCreate={hasPermission(PERMISSIONS.COURSE_LESSONS.CREATE)}
               canEdit={hasPermission(PERMISSIONS.COURSE_LESSONS.EDIT)}
               canDelete={hasPermission(PERMISSIONS.COURSE_LESSONS.DELETE)}
-              onOpenCreate={() => { s.setEditingLesson(null); s.lessonForm.reset({ course_id: s.courseId, order: s.lessons.length + 1, duration_minutes: 45, is_published: true }); s.setIsLessonOpen(true); }}
+              onOpenCreate={() => { s.setEditingLesson(null); s.lessonForm.reset({ course_id: s.courseId, order: s.lessons.length + 1, duration_minutes: 45, is_published: true, video_url: "", video_file_id: null, resource_file_ids: [] }); s.setIsLessonOpen(true); }}
               onViewLesson={s.setViewingLesson}
-              onEditLesson={(l) => { s.setEditingLesson(l); s.lessonForm.reset({ name: l.attributes.name, content: l.attributes.content ?? "", order: l.attributes.order, duration_minutes: l.attributes.duration_minutes, is_published: l.attributes.is_published, video_url: l.attributes.video_url ?? "", course_id: s.courseId }); s.setIsLessonOpen(true); }}
+              onEditLesson={(l) => { s.setEditingLesson(l); s.lessonForm.reset({ name: l.attributes.name, content: l.attributes.content ?? "", order: l.attributes.order, duration_minutes: l.attributes.duration_minutes, is_published: l.attributes.is_published, video_url: l.attributes.video_url ?? "", video_file_id: l.attributes.video_file_id ?? null, resource_file_ids: l.attributes.resource_file_ids ?? [], course_id: s.courseId }); s.setIsLessonOpen(true); }}
               onDeleteLesson={s.setDelLessonId}
             />
           </TabsContent>
@@ -62,8 +64,8 @@ export default function CourseDetailPage() {
             />
           </TabsContent>
         </Tabs>
-        <LessonViewDialog isOpen={Boolean(s.viewingLesson)} onOpenChange={(open) => !open && s.setViewingLesson(null)} lesson={s.viewingLesson ? { id: s.viewingLesson.id, name: s.viewingLesson.attributes.name, content: s.viewingLesson.attributes.content, order: s.viewingLesson.attributes.order, duration_minutes: s.viewingLesson.attributes.duration_minutes, is_published: s.viewingLesson.attributes.is_published, video_url: s.viewingLesson.attributes.video_url } : null} />
-        <LessonFormDialog isOpen={s.isLessonOpen} onOpenChange={s.setIsLessonOpen} form={s.lessonForm} onSubmit={s.onLessonSubmit} selected={s.editingLesson} onReset={() => s.setEditingLesson(null)} hideCourseId hideTrigger />
+        <LessonViewDialog isOpen={Boolean(s.viewingLesson)} onOpenChange={(open) => !open && s.setViewingLesson(null)} lesson={s.viewingLesson ? { id: s.viewingLesson.id, name: s.viewingLesson.attributes.name, content: s.viewingLesson.attributes.content, order: s.viewingLesson.attributes.order, duration_minutes: s.viewingLesson.attributes.duration_minutes, is_published: s.viewingLesson.attributes.is_published, video_url: s.viewingLesson.attributes.video_url, video_file: s.viewingLesson.attributes.video_file, resources: s.viewingLesson.attributes.resources, video_views_total: s.viewingLesson.attributes.video_views_total, video_unique_viewers_count: s.viewingLesson.attributes.video_unique_viewers_count } : null} />
+        <LessonFormDialog isOpen={s.isLessonOpen} onOpenChange={s.setIsLessonOpen} form={s.lessonForm} onSubmit={s.onLessonSubmit} selected={s.editingLesson} onReset={() => s.setEditingLesson(null)} hideCourseId hideTrigger churchId={s.course.attributes.church_id} />
         <EnrollmentFormDialog isOpen={s.isEnrollOpen} onOpenChange={s.setIsEnrollOpen} form={s.enrollForm} onSubmit={s.onEnrollSubmit} selected={null} onReset={() => {}} hideCourseId hideTrigger />
         <CourseDeleteDialog open={Boolean(s.delLessonId)} onOpenChange={(open) => !open && s.setDelLessonId(null)} title={s.t("schools.detail.delete_lesson_title")} description={s.t("schools.detail.delete_lesson_desc")} onConfirm={async () => { if (s.delLessonId) { await s.deleteLesson.mutateAsync(s.delLessonId); s.setDelLessonId(null); } }} isLoading={s.isLessonLoading} />
         <CourseDeleteDialog open={Boolean(s.delEnrollId)} onOpenChange={(open) => !open && s.setDelEnrollId(null)} title={s.t("schools.detail.delete_enrollment_title")} description={s.t("schools.detail.delete_enrollment_desc")} onConfirm={async () => { if (s.delEnrollId) { await s.deleteEnrollment.mutateAsync(s.delEnrollId); s.setDelEnrollId(null); } }} isLoading={s.isEnrollLoading} />

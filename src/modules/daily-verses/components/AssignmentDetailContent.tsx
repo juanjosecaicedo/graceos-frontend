@@ -27,6 +27,8 @@ import { AssignmentStatusTimeline } from "./AssignmentStatusTimeline";
 import { DailyVerseCardPreview } from "./DailyVerseCardPreview";
 import { DailyVerseStoryPreview } from "./DailyVerseStoryPreview";
 import { VerseMetricsPanel } from "./VerseMetricsPanel";
+import { VerseEngagementSection } from "./engagement/VerseEngagementSection";
+import { VerseSummaryCard } from "./engagement/VerseSummaryCard";
 
 export function AssignmentDetailContent({ id }: { id: string }) {
   const { t, locale } = useTranslation();
@@ -257,6 +259,19 @@ export function AssignmentDetailContent({ id }: { id: string }) {
           views={statsData.data.views}
           byChurch={statsData.data.by_church}
         />
+      )}
+
+      {verseId && isPublished && (
+        <VerseEngagementSection
+          dailyVerseId={verseId}
+          summaryHtml={verse?.has_summary ? verse.summary_html : null}
+          stats={statsData?.data}
+          canModerate={canApprove}
+        />
+      )}
+
+      {verseId && !isPublished && verse?.has_summary && verse.summary_html && (
+        <VerseSummaryCard html={verse.summary_html} />
       )}
 
       <AssignmentStatusTimeline
