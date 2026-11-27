@@ -5684,6 +5684,65 @@
       "delete_error": "Error deleting the service",
       "delete_success": "Service deleted successfully",
       "name_desc": "Name: {name}"
+    },
+    "exceptions": {
+      "button": "Exceptions",
+      "button_tooltip": "Exceptions / Special dates",
+      "badge_one": "{count} exception",
+      "badge_other": "{count} exceptions",
+      "dialog_title": "Exceptions / Special dates — {name}",
+      "dialog_description": "Cancel, reschedule, or replace this service with an event on specific dates and silence its reminders.",
+      "count_label": "{count} exception(s) recorded",
+      "new_button": "New exception",
+      "loading": "Loading exceptions...",
+      "empty": "No exceptions configured for this service.",
+      "types": {
+        "cancelled": "Cancelled / Suspended",
+        "replaced_by_event": "Replaced by event",
+        "rescheduled": "Rescheduled"
+      },
+      "list": {
+        "no_reminder": "No reminder",
+        "replacement_event": "Event:",
+        "new_schedule": "New schedule: {time}",
+        "reason": "Reason: {reason}",
+        "special_schedule": "Special schedule"
+      },
+      "form": {
+        "date_label": "Exception date",
+        "date_helper": "Only dates corresponding to {day}",
+        "date_invalid": "Selected date is not {day}",
+        "type_label": "Exception type",
+        "apply_to_all": "Apply to all services on this day ({day})",
+        "replacement_event_label": "Replacement event",
+        "replacement_event_placeholder": "Select the event",
+        "override_start_time": "New start time",
+        "override_end_time": "New end time",
+        "suppress_reminders_title": "Silence service reminders for this day",
+        "suppress_reminders_desc": "No notification for the regular schedule will be sent",
+        "reason_label": "Reason (optional)",
+        "reason_placeholder": "E.g., Special Dawn Service",
+        "notes_label": "Notes (optional)",
+        "notes_placeholder": "Additional notes...",
+        "saving": "Saving...",
+        "update_button": "Update",
+        "save_button": "Save exception"
+      },
+      "messages": {
+        "load_error": "Error loading service exceptions",
+        "create_success": "Service exception saved successfully",
+        "create_error": "Error saving service exception",
+        "update_success": "Service exception updated successfully",
+        "update_error": "Error updating service exception",
+        "delete_success": "Service exception deleted successfully",
+        "delete_error": "Error deleting service exception"
+      },
+      "event_prompt": {
+        "title": "There are regular services scheduled on that day ({day} {date}). Would you like to cancel/replace them with this event and silence their reminders?",
+        "subtitle": "Select the services that will be replaced by this event so regular schedule reminders are not sent:",
+        "already_has_exception": "Already has exception",
+        "replace_badge": "Replace"
+      }
     }
   },
   "file_picker": {

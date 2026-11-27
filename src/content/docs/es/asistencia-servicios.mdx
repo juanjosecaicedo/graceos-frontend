@@ -1,6 +1,6 @@
 ---
 title: Asistencia y Servicios
-description: Gestión de servicios recurrentes, toma de asistencia individual o masiva y seguimiento de participación.
+description: Gestión de servicios recurrentes, excepciones por fecha especial, toma de asistencia individual o masiva y seguimiento de participación.
 status: estable
 category: ministry
 order: 2
@@ -9,9 +9,9 @@ roles: [ADMIN, Volunteer]
 
 ## Resumen y para qué sirve
 
-El módulo de **Asistencia y Servicios** permite administrar los servicios o cultos recurrentes de cada iglesia y llevar el control de asistencia de los miembros tanto a los cultos semanales como a eventos puntuales.
+El módulo de **Asistencia y Servicios** permite administrar los servicios o cultos recurrentes de cada iglesia, gestionar **excepciones por fecha especial** (anulaciones, reemplazos por eventos especiales o cambios puntuales de horario) y llevar el control de asistencia de los miembros tanto a los cultos semanales como a eventos puntuales.
 
-Desde el panel administrativo puedes configurar los horarios de los servicios recurrentes, registrar la asistencia de múltiples miembros en un solo paso, editar o eliminar registros existentes y consultar el historial filtrado por iglesia o servicio. Adicionalmente, el sistema cuenta con herramientas de autoservicio para que los miembros consulten sus servicios del día y registren su propia asistencia desde integraciones externas, así como recordatorios automáticos por correo antes de cada servicio.
+Desde el panel administrativo puedes configurar los horarios de los servicios recurrentes, programar excepciones en fechas específicas para silenciar recordatorios del horario habitual (por ejemplo, cuando un culto dominical es reemplazado por una Alborada), registrar la asistencia de múltiples miembros en un solo paso, editar o eliminar registros existentes y consultar el historial filtrado por iglesia o servicio. Adicionalmente, el sistema cuenta con herramientas de autoservicio y geovalla para que los miembros consulten sus servicios activos del día y registren su propia asistencia desde la aplicación móvil.
 
 ---
 
@@ -79,10 +79,36 @@ En la sección **Servicios** verás la tabla de cultos o reuniones semanales, co
 <ScreenshotPlaceholder
   src="/docs/screenshots/asistencia-servicios.png"
   title="Listado y modal de servicios recurrentes"
-  description="Tabla de servicios con filtros por día e iglesia, junto a la ventana emergente para crear o editar horarios."
+  description="Tabla de servicios con filtros por día e iglesia, indicador de excepciones próximas y ventana emergente para crear o editar horarios."
 />
 
-### 2. Tomar asistencia masiva y gestionar registros
+### 2. Gestionar excepciones de servicios y fechas especiales
+
+Cuando un servicio semanal recurrente no se llevará a cabo en su horario normal en una fecha específica (por ejemplo, el domingo 6 de diciembre se realiza el evento **Alborada** y no debe enviarse el recordatorio del culto habitual de las 9:00 AM), puedes registrar una **Excepción de Servicio** sin alterar la plantilla semanal del culto:
+
+<Steps>
+  <Step title="Abrir el diálogo de Excepciones del servicio">
+    En la tabla de **Servicios** (`/services`), ubica el culto correspondiente y haz clic en el botón **Excepciones** en la columna de acciones. Cuando un servicio tiene excepciones próximas configuradas, muestra además una etiqueta amarilla junto a su nombre indicando la cantidad de excepciones activas.
+  </Step>
+  <Step title="Crear una nueva excepción y elegir la fecha">
+    Haz clic en **Nueva excepción** y selecciona la **Fecha de la excepción**. El formulario valida automáticamente que la fecha elegida coincida con el día de la semana del servicio (por ejemplo, solo permite seleccionar fechas que correspondan a **Domingo** si el servicio es dominical). Si la iglesia tiene varios cultos ese mismo día, puedes marcar la casilla **Aplicar a todos los servicios de este día** para crear la excepción en lote.
+  </Step>
+  <Step title="Seleccionar el tipo de excepción">
+    Elige cómo se comportará el servicio en esa fecha puntual:
+    - **Anulado / Suspendido (`cancelled`)**: el servicio no se realizará ese día.
+    - **Reemplazado por evento (`replaced_by_event`)**: habilita el selector **Evento de reemplazo** para vincular el servicio con un evento de la iglesia (priorizando los eventos programados en esa misma fecha, como una *Alborada*).
+    - **Cambio de horario (`rescheduled`)**: habilita los campos **Nueva hora inicio** y **Nueva hora fin** para reprogramar el culto únicamente por ese día.
+  </Step>
+  <Step title="Configurar recordatorios, motivo y guardar">
+    El interruptor **Silenciar recordatorios de servicio para este día** viene activado por defecto para que el sistema no envíe correos ni notificaciones Push FCM del horario habitual en la víspera de esa fecha (en el caso de **Cambio de horario**, puedes desactivarlo si deseas que el recordatorio se envíe anunciando la nueva hora). Opcionalmente agrega un **Motivo** y **Notas**, y haz clic en **Guardar excepción**.
+  </Step>
+</Steps>
+
+<Callout type="info" title="Creación rápida de excepciones desde el formulario de Eventos">
+  También puedes crear excepciones de tipo **Reemplazado por evento** directamente al crear o editar un evento en **Eventos** (`/events`) o desde el **Calendario**: cuando la fecha de inicio del evento cae en un día de la semana en el que la iglesia tiene servicios regulares programados, el formulario muestra un aviso automático que te permite seleccionar qué servicios del día deseas reemplazar y silenciar con un solo clic.
+</Callout>
+
+### 3. Tomar asistencia masiva y gestionar registros
 
 En la sección **Asistencia** verás el historial de participaciones con filtros por servicio e iglesia. La tabla muestra el nombre y correo del miembro, si asistió a un **Servicio** o **Evento**, la iglesia y la fecha de registro.
 
@@ -116,7 +142,7 @@ En la sección **Asistencia** verás el historial de participaciones con filtros
   description="Ventana emergente con selector de servicio o evento y lista de miembros con selección múltiple."
 />
 
-### 3. Carnet Digital con QR Dinámico (HMAC-SHA256) y Check-in Rápido
+### 4. Carnet Digital con QR Dinámico (HMAC-SHA256) y Check-in Rápido
 
 El sistema incluye un flujo de **Check-in Rápido por código QR** con firma criptográfica rotativa para agilizar el ingreso a cultos y eventos sin riesgo de suplantación por capturas de pantalla estáticas:
 
@@ -135,7 +161,7 @@ El sistema incluye un flujo de **Check-in Rápido por código QR** con firma cri
   </Step>
 </Steps>
 
-### 4. Autoservicio de asistencia y racha semanal para miembros
+### 5. Autoservicio de asistencia y racha semanal para miembros
 
 En la aplicación móvil, los miembros cuentan además con:
 
@@ -145,7 +171,7 @@ En la aplicación móvil, los miembros cuentan además con:
 - **Registrar su propia asistencia con validación de ventana horaria (`POST /api/v1/public/member/attendances`)**: marcar su presencia en un servicio o evento de su misma iglesia; el servidor impide registros duplicados y **rechaza fechas futuras (`422`), eventos inactivos/cerrados o fechas fuera del rango `start_date`/`end_date` del evento**.
 - **Ver el detalle de una asistencia**: consultar únicamente los registros que le pertenecen.
 
-### 5. Asistencia Automática por Geolocalización (Servicios y Eventos)
+### 6. Asistencia Automática por Geolocalización (Servicios y Eventos)
 
 Cuando la **Asistencia automática por geolocalización** está habilitada en **Configuración → Eventos**, la aplicación móvil registra automáticamente la asistencia del miembro identificado sin que tenga que pulsar ningún botón ni escanear códigos QR:
 
@@ -184,6 +210,19 @@ Cuando la **Asistencia automática por geolocalización** está habilitada en **
 | Descripción          | Texto     | No          | Detalles adicionales sobre el servicio (máximo 255 caracteres).                        |
 | Asistentes esperados | Número    | No          | Cantidad estimada de personas que asistirán (mínimo 0; por defecto `0`).               |
 
+### Excepciones de servicios (`ServiceException`)
+
+| Campo | Tipo | Obligatorio | Descripción / Opciones disponibles |
+| :--- | :--- | :--- | :--- |
+| Fecha de la excepción | Fecha (`YYYY-MM-DD`) | Sí | Fecha puntual a interceptar. Debe coincidir con el día de la semana ISO (`1` Lunes a `7` Domingo) configurado en el servicio. |
+| Tipo de excepción | Selección | Sí | **Anulado / Suspendido** (`cancelled`), **Reemplazado por evento** (`replaced_by_event`) o **Cambio de horario** (`rescheduled`). |
+| Aplicar a todos los servicios de este día | Casilla | No | Al crear una excepción, permite aplicarla simultáneamente a todos los servicios regulares que la iglesia tenga en ese día de la semana. |
+| Evento de reemplazo | Selección | Condicional | Evento de la misma iglesia que sustituye al servicio en esa fecha (visible cuando el tipo es **Reemplazado por evento**). |
+| Nueva hora inicio / Nueva hora fin | Hora | Condicional | Horario especial del servicio para esa fecha puntual (visible y obligatorio en hora de inicio cuando el tipo es **Cambio de horario**). |
+| Silenciar recordatorios de servicio | Interruptor | No | Por defecto `true`. Impide que el trabajo programado nocturno envíe recordatorios del servicio habitual para esa fecha. |
+| Motivo | Texto | No | Razón breve de la excepción (ej. *Alborada de Diciembre*, máximo 255 caracteres). Se muestra en el calendario y en el aviso de la app móvil. |
+| Notas | Texto largo | No | Observaciones internas opcionales sobre la excepción. |
+
 ### Toma de asistencia (masiva y edición)
 
 | Campo              | Tipo               | Obligatorio | Descripción / Opciones disponibles                                                                 |
@@ -208,7 +247,14 @@ Cuando la **Asistencia automática por geolocalización** está habilitada en **
 - **Asistencia automática por proximidad y horario**:
   - Solo se ejecuta para miembros con sesión identificada en la app móvil cuando `attendance_auto_enabled` está activo.
   - Exige cumplir simultáneamente **dos condiciones**: estar dentro del radio en metros configurado (`attendance_auto_radius_meters`, entre `10` y `10000` metros) y encontrarse dentro de la ventana horaria del servicio o evento (incluyendo el margen de llegada anticipada `attendance_auto_early_arrival_minutes`, entre `0` y `240` minutos antes de la hora de inicio).
-- **Recordatorios automáticos**: el sistema envía recordatorios por correo a los miembros activos de la iglesia que tengan correo configurado antes del día de cada servicio programado (por defecto 1 día antes, según la configuración global).
+- **Recordatorios automáticos e intercepción por excepciones (`ServiceReminderJob`)**: el sistema evalúa diariamente a las `20:00` los servicios del día siguiente (o según los días de anticipación configurados) y envía recordatorios por correo, base de datos y Push FCM a los miembros activos. Si el servicio tiene una **excepción** en la fecha objetivo:
+  - Si **Silenciar recordatorios** está activo (`suppress_reminders = true`) o el tipo es **Anulado** / **Reemplazado por evento**, el sistema **omite por completo** el envío del recordatorio del servicio normal.
+  - Si el tipo es **Cambio de horario** (`rescheduled`) y no se silenciaron los recordatorios (`suppress_reminders = false`), el recordatorio se envía informando la **nueva hora de inicio** de ese día.
+- **Efecto de las excepciones en Calendario, Asistencia, App Móvil y Seguimiento Espiritual**:
+  - **Calendario unificado**: las fechas con excepción se inyectan como exclusiones (`exDates` RFC 5545) en la serie semanal del servicio, ocultando el bloque del horario habitual en ese día. Si la excepción es de tipo **Cambio de horario**, el calendario dibuja una ocurrencia puntual en la nueva franja horaria con el motivo indicado.
+  - **Bloqueo de asistencia en servicios anulados o reemplazados**: no se permite registrar asistencia manual, masiva, por escaneo QR ni desde la app móvil sobre un servicio en una fecha cuya excepción sea **Anulado** o **Reemplazado por evento** (el servidor rechaza la operación con error `422` e indica registrar la asistencia en el evento de reemplazo).
+  - **Auto-asistencia por geovalla y horarios en la App Móvil**: en la fecha de la excepción, los servicios anulados o reemplazados se excluyen automáticamente de `pending_services_today` (para que la geovalla registre al miembro directamente en el evento del día, como la Alborada), mientras que los servicios reprogramados evalúan la ventana horaria usando `override_start_time` y `override_end_time`. Además, las tarjetas de horarios de la iglesia en la app móvil muestran un banner preventivo cuando un servicio tiene excepciones próximas.
+  - **Ajuste en el puntaje de Seguimiento Espiritual**: el calculador de nivel espiritual descuenta las excepciones `cancelled` y `replaced_by_event` ocurridas durante el período de membresía para no penalizar injustamente el porcentaje de asistencia esperada del miembro.
 - **Registro nuevo siempre en modo masivo**: aunque al editar se modifica un registro individual, al crear asistencias nuevas desde la pantalla siempre se utiliza el selector múltiple.
 
 ### Limitaciones y notas del sistema actual

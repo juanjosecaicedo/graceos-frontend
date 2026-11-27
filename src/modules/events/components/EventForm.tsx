@@ -5,6 +5,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { EventScheduleFields } from "./form/EventScheduleFields";
+import { EventServiceExceptionPrompt } from "./form/event-service-exception-prompt";
 import { EventLocationFields } from "./form/EventLocationFields";
 import { EventCategoryStatusFields } from "./form/EventCategoryStatusFields";
 import { EventAudienceAttendeesFields } from "./form/EventAudienceAttendeesFields";
@@ -19,6 +20,7 @@ export function EventForm(props: EventFormProps) {
     form, t, selectedFile, setSelectedFile, editorRef, handleEditorReady, onSubmit,
     watchedLocationType, watchedChurchId, watchedRequiresRegistration,
     watchedIsPaid, watchedCurrency, watchedStartDate, watchedRegStartDate,
+    replacedServiceIds, toggleReplacedService,
   } = useEventFormState(props);
 
   return (
@@ -37,6 +39,12 @@ export function EventForm(props: EventFormProps) {
         />
 
         <EventScheduleFields form={form} watchedStartDate={watchedStartDate} />
+        <EventServiceExceptionPrompt
+          churchId={watchedChurchId}
+          startDate={watchedStartDate}
+          selectedServiceIds={replacedServiceIds}
+          onToggleService={toggleReplacedService}
+        />
         <EventLocationFields form={form} watchedLocationType={watchedLocationType} />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
