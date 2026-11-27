@@ -1,0 +1,41 @@
+import { CrudApi } from "@/lib/api/CrudApi";
+import {
+  CalendarFilters,
+  CalendarResponse,
+  CreateDailyChallengeData,
+  DailyChallengeFilters,
+  DailyChallengeResource,
+  DailyChallengeStats,
+  DailyChallengesCollection,
+  LeaderboardFilters,
+  LeaderboardResponse,
+  UpdateDailyChallengeData,
+} from "../types";
+
+class DailyChallengesApi extends CrudApi<
+  { data: DailyChallengeResource },
+  DailyChallengesCollection,
+  DailyChallengeFilters,
+  CreateDailyChallengeData,
+  UpdateDailyChallengeData
+> {
+  constructor() {
+    super("/api", "/daily-challenges");
+  }
+
+  async calendar(filters: CalendarFilters): Promise<CalendarResponse> {
+    const query = this.createQueryStringFromFilters(filters);
+    return this.request(`/daily-challenges/calendar?${query}`, { method: "GET" });
+  }
+
+  async leaderboard(filters: LeaderboardFilters): Promise<LeaderboardResponse> {
+    const query = this.createQueryStringFromFilters(filters);
+    return this.request(`/daily-challenges/leaderboard?${query}`, { method: "GET" });
+  }
+
+  async stats(id: string | number): Promise<{ data: DailyChallengeStats }> {
+    return this.request(`/daily-challenges/${id}/stats`, { method: "GET" });
+  }
+}
+
+export const dailyChallengesApi = new DailyChallengesApi();

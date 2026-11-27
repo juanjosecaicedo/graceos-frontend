@@ -1,0 +1,76 @@
+import { DailyChallengeDifficulty, DailyChallengeStatus, LeaderboardPeriod } from "./models";
+
+export interface CalendarQuestion {
+  id: number;
+  position: number;
+  question: string;
+  difficulty: DailyChallengeDifficulty;
+  status: DailyChallengeStatus;
+  is_global: boolean;
+  church_id: number | null;
+  answers_count: number;
+}
+
+export interface CalendarDay {
+  date: string;
+  is_today: boolean;
+  is_past: boolean;
+  questions: CalendarQuestion[];
+}
+
+export interface CalendarMeta {
+  month: string;
+  max_per_day: number;
+  total_questions: number;
+  published_questions: number;
+  days_in_month: number;
+  days_with_questions: number;
+  days_without_questions: string[];
+  answers_count: number;
+  accuracy: number | null;
+  participation_rate: number | null;
+  active_members: number;
+}
+
+export interface CalendarResponse {
+  data: CalendarDay[];
+  meta: CalendarMeta;
+}
+
+export interface OptionStats {
+  id: number;
+  letter: string;
+  text: string;
+  is_correct: boolean;
+  count: number;
+  percentage: number;
+}
+
+export interface DailyChallengeStats {
+  id: number;
+  answers_count: number;
+  correct_count: number;
+  accuracy: number | null;
+  points_awarded: number;
+  practice_answers_count: number;
+  active_members: number;
+  participation_rate: number | null;
+  options: OptionStats[];
+}
+
+export interface LeaderboardRow {
+  rank: number;
+  member_id: number;
+  display_name: string;
+  full_name: string;
+  points: number;
+  correct_count: number;
+  answered_count: number;
+  current_streak: number;
+  visible: boolean;
+}
+
+export interface LeaderboardResponse {
+  data: LeaderboardRow[];
+  meta: { church_id: number | null; period: LeaderboardPeriod; ranking_visible_to_members?: boolean };
+}
