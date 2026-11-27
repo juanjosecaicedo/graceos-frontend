@@ -1,85 +1,84 @@
-'use client'
+"use client";
 
-import { Card, CardContent } from "@/components/ui/card"
-import { CourseResource } from "@/modules/schools-training/types"
-import { useTranslation } from "@/context/i18n-context"
-import { BookOpen, CheckCircle2, GraduationCap, Award } from "lucide-react"
+import { CoursesGlobalMetrics } from "@/modules/schools-training/types";
+import { useTranslation } from "@/context/i18n-context";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface CourseStatsProps {
-  courses: CourseResource[]
-  totalCount?: number
-  isLoading?: boolean
+  metrics: CoursesGlobalMetrics;
+  isLoading?: boolean;
 }
 
-export function CourseStats({ courses, totalCount, isLoading }: CourseStatsProps) {
-  const { t } = useTranslation()
-  const total = totalCount ?? courses.length
-  const activeCount = courses.filter(c => c.attributes.status === 'active').length
-  const basicCount = courses.filter(c => c.attributes.level === 'basic').length
-  const intermediateCount = courses.filter(c => c.attributes.level === 'intermediate').length
+export function CourseStats({ metrics, isLoading }: CourseStatsProps) {
+  const { t } = useTranslation();
 
-  const stats = [
-    {
-      title: t('schools.stats.total_courses'),
-      value: isLoading ? '...' : total,
-      description: t('schools.stats.catalog_description'),
-      icon: GraduationCap,
-      color: 'text-primary',
-      bgColor: 'bg-primary/10',
-      borderColor: 'border-primary/20',
-    },
-    {
-      title: t('schools.stats.active_courses'),
-      value: isLoading ? '...' : activeCount,
-      description: t('schools.stats.active_description'),
-      icon: CheckCircle2,
-      color: 'text-emerald-600 dark:text-emerald-400',
-      bgColor: 'bg-emerald-500/10',
-      borderColor: 'border-emerald-500/20',
-    },
-    {
-      title: t('schools.stats.basic_level'),
-      value: isLoading ? '...' : basicCount,
-      description: t('schools.stats.basic_description'),
-      icon: BookOpen,
-      color: 'text-blue-600 dark:text-blue-400',
-      bgColor: 'bg-blue-500/10',
-      borderColor: 'border-blue-500/20',
-    },
-    {
-      title: t('schools.stats.intermediate_level'),
-      value: isLoading ? '...' : intermediateCount,
-      description: t('schools.stats.intermediate_description'),
-      icon: Award,
-      color: 'text-amber-600 dark:text-amber-400',
-      bgColor: 'bg-amber-500/10',
-      borderColor: 'border-amber-500/20',
-    },
-  ]
+  if (isLoading) {
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <Skeleton key={i} className="h-28 rounded-2xl" />
+        ))}
+      </div>
+    );
+  }
+
+  const completionWidth = Math.min(100, Math.max(0, metrics.avgCompletion));
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {stats.map((stat, i) => {
-        const Icon = stat.icon
-        return (
-          <Card key={i} className={`border ${stat.borderColor} transition-all duration-200 hover:shadow-sm`}>
-            <CardContent className="p-4 flex items-center justify-between">
-              <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  {stat.title}
-                </p>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-bold tracking-tight">{stat.value}</span>
-                </div>
-                <p className="text-xs text-muted-foreground">{stat.description}</p>
-              </div>
-              <div className={`p-3 rounded-xl ${stat.bgColor} ${stat.color} flex items-center justify-center shrink-0`}>
-                <Icon className="size-5" />
-              </div>
-            </CardContent>
-          </Card>
-        )
-      })}
+    <div className="rounded-2xl border border-border/70 bg-card shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border/60 overflow-hidden">
+      <div className="p-5 flex flex-col justify-between gap-1.5">
+        <span className="text-xs font-medium text-muted-foreground">
+          {t("schools.stats.catalog_courses")}
+        </span>
+        <span className="text-3xl font-bold tracking-tight text-foreground tabular-nums">
+          {metrics.totalCourses}
+        </span>
+        <span className="text-xs text-muted-foreground">
+          {t("schools.stats.active_and_inactive", {
+            active: metrics.activeCourses,
+            inactive: metrics.inactiveCourses,
+          })}
+        </span>
+      </div>
+
+      <div className="p-5 flex flex-col justify-between gap-1.5">
+        <span className="text-xs font-medium text-muted-foreground">
+          {t("schools.stats.enrolled_students")}
+        </span>
+        <span className="text-3xl font-bold tracking-tight text-foreground tabular-nums">
+          {metrics.totalStudents}
+        </span>
+        <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+          {t("schools.stats.enrolled_this_month", { count: metrics.studentsThisMonth })}
+        </span>
+      </div>
+
+      <div className="p-5 flex flex-col justify-between gap-1.5">
+        <span className="text-xs font-medium text-muted-foreground">
+          {t("schools.stats.published_lessons")}
+        </span>
+        <span className="text-3xl font-bold tracking-tight text-foreground tabular-nums">
+          {metrics.publishedLessons}
+        </span>
+        <span className="text-xs text-muted-foreground">
+          {t("schools.stats.in_courses", { count: metrics.coursesWithLessons })}
+        </span>
+      </div>
+
+      <div className="p-5 flex flex-col justify-between gap-1.5">
+        <span className="text-xs font-medium text-muted-foreground">
+          {t("schools.stats.avg_completion")}
+        </span>
+        <span className="text-3xl font-bold tracking-tight text-foreground tabular-nums">
+          {metrics.avgCompletion}%
+        </span>
+        <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden mt-1">
+          <div
+            className="h-full rounded-full bg-emerald-600 dark:bg-emerald-500 transition-all duration-500"
+            style={{ width: `${completionWidth}%` }}
+          />
+        </div>
+      </div>
     </div>
-  )
+  );
 }
