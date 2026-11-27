@@ -5891,7 +5891,7 @@
   },
   "schools": {
     "title": "Escuelas y Formación",
-    "subtitle": "Gestiona cursos, programa de lecciones y seguimiento de estudiantes.",
+    "subtitle": "Catálogo de cursos, programas de lecciones y seguimiento de estudiantes.",
     "new_course": "Nuevo Curso",
     "edit_course": "Editar Curso",
     "course_details": "Detalles del Curso",
@@ -5910,7 +5910,14 @@
       "active_description": "Cursos con estado activo",
       "basic_description": "Cursos de nivel básico",
       "intermediate_description": "Cursos de nivel intermedio",
-      "advanced_description": "Cursos de nivel avanzado"
+      "advanced_description": "Cursos de nivel avanzado",
+      "catalog_courses": "Cursos en catálogo",
+      "active_and_inactive": "{active} activos · {inactive} inactivos",
+      "enrolled_students": "Estudiantes inscritos",
+      "enrolled_this_month": "+{count} este mes",
+      "published_lessons": "Lecciones publicadas",
+      "in_courses": "en {count} cursos",
+      "avg_completion": "Finalización promedio"
     },
     "tabs": {
       "lessons": "Programa de Lecciones",
@@ -5930,7 +5937,14 @@
       "all_levels": "Todos los niveles",
       "all_statuses": "Todos los estados",
       "search": "Buscar cursos...",
-      "status": "Estado"
+      "status": "Estado",
+      "search_course_or_instructor": "Buscar curso o instructor...",
+      "all": "Todos",
+      "sort_by": "Ordenar",
+      "sort_recent": "Más recientes",
+      "sort_name": "Nombre (A-Z)",
+      "sort_students": "Más estudiantes",
+      "sort_completion": "Mayor avance"
     },
     "levels": {
       "basic": "Básico",
@@ -5946,7 +5960,24 @@
       "program": "Programa",
       "view_detail": "Ver detalle",
       "public_to_members": "Público",
-      "private_to_members": "Solo admin"
+      "private_to_members": "Privado",
+      "no_description_hint": "Sin descripción · agrega una para atraer estudiantes",
+      "lessons_count": "{count} lecciones",
+      "duration_hours": "{hours} h",
+      "duration_minutes": "{minutes} min",
+      "duration_hours_minutes": "{hours} h {minutes} m",
+      "duration_empty": "—",
+      "instructor_label": "Instructor",
+      "unassigned_instructor": "Sin instructor asignado",
+      "students_label": "estudiantes",
+      "completed_percent": "{percent}% completado",
+      "updated_today": "Actualizado hoy",
+      "updated_yesterday": "Actualizado ayer",
+      "updated_days_ago": "Actualizado hace {count} días",
+      "updated_weeks_ago": "Actualizado hace {count} sem.",
+      "updated_months_ago": "Actualizado hace {count} mes(es)",
+      "create_card_title": "Crear un nuevo curso",
+      "create_card_description": "Define módulos, lecciones e instructor en minutos."
     },
     "form": {
       "new_course": "Nuevo curso",
@@ -6109,6 +6140,10 @@
       "description": "Intenta ajustar los filtros de búsqueda o crea un nuevo curso para comenzar.",
       "create_first": "Crear Primer Curso",
       "message": "No se encontraron cursos."
+    },
+    "actions": {
+      "students": "Estudiantes",
+      "new_course": "Nuevo curso"
     }
   },
   "chat": {

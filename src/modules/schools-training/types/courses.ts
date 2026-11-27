@@ -2,6 +2,7 @@ import { ApiCollection, ApiResource, BaseFilters } from "@/types/Api";
 
 export type CourseLevel = "basic" | "intermediate" | "advanced";
 export type CourseStatus = "active" | "inactive";
+export type CourseSortOption = "recent" | "name" | "students" | "completion";
 
 export interface CourseTutorSummary {
   id: number;
@@ -21,8 +22,35 @@ export interface CourseAttributes {
   church_id: number;
   tutor_ids?: number[];
   tutors?: CourseTutorSummary[];
+  lessons_count?: number;
+  published_lessons_count?: number;
+  duration_minutes?: number;
+  enrollments_count?: number;
+  average_progress?: number;
   created_at: string;
   updated_at: string;
+}
+
+export interface CourseMetricSummary {
+  lessonsCount: number;
+  publishedLessonsCount: number;
+  durationMinutes: number;
+  studentsCount: number;
+  avgCompletion: number;
+}
+
+export interface CoursesGlobalMetrics {
+  totalCourses: number;
+  activeCourses: number;
+  inactiveCourses: number;
+  basicCourses: number;
+  intermediateCourses: number;
+  advancedCourses: number;
+  totalStudents: number;
+  studentsThisMonth: number;
+  publishedLessons: number;
+  coursesWithLessons: number;
+  avgCompletion: number;
 }
 
 export type CourseResource = ApiResource<CourseAttributes>;
@@ -48,4 +76,3 @@ export interface CreateCourseData {
 export interface UpdateCourseData extends Partial<CreateCourseData> {
   id: string | number;
 }
-
