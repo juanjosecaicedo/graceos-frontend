@@ -41,6 +41,17 @@ export const getEnrollmentSchema = (t?: TranslateFn | string) =>
     member_id: z.number().min(1, resolveMessage(t, "schools.validation.member_required", "Member required")),
   });
 
+export const getBatchEnrollmentSchema = (t?: TranslateFn | string) =>
+  z.object({
+    course_id: z.number().min(1, resolveMessage(t, "schools.validation.course_required", "Course required")),
+    member_ids: z.array(z.number()).min(1, resolveMessage(t, "schools.validation.member_required", "Member required")),
+    enrolled_at: z.string().min(1, resolveMessage(t, "schools.validation.enrolled_at_required", "Date required")),
+    status: z.enum(["active", "complete", "canceled"] as const, {
+      message: resolveMessage(t, "schools.validation.status_required", "Status required"),
+    }),
+    notify_students: z.boolean(),
+  });
+
 export const getLessonSchema = (t?: TranslateFn | string) =>
   z.object({
     name: z.string().min(2, resolveMessage(t, "schools.validation.name_min", "Min 2 chars")),
@@ -63,6 +74,9 @@ export type CourseFormData = z.infer<typeof courseSchema>;
 
 export const enrollmentSchema = getEnrollmentSchema();
 export type EnrollmentFormData = z.infer<typeof enrollmentSchema>;
+
+export const batchEnrollmentSchema = getBatchEnrollmentSchema();
+export type BatchEnrollmentFormData = z.infer<typeof batchEnrollmentSchema>;
 
 export const lessonSchema = getLessonSchema();
 export type LessonFormData = z.infer<typeof lessonSchema>;
