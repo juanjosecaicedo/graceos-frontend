@@ -72,6 +72,7 @@ export function LessonFormFields({
         churchId={churchId}
         maxOrder={maxOrder}
         initialVideoFile={selected?.attributes.video_file ?? null}
+        initialThumbnailFile={selected?.attributes.thumbnail_file ?? null}
         initialResources={selected?.attributes.resources ?? []}
       />
 

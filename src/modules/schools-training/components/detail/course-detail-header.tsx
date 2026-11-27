@@ -24,12 +24,10 @@ interface CourseDetailHeaderProps {
   onDeleteCourse?: () => void;
 }
 
-export function CourseDetailHeader({
-  course, lessons, enrollments, onStudentView, onEditCourse, onDeleteCourse,
-}: CourseDetailHeaderProps) {
+export function CourseDetailHeader({ course, lessons, enrollments, onStudentView, onEditCourse, onDeleteCourse }: CourseDetailHeaderProps) {
   const router = useRouter();
   const { t, locale } = useTranslation();
-  const { name, description, level, status, is_public_to_members, tutors = [] } = course.attributes;
+  const { name, description, level, status, is_public_to_members, is_under_construction, thumbnail_file, tutors = [] } = course.attributes;
   const theme = HERO_THEMES[level] || HERO_THEMES.basic;
   const isActive = status === "active";
   const primaryTutor = tutors[0];
@@ -47,8 +45,10 @@ export function CourseDetailHeader({
         <div className="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-start justify-between gap-5">
           <div className="flex flex-col sm:flex-row items-start gap-5 min-w-0 flex-1">
             <div className={`relative size-28 sm:size-32 rounded-2xl overflow-hidden shrink-0 p-3 flex flex-col justify-between select-none ${theme.bg}`} style={{ backgroundImage: "radial-gradient(currentColor 0.75px, transparent 0.75px)", backgroundSize: "12px 12px" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {thumbnail_file?.url && <img src={thumbnail_file.url} alt="" className="absolute inset-0 h-full w-full object-cover" />}
               <span className="px-2.5 py-0.5 rounded-full bg-background/90 backdrop-blur-xs text-[11px] font-semibold shadow-2xs w-fit relative z-10 text-foreground">{t(visKey)}</span>
-              <GraduationCap className={`size-20 absolute -right-2 -bottom-3 stroke-[1.5] ${theme.icon}`} />
+              {!thumbnail_file?.url && <GraduationCap className={`size-20 absolute -right-2 -bottom-3 stroke-[1.5] ${theme.icon}`} />}
             </div>
             <div className="space-y-2.5 min-w-0 flex-1">
               <div className="flex items-center gap-1.5 flex-wrap">
@@ -57,6 +57,7 @@ export function CourseDetailHeader({
                   <span className={`size-1.5 rounded-full ${isActive ? "bg-emerald-500" : "bg-muted-foreground"}`} />{t(`schools.status.${status}`)}
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full bg-muted text-muted-foreground text-[11px] font-medium">{t(visKey)}</span>
+                {is_under_construction && <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[11px] font-semibold">{t("schools.card.under_construction")}</span>}
               </div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground break-words">{name}</h2>
               {description ? (

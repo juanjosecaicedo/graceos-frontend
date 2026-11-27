@@ -63,6 +63,7 @@ export default function LessonsContent({ courseId }: { courseId?: number | strin
       is_published: lesson.attributes.is_published,
       video_url: lesson.attributes.video_url ?? "",
       video_file_id: lesson.attributes.video_file_id ?? null,
+      thumbnail_file_id: lesson.attributes.thumbnail_file_id ?? null,
       resource_file_ids: lesson.attributes.resource_file_ids ?? [],
       course_id: lesson.attributes.course_id,
     });

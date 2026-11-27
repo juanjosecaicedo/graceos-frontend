@@ -18,14 +18,18 @@ interface Props {
   churchId?: number;
   maxOrder?: number;
   initialVideoFile?: LessonFileSummary | null;
+  initialThumbnailFile?: LessonFileSummary | null;
   initialResources?: LessonFileSummary[];
 }
 
-export function LessonMediaResourcesSection({ form, churchId, maxOrder = 1, initialVideoFile, initialResources = [] }: Props) {
+export function LessonMediaResourcesSection({
+  form, churchId, maxOrder = 1, initialVideoFile, initialThumbnailFile, initialResources = [],
+}: Props) {
   const { t } = useTranslation();
   const watchedVideoUrl = useWatch({ control: form.control, name: "video_url" });
   const [videoMode, setVideoMode] = useState<"file" | "url">(watchedVideoUrl && !initialVideoFile ? "url" : "file");
   const [selectedVideo, setSelectedVideo] = useState<PickedFile | null>(initialVideoFile ?? null);
+  const [selectedThumbnail, setSelectedThumbnail] = useState<PickedFile | null>(initialThumbnailFile ?? null);
   const [resources, setResources] = useState<PickedFile[]>(initialResources);
   const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -60,6 +64,8 @@ export function LessonMediaResourcesSection({ form, churchId, maxOrder = 1, init
         )}
       </div>
 
+      <FilePickerField label={t("schools.lessons.thumbnail_label")} value={selectedThumbnail} onChange={(f) => { setSelectedThumbnail(f); form.setValue("thumbnail_file_id", f?.id ?? null, { shouldDirty: true }); }} accept={["image/*"]} churchId={churchId} aspect="banner" emptyLabel={t("schools.lessons.upload_thumbnail")} />
+
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Controller control={form.control} name="duration_minutes" render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}><FieldLabel htmlFor={field.name}>{t("schools.lessons.duration_label")}</FieldLabel><Input id={field.name} type="number" min={1} value={field.value ?? ""} onChange={(e) => field.onChange(e.target.value === "" ? undefined : Number(e.target.value))} /><p className="text-[11px] text-muted-foreground">{t("schools.lessons.duration_hint")}</p>{fieldState.invalid && <FieldError errors={[fieldState.error]} />}</Field>
@@ -87,7 +93,7 @@ export function LessonMediaResourcesSection({ form, churchId, maxOrder = 1, init
             ))}
           </div>
         )}
-        <FilePickerDialog open={pickerOpen} onOpenChange={setPickerOpen} onSelect={(f) => !resources.some((r) => r.id === f.id) && syncResources([...resources, f])} accept={["document/*", "spreadsheet/*", "presentation/*", "archive/*"]} churchId={churchId} multipleUpload />
+        <FilePickerDialog open={pickerOpen} onOpenChange={setPickerOpen} onSelect={(f) => !resources.some((r) => r.id === f.id) && syncResources([...resources, f])} accept={["image/*", "document/*", "spreadsheet/*", "presentation/*", "archive/*"]} churchId={churchId} multipleUpload />
       </div>
     </div>
   );

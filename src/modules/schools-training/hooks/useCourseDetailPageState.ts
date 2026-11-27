@@ -58,8 +58,8 @@ export function useCourseDetailPageState() {
 
   const openEditCourse = () => {
     if (!course) return;
-    const { name, description, level, status, is_public_to_members, church_id, tutor_ids } = course.attributes;
-    courseForm.reset({ name, description, level, status, is_public_to_members: is_public_to_members ?? true, church_id, tutor_ids: tutor_ids ?? [] });
+    const { name, description, level, status, is_public_to_members, is_under_construction, thumbnail_file_id, church_id, tutor_ids } = course.attributes;
+    courseForm.reset({ name, description, level, status, is_public_to_members: is_public_to_members ?? true, is_under_construction: is_under_construction ?? false, thumbnail_file_id: thumbnail_file_id ?? null, church_id, tutor_ids: tutor_ids ?? [] });
     setIsEditCourseOpen(true);
   };
 

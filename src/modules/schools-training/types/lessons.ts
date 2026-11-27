@@ -19,6 +19,8 @@ export interface CourseLessonAttributes {
   video_url: string | null;
   video_file_id?: number | null;
   video_file?: LessonFileSummary | null;
+  thumbnail_file_id?: number | null;
+  thumbnail_file?: LessonFileSummary | null;
   resource_file_ids?: number[];
   resources?: LessonFileSummary[];
   video_views_total?: number;
@@ -44,6 +46,7 @@ export interface CreateLessonData {
   is_published: boolean;
   video_url?: string | null;
   video_file_id?: number | null;
+  thumbnail_file_id?: number | null;
   resource_file_ids?: number[];
   course_id: number;
 }
