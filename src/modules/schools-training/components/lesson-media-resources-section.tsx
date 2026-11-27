@@ -87,7 +87,7 @@ export function LessonMediaResourcesSection({ form, churchId, maxOrder = 1, init
             ))}
           </div>
         )}
-        <FilePickerDialog open={pickerOpen} onOpenChange={setPickerOpen} onSelect={(f) => !resources.some((r) => r.id === f.id) && syncResources([...resources, f])} accept={["document/*", "spreadsheet/*", "presentation/*", "archive/*"]} churchId={churchId} multipleUpload />
+        <FilePickerDialog open={pickerOpen} onOpenChange={setPickerOpen} onSelect={(f) => !resources.some((r) => r.id === f.id) && syncResources([...resources, f])} accept={["image/*", "document/*", "spreadsheet/*", "presentation/*", "archive/*"]} churchId={churchId} multipleUpload />
       </div>
     </div>
   );
