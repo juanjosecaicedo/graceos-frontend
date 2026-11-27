@@ -37,7 +37,7 @@ export const DOCS_MODULES: readonly DocModuleConfig[] = [
   m("personal-contratos", "Pastores, Empleados y Contratos", "Gestión de pastores, empleados, contratos laborales y solicitudes de ausencia.", "people", "estable"),
   m("visitas-pastorales", "Cuidado Pastoral y Visitas", "Alertas por inasistencia de 21 días, programación de visitas domiciliarias y seguimiento.", "people", "estable"),
   m("eventos", "Eventos y Colecciones", "Planificación de eventos, inscripciones, check-in y colecciones de ítems.", "ministry", "estable"),
-  m("asistencia-servicios", "Asistencia y Servicios", "Control de asistencia por servicio, carnet digital QR y seguimiento de participación.", "ministry", "estable"),
+  m("asistencia-servicios", "Asistencia y Servicios", "Control de servicios recurrentes, excepciones por fecha especial, asistencia, carnet digital QR y seguimiento.", "ministry", "estable"),
   m("equipos-voluntariado", "Equipos, Tareas y Voluntariado", "Organización de ministerios, tablero de tareas y convocatorias de servicio.", "ministry", "estable"),
   m("citas-escuelas", "Citas Pastorales y Escuelas", "Agenda de citas pastorales, portal del estudiante y certificados UUID de cursos.", "ministry", "estable"),
   m("inventario", "Inventario", "Control de activos, equipos y recursos físicos asignados a cada sede.", "ministry", "estable"),
