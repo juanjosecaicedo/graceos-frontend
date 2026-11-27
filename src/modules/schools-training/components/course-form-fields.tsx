@@ -1,25 +1,29 @@
 "use client";
 
+import { useState } from "react";
 import { Controller, UseFormReturn, useWatch } from "react-hook-form";
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CourseFormData } from "@/modules/schools-training/validations";
-import { CourseTutorSummary } from "@/modules/schools-training/types";
+import { CourseTutorSummary, LessonFileSummary } from "@/modules/schools-training/types";
 import ChruchComboboxField from "@/components/church-field";
 import MemberMultiSelectField from "@/components/form/member-multi-select-field";
+import { FilePickerField, type PickedFile } from "@/components/file-picker";
 import { useTranslation } from "@/context/i18n-context";
 import { CoursePublicToggleField } from "./course-public-toggle-field";
 
 interface Props {
   form: UseFormReturn<CourseFormData>;
   initialTutors?: CourseTutorSummary[];
+  initialThumbnail?: LessonFileSummary | null;
 }
 
-export function CourseFormFields({ form, initialTutors = [] }: Props) {
+export function CourseFormFields({ form, initialTutors = [], initialThumbnail = null }: Props) {
   const { t } = useTranslation();
   const watchedChurchId = useWatch({ control: form.control, name: "church_id" });
+  const [thumbnail, setThumbnail] = useState<PickedFile | null>(initialThumbnail);
 
   return (
     <div className="space-y-3 pt-1">
@@ -93,6 +97,7 @@ export function CourseFormFields({ form, initialTutors = [] }: Props) {
         )}
       />
       <MemberMultiSelectField form={form} name="tutor_ids" label={t("schools.form.tutors_label")} placeholder={t("schools.form.tutors_placeholder")} filterChurchId={watchedChurchId} initialMembers={initialTutors.map((tu) => ({ id: tu.id, full_name: tu.full_name, color: tu.color ?? undefined }))} />
+      <FilePickerField label={t("schools.form.thumbnail_label")} value={thumbnail} onChange={(f) => { setThumbnail(f); form.setValue("thumbnail_file_id", f?.id ?? null, { shouldDirty: true }); }} accept={["image/*"]} churchId={watchedChurchId} aspect="banner" emptyLabel={t("schools.form.upload_thumbnail")} />
       <CoursePublicToggleField form={form} />
     </div>
   );

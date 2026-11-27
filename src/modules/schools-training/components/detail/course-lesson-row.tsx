@@ -17,7 +17,7 @@ interface CourseLessonRowProps {
 
 export function CourseLessonRow({ lesson, canEdit, canDelete, onView, onEdit, onDelete }: CourseLessonRowProps) {
   const { t } = useTranslation();
-  const { name, order, duration_minutes, is_published, video_url, video_file_id, resources = [] } = lesson.attributes;
+  const { name, order, duration_minutes, is_published, video_url, video_file_id, thumbnail_file, resources = [] } = lesson.attributes;
   const viewsTotal = lesson.attributes.video_views_total ?? 0;
   const uniqueViewers = lesson.attributes.video_unique_viewers_count ?? 0;
   const videoLabel = video_file_id
@@ -34,7 +34,11 @@ export function CourseLessonRow({ lesson, canEdit, canDelete, onView, onEdit, on
           onClick={() => onView(lesson)}
           className="relative w-24 h-14 rounded-lg bg-zinc-900 flex items-center justify-center shrink-0 overflow-hidden cursor-pointer group/thumb"
         >
-          <div className="size-7 rounded-full bg-white/95 text-zinc-900 flex items-center justify-center shadow-xs group-hover/thumb:scale-105 transition-transform">
+          {thumbnail_file?.url && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={thumbnail_file.url} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform group-hover/thumb:scale-105" />
+          )}
+          <div className="relative z-10 size-7 rounded-full bg-white/95 text-zinc-900 flex items-center justify-center shadow-xs group-hover/thumb:scale-105 transition-transform">
             <Play className="size-3.5 fill-current ml-0.5" />
           </div>
           <span className="px-1.5 py-0.5 rounded bg-black/80 text-white text-[10px] font-mono tabular-nums absolute bottom-1 right-1">

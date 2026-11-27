@@ -23,14 +23,14 @@ const DEFAULT_METRICS: CourseMetricSummary = {
 
 export function CourseCard({ course, metrics = DEFAULT_METRICS, onEdit, onDelete, onSelect }: CourseCardProps) {
   const { t } = useTranslation();
-  const { name, description, level, status, is_public_to_members, tutors = [], updated_at } = course.attributes;
+  const { name, description, level, status, is_public_to_members, is_under_construction, thumbnail_file, tutors = [], updated_at } = course.attributes;
   const primaryTutor = tutors[0];
   const tutorNames = tutors.map((tu) => tu.full_name).join(", ");
   const completionWidth = Math.min(100, Math.max(0, metrics.avgCompletion));
 
   return (
     <Card className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-border/70 bg-card p-0 gap-0 shadow-xs hover:border-emerald-600/40 hover:shadow-md transition-all">
-      <CourseCardBanner level={level} status={status} isPublic={is_public_to_members} onClick={() => onSelect(course)} />
+      <CourseCardBanner level={level} status={status} isPublic={is_public_to_members} isUnderConstruction={is_under_construction} thumbnailUrl={thumbnail_file?.url} onClick={() => onSelect(course)} />
       <div className="p-4 flex-1 flex flex-col justify-between gap-3.5">
         <div className="space-y-2">
           <h3 onClick={() => onSelect(course)} className="text-base font-bold text-foreground group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors line-clamp-1 cursor-pointer">

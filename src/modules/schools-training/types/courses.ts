@@ -1,4 +1,5 @@
 import { ApiCollection, ApiResource, BaseFilters } from "@/types/Api";
+import { LessonFileSummary } from "./lessons";
 
 export type CourseLevel = "basic" | "intermediate" | "advanced";
 export type CourseStatus = "active" | "inactive";
@@ -19,6 +20,9 @@ export interface CourseAttributes {
   level: CourseLevel;
   status: CourseStatus;
   is_public_to_members: boolean;
+  is_under_construction?: boolean;
+  thumbnail_file_id?: number | null;
+  thumbnail_file?: LessonFileSummary | null;
   church_id: number;
   tutor_ids?: number[];
   tutors?: CourseTutorSummary[];
@@ -69,6 +73,8 @@ export interface CreateCourseData {
   level: CourseLevel;
   status: CourseStatus;
   is_public_to_members?: boolean;
+  is_under_construction?: boolean;
+  thumbnail_file_id?: number | null;
   church_id: number;
   tutor_ids?: number[];
 }

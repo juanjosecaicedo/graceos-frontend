@@ -30,7 +30,7 @@ export default function CourseDetailPage() {
 
   const handleOpenCreateLesson = () => {
     s.setEditingLesson(null);
-    s.lessonForm.reset({ name: "", content: "", course_id: s.courseId, order: s.lessons.length + 1, duration_minutes: 45, is_published: true, video_url: "", video_file_id: null, resource_file_ids: [] });
+    s.lessonForm.reset({ name: "", content: "", course_id: s.courseId, order: s.lessons.length + 1, duration_minutes: 45, is_published: true, video_url: "", video_file_id: null, thumbnail_file_id: null, resource_file_ids: [] });
     s.setIsLessonOpen(true);
   };
 
@@ -67,7 +67,7 @@ export default function CourseDetailPage() {
               <CourseLessonsTab
                 lessons={s.lessons} canCreate={hasPermission(PERMISSIONS.COURSE_LESSONS.CREATE)} canEdit={hasPermission(PERMISSIONS.COURSE_LESSONS.EDIT)} canDelete={hasPermission(PERMISSIONS.COURSE_LESSONS.DELETE)}
                 onOpenCreate={handleOpenCreateLesson} onViewLesson={s.setViewingLesson}
-                onEditLesson={(l) => { s.setEditingLesson(l); s.lessonForm.reset({ name: l.attributes.name, content: l.attributes.content ?? "", order: l.attributes.order, duration_minutes: l.attributes.duration_minutes, is_published: l.attributes.is_published, video_url: l.attributes.video_url ?? "", video_file_id: l.attributes.video_file_id ?? null, resource_file_ids: l.attributes.resource_file_ids ?? [], course_id: s.courseId }); s.setIsLessonOpen(true); }}
+                onEditLesson={(l) => { s.setEditingLesson(l); s.lessonForm.reset({ name: l.attributes.name, content: l.attributes.content ?? "", order: l.attributes.order, duration_minutes: l.attributes.duration_minutes, is_published: l.attributes.is_published, video_url: l.attributes.video_url ?? "", video_file_id: l.attributes.video_file_id ?? null, thumbnail_file_id: l.attributes.thumbnail_file_id ?? null, resource_file_ids: l.attributes.resource_file_ids ?? [], course_id: s.courseId }); s.setIsLessonOpen(true); }}
                 onDeleteLesson={s.setDelLessonId}
               />
             ) : (

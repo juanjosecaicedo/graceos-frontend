@@ -69,18 +69,18 @@ export default function CoursesContent({
   }), [rawCourses, sortBy, byCourse]);
 
   const { create, update, destroy, isLoading: isMutating } = useCoursesMutations();
-  const form = useForm<CourseFormData>({ resolver: zodResolver(getCourseSchema(t)), defaultValues: { status: "active", level: "basic", is_public_to_members: true, tutor_ids: [] } });
+  const form = useForm<CourseFormData>({ resolver: zodResolver(getCourseSchema(t)), defaultValues: { status: "active", level: "basic", is_public_to_members: true, is_under_construction: false, thumbnail_file_id: null, tutor_ids: [] } });
 
   const handleOpenCreate = () => {
     setSelected(null);
-    form.reset({ name: "", description: "", status: "active", level: "basic", is_public_to_members: true, tutor_ids: [] });
+    form.reset({ name: "", description: "", status: "active", level: "basic", is_public_to_members: true, is_under_construction: false, thumbnail_file_id: null, tutor_ids: [] });
     setIsDialogOpen(true);
   };
 
   const handleEdit = (c: CourseResource) => {
     setSelected(c);
-    const { name, description, level, status, is_public_to_members, church_id, tutor_ids } = c.attributes;
-    form.reset({ name, description, level, status, is_public_to_members: is_public_to_members ?? true, church_id, tutor_ids: tutor_ids ?? [] });
+    const { name, description, level, status, is_public_to_members, is_under_construction, thumbnail_file_id, church_id, tutor_ids } = c.attributes;
+    form.reset({ name, description, level, status, is_public_to_members: is_public_to_members ?? true, is_under_construction: is_under_construction ?? false, thumbnail_file_id: thumbnail_file_id ?? null, church_id, tutor_ids: tutor_ids ?? [] });
     setIsDialogOpen(true);
   };
 
