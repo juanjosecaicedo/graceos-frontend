@@ -43,7 +43,6 @@ import {
   type ExtractCommands,
   type ExtractStateQueries,
   type BaseCommands,
-  CommandPaletteItem,
   FloatingToolbarExtension,
   ContextMenuItem,
   CommandPaletteExtension,
@@ -87,15 +86,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
-import {
-  CommandDialog,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandShortcut,
-} from "@/components/ui/command";
+import { EditorCommandPalette } from "./editor-command-palette";
 import {
   Tooltip,
   TooltipContent,
@@ -1815,7 +1806,7 @@ function EditorContent({
       />
 
       {/* Command Palette */}
-      <CommandDialog
+      <EditorCommandPalette
         open={commandPaletteOpen}
         onOpenChange={(open) => {
           setCommandPaletteOpen(open);
@@ -1823,47 +1814,8 @@ function EditorContent({
             commands.hideCommandPalette();
           }
         }}
-      >
-        <CommandInput
-          placeholder={t("richEditor.commandPalette.placeholder")}
-        />
-        <CommandList>
-          <CommandEmpty>
-            {t("richEditor.commandPalette.noResults")}
-          </CommandEmpty>
-          {Object.entries(
-            commandsToCommandPaletteItems(commands).reduce(
-              (groups, cmd) => {
-                const category = cmd.category || "Other";
-                if (!groups[category]) groups[category] = [];
-                groups[category].push(cmd);
-                return groups;
-              },
-              {} as Record<
-                string,
-                ReturnType<typeof commandsToCommandPaletteItems>
-              >,
-            ),
-          ).map(([category, categoryCommands]) => (
-            <CommandGroup key={category} heading={category}>
-              {categoryCommands.map((cmd: CommandPaletteItem) => (
-                <CommandItem
-                  key={cmd.id}
-                  onSelect={() => {
-                    cmd.action();
-                    setCommandPaletteOpen(false);
-                  }}
-                >
-                  {cmd.label}
-                  {cmd.shortcut && (
-                    <CommandShortcut>{cmd.shortcut}</CommandShortcut>
-                  )}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          ))}
-        </CommandList>
-      </CommandDialog>
+        items={commandsToCommandPaletteItems(commands)}
+      />
     </div>
   );
 }
