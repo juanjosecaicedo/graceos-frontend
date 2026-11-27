@@ -807,7 +807,8 @@
       "assign_churches": "Asignar iglesias",
       "yes": "SI",
       "no": "NO",
-      "active": "Activo"
+      "active": "Activo",
+      "system_user": "Usuario global"
     },
     "filters": {
       "role": "Filtrar por rol",

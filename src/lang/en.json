@@ -1131,7 +1131,8 @@
       "assign_churches": "Assign churches",
       "yes": "YES",
       "no": "NO",
-      "active": "Active"
+      "active": "Active",
+      "system_user": "System User"
     },
     "filters": {
       "role": "Filter by role",
