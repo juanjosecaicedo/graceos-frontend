@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslation } from "@/context/i18n-context";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -13,6 +14,10 @@ export default function CreateDailyChallengePageContent() {
   const { locale, t } = useTranslation();
   const { create } = useDailyChallengesMutations();
   const date = searchParams.get("date");
+  const defaultDate = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined;
+  // cacheComponents keeps this page mounted (hidden) after navigating away, so
+  // a new key forces a blank form for every new question and date.
+  const [created, setCreated] = useState(0);
 
   return (
     <LayoutPage
@@ -26,11 +31,16 @@ export default function CreateDailyChallengePageContent() {
       ]}
     >
       <ChallengeForm
-        defaultDate={date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined}
+        key={`${defaultDate ?? "next"}-${created}`}
+        defaultDate={defaultDate}
         isPending={create.isPending}
-        onCancel={() => router.push(`/${locale}/daily-challenges`)}
+        onCancel={() => {
+          setCreated((n) => n + 1);
+          router.push(`/${locale}/daily-challenges`);
+        }}
         onSubmit={async (data) => {
           const res = await create.mutateAsync(data);
+          setCreated((n) => n + 1);
           router.push(`/${locale}/daily-challenges/${res.data.id}`);
         }}
       />
