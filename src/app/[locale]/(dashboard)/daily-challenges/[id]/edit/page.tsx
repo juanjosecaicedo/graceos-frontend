@@ -35,6 +35,8 @@ export default function EditDailyChallengePage({ params }: { params: Promise<{ i
         <p className="py-8 text-center text-sm text-muted-foreground">{t("daily_challenges.detail.not_found")}</p>
       ) : (
         <ChallengeForm
+          // Remount per question and version: this page stays mounted between visits.
+          key={`${data.data.id}-${data.data.attributes.updated_at}`}
           initialData={data.data}
           isPending={update.isPending}
           onCancel={() => router.push(`/${locale}/daily-challenges/${id}`)}
