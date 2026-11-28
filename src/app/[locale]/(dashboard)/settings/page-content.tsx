@@ -15,6 +15,7 @@ import { NotificationsSettingsTab } from "@/modules/settings/components/notifica
 import { SecuritySettingsTab } from "@/modules/settings/components/security-settings-tab"
 import { SmtpSettingsTab } from "@/modules/settings/components/smtp/smtp-settings-tab"
 import { AbsencesSettingsTab } from "@/modules/settings/components/absences-settings-tab"
+import { DailyChallengeSettingsTab } from "@/modules/daily-challenges/components/settings/daily-challenge-settings-tab"
 import { SettingsSidebarNav } from "@/modules/settings/components/settings-sidebar-nav"
 import { SettingsSummaryCards } from "@/modules/settings/components/settings-summary-cards"
 import { SettingsPanelLoading } from "@/modules/settings/components/settings-panel-loading"
@@ -124,6 +125,10 @@ export default function SettingsPage() {
 
             <TabsContent value="absences" className="mt-0 outline-hidden">
               <AbsencesSettingsTab />
+            </TabsContent>
+
+            <TabsContent value="daily_challenge" className="mt-0 outline-hidden">
+              <DailyChallengeSettingsTab />
             </TabsContent>
 
             <TabsContent value="security" className="mt-0 outline-hidden">
