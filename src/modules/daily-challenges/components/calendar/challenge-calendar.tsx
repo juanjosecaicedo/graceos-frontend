@@ -9,12 +9,14 @@ interface Props {
   days?: CalendarDay[];
   isLoading: boolean;
   canCreate: boolean;
+  maxPerDay: number;
+  isSystem: boolean;
 }
 
 const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
 /** Month grid starting on Monday. */
-export function ChallengeCalendar({ days, isLoading, canCreate }: Props) {
+export function ChallengeCalendar({ days, isLoading, canCreate, maxPerDay, isSystem }: Props) {
   const { t } = useTranslation();
 
   if (isLoading || !days) {
@@ -40,7 +42,7 @@ export function ChallengeCalendar({ days, isLoading, canCreate }: Props) {
             <div key={`lead-${i}`} className="border-b border-r bg-muted/20" aria-hidden="true" />
           ))}
           {days.map((day) => (
-            <ChallengeCalendarDay key={day.date} day={day} canCreate={canCreate} />
+            <ChallengeCalendarDay key={day.date} day={day} canCreate={canCreate} maxPerDay={maxPerDay} isSystem={isSystem} />
           ))}
           {Array.from({ length: trailing }).map((_, i) => (
             <div key={`trail-${i}`} className="border-b border-r bg-muted/20" aria-hidden="true" />

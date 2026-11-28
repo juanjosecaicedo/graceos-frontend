@@ -24,6 +24,7 @@ export function ChallengeDetailContent({ id }: { id: string }) {
   if (!data) return <p className="py-8 text-center text-sm text-muted-foreground">{t("daily_challenges.detail.not_found")}</p>;
 
   const a = data.data.attributes;
+  const today = new Date().toLocaleDateString("en-CA");
   const stats = statsData?.data;
   const percent = (v: number | null | undefined) => (v === null || v === undefined ? "—" : `${v}%`);
   const kpis = [
@@ -49,11 +50,18 @@ export function ChallengeDetailContent({ id }: { id: string }) {
             {a.formatted_reference && ` · ${a.formatted_reference}`}
           </p>
         </div>
-        {permissions.hasPermission(PERMISSIONS.DAILY_CHALLENGES.EDIT) && (
-          <Button variant="outline" asChild>
-            <Link href={`/${locale}/daily-challenges/${id}/edit`}>{t("daily_challenges.detail.edit")}</Link>
-          </Button>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {permissions.hasPermission(PERMISSIONS.DAILY_CHALLENGES.CREATE) && a.challenge_date >= today && (
+            <Button variant="outline" asChild>
+              <Link href={`/${locale}/daily-challenges/create?date=${a.challenge_date}`}>{t("daily_challenges.detail.add_same_day")}</Link>
+            </Button>
+          )}
+          {permissions.hasPermission(PERMISSIONS.DAILY_CHALLENGES.EDIT) && (
+            <Button variant="outline" asChild>
+              <Link href={`/${locale}/daily-challenges/${id}/edit`}>{t("daily_challenges.detail.edit")}</Link>
+            </Button>
+          )}
+        </div>
       </div>
 
       {canSeeStats && (

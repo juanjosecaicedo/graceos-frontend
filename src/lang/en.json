@@ -8024,7 +8024,8 @@
       "distribution_title": "Answer distribution",
       "distribution_description": "{count} answers (practice excluded)",
       "correct": "Correct answer",
-      "ambiguous_warning": "{percentage}% chose “{option}”. Check that the question and explanation are clear."
+      "ambiguous_warning": "{percentage}% chose “{option}”. Check that the question and explanation are clear.",
+      "add_same_day": "Add another question to this day"
     },
     "tabs": {
       "calendar": "Calendar",
@@ -8072,7 +8073,8 @@
       "previous_month": "Previous month",
       "next_month": "Next month",
       "today": "Today",
-      "max_per_day": "Up to {max} question(s) per day"
+      "max_per_day": "Up to {max} question(s) per day · change it in Settings › Daily challenge",
+      "add_more": "Question"
     },
     "columns": {
       "date": "Date",
