@@ -8026,7 +8026,8 @@
       "distribution_title": "Distribución de respuestas",
       "distribution_description": "{count} respuestas (sin contar práctica)",
       "correct": "Respuesta correcta",
-      "ambiguous_warning": "El {percentage}% eligió «{option}». Revisa si la pregunta o la explicación son claras."
+      "ambiguous_warning": "El {percentage}% eligió «{option}». Revisa si la pregunta o la explicación son claras.",
+      "add_same_day": "Agregar otra pregunta a este día"
     },
     "tabs": {
       "calendar": "Calendario",
@@ -8074,7 +8075,8 @@
       "previous_month": "Mes anterior",
       "next_month": "Mes siguiente",
       "today": "Hoy",
-      "max_per_day": "Máximo {max} pregunta(s) por día"
+      "max_per_day": "Máximo {max} pregunta(s) por día · se cambia en Configuración › Reto diario",
+      "add_more": "Pregunta"
     },
     "columns": {
       "date": "Fecha",

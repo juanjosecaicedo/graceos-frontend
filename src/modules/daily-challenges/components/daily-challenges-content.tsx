@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSession } from "next-auth/react";
 import { usePermissions } from "@/components/auth/permission-guard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTranslation } from "@/context/i18n-context";
@@ -18,6 +19,7 @@ export default function DailyChallengesContent() {
   const permissions = usePermissions();
   const [month, setMonth] = useState(currentMonth);
   const { data, isLoading } = useDailyChallengeCalendar({ month });
+  const { data: session } = useSession();
   const canCreate = permissions.hasPermission(PERMISSIONS.DAILY_CHALLENGES.CREATE);
   const canSeeStats = permissions.hasPermission(PERMISSIONS.DAILY_CHALLENGES.STATS);
 
@@ -39,7 +41,13 @@ export default function DailyChallengesContent() {
             </span>
           )}
         </div>
-        <ChallengeCalendar days={data?.data} isLoading={isLoading} canCreate={canCreate} />
+        <ChallengeCalendar
+          days={data?.data}
+          isLoading={isLoading}
+          canCreate={canCreate}
+          maxPerDay={data?.meta.max_per_day ?? 1}
+          isSystem={Boolean(session?.user?.is_system)}
+        />
       </TabsContent>
 
       <TabsContent value="list">

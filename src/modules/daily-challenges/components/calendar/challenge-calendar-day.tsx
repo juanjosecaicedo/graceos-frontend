@@ -10,15 +10,22 @@ import { CalendarDay } from "../../types";
 interface Props {
   day: CalendarDay;
   canCreate: boolean;
+  maxPerDay: number;
+  isSystem: boolean;
 }
 
-/** One cell of the month: its questions, or a call to add one when it has none. */
-export function ChallengeCalendarDay({ day, canCreate }: Props) {
+/** One cell of the month: its questions, and a link to add more while there is room. */
+export function ChallengeCalendarDay({ day, canCreate, maxPerDay, isSystem }: Props) {
   const { t, locale } = useTranslation();
   const dayNumber = Number(day.date.slice(8, 10));
   const isEmpty = day.questions.length === 0;
   const hasChurch = day.questions.some((q) => !q.is_global);
   const answers = day.questions.reduce((sum, q) => sum + q.answers_count, 0);
+  // Global and church questions fill separate slots: system users add global ones.
+  const churchCount = day.questions.filter((q) => !q.is_global).length;
+  const slotsUsed = isSystem ? day.questions.length - churchCount : churchCount;
+  const canAddMore = !isEmpty && canCreate && !day.is_past && slotsUsed < maxPerDay;
+  const createHref = `/${locale}/daily-challenges/create?date=${day.date}`;
 
   return (
     <div
@@ -63,9 +70,16 @@ export function ChallengeCalendarDay({ day, canCreate }: Props) {
         </span>
       )}
 
+      {canAddMore && (
+        <Link href={createHref} className="flex min-h-6 items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:underline">
+          <Plus className="size-3" aria-hidden="true" />
+          {t("daily_challenges.calendar.add_more")}
+        </Link>
+      )}
+
       {isEmpty && canCreate && !day.is_past && (
         <Link
-          href={`/${locale}/daily-challenges/create?date=${day.date}`}
+          href={createHref}
           className="mt-auto flex min-h-7 items-center gap-1 text-xs font-medium text-destructive hover:underline"
         >
           <Plus className="size-3" aria-hidden="true" />
