@@ -6,6 +6,7 @@ import {
   DailyChallengeFilters,
   DailyChallengeResource,
   DailyChallengeStats,
+  DailyChallengeSummary,
   DailyChallengesCollection,
   LeaderboardFilters,
   LeaderboardResponse,
@@ -31,6 +32,11 @@ class DailyChallengesApi extends CrudApi<
   async leaderboard(filters: LeaderboardFilters): Promise<LeaderboardResponse> {
     const query = this.createQueryStringFromFilters(filters);
     return this.request(`/daily-challenges/leaderboard?${query}`, { method: "GET" });
+  }
+
+  async summary(churchId?: number | string): Promise<{ data: DailyChallengeSummary }> {
+    const query = churchId ? `?church_id=${churchId}` : "";
+    return this.request(`/daily-challenges/summary${query}`, { method: "GET" });
   }
 
   async stats(id: string | number): Promise<{ data: DailyChallengeStats }> {

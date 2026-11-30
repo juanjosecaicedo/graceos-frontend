@@ -74,3 +74,20 @@ export interface LeaderboardResponse {
   data: LeaderboardRow[];
   meta: { church_id: number | null; period: LeaderboardPeriod; ranking_visible_to_members?: boolean };
 }
+
+export interface DailyChallengeSummary {
+  date: string;
+  enabled: boolean;
+  active_members: number;
+  today: {
+    questions: number;
+    participants: number;
+    answers: number;
+    participation_rate: number | null;
+    accuracy: number | null;
+  };
+  streaks: { active: number; longest: number };
+  trend: { date: string; participants: number }[];
+  upcoming_days_without_questions: string[];
+  top_members: { rank: number; name: string; points: number; current_streak: number }[];
+}

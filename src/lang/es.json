@@ -8200,6 +8200,27 @@
       "churches_description": "Apágalo para una iglesia y sus miembros dejarán de ver el reto en la app.",
       "churches_search": "Buscar iglesia...",
       "church_toggle": "Reto diario en {church}"
+    },
+    "widget": {
+      "title": "Reto diario",
+      "description": "Participación, aciertos y rachas de los miembros",
+      "open": "Ver módulo",
+      "participants_today": "Participaron hoy",
+      "participation_of": "{rate} de {count} miembros activos",
+      "accuracy_today": "Acierto de hoy",
+      "answers_count": "{count} respuestas",
+      "active_streaks": "Rachas activas",
+      "longest_streak": "La más larga: {count} días",
+      "upcoming_gaps": "Días sin pregunta",
+      "upcoming_gaps_hint": "En los próximos 7 días",
+      "week_covered": "Próximos 7 días cubiertos",
+      "participants": "Participantes",
+      "trend_title": "Participantes · últimos 7 días",
+      "top_title": "Top del mes",
+      "top_empty": "Aún no hay puntos este mes.",
+      "streak_days": "Racha de {count} días",
+      "no_question_today": "Hoy no hay ninguna pregunta publicada: los miembros no verán el reto.",
+      "create_today": "Crear pregunta de hoy"
     }
   }
 }
