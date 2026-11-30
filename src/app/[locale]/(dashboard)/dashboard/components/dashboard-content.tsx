@@ -47,6 +47,7 @@ import TodaysBirthdays from "@/modules/members/components/todaysBirthdays";
 import PendingAppointmentsAlert from "@/modules/appointments/components/pending-appointments-alert";
 import LowSpiritualLevelAlert from "@/modules/spiritual-tracking/components/low-spiritual-level-alert";
 import VisitorsAlert from "@/modules/members/components/visitors-alert";
+import { DailyChallengeWidget } from "@/modules/daily-challenges/components/dashboard/daily-challenge-widget";
 import { DateRange } from "react-day-picker";
 import { format } from "date-fns";
 import { useSettings } from "@/context/settings-context";
@@ -306,6 +307,8 @@ export default function DashboardContent() {
       <PendingAppointmentsAlert church={church} />
       <LowSpiritualLevelAlert church={church} />
       <VisitorsAlert church={church} />
+
+      <DailyChallengeWidget church={church} />
 
       {/* Area Charts Analytical Engine (shadcn/ui) */}
       <AreaChartsSection

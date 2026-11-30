@@ -8198,6 +8198,27 @@
       "churches_description": "Turn it off for a church and its members stop seeing the challenge in the app.",
       "churches_search": "Search church...",
       "church_toggle": "Daily challenge in {church}"
+    },
+    "widget": {
+      "title": "Daily challenge",
+      "description": "Members' participation, accuracy and streaks",
+      "open": "Open module",
+      "participants_today": "Took part today",
+      "participation_of": "{rate} of {count} active members",
+      "accuracy_today": "Today's accuracy",
+      "answers_count": "{count} answers",
+      "active_streaks": "Active streaks",
+      "longest_streak": "Longest: {count} days",
+      "upcoming_gaps": "Days without a question",
+      "upcoming_gaps_hint": "In the next 7 days",
+      "week_covered": "Next 7 days covered",
+      "participants": "Participants",
+      "trend_title": "Participants · last 7 days",
+      "top_title": "Top of the month",
+      "top_empty": "No points this month yet.",
+      "streak_days": "{count}-day streak",
+      "no_question_today": "No question is published today: members won't see the challenge.",
+      "create_today": "Create today's question"
     }
   }
 }

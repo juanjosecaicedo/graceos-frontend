@@ -47,3 +47,11 @@ export const useDailyChallengeLeaderboard = (filters: LeaderboardFilters, enable
     enabled,
     staleTime: 1000 * 60,
   });
+
+export const useDailyChallengeSummary = (churchId?: number | string, enabled = true) =>
+  useQuery({
+    queryKey: dailyChallengeKeys.summary(churchId),
+    queryFn: () => dailyChallengesApi.summary(churchId),
+    enabled,
+    staleTime: 1000 * 60,
+  });
