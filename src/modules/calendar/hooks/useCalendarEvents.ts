@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react"
 import { format } from "date-fns"
 
 import { usePermissions } from "@/components/auth/permission-guard"
+import { useTranslation } from "@/context/i18n-context"
 import type {
   CalendarEvent,
   EventCalendarDateRange,
@@ -15,6 +16,7 @@ import { useServices } from "@/modules/services/hooks/useServicesQueries"
 import {
   mapAppointmentToCalendarEvent,
   mapEventToCalendarEvent,
+  mapServiceRescheduledExceptions,
   mapServiceToCalendarEvent,
 } from "@/modules/calendar/lib/mappers"
 import type { CalendarEventData } from "@/modules/calendar/types"
@@ -22,12 +24,9 @@ import { PERMISSIONS } from "@/lib/permissions"
 
 const SQL_DATETIME_FORMAT = "yyyy-MM-dd HH:mm:ss"
 
-/**
- * Merges events, appointments (range-scoped) and weekly services into CalendarEvent[].
- * Each source is skipped when the user lacks view permission.
- */
 export function useCalendarEvents(churchId?: number) {
   const { hasPermission } = usePermissions()
+  const { t } = useTranslation()
   const [range, setRange] = useState<EventCalendarDateRange | null>(null)
 
   const canViewEvents = hasPermission(PERMISSIONS.EVENTS.VIEW)
@@ -60,20 +59,20 @@ export function useCalendarEvents(churchId?: number) {
 
   const events = useMemo<CalendarEvent<CalendarEventData>[]>(() => {
     const mapped: CalendarEvent<CalendarEventData>[] = []
+    const specialScheduleLabel = t("services.exceptions.list.special_schedule")
     eventsQuery.data?.data.forEach((resource) =>
       mapped.push(mapEventToCalendarEvent(resource))
     )
-    servicesQuery.data?.data.forEach((resource) =>
+    servicesQuery.data?.data.forEach((resource) => {
       mapped.push(mapServiceToCalendarEvent(resource))
-    )
+      mapped.push(...mapServiceRescheduledExceptions(resource, specialScheduleLabel))
+    })
     appointmentsQuery.data?.data.forEach((resource) =>
       mapped.push(mapAppointmentToCalendarEvent(resource))
     )
     return mapped
-  }, [eventsQuery.data, servicesQuery.data, appointmentsQuery.data])
+  }, [eventsQuery.data, servicesQuery.data, appointmentsQuery.data, t])
 
-  // Fires on every navigation/view change; visibleRange (not just the
-  // logical period) so leading/trailing days shown in month view stay filled.
   const onRangeChange = useCallback((info: EventCalendarRangeInfo) => {
     setRange((prev) =>
       prev &&

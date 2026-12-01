@@ -20,6 +20,7 @@ interface Props {
     is_published: boolean;
     video_url: string | null;
     video_file?: LessonFileSummary | null;
+    thumbnail_file?: LessonFileSummary | null;
     resources?: LessonFileSummary[];
     video_views_total?: number;
     video_unique_viewers_count?: number;
@@ -56,7 +57,7 @@ export function LessonViewDialog({ isOpen, onOpenChange, lesson }: Props) {
           {lesson.video_file?.url ? (
             <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
               <div className="flex items-center gap-1.5 text-xs font-medium"><Video className="size-4 text-primary" /><span className="truncate">{lesson.video_file.name}</span></div>
-              <video controls controlsList="nodownload noremoteplayback" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} src={lesson.video_file.url} className="w-full rounded-md aspect-video max-h-[460px] bg-black" preload="metadata" />
+              <video controls controlsList="nodownload noremoteplayback" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} poster={lesson.thumbnail_file?.url ?? undefined} src={lesson.video_file.url} className="w-full rounded-md aspect-video max-h-[460px] bg-black" preload="metadata" />
             </div>
           ) : lesson.video_url ? (
             <div className="p-3 bg-muted/40 rounded-lg border flex items-center justify-between">

@@ -24,6 +24,7 @@ interface CourseFormDialogProps {
   onSubmit: (data: CourseFormData) => Promise<void>;
   selected: CourseResource | null;
   onReset: () => void;
+  hideTrigger?: boolean;
 }
 
 export function CourseFormDialog({
@@ -33,17 +34,20 @@ export function CourseFormDialog({
   onSubmit,
   selected,
   onReset,
+  hideTrigger = false,
 }: CourseFormDialogProps) {
   const { t } = useTranslation();
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>
-        <Button onClick={onReset} className="gap-2 font-medium">
-          <Plus className="size-4" />
-          {t("schools.form.new_course")}
-        </Button>
-      </DialogTrigger>
+      {!hideTrigger && (
+        <DialogTrigger asChild>
+          <Button onClick={onReset} className="gap-2 font-medium rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white">
+            <Plus className="size-4" />
+            {t("schools.form.new_course")}
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-2">
@@ -62,7 +66,7 @@ export function CourseFormDialog({
         </DialogHeader>
 
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-          <CourseFormFields form={form} initialTutors={selected?.attributes.tutors ?? []} />
+          <CourseFormFields key={selected?.id ?? "new"} form={form} initialTutors={selected?.attributes.tutors ?? []} initialThumbnail={selected?.attributes.thumbnail_file ?? null} />
           <DialogFooter className="pt-3 border-t gap-2 sm:gap-0">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               {t("common.cancel")}

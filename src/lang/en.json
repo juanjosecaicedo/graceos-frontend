@@ -224,7 +224,8 @@
       "appointments": "Appointments",
       "volunteering": "Volunteering",
       "events": "Events",
-      "absences": "Absences"
+      "absences": "Absences",
+      "daily_challenge": "Daily challenge"
     },
     "stats": {
       "church": "Church",
@@ -640,7 +641,8 @@
       "documentation": "Documentation",
       "sermons": "Sermons",
       "pastoral_visits": "Pastoral Visits",
-      "testimonies": "Testimonies"
+      "testimonies": "Testimonies",
+      "daily_challenges": "Daily challenge"
     },
     "status_inactivo": "Inactive"
   },
@@ -1131,7 +1133,8 @@
       "assign_churches": "Assign churches",
       "yes": "YES",
       "no": "NO",
-      "active": "Active"
+      "active": "Active",
+      "system_user": "System User"
     },
     "filters": {
       "role": "Filter by role",
@@ -5684,6 +5687,65 @@
       "delete_error": "Error deleting the service",
       "delete_success": "Service deleted successfully",
       "name_desc": "Name: {name}"
+    },
+    "exceptions": {
+      "button": "Exceptions",
+      "button_tooltip": "Exceptions / Special dates",
+      "badge_one": "{count} exception",
+      "badge_other": "{count} exceptions",
+      "dialog_title": "Exceptions / Special dates — {name}",
+      "dialog_description": "Cancel, reschedule, or replace this service with an event on specific dates and silence its reminders.",
+      "count_label": "{count} exception(s) recorded",
+      "new_button": "New exception",
+      "loading": "Loading exceptions...",
+      "empty": "No exceptions configured for this service.",
+      "types": {
+        "cancelled": "Cancelled / Suspended",
+        "replaced_by_event": "Replaced by event",
+        "rescheduled": "Rescheduled"
+      },
+      "list": {
+        "no_reminder": "No reminder",
+        "replacement_event": "Event:",
+        "new_schedule": "New schedule: {time}",
+        "reason": "Reason: {reason}",
+        "special_schedule": "Special schedule"
+      },
+      "form": {
+        "date_label": "Exception date",
+        "date_helper": "Only dates corresponding to {day}",
+        "date_invalid": "Selected date is not {day}",
+        "type_label": "Exception type",
+        "apply_to_all": "Apply to all services on this day ({day})",
+        "replacement_event_label": "Replacement event",
+        "replacement_event_placeholder": "Select the event",
+        "override_start_time": "New start time",
+        "override_end_time": "New end time",
+        "suppress_reminders_title": "Silence service reminders for this day",
+        "suppress_reminders_desc": "No notification for the regular schedule will be sent",
+        "reason_label": "Reason (optional)",
+        "reason_placeholder": "E.g., Special Dawn Service",
+        "notes_label": "Notes (optional)",
+        "notes_placeholder": "Additional notes...",
+        "saving": "Saving...",
+        "update_button": "Update",
+        "save_button": "Save exception"
+      },
+      "messages": {
+        "load_error": "Error loading service exceptions",
+        "create_success": "Service exception saved successfully",
+        "create_error": "Error saving service exception",
+        "update_success": "Service exception updated successfully",
+        "update_error": "Error updating service exception",
+        "delete_success": "Service exception deleted successfully",
+        "delete_error": "Error deleting service exception"
+      },
+      "event_prompt": {
+        "title": "There are regular services scheduled on that day ({day} {date}). Would you like to cancel/replace them with this event and silence their reminders?",
+        "subtitle": "Select the services that will be replaced by this event so regular schedule reminders are not sent:",
+        "already_has_exception": "Already has exception",
+        "replace_badge": "Replace"
+      }
     }
   },
   "file_picker": {
@@ -5830,7 +5892,7 @@
   },
   "schools": {
     "title": "Schools & Training",
-    "subtitle": "Manage courses, lesson plans, and student tracking.",
+    "subtitle": "Course catalog, lesson programs, and student tracking.",
     "new_course": "New Course",
     "edit_course": "Edit Course",
     "course_details": "Course Details",
@@ -5849,11 +5911,20 @@
       "active_description": "Courses currently active",
       "basic_description": "Basic-level courses",
       "intermediate_description": "Intermediate-level courses",
-      "advanced_description": "Advanced-level courses"
+      "advanced_description": "Advanced-level courses",
+      "catalog_courses": "Courses in catalog",
+      "active_and_inactive": "{active} active · {inactive} inactive",
+      "enrolled_students": "Enrolled students",
+      "enrolled_this_month": "+{count} this month",
+      "published_lessons": "Published lessons",
+      "in_courses": "across {count} courses",
+      "avg_completion": "Average completion"
     },
     "tabs": {
       "lessons": "Lesson Syllabus",
-      "enrollments": "Students & Enrollments"
+      "enrollments": "Students & Enrollments",
+      "program_short": "Syllabus",
+      "enrollments_short": "Students & enrollments"
     },
     "table": {
       "name": "Name",
@@ -5869,7 +5940,14 @@
       "all_levels": "All levels",
       "all_statuses": "All statuses",
       "search": "Search courses...",
-      "status": "Status"
+      "status": "Status",
+      "search_course_or_instructor": "Search course or instructor...",
+      "all": "All",
+      "sort_by": "Sort",
+      "sort_recent": "Most recent",
+      "sort_name": "Name (A-Z)",
+      "sort_students": "Most students",
+      "sort_completion": "Highest completion"
     },
     "levels": {
       "basic": "Basic",
@@ -5885,7 +5963,25 @@
       "program": "Program",
       "view_detail": "View detail",
       "public_to_members": "Public",
-      "private_to_members": "Admin only"
+      "private_to_members": "Private",
+      "under_construction": "Under construction",
+      "no_description_hint": "No description · add one to attract students",
+      "lessons_count": "{count} lessons",
+      "duration_hours": "{hours} h",
+      "duration_minutes": "{minutes} min",
+      "duration_hours_minutes": "{hours} h {minutes} m",
+      "duration_empty": "—",
+      "instructor_label": "Instructor",
+      "unassigned_instructor": "No instructor assigned",
+      "students_label": "students",
+      "completed_percent": "{percent}% completed",
+      "updated_today": "Updated today",
+      "updated_yesterday": "Updated yesterday",
+      "updated_days_ago": "Updated {count} days ago",
+      "updated_weeks_ago": "Updated {count} wk. ago",
+      "updated_months_ago": "Updated {count} mo. ago",
+      "create_card_title": "Create a new course",
+      "create_card_description": "Define modules, lessons, and instructor in minutes."
     },
     "form": {
       "new_course": "New course",
@@ -5907,6 +6003,10 @@
       "tutors_placeholder": "Select member tutors or teachers",
       "is_public_to_members_label": "Visible to members",
       "is_public_to_members_description": "Allows members to browse and enroll from the mobile app.",
+      "is_under_construction_label": "Course under construction",
+      "is_under_construction_description": "Prevents certificates from being automatically issued while lessons are still being added.",
+      "thumbnail_label": "Course thumbnail",
+      "upload_thumbnail": "Upload or select course thumbnail",
       "saving": "Saving...",
       "create_course_button": "Create course",
       "update_course": "Update course"
@@ -5955,6 +6055,8 @@
       "video_source_youtube": "YouTube / URL",
       "video_source_storage": "File (Storage)",
       "upload_video": "Upload or select video",
+      "thumbnail_label": "Lesson thumbnail (Video cover)",
+      "upload_thumbnail": "Upload or select thumbnail",
       "resources_label": "Resources (Documents)",
       "add_resource": "Add resource",
       "resources_count": "{count} resources",
@@ -5962,7 +6064,31 @@
       "member_video_views": "Video watched {count} times",
       "views_short": "views",
       "create_button": "Create Lesson",
-      "update_lesson": "Update Lesson"
+      "update_lesson": "Update Lesson",
+      "modal_new_title": "New lesson",
+      "modal_new_subtitle": "Will be added at the end of the program as lesson {number}.",
+      "title_label": "Lesson title",
+      "title_placeholder": "E.g. Major scales",
+      "description_label": "Description",
+      "description_placeholder": "What will the student learn in this lesson?",
+      "description_hint": "Students see this before playing the video.",
+      "upload_file_tab": "Upload file",
+      "youtube_link_tab": "YouTube or link",
+      "duration_hint": "Auto-detected when uploading a video.",
+      "position_label": "Position",
+      "position_at_end": "At the end (lesson {number})",
+      "position_lesson_n": "Lesson {number}",
+      "downloadable_resources": "Downloadable resources",
+      "resources_empty_hint": "Sheet music, PDFs, or presentations accompanying the lesson.",
+      "publish_on_save": "Publish on save",
+      "publish_on_save_desc": "The {count} enrolled students will see it immediately.",
+      "create_lesson_btn": "Create lesson",
+      "no_resources": "No resources",
+      "no_video": "No video",
+      "video_file_label": "Video · File",
+      "video_url_label": "Video · Link",
+      "views_and_members": "{views} views · {members} members",
+      "lesson_n": "Lesson {number}"
     },
     "enrollments": {
       "title": "Enrolled Students",
@@ -5999,7 +6125,18 @@
       "status": "Status",
       "completed_at": "Completion Date",
       "certificate_issued": "Certificate issued",
-      "certificate_code": "Code"
+      "certificate_code": "Code",
+      "batch_title": "Enroll students",
+      "batch_subtitle": "You can select multiple members at once.",
+      "members_label": "Members",
+      "search_members_inline": "Search member by name...",
+      "already_enrolled": "Already enrolled",
+      "initial_status_label": "Initial status",
+      "auto_progress_info": "Progress and completion date are calculated automatically from watched lessons. The certificate is issued upon reaching 100%.",
+      "notify_students_title": "Notify students",
+      "notify_students_desc": "They receive an in-app notification with the course link.",
+      "enroll_count_btn": "Enroll {count} students",
+      "enroll_single_btn": "Enroll student"
     },
     "detail": {
       "delete_lesson_title": "Delete lesson?",
@@ -6028,7 +6165,37 @@
       "back": "Back to Courses",
       "general_info": "General Information",
       "syllabus": "Syllabus",
-      "tutors_label": "Tutors / Teachers"
+      "tutors_label": "Tutors / Teachers",
+      "back_to_catalog": "Back to catalog",
+      "student_view": "Student view",
+      "edit_course": "Edit course",
+      "no_description_yet": "This course does not have a description yet.",
+      "add_description": "Add description",
+      "kpi_lessons": "Lessons",
+      "kpi_published_count": "{count} published",
+      "kpi_total_duration": "Total duration",
+      "kpi_of_video": "of video",
+      "kpi_students": "Students",
+      "kpi_completed_count": "{count} completed",
+      "kpi_avg_progress": "Average progress",
+      "kpi_video_views": "Video views",
+      "kpi_from_members": "from {count} members",
+      "kpi_certificates": "Certificates",
+      "kpi_issued": "issued",
+      "program_title": "Lesson program",
+      "program_subtitle": "{lessons} lessons · {minutes} min · program order",
+      "add_next_lesson": "Add lesson {number}",
+      "completion_card_title": "Completion",
+      "completion_students_summary": "{completed} of {total}",
+      "completion_students_label": "students completed",
+      "completion_breakdown": "{inProgress} in progress · {notStarted} not started",
+      "settings_card_title": "Configuration",
+      "settings_level": "Level",
+      "settings_status": "Status",
+      "settings_visibility": "Visibility",
+      "settings_certificate": "Certificate",
+      "settings_certificate_auto": "Automatic at 100%",
+      "settings_edit": "Edit configuration"
     },
     "validation": {
       "name_min": "Name must be at least 2 characters long",
@@ -6048,6 +6215,10 @@
       "description": "Try adjusting your search filters or create a new course to get started.",
       "create_first": "Create First Course",
       "message": "No courses found."
+    },
+    "actions": {
+      "students": "Students",
+      "new_course": "New course"
     }
   },
   "chat": {
@@ -7821,6 +7992,239 @@
       "button": "Install",
       "later": "Later",
       "dismiss": "Dismiss install prompt"
+    }
+  },
+  "daily_challenges": {
+    "title": "Daily challenge",
+    "description": "Schedule daily Bible questions for members to answer and earn points.",
+    "list": {
+      "breadcrumb": "Daily challenge",
+      "new_button": "New question",
+      "empty": "No questions scheduled yet."
+    },
+    "create": {
+      "title": "New question",
+      "description": "One question, four options and a single correct answer.",
+      "breadcrumb": "New question"
+    },
+    "edit": {
+      "title": "Edit question",
+      "description": "Update the question's content or schedule.",
+      "breadcrumb": "Edit"
+    },
+    "detail": {
+      "title": "Question detail",
+      "breadcrumb": "Detail",
+      "not_found": "Question not found.",
+      "edit": "Edit",
+      "answers": "Answered",
+      "participation": "Participation",
+      "accuracy": "Accuracy",
+      "points": "Points awarded",
+      "distribution_title": "Answer distribution",
+      "distribution_description": "{count} answers (practice excluded)",
+      "correct": "Correct answer",
+      "ambiguous_warning": "{percentage}% chose “{option}”. Check that the question and explanation are clear.",
+      "add_same_day": "Add another question to this day"
+    },
+    "tabs": {
+      "calendar": "Calendar",
+      "list": "List",
+      "ranking": "Ranking"
+    },
+    "scope": {
+      "global": "Global",
+      "church": "Church"
+    },
+    "difficulty": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "status": {
+      "draft": "Draft",
+      "published": "Published"
+    },
+    "stats": {
+      "days_with": "Days with questions",
+      "questions_scheduled": "{count} questions scheduled",
+      "days_without": "Days without questions",
+      "days_without_hint": "Marked in red on the calendar",
+      "month_complete": "Month complete",
+      "participation": "Average participation",
+      "participation_hint": "Of {count} active members",
+      "accuracy": "Average accuracy",
+      "answers_count": "{count} answers this month"
+    },
+    "calendar": {
+      "weekdays": {
+        "mon": "Mon",
+        "tue": "Tue",
+        "wed": "Wed",
+        "thu": "Thu",
+        "fri": "Fri",
+        "sat": "Sat",
+        "sun": "Sun"
+      },
+      "questions_count": "{count} q.",
+      "answers": "{count} answers",
+      "scheduled": "Scheduled",
+      "add": "No question · Add",
+      "previous_month": "Previous month",
+      "next_month": "Next month",
+      "today": "Today",
+      "max_per_day": "Up to {max} question(s) per day · change it in Settings › Daily challenge",
+      "add_more": "Question"
+    },
+    "columns": {
+      "date": "Date",
+      "position": "Question {position} of the day",
+      "question": "Question",
+      "scope": "Scope",
+      "difficulty": "Difficulty",
+      "status": "Status",
+      "answers": "Answers"
+    },
+    "filters": {
+      "status": "Status",
+      "difficulty": "Difficulty",
+      "scope": "Scope",
+      "all": "All",
+      "search": "Search question..."
+    },
+    "leaderboard": {
+      "title": "Church ranking",
+      "periods": {
+        "week": "Week",
+        "month": "Month",
+        "all": "All time"
+      },
+      "hidden_for_members": "The ranking is hidden from members; it is only shown in this panel.",
+      "empty": "No points in this period yet.",
+      "member": "Member",
+      "points": "Points",
+      "correct": "Correct",
+      "streak": "Streak",
+      "visibility": "In ranking",
+      "streak_days": "{count} days",
+      "visible": "Visible",
+      "hidden": "Hidden"
+    },
+    "form": {
+      "options_label": "Options · mark the correct one",
+      "mark_correct": "Mark {letter} as correct",
+      "option_aria": "Option {letter}",
+      "option_placeholder": "Option {letter} text",
+      "correct_badge": "Correct",
+      "correct_locked": "The question already has answers: the correct option is locked so points already given stay valid.",
+      "correct_hint": "Once the question has answers, the correct option will be locked.",
+      "date_label": "Date",
+      "position_label": "Order in the day",
+      "position_auto": "Automatic",
+      "position_hint": "Up to {max} per day",
+      "global_label": "Global question (all churches)",
+      "church_label": "Church",
+      "church_placeholder": "Select a church",
+      "difficulty_label": "Difficulty",
+      "points_hint": "Correct: {points} pts · Participation: {participation} pts",
+      "published_label": "Published (visible to members)",
+      "question_label": "Question",
+      "question_hint": "Up to 300 characters. Keep it short and clear: many read it on a phone.",
+      "explanation_label": "Explanation",
+      "explanation_hint": "Shown after answering, right or wrong.",
+      "book_label": "Book",
+      "no_book": "No Bible reference",
+      "chapter_label": "Chapter",
+      "verses_label": "Verses",
+      "submit_create": "Create question",
+      "submit_update": "Save changes"
+    },
+    "preview": {
+      "title": "App preview",
+      "description": "How members see it before answering.",
+      "question_placeholder": "Type the question…",
+      "choose_option": "Choose an option",
+      "hidden_answer": "The correct answer and explanation are never sent to the app before answering."
+    },
+    "validation": {
+      "date_required": "Select a valid date.",
+      "question_min": "The question must have at least 5 characters.",
+      "question_max": "The question cannot exceed 300 characters.",
+      "explanation_max": "The explanation cannot exceed 2000 characters.",
+      "verses_format": "Use only numbers, commas and hyphens (e.g. 9-10).",
+      "option_required": "Type the option text.",
+      "church_required": "Select the church.",
+      "chapter_required": "Enter the book's chapter."
+    },
+    "messages": {
+      "create_success": "Question created",
+      "create_error": "Could not create the question",
+      "update_success": "Question updated",
+      "update_error": "Could not update the question",
+      "delete_success": "Question deleted",
+      "delete_error": "Could not delete the question"
+    },
+    "settings": {
+      "title": "Daily challenge",
+      "description": "Settings for every church. Each church can also turn it on or off.",
+      "saved_description": "Daily challenge settings were saved.",
+      "discard": "Discard",
+      "daily_challenge_enabled": "Module enabled",
+      "daily_challenge_enabled_description": "Shows the daily challenge in the members' app.",
+      "daily_challenge_ranking_visible": "Show ranking to members",
+      "daily_challenge_ranking_visible_description": "When off, the ranking is only shown in this panel.",
+      "daily_challenge_reminders_enabled": "Push reminders",
+      "daily_challenge_reminders_enabled_description": "Reminds members who haven't answered and those about to lose their streak.",
+      "max_per_day": "Maximum questions per day",
+      "max_per_day_description": "Defaults to 1. Churches can schedule up to this many questions on the same day.",
+      "daily_challenge_reminder_time": "Daily reminder",
+      "daily_challenge_reminder_time_description": "When members who haven't answered are reminded.",
+      "daily_challenge_streak_reminder_time": "Streak at risk alert",
+      "daily_challenge_streak_reminder_time_description": "For streaks of 3 days or more.",
+      "past_mode": "Questions from previous days",
+      "past_practice": "Show as practice",
+      "past_practice_description": "They can be answered, but earn no points or streak.",
+      "past_hidden": "Hide",
+      "past_hidden_description": "The app only shows today's questions.",
+      "points_title": "Points",
+      "points_description": "Changes apply to new answers; points already given are not recalculated.",
+      "daily_challenge_points_participation": "Participation",
+      "daily_challenge_points_easy": "Correct (easy)",
+      "daily_challenge_points_medium": "Correct (medium)",
+      "daily_challenge_points_hard": "Correct (hard)",
+      "daily_challenge_streak_bonus_points": "Streak bonus",
+      "daily_challenge_streak_bonus_every": "Bonus every N days",
+      "churches_title": "Daily challenge per church",
+      "churches_description": "Turn it off for a church and its members stop seeing the challenge in the app.",
+      "churches_search": "Search church...",
+      "church_toggle": "Daily challenge in {church}"
+    },
+    "widget": {
+      "title": "Daily challenge",
+      "description": "Members' participation, accuracy and streaks",
+      "open": "Open module",
+      "participants_today": "Took part today",
+      "participation_of": "{rate} of {count} active members",
+      "accuracy_today": "Today's accuracy",
+      "answers_count": "{count} answers",
+      "active_streaks": "Active streaks",
+      "longest_streak": "Longest: {count} days",
+      "upcoming_gaps": "Days without a question",
+      "upcoming_gaps_hint": "In the next 7 days",
+      "week_covered": "Next 7 days covered",
+      "participants": "Participants",
+      "trend_title": "Participants · last 7 days",
+      "top_empty": "No points in this period yet.",
+      "streak_days": "{count}-day streak",
+      "no_question_today": "No question is published today: members won't see the challenge.",
+      "create_today": "Create today's question",
+      "top_points": "Most points",
+      "top_streaks": "Best streaks",
+      "period": "Period",
+      "streaks_empty": "Nobody has a streak yet.",
+      "current_streak": "Current streak: {count} days",
+      "streak_broken": "No active streak",
+      "days": "{count} days"
     }
   }
 }

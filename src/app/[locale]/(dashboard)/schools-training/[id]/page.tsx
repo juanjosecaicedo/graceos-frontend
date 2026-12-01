@@ -1,21 +1,24 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
+import { locale } from "next/root-params";
 import { __ } from "@/lib/i18n";
+import { Skeleton } from "@/components/ui/skeleton";
 import PageContent from "./page-content";
 
-type PageProps = {
-  params: Promise<{ locale: string }>;
-};
+export const instant = false;
 
-export async function generateMetadata({
-  params,
-}: PageProps): Promise<Metadata> {
-  const { locale } = await params;
+export async function generateMetadata(): Promise<Metadata> {
+  const currentLocale = await locale();
 
   return {
-    title: await __("page_titles.schools_training_detail", {}, locale),
+    title: await __("page_titles.schools_training_detail", {}, currentLocale),
   };
 }
 
 export default function Page() {
-  return <PageContent />;
+  return (
+    <Suspense fallback={<Skeleton className="h-[420px] w-full rounded-xl" />}>
+      <PageContent />
+    </Suspense>
+  );
 }

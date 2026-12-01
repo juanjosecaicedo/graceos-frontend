@@ -807,7 +807,8 @@
       "assign_churches": "Asignar iglesias",
       "yes": "SI",
       "no": "NO",
-      "active": "Activo"
+      "active": "Activo",
+      "system_user": "Usuario global"
     },
     "filters": {
       "role": "Filtrar por rol",
@@ -956,7 +957,8 @@
       "appointments": "Citas",
       "volunteering": "Voluntariado",
       "events": "Eventos",
-      "absences": "Ausencias"
+      "absences": "Ausencias",
+      "daily_challenge": "Reto diario"
     },
     "stats": {
       "church": "Iglesia",
@@ -1400,7 +1402,8 @@
       "documentation": "Documentación",
       "sermons": "Prédicas",
       "pastoral_visits": "Visitas Pastorales",
-      "testimonies": "Testimonios"
+      "testimonies": "Testimonios",
+      "daily_challenges": "Reto diario"
     },
     "status_inactivo": "Inactivo"
   },
@@ -5686,6 +5689,65 @@
       "delete_error": "Error al eliminar el servicio",
       "delete_success": "Servicio eliminado correctamente",
       "name_desc": "Nombre: {name}"
+    },
+    "exceptions": {
+      "button": "Excepciones",
+      "button_tooltip": "Excepciones / Fechas especiales",
+      "badge_one": "{count} excepción",
+      "badge_other": "{count} excepciones",
+      "dialog_title": "Excepciones / Fechas especiales — {name}",
+      "dialog_description": "Anula, reprograma o reemplaza este servicio por un evento (ej. Alborada) en fechas puntuales y silencia sus recordatorios.",
+      "count_label": "{count} excepción(es) registrada(s)",
+      "new_button": "Nueva excepción",
+      "loading": "Cargando excepciones...",
+      "empty": "No hay excepciones configuradas para este servicio.",
+      "types": {
+        "cancelled": "Anulado / Suspendido",
+        "replaced_by_event": "Reemplazado por evento",
+        "rescheduled": "Cambio de horario"
+      },
+      "list": {
+        "no_reminder": "Sin recordatorio",
+        "replacement_event": "Evento:",
+        "new_schedule": "Nuevo horario: {time}",
+        "reason": "Motivo: {reason}",
+        "special_schedule": "Horario especial"
+      },
+      "form": {
+        "date_label": "Fecha de la excepción",
+        "date_helper": "Solo fechas que correspondan a {day}",
+        "date_invalid": "La fecha seleccionada no es {day}",
+        "type_label": "Tipo de excepción",
+        "apply_to_all": "Aplicar a todos los servicios de este día ({day})",
+        "replacement_event_label": "Evento de reemplazo",
+        "replacement_event_placeholder": "Selecciona el evento (ej. Alborada)",
+        "override_start_time": "Nueva hora inicio",
+        "override_end_time": "Nueva hora fin",
+        "suppress_reminders_title": "Silenciar recordatorios de servicio para este día",
+        "suppress_reminders_desc": "No se enviará notificación del horario habitual",
+        "reason_label": "Motivo (opcional)",
+        "reason_placeholder": "Ej: Alborada de Diciembre",
+        "notes_label": "Notas (opcional)",
+        "notes_placeholder": "Observaciones adicionales...",
+        "saving": "Guardando...",
+        "update_button": "Actualizar",
+        "save_button": "Guardar excepción"
+      },
+      "messages": {
+        "load_error": "Error al obtener las excepciones de servicio",
+        "create_success": "Excepción de servicio guardada correctamente",
+        "create_error": "Error al guardar la excepción de servicio",
+        "update_success": "Excepción de servicio actualizada correctamente",
+        "update_error": "Error al actualizar la excepción de servicio",
+        "delete_success": "Excepción de servicio eliminada correctamente",
+        "delete_error": "Error al eliminar la excepción de servicio"
+      },
+      "event_prompt": {
+        "title": "Ese día ({day} {date}) hay servicios regulares programados. ¿Deseas anularlos/reemplazarlos por este evento y silenciar sus recordatorios?",
+        "subtitle": "Selecciona los servicios que serán reemplazados por este evento para no enviar recordatorios del horario normal:",
+        "already_has_exception": "Ya tiene excepción",
+        "replace_badge": "Reemplazar"
+      }
     }
   },
   "file_picker": {
@@ -5832,7 +5894,7 @@
   },
   "schools": {
     "title": "Escuelas y Formación",
-    "subtitle": "Gestiona cursos, programa de lecciones y seguimiento de estudiantes.",
+    "subtitle": "Catálogo de cursos, programas de lecciones y seguimiento de estudiantes.",
     "new_course": "Nuevo Curso",
     "edit_course": "Editar Curso",
     "course_details": "Detalles del Curso",
@@ -5851,11 +5913,20 @@
       "active_description": "Cursos con estado activo",
       "basic_description": "Cursos de nivel básico",
       "intermediate_description": "Cursos de nivel intermedio",
-      "advanced_description": "Cursos de nivel avanzado"
+      "advanced_description": "Cursos de nivel avanzado",
+      "catalog_courses": "Cursos en catálogo",
+      "active_and_inactive": "{active} activos · {inactive} inactivos",
+      "enrolled_students": "Estudiantes inscritos",
+      "enrolled_this_month": "+{count} este mes",
+      "published_lessons": "Lecciones publicadas",
+      "in_courses": "en {count} cursos",
+      "avg_completion": "Finalización promedio"
     },
     "tabs": {
       "lessons": "Programa de Lecciones",
-      "enrollments": "Estudiantes & Inscripciones"
+      "enrollments": "Estudiantes & Inscripciones",
+      "program_short": "Programa",
+      "enrollments_short": "Estudiantes e inscripciones"
     },
     "table": {
       "name": "Nombre",
@@ -5871,7 +5942,14 @@
       "all_levels": "Todos los niveles",
       "all_statuses": "Todos los estados",
       "search": "Buscar cursos...",
-      "status": "Estado"
+      "status": "Estado",
+      "search_course_or_instructor": "Buscar curso o instructor...",
+      "all": "Todos",
+      "sort_by": "Ordenar",
+      "sort_recent": "Más recientes",
+      "sort_name": "Nombre (A-Z)",
+      "sort_students": "Más estudiantes",
+      "sort_completion": "Mayor avance"
     },
     "levels": {
       "basic": "Básico",
@@ -5887,7 +5965,25 @@
       "program": "Programa",
       "view_detail": "Ver detalle",
       "public_to_members": "Público",
-      "private_to_members": "Solo admin"
+      "private_to_members": "Privado",
+      "under_construction": "En construcción",
+      "no_description_hint": "Sin descripción · agrega una para atraer estudiantes",
+      "lessons_count": "{count} lecciones",
+      "duration_hours": "{hours} h",
+      "duration_minutes": "{minutes} min",
+      "duration_hours_minutes": "{hours} h {minutes} m",
+      "duration_empty": "—",
+      "instructor_label": "Instructor",
+      "unassigned_instructor": "Sin instructor asignado",
+      "students_label": "estudiantes",
+      "completed_percent": "{percent}% completado",
+      "updated_today": "Actualizado hoy",
+      "updated_yesterday": "Actualizado ayer",
+      "updated_days_ago": "Actualizado hace {count} días",
+      "updated_weeks_ago": "Actualizado hace {count} sem.",
+      "updated_months_ago": "Actualizado hace {count} mes(es)",
+      "create_card_title": "Crear un nuevo curso",
+      "create_card_description": "Define módulos, lecciones e instructor en minutos."
     },
     "form": {
       "new_course": "Nuevo curso",
@@ -5909,6 +6005,10 @@
       "tutors_placeholder": "Selecciona los miembros tutores o profesores",
       "is_public_to_members_label": "Visible para miembros",
       "is_public_to_members_description": "Permite que los miembros vean y se inscriban desde la app móvil.",
+      "is_under_construction_label": "Curso en construcción",
+      "is_under_construction_description": "Evita que se emitan certificados automáticamente mientras se siguen agregando lecciones.",
+      "thumbnail_label": "Miniatura del curso",
+      "upload_thumbnail": "Subir o seleccionar miniatura del curso",
       "saving": "Guardando...",
       "create_course_button": "Crear curso",
       "update_course": "Actualizar curso"
@@ -5957,6 +6057,8 @@
       "video_source_youtube": "YouTube / URL",
       "video_source_storage": "Archivo (Storage)",
       "upload_video": "Subir o seleccionar video",
+      "thumbnail_label": "Miniatura de la lección (Portada del video)",
+      "upload_thumbnail": "Subir o seleccionar miniatura",
       "resources_label": "Recursos (Documentos)",
       "add_resource": "Agregar recurso",
       "resources_count": "{count} recursos",
@@ -5964,7 +6066,31 @@
       "member_video_views": "Video visto {count} veces",
       "views_short": "vistas",
       "create_button": "Crear Lección",
-      "update_lesson": "Actualizar Lección"
+      "update_lesson": "Actualizar Lección",
+      "modal_new_title": "Nueva lección",
+      "modal_new_subtitle": "Se agregará al final del programa como lección {number}.",
+      "title_label": "Título de la lección",
+      "title_placeholder": "Ej. Escalas mayores",
+      "description_label": "Descripción",
+      "description_placeholder": "¿Qué aprenderá el estudiante en esta lección?",
+      "description_hint": "Los estudiantes la ven antes de reproducir el video.",
+      "upload_file_tab": "Subir archivo",
+      "youtube_link_tab": "YouTube o enlace",
+      "duration_hint": "Se detecta sola al subir el video.",
+      "position_label": "Posición",
+      "position_at_end": "Al final (lección {number})",
+      "position_lesson_n": "Lección {number}",
+      "downloadable_resources": "Recursos descargables",
+      "resources_empty_hint": "Partituras, PDF o presentaciones que acompañan la lección.",
+      "publish_on_save": "Publicar al guardar",
+      "publish_on_save_desc": "Los {count} estudiantes inscritos la verán de inmediato.",
+      "create_lesson_btn": "Crear lección",
+      "no_resources": "Sin recursos",
+      "no_video": "Sin video",
+      "video_file_label": "Video · Archivo",
+      "video_url_label": "Video · Enlace",
+      "views_and_members": "{views} vistas · {members} miembros",
+      "lesson_n": "Lección {number}"
     },
     "enrollments": {
       "title": "Estudiantes Inscritos",
@@ -6001,7 +6127,18 @@
       "status": "Estado",
       "completed_at": "Fecha Completado",
       "certificate_issued": "Certificado emitido",
-      "certificate_code": "Código"
+      "certificate_code": "Código",
+      "batch_title": "Inscribir estudiantes",
+      "batch_subtitle": "Puedes seleccionar varios miembros a la vez.",
+      "members_label": "Miembros",
+      "search_members_inline": "Buscar miembro por nombre...",
+      "already_enrolled": "Ya inscrito",
+      "initial_status_label": "Estado inicial",
+      "auto_progress_info": "El progreso y la fecha de finalización se calculan solos a partir de las lecciones vistas. El certificado se emite al llegar al 100%.",
+      "notify_students_title": "Notificar a los estudiantes",
+      "notify_students_desc": "Reciben un aviso en la app con el enlace al curso.",
+      "enroll_count_btn": "Inscribir {count} estudiantes",
+      "enroll_single_btn": "Inscribir estudiante"
     },
     "detail": {
       "delete_lesson_title": "¿Eliminar lección?",
@@ -6030,7 +6167,37 @@
       "back": "Volver a Cursos",
       "general_info": "Información General",
       "syllabus": "Plan de Estudios",
-      "tutors_label": "Tutores / Profesores"
+      "tutors_label": "Tutores / Profesores",
+      "back_to_catalog": "Volver al catálogo",
+      "student_view": "Vista de estudiante",
+      "edit_course": "Editar curso",
+      "no_description_yet": "Este curso aún no tiene descripción.",
+      "add_description": "Agregar descripción",
+      "kpi_lessons": "Lecciones",
+      "kpi_published_count": "{count} publicada(s)",
+      "kpi_total_duration": "Duración total",
+      "kpi_of_video": "de video",
+      "kpi_students": "Estudiantes",
+      "kpi_completed_count": "{count} completaron",
+      "kpi_avg_progress": "Progreso promedio",
+      "kpi_video_views": "Vistas de video",
+      "kpi_from_members": "de {count} miembros",
+      "kpi_certificates": "Certificados",
+      "kpi_issued": "emitidos",
+      "program_title": "Programa de lecciones",
+      "program_subtitle": "{lessons} lecciones · {minutes} min · orden del programa",
+      "add_next_lesson": "Agregar lección {number}",
+      "completion_card_title": "Finalización",
+      "completion_students_summary": "{completed} de {total}",
+      "completion_students_label": "estudiantes completaron",
+      "completion_breakdown": "{inProgress} en curso · {notStarted} sin iniciar",
+      "settings_card_title": "Configuración",
+      "settings_level": "Nivel",
+      "settings_status": "Estado",
+      "settings_visibility": "Visibilidad",
+      "settings_certificate": "Certificado",
+      "settings_certificate_auto": "Automático al 100%",
+      "settings_edit": "Editar configuración"
     },
     "validation": {
       "name_min": "El nombre debe tener al menos 2 caracteres",
@@ -6050,6 +6217,10 @@
       "description": "Intenta ajustar los filtros de búsqueda o crea un nuevo curso para comenzar.",
       "create_first": "Crear Primer Curso",
       "message": "No se encontraron cursos."
+    },
+    "actions": {
+      "students": "Estudiantes",
+      "new_course": "Nuevo curso"
     }
   },
   "chat": {
@@ -7823,6 +7994,239 @@
       "button": "Instalar",
       "later": "Más tarde",
       "dismiss": "Cerrar aviso de instalación"
+    }
+  },
+  "daily_challenges": {
+    "title": "Reto diario",
+    "description": "Programa preguntas bíblicas diarias para que los miembros respondan y sumen puntos.",
+    "list": {
+      "breadcrumb": "Reto diario",
+      "new_button": "Nueva pregunta",
+      "empty": "Aún no hay preguntas programadas."
+    },
+    "create": {
+      "title": "Nueva pregunta",
+      "description": "Una pregunta, cuatro opciones y una sola respuesta correcta.",
+      "breadcrumb": "Nueva pregunta"
+    },
+    "edit": {
+      "title": "Editar pregunta",
+      "description": "Actualiza el contenido o la programación de la pregunta.",
+      "breadcrumb": "Editar"
+    },
+    "detail": {
+      "title": "Detalle de la pregunta",
+      "breadcrumb": "Detalle",
+      "not_found": "No se encontró la pregunta.",
+      "edit": "Editar",
+      "answers": "Respondieron",
+      "participation": "Participación",
+      "accuracy": "Acierto",
+      "points": "Puntos entregados",
+      "distribution_title": "Distribución de respuestas",
+      "distribution_description": "{count} respuestas (sin contar práctica)",
+      "correct": "Respuesta correcta",
+      "ambiguous_warning": "El {percentage}% eligió «{option}». Revisa si la pregunta o la explicación son claras.",
+      "add_same_day": "Agregar otra pregunta a este día"
+    },
+    "tabs": {
+      "calendar": "Calendario",
+      "list": "Lista",
+      "ranking": "Ranking"
+    },
+    "scope": {
+      "global": "Global",
+      "church": "Iglesia"
+    },
+    "difficulty": {
+      "easy": "Fácil",
+      "medium": "Medio",
+      "hard": "Difícil"
+    },
+    "status": {
+      "draft": "Borrador",
+      "published": "Publicado"
+    },
+    "stats": {
+      "days_with": "Días con preguntas",
+      "questions_scheduled": "{count} preguntas programadas",
+      "days_without": "Días sin preguntas",
+      "days_without_hint": "Marcados en rojo en el calendario",
+      "month_complete": "Mes completo",
+      "participation": "Participación promedio",
+      "participation_hint": "De {count} miembros activos",
+      "accuracy": "Acierto promedio",
+      "answers_count": "{count} respuestas este mes"
+    },
+    "calendar": {
+      "weekdays": {
+        "mon": "Lun",
+        "tue": "Mar",
+        "wed": "Mié",
+        "thu": "Jue",
+        "fri": "Vie",
+        "sat": "Sáb",
+        "sun": "Dom"
+      },
+      "questions_count": "{count} preg.",
+      "answers": "{count} respuestas",
+      "scheduled": "Programado",
+      "add": "Sin pregunta · Agregar",
+      "previous_month": "Mes anterior",
+      "next_month": "Mes siguiente",
+      "today": "Hoy",
+      "max_per_day": "Máximo {max} pregunta(s) por día · se cambia en Configuración › Reto diario",
+      "add_more": "Pregunta"
+    },
+    "columns": {
+      "date": "Fecha",
+      "position": "Pregunta {position} del día",
+      "question": "Pregunta",
+      "scope": "Ámbito",
+      "difficulty": "Dificultad",
+      "status": "Estado",
+      "answers": "Respuestas"
+    },
+    "filters": {
+      "status": "Estado",
+      "difficulty": "Dificultad",
+      "scope": "Ámbito",
+      "all": "Todos",
+      "search": "Buscar pregunta..."
+    },
+    "leaderboard": {
+      "title": "Ranking de la iglesia",
+      "periods": {
+        "week": "Semana",
+        "month": "Mes",
+        "all": "Histórico"
+      },
+      "hidden_for_members": "El ranking está oculto para los miembros; solo se ve en este panel.",
+      "empty": "Aún no hay puntos en este período.",
+      "member": "Miembro",
+      "points": "Puntos",
+      "correct": "Aciertos",
+      "streak": "Racha",
+      "visibility": "En el ranking",
+      "streak_days": "{count} días",
+      "visible": "Visible",
+      "hidden": "Oculto"
+    },
+    "form": {
+      "options_label": "Opciones · marca la correcta",
+      "mark_correct": "Marcar {letter} como correcta",
+      "option_aria": "Opción {letter}",
+      "option_placeholder": "Texto de la opción {letter}",
+      "correct_badge": "Correcta",
+      "correct_locked": "La pregunta ya tiene respuestas: la opción correcta quedó bloqueada para no alterar los puntos entregados.",
+      "correct_hint": "Cuando la pregunta tenga respuestas, la opción correcta quedará bloqueada.",
+      "date_label": "Fecha",
+      "position_label": "Orden en el día",
+      "position_auto": "Automático",
+      "position_hint": "Máximo {max} por día",
+      "global_label": "Pregunta global (todas las iglesias)",
+      "church_label": "Iglesia",
+      "church_placeholder": "Selecciona una iglesia",
+      "difficulty_label": "Dificultad",
+      "points_hint": "Acierto: {points} pts · Participar: {participation} pts",
+      "published_label": "Publicada (visible para los miembros)",
+      "question_label": "Pregunta",
+      "question_hint": "Máximo 300 caracteres. Escríbela clara y corta: muchos la leen desde el celular.",
+      "explanation_label": "Explicación",
+      "explanation_hint": "Se muestra después de responder, acierte o no.",
+      "book_label": "Libro",
+      "no_book": "Sin cita bíblica",
+      "chapter_label": "Capítulo",
+      "verses_label": "Versículos",
+      "submit_create": "Crear pregunta",
+      "submit_update": "Guardar cambios"
+    },
+    "preview": {
+      "title": "Vista previa en la app",
+      "description": "Así la verá el miembro antes de responder.",
+      "question_placeholder": "Escribe la pregunta…",
+      "choose_option": "Elige una opción",
+      "hidden_answer": "La respuesta correcta y la explicación nunca se envían a la app antes de responder."
+    },
+    "validation": {
+      "date_required": "Selecciona una fecha válida.",
+      "question_min": "La pregunta debe tener al menos 5 caracteres.",
+      "question_max": "La pregunta no puede superar 300 caracteres.",
+      "explanation_max": "La explicación no puede superar 2000 caracteres.",
+      "verses_format": "Usa solo números, comas y guiones (ej. 9-10).",
+      "option_required": "Escribe el texto de la opción.",
+      "church_required": "Selecciona la iglesia.",
+      "chapter_required": "Indica el capítulo del libro."
+    },
+    "messages": {
+      "create_success": "Pregunta creada",
+      "create_error": "No se pudo crear la pregunta",
+      "update_success": "Pregunta actualizada",
+      "update_error": "No se pudo actualizar la pregunta",
+      "delete_success": "Pregunta eliminada",
+      "delete_error": "No se pudo eliminar la pregunta"
+    },
+    "settings": {
+      "title": "Reto diario",
+      "description": "Ajustes que aplican a todas las iglesias. Cada iglesia puede además activarlo o desactivarlo.",
+      "saved_description": "La configuración del reto diario se guardó.",
+      "discard": "Descartar",
+      "daily_challenge_enabled": "Módulo habilitado",
+      "daily_challenge_enabled_description": "Muestra el reto diario en la app de los miembros.",
+      "daily_challenge_ranking_visible": "Mostrar ranking a los miembros",
+      "daily_challenge_ranking_visible_description": "Si está apagado, el ranking solo se ve en este panel.",
+      "daily_challenge_reminders_enabled": "Recordatorios push",
+      "daily_challenge_reminders_enabled_description": "Avisa a quien no ha respondido y a quien está por perder su racha.",
+      "max_per_day": "Preguntas máximas por día",
+      "max_per_day_description": "Por defecto 1. Las iglesias pueden programar hasta este número de preguntas en un mismo día.",
+      "daily_challenge_reminder_time": "Recordatorio diario",
+      "daily_challenge_reminder_time_description": "Hora del aviso a quien aún no responde.",
+      "daily_challenge_streak_reminder_time": "Aviso de racha en riesgo",
+      "daily_challenge_streak_reminder_time_description": "Para rachas de 3 días o más.",
+      "past_mode": "Preguntas de días anteriores",
+      "past_practice": "Mostrar como práctica",
+      "past_practice_description": "Se pueden responder, pero no suman puntos ni racha.",
+      "past_hidden": "Ocultar",
+      "past_hidden_description": "La app solo muestra las preguntas de hoy.",
+      "points_title": "Puntos",
+      "points_description": "Los cambios aplican a las respuestas nuevas; no recalculan puntos ya entregados.",
+      "daily_challenge_points_participation": "Participar",
+      "daily_challenge_points_easy": "Acierto fácil",
+      "daily_challenge_points_medium": "Acierto medio",
+      "daily_challenge_points_hard": "Acierto difícil",
+      "daily_challenge_streak_bonus_points": "Bonus de racha",
+      "daily_challenge_streak_bonus_every": "Bonus cada N días",
+      "churches_title": "Reto diario por iglesia",
+      "churches_description": "Apágalo para una iglesia y sus miembros dejarán de ver el reto en la app.",
+      "churches_search": "Buscar iglesia...",
+      "church_toggle": "Reto diario en {church}"
+    },
+    "widget": {
+      "title": "Reto diario",
+      "description": "Participación, aciertos y rachas de los miembros",
+      "open": "Ver módulo",
+      "participants_today": "Participaron hoy",
+      "participation_of": "{rate} de {count} miembros activos",
+      "accuracy_today": "Acierto de hoy",
+      "answers_count": "{count} respuestas",
+      "active_streaks": "Rachas activas",
+      "longest_streak": "La más larga: {count} días",
+      "upcoming_gaps": "Días sin pregunta",
+      "upcoming_gaps_hint": "En los próximos 7 días",
+      "week_covered": "Próximos 7 días cubiertos",
+      "participants": "Participantes",
+      "trend_title": "Participantes · últimos 7 días",
+      "top_empty": "Aún no hay puntos en este período.",
+      "streak_days": "Racha de {count} días",
+      "no_question_today": "Hoy no hay ninguna pregunta publicada: los miembros no verán el reto.",
+      "create_today": "Crear pregunta de hoy",
+      "top_points": "Más puntos",
+      "top_streaks": "Mejores rachas",
+      "period": "Período",
+      "streaks_empty": "Aún nadie tiene racha.",
+      "current_streak": "Racha actual: {count} días",
+      "streak_broken": "Sin racha activa",
+      "days": "{count} días"
     }
   }
 }

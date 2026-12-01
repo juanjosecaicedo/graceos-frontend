@@ -76,6 +76,17 @@ Los permisos se dividen en tres áreas:
     actual cuando el evento es presencial o híbrido), la iglesia que convoca, la
     audiencia objetivo, la configuración de cobro y las reglas de inscripción.
   </Step>
+  <Step title="Reemplazar o anular servicios regulares que coincidan con la fecha del evento">
+    Cuando seleccionas la **Iglesia** y la **Fecha y hora de inicio**, el
+    formulario verifica automáticamente si la iglesia tiene **servicios
+    semanales recurrentes** configurados en ese día de la semana (por ejemplo,
+    un culto dominical a las 9:00 AM cuando estás creando una *Alborada* un
+    domingo). Si existen servicios en ese día, aparece un aviso debajo de las
+    fechas donde puedes marcar qué servicios deseas **reemplazar por este
+    evento**; al guardar el evento, el sistema crea automáticamente las
+    excepciones (`replaced_by_event`) y **silencia los recordatorios** del
+    servicio habitual para esa fecha.
+  </Step>
   <Step title="Editar un evento existente">
     Desde la tabla principal o desde la vista de detalle del evento, haz clic en
     **Editar** para actualizar cualquier dato del evento.
@@ -99,7 +110,9 @@ Los permisos se dividen en tres áreas:
   <Step title="Crear borradores y verificar choques de horario">
     Programa eventos en estado **Borrador** directamente desde el calendario
     anual. Antes de confirmar la programación, el sistema revisa si el horario
-    se cruza con otro evento activo o en borrador de la misma iglesia.
+    se cruza con otro evento activo o en borrador de la misma iglesia y también
+    informa si ese día de la semana tiene **servicios regulares programados**
+    (`overlapping_services`) que puedan requerir una excepción.
   </Step>
   <Step title="Publicar o limpiar borradores en lote">
     Cuando la programación del año esté aprobada, usa **Publicar Borradores**
@@ -112,9 +125,13 @@ Los permisos se dividen en tres áreas:
 ### 3. Vista unificada en el calendario
 
 <Steps>
-  <Step title="Visualizar actividades combinadas">
+  <Step title="Visualizar actividades combinadas y excepciones de servicios">
     Ingresa a **Calendario**. Según tus permisos, verás en un mismo lugar los
-    **eventos**, los **servicios recurrentes** y las **citas pastorales**.
+    **eventos**, los **servicios recurrentes** y las **citas pastorales**. Si un
+    servicio recurrente tiene una **excepción** en una fecha puntual (porque fue
+    anulado o reemplazado por un evento especial como una Alborada), el
+    calendario oculta automáticamente el bloque del servicio normal en ese día
+    (`exDates`) y muestra únicamente el evento o el nuevo horario reprogramado.
   </Step>
   <Step title="Creación rápida y reprogramación">
     Si tienes permiso para crear eventos, al hacer clic en un día del calendario
@@ -255,7 +272,7 @@ El sistema genera automáticamente el código único de registro (para QR y cons
 - **Estados y envío de notificaciones**: los eventos guardados como **Borrador** nunca envían correos al crearse, editarse o eliminarse. Cuando cambias un borrador a **Activo** (ya sea uno por uno o usando **Publicar Borradores** en Planeación), el sistema envía la notificación de nuevo evento. Los eventos **Completados** tampoco envían avisos si se editan después.
 - **Inscripciones y lista de espera**: el registro respeta la configuración global de la iglesia (si los eventos están habilitados, si se permiten inscripciones públicas o de invitados y si los eventos gratuitos se confirman solos). Si el evento alcanzó su capacidad máxima, los nuevos registros pasan automáticamente a **Lista de espera**. Si hay cupo disponible, los eventos de pago inician como **Pendiente** hasta recibir el pago, mientras que los gratuitos quedan en **Confirmado** (si la confirmación automática está activa) o **Pendiente**.
 - **Pagos de inscripción, check-in y cancelación desde App Móvil**: no es posible registrar un pago mayor al saldo pendiente del participante; cuando el abono cubre el total de la deuda, la inscripción pasa automáticamente a **Confirmado**. Desde la aplicación móvil, el miembro también puede **cancelar su propia inscripción** (`DELETE /api/v1/public/member/event-registrations/{id}/cancel`), cambiando su estado a `cancelled`. Al escanear el código QR o confirmar el check-in, si el participante ya había ingresado no se duplica el registro; además, si la persona es miembro de la iglesia, se crea automáticamente su registro en el módulo de **Asistencia**.
-- **Detección de choques de horario**: la verificación de conflictos solo compara eventos de la misma iglesia, ignora los eventos **Cancelados** y, si un evento no tiene hora de finalización, asume una duración de 1 hora para revisar si se cruza con otro.
+- **Detección de choques de horario y cruce con servicios semanales**: la verificación de conflictos (`POST /api/v1/events/check-conflicts`) compara eventos de la misma iglesia (ignorando los eventos **Cancelados** y asumiendo 1 hora de duración si no se indica hora de fin) y devuelve además los **servicios recurrentes del día** (`overlapping_services`). Desde el formulario de creación o edición de eventos puedes marcar los servicios de ese día para generar automáticamente una excepción de tipo **Reemplazado por evento (`replaced_by_event`)** con `suppress_reminders = true`, evitando que los miembros reciban recordatorios del culto habitual y redirigiendo la asistencia del día hacia el evento.
 - **Reglas en recaudos**: no se pueden registrar ventas si el recaudo está inactivo o si pides una cantidad mayor al stock disponible. Cuando la suma de pagos completados alcanza o supera la meta del recaudo, este se marca automáticamente como inactivo.
 - **Recordatorios por Correo y Push FCM (`EventRegistrationReminderNotification`) y cierre automático**: el sistema envía recordatorios automáticos por correo y por **Notificación Push FCM (`FcmChannel`)** a los inscritos confirmados antes del inicio de cada evento activo (por defecto 1 día antes, según la configuración del sistema). Además, los eventos cuya fecha de finalización ya pasó se marcan automáticamente como **Completados**.
 
@@ -313,6 +330,7 @@ El sistema genera automáticamente el código único de registro (para QR y cons
 
 ## Módulos relacionados
 
+- [Asistencia y Servicios](/es/docs/asistencia-servicios) — administración de cultos semanales recurrentes, gestión de excepciones por fecha especial y toma de asistencia.
 - [Miembros y Visitantes](/es/docs/miembros) — directorio de personas elegibles para inscripciones, ventas, pagos y registro automático de asistencia tras el check-in.
 - [Iglesias y Distritos](/es/docs/iglesias-distritos) — estructura multi-iglesia que delimita el alcance de eventos, recaudos y planificación pública.
 - [Configuración](/es/docs/configuracion) — parámetros del sistema para habilitar eventos, registro público, invitados, confirmación automática y recordatorios.

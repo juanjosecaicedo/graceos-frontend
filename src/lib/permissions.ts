@@ -421,6 +421,13 @@ export const PERMISSIONS = {
     EDIT: 'edit_reading_plans',
     DELETE: 'delete_reading_plans',
   },
+  DAILY_CHALLENGES: {
+    VIEW: 'view_daily_challenges',
+    CREATE: 'create_daily_challenges',
+    EDIT: 'edit_daily_challenges',
+    DELETE: 'delete_daily_challenges',
+    STATS: 'view_daily_challenge_stats',
+  },
 
   // Sermons entity
   SERMONS: {
