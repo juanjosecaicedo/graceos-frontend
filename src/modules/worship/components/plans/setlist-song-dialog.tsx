@@ -38,7 +38,7 @@ export function SetlistSongDialog({ open, churchId, assignments, onClose, onAdd 
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: [...worshipKeys.songs(), "picker", churchId, debounced],
     queryFn: ({ pageParam }) =>
-      worshipSongsApi.getAll({ church_id: churchId, scope: "own", search: debounced || undefined, page: pageParam, per_page: 25 }),
+      worshipSongsApi.index({ church_id: churchId, scope: "own", search: debounced || undefined, page: pageParam, per_page: 25 }),
     initialPageParam: 1,
     getNextPageParam: (last) => (last.meta.current_page < last.meta.last_page ? last.meta.current_page + 1 : undefined),
     enabled: open && churchId > 0,
