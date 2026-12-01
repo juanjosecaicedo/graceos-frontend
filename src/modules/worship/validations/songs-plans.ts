@@ -5,28 +5,43 @@ type Translate = (key: string) => string;
 const KEY_REGEX = /^[A-G][#b]?m?$/;
 const TIME_SIG_REGEX = /^\d{1,2}\/\d{1,2}$/;
 
+export function parseUniqueList(raw: string): string[] {
+  return Array.from(new Set(raw.split(",").map((s) => s.trim()).filter(Boolean)));
+}
+
 export function createSongSchema(t: Translate) {
   return z.object({
     title: z.string().trim().min(1, t("worship.validation.title_required")).max(255),
-    artist: z.string().trim().max(255).optional().nullable(),
+    artist: z.string().trim().max(255),
     default_key: z.string().trim().regex(KEY_REGEX, t("worship.validation.key_invalid")),
     visibility: z.enum(["private", "shared"]),
     tempo: z
-      .union([z.literal(""), z.coerce.number().int().min(1).max(500)])
-      .optional()
-      .nullable(),
+      .string()
+      .trim()
+      .refine((v) => !v || (/^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 500), {
+        message: t("worship.validation.tempo_range"),
+      }),
     time_signature: z
       .string()
       .trim()
-      .refine((v) => !v || TIME_SIG_REGEX.test(v), t("worship.validation.time_sig_invalid"))
-      .optional()
-      .nullable(),
-    themes_text: z.string().optional(),
-    ccli_number: z.string().trim().max(30).optional().nullable(),
-    copyright: z.string().trim().max(255).optional().nullable(),
-    content: z.string().max(50000).optional().nullable(),
+      .refine((v) => !v || TIME_SIG_REGEX.test(v), t("worship.validation.time_sig_invalid")),
+    themes_text: z.string().superRefine((val, ctx) => {
+      const items = parseUniqueList(val);
+      if (items.length > 4) {
+        ctx.addIssue({ code: "custom", message: t("worship.validation.themes_max") });
+      }
+      if (items.some((item) => item.length > 50)) {
+        ctx.addIssue({ code: "custom", message: t("worship.validation.theme_max_length") });
+      }
+    }),
+    structure_text: z.string(),
+    ccli_number: z.string().trim().max(30),
+    copyright: z.string().trim().max(255),
+    content: z.string().max(50000),
   });
 }
+
+export type SongFormValues = z.infer<ReturnType<typeof createSongSchema>>;
 
 export function createSongLinkSchema(t: Translate) {
   return z.object({

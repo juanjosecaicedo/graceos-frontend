@@ -6,19 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useTranslation } from "@/context/i18n-context";
 import { ALL_WORSHIP_KEYS } from "../../utils/chordpro";
+import type { SongFormValues } from "../../validations";
 
-export interface SongFormValues {
-  title: string;
-  artist?: string | null;
-  default_key: string;
-  visibility: "private" | "shared";
-  tempo?: string | number | null;
-  time_signature?: string | null;
-  themes_text?: string;
-  ccli_number?: string | null;
-  copyright?: string | null;
-  content?: string | null;
-}
+export type { SongFormValues };
 
 export function SongMetaFields({ control }: { control: Control<SongFormValues> }) {
   const { t } = useTranslation();
@@ -34,7 +24,7 @@ export function SongMetaFields({ control }: { control: Control<SongFormValues> }
       )} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Controller name="artist" control={control} render={({ field }) => (
-          <Field><FieldLabel>{t("worship.songs.form.artist")}</FieldLabel><Input {...field} value={field.value ?? ""} /></Field>
+          <Field><FieldLabel>{t("worship.songs.form.artist")}</FieldLabel><Input {...field} /></Field>
         )} />
         <Controller name="default_key" control={control} render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
@@ -48,13 +38,17 @@ export function SongMetaFields({ control }: { control: Control<SongFormValues> }
         )} />
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
-        <Controller name="tempo" control={control} render={({ field }) => (
-          <Field><FieldLabel>{t("worship.songs.form.tempo")}</FieldLabel><Input type="number" min={1} max={500} {...field} value={field.value ?? ""} /></Field>
+        <Controller name="tempo" control={control} render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel>{t("worship.songs.form.tempo")}</FieldLabel>
+            <Input type="number" min={1} max={500} {...field} />
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
         )} />
         <Controller name="time_signature" control={control} render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel>{t("worship.songs.form.time_signature")}</FieldLabel>
-            <Input placeholder="4/4" {...field} value={field.value ?? ""} />
+            <Input placeholder={t("worship.songs.form.time_signature_placeholder")} {...field} />
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </Field>
         )} />
@@ -71,15 +65,27 @@ export function SongMetaFields({ control }: { control: Control<SongFormValues> }
           </Field>
         )} />
       </div>
-      <Controller name="themes_text" control={control} render={({ field }) => (
-        <Field><FieldLabel>{t("worship.songs.form.themes")}</FieldLabel><Input placeholder={t("worship.songs.form.themes_placeholder")} {...field} value={field.value ?? ""} /></Field>
-      )} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Controller name="themes_text" control={control} render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel>{t("worship.songs.form.themes")}</FieldLabel>
+            <Input placeholder={t("worship.songs.form.themes_placeholder")} {...field} />
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )} />
+        <Controller name="structure_text" control={control} render={({ field }) => (
+          <Field>
+            <FieldLabel>{t("worship.songs.form.structure")}</FieldLabel>
+            <Input placeholder={t("worship.songs.form.structure_placeholder")} {...field} />
+          </Field>
+        )} />
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Controller name="ccli_number" control={control} render={({ field }) => (
-          <Field><FieldLabel>CCLI</FieldLabel><Input {...field} value={field.value ?? ""} /></Field>
+          <Field><FieldLabel>{t("worship.songs.form.ccli")}</FieldLabel><Input {...field} /></Field>
         )} />
         <Controller name="copyright" control={control} render={({ field }) => (
-          <Field><FieldLabel>{t("worship.songs.form.copyright")}</FieldLabel><Input {...field} value={field.value ?? ""} /></Field>
+          <Field><FieldLabel>{t("worship.songs.form.copyright")}</FieldLabel><Input {...field} /></Field>
         )} />
       </div>
     </>

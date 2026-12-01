@@ -8,9 +8,9 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { useTranslation } from "@/context/i18n-context";
 import { SaveWorshipSongPayload, WorshipSongResource } from "../../types";
-import { createSongSchema } from "../../validations";
+import { createSongSchema, parseUniqueList, SongFormValues } from "../../validations";
 import { ChordProPreview } from "./chordpro-preview";
-import { SongFormValues, SongMetaFields } from "./song-meta-fields";
+import { SongMetaFields } from "./song-meta-fields";
 
 interface Props {
   initial?: WorshipSongResource;
@@ -23,15 +23,16 @@ export function SongForm({ initial, isSaving, onCancel, onSubmit }: Props) {
   const { t } = useTranslation();
   const a = initial?.attributes;
   const form = useForm<SongFormValues>({
-    resolver: zodResolver(createSongSchema(t)) as never,
+    resolver: zodResolver(createSongSchema(t)),
     defaultValues: {
       title: a?.title ?? "",
       artist: a?.artist ?? "",
       default_key: a?.default_key ?? "G",
       visibility: a?.visibility ?? "private",
-      tempo: a?.tempo ?? "",
+      tempo: a?.tempo ? String(a.tempo) : "",
       time_signature: a?.time_signature ?? "",
       themes_text: (a?.themes ?? []).join(", "),
+      structure_text: (a?.structure ?? []).join(", "),
       ccli_number: a?.ccli_number ?? "",
       copyright: a?.copyright ?? "",
       content: a?.content ?? "",
@@ -41,22 +42,20 @@ export function SongForm({ initial, isSaving, onCancel, onSubmit }: Props) {
   const liveContent = useWatch({ control: form.control, name: "content" }) ?? "";
 
   const handleSave = form.handleSubmit(async (vals) => {
-    const themes = (vals.themes_text ?? "")
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .slice(0, 4);
+    const themes = parseUniqueList(vals.themes_text).slice(0, 4);
+    const structure = vals.structure_text.split(",").map((s) => s.trim()).filter(Boolean);
     await onSubmit({
       title: vals.title,
-      artist: vals.artist?.trim() || null,
+      artist: vals.artist.trim() || null,
       default_key: vals.default_key,
       visibility: vals.visibility,
-      tempo: vals.tempo ? Number(vals.tempo) : null,
-      time_signature: vals.time_signature?.trim() || null,
+      tempo: vals.tempo.trim() ? Number(vals.tempo) : null,
+      time_signature: vals.time_signature.trim() || null,
       themes,
-      ccli_number: vals.ccli_number?.trim() || null,
-      copyright: vals.copyright?.trim() || null,
-      content: vals.content?.trim() || null,
+      structure,
+      ccli_number: vals.ccli_number.trim() || null,
+      copyright: vals.copyright.trim() || null,
+      content: vals.content.trim() || null,
     });
   });
 
@@ -69,7 +68,7 @@ export function SongForm({ initial, isSaving, onCancel, onSubmit }: Props) {
           <Controller name="content" control={form.control} render={({ field }) => (
             <Field>
               <FieldLabel>{t("worship.songs.form.chordpro")}</FieldLabel>
-              <Textarea rows={10} className="font-mono text-sm" placeholder="[G]Sublime [C]gracia [G]del Señor" {...field} value={field.value ?? ""} />
+              <Textarea rows={10} className="font-mono text-sm" placeholder={t("worship.songs.form.chordpro_placeholder")} {...field} />
             </Field>
           )} />
           <div className="flex justify-end gap-2">

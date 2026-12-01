@@ -12,7 +12,7 @@ export default function WorshipPlanDetailPage() {
 
   return (
     <LayoutPage
-      permission_view={PERMISSIONS.WORSHIP.VIEW}
+      permission_view={[PERMISSIONS.WORSHIP.VIEW, PERMISSIONS.WORSHIP.MANAGE]}
       title={t("worship.plans.detail.title")}
       description={t("worship.plans.detail.description")}
       backUrl={`/${locale}/worship`}

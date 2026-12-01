@@ -45,8 +45,8 @@ export function SongLinkDialog({ open, isSaving, onClose, onSave }: Props) {
           )} />
           <Controller name="url" control={form.control} render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel>URL</FieldLabel>
-              <Input placeholder="https://..." {...field} />
+              <FieldLabel>{t("worship.songs.files.url")}</FieldLabel>
+              <Input placeholder={t("worship.songs.files.url_placeholder")} {...field} />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )} />

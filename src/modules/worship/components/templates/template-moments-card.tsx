@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useTranslation } from "@/context/i18n-context";
 import { WorshipTemplateMoment } from "../../types";
+import { createTemplateMomentSchema } from "../../validations";
 
 interface Props {
   moments: WorshipTemplateMoment[];
@@ -15,7 +18,10 @@ interface Props {
 
 export function TemplateMomentsCard({ moments, onChange }: Props) {
   const { t } = useTranslation();
-  const [draft, setDraft] = useState({ title: "", minutes: "" });
+  const momentForm = useForm({
+    resolver: zodResolver(createTemplateMomentSchema(t)),
+    defaultValues: { title: "", duration_minutes: "" },
+  });
 
   const move = (idx: number, dir: -1 | 1) => {
     const target = idx + dir;
@@ -25,14 +31,13 @@ export function TemplateMomentsCard({ moments, onChange }: Props) {
     onChange(copy);
   };
 
-  const add = () => {
-    if (!draft.title.trim()) return;
+  const add = momentForm.handleSubmit((vals) => {
     onChange([
       ...moments,
-      { title: draft.title.trim(), duration_minutes: draft.minutes ? Number(draft.minutes) : null },
+      { title: vals.title.trim(), duration_minutes: vals.duration_minutes?.trim() ? Number(vals.duration_minutes) : null },
     ]);
-    setDraft({ title: "", minutes: "" });
-  };
+    momentForm.reset({ title: "", duration_minutes: "" });
+  });
 
   return (
     <Card>
@@ -40,18 +45,33 @@ export function TemplateMomentsCard({ moments, onChange }: Props) {
       <CardContent className="space-y-3">
         {moments.map((m, idx) => (
           <div key={idx} className="flex items-center justify-between rounded-lg border p-2.5 text-sm">
-            <span>{idx + 1}. {m.title}{m.duration_minutes ? ` · ${m.duration_minutes} min` : ""}</span>
+            <span>
+              {idx + 1}. {m.title}
+              {m.duration_minutes ? ` · ${t("worship.plans.setlist.minutes_short", { minutes: m.duration_minutes })}` : ""}
+            </span>
             <div className="flex gap-1">
-              <Button type="button" size="icon" variant="ghost" disabled={idx === 0} onClick={() => move(idx, -1)}><ArrowUp className="size-4" /></Button>
-              <Button type="button" size="icon" variant="ghost" disabled={idx === moments.length - 1} onClick={() => move(idx, 1)}><ArrowDown className="size-4" /></Button>
-              <Button type="button" size="icon" variant="ghost" onClick={() => onChange(moments.filter((_, i) => i !== idx))}><Trash2 className="size-4 text-destructive" /></Button>
+              <Button type="button" size="icon" variant="ghost" disabled={idx === 0} onClick={() => move(idx, -1)} aria-label={t("worship.common.move_up")}><ArrowUp className="size-4" /></Button>
+              <Button type="button" size="icon" variant="ghost" disabled={idx === moments.length - 1} onClick={() => move(idx, 1)} aria-label={t("worship.common.move_down")}><ArrowDown className="size-4" /></Button>
+              <Button type="button" size="icon" variant="ghost" onClick={() => onChange(moments.filter((_, i) => i !== idx))} aria-label={t("worship.common.delete")}><Trash2 className="size-4 text-destructive" /></Button>
             </div>
           </div>
         ))}
-        <div className="flex flex-wrap gap-2">
-          <Input className="flex-1 min-w-[180px]" placeholder={t("worship.plans.setlist.moment_title")} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
-          <Input className="w-[100px]" type="number" min={1} max={600} placeholder="min" value={draft.minutes} onChange={(e) => setDraft({ ...draft, minutes: e.target.value })} />
-          <Button type="button" variant="outline" onClick={add}><Plus className="mr-1 size-4" />{t("worship.common.add")}</Button>
+        <div className="flex flex-wrap items-start gap-2">
+          <Controller name="title" control={momentForm.control} render={({ field, fieldState }) => (
+            <Field className="flex-1 min-w-[180px]" data-invalid={fieldState.invalid}>
+              <Input placeholder={t("worship.plans.setlist.moment_title")} {...field} />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )} />
+          <Controller name="duration_minutes" control={momentForm.control} render={({ field, fieldState }) => (
+            <Field className="w-[100px]" data-invalid={fieldState.invalid}>
+              <Input type="number" min={1} max={600} placeholder={t("worship.plans.setlist.minutes_placeholder")} {...field} value={field.value ?? ""} />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )} />
+          <Button type="button" variant="outline" onClick={() => void add()}>
+            <Plus className="mr-1 size-4" />{t("worship.common.add")}
+          </Button>
         </div>
       </CardContent>
     </Card>

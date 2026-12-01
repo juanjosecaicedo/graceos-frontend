@@ -27,7 +27,7 @@ export function PlansContent() {
   const { hasPermission } = usePermissions();
   const canManage = hasPermission(PERMISSIONS.WORSHIP.MANAGE);
   const { churches, activeChurchId, setActiveChurchId } = useWorshipChurch();
-  const urlState = useTableUrlState({ schema: PLANS_SCHEMA, defaultPage: 1, defaultPageSize: 15 });
+  const urlState = useTableUrlState({ schema: PLANS_SCHEMA, defaultPage: 1, defaultPageSize: 10 });
 
   const filters = useMemo(
     () => ({
@@ -44,15 +44,20 @@ export function PlansContent() {
   const { deletePlan } = useWorshipPlanMutations();
   const columns = useMemo(() => getPlanColumns({ t, locale }), [t, locale]);
 
+  const handleSelectChurch = (id: number) => {
+    setActiveChurchId(id);
+    urlState.resetFilters();
+  };
+
   return (
     <div className="flex flex-col gap-5">
       <WorshipNavTabs active="plans" />
-      <WorshipChurchBar churches={churches} activeChurchId={activeChurchId} onSelectChurch={setActiveChurchId} />
+      <WorshipChurchBar churches={churches} activeChurchId={activeChurchId} onSelectChurch={handleSelectChurch} />
       <div className="flex flex-wrap items-center gap-3">
         <Input type="date" aria-label={t("worship.plans.filters.from")} value={urlState.filters.from} onChange={(e) => urlState.setFilter("from", e.target.value)} className="w-[170px]" />
         <Input type="date" aria-label={t("worship.plans.filters.to")} value={urlState.filters.to} onChange={(e) => urlState.setFilter("to", e.target.value)} className="w-[170px]" />
         {(urlState.filters.from || urlState.filters.to) && (
-          <Button variant="ghost" size="sm" onClick={urlState.resetFilters}>{t("worship.common.clear_filters")}</Button>
+          <Button variant="ghost" size="sm" onClick={() => urlState.resetFilters()}>{t("worship.common.clear_filters")}</Button>
         )}
       </div>
       <DataTable
@@ -61,7 +66,7 @@ export function PlansContent() {
         loading={isLoading || deletePlan.isPending}
         onDelete={canManage ? (id) => deletePlan.mutate(id) : undefined}
         onRefresh={() => refetch()}
-        onResetFilters={urlState.resetFilters}
+        onResetFilters={() => urlState.resetFilters()}
         pagination={{
           page: urlState.page,
           pageSize: urlState.perPage,

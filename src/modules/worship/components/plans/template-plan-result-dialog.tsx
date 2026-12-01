@@ -55,11 +55,17 @@ export function TemplatePlanResultDialog({ result, onClose }: Props) {
                 <AlertTriangle className="size-4" />
                 {t("worship.templates.result.warnings")}
               </p>
-              {meta.warnings.map((w, idx) => (
-                <p key={idx} className="text-xs text-muted-foreground">
-                  {w.full_name} ({w.position_name})
-                </p>
-              ))}
+              {meta.warnings.map((w, idx) => {
+                const details = (w.conflicts ?? [])
+                  .map((c) => c.detail || c.type)
+                  .filter(Boolean)
+                  .join(" · ");
+                return (
+                  <p key={idx} className="text-xs text-muted-foreground">
+                    {w.full_name} ({w.position_name}){details ? `: ${details}` : ""}
+                  </p>
+                );
+              })}
             </div>
           )}
           {meta.open_positions.length > 0 && (

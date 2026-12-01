@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { WorshipSongResource } from "../../types";
 
 interface SongColumnsOptions {
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, string | number>) => string;
   locale: string;
   isShared: boolean;
   canManage: boolean;
@@ -49,7 +49,7 @@ export function getSongColumns({
         const { tempo, time_signature } = row.original.attributes;
         return (
           <span className="text-sm text-muted-foreground">
-            {[tempo ? `${tempo} bpm` : null, time_signature].filter(Boolean).join(" · ") || "—"}
+            {[tempo ? t("worship.songs.bpm_value", { tempo }) : null, time_signature].filter(Boolean).join(" · ") || "—"}
           </span>
         );
       },

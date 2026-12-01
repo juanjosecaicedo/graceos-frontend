@@ -7,7 +7,9 @@ import { ChatMessageBubble } from "./chat-message-bubble";
 import type { ChatMessage, ChatUser } from "../types";
 
 export interface GroupedMessages {
-  senderId: number;
+  senderKey: string;
+  senderId: number | null;
+  isSystem: boolean;
   messages: ChatMessage[];
 }
 
@@ -19,7 +21,20 @@ interface Props {
 
 export function ChatMessageGroupItem({ group, currentUserId, otherUser }: Props) {
   const { t } = useTranslation();
-  const isMine = group.senderId === currentUserId;
+
+  if (group.isSystem) {
+    return (
+      <MessageScrollerItem>
+        <div className="flex justify-center py-1">
+          <span className="max-w-[85%] rounded-full bg-muted/70 px-3 py-1 text-center text-xs text-muted-foreground">
+            {group.messages[0]?.body}
+          </span>
+        </div>
+      </MessageScrollerItem>
+    );
+  }
+
+  const isMine = group.senderId !== null && group.senderId === currentUserId;
   const sender = isMine
     ? null
     : group.messages[0]?.sender || {
@@ -46,4 +61,3 @@ export function ChatMessageGroupItem({ group, currentUserId, otherUser }: Props)
     </MessageScrollerItem>
   );
 }
-

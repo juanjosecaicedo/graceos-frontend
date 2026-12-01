@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ExternalLink, FileText, Link2, Music, Trash2, Upload } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useTranslation } from "@/context/i18n-context";
@@ -9,6 +10,9 @@ import { useWorshipSongFiles } from "../../hooks/useWorshipSongs";
 import { useWorshipSongMutations } from "../../hooks/useWorshipSongMutations";
 import { formatFileSize } from "../../utils/date";
 import { SongLinkDialog } from "./song-link-dialog";
+
+const MAX_FILE_BYTES = 25 * 1024 * 1024;
+const ACCEPTED_TYPES = "audio/*,application/pdf,image/*,.txt,.pro,.cho,.chordpro,.doc,.docx";
 
 interface Props { songId: string; canManage: boolean; }
 
@@ -29,11 +33,17 @@ export function SongFilesCard({ songId, canManage }: Props) {
             <input
               ref={fileRef}
               type="file"
+              accept={ACCEPTED_TYPES}
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0];
-                if (f) uploadFile.mutate({ id: songId, file: f });
                 e.target.value = "";
+                if (!f) return;
+                if (f.size > MAX_FILE_BYTES) {
+                  toast.error(t("worship.songs.files.max_size_error"), { position: "top-right" });
+                  return;
+                }
+                uploadFile.mutate({ id: songId, file: f });
               }}
             />
             <Button size="sm" variant="outline" disabled={uploadFile.isPending} onClick={() => fileRef.current?.click()}>
@@ -64,7 +74,7 @@ export function SongFilesCard({ songId, canManage }: Props) {
               <div className="flex items-center gap-2">
                 {a.kind === "audio" && <audio controls src={a.url} className="h-8 max-w-[220px]" />}
                 {canManage && (
-                  <Button variant="ghost" size="icon" disabled={deleteFile.isPending} onClick={() => deleteFile.mutate(file.id)}>
+                  <Button variant="ghost" size="icon" disabled={deleteFile.isPending} onClick={() => deleteFile.mutate(file.id)} aria-label={t("worship.common.delete")}>
                     <Trash2 className="size-4 text-destructive" />
                   </Button>
                 )}

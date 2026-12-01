@@ -35,6 +35,7 @@ export default function WorshipTemplateCreatePage() {
           onSelectChurch={setActiveChurchId}
         />
         <TemplateForm
+          key={activeChurchId}
           churchId={activeChurchId}
           isSaving={createTemplate.isPending}
           onCancel={() => router.back()}

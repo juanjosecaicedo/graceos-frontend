@@ -34,6 +34,7 @@ export function WorshipOrganizersCard({ churchId, canManageOrganizers }: Props) 
       <CardContent className="space-y-4">
         {canManageOrganizers && (
           <OrganizerAddForm
+            key={churchId}
             churchId={churchId}
             isAdding={addOrganizer.isPending}
             onAdd={async (payload) => { await addOrganizer.mutateAsync(payload); }}
@@ -55,7 +56,7 @@ export function WorshipOrganizersCard({ churchId, canManageOrganizers }: Props) 
                   </div>
                 </div>
                 {canManageOrganizers && (
-                  <Button size="icon" variant="ghost" onClick={() => setToRemove(org)}>
+                  <Button size="icon" variant="ghost" onClick={() => setToRemove(org)} aria-label={t("worship.common.remove")}>
                     <Trash2 className="size-4 text-destructive" />
                   </Button>
                 )}

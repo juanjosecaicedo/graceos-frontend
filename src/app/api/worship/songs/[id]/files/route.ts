@@ -49,8 +49,16 @@ export async function POST(request: NextRequest, { params }: Params) {
       },
       body: forwardForm,
     });
-    const data = await response.json().catch(() => ({}));
-    return NextResponse.json(data, { status: response.ok ? 201 : response.status });
+    const raw = await response.text();
+    let data: Record<string, unknown> = {};
+    if (raw) {
+      try {
+        data = JSON.parse(raw) as Record<string, unknown>;
+      } catch {
+        data = { message: raw };
+      }
+    }
+    return NextResponse.json(data, { status: response.status });
   } catch (error) {
     return handleProxyError(error);
   }

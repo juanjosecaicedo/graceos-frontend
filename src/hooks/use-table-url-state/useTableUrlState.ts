@@ -140,7 +140,15 @@ export function useTableUrlState<TSchema extends TableUrlSchema>(
   );
 
   const resetFilters = useCallback(
-    () => navigate((p) => clearAllTableParams(p, schema), "replace"),
+    (overrides?: Partial<ParsedSchemaFilters<TSchema>>) =>
+      navigate((p) => {
+        clearAllTableParams(p, schema);
+        if (overrides) {
+          for (const [key, value] of Object.entries(overrides)) {
+            writeSchemaFilterParam(p, key, value, schema);
+          }
+        }
+      }, "replace"),
     [navigate, schema],
   );
 

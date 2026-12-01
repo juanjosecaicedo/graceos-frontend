@@ -68,6 +68,12 @@ export default function MemberComboboxField(props: MemberComboboxFieldProps) {
     ? (propsValue !== undefined && propsValue !== null ? propsValue : internalValue)
     : field?.value as number | undefined
 
+  const [prevValue, setPrevValue] = useState<number | undefined>(value)
+  if (value !== prevValue) {
+    setPrevValue(value)
+    if (!value) setSelectedLabel(undefined)
+  }
+
   const { data: initialMember } = useMember(value ?? '', {
     enabled: !!value && !selectedLabel,
   })

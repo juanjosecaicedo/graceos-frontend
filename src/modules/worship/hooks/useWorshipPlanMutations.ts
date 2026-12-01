@@ -22,6 +22,7 @@ export function useWorshipPlanMutations(planId?: string | number) {
     mutationFn: (payload: StoreWorshipPlanPayload) => worshipPlansApi.create(payload),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: worshipKeys.plans() });
+      qc.invalidateQueries({ queryKey: worshipKeys.planSourcesAll() });
       toast.success(t("worship.toasts.plan_created"), { position: "top-right" });
     },
     onError: (e: Error) => toast.error(e.message, { position: "top-right" }),
@@ -50,6 +51,7 @@ export function useWorshipPlanMutations(planId?: string | number) {
     mutationFn: (id: string | number) => worshipPlansApi.delete(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: worshipKeys.plans() });
+      qc.invalidateQueries({ queryKey: worshipKeys.planSourcesAll() });
       toast.success(t("worship.toasts.plan_deleted"), { position: "top-right" });
     },
     onError: (e: Error) => toast.error(e.message, { position: "top-right" }),

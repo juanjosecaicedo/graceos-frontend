@@ -78,7 +78,7 @@ export function PlanDetailContent({ planId }: { planId: string }) {
         </TabsContent>
         <TabsContent value="setlist" className="mt-4">
           <PlanSetlistTab
-            key={JSON.stringify(plan.attributes.setlist ?? [])}
+            key={plan.id}
             plan={plan}
             canEdit={canEditSetlist}
             isSaving={replaceSetlist.isPending}

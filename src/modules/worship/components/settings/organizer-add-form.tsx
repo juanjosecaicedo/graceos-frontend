@@ -44,7 +44,12 @@ export function OrganizerAddForm({ churchId, isAdding, onAdd }: Props) {
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel>{t("worship.organizers.member")}</FieldLabel>
-            <MemberComboboxField type="formField" field={field} filterChurchId={churchId} />
+            <MemberComboboxField
+              type="formField"
+              field={field}
+              filterChurchId={churchId}
+              aria-invalid={fieldState.invalid}
+            />
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </Field>
         )}

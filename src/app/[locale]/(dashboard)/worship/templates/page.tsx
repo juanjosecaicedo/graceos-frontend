@@ -10,7 +10,7 @@ export default function WorshipTemplatesPage() {
 
   return (
     <LayoutPage
-      permission_view={PERMISSIONS.WORSHIP.VIEW}
+      permission_view={PERMISSIONS.WORSHIP.MANAGE}
       title={t("worship.templates.page_title")}
       description={t("worship.templates.page_description")}
       docsUrl="/docs/alabanza"

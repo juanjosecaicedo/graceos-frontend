@@ -4,7 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useTranslation } from "@/context/i18n-context";
 import { worshipTemplatesApi } from "../api-client";
-import { SaveWorshipTemplatePayload, worshipKeys } from "../types";
+import { SaveWorshipTemplatePayload, WorshipTemplateResource, worshipKeys } from "../types";
+import { optimisticRemoveById } from "./optimistic-remove";
 
 export function useWorshipTemplateMutations(churchId: number) {
   const qc = useQueryClient();
@@ -33,11 +34,16 @@ export function useWorshipTemplateMutations(churchId: number) {
 
   const deleteTemplate = useMutation({
     mutationFn: (id: string | number) => worshipTemplatesApi.deleteTemplate(id),
+    onMutate: (id) =>
+      optimisticRemoveById<WorshipTemplateResource>(qc, worshipKeys.templates(churchId), id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: worshipKeys.templates(churchId) });
       toast.success(t("worship.toasts.template_deleted"), { position: "top-right" });
     },
-    onError: (e: Error) => toast.error(e.message, { position: "top-right" }),
+    onError: (e: Error, _id, ctx) => {
+      if (ctx?.prev) qc.setQueryData(worshipKeys.templates(churchId), ctx.prev);
+      toast.error(e.message, { position: "top-right" });
+    },
   });
 
   const createPlanFromTemplate = useMutation({
@@ -56,6 +62,7 @@ export function useWorshipTemplateMutations(churchId: number) {
     }) => worshipTemplatesApi.createPlanFromTemplate(templateId, payload),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: worshipKeys.plans() });
+      qc.invalidateQueries({ queryKey: worshipKeys.planSourcesAll() });
       toast.success(t("worship.toasts.plan_created"), { position: "top-right" });
     },
     onError: (e: Error) => toast.error(e.message, { position: "top-right" }),

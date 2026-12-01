@@ -1,14 +1,17 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useTranslation } from "@/context/i18n-context";
+import { ApiRequestError } from "@/lib/api/baseApi";
 import { worshipSongsApi } from "../api-client";
 import { SaveWorshipSongPayload, worshipKeys } from "../types";
 
 export function useWorshipSongMutations(songId?: string | number) {
   const qc = useQueryClient();
-  const { t } = useTranslation();
+  const router = useRouter();
+  const { t, locale } = useTranslation();
 
   const createSong = useMutation({
     mutationFn: (payload: SaveWorshipSongPayload) => worshipSongsApi.create(payload),
@@ -45,7 +48,22 @@ export function useWorshipSongMutations(songId?: string | number) {
       qc.invalidateQueries({ queryKey: worshipKeys.songs() });
       toast.success(t("worship.toasts.song_copied"), { position: "top-right" });
     },
-    onError: (e: Error) => toast.error(e.message, { position: "top-right" }),
+    onError: (e: Error) => {
+      if (e instanceof ApiRequestError && e.status === 409) {
+        const existingId = (e.details as { existing_song_id?: number | string } | undefined)?.existing_song_id;
+        if (existingId) {
+          toast.error(e.message, {
+            position: "top-right",
+            action: {
+              label: t("worship.songs.actions.open_existing"),
+              onClick: () => router.push(`/${locale}/worship/songs/${existingId}`),
+            },
+          });
+          return;
+        }
+      }
+      toast.error(e.message, { position: "top-right" });
+    },
   });
 
   const uploadFile = useMutation({

@@ -10,6 +10,7 @@ export const worshipKeys = {
   organizers: (churchId: number) => ["worship", "organizers", churchId] as const,
   unavailabilities: (churchId: number, from: string, to: string) =>
     ["worship", "unavailabilities", churchId, from, to] as const,
+  planSourcesAll: () => ["worship", "plan-sources"] as const,
   planSources: (churchId: number, from?: string, to?: string) =>
     ["worship", "plan-sources", churchId, from, to] as const,
   plans: () => ["worship", "plans"] as const,
@@ -17,6 +18,7 @@ export const worshipKeys = {
     ["worship", "plans", "list", filters] as const,
   planDetail: (id: string | number) =>
     ["worship", "plans", "detail", String(id)] as const,
+  planAvailabilityAll: () => ["worship", "plans", "availability"] as const,
   planAvailability: (id: string | number) =>
     ["worship", "plans", "availability", String(id)] as const,
   songs: () => ["worship", "songs"] as const,

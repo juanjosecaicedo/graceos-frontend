@@ -25,7 +25,7 @@ export function LayoutPage({
 }: {
   children: React.ReactNode;
   toolbar?: React.ReactNode;
-  permission_view: string;
+  permission_view: string | string[];
   allowSystem?: boolean;
   title?: string;
   description?: string;
@@ -45,7 +45,10 @@ export function LayoutPage({
   }, [JSON.stringify(breadcrumbs)]);
 
   return (
-    <PermissionGuard permissions={[permission_view]} allowSystem={allowSystem}>
+    <PermissionGuard
+      permissions={Array.isArray(permission_view) ? permission_view : [permission_view]}
+      allowSystem={allowSystem}
+    >
       <div className="min-w-0 space-y-6">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-2">

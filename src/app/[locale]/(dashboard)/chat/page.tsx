@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { __ } from "@/lib/i18n";
 import PageContent from "./page-content";
@@ -17,5 +18,9 @@ export async function generateMetadata({
 }
 
 export default function Page() {
-  return <PageContent />;
+  return (
+    <Suspense>
+      <PageContent />
+    </Suspense>
+  );
 }
