@@ -313,6 +313,17 @@ export const PERMISSIONS = {
     DELETE: 'delete_course_enrollments',
   },
 
+  COURSE_ASSESSMENTS: {
+    CREATE: 'create_course_assessments',
+    VIEW: 'view_course_assessments',
+    EDIT: 'edit_course_assessments',
+    DELETE: 'delete_course_assessments',
+  },
+
+  COURSE_COMMENTS: {
+    MODERATE: 'moderate_course_comments',
+  },
+
   COURSE_LESSON_PROGRESS: {
     CREATE: 'create_course_lesson_progress',
     VIEW: 'view_course_lesson_progress',

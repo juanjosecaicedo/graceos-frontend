@@ -5928,7 +5928,9 @@
       "lessons": "Programa de Lecciones",
       "enrollments": "Estudiantes & Inscripciones",
       "program_short": "Programa",
-      "enrollments_short": "Estudiantes e inscripciones"
+      "enrollments_short": "Estudiantes e inscripciones",
+      "assessments": "Evaluaciones",
+      "discussion": "Preguntas y comentarios"
     },
     "table": {
       "name": "Nombre",
@@ -6223,6 +6225,180 @@
     "actions": {
       "students": "Estudiantes",
       "new_course": "Nuevo curso"
+    },
+    "assessments": {
+      "title": "Evaluaciones del curso",
+      "subtitle": "Un quiz por lección y un examen final, con preguntas de opción múltiple (A, B, C, D…).",
+      "new": "Nueva evaluación",
+      "final_exam": "Evaluación final",
+      "lesson_quiz": "Lección: {name}",
+      "published": "Publicada",
+      "draft": "Borrador",
+      "required": "Cuenta para el certificado",
+      "empty_title": "Este curso aún no tiene evaluaciones",
+      "empty_description": "Crea un quiz para una lección o un examen final para calificar a los inscritos.",
+      "delete_title": "¿Eliminar evaluación?",
+      "delete_description": "Solo se puede eliminar si nadie la ha presentado. Si ya tiene intentos, despublícala.",
+      "card": {
+        "questions": "{count} preguntas",
+        "passing": "Aprueba con {score}%",
+        "attempts": "{count} intentos",
+        "minutes": "{count} min",
+        "results": "Resultados ({count})"
+      },
+      "visibility": {
+        "after_submit": "Mostrar respuestas correctas al enviar",
+        "after_pass": "Mostrar respuestas solo si aprueba",
+        "never": "No mostrar respuestas correctas"
+      },
+      "create": {
+        "title": "Nueva evaluación",
+        "description": "Programa las preguntas y las reglas de calificación.",
+        "breadcrumb": "Nueva evaluación"
+      },
+      "edit": {
+        "title": "Editar evaluación",
+        "breadcrumb": "Editar evaluación"
+      },
+      "form": {
+        "placement": "Ubicación",
+        "placement_hint": "Un quiz se habilita al completar su lección; el examen final, al completar todas.",
+        "lesson_option": "Lección {order}: {name}",
+        "title": "Título",
+        "title_placeholder": "Ej. Evaluación de escalas mayores",
+        "description": "Instrucciones",
+        "description_placeholder": "Qué debe saber el estudiante antes de empezar",
+        "passing_score": "Nota mínima (%)",
+        "max_attempts": "Intentos",
+        "time_limit": "Tiempo (min)",
+        "no_limit": "Sin límite",
+        "answers_visibility": "Revisión de respuestas",
+        "is_published": "Publicada",
+        "is_published_hint": "Los inscritos la ven en la app.",
+        "is_required": "Cuenta para el certificado",
+        "is_required_hint": "Hay que aprobarla para obtener el certificado.",
+        "shuffle_questions": "Orden aleatorio de preguntas",
+        "shuffle_questions_hint": "Cada intento muestra las preguntas en otro orden.",
+        "shuffle_options": "Orden aleatorio de opciones",
+        "shuffle_options_hint": "Las letras A–D cambian de lugar en cada intento.",
+        "questions_title": "Preguntas",
+        "questions_hint": "{count} preguntas · marca la opción correcta de cada una",
+        "questions_locked": "Ya hay intentos enviados: las preguntas no se pueden cambiar para no alterar las notas. Puedes editar los demás datos.",
+        "question_number": "Pregunta {number}",
+        "prompt": "Pregunta",
+        "prompt_placeholder": "Escribe la pregunta",
+        "option_placeholder": "Opción {letter}",
+        "mark_correct": "Marcar {letter} como correcta",
+        "correct": "Correcta",
+        "add_option": "Agregar opción",
+        "remove_option": "Quitar opción",
+        "explanation": "Explicación (opcional)",
+        "explanation_placeholder": "Se muestra al revisar las respuestas",
+        "points": "Puntos",
+        "move_up": "Subir",
+        "move_down": "Bajar",
+        "remove_question": "Eliminar pregunta",
+        "add_question": "Agregar pregunta",
+        "submit_create": "Crear evaluación",
+        "submit_update": "Guardar cambios"
+      },
+      "validation": {
+        "title_required": "Escribe un título de al menos 3 caracteres.",
+        "prompt_required": "Escribe la pregunta.",
+        "option_required": "Escribe el texto de la opción.",
+        "options_min": "Agrega al menos {min} opciones.",
+        "correct_required": "Marca la opción correcta.",
+        "passing_range": "La nota mínima va de 1 a 100.",
+        "questions_min": "Agrega al menos una pregunta."
+      },
+      "messages": {
+        "create_success": "Evaluación creada",
+        "create_error": "No se pudo crear la evaluación",
+        "update_success": "Evaluación actualizada",
+        "update_error": "No se pudo actualizar la evaluación",
+        "delete_success": "Evaluación eliminada",
+        "delete_error": "No se pudo eliminar la evaluación",
+        "reset_success": "Intento devuelto al miembro",
+        "reset_error": "No se pudo devolver el intento"
+      },
+      "results": {
+        "title": "Resultados",
+        "breadcrumb": "Resultados",
+        "members": "Presentaron",
+        "passed": "Aprobaron",
+        "average": "Promedio (mejor nota)",
+        "passing_score": "Nota mínima",
+        "empty": "Nadie ha presentado esta evaluación todavía.",
+        "member": "Miembro",
+        "best": "Mejor nota",
+        "attempts": "Intentos",
+        "attempts_value": "{used} usados · {left} disponibles",
+        "status": "Estado",
+        "status_passed": "Aprobó",
+        "status_failed": "No aprobó",
+        "last_date": "Último intento",
+        "reset": "Dar otro intento",
+        "reset_title": "¿Dar otro intento?",
+        "reset_description": "Se eliminará el último intento de {name} para que pueda presentarla de nuevo.",
+        "questions_title": "Acierto por pregunta",
+        "questions_hint": "Las preguntas con bajo acierto pueden estar confusas."
+      }
+    },
+    "discussion": {
+      "title": "Preguntas y comentarios",
+      "subtitle": "Lo que los inscritos preguntan, comentan y sugieren en cada lección. Responde como equipo y modera.",
+      "empty": "No hay publicaciones con estos filtros.",
+      "page": "Página {page} de {total}",
+      "in_lesson": "En la lección «{name}»",
+      "pinned": "Fijado",
+      "resolved": "Resuelta",
+      "accepted": "Respuesta aceptada",
+      "hidden": "Oculto",
+      "edited": "editado",
+      "reply": "Responder",
+      "reply_placeholder": "Responder como equipo de la iglesia…",
+      "roles": {
+        "tutor": "Tutor",
+        "staff": "Equipo",
+        "member": "Miembro"
+      },
+      "types": {
+        "question": "Pregunta",
+        "comment": "Comentario",
+        "suggestion": "Sugerencia"
+      },
+      "status": {
+        "unanswered": "Preguntas sin responder",
+        "resolved": "Resueltas",
+        "hidden": "Ocultas"
+      },
+      "filters": {
+        "lesson": "Lección",
+        "type": "Tipo",
+        "status": "Estado",
+        "all_lessons": "Todas las lecciones",
+        "all_types": "Todos los tipos",
+        "all_status": "Todos los estados"
+      },
+      "actions": {
+        "menu": "Acciones",
+        "pin": "Fijar",
+        "unpin": "Desfijar",
+        "resolve": "Marcar como resuelta",
+        "reopen": "Reabrir pregunta",
+        "hide": "Ocultar",
+        "show": "Mostrar de nuevo",
+        "delete": "Eliminar"
+      },
+      "messages": {
+        "reply_success": "Respuesta publicada",
+        "updated": "Comentario actualizado",
+        "deleted": "Comentario eliminado",
+        "error": "No se pudo completar la acción"
+      },
+      "validation": {
+        "reply_min": "Escribe al menos 2 caracteres."
+      }
     }
   },
   "chat": {
