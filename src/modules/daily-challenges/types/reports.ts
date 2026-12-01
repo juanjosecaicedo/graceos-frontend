@@ -72,7 +72,7 @@ export interface LeaderboardRow {
 
 export interface LeaderboardResponse {
   data: LeaderboardRow[];
-  meta: { church_id: number | null; period: LeaderboardPeriod; ranking_visible_to_members?: boolean };
+  meta: { church_ids: number[] | null; period: LeaderboardPeriod; ranking_visible_to_members?: boolean };
 }
 
 export interface DailyChallengeSummary {
