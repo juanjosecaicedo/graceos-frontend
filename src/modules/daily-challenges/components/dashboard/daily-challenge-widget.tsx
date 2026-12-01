@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { AlertCircle, ArrowRight, Trophy } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -10,8 +11,9 @@ import { useAuth } from "@/context/auth-context";
 import { useTranslation } from "@/context/i18n-context";
 import { PERMISSIONS } from "@/lib/permissions";
 import { useDailyChallengeSummary } from "../../hooks/useDailyChallengesQueries";
+import { LeaderboardPeriod } from "../../types";
 import { WidgetKpis } from "./widget-kpis";
-import { WidgetTopMembers } from "./widget-top-members";
+import { WidgetLeaders } from "./widget-leaders";
 import { WidgetTrendChart } from "./widget-trend-chart";
 
 /** Daily challenge overview for the admin dashboard, following its church filter. */
@@ -19,7 +21,8 @@ export function DailyChallengeWidget({ church }: { church?: number | string }) {
   const { t, locale } = useTranslation();
   const { hasPermission } = useAuth();
   const allowed = hasPermission(PERMISSIONS.DAILY_CHALLENGES.STATS);
-  const { data, isLoading } = useDailyChallengeSummary(church, allowed);
+  const [period, setPeriod] = useState<LeaderboardPeriod>("month");
+  const { data, isLoading } = useDailyChallengeSummary(church, period, allowed);
   const summary = data?.data;
 
   if (!allowed || (summary && !summary.enabled)) return null;
@@ -64,9 +67,9 @@ export function DailyChallengeWidget({ church }: { church?: number | string }) {
               </Alert>
             )}
             <WidgetKpis summary={summary} />
-            <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
               <WidgetTrendChart trend={summary.trend} />
-              <WidgetTopMembers members={summary.top_members} />
+              <WidgetLeaders summary={summary} period={period} onPeriodChange={setPeriod} />
             </div>
           </>
         )}

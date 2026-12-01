@@ -11,5 +11,6 @@ export const dailyChallengeKeys = {
   calendar: (filters: CalendarFilters) => ["daily-challenges", "calendar", filters] as const,
   leaderboard: (filters: LeaderboardFilters) => ["daily-challenges", "leaderboard", filters] as const,
   settings: () => ["daily-challenges", "settings"] as const,
-  summary: (churchId?: number | string) => ["daily-challenges", "summary", churchId ?? "all"] as const,
+  summary: (churchId?: number | string, period?: string) =>
+    ["daily-challenges", "summary", churchId ?? "all", period ?? "month"] as const,
 };
