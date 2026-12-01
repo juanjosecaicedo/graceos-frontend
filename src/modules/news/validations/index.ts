@@ -6,11 +6,13 @@ const validationMessages = {
     title: "El título debe tener al menos 5 caracteres",
     content: "El contenido debe tener al menos 10 caracteres",
     church: "Debe seleccionar una iglesia.",
+    local_church_requires_church: "Selecciona la iglesia para enviar solo a \"mi iglesia\".",
   },
   en: {
     title: "Title must be at least 5 characters long",
     content: "Content must be at least 10 characters long",
     church: "Please select a church.",
+    local_church_requires_church: "Select a church to send to \"my church\" only.",
   },
 } as const;
 
@@ -28,7 +30,10 @@ export const buildNewsSchema = (
     church_id: z.number().min(1, messages.church).nullable().optional(),
     file_id: z.number().optional().nullable(),
     notification_recipients: notificationRecipientsSchema,
-  });
+  }).refine(
+    (data) => data.notification_recipients?.mode !== "local_church" || Boolean(data.church_id),
+    { path: ["church_id"], message: messages.local_church_requires_church },
+  );
 };
 
 export const newsSchema = buildNewsSchema();

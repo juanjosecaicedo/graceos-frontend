@@ -39,6 +39,10 @@ export interface RecipientsResponse<T> {
   data: ApiResource<T>[]
 }
 
+export type RecipientsPreviewPayload = NotificationRecipients & {
+  church_id?: number | null
+}
+
 export interface RecipientsPreviewResponse {
   count: number
 }
@@ -52,7 +56,7 @@ class RecipientsApi extends BaseApi {
     return await this.request<RecipientsResponse<T>>(`recipients?type=${type}`, { method: 'GET' })
   }
 
-  async preview(payload: NotificationRecipients): Promise<RecipientsPreviewResponse> {
+  async preview(payload: RecipientsPreviewPayload): Promise<RecipientsPreviewResponse> {
     return await this.request<RecipientsPreviewResponse>('recipients/preview', {
       method: 'POST',
       body: JSON.stringify(payload),

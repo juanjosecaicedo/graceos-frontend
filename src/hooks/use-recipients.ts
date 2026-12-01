@@ -4,11 +4,12 @@ import { useEffect, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { recipientsApi } from "@/lib/api/recipients"
 import type { NotificationRecipients, RecipientSegmentType } from "@/types/notifications"
+import type { RecipientsPreviewPayload } from "@/lib/api/recipients"
 
 export const recipientKeys = {
   all: ['recipients'] as const,
   catalog: (type: RecipientSegmentType) => ['recipients', 'catalog', type] as const,
-  preview: (payload: NotificationRecipients) => ['recipients', 'preview', payload] as const,
+  preview: (payload: RecipientsPreviewPayload) => ['recipients', 'preview', payload] as const,
 }
 
 export const useRecipientCatalog = (type: RecipientSegmentType, options?: { enabled?: boolean }) => {
@@ -31,13 +32,30 @@ function useDebouncedValue<T>(value: T, delayMs: number): T {
   return debounced
 }
 
-const hasResolvableCriteria = (payload: NotificationRecipients) => {
+const hasResolvableCriteria = (payload: RecipientsPreviewPayload) => {
+  if (payload.mode === "local_church") return Boolean(payload.church_id)
   if (payload.mode !== "custom") return true
   return (payload.segments ?? []).some((segment) => segment.ids.length > 0)
 }
 
-export const useRecipientsPreview = (payload: NotificationRecipients, options?: { enabled?: boolean }) => {
-  const debounced = useDebouncedValue(payload, 400)
+/**
+ * "local_church" is sized against the church selected in the form (the one that owns the
+ * event/news), not the logged-in user's churches.
+ */
+const toPreviewPayload = (
+  recipients: NotificationRecipients,
+  churchId?: number | null,
+): RecipientsPreviewPayload =>
+  recipients.mode === "local_church"
+    ? { mode: recipients.mode, church_id: churchId ?? null }
+    : recipients
+
+export const useRecipientsPreview = (
+  recipients: NotificationRecipients,
+  churchId?: number | null,
+  options?: { enabled?: boolean },
+) => {
+  const debounced = useDebouncedValue(toPreviewPayload(recipients, churchId), 400)
   const enabled = (options?.enabled ?? true) && hasResolvableCriteria(debounced)
 
   return useQuery({
