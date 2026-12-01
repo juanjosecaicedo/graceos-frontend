@@ -9,6 +9,7 @@ import {
   DailyChallengeSummary,
   DailyChallengesCollection,
   LeaderboardFilters,
+  LeaderboardPeriod,
   LeaderboardResponse,
   UpdateDailyChallengeData,
 } from "../types";
@@ -30,13 +31,15 @@ class DailyChallengesApi extends CrudApi<
   }
 
   async leaderboard(filters: LeaderboardFilters): Promise<LeaderboardResponse> {
-    const query = this.createQueryStringFromFilters(filters);
+    const { period, ...rest } = filters;
+    const query = `period=${period}&${this.createQueryStringFromFilters(rest)}`;
     return this.request(`/daily-challenges/leaderboard?${query}`, { method: "GET" });
   }
 
-  async summary(churchId?: number | string): Promise<{ data: DailyChallengeSummary }> {
-    const query = churchId ? `?church_id=${churchId}` : "";
-    return this.request(`/daily-challenges/summary${query}`, { method: "GET" });
+  async summary(churchId?: number | string, period: LeaderboardPeriod = "month"): Promise<{ data: DailyChallengeSummary }> {
+    // Not createQueryStringFromFilters: it drops "all", which is a valid period here.
+    const query = new URLSearchParams({ period, ...(churchId ? { church_id: String(churchId) } : {}) }).toString();
+    return this.request(`/daily-challenges/summary?${query}`, { method: "GET" });
   }
 
   async stats(id: string | number): Promise<{ data: DailyChallengeStats }> {

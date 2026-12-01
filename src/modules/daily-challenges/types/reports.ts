@@ -89,5 +89,7 @@ export interface DailyChallengeSummary {
   streaks: { active: number; longest: number };
   trend: { date: string; participants: number }[];
   upcoming_days_without_questions: string[];
+  top_period: LeaderboardPeriod;
   top_members: { rank: number; name: string; points: number; current_streak: number }[];
+  top_streaks: { rank: number; name: string; best_streak: number; current_streak: number }[];
 }

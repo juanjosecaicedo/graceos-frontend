@@ -4,6 +4,7 @@ import {
   CalendarFilters,
   DailyChallengeFilters,
   LeaderboardFilters,
+  LeaderboardPeriod,
   dailyChallengeKeys,
 } from "../types";
 
@@ -48,10 +49,11 @@ export const useDailyChallengeLeaderboard = (filters: LeaderboardFilters, enable
     staleTime: 1000 * 60,
   });
 
-export const useDailyChallengeSummary = (churchId?: number | string, enabled = true) =>
+export const useDailyChallengeSummary = (churchId?: number | string, period: LeaderboardPeriod = "month", enabled = true) =>
   useQuery({
-    queryKey: dailyChallengeKeys.summary(churchId),
-    queryFn: () => dailyChallengesApi.summary(churchId),
+    queryKey: dailyChallengeKeys.summary(churchId, period),
+    queryFn: () => dailyChallengesApi.summary(churchId, period),
+    placeholderData: keepPreviousData,
     enabled,
     staleTime: 1000 * 60,
   });

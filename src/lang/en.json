@@ -8214,11 +8214,17 @@
       "week_covered": "Next 7 days covered",
       "participants": "Participants",
       "trend_title": "Participants · last 7 days",
-      "top_title": "Top of the month",
-      "top_empty": "No points this month yet.",
+      "top_empty": "No points in this period yet.",
       "streak_days": "{count}-day streak",
       "no_question_today": "No question is published today: members won't see the challenge.",
-      "create_today": "Create today's question"
+      "create_today": "Create today's question",
+      "top_points": "Most points",
+      "top_streaks": "Best streaks",
+      "period": "Period",
+      "streaks_empty": "Nobody has a streak yet.",
+      "current_streak": "Current streak: {count} days",
+      "streak_broken": "No active streak",
+      "days": "{count} days"
     }
   }
 }

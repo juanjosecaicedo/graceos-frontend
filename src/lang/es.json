@@ -8216,11 +8216,17 @@
       "week_covered": "Próximos 7 días cubiertos",
       "participants": "Participantes",
       "trend_title": "Participantes · últimos 7 días",
-      "top_title": "Top del mes",
-      "top_empty": "Aún no hay puntos este mes.",
+      "top_empty": "Aún no hay puntos en este período.",
       "streak_days": "Racha de {count} días",
       "no_question_today": "Hoy no hay ninguna pregunta publicada: los miembros no verán el reto.",
-      "create_today": "Crear pregunta de hoy"
+      "create_today": "Crear pregunta de hoy",
+      "top_points": "Más puntos",
+      "top_streaks": "Mejores rachas",
+      "period": "Período",
+      "streaks_empty": "Aún nadie tiene racha.",
+      "current_streak": "Racha actual: {count} días",
+      "streak_broken": "Sin racha activa",
+      "days": "{count} días"
     }
   }
 }
