@@ -1,0 +1,26 @@
+import { NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
+
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  try {
+    const response = await api.get(`/backups/${id}/download`, { responseType: 'arraybuffer' })
+
+    const contentType = (response.headers['content-type'] as string) || 'application/octet-stream'
+    const contentDisposition =
+      (response.headers['content-disposition'] as string) || `attachment; filename="backup-${id}.sql.gz"`
+
+    return new NextResponse(response.data as ArrayBuffer, {
+      headers: {
+        'Content-Type': contentType,
+        'Content-Disposition': contentDisposition,
+      },
+    })
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
+    }
+    return NextResponse.json({ message: 'Error interno' }, { status: 500 })
+  }
+}

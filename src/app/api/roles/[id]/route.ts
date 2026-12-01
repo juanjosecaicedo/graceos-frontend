@@ -1,63 +1,52 @@
-import {type NextRequest, NextResponse} from "next/server"
-import {RoleService as service} from "@/services/roleService";
-import {roleSchema} from "@/lib/validations";
-import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { type NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
-
-export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
-  const auth = await requireApiAccess(request, "ROLES");
-  if (!auth.ok) return auth.response;
-
-  const id = Number.parseInt(params.id)
-  const user = await service.show(id)
-  return NextResponse.json(user)
-}
-
-export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {
-  const auth = await requireApiAccess(request, "ROLES");
-  if (!auth.ok) return auth.response;
-
-  const {id} = await params;
-  const body = await request.json()
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
 
   try {
-    const partial = roleSchema.partial();
-    const result = partial.safeParse(body);
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format()
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
-      })
+    const { data } = await api.get(`/roles/${id}`);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    const user = await service.update(Number.parseInt(id), result.data, {request, userId: (auth as any).userId})
-    return NextResponse.json(user)
-
-  } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    })
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
-export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
-  const auth = await requireApiAccess(request, "ROLES");
-  if (!auth.ok) return auth.response;
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const body = await request.json();
 
   try {
-    const {id} = await params
-    return await service.destroy(Number.parseInt(id), {request, userId: (auth as any).userId})
-  } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: 400
-    })
+    const { data } = await api.put(`/roles/${id}`, body);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
+  }
+}
+
+export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+
+  try {
+    const { data } = await api.delete(`/roles/${id}`);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

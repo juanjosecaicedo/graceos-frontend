@@ -1,4 +1,4 @@
-import {BaseApi} from './baseApi'
+import { BaseApi } from './baseApi'
 
 export interface LoginPayload {
   email: string
@@ -13,19 +13,19 @@ export interface RoleInfo {
 
 export interface AuthUser {
   id: number
-  firstName: string
-  lastName: string
+  name: string
   email: string
-  roleId: number
-  status: 'activo' | 'inactivo' | 'pendiente'
+  role_id: number
   color: string
   role: RoleInfo
-  churchId: number | null
-  isGlobal: boolean
+  is_system: boolean
+  is_active: boolean
+  has_2fa_enabled?: boolean
   phone: string
   permissions?: string[]
-  additionalPermissions?: string[]
-  avatar?: string
+  additional_permissions?: string[]
+  avatar?: string | null
+  request_new_password?: boolean
 }
 
 class AuthApi extends BaseApi {

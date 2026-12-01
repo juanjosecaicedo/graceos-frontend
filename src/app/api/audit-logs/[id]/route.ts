@@ -1,21 +1,19 @@
-import { NextRequest, NextResponse } from "next/server";
-import { AuditLogRepository } from "@/repositories/auditLogRepository";
-import { HTTP_STATUS } from "@/lib/http-status";
-import { requireApiAccess } from "@/lib/permissionManager";
+import { type NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
-  const auth = await requireApiAccess(request, "AUDIT_LOGS");
-  if (!auth.ok) return auth.response;
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
 
-  const id = Number(params.id);
-  if (Number.isNaN(id)) {
-    return NextResponse.json({ error: "ID inválido" }, { status: HTTP_STATUS.BAD_REQUEST });
+  try {
+    const { data } = await api.get(`/audit-logs/${id}`);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
   }
-
-  const data = await AuditLogRepository.getById(id);
-  if (!data || data.length === 0) {
-    return NextResponse.json({ error: "Registro no encontrado" }, { status: HTTP_STATUS.NOT_FOUND });
-  }
-
-  return NextResponse.json({ data: data[0] }, { status: HTTP_STATUS.OK });
 }

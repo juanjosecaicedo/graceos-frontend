@@ -1,18 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HTTP_STATUS } from "@/lib/http-status";
-import { CourseService } from "@/services/courseService";
-import { requireApiAccess } from "@/lib/permissionManager";
+import api from "@/lib/api";
+import axios from "axios";
 
-export async function DELETE(request: NextRequest, { params }: { params: { id: string, enrollmentId: string } }) {
-  const auth = await requireApiAccess(request, "COURSES");
-  if (!auth.ok) return auth.response;
-
+export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string; enrollmentId: string }> }) {
   try {
-    const enrollmentId = Number(params.enrollmentId);
-    const deleted = await CourseService.deleteEnrollment(enrollmentId);
-    return NextResponse.json({ message: 'Inscripción eliminada', data: deleted }, { status: HTTP_STATUS.OK });
-  } catch (e) {
-    console.error('Error deleting enrollment:', e);
-    return NextResponse.json({ error: 'Error al eliminar la inscripción' }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR });
+    const { enrollmentId } = await params;
+    await api.delete(`/course-enrollments/${enrollmentId}`);
+    return NextResponse.json({ message: "Inscripción eliminada correctamente" });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

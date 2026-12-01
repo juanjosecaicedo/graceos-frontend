@@ -12,16 +12,20 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Pagination, PaginationContent, PaginationItem } from '@/components/ui/pagination'
 import type { DataTablePaginationProps } from './types'
+import { useTranslation } from '@/context/i18n-context'
+import type { RowData } from '@tanstack/react-table'
 
-export function DataTablePagination<TData>({
+export function DataTablePagination<TData extends RowData = RowData>({
   table,
   pagination
 }: DataTablePaginationProps<TData>) {
   const id = useId()
+  const { t } = useTranslation()
 
   // Use external pagination if provided, otherwise use table's internal pagination
-  const currentPage = pagination ? pagination.page : table.getState().pagination.pageIndex + 1
-  const pageSize = pagination ? pagination.pageSize : table.getState().pagination.pageSize
+  const paginationState = table.state?.pagination ?? table.getState?.()?.pagination
+  const currentPage = pagination ? pagination.page : (paginationState?.pageIndex ?? 0) + 1
+  const pageSize = pagination ? pagination.pageSize : (paginationState?.pageSize ?? 10)
   const totalRows = pagination ? pagination.total : table.getRowCount()
   const totalPages = Math.ceil(totalRows / pageSize)
 
@@ -73,10 +77,10 @@ export function DataTablePagination<TData>({
   const endRow = Math.min(currentPage * pageSize, totalRows)
 
   return (
-    <div className="flex items-center justify-between gap-8">
+    <div className="flex flex-col md:flex-row items-center justify-between gap-2 md:gap-8 p-2">
       <div className="flex items-center gap-3">
         <Label htmlFor={id} className="max-sm:sr-only">
-          Filas por página
+          {t('data_table.row_per_page')}
         </Label>
         <Select
           value={pageSize.toString()}
@@ -85,7 +89,7 @@ export function DataTablePagination<TData>({
           <SelectTrigger id={id} className="w-fit whitespace-nowrap">
             <SelectValue placeholder="Seleccionar número de resultados" />
           </SelectTrigger>
-          <SelectContent className="[&_*[role=option]]:ps-2 [&_*[role=option]]:pe-8 [&_*[role=option]>span]:start-auto [&_*[role=option]>span]:end-2">
+          <SelectContent className="[&_*[role=option]]:ps-2 [&_*[role=option]]:pe-8 [&_*[role=option]>span]:inset-s-auto [&_*[role=option]>span]:inset-e-2">
             {[5, 10, 25, 50].map((size) => (
               <SelectItem key={size} value={size.toString()}>
                 {size}
@@ -100,7 +104,7 @@ export function DataTablePagination<TData>({
           <span className="text-foreground">
             {startRow}-{endRow}
           </span>{' '}
-          de <span className="text-foreground">{totalRows}</span>
+          {t('data_table.of')} <span className="text-foreground">{totalRows}</span>
         </p>
       </div>
 

@@ -1,91 +1,46 @@
-import {type NextRequest, NextResponse} from "next/server"
-import {FolderService as service} from "@/modules/storage-manager/services/folderService"
-import {folderSchema} from "@/modules/storage-manager/validations/folder"
-import {HTTP_STATUS} from "@/lib/http-status"
-import {requireApiAccess} from "@/lib/permissionManager"
+import { type NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
-/**
- * GET /api/folder/[id]
- * Get a single storageManager by ID
- */
-export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
-  const auth = await requireApiAccess(request, "FOLDERS");
-  if (!auth.ok) return auth.response;
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
 
   try {
-    const id = Number.parseInt(params.id);
-    const storageManager = await service.show(id);
-    return NextResponse.json(storageManager);
-  } catch (e) {
-    return NextResponse.json({
-      error: "Internal server error",
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    const { data } = await api.get(`/folders/${id}`);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
-/**
- * PUT /api/folder/[id]
- * Update a folder by ID
- */
-export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "FOLDERS");
-  if (!auth.ok) return auth.response;
-
-  const {id} = await params;
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const body = await request.json();
 
   try {
-    const partialData = folderSchema.partial();
-    const result = partialData.safeParse(body);
-
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format()
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
-      });
+    const { data } = await api.put(`/folders/${id}`, body);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 });
     }
-
-    const folder = await service.update(Number.parseInt(id), result.data, {
-      request,
-      userId: (auth as any).userId
-    });
-
-    return NextResponse.json(folder[0], {
-      status: HTTP_STATUS.OK
-    });
-  } catch (e) {
-    return NextResponse.json({
-      error: "Internal server error",
-      details: e instanceof Error ? e.message : "Unknown error",
-    }, {
-      status: HTTP_STATUS.BAD_REQUEST
-    });
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
-/**
- * DELETE /api/folder/[id]
- * Delete a folder by ID
- */
-export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
-  const auth = await requireApiAccess(request, "FOLDERS");
-  if (!auth.ok) return auth.response;
-
-  const id = Number.parseInt(params.id);
+export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
 
   try {
-    const result = await service.destroy(id, {request, userId: (auth as any).userId});
-    return NextResponse.json({
-      result
-    });
-  } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.BAD_REQUEST
-    });
+    const { data } = await api.delete(`/folders/${id}`);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

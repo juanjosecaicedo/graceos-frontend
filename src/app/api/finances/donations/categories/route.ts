@@ -1,73 +1,43 @@
-import {NextRequest, NextResponse} from "next/server";
-import {DonationCampaignsCategoryService as service} from "@/services/donationCampaignsCategoryService";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {financeCategoriesQuerySchema, incomeCategorySchema} from "@/lib/validations";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "DONATIONS_CATEGORIES");
-  if (!auth.ok) return auth.response;
   try {
-    const {searchParams} = new URL(request.url)
-    const query = Object.fromEntries(searchParams.entries())
-    const result = financeCategoriesQuerySchema.safeParse(query)
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format(),
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-      })
+    const { searchParams } = new URL(request.url);
+    const params: Record<string, string> = {};
+
+    const page = searchParams.get("page");
+    const per_page = searchParams.get("perPage") || searchParams.get("per_page");
+    const search = searchParams.get("search");
+
+    if (page) params.page = page;
+    if (per_page) params.per_page = per_page;
+    if (search) params.search = search;
+
+    const { data } = await api.get("/donation-campaign-categories", { params });
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-    const {page, perPage, search, visible} = result.data
-
-    const filters: Record<string, any> = {}
-    if (visible) filters.visible = visible === 'true'
-    if (search) filters.search = search
-
-    // console.log(filters)
-
-    const data = await service.index(page, perPage, filters)
-    return NextResponse.json(data, {
-      status: HTTP_STATUS.OK
-    })
-  } catch (e) {
-    return NextResponse.json({
-      error: "Error al obtener las categorías de donaciones",
-      details: e instanceof Error ? e.message : "Error desconocido",
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-    })
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
-
 }
 
-
 export async function POST(request: NextRequest) {
-  const auth = await requireApiAccess(request, "DONATIONS_CATEGORIES");
-  if (!auth.ok) return auth.response;
-
   try {
-    const body = await request.json()
-    const result = incomeCategorySchema.safeParse(body)
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format(),
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-      })
+    const body = await request.json();
+    const { data } = await api.post("/donation-campaign-categories", body);
+    return NextResponse.json(data, { status: 201 });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-    const data = service.store(result.data)
-    return NextResponse.json({
-      data,
-    }, {
-      status: HTTP_STATUS.CREATED,
-    })
-  } catch (e) {
-    return NextResponse.json({
-      error: "Error al crear la categoría de donaciones",
-      details: e instanceof Error ? e.message : "Error desconocido",
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-    })
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

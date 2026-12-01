@@ -1,240 +1,91 @@
-'use client';
+"use client";
 
-import {Folder, FileText, MoreVertical} from 'lucide-react';
-import {useRouter} from 'next/navigation';
-import {formatDistanceToNow} from 'date-fns';
-import {es} from 'date-fns/locale';
-import React from 'react';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import {Button} from '@/components/ui/button';
-import {useFolderContents} from '../hooks/useFolderQueries'
-import {AlertConfirm} from '@/components/alert-confirm';
-import {useQueryClient} from '@tanstack/react-query';
-import {foldersApi} from '@/modules/storage-manager/api/folders';
-import {filesApi} from '@/modules/storage-manager/api/files';
-import {RenameItemDialog} from '@/modules/storage-manager/components/rename-item-dialog';
+import { useParams, useRouter } from "next/navigation";
+import { useFolderContents, useFilesInFolder } from "../hooks/useFolderQueries";
+import { AlertConfirm } from "@/components/alert-confirm";
+import { RenameItemDialog } from "@/modules/storage-manager/components/rename-item-dialog";
 import TableUpload from "@/modules/storage-manager/components/file-upload/table-upload";
+import { FilePreviewDialog } from "./file-preview-dialog";
+import { useTranslation } from "@/context/i18n-context";
+import { Item, FolderItem, FileItem } from "../types/items";
+import { FileListSkeleton } from "./file-list-skeleton";
+import { FileListEmpty } from "./file-list-empty";
+import { FileListRow } from "./file-list-row";
+import { useFileListActions } from "../hooks/useFileListActions";
 
-interface FileListProps {
-  folderId?: string;
-}
-
-type Item = {
-  type: 'folder'; id: number; name: string; updatedAt: string | Date; size: null; color?: string | null
-};
-
-function formatFileSize(bytes: number): string {
-  if (bytes === 0) return '0 Bytes';
-  const k = 1024;
-  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
-}
-
-export function FileList({folderId}: FileListProps) {
+export function FileList({ folderId }: { folderId?: string }) {
   const router = useRouter();
-  const queryClient = useQueryClient();
-  const {data, isLoading} = useFolderContents(folderId);
+  const { locale } = useParams<{ locale: string }>();
+  const { t } = useTranslation();
+  const { data: foldersData, isLoading: foldersLoading } = useFolderContents(folderId);
+  const { data: filesData, isLoading: filesLoading } = useFilesInFolder(folderId);
+  const act = useFileListActions(folderId);
 
-  const [confirmOpen, setConfirmOpen] = React.useState(false);
-  const [selectedItem, setSelectedItem] = React.useState<Item | null>(null);
-  const [deleting, setDeleting] = React.useState(false);
-  const [renameOpen, setRenameOpen] = React.useState(false);
-  const [renameTarget, setRenameTarget] = React.useState<Item | null>(null);
-  const [renaming, setRenaming] = React.useState(false);
+  if (foldersLoading || (folderId && filesLoading)) return <FileListSkeleton />;
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center p-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
-    );
-  }
-
-  const handleFolderClick = (id: number) => {
-    router.push(`/storage-manager?id=${id}`);
-  };
-
-  const items: Item[] = [
-    ...(data?.folders.data || []).map(folder => ({
-      type: 'folder' as const,
-      id: folder.id,
-      name: folder.name,
-      updatedAt: folder.updatedAt,
-      size: null,
-      color: folder.color,
-    })),
-  ];
-
-  const refresh = async () => {
-    await queryClient.invalidateQueries({queryKey: ['folder-contents', folderId]});
-  }
-
-  const onRename = (item: Item) => {
-    setRenameTarget(item);
-    setRenameOpen(true);
-  }
-
-  const submitRename = async (newName: string) => {
-    if (!renameTarget) return;
-    setRenaming(true);
-    try {
-      const trimmed = newName.trim();
-      if (!trimmed || trimmed === renameTarget.name) {
-        setRenameOpen(false);
-        setRenameTarget(null);
-        return;
-      }
-      if (renameTarget.type === 'folder') {
-        await foldersApi.update(renameTarget.id, {name: trimmed});
-      } else {
-        await filesApi.update(renameTarget.id, {name: trimmed});
-      }
-      await refresh();
-      setRenameOpen(false);
-      setRenameTarget(null);
-    } catch (e) {
-      console.error('Error al renombrar', e);
-      // let the dialog show its inline error via catch in component if desired
-    } finally {
-      setRenaming(false);
-    }
-  }
-
-  const requestDelete = (item: Item) => {
-    setSelectedItem(item);
-    setConfirmOpen(true);
-  }
-
-  const confirmDelete = async () => {
-    if (!selectedItem) return;
-    setDeleting(true);
-    try {
-      if (selectedItem.type === 'folder') {
-        await foldersApi.delete(selectedItem.id);
-      } else {
-        await filesApi.delete(selectedItem.id);
-      }
-      setConfirmOpen(false);
-      setSelectedItem(null);
-      await refresh();
-    } catch (e) {
-      console.error('Error al eliminar', e);
-    } finally {
-      setDeleting(false);
-    }
-  }
-
-  const cancelDelete = () => {
-    if (deleting) return; // avoid closing while in progress
-    setConfirmOpen(false);
-    setSelectedItem(null);
-  }
+  const subfolders: FolderItem[] = (foldersData?.data || []).map((f) => ({
+    type: "folder" as const,
+    id: f.id,
+    name: f.attributes.name,
+    updated_at: f.attributes.updated_at,
+    size: f.attributes.size,
+    color: f.attributes.color,
+  }));
+  const files: FileItem[] = (filesData?.data || []).map((f) => ({
+    type: "file" as const,
+    id: f.id,
+    name: f.attributes.name,
+    updated_at: f.attributes.updated_at,
+    size: f.attributes.size,
+    color: null,
+    file_type: f.attributes.file_type,
+    url: f.attributes.url,
+  }));
+  const items: Item[] = [...subfolders, ...files];
 
   return (
-    <div className="border rounded-lg overflow-hidden bg-card">
-      {/* Header */}
-      <div className="grid grid-cols-[1fr,200px,150px,50px] gap-4 p-4 border-b bg-muted/50 font-medium text-sm">
-        <div>Nombre</div>
-        <div>Fecha Modificada</div>
-        <div>Tamaño</div>
-        <div></div>
-      </div>
-
-      {/* Content */}
-      <div className="divide-y">
-
-        {items.map((item) => (
-          <div
-            key={`${item.type}-${item.id}`}
-            className="grid grid-cols-[1fr,200px,150px,50px] gap-4 p-2 hover:bg-muted/50 transition-colors items-center group"
-          >
-            {/* Nombre */}
-            <div
-              className="flex items-center gap-3 cursor-pointer min-w-0"
-              onClick={() => item.type === 'folder' && handleFolderClick(item.id)}
-            >
-              {item.type === 'folder' ? (
-                <Folder
-                  className="h-5 w-5 flex-shrink-0"
-                  style={{color: (item as any).color || '#3b82f6'}}
-                />
-              ) : (
-                <FileText className="h-5 w-5 text-gray-500 flex-shrink-0"/>
-              )}
-              <span className="font-medium truncate">{item.name}</span>
-            </div>
-
-            {/* Fecha */}
-            <div className="text-sm text-muted-foreground">
-              {formatDistanceToNow(new Date(item.updatedAt), {
-                addSuffix: true,
-                locale: es,
-              })}
-            </div>
-
-            {/* Tamaño */}
-            <div className="text-sm text-muted-foreground">
-              {item.size ? formatFileSize(item.size as number) : '-'}
-            </div>
-
-            {/* Acciones */}
-            <div>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className=" transition-opacity"
-                  >
-                    <MoreVertical className="h-4 w-4"/>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => onRename(item)}>Renombrar</DropdownMenuItem>
-                  <DropdownMenuItem className="text-destructive" onClick={() => requestDelete(item)}>
-                    Eliminar
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          </div>
-        ))}
-      </div>
-      {folderId && (
-        <div className="mt-2 px-2">
-          <TableUpload folderId={folderId}/>
+    <>
+      <div className="border rounded-xl overflow-hidden bg-card shadow-xs">
+        <div className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_180px_120px_48px] gap-4 p-4 border-b bg-muted/40 font-semibold text-xs uppercase tracking-wider text-muted-foreground">
+          <div>{t("storage_manager.name_col")}</div>
+          <div className="hidden sm:block">{t("storage_manager.date_col")}</div>
+          <div className="hidden sm:block text-right sm:text-left">{t("storage_manager.size_col")}</div>
+          <div className="text-right" />
         </div>
-      )}
-      <RenameItemDialog
-        open={renameOpen}
-        onOpenChange={(open) => {
-          setRenameOpen(open)
-          if (!open && !renaming) {
-            setRenameTarget(null)
-          }
-        }}
-        defaultValue={renameTarget?.name || ''}
-        title={renameTarget ? `Renombrar ${renameTarget.type === 'folder' ? 'carpeta' : 'archivo'}` : 'Renombrar'}
-        description={renameTarget ? `Ingresa el nuevo nombre para "${renameTarget.name}".` : 'Ingresa el nuevo nombre.'}
-        loading={renaming}
-        onSubmit={submitRename}
-      />
-
-      <AlertConfirm
-        open={confirmOpen}
-        onConfirm={confirmDelete}
-        onCancel={cancelDelete}
-        title={selectedItem ? `Eliminar ${selectedItem.type === 'folder' ? 'carpeta' : 'archivo'}` : 'Confirmar eliminación'}
-        message={selectedItem ? `¿Seguro que deseas eliminar "${selectedItem.name}"? Esta acción no se puede deshacer.` : ''}
-        confirmText={deleting ? 'Eliminando...' : 'Eliminar'}
-        cancelText={deleting ? 'Cancelar' : 'Cancelar'}
-      />
-    </div>
+        <div className="divide-y divide-border/60">
+          {items.length === 0 ? <FileListEmpty /> : items.map((item) => (
+            <FileListRow
+              key={`${item.type}-${item.id}`}
+              item={item}
+              locale={locale}
+              onFolderClick={(id) => router.push(`/${locale}/storage-manager?id=${id}`)}
+              onFileClick={(f) => act.setPreviewFile({ id: f.id, name: f.name, type: f.file_type, url: f.url, size: f.size })}
+              onRename={(target) => { act.setRenameTarget(target); act.setRenameOpen(true); }}
+              onDelete={(target) => { act.setSelectedItem(target); act.setConfirmOpen(true); }}
+            />
+          ))}
+        </div>
+        {folderId && <div className="p-4 border-t bg-muted/20"><TableUpload folderId={folderId} /></div>}
+        <RenameItemDialog
+          open={act.renameOpen}
+          onOpenChange={(op) => { act.setRenameOpen(op); if (!op && !act.renaming) act.setRenameTarget(null); }}
+          defaultValue={act.renameTarget?.name || ""}
+          title={act.renameTarget?.type === "folder" ? t("storage_manager.rename_folder_title") : t("storage_manager.rename_file_title")}
+          description={act.renameTarget ? t("storage_manager.rename_desc", { name: act.renameTarget.name }) : undefined}
+          loading={act.renaming}
+          onSubmit={act.submitRename}
+        />
+        <AlertConfirm
+          open={act.confirmOpen}
+          onConfirm={act.confirmDelete}
+          onCancel={() => !act.deleting && act.setConfirmOpen(false)}
+          title={act.selectedItem?.type === "folder" ? t("storage_manager.delete_folder_title") : t("storage_manager.delete_file_title")}
+          message={act.selectedItem ? t("storage_manager.delete_confirm", { name: act.selectedItem.name }) : ""}
+          confirmText={act.deleting ? t("storage_manager.deleting") : t("storage_manager.delete")}
+          cancelText={t("storage_manager.cancel")}
+        />
+      </div>
+      <FilePreviewDialog open={Boolean(act.previewFile)} file={act.previewFile} onOpenChange={(op) => !op && act.setPreviewFile(null)} />
+    </>
   );
 }

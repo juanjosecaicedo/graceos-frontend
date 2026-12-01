@@ -1,38 +1,53 @@
-import {Root as RootFiles} from "@/modules/storage-manager/types/files";
+import type { FileResource } from "@/modules/storage-manager/types/files";
 
-export interface Root {
-  data: Folder[]
-  total: number
-  page: number
-  perPage: number
-}
-
-interface Folder {
-  id: number
-  name: string
-  parentId: any
-  color: string
-  createdAt: string
-  updatedAt: string
-}
-
-export interface FolderTree {
-  id: number;
+export interface FolderAttributes {
   name: string;
-  parentId: number | null;
   color: string | null;
-  level: number;
-  children: FolderTree[];
+  parent_id: number | null;
+  size: number;
+  files: FileResource[];
+  children: FolderResource[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FolderResource {
+  id: string;
+  type: string;
+  attributes: FolderAttributes;
+}
+
+export interface FolderCollection {
+  data: FolderResource[];
+  links: {
+    first: string | null;
+    last: string | null;
+    prev: string | null;
+    next: string | null;
+  };
+  meta: {
+    current_page: number;
+    from: number;
+    last_page: number;
+    per_page: number;
+    to: number;
+    total: number;
+    path: string;
+  };
+}
+
+export interface FolderTreeCollection {
+  data: FolderResource[];
 }
 
 export interface FolderTreFlat {
   value: string;
   label: string;
   level: number;
-  parentId: number | null;
+  parent_id: number | null;
 }
 
-export interface FolderWithFIles {
-  folders: Root
-  files: RootFiles
+export interface BreadcrumbItem {
+  label: string;
+  href: string;
 }

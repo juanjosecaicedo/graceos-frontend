@@ -1,0 +1,283 @@
+---
+title: Citas Pastorales y Escuelas
+description: Gestión de citas pastorales, categorías de atención, portal público de agendamiento y escuelas de formación con cursos, lecciones e inscripciones.
+status: estable
+category: ministry
+order: 4
+roles: [ADMIN]
+---
+
+## Resumen y para qué sirve
+
+Este módulo agrupa la atención pastoral personalizada y la formación académica de la iglesia:
+
+- **Citas Pastorales**: permite administrar solicitudes de consejería o atención pastoral (presenciales o virtuales), asignar responsables disponibles sin cruces de horario, compartir enlaces de reunión virtual, confirmar, rechazar o registrar inasistencias, y organizar los motivos de atención mediante **Categorías de Citas**.
+- **Portal Público de Citas y App Móvil**: habilita una página pública y una sección móvil donde cualquier miembro registrado puede identificarse con su número de documento para consultar el estado de sus citas, agendar una nueva cita, **reprogramar una cita existente** o cancelar una solicitud dentro del plazo permitido, recibiendo **notificaciones Push FCM** en cada cambio de estado.
+- **Escuelas, Portal del Estudiante y Certificados UUID**: centraliza el catálogo de cursos por nivel, el interruptor de **visibilidad para miembros en la app móvil (`is_public_to_members`)**, el programa de lecciones, la autoinscripción de estudiantes, el seguimiento del progreso lección por lección y la **emisión automática de certificados con código UUID único (`CourseCertificate`)** al alcanzar el 100 % del curso.
+
+---
+
+## Quién puede usarlo
+
+El acceso se controla mediante el rol y los permisos asignados en **Usuarios y Roles**. En la configuración inicial del sistema, únicamente el rol **Administrador (ADMIN)** tiene asignados los permisos de **Citas**, **Categorías de Citas**, **Cursos**, **Lecciones**, **Inscripciones** y **Progreso**. Los roles **Pastor** y **Voluntario** no incluyen estos permisos por defecto, por lo que un administrador debe asignarlos manualmente si un pastor o secretario gestionará agenda o escuelas.
+
+<Permissions
+  roles={["ADMIN"]}
+  permissions={[
+    "view_appointments",
+    "create_appointments",
+    "edit_appointments",
+    "delete_appointments",
+    "view_appointment_categories",
+    "create_appointment_categories",
+    "edit_appointment_categories",
+    "delete_appointment_categories",
+    "view_courses",
+    "create_courses",
+    "edit_courses",
+    "delete_courses",
+    "view_course_lessons",
+    "create_course_lessons",
+    "edit_course_lessons",
+    "delete_course_lessons",
+    "view_course_enrollments",
+    "create_course_enrollments",
+    "edit_course_enrollments",
+    "delete_course_enrollments",
+    "view_course_lesson_progress",
+    "create_course_lesson_progress",
+    "edit_course_lesson_progress",
+    "delete_course_lesson_progress",
+  ]}
+/>
+
+<Callout type="info" title="Alcance por iglesia">
+  Las citas pastorales, los cursos, sus lecciones, las inscripciones y el
+  progreso de estudiantes pertenecen a una iglesia específica, por lo que cada
+  usuario solo gestiona los registros de sus iglesias asignadas (salvo usuarios
+  globales). En cambio, las **Categorías de Citas** son compartidas en toda la
+  plataforma.
+</Callout>
+
+<Callout type="warning" title="Error en el menú lateral para Escuelas y Formación">
+  Actualmente, el acceso directo de **Escuelas y Formación** en el menú lateral
+  comprueba el permiso de **ver inventario** en lugar del permiso de **ver
+  cursos**. Esto provoca dos situaciones: si un usuario tiene permiso para ver
+  cursos pero no para ver inventario, no verá **Escuelas y Formación** en el
+  menú (aunque podrá entrar escribiendo la dirección en el navegador); y si
+  tiene permiso de inventario pero no de cursos, verá el enlace en el menú pero
+  recibirá una pantalla de acceso denegado al abrirlo.
+</Callout>
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Configurar categorías y administrar citas pastorales
+
+<Steps>
+  <Step title="Crear categorías de citas">
+    Ingresa a **Citas** desde el menú lateral y haz clic en **Categorías**. Usa
+    **Nueva categoría** para definir el nombre (por ejemplo, Consejería
+    familiar u Oración), descripción opcional, color identificador y si está
+    **Activa**.
+  </Step>
+  <Step title="Registrar o revisar citas">
+    En la vista principal de **Citas**, filtra por **Estado** o **Tipo**
+    (**Presencial** o **Virtual**) o busca por nombre del miembro. Para crear
+    una cita manualmente desde secretaría o administración, haz clic en **Nueva
+    Cita**, selecciona el **Miembro**, la **Categoría**, la **Modalidad**, la
+    **Fecha y Hora** y los datos de ubicación o enlace según corresponda.
+  </Step>
+  <Step title="Asignar responsable, enlace virtual y confirmar">
+    Abre el detalle de cualquier cita o usa el menú de acciones de la fila para:
+    **Asignar responsable** (el sistema verifica que no tenga otra cita
+    confirmada a la misma hora), **Asignar enlace virtual** (si la cita es en
+    línea), **Confirmar**, **Rechazar** (indicando un motivo visible para el
+    miembro) o **Marcar ausente** si el miembro no asistió a una cita
+    confirmada.
+  </Step>
+  <Step title="Ajustar reglas de agenda en Configuración">
+    Desde **Configuración** (pestaña de **Citas**), define si el módulo está
+    habilitado, las horas mínimas de anticipación, los días máximos a futuro,
+    los **Días permitidos** de la semana, el máximo de citas por miembro por
+    día, las horas mínimas para cancelar, el recordatorio previo y si las citas
+    requieren confirmación manual.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/citas-listado.png"
+  title="Listado y detalle de citas pastorales"
+  description="Tabla de citas con filtros de estado y modalidad, botones de Categorías y Nueva Cita, y panel de acciones pastorales."
+/>
+
+### 2. Agendamiento y consulta pública para miembros
+
+<Steps>
+  <Step title="Identificarse por número de documento">
+    El miembro ingresa al portal público de citas e introduce su **Número de
+    Documento / Cédula**. Si aún no está registrado en la iglesia, puede usar el
+    botón **Registrarme como Nuevo Miembro** para completar su registro antes de
+    agendar.
+  </Step>
+  <Step title="Consultar citas existentes o cancelar">
+    Una vez identificado, en la pestaña **Mis Citas** puede ver el estado de sus
+    solicitudes, consultar el enlace de reunión virtual (cuando haya sido
+    asignado), leer el motivo de rechazo si aplica o usar **Cancelar Cita** si
+    está dentro del plazo permitido.
+  </Step>
+  <Step title="Agendar una nueva cita">
+    En la pestaña **Agendar Cita**, el miembro elige la categoría, la modalidad
+    (**Presencial** o **Virtual (Online)**), la fecha (solo en días permitidos),
+    uno de los horarios disponibles y escribe opcionalmente el motivo o notas de
+    la cita antes de confirmar.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/citas-portal-publico.png"
+  title="Portal público de citas"
+  description="Identificación del miembro por documento y formulario público con selección de modalidad, fecha y horarios disponibles."
+/>
+
+### 3. Gestionar escuelas, lecciones e inscripciones
+
+<Steps>
+  <Step title="Crear un curso de formación y definir su visibilidad en App">
+    Ingresa a **Escuelas y Formación** (`/schools-training`) desde el menú
+    lateral. Puedes alternar entre la vista de **Mosaico** y **Tabla**, y
+    filtrar por nivel o estado. Haz clic en **Nuevo Curso**, ingresa el nombre,
+    descripción, nivel (**Básico**, **Intermedio** o **Avanzado**), estado
+    (**Activo** o **Inactivo**), iglesia y activa o desactiva el interruptor
+    **Visible para miembros en App (`is_public_to_members`)**, el cual controla
+    si el curso aparece en el catálogo de autoinscripción de la aplicación móvil.
+  </Step>
+  <Step title="Agregar el programa de lecciones">
+    Haz clic sobre un curso para abrir su detalle y ve a la pestaña **Programa de
+    Lecciones**. Usa **Agregar Lección** para definir el nombre, orden, duración
+    en minutos, contenido descriptivo, URL de video opcional y si la lección
+    está publicada.
+  </Step>
+  <Step title="Inscribir estudiantes, registrar avance y ver certificados UUID">
+    Cambia a la pestaña **Estudiantes & Inscripciones**, haz clic en **Inscribir
+    Estudiante** y selecciona al miembro junto con la fecha de inscripción y
+    estado. Al expandir la tarjeta de cualquier estudiante verás la lista de
+    lecciones del curso para marcar o desmarcar cada lección completada; el
+    porcentaje de progreso se actualiza automáticamente y, cuando el estudiante
+    cuenta con un certificado emitido, se muestra la insignia **Certificado
+    emitido** junto con su código único `certificate_code` (UUID).
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/escuelas-curso-detalle.png"
+  title="Detalle del curso, progreso y certificados UUID"
+  description="Vista de detalle de un curso con pestañas de Programa de Lecciones y Estudiantes & Inscripciones con barras de progreso e insignia de certificado UUID."
+/>
+
+### 4. Portal del Estudiante y Certificados en la Aplicación Móvil
+
+<Steps>
+  <Step title="Explorar catálogo y autoinscribirse">
+    En la aplicación móvil (acceso rápido **Cursos**), el miembro consulta los
+    cursos activos y públicos (`is_public_to_members = true`) de su iglesia y
+    pulsa **Inscribirme** (`POST /api/v1/public/member/courses/{course}/enroll`).
+  </Step>
+  <Step title="Estudiar lecciones y marcar avance">
+    Desde el detalle del curso o la pestaña **Mis Cursos**, el estudiante abre
+    cada lección publicada, revisa su contenido o video y pulsa **Marcar como
+    completada** (`POST /api/v1/public/member/course-lessons/{lesson}/complete`).
+  </Step>
+  <Step title="Emisión automática de Certificado UUID al llegar al 100 %">
+    Al completar la última lección del curso, el sistema alcanza el `100 %` de
+    progreso, cambia el estado de la inscripción a completado, genera de forma
+    automática un registro en `course_certificates` con un **código UUID único**
+    (`certificate_code`) y envía una notificación Push FCM
+    (`CourseCompletedNotification`). El estudiante puede abrir y visualizar su
+    certificado digital directamente en la app.
+  </Step>
+</Steps>
+
+---
+
+## Campos y opciones
+
+### Citas y categorías de citas
+
+| Campo | Tipo | Obligatorio | Descripción y reglas |
+| :--- | :--- | :--- | :--- |
+| Miembro | Selector | Sí | Persona de la iglesia que solicita o recibe la cita. |
+| Categoría | Selector | No | Motivo o tipo de atención; solo aparecen categorías activas en el portal. |
+| Responsable | Selector | No | Líder o pastor asignado para atender la cita. |
+| Tipo de cita | Selector | Sí | Modalidad: **Presencial** o **Virtual**. |
+| Fecha y Hora de la Cita | Fecha y hora | Sí | Debe ser una fecha futura y cumplir con las reglas de anticipación y días permitidos. |
+| Ubicación / Dirección | Texto | Sí (si es presencial) | Lugar físico donde se realizará la reunión (máximo 500 caracteres). |
+| Enlace de reunión | URL | No (requerido al asignar enlace virtual) | Dirección de videollamada (Google Meet, Zoom, Teams, etc.). |
+| Notas / Motivo de la Cita | Texto largo | No | Detalles adicionales de la solicitud (máximo 1000 caracteres). |
+| Nombre (categoría) | Texto | Sí (en categorías) | Nombre único de la categoría (máximo 100 caracteres). |
+| Color (categoría) | Selector de color | No | Color hexadecimal identificador de la categoría. |
+| Activa (categoría) | Interruptor | No | Controla si la categoría está disponible para nuevas citas. |
+
+### Escuelas: cursos, lecciones e inscripciones
+
+| Campo | Tipo | Obligatorio | Descripción y reglas |
+| :--- | :--- | :--- | :--- |
+| Nombre del curso | Texto | Sí | Título del curso o escuela (máximo 255 caracteres). |
+| Descripción (curso) | Texto largo | No | Objetivo y resumen del contenido formativo. |
+| Nivel | Lista desplegable | Sí | **Básico**, **Intermedio** o **Avanzado**. |
+| Estado (curso) | Lista desplegable | No | **Activo** o **Inactivo**. |
+| Iglesia | Selector | Sí | Sede a la que pertenece el curso. |
+| Nombre de la Lección | Texto | Sí (en lecciones) | Título de la lección dentro del programa (máximo 255 caracteres). |
+| Contenido | Texto largo | Sí (en lecciones) | Desarrollo o guía escrita de la lección. |
+| Orden | Número entero | Sí (en lecciones) | Posición secuencial de la lección (mínimo `1`). |
+| Duración (min) | Número entero | Sí (en lecciones) | Duración estimada en minutos (mínimo `1`). |
+| URL del Video | URL | No | Enlace opcional a recurso audiovisual. |
+| Publicada | Interruptor | No | Indica si la lección está publicada o en borrador. |
+| Miembro (inscripción) | Selector | Sí (al inscribir) | Estudiante perteneciente a la misma iglesia del curso; no puede inscribirse dos veces al mismo curso. |
+| Fecha de Inscripción | Fecha | Sí (al inscribir) | Fecha de ingreso del estudiante al curso. |
+| Estado (inscripción) | Lista desplegable | No | **Activo**, **Completado** o **Cancelado**. |
+
+---
+
+## Reglas de negocio y datos importantes
+
+- **Estados de una cita**: las citas pueden pasar por **Pendiente**, **Confirmada**, **Completada**, **Cancelada**, **Rechazada** o **Ausente**.
+  - Solo se puede **Confirmar** una cita que esté en estado **Pendiente** o **Confirmada**.
+  - No se puede **Rechazar** una cita que ya esté **Completada** o **Cancelada**.
+  - Solo se puede **Marcar ausente** una cita que ya esté **Confirmada**, y requiere ingresar el motivo de ausencia.
+- **Control de choques de horario**: al asignar un responsable a una cita, el sistema verifica que esa persona no tenga otra cita **Confirmada** en la exactamente misma fecha y hora.
+- **Reglas del portal público y anticipación**:
+  - Las solicitudes respetan las configuraciones de **Anticipación mínima (horas)**, **Anticipación máxima (días)**, **Días permitidos** y **Máx. citas por miembro por día** (las citas canceladas o rechazadas no cuentan para el límite diario).
+  - Si **Requerir confirmación del responsable** está activo, al asignar un responsable la cita permanece **Pendiente** hasta confirmarse; si está desactivado, pasa a **Confirmada** al asignarse.
+  - Los miembros pueden **cancelar** sus propias citas si cumplen con las **Horas mínimas para cancelar** antes de la fecha programada, y también pueden **reprogramar** una cita desde la aplicación móvil (`PATCH /api/v1/public/member/appointments/{id}/reschedule`) eligiendo una nueva fecha futura que cumpla todas las reglas de agenda (`validateSchedulingRules`).
+  - **Notificaciones Push FCM en Citas**: cuando el destinatario es un miembro con dispositivos registrados en la app móvil, el sistema envía notificaciones Push vía `FcmChannel` al crearse la cita, asignarse responsable, confirmarse, rechazarse, asignarse el enlace de reunión virtual y en el recordatorio previo.
+- **Progreso automático y Certificados UUID en Escuelas**: cada vez que se marca una lección como completada, el sistema recalcula automáticamente el porcentaje de avance total en el curso. Al llegar al **100 %**, emite automáticamente el `CourseCertificate` con `certificate_code` UUID único y envía una notificación Push FCM (`CourseCompletedNotification`).
+- **Visibilidad para miembros (`is_public_to_members`)**: solo los cursos con estado **Activo** y `is_public_to_members = true` se exponen en el catálogo de autoinscripción de la app móvil.
+- **Sin inscripción duplicada en cursos**: un mismo miembro no puede tener más de una inscripción en el mismo curso, y tanto el estudiante como el curso deben pertenecer a la misma iglesia.
+
+<Callout type="warning" title="Estado Completada en citas">
+  El listado de citas permite filtrar por el estado **Completada**, pero
+  actualmente no existe un botón de acción rápida en la tabla ni en el detalle
+  para marcar una cita como completada directamente (a diferencia de Confirmar,
+  Rechazar o Marcar ausente). Para cambiarla manualmente, utiliza la opción
+  **Editar** sobre la cita si necesitas actualizar su estado.
+</Callout>
+
+---
+
+## Errores comunes y solución
+
+- **El miembro no aparece al consultar su documento en el portal público de citas**: su documento no está registrado en el directorio de esa iglesia o fue digitado con formato distinto. Pídele usar **Registrarme como Nuevo Miembro** o verifica su ficha en **Miembros y Visitantes**.
+- **No aparecen horarios disponibles al agendar una cita pública**: verifica en **Configuración** (pestaña **Citas**) que el módulo esté habilitado, que el día seleccionado esté incluido en **Días permitidos** y que la fecha cumpla con la anticipación mínima y máxima configurada.
+- **Error al asignar un responsable a una cita**: el responsable seleccionado ya tiene otra cita **Confirmada** en esa misma fecha y hora. Elige otro responsable o reprograma el horario de la cita.
+- **Un usuario con permisos de Escuelas no ve el módulo en el menú lateral**: asegúrate de que también tenga asignado temporalmente el permiso de visualización de inventario mientras se corrige el enlace del menú, o indícale ingresar directamente a la sección de escuelas desde su navegador.
+
+---
+
+## Módulos relacionados
+
+- [Miembros y Visitantes](/es/docs/miembros): registro de miembros necesario para agendar citas e inscribir estudiantes en cursos.
+- [Pastores, Empleados y Contratos](/es/docs/personal-contratos): equipo pastoral disponible para atender citas.
+- [Configuración](/es/docs/configuracion): reglas de anticipación, días permitidos, cancelación y confirmación de citas.
+- [Usuarios y Roles](/es/docs/usuarios-roles): asignación de permisos de citas, categorías y escuelas a pastores o secretaría.

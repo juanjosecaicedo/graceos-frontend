@@ -1,78 +1,31 @@
-import {type NextRequest, NextResponse} from "next/server"
-import {FileService as service} from "@/modules/storage-manager/services/fileService"
-import {HTTP_STATUS} from "@/lib/http-status"
-import {requireApiAccess} from "@/lib/permissionManager"
+import { type NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
-/**
- * GET /api/storage-manager/[id]
- * Get a single storageManager by ID
- */
-export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
-  const auth = await requireApiAccess(request, "FILES");
-  if (!auth.ok) return auth.response;
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
 
   try {
-    const id = Number.parseInt(params.id);
-    const data = await service.show(id);
-    return NextResponse.json(data[0]);
-  } catch (e) {
-    return NextResponse.json({
-      error: 'Internal server error',
-      details: e instanceof Error ? e.message : 'Unknown error',
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-    })
+    const { data } = await api.get(`/files/${id}`);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 });
+    }
+    return NextResponse.json({ message: 'Error interno' }, { status: 500 });
   }
 }
 
-/**
- * PUT /api/files/[id]
- * Update a file
- */
-export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "FILES");
-  if (!auth.ok) return auth.response;
-
-  const {id} = await params;
-  const body = await request.json();
+export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
 
   try {
-    // Remove body validation as requested; pass body directly to service
-    const data = await service.update(Number.parseInt(id), body as any, {request, userId: (auth as any).userId});
-
-    return NextResponse.json(data[0], {
-      status: HTTP_STATUS.OK
-    });
-  } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.BAD_REQUEST
-    });
-  }
-}
-
-/**
- * DELETE /api/files/[id]
- * Delete a file by ID
- */
-export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
-  const auth = await requireApiAccess(request, "FILES");
-  if (!auth.ok) return auth.response;
-
-  const id = Number.parseInt(params.id);
-
-  try {
-    const result = await service.destroy(id, {request, userId: (auth as any).userId});
-    return NextResponse.json({
-      result
-    });
-  } catch (e) {
-    return NextResponse.json({
-      error: 'Internal server error',
-      details: e instanceof Error ? e.message : 'Unknown error',
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    });
+    const { data } = await api.delete(`/files/${id}`);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 });
+    }
+    return NextResponse.json({ message: 'Error interno' }, { status: 500 });
   }
 }

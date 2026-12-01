@@ -1,41 +1,100 @@
-"use client"
+"use client";
 
-import {Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis} from "recharts"
-import {MemberGrowthChartData} from "@/types/statistics";
+import { TrendingUp } from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  LabelList,
+  XAxis,
+  YAxis,
+} from "recharts";
 
-const data = [
-  {month: "Enero", members: 320},
-  {month: "Febrero", members: 335},
-  {month: "Marzo", members: 350},
-  {month: "Abril", members: 368},
-  {month: "Mayo", members: 382},
-  {month: "Junio", members: 400},
-]
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
+import { MemberGrowthChartData } from "@/types/statistics";
+
+import { useTranslation } from "@/context/i18n-context";
 
 interface Props {
-  memberGrowthChartData: MemberGrowthChartData
+  memberGrowthChartData: MemberGrowthChartData;
 }
 
-export function MembersGrowthChart({memberGrowthChartData}: Props) {
+export function MembersGrowthChart({ memberGrowthChartData }: Props) {
+  const { t } = useTranslation();
+  const { chart_data, summary } = memberGrowthChartData;
+
+  const chartConfig = {
+    members: {
+      label: t("dashboard.stats.total_members"),
+      color: "var(--chart-4)",
+    },
+    label: {
+      color: "var(--background)",
+    },
+  } satisfies ChartConfig;
+
   return (
-    <div className="h-[300px] w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={memberGrowthChartData.chartData} margin={{top: 20, right: 30, left: 20, bottom: 5}}>
-          <defs>
-            <linearGradient id="colorMembers" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.8}/>
-              <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0}/>
-            </linearGradient>
-          </defs>
-          <CartesianGrid strokeDasharray="3 3"/>
-          <XAxis dataKey="month"/>
-          <YAxis/>
-          <Tooltip formatter={(value) => [`${value} miembros`, "Total"]}/>
-          <Area type="monotone" dataKey="members" stroke="#8B5CF6" fillOpacity={1} fill="url(#colorMembers)"/>
-        </AreaChart>
-      </ResponsiveContainer>
+    <div className="w-full h-full flex flex-col">
+      <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
+        <BarChart
+          accessibilityLayer
+          data={chart_data}
+          layout="vertical"
+          margin={{
+            right: 32,
+            left: 16,
+          }}
+        >
+          <CartesianGrid horizontal={false} />
+          <YAxis
+            dataKey="month"
+            type="category"
+            tickLine={false}
+            tickMargin={10}
+            axisLine={false}
+            tickFormatter={(value) => value.slice(0, 3)}
+            hide
+          />
+          <XAxis dataKey="new_members" type="number" hide />
+          <ChartTooltip
+            cursor={false}
+            content={<ChartTooltipContent indicator="line" />}
+          />
+          <Bar dataKey="new_members" fill="var(--color-members)" radius={4}>
+            <LabelList
+              dataKey="month"
+              position="insideLeft"
+              offset={8}
+              className="fill-(--color-label) font-medium"
+              fontSize={12}
+            />
+            <LabelList
+              dataKey="new_members"
+              position="right"
+              offset={8}
+              className="fill-foreground font-bold"
+              fontSize={12}
+            />
+          </Bar>
+        </BarChart>
+      </ChartContainer>
+
+      <div className="flex-col items-start gap-2 text-sm mt-4 p-4 border-t bg-muted/10 rounded-b-xl border-dashed">
+        <div className="flex gap-2 leading-none font-semibold text-foreground">
+          {t("dashboard.charts.growth_of")} {summary.growth_percentage}%{" "}
+          <TrendingUp className="h-4 w-4 text-green-600" />
+        </div>
+        <div className="leading-none text-muted-foreground mt-1">
+          {t("dashboard.charts.period_label")}: {summary.period}
+        </div>
+      </div>
     </div>
-  )
+  );
 }
 
-export default MembersGrowthChart
+export default MembersGrowthChart;

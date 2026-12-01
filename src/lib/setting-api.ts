@@ -22,13 +22,8 @@ export class SettingApi {
     return this.request(`/api/settings?keys=${encodeURIComponent(keysParam)}`)
   }
 
-  // Obtener configuración de servicios
-  static async getServicesConfig() {
-    return this.request('/api/settings/services')
-  }
-
   // Establecer múltiples configuraciones
-  static async setMultiple(data: Record<string, any>) {
+  static async setMultiple(data: Record<string, unknown>) {
     return this.request('/api/settings', {
       method: 'POST',
       body: JSON.stringify({ action: 'setMultiple', data }),
@@ -62,7 +57,7 @@ export class SettingApi {
   }
 
   // Restaurar backup
-  static async restoreBackup(backupData: any) {
+  static async restoreBackup(backupData: Record<string, unknown>) {
     return this.request('/api/settings/backup', {
       method: 'POST',
       body: JSON.stringify(backupData),
@@ -72,5 +67,15 @@ export class SettingApi {
   // Obtener todas las definiciones
   static async getAllDefinitions() {
     return this.request('/api/settings')
+  }
+
+  // Siigo Metadata
+  static async getSiigoMetadata(type?: string, params?: Record<string, string>) {
+    let url = `/api/siigo/metadata?type=${type || ''}`;
+    if (params) {
+      const queryParams = new URLSearchParams(params).toString();
+      url += `&${queryParams}`;
+    }
+    return this.request(url);
   }
 }

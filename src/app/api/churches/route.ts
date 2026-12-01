@@ -1,83 +1,53 @@
-import {NextRequest, NextResponse} from "next/server";
-import {ChurchService as service} from "@/services/churchService"
-import {churchQuerySchema, churchSchema} from "@/lib/validations";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {parseDate} from "@/lib/utils";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "CHURCHES");
-  if (!auth.ok) return auth.response;
-
   try {
-    const {searchParams} = new URL(request.url)
+    const { searchParams } = new URL(request.url);
+    const params: Record<string, string> = {};
 
-    const query = Object.fromEntries(searchParams.entries())
-    const result = churchQuerySchema.safeParse(query);
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format()
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
+    const page = searchParams.get("page");
+    const per_page = searchParams.get("perPage") || searchParams.get("per_page");
+    const search = searchParams.get("search");
+    const country = searchParams.get("country");
+    const status = searchParams.get("status");
+    const type = searchParams.get("type");
+    const district_id = searchParams.get("districtId") || searchParams.get("district_id");
+    const parent_id = searchParams.get("parentId") || searchParams.get("parent_id");
+
+    if (page) params.page = page;
+    if (per_page) params.per_page = per_page;
+    if (search) params.search = search;
+    if (country) params.country = country;
+    if (status) params.status = status;
+    if (type) params.type = type;
+    if (district_id) params.district_id = district_id;
+    if (parent_id) params.parent_id = parent_id;
+
+    const { data } = await api.get("/churches", { params });
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
       });
     }
-
-    const {page, perPage, search, name, status, type} = result.data
-    const filters: Record<string, any> = {};
-    if (search) filters.search = search
-    if (name) filters.name = name
-    if (type) filters.type = type
-    if (status) filters.status = status
-
-    const { filters: scopedFilters, user } = await service.withChurchScope(request, filters)
-    if (!user.isGlobal) {
-      //scopedFilters.parentChurchId = scopedFilters.churchId
-    }
-
-    const data = await service.index(page, perPage, scopedFilters)
-    return NextResponse.json(data, {
-      status: HTTP_STATUS.OK
-    });
-  } catch (e) {
-    return NextResponse.json({
-      error: "Error",
-      details: e instanceof Error ? e.message : "Error desconocido"
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await requireApiAccess(request, "CHURCHES");
-  if (!auth.ok) return auth.response;
-
   try {
     const body = await request.json();
-    if (body.foundationDate) body.foundationDate = parseDate(body.foundationDate)
-
-    const result = churchSchema.safeParse(body);
-    if (!result.success) {
-      return NextResponse.json({
-        error: "Error",
-        details: result.error.format()
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
-      })
+    const { data } = await api.post("/churches", body);
+    return NextResponse.json(data, { status: 201 });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    const event = await service.store(result.data, {request, userId: (auth as any).userId})
-    return NextResponse.json({
-      data: event
-    }, {
-      status: HTTP_STATUS.CREATED
-    });
-
-  } catch (e) {
-    return NextResponse.json({
-      error: e
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

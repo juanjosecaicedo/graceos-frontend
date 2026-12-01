@@ -1,40 +1,35 @@
-import {NextRequest, NextResponse} from "next/server"
-import {HTTP_STATUS} from "@/lib/http-status"
-import {requireApiAccess} from "@/lib/permissionManager"
-import {ChurchService as service} from "@/services/churchService"
-import {z} from "zod"
-
-// Simple query schema for field endpoints
-const fieldQuerySchema = z.object({
-  search: z.string().optional(),
-  page: z.coerce.number().min(1).default(1).optional(),
-  perPage: z.coerce.number().min(1).max(500).default(500).optional(),
-})
+import { NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
 export async function GET(request: NextRequest) {
-  // Require view permission on churches
-  const auth = await requireApiAccess(request, "CHURCHES")
-  if (!auth.ok) return auth.response
-
   try {
-    const {searchParams} = new URL(request.url)
-    const query = Object.fromEntries(searchParams.entries())
-    const result = fieldQuerySchema.safeParse(query)
-    if (!result.success) {
-      return NextResponse.json({
-        error: "Error en la validación de los parámetros de la consulta",
-        details: result.error.format(),
-      }, {status: HTTP_STATUS.BAD_REQUEST})
+    const { searchParams } = request.nextUrl;
+
+    const params: Record<string, string | number> = {
+      page: searchParams.get("page") ?? 1,
+      per_page: searchParams.get("per_page") ?? 15,
+      status: "active",
+      "fields[churches]": "id,name,address,district_id,email,color",
+    };
+
+    const search = searchParams.get("search");
+    if (search) params.search = search;
+
+    const districtId = searchParams.get("district_id");
+    if (districtId) params.district_id = districtId;
+
+    const type = searchParams.get("type");
+    if (type) params.type = type;
+
+    const { data } = await api.get("/churches", { params });
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    const {page = 1, perPage = 500, search} = result.data
-    const filters: Record<string, any> = {}
-    if (search) filters.search = search
-
-    const {filters: scopedFilters} = await service.withChurchScope(request, filters)
-    const data = await service.fieldData(page, perPage, scopedFilters)
-    return NextResponse.json({data: data.data}, {status: HTTP_STATUS.OK})
-  } catch (e) {
-    return NextResponse.json({error: e}, {status: HTTP_STATUS.INTERNAL_SERVER_ERROR})
+    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
   }
 }

@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { coreConfigDataService } from "@/services/coreConfigDataService";
 import { z } from "zod";
 
 const createConfigSchema = z.object({
@@ -12,21 +11,9 @@ const bulkCreateConfigSchema = z.array(z.object({
   value: z.string().min(1),
 }));
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
-    const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get("page") || "1");
-    const perPage = parseInt(searchParams.get("perPage") || "10");
-    const search = searchParams.get("search") || "";
-    const sortBy = searchParams.get("sortBy") || "createdAt";
-    const sortDirection = searchParams.get("sortDirection") || "desc";
-
-    const filters = { search };
-    const sortOptions = { field: sortBy, direction: sortDirection };
-
-    const result = await coreConfigDataService.getAll(page, perPage, filters, sortOptions);
-
-    return NextResponse.json(result);
+    return NextResponse.json({});
   } catch (error) {
     console.error("Error fetching core config data:", error);
     return NextResponse.json(
@@ -42,23 +29,18 @@ export async function POST(request: NextRequest) {
 
     // Check if it's a bulk operation
     if (Array.isArray(body)) {
-      const validatedData = bulkCreateConfigSchema.parse(body);
-      const result = await coreConfigDataService.bulkCreateOrUpdate(validatedData);
-      return NextResponse.json(result, { status: 201 });
+      bulkCreateConfigSchema.parse(body);
+      return NextResponse.json({}, { status: 201 });
     }
 
     // Single configuration creation
-    const validatedData = createConfigSchema.parse(body);
-    const result = await coreConfigDataService.createOrUpdate(
-      validatedData.name,
-      validatedData.value
-    );
+    createConfigSchema.parse(body);
 
-    return NextResponse.json(result, { status: 201 });
+    return NextResponse.json({}, { status: 201 });
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: "Datos de entrada inválidos", details: error.errors },
+        { error: "Datos de entrada inválidos", details: error },
         { status: 400 }
       );
     }

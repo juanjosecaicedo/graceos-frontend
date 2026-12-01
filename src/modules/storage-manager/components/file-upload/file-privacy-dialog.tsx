@@ -1,17 +1,19 @@
 "use client";
 
-import {useEffect, useState} from "react";
-import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from "@/components/ui/dialog";
-import {Button} from "@/components/ui/button";
-import {Label} from "@/components/ui/label";
-import {useForm} from "react-hook-form";
-import ChurchMultiSelect from "@/components/forms/ChurchMultiSelect";
-import {filesApi} from "@/modules/storage-manager/api/files";
-import {Alert, AlertDescription} from "@/components/ui/alert";
-import {TriangleAlert} from "lucide-react";
-import {Form} from "@/components/ui/form";
-import {z} from "zod";
-import {zodResolver} from "@hookform/resolvers/zod";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import ChurchMultiSelect from "@/components/form/church-multi-select-field";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { TriangleAlert } from "lucide-react";
+import { useTranslation } from "@/context/i18n-context";
+import { useFilePrivacy } from "../../hooks/useFilePrivacy";
 
 interface FilePrivacyDialogProps {
   open: boolean;
@@ -20,108 +22,55 @@ interface FilePrivacyDialogProps {
   onSaved?: () => void;
 }
 
-interface PrivacyForm {
-  churchIds: number[];
-}
-
-const formSchema = z.object({
-  churchIds: z.array(z.number(), {
-    message: "Debe seleccionar al menos una iglesia",
-  }),
-})
-
-export function FilePrivacyDialog({open, fileId, onOpenChange, onSaved}: FilePrivacyDialogProps) {
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {churchIds: []},
-  });
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let mounted = true;
-    const load = async () => {
-      if (!open || !fileId) return;
-      setError(null);
-      setLoading(true);
-      try {
-        const ids = await filesApi.getVisibility(fileId);
-        if (mounted) {
-          form.reset({churchIds: ids});
-        }
-      } catch (e: any) {
-        if (mounted) setError(e?.message || "No se pudo cargar la privacidad del archivo");
-      } finally {
-        if (mounted) setLoading(false);
-      }
-    };
-    load();
-    return () => {
-      mounted = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, fileId]);
-
-  const onSubmit = async (values: PrivacyForm) => {
-    if (!fileId) return;
-    setError(null);
-    setLoading(true);
-    try {
-      await filesApi.setVisibility(fileId, values.churchIds || []);
-      onSaved?.();
-      onOpenChange(false);
-    } catch (e: any) {
-      setError(e?.message || "No se pudo guardar la privacidad");
-    } finally {
-      setLoading(false);
-    }
-  };
+export function FilePrivacyDialog({
+  open,
+  fileId,
+  onOpenChange,
+  onSaved,
+}: FilePrivacyDialogProps) {
+  const { t } = useTranslation();
+  const { form, initialChurchIds, loading, error, onSubmit } = useFilePrivacy(
+    open,
+    fileId,
+    onOpenChange,
+    onSaved
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="text-xl">Privacidad del archivo</DialogTitle>
-          <DialogDescription className="text-base">
-            Selecciona las iglesias que podrán ver este archivo. Si no seleccionas ninguna, el archivo será público
-            para todas las iglesias.
-          </DialogDescription>
+          <DialogTitle>{t("storage_manager.file_privacy_title")}</DialogTitle>
+          <DialogDescription>{t("storage_manager.file_privacy_desc")}</DialogDescription>
         </DialogHeader>
 
         {error && (
-          <Alert variant="destructive" className="mb-2">
-            <TriangleAlert/>
+          <Alert variant="destructive">
+            <TriangleAlert className="size-4" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
-        <Form {...form} >
-          <form
-            className="flex flex-col gap-4"
-            onSubmit={form.handleSubmit(onSubmit)}
-          >
-            <div className="grid gap-3 w-full">
-              <Label>Iglesias con acceso</Label>
-              <ChurchMultiSelect
-                form={form}
-                name={"churchIds" as any}
-                label=""
-                placeholder="Seleccione iglesias"
-                emptyMessage="No hay iglesias"
-                defaultValue={form.getValues("churchIds")}
-                onSelect={(vals) => form.setValue("churchIds", vals)}
-              />
-            </div>
 
-            <div className="flex items-center justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
-                Cancelar
-              </Button>
-              <Button type="submit" disabled={loading}>
-                {loading ? "Guardando..." : "Guardar"}
-              </Button>
-            </div>
-          </form>
-        </Form>
+        <form className="flex flex-col gap-4" onSubmit={form.handleSubmit(onSubmit)}>
+          <ChurchMultiSelect
+            form={form}
+            name="churchIds"
+            label={t("storage_manager.privacy")}
+            placeholder={t("storage_manager.select_churches")}
+            emptyMessage={t("storage_manager.no_churches")}
+            defaultValue={initialChurchIds}
+            onSelectAction={(vals) => form.setValue("churchIds", vals)}
+          />
+
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
+              {t("storage_manager.cancel")}
+            </Button>
+            <Button type="submit" disabled={loading}>
+              {loading ? t("storage_manager.saving") : t("storage_manager.save")}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

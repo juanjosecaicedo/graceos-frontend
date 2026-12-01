@@ -1,0 +1,28 @@
+import { NextRequest, NextResponse } from 'next/server'
+import api from '@/lib/api'
+import axios from 'axios'
+
+export async function GET() {
+  try {
+    const { data } = await api.get('/appointments/settings')
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
+    }
+    return NextResponse.json({ message: 'Error interno' }, { status: 500 })
+  }
+}
+
+export async function PUT(request: NextRequest) {
+  try {
+    const body = await request.json()
+    const { data } = await api.put('/appointments/settings', body)
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
+    }
+    return NextResponse.json({ message: 'Error interno' }, { status: 500 })
+  }
+}

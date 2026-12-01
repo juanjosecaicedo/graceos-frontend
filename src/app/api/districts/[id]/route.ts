@@ -1,102 +1,49 @@
-import {NextRequest, NextResponse} from "next/server";
-import {DistrictService as service} from "@/services/districtService"
-import {requireApiAccess} from "@/lib/permissionManager";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {districtsSchema} from "@/lib/zod-validations";
+import { NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
-export async function GET(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "DISTRICTS");
-  if (!auth.ok) return auth.response;
-
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const p = await params
-    const id = Number.parseInt(p.id)
-
-    if (isNaN(id)) return NextResponse.json({
-        error: "Invalid id",
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
-      }
-    )
-
-    const district = service.show(id)
-    return NextResponse.json(district, {
-      status: HTTP_STATUS.OK
-    })
-
-  } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
-  }
-}
-
-export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "DISTRICTS");
-  if (!auth.ok) return auth.response;
-
-  try {
-    const p = await params
-    const id = Number.parseInt(p.id)
-
-    if (isNaN(id)) return NextResponse.json({
-        error: "Invalid id",
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
-      }
-    )
-
-    const body = await request.json()
-    const partialData = districtsSchema.partial()
-    const result = partialData.safeParse(body);
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format(),
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
-      })
+    const { id } = await params;
+    const { data } = await api.get(`/districts/${id}`);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    const district = await service.update(id, result.data, {request, userId: (auth as any).userId})
-    return NextResponse.json(district[0], {
-      status: HTTP_STATUS.OK
-    })
-
-
-  } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
-export async function DELETE(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "DISTRICTS");
-  if (!auth.ok) return auth.response;
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const p = await params
-    const id = Number.parseInt(p.id)
-    if (isNaN(id)) return NextResponse.json({
-        error: "Invalid id",
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
-      }
-    )
-
-    const district = await service.destroy(id, {request, userId: (auth as any).userId})
-    return NextResponse.json(district, {
-      status: HTTP_STATUS.OK
-    })
-  } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    const { id } = await params;
+    const body = await request.json();
+    const { data } = await api.put(`/districts/${id}`, body);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
+}
 
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const { id } = await params;
+    await api.delete(`/districts/${id}`);
+    return NextResponse.json({ message: "Distrito eliminado correctamente" });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
+  }
 }

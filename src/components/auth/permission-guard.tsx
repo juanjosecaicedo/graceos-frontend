@@ -8,14 +8,25 @@ interface PermissionGuardProps {
   children: React.ReactNode
   permissions: string[]
   requireAll?: boolean
+  allowSystem?: boolean
   fallback?: React.ReactNode
 }
 
-export function PermissionGuard({ children, permissions, requireAll = false, fallback = null }: PermissionGuardProps) {
-  const { hasPermission, hasAnyPermission, hasAllPermissions } = useAuth()
+export function PermissionGuard({
+  children,
+  permissions,
+  requireAll = false,
+  allowSystem = false,
+  fallback = null,
+}: PermissionGuardProps) {
+  const { user, hasAnyPermission, hasAllPermissions } = useAuth()
 
   // Si no hay permisos requeridos, mostrar el contenido
   if (!permissions || permissions.length === 0) {
+    return <>{children}</>
+  }
+
+  if (allowSystem && user?.is_system) {
     return <>{children}</>
   }
 
@@ -31,9 +42,10 @@ export function PermissionGuard({ children, permissions, requireAll = false, fal
 
 // Hook personalizado para verificar permisos en componentes
 export function usePermissions() {
-  const { hasPermission, hasAnyPermission, hasAllPermissions } = useAuth()
+  const { user, hasPermission, hasAnyPermission, hasAllPermissions } = useAuth()
 
   return {
+    isSystem: Boolean(user?.is_system),
     hasPermission,
     hasAnyPermission,
     hasAllPermissions,

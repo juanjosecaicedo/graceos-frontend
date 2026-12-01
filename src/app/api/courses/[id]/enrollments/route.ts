@@ -1,38 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HTTP_STATUS } from "@/lib/http-status";
-import { CourseService } from "@/services/courseService";
-import { courseEnrollmentSchema } from "@/lib/validations";
-import { requireApiAccess } from "@/lib/permissionManager";
+import api from "@/lib/api";
+import axios from "axios";
 
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "COURSES");
-  if (!auth.ok) return auth.response;
-
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const {id: courseId} = await params
-    const data = await CourseService.getEnrollmentsWithMembers(Number(courseId))
-    return NextResponse.json({ data }, { status: HTTP_STATUS.OK })
-  } catch (e) {
-    console.error('Error fetching enrollments:', e)
-    return NextResponse.json({ error: 'Error al obtener inscripciones' }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+    const { id } = await params;
+    const { data } = await api.get("/course-enrollments", { params: { course_id: id, per_page: 100, "fields[members]": "first_name,last_name" } });
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
-export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
-  const auth = await requireApiAccess(request, "COURSES");
-  if (!auth.ok) return auth.response;
-
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const body = await request.json()
-    const parsed = courseEnrollmentSchema.safeParse(body)
-    if (!parsed.success) {
-      return NextResponse.json({ error: "Datos inválidos", details: parsed.error.errors }, { status: HTTP_STATUS.BAD_REQUEST })
+    const { id } = await params;
+    const body = await request.json();
+    const { data } = await api.post("/course-enrollments", { ...body, course_id: Number(id) });
+    return NextResponse.json(data, { status: 201 });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 });
     }
-    const courseId = Number(params.id)
-    const created = await CourseService.enrollMember(courseId, parsed.data.memberId)
-    return NextResponse.json({ message: 'Miembro inscrito', data: created }, { status: HTTP_STATUS.CREATED })
-  } catch (e) {
-    console.error('Error enrolling member:', e)
-    return NextResponse.json({ error: 'Error al inscribir el miembro' }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

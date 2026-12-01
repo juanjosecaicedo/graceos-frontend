@@ -1,11 +1,10 @@
-import {NextResponse} from "next/server";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {NewService as service} from "@/services/newService"
+import { NextResponse } from "next/server";
+import { HTTP_STATUS } from "@/lib/http-status";
 
 export async function GET() {
   try {
     return NextResponse.json({
-      data: await service.getStatistics(),
+      data: {},
     }, {
       status: HTTP_STATUS.OK,
     })

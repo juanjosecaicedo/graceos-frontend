@@ -1,48 +1,40 @@
-import {type NextRequest, NextResponse} from "next/server"
-import {roleQuerySchema, roleSchema} from "@/lib/validations";
-import {RoleService as service} from "@/services/roleService";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { type NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
+export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
 
-export async function POST(request: NextRequest) {
-  const auth = await requireApiAccess(request, "ROLES");
-  if (!auth.ok) return auth.response;
+  const params: Record<string, string> = {};
+  if (searchParams.get("page")) params.page = searchParams.get("page")!;
+  if (searchParams.get("per_page")) params.per_page = searchParams.get("per_page")!;
+  if (searchParams.get("search")) params.search = searchParams.get("search")!;
 
-  const body = await request.json()
   try {
-    const result = roleSchema.safeParse(body)
-    if (!result.success) {
-      return NextResponse.json({error: result.error.format(), status: 400})
+    const { data } = await api.get("/roles", { params });
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-    const data = await service.store(result.data, {request, userId: (auth as any).userId})
-    return NextResponse.json({
-      data,
-      status: 201
-    })
-  } catch (e) {
-    return NextResponse.json({error: "Error interno del servidor"}, {status: 500})
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
-export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "ROLES");
-  if (!auth.ok) return auth.response;
-  const {searchParams} = new URL(request.url)
-  const query = Object.fromEntries(searchParams.entries())
+export async function POST(request: NextRequest) {
+  const body = await request.json();
 
   try {
-    const result = roleQuerySchema.safeParse(query)
-    if (!result.success) {
-      return NextResponse.json({error: result.error.format(), status: 400})
+    const { data } = await api.post("/roles", body);
+    return NextResponse.json(data, { status: 201 });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    const {page, perPage, search} = result.data
-
-    const roles = await service.index(page, perPage, {search})
-
-    return NextResponse.json(roles)
-
-  } catch (e) {
-    NextResponse.json({error: "Error interno del servidor"}, {status: 500})
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

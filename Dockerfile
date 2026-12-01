@@ -1,75 +1,67 @@
-# Dockerfile - Sin standalone build
-FROM node:20-alpine AS base
+FROM node:22-alpine AS base
 
-# Instalar dependencias del sistema
-RUN apk add --no-cache libc6-compat
+# Versión exacta para builds reproducibles. Se instala con npm (sin Corepack)
+# porque pnpm 12 es un binario nativo que se instala mediante un script.
+ARG PNPM_VERSION=12.23.0
+RUN npm install -g pnpm@${PNPM_VERSION}
+
+# Misma ruta del store en todas las etapas que usan pnpm
+ENV pnpm_config_store_dir=/pnpm/store
 
 WORKDIR /app
 
-# Habilitar pnpm
-RUN corepack enable pnpm
-
-# === STAGE 1: Dependencies ===
+# ─── deps ────────────────────────────────────────────────────────────────────
 FROM base AS deps
 
-# Copiar archivos de dependencias
-COPY package.json pnpm-lock.yaml* .npmrc* ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+#COPY patches ./patches
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+  pnpm install --frozen-lockfile
 
-# Instalar dependencias
-RUN pnpm install --frozen-lockfile
-
-# === STAGE 2: Builder ===
+# ─── builder ─────────────────────────────────────────────────────────────────
 FROM base AS builder
 
-# Copiar dependencias del stage anterior
 COPY --from=deps /app/node_modules ./node_modules
-
-# Copiar código fuente y configuración
 COPY . .
 
-# Variables de entorno para build
+# Variables que Next.js fija durante el build.
+# Los secretos del servidor se configuran solo en runtime.
+ARG NEXT_APP_NAME
+ARG NEXT_PUBLIC_LARAVEL_API_URL
+ARG NEXT_PUBLIC_REVERB_APP_KEY
+ARG NEXT_PUBLIC_REVERB_HOST
+ARG NEXT_PUBLIC_REVERB_PORT
+ARG NEXT_PUBLIC_REVERB_SCHEME
+
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV NODE_ENV=production
+#ENV NODE_OPTIONS="--max-old-space-size=768"
 
-# Evita que el prebuild ejecute drizzle push durante el build de Docker
-ENV SKIP_DB_PUSH=true
+RUN --mount=type=cache,id=next,target=/app/.next/cache \
+  pnpm build
 
-# Build la aplicación (prebuild respetará SKIP_DB_PUSH)
-RUN pnpm run build
-
-# === STAGE 3: Runner ===
-FROM base AS runner
+# ─── runner ──────────────────────────────────────────────────────────────────
+FROM node:22-alpine AS runner
 
 WORKDIR /app
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
-# Crear usuario no-root
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 nextjs
+RUN addgroup --system --gid 1001 nodejs && \
+  adduser --system --uid 1001 -G nodejs nextjs
 
-# Copiar package.json y pnpm-lock.yaml
-COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/pnpm-lock.yaml ./pnpm-lock.yaml
+COPY --from=builder /app/public ./public
 
-# Instalar solo dependencias de producción
-RUN pnpm install --prod --frozen-lockfile
+RUN mkdir .next && chown nextjs:nodejs .next
 
-# Copiar archivos construidos
-COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
-COPY --from=builder --chown=nextjs:nodejs /app/public ./public
-COPY --from=builder --chown=nextjs:nodejs /app/next.config.mjs ./next.config.mjs
-
-
-# Crear directorio de uploads
-RUN mkdir -p /app/uploads && chown nextjs:nodejs /app/uploads
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
 USER nextjs
 
 EXPOSE 3000
 
 ENV PORT=3000
+ENV HOSTNAME="0.0.0.0"
 
-#Start App
-CMD ["pnpm", "start"]
+CMD ["node", "server.js"]

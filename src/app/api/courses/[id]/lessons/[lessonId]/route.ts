@@ -1,24 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HTTP_STATUS } from "@/lib/http-status";
-import { CourseService } from "@/services/courseService";
-import { courseLessonSchema } from "@/lib/validations";
-import { requireApiAccess } from "@/lib/permissionManager";
+import api from "@/lib/api";
+import axios from "axios";
 
-export async function PUT(request: NextRequest, { params }: { params: { id: string, lessonId: string } }) {
-  const auth = await requireApiAccess(request, "COURSES");
-  if (!auth.ok) return auth.response;
-
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string; lessonId: string }> }) {
   try {
+    const { lessonId } = await params;
     const body = await request.json();
-    const parsed = courseLessonSchema.partial().safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json({ error: "Datos inválidos", details: parsed.error.errors }, { status: HTTP_STATUS.BAD_REQUEST });
+    const { data } = await api.put(`/course-lessons/${lessonId}`, body);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 });
     }
-    const lessonId = Number(params.lessonId);
-    const updated = await CourseService.updateLesson(lessonId, parsed.data as any);
-    return NextResponse.json({ message: 'Lección actualizada', data: updated }, { status: HTTP_STATUS.OK });
-  } catch (e) {
-    console.error('Error updating lesson:', e);
-    return NextResponse.json({ error: 'Error al actualizar la lección' }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR });
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
+  }
+}
+
+export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string; lessonId: string }> }) {
+  try {
+    const { lessonId } = await params;
+    await api.delete(`/course-lessons/${lessonId}`);
+    return NextResponse.json({ message: "Lección eliminada correctamente" });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

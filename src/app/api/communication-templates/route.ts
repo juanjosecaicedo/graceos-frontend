@@ -1,78 +1,47 @@
-import {NextRequest, NextResponse} from "next/server";
-import {requireApiAccess} from "@/lib/permissionManager";
-import {
-  communicationTemplatesSchema,
-  communicationTemplatesSchemaQuerySchema
-} from "@/lib/zod-validations";
-import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
-import {CommunicationTemplateService as service} from "@/services/communicationTemplateService";
+import { NextRequest, NextResponse } from "next/server"
+import api from "@/lib/api"
+import axios from "axios"
 
-export async function POST(request: NextRequest) {
-  const auth = await requireApiAccess(request, "COMMUNICATION_TEMPLATES");
-  if (!auth.ok) return auth.response;
-
-  const body = await request.json();
-
+export async function GET(request: NextRequest) {
   try {
-    const result = communicationTemplatesSchema.safeParse(body);
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format(),
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-      });
+    const { searchParams } = new URL(request.url)
+    const params: Record<string, string> = {}
+
+    const page = searchParams.get("page")
+    const per_page = searchParams.get("perPage") || searchParams.get("per_page")
+    const search = searchParams.get("search")
+    const type = searchParams.get("type")
+    const church_id = searchParams.get("church_id") || searchParams.get("churchId")
+
+    if (page) params.page = page
+    if (per_page) params.per_page = per_page
+    if (search) params.search = search
+    if (type) params.type = type
+    if (church_id) params.church_id = church_id
+
+    const { data } = await api.get("/communication-templates", { params })
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      })
     }
-
-    const data = await service.store(result.data, {request, userId: (auth as any).userId})
-
-    return NextResponse.json({
-      data: data,
-    }, {
-      status: HTTP_STATUS.CREATED
-    });
-  } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return NextResponse.json({ message: "Error interno" }, { status: 500 })
   }
 }
 
-export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "COMMUNICATION_TEMPLATES");
-  if (!auth.ok) return auth.response;
-
+export async function POST(request: NextRequest) {
   try {
-    const {searchParams} = new URL(request.url)
-    const query = Object.fromEntries(searchParams.entries());
-    const result = communicationTemplatesSchemaQuerySchema.safeParse(query);
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format(),
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
-      });
+    const body = await request.json()
+    const { data } = await api.post("/communication-templates", body)
+    return NextResponse.json(data, { status: 201 })
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      })
     }
-
-    const {page, perPage, search} = result.data
-    const filters: Record<string, any> = {};
-    if (search) filters.search = search;
-    const {filters: scopedFilters} = await service.withChurchScope(request, filters)
-    const data = await service.index(page, perPage, scopedFilters)
-
-    return NextResponse.json(data, {
-      status: HTTP_STATUS.OK,
-      statusText: getStatusMessage(HTTP_STATUS.OK)
-    });
-  } catch (e) {
-    return NextResponse.json({
-      error: "Error al obtener las plantillas de comunicación",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    });
+    return NextResponse.json({ message: "Error interno" }, { status: 500 })
   }
 }

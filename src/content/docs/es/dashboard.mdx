@@ -1,0 +1,216 @@
+---
+title: Panel Principal
+description: Indicadores clave, gráficas de actividad y resumen general de la iglesia.
+status: estable
+category: core
+order: 2
+roles: [ADMIN, Pastor, Volunteer]
+---
+
+## Resumen y para qué sirve
+
+El **Panel Principal** (Dashboard) es la pantalla de bienvenida de **GraceOS**. Reúne en un solo lugar los indicadores más importantes de tu congregación: tarjetas de resumen rápido, gráficas de tendencias por área, gráficas comparativas, alertas del día (cumpleaños, citas pendientes, nuevos visitantes y miembros con nivel espiritual bajo), accesos rápidos a tareas frecuentes, actividad reciente y un botón flotante para enviar comentarios o sugerencias.
+
+Su propósito es darte una visión rápida del estado de tu iglesia (o de las iglesias que tienes asignadas), con filtros para consultar por iglesia, año o rango de fechas.
+
+---
+
+## Quién puede usarlo
+
+De forma predeterminada, los tres roles principales (**ADMIN**, **Pastor** y **Volunteer**) tienen acceso al Panel Principal. Sin embargo, algunas tarjetas de alerta, gráficas financieras y botones de **Acciones Rápidas** solo aparecen si tu rol tiene permiso para ver esos módulos y si los widgets están activados en **Configuración**.
+
+<Permissions
+  roles={["ADMIN", "Pastor", "Volunteer"]}
+  permissions={[
+    "view_dashboard",
+    "view_members",
+    "view_appointments",
+    "view_spiritual_tracking",
+    "create_events",
+    "view_news",
+    "view_incomes",
+    "view_services",
+    "view_expenses",
+    "view_churches",
+  ]}
+/>
+
+### Qué habilita cada permiso en el panel
+
+- **Ver Panel Principal (`view_dashboard`)**: muestra la opción **Dashboard** en el menú lateral.
+- **Ver Miembros (`view_members`)**: muestra la tarjeta de **Cumpleaños**, la alerta de **Nuevos Visitantes** y el acceso rápido **Agregar Miembro**.
+- **Ver Citas (`view_appointments`)**: muestra la alerta de **Citas Pendientes**.
+- **Ver Seguimiento Espiritual (`view_spiritual_tracking`)**: muestra la alerta de **Nivel Espiritual Bajo** (solo cuando seleccionas una iglesia específica en el filtro).
+- **Crear Eventos (`create_events`)**, **Ver Noticias (`view_news`)**, **Ver Ingresos (`view_incomes`)**, **Ver Servicios (`view_services`)**, **Ver Gastos (`view_expenses`)** y **Ver Iglesias (`view_churches`)**: habilitan los botones correspondientes dentro de **Acciones Rápidas**.
+- **Ver estadísticas del Reto Diario (`view_daily_challenge_stats`)**: muestra el widget **Reto diario** con participación, rachas y listas de líderes.
+- **Opciones activadas en Configuración**: la tarjeta **Ingresos del Mes** y la gráfica **Ingresos vs Gastos** aparecen solo si el administrador activó el **Widget de Ingresos**; la gráfica **Tipos de Donaciones** aparece solo si activó el **Widget de Donaciones**.
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Filtrar la información del panel
+
+Al entrar al Panel Principal, puedes acotar los datos mostrados usando la barra superior de **Filtros**.
+
+<Steps>
+  <Step title="Seleccionar una iglesia">
+    Haz clic en el selector **Iglesia** y busca o desplázate por la lista para
+    elegir la congregación que deseas consultar.
+  </Step>
+  <Step title="Elegir un año o rango de fechas">
+    Selecciona un **Año** (el año actual o cualquiera de los 4 anteriores) o
+    define un **Rango de Fechas** personalizado con fecha de inicio y fecha de
+    fin. Si eliges un año, el rango de fechas personalizado se limpia
+    automáticamente.
+  </Step>
+  <Step title="Revisar o limpiar los filtros aplicados">
+    Los filtros activos se muestran como etiquetas visibles en la parte
+    superior. Puedes quitar uno haciendo clic en **Limpiar** o restablecer todos
+    con **Limpiar todo**.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/dashboard-principal.png"
+  title="Filtros y tarjetas KPI del Panel Principal"
+  description="Barra de filtros por iglesia, año y rango de fechas junto con las tarjetas de indicadores clave."
+/>
+
+### 2. Analizar las gráficas de tendencias por área
+
+Debajo de las tarjetas de resumen se encuentra la sección **Análisis y Tendencias en Área**, con 10 gráficas organizadas por ministerio y gestión.
+
+<Steps>
+  <Step title="Cambiar el modo de vista">
+    Alterna entre **Vista enfocada** (muestra una gráfica a la vez con pestañas
+    para cambiar entre *Asistencia*, *Flujo Financiero*, *Membresía*,
+    *Consolidación*, *Consejería*, *Discipulado*, *Eventos*, *Donaciones*,
+    *Voluntariado* e *Inventario*) y **Vista en cuadrícula** (muestra las 10
+    gráficas al mismo tiempo).
+  </Step>
+  <Step title="Ajustar la agrupación de tiempo">
+    Usa el selector de periodo para agrupar los datos por **Día**, **Semana**,
+    **Mes** o **Año**.
+  </Step>
+</Steps>
+
+### 3. Consultar las gráficas comparativas
+
+El panel también incluye 5 gráficas de resumen para comparar resultados:
+
+- **Ingresos vs Gastos**: compara ingresos y gastos mensuales del año seleccionado (visible cuando el **Widget de Ingresos** está activo en Configuración).
+- **Asistencia Semanal**: muestra el promedio de asistencia agrupado por servicio.
+- **Tipos de Donaciones**: desglosa las donaciones por categoría (visible cuando el **Widget de Donaciones** está activo en Configuración).
+- **Crecimiento de Miembros**: presenta el total acumulado y los nuevos miembros de los últimos 6 meses.
+- **Eventos por Mes**: muestra la cantidad de eventos realizados o programados cada mes del año seleccionado.
+
+### 4. Atender alertas, cumpleaños y accesos rápidos
+
+<Steps>
+  <Step title="Revisar cumpleaños y alertas del día">
+    Consulta **Cumpleaños** (separado en **Hoy** —con una animación festiva si
+    hay cumpleañeros del día— y **Próximos** para los siguientes 10 días),
+    **Citas Pendientes** (hasta 5 citas por atender), **Nuevos Visitantes**
+    (hasta 10 visitantes recientes) y **Nivel Espiritual Bajo** (hasta 5
+    miembros con menor puntaje cuando hay una iglesia seleccionada). Al hacer
+    clic en cualquiera de ellos irás directo a su ficha.
+  </Step>
+  <Step title="Usar accesos rápidos, actividad reciente y comentarios">
+    Usa las tarjetas de **Acciones Rápidas** para ir directo a tareas comunes
+    según tus permisos, revisa los últimos 5 movimientos en **Actividad
+    Reciente** (con enlace al historial completo de auditoría) o utiliza el
+    botón flotante de comentarios para enviar sugerencias sobre la plataforma.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/dashboard-graficas.png"
+  title="Gráficas de área y widgets operativos"
+  description="Sección de gráficas de tendencias por área junto con las alertas de cumpleaños, citas, visitantes y accesos rápidos."
+/>
+
+---
+
+## Campos y opciones
+
+### Filtros del panel
+
+| Opción visible                 | Para qué sirve                                           | Comportamiento                                                          |
+| ------------------------------ | -------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **Iglesia**                    | Elegir una congregación específica                       | Actualiza todas las métricas, gráficas y alertas para esa iglesia       |
+| **Año**                        | Elegir entre el año actual y los 4 años anteriores       | Al seleccionar un año, se borra cualquier rango de fechas personalizado |
+| **Rango de Fechas**            | Seleccionar fecha inicial y fecha final en el calendario | Filtra los datos exclusivamente dentro de esas fechas                   |
+| **Limpiar** / **Limpiar todo** | Quitar filtros activos                                   | Restablece uno o todos los filtros a su estado inicial                  |
+
+### Tarjetas de indicadores principales
+
+| Tarjeta                 | Qué muestra                                          | Indicador adicional                                  | Cuándo se muestra                                              |
+| ----------------------- | ---------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------- |
+| **Total Miembros**      | Cantidad total de miembros activos                   | Porcentaje de crecimiento frente al periodo anterior | Siempre visible                                                |
+| **Eventos Este Mes**    | Eventos registrados en el mes                        | Porcentaje de variación frente al periodo anterior   | Siempre visible                                                |
+| **Ingresos del Mes**    | Total de ingresos del mes actual                     | Porcentaje de variación frente al periodo anterior   | Solo si el **Widget de Ingresos** está activo en Configuración |
+| **Asistencia Promedio** | Promedio general de asistencia a eventos y servicios | Porcentaje de variación frente al periodo anterior   | Siempre visible                                                |
+
+### Gráficas de Análisis y Tendencias en Área
+
+| Opción                     | Valores disponibles                          | Cómo funciona                                                                                                                                               |
+| -------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Modo de vista**          | **Vista enfocada** / **Vista en cuadrícula** | En vista enfocada ves una pestaña a la vez (inicia en _Asistencia_); en cuadrícula ves las 10 tarjetas juntas                                               |
+| **Agrupación temporal**    | **Día**, **Semana**, **Mes**, **Año**        | Si no eliges una, el sistema ajusta automáticamente según el rango de fechas (por día hasta 35 días, por semana hasta 120 días y por mes en rangos mayores) |
+| **Periodo predeterminado** | Últimos 6 meses                              | Si no defines un rango de fechas, muestra por defecto los últimos 6 meses hasta hoy                                                                         |
+
+Pestañas disponibles en esta sección: **Asistencia**, **Flujo Financiero**, **Membresía**, **Consolidación**, **Consejería**, **Discipulado**, **Eventos**, **Donaciones**, **Voluntariado** e **Inventario**.
+
+### Alertas y bloques operativos
+
+| Bloque en pantalla        | Qué muestra                                                                                                       | Enlace al hacer clic                                 |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| **Cumpleaños**            | Miembros activos que cumplen años hoy y en los próximos 10 días (hasta 15 por página)                             | Ficha del miembro                                    |
+| **Citas Pendientes**      | Hasta 5 citas pendientes ordenadas por fecha más próxima                                                          | Detalle de la cita y listado de citas                |
+| **Nivel Espiritual Bajo** | Hasta 5 miembros con menor puntaje espiritual (requiere seleccionar una iglesia)                                  | Ficha del miembro y módulo de seguimiento espiritual |
+| **Nuevos Visitantes**     | Hasta 10 visitantes registrados recientemente                                                                     | Ficha del visitante y listado de visitantes          |
+| **Acciones Rápidas**      | Hasta 7 accesos directos según tus permisos (miembros, eventos, noticias, ingresos, servicios, gastos e iglesias) | Pantalla correspondiente                             |
+| **Reto diario**           | Participación y acierto de hoy, rachas activas, días sin pregunta, tendencia de 7 días y listas **Más puntos** y **Mejores rachas** (requiere `view_daily_challenge_stats`) | Módulo [Reto Diario](/es/docs/reto-diario) |
+| **Actividad Reciente**    | Los 5 movimientos más recientes del sistema                                                                       | Listado completo de auditoría                        |
+| **Botón de comentarios**  | Botón flotante para enviar sugerencias o reportar detalles                                                        | Abre el formulario de comentarios                    |
+
+---
+
+## Reglas de negocio y datos importantes
+
+<Callout type="info" title="Alcance de los datos y comparación de periodos">
+  - **Iglesias visibles**: cada usuario ve únicamente la información de las iglesias que tiene asignadas (los administradores generales pueden consultar todas). Si un usuario no tiene ninguna iglesia asignada, los contadores aparecerán en cero.
+  - **Cómo se comparan los porcentajes**: si eliges un rango de fechas personalizado, el sistema compara ese periodo contra el bloque anterior de la misma duración; si no eliges fechas, compara el mes actual contra el mes anterior.
+
+</Callout>
+
+<Callout type="warning" title="Limitaciones actuales del Panel Principal">
+  Ten en cuenta los siguientes comportamientos actuales de esta pantalla:
+
+- **Al abrir el panel sin elegir una iglesia, las tarjetas y gráficas comparativas muestran 0**: actualmente, cuando el filtro está en _Todas las iglesias_, las tarjetas de resumen y las gráficas comparativas muestran valores en cero. **Selecciona una iglesia específica** en el filtro **Iglesia** para visualizar tus datos reales.
+- **Visibilidad de indicadores para otros roles**: aunque los voluntarios no tengan permiso para entrar a los módulos de Finanzas o Miembros, las tarjetas generales y gráficas de tendencias del panel sí muestran esos resúmenes numéricos si entran al Panel Principal.
+- **Widget de Gastos en Configuración**: aunque en **Configuración → Dashboard** existe la casilla **Widget de Gastos**, actualmente esa opción no oculta ni muestra ningún bloque adicional en el Panel Principal (solo aplican **Widget de Ingresos** y **Widget de Donaciones**).
+
+</Callout>
+
+---
+
+## Errores comunes y solución
+
+- **Todos los números y gráficas aparecen en `0` al entrar**: ocurre cuando no hay una iglesia seleccionada en el filtro superior. Abre el selector **Iglesia** y elige una congregación específica para cargar las métricas.
+- **Error de permisos al cargar los cumpleaños**: sucede si intentas consultar los cumpleaños de una iglesia a la que tu usuario no tiene acceso asignado. Elige una de tus iglesias asignadas o pide a un administrador que revise tus iglesias.
+- **Todo aparece vacío o en cero aunque elegiste una iglesia**: si tu usuario no tiene ninguna iglesia asignada en su perfil, el sistema no mostrará datos. Solicita al administrador que te asigne al menos una iglesia.
+- **No aparece el bloque de Nivel Espiritual Bajo**: además de tener permiso para ver **Seguimiento Espiritual**, es obligatorio seleccionar una iglesia específica en el filtro **Iglesia**.
+- **No ves la tarjeta de Ingresos del Mes o la gráfica de Donaciones**: el administrador debe activar las opciones **Widget de Ingresos** y **Widget de Donaciones** en **Configuración → Dashboard**.
+
+---
+
+## Módulos relacionados
+
+- [Miembros y Visitantes](/es/docs/miembros): gestión del directorio de membresía, cumpleaños, visitantes y seguimiento espiritual.
+- **Eventos**: calendario y programación de actividades reflejadas en **Eventos Este Mes** y **Eventos por Mes**.
+- **Finanzas**: registro de ingresos, gastos y donaciones que alimentan los indicadores financieros del panel.
+- **Citas Pastorales**: agenda de citas que alimenta la alerta **Citas Pendientes**.
+- **Servicios**: registro de asistencia semanal reflejado en **Asistencia Semanal**.
+- **Auditoría**: historial completo de los movimientos mostrados en **Actividad Reciente**.

@@ -1,80 +1,43 @@
-import {NextRequest, NextResponse} from "next/server";
-import {EventService as service} from "@/services/eventService";
-import {eventSchema} from "@/lib/validations";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {parseDate} from "@/lib/utils";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
-export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
   try {
-    const eventId = Number.parseInt(params.id)
-    const event = await service.show(eventId)
-    return NextResponse.json(event, {
-      status: HTTP_STATUS.OK
-    })
-  } catch (e) {
-    return NextResponse.json({
-      error: "Ha ocurrido un error ",
-      details: e instanceof Error ? e.message : "Error desconocido"
-    })
-  }
-}
-
-export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-
-  const auth = await requireApiAccess(request, "EVENTS");
-  if (!auth.ok) return auth.response;
-
-  const p = await params
-  const id = Number.parseInt(p.id)
-
-
-  try {
-    const body = await request.json()
-    const partialData = eventSchema.partial()
-    const result = partialData.safeParse(body);
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format(),
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
-      })
+    const { data } = await api.get(`/events/${id}`)
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
     }
-
-    const formattedData = {
-      ...result.data,
-      start: new Date(`${result.data.start}:00Z`),
-      end: new Date(`${result.data.end}:00Z`)
-    };
-
-    const event = await service.update(id, formattedData, {request, userId: (auth as any).userId})
-    return NextResponse.json(event[0], {
-      status: HTTP_STATUS.OK
-    })
-  } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return NextResponse.json({ message: 'Error interno' }, { status: 500 })
   }
 }
 
-export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
-  const auth = await requireApiAccess(request, "EVENTS");
-  if (!auth.ok) return auth.response;
-
-  const id = Number.parseInt(params.id)
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const body = await request.json()
   try {
-    const event = await service.destroy(id, {request, userId: (auth as any).userId})
-    return NextResponse.json(event, {
-      status: HTTP_STATUS.OK
-    })
-  } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    const { data } = await api.put(`/events/${id}`, body)
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
+    }
+    return NextResponse.json({ message: 'Error interno' }, { status: 500 })
+  }
+}
+
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  try {
+    const { data } = await api.delete(`/events/${id}`)
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
+    }
+    return NextResponse.json({ message: 'Error interno' }, { status: 500 })
   }
 }

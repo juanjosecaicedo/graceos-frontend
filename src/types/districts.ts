@@ -22,9 +22,8 @@ export interface AssignedChurch {
   type: string
 }
 
-export interface Filters extends BaseFilters{
+export type Filters = BaseFilters
 
-}
 
 export type CreateData = Omit<District, 'id' | 'createdAt' | 'updatedAt'>
 

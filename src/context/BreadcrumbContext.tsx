@@ -1,4 +1,3 @@
-// src/context/BreadcrumbContext.tsx
 "use client"
 
 import React, { createContext, useContext, useState } from "react"
@@ -20,12 +19,17 @@ export const BreadcrumbProvider = ({ children }: { children: React.ReactNode }) 
     { label: "Dashboard", href: "/dashboard" },
   ])
 
-  const setBreadcrumbs = (items: BreadcrumbItem[]) => {
+  const setBreadcrumbs = React.useCallback((items: BreadcrumbItem[]) => {
     _setBreadcrumbs([{ label: "Dashboard", href: "/dashboard" }, ...items])
-  }
+  }, [])
+
+  const contextValue = React.useMemo(() => ({
+    breadcrumbs,
+    setBreadcrumbs
+  }), [breadcrumbs, setBreadcrumbs])
 
   return (
-    <BreadcrumbContext.Provider value={{ breadcrumbs, setBreadcrumbs }}>
+    <BreadcrumbContext.Provider value={contextValue}>
       {children}
     </BreadcrumbContext.Provider>
   )

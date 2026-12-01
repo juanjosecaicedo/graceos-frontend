@@ -1,24 +1,43 @@
-import { NextRequest, NextResponse } from "next/server"
-import { AppointmentsService as service } from "@/services/appointmentsService"
-import { HTTP_STATUS } from "@/lib/http-status"
-import { requireApiAccess } from "@/lib/permissionManager"
+import { NextRequest, NextResponse } from 'next/server'
+import api from '@/lib/api'
+import axios from 'axios'
 
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
-  const auth = await requireApiAccess(request, "PASTORAL_AGENDA")
-  if (!auth.ok) return auth.response
-
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const id = Number(params.id)
-    const body = await request.json()
-    const { status } = body || {}
-
-    if (!id || !status) {
-      return NextResponse.json({ error: "ID o estado inválido" }, { status: HTTP_STATUS.BAD_REQUEST })
+    const { id } = await params
+    const { data } = await api.get(`/appointments/${id}`)
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
     }
+    return NextResponse.json({ message: 'Error interno' }, { status: 500 })
+  }
+}
 
-    const updated = await service.update(id, { status })
-    return NextResponse.json({ data: updated }, { status: HTTP_STATUS.OK })
-  } catch (e) {
-    return NextResponse.json({ error: e }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const { id } = await params
+    const body = await request.json()
+    const { data } = await api.put(`/appointments/${id}`, body)
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
+    }
+    return NextResponse.json({ message: 'Error interno' }, { status: 500 })
+  }
+}
+
+export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const { id } = await params
+    await api.delete(`/appointments/${id}`)
+    return new NextResponse(null, { status: 204 })
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
+    }
+    return NextResponse.json({ message: 'Error interno' }, { status: 500 })
   }
 }

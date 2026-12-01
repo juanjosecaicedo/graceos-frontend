@@ -1,12 +1,13 @@
 "use client"
 
-import React, {createContext, useContext} from "react"
-import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query"
-import {authApi, type AuthUser} from "@/lib/api/auth"
-import {authKeys} from "@/lib/cache/auth-keys"
+import React, { createContext, useContext } from "react"
+import { signIn, signOut } from "next-auth/react"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { authApi, type AuthUser } from "@/lib/api/auth"
+import { authKeys } from "@/lib/cache/auth-keys"
 
 interface User extends AuthUser {
-  additionalPermissions: string[]
+  additional_permissions: string[]
 }
 
 interface AuthContextType {
@@ -22,10 +23,10 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
-export function AuthProvider({children}: { children: React.ReactNode }) {
+export function AuthProvider({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient()
 
-  const {data, isLoading} = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: authKeys.me(),
     queryFn: () => authApi.me(),
     staleTime: 1000 * 60 * 5,
@@ -36,52 +37,54 @@ export function AuthProvider({children}: { children: React.ReactNode }) {
     if (!u) return null
     return {
       ...u,
-      additionalPermissions: u.additionalPermissions || u.permissions || [],
+      additional_permissions: u.additional_permissions || u.permissions || [],
     }
   }, [data])
 
   const permissions = React.useMemo(() => {
     if (!user) return []
-    return user.additionalPermissions
+    return user.permissions || []
   }, [user])
 
   const hasPermission = (permission: string): boolean => {
-    if (!user || user.status !== "activo") return false
+    if (!user || !user.is_active) return false
+    //if (user.is_system) return true
     return permissions.includes(permission)
   }
 
   const hasAnyPermission = (requiredPermissions: string[]): boolean => {
-    if (!user || user.status !== "activo") return false
+    if (!user || !user.is_active) return false
+    //if (user.is_system) return true
     return requiredPermissions.some((p) => permissions.includes(p))
   }
 
   const hasAllPermissions = (requiredPermissions: string[]): boolean => {
-    if (!user || user.status !== "activo") return false
+    if (!user || !user.is_active) return false
+    //if (user.is_system) return true
     return requiredPermissions.every((p) => permissions.includes(p))
   }
 
   const loginMutation = useMutation({
-    mutationFn: ({email, password}: { email: string; password: string }) => authApi.login({email, password}),
-    onSuccess: (loggedUser) => {
-      const u: User = {
-        ...loggedUser,
-        additionalPermissions: loggedUser.additionalPermissions || loggedUser.permissions || [],
-      }
-      queryClient.setQueryData(authKeys.me(), {user: u})
+    mutationFn: async ({ email, password }: { email: string; password: string }) => {
+      const result = await signIn("credentials", { email, password, redirect: false })
+      if (!result?.ok) throw new Error(result?.error || "Credenciales inválidas")
+      return authApi.me()
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(authKeys.me(), data)
     },
   })
 
   const logoutMutation = useMutation({
-    mutationFn: () => authApi.logout(),
+    mutationFn: () => signOut({ redirect: false }),
     onSuccess: async () => {
-      queryClient.setQueryData(authKeys.me(), {user: null})
-      console.log("Invalidate query")
-      await queryClient.invalidateQueries({queryKey: authKeys.me()})
+      queryClient.setQueryData(authKeys.me(), { user: null })
+      await queryClient.invalidateQueries({ queryKey: authKeys.me() })
     },
   })
 
   const login = async (email: string, password: string) => {
-    await loginMutation.mutateAsync({email, password})
+    await loginMutation.mutateAsync({ email, password })
   }
 
   const logout = async () => {

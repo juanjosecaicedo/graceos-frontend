@@ -1,91 +1,63 @@
-import {NextRequest, NextResponse} from "next/server";
-import {HTTP_STATUS, getStatusMessage} from "@/lib/http-status"
-import {MemberService} from "@/services/memberService"
-import {memberSchema} from "@/lib/validations"
-import {parseDate} from "@/lib/utils";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "MEMBERS");
-  if (!auth.ok) return auth.response;
-
   try {
-    const {searchParams} = new URL(request.url)
-    const page = parseInt(searchParams.get('page') || '1')
-    const perPage = parseInt(searchParams.get('perPage') || '10')
-    const search = searchParams.get('search') || undefined
-    const status = searchParams.get('status') || undefined
+    const { searchParams } = new URL(request.url);
+    const params: Record<string, string | number | string[]> = {};
 
-    const filters: Record<string, any> = {}
-    if (search) filters.search = search
-    if (status) filters.status = status
+    const page = searchParams.get("page");
+    const per_page = searchParams.get("perPage") || searchParams.get("per_page");
+    const search = searchParams.get("search");
+    const status = searchParams.get("status");
+    const spiritual_level = searchParams.get("spiritual_level");
+    const church_id = searchParams.get("churchId") || searchParams.get("church_id");
+    const is_visitor = searchParams.get("is_visitor");
+    const is_pastor = searchParams.get("is_pastor");
+    const sort_by = searchParams.get("sortBy") || searchParams.get("sort_by");
+    const sort_order = searchParams.get("sortOrder") || searchParams.get("sort_order");
 
-    const {filters: scopedFilters} = await MemberService.withChurchScope(request, filters)
-    const result = await MemberService.index(page, perPage, scopedFilters)
+    if (page) params.page = page;
+    if (per_page) params.per_page = per_page;
+    if (search) params.search = search;
+    if (status && status !== "all") params.status = status;
+    if (spiritual_level && spiritual_level !== "all") params.spiritual_level = spiritual_level;
+    if (church_id) params.church_id = church_id;
+    if (sort_by) params.sort_by = sort_by;
+    if (sort_order) params.sort_order = sort_order;
 
-    return NextResponse.json(result, {
-      status: HTTP_STATUS.OK,
-      statusText: getStatusMessage(HTTP_STATUS.OK)
-    })
-  } catch (e) {
-    console.error('Error fetching members:', e)
-    return NextResponse.json({
-      error: "Error al obtener los miembros",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    })
+    if (is_visitor !== null) {
+      params.is_visitor = is_visitor === "true" || is_visitor === "1" ? 1 : 0;
+    }
+    if (is_pastor !== null) {
+      params.is_pastor = is_pastor === "true" || is_pastor === "1" ? 1 : 0;
+    }
+
+    const { data } = await api.get("/members", { params });
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
   }
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await requireApiAccess(request, "MEMBERS");
-  if (!auth.ok) return auth.response;
-
   try {
-    const body = await request.json()
-
-    // Validate the request body
-    const validationResult = memberSchema.safeParse(body)
-    if (!validationResult.success) {
-      return NextResponse.json({
-        error: "Datos de entrada inválidos",
-        details: validationResult.error.errors
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
-      })
+    const body = await request.json();
+    const { data } = await api.post("/members", body);
+    const responsePayload = data?.member && !data?.data ? { ...data, data: data.member } : data;
+    return NextResponse.json(responsePayload, { status: 201 });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    const memberData = validationResult.data
-
-    // Convert date strings to Date objects if they exist
-    const processedData = {
-      ...memberData,
-      birthDate: memberData.birthDate ? parseDate(memberData.birthDate) : null,
-      membershipDate: memberData.membershipDate ? parseDate(memberData.membershipDate) : new Date(),
-      baptismDate: memberData.baptismDate ? parseDate(memberData.baptismDate) : null,
-      hireDate: memberData.hireDate ? parseDate(memberData.hireDate) : null,
-    }
-
-    const newMember = await MemberService.store(processedData, {request, userId: (auth as any).userId})
-
-    return NextResponse.json({
-      message: "Miembro creado exitosamente",
-      data: newMember
-    }, {
-      status: HTTP_STATUS.CREATED,
-      statusText: getStatusMessage(HTTP_STATUS.CREATED)
-    })
-  } catch (e) {
-    console.error('Error creating member:', e)
-    return NextResponse.json({
-      error: "Error al crear el miembro",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    })
+    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
   }
 }

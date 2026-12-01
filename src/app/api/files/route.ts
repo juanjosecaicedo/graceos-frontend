@@ -1,125 +1,64 @@
-import {type NextRequest, NextResponse} from "next/server"
-import {fileQuerySchema} from "@/modules/storage-manager/validations/file"
-import {FileService as service} from "@/modules/storage-manager/services/fileService"
-import {HTTP_STATUS} from "@/lib/http-status"
-import {requireApiAccess} from "@/lib/permissionManager"
-import {s3, bucketName, buildObjectKey} from "@/lib/s3/client"
-import {PutObjectCommand} from "@aws-sdk/client-s3"
+import { type NextRequest, NextResponse } from "next/server";
+import { auth } from "@/auth";
+import api, { getForwardHeaders } from "@/lib/api";
+import axios from "axios";
 
-/**
- * POST /api/files
- * Subir archivo directamente al servidor, subir a S3 y registrar en BD
- */
+const LARAVEL_API_URL = process.env.NEXT_PUBLIC_LARAVEL_API_URL || 'http://localhost/api/v1';
+
 export async function POST(request: NextRequest) {
-  const auth = await requireApiAccess(request, "FILES");
-  if (!auth.ok) return auth.response;
-
   try {
     const form = await request.formData();
-    const file = form.get('file');
-    const folderIdRaw = form.get('folderId');
-    const nameOverride = form.get('name');
+    const file = form.get('file') as File | null;
+    const folder_id = form.get('folder_id');
+    const owner_church_id = form.get('owner_church_id');
 
-    if (!(file instanceof Blob)) {
-      return NextResponse.json({error: 'Archivo no proporcionado (campo "file")'}, {status: HTTP_STATUS.BAD_REQUEST});
-    }
-    if (!folderIdRaw) {
-      return NextResponse.json({error: 'folderId es requerido'}, {status: HTTP_STATUS.BAD_REQUEST});
-    }
+    const forwardForm = new FormData();
+    if (file) forwardForm.append('file', file, file.name);
+    if (folder_id !== null) forwardForm.append('folder_id', String(folder_id));
+    if (owner_church_id !== null) forwardForm.append('owner_church_id', String(owner_church_id));
 
-    const folderId = Number(folderIdRaw);
-    if (!Number.isFinite(folderId)) {
-      return NextResponse.json({error: 'folderId inválido'}, {status: HTTP_STATUS.BAD_REQUEST});
-    }
+    const session = await auth();
+    const token = session?.user?.access_token;
+    const forwardHeaders = await getForwardHeaders();
 
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-
-    const originalName = (file as any).name || 'archivo';
-    const fileType = file.type || 'application/octet-stream';
-    const size = buffer.byteLength;
-    const ext = originalName.includes('.') ? originalName.split('.').pop() as string : '';
-    const baseName = (nameOverride?.toString()?.trim()) || originalName;
-
-    // Generar key único dentro del bucket
-    const key = buildObjectKey(originalName);
-
-    // Subir a S3
-    const putCmd = new PutObjectCommand({
-      Bucket: bucketName,
-      Key: key,
-      Body: buffer,
-      ContentType: fileType,
-      ContentLength: size,
+    const response = await fetch(`${LARAVEL_API_URL}/files`, {
+      method: 'POST',
+      headers: {
+        'Accept': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        ...forwardHeaders,
+      },
+      body: forwardForm,
     });
-    await s3.send(putCmd);
 
-    // Registrar en BD
-    const payload = {
-      name: baseName,
-      originalName,
-      url: key, // guardamos la key; la resolución pública puede hacerse aparte
-      fileType,
-      fileExtension: ext,
-      size,
-      folderId,
-    } as any;
-
-    const userAuth = await service.auth(request)
-
-    if (userAuth && userAuth?.churchIds && userAuth.churchIds.length === 1) {
-      payload.ownerChurchId = userAuth.churchIds[0];
-    }
-
-    const created = await service.store(payload, {request, userId: (auth as any).userId});
-
-    return NextResponse.json({data: created}, {status: HTTP_STATUS.CREATED});
-  } catch (e) {
+    const data = await response.json();
+    return NextResponse.json(data, { status: response.ok ? 201 : response.status });
+  } catch (error) {
+    console.error('[POST /api/files] Unexpected error:', error);
     return NextResponse.json({
-      error: 'Internal server error',
-      details: e instanceof Error ? e.message : 'Unknown error',
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    });
+      message: 'Internal server error',
+      e: error instanceof Error ? { message: error.message, stack: error.stack } : String(error),
+    }, { status: 500 });
   }
 }
 
-/**
- * GET /api/files
- * Get all files with pagination and filters
- */
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "FILES");
-  if (!auth.ok) return auth.response;
+  const { searchParams } = new URL(request.url);
+
+  const params: Record<string, string> = {};
+  if (searchParams.get('folder_id')) params.folder_id = searchParams.get('folder_id')!;
+  if (searchParams.get('page')) params.page = searchParams.get('page')!;
+  if (searchParams.get('per_page')) params.per_page = searchParams.get('per_page')!;
+  if (searchParams.get('search')) params.search = searchParams.get('search')!;
+  if (searchParams.get('extensions')) params.extensions = searchParams.get('extensions')!;
 
   try {
-    const {searchParams} = new URL(request.url);
-
-    const query = Object.fromEntries(searchParams.entries());
-    const result = fileQuerySchema.safeParse(query);
-
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format(),
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
-      });
+    const { data } = await api.get('/files', { params });
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 });
     }
-
-    const {page, perPage, search, parentId} = result.data;
-
-    const filters: Record<string, any> = {};
-    if (search) filters.search = search;
-    if (parentId) filters.folderId = parentId;
-
-    const data = await service.index(page, perPage, filters);
-    return NextResponse.json(data, {status: HTTP_STATUS.OK});
-  } catch (e) {
-    return NextResponse.json({
-      error: "Internal server error",
-      details: e instanceof Error ? e.message : 'Unknown error',
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-    })
+    return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
   }
 }

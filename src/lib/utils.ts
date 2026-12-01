@@ -1,66 +1,64 @@
-import {clsx, type ClassValue} from "clsx"
-import {twMerge} from "tailwind-merge"
-import {format, Locale, parse, parseISO} from "date-fns";
-import {es} from 'date-fns/locale';
-import * as locales from 'date-fns/locale'
-import {DocumentTypes} from "@/types/members"
+import { format, Locale, parse, parseISO } from "date-fns";
+import { es } from 'date-fns/locale';
+import { DocumentTypes } from "@/modules/members/types/members";
 
+export { cn } from "cn"
 
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
-}
 
 export const COLORS = [
-  {value: "#EF4444", label: "Rojo"},
-  {value: "#F97316", label: "Naranja"},
-  {value: "#F59E0B", label: "Amarillo"},
-  {value: "#10B981", label: "Verde"},
-  {value: "#06B6D4", label: "Cian"},
-  {value: "#3B82F6", label: "Azul"},
-  {value: "#8B5CF6", label: "Púrpura"},
-  {value: "#EC4899", label: "Rosa"},
-  {value: "#6B7280", label: "Gris"},
+  { value: "#EF4444", label: "Rojo", bg: '#F7C1C1' },
+  { value: "#F97316", label: "Naranja", bg: '#F5C4B3' },
+  { value: "#F59E0B", label: "Amarillo", bg: '#FAC775' },
+  { value: "#10B981", label: "Verde", bg: '#C0DD97' },
+  { value: "#06B6D4", label: "Cian", bg: '#9FE1CB' },
+  { value: "#3B82F6", label: "Azul", bg: '#B5D4F4' },
+  { value: "#8B5CF6", label: "Púrpura", bg: '#CECBF6' },
+  { value: "#EC4899", label: "Rosa", bg: '#F4C0D1' },
+  { value: "#6B7280", label: "Gris", bg: '#D3D1C7' },
 ]
 
 export const DEFAULT_COLOR = "#3B82F6" // Azul
 
+export function getColorBackground(color?: string) {
+  return COLORS.find((item) => item.value.toLowerCase() === color?.toLowerCase())?.bg ?? color ?? DEFAULT_COLOR
+}
+
 export const STATUS = [
-  {value: "activo", label: "Activo"},
-  {value: "inactivo", label: "Inactivo"},
-  {value: "pendiente", label: "Pendiente"}
+  { value: "1", label: "Activo" },
+  { value: "0", label: "Inactivo" },
 ]
 
-export const DEFAULT_STATUS = "activo"
+export const DEFAULT_STATUS = "1"
 
 export const DAYS_OF_WEEK = [
-  {label: "Domingo", value: 1},
-  {label: "Lunes", value: 2},
-  {label: "Martes", value: 3},
-  {label: "Miércoles", value: 4},
-  {label: "Jueves", value: 5},
-  {label: "Viernes", value: 6},
-  {label: "Sábado", value: 7}
+  { label: "Lunes", value: 1 },
+  { label: "Martes", value: 2 },
+  { label: "Miércoles", value: 3 },
+  { label: "Jueves", value: 4 },
+  { label: "Viernes", value: 5 },
+  { label: "Sábado", value: 6 },
+  { label: "Domingo", value: 7 },
 ]
 
 export const DOCUMENT_TYPES: { label: string; value: DocumentTypes }[] = [
-  {label: "Cédula", value: "cedula"},
-  {label: "Pasaporte", value: "pasaporte"},
-  {label: "Cédula de extranjería", value: "cedula_extranjeria"},
-  {label: "Tarjeta de identidad", value: "tarjeta_identidad"},
-  {label: "Otro", value: "otro"}
+  { label: "Cédula", value: "national_id" },
+  { label: "Pasaporte", value: "passport" },
+  { label: "Cédula de extranjería", value: "foreign_id" },
+  { label: "Tarjeta de identidad", value: "identity_card" },
+  { label: "Otro", value: "other" }
 ]
 
 export function getAcronym(documentType: DocumentTypes) {
   switch (documentType) {
-    case "cedula":
+    case "national_id":
       return "C.C"
-    case "pasaporte":
+    case "passport":
       return "P.P"
-    case "cedula_extranjeria":
+    case "foreign_id":
       return "C.E"
-    case "tarjeta_identidad":
+    case "identity_card":
       return "T.I"
-    case "otro":
+    case "other":
   }
 }
 
@@ -79,6 +77,7 @@ export function getInitials(name: string) {
   return name
     ?.trim()
     .split(/\s+/)
+    .slice(0, 2)
     .map(word => word.at(0)?.toLowerCase() ?? '')
     .join('')
 }
@@ -98,6 +97,12 @@ export function formatPrice(
     minimumFractionDigits: 0,
   }).format(number)
 }
+
+export function clearPrice(value: string | number) {
+  const clearedValue = value.toString().replace(/[^0-9.]/g, "").replace(/\.(\d{2})\d+$/, '.$1')
+  return parseFloat(clearedValue)
+}
+
 
 export function parseDate(date: string) {
   if (!date) throw new Error("Invalid date input")
@@ -134,7 +139,7 @@ export function formatDateTime(date: string, formatStr: string = 'EEEE, dd MMMM 
  * @param setFilter
  */
 export function handleGenericFilterChange<
-  TFilters extends Record<string, any>,
+  TFilters extends Record<string, unknown>,
   TKey extends keyof TFilters
 >(
   key: TKey,
@@ -148,4 +153,48 @@ export function handleGenericFilterChange<
       page: key !== "page" ? 1 : value,
     }
   })
+}
+
+export function getDeviceName(): string {
+  if (typeof window === "undefined" || !window.navigator) return "Web";
+
+  const ua = window.navigator.userAgent;
+  let os = "Web";
+
+  if (ua.indexOf("Windows NT 10.0") !== -1) {
+    os = "Windows 10/11";
+  } else if (ua.indexOf("Windows NT 6.3") !== -1) {
+    os = "Windows 8.1";
+  } else if (ua.indexOf("Windows NT 6.2") !== -1) {
+    os = "Windows 8";
+  } else if (ua.indexOf("Windows NT 6.1") !== -1) {
+    os = "Windows 7";
+  } else if (ua.indexOf("Macintosh") !== -1) {
+    os = "macOS";
+  } else if (ua.indexOf("iPhone") !== -1) {
+    os = "iPhone";
+  } else if (ua.indexOf("iPad") !== -1) {
+    os = "iPad";
+  } else if (ua.indexOf("Android") !== -1) {
+    os = "Android";
+  } else if (ua.indexOf("Linux") !== -1) {
+    os = "Linux";
+  }
+
+  let browser = "Browser";
+  if (ua.indexOf("Chrome") !== -1 && ua.indexOf("Edg") !== -1) {
+    browser = "Edge";
+  } else if (ua.indexOf("Chrome") !== -1 && ua.indexOf("OPR") !== -1) {
+    browser = "Opera";
+  } else if (ua.indexOf("Chrome") !== -1) {
+    browser = "Chrome";
+  } else if (ua.indexOf("Firefox") !== -1) {
+    browser = "Firefox";
+  } else if (ua.indexOf("Safari") !== -1) {
+    browser = "Safari";
+  } else if (ua.indexOf("Trident") !== -1) {
+    browser = "IE";
+  }
+
+  return `${browser} (${os})`;
 }

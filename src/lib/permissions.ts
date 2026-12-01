@@ -26,12 +26,62 @@ export const PERMISSIONS = {
     DELETE: 'delete_events',
   },
 
+  // Event Collections entity
+  EVENT_COLLECTIONS: {
+    CREATE: 'create_event_collections',
+    VIEW: 'view_event_collections',
+    EDIT: 'edit_event_collections',
+    DELETE: 'delete_event_collections',
+  },
+
+  // Event Registrations entity
+  EVENT_REGISTRATIONS: {
+    CREATE: 'create_event_registrations',
+    VIEW: 'view_event_registrations',
+    EDIT: 'edit_event_registrations',
+    DELETE: 'delete_event_registrations',
+    CHECKIN: 'checkin_event_registrations',
+  },
+
   // Members entity
   MEMBERS: {
     CREATE: 'create_members',
     VIEW: 'view_members',
     EDIT: 'edit_members',
     DELETE: 'delete_members',
+  },
+
+  // Employees entity
+  EMPLOYEES: {
+    CREATE: 'create_employees',
+    VIEW: 'view_employees',
+    EDIT: 'edit_employees',
+    DELETE: 'delete_employees',
+  },
+
+  // Absences entity
+  ABSENCES: {
+    CREATE: 'create_absences',
+    VIEW: 'view_absences',
+    EDIT: 'edit_absences',
+    DELETE: 'delete_absences',
+    APPROVE: 'approve_absences',
+  },
+
+  // Contracts entity
+  CONTRACTS: {
+    CREATE: 'create_contracts',
+    VIEW: 'view_contracts',
+    EDIT: 'edit_contracts',
+    DELETE: 'delete_contracts',
+  },
+
+  // Pastors entity
+  PASTORS: {
+    CREATE: 'create_pastors',
+    VIEW: 'view_pastors',
+    EDIT: 'edit_pastors',
+    DELETE: 'delete_pastors',
   },
 
   // Churches entity
@@ -72,6 +122,22 @@ export const PERMISSIONS = {
     VIEW: 'view_volunteers',
     EDIT: 'edit_volunteers',
     DELETE: 'delete_volunteers',
+  },
+
+  // Volunteer opportunities entity
+  VOLUNTEER_OPPORTUNITIES: {
+    CREATE: 'create_volunteer_opportunities',
+    VIEW: 'view_volunteer_opportunities',
+    EDIT: 'edit_volunteer_opportunities',
+    DELETE: 'delete_volunteer_opportunities',
+  },
+
+  // Volunteer enrollments entity
+  VOLUNTEER_ENROLLMENTS: {
+    CREATE: 'create_volunteer_enrollments',
+    VIEW: 'view_volunteer_enrollments',
+    EDIT: 'edit_volunteer_enrollments',
+    DELETE: 'delete_volunteer_enrollments',
   },
 
   // Teams entity
@@ -217,12 +283,41 @@ export const PERMISSIONS = {
     DELETE: 'delete_services',
   },
 
+  // Appointments entity
+  APPOINTMENTS: {
+    CREATE: 'create_appointments',
+    VIEW: 'view_appointments',
+    EDIT: 'edit_appointments',
+    DELETE: 'delete_appointments',
+  },
+
   // Courses entity
   COURSES: {
     CREATE: 'create_courses',
     VIEW: 'view_courses',
     EDIT: 'edit_courses',
     DELETE: 'delete_courses',
+  },
+
+  COURSE_LESSONS: {
+    CREATE: 'create_course_lessons',
+    VIEW: 'view_course_lessons',
+    EDIT: 'edit_course_lessons',
+    DELETE: 'delete_course_lessons',
+  },
+
+  COURSE_ENROLLMENTS: {
+    CREATE: 'create_course_enrollments',
+    VIEW: 'view_course_enrollments',
+    EDIT: 'edit_course_enrollments',
+    DELETE: 'delete_course_enrollments',
+  },
+
+  COURSE_LESSON_PROGRESS: {
+    CREATE: 'create_course_lesson_progress',
+    VIEW: 'view_course_lesson_progress',
+    EDIT: 'edit_course_lesson_progress',
+    DELETE: 'delete_course_lesson_progress',
   },
 
   // Audit Logs entity
@@ -272,5 +367,88 @@ export const PERMISSIONS = {
     VIEW: 'view_files',
     EDIT: 'edit_files',
     DELETE: 'delete_files',
+  },
+
+  // Database backups entity — also requires the acting user to have is_system: true
+  BACKUPS: {
+    CREATE: 'create_backups',
+    VIEW: 'view_backups',
+    DELETE: 'delete_backups',
+  },
+
+  // Tasks entity
+  TASKS: {
+    CREATE: 'create_tasks',
+    VIEW: 'view_tasks',
+    EDIT: 'edit_tasks',
+    DELETE: 'delete_tasks',
+    MANAGE_TAGS: 'manage_task_tags',
+  },
+
+  // Daily Verses (Platform Global)
+  DAILY_VERSES: {
+    VIEW: 'daily_verses.view',
+    CREATE: 'daily_verses.create',
+    ASSIGN: 'daily_verses.assign',
+    APPROVE: 'daily_verses.approve',
+    REASSIGN: 'daily_verses.reassign',
+    SETTINGS: 'daily_verses.settings',
+    STATS: 'daily_verses.stats',
+  },
+
+  // Prayer Requests entity
+  PRAYER_REQUESTS: {
+    VIEW: 'view_prayer_requests',
+    CREATE: 'create_prayer_requests',
+    EDIT: 'edit_prayer_requests',
+    DELETE: 'delete_prayer_requests',
+    MODERATE: 'moderate_prayer_requests',
+  },
+
+  // Small Groups entity
+  SMALL_GROUPS: {
+    VIEW: 'view_small_groups',
+    CREATE: 'create_small_groups',
+    EDIT: 'edit_small_groups',
+    DELETE: 'delete_small_groups',
+    MANAGE_SESSIONS: 'manage_small_group_sessions',
+  },
+
+  // Reading Plans entity
+  READING_PLANS: {
+    VIEW: 'view_reading_plans',
+    CREATE: 'create_reading_plans',
+    EDIT: 'edit_reading_plans',
+    DELETE: 'delete_reading_plans',
+  },
+  DAILY_CHALLENGES: {
+    VIEW: 'view_daily_challenges',
+    CREATE: 'create_daily_challenges',
+    EDIT: 'edit_daily_challenges',
+    DELETE: 'delete_daily_challenges',
+    STATS: 'view_daily_challenge_stats',
+  },
+
+  // Sermons entity
+  SERMONS: {
+    VIEW: 'view_sermons',
+    CREATE: 'create_sermons',
+    EDIT: 'edit_sermons',
+    DELETE: 'delete_sermons',
+  },
+
+  // Pastoral visits entity
+  PASTORAL_VISITS: {
+    VIEW: 'view_pastoral_visits',
+    CREATE: 'create_pastoral_visits',
+    EDIT: 'edit_pastoral_visits',
+    DELETE: 'delete_pastoral_visits',
+  },
+
+  // Testimonies entity
+  TESTIMONIES: {
+    VIEW: 'view_testimonies',
+    MODERATE: 'moderate_testimonies',
+    DELETE: 'delete_testimonies',
   },
 } as const;

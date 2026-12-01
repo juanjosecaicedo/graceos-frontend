@@ -1,139 +1,49 @@
-import {getStatusMessage, HTTP_STATUS} from "@/lib/http-status";
-import {NextRequest, NextResponse} from "next/server";
-import {DonationCampaignsCategoryService as service} from "@/services/donationCampaignsCategoryService";
-import {incomeCategorySchema} from "@/lib/validations";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
-export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
-  const auth = await requireApiAccess(request, "DONATIONS_CATEGORIES");
-  if (!auth.ok) return auth.response;
-
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const id = parseInt(params.id)
-
-    if (isNaN(id)) {
-      return NextResponse.json({
-        error: "ID inválido"
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: "Bad Request"
-      })
+    const { id } = await params;
+    const { data } = await api.get(`/donation-campaign-categories/${id}`);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    const category = await service.show(id)
-
-    if (!category || category.length === 0) {
-      return NextResponse.json({
-        error: "Categoría no encontrada"
-      }, {
-        status: HTTP_STATUS.NOT_FOUND,
-        statusText: "Not Found"
-      })
-    }
-
-    return NextResponse.json({
-      data: category[0]
-    }, {
-      status: HTTP_STATUS.OK,
-      statusText: "OK"
-    })
-  } catch (e) {
-    return NextResponse.json({
-      error: "Error al obtener la categoría de donaciones",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: "Internal Server Error"
-    })
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
-export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {
-  const auth = await requireApiAccess(request, "DONATIONS_CATEGORIES");
-  if (!auth.ok) return auth.response;
-
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const id = parseInt(params.id)
-    if (isNaN(id)) {
-      return NextResponse.json({
-        error: "ID inválido"
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
-      })
+    const { id } = await params;
+    const body = await request.json();
+    const { data } = await api.put(`/donation-campaign-categories/${id}`, body);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    const body = await request.json()
-    const partial = incomeCategorySchema.partial()
-    const result = partial.safeParse(body)
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format(),
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
-      })
-    }
-
-    const updatedCategory = await service.update(id, result.data)
-    return NextResponse.json({
-      data: updatedCategory
-    }, {
-      status: HTTP_STATUS.OK,
-      statusText: getStatusMessage(HTTP_STATUS.OK)
-    })
-
-  } catch (e) {
-    return NextResponse.json({
-      error: "Error al actualizar la categoría de donaciones",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    })
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
-
-export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const id = parseInt(params.id)
-    if (isNaN(id)) {
-      return NextResponse.json({
-        error: "ID inválido"
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST,
-        statusText: getStatusMessage(HTTP_STATUS.BAD_REQUEST)
-      })
+    const { id } = await params;
+    await api.delete(`/donation-campaign-categories/${id}`);
+    return NextResponse.json({ message: "Categoría eliminada correctamente" });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    const category = await service.show(id)
-    if (!category || category.length === 0) {
-      return NextResponse.json({
-        error: "Categoría no encontrada"
-      }, {
-        status: HTTP_STATUS.NOT_FOUND,
-        statusText: getStatusMessage(HTTP_STATUS.NOT_FOUND)
-      })
-    }
-
-    const deleted = await service.destroy(id)
-    return NextResponse.json({
-      message: "Categoría de donaciones eliminada correctamente",
-      data: deleted
-    }, {
-      status: HTTP_STATUS.OK,
-      statusText: getStatusMessage(HTTP_STATUS.OK)
-    })
-
-  } catch (e) {
-    return NextResponse.json({
-      error: "Error al eliminar la categoría de donaciones",
-      details: e instanceof Error ? e.message : 'Error desconocido'
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      statusText: getStatusMessage(HTTP_STATUS.INTERNAL_SERVER_ERROR)
-    })
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
-
 }

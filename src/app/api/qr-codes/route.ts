@@ -1,71 +1,39 @@
-import {NextRequest, NextResponse} from "next/server";
-import {QRService as service} from "@/services/qRService"
-import {qrQuerySchema, qrCodeSchema} from "@/lib/validations";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { NextRequest, NextResponse } from "next/server"
+import api from "@/lib/api"
+import axios from "axios"
 
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "QR_CODES");
-  if (!auth.ok) return auth.response;
-
   try {
-    const {searchParams} = new URL(request.url)
+    const { searchParams } = new URL(request.url)
+    const params: Record<string, string> = {}
 
-    const query = Object.fromEntries(searchParams.entries())
-    const result = qrQuerySchema.safeParse(query);
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format()
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
-      });
+    const page = searchParams.get("page")
+    const per_page = searchParams.get("perPage") || searchParams.get("per_page")
+    const search = searchParams.get("search")
+
+    if (page) params.page = page
+    if (per_page) params.per_page = per_page
+    if (search) params.search = search
+
+    const { data } = await api.get("/qr-codes", { params })
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
     }
-
-    const {page, perPage, search} = result.data
-    const filters: Record<string, any> = {};
-    if (search) filters.search = search
-
-    const data = await service.index(page, perPage, filters)
-    return NextResponse.json(data, {
-      status: HTTP_STATUS.OK
-    });
-  } catch (e) {
-    return NextResponse.json({
-      error: e
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return NextResponse.json({ message: "Error interno" }, { status: 500 })
   }
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await requireApiAccess(request, "QR_CODES");
-  if (!auth.ok) return auth.response;
-
   try {
-    const body = await request.json();
-
-    const result = qrCodeSchema.safeParse(body);
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format()
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
-      })
+    const body = await request.json()
+    const { data } = await api.post("/qr-codes", body)
+    return NextResponse.json(data, { status: 201 })
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
     }
-
-    const event = await service.store(result.data, {request, userId: (auth as any).userId})
-    return NextResponse.json({
-      data: event
-    }, {
-      status: HTTP_STATUS.CREATED
-    });
-
-  } catch (e) {
-    return NextResponse.json({
-      error: e
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return NextResponse.json({ message: "Error interno" }, { status: 500 })
   }
 }

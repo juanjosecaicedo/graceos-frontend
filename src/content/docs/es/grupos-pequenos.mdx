@@ -1,0 +1,141 @@
+---
+title: Grupos Pequeños y Células
+description: Administración de grupos pequeños o células, membresía, aprobación de solicitudes de ingreso y registro de sesiones y asistencias semanales.
+status: estable
+category: ministry
+order: 7
+roles: [ADMIN, Pastor]
+---
+
+## Resumen y para qué sirve
+
+El módulo de **Grupos Pequeños y Células** (`/small-groups`) permite organizar la vida comunitaria de la iglesia en grupos de discipulado, células familiares o grupos por edades/intereses:
+
+- **En el Panel Administrativo (`/small-groups`)**: permite crear y editar grupos pequeños definiendo líder, anfitrión, categoría, día y hora de reunión, dirección, cupo máximo y estado de apertura; aprobar o rechazar solicitudes pendientes de ingreso; y registrar o consultar las **sesiones semanales** con tema, número de visitantes y lista de asistencia.
+- **En la Aplicación Móvil (sección Células)**: los miembros pueden explorar el directorio de células abiertas de su iglesia, solicitar unirse o retirarse, ver sus grupos activos y, si son **líderes o colíderes** de un grupo, aprobar solicitudes de nuevos integrantes y reportar la sesión semanal con toma de asistencia directamente desde su teléfono.
+
+---
+
+## Quién puede usarlo
+
+<Permissions
+  roles={["ADMIN", "Pastor"]}
+  permissions={[
+    "view_small_groups",
+    "create_small_groups",
+    "edit_small_groups",
+    "delete_small_groups",
+    "manage_small_group_sessions",
+  ]}
+/>
+
+- **Ver grupos pequeños (`view_small_groups`)**: permite consultar el directorio de grupos, sus integrantes y el historial de sesiones.
+- **Crear y editar grupos (`create_small_groups`, `edit_small_groups`)**: permite registrar nuevas células, actualizar líder/anfitrión/horarios y aprobar o rechazar solicitudes de membresía desde el panel web.
+- **Gestionar sesiones (`manage_small_group_sessions`)**: habilita el registro de reuniones semanales y su asistencia desde el panel administrativo.
+- **Eliminar grupos (`delete_small_groups`)**: permite eliminar un grupo pequeño.
+
+<Callout type="info" title="Autogestión para líderes de célula en la App Móvil">
+  Cuando un miembro figura como **Líder** (`leader_member_id` o rol `leader` / `co_leader` activo dentro del grupo), la aplicación móvil le habilita automáticamente las funciones de **aprobar solicitudes pendientes** y **registrar la sesión semanal con asistencia**, sin necesidad de darle acceso al panel web administrativo.
+</Callout>
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Crear y configurar un Grupo Pequeño
+
+<Steps>
+  <Step title="Ir a Grupos Pequeños">
+    Desde el menú lateral (**Pastoral → Grupos Pequeños**), ingresa a `/small-groups` y haz clic en **Nuevo Grupo** (`/small-groups/create`).
+  </Step>
+  <Step title="Definir liderazgo, horario y ubicación">
+    Completa el **Nombre** de la célula, la **Descripción**, la **Categoría** (*General*, *Jóvenes*, *Parejas*, *Hombres*, *Mujeres* o *Niños*), el **Día de reunión**, la **Hora**, la **Dirección**, la **Capacidad máxima**, y selecciona al **Miembro Líder** y al **Miembro Anfitrión** (ambos de la misma iglesia).
+  </Step>
+  <Step title="Configurar apertura y estado">
+    Activa el interruptor **Abierto a solicitudes (`is_open`)** si deseas que los miembros puedan postularse desde la app móvil, y selecciona el estado **Activo** o **Inactivo**.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/grupos-pequenos-listado.png"
+  title="Directorio y detalle de Grupos Pequeños / Células"
+  description="Listado de células con filtros por categoría, día y estado, junto a la vista de detalle con integrantes y sesiones semanales."
+/>
+
+### 2. Aprobar o rechazar integrantes
+
+<Steps>
+  <Step title="Revisar solicitudes pendientes">
+    Abre el detalle del grupo en `/small-groups/[id]`. En la tarjeta de **Integrantes** verás los miembros activos y aquellos con estado **Pendiente** (`pending`).
+  </Step>
+  <Step title="Aprobar o rechazar">
+    Haz clic en **Aprobar** para activar al miembro en el grupo (lo que le envía una notificación Push FCM `SmallGroupJoinApprovedNotification`) o en **Rechazar** para descartar la solicitud.
+  </Step>
+</Steps>
+
+### 3. Registrar sesiones semanales y asistencia
+
+<Steps>
+  <Step title="Abrir el diálogo de Nueva Sesión">
+    En el detalle del grupo (`/small-groups/[id]`), haz clic en **Registrar Sesión** dentro de la tarjeta de **Sesiones Semanales** (o desde la app móvil si eres líder del grupo).
+  </Step>
+  <Step title="Completar tema, visitantes y asistencia">
+    Ingresa la **Fecha** de la reunión, el **Tema** compartido, la cantidad de **Visitantes** (`visitors_count`), las **Notas** opcionales y marca los miembros **Presentes** de la célula. Al guardar, la sesión queda registrada con su desglose de asistencia.
+  </Step>
+</Steps>
+
+---
+
+## Campos y opciones
+
+### Datos del Grupo Pequeño
+
+| Campo | Tipo / Opciones | Obligatorio | Descripción y reglas |
+| :--- | :--- | :--- | :--- |
+| **Nombre (`name`)** | Texto | Sí | Nombre identificador del grupo o célula (máximo 255 caracteres). |
+| **Categoría (`category`)** | `general`, `youth`, `couples`, `men`, `women`, `kids` | No | Segmento principal al que está dirigido el grupo. |
+| **Líder (`leader_member_id`)** | Selector de miembro | No | Miembro encargado de pastorear y dirigir el grupo. Al asignarlo, queda vinculado con rol `leader`. |
+| **Anfitrión (`host_member_id`)** | Selector de miembro | No | Miembro que facilita el hogar o lugar de reunión. |
+| **Día de reunión (`meeting_day`)** | `monday` a `sunday` | No | Día habitual de la reunión semanal. |
+| **Hora (`meeting_time`)** | Texto / Hora | No | Hora programada de la reunión (ej. `19:30`). |
+| **Dirección (`address`)** | Texto | No | Ubicación física o referencia del lugar de reunión. |
+| **Capacidad (`capacity`)** | Número entero | No | Límite máximo de integrantes activos (si se deja vacío, no aplica tope). |
+| **Abierto (`is_open`)** | Interruptor | No (por defecto `true`) | Permite o bloquea nuevas solicitudes de ingreso desde la app móvil. |
+| **Estado (`status`)** | `active`, `inactive` | No (por defecto `active`) | Define si el grupo está en funcionamiento. |
+
+### Datos de Sesión Semanal
+
+| Campo | Tipo | Obligatorio | Descripción |
+| :--- | :--- | :--- | :--- |
+| **Fecha (`date`)** | Fecha | Sí | Fecha en que se llevó a cabo la reunión del grupo. |
+| **Tema (`topic`)** | Texto | Sí | Título o enseñanza tratada en la sesión (máximo 255 caracteres). |
+| **Visitantes (`visitors_count`)** | Número entero | No (por defecto `0`) | Cantidad de invitados o personas nuevas que asistieron a la reunión. |
+| **Notas (`notes`)** | Texto largo | No | Observaciones pastorales o novedades de la sesión. |
+| **Asistencias (`attendances`)** | Lista `{ member_id, present }` | No | Registro de presencia de cada integrante activo del grupo. |
+
+---
+
+## Reglas de negocio y datos importantes
+
+- **Validación de cupo y apertura al unirse**: cuando un miembro solicita unirse desde la app móvil (`POST /api/v1/public/member/small-groups/{id}/join`), el sistema verifica que el grupo pertenezca a su misma iglesia, esté **Activo**, tenga `is_open = true` y no haya alcanzado su `capacity` máxima.
+- **Notificaciones Push FCM automáticas**:
+  - Al solicitar ingreso a un grupo, el líder recibe una notificación Push (`SmallGroupJoinRequestedNotification`).
+  - Al ser aprobado por el líder o administrador, el miembro recibe una notificación Push (`SmallGroupJoinApprovedNotification`).
+- **Privacidad del listado de miembros**: en la API pública para miembros, la nómina detallada de integrantes y sesiones recientes del grupo solo se incluye cuando el consultante ya es miembro activo o líder de esa célula.
+
+---
+
+## Errores comunes y solución
+
+| Situación | Causa probable | Cómo resolverlo |
+| :--- | :--- | :--- |
+| **Un miembro no puede solicitar unirse a una célula en la app** | El grupo tiene desactivada la opción **Abierto (`is_open`)**, está **Inactivo** o ya alcanzó su **Capacidad máxima**. | Edita el grupo en `/small-groups` para ampliar la capacidad o activar `is_open`. |
+| **El líder no ve el botón para aprobar miembros o registrar sesión en la app** | El miembro aún no está asignado como `leader_member_id` ni tiene rol `leader`/`co_leader` activo en el grupo. | Asígnalo como **Líder** del grupo desde el panel administrativo en `/small-groups`. |
+
+---
+
+## Módulos relacionados
+
+- [Miembros y Visitantes](/es/docs/miembros): directorio de miembros que participan o lideran grupos pequeños.
+- [Cuidado Pastoral y Visitas Domiciliarias](/es/docs/visitas-pastorales): seguimiento cercano a miembros de la congregación.
+- [Asistencia y Servicios](/es/docs/asistencia-servicios): control de asistencia a los servicios generales de la iglesia.

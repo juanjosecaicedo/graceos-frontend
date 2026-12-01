@@ -1,0 +1,116 @@
+---
+title: App Móvil, Notificaciones Push y Seguridad
+description: Ecosistema de autogestión móvil para miembros, canales de notificaciones Push (FCM), aislamiento multi-iglesia (X-Church-Id) y optimizaciones de seguridad.
+status: estable
+category: platform
+order: 2
+roles: [ADMIN, Pastor]
+---
+
+## Resumen y para qué sirve
+
+Esta guía documenta la arquitectura del **ecosistema móvil para miembros** y las capas de **seguridad, rendimiento y notificaciones Push (Firebase Cloud Messaging — FCM)** que conectan la aplicación móvil Flutter con el backend de **GraceOS** y el panel administrativo web:
+
+1. **Aislamiento multi-iglesia (`ResolveChurchContext` / `X-Church-Id`) y endurecimiento de seguridad pública**: validación estricta de pertenencia a iglesia en rutas autenticadas y públicas, rechazo estricto de `X-Public-Api-Key` vacía en entornos de producción y protección contra reasignación no autorizada de tokens FCM entre miembros.
+2. **Notificaciones Push FCM integrales**: envío automático de notificaciones Push en segundo plano para Citas, Voluntariado, Eventos, Cumpleaños (incluyendo miembros sin correo electrónico), Noticias, Versículo Diario, Peticiones de Oración, Cursos, Check-in QR, Grupos Pequeños, Planes de Lectura y Testimonios.
+3. **Optimización SQL y seguridad en Noticias para miembros**: filtrado nativo en base de datos mediante JSON (`whereJsonContains`) y lista blanca (*whitelist*) de campos de ordenamiento.
+4. **Mejoras de autogestión en la App Móvil**: reprogramación de citas, resumen y racha semanal de asistencia, cancelación de inscripción a eventos, perfil espiritual interactivo y próximos cumpleaños de la comunidad.
+
+---
+
+## Seguridad Multi-Iglesia y Protección de la API Pública
+
+### 1. Middleware `ResolveChurchContext` (`X-Church-Id`)
+
+Tanto el grupo de rutas administrativas (`/api/v1`, protegido por `auth:sanctum` y `2fa.verified`) como el grupo de rutas públicas para miembros (`/api/v1/public`, protegido por `ValidatePublicApiKey` y `throttle:30,1`) cuentan con el middleware `ResolveChurchContext`:
+
+- **Validación de formato**: si la petición incluye el encabezado `X-Church-Id` (insensible a mayúsculas/minúsculas), verifica que sea un número entero positivo válido; de lo contrario responde `422 Unprocessable Entity`.
+- **En rutas administrativas (`auth:sanctum`)**: si el usuario autenticado no es administrador global (`is_system = false`), comprueba que pertenezca a la iglesia indicada en `X-Church-Id` (`$user->churchIds()`). Si no tiene acceso a esa sede, bloquea la petición con `403 Forbidden`. Si tiene acceso, inyecta `church_id` en el contexto de la petición.
+- **En rutas públicas de miembros (`v1/public/member/*`)**: cuando se resuelve el miembro por `member_id` o `document_number` (`ResolveMemberRequest`) y se envía el encabezado `X-Church-Id`, verifica que coincida exactamente con `$member->church_id`, devolviendo `403 Forbidden` ante cualquier discrepancia entre iglesias.
+
+### 2. Validación estricta de `X-Public-Api-Key` en producción
+
+El middleware `ValidatePublicApiKey` protege todos los endpoints consumidos por la aplicación móvil:
+
+- En entornos de **producción** (`app()->isProduction()`), si la variable de configuración `PUBLIC_API_KEY` (`config('app.public_api_key')`) está vacía o no fue configurada, el servidor **nunca realiza un bypass silencioso**: rechaza cualquier solicitud con `401 Unauthorized`.
+- Compara de forma segura (`hash_equals`) el valor configurado contra el encabezado `X-Public-Api-Key` enviado por la app móvil.
+
+### 3. Protección de Tokens FCM (`MemberDeviceTokenController`)
+
+Al registrar o actualizar un token de dispositivo para notificaciones Push (`POST /api/v1/public/device-tokens`):
+
+- Si se envía `member_id` junto con el encabezado `X-Church-Id`, el sistema verifica que el miembro pertenezca a esa iglesia (`403` si no coincide).
+- **Prevención de secuestro o reasignación cruzada de token**: si el token FCM ya existe en la base de datos asociado a un `member_id` distinto, el sistema rechaza la reasignación con `403 Forbidden` para impedir que un dispositivo suplante o intercepte las notificaciones de otro miembro.
+
+---
+
+## Optimización SQL y Seguridad en Noticias (`MemberNewsController`)
+
+El listado de noticias para miembros (`GET /api/v1/public/member/news`) aplica dos mejoras críticas de rendimiento y seguridad:
+
+1. **Whitelist estricta de ordenamiento**: el parámetro `sort_by` se valida contra una lista blanca cerrada (`published_at`, `created_at`, `title`) y `sort_order` contra (`asc`, `desc`), utilizando `published_at desc` por defecto para impedir inyecciones o errores SQL en cláusulas `ORDER BY`.
+2. **Filtrado SQL nativo con `whereJsonContains` (sin carga en memoria)**: en lugar de cargar todas las noticias en memoria con `->get()` y filtrarlas en PHP, la consulta aplica directamente en SQL el aislamiento por `church_id` del miembro y evalúa el campo JSON `notification_recipients` (`mode = all`, `member_ids` o segmentos como `baptized`, `pastors`, `with_decision`, `new_believers` y `spiritual_levels`) antes de ejecutar `->paginate()`.
+
+---
+
+## Cobertura de Notificaciones Push (FCM)
+
+Todas las notificaciones del sistema extienden `BaseNotification` (ejecutándose en cola con el idioma configurado de la iglesia) e integran el canal **`FcmChannel`** cuando el destinatario es un miembro con dispositivos registrados (`deviceTokens`):
+
+| Módulo / Evento | Notificación disparada | Cuándo se envía por Push FCM (y otros canales) |
+| :--- | :--- | :--- |
+| **Citas Pastorales** | `AppointmentCreatedNotification`, `AppointmentAssignedNotification`, `AppointmentConfirmedNotification`, `AppointmentRejectedNotification`, `AppointmentReminderNotification`, `AppointmentMeetingLinkAssignedNotification` | Al crearse, asignarse responsable, confirmarse, rechazarse, asignarse enlace virtual o cumplirse el recordatorio previo de una cita del miembro. |
+| **Voluntariado** | `VolunteerEnrollmentApprovedNotification`, `VolunteerEnrollmentRejectedNotification`, `VolunteerOpportunityReminderNotification` | Cuando se aprueba o rechaza la postulación de un miembro a una oportunidad de servicio o se envía el recordatorio previo. |
+| **Eventos** | `EventRegistrationReminderNotification` | Recordatorio automático previo al inicio de un evento para miembros con inscripción confirmada. |
+| **Cumpleaños (`CheckBirthdaysJob`)** | `CustomCommunicationNotification` | Se ejecuta diariamente para **todos los miembros activos que cumplen años hoy, incluso si no tienen correo electrónico**: envía **Email** (si tiene correo), **WhatsApp** (si tiene teléfono) y **Push FCM** (si tiene token de dispositivo en la app móvil). |
+| **Noticias** | `NewsPublishedNotification` | Al publicar una noticia (`PublishNewsController`), notifica vía Push FCM a los miembros activos con dispositivos registrados que coincidan con la segmentación de destinatarios (`News::isRecipient()`). |
+| **Versículo Diario** | `DailyVersePublishedNotification` | Cuando `PublishDailyVerseJob` publica el versículo del día, envía Push FCM a todos los miembros activos con token en iglesias que tengan `daily_verse_enabled = true`. |
+| **Peticiones de Oración** | `PrayerReceivedNotification` | Cuando otro miembro pulsa **«Estoy orando»** sobre una petición en el muro. |
+| **Escuelas y Cursos** | `CourseCompletedNotification` | Cuando el miembro completa el 100 % de las lecciones de un curso y se emite automáticamente su certificado UUID. |
+| **Carnet Digital / Check-in QR y Asistencia Automática** | `AttendanceCheckInNotification` | Al escanear exitosamente el código QR del carnet digital del miembro en `/attendance` o al registrarse su **asistencia automática por geolocalización** (`POST /api/v1/public/member/attendances/auto-check-in`). |
+| **Diezmos y Ofrendas en Línea** | `OfferingReceiptNotification`, `DonationCertificateNotification` | Al confirmarse el pago en Stripe (Push FCM + Email) y al solicitar el certificado anual de donación (Email + WhatsApp). |
+| **Grupos Pequeños / Células** | `SmallGroupJoinRequestedNotification`, `SmallGroupJoinApprovedNotification` | Al líder cuando un miembro solicita unirse a su célula, y al miembro cuando su solicitud es aprobada. |
+| **Planes de Lectura** | `ReadingPlanCompletedNotification` | Cuando el miembro completa todos los días de un plan de lectura bíblica. |
+| **Muro de Testimonios** | `TestimonyEncouragedNotification` | Cuando otro miembro reacciona («¡Gloria a Dios!») a un testimonio aprobado. |
+
+---
+
+## Catálogo de Módulos y Mejoras en la App Móvil
+
+Desde la pantalla de inicio de la aplicación móvil, el miembro cuenta con acceso directo a los nuevos módulos y a las mejoras de autogestión sobre los módulos existentes:
+
+<Steps>
+  <Step title="Reprogramar Citas Pastorales">
+    En el detalle de una cita propia (`PATCH /api/v1/public/member/appointments/{id}/reschedule`), el miembro puede elegir una nueva fecha y hora futura (`scheduled_at`). El servidor verifica que sea el titular de la cita y valida todas las reglas de agenda de la iglesia (`validateSchedulingRules`).
+  </Step>
+  <Step title="Resumen, Racha Semanal y Asistencia Automática por Geolocalización">
+    En la pantalla de **Mis Asistencias**, una tarjeta superior (`GET /api/v1/public/member/attendances/summary`) muestra el total de asistencias (`total_attendances`), desglose entre **Servicios** (`total_services`) y **Eventos** (`total_events`), fecha de última asistencia y la **racha de semanas consecutivas (`streak_weeks`)**.
+    Además, cuando la **Asistencia automática por geolocalización** está activa en el sistema:
+    - La app carga el contexto de la iglesia a la que pertenece el miembro (`GET /api/v1/public/member/attendances/auto-context`), incluyendo sus coordenadas, el radio permitido en metros (`radius_meters`), el margen de llegada anticipada (`early_arrival_minutes`), los servicios de ese día y los eventos activos de hoy.
+    - Cuando el miembro con sesión activa se encuentra dentro del radio configurado durante la ventana horaria del servicio o evento (desde `hora_inicio - early_arrival_minutes` hasta `hora_fin`), la app envía automáticamente `POST /api/v1/public/member/attendances/auto-check-in`, muestra una notificación local/Push de confirmación y actualiza el banner de estado de su iglesia en **Mi Asistencia**. Si el servicio aún no ha comenzado, programa un temporizador para evaluar la ubicación automáticamente cuando inicie el horario.
+  </Step>
+  <Step title="Cancelar Inscripción a Eventos">
+    En **Mis Inscripciones a Eventos**, el miembro puede cancelar su propia participación (`DELETE /api/v1/public/member/event-registrations/{id}/cancel`) previa confirmación, cambiando el estado de su registro a `cancelled` y liberando el cupo.
+  </Step>
+  <Step title="Comunidad: Perfil Espiritual y Cumpleaños de la Iglesia">
+    Desde el acceso rápido **Comunidad**, el miembro consulta su **Perfil Espiritual** (`GET /api/v1/public/member/spiritual-profile`, con puntaje de 0 a 100, desglose por criterio e hitos: decisión de fe, bautismo, liderazgo y equipos) y la lista de **Cumpleaños próximos de su iglesia** en los siguientes 10 días (`GET /api/v1/public/member/birthdays`), la cual expone únicamente nombre, día/mes (`MM-DD`) y color de avatar (sin datos sensibles y respetando la preferencia de privacidad `show_birthday_in_community`).
+  </Step>
+  <Step title="Nuevos Módulos Pastorales y de Formación">
+    Accesos directos en el inicio móvil para **Oración** (`/prayer-requests`), **Cursos y Certificados** (`/courses`), **Carnet Digital QR** (`/digital-card`), **Ofrendas en Línea y Certificados** (`/offerings`), **Células / Grupos Pequeños** (`/small-groups`), **Mi Perfil, Familia y Preferencias** (`/profile`), **Planes de Lectura** (`/reading-plans`), **Prédicas** (`/sermons`), **Visitas Pastorales** (`/pastoral-visits`) y **Testimonios** (`/testimonies`).
+  </Step>
+</Steps>
+
+---
+
+## Módulos relacionados
+
+- [Peticiones de Oración](/es/docs/peticiones-oracion)
+- [Grupos Pequeños y Células](/es/docs/grupos-pequenos)
+- [Planes de Lectura Bíblica y Devocionales](/es/docs/planes-lectura)
+- [Biblioteca de Prédicas y Series](/es/docs/predicas-series)
+- [Cuidado Pastoral y Visitas Domiciliarias](/es/docs/visitas-pastorales)
+- [Muro de Testimonios](/es/docs/testimonios)
+- [Miembros y Visitantes](/es/docs/miembros)
+- [Asistencia y Servicios](/es/docs/asistencia-servicios)
+- [Citas Pastorales y Escuelas](/es/docs/citas-escuelas)
+- [Finanzas y Donaciones](/es/docs/finanzas)

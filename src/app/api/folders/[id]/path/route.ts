@@ -1,43 +1,51 @@
-import {NextRequest, NextResponse} from 'next/server';
-import {db} from '@/drizzle/db';
-import {folders} from '@/modules/storage-manager/db-schema/folders';
-import {eq} from 'drizzle-orm';
-import {HTTP_STATUS} from "@/lib/http-status";
+import { NextRequest, NextResponse } from 'next/server';
+import api from '@/lib/api';
+import axios from 'axios';
+
+interface FolderResource {
+  id: string;
+  type: string;
+  attributes: {
+    name: string;
+    parent_id: number | null;
+  };
+}
+
+async function fetchFolder(id: string | number): Promise<FolderResource | null> {
+  try {
+    const { data } = await api.get(`/folders/${id}`);
+    return data?.data ?? null;
+  } catch {
+    return null;
+  }
+}
 
 export async function GET(
-  request: NextRequest,
-  {params}: { params: Promise<{ id: string }> }
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-
-    const {id} = await params;
-    const folderId = parseInt(id);
-    const path = [];
-    let currentId: number | null = folderId;
+    const { id } = await params;
+    const path: { label: string; href: string }[] = [];
+    let currentId: string | number | null = id;
 
     while (currentId) {
-      const folder: any = await db.query.folders.findFirst({
-        where: eq(folders.id, currentId)
-      });
-
+      const folder = await fetchFolder(currentId);
       if (!folder) break;
 
       path.unshift({
-        label: folder.name,
+        label: folder.attributes.name,
         href: `/storage-manager?id=${folder.id}`,
       });
 
-      currentId = folder.parentId;
+      currentId = folder.attributes.parent_id;
     }
 
     return NextResponse.json(path);
   } catch (error) {
-    return NextResponse.json(
-      {
-        error: 'Internal Server Error',
-        details: error instanceof Error ? error.message : 'Unknown error',
-      },
-      {status: HTTP_STATUS.INTERNAL_SERVER_ERROR}
-    );
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

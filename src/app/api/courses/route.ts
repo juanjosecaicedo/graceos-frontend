@@ -1,69 +1,49 @@
 import { NextRequest, NextResponse } from "next/server";
-import { HTTP_STATUS, getStatusMessage } from "@/lib/http-status";
-import { CourseService } from "@/services/courseService";
-import { courseQuerySchema, courseSchema } from "@/lib/validations";
-import { requireApiAccess } from "@/lib/permissionManager";
+import api from "@/lib/api";
+import axios from "axios";
 
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "COURSES");
-  if (!auth.ok) return auth.response;
-
   try {
-    const { searchParams } = new URL(request.url)
-    const parsed = courseQuerySchema.safeParse({
-      search: searchParams.get("search") || undefined,
-      page: searchParams.get("page") || undefined,
-      perPage: searchParams.get("perPage") || undefined,
-      orderDirection: searchParams.get("orderDirection") || undefined,
-      orderBy: searchParams.get("orderBy") || undefined,
-      level: searchParams.get("level") || undefined,
-      status: searchParams.get("status") || undefined,
-      churchId: searchParams.get("churchId") || undefined,
-    })
+    const { searchParams } = new URL(request.url);
+    const params: Record<string, string> = {};
 
-    if (!parsed.success) {
-      return NextResponse.json({ error: "Parámetros inválidos", details: parsed.error.errors }, { status: HTTP_STATUS.BAD_REQUEST })
+    const page = searchParams.get("page");
+    const per_page = searchParams.get("perPage") || searchParams.get("per_page");
+    const search = searchParams.get("search");
+    const church_id = searchParams.get("churchId") || searchParams.get("church_id");
+    const level = searchParams.get("level");
+    const status = searchParams.get("status");
+
+    if (page) params.page = page;
+    if (per_page) params.per_page = per_page;
+    if (search) params.search = search;
+    if (church_id) params.church_id = church_id;
+    if (level) params.level = level;
+    if (status) params.status = status;
+
+    const { data } = await api.get("/courses", { params });
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    const { filters } = await CourseService.withChurchScope(request, parsed.data)
-    const result = await CourseService.index(parsed.data.page!, parsed.data.perPage!, filters)
-
-    return NextResponse.json(result, { status: HTTP_STATUS.OK, statusText: getStatusMessage(HTTP_STATUS.OK) })
-  } catch (e) {
-    console.error("Error fetching courses:", e)
-    return NextResponse.json({ error: "Error al obtener los cursos" }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await requireApiAccess(request, "COURSES");
-  if (!auth.ok) return auth.response;
-
   try {
-    const body = await request.json()
-    const validation = courseSchema.safeParse(body)
-
-    if (!validation.success) {
-      return NextResponse.json({ error: "Datos inválidos", details: validation.error.errors }, { status: HTTP_STATUS.BAD_REQUEST })
+    const body = await request.json();
+    const { data } = await api.post("/courses", body);
+    return NextResponse.json(data, { status: 201 });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    const { filters: scoped } = await CourseService.withChurchScope(request, { churchId: (validation.data as any).churchId })
-
-    const scopedChurchId = Array.isArray((scoped as any).churchId)
-      ? (scoped as any).churchId[0]
-      : (scoped as any).churchId
-
-    if (!scopedChurchId) {
-      return NextResponse.json({ error: "No tiene permisos para crear el curso en la iglesia indicada" }, { status: HTTP_STATUS.FORBIDDEN })
-    }
-
-    const payload = { ...validation.data, churchId: scopedChurchId }
-
-    const created = await CourseService.store(payload as any, { request, userId: (auth as any).userId })
-
-    return NextResponse.json({ message: "Curso creado exitosamente", data: created }, { status: HTTP_STATUS.CREATED })
-  } catch (e) {
-    console.error("Error creating course:", e)
-    return NextResponse.json({ error: "Error al crear el curso" }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

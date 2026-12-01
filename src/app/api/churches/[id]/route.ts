@@ -1,76 +1,49 @@
-import {NextRequest, NextResponse} from "next/server";
-import {ChurchService as service} from "@/services/churchService";
-import {updateChurchSchema} from "@/lib/validations";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {parseDate} from "@/lib/utils";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
-export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
-  const auth = await requireApiAccess(request, "CHURCHES");
-  if (!auth.ok) return auth.response;
-
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const userId = Number.parseInt(params.id)
-    const event = await service.show(userId)
-    return NextResponse.json(event, {
-      status: HTTP_STATUS.OK
-    })
-  } catch (e) {
-    return NextResponse.json({
-      error: "Error ",
-      details: e instanceof Error ? e.message : "Error desconocido"
-    })
-  }
-}
-
-export async function PUT(request: NextRequest, {params}: { params: { id: string } }) {
-  const auth = await requireApiAccess(request, "CHURCHES");
-  if (!auth.ok) return auth.response;
-
-  const id = Number.parseInt(params.id)
-
-  try {
-    const body = await request.json()
-    if (body.foundationDate) body.foundationDate = parseDate(body.foundationDate)
-
-    const result = updateChurchSchema.safeParse(body);
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format(),
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
-      })
+    const { id } = await params;
+    const { data } = await api.get(`/churches/${id}`);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
     }
-
-    const event = await service.update(id, result.data, {request, userId: (auth as any).userId})
-    return NextResponse.json(event, {
-      status: HTTP_STATUS.OK
-    })
-  } catch (e) {
-    return NextResponse.json({
-      error: e,
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }
 
-export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
-  const auth = await requireApiAccess(request, "CHURCHES");
-  if (!auth.ok) return auth.response;
-
-  const id = Number.parseInt(params.id)
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const event = await service.destroy(id, {request, userId: (auth as any).userId})
-    return NextResponse.json(event, {
-      status: HTTP_STATUS.OK
-    })
-  } catch (e) {
-    return NextResponse.json({
-      error: "Error",
-      details: e instanceof Error ? e.message : "Error desconocido"
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    const { id } = await params;
+    const body = await request.json();
+    const { data } = await api.put(`/churches/${id}`, body);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const { id } = await params;
+    const { data } = await api.delete(`/churches/${id}`);
+    return NextResponse.json(data);
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

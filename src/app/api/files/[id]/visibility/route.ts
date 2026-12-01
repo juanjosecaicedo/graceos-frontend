@@ -1,57 +1,71 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireApiAccess } from "@/lib/permissionManager";
-import { HTTP_STATUS } from "@/lib/http-status";
-import { FileVisibilityService } from "@/modules/storage-manager/services/fileVisibilityService";
+import api from "@/lib/api";
+import axios from "axios";
 
-/**
- * GET /api/files/[id]/visibility
- * Returns the list of church IDs that can view the file. Empty array => público (todas las iglesias)
- */
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
-  const auth = await requireApiAccess(request, "FILES");
-  if (!auth.ok) return auth.response;
+type FileVisibilityResource = {
+  id: number | string;
+  attributes?: { church_id?: number };
+};
+
+export async function GET(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
 
   try {
-    const fileId = Number(params.id);
-    if (!Number.isFinite(fileId)) {
-      return NextResponse.json({ error: "ID inválido" }, { status: HTTP_STATUS.BAD_REQUEST });
-    }
+    const { data } = await api.get('/file-visibilities', {
+      params: { file_id: id, per_page: 100 },
+    });
 
-    const ids = await FileVisibilityService.listChurchIdsByFile(fileId);
-    return NextResponse.json({ data: ids }, { status: HTTP_STATUS.OK });
-  } catch (e) {
-    const message = e instanceof Error ? e.message : "Unknown error";
-    return NextResponse.json({ error: "Internal server error", details: message }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR });
+    const church_ids: number[] = ((data?.data ?? []) as FileVisibilityResource[]).map(
+      (v) => v.attributes?.church_id
+    ).filter((id): id is number => Boolean(id));
+
+    return NextResponse.json({ data: church_ids });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 });
+    }
+    return NextResponse.json({ message: 'Error interno' }, { status: 500 });
   }
 }
 
-/**
- * PUT /api/files/[id]/visibility
- * Replaces the list of church IDs that can view the file. Send { churchIds: number[] }
- * Passing an empty array makes the file public for todas las iglesias.
- */
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
-  const auth = await requireApiAccess(request, "FILES");
-  if (!auth.ok) return auth.response;
+export async function PUT(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  const body = await request.json().catch(() => ({}));
+  const churchIds: number[] = Array.isArray(body?.churchIds) ? body.churchIds : [];
 
   try {
-    const fileId = Number(params.id);
-    if (!Number.isFinite(fileId)) {
-      return NextResponse.json({ error: "ID inválido" }, { status: HTTP_STATUS.BAD_REQUEST });
+    // Get current visibility records to delete them
+    const { data: currentData } = await api.get('/file-visibilities', {
+      params: { file_id: id, per_page: 100 },
+    });
+
+    const current: FileVisibilityResource[] = currentData?.data ?? [];
+
+    // Delete all current visibilities for this file
+    await Promise.all(
+      current.map((v) => api.delete(`/file-visibilities/${v.id}`))
+    );
+
+    // Bulk create new visibilities
+    if (churchIds.length > 0) {
+      const visibilities = churchIds.map((church_id) => ({
+        file_id: Number(id),
+        church_id,
+      }));
+      await api.post('/file-visibilities/bulk', { visibilities });
     }
 
-    const body = await request.json().catch(() => ({}));
-    const raw = Array.isArray(body) ? body : (body?.churchIds ?? []);
-    if (!Array.isArray(raw)) {
-      return NextResponse.json({ error: "Formato inválido" }, { status: HTTP_STATUS.BAD_REQUEST });
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 });
     }
-
-    const churchIds: number[] = raw.map((v: any) => Number(v)).filter((v: any) => Number.isFinite(v));
-
-    await FileVisibilityService.replaceForFile(fileId, churchIds);
-    return NextResponse.json({ success: true }, { status: HTTP_STATUS.OK });
-  } catch (e) {
-    const message = e instanceof Error ? e.message : "Unknown error";
-    return NextResponse.json({ error: "Internal server error", details: message }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR });
+    return NextResponse.json({ message: 'Error interno' }, { status: 500 });
   }
 }

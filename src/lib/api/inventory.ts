@@ -23,7 +23,7 @@ export class InventoryApiClient extends BaseApi {
       }
     })
 
-    const response = await this.request<any>(`?${params.toString()}`)
+    const response = await this.request<Partial<PaginatedInventoryResponse>>(`?${params.toString()}`)
     return {
       data: response.data || [],
       page: response.page || 1,
@@ -85,7 +85,7 @@ export class InventoryApiClient extends BaseApi {
       }
     })
 
-    const response = await this.request(this.baseUrl + '/export?' + params.toString(), {})
+    const response = await fetch(this.baseUrl + '/export?' + params.toString())
     return response.blob()
   }
 }

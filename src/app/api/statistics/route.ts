@@ -1,57 +1,18 @@
-import {NextRequest, NextResponse} from "next/server";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {UserService} from "@/services/userService";
-import {requireApiAccess} from "@/lib/permissionManager";
-
+import { NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAccess(request, "DASHBOARD");
-  if (!auth.ok) return auth.response;
-
   try {
-    const {EventService} = await import('@/services/eventService');
-    const {TeamService} = await import('@/services/teamService');
-    const {MemberService} = await import('@/services/memberService');
-    const {ExpenseService} = await import('@/services/expenseService');
-    const {IncomeService} = await import('@/services/incomeService');
-    const {DonationService} = await import('@/services/donationService');
-    const {AttendanceService} = await import('@/services/attendanceService')
-    const {FinancialService} = await import('@/services/financialService');
-
     const params = new URL(request.url).searchParams;
-    let churchIdsParam = params.get('churchIds')
-
-    const authUser = await UserService.auth(request)
-    let churchIds: number[] | undefined = undefined;
-
-    if (churchIdsParam?.length) {
-      churchIds = churchIdsParam.split(',').map(Number)
-    }
-
-    if (!authUser.isGlobal && authUser.churchIds && !churchIds) {
-      churchIds = authUser.churchIds
-    }
-
-    return NextResponse.json({
-      data: {
-        events: await EventService.getStatistics(churchIds),
-        donations: await DonationService.getStatistics(churchIds),
-        incomes: await IncomeService.getStatistics(churchIds),
-        members: await MemberService.getStatistics(churchIds),
-        eventAttendance: await AttendanceService.getStatistics(churchIds),
-        financial: await FinancialService.getStatistics(churchIds),
-      }
-    }, {
-      status: HTTP_STATUS.OK,
-    })
-
+    const { data } = await api.get(`/statistics?${params.toString()}`);
+    return NextResponse.json(data);
   } catch (error) {
-    console.error(error)
-    return NextResponse.json({
-      error: 'Error al obtener las estadísticas.',
-      details: error instanceof Error ? error.message : 'Unknown error',
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-    })
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      });
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 });
   }
 }

@@ -1,9 +1,11 @@
 "use client";
+
 import * as React from "react";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useTranslation } from "@/context/i18n-context";
 
 export interface RenameItemDialogProps {
   open: boolean;
@@ -18,70 +20,67 @@ export interface RenameItemDialogProps {
 export function RenameItemDialog({
   open,
   defaultValue = "",
-  title = "Renombrar",
-  description = "Ingresa el nuevo nombre y presiona Guardar.",
+  title,
+  description,
   loading = false,
   onSubmit,
   onOpenChange,
 }: RenameItemDialogProps) {
+  const { t } = useTranslation();
+  const [prevDefault, setPrevDefault] = React.useState(defaultValue);
   const [name, setName] = React.useState<string>(defaultValue);
   const [error, setError] = React.useState<string>("");
 
-  React.useEffect(() => {
-    if (open) {
-      setName(defaultValue);
-      setError("");
-    }
-  }, [open, defaultValue]);
+  if (defaultValue !== prevDefault) {
+    setPrevDefault(defaultValue);
+    setName(defaultValue);
+    setError("");
+  }
 
   const handleSubmit = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
+    e?.preventDefault();
     const trimmed = (name ?? "").trim();
-    if (!trimmed) {
-      setError("El nombre es obligatorio");
-      return;
-    }
-    if (trimmed === (defaultValue ?? "").trim()) {
-      // No changes
-      onOpenChange(false);
-      return;
-    }
+    if (!trimmed) return setError(t("storage_manager.name_required"));
+    if (trimmed === (defaultValue ?? "").trim()) return onOpenChange(false);
     try {
       await onSubmit(trimmed);
     } catch (err) {
       console.error(err);
-      setError("No se pudo renombrar. Inténtalo nuevamente.");
-      return;
+      setError(t("storage_manager.rename_error"));
     }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-xl">{title}</DialogTitle>
-          <DialogDescription className="text-base">{description}</DialogDescription>
+          <DialogTitle>{title || t("storage_manager.rename")}</DialogTitle>
+          <DialogDescription>
+            {description || t("storage_manager.rename_desc", { name: defaultValue })}
+          </DialogDescription>
         </DialogHeader>
-        <form className="flex gap-4" onSubmit={handleSubmit}>
-          <div className="grid grow gap-3 w-full">
-            <Label htmlFor="new-name">Nuevo nombre</Label>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="new-name">{t("storage_manager.new_name")}</Label>
             <Input
               id="new-name"
-              name="new-name"
-              placeholder="Nombre"
+              placeholder={t("storage_manager.new_name_placeholder")}
               value={name}
               onChange={(e) => setName(e.target.value)}
               autoFocus
               disabled={loading}
               required
             />
-            {error ? (
-              <p className="text-sm text-destructive">{error}</p>
-            ) : null}
+            {error && <p className="text-xs text-destructive">{error}</p>}
           </div>
-          <Button type="submit" className="self-end" disabled={loading}>
-            {loading ? "Guardando..." : "Guardar"}
-          </Button>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              {t("storage_manager.cancel")}
+            </Button>
+            <Button type="submit" disabled={loading}>
+              {loading ? t("storage_manager.saving") : t("storage_manager.save")}
+            </Button>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

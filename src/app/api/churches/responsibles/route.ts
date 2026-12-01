@@ -1,39 +1,36 @@
-import {NextRequest, NextResponse} from "next/server";
-import {ChurchService as service} from "@/services/churchService"
-import {churchQuerySchema, churchSchema} from "@/lib/validations";
-import {HTTP_STATUS} from "@/lib/http-status";
+import api from "@/lib/api";
+import axios from "axios";
+import { NextRequest, NextResponse } from "next/server";
+
 
 export async function GET(request: NextRequest) {
   try {
-    const {searchParams} = new URL(request.url)
+    const { searchParams } = new URL(request.url);
+    const params: Record<string, string> = {};
 
-    const query = Object.fromEntries(searchParams.entries())
-    const result = churchQuerySchema.safeParse(query);
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format()
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
+    const page = searchParams.get("page");
+    const per_page = searchParams.get("perPage") || searchParams.get("per_page");
+    const church_id = searchParams.get("church_id");
+    const search = searchParams.get("search");
+    const type = searchParams.get("type");
+    const status = searchParams.get("status");
+
+    if (page) params.page = page;
+    if (per_page) params.per_page = per_page;
+    if (church_id) params.church_id = church_id;
+    if (search) params.search = search;
+    if (type) params.type = type;
+    if (status) params.status = status;
+
+    const { data } = await api.get("/churches/responsibles", { params });
+    return NextResponse.json(data);
+
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
       });
     }
-
-    const {page, perPage, search, name, status, type} = result.data
-    const filters: Record<string, any> = {};
-    if (search) filters.search = search
-    if (name) filters.name = name
-    if (type) filters.type = type
-    if (status) filters.status = status
-
-    const data = await service.getAllResponsibles(page, perPage, filters)
-    return NextResponse.json(data, {
-      status: HTTP_STATUS.OK
-    });
-  } catch (e) {
-    return NextResponse.json({
-      error: "Error",
-      details: e instanceof Error ? e.message : "Error desconocido"
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
   }
 }

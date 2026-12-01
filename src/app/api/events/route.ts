@@ -1,72 +1,29 @@
-import {NextRequest, NextResponse} from "next/server";
-import {EventService as service} from "@/services/eventService"
-import {eventQuerySchema, eventSchema} from "@/lib/validations";
-import {HTTP_STATUS} from "@/lib/http-status";
-import {parseDate} from "@/lib/utils";
-import {requireApiAccess} from "@/lib/permissionManager";
+import { NextRequest, NextResponse } from "next/server";
+import api from "@/lib/api";
+import axios from "axios";
 
 export async function GET(request: NextRequest) {
   try {
-    const {searchParams} = new URL(request.url)
-
-    const query = Object.fromEntries(searchParams.entries())
-    const result = eventQuerySchema.safeParse(query);
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format()
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
-      });
+    const { searchParams } = new URL(request.url)
+    const { data } = await api.get('/events', { params: Object.fromEntries(searchParams) })
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
     }
-
-    const {page, perPage, search, title} = result.data
-    const date = result.data.date ? result.data.date : undefined;
-
-    const data = await service.index(page, perPage, {search, title, date})
-    return NextResponse.json(data, {
-      status: HTTP_STATUS.OK
-    });
-  } catch (e) {
-    return NextResponse.json({
-      error: e
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return NextResponse.json({ message: 'Error interno' }, { status: 500 })
   }
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await requireApiAccess(request, "EVENTS");
-  if (!auth.ok) return auth.response;
+  const body = await request.json()
   try {
-    const body = await request.json();
-    const result = eventSchema.safeParse(body);
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format()
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
-      })
+    const { data } = await api.post('/events', body)
+    return NextResponse.json(data, { status: 201 })
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, { status: error.response?.status ?? 500 })
     }
-
-    const formattedData = {
-      ...result.data,
-      start: new Date(`${result.data.start}:00Z`),
-      end: new Date(`${result.data.end}:00Z`)
-    };
-
-    const event = await service.store(formattedData, {request, userId: (auth as any).userId})
-    return NextResponse.json({
-      data: event
-    }, {
-      status: HTTP_STATUS.CREATED
-    });
-
-  } catch (e) {
-    return NextResponse.json({
-      error: e
-    }, {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR
-    })
+    return NextResponse.json({ message: 'Error interno' }, { status: 500 })
   }
 }

@@ -1,7 +1,8 @@
-import {number, z} from "zod"
-import {baseQuerySchema} from "@/lib/zod-validations/base";
+import { number, z } from "zod"
+import { baseQuerySchema } from "@/lib/zod-validations/base";
 
-export const COLOR = z.string().regex(/^#[0-9A-F]{6}$/i, "Debe ser un color hexadecimal válido").default("#3B82F6")
+export const COLOR_VALIDATION = z.string().regex(/^#[0-9A-F]{6}$/i, "Debe ser un color hexadecimal válido")
+export const COLOR = COLOR_VALIDATION.default("#3B82F6")
 
 /* -------------------------------------------------------------------------- */
 /*                             ROLES PERSONALIZADOS                           */
@@ -22,8 +23,7 @@ export type CustomRoleFormData = z.infer<typeof customRoleSchema>
 /*                                   USUARIOS                                 */
 /* -------------------------------------------------------------------------- */
 export const userSchema = z.object({
-  firstName: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
-  lastName: z.string().min(2, "El apellido debe tener al menos 2 caracteres"),
+  name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
   email: z.string().email("Email inválido"),
   phone: z.string().optional(),
   avatar: z.string().optional(),
@@ -31,8 +31,8 @@ export const userSchema = z.object({
   roleId: z.string().min(1, "Debe seleccionar un rol"),
   status: z.enum(["activo", "inactivo", "pendiente"]).default("pendiente"),
   password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
-  requestNewPassword: z.boolean().default(false),
-  isGlobal: z.boolean().default(false),
+  request_new_password: z.boolean().default(false),
+  is_system: z.boolean().default(false),
   notes: z.string().optional(),
 })
 
@@ -171,48 +171,6 @@ export const updateQrCodeSchema = qrCodeSchema.partial()
 export type UpdateQRCodeInput = z.infer<typeof updateQrCodeSchema>
 
 /* -------------------------------------------------------------------------- */
-/*                                    NEWS                                    */
-/* -------------------------------------------------------------------------- */
-export const newsSchema = z.object({
-  title: z.string().min(5, "El título debe tener al menos 5 caracteres"),
-  content: z.string().min(20, "El contenido debe tener al menos 20 caracteres"),
-  category: z.enum(["anuncio", "evento", "interno", "campaña", "testimonio"]),
-  date: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
-  visibility: z.enum(["publico", "privado", "solo_lideres"]),
-})
-
-export const newsQuerySchema = baseQuerySchema.extend({
-  category: z.string().optional(),
-})
-
-export type NewsFormData = z.infer<typeof newsSchema>
-
-/* -------------------------------------------------------------------------- */
-/*                               VOLUNTARIADO                                 */
-/* -------------------------------------------------------------------------- */
-export const volunteerSchema = z.object({
-  name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
-  email: z.string().email("Debe ser un email válido"),
-  phone: z.string().optional(),
-  skills: z.string().min(1, "Las habilidades son requeridas"),
-  availability: z.string().min(1, "La disponibilidad es requerida"),
-  ministries: z.string().min(1, "Los ministerios de interés son requeridos"),
-})
-export type VolunteerFormData = z.infer<typeof volunteerSchema>
-
-export const volunteerOpportunitySchema = z.object({
-  title: z.string().min(5, "El título debe tener al menos 5 caracteres"),
-  description: z.string().min(20, "La descripción debe tener al menos 20 caracteres"),
-  ministry: z.string().min(1, "El ministerio es requerido"),
-  requiredSkills: z.string().optional(),
-  timeCommitment: z.string().min(1, "El compromiso de tiempo es requerido"),
-  startDate: z.string().min(1, "La fecha de inicio es requerida"),
-  endDate: z.string().min(1, "La fecha de fin es requerida"),
-  volunteersNeeded: z.number().min(1, "Debe necesitar al menos 1 voluntario"),
-})
-export type VolunteerOpportunityFormData = z.infer<typeof volunteerOpportunitySchema>
-
-/* -------------------------------------------------------------------------- */
 /*                                  RECURSOS                                  */
 /* -------------------------------------------------------------------------- */
 export const resourceSchema = z.object({
@@ -302,9 +260,10 @@ export type SpiritualTrackingFormData = z.infer<typeof spiritualTrackingSchema>
 export const profileSchema = z.object({
   firstName: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
   lastName: z.string().min(2, "El apellido debe tener al menos 2 caracteres"),
-  email: z.string().email("Email inválido"),
+  email: z.email("Email inválido"),
   phone: z.string().optional(),
-  color: COLOR,
+  color: COLOR_VALIDATION,
+  status: z.enum(["activo", "inactivo", "pendiente"]).optional(),
 })
 export type ProfileFormData = z.infer<typeof profileSchema>
 
@@ -335,32 +294,6 @@ export const registerSchema = z.object({
 })
 export type RegisterInput = z.infer<typeof registerSchema>
 
-/* -------------------------------------------------------------------------- */
-/*                                   EVENTOS                                  */
-/* -------------------------------------------------------------------------- */
-export const eventSchema = z.object({
-  title: z.string().min(3, {message: "El título debe tener al menos 3 caracteres."}),
-  description: z.string().min(10, {message: "La descripción debe tener al menos 10 caracteres."}),
-  category: z.enum(["culto", "reunión", "retiro", "conferencia","evento_especial", "taller", "otro"], {
-    required_error: "Selecciona una categoría.",
-  }),
-  start: z.string().refine((d) => !Number.isNaN(Date.parse(d)), {message: "Fecha inválida."}),
-  end: z.string().refine((d) => !Number.isNaN(Date.parse(d)), {message: "Fecha inválida."}),
-  location: z.string().min(2, {message: "La ubicación es requerida."}),
-  status: z.enum(["programado", "cancelado", "completado"]),
-  churchId: z.number().optional(),
-  expectedAttendees: z.number().optional(),
-})
-
-export const eventQuerySchema = baseQuerySchema.extend({
-  orderBy: z.enum(["title", "date"]).optional(),
-  title: z.string().optional(),
-  date: z.string().optional(),
-})
-
-export type EventFormData = z.infer<typeof eventSchema>
-export type EventQuery = z.infer<typeof eventQuerySchema>
-
 
 /* -------------------------------------------------------------------------- */
 /*                                  ASISTENCIA                                */
@@ -368,7 +301,7 @@ export type EventQuery = z.infer<typeof eventQuerySchema>
 export const attendanceSchema = z.object({
   eventId: z.string().optional().or(z.literal("")),
   serviceId: z.string().optional().or(z.literal("")),
-  date: z.string().refine((d) => !Number.isNaN(Date.parse(d)), {message: "Fecha inválida."}),
+  date: z.string().refine((d) => !Number.isNaN(Date.parse(d)), { message: "Fecha inválida." }),
   attendees: z.array(z.string()).refine((value) => value.some((item) => item), {
     message: "Selecciona al menos un asistente.",
   }),
@@ -453,6 +386,7 @@ export const churchSchema = z.object({
   responsibleId: z.number().int("El responsable es requerido"),
   assistantId: z.number().int("El asistente es requerido"),
   parentChurchId: z.number().optional().nullable(),
+  districtId: z.number().optional().nullable(),
   notes: z.string().optional(),
 })
 
@@ -499,13 +433,6 @@ export const formMembersTeamSchema = z.object({
   members: z.array(formMemberTeamSchema)
 })
 
-export const incomeCategorySchema = z.object({
-  name: z.string().min(2, "El nombre de la categoría debe tener al menos 2 caracteres"),
-  description: z.string().optional(),
-  color: COLOR,
-  churchId: z.number().optional(),
-  visible: z.boolean().default(true),
-})
 
 export const financeCategoriesQuerySchema = baseQuerySchema.extend({
   orderBy: z.enum(["name", "createdAt"]).optional(),
@@ -513,49 +440,8 @@ export const financeCategoriesQuerySchema = baseQuerySchema.extend({
   search: z.string().optional(),
 })
 
-export const baseIncomeSchema = z.object({
-  name: z.string().min(2, "El nombre es requerido"),
-  categoryId: z.number().min(1, "Debe seleccionar una categoría"),
-  amount: z
-    .string()
-    .min(1, "El monto es requerido")
-    .refine((val) => {
-      const num = Number.parseFloat(val)
-      return !isNaN(num) && num > 0
-    }, "Debe ser un número mayor a 0"),
-  date: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
-  donor: z.string().optional(),
-  memberId: z.number().optional(),
-})
 
-export const incomeSchema = baseIncomeSchema.refine(
-  (data) => data.donor || data.memberId !== undefined,
-  {
-    message: "Debe ingresar un miembro o un donante",
-    path: ["donor"], // puedes poner "memberId" si prefieres
-  }
-)
 
-export const expenseCategorySchema = z.object({
-  name: z.string().min(2, "El nombre de la categoría debe tener al menos 2 caracteres"),
-  description: z.string().optional(),
-  color: COLOR,
-  churchId: z.number().optional(),
-  visible: z.boolean().default(true),
-})
-
-export const expenseSchema = z.object({
-  name: z.string().min(2, "El nombre es requerido"),
-  categoryId: z.number().min(1, "Debe seleccionar una categoría"),
-  amount: z
-    .string()
-    .min(1, "El monto es requerido")
-    .refine((val) => {
-      const num = Number.parseFloat(val)
-      return !isNaN(num) && num > 0
-    }, "Debe ser un número mayor a 0"),
-  date: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
-})
 
 export const incomeQuerySchema = baseQuerySchema.extend({
   orderBy: z.enum(["name", "amount", "date", "donor"]).optional(),
@@ -574,10 +460,10 @@ export const campaignSchema = z.object({
       const num = Number.parseFloat(val)
       return !isNaN(num) && num > 0
     }, "Debe ser un número mayor a 0"),
-  startDate: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
-  endDate: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
-  categoryId: z.number().min(1, "Debe seleccionar una categoría"),
-  churchId: z.number().optional().nullable(),
+  start_date: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
+  end_date: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
+  category_id: z.number().min(1, "Debe seleccionar una categoría"),
+  church_id: z.number().optional().nullable(),
 })
 
 // Nuevo esquema para transferencias
@@ -594,10 +480,7 @@ export const transferSchema = z.object({
   reason: z.string().min(5, "El motivo debe tener al menos 5 caracteres"),
 })
 
-export type IncomeCategoryFormData = z.infer<typeof incomeCategorySchema>
-export type IncomeFormData = z.infer<typeof incomeSchema>
-export type ExpenseFormData = z.infer<typeof expenseSchema>
-export type ExpenseCategoryFormData = z.infer<typeof expenseCategorySchema>
+
 export type CampaignFormData = z.infer<typeof campaignSchema>
 export type TransferFormData = z.infer<typeof transferSchema>
 
@@ -613,9 +496,9 @@ export const donationSchema = z.object({
   date: z.date().refine((date) => !isNaN(date.getTime()), "Fecha inválida"),
   donor: z.string().optional(),
   note: z.string().optional(),
-  campaignId: z.number().min(1, "Debe seleccionar una campaña"),
-  paymentMethodId: z.number().min(1, "Debe seleccionar un método de pago"),
-  memberId: z.number().optional(),
+  type: z.enum(["anonymous", "identified", "member"]),
+  campaign_id: z.number().min(1, "Debe seleccionar una campaña"),
+  member_id: z.number().optional().nullable(),
 })
 
 export type DonationFormData = z.infer<typeof donationSchema>
@@ -660,25 +543,8 @@ export const inventoryQuerySchema = baseQuerySchema.extend({
   category: z.string().optional(),
   condition: z.string().optional(),
   location: z.string().optional(),
+  churchId: z.string().optional(),
 })
-
-
-export const serviceSchema = z.object({
-  name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
-  time: z.string().min(1, "La hora es requerida"),
-  description: z.string().optional(),
-  churchId: z.number().optional(),
-  expectedAttendees: z.number().optional(),
-  day: z.string().min(1, "El día es requerido"),
-})
-
-export const serviceQuerySchema = baseQuerySchema.extend({
-  orderBy: z.enum(["name", "day"]).optional(),
-  name: z.string().optional(),
-  day: z.string().optional(),
-})
-
-export type ServiceFormData = z.infer<typeof serviceSchema>
 
 /* -------------------------------------------------------------------------- */
 /*                                AUDIT LOGS                                  */
@@ -745,10 +611,3 @@ export const lessonProgressSchema = z.object({
   completed: z.boolean(),
 })
 export type LessonProgressFormData = z.infer<typeof lessonProgressSchema>
-
-
-export const responsibilitiesSchema = z.object({
-  name: z.string().min(2, "El nombre es requerido"),
-})
-
-export type ResponsibilitiesFormData = z.infer<typeof responsibilitiesSchema>

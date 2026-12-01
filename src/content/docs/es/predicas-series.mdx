@@ -1,0 +1,113 @@
+---
+title: Biblioteca de Prédicas y Series
+description: Catálogo multimedia de prédicas, series de enseñanzas, enlaces de video, audio, guías de estudio y contador de reproducciones.
+status: estable
+category: ministry
+order: 9
+roles: [ADMIN, Pastor]
+---
+
+## Resumen y para qué sirve
+
+El módulo de **Biblioteca de Prédicas y Series** (`/sermons`) centraliza las enseñanzas y mensajes predicados en la iglesia para que los miembros puedan verlos, escucharlos o descargar su guía de estudio en cualquier momento:
+
+- **En el Panel Administrativo (`/sermons`)**: permite registrar prédicas indicando título, predicador (`speaker_name`), fecha en que se predicó (`preached_at`), pasaje bíblico, serie a la que pertenece (`sermon_series_id`), duración en minutos, enlaces a **Video**, **Audio** y **Guía de Estudio (PDF/recurso)**, estado de publicación y consulta del contador de visualizaciones (`views_count`).
+- **En la Aplicación Móvil (sección Prédicas)**: ofrece un catálogo multimedia donde los miembros pueden explorar las **Series de Prédicas**, filtrar mensajes por serie, predicador o búsqueda por texto, abrir el detalle del mensaje (lo que incrementa automáticamente el contador de vistas) y lanzar el video, audio o guía de estudio para estudio personal o en células.
+
+---
+
+## Quién puede usarlo
+
+<Permissions
+  roles={["ADMIN", "Pastor"]}
+  permissions={[
+    "view_sermons",
+    "create_sermons",
+    "edit_sermons",
+    "delete_sermons",
+  ]}
+/>
+
+- **Ver prédicas (`view_sermons`)**: habilita el acceso al listado de prédicas y series en `/sermons`.
+- **Crear prédicas (`create_sermons`)**: permite publicar nuevas prédicas y series de enseñanzas.
+- **Editar prédicas (`edit_sermons`)**: permite actualizar enlaces multimedia, descripciones, serie asociada o estado de publicación.
+- **Eliminar prédicas (`delete_sermons`)**: permite borrar prédicas o series del catálogo.
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Publicar una nueva prédica
+
+<Steps>
+  <Step title="Acceder a la Biblioteca de Prédicas">
+    En el menú lateral, abre **Pastoral → Prédicas** (`/sermons`) y haz clic en **Nueva Prédica** (`/sermons/create`).
+  </Step>
+  <Step title="Completar información del mensaje">
+    Ingresa el **Título**, el **Nombre del Predicador**, la **Fecha de Predicación**, la **Referencia Bíblica** opcional, la **Duración (minutos)** y, si corresponde, selecciona la **Serie** a la que pertenece el mensaje.
+  </Step>
+  <Step title="Adjuntar recursos multimedia y publicar">
+    Agrega las URLs de **Video** (YouTube, Vimeo, etc.), **Audio** (podcast o archivo de audio) y **Guía de Estudio** (material descargable para grupos pequeños o estudio personal). Activa el interruptor **Publicada** y guarda los cambios.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/predicas-biblioteca.png"
+  title="Biblioteca de Prédicas y formulario de edición"
+  description="Tabla administrativa de prédicas con predicador, fecha, serie, estado de publicación, vistas acumuladas y enlaces a recursos."
+/>
+
+### 2. Editar o retirar una prédica
+
+<Steps>
+  <Step title="Localizar el mensaje">
+    En `/sermons`, utiliza el buscador para filtrar por título o predicador.
+  </Step>
+  <Step title="Actualizar datos o despublicar">
+    Haz clic en **Editar** (`/sermons/[id]/edit`) para corregir enlaces, añadir la guía de estudio posteriormente o desmarcar **Publicada** si deseas ocultarla temporalmente de la app móvil.
+  </Step>
+</Steps>
+
+### 3. Consulta por los miembros en la App Móvil
+
+<Steps>
+  <Step title="Explorar por Series o Mensajes Recientes">
+    Desde el acceso rápido **Prédicas** en la pantalla de inicio de la app móvil, el miembro puede filtrar por **Serie de Prédicas** o buscar por título, pasaje o predicador.
+  </Step>
+  <Step title="Ver video, escuchar audio o abrir guía">
+    Al tocar una prédica se abre su ficha completa (incrementando `views_count` en el servidor) con botones directos para reproducir el **Video**, escuchar el **Audio** o abrir la **Guía de Estudio**.
+  </Step>
+</Steps>
+
+---
+
+## Campos y opciones
+
+| Campo | Tipo | Obligatorio | Descripción y reglas |
+| :--- | :--- | :--- | :--- |
+| **Título (`title`)** | Texto | Sí | Título de la prédica o enseñanza (máximo 255 caracteres). |
+| **Predicador (`speaker_name`)** | Texto | Sí | Nombre del pastor o conferencista que compartió el mensaje (máximo 255 caracteres). |
+| **Fecha de predicación (`preached_at`)** | Fecha | Sí | Fecha en que fue impartida la enseñanza. |
+| **Serie (`sermon_series_id`)** | Selector | No | Serie temática de la misma iglesia a la que se agrupa la prédica. |
+| **Referencia Bíblica (`scripture_reference`)** | Texto | No | Pasaje bíblico central del mensaje (máximo 255 caracteres). |
+| **Descripción (`description`)** | Texto largo | No | Resumen o puntos principales de la enseñanza. |
+| **URL de Video (`video_url`)** | URL | No | Enlace válido a la grabación en video. |
+| **URL de Audio (`audio_url`)** | URL | No | Enlace válido al archivo o transmisión de audio. |
+| **URL de Guía de Estudio (`study_guide_url`)** | URL | No | Enlace al documento de apoyo o preguntas para células. |
+| **Duración (`duration_minutes`)** | Número entero | No | Duración aproximada en minutos (mínimo `1`). |
+| **Publicada (`is_published`)** | Interruptor | No (por defecto `true`) | Controla si el mensaje es visible para los miembros en la aplicación móvil. |
+
+---
+
+## Reglas de negocio y datos importantes
+
+- **Aislamiento por iglesia**: cada serie y cada prédica pertenece a una iglesia específica (`church_id`). En la aplicación móvil solo se listan las series y prédicas con `is_published = true` de la iglesia del miembro.
+- **Conteo automático de visualizaciones (`views_count`)**: cada vez que un miembro abre el detalle de una prédica desde la app móvil (`GET /api/v1/public/member/sermons/{sermon}`), el sistema incrementa automáticamente su contador `views_count`, visible en la tabla administrativa.
+
+---
+
+## Módulos relacionados
+
+- [Grupos Pequeños y Células](/es/docs/grupos-pequenos): las guías de estudio de las prédicas pueden utilizarse como tema en las sesiones semanales de células.
+- [Planes de Lectura Bíblica y Devocionales](/es/docs/planes-lectura): complemento devocional diario para profundizar en las series predicadas.
+- [Almacenamiento y Códigos QR](/es/docs/almacenamiento-qr): gestión de archivos y documentos descargables de la iglesia.

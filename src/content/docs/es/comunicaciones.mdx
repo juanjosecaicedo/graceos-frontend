@@ -1,0 +1,230 @@
+---
+title: Comunicaciones y Noticias
+description: Publicación de noticias y anuncios, plantillas de correo y WhatsApp con variables dinámicas, centro de notificaciones y chat en tiempo real.
+status: estable
+category: communications
+order: 1
+roles: [ADMIN]
+---
+
+## Resumen y para qué sirve
+
+El módulo de **Comunicaciones y Noticias** reúne todas las herramientas para mantener informada y conectada a tu congregación y equipo de trabajo:
+
+- **Noticias**: publicación de comunicados, anuncios, eventos, campañas o testimonios con imagen, categoría, estado de publicación y aviso automático a destinatarios.
+- **Plantillas de Comunicación**: diseño de mensajes reutilizables para **Email (HTML)** y **WhatsApp (Texto)** con variables dinámicas según el módulo (miembros, eventos, finanzas, citas, etc.).
+- **Notificaciones**: bandeja personal e historial de avisos del sistema con filtros por estado, prioridad y lectura en tiempo real.
+- **Chat en tiempo real**: mensajería directa entre usuarios activos del sistema, con indicador de presencia en línea, aviso de escritura, confirmación de lectura y envío de archivos adjuntos.
+
+---
+
+## Quién puede usarlo
+
+El acceso a **Noticias** y **Plantillas de Comunicación** depende de los permisos asignados en **Usuarios y Roles**. En la configuración inicial del sistema, el rol **Administrador (ADMIN)** tiene acceso completo. En cambio, el **Chat** y la bandeja personal de **Notificaciones** están disponibles para cualquier usuario activo del sistema.
+
+<Permissions
+  roles={["ADMIN"]}
+  permissions={[
+    "view_news",
+    "create_news",
+    "edit_news",
+    "delete_news",
+    "view_communication_templates",
+    "create_communication_templates",
+    "edit_communication_templates",
+    "delete_communication_templates",
+    "view_notifications",
+    "create_notifications",
+    "edit_notifications",
+    "delete_notifications",
+  ]}
+/>
+
+- **Noticias**: ver el muro de noticias, crear borradores o publicaciones, editar, publicar/despublicar, archivar y eliminar noticias. Los miembros autenticados en la vista pública también pueden leer noticias publicadas.
+- **Plantillas de Comunicación**: consultar, crear, editar, eliminar y cargar plantillas predeterminadas del sistema.
+- **Notificaciones**: consultar la bandeja de notificaciones y marcar avisos como leídos.
+- **Chat**: disponible para **todo usuario activo** del sistema sin necesidad de permisos adicionales.
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Publicar y gestionar Noticias
+
+<Steps>
+  <Step title="Explorar el muro de noticias">
+    Ingresa a **Noticias** desde el menú lateral. Verás las tarjetas de resumen
+    (total, publicadas, borradores y categorías), filtros por búsqueda,
+    categoría y estado, y el listado de publicaciones.
+  </Step>
+  <Step title="Crear una noticia o anuncio">
+    Haz clic en **Nueva Noticia** (o usa el acceso rápido en la parte superior
+    del muro). Completa el **Título**, el **Contenido**, la **Iglesia**, la
+    **Categoría** (*Anuncio*, *Evento*, *Interno*, *Campaña* o *Testimonio*), el
+    **Estado**, la **Fecha de publicación** y sube una **Imagen** si lo deseas.
+  </Step>
+  <Step title="Publicar, despublicar o archivar">
+    Desde las acciones de cada noticia puedes **Publicar** un borrador,
+    **Despublicar** una noticia activa o **Archivar** comunicados antiguos para
+    mantener el muro organizado.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/comunicaciones-noticias.png"
+  title="Muro de Noticias y formulario de publicación"
+  description="Vista principal de noticias con estadísticas, filtros por categoría y estado, y tarjeta de creación rápida."
+/>
+
+### 2. Diseñar Plantillas de Comunicación
+
+<Steps>
+  <Step title="Consultar plantillas o cargar predeterminadas">
+    Ingresa a **Herramientas → Plantillas de Comunicación** desde el menú
+    lateral. Si es la primera vez que configuras una iglesia, haz clic en
+    **Cargar plantillas** para importar las plantillas predefinidas del sistema.
+  </Step>
+  <Step title="Crear o editar una plantilla">
+    Haz clic en **Nueva plantilla** (o en **Editar** sobre una existente).
+    Elige el **Tipo de plantilla** (**Email (HTML)** o **WhatsApp (Texto)**), la
+    **Llave** del sistema, el **Tipo de entidad**, el **Nombre de la plantilla**,
+    el **Idioma** y la **Iglesia**.
+  </Step>
+  <Step title="Insertar variables dinámicas y previsualizar">
+    Al seleccionar el **Tipo de entidad**, el panel lateral mostrará las
+    **Variables disponibles** (por ejemplo, el nombre del miembro o el número de
+    factura). Haz clic para copiar cualquier variable con formato
+    `{{variable}}`, pégala en el **Asunto del correo** o en el **Contenido de la
+    plantilla**, guarda y usa **Vista previa** para verificar el resultado.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/comunicaciones-plantillas.png"
+  title="Editor de Plantillas de Comunicación con variables dinámicas"
+  description="Formulario de plantilla con selector de canal Email o WhatsApp, editor de contenido y panel lateral de variables disponibles."
+/>
+
+### 3. Revisar Notificaciones
+
+<Steps>
+  <Step title="Abrir el centro o historial de notificaciones">
+    Haz clic en el icono de **campana** en la barra superior para ver tus avisos
+    recientes en tiempo real, o ingresa a la vista completa de **Notificaciones**
+    para consultar estadísticas e historial.
+  </Step>
+  <Step title="Filtrar y marcar como leídas">
+    Filtra entre **Todas**, **Sin leer** o **Leídas**, busca por texto o filtra
+    por **Prioridad**. Puedes marcar una notificación individual como leída o
+    usar **Marcar todas como leídas**.
+  </Step>
+</Steps>
+
+### 4. Conversar por el Chat en tiempo real
+
+<Steps>
+  <Step title="Abrir el chat o el cajón lateral">
+    Haz clic en el icono de **Chat** en la barra superior para abrir el panel
+    rápido o ingresa a la vista completa de **Chat**.
+  </Step>
+  <Step title="Iniciar una nueva conversación">
+    Pulsa **Nuevo** en la lista de conversaciones, busca por nombre o correo a
+    cualquier usuario activo de la congregación y selecciónalo para abrir un
+    chat directo.
+  </Step>
+  <Step title="Enviar mensajes y archivos adjuntos">
+    Escribe tu mensaje (hasta 5.000 caracteres), añade emojis o adjunta hasta
+    **5 archivos** (imágenes, documentos o audio, de máximo **4 MB** cada uno) y
+    envíalo. Verás en tiempo real cuando la otra persona está **En línea**,
+    cuando **está escribiendo** y cuando lee tus mensajes.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/comunicaciones-chat.png"
+  title="Chat en tiempo real entre usuarios"
+  description="Lista de conversaciones con estado en línea, ventana de mensajes con adjuntos y modal de nueva conversación."
+/>
+
+---
+
+## Campos y opciones
+
+### Formulario de Noticias
+
+| Campo | Obligatorio | Descripción |
+| --- | --- | --- |
+| **Título** | Sí | Título de la noticia o comunicado (máximo 255 caracteres). |
+| **Contenido** | Sí | Cuerpo completo de la noticia o anuncio. |
+| **Iglesia** | No | Iglesia asociada a la publicación (limitado a tus iglesias asignadas, salvo usuarios globales). |
+| **Categoría** | No | Clasificación visible: **Anuncio**, **Evento**, **Interno**, **Campaña** o **Testimonio**. |
+| **Estado** | No | **Borrador**, **Publicada** o **Archivada**. |
+| **Fecha de publicación** | No | Fecha y hora programada o de publicación. |
+| **Imagen** | No | Imagen destacada subida al gestor de archivos del sistema. |
+
+### Formulario de Plantillas de Comunicación
+
+| Campo | Obligatorio | Descripción |
+| --- | --- | --- |
+| **Tipo de plantilla** | No | Canal de envío: **Email (HTML)** o **WhatsApp (Texto)**. |
+| **Llave** | No | Identificador funcional de la plantilla en el sistema (ej. bienvenida, cumpleaños, recibo). |
+| **Tipo de entidad** | No | Módulo origen de los datos; habilita la lista de **Variables disponibles** en el panel lateral. |
+| **Nombre de la plantilla** | Sí | Nombre descriptivo de la plantilla (máximo 150 caracteres). |
+| **Asunto del correo** | No | Asunto del mensaje cuando el canal es **Email (HTML)** (máximo 150 caracteres). |
+| **Contenido de la plantilla** | Sí | Cuerpo del mensaje en HTML o texto plano con variables `{{variable}}`. |
+| **Idioma** | Sí | Idioma de la plantilla (ej. **Español (es)**). |
+| **Iglesia** | No | Iglesia a la que pertenece la plantilla. |
+
+### Filtros de Notificaciones y límites del Chat
+
+| Sección | Opción / Límite | Comportamiento |
+| --- | --- | --- |
+| **Notificaciones — Pestañas de estado** | **Todas**, **Sin leer**, **Leídas** | Filtra tu bandeja personal según el estado de lectura. |
+| **Notificaciones — Prioridad** | **Baja**, **Normal**, **Alta**, **Urgente** | Filtra los avisos recibidos por su nivel de urgencia. |
+| **Chat — Mensaje de texto** | Hasta **5.000 caracteres** | Puedes enviar solo texto, solo adjuntos o ambos juntos. |
+| **Chat — Archivos adjuntos** | Máximo **5 archivos** por mensaje, **4 MB** c/u | Permite imágenes, documentos y audio. **Los videos están prohibidos.** |
+
+---
+
+## Reglas de negocio y datos importantes
+
+- **Carpeta multimedia requerida para imágenes en Noticias**: para subir una imagen en una noticia, el sistema necesita tener configurada una carpeta multimedia predeterminada en **Configuración** y haber seleccionado primero la **Iglesia**.
+- **Notificaciones Push FCM al publicar noticias (`NewsPublishedNotification`)**: al publicar una noticia (`PublishNewsController`), además de los canales tradicionales, el sistema envía automáticamente una notificación Push vía **`FcmChannel`** a todos los miembros activos con dispositivos registrados en la app móvil que coincidan con la configuración de destinatarios (`News::isRecipient()`).
+- **Optimización SQL y seguridad en el muro móvil de Noticias (`MemberNewsController`)**: la consulta de noticias para miembros en la app móvil (`GET /api/v1/public/member/news`) aplica filtrado nativo en base de datos mediante JSON (`whereJsonContains` sobre segmentos y `member_ids`) antes de paginar, y valida los parámetros de ordenamiento contra una lista blanca estricta (`published_at`, `created_at`, `title` con dirección `asc` o `desc`).
+- **Privacidad del Chat**: solo los participantes de una conversación pueden ver sus mensajes o enviar nuevos mensajes en ella, y únicamente el autor de un mensaje puede eliminarlo.
+
+<Callout type="warning" title="Diferencia en rutas de creación y edición">
+  El módulo de **Noticias** utiliza rutas en español para crear y editar
+  (`/news/crear` y `/news/[id]/editar`), mientras que **Plantillas de
+  Comunicación** mantiene rutas en inglés y en español de forma paralela. No
+  afecta el uso desde los botones del menú ni las tablas, pero puede notarse en
+  la barra de direcciones del navegador.
+</Callout>
+
+<Callout type="warning" title="Creación manual de Notificaciones no disponible en pantalla">
+  Aunque el sistema permite gestionar notificaciones internas y recibirlas en
+  tiempo real en la bandeja, la pantalla de **Notificaciones** funciona
+  actualmente solo como **bandeja de consulta, filtrado y lectura** (no incluye
+  un botón visible para redactar y enviar notificaciones manuales desde la
+  interfaz, y no aparece como enlace directo en el menú lateral sino desde el
+  icono de campana superior).
+</Callout>
+
+---
+
+## Errores comunes y solución
+
+- **"No hay una carpeta multimedia configurada" al subir imagen en Noticias**: ingresa a [Configuración](/es/docs/configuracion) y define la carpeta multimedia por defecto en el módulo de almacenamiento antes de subir imágenes.
+- **"Selecciona una iglesia antes de subir una imagen"**: elige primero la **Iglesia** en el formulario de la noticia para habilitar la carga de la imagen.
+- **No aparecen variables en Plantillas de Comunicación**: selecciona primero un **Tipo de entidad** en el formulario; sin entidad elegida el panel lateral permanecerá vacío.
+- **"No está permitido el envío de videos" o "Archivo demasiado grande" en el Chat**: el chat rechaza cualquier archivo de video y archivos que superen los **4 MB** o más de **5 adjuntos** por mensaje. Comprime el archivo o envíalo por un enlace externo.
+- **Un usuario no aparece en "Nueva conversación" del Chat**: solo se muestran usuarios con cuenta **activa** en el sistema. Verifica su estado en [Usuarios y Roles](/es/docs/usuarios-roles).
+
+---
+
+## Módulos relacionados
+
+- [Almacenamiento y Códigos QR](/es/docs/almacenamiento-qr) — Carpeta multimedia utilizada para subir imágenes en Noticias.
+- [Configuración](/es/docs/configuracion) — Ajustes de correo electrónico (SMTP), WhatsApp y almacenamiento por defecto.
+- [Eventos y Colecciones](/es/docs/eventos) — Consumo de plantillas de comunicación para confirmaciones y recordatorios.
+- [Usuarios y Roles](/es/docs/usuarios-roles) — Permisos para gestionar noticias, plantillas y usuarios activos del chat.

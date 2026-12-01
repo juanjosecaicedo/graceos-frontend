@@ -1,70 +1,49 @@
-import {type NextRequest, NextResponse} from "next/server"
-import {CommunicationTemplateService as service} from "@/services/communicationTemplateService";
-import {communicationTemplatesSchema} from "@/lib/zod-validations/communicationTemplates";
-import {HTTP_STATUS} from "@/lib/http-status";
-import { requireApiAccess } from "@/lib/permissionManager";
+import { NextRequest, NextResponse } from "next/server"
+import api from "@/lib/api"
+import axios from "axios"
 
-export async function GET(request: NextRequest, {params}: { params: { id: string } }) {
-  const auth = await requireApiAccess(request, "COMMUNICATION_TEMPLATES");
-  if (!auth.ok) return auth.response;
-
-  const id = Number.parseInt(params.id)
-  const user = await service.show(id)
-  return NextResponse.json(user)
-}
-
-export async function PUT(request: NextRequest, {params}: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiAccess(request, "COMMUNICATION_TEMPLATES");
-  if (!auth.ok) return auth.response;
-
-  const {id} = await params;
-  const body = await request.json();
-
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const partial = communicationTemplatesSchema.partial();
-    const result = partial.safeParse(body);
-
-    if (!result.success) {
-      return NextResponse.json({
-        error: result.error.format()
-      }, {
-        status: HTTP_STATUS.BAD_REQUEST
+    const { id } = await params
+    const { data } = await api.get(`/communication-templates/${id}`)
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
       })
     }
-
-    const data = await service.update(Number.parseInt(id), result.data, { request, userId: (auth as any).userId })
-
-    return NextResponse.json(data[0], {
-      status: HTTP_STATUS.OK
-    })
-
-  } catch (e) {
-    return NextResponse.json({
-      error: "Error al actualizar el registro",
-      details: e instanceof Error ? e.message : "Error desconocido"
-    }, {
-      status: HTTP_STATUS.BAD_REQUEST
-    })
+    return NextResponse.json({ message: "Error interno" }, { status: 500 })
   }
 }
 
-export async function DELETE(request: NextRequest, {params}: { params: { id: string } }) {
-  const auth = await requireApiAccess(request, "COMMUNICATION_TEMPLATES");
-
-  if (!auth.ok) return auth.response;
-
-  const id = Number.parseInt(params.id)
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const result = await service.destroy(id, { request, userId: (auth as any).userId })
-    return NextResponse.json({
-      result
-    })
-  } catch (e) {
-    return NextResponse.json({
-      error: "Error al eliminar el registro",
-      details: e instanceof Error ? e.message : "Error desconocido"
-    }, {
-      status: HTTP_STATUS.BAD_REQUEST
-    })
+    const { id } = await params
+    const body = await request.json()
+    const { data } = await api.put(`/communication-templates/${id}`, body)
+    return NextResponse.json(data)
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      })
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 })
+  }
+}
+
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const { id } = await params
+    await api.delete(`/communication-templates/${id}`)
+    return NextResponse.json({ message: "Plantilla eliminada correctamente" })
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      return NextResponse.json(error.response?.data, {
+        status: error.response?.status ?? 500,
+      })
+    }
+    return NextResponse.json({ message: "Error interno" }, { status: 500 })
   }
 }

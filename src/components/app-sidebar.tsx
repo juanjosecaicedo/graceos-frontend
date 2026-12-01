@@ -1,174 +1,79 @@
-"use client"
+"use client";
 
-import type * as React from "react"
-import {
-  Calendar,
-  CreditCard,
-  Heart,
-  Home,
-  Newspaper,
-  Settings,
-  Shield,
-  Users,
-  Bell,
-  BookOpen,
-  UserCheck,
-  CalendarDays,
-  HeartHandshake,
-  User,
-  UserCircle,
-  ChevronUp,
-  Package,
-  Building,
-  UserCog,
-  QrCode,
-  CalendarCog, Notebook, LogsIcon, Building2, FolderOpenIcon,
-} from "lucide-react"
+import type * as React from "react";
+import Image from "next/image";
+import Link from "next/link";
+import packageJson from "../../package.json";
+import logo from "@/app/favicon-32x32.png";
 
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
-} from "@/components/ui/sidebar"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar"
-import {Badge} from "@/components/ui/badge"
-import Link from "next/link"
-import {useAuth} from "@/context/auth-context"
-import {PermissionGuard} from "@/components/auth/permission-guard"
-import {LogoutButton} from "@/components/auth/logout-button"
-import {useSettings} from "@/context/settings-context";
-import {usePathname} from "next/navigation";
+} from "@/components/ui/sidebar";
+import { useAuth } from "@/context/auth-context";
+import { useSettings } from "@/context/settings-context";
+import { useTranslation } from "@/context/i18n-context";
+import { useChatUnreadCount } from "@/modules/chat/hooks/useConversations";
+import { NavMain } from "@/components/nav-main";
+import { NavUser } from "@/components/nav-user";
+import { navigationItems } from "@/components/navigation-items";
 
-const navigationItems = [
-  {
-    title: "Principal",
-    items: [
-      {title: "Dashboard", url: "/dashboard", icon: Home, permissions: ["view_dashboard"]},
-      {title: "Notificaciones", url: "/notifications", icon: Bell, permissions: ["view_notifications"]},
-    ],
-  },
-  {
-    title: "Gestión",
-    items: [
-      {title: "Usuarios", url: "/users", icon: User, permissions: ["view_users"]},
-      {title: "Finanzas", url: "/finances", icon: CreditCard, permissions: ["view_finances"]},
-      {title: "Miembros", url: "/members", icon: Users, permissions: ["view_members"]},
-      {title: "Equipos", url: "/teams", icon: Users, permissions: ["view_teams"]},
-      {title: "Eventos", url: "/events", icon: Calendar, permissions: ["view_events"]},
-      {title: "Asistencia", url: "/attendance", icon: UserCheck, permissions: ["view_attendance"]},
-      {title: "Inventario", url: "/inventory", icon: Package, permissions: ["view_inventory"]},
-      {title: "Escuelas y Formación", url: "/schools-training", icon: Notebook, permissions: ["view_inventory"]},
-    ],
-  },
-  {
-    title: "Red de Iglesias",
-    items: [
-      {title: 'Distritos', url: '/districts', icon: Building, permissions: ['view_districts']},
-      {title: "Iglesias y Células", url: "/churches", icon: Building, permissions: ["view_churches"]},
-      {title: "Responsables", url: "/church-responsibles", icon: UserCog, permissions: ["view_church_responsibles"]},
-      {title: "Servicios", url: "/services", icon: CalendarCog, permissions: ["view_inventory"]},
-    ],
-  },
-  {
-    title: 'Finanzas',
-    items: [
-      {title: "Responsabilidades", url: "/finances/responsibilities", icon: UserCog, permissions: ["view_finances"]},
-      {title: "Usuario Comercial", url: "/finances/commercial-users", icon: Building2, permissions: ["view_finances"]},
-      {title: 'Ingresos', url: '/finances?tab=incomes', icon: CreditCard, permissions: ['view_finances']},
-      {title: 'Gastos', url: '/finances?tab=expenses', icon: CreditCard, permissions: ['view_finances']},
-    ],
-  },
-  {
-    title: "Contenido",
-    items: [
-      {title: "Noticias", url: "/news", icon: Newspaper, permissions: ["view_news"]},
-      //{title: "Conferencias", url: "/conferences", icon: Video, permissions: ["view_conferences"]},
-      {title: "Biblioteca", url: "/library", icon: BookOpen, permissions: ["view_library"]},
-    ],
-  },
-  {
-    title: "Pastoral",
-    items: [
-      {title: "Agenda de Citas", url: "/pastoral-agenda", icon: CalendarDays, permissions: ["view_pastoral_agenda"]},
-      {title: "Seguimiento", url: "/spiritual-tracking", icon: Heart, permissions: ["view_spiritual_tracking"]},
-      {title: "Voluntariado", url: "/volunteering", icon: HeartHandshake, permissions: ["view_volunteering"]},
-    ],
-  },
-  {
-    title: "Herramientas",
-    items: [
-      {title: "Generador QR", url: "/qr-generator", icon: QrCode, permissions: ["view_qr_codes"]},
-      {
-        title: "Plantillas de Comunicación",
-        url: "/communication-templates",
-        icon: Newspaper,
-        permissions: ["view_communication_templates"]
-      },
-      {
-        title: "Carpetas y Archivos",
-        url: "/storage-manager",
-        icon: FolderOpenIcon,
-        permissions: ['view_folders']
-      },
-    ],
-
-  },
-  {
-    title: "Administración",
-    items: [
-      {title: "Roles y Permisos", url: "/roles", icon: Shield, permissions: ["view_roles"]},
-      {title: "Audit Logs", url: "/audit-logs", icon: LogsIcon, permissions: ["view_audit_logs"]},
-      {title: "Configuración", url: "/settings", icon: Settings, permissions: ["view_settings"]},
-    ],
-  },
-]
-//Escuelas y formación
-//Escuelas de formación, participación en equipos, Mediar segun la asistecia a los eventos
-// o si es privado o, Asignar biblioteca asignación a iglesis, o compartir a una ciertas cantidad de iglesisa
+export { navigationItems };
 
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
-  const {user} = useAuth()
-  if (!user) return null
+  const { user } = useAuth();
+  const { get } = useSettings();
+  const { locale, t } = useTranslation();
+  const unreadChatCount = useChatUnreadCount();
 
-  const {get} = useSettings()
+  if (!user) return null;
 
-  const name = get<string>('app_name')
-  const logo = get<string>('app_logo')
-
-  const pathname = usePathname()
+  const name = get<string>("app_name");
+  const logoApp = get<string>("app_logo");
+  const l = (url: string) => `/${locale}${url}`;
 
   return (
-    <Sidebar variant="inset" {...props}>
+    <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
-              <Link href="/dashboard">
-                <div
-                  className="flex aspect-square size-8 items-center justify-center rounded-lg">
-                  {logo && (
-                    <img src={logo} className="size-7" alt="logo"/>
+          <SidebarMenuItem className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
+            <SidebarMenuButton
+              size="lg"
+              asChild
+              tooltip={name || t("sidebar.system_management")}
+              className="group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
+            >
+              <Link href={l("/dashboard")}>
+                <div className="flex aspect-square size-8 items-center justify-center rounded-lg shrink-0">
+                  {logoApp ? (
+                    <Image
+                      src={logoApp}
+                      className="size-7 object-cover rounded-lg"
+                      alt={name || t("sidebar.system_management")}
+                      width={28}
+                      height={28}
+                    />
+                  ) : (
+                    <Image
+                      src={logo.src}
+                      alt={name || t("sidebar.system_management")}
+                      className="size-7 object-contain"
+                      width={28}
+                      height={28}
+                    />
                   )}
                 </div>
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">{name || ''}</span>
-                  <span className="truncate text-xs">Sistema de Gestión</span>
+                <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
+                  <span className="truncate font-semibold">{name || ""}</span>
+                  <span className="truncate text-xs text-muted-foreground">
+                    v{packageJson.version}
+                  </span>
                 </div>
               </Link>
             </SidebarMenuButton>
@@ -176,124 +81,20 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent>
-        {navigationItems.map((section) => {
-          const visibleItems = section.items.filter((item) => {
-            if (!item.permissions?.length) return true
-            return item.permissions.some((p) => {
-              if (user.additionalPermissions.includes(p)) return true
-              return user.additionalPermissions.includes(p)
-            })
-          })
-          if (visibleItems.length === 0) return null
-
-
-          return (
-            <SidebarGroup key={section.title}>
-              <SidebarGroupLabel>{section.title}</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {visibleItems.map((item) => {
-                    const isActive = pathname === item.url.split('?')[0]
-                    return (
-                      <SidebarMenuItem key={item.title}>
-                        <PermissionGuard permissions={item.permissions}>
-                          <SidebarMenuButton asChild
-                                             className={isActive ? "border-l-2 border-primary bg-sidebar-accent text-sidebar-accent-foreground" : ""}>
-                            <Link href={item.url}>
-                              <item.icon/>
-                              <span>{item.title}</span>
-                            </Link>
-                          </SidebarMenuButton>
-                        </PermissionGuard>
-                      </SidebarMenuItem>
-                    )
-                  })}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          )
-        })}
+      <SidebarContent className="group-data-[collapsible=icon]:overflow-y-auto group-data-[collapsible=icon]:overflow-x-hidden">
+        <NavMain
+          sections={navigationItems}
+          badgeValues={{
+            chat_unread: unreadChatCount > 0 ? unreadChatCount : undefined,
+          }}
+        />
       </SidebarContent>
 
       <SidebarFooter>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuButton
-                  size="lg"
-                  className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-                >
-                  <Avatar className="h-8 w-8 rounded-lg">
-                    {user.avatar ? (
-                      <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.firstName}/>
-                    ) : (
-                      <AvatarFallback className="rounded-lg" style={{backgroundColor: user.color}}>
-                        {user.firstName[0]}
-                        {user.lastName[0]}
-                      </AvatarFallback>
-                    )}
-                  </Avatar>
-                  <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-semibold">
-                      {user.firstName} {user.lastName}
-                    </span>
-                    <div className="flex items-center space-x-1">
-                      <span className="truncate text-xs">{user.role?.name}</span>
-                      {user.status === "pendiente" && (
-                        <Badge variant="secondary" className="text-xs">
-                          Pendiente
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-                  <ChevronUp className="ml-auto size-4"/>
-                </SidebarMenuButton>
-              </DropdownMenuTrigger>
-
-              <DropdownMenuContent side="bottom" align="end" sideOffset={4} className="min-w-56">
-                <DropdownMenuLabel className="p-0 font-normal">
-                  <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                    <Avatar className="h-8 w-8 rounded-lg">
-                      {user.avatar ? (
-                        <AvatarImage src={user.avatar || "/placeholder.svg"} alt={user.firstName}/>
-                      ) : (
-                        <AvatarFallback className="rounded-lg" style={{backgroundColor: user.color}}>
-                          {user.firstName[0]}
-                          {user.lastName[0]}
-                        </AvatarFallback>
-                      )}
-                    </Avatar>
-                    <div className="grid flex-1 text-left text-sm leading-tight">
-                      <span className="truncate font-semibold">
-                        {user.firstName} {user.lastName}
-                      </span>
-                      <span className="truncate text-xs">{user.email}</span>
-                    </div>
-                  </div>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator/>
-                <DropdownMenuItem asChild>
-                  <Link href="/profile" className="cursor-pointer">
-                    <UserCircle className="mr-2 h-4 w-4"/>
-                    Mi Perfil
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/settings" className="cursor-pointer">
-                    <Settings className="mr-2 h-4 w-4"/>
-                    Configuración
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator/>
-                <LogoutButton/>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        <NavUser user={user} />
       </SidebarFooter>
-      <SidebarRail/>
+
+      <SidebarRail />
     </Sidebar>
-  )
+  );
 }

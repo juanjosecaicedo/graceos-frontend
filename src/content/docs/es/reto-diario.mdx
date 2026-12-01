@@ -1,0 +1,202 @@
+---
+title: Reto Diario
+description: Preguntas bíblicas diarias de opción múltiple que los miembros responden desde la app para sumar puntos, mantener rachas y competir en el ranking.
+status: estable
+category: ministry
+order: 10
+roles: [ADMIN, Pastor]
+---
+
+## Resumen y para qué sirve
+
+El módulo de **Reto Diario** (`/daily-challenges`) permite programar preguntas bíblicas para cada día. Cada pregunta tiene **cuatro opciones y una sola respuesta correcta**; los miembros la responden desde la app móvil, acumulan puntos y construyen una **racha de días consecutivos**.
+
+- **En el Panel Administrativo (`/daily-challenges`)**: los administradores y pastores programan las preguntas en un **calendario mensual**, definen si son **globales** (para todas las iglesias) o **de una iglesia**, revisan la participación y el acierto de cada pregunta y consultan el **ranking** de los miembros.
+- **En el Dashboard**: el widget **Reto diario** resume la participación de hoy, el acierto, las rachas activas, los días próximos sin pregunta y los miembros con **más puntos** y **mejores rachas**.
+- **En la Aplicación Móvil (sección Reto diario y tarjeta en el inicio)**: los miembros ven el **Reto de hoy · Pregunta 1 de N**, responden, conocen al instante si acertaron junto con la explicación y la cita bíblica, y consultan su historial, sus estadísticas y el ranking.
+
+---
+
+## Quién puede usarlo
+
+<Permissions
+  roles={["ADMIN", "Pastor"]}
+  permissions={[
+    "view_daily_challenges",
+    "create_daily_challenges",
+    "edit_daily_challenges",
+    "delete_daily_challenges",
+    "view_daily_challenge_stats",
+  ]}
+/>
+
+- **Ver retos (`view_daily_challenges`)**: muestra **Reto diario** en el menú lateral y permite consultar el calendario, la lista y el detalle de cada pregunta.
+- **Crear retos (`create_daily_challenges`)**: habilita el botón **Nueva pregunta** y los accesos **Agregar** / **+ Pregunta** del calendario.
+- **Editar retos (`edit_daily_challenges`)**: permite modificar preguntas, publicarlas o pasarlas a borrador, y activar o desactivar el reto por iglesia.
+- **Eliminar retos (`delete_daily_challenges`)**: permite borrar preguntas que todavía no tienen respuestas.
+- **Ver estadísticas (`view_daily_challenge_stats`)**: habilita la pestaña **Ranking**, la distribución de respuestas en el detalle y el widget **Reto diario** del Dashboard.
+
+<Callout type="info" title="Alcance por iglesia">
+  Los usuarios ven y administran solo las preguntas y miembros de las iglesias a
+  las que pertenecen. Las preguntas **globales** solo las pueden crear o editar
+  usuarios de sistema. Los usuarios de sistema ven el ranking combinado de todas
+  las iglesias.
+</Callout>
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Revisar el calendario del mes
+
+<Steps>
+  <Step title="Abrir el módulo">
+    Entra a **Reto diario** desde el menú lateral. La pestaña **Calendario**
+    muestra el mes actual con los indicadores **Días con preguntas**, **Días sin
+    preguntas**, **Participación promedio** y **Acierto promedio**.
+  </Step>
+  <Step title="Identificar los días vacíos">
+    Los días sin pregunta aparecen marcados en rojo con el texto **Sin pregunta ·
+    Agregar**. Los días con preguntas muestran cuántas tienen y cuántas
+    respuestas han recibido. Usa **Mes anterior**, **Mes siguiente** y **Hoy**
+    para navegar.
+  </Step>
+</Steps>
+
+### 2. Crear una pregunta
+
+<Steps>
+  <Step title="Iniciar la creación">
+    Haz clic en **Nueva pregunta** o en un día vacío del calendario (la fecha
+    quedará precargada).
+  </Step>
+  <Step title="Escribir la pregunta y las opciones">
+    Escribe la **Pregunta** (máximo 300 caracteres), completa las cuatro
+    opciones (A, B, C y D) y marca la correcta. Opcionalmente agrega una
+    **Explicación** y una cita bíblica (**Libro**, **Capítulo** y
+    **Versículos**).
+  </Step>
+  <Step title="Programar y publicar">
+    Elige la **Fecha**, la **Dificultad**, si es **Pregunta global** o de una
+    **Iglesia**, y activa **Publicada** para que los miembros la vean. La
+    **Vista previa en la app** muestra cómo la verá el miembro.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/reto-diario-formulario.png"
+  title="Formulario de nueva pregunta"
+  description="Pregunta con cuatro opciones, opción correcta marcada, programación y vista previa de la app."
+/>
+
+### 3. Agregar varias preguntas en el mismo día
+
+Si la configuración permite más de una pregunta por día, los días que aún tienen cupo muestran el botón **+ Pregunta** en el calendario. También puedes usar **Agregar otra pregunta a este día** desde el detalle de una pregunta. El **Orden en el día** se asigna automáticamente o puedes elegirlo; en la app se muestra como **Reto de hoy · Pregunta 2 de 3**.
+
+### 4. Revisar resultados y ranking
+
+<Steps>
+  <Step title="Detalle de una pregunta">
+    Abre una pregunta para ver **Respondieron**, **Participación**, **Acierto**,
+    **Puntos entregados** y la **Distribución de respuestas** por opción. Si
+    muchos miembros eligieron la misma opción incorrecta, verás una alerta para
+    revisar la redacción.
+  </Step>
+  <Step title="Ranking">
+    En la pestaña **Ranking** filtra por **Semana**, **Mes** o **Histórico** y
+    revisa puntos, aciertos, racha y si el miembro aparece en el ranking público.
+  </Step>
+  <Step title="Widget del Dashboard">
+    En el Dashboard, el widget **Reto diario** muestra los indicadores de hoy,
+    la tendencia de participantes de los últimos 7 días y las listas **Más
+    puntos** (por semana, mes o histórico) y **Mejores rachas**. Si hoy no hay
+    pregunta publicada, ofrece el botón **Crear pregunta de hoy**.
+  </Step>
+</Steps>
+
+### 5. Configurar el módulo
+
+En **Configuración › Reto diario** define si el módulo está habilitado, el máximo de preguntas por día, la visibilidad del ranking, qué pasa con los días anteriores, los recordatorios y la tabla de puntos. En la misma pestaña, la tarjeta **Reto diario por iglesia** permite apagar el reto para iglesias específicas.
+
+### 6. Experiencia del miembro en la app móvil
+
+- La **tarjeta del reto en el inicio** muestra si hay preguntas pendientes y lleva directo al reto.
+- Las preguntas del día se responden **en orden**; al responder se muestran el resultado, los puntos ganados, la explicación y la cita.
+- En **Historial** el miembro ve los días anteriores (como práctica, si así está configurado) y en **Ranking** su posición.
+- En **Privacidad**, el miembro puede ocultarse del ranking público sin dejar de sumar puntos.
+
+---
+
+## Campos y opciones
+
+### Pregunta
+
+| Campo | Tipo / Opciones | Regla / Notas |
+| --- | --- | --- |
+| **Fecha** | Fecha | Día en que se publica la pregunta. Se bloquea cuando ya tiene respuestas. |
+| **Orden en el día** | Automático o número | Máximo según **Preguntas máximas por día**. |
+| **Pregunta global** / **Iglesia** | Interruptor / Selector | Global aplica a todas las iglesias; de iglesia solo a esa iglesia. |
+| **Dificultad** | Fácil, Medio, Difícil | Define los puntos por acierto. |
+| **Publicada** | Interruptor | En borrador no es visible para los miembros. |
+| **Pregunta** | Texto (5 a 300 caracteres) | Clara y corta: muchos la leen desde el celular. |
+| **Opciones A–D** | Texto ×4 + marca de correcta | Exactamente una correcta. Se bloquea cuando hay respuestas. |
+| **Explicación** | Texto (hasta 2000 caracteres) | Se muestra después de responder, acierte o no. |
+| **Libro / Capítulo / Versículos** | Selector / Número / Texto | Opcional. Versículos con números, comas y guiones (ej. `9-10`). |
+
+### Configuración › Reto diario
+
+| Campo visible | Tipo / Opciones | Valor inicial | Regla / Notas |
+| --- | --- | --- | --- |
+| **Módulo habilitado** | Interruptor | Activado | Muestra el reto en la app de los miembros. |
+| **Preguntas máximas por día** | Número | `1` | Cupo de preguntas por día y por iglesia (o global). |
+| **Mostrar ranking a los miembros** | Interruptor | Activado | Si está apagado, el ranking solo se ve en el panel. |
+| **Preguntas de días anteriores** | Mostrar como práctica / Ocultar | Práctica | En práctica se pueden responder pero no suman puntos ni racha. |
+| **Recordatorios push** | Interruptor | Activado | Avisa a quien no ha respondido y a quien puede perder la racha. |
+| **Recordatorio diario** | Hora | `07:00` | Aviso a quien aún no responde. |
+| **Aviso de racha en riesgo** | Hora | `19:00` | Solo para rachas de 3 días o más. |
+| **Participar** | Puntos | `2` | Se otorgan por responder, acierte o no. |
+| **Acierto fácil / medio / difícil** | Puntos | `10` / `15` / `20` | Se suman a la participación cuando la respuesta es correcta. |
+| **Bonus de racha** / **Bonus cada N días** | Puntos / Días | `10` / `7` | Bonus extra cada vez que la racha llega a un múltiplo de N. |
+| **Reto diario en _nombre de la iglesia_** | Interruptor por iglesia | Activado | Apagado: los miembros de esa iglesia no ven el reto. |
+
+---
+
+## Reglas de negocio y datos importantes
+
+- **Global vs. iglesia**: si una iglesia tiene sus propias preguntas para un día, **reemplazan** a las globales de ese día para sus miembros. Si no tiene, sus miembros ven las globales.
+- **Un solo intento**: cada miembro responde cada pregunta una sola vez; la respuesta no se puede cambiar.
+- **Orden obligatorio**: con varias preguntas en el día, el miembro debe responderlas en orden.
+- **Puntos**: participar suma **2**; acertar suma además **10 / 15 / 20** según la dificultad. Cambiar la tabla de puntos solo afecta las respuestas nuevas; no recalcula lo ya entregado.
+- **Racha**: aumenta al responder al menos una pregunta de hoy y se pierde si pasa un día completo sin responder. Cada 7 días consecutivos se suma el bonus de **10** puntos.
+- **Práctica**: las preguntas de días anteriores respondidas como práctica no suman puntos ni racha y no cuentan en las estadísticas.
+- **Seguridad de la respuesta**: la app nunca recibe la respuesta correcta ni la explicación antes de que el miembro responda.
+- **Bloqueos**: cuando una pregunta tiene respuestas, la opción correcta y la fecha quedan bloqueadas y la pregunta no se puede eliminar (puedes pasarla a borrador).
+- **Privacidad**: el miembro que se oculta del ranking sigue sumando puntos y aparece en el ranking del panel como **Oculto**.
+
+<Callout type="important" title="Planifica con anticipación">
+  Revisa el indicador **Días sin pregunta** del widget del Dashboard: si un día
+  no tiene pregunta publicada, los miembros no verán el reto y no podrán
+  mantener su racha ese día.
+</Callout>
+
+---
+
+## Errores comunes y solución
+
+| Qué ves en pantalla o situación | Por qué ocurre | Cómo solucionarlo |
+| --- | --- | --- |
+| **No aparece “+ Pregunta” en un día** | El día ya alcanzó el máximo de preguntas permitido. | Aumenta **Preguntas máximas por día** en **Configuración › Reto diario**. |
+| **No se puede eliminar la pregunta** | La pregunta ya tiene respuestas de miembros. | Pásala a **Borrador** si no quieres que siga visible. |
+| **No puedo cambiar la opción correcta o la fecha** | La pregunta ya tiene respuestas y se bloquea para no alterar los puntos. | Crea una pregunta nueva si necesitas corregir el contenido. |
+| **Los miembros no ven el reto** | La pregunta está en borrador, el módulo está deshabilitado o el reto está apagado para su iglesia. | Publica la pregunta y revisa **Configuración › Reto diario** y la tarjeta **Reto diario por iglesia**. |
+| **“Responde primero las preguntas anteriores” en la app** | El miembro intentó saltar el orden del día. | Debe responder las preguntas en el orden mostrado. |
+| **El ranking no aparece en la app** | **Mostrar ranking a los miembros** está apagado. | Actívalo en **Configuración › Reto diario**. |
+
+---
+
+## Módulos relacionados
+
+- [Dashboard](/es/docs/dashboard): incluye el widget **Reto diario** con indicadores, tendencia y listas de líderes.
+- [Configuración](/es/docs/configuracion): pestaña **Reto diario** con las reglas del módulo, puntos y activación por iglesia.
+- [Planes de Lectura y Devocionales](/es/docs/planes-lectura): otra forma de acompañar la lectura bíblica diaria de los miembros.
+- [Versículo Diario](/es/docs/versiculo-diario): contenido bíblico diario que también se muestra en la app móvil.

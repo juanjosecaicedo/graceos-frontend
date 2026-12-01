@@ -1,341 +1,156 @@
-# Sistema de Administración de Iglesia
+# GraceOS Frontend - Sistema de Administración de Iglesia
 
-*Automatically synced with your [https://coolify.io/](https://coolify.io/) deployments*
+Frontend moderno y de alto rendimiento para el **Sistema de Administración de Iglesia**, desarrollado con Next.js 16 y React 19. Este cliente se conecta de forma segura a una API backend construida en Laravel para gestionar todas las operaciones de la iglesia.
 
-
-## Descripción
-
-**Sistema de Administración de Iglesia** es una aplicación web completa y moderna diseñada para gestionar todas las operaciones de una iglesia, desde la administración de miembros hasta el control financiero, eventos, equipos ministeriales y actividades pastorales.
-
-Este sistema proporciona herramientas digitales integrales para facilitar la organización, el seguimiento y la comunicación dentro de una comunidad eclesiástica, permitiendo a líderes y administradores tomar decisiones informadas basadas en datos y análisis en tiempo real.
+---
 
 ## Características Principales
 
-### 👥 Gestión de Miembros
-- Registro completo de miembros con información personal detallada
-- Seguimiento del nivel espiritual (nuevo creyente, creciendo, maduro, líder)
-- Historial de ministerios y equipos
-- Gestión de habilidades y disponibilidad
-- Información de empleados y contactos de emergencia
-- Sistema de transferencia de miembros
+El frontend proporciona una interfaz intuitiva y reactiva con las siguientes funcionalidades:
 
-### 💰 Administración Financiera
-- Registro de ingresos y gastos con categorización
-- Reportes financieros y gráficos analíticos
-- Seguimiento de donaciones
-- Monitoreo de presupuesto
-- Asociación de transacciones con eventos y miembros
+### 👥 Gestión de Miembros y Visitantes
 
-### 📅 Gestión de Eventos
-- Creación y programación de eventos
-- Asignación de organizadores
-- Control de capacidad
-- Tipos de eventos personalizables
-- Integración con seguimiento de asistencia
+- Registro y visualización detallada de miembros y visitantes.
+- Seguimiento de crecimiento espiritual e historial ministerial.
+- Gestión de habilidades, disponibilidad, empleados y contactos de emergencia.
 
-### 📊 Control de Asistencia
-- Registro de asistencia por evento
-- Estados de asistencia (presente, ausente, tarde)
-- Análisis y gráficos de asistencia
-- Datos históricos de participación
+### 💰 Módulos Financieros
+
+- Registro estructurado de ingresos, gastos y categorías correspondientes.
+- Gestión de facturas (_invoices_), donaciones y campañas.
+- Estadísticas avanzadas y visualización gráfica del estado financiero.
+
+### 📅 Eventos y Asistencia
+
+- Planificación de eventos integrando calendarios interactivos.
+- Gestión y control de asistencia con estados parametrizables (presente, ausente, tarde).
 
 ### 🤝 Equipos y Ministerios
-- Creación y gestión de equipos/ministerios
-- Asignación de líderes y miembros
-- Categorización de equipos
-- Límites de capacidad configurables
-- Historial de participación en equipos
+
+- Organización de equipos y roles ministeriales.
+- Control de voluntariado y asignación de actividades.
 
 ### ⛪ Red de Iglesias
-- Soporte para múltiples iglesias y células
-- Gestión de datos de cada iglesia (dirección, contacto, horarios)
-- Asignación de responsables/líderes
-- Seguimiento de estado (activa, en desarrollo, inactiva)
-- Contador de miembros por iglesia
 
-### 🙏 Funciones Pastorales
-- Agenda pastoral
-- Seguimiento espiritual de miembros
-- Métricas de crecimiento espiritual
-- Registro de consejería pastoral
-
-### 🤲 Sistema de Voluntariado
-- Publicación de oportunidades de voluntariado
-- Seguimiento de estado (abierto, cerrado)
-- Asignación de coordinadores
-- Gestión de rangos de fechas
+- Gestión multi-iglesia (células, distritos y sedes principales).
+- Asignación de líderes y responsables con indicadores en tiempo real.
 
 ### 📱 Generador de Códigos QR
-- Creación avanzada de códigos QR con personalización:
-    - Múltiples tipos (URL, texto, email, teléfono, WiFi, vCard, evento)
-    - Tamaños personalizados y niveles de corrección de errores
-    - Superposición de logos/imágenes
-    - Personalización de colores
-    - Efectos de gradiente
-    - Decoración de marcos
-    - Estilos de esquinas
-- Seguimiento de escaneos y estadísticas
-- Sistema de categorías y etiquetas
-- Gestión de expiración
 
-### 📰 Gestión de Contenidos
-- Administración de noticias
-- Publicaciones y blog
-- Seguimiento de conferencias
-- Biblioteca de recursos
-- Gestión de videos
+- Generación personalizada de códigos QR (colores, marcos, logotipos y gradientes) para control de asistencia y enlaces rápidos.
 
-### 📈 Dashboard y Análisis
-- Gráficos de crecimiento de miembros
-- Reportes financieros (ingresos vs gastos, desglose de donaciones)
-- Análisis de asistencia
-- Estadísticas de eventos
-- Distribución de actividad semanal
-- Feed de actividad reciente
-- Botones de acción rápida
-- Tarjeta de información de usuario con rol
+### 📰 Gestión de Contenidos y Comunicación
 
-### 👤 Gestión de Usuarios
-- Creación y administración de cuentas de usuario
-- Sistema de roles y permisos granular:
-    - **Admin**: Permisos completos
-    - **Pastor**: Permisos enfocados en actividades pastorales
-    - **Líder de Alabanza**: Acceso a eventos/equipos/miembros
-    - **Miembro**: Acceso de solo lectura
-    - **Visitante**: Acceso limitado de solo lectura
-- Gestión de estados de usuario (activo, pendiente, inactivo)
+- Blog, biblioteca de recursos, administración de noticias y plantillas de comunicación dinámicas.
 
-### 🔔 Notificaciones
-- Centro de notificaciones
-- Notificaciones toast para feedback del usuario
-
-### ⚙️ Configuración
-- Configuraciones del sistema
-- Gestión de perfil de usuario
-- Ajustes de apariencia (modo oscuro/claro)
+---
 
 ## Stack Tecnológico
 
-### Frontend
-- **Next.js 14.2.16** - Framework de React con App Router
-- **React 18** - Biblioteca de UI
-- **TypeScript** - Desarrollo con seguridad de tipos
-- **Tailwind CSS 3.4.17** - Framework CSS utility-first
-- **Radix UI** - Componentes UI headless (biblioteca extensa)
-- **Recharts** - Biblioteca de visualización de datos
-- **Lucide React** - Biblioteca de iconos
-- **React Hook Form** - Gestión de estado de formularios
-- **Zod** - Validación de esquemas
-- **Sonner** - Notificaciones toast
-- **Next Themes** - Soporte de modo oscuro/claro
+### Frontend Core
 
-### Backend
-- **Node.js con Next.js API Routes** - Endpoints de API
-- **JWT (jose)** - Tokens de autenticación
-- **bcryptjs** - Hashing de contraseñas
-- **Drizzle ORM** - ORM de base de datos con seguridad de tipos
-- **Drizzle Kit** - Migraciones de base de datos
+- **Next.js 16.0.10 (Turbopack)** - Framework React con App Router para renderizado ágil y desarrollo ultra rápido.
+- **React 19.2.3** - Biblioteca de UI más reciente.
+- **TypeScript 6** - Tipado estático estricto.
 
-### Base de Datos
-- **MySQL 8.0** - Base de datos principal
-- **PostgreSQL** - Soporte vía Drizzle
-- Múltiples adaptadores disponibles (Vercel Postgres, Neon, PlanetScale, LibSQL)
+### Gestión de Estado y Datos
 
-### DevOps y Despliegue
-- **Vercel** - Hosting y despliegue
-- **Docker Compose** - Configuración de base de datos local
-- **pnpm** - Gestor de paquetes
+- **TanStack Query (React Query) v5** - Sincronización y manejo del estado del servidor.
+- **Axios** - Cliente HTTP principal con interceptores de autorización.
+- **React Hook Form & Zod** - Control y validación rigurosa de formularios.
+
+### Componentes de UI y Experiencia de Usuario
+
+- **Radix UI & Tailwind CSS v3** - Estructuración visual moderna y responsive.
+- **TanStack Table v8** - Gestión de tablas con filtros avanzados y ordenamiento.
+- **Schedule-X** - Calendario interactivo integrado para eventos.
+- **Lexical Editor** - Editor de texto enriquecido moderno de alto rendimiento.
+- **Sonner** - Notificaciones tipo toast dinámicas.
+
+### Autenticación
+
+- **NextAuth.js v5 (Beta 31)** - Sistema robusto de sesión basado en proveedor de credenciales con flujos JWT enlazados al backend Laravel.
+
+---
 
 ## Estructura del Proyecto
 
+El código fuente está estructurado de la siguiente manera:
+
+```text
+src/
+├── app/                  # Rutas principales de Next.js (App Router)
+│   ├── [locale]/         # Rutas internacionalizadas (Dashboard, Login, etc.)
+│   └── api/              # Endpoints locales de Next.js que actúan como proxy
+├── components/           # Componentes de interfaz de usuario reutilizables
+│   ├── ui/               # Componentes base (Botones, inputs, modales de Radix)
+│   └── ...               # Componentes de negocio (gráficos, sidebar, etc.)
+├── config/               # Configuración global (i18n, navegación, etc.)
+├── context/              # Contextos de React
+├── hooks/                # Hooks personalizados (consultas y estados)
+├── lang/                 # Diccionarios de traducción (es, en, etc.)
+├── lib/                  # Utilidades y configuración de clientes de API
+│   ├── api.ts            # Cliente Axios configurado para la API de Laravel
+│   ├── api-client.ts     # Helpers de peticiones y envoltorios
+│   ├── permissions.ts    # Control de acceso y validación de permisos
+│   └── validations.ts    # Esquemas Zod compartidos
+├── modules/              # Lógica de módulos del negocio
+├── proxy.ts              # Lógica de middleware para redirecciones y validaciones
+└── types/                # Declaraciones de tipos TypeScript
 ```
-/
-├── app/                          # Directorio de Next.js
-│   ├── (auth)/                   # Rutas de autenticación
-│   ├── (dashboard)/              # Rutas protegidas del dashboard
-│   │   ├── attendance/           # Seguimiento de asistencia
-│   │   ├── churches/             # Gestión de red de iglesias
-│   │   ├── church-responsibles/  # Gestión de líderes
-│   │   ├── conferences/          # Gestión de conferencias
-│   │   ├── dashboard/            # Dashboard principal
-│   │   ├── events/               # Gestión de eventos
-│   │   ├── finances/             # Control financiero
-│   │   ├── inventory/            # Gestión de inventario
-│   │   ├── library/              # Biblioteca de recursos
-│   │   ├── members/              # Gestión de miembros
-│   │   ├── news/                 # Gestión de noticias
-│   │   ├── notifications/        # Centro de notificaciones
-│   │   ├── pastoral-agenda/      # Agenda pastoral
-│   │   ├── posts/                # Publicaciones/blog
-│   │   ├── profile/              # Perfil de usuario
-│   │   ├── qr-generator/         # Generador de QR
-│   │   ├── roles/                # Gestión de roles
-│   │   ├── settings/             # Configuración del sistema
-│   │   ├── spiritual-tracking/   # Seguimiento espiritual
-│   │   ├── teams/                # Gestión de equipos
-│   │   ├── users/                # Gestión de usuarios
-│   │   └── volunteering/         # Oportunidades de voluntariado
-│   └── api/                      # API RESTful
-├── lib/
-│   ├── db/
-│   │   ├── schema.ts             # Esquema de base de datos
-│   │   ├── schemas/              # Esquemas de tablas individuales
-│   │   ├── connection.ts         # Conexión a base de datos
-│   │   └── migrations/           # Migraciones de base de datos
-│   ├── auth-context.tsx          # Contexto de autenticación
-│   ├── server-auth.ts            # Utilidades de auth del servidor
-│   ├── api-utils.ts              # Funciones helper de API
-│   └── validations.ts            # Esquemas Zod
-├── components/
-│   ├── ui/                       # Componentes Radix UI
-│   ├── auth/                     # Componentes de autenticación
-│   ├── charts/                   # Componentes de gráficos
-│   ├── app-sidebar.tsx           # Barra lateral de navegación
-│   ├── notification-center.tsx   # Centro de notificaciones
-│   └── theme-provider.tsx        # Gestión de temas
-├── hooks/                        # Custom React hooks
-├── middleware.ts                 # Middleware de Next.js (auth, permisos)
-├── docker-compose.yml            # Configuración Docker para MySQL
-├── drizzle.config.ts             # Configuración de Drizzle ORM
-└── tailwind.config.ts            # Configuración de Tailwind CSS
-```
+
+---
 
 ## Instalación y Configuración
 
 ### Prerrequisitos
 
-- Node.js 18+ instalado
-- pnpm (o npm/yarn)
-- MySQL 8.0 (o Docker para desarrollo local)
+- **Node.js 18+**
+- **pnpm** (recomendado)
 
-### Pasos de Instalación
+### Pasos
 
-1. **Clonar el repositorio**
-   ```bash
-   git clone https://github.com/juanjosecaicedo/administracion-iglesia.git
-   cd administracion-iglesia
-   ```
+1.  **Clonar el repositorio:**
 
-2. **Instalar dependencias**
-   ```bash
-   pnpm install
-   ```
+    ```bash
+    git clone git@github.com:juanjosecaicedo/graceos-frontend.git
+    cd graceos-frontend
+    ```
 
-3. **Configurar variables de entorno**
+2.  **Instalar dependencias:**
 
-   Crear un archivo `.env.local` en la raíz del proyecto:
-   ```env
-   # Base de datos
-   DATABASE_URL="mysql://usuario:password@localhost:3306/iglesia_db"
+    ```bash
+    pnpm install
+    ```
 
-   # JWT Secret
-   JWT_SECRET="tu-secreto-jwt-muy-seguro"
+3.  **Configurar las variables de entorno:**
+    Crea un archivo `.env` en la raíz del proyecto basándote en `env.example`:
 
-   # Next.js
-   NEXT_PUBLIC_API_URL="http://localhost:3000"
-   ```
+    ```env
+    # Autenticación (NextAuth)
+    AUTH_SECRET="tu-secreto-de-autenticacion-super-seguro"
+    AUTH_TRUST_HOST=true
+    AUTH_URL="http://localhost:3000"
 
-4. **Iniciar base de datos local (con Docker)**
-   ```bash
-   docker-compose up -d
-   ```
+    # API Backend Laravel
+    NEXT_PUBLIC_LARAVEL_API_URL="http://localhost/api/v1"
+    PUBLIC_API_KEY=""
+    ```
 
-5. **Ejecutar migraciones de base de datos**
-   ```bash
-   pnpm drizzle-kit push:mysql
-   ```
+4.  **Iniciar el servidor de desarrollo:**
 
-6. **Iniciar el servidor de desarrollo**
-   ```bash
-   pnpm dev
-   ```
+    ```bash
+    pnpm dev
+    ```
 
-7. **Abrir en el navegador**
-   ```
-   http://localhost:3000
-   ```
-
-## Scripts Disponibles
-
-```bash
-pnpm dev          # Inicia el servidor de desarrollo
-pnpm build        # Construye la aplicación para producción
-pnpm start        # Inicia el servidor de producción
-pnpm lint         # Ejecuta el linter
-```
-
-## Base de Datos
-
-El sistema utiliza un esquema relacional completo con las siguientes tablas principales:
-
-- **users** - Cuentas de usuario del sistema
-- **roles** - Definiciones de roles con permisos
-- **members** - Datos de miembros de la iglesia
-- **memberTeamHistory** - Historial de relaciones miembro-equipo
-- **memberMinistries** - Asignaciones de ministerios de miembros
-- **events** - Eventos y servicios
-- **finances** - Transacciones financieras
-- **teams** - Equipos/ministerios
-- **volunteers** - Oportunidades de voluntariado
-- **attendance** - Registros de asistencia a eventos
-- **churches** - Datos de red de iglesias
-- **churchResponsibles** - Información de líderes de iglesia
-- **qrCodes** - Configuraciones y seguimiento de códigos QR
-
-## API
-
-El sistema proporciona endpoints RESTful para:
-- Autenticación (login, logout, sesión)
-- Operaciones CRUD de miembros
-- Gestión de usuarios
-- Gestión de roles
-- Gestión de iglesias
-- Generación y seguimiento de códigos QR
-- Equipos de membresía
-
-Todos los endpoints están protegidos por middleware que valida tokens JWT y verifica permisos de usuario según el rol.
-
-## Características de Seguridad
-
-- Autenticación basada en JWT
-- Hashing de contraseñas con bcryptjs
-- Control de acceso basado en roles (RBAC)
-- Middleware de protección de rutas
-- Validación de esquemas con Zod
-- Sanitización de entradas
-
-## Deployment
-
-### Coolify (Recomendado)
-
-El proyecto está configurado para despliegue automático en Coolify:
-
-1. Conecta tu repositorio a Coolify
-2. Configura las variables de entorno en Coolify
-3. El despliegue se realizará automáticamente con cada push
-
-**[Ver proyecto en Coolify](https://administracion-iglesia.31.97.100.33.sslip.io/dashboard)**
-
-
-## Características Adicionales
-
-- **Multilenguaje**: Construido en español con soporte para internacionalización
-- **Modo Oscuro/Claro**: Soporte completo para temas
-- **Diseño Responsivo**: UI optimizada para móviles
-- **Acceso Basado en Permisos**: Control granular sobre funcionalidades
-- **Type-Safe**: Implementación completa en TypeScript
-- **UI Moderna**: Construida con componentes Radix UI y Tailwind CSS
-- **Visualización de Datos**: Gráficos interactivos con Recharts
-- **Validación de Formularios**: Validación de esquemas con Zod
-
-## Licencia
-
-Este proyecto es privado y confidencial. Todos los derechos reservados.
-
-## Soporte
-
-Para preguntas o soporte, contacta al equipo de desarrollo.
+5.  **Abrir en el navegador:**
+    Accede a [http://localhost:3000](http://localhost:3000).
 
 ---
 
-Desarrollado con ❤️ para la gestión eficiente de comunidades eclesiásticas
+## Scripts Disponibles
+
+- `pnpm dev`: Inicia el servidor de desarrollo utilizando Turbopack.
+- `pnpm build`: Compila la aplicación optimizándola para producción.
+- `pnpm start`: Inicia el servidor de Next.js en producción.
+- `pnpm lint`: Ejecuta el análisis de código con ESLint.
