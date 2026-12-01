@@ -39,6 +39,7 @@ export const DOCS_MODULES: readonly DocModuleConfig[] = [
   m("eventos", "Eventos y Colecciones", "Planificación de eventos, inscripciones, check-in y colecciones de ítems.", "ministry", "estable"),
   m("asistencia-servicios", "Asistencia y Servicios", "Control de servicios recurrentes, excepciones por fecha especial, asistencia, carnet digital QR y seguimiento.", "ministry", "estable"),
   m("equipos-voluntariado", "Equipos, Tareas y Voluntariado", "Organización de ministerios, tablero de tareas y convocatorias de servicio.", "ministry", "estable"),
+  m("alabanza", "Ministerio de Alabanza", "Grupos de alabanza, programaciones de servicios, setlists, biblioteca de canciones ChordPro, plantillas y recordatorios.", "ministry", "estable"),
   m("citas-escuelas", "Citas Pastorales y Escuelas", "Agenda de citas pastorales, portal del estudiante y certificados UUID de cursos.", "ministry", "estable"),
   m("inventario", "Inventario", "Control de activos, equipos y recursos físicos asignados a cada sede.", "ministry", "estable"),
   m("peticiones-oracion", "Peticiones de Oración", "Muro de intercesión, moderación pastoral y seguimiento de oraciones respondidas.", "ministry", "estable"),

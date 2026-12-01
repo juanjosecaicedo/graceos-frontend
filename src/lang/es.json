@@ -1401,7 +1401,8 @@
       "documentation": "Documentación",
       "sermons": "Prédicas",
       "pastoral_visits": "Visitas Pastorales",
-      "testimonies": "Testimonios"
+      "testimonies": "Testimonios",
+      "worship": "Alabanza"
     },
     "status_inactivo": "Inactivo"
   },
@@ -7992,6 +7993,329 @@
       "button": "Instalar",
       "later": "Más tarde",
       "dismiss": "Cerrar aviso de instalación"
+    }
+  },
+  "worship": {
+    "title": "Alabanza",
+    "description": "Organiza grupos de alabanza, programaciones de servicios, setlists, canciones, plantillas y recordatorios.",
+    "nav": {
+      "plans": "Programaciones",
+      "songs": "Canciones",
+      "templates": "Plantillas y Recordatorios",
+      "settings": "Configuración"
+    },
+    "common": {
+      "active_church": "Congregación activa",
+      "select_church": "Seleccionar iglesia",
+      "clear_filters": "Limpiar filtros",
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "remove": "Quitar",
+      "add": "Agregar",
+      "view": "Ver",
+      "close": "Cerrar",
+      "description": "Descripción",
+      "others": "Otros"
+    },
+    "status": {
+      "draft": "Borrador",
+      "published": "Publicada"
+    },
+    "assignment_status": {
+      "pending": "Pendiente",
+      "accepted": "Confirmado",
+      "declined": "Rechazado"
+    },
+    "availability": {
+      "available": "Disponible",
+      "unavailable": "No disponible",
+      "busy": "Ocupado"
+    },
+    "validation": {
+      "name_required": "El nombre es obligatorio.",
+      "title_required": "El título es obligatorio.",
+      "member_required": "Selecciona un miembro.",
+      "key_invalid": "Ingresa una tonalidad válida (ej. G, Bb, Am).",
+      "time_sig_invalid": "Usa el formato de compás (ej. 4/4 o 6/8).",
+      "url_invalid": "Ingresa una URL válida (http o https).",
+      "days_range": "Los días deben estar entre 0 y 30.",
+      "time_invalid": "Selecciona una hora válida (HH:mm)."
+    },
+    "toasts": {
+      "team_added": "Grupo de alabanza agregado.",
+      "team_removed": "Grupo de alabanza retirado.",
+      "position_saved": "Posición guardada.",
+      "position_deleted": "Posición eliminada.",
+      "organizer_added": "Organizador agregado.",
+      "organizer_removed": "Organizador retirado.",
+      "plan_created": "Programación creada.",
+      "plan_updated": "Programación actualizada.",
+      "plan_published": "Programación publicada e invitaciones enviadas.",
+      "plan_deleted": "Programación eliminada.",
+      "setlist_saved": "Setlist guardado.",
+      "assignment_added": "Persona programada.",
+      "assignment_removed": "Asignación eliminada.",
+      "song_created": "Canción creada.",
+      "song_updated": "Canción actualizada.",
+      "song_deleted": "Canción eliminada.",
+      "song_copied": "Canción copiada a tu biblioteca.",
+      "file_added": "Recurso agregado a la canción.",
+      "file_deleted": "Recurso eliminado.",
+      "template_saved": "Plantilla guardada.",
+      "template_deleted": "Plantilla eliminada.",
+      "rule_saved": "Regla de recordatorio guardada.",
+      "rule_deleted": "Regla de recordatorio eliminada."
+    },
+    "plans": {
+      "columns": {
+        "title": "Título",
+        "date": "Fecha y hora",
+        "status": "Estado",
+        "team": "Equipo"
+      },
+      "filters": {
+        "from": "Desde",
+        "to": "Hasta"
+      },
+      "actions": {
+        "new": "Nueva programación",
+        "open": "Gestionar",
+        "create": "Crear programación",
+        "publish": "Publicar",
+        "open_chat": "Chat del servicio"
+      },
+      "empty": "No hay programaciones registradas en este rango.",
+      "not_found": "No se encontró la programación solicitada.",
+      "published_by": "Publicada por {name}",
+      "chat_error": "No se pudo abrir el chat del servicio.",
+      "create": {
+        "title": "Nueva programación",
+        "description": "Selecciona un evento o una fecha de servicio disponible para programar el equipo de alabanza.",
+        "source": "Servicio o evento",
+        "source_placeholder": "Elige un evento o fecha de servicio disponible",
+        "template_optional": "Plantilla (opcional)",
+        "no_template": "Sin plantilla (en blanco)",
+        "custom_title": "Título personalizado (opcional)",
+        "notes": "Notas"
+      },
+      "edit": {
+        "title": "Editar programación"
+      },
+      "delete": {
+        "title": "Eliminar programación",
+        "message": "Se eliminará esta programación junto con su setlist y asignaciones. Esta acción no se puede deshacer."
+      },
+      "detail": {
+        "title": "Detalle de programación",
+        "description": "Gestiona las personas asignadas, el setlist y el estado de publicación."
+      },
+      "tabs": {
+        "team": "Equipo",
+        "setlist": "Setlist"
+      },
+      "team": {
+        "assign": "Programar persona",
+        "empty": "Aún no hay personas programadas para este servicio.",
+        "position": "Posición",
+        "position_placeholder": "Selecciona una posición",
+        "select_position_first": "Selecciona primero una posición.",
+        "force_assign": "Programar de todos modos",
+        "no_candidates": "No hay integrantes en los grupos de alabanza vinculados."
+      },
+      "setlist": {
+        "add_song": "Agregar canción",
+        "add_moment": "Agregar momento",
+        "edit_moment": "Editar momento",
+        "moment_title": "Título del momento",
+        "duration_minutes": "Duración (minutos)",
+        "lead_optional": "Responsable / quien canta (opcional)",
+        "no_lead": "Sin responsable",
+        "total_minutes": "{minutes} min en total",
+        "empty": "El setlist está vacío. Agrega canciones o momentos del servicio."
+      }
+    },
+    "songs": {
+      "title": "Biblioteca de canciones",
+      "description": "Administra canciones en formato ChordPro, tonalidades, archivos adjuntos y repertorio compartido.",
+      "tabs": {
+        "own": "Mi biblioteca",
+        "shared": "Compartidas"
+      },
+      "shared_help": "Canciones compartidas por otras iglesias. Cópialas a tu biblioteca para usarlas en tus setlists.",
+      "columns": {
+        "title": "Canción",
+        "key": "Tono",
+        "tempo": "Tempo / Compás",
+        "visibility": "Visibilidad"
+      },
+      "visibility": {
+        "private": "Privada",
+        "shared": "Compartida"
+      },
+      "filters": {
+        "search": "Buscar por título, artista o letra...",
+        "all_keys": "Todos los tonos",
+        "all_themes": "Todos los temas",
+        "all_churches": "Todas las iglesias",
+        "tempo_min": "BPM mín.",
+        "tempo_max": "BPM máx."
+      },
+      "actions": {
+        "new": "Nueva canción",
+        "copy": "Copiar"
+      },
+      "empty": "No se encontraron canciones con los filtros actuales.",
+      "not_found": "No se encontró la canción.",
+      "create": {
+        "title": "Nueva canción",
+        "description": "Agrega una canción con acordes ChordPro y metadatos musicales."
+      },
+      "edit": {
+        "title": "Editar canción",
+        "description": "Actualiza los datos, tonalidad o letra con acordes de la canción."
+      },
+      "detail": {
+        "title": "Detalle de canción",
+        "description": "Visualiza y transpone la partitura ChordPro y administra archivos adjuntos.",
+        "original_key": "Original: {key}"
+      },
+      "form": {
+        "details": "Datos y ChordPro",
+        "artist": "Artista / Autor",
+        "tempo": "Tempo (BPM)",
+        "time_signature": "Compás",
+        "themes": "Temas (separados por coma, máx. 4)",
+        "themes_placeholder": "Gracia, Adoración, Exaltación",
+        "copyright": "Derechos de autor",
+        "chordpro": "Letra y acordes (ChordPro)",
+        "preview": "Vista previa de partitura",
+        "preview_empty": "Escribe letra y acordes en formato ChordPro para ver la vista previa."
+      },
+      "files": {
+        "title": "Archivos y enlaces",
+        "upload": "Subir archivo",
+        "add_link": "Agregar enlace",
+        "link_name": "Nombre del enlace",
+        "empty": "Aún no hay archivos o enlaces adjuntos."
+      }
+    },
+    "templates": {
+      "page_title": "Plantillas y Recordatorios",
+      "page_description": "Crea estructuras reutilizables para tus cultos y configura avisos automáticos para el equipo.",
+      "title": "Plantillas de programación",
+      "empty": "Aún no hay plantillas creadas.",
+      "summary": "{moments} momentos · {slots} puestos",
+      "actions": {
+        "new": "Nueva plantilla",
+        "use": "Usar plantilla"
+      },
+      "use": {
+        "title": "Crear programación desde «{name}»"
+      },
+      "create": {
+        "title": "Nueva plantilla",
+        "description": "Define momentos y puestos reutilizables para crear programaciones rápidamente."
+      },
+      "edit": {
+        "title": "Editar plantilla",
+        "description": "Actualiza los momentos y puestos de la plantilla."
+      },
+      "delete": {
+        "title": "Eliminar plantilla",
+        "message": "Las programaciones ya creadas a partir de esta plantilla se conservarán."
+      },
+      "form": {
+        "basics": "Información general",
+        "name": "Nombre de la plantilla",
+        "plan_title": "Título por defecto de la programación",
+        "moments": "Momentos del programa",
+        "slots": "Puestos del equipo",
+        "member_optional": "Persona preasignada (opcional)",
+        "no_member": "Sin persona (se elige al programar)"
+      },
+      "result": {
+        "title": "Programación creada desde plantilla",
+        "scheduled": "{count} persona(s) programada(s) en borrador.",
+        "skipped": "No se pudieron programar",
+        "warnings": "Programadas con conflicto de horario",
+        "open_positions": "Puestos sin persona asignada",
+        "open_plan": "Abrir programación"
+      }
+    },
+    "reminders": {
+      "title": "Reglas de recordatorio",
+      "empty": "Aún no hay reglas de recordatorio configuradas.",
+      "new_title": "Nueva regla de recordatorio",
+      "edit_title": "Editar regla de recordatorio",
+      "days_before": "Días antes (0 a 30)",
+      "time": "Hora de envío",
+      "audience": "Destinatarios",
+      "template_scope": "Aplicar a plantilla",
+      "all_plans": "Todas las programaciones",
+      "same_day": "El mismo día",
+      "days_label": "{days} día(s) antes",
+      "audiences": {
+        "pending": "Solo quienes no han respondido",
+        "everyone": "A todos los programados"
+      },
+      "actions": {
+        "new": "Nueva regla"
+      },
+      "delete": {
+        "title": "Eliminar regla",
+        "message": "Ya no se enviará este recordatorio automático."
+      }
+    },
+    "settings": {
+      "title": "Configuración de Alabanza",
+      "description": "Vincula grupos existentes, administra posiciones, designa organizadores y consulta indisponibilidades.",
+      "teams": {
+        "title": "Grupos de alabanza",
+        "description": "Selecciona equipos existentes sin duplicarlos. Quitar un grupo no elimina el equipo original.",
+        "select_placeholder": "Elige un equipo existente...",
+        "add": "Agregar grupo",
+        "empty": "Aún no has vinculado ningún grupo de alabanza.",
+        "members_count": "{count} integrante(s)",
+        "remove_title": "Retirar grupo de alabanza",
+        "remove_message": "Este equipo dejará de aparecer como grupo de alabanza, pero el equipo original y sus miembros no se eliminarán."
+      }
+    },
+    "positions": {
+      "title": "Posiciones",
+      "description": "Roles musicales y técnicos del equipo agrupados por sección.",
+      "new": "Nueva posición",
+      "new_title": "Nueva posición",
+      "edit_title": "Editar posición",
+      "name": "Nombre de la posición",
+      "group_name": "Sección (opcional)",
+      "group_placeholder": "Ej. Voz, Banda, Producción",
+      "leads_worship": "Dirige la alabanza (puede editar el setlist)",
+      "leads_badge": "Dirige",
+      "empty": "Aún no hay posiciones configuradas.",
+      "delete_title": "Eliminar posición",
+      "delete_message": "¿Seguro que deseas eliminar esta posición?"
+    },
+    "organizers": {
+      "title": "Organizadores (App móvil)",
+      "description": "Miembros con roles delegados para administrar alabanza desde la aplicación móvil.",
+      "member": "Miembro",
+      "role": "Rol",
+      "empty": "Aún no hay organizadores designados.",
+      "roles": {
+        "administrative_director": "Dirección administrativa",
+        "music_director": "Dirección musical",
+        "scheduler": "Programador",
+        "song_editor": "Editor de canciones"
+      },
+      "remove_title": "Quitar organizador",
+      "remove_message": "El miembro perderá este rol de organización en la aplicación móvil."
+    },
+    "unavailabilities": {
+      "title": "Fechas no disponibles",
+      "description": "Bloqueos declarados por los integrantes del equipo en el rango seleccionado.",
+      "empty": "No hay fechas de indisponibilidad registradas en este rango."
     }
   }
 }
