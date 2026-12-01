@@ -5924,7 +5924,9 @@
       "lessons": "Lesson Syllabus",
       "enrollments": "Students & Enrollments",
       "program_short": "Syllabus",
-      "enrollments_short": "Students & enrollments"
+      "enrollments_short": "Students & enrollments",
+      "assessments": "Evaluations",
+      "discussion": "Questions & comments"
     },
     "table": {
       "name": "Name",
@@ -6219,6 +6221,180 @@
     "actions": {
       "students": "Students",
       "new_course": "New course"
+    },
+    "assessments": {
+      "title": "Course evaluations",
+      "subtitle": "One quiz per lesson and a final exam, with multiple-choice questions (A, B, C, D…).",
+      "new": "New evaluation",
+      "final_exam": "Final evaluation",
+      "lesson_quiz": "Lesson: {name}",
+      "published": "Published",
+      "draft": "Draft",
+      "required": "Counts for the certificate",
+      "empty_title": "This course has no evaluations yet",
+      "empty_description": "Create a quiz for a lesson or a final exam to grade enrolled members.",
+      "delete_title": "Delete evaluation?",
+      "delete_description": "It can only be deleted if nobody took it. If it has attempts, unpublish it.",
+      "card": {
+        "questions": "{count} questions",
+        "passing": "Pass with {score}%",
+        "attempts": "{count} attempts",
+        "minutes": "{count} min",
+        "results": "Results ({count})"
+      },
+      "visibility": {
+        "after_submit": "Show correct answers after sending",
+        "after_pass": "Show answers only when passed",
+        "never": "Never show correct answers"
+      },
+      "create": {
+        "title": "New evaluation",
+        "description": "Schedule the questions and the grading rules.",
+        "breadcrumb": "New evaluation"
+      },
+      "edit": {
+        "title": "Edit evaluation",
+        "breadcrumb": "Edit evaluation"
+      },
+      "form": {
+        "placement": "Placement",
+        "placement_hint": "A quiz opens when its lesson is completed; the final exam, when all are.",
+        "lesson_option": "Lesson {order}: {name}",
+        "title": "Title",
+        "title_placeholder": "E.g. Major scales evaluation",
+        "description": "Instructions",
+        "description_placeholder": "What the student should know before starting",
+        "passing_score": "Passing score (%)",
+        "max_attempts": "Attempts",
+        "time_limit": "Time (min)",
+        "no_limit": "No limit",
+        "answers_visibility": "Answer review",
+        "is_published": "Published",
+        "is_published_hint": "Enrolled members see it in the app.",
+        "is_required": "Counts for the certificate",
+        "is_required_hint": "It must be passed to get the certificate.",
+        "shuffle_questions": "Shuffle questions",
+        "shuffle_questions_hint": "Each attempt shows the questions in another order.",
+        "shuffle_options": "Shuffle options",
+        "shuffle_options_hint": "Letters A–D change places on each attempt.",
+        "questions_title": "Questions",
+        "questions_hint": "{count} questions · mark the correct option of each",
+        "questions_locked": "Attempts were already submitted: questions can't change so grades stay the same. You can edit the other settings.",
+        "question_number": "Question {number}",
+        "prompt": "Question",
+        "prompt_placeholder": "Write the question",
+        "option_placeholder": "Option {letter}",
+        "mark_correct": "Mark {letter} as correct",
+        "correct": "Correct",
+        "add_option": "Add option",
+        "remove_option": "Remove option",
+        "explanation": "Explanation (optional)",
+        "explanation_placeholder": "Shown when reviewing the answers",
+        "points": "Points",
+        "move_up": "Move up",
+        "move_down": "Move down",
+        "remove_question": "Delete question",
+        "add_question": "Add question",
+        "submit_create": "Create evaluation",
+        "submit_update": "Save changes"
+      },
+      "validation": {
+        "title_required": "Write a title of at least 3 characters.",
+        "prompt_required": "Write the question.",
+        "option_required": "Write the option text.",
+        "options_min": "Add at least {min} options.",
+        "correct_required": "Mark the correct option.",
+        "passing_range": "The passing score goes from 1 to 100.",
+        "questions_min": "Add at least one question."
+      },
+      "messages": {
+        "create_success": "Evaluation created",
+        "create_error": "Couldn't create the evaluation",
+        "update_success": "Evaluation updated",
+        "update_error": "Couldn't update the evaluation",
+        "delete_success": "Evaluation deleted",
+        "delete_error": "Couldn't delete the evaluation",
+        "reset_success": "Attempt given back to the member",
+        "reset_error": "Couldn't give the attempt back"
+      },
+      "results": {
+        "title": "Results",
+        "breadcrumb": "Results",
+        "members": "Took it",
+        "passed": "Passed",
+        "average": "Average (best score)",
+        "passing_score": "Passing score",
+        "empty": "Nobody has taken this evaluation yet.",
+        "member": "Member",
+        "best": "Best score",
+        "attempts": "Attempts",
+        "attempts_value": "{used} used · {left} left",
+        "status": "Status",
+        "status_passed": "Passed",
+        "status_failed": "Not passed",
+        "last_date": "Last attempt",
+        "reset": "Give another attempt",
+        "reset_title": "Give another attempt?",
+        "reset_description": "The last attempt of {name} will be deleted so they can take it again.",
+        "questions_title": "Correct rate per question",
+        "questions_hint": "Questions with a low rate may be confusing."
+      }
+    },
+    "discussion": {
+      "title": "Questions & comments",
+      "subtitle": "What enrolled members ask, comment and suggest on each lesson. Reply as the team and moderate.",
+      "empty": "No posts with these filters.",
+      "page": "Page {page} of {total}",
+      "in_lesson": "In the lesson \"{name}\"",
+      "pinned": "Pinned",
+      "resolved": "Resolved",
+      "accepted": "Accepted answer",
+      "hidden": "Hidden",
+      "edited": "edited",
+      "reply": "Reply",
+      "reply_placeholder": "Reply as the church team…",
+      "roles": {
+        "tutor": "Tutor",
+        "staff": "Team",
+        "member": "Member"
+      },
+      "types": {
+        "question": "Question",
+        "comment": "Comment",
+        "suggestion": "Suggestion"
+      },
+      "status": {
+        "unanswered": "Unanswered questions",
+        "resolved": "Resolved",
+        "hidden": "Hidden"
+      },
+      "filters": {
+        "lesson": "Lesson",
+        "type": "Type",
+        "status": "Status",
+        "all_lessons": "All lessons",
+        "all_types": "All types",
+        "all_status": "All statuses"
+      },
+      "actions": {
+        "menu": "Actions",
+        "pin": "Pin",
+        "unpin": "Unpin",
+        "resolve": "Mark as resolved",
+        "reopen": "Reopen question",
+        "hide": "Hide",
+        "show": "Show again",
+        "delete": "Delete"
+      },
+      "messages": {
+        "reply_success": "Reply posted",
+        "updated": "Comment updated",
+        "deleted": "Comment deleted",
+        "error": "Couldn't complete the action"
+      },
+      "validation": {
+        "reply_min": "Write at least 2 characters."
+      }
     }
   },
   "chat": {
