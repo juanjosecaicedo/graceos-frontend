@@ -58,7 +58,7 @@ export function EventOrganizationFields({
         churchId={watchedChurchId}
       />
 
-      <NotificationRecipientsField form={form} />
+      <NotificationRecipientsField form={form} churchId={watchedChurchId} />
 
       <Controller
         control={form.control}
