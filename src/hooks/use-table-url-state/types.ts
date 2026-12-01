@@ -73,5 +73,5 @@ export interface UseTableUrlStateReturn<TSchema extends TableUrlSchema>
   setSort: (key: string, direction: SortDirection) => void;
   setPage: (page: number) => void;
   setPageSize: (perPage: number) => void;
-  resetFilters: () => void;
+  resetFilters: (overrides?: Partial<ParsedSchemaFilters<TSchema>>) => void;
 }

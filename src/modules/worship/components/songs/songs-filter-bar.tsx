@@ -16,7 +16,13 @@ interface Props {
 
 export function SongsFilterBar({ facets, isShared, values, onChange, onReset }: Props) {
   const { t } = useTranslation();
-  const hasAny = Object.values(values).some((v) => v && v !== "all");
+  const hasAny = [
+    values.key,
+    values.theme,
+    isShared ? values.source_church_id : "all",
+    values.tempo_min,
+    values.tempo_max,
+  ].some((v) => v && v !== "all");
 
   return (
     <div className="flex flex-wrap items-center gap-2">

@@ -34,7 +34,7 @@ export function SongsContent() {
   const { hasPermission } = usePermissions();
   const canManage = hasPermission(PERMISSIONS.WORSHIP.MANAGE);
   const { churches, activeChurchId, setActiveChurchId } = useWorshipChurch();
-  const urlState = useTableUrlState({ schema: SONGS_SCHEMA, defaultPage: 1, defaultPageSize: 15 });
+  const urlState = useTableUrlState({ schema: SONGS_SCHEMA, defaultPage: 1, defaultPageSize: 10 });
   const scope = (urlState.filters.scope === "shared" ? "shared" : "own") as "own" | "shared";
   const isShared = scope === "shared";
 
@@ -60,25 +60,30 @@ export function SongsContent() {
     [t, locale, isShared, canManage, copySong, activeChurchId],
   );
 
+  const handleSelectChurch = (id: number) => {
+    setActiveChurchId(id);
+    urlState.resetFilters({ scope });
+  };
+
   return (
     <div className="flex flex-col gap-5">
       <WorshipNavTabs active="songs" />
-      <WorshipChurchBar churches={churches} activeChurchId={activeChurchId} onSelectChurch={setActiveChurchId} />
-      <Tabs value={scope} onValueChange={(v) => { urlState.resetFilters(); urlState.setFilter("scope", v); }}>
+      <WorshipChurchBar churches={churches} activeChurchId={activeChurchId} onSelectChurch={handleSelectChurch} />
+      <Tabs value={scope} onValueChange={(v) => urlState.resetFilters({ scope: v })}>
         <TabsList>
           <TabsTrigger value="own">{t("worship.songs.tabs.own")}</TabsTrigger>
           <TabsTrigger value="shared">{t("worship.songs.tabs.shared")}</TabsTrigger>
         </TabsList>
       </Tabs>
       {isShared && <p className="text-sm text-muted-foreground">{t("worship.songs.shared_help")}</p>}
-      <SongsFilterBar facets={facetsData?.data} isShared={isShared} values={urlState.filters} onChange={(k, v) => urlState.setFilter(k, v)} onReset={() => { urlState.resetFilters(); urlState.setFilter("scope", scope); }} />
+      <SongsFilterBar facets={facetsData?.data} isShared={isShared} values={urlState.filters} onChange={(k, v) => urlState.setFilter(k, v)} onReset={() => urlState.resetFilters({ scope })} />
       <DataTable
         columns={columns} data={data?.data ?? []} loading={isLoading || deleteSong.isPending}
         searchKey="title" searchPlaceholder={t("worship.songs.filters.search")}
         searchValue={urlState.search} onSearchChange={urlState.setSearch}
         onEdit={!isShared && canManage ? (s) => router.push(`/${locale}/worship/songs/${s.id}/edit`) : undefined}
         onDelete={!isShared && canManage ? (id) => deleteSong.mutate(id) : undefined}
-        onRefresh={() => refetch()} onResetFilters={urlState.resetFilters}
+        onRefresh={() => refetch()} onResetFilters={() => urlState.resetFilters({ scope })}
         pagination={{ page: urlState.page, pageSize: urlState.perPage, total: data?.meta?.total ?? 0, onPageChange: urlState.setPage, onPageSizeChange: urlState.setPageSize }}
         toolbar={!isShared ? (
           <PermissionGuard permissions={[PERMISSIONS.WORSHIP.MANAGE]}>

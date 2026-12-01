@@ -12,7 +12,7 @@ export default function WorshipPlansPage() {
 
   return (
     <LayoutPage
-      permission_view={PERMISSIONS.WORSHIP.VIEW}
+      permission_view={[PERMISSIONS.WORSHIP.VIEW, PERMISSIONS.WORSHIP.MANAGE]}
       title={t("worship.title")}
       description={t("worship.description")}
       docsUrl="/docs/alabanza"

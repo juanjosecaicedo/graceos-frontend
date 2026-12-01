@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { addDays, format } from "date-fns";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,9 @@ export function PlanCreateForm() {
   const { t, locale } = useTranslation();
   const router = useRouter();
   const { churches, activeChurchId, setActiveChurchId } = useWorshipChurch();
-  const { data: sourcesData, isLoading } = useWorshipPlanSources(activeChurchId);
+  const [from, setFrom] = useState(() => format(new Date(), "yyyy-MM-dd"));
+  const [to, setTo] = useState(() => format(addDays(new Date(), 60), "yyyy-MM-dd"));
+  const { data: sourcesData, isLoading } = useWorshipPlanSources(activeChurchId, from || undefined, to || undefined);
   const { data: templatesData } = useWorshipTemplates(activeChurchId);
   const { createPlan } = useWorshipPlanMutations();
   const { createPlanFromTemplate } = useWorshipTemplateMutations(activeChurchId);
@@ -37,6 +40,12 @@ export function PlanCreateForm() {
     resolver: zodResolver(createPlanSourceSchema(t)),
     defaultValues: { source_key: "", template_id: "none", title: "", notes: "" },
   });
+
+  const handleSelectChurch = (id: number) => {
+    setActiveChurchId(id);
+    form.setValue("source_key", "");
+    form.setValue("template_id", "none");
+  };
 
   const onSubmit = form.handleSubmit(async (v) => {
     const src = sources[Number(v.source_key)];
@@ -58,18 +67,23 @@ export function PlanCreateForm() {
 
   return (
     <div className="space-y-5 max-w-2xl">
-      <WorshipChurchBar churches={churches} activeChurchId={activeChurchId} onSelectChurch={setActiveChurchId} />
+      <WorshipChurchBar churches={churches} activeChurchId={activeChurchId} onSelectChurch={handleSelectChurch} />
       <Card>
         <CardHeader><CardTitle>{t("worship.plans.create.title")}</CardTitle></CardHeader>
         <CardContent>
           <form onSubmit={onSubmit} className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <Input type="date" aria-label={t("worship.plans.filters.from")} value={from} onChange={(e) => { setFrom(e.target.value); form.setValue("source_key", ""); }} className="w-[165px]" />
+              <Input type="date" aria-label={t("worship.plans.filters.to")} value={to} min={from || undefined} onChange={(e) => { setTo(e.target.value); form.setValue("source_key", ""); }} className="w-[165px]" />
+            </div>
             <Controller name="source_key" control={form.control} render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
                 <FieldLabel>{t("worship.plans.create.source")}</FieldLabel>
-                <Select value={field.value} onValueChange={field.onChange} disabled={isLoading}>
-                  <SelectTrigger><SelectValue placeholder={t("worship.plans.create.source_placeholder")} /></SelectTrigger>
+                <Select value={field.value} onValueChange={field.onChange} disabled={isLoading || sources.length === 0}>
+                  <SelectTrigger><SelectValue placeholder={isLoading ? t("worship.plans.create.loading_sources") : t("worship.plans.create.source_placeholder")} /></SelectTrigger>
                   <SelectContent>{sources.map((s, i) => <SelectItem key={i} value={String(i)}>{s.title} · {formatWorshipDateTime(s.starts_at, locale)}</SelectItem>)}</SelectContent>
                 </Select>
+                {!isLoading && sources.length === 0 && <p className="text-xs text-muted-foreground">{t("worship.plans.create.no_sources")}</p>}
                 {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
               </Field>
             )} />

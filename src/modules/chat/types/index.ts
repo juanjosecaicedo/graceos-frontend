@@ -20,27 +20,45 @@ export interface ChatAttachment {
   created_at?: string;
 }
 
+export interface ChatMessageSender {
+  type?: "user" | "member";
+  id: number;
+  name: string;
+  avatar?: string | null;
+  color?: string | null;
+}
+
 export interface ChatMessage {
   id: number;
   conversation_id: number;
-  sender_id: number;
-  sender?: {
-    id: number;
-    name: string;
-    avatar?: string | null;
-    color?: string;
-  };
+  sender_id: number | null;
+  sender_member_id?: number | null;
+  sender?: ChatMessageSender | null;
+  sender_label?: string | null;
   body: string | null;
-  type: "text" | "attachment" | "mixed";
+  type: "text" | "attachment" | "mixed" | "system";
   metadata?: Record<string, unknown> | null;
   attachments: ChatAttachment[];
   is_read?: boolean;
   created_at: string;
 }
 
+export interface ConversationSubjectMeta {
+  starts_at?: string | null;
+  people_count?: number | null;
+}
+
+export interface ConversationSubject {
+  type: string;
+  id: number;
+  meta?: ConversationSubjectMeta | null;
+}
+
 export interface Conversation {
   id: number;
-  type: "direct" | "group";
+  type: "direct" | "group" | "subject";
+  name?: string | null;
+  subject?: ConversationSubject | null;
   church_id?: number | null;
   last_message_at?: string | null;
   unread_count: number;

@@ -14,8 +14,11 @@ export function TemplatesContent() {
   const { hasPermission } = usePermissions();
   const canManage = hasPermission(PERMISSIONS.WORSHIP.MANAGE);
   const { churches, activeChurchId, setActiveChurchId } = useWorshipChurch();
-  const { data: tplData, isLoading: loadingTpl } = useWorshipTemplates(activeChurchId);
-  const { data: rulesData, isLoading: loadingRules } = useWorshipReminderRules(activeChurchId);
+  const { data: tplData, isLoading: loadingTpl } = useWorshipTemplates(activeChurchId, canManage);
+  const { data: rulesData, isLoading: loadingRules } = useWorshipReminderRules(
+    activeChurchId,
+    canManage,
+  );
 
   const templates = tplData?.data ?? [];
   const rules = rulesData?.data ?? [];

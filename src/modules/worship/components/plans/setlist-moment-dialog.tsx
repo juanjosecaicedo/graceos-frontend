@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useTranslation } from "@/context/i18n-context";
 import { WorshipPlanAssignment } from "../../types";
+import { deduplicatePlanMembers } from "../../utils/members";
 import { createMomentSchema } from "../../validations";
 
 export interface MomentDraft {
@@ -25,7 +26,7 @@ interface Props {
 
 export function SetlistMomentDialog({ open, initial, assignments, onClose, onSave }: Props) {
   const { t } = useTranslation();
-  const active = assignments.filter((a) => a.status !== "declined");
+  const members = deduplicatePlanMembers(assignments);
   const form = useForm({
     resolver: zodResolver(createMomentSchema(t)),
     defaultValues: { title: "", description: "", duration_minutes: "" as string | number, lead_member_id: "none" },
@@ -43,7 +44,7 @@ export function SetlistMomentDialog({ open, initial, assignments, onClose, onSav
 
   const handleSubmit = form.handleSubmit((vals) => {
     const leadId = vals.lead_member_id && vals.lead_member_id !== "none" ? Number(vals.lead_member_id) : null;
-    const lead = active.find((a) => a.member_id === leadId);
+    const lead = members.find((m) => m.member_id === leadId);
     onSave({
       title: vals.title,
       description: vals.description?.trim() || null,
@@ -83,7 +84,7 @@ export function SetlistMomentDialog({ open, initial, assignments, onClose, onSav
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">{t("worship.plans.setlist.no_lead")}</SelectItem>
-                  {active.map((a) => <SelectItem key={a.member_id} value={String(a.member_id)}>{a.full_name}</SelectItem>)}
+                  {members.map((m) => <SelectItem key={m.member_id} value={String(m.member_id)}>{m.label}</SelectItem>)}
                 </SelectContent>
               </Select>
             </Field>

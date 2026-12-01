@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { CalendarDays, LayoutTemplate, Music, Settings } from "lucide-react";
+import { usePermissions } from "@/components/auth/permission-guard";
 import { useTranslation } from "@/context/i18n-context";
+import { PERMISSIONS } from "@/lib/permissions";
 import { cn } from "cn";
 
 export type WorshipNavSection = "plans" | "songs" | "templates" | "settings";
@@ -13,17 +15,23 @@ interface WorshipNavTabsProps {
 
 export function WorshipNavTabs({ active }: WorshipNavTabsProps) {
   const { locale, t } = useTranslation();
+  const { hasPermission } = usePermissions();
+  const canManage = hasPermission(PERMISSIONS.WORSHIP.MANAGE);
   const base = `/${locale}/worship`;
 
   const items = [
     { key: "plans" as const, href: base, icon: CalendarDays, label: t("worship.nav.plans") },
     { key: "songs" as const, href: `${base}/songs`, icon: Music, label: t("worship.nav.songs") },
-    {
-      key: "templates" as const,
-      href: `${base}/templates`,
-      icon: LayoutTemplate,
-      label: t("worship.nav.templates"),
-    },
+    ...(canManage
+      ? [
+          {
+            key: "templates" as const,
+            href: `${base}/templates`,
+            icon: LayoutTemplate,
+            label: t("worship.nav.templates"),
+          },
+        ]
+      : []),
     {
       key: "settings" as const,
       href: `${base}/settings`,

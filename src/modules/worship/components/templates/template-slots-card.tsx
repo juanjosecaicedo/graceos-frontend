@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field, FieldError } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useTranslation } from "@/context/i18n-context";
 import { WorshipPositionResource, WorshipTeamResource, WorshipTemplateSlot } from "../../types";
+import { createTemplateSlotSchema } from "../../validations";
 
 interface Props {
   slots: WorshipTemplateSlot[];
@@ -17,7 +20,11 @@ interface Props {
 
 export function TemplateSlotsCard({ slots, positions, teams, onChange }: Props) {
   const { t } = useTranslation();
-  const [draft, setDraft] = useState({ posId: "", memberKey: "none" });
+  const slotForm = useForm({
+    resolver: zodResolver(createTemplateSlotSchema(t)),
+    defaultValues: { worship_position_id: "", member_id: "none" },
+  });
+
   const members = teams.flatMap((team) =>
     team.attributes.members.map((m) => ({
       key: `${team.id}:${m.member_id}`,
@@ -28,10 +35,10 @@ export function TemplateSlotsCard({ slots, positions, teams, onChange }: Props) 
     })),
   );
 
-  const add = () => {
-    const pos = positions.find((p) => p.id === draft.posId);
+  const add = slotForm.handleSubmit((vals) => {
+    const pos = positions.find((p) => p.id === vals.worship_position_id);
     if (!pos) return;
-    const mem = members.find((m) => m.key === draft.memberKey);
+    const mem = members.find((m) => m.key === vals.member_id);
     onChange([
       ...slots,
       {
@@ -42,8 +49,8 @@ export function TemplateSlotsCard({ slots, positions, teams, onChange }: Props) 
         worship_team_id: mem?.teamId ?? null,
       },
     ]);
-    setDraft({ posId: "", memberKey: "none" });
-  };
+    slotForm.reset({ worship_position_id: "", member_id: "none" });
+  });
 
   return (
     <Card>
@@ -52,22 +59,35 @@ export function TemplateSlotsCard({ slots, positions, teams, onChange }: Props) 
         {slots.map((s, idx) => (
           <div key={idx} className="flex items-center justify-between rounded-lg border p-2.5 text-sm">
             <span>{s.position_name ?? `#${s.worship_position_id}`}{s.full_name ? ` · ${s.full_name}` : ""}</span>
-            <Button type="button" size="icon" variant="ghost" onClick={() => onChange(slots.filter((_, i) => i !== idx))}><Trash2 className="size-4 text-destructive" /></Button>
+            <Button type="button" size="icon" variant="ghost" onClick={() => onChange(slots.filter((_, i) => i !== idx))} aria-label={t("worship.common.delete")}>
+              <Trash2 className="size-4 text-destructive" />
+            </Button>
           </div>
         ))}
-        <div className="flex flex-wrap gap-2">
-          <Select value={draft.posId} onValueChange={(v) => setDraft({ ...draft, posId: v })}>
-            <SelectTrigger className="w-[190px]"><SelectValue placeholder={t("worship.plans.team.position_placeholder")} /></SelectTrigger>
-            <SelectContent>{positions.map((p) => <SelectItem key={p.id} value={p.id}>{p.attributes.name}</SelectItem>)}</SelectContent>
-          </Select>
-          <Select value={draft.memberKey} onValueChange={(v) => setDraft({ ...draft, memberKey: v })}>
-            <SelectTrigger className="flex-1 min-w-[200px]"><SelectValue placeholder={t("worship.templates.form.member_optional")} /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="none">{t("worship.templates.form.no_member")}</SelectItem>
-              {members.map((m) => <SelectItem key={m.key} value={m.key}>{m.label}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <Button type="button" variant="outline" onClick={add}><Plus className="mr-1 size-4" />{t("worship.common.add")}</Button>
+        <div className="flex flex-wrap items-start gap-2">
+          <Controller name="worship_position_id" control={slotForm.control} render={({ field, fieldState }) => (
+            <Field className="w-[190px]" data-invalid={fieldState.invalid}>
+              <Select value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger><SelectValue placeholder={t("worship.plans.team.position_placeholder")} /></SelectTrigger>
+                <SelectContent>{positions.map((p) => <SelectItem key={p.id} value={p.id}>{p.attributes.name}</SelectItem>)}</SelectContent>
+              </Select>
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )} />
+          <Controller name="member_id" control={slotForm.control} render={({ field }) => (
+            <Field className="flex-1 min-w-[200px]">
+              <Select value={field.value ?? "none"} onValueChange={field.onChange}>
+                <SelectTrigger><SelectValue placeholder={t("worship.templates.form.member_optional")} /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">{t("worship.templates.form.no_member")}</SelectItem>
+                  {members.map((m) => <SelectItem key={m.key} value={m.key}>{m.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </Field>
+          )} />
+          <Button type="button" variant="outline" onClick={() => void add()}>
+            <Plus className="mr-1 size-4" />{t("worship.common.add")}
+          </Button>
         </div>
       </CardContent>
     </Card>

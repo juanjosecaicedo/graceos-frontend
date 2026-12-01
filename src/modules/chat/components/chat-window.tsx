@@ -54,14 +54,12 @@ export function ChatWindow({
 
   return (
     <div className="flex flex-1 flex-col h-full overflow-hidden bg-background">
-      {/* Header */}
-      <ChatHeader user={otherUser} isOnline={isOnline} onBack={onBack} />
+      <ChatHeader conversation={conversation} isOnline={isOnline} onBack={onBack} />
 
-      {/* Message History */}
       <ChatMessageList
         messages={messages}
         currentUserId={user?.id || 0}
-        otherUser={otherUser}
+        conversation={conversation}
         isLoading={isLoading}
         hasOlderMessages={hasOlderMessages}
         isFetchingOlderMessages={isFetchingOlderMessages}
@@ -69,7 +67,6 @@ export function ChatWindow({
         isOtherUserTyping={isOtherUserTyping}
       />
 
-      {/* Input bar */}
       <ChatInputBar
         onSendMessage={sendMessage}
         onTyping={sendTypingWhisper}

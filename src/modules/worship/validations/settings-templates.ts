@@ -13,7 +13,10 @@ export function createPositionSchema(t: Translate) {
 
 export function createOrganizerSchema(t: Translate) {
   return z.object({
-    member_id: z.coerce.number().int().positive(t("worship.validation.member_required")),
+    member_id: z.preprocess(
+      (v) => (v === "" || v === null || v === undefined ? 0 : Number(v)),
+      z.number().int().positive(t("worship.validation.member_required")),
+    ),
     role: z.enum(["administrative_director", "music_director", "scheduler", "song_editor"]),
   });
 }

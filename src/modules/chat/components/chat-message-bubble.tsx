@@ -12,7 +12,7 @@ interface Props {
   isMine: boolean;
   isFirstInGroup: boolean;
   isLastInGroup: boolean;
-  sender: { id?: number; name?: string; avatar?: string | null; color?: string } | null;
+  sender: { id?: number; name?: string; avatar?: string | null; color?: string | null } | null;
 }
 
 export function ChatMessageBubble({ message, isMine, isFirstInGroup, isLastInGroup, sender }: Props) {
@@ -28,8 +28,19 @@ export function ChatMessageBubble({ message, isMine, isFirstInGroup, isLastInGro
 
       <MessageContent className="min-w-0">
         {!isMine && isFirstInGroup ? (
-          <MessageHeader className="mb-0.5 text-[11px] font-semibold text-primary/80">
-            {sender?.name}
+          <MessageHeader className="mb-0.5 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-primary/80">
+            <span>{sender?.name}</span>
+            {message.sender_label ? (
+              <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                {message.sender_label}
+              </span>
+            ) : null}
+          </MessageHeader>
+        ) : isMine && isFirstInGroup && message.sender_label ? (
+          <MessageHeader className="mb-0.5 flex justify-end">
+            <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+              {message.sender_label}
+            </span>
           </MessageHeader>
         ) : null}
 

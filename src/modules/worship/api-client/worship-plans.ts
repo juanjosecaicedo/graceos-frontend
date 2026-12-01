@@ -64,16 +64,6 @@ export class WorshipPlansApi extends CrudApi<
       method: "DELETE",
     });
   }
-
-  openChat(planId: number) {
-    return this.request<{ data?: { id: number }; id?: number }>(
-      "../chat/conversations/subject",
-      {
-        method: "POST",
-        body: JSON.stringify({ subject_type: "worship_plan", subject_id: planId }),
-      },
-    );
-  }
 }
 
 export const worshipPlansApi = new WorshipPlansApi();

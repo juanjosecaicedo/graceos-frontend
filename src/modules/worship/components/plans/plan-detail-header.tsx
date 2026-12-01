@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, MessageSquare, Pencil, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { AlertConfirm } from "@/components/alert-confirm";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useTranslation } from "@/context/i18n-context";
-import { worshipPlansApi } from "../../api-client";
+import { openSubjectConversation } from "@/modules/chat/api/chatSubjectApi";
+import { chatKeys } from "@/modules/chat/types/chat-keys";
 import { WorshipPlanResource } from "../../types";
 import { formatWorshipDateTime } from "../../utils/date";
 import { PlanStatusBadge } from "../shared/worship-status-badge";
@@ -26,6 +28,7 @@ interface Props {
 export function PlanDetailHeader({ plan, canManage, onUpdate, onPublish, onDelete, isBusy }: Props) {
   const { t, locale } = useTranslation();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [editOpen, setEditOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [openingChat, setOpeningChat] = useState(false);
@@ -34,8 +37,10 @@ export function PlanDetailHeader({ plan, canManage, onUpdate, onPublish, onDelet
   const handleChat = async () => {
     setOpeningChat(true);
     try {
-      await worshipPlansApi.openChat(Number(plan.id));
-      router.push(`/${locale}/chat`);
+      const conv = await openSubjectConversation("worship_plan", Number(plan.id));
+      await queryClient.invalidateQueries({ queryKey: chatKeys.conversations() });
+      const convId = conv?.id;
+      router.push(convId ? `/${locale}/chat?conversation=${convId}` : `/${locale}/chat`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t("worship.plans.chat_error"));
     } finally {

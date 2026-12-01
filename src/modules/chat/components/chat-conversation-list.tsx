@@ -25,9 +25,12 @@ export function ChatConversationList({
   const filtered = conversations.filter((c) => {
     if (!filter.trim()) return true;
     const q = filter.toLowerCase();
-    return c.other_user?.name.toLowerCase().includes(q) ||
+    return (
+      c.name?.toLowerCase().includes(q) ||
+      c.other_user?.name.toLowerCase().includes(q) ||
       c.other_user?.email.toLowerCase().includes(q) ||
-      c.latest_message?.body?.toLowerCase().includes(q);
+      c.latest_message?.body?.toLowerCase().includes(q)
+    );
   });
 
   return (
