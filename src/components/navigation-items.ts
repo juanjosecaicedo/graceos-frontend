@@ -41,6 +41,7 @@ import {
   BarChart3,
   BookMarked,
   Music,
+  Trophy,
 } from "lucide-react";
 
 export type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
@@ -302,6 +303,12 @@ export const navigationItems: NavSection[] = [
             url: "/reading-plans",
             icon: BookOpen,
             permissions: ["view_reading_plans"],
+          },
+          {
+            title: "sidebar.items.daily_challenges",
+            url: "/daily-challenges",
+            icon: Trophy,
+            permissions: ["view_daily_challenges"],
           },
           {
             title: "sidebar.items.sermons",

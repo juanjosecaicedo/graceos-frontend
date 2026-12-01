@@ -313,6 +313,17 @@ export const PERMISSIONS = {
     DELETE: 'delete_course_enrollments',
   },
 
+  COURSE_ASSESSMENTS: {
+    CREATE: 'create_course_assessments',
+    VIEW: 'view_course_assessments',
+    EDIT: 'edit_course_assessments',
+    DELETE: 'delete_course_assessments',
+  },
+
+  COURSE_COMMENTS: {
+    MODERATE: 'moderate_course_comments',
+  },
+
   COURSE_LESSON_PROGRESS: {
     CREATE: 'create_course_lesson_progress',
     VIEW: 'view_course_lesson_progress',
@@ -420,6 +431,13 @@ export const PERMISSIONS = {
     CREATE: 'create_reading_plans',
     EDIT: 'edit_reading_plans',
     DELETE: 'delete_reading_plans',
+  },
+  DAILY_CHALLENGES: {
+    VIEW: 'view_daily_challenges',
+    CREATE: 'create_daily_challenges',
+    EDIT: 'edit_daily_challenges',
+    DELETE: 'delete_daily_challenges',
+    STATS: 'view_daily_challenge_stats',
   },
 
   // Sermons entity

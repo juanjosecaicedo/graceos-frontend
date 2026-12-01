@@ -224,7 +224,8 @@
       "appointments": "Appointments",
       "volunteering": "Volunteering",
       "events": "Events",
-      "absences": "Absences"
+      "absences": "Absences",
+      "daily_challenge": "Daily challenge"
     },
     "stats": {
       "church": "Church",
@@ -642,6 +643,7 @@
       "pastoral_visits": "Pastoral Visits",
       "testimonies": "Testimonies",
       "worship": "Worship"
+      "daily_challenges": "Daily challenge"
     },
     "status_inactivo": "Inactive"
   },
@@ -2244,7 +2246,9 @@
       "loading": "Calculating reach...",
       "count_one": "This notification will reach 1 person.",
       "count_other": "This notification will reach {count} people.",
-      "unavailable": "Couldn't calculate the reach."
+      "unavailable": "Couldn't calculate the reach.",
+      "select_church": "Select the church to see how many people this will reach.",
+      "email_hint": "(active members with email)"
     }
   },
   "eventCollections": {
@@ -5923,7 +5927,9 @@
       "lessons": "Lesson Syllabus",
       "enrollments": "Students & Enrollments",
       "program_short": "Syllabus",
-      "enrollments_short": "Students & enrollments"
+      "enrollments_short": "Students & enrollments",
+      "assessments": "Evaluations",
+      "discussion": "Questions & comments"
     },
     "table": {
       "name": "Name",
@@ -6218,6 +6224,180 @@
     "actions": {
       "students": "Students",
       "new_course": "New course"
+    },
+    "assessments": {
+      "title": "Course evaluations",
+      "subtitle": "One quiz per lesson and a final exam, with multiple-choice questions (A, B, C, D…).",
+      "new": "New evaluation",
+      "final_exam": "Final evaluation",
+      "lesson_quiz": "Lesson: {name}",
+      "published": "Published",
+      "draft": "Draft",
+      "required": "Counts for the certificate",
+      "empty_title": "This course has no evaluations yet",
+      "empty_description": "Create a quiz for a lesson or a final exam to grade enrolled members.",
+      "delete_title": "Delete evaluation?",
+      "delete_description": "It can only be deleted if nobody took it. If it has attempts, unpublish it.",
+      "card": {
+        "questions": "{count} questions",
+        "passing": "Pass with {score}%",
+        "attempts": "{count} attempts",
+        "minutes": "{count} min",
+        "results": "Results ({count})"
+      },
+      "visibility": {
+        "after_submit": "Show correct answers after sending",
+        "after_pass": "Show answers only when passed",
+        "never": "Never show correct answers"
+      },
+      "create": {
+        "title": "New evaluation",
+        "description": "Schedule the questions and the grading rules.",
+        "breadcrumb": "New evaluation"
+      },
+      "edit": {
+        "title": "Edit evaluation",
+        "breadcrumb": "Edit evaluation"
+      },
+      "form": {
+        "placement": "Placement",
+        "placement_hint": "A quiz opens when its lesson is completed; the final exam, when all are.",
+        "lesson_option": "Lesson {order}: {name}",
+        "title": "Title",
+        "title_placeholder": "E.g. Major scales evaluation",
+        "description": "Instructions",
+        "description_placeholder": "What the student should know before starting",
+        "passing_score": "Passing score (%)",
+        "max_attempts": "Attempts",
+        "time_limit": "Time (min)",
+        "no_limit": "No limit",
+        "answers_visibility": "Answer review",
+        "is_published": "Published",
+        "is_published_hint": "Enrolled members see it in the app.",
+        "is_required": "Counts for the certificate",
+        "is_required_hint": "It must be passed to get the certificate.",
+        "shuffle_questions": "Shuffle questions",
+        "shuffle_questions_hint": "Each attempt shows the questions in another order.",
+        "shuffle_options": "Shuffle options",
+        "shuffle_options_hint": "Letters A–D change places on each attempt.",
+        "questions_title": "Questions",
+        "questions_hint": "{count} questions · mark the correct option of each",
+        "questions_locked": "Attempts were already submitted: questions can't change so grades stay the same. You can edit the other settings.",
+        "question_number": "Question {number}",
+        "prompt": "Question",
+        "prompt_placeholder": "Write the question",
+        "option_placeholder": "Option {letter}",
+        "mark_correct": "Mark {letter} as correct",
+        "correct": "Correct",
+        "add_option": "Add option",
+        "remove_option": "Remove option",
+        "explanation": "Explanation (optional)",
+        "explanation_placeholder": "Shown when reviewing the answers",
+        "points": "Points",
+        "move_up": "Move up",
+        "move_down": "Move down",
+        "remove_question": "Delete question",
+        "add_question": "Add question",
+        "submit_create": "Create evaluation",
+        "submit_update": "Save changes"
+      },
+      "validation": {
+        "title_required": "Write a title of at least 3 characters.",
+        "prompt_required": "Write the question.",
+        "option_required": "Write the option text.",
+        "options_min": "Add at least {min} options.",
+        "correct_required": "Mark the correct option.",
+        "passing_range": "The passing score goes from 1 to 100.",
+        "questions_min": "Add at least one question."
+      },
+      "messages": {
+        "create_success": "Evaluation created",
+        "create_error": "Couldn't create the evaluation",
+        "update_success": "Evaluation updated",
+        "update_error": "Couldn't update the evaluation",
+        "delete_success": "Evaluation deleted",
+        "delete_error": "Couldn't delete the evaluation",
+        "reset_success": "Attempt given back to the member",
+        "reset_error": "Couldn't give the attempt back"
+      },
+      "results": {
+        "title": "Results",
+        "breadcrumb": "Results",
+        "members": "Took it",
+        "passed": "Passed",
+        "average": "Average (best score)",
+        "passing_score": "Passing score",
+        "empty": "Nobody has taken this evaluation yet.",
+        "member": "Member",
+        "best": "Best score",
+        "attempts": "Attempts",
+        "attempts_value": "{used} used · {left} left",
+        "status": "Status",
+        "status_passed": "Passed",
+        "status_failed": "Not passed",
+        "last_date": "Last attempt",
+        "reset": "Give another attempt",
+        "reset_title": "Give another attempt?",
+        "reset_description": "The last attempt of {name} will be deleted so they can take it again.",
+        "questions_title": "Correct rate per question",
+        "questions_hint": "Questions with a low rate may be confusing."
+      }
+    },
+    "discussion": {
+      "title": "Questions & comments",
+      "subtitle": "What enrolled members ask, comment and suggest on each lesson. Reply as the team and moderate.",
+      "empty": "No posts with these filters.",
+      "page": "Page {page} of {total}",
+      "in_lesson": "In the lesson \"{name}\"",
+      "pinned": "Pinned",
+      "resolved": "Resolved",
+      "accepted": "Accepted answer",
+      "hidden": "Hidden",
+      "edited": "edited",
+      "reply": "Reply",
+      "reply_placeholder": "Reply as the church team…",
+      "roles": {
+        "tutor": "Tutor",
+        "staff": "Team",
+        "member": "Member"
+      },
+      "types": {
+        "question": "Question",
+        "comment": "Comment",
+        "suggestion": "Suggestion"
+      },
+      "status": {
+        "unanswered": "Unanswered questions",
+        "resolved": "Resolved",
+        "hidden": "Hidden"
+      },
+      "filters": {
+        "lesson": "Lesson",
+        "type": "Type",
+        "status": "Status",
+        "all_lessons": "All lessons",
+        "all_types": "All types",
+        "all_status": "All statuses"
+      },
+      "actions": {
+        "menu": "Actions",
+        "pin": "Pin",
+        "unpin": "Unpin",
+        "resolve": "Mark as resolved",
+        "reopen": "Reopen question",
+        "hide": "Hide",
+        "show": "Show again",
+        "delete": "Delete"
+      },
+      "messages": {
+        "reply_success": "Reply posted",
+        "updated": "Comment updated",
+        "deleted": "Comment deleted",
+        "error": "Couldn't complete the action"
+      },
+      "validation": {
+        "reply_min": "Write at least 2 characters."
+      }
     }
   },
   "chat": {
@@ -8016,6 +8196,52 @@
       "close": "Close",
       "description": "Description",
       "others": "Others"
+  "daily_challenges": {
+    "title": "Daily challenge",
+    "description": "Schedule daily Bible questions for members to answer and earn points.",
+    "list": {
+      "breadcrumb": "Daily challenge",
+      "new_button": "New question",
+      "empty": "No questions scheduled yet."
+    },
+    "create": {
+      "title": "New question",
+      "description": "One question, four options and a single correct answer.",
+      "breadcrumb": "New question"
+    },
+    "edit": {
+      "title": "Edit question",
+      "description": "Update the question's content or schedule.",
+      "breadcrumb": "Edit"
+    },
+    "detail": {
+      "title": "Question detail",
+      "breadcrumb": "Detail",
+      "not_found": "Question not found.",
+      "edit": "Edit",
+      "answers": "Answered",
+      "participation": "Participation",
+      "accuracy": "Accuracy",
+      "points": "Points awarded",
+      "distribution_title": "Answer distribution",
+      "distribution_description": "{count} answers (practice excluded)",
+      "correct": "Correct answer",
+      "ambiguous_warning": "{percentage}% chose “{option}”. Check that the question and explanation are clear.",
+      "add_same_day": "Add another question to this day"
+    },
+    "tabs": {
+      "calendar": "Calendar",
+      "list": "List",
+      "ranking": "Ranking"
+    },
+    "scope": {
+      "global": "Global",
+      "church": "Church"
+    },
+    "difficulty": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
     },
     "status": {
       "draft": "Draft",
@@ -8314,6 +8540,186 @@
       "title": "Unavailable dates",
       "description": "Dates blocked by team members within the selected range.",
       "empty": "No unavailable dates registered in this range."
+    "stats": {
+      "days_with": "Days with questions",
+      "questions_scheduled": "{count} questions scheduled",
+      "days_without": "Days without questions",
+      "days_without_hint": "Marked in red on the calendar",
+      "month_complete": "Month complete",
+      "participation": "Average participation",
+      "participation_hint": "Of {count} active members",
+      "accuracy": "Average accuracy",
+      "answers_count": "{count} answers this month"
+    },
+    "calendar": {
+      "weekdays": {
+        "mon": "Mon",
+        "tue": "Tue",
+        "wed": "Wed",
+        "thu": "Thu",
+        "fri": "Fri",
+        "sat": "Sat",
+        "sun": "Sun"
+      },
+      "questions_count": "{count} q.",
+      "answers": "{count} answers",
+      "scheduled": "Scheduled",
+      "add": "No question · Add",
+      "previous_month": "Previous month",
+      "next_month": "Next month",
+      "today": "Today",
+      "max_per_day": "Up to {max} question(s) per day · change it in Settings › Daily challenge",
+      "add_more": "Question"
+    },
+    "columns": {
+      "date": "Date",
+      "position": "Question {position} of the day",
+      "question": "Question",
+      "scope": "Scope",
+      "difficulty": "Difficulty",
+      "status": "Status",
+      "answers": "Answers"
+    },
+    "filters": {
+      "status": "Status",
+      "difficulty": "Difficulty",
+      "scope": "Scope",
+      "all": "All",
+      "search": "Search question..."
+    },
+    "leaderboard": {
+      "title": "Church ranking",
+      "periods": {
+        "week": "Week",
+        "month": "Month",
+        "all": "All time"
+      },
+      "hidden_for_members": "The ranking is hidden from members; it is only shown in this panel.",
+      "empty": "No points in this period yet.",
+      "member": "Member",
+      "points": "Points",
+      "correct": "Correct",
+      "streak": "Streak",
+      "visibility": "In ranking",
+      "streak_days": "{count} days",
+      "visible": "Visible",
+      "hidden": "Hidden"
+    },
+    "form": {
+      "options_label": "Options · mark the correct one",
+      "mark_correct": "Mark {letter} as correct",
+      "option_aria": "Option {letter}",
+      "option_placeholder": "Option {letter} text",
+      "correct_badge": "Correct",
+      "correct_locked": "The question already has answers: the correct option is locked so points already given stay valid.",
+      "correct_hint": "Once the question has answers, the correct option will be locked.",
+      "date_label": "Date",
+      "position_label": "Order in the day",
+      "position_auto": "Automatic",
+      "position_hint": "Up to {max} per day",
+      "global_label": "Global question (all churches)",
+      "church_label": "Church",
+      "church_placeholder": "Select a church",
+      "difficulty_label": "Difficulty",
+      "points_hint": "Correct: {points} pts · Participation: {participation} pts",
+      "published_label": "Published (visible to members)",
+      "question_label": "Question",
+      "question_hint": "Up to 300 characters. Keep it short and clear: many read it on a phone.",
+      "explanation_label": "Explanation",
+      "explanation_hint": "Shown after answering, right or wrong.",
+      "book_label": "Book",
+      "no_book": "No Bible reference",
+      "chapter_label": "Chapter",
+      "verses_label": "Verses",
+      "submit_create": "Create question",
+      "submit_update": "Save changes"
+    },
+    "preview": {
+      "title": "App preview",
+      "description": "How members see it before answering.",
+      "question_placeholder": "Type the question…",
+      "choose_option": "Choose an option",
+      "hidden_answer": "The correct answer and explanation are never sent to the app before answering."
+    },
+    "validation": {
+      "date_required": "Select a valid date.",
+      "question_min": "The question must have at least 5 characters.",
+      "question_max": "The question cannot exceed 300 characters.",
+      "explanation_max": "The explanation cannot exceed 2000 characters.",
+      "verses_format": "Use only numbers, commas and hyphens (e.g. 9-10).",
+      "option_required": "Type the option text.",
+      "church_required": "Select the church.",
+      "chapter_required": "Enter the book's chapter."
+    },
+    "messages": {
+      "create_success": "Question created",
+      "create_error": "Could not create the question",
+      "update_success": "Question updated",
+      "update_error": "Could not update the question",
+      "delete_success": "Question deleted",
+      "delete_error": "Could not delete the question"
+    },
+    "settings": {
+      "title": "Daily challenge",
+      "description": "Settings for every church. Each church can also turn it on or off.",
+      "saved_description": "Daily challenge settings were saved.",
+      "discard": "Discard",
+      "daily_challenge_enabled": "Module enabled",
+      "daily_challenge_enabled_description": "Shows the daily challenge in the members' app.",
+      "daily_challenge_ranking_visible": "Show ranking to members",
+      "daily_challenge_ranking_visible_description": "When off, the ranking is only shown in this panel.",
+      "daily_challenge_reminders_enabled": "Push reminders",
+      "daily_challenge_reminders_enabled_description": "Reminds members who haven't answered and those about to lose their streak.",
+      "max_per_day": "Maximum questions per day",
+      "max_per_day_description": "Defaults to 1. Churches can schedule up to this many questions on the same day.",
+      "daily_challenge_reminder_time": "Daily reminder",
+      "daily_challenge_reminder_time_description": "When members who haven't answered are reminded.",
+      "daily_challenge_streak_reminder_time": "Streak at risk alert",
+      "daily_challenge_streak_reminder_time_description": "For streaks of 3 days or more.",
+      "past_mode": "Questions from previous days",
+      "past_practice": "Show as practice",
+      "past_practice_description": "They can be answered, but earn no points or streak.",
+      "past_hidden": "Hide",
+      "past_hidden_description": "The app only shows today's questions.",
+      "points_title": "Points",
+      "points_description": "Changes apply to new answers; points already given are not recalculated.",
+      "daily_challenge_points_participation": "Participation",
+      "daily_challenge_points_easy": "Correct (easy)",
+      "daily_challenge_points_medium": "Correct (medium)",
+      "daily_challenge_points_hard": "Correct (hard)",
+      "daily_challenge_streak_bonus_points": "Streak bonus",
+      "daily_challenge_streak_bonus_every": "Bonus every N days",
+      "churches_title": "Daily challenge per church",
+      "churches_description": "Turn it off for a church and its members stop seeing the challenge in the app.",
+      "churches_search": "Search church...",
+      "church_toggle": "Daily challenge in {church}"
+    },
+    "widget": {
+      "title": "Daily challenge",
+      "description": "Members' participation, accuracy and streaks",
+      "open": "Open module",
+      "participants_today": "Took part today",
+      "participation_of": "{rate} of {count} active members",
+      "accuracy_today": "Today's accuracy",
+      "answers_count": "{count} answers",
+      "active_streaks": "Active streaks",
+      "longest_streak": "Longest: {count} days",
+      "upcoming_gaps": "Days without a question",
+      "upcoming_gaps_hint": "In the next 7 days",
+      "week_covered": "Next 7 days covered",
+      "participants": "Participants",
+      "trend_title": "Participants · last 7 days",
+      "top_empty": "No points in this period yet.",
+      "streak_days": "{count}-day streak",
+      "no_question_today": "No question is published today: members won't see the challenge.",
+      "create_today": "Create today's question",
+      "top_points": "Most points",
+      "top_streaks": "Best streaks",
+      "period": "Period",
+      "streaks_empty": "Nobody has a streak yet.",
+      "current_streak": "Current streak: {count} days",
+      "streak_broken": "No active streak",
+      "days": "{count} days"
     }
   }
 }

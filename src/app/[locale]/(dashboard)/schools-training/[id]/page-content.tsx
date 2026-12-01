@@ -8,6 +8,9 @@ import { CourseDetailSidebar } from "@/modules/schools-training/components/detai
 import { CourseLessonsTab } from "@/modules/schools-training/components/detail/course-lessons-tab";
 import { CourseEnrollmentsTab } from "@/modules/schools-training/components/detail/course-enrollments-tab";
 import { CourseDeleteDialog } from "@/modules/schools-training/components/detail/course-delete-dialog";
+import { CourseDetailTabs } from "@/modules/schools-training/components/detail/course-detail-tabs";
+import { CourseAssessmentsTab } from "@/modules/schools-training/components/assessments/course-assessments-tab";
+import { CourseDiscussionTab } from "@/modules/schools-training/components/discussion/course-discussion-tab";
 import { CourseBatchEnrollDialog } from "@/modules/schools-training/components/detail/course-batch-enroll-dialog";
 import { CourseFormDialog } from "@/modules/schools-training/components/course-form-dialog";
 import { LessonViewDialog } from "@/modules/schools-training/components/lesson-view-dialog";
@@ -47,30 +50,25 @@ export default function CourseDetailPage() {
           onDeleteCourse={canDeleteCourse ? () => s.setIsDelCourseOpen(true) : undefined}
         />
 
-        <div className="border-b border-border/70 flex items-center gap-6">
-          {(["lessons", "enrollments"] as const).map((tabKey) => {
-            const active = s.activeTab === tabKey;
-            const count = tabKey === "lessons" ? s.lessons.length : s.enrollments.length;
-            const label = tabKey === "lessons" ? s.t("schools.tabs.program_short") : s.t("schools.tabs.enrollments_short");
-            return (
-              <button key={tabKey} type="button" onClick={() => s.setActiveTab(tabKey)} className={`pb-3 text-xs sm:text-sm font-semibold inline-flex items-center gap-2 border-b-2 transition-colors cursor-pointer ${active ? "border-emerald-700 text-foreground dark:border-emerald-500" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
-                <span>{label}</span>
-                <span className={`px-2 py-0.5 rounded-full text-[11px] tabular-nums ${active ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold" : "bg-muted text-muted-foreground"}`}>{count}</span>
-              </button>
-            );
-          })}
-        </div>
+        <CourseDetailTabs
+          active={s.activeTab} onChange={s.setActiveTab}
+          tabs={["lessons", "enrollments", ...(hasPermission(PERMISSIONS.COURSE_ASSESSMENTS.VIEW) ? ["assessments" as const] : []), "discussion"]}
+          counts={{ lessons: s.lessons.length, enrollments: s.enrollments.length }}
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-w-0">
           <div className="lg:col-span-8 min-w-0">
-            {s.activeTab === "lessons" ? (
+            {s.activeTab === "assessments" && <CourseAssessmentsTab courseId={s.courseId} />}
+            {s.activeTab === "discussion" && <CourseDiscussionTab courseId={s.courseId} lessons={s.lessons} />}
+            {s.activeTab === "lessons" && (
               <CourseLessonsTab
                 lessons={s.lessons} canCreate={hasPermission(PERMISSIONS.COURSE_LESSONS.CREATE)} canEdit={hasPermission(PERMISSIONS.COURSE_LESSONS.EDIT)} canDelete={hasPermission(PERMISSIONS.COURSE_LESSONS.DELETE)}
                 onOpenCreate={handleOpenCreateLesson} onViewLesson={s.setViewingLesson}
                 onEditLesson={(l) => { s.setEditingLesson(l); s.lessonForm.reset({ name: l.attributes.name, content: l.attributes.content ?? "", order: l.attributes.order, duration_minutes: l.attributes.duration_minutes, is_published: l.attributes.is_published, video_url: l.attributes.video_url ?? "", video_file_id: l.attributes.video_file_id ?? null, thumbnail_file_id: l.attributes.thumbnail_file_id ?? null, resource_file_ids: l.attributes.resource_file_ids ?? [], course_id: s.courseId }); s.setIsLessonOpen(true); }}
                 onDeleteLesson={s.setDelLessonId}
               />
-            ) : (
+            )}
+            {s.activeTab === "enrollments" && (
               <CourseEnrollmentsTab
                 enrollments={s.enrollments} lessons={s.lessons} canEnroll={hasPermission(PERMISSIONS.COURSE_ENROLLMENTS.CREATE)} canDelete={hasPermission(PERMISSIONS.COURSE_ENROLLMENTS.DELETE)}
                 onOpenEnroll={() => { s.batchEnrollForm.reset({ course_id: s.courseId, member_ids: [], status: "active", enrolled_at: new Date().toISOString().split("T")[0], notify_students: true }); s.setIsEnrollOpen(true); }}

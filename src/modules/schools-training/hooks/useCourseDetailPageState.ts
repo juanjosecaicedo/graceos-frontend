@@ -17,6 +17,8 @@ import {
   CourseFormData, LessonFormData, BatchEnrollmentFormData,
 } from "../validations";
 
+export type CourseDetailTab = "lessons" | "enrollments" | "assessments" | "discussion";
+
 export function useCourseDetailPageState() {
   const { id } = useParams() as { id: string };
   const router = useRouter();
@@ -33,7 +35,7 @@ export function useCourseDetailPageState() {
   const { create: createLesson, update: updateLesson, destroy: deleteLesson, isLoading: isLessonLoading } = useLessonsMutations();
   const { create: createEnrollment, destroy: deleteEnrollment, isLoading: isEnrollLoading } = useEnrollmentsMutations();
 
-  const [activeTab, setActiveTab] = useState<"lessons" | "enrollments">("lessons");
+  const [activeTab, setActiveTab] = useState<CourseDetailTab>("lessons");
   const [viewingLesson, setViewingLesson] = useState<CourseLessonResource | null>(null);
   const [editingLesson, setEditingLesson] = useState<CourseLessonResource | null>(null);
   const [isLessonOpen, setIsLessonOpen] = useState(false);
