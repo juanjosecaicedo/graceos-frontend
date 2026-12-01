@@ -1,0 +1,147 @@
+---
+title: Ministerio de Alabanza
+description: Gestión integral de grupos de alabanza, programaciones por servicio o evento, setlists, biblioteca de canciones en formato ChordPro, plantillas y recordatorios automáticos.
+status: estable
+category: ministry
+order: 4
+roles: [ADMIN, Pastor]
+---
+
+## Resumen y para qué sirve
+
+El módulo de **Alabanza** centraliza la organización operativa y musical del ministerio de adoración de cada congregación, conectado en tiempo real con la aplicación móvil de miembros:
+
+- **Grupos de alabanza sin duplicar entidades**: reutiliza los equipos ya creados en **Equipos y Ministerios** vinculándolos al ministerio de alabanza. Retirar un grupo de alabanza no elimina el equipo original ni sus integrantes.
+- **Programaciones de servicios y eventos**: organiza quién sirve en cada evento o fecha de servicio semanal (respetando excepciones de servicios cancelados o reemplazados), con control de disponibilidad, conflictos de horario, publicación y confirmaciones de los músicos.
+- **Setlist interactivo**: combina canciones del repertorio y momentos del culto (oración, bienvenida, anuncios, ministración) en orden, con responsable, duración estimada y cambio de tonalidad exclusivo para ese servicio.
+- **Biblioteca de canciones en ChordPro**: almacena letras con acordes (`[G]Sublime [C]gracia`), metadatos musicales (tono, tempo, compás, temas, CCLI), transposición instantánea en el mismo modo, biblioteca compartida entre iglesias y adjuntos privados (audio, PDF, imágenes y enlaces).
+- **Plantillas y recordatorios**: permite crear programaciones en segundos a partir de estructuras reutilizables y enviar avisos automáticos por push antes del servicio.
+- **Chat por programación**: abre una conversación grupal vinculada a cada programación donde participan tanto administradores del panel como los miembros programados desde la app móvil.
+
+---
+
+## Quién puede usarlo
+
+El acceso en el panel administrativo se controla mediante tres permisos asignados en **Usuarios y Roles**:
+
+- **Ver Alabanza (`view_worship`)**: permite consultar programaciones (incluidos borradores del panel), canciones propias y compartidas, plantillas, grupos, posiciones y organizadores de las iglesias asignadas.
+- **Gestionar Alabanza (`manage_worship`)**: habilita vincular grupos, crear/editar posiciones, crear y publicar programaciones, asignar personas, editar setlists, gestionar canciones y archivos, administrar plantillas y configurar reglas de recordatorio.
+- **Gestionar Organizadores (`manage_worship_organizers`)**: permite designar o retirar miembros con roles de organización dentro de la app móvil.
+
+<Permissions
+  roles={["ADMIN", "Pastor"]}
+  permissions={[
+    "view_worship",
+    "manage_worship",
+    "manage_worship_organizers",
+  ]}
+/>
+
+### Roles de organizadores en la app móvil
+
+Además de los usuarios administrativos del panel, cada iglesia puede delegar responsabilidades a miembros activos que operan desde la app móvil:
+
+| Rol | Responsabilidades en la app móvil |
+| --- | --- |
+| **Dirección administrativa** (`administrative_director`) | Control completo: designar organizadores, vincular grupos, gestionar posiciones, plantillas, recordatorios, programaciones y canciones. |
+| **Dirección musical** (`music_director`) | Gestionar la biblioteca de canciones y editar el setlist de cualquier programación. |
+| **Programador** (`scheduler`) | Crear programaciones, asignar personas revisando disponibilidad y publicar invitaciones. |
+| **Editor de canciones** (`song_editor`) | Crear y editar canciones y adjuntos de la biblioteca propia. |
+
+<Callout type="info" title="Quien dirige la alabanza">
+  Cualquier miembro asignado a una posición marcada con **Dirige la alabanza** en una programación publicada puede editar el setlist de ese servicio específico desde la app móvil, sin necesidad de tener un rol de organizador.
+</Callout>
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Configurar grupos, posiciones y organizadores
+
+<Steps>
+  <Step title="Seleccionar la iglesia activa">
+    Ingresa a **Alabanza** desde el menú lateral y ve a la pestaña **Configuración**. Si administras más de una iglesia, elige la congregación activa en el selector superior.
+  </Step>
+  <Step title="Vincular grupos de alabanza">
+    En la tarjeta **Grupos de alabanza**, elige equipos ya creados en **Equipos y Ministerios** y haz clic en **Agregar grupo**. Solo los integrantes de estos grupos aparecerán como candidatos al programar servicios.
+  </Step>
+  <Step title="Definir posiciones y secciones">
+    Crea las posiciones del equipo (por ejemplo *Voz principal*, *Coros*, *Teclado*, *Batería*) agrupándolas por **Sección** (*Voz*, *Banda*, *Producción*). Activa **Dirige la alabanza** en las posiciones que lideran el repertorio del servicio.
+  </Step>
+  <Step title="Designar organizadores (opcional)">
+    Con el permiso `manage_worship_organizers`, selecciona miembros activos de la iglesia y asígnales uno o más roles de organización para que puedan operar desde la app móvil.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/alabanza-configuracion.png"
+  title="Configuración del Ministerio de Alabanza"
+  description="Vinculación de grupos existentes, posiciones agrupadas por sección, organizadores por rol e indisponibilidades declaradas."
+/>
+
+### 2. Crear y publicar una programación
+
+<Steps>
+  <Step title="Crear la programación">
+    Desde **Alabanza → Programaciones**, haz clic en **Nueva programación**. Elige un evento o una fecha disponible de un servicio semanal (el sistema solo muestra fechas sin programación previa y respeta servicios cancelados). Opcionalmente elige una **Plantilla** para precargar momentos y puestos.
+  </Step>
+  <Step title="Programar personas revisando disponibilidad">
+    Abre la programación en la pestaña **Equipo** y haz clic en **Programar persona**. Al elegir la posición verás a los integrantes ordenados por disponibilidad en tiempo real (**Disponible**, **Ocupado** en otro servicio o **No disponible** por fecha bloqueada). Si eliges a alguien con conflicto, el sistema muestra una alerta y permite confirmar con **Programar de todos modos**.
+  </Step>
+  <Step title="Armar el setlist">
+    En la pestaña **Setlist**, agrega canciones de tu biblioteca y momentos del programa (oración, bienvenida, ofrenda), define quién canta o dirige cada ítem, reordena el flujo y haz clic en **Guardar**.
+  </Step>
+  <Step title="Publicar e invitar al equipo">
+    Mientras está en **Borrador**, solo quienes programan ven el servicio. Al hacer clic en **Publicar**, el servicio pasa a **Publicada** y se envían notificaciones push a cada integrante para que confirme o rechace desde la app móvil. Desde el encabezado también puedes abrir el **Chat del servicio**.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/alabanza-programacion-detalle.png"
+  title="Detalle de programación: Equipo y Setlist"
+  description="Vista de trabajo de una programación con estado de confirmaciones por sección, asignación con disponibilidad y orden del setlist."
+/>
+
+### 3. Gestionar la biblioteca de canciones y biblioteca compartida
+
+<Steps>
+  <Step title="Crear canciones en formato ChordPro">
+    Ve a **Alabanza → Canciones** y haz clic en **Nueva canción**. Registra título, artista, tono original, tempo (BPM), compás, temas, CCLI y letra con acordes entre corchetes (`[G]Sublime [C]gracia`). La vista previa a la derecha muestra cómo se renderiza la partitura al instante.
+  </Step>
+  <Step title="Transponer y adjuntar recursos">
+    Al abrir una canción puedes cambiar el selector de **Tono** para transponer los acordes dentro del mismo modo (mayor a mayor, menor a menor). En la sección **Archivos y enlaces** puedes subir audios, PDF o imágenes (hasta 25 MB y 20 archivos por canción) o agregar enlaces de referencia como YouTube.
+  </Step>
+  <Step title="Compartir o copiar canciones entre iglesias">
+    Marca una canción como **Compartida** para que otras iglesias puedan consultarla desde la pestaña **Compartidas** (filtrable por tono, tema, iglesia de origen y tempo). Para usar una canción compartida en tus setlists, haz clic en **Copiar a mi biblioteca**: se crea una copia privada e independiente sin copiar los archivos adjuntos con derechos de autor.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/alabanza-canciones-chordpro.png"
+  title="Biblioteca de canciones y visor ChordPro"
+  description="Listado con pestañas Mi biblioteca y Compartidas, filtros por facetas, editor ChordPro y gestión de archivos adjuntos."
+/>
+
+### 4. Plantillas y reglas de recordatorio
+
+<Steps>
+  <Step title="Crear plantillas reutilizables">
+    En **Alabanza → Plantillas y Recordatorios**, crea plantillas con los momentos fijos del culto (sin canciones) y los puestos requeridos (con o sin persona preasignada). Al usar una plantilla sobre un servicio o evento, el sistema genera el borrador y muestra un informe detallado de personas programadas, omitidas, conflictos y puestos vacíos.
+  </Step>
+  <Step title="Configurar recordatorios automáticos">
+    Define reglas del tipo *N días antes, a las HH:mm* dirigidas a **Solo quienes no han respondido** o **A todos los programados**. Puedes aplicar la regla a todas las programaciones de la iglesia o únicamente a las creadas desde una plantilla específica.
+  </Step>
+</Steps>
+
+<Callout type="warning" title="Requisitos para recordatorios y archivos">
+  Los recordatorios automáticos requieren un worker de colas activo (Horizon) en el servidor y solo se envían para programaciones publicadas futuras. Los archivos adjuntos se almacenan de forma privada en S3 con enlaces temporales de una hora y nunca se copian al compartir canciones entre iglesias.
+</Callout>
+
+---
+
+## Módulos relacionados
+
+- [Equipos, Tareas y Voluntariado](/es/docs/equipos-voluntariado): los grupos de alabanza se seleccionan directamente desde los equipos existentes.
+- [Asistencia y Servicios](/es/docs/asistencia-servicios): los servicios semanales y sus excepciones alimentan las fechas disponibles para programar.
+- [Eventos y Colecciones](/es/docs/eventos): cualquier evento activo puede tener una programación de alabanza asociada.
+- [Comunicaciones y Noticias](/es/docs/comunicaciones): el chat genérico integra las conversaciones de cada programación entre el panel y la app móvil.

@@ -462,4 +462,11 @@ export const PERMISSIONS = {
     MODERATE: 'moderate_testimonies',
     DELETE: 'delete_testimonies',
   },
+
+  // Worship ministry module
+  WORSHIP: {
+    VIEW: 'view_worship',
+    MANAGE: 'manage_worship',
+    MANAGE_ORGANIZERS: 'manage_worship_organizers',
+  },
 } as const;

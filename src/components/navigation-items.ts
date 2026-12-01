@@ -40,6 +40,7 @@ import {
   Globe,
   BarChart3,
   BookMarked,
+  Music,
   Trophy,
 } from "lucide-react";
 
@@ -332,6 +333,12 @@ export const navigationItems: NavSection[] = [
             url: "/volunteering",
             icon: HeartHandshake,
             permissions: ["view_volunteer_opportunities"],
+          },
+          {
+            title: "sidebar.items.worship",
+            url: "/worship",
+            icon: Music,
+            permissions: ["view_worship", "manage_worship"],
           },
         ],
       },

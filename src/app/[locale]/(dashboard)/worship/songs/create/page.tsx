@@ -1,0 +1,48 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useTranslation } from "@/context/i18n-context";
+import { PERMISSIONS } from "@/lib/permissions";
+import { SongForm } from "@/modules/worship/components/songs/song-form";
+import { WorshipChurchBar } from "@/modules/worship/components/shared/worship-church-bar";
+import { useWorshipChurch } from "@/modules/worship/hooks/useWorshipChurch";
+import { useWorshipSongMutations } from "@/modules/worship/hooks/useWorshipSongMutations";
+import { LayoutPage } from "../../../layoutPage";
+
+export default function WorshipSongCreatePage() {
+  const { t, locale } = useTranslation();
+  const router = useRouter();
+  const { churches, activeChurchId, setActiveChurchId } = useWorshipChurch();
+  const { createSong } = useWorshipSongMutations();
+
+  return (
+    <LayoutPage
+      permission_view={PERMISSIONS.WORSHIP.MANAGE}
+      title={t("worship.songs.create.title")}
+      description={t("worship.songs.create.description")}
+      backUrl={`/${locale}/worship/songs`}
+      docsUrl="/docs/alabanza"
+      breadcrumbs={[
+        { label: t("worship.title"), href: `/${locale}/worship` },
+        { label: t("worship.songs.title"), href: `/${locale}/worship/songs` },
+        { label: t("worship.songs.create.title") },
+      ]}
+    >
+      <div className="space-y-5">
+        <WorshipChurchBar
+          churches={churches}
+          activeChurchId={activeChurchId}
+          onSelectChurch={setActiveChurchId}
+        />
+        <SongForm
+          isSaving={createSong.isPending}
+          onCancel={() => router.back()}
+          onSubmit={async (payload) => {
+            const res = await createSong.mutateAsync({ ...payload, church_id: activeChurchId });
+            router.push(`/${locale}/worship/songs/${res.data.id}`);
+          }}
+        />
+      </div>
+    </LayoutPage>
+  );
+}
