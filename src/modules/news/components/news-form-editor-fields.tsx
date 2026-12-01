@@ -44,7 +44,7 @@ export function NewsFormEditorFields({
       />
 
       <div className="space-y-2 pt-2 border-t">
-        <NotificationRecipientsField form={form} />
+        <NotificationRecipientsField form={form} churchId={watchedChurchId} />
       </div>
 
       <Field data-invalid={Boolean(form.formState.errors.content)}>

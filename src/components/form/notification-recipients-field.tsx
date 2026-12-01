@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, X } from "lucide-react";
+import { X } from "lucide-react";
 import {
   type Control,
   Controller,
@@ -9,12 +9,9 @@ import {
   type UseFormReturn,
 } from "react-hook-form";
 import { useTranslation } from "@/context/i18n-context";
-import {
-  useRecipientCatalog,
-  useRecipientsPreview,
-} from "@/hooks/use-recipients";
+import { useRecipientCatalog } from "@/hooks/use-recipients";
+import { RecipientsPreview } from "@/components/form/recipients-preview";
 import type { RecipientMemberAttributes } from "@/lib/api/recipients";
-import { cn } from "cn";
 import {
   NotificationRecipients,
   NotificationRecipientMode,
@@ -113,56 +110,6 @@ function SegmentRow({ type, ids, onChange, onRemove, error }: SegmentRowProps) {
   );
 }
 
-function RecipientsPreview({
-  recipients,
-}: {
-  recipients: NotificationRecipients;
-}) {
-  const { t } = useTranslation();
-  const { data, isLoading, isError, isFetching } =
-    useRecipientsPreview(recipients);
-
-  if (
-    recipients.mode === "custom" &&
-    !(recipients.segments ?? []).some((s) => s.ids.length > 0)
-  ) {
-    return null;
-  }
-
-  if (isError) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        {t("notification_recipients.preview.unavailable")}
-      </p>
-    );
-  }
-
-  if (isLoading || !data) {
-    return (
-      <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-        {t("notification_recipients.preview.loading")}
-      </p>
-    );
-  }
-
-  return (
-    <p
-      className={cn(
-        "flex items-center gap-1.5 text-sm text-muted-foreground",
-        isFetching && "opacity-70",
-      )}
-    >
-      {isFetching && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-      {data.count === 1
-        ? t("notification_recipients.preview.count_one")
-        : t("notification_recipients.preview.count_other", {
-            count: data.count,
-          })}
-    </p>
-  );
-}
-
 interface NotificationRecipientsFieldProps<
   TFieldValues extends FieldValues & {
     notification_recipients: NotificationRecipients;
@@ -171,6 +118,8 @@ interface NotificationRecipientsFieldProps<
   form?: UseFormReturn<TFieldValues>;
   control?: Control<TFieldValues>;
   name?: FieldPath<TFieldValues>;
+  /** Church that owns the event/news: "local_church" reaches its members. */
+  churchId?: number | null;
 }
 
 interface SegmentsFieldErrors {
@@ -187,6 +136,7 @@ export function NotificationRecipientsField<
   form,
   control: propControl,
   name = "notification_recipients" as FieldPath<TFieldValues>,
+  churchId,
 }: NotificationRecipientsFieldProps<TFieldValues>) {
   const { t } = useTranslation();
   const control = propControl ?? form?.control;
@@ -321,7 +271,7 @@ export function NotificationRecipientsField<
               </div>
             )}
 
-            <RecipientsPreview recipients={recipients} />
+            <RecipientsPreview recipients={recipients} churchId={churchId} />
 
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </Field>

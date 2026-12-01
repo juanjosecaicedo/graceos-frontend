@@ -2482,7 +2482,9 @@
       "loading": "Calculando alcance...",
       "count_one": "Esta notificación llegará a 1 persona.",
       "count_other": "Esta notificación llegará a {count} personas.",
-      "unavailable": "No se pudo calcular el alcance."
+      "unavailable": "No se pudo calcular el alcance.",
+      "select_church": "Selecciona la iglesia para calcular a cuántas personas llegará.",
+      "email_hint": "(miembros activos con correo)"
     }
   },
   "calendar": {
