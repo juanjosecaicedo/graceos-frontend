@@ -65,18 +65,12 @@ export function SongMetaFields({ control }: { control: Control<SongFormValues> }
           </Field>
         )} />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4">
         <Controller name="themes_text" control={control} render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel>{t("worship.songs.form.themes")}</FieldLabel>
             <Input placeholder={t("worship.songs.form.themes_placeholder")} {...field} />
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-          </Field>
-        )} />
-        <Controller name="structure_text" control={control} render={({ field }) => (
-          <Field>
-            <FieldLabel>{t("worship.songs.form.structure")}</FieldLabel>
-            <Input placeholder={t("worship.songs.form.structure_placeholder")} {...field} />
           </Field>
         )} />
       </div>

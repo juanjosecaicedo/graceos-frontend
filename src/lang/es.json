@@ -8454,7 +8454,18 @@
       "time_sig_invalid": "Usa el formato de compás (ej. 4/4 o 6/8).",
       "url_invalid": "Ingresa una URL válida (http o https).",
       "days_range": "Los días deben estar entre 0 y 30.",
-      "time_invalid": "Selecciona una hora válida (HH:mm)."
+      "time_invalid": "Selecciona una hora válida (HH:mm).",
+      "description_max": "La descripción admite hasta 5000 caracteres.",
+      "section_name_max": "El nombre de la sección admite hasta 50 caracteres.",
+      "section_note_max": "La nota admite hasta 500 caracteres.",
+      "parts_max": "Una canción admite hasta 60 partes.",
+      "repeat_range": "Una parte se repite entre 1 y 10 veces.",
+      "section_names_unique": "Cada sección debe tener un nombre distinto.",
+      "content_max": "La letra y los acordes superan los 50000 caracteres.",
+      "import_files_required": "Elige al menos un archivo.",
+      "import_files_max": "Puedes importar hasta 40 archivos a la vez.",
+      "import_file_size": "Cada archivo debe pesar como máximo 512 KB.",
+      "folder_name_max": "El nombre admite hasta 60 caracteres."
     },
     "toasts": {
       "team_added": "Grupo de alabanza agregado.",
@@ -8479,7 +8490,15 @@
       "template_saved": "Plantilla guardada.",
       "template_deleted": "Plantilla eliminada.",
       "rule_saved": "Regla de recordatorio guardada.",
-      "rule_deleted": "Regla de recordatorio eliminada."
+      "rule_deleted": "Regla de recordatorio eliminada.",
+      "folder_created": "Carpeta creada.",
+      "folder_updated": "Carpeta actualizada.",
+      "folder_deleted": "Carpeta eliminada. Sus canciones siguen en la biblioteca.",
+      "folder_songs_added": "Canciones añadidas a la carpeta.",
+      "folder_songs_removed": "Canciones quitadas de la carpeta.",
+      "song_key_changed": "El equipo ahora toca la canción en {key}.",
+      "songs_imported": "{count} canciones importadas.",
+      "file_renamed": "Archivo actualizado."
     },
     "plans": {
       "columns": {
@@ -8573,7 +8592,9 @@
         "all_themes": "Todos los temas",
         "all_churches": "Todas las iglesias",
         "tempo_min": "BPM mín.",
-        "tempo_max": "BPM máx."
+        "tempo_max": "BPM máx.",
+        "all_folders": "Todas las carpetas",
+        "all_artists": "Todos los artistas"
       },
       "actions": {
         "new": "Nueva canción",
@@ -8592,7 +8613,9 @@
       "detail": {
         "title": "Detalle de canción",
         "description": "Visualiza y transpone la partitura ChordPro y administra archivos adjuntos.",
-        "original_key": "Original: {key}"
+        "original_key": "Original: {key}",
+        "team_key": "Tono del equipo: {key}",
+        "preview_key": "Ver en otro tono"
       },
       "form": {
         "details": "Datos y ChordPro",
@@ -8611,7 +8634,79 @@
         "upload": "Subir archivo",
         "add_link": "Agregar enlace",
         "link_name": "Nombre del enlace",
-        "empty": "Aún no hay archivos o enlaces adjuntos."
+        "empty": "Aún no hay archivos o enlaces adjuntos.",
+        "rename": "Renombrar",
+        "count": "{count} archivos"
+      },
+      "editor": {
+        "tabs": {
+          "details": "Detalles",
+          "content": "Contenido",
+          "structure": "Estructura"
+        },
+        "description": "Descripción",
+        "description_placeholder": "Intro solo piano. Entrar suave y crecer desde el verso 2.",
+        "description_help": "La ve todo el equipo encima de la primera sección.",
+        "content_help": "Escribe la letra y pon cada acorde entre [ ] justo antes de la sílaba. Toca un acorde de la barra para insertarlo donde está el cursor.",
+        "add_section": "Añadir sección",
+        "remove_section": "Quitar sección",
+        "note_placeholder": "Nota para el equipo (ej. Solo guitarra acústica)",
+        "note_label": "Nota de la sección",
+        "body_placeholder": "[G]Sublime [C]gracia [G]del Señor",
+        "body_label": "Letra y acordes de la sección",
+        "section_name_placeholder": "Nombre (ej. Verso 1)",
+        "section_name_label": "Nombre de la sección",
+        "chords_in_key": "Acordes en {key} · toca para insertar",
+        "structure_title": "Orden en que se toca",
+        "structure_help": "Arrastra para reordenar. Usa ×2 en vez de repetir la parte.",
+        "structure_empty": "Aún no hay partes. Añádelas desde las secciones disponibles.",
+        "move_part": "Mover {name}",
+        "repeat_less": "Menos repeticiones",
+        "repeat_more": "Más repeticiones",
+        "remove_part": "Quitar {name}",
+        "available_title": "Secciones disponibles",
+        "available_empty": "Escribe y nombra secciones en la pestaña Contenido para añadirlas aquí."
+      },
+      "sections": {
+        "intro": "Intro",
+        "verse": "Verso",
+        "pre_chorus": "Pre-coro",
+        "chorus": "Coro",
+        "bridge": "Puente",
+        "interlude": "Interludio",
+        "tag": "Tag",
+        "outro": "Final"
+      },
+      "folders": {
+        "title": "Carpetas",
+        "manage": "Carpetas",
+        "empty": "Aún no hay carpetas.",
+        "description": "Agrupa canciones como Navidad o Santa Cena. Una canción puede estar en varias carpetas y borrar una carpeta no borra sus canciones.",
+        "name_placeholder": "Nombre de la carpeta",
+        "count": "{count} canciones"
+      },
+      "team_key": {
+        "action": "Cambiar tono",
+        "title": "Cambiar el tono para todo el equipo",
+        "description": "Los acordes de la canción se transponen para todos. Los capos personales no cambian.",
+        "original": "Tono original de la canción: {key}",
+        "confirm": "Cambiar a {key}"
+      },
+      "export": {
+        "action": "Exportar",
+        "chordpro": "ChordPro (.cho)",
+        "text": "Texto con acordes (.txt)"
+      },
+      "import": {
+        "action": "Importar",
+        "title": "Importar canciones",
+        "description": "Sube archivos ChordPro o de texto con los acordes entre [ ]. Revisa las canciones importadas antes de usarlas.",
+        "files": "Archivos",
+        "files_help": "Hasta 40 archivos de 512 KB: .cho, .chordpro, .pro, .crd o .txt.",
+        "folder": "Guardar en la carpeta",
+        "no_folder": "Sin carpeta",
+        "submit": "Importar",
+        "invalid_title": "{count} archivos no se pudieron leer"
       }
     },
     "templates": {

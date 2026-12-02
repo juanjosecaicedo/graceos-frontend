@@ -34,6 +34,7 @@ export default function WorshipSongEditPage() {
       ) : (
         <SongForm
           initial={data.data}
+          churchId={data.data.attributes.church_id}
           isSaving={updateSong.isPending}
           onCancel={() => router.back()}
           onSubmit={async (payload) => {

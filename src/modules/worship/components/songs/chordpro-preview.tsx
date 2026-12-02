@@ -1,14 +1,21 @@
 "use client";
 
 import { useMemo } from "react";
+import { StickyNote } from "lucide-react";
 import { parseChordPro } from "../../utils/chordpro";
+import { noteFor } from "../../utils/song-sections";
+import { ChordProLine } from "./chordpro-line";
 
 interface Props {
   content: string;
   emptyText: string;
+  /** Notes by section name, shown under the section's label. */
+  notes?: Record<string, string | null>;
+  /** Repeat count by section name, shown as "×2" beside the label. */
+  repeats?: Record<string, number>;
 }
 
-export function ChordProPreview({ content, emptyText }: Props) {
+export function ChordProPreview({ content, emptyText, notes = {}, repeats = {} }: Props) {
   const lines = useMemo(() => parseChordPro(content), [content]);
 
   if (!content.trim()) {
@@ -20,27 +27,24 @@ export function ChordProPreview({ content, emptyText }: Props) {
       {lines.map((line, idx) => {
         if (line.type === "empty") return <div key={idx} className="h-2" />;
         if (line.type === "section") {
+          const name = line.section ?? "";
+          const note = noteFor(notes, name);
+          const repeat = Object.entries(repeats).find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1] ?? 1;
           return (
-            <p
-              key={idx}
-              className="pt-2 font-sans text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-            >
-              {line.section}
-            </p>
+            <div key={idx} className="space-y-1 pt-2 font-sans">
+              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {name}
+                {repeat > 1 && <span className="rounded bg-foreground px-1.5 text-[11px] text-background">×{repeat}</span>}
+              </p>
+              {note && (
+                <p className="flex items-center gap-1.5 text-xs italic text-amber-700 dark:text-amber-400">
+                  <StickyNote className="size-3.5" aria-hidden />{note}
+                </p>
+              )}
+            </div>
           );
         }
-        return (
-          <div key={idx} className="flex flex-wrap items-end gap-y-1">
-            {(line.segments ?? []).map((seg, sIdx) => (
-              <span key={sIdx} className="inline-flex flex-col">
-                <span className="min-h-4 pr-1.5 text-xs font-bold text-primary">
-                  {seg.chord ?? "\u00A0"}
-                </span>
-                <span className="whitespace-pre">{seg.lyric || "\u00A0"}</span>
-              </span>
-            ))}
-          </div>
-        );
+        return <ChordProLine key={idx} segments={line.segments ?? []} />;
       })}
     </div>
   );

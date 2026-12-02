@@ -2,91 +2,66 @@
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useTranslation } from "@/context/i18n-context";
-import { WorshipSongFacets } from "../../types";
+import { WorshipSongFacets, WorshipSongFolderResource } from "../../types";
+import { SongFacetSelect } from "./list/song-facet-select";
+
+export type SongFilterName = "key" | "theme" | "artist" | "folder_id" | "source_church_id" | "tempo_min" | "tempo_max";
 
 interface Props {
   facets?: WorshipSongFacets;
+  folders: WorshipSongFolderResource[];
   isShared: boolean;
-  values: { key: string; theme: string; source_church_id: string; tempo_min: string; tempo_max: string };
-  onChange: (name: "key" | "theme" | "source_church_id" | "tempo_min" | "tempo_max", value: string) => void;
+  values: Record<SongFilterName, string>;
+  onChange: (name: SongFilterName, value: string) => void;
   onReset: () => void;
 }
 
-export function SongsFilterBar({ facets, isShared, values, onChange, onReset }: Props) {
+const asOptions = (items: string[] = []) => items.map((v) => ({ value: v, label: v }));
+
+export function SongsFilterBar({ facets, folders, isShared, values, onChange, onReset }: Props) {
   const { t } = useTranslation();
-  const hasAny = [
-    values.key,
-    values.theme,
-    isShared ? values.source_church_id : "all",
-    values.tempo_min,
-    values.tempo_max,
-  ].some((v) => v && v !== "all");
+  const hasAny = (Object.keys(values) as SongFilterName[])
+    .filter((name) => isShared || name !== "source_church_id")
+    .filter((name) => !isShared || name !== "folder_id")
+    .some((name) => values[name] && values[name] !== "all");
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Select value={values.key || "all"} onValueChange={(v) => onChange("key", v)}>
-        <SelectTrigger className="w-[140px]">
-          <SelectValue placeholder={t("worship.songs.filters.all_keys")} />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{t("worship.songs.filters.all_keys")}</SelectItem>
-          {(facets?.keys ?? []).map((k) => (
-            <SelectItem key={k} value={k}>{k}</SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <Select value={values.theme || "all"} onValueChange={(v) => onChange("theme", v)}>
-        <SelectTrigger className="w-[160px]">
-          <SelectValue placeholder={t("worship.songs.filters.all_themes")} />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{t("worship.songs.filters.all_themes")}</SelectItem>
-          {(facets?.themes ?? []).map((th) => (
-            <SelectItem key={th} value={th}>{th}</SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      {!isShared && folders.length > 0 && (
+        <SongFacetSelect
+          value={values.folder_id}
+          allLabel={t("worship.songs.filters.all_folders")}
+          options={folders.map((f) => ({ value: String(f.id), label: f.attributes.name }))}
+          onChange={(v) => onChange("folder_id", v)}
+        />
+      )}
+      <SongFacetSelect value={values.key} allLabel={t("worship.songs.filters.all_keys")} options={asOptions(facets?.keys)} onChange={(v) => onChange("key", v)} className="w-[140px]" />
+      <SongFacetSelect value={values.theme} allLabel={t("worship.songs.filters.all_themes")} options={asOptions(facets?.themes)} onChange={(v) => onChange("theme", v)} />
+      <SongFacetSelect value={values.artist} allLabel={t("worship.songs.filters.all_artists")} options={asOptions(facets?.artists)} onChange={(v) => onChange("artist", v)} className="w-[180px]" />
       {isShared && (
-        <Select
-          value={values.source_church_id || "all"}
-          onValueChange={(v) => onChange("source_church_id", v)}
-        >
-          <SelectTrigger className="w-[190px]">
-            <SelectValue placeholder={t("worship.songs.filters.all_churches")} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{t("worship.songs.filters.all_churches")}</SelectItem>
-            {(facets?.churches ?? []).map((c) => (
-              <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <SongFacetSelect
+          value={values.source_church_id}
+          allLabel={t("worship.songs.filters.all_churches")}
+          options={(facets?.churches ?? []).map((c) => ({ value: String(c.id), label: c.name }))}
+          onChange={(v) => onChange("source_church_id", v)}
+          className="w-[190px]"
+        />
       )}
-      <Input
-        type="number"
-        min={1}
-        max={500}
-        placeholder={t("worship.songs.filters.tempo_min")}
-        value={values.tempo_min}
-        onChange={(e) => onChange("tempo_min", e.target.value)}
-        className="w-[110px]"
-      />
-      <Input
-        type="number"
-        min={1}
-        max={500}
-        placeholder={t("worship.songs.filters.tempo_max")}
-        value={values.tempo_max}
-        onChange={(e) => onChange("tempo_max", e.target.value)}
-        className="w-[110px]"
-      />
-      {hasAny && (
-        <Button variant="ghost" size="sm" onClick={onReset}>
-          {t("worship.common.clear_filters")}
-        </Button>
-      )}
+      {(["tempo_min", "tempo_max"] as const).map((name) => (
+        <Input
+          key={name}
+          type="number"
+          min={1}
+          max={500}
+          placeholder={t(`worship.songs.filters.${name}`)}
+          aria-label={t(`worship.songs.filters.${name}`)}
+          value={values[name]}
+          onChange={(e) => onChange(name, e.target.value)}
+          className="w-[110px]"
+        />
+      ))}
+      {hasAny && <Button variant="ghost" size="sm" onClick={onReset}>{t("worship.common.clear_filters")}</Button>}
     </div>
   );
 }

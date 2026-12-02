@@ -1,14 +1,15 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ExternalLink, FileText, Link2, Music, Trash2, Upload } from "lucide-react";
+import { Link2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useTranslation } from "@/context/i18n-context";
 import { useWorshipSongFiles } from "../../hooks/useWorshipSongs";
 import { useWorshipSongMutations } from "../../hooks/useWorshipSongMutations";
-import { formatFileSize } from "../../utils/date";
+import { useWorshipSongToolsMutations } from "../../hooks/useWorshipSongToolsMutations";
+import { SongFileRow } from "./song-file-row";
 import { SongLinkDialog } from "./song-link-dialog";
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
@@ -22,6 +23,7 @@ export function SongFilesCard({ songId, canManage }: Props) {
   const [linkOpen, setLinkOpen] = useState(false);
   const { data } = useWorshipSongFiles(songId);
   const { uploadFile, addLink, deleteFile } = useWorshipSongMutations(songId);
+  const { renameFile } = useWorshipSongToolsMutations(songId);
   const files = data?.data ?? [];
 
   return (
@@ -58,30 +60,16 @@ export function SongFilesCard({ songId, canManage }: Props) {
       <CardContent className="space-y-2">
         {files.length === 0 ? (
           <p className="py-4 text-sm text-muted-foreground">{t("worship.songs.files.empty")}</p>
-        ) : files.map((file) => {
-          const a = file.attributes;
-          return (
-            <div key={file.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
-              <div className="flex items-center gap-2.5">
-                {a.kind === "audio" ? <Music className="size-4 text-primary" /> : a.kind === "link" ? <Link2 className="size-4 text-primary" /> : <FileText className="size-4 text-muted-foreground" />}
-                <div>
-                  <a href={a.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium hover:underline">
-                    {a.name}<ExternalLink className="size-3.5" />
-                  </a>
-                  {a.size && <p className="text-xs text-muted-foreground">{formatFileSize(a.size)}</p>}
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                {a.kind === "audio" && <audio controls src={a.url} className="h-8 max-w-[220px]" />}
-                {canManage && (
-                  <Button variant="ghost" size="icon" disabled={deleteFile.isPending} onClick={() => deleteFile.mutate(file.id)} aria-label={t("worship.common.delete")}>
-                    <Trash2 className="size-4 text-destructive" />
-                  </Button>
-                )}
-              </div>
-            </div>
-          );
-        })}
+        ) : files.map((file) => (
+          <SongFileRow
+            key={file.id}
+            file={file}
+            canManage={canManage}
+            isDeleting={deleteFile.isPending}
+            onDelete={() => deleteFile.mutate(file.id)}
+            onRename={(vals) => renameFile.mutateAsync({ fileId: file.id, ...vals })}
+          />
+        ))}
       </CardContent>
       <SongLinkDialog
         open={linkOpen}

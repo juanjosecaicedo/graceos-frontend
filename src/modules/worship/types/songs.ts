@@ -3,6 +3,11 @@ import { ApiCollection, ApiResource } from "@/types/Api";
 export type WorshipSongVisibility = "private" | "shared";
 export type WorshipSongFileKind = "audio" | "document" | "image" | "link";
 
+export interface WorshipSongPart {
+  name: string;
+  repeat: number;
+}
+
 export interface WorshipSongAttributes {
   church_id: number;
   church_name?: string;
@@ -11,12 +16,18 @@ export interface WorshipSongAttributes {
   title: string;
   artist: string | null;
   default_key: string;
+  original_key: string;
   tempo: number | null;
   time_signature: string | null;
   themes: string[];
   ccli_number: string | null;
   copyright: string | null;
-  structure: string[];
+  structure: WorshipSongPart[];
+  description?: string | null;
+  section_notes?: Record<string, string | null>;
+  folder_ids?: number[];
+  files_count?: number;
+  lyric_match?: string;
   content?: string | null;
   key?: string;
 }
@@ -30,6 +41,8 @@ export interface WorshipSongFilters {
   search?: string;
   key?: string;
   theme?: string;
+  artist?: string;
+  folder_id?: number;
   source_church_id?: number;
   tempo_min?: number;
   tempo_max?: number;
@@ -41,6 +54,7 @@ export interface WorshipSongFilters {
 export interface WorshipSongFacets {
   keys: string[];
   themes: string[];
+  artists: string[];
   churches: { id: number; name: string }[];
   tempo: { min: number | null; max: number | null };
 }
@@ -56,9 +70,19 @@ export interface SaveWorshipSongPayload {
   themes?: string[];
   ccli_number?: string | null;
   copyright?: string | null;
+  description?: string | null;
   content?: string | null;
-  structure?: string[];
+  structure?: WorshipSongPart[];
+  section_notes?: Record<string, string>;
+  folder_ids?: number[];
 }
+
+export interface WorshipSongImportResult {
+  data: WorshipSongResource[];
+  meta: { imported: number; invalid: string[] };
+}
+
+export type WorshipSongExportFormat = "chordpro" | "text";
 
 export interface WorshipSongFileAttributes {
   worship_song_id: number;
