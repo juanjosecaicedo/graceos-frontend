@@ -153,7 +153,9 @@
       "description": "Últimas acciones realizadas en el sistema",
       "action": "Acción",
       "by": "por",
-      "view_more": "Ver más actividad"
+      "view_more": "Ver más actividad",
+      "empty_desc": "No hay registros de actividad auditados por el momento.",
+      "empty_title": "Sin actividad reciente"
     }
   },
   "eventCollections": {
@@ -383,7 +385,11 @@
         "quantity_positive": "La cantidad debe ser mayor a 0",
         "total_price_positive": "El precio total debe ser mayor a 0",
         "date_required": "La fecha es requerida"
-      }
+      },
+      "buyer_member": "Miembro comprador",
+      "total_label": "Total recaudado",
+      "units_sold": "Unidades vendidas",
+      "unknown_item": "Artículo desconocido"
     },
     "validation": {
       "event_required": "El evento es requerido",
@@ -854,7 +860,9 @@
       "request_new_password_desc": "El usuario deberá cambiar su contraseña en el próximo inicio de sesión",
       "saving": "Guardando...",
       "create_button": "Crear Usuario",
-      "update_button": "Actualizar Usuario"
+      "update_button": "Actualizar Usuario",
+      "no_roles_found": "No se encontraron roles.",
+      "search_role": "Buscar rol..."
     },
     "password_dialog": {
       "title": "Actualiza contraseña",
@@ -886,7 +894,8 @@
       "delete_success": "Usuario eliminado con éxito.",
       "delete_error": "Error al eliminar usuario",
       "assign_churches_success": "Iglesias asignadas correctamente",
-      "assign_churches_error": "Error al asignar iglesias"
+      "assign_churches_error": "Error al asignar iglesias",
+      "fetch_user_error": "No se pudo cargar el usuario"
     }
   },
   "common": {
@@ -932,7 +941,9 @@
     },
     "active": "Activo",
     "inactive": "Inactivo",
-    "confirm": "Confirmar"
+    "confirm": "Confirmar",
+    "clear": "Limpiar",
+    "view_details": "Ver detalles"
   },
   "settings": {
     "page_title": "Configuración del Sistema",
@@ -1244,7 +1255,9 @@
   },
   "validation": {
     "error_title": "Error de validación",
-    "invalid_data": "La solicitud contiene datos inválidos."
+    "invalid_data": "La solicitud contiene datos inválidos.",
+    "color_required": "El color es requerido",
+    "name_min_2": "El nombre debe tener al menos 2 caracteres"
   },
   "auth_common": {
     "language": "Idioma",
@@ -2011,7 +2024,21 @@
       "creating": "Creando...",
       "updating": "Actualizando...",
       "create": "Crear Regla",
-      "update": "Actualizar Regla"
+      "update": "Actualizar Regla",
+      "action_calc_tax": "Calcular impuesto",
+      "action_set_customer": "Asignar cliente",
+      "action_value_placeholder": "Valor",
+      "active": "Activa",
+      "active_hint": "Solo las reglas activas se aplican a las facturas",
+      "create_rule_desc": "Define las condiciones y acciones que se aplicarán automáticamente a las facturas",
+      "create_rule_title": "Nueva regla de facturación",
+      "edit_rule_desc": "Modifica las condiciones y acciones de la regla",
+      "edit_rule_title": "Editar regla de facturación",
+      "field_prefix": "Prefijo",
+      "field_status": "Estado",
+      "save": "Guardar cambios",
+      "saving": "Guardando...",
+      "select_action_type": "Selecciona el tipo de acción"
     },
     "messages": {
       "created": "Factura creada",
@@ -3240,7 +3267,8 @@
     },
     "currency_select": {
       "label": "Moneda predeterminada",
-      "placeholder": "Seleccione una moneda"
+      "placeholder": "Seleccione una moneda",
+      "group_label": "Monedas disponibles"
     },
     "date_field": {
       "placeholder": "Seleccione fecha"
@@ -3472,7 +3500,11 @@
       "cancel_dialog_description": "¿Estás seguro de que deseas cancelar la solicitud de esta cita? Esta acción no se puede deshacer.",
       "back": "Volver",
       "cancelling": "Cancelando...",
-      "confirm_cancel": "Sí, cancelar cita"
+      "confirm_cancel": "Sí, cancelar cita",
+      "booking": "Reservando...",
+      "cancel_appointment": "Cancelar cita",
+      "confirm_booking": "Confirmar reserva",
+      "logout": "Cerrar sesión"
     },
     "categories": {
       "title": "Categorías de Citas",
@@ -3573,7 +3605,9 @@
       "category_delete_error": "Error al eliminar la categoría",
       "name_desc": "Nombre: {name}",
       "settings_save_success": "Configuración guardada correctamente",
-      "settings_save_error": "Error al guardar la configuración"
+      "settings_save_error": "Error al guardar la configuración",
+      "settings_error": "No se pudo guardar la configuración de citas",
+      "settings_success": "Configuración de citas guardada"
     }
   },
   "volunteering": {
@@ -4629,6 +4663,15 @@
         "church": "Iglesia",
         "church_placeholder": "Seleccionar iglesia",
         "church_empty": "No se encontraron iglesias."
+      },
+      "messages": {
+        "create_error": "No se pudo crear la campaña",
+        "create_success": "Campaña creada",
+        "delete_error": "No se pudo eliminar la campaña",
+        "delete_success": "Campaña eliminada",
+        "name_desc": "Campaña: {name}",
+        "update_error": "No se pudo actualizar la campaña",
+        "update_success": "Campaña actualizada"
       }
     },
     "validation": {
@@ -4777,7 +4820,8 @@
     "messages": {
       "success": "Importación completada",
       "success_desc": "{created} creados, {updated} actualizados, {skipped} omitidos",
-      "error": "Error al importar"
+      "error": "Error al importar",
+      "download_error": "No se pudo descargar la plantilla"
     },
     "page": {
       "title": "Centro de Importaciones",
@@ -5026,7 +5070,10 @@
       "quantity_min": "La cantidad debe ser mayor o igual a 0",
       "acquisition_value_min": "El valor de adquisición debe ser mayor o igual a 0",
       "church_required": "Debes seleccionar una iglesia",
-      "maintenance_frequency_min": "La frecuencia debe ser de al menos 1 día"
+      "maintenance_frequency_min": "La frecuencia debe ser de al menos 1 día",
+      "date_required": "La fecha es obligatoria",
+      "performed_by_required": "El responsable es obligatorio",
+      "title_required": "El título es obligatorio"
     },
     "messages": {
       "create_error": "Error al crear el activo",
@@ -5093,7 +5140,9 @@
         "last_maintenance": "Último Mantenimiento Realizado",
         "no_previous_maintenance": "Sin mantenimientos previos",
         "internal_notes": "Notas Internas"
-      }
+      },
+      "maintenance_button": "Mantenimiento",
+      "qr_button": "Código QR"
     },
     "maintenances": {
       "register_button": "Registrar Mantenimiento",
@@ -6410,7 +6459,8 @@
       "close": "Cerrar"
     },
     "header": {
-      "select_conversation": "Selecciona una conversación"
+      "select_conversation": "Selecciona una conversación",
+      "back": "Volver"
     },
     "presence": {
       "online": "En línea",
@@ -6456,7 +6506,10 @@
       "file_too_large": "Archivo demasiado grande",
       "file_too_large_desc": "\"{fileName}\" supera el límite máximo permitido de 4 MB.",
       "attachment_limit": "Límite de adjuntos",
-      "attachment_limit_desc": "Puedes adjuntar un máximo de 5 archivos por mensaje."
+      "attachment_limit_desc": "Puedes adjuntar un máximo de 5 archivos por mensaje.",
+      "attach_tooltip": "Adjuntar archivo",
+      "emoji_tooltip": "Insertar emoji",
+      "send_tooltip": "Enviar mensaje"
     },
     "attachments": {
       "download": "Descargar"
@@ -6474,6 +6527,10 @@
     "errors": {
       "start_conversation_failed": "Error al iniciar la conversación",
       "send_message_failed": "Error al enviar mensaje"
+    },
+    "subject": {
+      "group_chat": "Chat grupal",
+      "people_count": "{count} personas"
     }
   },
   "absences": {
@@ -7138,7 +7195,13 @@
       "metadata": "Metadatos",
       "created": "Creado:",
       "updated": "Actualizado:"
-    }
+    },
+    "create_error": "No se pudo crear la categoría",
+    "create_success": "Categoría creada",
+    "delete_error": "No se pudo eliminar la categoría",
+    "delete_success": "Categoría eliminada",
+    "update_error": "No se pudo actualizar la categoría",
+    "update_success": "Categoría actualizada"
   },
   "expense_categories": {
     "title": "Categorías de Gastos",
@@ -8430,7 +8493,9 @@
       "view": "Ver",
       "close": "Cerrar",
       "description": "Descripción",
-      "others": "Otros"
+      "others": "Otros",
+      "move_down": "Mover abajo",
+      "move_up": "Mover arriba"
     },
     "status": {
       "draft": "Borrador",
@@ -8467,7 +8532,13 @@
       "import_file_size": "Cada archivo debe pesar como máximo 5 MB.",
       "folder_name_max": "El nombre admite hasta 60 caracteres.",
       "section_name_duplicate": "Ya hay otra sección con este nombre.",
-      "form_invalid": "Revisa los campos marcados en rojo antes de guardar."
+      "form_invalid": "Revisa los campos marcados en rojo antes de guardar.",
+      "duration_range": "La duración debe estar entre 1 y 600 minutos",
+      "position_required": "Selecciona una posición",
+      "team_required": "Selecciona un equipo",
+      "tempo_range": "El tempo debe estar entre 1 y 500 BPM",
+      "theme_max_length": "Cada tema puede tener máximo 50 caracteres",
+      "themes_max": "Puedes agregar máximo 4 temas"
     },
     "toasts": {
       "team_added": "Grupo de alabanza agregado.",
@@ -8532,7 +8603,9 @@
         "template_optional": "Plantilla (opcional)",
         "no_template": "Sin plantilla (en blanco)",
         "custom_title": "Título personalizado (opcional)",
-        "notes": "Notas"
+        "notes": "Notas",
+        "loading_sources": "Cargando...",
+        "no_sources": "No hay plantillas ni planes para copiar."
       },
       "edit": {
         "title": "Editar programación"
@@ -8567,7 +8640,11 @@
         "lead_optional": "Responsable / quien canta (opcional)",
         "no_lead": "Sin responsable",
         "total_minutes": "{minutes} min en total",
-        "empty": "El setlist está vacío. Agrega canciones o momentos del servicio."
+        "empty": "El setlist está vacío. Agrega canciones o momentos del servicio.",
+        "edit_song": "Editar canción",
+        "minutes_placeholder": "Min",
+        "minutes_short": "{minutes} min",
+        "song_key": "Tono"
       }
     },
     "songs": {
@@ -8600,7 +8677,8 @@
       },
       "actions": {
         "new": "Nueva canción",
-        "copy": "Copiar"
+        "copy": "Copiar",
+        "open_existing": "Abrir la existente"
       },
       "empty": "No se encontraron canciones con los filtros actuales.",
       "not_found": "No se encontró la canción.",
@@ -8629,7 +8707,8 @@
         "copyright": "Derechos de autor",
         "chordpro": "Letra y acordes (ChordPro)",
         "preview": "Vista previa de partitura",
-        "preview_empty": "Escribe letra y acordes en formato ChordPro para ver la vista previa."
+        "preview_empty": "Escribe letra y acordes en formato ChordPro para ver la vista previa.",
+        "ccli": "Número CCLI"
       },
       "files": {
         "title": "Archivos y enlaces",
@@ -8638,7 +8717,10 @@
         "link_name": "Nombre del enlace",
         "empty": "Aún no hay archivos o enlaces adjuntos.",
         "rename": "Renombrar",
-        "count": "{count} archivos"
+        "count": "{count} archivos",
+        "max_size_error": "El archivo supera el máximo de 25 MB",
+        "url": "Enlace",
+        "url_placeholder": "https://..."
       },
       "editor": {
         "tabs": {
@@ -8711,7 +8793,8 @@
         "submit": "Importar",
         "invalid_title": "{count} archivos no se pudieron leer",
         "pdf_unavailable": "El servidor todavía no lee PDF. Pide al administrador que instale smalot/pdfparser, o exporta la canción como texto."
-      }
+      },
+      "bpm_value": "{tempo} BPM"
     },
     "templates": {
       "page_title": "Plantillas y Recordatorios",
@@ -8828,6 +8911,28 @@
       "title": "Fechas no disponibles",
       "description": "Bloqueos declarados por los integrantes del equipo en el rango seleccionado.",
       "empty": "No hay fechas de indisponibilidad registradas en este rango."
+    }
+  },
+  "finances": {
+    "balance": {
+      "critical": "Crítico",
+      "deficit": "Déficit",
+      "description": "Comparación de ingresos y gastos del periodo",
+      "excellent": "Excelente",
+      "expenses": "Gastos",
+      "good": "Bueno",
+      "incomes": "Ingresos",
+      "net_balance": "Balance neto",
+      "stable": "Estable",
+      "surplus": "Superávit",
+      "title": "Balance financiero",
+      "warning": "En alerta"
+    },
+    "stats": {
+      "description": "Resumen anual de ingresos, gastos y salud financiera",
+      "select_church": "Selecciona una iglesia",
+      "title": "Estadísticas financieras",
+      "year": "Año"
     }
   }
 }
