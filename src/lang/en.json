@@ -8462,7 +8462,7 @@
       "content_max": "The lyrics and chords exceed 50000 characters.",
       "import_files_required": "Choose at least one file.",
       "import_files_max": "You can import up to 40 files at once.",
-      "import_file_size": "Each file must be 512 KB or less.",
+      "import_file_size": "Each file must be 5 MB or less.",
       "folder_name_max": "The name allows up to 60 characters."
     },
     "toasts": {
@@ -8698,13 +8698,14 @@
       "import": {
         "action": "Import",
         "title": "Import songs",
-        "description": "Upload ChordPro or text files with the chords in [ ]. Review imported songs before using them.",
+        "description": "Upload ChordPro, text or PDF files. Chords can be in [ ] or on their own line above the lyrics. Review imported songs before using them.",
         "files": "Files",
-        "files_help": "Up to 40 files of 512 KB: .cho, .chordpro, .pro, .crd or .txt.",
+        "files_help": "Up to 40 files of 5 MB: .cho, .chordpro, .pro, .crd, .txt or .pdf.",
         "folder": "Save in folder",
         "no_folder": "No folder",
         "submit": "Import",
-        "invalid_title": "{count} files could not be read"
+        "invalid_title": "{count} files could not be read",
+        "pdf_unavailable": "The server cannot read PDFs yet. Ask the administrator to install smalot/pdfparser, or export the song as text."
       }
     },
     "templates": {

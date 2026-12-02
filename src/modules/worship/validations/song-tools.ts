@@ -11,7 +11,7 @@ export function createSongFileNameSchema(t: Translate) {
 }
 
 export const SONG_IMPORT_MAX_FILES = 40;
-export const SONG_IMPORT_MAX_BYTES = 512 * 1024;
+export const SONG_IMPORT_MAX_BYTES = 5 * 1024 * 1024;
 
 export function createSongImportSchema(t: Translate) {
   return z.object({

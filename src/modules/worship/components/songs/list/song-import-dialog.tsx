@@ -16,13 +16,14 @@ import { SongImportResult } from "./song-import-result";
 
 interface Props { churchId: number; open: boolean; onClose: () => void; }
 
-const ACCEPT = ".cho,.crd,.chopro,.chordpro,.pro,.txt";
+const ACCEPT = ".cho,.crd,.chopro,.chordpro,.pro,.txt,.pdf";
 
 export function SongImportDialog({ churchId, open, onClose }: Props) {
   const { t } = useTranslation();
   const { data: folders } = useWorshipSongFolders(churchId);
   const { importSongs } = useWorshipSongToolsMutations();
   const [invalid, setInvalid] = useState<string[] | null>(null);
+  const [pdfSupported, setPdfSupported] = useState(true);
   const form = useForm<{ files: File[]; folder_id: string }>({
     resolver: zodResolver(createSongImportSchema(t)),
     defaultValues: { files: [], folder_id: "all" },
@@ -32,6 +33,7 @@ export function SongImportDialog({ churchId, open, onClose }: Props) {
   const submit = form.handleSubmit(async ({ files, folder_id }) => {
     const result = await importSongs.mutateAsync({ churchId, files, folderId: folder_id !== "all" ? Number(folder_id) : undefined });
     setInvalid(result.meta.invalid);
+    setPdfSupported(result.meta.pdf_supported !== false);
     if (result.meta.invalid.length === 0) close();
   });
 
@@ -63,7 +65,7 @@ export function SongImportDialog({ churchId, open, onClose }: Props) {
               />
             </Field>
           )} />
-          {invalid && invalid.length > 0 && <SongImportResult invalid={invalid} />}
+          {invalid && invalid.length > 0 && <SongImportResult invalid={invalid} pdfSupported={pdfSupported} />}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={close}>{t("worship.common.close")}</Button>
             <Button type="submit" disabled={importSongs.isPending}>{t("worship.songs.import.submit")}</Button>
