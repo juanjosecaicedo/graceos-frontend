@@ -12,6 +12,8 @@ import { LayoutPage } from "../../../layoutPage";
 export default function WorshipSongCreatePage() {
   const { t, locale } = useTranslation();
   const router = useRouter();
+  // A new push to /create starts an empty form; back/forward still restores the draft.
+  const { bfcacheId } = router;
   const { churches, activeChurchId, setActiveChurchId } = useWorshipChurch();
   const { createSong } = useWorshipSongMutations();
 
@@ -35,7 +37,7 @@ export default function WorshipSongCreatePage() {
           onSelectChurch={setActiveChurchId}
         />
         <SongForm
-          key={activeChurchId}
+          key={`${activeChurchId}-${bfcacheId}`}
           churchId={activeChurchId}
           isSaving={createSong.isPending}
           onCancel={() => router.back()}

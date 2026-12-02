@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTranslation } from "@/context/i18n-context";
@@ -34,7 +35,10 @@ export function SongForm({ initial, churchId, isSaving, onCancel, onSubmit }: Pr
 
   const handleSave = form.handleSubmit(
     async (vals) => onSubmit(songFormPayload(vals)),
-    (errors) => setTab(errors.sections || errors.structure ? (errors.sections ? "content" : "structure") : "details"),
+    (errors) => {
+      setTab(errors.sections ? "content" : errors.structure ? "structure" : "details");
+      toast.error(t("worship.validation.form_invalid"), { position: "top-right" });
+    },
   );
 
   return (

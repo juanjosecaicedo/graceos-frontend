@@ -44,7 +44,7 @@ export function ChordProPreview({ content, emptyText, notes = {}, repeats = {} }
             </div>
           );
         }
-        return <ChordProLine key={idx} segments={line.segments ?? []} />;
+        return <ChordProLine key={idx} segments={line.segments ?? []} inline={line.inline} />;
       })}
     </div>
   );

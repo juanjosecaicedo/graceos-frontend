@@ -65,3 +65,9 @@ export function noteFor(notes: Record<string, string | null>, name: string): str
 export function partLabel(part: WorshipSongPart) {
   return part.repeat > 1 ? `${part.name} ×${part.repeat}` : part.name;
 }
+
+/** Positions of sections whose name (ignoring case and spaces) is used more than once. */
+export function duplicateSectionIndexes(names: string[]): number[] {
+  const keys = names.map((name) => name.trim().toLowerCase());
+  return keys.flatMap((key, index) => (key && keys.indexOf(key) !== keys.lastIndexOf(key) ? [index] : []));
+}
