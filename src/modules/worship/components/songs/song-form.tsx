@@ -16,6 +16,8 @@ import { SongStructureTab } from "./editor/song-structure-tab";
 
 interface Props {
   initial?: WorshipSongResource;
+  /** Filled from an import, not yet saved: it can be saved without changes. */
+  prefilled?: boolean;
   churchId: number;
   isSaving: boolean;
   onCancel: () => void;
@@ -25,7 +27,7 @@ interface Props {
 type EditorTab = "details" | "content" | "structure";
 
 /** The song editor: details, then lyrics and chords by section, then the order they are played in. */
-export function SongForm({ initial, churchId, isSaving, onCancel, onSubmit }: Props) {
+export function SongForm({ initial, prefilled = false, churchId, isSaving, onCancel, onSubmit }: Props) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<EditorTab>("details");
   const form = useForm<SongFormValues>({
@@ -53,7 +55,7 @@ export function SongForm({ initial, churchId, isSaving, onCancel, onSubmit }: Pr
             </TabsList>
             <div className="flex gap-2">
               <Button type="button" variant="outline" onClick={onCancel}>{t("worship.common.cancel")}</Button>
-              <Button type="submit" disabled={isSaving || !form.formState.isDirty}>{t("worship.common.save")}</Button>
+              <Button type="submit" disabled={isSaving || (!prefilled && !form.formState.isDirty)}>{t("worship.common.save")}</Button>
             </div>
           </div>
           <TabsContent value="details" className="pt-4"><SongDetailsTab churchId={churchId} /></TabsContent>
