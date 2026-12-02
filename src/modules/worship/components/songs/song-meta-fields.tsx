@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useTranslation } from "@/context/i18n-context";
 import { ALL_WORSHIP_KEYS } from "../../utils/chordpro";
+import { SongTimeSignatureSelect } from "./editor/song-time-signature-select";
 import type { SongFormValues } from "../../validations";
 
 export type { SongFormValues };
@@ -48,7 +49,7 @@ export function SongMetaFields({ control }: { control: Control<SongFormValues> }
         <Controller name="time_signature" control={control} render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel>{t("worship.songs.form.time_signature")}</FieldLabel>
-            <Input placeholder={t("worship.songs.form.time_signature_placeholder")} {...field} />
+            <SongTimeSignatureSelect value={field.value} onChange={field.onChange} invalid={fieldState.invalid} />
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </Field>
         )} />
