@@ -8538,7 +8538,12 @@
       "team_required": "Selecciona un equipo",
       "tempo_range": "El tempo debe estar entre 1 y 500 BPM",
       "theme_max_length": "Cada tema puede tener máximo 50 caracteres",
-      "themes_max": "Puedes agregar máximo 4 temas"
+      "themes_max": "Puedes agregar máximo 4 temas",
+      "capo_range": "El capo debe estar entre 0 y 11",
+      "generator_text_required": "Pega la letra de la canción",
+      "generator_text_max": "El texto es demasiado largo (máximo 100.000 caracteres)",
+      "generator_file_required": "Elige un archivo",
+      "generator_file_type": "Solo se aceptan archivos .txt, ChordPro o .pdf"
     },
     "toasts": {
       "team_added": "Grupo de alabanza agregado.",
@@ -8708,7 +8713,8 @@
         "chordpro": "Letra y acordes (ChordPro)",
         "preview": "Vista previa de partitura",
         "preview_empty": "Escribe letra y acordes en formato ChordPro para ver la vista previa.",
-        "ccli": "Número CCLI"
+        "ccli": "Número CCLI",
+        "capo": "Capo"
       },
       "files": {
         "title": "Archivos y enlaces",
@@ -8794,7 +8800,29 @@
         "invalid_title": "{count} archivos no se pudieron leer",
         "pdf_unavailable": "El servidor todavía no lee PDF. Pide al administrador que instale smalot/pdfparser, o exporta la canción como texto."
       },
-      "bpm_value": "{tempo} BPM"
+      "bpm_value": "{tempo} BPM",
+      "generator": {
+        "title": "Generador inteligente",
+        "description": "Pega la letra con acordes o sube un .txt o .pdf: se detectan el título, el tono, el capo, las secciones y la estructura.",
+        "open": "Pegar o subir canción",
+        "input_description": "Los acordes pueden estar entre corchetes o en su propia línea sobre la letra. Nada se guarda hasta que guardes el formulario.",
+        "review_title": "Revisa la canción",
+        "review_description": "Cada sección aparece una sola vez; la estructura indica el orden en que se toca.",
+        "paste": "Pegar texto",
+        "upload": "Subir archivo",
+        "text_placeholder": "Luz de la mañana\nGrupo Ejemplo\nTono: Dm · Capo 2\n\n[Intro] Dm  F7M  C\n\n[Estribillo]\nBb        C\nSanto es tu nombre",
+        "text_help": "Copia la canción de una página de acordes, un documento o ChordPro. Las tablaturas se conservan tal cual.",
+        "file": "Archivo",
+        "file_help": ".txt, ChordPro o .pdf de hasta 5 MB. Los PDF escaneados (imágenes) no se pueden leer.",
+        "analyze": "Analizar",
+        "analyzing": "Analizando...",
+        "back": "Volver a editar el texto",
+        "use": "Usar en el formulario",
+        "stats": "Se encontraron {found} secciones en el texto; quedan {unique} únicas, tocadas en {parts} partes.",
+        "structure": "Estructura",
+        "warnings": "Revisa antes de guardar",
+        "sections": "Secciones"
+      }
     },
     "templates": {
       "page_title": "Plantillas y Recordatorios",

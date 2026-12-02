@@ -17,6 +17,8 @@ export interface WorshipSongAttributes {
   artist: string | null;
   default_key: string;
   original_key: string;
+  /** Capo the team plays the song with (0-11). */
+  capo?: number | null;
   tempo: number | null;
   time_signature: string | null;
   themes: string[];
@@ -65,6 +67,7 @@ export interface SaveWorshipSongPayload {
   title: string;
   artist?: string | null;
   default_key: string;
+  capo?: number | null;
   tempo?: number | null;
   time_signature?: string | null;
   themes?: string[];

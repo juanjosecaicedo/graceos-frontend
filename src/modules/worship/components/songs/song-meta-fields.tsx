@@ -38,7 +38,14 @@ export function SongMetaFields({ control }: { control: Control<SongFormValues> }
           </Field>
         )} />
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Controller name="capo" control={control} render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel>{t("worship.songs.form.capo")}</FieldLabel>
+            <Input type="number" min={0} max={11} placeholder="0" {...field} />
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )} />
         <Controller name="tempo" control={control} render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel>{t("worship.songs.form.tempo")}</FieldLabel>

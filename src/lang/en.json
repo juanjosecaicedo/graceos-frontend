@@ -8538,7 +8538,12 @@
       "team_required": "Select a team",
       "tempo_range": "Tempo must be between 1 and 500 BPM",
       "theme_max_length": "Each theme can have at most 50 characters",
-      "themes_max": "You can add at most 4 themes"
+      "themes_max": "You can add at most 4 themes",
+      "capo_range": "The capo must be between 0 and 11",
+      "generator_text_required": "Paste the song's lyrics",
+      "generator_text_max": "The text is too long (100,000 characters at most)",
+      "generator_file_required": "Choose a file",
+      "generator_file_type": "Only .txt, ChordPro or .pdf files are accepted"
     },
     "toasts": {
       "team_added": "Worship group added.",
@@ -8708,7 +8713,8 @@
         "chordpro": "Lyrics & chords (ChordPro)",
         "preview": "Chart preview",
         "preview_empty": "Enter ChordPro lyrics and chords to preview the chart.",
-        "ccli": "CCLI number"
+        "ccli": "CCLI number",
+        "capo": "Capo"
       },
       "files": {
         "title": "Files & links",
@@ -8794,7 +8800,29 @@
         "invalid_title": "{count} files could not be read",
         "pdf_unavailable": "The server cannot read PDFs yet. Ask the administrator to install smalot/pdfparser, or export the song as text."
       },
-      "bpm_value": "{tempo} BPM"
+      "bpm_value": "{tempo} BPM",
+      "generator": {
+        "title": "Smart generator",
+        "description": "Paste the lyrics with chords or upload a .txt or .pdf: the title, key, capo, sections and structure are detected.",
+        "open": "Paste or upload a song",
+        "input_description": "Chords may be in brackets or on their own line above the lyrics. Nothing is saved until you save the form.",
+        "review_title": "Review the song",
+        "review_description": "Each section appears once; the structure gives the order it is played in.",
+        "paste": "Paste text",
+        "upload": "Upload file",
+        "text_placeholder": "Morning light\nExample Band\nKey: Dm · Capo 2\n\n[Intro] Dm  F7M  C\n\n[Chorus]\nBb        C\nHoly is your name",
+        "text_help": "Copy the song from a chord site, a document or ChordPro. Tablature is kept as it is.",
+        "file": "File",
+        "file_help": ".txt, ChordPro or .pdf up to 5 MB. Scanned PDFs (images) cannot be read.",
+        "analyze": "Analyze",
+        "analyzing": "Analyzing...",
+        "back": "Back to the text",
+        "use": "Use in the form",
+        "stats": "{found} sections were found in the text; {unique} unique ones remain, played in {parts} parts.",
+        "structure": "Structure",
+        "warnings": "Check before saving",
+        "sections": "Sections"
+      }
     },
     "templates": {
       "page_title": "Templates & Reminders",
