@@ -34,10 +34,28 @@ export function createSongSchema(t: Translate) {
         ctx.addIssue({ code: "custom", message: t("worship.validation.theme_max_length") });
       }
     }),
-    structure_text: z.string(),
     ccli_number: z.string().trim().max(30),
     copyright: z.string().trim().max(255),
-    content: z.string().max(50000),
+    description: z.string().max(5000, t("worship.validation.description_max")),
+    folder_ids: z.array(z.number().int()),
+    sections: z.array(z.object({
+      name: z.string().trim().max(50, t("worship.validation.section_name_max")),
+      body: z.string(),
+      note: z.string().max(500, t("worship.validation.section_note_max")),
+    })).max(60, t("worship.validation.parts_max")),
+    structure: z.array(z.object({
+      name: z.string().trim().min(1).max(50),
+      repeat: z.number().int().min(1).max(10, t("worship.validation.repeat_range")),
+    })).max(60, t("worship.validation.parts_max")),
+  }).superRefine((vals, ctx) => {
+    const names = vals.sections.map((s) => s.name.trim().toLowerCase()).filter(Boolean);
+    if (new Set(names).size !== names.length) {
+      ctx.addIssue({ code: "custom", path: ["sections"], message: t("worship.validation.section_names_unique") });
+    }
+    const content = vals.sections.map((s) => `${s.name}\n${s.body}`).join("\n\n");
+    if (content.length > 50000) {
+      ctx.addIssue({ code: "custom", path: ["sections"], message: t("worship.validation.content_max") });
+    }
   });
 }
 

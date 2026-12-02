@@ -8452,7 +8452,18 @@
       "time_sig_invalid": "Use time signature format (e.g. 4/4 or 6/8).",
       "url_invalid": "Enter a valid URL (http or https).",
       "days_range": "Days must be between 0 and 30.",
-      "time_invalid": "Select a valid time (HH:mm)."
+      "time_invalid": "Select a valid time (HH:mm).",
+      "description_max": "The description allows up to 5000 characters.",
+      "section_name_max": "The section name allows up to 50 characters.",
+      "section_note_max": "The note allows up to 500 characters.",
+      "parts_max": "A song allows up to 60 parts.",
+      "repeat_range": "A part repeats between 1 and 10 times.",
+      "section_names_unique": "Each section needs a different name.",
+      "content_max": "The lyrics and chords exceed 50000 characters.",
+      "import_files_required": "Choose at least one file.",
+      "import_files_max": "You can import up to 40 files at once.",
+      "import_file_size": "Each file must be 512 KB or less.",
+      "folder_name_max": "The name allows up to 60 characters."
     },
     "toasts": {
       "team_added": "Worship group added.",
@@ -8477,7 +8488,15 @@
       "template_saved": "Template saved.",
       "template_deleted": "Template deleted.",
       "rule_saved": "Reminder rule saved.",
-      "rule_deleted": "Reminder rule deleted."
+      "rule_deleted": "Reminder rule deleted.",
+      "folder_created": "Folder created.",
+      "folder_updated": "Folder updated.",
+      "folder_deleted": "Folder deleted. Its songs stay in the library.",
+      "folder_songs_added": "Songs added to the folder.",
+      "folder_songs_removed": "Songs removed from the folder.",
+      "song_key_changed": "The team now plays the song in {key}.",
+      "songs_imported": "{count} songs imported.",
+      "file_renamed": "File updated."
     },
     "plans": {
       "columns": {
@@ -8571,7 +8590,9 @@
         "all_themes": "All themes",
         "all_churches": "All churches",
         "tempo_min": "Min BPM",
-        "tempo_max": "Max BPM"
+        "tempo_max": "Max BPM",
+        "all_folders": "All folders",
+        "all_artists": "All artists"
       },
       "actions": {
         "new": "New song",
@@ -8590,7 +8611,9 @@
       "detail": {
         "title": "Song details",
         "description": "Preview and transpose the ChordPro sheet and manage attachments.",
-        "original_key": "Original: {key}"
+        "original_key": "Original: {key}",
+        "team_key": "Team key: {key}",
+        "preview_key": "View in another key"
       },
       "form": {
         "details": "Details & ChordPro",
@@ -8609,7 +8632,79 @@
         "upload": "Upload file",
         "add_link": "Add link",
         "link_name": "Link name",
-        "empty": "No files or links attached yet."
+        "empty": "No files or links attached yet.",
+        "rename": "Rename",
+        "count": "{count} files"
+      },
+      "editor": {
+        "tabs": {
+          "details": "Details",
+          "content": "Content",
+          "structure": "Structure"
+        },
+        "description": "Description",
+        "description_placeholder": "Piano-only intro. Start soft and build from verse 2.",
+        "description_help": "The whole team sees it above the first section.",
+        "content_help": "Type the lyrics and put each chord in [ ] right before its syllable. Tap a chord in the bar to insert it at the cursor.",
+        "add_section": "Add section",
+        "remove_section": "Remove section",
+        "note_placeholder": "Note for the team (e.g. Acoustic guitar only)",
+        "note_label": "Section note",
+        "body_placeholder": "[G]Amazing [C]grace how [G]sweet the sound",
+        "body_label": "Lyrics and chords of the section",
+        "section_name_placeholder": "Name (e.g. Verse 1)",
+        "section_name_label": "Section name",
+        "chords_in_key": "Chords in {key} · tap to insert",
+        "structure_title": "Order it is played in",
+        "structure_help": "Drag to reorder. Use ×2 instead of repeating the part.",
+        "structure_empty": "No parts yet. Add them from the available sections.",
+        "move_part": "Move {name}",
+        "repeat_less": "Fewer repeats",
+        "repeat_more": "More repeats",
+        "remove_part": "Remove {name}",
+        "available_title": "Available sections",
+        "available_empty": "Write and name sections in the Content tab to add them here."
+      },
+      "sections": {
+        "intro": "Intro",
+        "verse": "Verse",
+        "pre_chorus": "Pre-chorus",
+        "chorus": "Chorus",
+        "bridge": "Bridge",
+        "interlude": "Interlude",
+        "tag": "Tag",
+        "outro": "Outro"
+      },
+      "folders": {
+        "title": "Folders",
+        "manage": "Folders",
+        "empty": "No folders yet.",
+        "description": "Group songs such as Christmas or Communion. A song can be in several folders, and deleting a folder never deletes its songs.",
+        "name_placeholder": "Folder name",
+        "count": "{count} songs"
+      },
+      "team_key": {
+        "action": "Change key",
+        "title": "Change the key for the whole team",
+        "description": "The song's chords are transposed for everyone. Personal capos do not change.",
+        "original": "Original key of the song: {key}",
+        "confirm": "Change to {key}"
+      },
+      "export": {
+        "action": "Export",
+        "chordpro": "ChordPro (.cho)",
+        "text": "Text with chords (.txt)"
+      },
+      "import": {
+        "action": "Import",
+        "title": "Import songs",
+        "description": "Upload ChordPro or text files with the chords in [ ]. Review imported songs before using them.",
+        "files": "Files",
+        "files_help": "Up to 40 files of 512 KB: .cho, .chordpro, .pro, .crd or .txt.",
+        "folder": "Save in folder",
+        "no_folder": "No folder",
+        "submit": "Import",
+        "invalid_title": "{count} files could not be read"
       }
     },
     "templates": {

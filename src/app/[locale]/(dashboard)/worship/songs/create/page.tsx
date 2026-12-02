@@ -35,6 +35,8 @@ export default function WorshipSongCreatePage() {
           onSelectChurch={setActiveChurchId}
         />
         <SongForm
+          key={activeChurchId}
+          churchId={activeChurchId}
           isSaving={createSong.isPending}
           onCancel={() => router.back()}
           onSubmit={async (payload) => {

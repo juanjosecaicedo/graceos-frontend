@@ -4,6 +4,17 @@ import { handleProxyError } from "@/lib/api/route-error";
 
 type Params = { params: Promise<{ id: string }> };
 
+export async function PATCH(request: NextRequest, { params }: Params) {
+  try {
+    const { id } = await params;
+    const body = await request.json();
+    const { data } = await api.patch(`/worship/song-files/${id}`, body);
+    return NextResponse.json(data);
+  } catch (error) {
+    return handleProxyError(error);
+  }
+}
+
 export async function DELETE(_request: NextRequest, { params }: Params) {
   try {
     const { id } = await params;

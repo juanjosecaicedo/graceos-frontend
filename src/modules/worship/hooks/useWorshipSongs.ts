@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { worshipSongsApi } from "../api-client";
+import { worshipSongFoldersApi, worshipSongsApi } from "../api-client";
 import { WorshipSongFilters, worshipKeys } from "../types";
 
 export function useWorshipSongs(filters: WorshipSongFilters) {
@@ -33,5 +33,13 @@ export function useWorshipSongFiles(songId: string | number | undefined, enabled
     queryKey: worshipKeys.songFiles(songId ?? ""),
     queryFn: () => worshipSongsApi.getFiles(songId!),
     enabled: Boolean(songId) && enabled,
+  });
+}
+
+export function useWorshipSongFolders(churchId: number) {
+  return useQuery({
+    queryKey: worshipKeys.songFolders(churchId),
+    queryFn: () => worshipSongFoldersApi.index({ church_id: churchId }),
+    enabled: churchId > 0,
   });
 }
