@@ -8464,7 +8464,7 @@
       "content_max": "La letra y los acordes superan los 50000 caracteres.",
       "import_files_required": "Elige al menos un archivo.",
       "import_files_max": "Puedes importar hasta 40 archivos a la vez.",
-      "import_file_size": "Cada archivo debe pesar como máximo 512 KB.",
+      "import_file_size": "Cada archivo debe pesar como máximo 5 MB.",
       "folder_name_max": "El nombre admite hasta 60 caracteres."
     },
     "toasts": {
@@ -8700,13 +8700,14 @@
       "import": {
         "action": "Importar",
         "title": "Importar canciones",
-        "description": "Sube archivos ChordPro o de texto con los acordes entre [ ]. Revisa las canciones importadas antes de usarlas.",
+        "description": "Sube archivos ChordPro, de texto o PDF. Los acordes pueden ir entre [ ] o en su propia línea sobre la letra. Revisa las canciones importadas antes de usarlas.",
         "files": "Archivos",
-        "files_help": "Hasta 40 archivos de 512 KB: .cho, .chordpro, .pro, .crd o .txt.",
+        "files_help": "Hasta 40 archivos de 5 MB: .cho, .chordpro, .pro, .crd, .txt o .pdf.",
         "folder": "Guardar en la carpeta",
         "no_folder": "Sin carpeta",
         "submit": "Importar",
-        "invalid_title": "{count} archivos no se pudieron leer"
+        "invalid_title": "{count} archivos no se pudieron leer",
+        "pdf_unavailable": "El servidor todavía no lee PDF. Pide al administrador que instale smalot/pdfparser, o exporta la canción como texto."
       }
     },
     "templates": {

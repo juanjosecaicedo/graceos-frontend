@@ -79,7 +79,7 @@ export interface SaveWorshipSongPayload {
 
 export interface WorshipSongImportResult {
   data: WorshipSongResource[];
-  meta: { imported: number; invalid: string[] };
+  meta: { imported: number; invalid: string[]; pdf_supported?: boolean };
 }
 
 export type WorshipSongExportFormat = "chordpro" | "text";

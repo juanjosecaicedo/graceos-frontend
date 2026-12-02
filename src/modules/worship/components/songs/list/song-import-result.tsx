@@ -4,7 +4,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useTranslation } from "@/context/i18n-context";
 
 /** Files that could not be read; the others were imported. */
-export function SongImportResult({ invalid }: { invalid: string[] }) {
+export function SongImportResult({ invalid, pdfSupported }: { invalid: string[]; pdfSupported: boolean }) {
   const { t } = useTranslation();
 
   return (
@@ -14,6 +14,9 @@ export function SongImportResult({ invalid }: { invalid: string[] }) {
         <ul className="list-disc pl-4">
           {invalid.map((name) => <li key={name}>{name}</li>)}
         </ul>
+        {!pdfSupported && invalid.some((n) => n.toLowerCase().endsWith(".pdf")) && (
+          <p className="mt-2">{t("worship.songs.import.pdf_unavailable")}</p>
+        )}
       </AlertDescription>
     </Alert>
   );
