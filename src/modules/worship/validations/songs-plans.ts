@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { duplicateSectionIndexes } from "../utils/song-sections";
 
 type Translate = (key: string) => string;
 
@@ -48,10 +49,9 @@ export function createSongSchema(t: Translate) {
       repeat: z.number().int().min(1).max(10, t("worship.validation.repeat_range")),
     })).max(60, t("worship.validation.parts_max")),
   }).superRefine((vals, ctx) => {
-    const names = vals.sections.map((s) => s.name.trim().toLowerCase()).filter(Boolean);
-    if (new Set(names).size !== names.length) {
-      ctx.addIssue({ code: "custom", path: ["sections"], message: t("worship.validation.section_names_unique") });
-    }
+    duplicateSectionIndexes(vals.sections.map((s) => s.name)).forEach((index) => {
+      ctx.addIssue({ code: "custom", path: ["sections", index, "name"], message: t("worship.validation.section_name_duplicate") });
+    });
     const content = vals.sections.map((s) => `${s.name}\n${s.body}`).join("\n\n");
     if (content.length > 50000) {
       ctx.addIssue({ code: "custom", path: ["sections"], message: t("worship.validation.content_max") });

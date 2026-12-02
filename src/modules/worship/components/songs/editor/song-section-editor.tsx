@@ -8,23 +8,26 @@ import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useTranslation } from "@/context/i18n-context";
+import { cn } from "@/lib/utils";
 import { SongFormValues } from "../../../validations";
 import { SongSectionNameInput } from "./song-section-name-input";
 
 interface Props {
   index: number;
+  /** Another section has the same name: outline it in red. */
+  duplicate?: boolean;
   onFocus: (element: HTMLTextAreaElement) => void;
   onRemove?: () => void;
 }
 
-export function SongSectionEditor({ index, onFocus, onRemove }: Props) {
+export function SongSectionEditor({ index, duplicate = false, onFocus, onRemove }: Props) {
   const { t } = useTranslation();
   const { control } = useFormContext<SongFormValues>();
 
   return (
-    <Card className="gap-0 overflow-hidden py-0">
+    <Card className={cn("gap-0 overflow-hidden py-0", duplicate && "border-destructive ring-1 ring-destructive/40")}>
       <div className="flex items-center gap-2 border-b bg-muted/40 px-3 py-2">
-        <SongSectionNameInput index={index} />
+        <SongSectionNameInput index={index} duplicate={duplicate} />
         {onRemove && (
           <Button type="button" variant="ghost" size="icon" onClick={onRemove} aria-label={t("worship.songs.editor.remove_section")}>
             <Trash2 className="size-4 text-destructive" />

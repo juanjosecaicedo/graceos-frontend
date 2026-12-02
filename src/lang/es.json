@@ -8465,7 +8465,9 @@
       "import_files_required": "Elige al menos un archivo.",
       "import_files_max": "Puedes importar hasta 40 archivos a la vez.",
       "import_file_size": "Cada archivo debe pesar como máximo 5 MB.",
-      "folder_name_max": "El nombre admite hasta 60 caracteres."
+      "folder_name_max": "El nombre admite hasta 60 caracteres.",
+      "section_name_duplicate": "Ya hay otra sección con este nombre.",
+      "form_invalid": "Revisa los campos marcados en rojo antes de guardar."
     },
     "toasts": {
       "team_added": "Grupo de alabanza agregado.",
@@ -8665,7 +8667,8 @@
         "repeat_more": "Más repeticiones",
         "remove_part": "Quitar {name}",
         "available_title": "Secciones disponibles",
-        "available_empty": "Escribe y nombra secciones en la pestaña Contenido para añadirlas aquí."
+        "available_empty": "Escribe y nombra secciones en la pestaña Contenido para añadirlas aquí.",
+        "duplicate_sections": "Hay secciones con el mismo nombre: {names}. Cambia el nombre de una de ellas para poder guardar."
       },
       "sections": {
         "intro": "Intro",

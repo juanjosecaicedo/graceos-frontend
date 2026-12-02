@@ -8463,7 +8463,9 @@
       "import_files_required": "Choose at least one file.",
       "import_files_max": "You can import up to 40 files at once.",
       "import_file_size": "Each file must be 5 MB or less.",
-      "folder_name_max": "The name allows up to 60 characters."
+      "folder_name_max": "The name allows up to 60 characters.",
+      "section_name_duplicate": "Another section already has this name.",
+      "form_invalid": "Check the fields marked in red before saving."
     },
     "toasts": {
       "team_added": "Worship group added.",
@@ -8663,7 +8665,8 @@
         "repeat_more": "More repeats",
         "remove_part": "Remove {name}",
         "available_title": "Available sections",
-        "available_empty": "Write and name sections in the Content tab to add them here."
+        "available_empty": "Write and name sections in the Content tab to add them here.",
+        "duplicate_sections": "Some sections share a name: {names}. Rename one of them to save."
       },
       "sections": {
         "intro": "Intro",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePermissions } from "@/components/auth/permission-guard";
@@ -8,6 +8,7 @@ import { useTranslation } from "@/context/i18n-context";
 import { PERMISSIONS } from "@/lib/permissions";
 import { useWorshipChurch } from "../../hooks/useWorshipChurch";
 import { useWorshipSong } from "../../hooks/useWorshipSongs";
+import { arrangeSong } from "../../utils/song-arrangement";
 import { ChordProPreview } from "./chordpro-preview";
 import { SongDetailActions } from "./detail/song-detail-actions";
 import { SongDetailMeta } from "./detail/song-detail-meta";
@@ -20,6 +21,11 @@ export function SongDetailContent({ songId }: { songId: string }) {
   const { churches, isLoadingChurches } = useWorshipChurch();
   const [selectedKey, setSelectedKey] = useState<string | undefined>(undefined);
   const { data, isLoading } = useWorshipSong(songId, selectedKey);
+  const attrs = data?.data?.attributes;
+  const arranged = useMemo(
+    () => arrangeSong(attrs?.content ?? "", attrs?.structure ?? []),
+    [attrs?.content, attrs?.structure],
+  );
 
   if (isLoading) return <Skeleton className="h-72 w-full rounded-xl" />;
   const song = data?.data;
@@ -27,7 +33,6 @@ export function SongDetailContent({ songId }: { songId: string }) {
 
   const a = song.attributes;
   const isOwn = !isLoadingChurches && churches.some((c) => Number(c.id) === a.church_id);
-  const repeats = Object.fromEntries(a.structure.map((p) => [p.name, p.repeat]));
 
   return (
     <div className="space-y-5">
@@ -53,9 +58,9 @@ export function SongDetailContent({ songId }: { songId: string }) {
             </div>
           )}
           <ChordProPreview
-            content={a.content ?? ""}
+            content={arranged.content}
             notes={a.section_notes ?? {}}
-            repeats={repeats}
+            repeats={arranged.repeats}
             emptyText={t("worship.songs.form.preview_empty")}
           />
         </CardContent>

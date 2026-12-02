@@ -19,6 +19,8 @@ export interface ParsedChordLine {
   type: "section" | "empty" | "lyrics";
   section?: string;
   segments?: ChordSegment[];
+  /** Chords with no lyrics, e.g. "([E] [G#m] [B2])": read left to right on one row. */
+  inline?: boolean;
 }
 
 export function parseChordPro(content: string): ParsedChordLine[] {
@@ -45,6 +47,8 @@ export function parseChordPro(content: string): ParsedChordLine[] {
     if (lastIndex < raw.length) {
       segments.push({ chord: null, lyric: raw.slice(lastIndex) });
     }
-    return { type: "lyrics", segments };
+    const text = segments.map((seg) => seg.lyric).join("");
+    const inline = segments.some((seg) => seg.chord) && !/[\p{L}\p{N}]/u.test(text);
+    return { type: "lyrics", segments, inline };
   });
 }

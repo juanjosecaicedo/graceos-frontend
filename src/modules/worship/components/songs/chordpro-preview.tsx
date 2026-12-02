@@ -11,12 +11,17 @@ interface Props {
   emptyText: string;
   /** Notes by section name, shown under the section's label. */
   notes?: Record<string, string | null>;
-  /** Repeat count by section name, shown as "×2" beside the label. */
-  repeats?: Record<string, number>;
+  /** Repeat count of each section in order of appearance, shown as "×2" beside the label. */
+  repeats?: number[];
 }
 
-export function ChordProPreview({ content, emptyText, notes = {}, repeats = {} }: Props) {
+export function ChordProPreview({ content, emptyText, notes = {}, repeats = [] }: Props) {
   const lines = useMemo(() => parseChordPro(content), [content]);
+  // Position of each section header among the headers, to read its repeat count.
+  const order = useMemo(() => {
+    let count = 0;
+    return lines.map((line) => (line.type === "section" ? count++ : -1));
+  }, [lines]);
 
   if (!content.trim()) {
     return <p className="py-6 text-sm text-muted-foreground">{emptyText}</p>;
@@ -29,7 +34,7 @@ export function ChordProPreview({ content, emptyText, notes = {}, repeats = {} }
         if (line.type === "section") {
           const name = line.section ?? "";
           const note = noteFor(notes, name);
-          const repeat = Object.entries(repeats).find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1] ?? 1;
+          const repeat = repeats[order[idx]] ?? 1;
           return (
             <div key={idx} className="space-y-1 pt-2 font-sans">
               <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -44,7 +49,7 @@ export function ChordProPreview({ content, emptyText, notes = {}, repeats = {} }
             </div>
           );
         }
-        return <ChordProLine key={idx} segments={line.segments ?? []} />;
+        return <ChordProLine key={idx} segments={line.segments ?? []} inline={line.inline} />;
       })}
     </div>
   );
