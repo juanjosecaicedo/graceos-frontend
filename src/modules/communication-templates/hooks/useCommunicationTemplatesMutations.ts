@@ -2,7 +2,7 @@ import { useQueryClient, useMutation } from "@tanstack/react-query"
 import { communicationTemplatesApi } from "../api-client/communicationTemplates"
 import { CommunicationTemplateResource, CreateData, UpdateData } from "../types"
 import { ApiError } from "@/types/Api"
-import { toast } from "sonner"
+import { toast } from "@/lib/toast"
 import { useTranslation } from "@/context/i18n-context"
 
 export const useCommunicationTemplatesMutations = () => {

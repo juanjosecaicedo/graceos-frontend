@@ -10,7 +10,7 @@ import {
 } from '@tanstack/react-query'
 import { signOut } from 'next-auth/react'
 import { ApiRequestError } from '@/lib/api/baseApi'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 import { useTranslation } from '@/context/i18n-context'
 
 function noRetryOnClientErrors(failureCount: number, error: unknown) {
@@ -108,13 +108,7 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
 
             if (messages.length > 0) {
               toast.error(details?.message || error.message || t('validation.error_title'), {
-                description: (
-                  <ul className="mt-1.5 list-disc pl-4 space-y-0.5 text-xs font-medium">
-                    {messages.map((msg, index) => (
-                      <li key={index}>{msg}</li>
-                    ))}
-                  </ul>
-                ),
+                description: messages.map((msg) => `• ${msg}`).join('\n'),
                 position: 'top-right',
                 duration: 5000,
               })

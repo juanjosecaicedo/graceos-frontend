@@ -9,7 +9,7 @@ import { TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useTranslation } from "@/context/i18n-context";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useAvailableTeamMembers } from "@/modules/teams/hooks/useTeamsQueries";
 import { useTeamMembersMutations } from "@/modules/teams/hooks/useTeamMembersMutations";
 import { TeamMemberItem } from "./team-member-item";

@@ -5,7 +5,7 @@ import { PublicMemberLookupCard } from "@/modules/appointments/components/Public
 import { Palmtree, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "@/context/i18n-context";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 export default function AbsenceLookupPage() {
   const { t } = useTranslation();

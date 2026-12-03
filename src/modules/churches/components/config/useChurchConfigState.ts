@@ -2,7 +2,7 @@ import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useCommunicationTemplates } from "@/modules/communication-templates/hooks/useCommunicationTemplatesQueries";
 import type { Filters as TemplateFilters } from "@/modules/communication-templates/types";
 import { useSaveChurchMetasMutation } from "@/modules/churches/hooks/useChurchConfigMutations";

@@ -7,7 +7,7 @@ import {
   EmployeeCreateData,
   EmployeeUpdateData,
 } from "@/modules/employees/types"
-import { toast } from "sonner"
+import { toast } from "@/lib/toast"
 import { useTranslation } from "@/context/i18n-context"
 
 type EmployeesListsContext = { previousLists: [QueryKey, EmployeesCollection | undefined][] }

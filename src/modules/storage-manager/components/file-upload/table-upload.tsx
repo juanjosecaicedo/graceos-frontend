@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { useChurchesFromField } from "@/modules/churches/hooks/useChurchesQueries";
 import { useTranslation } from "@/context/i18n-context";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { UploadActiveProgress } from "./upload-active-progress";
 import { UploadChurchSelector } from "./upload-church-selector";
 import { UploadDropzone } from "./upload-dropzone";

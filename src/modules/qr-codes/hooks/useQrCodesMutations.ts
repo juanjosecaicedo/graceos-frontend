@@ -2,7 +2,7 @@ import { qrCodesApi } from "@/modules/qr-codes/api-client/qr-codes"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { ApiError } from "@/types/Api"
 import { QrCodeResource, QrCodesCollection, CreateData, UpdateData } from "../types"
-import { toast } from "sonner"
+import { toast } from "@/lib/toast"
 import { useTranslation } from "@/context/i18n-context"
 
 type MutationContext = { previousData: unknown }

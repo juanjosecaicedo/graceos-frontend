@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { publicAppointmentsApi, CreatePublicAppointmentPayload } from "../api-client/public-appointments";
 
 export const publicAppointmentKeys = {

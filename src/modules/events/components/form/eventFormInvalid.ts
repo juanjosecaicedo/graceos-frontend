@@ -1,5 +1,5 @@
 import type { FieldErrors } from "react-hook-form";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import type { EventFormData } from "@/modules/events/validations";
 
 const findFirstMessage = (errors: unknown): string | undefined => {

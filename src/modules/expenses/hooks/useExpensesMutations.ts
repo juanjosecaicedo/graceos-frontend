@@ -3,7 +3,7 @@ import { ExpensesApi } from "@/modules/expenses/api-client/expenses"
 import { ApiError } from "@/types/Api"
 import type { ExpenseResource } from "@/modules/expenses/types/expenses"
 import type { ExpenseFormData } from "@/modules/expenses/validations"
-import { toast } from "sonner"
+import { toast } from "@/lib/toast"
 import { format } from "date-fns"
 import { useTranslation } from "@/context/i18n-context"
 

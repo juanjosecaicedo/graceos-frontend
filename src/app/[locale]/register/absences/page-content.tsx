@@ -22,7 +22,7 @@ import {
   Palmtree,
 } from "lucide-react";
 import { useTranslation } from "@/context/i18n-context";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 export default function PublicAbsencesPage() {
   const { t } = useTranslation();

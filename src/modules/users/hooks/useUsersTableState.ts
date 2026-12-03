@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 import { userKeys } from "@/lib/cache/user-keys";
 import { useTableUrlState } from "@/hooks/use-table-url-state";

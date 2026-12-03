@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { TemplateForm } from "@/modules/communication-templates/components/TemplateForm"
 import { communicationTemplatesApi } from "@/modules/communication-templates/api-client/communicationTemplates"
 import { CommunicationTemplateResource } from "@/modules/communication-templates/types"
-import { toast } from "sonner"
+import { toast } from "@/lib/toast"
 import { useTranslation } from "@/context/i18n-context"
 
 function EditTemplateContent({ params }: { params: Promise<{ id: string }> }) {

@@ -17,7 +17,7 @@ import {
   LoadDefaultTemplatesFormData,
   buildLoadDefaultTemplatesSchema,
 } from "@/modules/communication-templates/validations";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "@/context/i18n-context";
 import { LoadDefaultTemplatesForm } from "./load-default-templates-form";

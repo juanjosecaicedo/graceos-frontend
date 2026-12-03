@@ -3,7 +3,7 @@ import type { RoleResource, CreateRoleData, UpdateRoleData } from "@/modules/rol
 import type { ApiError } from "@/types/Api";
 import { roleApi } from "@/modules/roles/api-client/roles";
 import { roleKeys } from "@/lib/cache/role-keys";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 
 export const useRolesMutations = () => {

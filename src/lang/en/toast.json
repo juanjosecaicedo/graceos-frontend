@@ -1,0 +1,11 @@
+{
+  "region": "Notifications",
+  "dismiss": "Dismiss notification",
+  "types": {
+    "success": "Success",
+    "info": "Info",
+    "warning": "Warning",
+    "error": "Error",
+    "loading": "In progress"
+  }
+}

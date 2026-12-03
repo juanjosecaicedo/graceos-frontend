@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useRef, useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 import { LayoutPage } from '@/app/[locale]/(dashboard)/layoutPage'
 import { useTranslation } from '@/context/i18n-context'
 import { useImportEntities } from '@/modules/imports/hooks/useImportsQueries'

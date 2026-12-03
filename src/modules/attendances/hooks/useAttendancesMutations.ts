@@ -8,7 +8,7 @@ import {
   ScanQrAttendanceData,
   UpdateData,
 } from "../types";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 
 export const useAttendancesMutations = () => {

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { ChurchApi } from "@/modules/churches/api-client/church";
 import type { ApiError } from "@/types/Api";
 import type { ChurchResource, ChurchesCollection, CreateData } from "@/modules/churches/types";

@@ -61,7 +61,7 @@ modules/{modulo}/
 ├── components/                 # formulario reutilizable, columnas de tabla, contenido de listado
 ├── hooks/
 │   ├── use{Entity}.ts          # queries (useQuery) — una por necesidad de datos
-│   └── use{Entity}Mutations.ts # mutations (useMutation) con optimistic updates + toast (sonner)
+│   └── use{Entity}Mutations.ts # mutations (useMutation) con optimistic updates + toast (`@/lib/toast`)
 ├── types/
 │   ├── index.ts                # {Entity}Attributes, {Entity}Resource, {Entity}Collection, CreateData, UpdateData, Filters
 │   └── {entity}-keys.ts        # factory de query keys: all/lists/list(filters)/details/detail(id)/statistics
@@ -87,7 +87,7 @@ export const eventKeys = {
 
 ### Mutations
 
-`use{Entity}Mutations` centraliza create/update/delete de un módulo. Patrón obligatorio: optimistic update en `onMutate`, rollback en `onError`, invalidación de listas/estadísticas en `onSuccess`, feedback con `toast` de `sonner` (`position: 'top-right'`). Ver [src/modules/events/hooks/useEventsMutations.ts](src/modules/events/hooks/useEventsMutations.ts) como plantilla.
+`use{Entity}Mutations` centraliza create/update/delete de un módulo. Patrón obligatorio: optimistic update en `onMutate`, rollback en `onError`, invalidación de listas/estadísticas en `onSuccess`, feedback con `toast` de [`@/lib/toast`](src/lib/toast/index.ts) (sobre `toast-stack`; sin `position`, la define `AppToaster`). Ver [src/modules/events/hooks/useEventsMutations.ts](src/modules/events/hooks/useEventsMutations.ts) como plantilla.
 
 ---
 

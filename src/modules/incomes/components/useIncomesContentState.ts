@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { toast } from "sonner"
+import { toast } from "@/lib/toast"
 import { clearPrice } from "@/lib/utils"
 import type { TFunction } from "@/context/i18n-context"
 import { useTableUrlState } from "@/hooks/use-table-url-state"

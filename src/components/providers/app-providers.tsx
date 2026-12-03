@@ -10,7 +10,7 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import { SessionProvider } from "next-auth/react"
 import { AuthProvider } from "@/context/auth-context"
 import { SettingsProvider } from "@/context/settings-context"
-import { Toaster } from "@/components/ui/sonner"
+import { AppToaster } from "@/components/toaster/app-toaster"
 import { PwaInstallPrompt } from "@/components/pwa/pwa-install-prompt"
 
 interface AppProvidersProps {
@@ -39,7 +39,7 @@ export function AppProviders({
               <AuthProvider>
                 <SettingsProvider>{children}</SettingsProvider>
                 <PwaInstallPrompt />
-                <Toaster />
+                <AppToaster />
               </AuthProvider>
             </SessionProvider>
           </TooltipProvider>

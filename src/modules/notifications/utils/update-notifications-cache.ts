@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { playNotificationSound } from "@/lib/sound";
 import { notificationKeys } from "../types/notification-keys";
 import type { NotificationData, NotificationsResult } from "../types";

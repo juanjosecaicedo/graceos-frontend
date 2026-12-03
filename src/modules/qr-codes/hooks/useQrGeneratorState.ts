@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { QrCodeResource, QRSettings, DEFAULT_QR_SETTINGS } from "@/modules/qr-codes/types";
 import { useMyQrCodes } from "./useQrCodesQueries";
 import { useQrCodesMutations } from "./useQrCodesMutations";

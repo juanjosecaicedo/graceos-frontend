@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 import { useTableUrlState } from "@/hooks/use-table-url-state";
 import { useEventRegistrations } from "@/modules/events/hooks/useEventRegistrations";

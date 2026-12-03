@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { dailyVerseCommentsApi } from "../api-client/comments";
 import { dailyVerseKeys } from "../types/daily-verse-keys";
 import type { DailyVerseCommentCollection } from "../types";

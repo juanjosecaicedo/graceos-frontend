@@ -14,7 +14,7 @@ import {
 import { EventCollectionItemResource } from "../types";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 import { ItemFormFields } from "./form/ItemFormFields";
 

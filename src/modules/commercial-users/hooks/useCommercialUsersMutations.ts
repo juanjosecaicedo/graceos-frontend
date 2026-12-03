@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { commercialUsersApi } from "../api-client/commercial-users";
 import { ApiError } from "@/types/Api";
 import { CreateData, DataResponse, UpdateData } from "../types/commercial-users";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 import { extractContactFields, saveContactInfo } from "./commercial-users-helpers";
 

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { SettingApi } from "@/lib/setting-api";
 import { useTranslation } from "@/context/i18n-context";
 import { getSmtpSchema, SMTP_DEFAULT_VALUES, SMTP_SETTINGS_KEYS, type SmtpFormValues } from "../../validations";

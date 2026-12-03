@@ -9,7 +9,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Loader2, KeyRound, CheckCircle2, LogOut } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import PasswordField from "@/components/password-field";
 import { useSession, signOut } from "next-auth/react";
 import { useQueryClient } from "@tanstack/react-query";

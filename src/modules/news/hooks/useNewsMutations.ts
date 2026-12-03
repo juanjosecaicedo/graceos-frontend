@@ -3,7 +3,7 @@ import { newsApi } from "@/modules/news/api-client/news";
 import { ApiError } from "@/types/Api";
 import { NewsResource } from "@/modules/news/types";
 import { NewsFormData } from "@/modules/news/validations";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 
 export const useNewsMutations = () => {
