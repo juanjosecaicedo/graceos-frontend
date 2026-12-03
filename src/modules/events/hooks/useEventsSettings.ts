@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { eventKeys } from "@/modules/events/types/event-keys";
 import { EventsConfiguration } from "@/modules/events/types";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 
 const SETTINGS_KEYS = [

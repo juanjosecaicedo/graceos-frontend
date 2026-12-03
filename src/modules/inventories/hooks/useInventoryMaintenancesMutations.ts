@@ -6,7 +6,7 @@ import {
   InventoryMaintenanceResource,
   inventoryKeys,
 } from "../types";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { ApiError } from "@/types/Api";
 import { useTranslation } from "@/context/i18n-context";
 

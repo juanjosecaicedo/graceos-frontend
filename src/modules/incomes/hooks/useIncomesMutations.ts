@@ -3,7 +3,7 @@ import { IncomesApi } from "@/modules/incomes/api-client/incomes"
 import { ApiError } from "@/types/Api"
 import type { IncomeResource, CreateBulkData } from "@/modules/incomes/types/incomes"
 import type { IncomeFormData, IncomeMultipleFormData } from "@/modules/incomes/validations"
-import { toast } from "sonner"
+import { toast } from "@/lib/toast"
 import { format } from "date-fns"
 import { useTranslation } from "@/context/i18n-context"
 

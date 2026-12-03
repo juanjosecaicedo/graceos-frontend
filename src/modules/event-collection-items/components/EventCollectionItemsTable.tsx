@@ -6,7 +6,7 @@ import { EventCollectionItemResource } from "../types";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Package, Plus } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 import { ItemTableRows } from "./table/ItemTableRows";
 import { ItemDialogs } from "./table/ItemDialogs";

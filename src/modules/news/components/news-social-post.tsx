@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Maximize2 } from "lucide-react";
 import { useTranslation } from "@/context/i18n-context";
 import { NewsResource } from "@/modules/news/types";

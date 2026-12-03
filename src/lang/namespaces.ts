@@ -13,6 +13,6 @@ export const namespaces = [
   "qr-codes", "qr_generator", "reading_plans", "recent_activities", "register", "reset_password",
   "richEditor", "roles", "schools", "schools-training", "sermons", "services", "settings",
   "sidebar", "small_groups", "spiritual_tracking_page", "storage_manager", "tasks", "teams",
-  "testimonies", "two_factor", "unauthorized", "users", "validate_code", "validation",
+  "testimonies", "toast", "two_factor", "unauthorized", "users", "validate_code", "validation",
   "volunteering", "worship",
 ] as const;

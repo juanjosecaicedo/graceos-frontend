@@ -2,7 +2,7 @@ import { coursesApi } from "@/modules/schools-training/api-client/courses";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/types/Api";
 import { CreateCourseData, UpdateCourseData } from "../types";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 
 export const useCoursesMutations = () => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { authKeys } from "@/lib/cache/auth-keys";
 import { profileKeys } from "@/lib/cache/profile-keys";
 import type { UpdateProfileData, ChangePasswordData } from "@/types/profile";

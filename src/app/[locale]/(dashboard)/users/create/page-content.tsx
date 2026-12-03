@@ -10,7 +10,7 @@ import type { UserFormData } from "@/modules/users/validations";
 import { useTranslation } from "@/context/i18n-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PERMISSIONS } from "@/lib/permissions";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 export default function CreateUserPage() {
   const { t, locale } = useTranslation();

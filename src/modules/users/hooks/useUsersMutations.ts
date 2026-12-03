@@ -3,7 +3,7 @@ import { UserResource, CreateUserData, UpdateUserData } from "@/modules/users/ty
 import { ApiError } from "@/types/Api"
 import { userApi } from "@/modules/users/api-client/users"
 import { userKeys } from "@/lib/cache/user-keys"
-import { toast } from "sonner"
+import { toast } from "@/lib/toast"
 import { useTranslation } from "@/context/i18n-context"
 
 export const useUsersMutations = () => {

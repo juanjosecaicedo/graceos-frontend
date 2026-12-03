@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { MembersApi } from "@/modules/members/api-client/members";
 import { ApiError } from "@/types/Api";
 import { CreateData, MemberResource, MembersCollection, UpdateData, VisitorCreateData } from "@/modules/members/types/members";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 import {
   CreateContext,

@@ -6,7 +6,7 @@ import type {
   TogglePermissionResponse,
 } from "@/types/permissions";
 import { permissionsKeys } from "@/lib/cache/permissions-keys";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 
 const api = new (class extends BaseApi {

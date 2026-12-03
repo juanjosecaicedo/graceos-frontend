@@ -1,7 +1,7 @@
 import { useQueryClient, useMutation } from "@tanstack/react-query"
 import { ApiError } from "@/types/Api"
 import { teamApi } from "@/modules/teams/api-client/teams"
-import { toast } from "sonner"
+import { toast } from "@/lib/toast"
 import type { TeamResource, CreateTeamData, UpdateTeamData } from "@/modules/teams/types"
 import { useTranslation } from "@/context/i18n-context"
 

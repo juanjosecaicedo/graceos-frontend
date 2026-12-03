@@ -13,7 +13,7 @@ import {
 import { ShieldCheck, Loader2, Mail, ArrowLeft, RotateCw } from "lucide-react";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 import Link from "next/link";
 import {

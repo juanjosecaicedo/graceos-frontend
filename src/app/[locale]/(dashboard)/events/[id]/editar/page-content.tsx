@@ -10,7 +10,7 @@ import { EventForm } from "@/modules/events/components/EventForm"
 import { eventsApi } from "@/modules/events/api-client/events"
 import { EventResource } from "@/modules/events/types"
 import { useTranslation } from "@/context/i18n-context"
-import { toast } from "sonner"
+import { toast } from "@/lib/toast"
 
 function EditEventContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)

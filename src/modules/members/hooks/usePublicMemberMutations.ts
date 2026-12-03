@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { MembersApi } from "@/modules/members/api-client/members";
 import { ApiError } from "@/types/Api";
 import { MemberResource, CreateData } from "@/modules/members/types/members";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 
 export const usePublicMemberMutations = () => {

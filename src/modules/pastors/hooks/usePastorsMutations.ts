@@ -7,7 +7,7 @@ import {
   PastorCreateData,
   PastorUpdateData,
 } from "@/modules/pastors/types"
-import { toast } from "sonner"
+import { toast } from "@/lib/toast"
 import { useTranslation } from "@/context/i18n-context"
 
 export { useChurchHistoriesMutations } from "./useChurchHistoriesMutations"

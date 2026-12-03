@@ -3,7 +3,7 @@ import { CampaignsApi } from "@/modules/donations/api-client/campaigns"
 import { ApiError } from "@/types/Api"
 import type { CampaignResource } from "@/modules/donations/types/campaigns"
 import type { CampaignFormData } from "@/modules/donations/validations"
-import { toast } from "sonner"
+import { toast } from "@/lib/toast"
 import { format } from "date-fns"
 import { useTranslation } from "@/context/i18n-context"
 

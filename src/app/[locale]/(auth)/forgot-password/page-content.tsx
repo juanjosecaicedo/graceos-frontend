@@ -1,17 +1,16 @@
 "use client";
 
 import AuthLayout from "@/components/auth/layout";
-import { CheckCheckIcon, SendIcon, ArrowLeft, Mail, KeyRound, Loader2 } from "lucide-react";
+import { SendIcon, ArrowLeft, Mail, KeyRound, Loader2 } from "lucide-react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { z } from "zod";
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
-import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -46,14 +45,7 @@ export default function ForgotPasswordPage() {
       const result = await response.json();
 
       if (response.ok) {
-        toast.custom(() => (
-          <div className="p-1">
-            <Alert className="border-emerald-600 text-emerald-600 dark:border-emerald-400 dark:text-emerald-400">
-              <CheckCheckIcon className="h-4 w-4" />
-              <AlertTitle className="text-xs font-semibold">{result.message || t("forgot_password.success_message")}</AlertTitle>
-            </Alert>
-          </div>
-        ));
+        toast.success(result.message || t("forgot_password.success_message"));
         form.reset();
         setTimeout(() => {
           router.push(`/${locale}/validate-code?email=${encodeURIComponent(data.email)}`);

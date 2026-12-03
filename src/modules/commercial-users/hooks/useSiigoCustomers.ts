@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { siigoCustomersApi } from "../api-client/siigo-customers";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 
 export const useSiigoCustomers = (page = 1, pageSize = 20) => {

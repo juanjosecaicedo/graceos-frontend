@@ -10,7 +10,7 @@ import { useMembers } from "@/modules/members/hooks/useMembersQueries";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Separator } from "@/components/ui/separator";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 import { PaymentPersonFields } from "./PaymentPersonFields";
 import { PaymentDetailsFields } from "./PaymentDetailsFields";

@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/context/i18n-context";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 interface LogoutButtonProps {
   variant?: "dropdown" | "button";

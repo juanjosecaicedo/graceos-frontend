@@ -34,6 +34,7 @@ import type ns_storage_manager from "@/lang/es/storage_manager.json";
 import type ns_tasks from "@/lang/es/tasks.json";
 import type ns_teams from "@/lang/es/teams.json";
 import type ns_testimonies from "@/lang/es/testimonies.json";
+import type ns_toast from "@/lang/es/toast.json";
 import type ns_two_factor from "@/lang/es/two_factor.json";
 import type ns_unauthorized from "@/lang/es/unauthorized.json";
 import type ns_users from "@/lang/es/users.json";
@@ -78,6 +79,7 @@ export type Part2 = {
   "tasks": typeof ns_tasks;
   "teams": typeof ns_teams;
   "testimonies": typeof ns_testimonies;
+  "toast": typeof ns_toast;
   "two_factor": typeof ns_two_factor;
   "unauthorized": typeof ns_unauthorized;
   "users": typeof ns_users;

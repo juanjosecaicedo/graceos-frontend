@@ -6,7 +6,7 @@ import { EventCollectionResource } from "../types";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Plus } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 import { EventCollectionCard } from "./list/EventCollectionCard";
 import { EventCollectionDialogs } from "./list/EventCollectionDialogs";

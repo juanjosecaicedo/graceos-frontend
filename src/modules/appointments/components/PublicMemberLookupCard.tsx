@@ -11,7 +11,7 @@ import { memberAuthApi } from "@/modules/members/api-client/member-auth";
 import { PublicMemberCodeForm } from "./public-member-code-form";
 import { useTranslation } from "@/context/i18n-context";
 import { Search, UserCheck, AlertCircle, ArrowRight } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { PublicMemberLookupFooter } from "./public-member-lookup-footer";
 
 interface Props {

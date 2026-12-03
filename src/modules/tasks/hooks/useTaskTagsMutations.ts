@@ -7,7 +7,7 @@ import {
 import { taskTagKeys } from "../types/task-keys";
 import { taskTagsApi } from "../api-client/task-tags";
 import { ApiError } from "@/types/Api";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 
 export const useTaskTagsMutations = () => {

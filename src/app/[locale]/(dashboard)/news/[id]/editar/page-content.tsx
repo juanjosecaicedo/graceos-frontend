@@ -10,7 +10,7 @@ import { NewsForm } from "@/modules/news/components/NewsForm"
 import { newsApi } from "@/modules/news/api-client/news"
 import { NewsResource } from "@/modules/news/types"
 import { useTranslation } from "@/context/i18n-context"
-import { toast } from "sonner"
+import { toast } from "@/lib/toast"
 
 function EditNewsContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)

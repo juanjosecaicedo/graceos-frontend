@@ -2,7 +2,7 @@ import { districtsApi } from "@/modules/districts/api-client/districts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/types/Api";
 import { DistrictResource, DistrictsCollection, CreateData } from "@/modules/districts/types";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 
 type CreateContext = {

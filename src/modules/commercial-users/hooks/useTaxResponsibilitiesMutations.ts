@@ -6,7 +6,7 @@ import {
 } from "@/modules/commercial-users/types/tax-responsibilities";
 import { ApiError } from "@/types/Api";
 import { taxResponsibilitiesApi } from "@/modules/commercial-users/api-client/tax-responsibilities";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 
 export const useTaxResponsibilitiesMutations = () => {

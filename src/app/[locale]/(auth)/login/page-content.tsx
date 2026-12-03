@@ -25,7 +25,7 @@ import { Input } from "@/components/ui/input";
 import PasswordField from "@/components/password-field";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import Link from "next/link";
 
 function getValidRedirectUrl(

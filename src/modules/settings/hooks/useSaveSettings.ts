@@ -1,7 +1,7 @@
 "use client"
 
 import { useMutation, useQueryClient, type QueryKey } from "@tanstack/react-query"
-import { toast } from "sonner"; 
+import { toast } from "@/lib/toast"; 
 import { useTranslation } from "@/context/i18n-context"
 import { useSettings } from "@/context/settings-context"
 import { SettingApi } from "@/lib/setting-api"

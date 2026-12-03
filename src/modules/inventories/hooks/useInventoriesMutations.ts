@@ -2,7 +2,7 @@ import { inventoriesApi } from "@/modules/inventories/api-client/inventories";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/types/Api";
 import { InventoryResource, CreateData, UpdateData, inventoryKeys } from "@/modules/inventories/types";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 
 export const useInventoriesMutations = () => {

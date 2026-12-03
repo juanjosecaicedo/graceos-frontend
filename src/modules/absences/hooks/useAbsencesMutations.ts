@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
+import { toast } from "@/lib/toast"
 import { absencesApi } from "../api-client/absences"
 import { AbsenceResource, CreateAbsenceData, UpdateAbsenceData } from "../types"
 import { ApiError } from "@/types/Api"

@@ -3,7 +3,7 @@ import { DonationsApi } from "@/modules/donations/api-client/donations";
 import { ApiError } from "@/types/Api";
 import { DonationResource } from "@/modules/donations/types/donations";
 import { DonationFormData } from "@/modules/donations/validations";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { format } from "date-fns";
 import { useTranslation } from "@/context/i18n-context";
 

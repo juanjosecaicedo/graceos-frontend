@@ -3,7 +3,7 @@ import { EventResource, EventUpdateData, EventsCollection } from "@/modules/even
 import { ApiError } from "@/types/Api";
 import { eventsApi } from "@/modules/events/api-client/events";
 import { eventKeys } from "@/modules/events/types/event-keys";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 
 type UpdateEventContext = {

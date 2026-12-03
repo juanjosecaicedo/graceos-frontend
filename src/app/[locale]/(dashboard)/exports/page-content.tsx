@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage";
 import { useTranslation } from "@/context/i18n-context";
 import { ExportEntitySelector } from "./components/ExportEntitySelector";

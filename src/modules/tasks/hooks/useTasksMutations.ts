@@ -8,7 +8,7 @@ import {
 import { taskKeys } from "../types/task-keys";
 import { tasksApi } from "../api-client/tasks";
 import { ApiError } from "@/types/Api";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 import { useTaskTagsMutations } from "./useTaskTagsMutations";
 
