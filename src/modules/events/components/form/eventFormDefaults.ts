@@ -24,7 +24,7 @@ export function buildEventDefaultValues(
     longitude: initial_data?.longitude ?? "",
     status: (initial_data?.status as EventFormData["status"]) ?? defaultStatus ?? "active",
     category: (initial_data?.category as EventFormData["category"]) ?? "culto",
-    expected_attendees: initial_data?.expected_attendees ?? 0,
+    expected_attendees: Number(initial_data?.expected_attendees ?? 0) || 0,
     church_id: (initial_data?.church_id ?? defaultChurchId ?? undefined) as unknown as number,
     file_id: initial_data?.file_id ?? undefined,
     notification_recipients: initial_data?.notification_recipients ?? { mode: "all" },
@@ -38,7 +38,8 @@ export function buildEventDefaultValues(
     allow_guest_registration: initial_data?.allow_guest_registration ?? true,
     is_public: initial_data?.is_public ?? true,
     is_paid: initial_data?.is_paid ?? false,
-    price: initial_data?.price ?? 0,
+    // Laravel casts price as `decimal:2`, so it arrives as a string (e.g. "0.00").
+    price: Number(initial_data?.price ?? 0) || 0,
     currency: initial_data?.currency ?? "COP",
   };
 }

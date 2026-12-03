@@ -583,7 +583,15 @@
       "pastoral": "Pastoral",
       "tools": "Tools",
       "administration": "Administration",
-      "platform": "Platform"
+      "platform": "Platform",
+      "membership": "Membership",
+      "staff": "Staff",
+      "events_agenda": "Events & Calendar",
+      "worship": "Worship",
+      "pastoral_care": "Pastoral Care",
+      "community": "Community",
+      "discipleship": "Discipleship",
+      "communication": "Communication"
     },
     "items": {
       "dashboard": "Dashboard",
@@ -2057,6 +2065,7 @@
       "upload_delete_error": "Could not delete image from server.",
       "api_create_error": "Error creating the event",
       "api_update_error": "Error updating the event",
+      "validation_error": "Please review the form fields",
       "export_success": "Export downloaded successfully",
       "export_error": "Error exporting registration list",
       "publish_planning_success": "Events published successfully",

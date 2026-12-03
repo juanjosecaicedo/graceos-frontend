@@ -1344,7 +1344,15 @@
       "pastoral": "Pastoral",
       "tools": "Herramientas",
       "administration": "Administración",
-      "platform": "Plataforma"
+      "platform": "Plataforma",
+      "membership": "Membresía",
+      "staff": "Personal",
+      "events_agenda": "Eventos y agenda",
+      "worship": "Culto y adoración",
+      "pastoral_care": "Cuidado pastoral",
+      "community": "Comunidad",
+      "discipleship": "Discipulado",
+      "communication": "Comunicación"
     },
     "items": {
       "dashboard": "Dashboard",
@@ -2294,6 +2302,7 @@
       "upload_delete_error": "No se pudo eliminar la imagen del servidor.",
       "api_create_error": "Error al crear el evento",
       "api_update_error": "Error al actualizar el evento",
+      "validation_error": "Revisa los campos del formulario",
       "export_success": "Exportación descargada correctamente",
       "export_error": "Error al exportar la lista de inscritos",
       "publish_planning_success": "Eventos publicados exitosamente",
