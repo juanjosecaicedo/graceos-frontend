@@ -2,7 +2,7 @@
   "balance": {
     "critical": "Critical",
     "deficit": "Deficit",
-    "description": "Income compared with expenses",
+    "description": "Income compared with expenses for the period",
     "excellent": "Excellent",
     "expenses": "Expenses",
     "good": "Good",
@@ -14,7 +14,7 @@
     "warning": "Warning"
   },
   "stats": {
-    "description": "Overview of financial health",
+    "description": "Yearly summary of income, expenses and financial health",
     "select_church": "Select a church",
     "title": "Financial statistics",
     "year": "Year"

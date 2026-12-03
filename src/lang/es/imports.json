@@ -3,7 +3,7 @@
     "success": "Importación completada",
     "success_desc": "{created} creados, {updated} actualizados, {skipped} omitidos",
     "error": "Error al importar",
-    "download_error": "Error al descargar el archivo"
+    "download_error": "No se pudo descargar la plantilla"
   },
   "page": {
     "title": "Centro de Importaciones",

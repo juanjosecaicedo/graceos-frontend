@@ -5,6 +5,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useTranslation } from "@/context/i18n-context";
+import { SongTimeSignatureSelect } from "./editor/song-time-signature-select";
 import type { SongFormValues } from "../../validations";
 import { KeyPicker } from "./key-picker/key-picker";
 
@@ -22,17 +23,26 @@ export function SongMetaFields({ control }: { control: Control<SongFormValues> }
           {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
         </Field>
       )} />
-      <Controller name="artist" control={control} render={({ field }) => (
-        <Field><FieldLabel>{t("worship.songs.form.artist")}</FieldLabel><Input {...field} /></Field>
-      )} />
-      <Controller name="default_key" control={control} render={({ field, fieldState }) => (
-        <Field data-invalid={fieldState.invalid}>
-          <FieldLabel>{t("worship.songs.columns.key")}</FieldLabel>
-          <KeyPicker value={field.value} onChange={field.onChange} label={t("worship.songs.columns.key")} />
-          {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-        </Field>
-      )} />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4">
+        <Controller name="artist" control={control} render={({ field }) => (
+          <Field><FieldLabel>{t("worship.songs.form.artist")}</FieldLabel><Input {...field} /></Field>
+        )} />
+        <Controller name="default_key" control={control} render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel>{t("worship.songs.columns.key")}</FieldLabel>
+            <KeyPicker value={field.value} onChange={field.onChange} label={t("worship.songs.columns.key")} />
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )} />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Controller name="capo" control={control} render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel>{t("worship.songs.form.capo")}</FieldLabel>
+            <Input type="number" min={0} max={11} placeholder="0" {...field} />
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )} />
         <Controller name="tempo" control={control} render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel>{t("worship.songs.form.tempo")}</FieldLabel>

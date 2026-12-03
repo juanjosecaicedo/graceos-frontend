@@ -104,6 +104,6 @@
     "delete_error": "Error deleting the user",
     "assign_churches_success": "Churches assigned successfully",
     "assign_churches_error": "Error assigning churches",
-    "fetch_user_error": "Error loading user"
+    "fetch_user_error": "Could not load the user"
   }
 }

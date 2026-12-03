@@ -227,7 +227,7 @@
       "date_required": "Date is required"
     },
     "buyer_member": "Buyer (member)",
-    "total_label": "Total revenue",
+    "total_label": "Total collected",
     "units_sold": "Units sold",
     "unknown_item": "Unknown item"
   },

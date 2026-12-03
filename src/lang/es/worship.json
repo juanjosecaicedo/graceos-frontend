@@ -21,8 +21,8 @@
     "close": "Cerrar",
     "description": "Descripción",
     "others": "Otros",
-    "move_down": "Bajar",
-    "move_up": "Subir"
+    "move_down": "Mover abajo",
+    "move_up": "Mover arriba"
   },
   "status": {
     "draft": "Borrador",
@@ -47,12 +47,30 @@
     "url_invalid": "Ingresa una URL válida (http o https).",
     "days_range": "Los días deben estar entre 0 y 30.",
     "time_invalid": "Selecciona una hora válida (HH:mm).",
-    "duration_range": "La duración está fuera del rango permitido",
-    "position_required": "La posición es obligatoria",
-    "team_required": "El equipo es obligatorio",
-    "tempo_range": "El tempo está fuera del rango permitido",
-    "theme_max_length": "Un tema es demasiado largo",
-    "themes_max": "Demasiados temas"
+    "duration_range": "La duración debe estar entre 1 y 600 minutos",
+    "position_required": "Selecciona una posición",
+    "team_required": "Selecciona un equipo",
+    "tempo_range": "El tempo debe estar entre 1 y 500 BPM",
+    "theme_max_length": "Cada tema puede tener máximo 50 caracteres",
+    "themes_max": "Puedes agregar máximo 4 temas",
+    "description_max": "La descripción admite hasta 5000 caracteres.",
+    "section_name_max": "El nombre de la sección admite hasta 50 caracteres.",
+    "section_note_max": "La nota admite hasta 500 caracteres.",
+    "parts_max": "Una canción admite hasta 60 partes.",
+    "repeat_range": "Una parte se repite entre 1 y 10 veces.",
+    "section_names_unique": "Cada sección debe tener un nombre distinto.",
+    "content_max": "La letra y los acordes superan los 50000 caracteres.",
+    "import_files_required": "Elige al menos un archivo.",
+    "import_files_max": "Puedes importar hasta 40 archivos a la vez.",
+    "import_file_size": "Cada archivo debe pesar como máximo 5 MB.",
+    "folder_name_max": "El nombre admite hasta 60 caracteres.",
+    "section_name_duplicate": "Ya hay otra sección con este nombre.",
+    "form_invalid": "Revisa los campos marcados en rojo antes de guardar.",
+    "capo_range": "El capo debe estar entre 0 y 11",
+    "generator_text_required": "Pega la letra de la canción",
+    "generator_text_max": "El texto es demasiado largo (máximo 100.000 caracteres)",
+    "generator_file_required": "Elige un archivo",
+    "generator_file_type": "Solo se aceptan archivos .txt, ChordPro o .pdf"
   },
   "toasts": {
     "team_added": "Grupo de alabanza agregado.",
@@ -77,7 +95,15 @@
     "template_saved": "Plantilla guardada.",
     "template_deleted": "Plantilla eliminada.",
     "rule_saved": "Regla de recordatorio guardada.",
-    "rule_deleted": "Regla de recordatorio eliminada."
+    "rule_deleted": "Regla de recordatorio eliminada.",
+    "folder_created": "Carpeta creada.",
+    "folder_updated": "Carpeta actualizada.",
+    "folder_deleted": "Carpeta eliminada. Sus canciones siguen en la biblioteca.",
+    "folder_songs_added": "Canciones añadidas a la carpeta.",
+    "folder_songs_removed": "Canciones quitadas de la carpeta.",
+    "song_key_changed": "El equipo ahora toca la canción en {key}.",
+    "songs_imported": "{count} canciones importadas.",
+    "file_renamed": "Archivo actualizado."
   },
   "plans": {
     "columns": {
@@ -110,8 +136,8 @@
       "no_template": "Sin plantilla (en blanco)",
       "custom_title": "Título personalizado (opcional)",
       "notes": "Notas",
-      "loading_sources": "Cargando opciones...",
-      "no_sources": "No hay opciones disponibles"
+      "loading_sources": "Cargando...",
+      "no_sources": "No hay plantillas ni planes para copiar."
     },
     "edit": {
       "title": "Editar programación"
@@ -148,9 +174,9 @@
       "total_minutes": "{minutes} min en total",
       "empty": "El setlist está vacío. Agrega canciones o momentos del servicio.",
       "edit_song": "Editar canción",
-      "minutes_placeholder": "Duración en minutos",
+      "minutes_placeholder": "Min",
       "minutes_short": "{minutes} min",
-      "song_key": "Tonalidad"
+      "song_key": "Tono"
     }
   },
   "songs": {
@@ -177,12 +203,14 @@
       "all_themes": "Todos los temas",
       "all_churches": "Todas las iglesias",
       "tempo_min": "BPM mín.",
-      "tempo_max": "BPM máx."
+      "tempo_max": "BPM máx.",
+      "all_folders": "Todas las carpetas",
+      "all_artists": "Todos los artistas"
     },
     "actions": {
       "new": "Nueva canción",
       "copy": "Copiar",
-      "open_existing": "Abrir existente"
+      "open_existing": "Abrir la existente"
     },
     "empty": "No se encontraron canciones con los filtros actuales.",
     "not_found": "No se encontró la canción.",
@@ -197,7 +225,11 @@
     "detail": {
       "title": "Detalle de canción",
       "description": "Visualiza y transpone la partitura ChordPro y administra archivos adjuntos.",
-      "original_key": "Original: {key}"
+      "original_key": "Original: {key}",
+      "team_key": "Tono del equipo: {key}",
+      "preview_key": "Ver en otro tono",
+      "structure_nav": "Estructura: ir a una parte",
+      "part_repeat": "{name}, {repeat} veces"
     },
     "form": {
       "details": "Datos y ChordPro",
@@ -210,11 +242,12 @@
       "chordpro": "Letra y acordes (ChordPro)",
       "preview": "Vista previa de partitura",
       "preview_empty": "Escribe letra y acordes en formato ChordPro para ver la vista previa.",
-      "ccli": "CCLI",
+      "ccli": "Número CCLI",
       "chordpro_placeholder": "Escribe la letra y acordes en formato ChordPro",
       "structure": "Estructura",
       "structure_placeholder": "Ej: Intro, Verso, Coro",
-      "time_signature_placeholder": "Ej: 4/4"
+      "time_signature_placeholder": "Ej: 4/4",
+      "capo": "Capo"
     },
     "files": {
       "title": "Archivos y enlaces",
@@ -222,14 +255,110 @@
       "add_link": "Agregar enlace",
       "link_name": "Nombre del enlace",
       "empty": "Aún no hay archivos o enlaces adjuntos.",
-      "max_size_error": "El archivo supera el tamaño máximo permitido",
-      "url": "URL",
-      "url_placeholder": "https://..."
+      "max_size_error": "El archivo supera el máximo de 25 MB",
+      "url": "Enlace",
+      "url_placeholder": "https://...",
+      "rename": "Renombrar",
+      "count": "{count} archivos"
     },
     "bpm_value": "{tempo} BPM",
     "key_picker": {
       "major": "Mayor",
       "minor": "Menor"
+    },
+    "editor": {
+      "tabs": {
+        "details": "Detalles",
+        "content": "Contenido",
+        "structure": "Estructura"
+      },
+      "description": "Descripción",
+      "description_placeholder": "Intro solo piano. Entrar suave y crecer desde el verso 2.",
+      "description_help": "La ve todo el equipo encima de la primera sección.",
+      "content_help": "Escribe la letra y pon cada acorde entre [ ] justo antes de la sílaba. Toca un acorde de la barra para insertarlo donde está el cursor.",
+      "add_section": "Añadir sección",
+      "remove_section": "Quitar sección",
+      "note_placeholder": "Nota para el equipo (ej. Solo guitarra acústica)",
+      "note_label": "Nota de la sección",
+      "body_placeholder": "[G]Sublime [C]gracia [G]del Señor",
+      "body_label": "Letra y acordes de la sección",
+      "section_name_placeholder": "Nombre (ej. Verso 1)",
+      "section_name_label": "Nombre de la sección",
+      "chords_in_key": "Acordes en {key} · toca para insertar",
+      "structure_title": "Orden en que se toca",
+      "structure_help": "Arrastra para reordenar. Usa ×2 en vez de repetir la parte.",
+      "structure_empty": "Aún no hay partes. Añádelas desde las secciones disponibles.",
+      "move_part": "Mover {name}",
+      "repeat_less": "Menos repeticiones",
+      "repeat_more": "Más repeticiones",
+      "remove_part": "Quitar {name}",
+      "available_title": "Secciones disponibles",
+      "available_empty": "Escribe y nombra secciones en la pestaña Contenido para añadirlas aquí.",
+      "duplicate_sections": "Hay secciones con el mismo nombre: {names}. Cambia el nombre de una de ellas para poder guardar."
+    },
+    "sections": {
+      "intro": "Intro",
+      "verse": "Verso",
+      "pre_chorus": "Pre-coro",
+      "chorus": "Coro",
+      "bridge": "Puente",
+      "interlude": "Interludio",
+      "tag": "Tag",
+      "outro": "Final"
+    },
+    "folders": {
+      "title": "Carpetas",
+      "manage": "Carpetas",
+      "empty": "Aún no hay carpetas.",
+      "description": "Agrupa canciones como Navidad o Santa Cena. Una canción puede estar en varias carpetas y borrar una carpeta no borra sus canciones.",
+      "name_placeholder": "Nombre de la carpeta",
+      "count": "{count} canciones"
+    },
+    "team_key": {
+      "action": "Cambiar tono",
+      "title": "Cambiar el tono para todo el equipo",
+      "description": "Los acordes de la canción se transponen para todos. Los capos personales no cambian.",
+      "original": "Tono original de la canción: {key}",
+      "confirm": "Cambiar a {key}"
+    },
+    "export": {
+      "action": "Exportar",
+      "chordpro": "ChordPro (.cho)",
+      "text": "Texto con acordes (.txt)"
+    },
+    "import": {
+      "action": "Importar",
+      "title": "Importar canciones",
+      "description": "Sube archivos ChordPro, de texto o PDF. Los acordes pueden ir entre [ ] o en su propia línea sobre la letra. Revisa las canciones importadas antes de usarlas.",
+      "files": "Archivos",
+      "files_help": "Hasta 40 archivos de 5 MB: .cho, .chordpro, .pro, .crd, .txt o .pdf.",
+      "folder": "Guardar en la carpeta",
+      "no_folder": "Sin carpeta",
+      "submit": "Importar",
+      "invalid_title": "{count} archivos no se pudieron leer",
+      "pdf_unavailable": "El servidor todavía no lee PDF. Pide al administrador que instale smalot/pdfparser, o exporta la canción como texto."
+    },
+    "generator": {
+      "title": "Generador inteligente",
+      "description": "Pega la letra con acordes o sube un .txt o .pdf: se detectan el título, el tono, el capo, las secciones y la estructura.",
+      "open": "Pegar o subir canción",
+      "input_description": "Los acordes pueden estar entre corchetes o en su propia línea sobre la letra. Nada se guarda hasta que guardes el formulario.",
+      "review_title": "Revisa la canción",
+      "review_description": "Cada sección aparece una sola vez; la estructura indica el orden en que se toca.",
+      "paste": "Pegar texto",
+      "upload": "Subir archivo",
+      "text_placeholder": "Luz de la mañana\nGrupo Ejemplo\nTono: Dm · Capo 2\n\n[Intro] Dm  F7M  C\n\n[Estribillo]\nBb        C\nSanto es tu nombre",
+      "text_help": "Copia la canción de una página de acordes, un documento o ChordPro. Las tablaturas se conservan tal cual.",
+      "file": "Archivo",
+      "file_help": ".txt, ChordPro o .pdf de hasta 5 MB. Los PDF escaneados (imágenes) no se pueden leer.",
+      "analyze": "Analizar",
+      "analyzing": "Analizando...",
+      "back": "Volver a editar el texto",
+      "use": "Usar en el formulario",
+      "stats": "Se encontraron {found} secciones en el texto; quedan {unique} únicas, tocadas en {parts} partes.",
+      "structure": "Estructura",
+      "warnings": "Revisa antes de guardar",
+      "sections": "Secciones"
     }
   },
   "templates": {

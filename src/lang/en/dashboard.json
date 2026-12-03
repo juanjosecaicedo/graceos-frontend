@@ -153,7 +153,7 @@
     "action": "Action",
     "by": "by",
     "view_more": "View more activity",
-    "empty_desc": "There are no audited activity records yet.",
+    "empty_desc": "There is no audited activity yet.",
     "empty_title": "No recent activity"
   }
 }

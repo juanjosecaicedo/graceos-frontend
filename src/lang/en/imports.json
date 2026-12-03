@@ -1,9 +1,9 @@
 {
   "messages": {
     "download_error": "Error downloading the template",
-    "error": "Import failed",
+    "error": "Could not import the file",
     "success": "Import completed",
-    "success_desc": "Created: {created}, updated: {updated}, skipped: {skipped}"
+    "success_desc": "{created} created, {updated} updated, {skipped} skipped"
   },
   "page": {
     "title": "Import Center",

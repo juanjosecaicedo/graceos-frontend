@@ -28,10 +28,10 @@
     "created": "Creado:",
     "updated": "Actualizado:"
   },
-  "create_error": "Error al crear la categoría",
+  "create_error": "No se pudo crear la categoría",
   "create_success": "Categoría creada",
-  "delete_error": "Error al eliminar la categoría",
+  "delete_error": "No se pudo eliminar la categoría",
   "delete_success": "Categoría eliminada",
-  "update_error": "Error al actualizar la categoría",
+  "update_error": "No se pudo actualizar la categoría",
   "update_success": "Categoría actualizada"
 }

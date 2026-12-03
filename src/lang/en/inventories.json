@@ -68,9 +68,9 @@
     "acquisition_value_min": "Acquisition value must be greater than or equal to 0",
     "church_required": "You must select a church",
     "maintenance_frequency_min": "Frequency must be at least 1 day",
-    "date_required": "Date is required",
-    "performed_by_required": "The person responsible is required",
-    "title_required": "Title is required"
+    "date_required": "The date is required",
+    "performed_by_required": "The person in charge is required",
+    "title_required": "The title is required"
   },
   "messages": {
     "create_error": "Error creating the asset",

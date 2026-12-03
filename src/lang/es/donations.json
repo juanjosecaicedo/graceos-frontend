@@ -148,12 +148,12 @@
       "church_empty": "No se encontraron iglesias."
     },
     "messages": {
-      "create_error": "Error al crear la campaña",
+      "create_error": "No se pudo crear la campaña",
       "create_success": "Campaña creada",
-      "delete_error": "Error al eliminar la campaña",
+      "delete_error": "No se pudo eliminar la campaña",
       "delete_success": "Campaña eliminada",
       "name_desc": "Campaña: {name}",
-      "update_error": "Error al actualizar la campaña",
+      "update_error": "No se pudo actualizar la campaña",
       "update_success": "Campaña actualizada"
     }
   },

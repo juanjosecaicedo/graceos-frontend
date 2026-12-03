@@ -28,10 +28,10 @@
     "created": "Created:",
     "updated": "Updated:"
   },
-  "create_error": "Failed to create the category",
+  "create_error": "Could not create the category",
   "create_success": "Category created",
-  "delete_error": "Failed to delete the category",
+  "delete_error": "Could not delete the category",
   "delete_success": "Category deleted",
-  "update_error": "Failed to update the category",
+  "update_error": "Could not update the category",
   "update_success": "Category updated"
 }

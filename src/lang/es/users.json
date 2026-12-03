@@ -104,6 +104,6 @@
     "delete_error": "Error al eliminar usuario",
     "assign_churches_success": "Iglesias asignadas correctamente",
     "assign_churches_error": "Error al asignar iglesias",
-    "fetch_user_error": "Error al cargar el usuario"
+    "fetch_user_error": "No se pudo cargar el usuario"
   }
 }

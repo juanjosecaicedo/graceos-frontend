@@ -288,7 +288,7 @@
     "name_desc": "Name: {name}",
     "settings_save_success": "Settings saved successfully",
     "settings_save_error": "Error saving the settings",
-    "settings_error": "Failed to save settings",
-    "settings_success": "Settings saved successfully"
+    "settings_error": "Could not save the appointment settings",
+    "settings_success": "Appointment settings saved"
   }
 }

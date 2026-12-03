@@ -288,7 +288,7 @@
     "name_desc": "Nombre: {name}",
     "settings_save_success": "Configuración guardada correctamente",
     "settings_save_error": "Error al guardar la configuración",
-    "settings_error": "Error al guardar la configuración",
-    "settings_success": "Configuración guardada correctamente"
+    "settings_error": "No se pudo guardar la configuración de citas",
+    "settings_success": "Configuración de citas guardada"
   }
 }
