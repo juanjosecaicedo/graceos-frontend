@@ -1,0 +1,87 @@
+{
+  "title": "Bible Reading Plans & Devotionals",
+  "description": "Create and manage Bible reading plans and daily devotionals.",
+  "list": {
+    "breadcrumb": "Reading Plans",
+    "new_button": "New plan",
+    "empty": "No reading plans found.",
+    "delete_title": "Delete reading plan?",
+    "delete_description": "This action cannot be undone."
+  },
+  "filters": {
+    "all": "All",
+    "category_label": "Category",
+    "status_label": "Status",
+    "search_placeholder": "Search by title or description..."
+  },
+  "categories": {
+    "devotional": "Devotional",
+    "bible_book": "Bible Book",
+    "topical": "Topical",
+    "new_believer": "New Believer"
+  },
+  "status": {
+    "published": "Published",
+    "draft": "Draft"
+  },
+  "columns": {
+    "title": "Plan",
+    "global": "Global",
+    "category": "Category",
+    "duration": "Duration",
+    "days_unit": "days",
+    "status": "Status"
+  },
+  "create": {
+    "title": "New Reading Plan",
+    "description": "Create a new Bible reading plan or devotional.",
+    "breadcrumb": "New",
+    "card_title": "Plan details"
+  },
+  "form": {
+    "title_label": "Title",
+    "title_placeholder": "E.g. 7 Days of Faith",
+    "category_label": "Category",
+    "duration_label": "Duration (days)",
+    "description_label": "Description",
+    "is_published_label": "Published to members",
+    "submit_create": "Create plan",
+    "submit_update": "Save changes"
+  },
+  "detail": {
+    "title": "Reading Plan Detail",
+    "not_found": "Reading plan not found.",
+    "edit_title": "Edit Reading Plan"
+  },
+  "days": {
+    "title": "Days & Readings",
+    "empty": "No days configured in this plan yet.",
+    "add_button": "Add day",
+    "dialog_title": "Add Day to Plan",
+    "day_prefix": "Day",
+    "day_number_label": "Day number",
+    "title_label": "Day title",
+    "scripture_label": "Scripture reference",
+    "content_label": "Devotional content",
+    "reflection_label": "Reflection question (optional)",
+    "submit": "Save day"
+  },
+  "validation": {
+    "title_min": "Title must be at least 2 characters.",
+    "duration_min": "Duration must be at least 1 day.",
+    "scripture_min": "Enter a valid scripture reference.",
+    "content_min": "Content must be at least 5 characters."
+  },
+  "messages": {
+    "create_success": "Reading plan created successfully.",
+    "create_error": "Failed to create reading plan.",
+    "update_success": "Reading plan updated successfully.",
+    "update_error": "Failed to update reading plan.",
+    "delete_success": "Reading plan deleted successfully.",
+    "delete_error": "Failed to delete reading plan.",
+    "day_add_success": "Day added successfully.",
+    "day_add_error": "Failed to add day.",
+    "day_remove_success": "Day removed successfully.",
+    "day_remove_error": "Failed to remove day."
+  }
+}

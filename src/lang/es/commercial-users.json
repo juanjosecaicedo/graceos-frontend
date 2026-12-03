@@ -1,0 +1,119 @@
+{
+  "title": "Usuario Comercial",
+  "description": "Gestión de usuarios comerciales de la iglesia",
+  "btn_new": "Nuevo Usuario Comercial",
+  "select_user": "Seleccionar usuario...",
+  "select_commercial_user": "Seleccionar usuario comercial...",
+  "search_placeholder": "Buscar por nombre o documento...",
+  "loading": "Cargando usuarios...",
+  "empty": "No se encontraron usuarios.",
+  "created_at": "Creado: {date}",
+  "updated_at": "Actualizado: {date}",
+  "columns": {
+    "name": "Nombre",
+    "commercial_name": "Nombre comercial",
+    "document_type": "Tipo de documento",
+    "document": "Documento",
+    "sector": "Sector",
+    "person_type": "Tipo de persona",
+    "business_partner_type": "Tipo",
+    "phones": "Teléfonos",
+    "email": "Email",
+    "metadata": "Metadatos",
+    "identification": "Identificación",
+    "type": "Tipo"
+  },
+  "dialog": {
+    "create_title": "Crear usuario comercial",
+    "edit_title": "Editar usuario comercial",
+    "create_desc": "Completa los pasos para crear el usuario comercial.",
+    "edit_desc": "Completa los pasos para actualizar el usuario comercial."
+  },
+  "steps": {
+    "general_data": "Datos generales",
+    "contact": "Contacto"
+  },
+  "form": {
+    "document_type_label": "Tipo de documento",
+    "document_label": "Documento",
+    "document_placeholder": "N° documento",
+    "name_label": "Nombre",
+    "name_placeholder": "Razón social / Nombre",
+    "commercial_name_label": "Nombre comercial",
+    "person_type_label": "Tipo de persona",
+    "business_partner_type_label": "Tipo socio",
+    "sector_label": "Sector",
+    "ciiu_label": "CIIU",
+    "ciiu_placeholder": "Código CIIU (opcional)",
+    "address_label": "Dirección",
+    "address_placeholder": "Dirección",
+    "city_label": "Ciudad",
+    "city_placeholder": "Ciudad",
+    "state_label": "Estado/Departamento",
+    "state_placeholder": "Estado/Departamento",
+    "country_label": "País",
+    "country_placeholder": "País",
+    "zip_code_label": "Código postal",
+    "phone_label": "Teléfono",
+    "phone_placeholder": "Teléfono",
+    "phone2_label": "Teléfono 2",
+    "email_label": "Email",
+    "email_placeholder": "correo@dominio.com",
+    "optional": "Opcional"
+  },
+  "document_types": {
+    "nit": "NIT",
+    "national_id": "Cédula de ciudadanía",
+    "foreigner_id": "Cédula de extranjería",
+    "passport": "Pasaporte",
+    "other": "Otro"
+  },
+  "person_types": {
+    "natural": "Persona natural",
+    "legal": "Persona jurídica"
+  },
+  "business_partner_types": {
+    "supplier": "Proveedor",
+    "customer": "Cliente",
+    "both": "Proveedor y Cliente"
+  },
+  "sectors": {
+    "commercial": "Comercial",
+    "industrial": "Industrial",
+    "services": "Servicios",
+    "other": "Otro"
+  },
+  "siigo": {
+    "import_from_siigo": "Importar de Siigo",
+    "dialog_title": "Importar Clientes de Siigo",
+    "dialog_description": "Importa clientes individuales o sincroniza todos desde tu cuenta de Siigo.",
+    "sync_all": "Sincronizar todos",
+    "syncing": "Sincronizando...",
+    "import": "Importar",
+    "import_customer": "Importar cliente",
+    "search_placeholder": "Buscar en Siigo...",
+    "synced": "Sincronizado",
+    "sync_with_siigo": "Sincronizar con Siigo",
+    "created_success": "Cliente creado en Siigo correctamente",
+    "create_error": "No se pudo crear el cliente en Siigo"
+  },
+  "messages": {
+    "create_success": "Usuario comercial creado correctamente",
+    "create_error": "Error al crear el usuario comercial",
+    "update_success": "Usuario comercial actualizado correctamente",
+    "update_error": "Error al actualizar el usuario comercial",
+    "delete_success": "Usuario comercial eliminado correctamente",
+    "delete_error": "Error al eliminar el usuario comercial",
+    "name_desc": "El usuario {name} ha sido procesado",
+    "sync_success": "Sincronización con Siigo completada",
+    "sync_success_desc": "Los clientes han sido sincronizados exitosamente",
+    "sync_error": "Error al sincronizar con Siigo",
+    "tax_create_success": "Responsabilidad tributaria creada exitosamente",
+    "tax_create_error": "Error al crear la responsabilidad tributaria",
+    "tax_update_success": "Responsabilidad tributaria actualizada exitosamente",
+    "tax_update_error": "Error al actualizar la responsabilidad tributaria",
+    "tax_delete_success": "Responsabilidad tributaria eliminada exitosamente",
+    "tax_delete_error": "Error al eliminar la responsabilidad tributaria",
+    "tax_name_desc": "Responsabilidad: {name}"
+  }
+}

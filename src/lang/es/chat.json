@@ -1,0 +1,82 @@
+{
+  "drawer": {
+    "title_tooltip": "Chat y Mensajería",
+    "open_chat": "Abrir chat",
+    "header_title": "Chat GraceOS",
+    "close": "Cerrar"
+  },
+  "header": {
+    "select_conversation": "Selecciona una conversación",
+    "back": "Volver"
+  },
+  "presence": {
+    "online": "En línea",
+    "offline": "Desconectado",
+    "last_seen_today": "Últ. vez hoy a las {time}",
+    "last_seen_yesterday": "Últ. vez ayer a las {time}",
+    "last_seen_day": "Últ. vez el {day} a las {time}",
+    "last_seen_date": "Últ. vez el {date} a las {time}"
+  },
+  "time": {
+    "yesterday": "Ayer"
+  },
+  "list": {
+    "title": "Mensajes",
+    "new_chat": "Nuevo",
+    "search_placeholder": "Buscar conversación...",
+    "no_results": "No se encontraron conversaciones coincidentes.",
+    "empty_title": "No tienes conversaciones aún",
+    "empty_desc": "Inicia un chat con cualquier colega o pastor pulsando \"Nuevo\".",
+    "attachment_preview": "📎 Archivo adjunto",
+    "started_preview": "Conversación iniciada"
+  },
+  "window": {
+    "empty_title": "Tus mensajes",
+    "empty_desc": "Selecciona una conversación de la lista o inicia una nueva para comunicarte con tus compañeros de equipo."
+  },
+  "messages": {
+    "conversation": "Conversación",
+    "empty_state_desc": "Comienza enviando un saludo o compartiendo un archivo para iniciar la conversación.",
+    "loading_older": "Cargando mensajes anteriores...",
+    "load_older": "Cargando mensajes anteriores",
+    "user_fallback": "Usuario",
+    "is_typing": "{name} está escribiendo..."
+  },
+  "input": {
+    "placeholder": "Escribe un mensaje...",
+    "attach_file": "Adjuntar archivo (máx 4MB, no videos)",
+    "remove_attachment": "Eliminar adjunto",
+    "add_emoji": "Añadir emoji",
+    "send_message": "Enviar mensaje",
+    "video_not_allowed": "No está permitido el envío de videos",
+    "video_not_allowed_desc": "El archivo \"{fileName}\" es un video.",
+    "file_too_large": "Archivo demasiado grande",
+    "file_too_large_desc": "\"{fileName}\" supera el límite máximo permitido de 4 MB.",
+    "attachment_limit": "Límite de adjuntos",
+    "attachment_limit_desc": "Puedes adjuntar un máximo de 5 archivos por mensaje.",
+    "attach_tooltip": "Adjuntar archivo",
+    "emoji_tooltip": "Insertar emoji",
+    "send_tooltip": "Enviar mensaje"
+  },
+  "attachments": {
+    "download": "Descargar"
+  },
+  "modal": {
+    "title": "Nueva conversación",
+    "description": "Selecciona a cualquier usuario activo de la congregación para iniciar un chat directo.",
+    "search_placeholder": "Buscar por nombre o correo...",
+    "no_users": "No se encontraron usuarios activos con ese criterio."
+  },
+  "notifications": {
+    "new_message": "Nuevo mensaje",
+    "attachment": "Archivo adjunto"
+  },
+  "errors": {
+    "start_conversation_failed": "Error al iniciar la conversación",
+    "send_message_failed": "Error al enviar mensaje"
+  },
+  "subject": {
+    "group_chat": "Chat grupal",
+    "people_count": "{count} personas"
+  }
+}

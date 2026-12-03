@@ -1,0 +1,69 @@
+{
+  "table": {
+    "member": "Miembro",
+    "reference": "Servicio / Evento",
+    "service": "Servicio",
+    "event": "Evento",
+    "church": "Iglesia",
+    "registered": "Registrado",
+    "search_placeholder": "Buscar por miembro...",
+    "empty": "No se encontraron registros de asistencia."
+  },
+  "validation": {
+    "member_required": "El miembro es requerido",
+    "service_or_event_required": "Debe seleccionar un servicio o evento",
+    "members_min": "Debe seleccionar al menos un miembro",
+    "qr_token_required": "El token QR es requerido"
+  },
+  "messages": {
+    "create_error": "Error al registrar la asistencia",
+    "create_success": "Asistencia registrada correctamente",
+    "bulk_create_error": "Error al registrar las asistencias",
+    "bulk_create_success": "{count} asistencia(s) registradas correctamente",
+    "update_error": "Error al actualizar la asistencia",
+    "update_success": "Asistencia actualizada correctamente",
+    "delete_error": "Error al eliminar la asistencia",
+    "delete_success": "Asistencia eliminada correctamente",
+    "scan_qr_success": "Check-in por QR registrado correctamente",
+    "scan_qr_error": "Error al registrar el check-in por QR"
+  },
+  "qr_checkin": {
+    "button": "Check-in QR",
+    "title": "Check-in rápido por QR",
+    "description": "Selecciona el servicio o evento y escanea o pega el token QR del carnet digital del miembro.",
+    "type_service": "Servicio",
+    "type_event": "Evento",
+    "service_label": "Servicio",
+    "service_placeholder": "Seleccionar servicio...",
+    "event_label": "Evento",
+    "event_placeholder": "Seleccionar evento...",
+    "date_label": "Fecha (opcional)",
+    "token_label": "Token QR",
+    "token_placeholder": "Escanea o pega el token QR...",
+    "submit": "Registrar Check-in"
+  },
+  "form": {
+    "trigger_button": "Registrar Asistencia",
+    "title_create": "Registrar Asistencia",
+    "title_edit": "Editar Asistencia",
+    "description_create": "Selecciona el servicio o evento y los miembros asistentes.",
+    "description_edit": "Actualiza los datos de la asistencia.",
+    "type_placeholder": "Seleccionar tipo",
+    "type_service": "Servicio",
+    "type_event": "Evento",
+    "service_placeholder": "Seleccionar servicio",
+    "event_placeholder": "Seleccionar evento",
+    "member_label": "Miembro",
+    "member_placeholder": "Seleccionar miembro",
+    "members_label": "Miembros",
+    "search_placeholder": "Buscar por nombre...",
+    "selected_count": "{count} seleccionados",
+    "select_all": "Seleccionar todos los filtrados",
+    "selecting_all": "Seleccionando...",
+    "empty_members": "No se encontraron miembros.",
+    "cancel": "Cancelar",
+    "submit_create": "Registrar",
+    "submit_create_count": "Registrar {count}",
+    "submit_edit": "Actualizar"
+  }
+}

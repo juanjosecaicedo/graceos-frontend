@@ -1,0 +1,117 @@
+{
+  "title": "Notifications",
+  "description": "Manage and send notifications to members and teams",
+  "new_notification": "New Notification",
+  "edit_notification": "Edit Notification",
+  "edit_description": "Modify notification details.",
+  "new_description": "Create a new notification to send to members.",
+  "mark_all_as_read": "Mark all as read",
+  "form": {
+    "title": "Title",
+    "title_placeholder": "Notification title",
+    "message": "Message",
+    "message_placeholder": "Notification content",
+    "type": "Type",
+    "type_placeholder": "Select type",
+    "priority": "Priority",
+    "priority_placeholder": "Select priority",
+    "recipients": "Recipients",
+    "recipients_placeholder": "Select recipients",
+    "send_now": "Send now",
+    "send_now_description": "Send the notification immediately or save it as a draft",
+    "processing": "Processing...",
+    "update": "Update",
+    "send": "Send Notification"
+  },
+  "stats": {
+    "total": "Total Notifications",
+    "sent": "Sent",
+    "unread": "Unread",
+    "read_rate": "Read Rate",
+    "active_users": "Active Users",
+    "this_month": "This month: {count}",
+    "of_total": "{percentage}% of total",
+    "average": "Average",
+    "receive_notifications": "Receive notifications",
+    "pending": "Pending",
+    "pending_review": "{count} messages to review",
+    "pending_review_singular": "1 message to review"
+  },
+  "filters": {
+    "search_placeholder": "Search notifications...",
+    "filter_type": "Filter by type",
+    "filter_priority": "Filter by priority",
+    "all_types": "All types",
+    "all_priorities": "All priorities",
+    "status_all": "All",
+    "status_unread": "Unread",
+    "status_read": "Read",
+    "clear_search": "Clear filters"
+  },
+  "history": {
+    "title": "Notification History",
+    "description": "Manage all sent and scheduled notifications",
+    "no_notifications": "No notifications found",
+    "no_notifications_desc": "You have no notifications at this time or none match your applied filters."
+  },
+  "types": {
+    "general": "General",
+    "member": "Member",
+    "event": "Event",
+    "finance": "Finance",
+    "meeting": "Meeting"
+  },
+  "priorities": {
+    "low": "Low",
+    "normal": "Normal",
+    "high": "High",
+    "urgent": "Urgent"
+  },
+  "status": {
+    "sent": "Sent",
+    "scheduled": "Scheduled",
+    "error": "Error",
+    "draft": "Draft",
+    "read": "Read",
+    "unread": "Unread"
+  },
+  "messages": {
+    "load_error": "Error loading notifications",
+    "load_error_desc": "Notifications could not be loaded",
+    "updated": "Notification updated",
+    "updated_desc": "The notification has been successfully updated.",
+    "sent": "Notification sent",
+    "sent_desc": "Notification sent to {count} recipients.",
+    "process_error": "There was a problem processing the notification.",
+    "confirm_delete": "Are you sure you want to delete this notification?",
+    "deleted": "Notification deleted",
+    "deleted_desc": "The notification has been successfully deleted.",
+    "delete_error": "The notification could not be deleted."
+  },
+  "recipients_groups": {
+    "general": "General",
+    "teams": "Teams"
+  },
+  "fallback": {
+    "default_title": "New notification",
+    "default_message": "You have a new update on the platform.",
+    "daily_verse_expired_title": "Daily Verse assignment expired",
+    "daily_verse_expired_with_date": "Daily Verse assignment expired ({date})",
+    "daily_verse_expired_body": "The deadline for {phase} for {member} has expired without being completed.",
+    "daily_verse_phase_upload": "content upload",
+    "daily_verse_phase_response": "confirmation",
+    "daily_verse_default_member": "the designated member",
+    "daily_verse_rejected_title": "Daily Verse rejected",
+    "daily_verse_rejected_with_date": "Daily Verse rejected ({date})",
+    "daily_verse_rejected_body": "{member} rejected the Daily Verse assignment.{reason}",
+    "daily_verse_reason_prefix": " Reason: {reason}",
+    "service_reminder_title": "Service reminder",
+    "service_reminder_named_title": "Service reminder: {name}",
+    "service_reminder_body": "Reminder: the service will start soon.",
+    "service_reminder_time_body": "Reminder: the service will start at {time}.",
+    "appointment_title": "Appointment notification",
+    "appointment_body": "You have an update regarding your appointments.",
+    "volunteer_title": "Volunteering notification",
+    "volunteer_body": "You have an update regarding your volunteer applications."
+  }
+}

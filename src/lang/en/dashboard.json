@@ -1,0 +1,159 @@
+{
+  "title": "Dashboard",
+  "welcome": "Welcome back, {name}",
+  "filters": {
+    "church": "Church",
+    "all_churches": "All churches",
+    "date_range": "Date Range",
+    "year": "Year",
+    "select_year": "Select year",
+    "updating": "Updating...",
+    "clear": "Clear filters",
+    "button": "Filters",
+    "title": "Dashboard Filters",
+    "description": "Filter metrics by congregation, year, or date range.",
+    "active_count": "{count} active",
+    "active_count_plural": "{count} active",
+    "clear_all": "Clear all",
+    "apply": "Done",
+    "current_year": "Current year",
+    "all_time": "All records"
+  },
+  "stats": {
+    "total_members": "Total Members",
+    "events_this_month": "Events This Month",
+    "monthly_income": "Monthly Income",
+    "average_attendance": "Average Attendance",
+    "since_last_month": "since last month"
+  },
+  "charts": {
+    "donation_types": "Donation Types",
+    "income_distribution": "Income distribution",
+    "member_growth": "Member Growth",
+    "last_6_months": "Last 6 months",
+    "monthly_events": "Monthly Events",
+    "scheduled_activities": "Scheduled activities",
+    "income_expenses_title": "Income vs Expenses",
+    "income_expenses_description": "Monthly cash flow comparison",
+    "period": "Period",
+    "full_year": "Full year",
+    "last_3_months": "Last 3 months",
+    "no_data": "No data",
+    "try_another_filter": "Try another filter or year",
+    "total_collected": "Total Collected",
+    "incomes": "Incomes",
+    "expenses": "Expenses",
+    "attendance_title": "Weekly Attendance",
+    "attendance_description": "Average attendance per service",
+    "attendance_empty": {
+      "title": "No attendance data",
+      "description": "There is no attendance data available for the selected date"
+    },
+    "attendees": "Attendees",
+    "most_attended_service": "Most attended service",
+    "total_attendees": "Total attendees",
+    "growth_of": "Growth of",
+    "period_label": "Period",
+    "events": "Events",
+    "most_active_month": "Most active month",
+    "total_events_yearly": "Total of {total} events in the year {year}",
+    "area": {
+      "section_title": "Area Analysis & Trends",
+      "section_description": "Predictive models and multivariable time-series evolution for church management",
+      "view_focused": "Focused view",
+      "view_grid": "Grid view",
+      "no_data": "No data available for the selected chart.",
+      "type": "Type: {type} area",
+      "cumulative_total": "Cumulative Total",
+      "average": "Average",
+      "peak": "Highest Peak",
+      "granularity": {
+        "day": "Day",
+        "week": "Week",
+        "month": "Month",
+        "year": "Year"
+      },
+      "tabs": {
+        "attendance": "Attendance",
+        "financial_flow": "Financial Flow",
+        "member_growth": "Membership",
+        "visitor_conversion": "Consolidation",
+        "pastoral_care": "Counseling",
+        "discipleship_pipeline": "Discipleship",
+        "event_performance": "Events",
+        "donation_trends": "Donations",
+        "volunteer_coverage": "Volunteers",
+        "inventory_valuation": "Inventory"
+      }
+    }
+  },
+  "birthdays": {
+    "title": "Birthdays 🥳",
+    "view_by_date": "View birthdays by date:",
+    "loading": "Loading birthdays...",
+    "error": "An error occurred while loading birthdays.",
+    "no_birthdays": "No birthdays for the selected date.",
+    "birthday_count": "{count} birthday(s)",
+    "age_celebration": "Turns {age} years old 🎂 • Born on {date}",
+    "today": "Today",
+    "upcoming": "Upcoming",
+    "years": "years old"
+  },
+  "pending_appointments": {
+    "title": "Pending Appointments",
+    "count": "{count} pending",
+    "view_all": "View all appointments"
+  },
+  "spiritual_tracking_alert": {
+    "title": "Low Spiritual Level",
+    "count": "{count} members",
+    "view_all": "View spiritual tracking"
+  },
+  "visitors_alert": {
+    "title": "New Visitors",
+    "count": "{count} visitors",
+    "view_all": "View all visitors"
+  },
+  "quick_actions": {
+    "title": "Quick Actions",
+    "description": "Common tasks you can perform",
+    "add_member": {
+      "title": "Add Member",
+      "description": "Register new member"
+    },
+    "create_event": {
+      "title": "Create Event",
+      "description": "Schedule new event"
+    },
+    "new_news": {
+      "title": "New News",
+      "description": "Create content"
+    },
+    "manage_incomes": {
+      "title": "Manage Incomes",
+      "description": "Register new incomes"
+    },
+    "manage_services": {
+      "title": "Manage Services",
+      "description": "Create new services"
+    },
+    "manage_expenses": {
+      "title": "Manage Expenses",
+      "description": "Register new expenses"
+    },
+    "churches": {
+      "title": "Churches",
+      "description": "Manage churches"
+    }
+  },
+  "recent_activities": {
+    "loading": "Loading activities...",
+    "title": "System Actions",
+    "description": "Latest actions performed in the system",
+    "action": "Action",
+    "by": "by",
+    "view_more": "View more activity",
+    "empty_desc": "There is no audited activity yet.",
+    "empty_title": "No recent activity"
+  }
+}

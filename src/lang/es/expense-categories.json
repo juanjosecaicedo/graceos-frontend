@@ -1,0 +1,11 @@
+{
+  "messages": {
+    "create_error": "Error al crear la categoría de gasto",
+    "create_success": "Categoría creada correctamente",
+    "update_error": "Error al actualizar la categoría de gasto",
+    "update_success": "Categoría actualizada correctamente",
+    "delete_error": "Error al eliminar la categoría de gasto",
+    "delete_success": "Categoría eliminada correctamente",
+    "name_desc": "Nombre: {name}"
+  }
+}

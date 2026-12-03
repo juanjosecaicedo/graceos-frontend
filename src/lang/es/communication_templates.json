@@ -1,0 +1,96 @@
+{
+  "page": {
+    "title": "Plantillas de Comunicación",
+    "description": "Gestión de plantillas de comunicación para emails y mensajes de WhatsApp",
+    "breadcrumb": "Plantillas"
+  },
+  "create": {
+    "title": "Nueva Plantilla de Comunicación",
+    "description": "Crea una nueva plantilla para emails o mensajes de WhatsApp",
+    "card_title": "Nueva plantilla de comunicación",
+    "card_desc": "Completa los campos y usa el panel de variables para insertar datos dinámicos."
+  },
+  "edit": {
+    "title": "Editar Plantilla de Comunicación",
+    "description": "Actualiza la información y el contenido de la plantilla",
+    "card_title": "Editar plantilla",
+    "card_desc": "Modifica los campos y usa el panel de variables para insertar datos dinámicos."
+  },
+  "form": {
+    "type_label": "Tipo de plantilla",
+    "type_desc": "Canal de distribución del mensaje.",
+    "type_placeholder": "Seleccione el tipo de plantilla",
+    "type_option_email": "Email (HTML)",
+    "type_option_whatsapp": "WhatsApp (Texto)",
+    "key_label": "Llave",
+    "key_desc": "Llave de la plantilla.",
+    "key_placeholder": "Seleccione la llave",
+    "entity_type_label": "Tipo de entidad",
+    "entity_type_desc": "Define las variables en el panel lateral.",
+    "entity_type_placeholder": "Seleccione el tipo de entidad",
+    "name_label": "Nombre de la plantilla",
+    "name_placeholder": "Ej: Confirmación de registro a evento",
+    "subject_label": "Asunto del correo",
+    "subject_placeholder": "Ej: Hola {{name}}, confirmamos tu registro",
+    "content_label": "Contenido de la plantilla",
+    "content_placeholder": "<p>Hola {{name}}, ...</p>",
+    "content_desc": "Inserta variables dinámicas con el formato {{variable}}.",
+    "locale_label": "Idioma",
+    "locale_placeholder": "Seleccione el idioma",
+    "locale_option_es": "Español (es)",
+    "church_label": "Iglesia",
+    "available_variables": "Variables disponibles",
+    "no_variables": "Selecciona un tipo de entidad para ver sus variables dinámicas.",
+    "copy_variable": "Copiar variable",
+    "copy_variable_title": "Copiar {{variable}}",
+    "btn_cancel": "Cancelar",
+    "btn_create": "Crear plantilla",
+    "btn_update": "Actualizar plantilla",
+    "btn_saving": "Guardando...",
+    "search": "Buscar...",
+    "church_placeholder": "Seleccione una iglesia",
+    "preview_subject": "Asunto:",
+    "load_default_description": "Cargar plantillas predefinidas del sistema para la iglesia seleccionada."
+  },
+  "validation": {
+    "name_required": "El nombre es requerido",
+    "content_required": "El cuerpo es requerido",
+    "entity_type_required": "El tipo de entidad es requerido",
+    "locale_required": "El idioma es requerido",
+    "church_required": "La iglesia es requerida",
+    "key_required": "La llave es requerida"
+  },
+  "stats": {
+    "total_templates": "Total Plantillas",
+    "email_templates": "Plantillas Email",
+    "whatsapp_templates": "Plantillas WhatsApp",
+    "entity_types": "Entidades Conectadas",
+    "system_badge": "Sistema",
+    "registered_desc": "Plantillas registradas",
+    "email_desc": "Formatos HTML para correo",
+    "whatsapp_desc": "Mensajes de texto directo",
+    "modules_badge": "Módulos",
+    "entities_desc": "Orígenes de datos dinámicos"
+  },
+  "columns": {
+    "name": "Nombre",
+    "type": "Tipo",
+    "subject": "Asunto",
+    "content": "Contenido",
+    "entity": "Entidad",
+    "locale": "Idioma",
+    "church": "Iglesia"
+  },
+  "actions": {
+    "new_template": "Nueva plantilla",
+    "load_defaults": "Cargar plantillas",
+    "clear_filter": "Limpiar",
+    "preview": "Vista previa"
+  },
+  "messages": {
+    "load_error": "Error al cargar la plantilla",
+    "load_success": "Plantillas cargadas con éxito",
+    "create_success": "Plantilla creada correctamente",
+    "update_success": "Plantilla actualizada correctamente"
+  }
+}

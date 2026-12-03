@@ -1,0 +1,68 @@
+{
+  "title": "Sermon Library",
+  "description": "Manage sermons, series and resources for members.",
+  "list": {
+    "breadcrumb": "Sermons",
+    "new_button": "New sermon",
+    "empty": "No sermons found.",
+    "delete_title": "Delete sermon?",
+    "delete_description": "This action cannot be undone."
+  },
+  "filters": {
+    "all": "All",
+    "status_label": "Status",
+    "search_placeholder": "Search by title or speaker..."
+  },
+  "status": {
+    "published": "Published",
+    "draft": "Draft"
+  },
+  "columns": {
+    "title": "Sermon",
+    "speaker": "Speaker",
+    "series": "Series",
+    "date": "Date",
+    "views": "Views",
+    "status": "Status"
+  },
+  "create": {
+    "title": "New Sermon",
+    "description": "Register a new sermon.",
+    "breadcrumb": "New",
+    "card_title": "Sermon details"
+  },
+  "detail": {
+    "title": "Sermon Detail",
+    "not_found": "Sermon not found."
+  },
+  "form": {
+    "title_label": "Title",
+    "speaker_name_label": "Speaker",
+    "scripture_reference_label": "Scripture reference",
+    "video_url_label": "Video URL",
+    "audio_url_label": "Audio URL",
+    "study_guide_url_label": "Study guide URL",
+    "preached_at_label": "Date",
+    "duration_label": "Duration (min)",
+    "series_label": "Series",
+    "series_placeholder": "No series",
+    "description_label": "Description",
+    "is_published_label": "Published to members",
+    "submit_create": "Create sermon",
+    "submit_update": "Save changes"
+  },
+  "validation": {
+    "title_min": "Title must be at least 2 characters.",
+    "speaker_min": "Speaker is required.",
+    "date_required": "Date is required.",
+    "url_invalid": "Enter a valid URL."
+  },
+  "messages": {
+    "create_success": "Sermon created.",
+    "create_error": "Failed to create sermon.",
+    "update_success": "Sermon updated.",
+    "update_error": "Failed to update sermon.",
+    "delete_success": "Sermon deleted.",
+    "delete_error": "Failed to delete sermon."
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "title": "Contratos",
+  "description": "Gestión de contratos laborales y ministeriales",
+  "types": {
+    "permanent": "Permanente",
+    "temporary": "Temporal",
+    "part_time": "Medio Tiempo",
+    "volunteer": "Voluntario",
+    "contractor": "Contratista",
+    "intern": "Pasante"
+  },
+  "statuses": {
+    "active": "Activo",
+    "expired": "Vencido",
+    "terminated": "Terminado",
+    "pending": "Pendiente"
+  },
+  "salary_types": {
+    "monthly": "Mensual",
+    "weekly": "Semanal",
+    "biweekly": "Quincenal",
+    "annual": "Anual",
+    "hourly": "Por Hora"
+  },
+  "count": "{count} contrato(s) registrado(s)",
+  "new": "Nuevo Contrato",
+  "empty": "No hay contratos registrados.",
+  "create_title": "Nuevo Contrato",
+  "edit_title": "Editar Contrato",
+  "create_modal_title": "Nuevo Contrato",
+  "edit_modal_title": "Editar Contrato",
+  "delete_title": "¿Eliminar contrato?",
+  "delete_desc": "Esta acción no se puede deshacer.",
+  "delete_dialog_title": "¿Eliminar contrato?",
+  "delete_dialog_desc": "Esta acción no se puede deshacer.",
+  "expiring_soon": "Vence pronto",
+  "indefinite": "Indefinido",
+  "start": "Inicio",
+  "end": "Fin",
+  "start_date": "Inicio",
+  "end_date": "Fin",
+  "salary": "Salario",
+  "church": "Iglesia",
+  "benefits": "Beneficios",
+  "buttons": {
+    "create": "Crear Contrato",
+    "save": "Guardar Cambios",
+    "cancel": "Cancelar",
+    "delete": "Eliminar"
+  },
+  "validation": {
+    "church_required": "La iglesia o sede es obligatoria",
+    "type_required": "El tipo de contrato es obligatorio",
+    "start_date_required": "La fecha de inicio es obligatoria",
+    "end_date_after_start": "La fecha de fin debe ser posterior a la fecha de inicio.",
+    "invalid_salary": "El salario debe ser un número mayor o igual a cero."
+  },
+  "form": {
+    "church": "Iglesia / Sede",
+    "select_church": "Seleccionar iglesia",
+    "contract_type": "Tipo de Contrato",
+    "select_type": "Seleccionar tipo",
+    "status": "Estado",
+    "select_status": "Seleccionar estado",
+    "start_date": "Fecha de Inicio",
+    "end_date": "Fecha de Fin",
+    "end_date_hint": "(vacío = indefinido)",
+    "salary": "Salario / Remuneración",
+    "currency": "Moneda",
+    "frequency": "Periodicidad",
+    "benefits": "Beneficios",
+    "benefits_placeholder": "Ej: Seguro de salud, auxilio de transporte...",
+    "add_benefit": "Agregar",
+    "notes": "Notas",
+    "notes_placeholder": "Condiciones especiales, observaciones...",
+    "create": "Crear Contrato",
+    "save": "Guardar Cambios",
+    "cancel": "Cancelar"
+  },
+  "messages": {
+    "create_success": "Contrato creado exitosamente.",
+    "create_error": "Error al crear el contrato",
+    "update_success": "Contrato actualizado exitosamente.",
+    "update_error": "Error al actualizar el contrato",
+    "delete_success": "Contrato eliminado exitosamente.",
+    "delete_error": "Error al eliminar el contrato"
+  }
+}

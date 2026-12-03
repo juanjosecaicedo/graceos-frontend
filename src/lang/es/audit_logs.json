@@ -1,0 +1,73 @@
+{
+  "title": "Registros de auditoría",
+  "description": "Registro de actividades y trazabilidad de operaciones en el sistema",
+  "empty_message": "No se encontraron registros de auditoría.",
+  "user_label": "Usuario",
+  "system_label": "Sistema",
+  "breadcrumbs": {
+    "audit": "Auditoría"
+  },
+  "columns": {
+    "action": "Acción",
+    "entity": "Entidad",
+    "user": "Usuario",
+    "result": "Resultado",
+    "date": "Fecha"
+  },
+  "filters": {
+    "action": "Acción",
+    "all_actions": "Todas las acciones",
+    "entity": "Entidad",
+    "all_entities": "Todas las entidades",
+    "date_range": "Rango de fechas"
+  },
+  "status": {
+    "success": "Éxito (200 OK)",
+    "failure": "Fallo"
+  },
+  "badge": {
+    "created": "CREÓ",
+    "updated": "ACTUALIZÓ",
+    "deleted": "ELIMINÓ"
+  },
+  "actions": {
+    "view_detail": "Ver detalle"
+  },
+  "stats": {
+    "total_records": "Registros totales",
+    "total_desc": "Actividades registradas en el sistema",
+    "historical": "Histórico",
+    "monitored_entities": "Entidades monitoreadas",
+    "entities_desc": "Tipos de recursos rastreados en la auditoría",
+    "active": "Activas",
+    "system_status": "Estado del Sistema",
+    "protected": "Protegido",
+    "audit_active": "Auditoría Activa",
+    "status_desc": "Registro inmutable y trazabilidad en tiempo real"
+  },
+  "detail": {
+    "title": "Detalle de Auditoría",
+    "description": "Información detallada de la operación realizada y trazabilidad de cambios",
+    "actor_title": "Usuario Ejecutante",
+    "network_title": "Contexto de Red y Cliente",
+    "metadata_title": "Inspección de Cambios y Metadatos",
+    "copy_record": "Copiar Registro",
+    "copied": "Copiado",
+    "copy_json": "Copiar JSON",
+    "copy": "Copiar",
+    "user_id": "ID de Usuario",
+    "church_id": "Iglesia ID",
+    "global": "Global",
+    "na": "N/A",
+    "ip_address": "Dirección IP",
+    "ip_unknown": "Desconocida",
+    "user_agent": "Navegador / User Agent",
+    "ua_none": "No provisto",
+    "tab_diff": "Comparativa de Cambios",
+    "tab_json": "Payload JSON",
+    "diff_field": "Campo",
+    "diff_before": "Antes (Before)",
+    "diff_after": "Después (After)",
+    "no_metadata": "Sin metadatos"
+  }
+}

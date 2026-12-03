@@ -1,0 +1,117 @@
+{
+  "title": "Empleados",
+  "description": "Gestión del personal y colaboradores de la iglesia, cargos y contratos",
+  "create": {
+    "title": "Crear Empleado",
+    "description": "Vincula a un miembro existente como empleado y configura su información laboral"
+  },
+  "edit": {
+    "title": "Editar Empleado",
+    "description": "Actualiza la información laboral del empleado",
+    "loading": "Cargando empleado...",
+    "not_found": "Empleado no encontrado."
+  },
+  "detail": {
+    "title": "Detalle del Empleado",
+    "description": "Información del cargo, horario, notas y contratos laborales",
+    "breadcrumb": "Detalle del Empleado",
+    "not_found": "Empleado no encontrado.",
+    "tab_general": "Información Laboral",
+    "tab_contracts": "Contratos",
+    "tab_absences": "Ausencias",
+    "email": "Correo Electrónico",
+    "phone": "Teléfono",
+    "church": "Iglesia / Sede",
+    "hire_date": "Fecha de Ingreso",
+    "edit_employee": "Editar Empleado",
+    "active_contract": "Contrato Activo",
+    "type": "Tipo",
+    "salary": "Salario",
+    "end": "Fin",
+    "indefinite": "Indefinido",
+    "job_info": "Información del Puesto",
+    "internal_notes": "Notas Internas",
+    "record": "Registro del Sistema",
+    "created_at": "Creado",
+    "updated_at": "Actualizado"
+  },
+  "stats": {
+    "total_employees": "Total Empleados",
+    "staff_badge": "Personal",
+    "registered_desc": "Empleados registrados en el sistema",
+    "active": "Empleados Activos",
+    "active_badge": "Activos",
+    "active_desc": "Colaboradores en ejercicio",
+    "departments": "Departamentos",
+    "areas_badge": "Áreas",
+    "departments_desc": "Departamentos activos",
+    "total_list": "Total en Consulta",
+    "records_badge": "Registros",
+    "total_desc": "Total en el filtro actual"
+  },
+  "columns": {
+    "employee": "Empleado",
+    "code": "Código",
+    "position": "Cargo / Puesto",
+    "department": "Departamento",
+    "church": "Iglesia / Sede",
+    "status": "Estado",
+    "contract": "Contrato",
+    "no_contract": "Sin contrato",
+    "hire_date": "Fecha de Ingreso"
+  },
+  "filters": {
+    "search": "Buscar por cargo, código, depto o nombre...",
+    "status": "Estado",
+    "all_status": "Todos los estados"
+  },
+  "statuses": {
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "terminated": "Terminado",
+    "on_leave": "En Licencia"
+  },
+  "form": {
+    "member_section": "Asignación de Miembro y Sede",
+    "member": "Miembro",
+    "select_member": "Seleccionar miembro",
+    "church": "Iglesia / Sede",
+    "select_church": "Seleccionar iglesia o sede",
+    "position_section": "Información del Cargo",
+    "position": "Cargo / Puesto",
+    "position_placeholder": "Ej: Administrador, Asistente, Diseñador...",
+    "department": "Departamento",
+    "department_placeholder": "Ej: Administración, Comunicaciones, Alabanza...",
+    "employee_code": "Código de Empleado",
+    "generate_code": "Generar código automático",
+    "status": "Estado",
+    "schedule_section": "Jornada y Horarios",
+    "hire_date": "Fecha de Contratación",
+    "work_schedule": "Horario / Jornada Laboral",
+    "work_schedule_placeholder": "Ej: Lunes a Viernes 8:00 AM - 5:00 PM",
+    "notes": "Notas Internas",
+    "notes_placeholder": "Observaciones internas sobre el colaborador...",
+    "create": "Crear Empleado",
+    "save_changes": "Guardar Cambios"
+  },
+  "actions": {
+    "new_employee": "Nuevo Empleado",
+    "create": "Crear Empleado",
+    "save_changes": "Guardar Cambios"
+  },
+  "messages": {
+    "empty": "No se encontraron empleados registrados.",
+    "create_success": "Empleado registrado exitosamente.",
+    "create_error": "Error al registrar el empleado.",
+    "update_success": "Empleado actualizado exitosamente.",
+    "update_error": "Error al actualizar el empleado.",
+    "delete_success": "Empleado eliminado exitosamente.",
+    "delete_error": "Error al eliminar el empleado."
+  },
+  "validation": {
+    "member_required": "Debes seleccionar un miembro.",
+    "church_required": "Debes seleccionar una iglesia.",
+    "position_required": "El cargo es obligatorio.",
+    "hire_date_required": "La fecha de contratación es obligatoria."
+  }
+}

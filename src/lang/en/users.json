@@ -1,0 +1,109 @@
+{
+  "title": "Users",
+  "description": "User management with customizable roles",
+  "stats": {
+    "total_users": "Total Users",
+    "total_users_desc": "Total registered users",
+    "system_roles": "System Roles",
+    "system_roles_desc": "Predefined roles",
+    "active_users": "Active Users",
+    "active_users_desc": "{percentage}% of total",
+    "roles_assign": "Roles Assign",
+    "roles_assign_desc": "Total of roles assign"
+  },
+  "columns": {
+    "user": "User",
+    "contact": "Contact",
+    "roles": "Roles",
+    "assigned_churches": "Assigned churches",
+    "status": "Status",
+    "global": "Global",
+    "all_churches": "All churches",
+    "assign_churches": "Assign churches",
+    "yes": "YES",
+    "no": "NO",
+    "active": "Active",
+    "system_user": "System User"
+  },
+  "filters": {
+    "role": "Filter by role",
+    "all_roles": "All roles",
+    "status": "Filter by status",
+    "all_statuses": "All statuses",
+    "search": "Search users..."
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "pending": "Pending"
+  },
+  "actions": {
+    "new_user": "New User",
+    "edit_user": "Edit User",
+    "change_password": "Change password"
+  },
+  "form": {
+    "create_title": "Create New User",
+    "edit_title": "Edit User",
+    "create_description": "Enter the details for the new system user.",
+    "edit_description": "Update the details of the selected user.",
+    "first_name": "First Name",
+    "first_name_placeholder": "John",
+    "last_name": "Last Name",
+    "last_name_placeholder": "Doe",
+    "email": "Email",
+    "email_placeholder": "john@church.com",
+    "phone": "Phone",
+    "phone_placeholder": "+1 234 567 8900",
+    "role": "Role",
+    "select_role": "Select role",
+    "status": "Status",
+    "select_status": "Select status",
+    "password": "Password",
+    "color": "Color",
+    "notes": "Additional notes",
+    "notes_placeholder": "Additional information about the user...",
+    "global_user": "Global User",
+    "global_user_desc": "Global users have access to view all churches",
+    "request_new_password": "Require password change",
+    "request_new_password_desc": "The user will be required to change their password on their next login",
+    "saving": "Saving...",
+    "create_button": "Create User",
+    "update_button": "Update User",
+    "no_roles_found": "No roles found.",
+    "search_role": "Search role..."
+  },
+  "password_dialog": {
+    "title": "Update password",
+    "password": "Password",
+    "confirm_password": "Confirm password",
+    "change_button": "Change password"
+  },
+  "assign_churches": {
+    "title": "Assign churches to {fullName}",
+    "description": "By assigning a church to {fullName}, {fullName} will be able to access all church functions.",
+    "select_churches": "Select churches",
+    "assigning": "Assigning...",
+    "assign": "Assign"
+  },
+  "messages": {
+    "fetch_roles_error": "Could not load roles",
+    "password_updated": "Password updated",
+    "password_updated_desc": "The user's password has been updated successfully.",
+    "password_update_error": "Could not update the password",
+    "empty_message": "No users found.",
+    "select_at_least_one_church": "You must select at least one church",
+    "status_updated": "Status updated",
+    "status_updated_desc": "The user status has been updated successfully.",
+    "status_update_error": "Could not update the user status",
+    "create_success": "User created successfully.",
+    "create_error": "Error creating the user",
+    "update_success": "User updated",
+    "update_error": "Error updating the user",
+    "delete_success": "User deleted successfully.",
+    "delete_error": "Error deleting the user",
+    "assign_churches_success": "Churches assigned successfully",
+    "assign_churches_error": "Error assigning churches",
+    "fetch_user_error": "Could not load the user"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "title": "Planeación Anual de Eventos",
+  "description": "Programación general de 12 meses, borradores de planeación y detección de choques de horario.",
+  "actions": {
+    "new_event": "Nuevo Evento",
+    "publish_drafts": "Publicar Borradores ({count})",
+    "clear_drafts": "Limpiar Borradores"
+  },
+  "kpi": {
+    "total_events": "Total Eventos",
+    "draft_events": "Borradores",
+    "active_events": "Confirmados / Activos",
+    "conflicts": "Choques / Conflictos",
+    "alert": "Alerta",
+    "no_conflicts": "Sin choques"
+  },
+  "calendar": {
+    "today": "Hoy",
+    "prev_year": "Año anterior",
+    "next_year": "Año siguiente",
+    "updating": "Actualizando..."
+  },
+  "filters": {
+    "church_placeholder": "Filtrar por iglesia...",
+    "status_placeholder": "Estado...",
+    "all_statuses": "Todos los estados",
+    "only_drafts": "Solo Borradores",
+    "only_active": "Solo Activos",
+    "only_conflicts": "⚠️ Con Conflictos",
+    "category_placeholder": "Categoría...",
+    "all_categories": "Todas las categorías",
+    "search_placeholder": "Buscar evento..."
+  },
+  "popover": {
+    "event": "evento",
+    "events": "eventos",
+    "conflict_detected": "Choque de horario detectado:",
+    "conflict_with": "• Con \"{title}\"",
+    "view_details": "Ver detalles",
+    "add_event_day": "Agregar otro evento en este día",
+    "click_to_schedule": "Clic para programar evento"
+  },
+  "create_dialog": {
+    "title": "Programar Evento en Planeación",
+    "description": "Registra un nuevo evento para la programación anual. Puedes guardarlo en borrador o activarlo."
+  },
+  "dialogs": {
+    "publish_title": "Publicar Planeación Anual",
+    "publish_desc": "Se cambiarán todos los eventos en estado Borrador del año {year} a estado Activo. Los miembros podrán visualizarlos e inscribirse si corresponde.",
+    "publish_total": "Total de borradores a publicar:",
+    "publish_confirm": "Confirmar Publicación",
+    "publish_loading": "Publicando...",
+    "clear_title": "Limpiar Borradores de Planeación",
+    "clear_desc": "¿Estás seguro de que deseas eliminar permanentemente los {count} eventos en estado Borrador para el año {year}? Esta acción no se puede deshacer. Los eventos activos no se verán afectados.",
+    "clear_confirm": "Eliminar Borradores",
+    "clear_loading": "Eliminando...",
+    "cancel": "Cancelar"
+  }
+}

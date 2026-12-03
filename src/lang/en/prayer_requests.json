@@ -1,0 +1,103 @@
+{
+  "title": "Prayer Requests",
+  "description": "Manage and moderate church prayer requests.",
+  "list": {
+    "breadcrumb": "Prayer Requests",
+    "new_button": "New request",
+    "empty": "No prayer requests found.",
+    "delete_title": "Delete prayer request?",
+    "delete_description": "This action cannot be undone. The request will be permanently deleted."
+  },
+  "filters": {
+    "all": "All",
+    "status_label": "Status",
+    "visibility_label": "Visibility",
+    "search_placeholder": "Search by title or description..."
+  },
+  "status": {
+    "active": "Active",
+    "answered": "Answered",
+    "archived": "Archived"
+  },
+  "visibility": {
+    "public": "Public",
+    "pastoral_only": "Pastoral Team Only",
+    "anonymous": "Anonymous"
+  },
+  "columns": {
+    "request": "Request",
+    "author": "Author",
+    "anonymous_on_wall": "Anonymous on wall",
+    "visibility": "Visibility",
+    "status": "Status",
+    "prayers_count": "Prayers",
+    "created_at": "Date"
+  },
+  "actions": {
+    "view": "View detail",
+    "mark_answered": "Mark as answered",
+    "approve": "Approve",
+    "archive": "Archive",
+    "unarchive": "Unarchive",
+    "delete": "Delete"
+  },
+  "detail": {
+    "title": "Prayer Request Detail",
+    "not_found": "Prayer request not found.",
+    "moderated_badge": "Moderated",
+    "author_label": "Requested by",
+    "anonymous_pastoral_notice": "Visible for pastoral care only (anonymous on wall)",
+    "answered_section_title": "Answered prayer",
+    "no_answered_note": "Marked as answered without an additional note.",
+    "actions_title": "Actions",
+    "metadata_title": "Information",
+    "church_label": "Church",
+    "created_at_label": "Created",
+    "updated_at_label": "Updated",
+    "moderated_at_label": "Moderated"
+  },
+  "answer_dialog": {
+    "title": "Mark as answered",
+    "description": "Add an optional testimony or gratitude note.",
+    "note_label": "Answered note (optional)",
+    "note_placeholder": "E.g. God answered this prayer...",
+    "submit": "Confirm answered"
+  },
+  "create": {
+    "title": "New Prayer Request",
+    "description": "Create a prayer request on behalf of a member.",
+    "breadcrumb": "New",
+    "card_title": "Request details"
+  },
+  "form": {
+    "member_label": "Member",
+    "member_placeholder": "Select member...",
+    "title_label": "Title",
+    "title_placeholder": "E.g. Prayer for family healing",
+    "visibility_label": "Visibility",
+    "description_label": "Description",
+    "description_placeholder": "Describe the prayer request...",
+    "submit_create": "Create request"
+  },
+  "validation": {
+    "member_required": "Please select a member.",
+    "title_min": "Title must be at least 3 characters.",
+    "title_max": "Title cannot exceed 255 characters.",
+    "description_min": "Description must be at least 5 characters.",
+    "answered_note_max": "Note cannot exceed 2000 characters."
+  },
+  "messages": {
+    "create_success": "Prayer request created.",
+    "create_error": "Failed to create prayer request.",
+    "update_success": "Prayer request updated.",
+    "update_error": "Failed to update prayer request.",
+    "delete_success": "Prayer request deleted.",
+    "delete_error": "Failed to delete prayer request.",
+    "moderate_error": "Failed to moderate prayer request.",
+    "moderate_approve_success": "Prayer request approved.",
+    "moderate_archive_success": "Prayer request archived.",
+    "moderate_unarchive_success": "Prayer request unarchived.",
+    "answer_success": "Prayer request marked as answered.",
+    "answer_error": "Failed to mark prayer request as answered."
+  }
+}

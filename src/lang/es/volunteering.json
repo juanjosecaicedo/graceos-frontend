@@ -1,0 +1,171 @@
+{
+  "title": "Voluntariado",
+  "description": "Gestiona las oportunidades de voluntariado y las vinculaciones de miembros",
+  "banner_disabled_title": "Módulo de voluntariado deshabilitado",
+  "banner_disabled_description": "Este módulo está deshabilitado actualmente. Los miembros no podrán vincularse hasta que se vuelva a habilitar en la configuración.",
+  "opportunities": {
+    "create_title": "Nueva oportunidad de voluntariado",
+    "create_description": "Publica una nueva oportunidad de voluntariado",
+    "edit_title": "Editar oportunidad de voluntariado",
+    "edit_description": "Actualiza los detalles de esta oportunidad de voluntariado",
+    "detail_title": "Oportunidad de voluntariado",
+    "detail_description": "Detalle de la oportunidad y voluntarios vinculados",
+    "detail_breadcrumb": "Detalle",
+    "not_found": "Oportunidad de voluntariado no encontrada",
+    "columns": {
+      "title": "Título",
+      "dates": "Fechas",
+      "volunteers": "Voluntarios",
+      "status": "Estado",
+      "created_at": "Creada",
+      "full": "Cupo lleno"
+    },
+    "filters": {
+      "status": "Estado",
+      "all_status": "Todos los estados"
+    },
+    "status": {
+      "open": "Abierta",
+      "closed": "Cerrada",
+      "completed": "Completada",
+      "cancelled": "Cancelada"
+    },
+    "detail": {
+      "volunteers_count": "{enrolled} de {needed} voluntarios vinculados",
+      "progress_title": "Progreso de vinculación de voluntarios",
+      "enrolled": "Inscritos",
+      "needed": "Requeridos",
+      "remaining": "Disponibles",
+      "coverage": "Cobertura",
+      "full_badge": "¡Cupo completado!",
+      "spots_available": "{count} cupos disponibles",
+      "creator": "Creado por"
+    },
+    "form": {
+      "title_label": "Título",
+      "title_placeholder": "Ej. Maestro de escuela dominical",
+      "description_label": "Descripción",
+      "description_placeholder": "Describe la oportunidad y sus responsabilidades",
+      "required_skills_label": "Habilidades requeridas",
+      "required_skills_placeholder": "Escribe una habilidad y presiona Enter",
+      "time_commitment_label": "Compromiso de tiempo",
+      "time_commitment_placeholder": "Ej. Sábados 9am-12pm",
+      "start_date_label": "Fecha de inicio",
+      "end_date_label": "Fecha de fin",
+      "volunteers_needed_label": "Voluntarios necesarios",
+      "status_label": "Estado",
+      "status_placeholder": "Selecciona un estado",
+      "church_label": "Iglesia",
+      "church_placeholder": "Selecciona una iglesia",
+      "btn_new": "Nueva oportunidad",
+      "btn_create": "Crear oportunidad",
+      "btn_update": "Guardar cambios"
+    },
+    "validation": {
+      "title_min": "El título debe tener al menos 3 caracteres",
+      "description_min": "La descripción debe tener al menos 10 caracteres",
+      "date_invalid": "Fecha inválida",
+      "end_date_before_start": "La fecha de fin debe ser igual o posterior a la fecha de inicio",
+      "volunteers_needed_min": "Se requiere al menos 1 voluntario"
+    },
+    "messages": {
+      "create_success": "Oportunidad de voluntariado creada correctamente",
+      "create_error": "Error al crear la oportunidad de voluntariado",
+      "update_success": "Oportunidad de voluntariado actualizada correctamente",
+      "update_error": "Error al actualizar la oportunidad de voluntariado",
+      "delete_success": "Oportunidad de voluntariado eliminada correctamente",
+      "delete_error": "Error al eliminar la oportunidad de voluntariado",
+      "empty": "No se encontraron oportunidades de voluntariado"
+    }
+  },
+  "enrollments": {
+    "section_title": "Voluntarios inscritos",
+    "count": "{count} vinculación(es)",
+    "empty": "Aún no hay miembros vinculados",
+    "enroll_button": "Vincular miembro",
+    "columns": {
+      "member": "Miembro",
+      "status": "Estado",
+      "enrolled_at": "Vinculado el",
+      "notes": "Notas",
+      "actions": "Acciones"
+    },
+    "status": {
+      "pending": "Pendiente",
+      "approved": "Aprobado",
+      "rejected": "Rechazado",
+      "waitlisted": "En lista de espera",
+      "withdrawn": "Retirado",
+      "completed": "Completado"
+    },
+    "actions": {
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "withdraw": "Retirar",
+      "delete": "Eliminar"
+    },
+    "dialogs": {
+      "enroll_title": "Vincular miembro",
+      "member_label": "Miembro",
+      "member_placeholder": "Selecciona un miembro",
+      "notes_label": "Notas",
+      "enroll_submit": "Vincular",
+      "reject_title": "Rechazar vinculación",
+      "reason_label": "Motivo",
+      "reject_submit": "Rechazar",
+      "withdraw_title": "Retirar vinculación",
+      "withdraw_desc": "Esto retirará al miembro de la oportunidad. Esta acción no valida horas mínimas de antelación.",
+      "withdraw_submit": "Retirar",
+      "delete_title": "Eliminar vinculación",
+      "delete_desc": "Esto eliminará permanentemente esta vinculación. Esta acción no se puede deshacer.",
+      "delete_submit": "Eliminar"
+    },
+    "validation": {
+      "member_required": "Selecciona un miembro",
+      "reason_required": "El motivo debe tener al menos 3 caracteres"
+    },
+    "messages": {
+      "create_success": "Miembro vinculado correctamente",
+      "create_error": "Error al vincular al miembro",
+      "update_success": "Vinculación actualizada correctamente",
+      "update_error": "Error al actualizar la vinculación",
+      "delete_success": "Vinculación eliminada correctamente",
+      "delete_error": "Error al eliminar la vinculación",
+      "approve_success": "Vinculación aprobada correctamente",
+      "approve_error": "Error al aprobar la vinculación",
+      "reject_success": "Vinculación rechazada correctamente",
+      "reject_error": "Error al rechazar la vinculación",
+      "withdraw_success": "Vinculación retirada correctamente",
+      "withdraw_error": "Error al retirar la vinculación"
+    }
+  },
+  "settings": {
+    "title": "Configuración de voluntariado",
+    "description": "Configura el comportamiento de las oportunidades de voluntariado y las vinculaciones",
+    "volunteering_enabled_label": "Habilitar módulo de voluntariado",
+    "volunteering_enabled_desc": "Activa o desactiva todo el módulo, incluida la app móvil de miembros",
+    "enforce_capacity_label": "Aplicar límite de cupo",
+    "enforce_capacity_desc": "Bloquea nuevas vinculaciones al llegar al número de voluntarios necesarios",
+    "allow_waitlist_label": "Permitir lista de espera",
+    "allow_waitlist_desc": "Cuando el cupo está lleno, las nuevas vinculaciones entran en lista de espera en vez de ser rechazadas",
+    "require_approval_label": "Requerir aprobación",
+    "require_approval_desc": "Las nuevas vinculaciones quedan pendientes hasta que un administrador las apruebe",
+    "allow_multiple_active_per_member_label": "Permitir múltiples vinculaciones activas por miembro",
+    "allow_multiple_active_per_member_desc": "Si está deshabilitado, un miembro solo puede tener una vinculación activa a la vez",
+    "allow_self_withdrawal_label": "Permitir autoretiro",
+    "allow_self_withdrawal_desc": "Permite que los miembros se retiren por sí mismos desde la app móvil",
+    "withdrawal_notice_hours_label": "Horas de antelación para retiro",
+    "withdrawal_notice_hours_desc": "Horas mínimas de anticipación requeridas para retirarse antes de la fecha de inicio",
+    "reminder_days_before_start_label": "Días de recordatorio antes del inicio",
+    "reminder_days_before_start_desc": "Días antes de la fecha de inicio en que los voluntarios aprobados reciben un recordatorio",
+    "auto_close_after_end_date_label": "Cierre automático tras la fecha de fin",
+    "auto_close_after_end_date_desc": "Cierra automáticamente las oportunidades como completadas después de su fecha de fin",
+    "notify_coordinator_on_enrollment_label": "Notificar al coordinador al vincularse",
+    "notify_coordinator_on_enrollment_desc": "Notifica al creador de la oportunidad cuando alguien se vincula",
+    "save_button": "Guardar configuración",
+    "messages": {
+      "save_success": "Configuración guardada correctamente",
+      "save_error": "Error al guardar la configuración"
+    }
+  }
+}

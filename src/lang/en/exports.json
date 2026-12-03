@@ -1,0 +1,31 @@
+{
+  "page": {
+    "title": "Export Center",
+    "description": "Export church data with advanced filters and real-time preview.",
+    "breadcrumb": "Exports"
+  },
+  "form": {
+    "title": "Export Settings"
+  },
+  "actions": {
+    "title": "Actions",
+    "refresh_preview": "Refresh preview",
+    "download_format": "Download format:",
+    "excel": "Excel (.xlsx)",
+    "csv": "CSV (.csv)"
+  },
+  "summary": {
+    "total_records": "Total records:"
+  },
+  "messages": {
+    "load_error_title": "Oops!",
+    "load_error_description": "Could not load the export schema.",
+    "preview_error_title": "Oops!",
+    "preview_error_description": "Could not load the preview.",
+    "export_error": "Error exporting",
+    "export_error_title": "Oops!",
+    "export_error_default": "An error occurred while exporting.",
+    "export_success_title": "Export completed",
+    "export_success_description": "The file \"{filename}\" has been downloaded."
+  }
+}

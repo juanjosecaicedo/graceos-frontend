@@ -1,0 +1,59 @@
+{
+  "title": "Annual Event Planning",
+  "description": "12-month overview schedule, planning drafts, and schedule clash detection.",
+  "actions": {
+    "new_event": "New Event",
+    "publish_drafts": "Publish Drafts ({count})",
+    "clear_drafts": "Clear Drafts"
+  },
+  "kpi": {
+    "total_events": "Total Events",
+    "draft_events": "Drafts",
+    "active_events": "Confirmed / Active",
+    "conflicts": "Clashes / Conflicts",
+    "alert": "Alert",
+    "no_conflicts": "No clashes"
+  },
+  "calendar": {
+    "today": "Today",
+    "prev_year": "Previous year",
+    "next_year": "Next year",
+    "updating": "Updating..."
+  },
+  "filters": {
+    "church_placeholder": "Filter by church...",
+    "status_placeholder": "Status...",
+    "all_statuses": "All statuses",
+    "only_drafts": "Only Drafts",
+    "only_active": "Only Active",
+    "only_conflicts": "⚠️ With Conflicts",
+    "category_placeholder": "Category...",
+    "all_categories": "All categories",
+    "search_placeholder": "Search event..."
+  },
+  "popover": {
+    "event": "event",
+    "events": "events",
+    "conflict_detected": "Schedule clash detected:",
+    "conflict_with": "• With \"{title}\"",
+    "view_details": "View details",
+    "add_event_day": "Add another event on this day",
+    "click_to_schedule": "Click to schedule event"
+  },
+  "create_dialog": {
+    "title": "Schedule Event in Planning",
+    "description": "Record a new event for the annual schedule. You can save it as a draft or activate it."
+  },
+  "dialogs": {
+    "publish_title": "Publish Annual Planning",
+    "publish_desc": "All events in Draft status for the year {year} will be changed to Active. Members will be able to view and register if applicable.",
+    "publish_total": "Total drafts to publish:",
+    "publish_confirm": "Confirm Publication",
+    "publish_loading": "Publishing...",
+    "clear_title": "Clear Planning Drafts",
+    "clear_desc": "Are you sure you want to permanently delete the {count} events in Draft status for the year {year}? This action cannot be undone. Active events will not be affected.",
+    "clear_confirm": "Delete Drafts",
+    "clear_loading": "Deleting...",
+    "cancel": "Cancel"
+  }
+}

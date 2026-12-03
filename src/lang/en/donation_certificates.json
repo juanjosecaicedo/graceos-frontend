@@ -1,0 +1,38 @@
+{
+  "title": "Tithe & Offering Certificates",
+  "description": "View and issue annual donation certificates for church members.",
+  "list": {
+    "breadcrumb": "Donation Certificates",
+    "empty": "No donation certificates found."
+  },
+  "filters": {
+    "year_label": "Year",
+    "all_years": "All years"
+  },
+  "columns": {
+    "certificate_number": "Certificate #",
+    "member": "Member",
+    "year": "Year",
+    "total_amount": "Annual Total",
+    "delivery": "Delivery",
+    "church": "Church"
+  },
+  "generate_dialog": {
+    "button": "Generate certificate",
+    "title": "Generate Annual Certificate",
+    "description": "Calculates the member's total tithes and offerings for the selected year and issues a certificate.",
+    "member_label": "Member",
+    "member_placeholder": "Select member...",
+    "year_label": "Fiscal year",
+    "send_notification_label": "Send via Email / WhatsApp to member",
+    "submit": "Issue certificate"
+  },
+  "validation": {
+    "member_required": "Please select a member.",
+    "year_invalid": "Enter a valid year."
+  },
+  "messages": {
+    "generate_success": "Certificate generated successfully.",
+    "generate_error": "Failed to generate certificate."
+  }
+}

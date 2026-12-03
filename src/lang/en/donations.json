@@ -1,0 +1,173 @@
+{
+  "messages": {
+    "create_error": "Error creating the campaign",
+    "create_success": "Campaign created successfully",
+    "update_error": "Error updating the campaign",
+    "update_success": "Campaign updated successfully",
+    "delete_error": "Error deleting the campaign",
+    "delete_success": "Campaign deleted successfully",
+    "name_desc": "Name: {name}",
+    "donation_create_error": "Error creating the donation",
+    "donation_create_success": "Donation created successfully",
+    "donor_desc": "Donor: {donor}",
+    "donation_update_error": "Error updating the donation",
+    "donation_update_success": "Donation updated successfully",
+    "donation_delete_error": "Error deleting the donation",
+    "donation_delete_success": "Donation deleted successfully",
+    "anonymous_donor": "Anonymous",
+    "fetch_campaigns_error": "Error fetching campaigns",
+    "fetch_categories_error": "Error fetching donation categories",
+    "fetch_donations_error": "Error fetching donations"
+  },
+  "page": {
+    "title": "Donations",
+    "description": "Church donations management",
+    "summary": {
+      "section_label": "Financial summary",
+      "monthly_incomes": "Monthly Income",
+      "monthly_expenses": "Monthly Expenses",
+      "donations": "Donations",
+      "vs_previous_month": "{percentage}% vs previous month",
+      "monthly_surplus": "Monthly surplus"
+    }
+  },
+  "stats": {
+    "section_label": "Donation statistics",
+    "loading": "Loading...",
+    "monthly_title": "Monthly Donations",
+    "monthly_subtitle": "Current month income",
+    "total_collected_title": "Total Collected",
+    "total_collected_subtitle": "All records",
+    "total_records_title": "Total Records",
+    "record_singular": "registered donation",
+    "record_plural": "registered donations"
+  },
+  "types": {
+    "anonymous": "Anonymous",
+    "identified": "Identified",
+    "member": "Member"
+  },
+  "table": {
+    "search_placeholder": "Search by donor...",
+    "empty_message": "No donations found.",
+    "created": "Created",
+    "updated": "Updated",
+    "columns": {
+      "date": "Date",
+      "donor": "Donor",
+      "amount": "Amount",
+      "type": "Type",
+      "metadata": "Metadata"
+    }
+  },
+  "donors_section": {
+    "title": "Donors",
+    "description": "List of registered donations"
+  },
+  "form": {
+    "create_title": "Create New Donation",
+    "edit_title": "Edit Donation",
+    "create_description": "Enter the details for the new donation.",
+    "edit_description": "Update the donation details."
+  },
+  "fields": {
+    "campaign": "Campaign",
+    "campaign_placeholder": "Select Campaign",
+    "campaign_search": "Search campaign...",
+    "campaign_empty": "No campaigns found.",
+    "date": "Date",
+    "date_placeholder": "Select date",
+    "donor_group_label": "Donor information",
+    "donor": "Donor",
+    "donor_placeholder": "Donor name",
+    "member": "Member",
+    "member_placeholder": "Select Member",
+    "member_empty": "No members found.",
+    "donor_member_hint": "Enter the donor's name or select a system member.",
+    "amount": "Amount",
+    "amount_placeholder": "0.00",
+    "type": "Donation type",
+    "type_placeholder": "Select type",
+    "note": "Note",
+    "note_placeholder": "Write an optional note..."
+  },
+  "actions": {
+    "export": "Export",
+    "new_donation": "New Donation",
+    "create_donation": "Create Donation",
+    "update_donation": "Update Donation",
+    "cancel": "Cancel",
+    "saving": "Saving..."
+  },
+  "campaigns": {
+    "section_label": "Fundraising campaigns",
+    "actions": {
+      "donation_categories": "Donation Categories",
+      "new_campaign": "New Campaign",
+      "create_campaign": "Create Campaign",
+      "update_campaign": "Update Campaign",
+      "create_category": "Create category",
+      "edit_campaign_aria": "Edit campaign {name}"
+    },
+    "card": {
+      "goal": "Goal: {amount}",
+      "progress": "Progress",
+      "progress_aria": "{name} progress: {progress}%",
+      "collected": "Collected",
+      "donor_singular": "{count} donor",
+      "donor_plural": "{count} donors",
+      "participants": "Participants"
+    },
+    "empty": {
+      "title": "No campaigns available",
+      "description": "Create a new campaign to start collecting donations."
+    },
+    "form": {
+      "create_title": "Create New Campaign",
+      "edit_title": "Edit: {name}",
+      "create_description": "Set up a new fundraising campaign for the church.",
+      "edit_description": "Update the campaign details."
+    },
+    "fields": {
+      "name": "Campaign Name",
+      "name_placeholder": "E.g.: New temple construction",
+      "description": "Description",
+      "description_placeholder": "Describe the purpose and goals of the campaign...",
+      "goal": "Goal ($)",
+      "goal_placeholder": "50000.00",
+      "category": "Category",
+      "category_placeholder": "Select Category",
+      "category_search": "Search category...",
+      "category_empty": "No categories found.",
+      "start_date": "Start Date",
+      "start_date_placeholder": "Start date",
+      "end_date": "End Date",
+      "end_date_placeholder": "End date",
+      "church": "Church",
+      "church_placeholder": "Select church",
+      "church_empty": "No churches found."
+    },
+    "messages": {
+      "create_error": "Could not create the campaign",
+      "create_success": "Campaign created",
+      "delete_error": "Could not delete the campaign",
+      "delete_success": "Campaign deleted",
+      "name_desc": "Campaign: {name}",
+      "update_error": "Could not update the campaign",
+      "update_success": "Campaign updated"
+    }
+  },
+  "validation": {
+    "amount_required": "Amount is required",
+    "amount_positive": "Amount must be greater than 0",
+    "date_invalid": "Invalid date",
+    "type_required": "You must select a donation type",
+    "campaign_required": "You must select a campaign",
+    "name_min": "Name must be at least 3 characters",
+    "description_min": "Description must be at least 10 characters",
+    "goal_required": "Goal is required",
+    "goal_positive": "Must be greater than 0",
+    "category_required": "You must select a category",
+    "end_date_after_start": "End date must be after start date"
+  }
+}

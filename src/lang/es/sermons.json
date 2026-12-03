@@ -1,0 +1,68 @@
+{
+  "title": "Biblioteca de Prédicas",
+  "description": "Administra prédicas, series y recursos para los miembros.",
+  "list": {
+    "breadcrumb": "Prédicas",
+    "new_button": "Nueva prédica",
+    "empty": "No se encontraron prédicas.",
+    "delete_title": "¿Eliminar prédica?",
+    "delete_description": "Esta acción no se puede deshacer."
+  },
+  "filters": {
+    "all": "Todos",
+    "status_label": "Estado",
+    "search_placeholder": "Buscar por título u orador..."
+  },
+  "status": {
+    "published": "Publicada",
+    "draft": "Borrador"
+  },
+  "columns": {
+    "title": "Prédica",
+    "speaker": "Orador",
+    "series": "Serie",
+    "date": "Fecha",
+    "views": "Vistas",
+    "status": "Estado"
+  },
+  "create": {
+    "title": "Nueva Prédica",
+    "description": "Registra una nueva prédica.",
+    "breadcrumb": "Nueva",
+    "card_title": "Datos de la prédica"
+  },
+  "detail": {
+    "title": "Detalle de Prédica",
+    "not_found": "No se encontró la prédica."
+  },
+  "form": {
+    "title_label": "Título",
+    "speaker_name_label": "Orador",
+    "scripture_reference_label": "Pasaje bíblico",
+    "video_url_label": "URL de video",
+    "audio_url_label": "URL de audio",
+    "study_guide_url_label": "URL de guía de estudio",
+    "preached_at_label": "Fecha",
+    "duration_label": "Duración (min)",
+    "series_label": "Serie",
+    "series_placeholder": "Sin serie",
+    "description_label": "Descripción",
+    "is_published_label": "Publicada para miembros",
+    "submit_create": "Crear prédica",
+    "submit_update": "Guardar cambios"
+  },
+  "validation": {
+    "title_min": "El título debe tener al menos 2 caracteres.",
+    "speaker_min": "El orador es requerido.",
+    "date_required": "La fecha es requerida.",
+    "url_invalid": "Ingresa una URL válida."
+  },
+  "messages": {
+    "create_success": "Prédica creada.",
+    "create_error": "Error al crear la prédica.",
+    "update_success": "Prédica actualizada.",
+    "update_error": "Error al actualizar la prédica.",
+    "delete_success": "Prédica eliminada.",
+    "delete_error": "Error al eliminar la prédica."
+  }
+}

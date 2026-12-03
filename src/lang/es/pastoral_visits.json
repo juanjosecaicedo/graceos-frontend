@@ -1,0 +1,83 @@
+{
+  "title": "Cuidado Pastoral y Visitas",
+  "description": "Gestiona visitas domiciliarias, hospitalarias y alertas de inasistencia.",
+  "list": {
+    "breadcrumb": "Visitas Pastorales",
+    "new_button": "Nueva visita",
+    "empty": "No se encontraron visitas.",
+    "delete_title": "¿Eliminar visita?",
+    "delete_description": "Esta acción no se puede deshacer."
+  },
+  "filters": {
+    "all": "Todos",
+    "status_label": "Estado",
+    "reason_label": "Motivo"
+  },
+  "status": {
+    "pending": "Pendiente",
+    "scheduled": "Programada",
+    "completed": "Completada",
+    "cancelled": "Cancelada"
+  },
+  "types": {
+    "home_visit": "Visita domiciliaria",
+    "hospital": "Hospital",
+    "phone_call": "Llamada",
+    "counseling": "Consejería"
+  },
+  "reasons": {
+    "absence_alert": "Alerta de inasistencia",
+    "new_member": "Nuevo miembro",
+    "illness": "Enfermedad",
+    "bereavement": "Duelo",
+    "requested": "Solicitada",
+    "other": "Otro"
+  },
+  "columns": {
+    "member": "Miembro",
+    "visit_type": "Tipo",
+    "reason": "Motivo",
+    "assigned": "Asignado a",
+    "scheduled_at": "Programada",
+    "status": "Estado"
+  },
+  "actions": {
+    "complete": "Marcar como completada"
+  },
+  "complete_dialog": {
+    "title": "Completar visita",
+    "description": "Registra el resultado de la visita.",
+    "outcome_label": "Resultado",
+    "notes_label": "Notas (opcional)",
+    "submit": "Completar"
+  },
+  "create": {
+    "title": "Nueva Visita Pastoral",
+    "description": "Programa una visita de cuidado pastoral.",
+    "breadcrumb": "Nueva",
+    "card_title": "Datos de la visita"
+  },
+  "form": {
+    "member_label": "Miembro",
+    "member_placeholder": "Seleccionar miembro...",
+    "type_label": "Tipo de visita",
+    "reason_label": "Motivo",
+    "assigned_label": "Asignar a",
+    "assigned_placeholder": "Seleccionar responsable...",
+    "scheduled_label": "Fecha y hora",
+    "notes_label": "Notas",
+    "submit_create": "Crear visita"
+  },
+  "validation": {
+    "member_required": "Debes seleccionar un miembro.",
+    "outcome_min": "El resultado debe tener al menos 2 caracteres."
+  },
+  "messages": {
+    "create_success": "Visita creada.",
+    "create_error": "Error al crear la visita.",
+    "complete_success": "Visita completada.",
+    "complete_error": "Error al completar la visita.",
+    "delete_success": "Visita eliminada.",
+    "delete_error": "Error al eliminar la visita."
+  }
+}

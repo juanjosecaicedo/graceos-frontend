@@ -1,0 +1,233 @@
+{
+  "title": "Reto diario",
+  "description": "Programa preguntas bíblicas diarias para que los miembros respondan y sumen puntos.",
+  "list": {
+    "breadcrumb": "Reto diario",
+    "new_button": "Nueva pregunta",
+    "empty": "Aún no hay preguntas programadas."
+  },
+  "create": {
+    "title": "Nueva pregunta",
+    "description": "Una pregunta, cuatro opciones y una sola respuesta correcta.",
+    "breadcrumb": "Nueva pregunta"
+  },
+  "edit": {
+    "title": "Editar pregunta",
+    "description": "Actualiza el contenido o la programación de la pregunta.",
+    "breadcrumb": "Editar"
+  },
+  "detail": {
+    "title": "Detalle de la pregunta",
+    "breadcrumb": "Detalle",
+    "not_found": "No se encontró la pregunta.",
+    "edit": "Editar",
+    "answers": "Respondieron",
+    "participation": "Participación",
+    "accuracy": "Acierto",
+    "points": "Puntos entregados",
+    "distribution_title": "Distribución de respuestas",
+    "distribution_description": "{count} respuestas (sin contar práctica)",
+    "correct": "Respuesta correcta",
+    "ambiguous_warning": "El {percentage}% eligió «{option}». Revisa si la pregunta o la explicación son claras.",
+    "add_same_day": "Agregar otra pregunta a este día"
+  },
+  "tabs": {
+    "calendar": "Calendario",
+    "list": "Lista",
+    "ranking": "Ranking"
+  },
+  "scope": {
+    "global": "Global",
+    "church": "Iglesia"
+  },
+  "difficulty": {
+    "easy": "Fácil",
+    "medium": "Medio",
+    "hard": "Difícil"
+  },
+  "status": {
+    "draft": "Borrador",
+    "published": "Publicado"
+  },
+  "stats": {
+    "days_with": "Días con preguntas",
+    "questions_scheduled": "{count} preguntas programadas",
+    "days_without": "Días sin preguntas",
+    "days_without_hint": "Marcados en rojo en el calendario",
+    "month_complete": "Mes completo",
+    "participation": "Participación promedio",
+    "participation_hint": "De {count} miembros activos",
+    "accuracy": "Acierto promedio",
+    "answers_count": "{count} respuestas este mes"
+  },
+  "calendar": {
+    "weekdays": {
+      "mon": "Lun",
+      "tue": "Mar",
+      "wed": "Mié",
+      "thu": "Jue",
+      "fri": "Vie",
+      "sat": "Sáb",
+      "sun": "Dom"
+    },
+    "questions_count": "{count} preg.",
+    "answers": "{count} respuestas",
+    "scheduled": "Programado",
+    "add": "Sin pregunta · Agregar",
+    "previous_month": "Mes anterior",
+    "next_month": "Mes siguiente",
+    "today": "Hoy",
+    "max_per_day": "Máximo {max} pregunta(s) por día · se cambia en Configuración › Reto diario",
+    "add_more": "Pregunta"
+  },
+  "columns": {
+    "date": "Fecha",
+    "position": "Pregunta {position} del día",
+    "question": "Pregunta",
+    "scope": "Ámbito",
+    "difficulty": "Dificultad",
+    "status": "Estado",
+    "answers": "Respuestas"
+  },
+  "filters": {
+    "status": "Estado",
+    "difficulty": "Dificultad",
+    "scope": "Ámbito",
+    "all": "Todos",
+    "search": "Buscar pregunta..."
+  },
+  "leaderboard": {
+    "title": "Ranking de la iglesia",
+    "periods": {
+      "week": "Semana",
+      "month": "Mes",
+      "all": "Histórico"
+    },
+    "hidden_for_members": "El ranking está oculto para los miembros; solo se ve en este panel.",
+    "empty": "Aún no hay puntos en este período.",
+    "member": "Miembro",
+    "points": "Puntos",
+    "correct": "Aciertos",
+    "streak": "Racha",
+    "visibility": "En el ranking",
+    "streak_days": "{count} días",
+    "visible": "Visible",
+    "hidden": "Oculto"
+  },
+  "form": {
+    "options_label": "Opciones · marca la correcta",
+    "mark_correct": "Marcar {letter} como correcta",
+    "option_aria": "Opción {letter}",
+    "option_placeholder": "Texto de la opción {letter}",
+    "correct_badge": "Correcta",
+    "correct_locked": "La pregunta ya tiene respuestas: la opción correcta quedó bloqueada para no alterar los puntos entregados.",
+    "correct_hint": "Cuando la pregunta tenga respuestas, la opción correcta quedará bloqueada.",
+    "date_label": "Fecha",
+    "position_label": "Orden en el día",
+    "position_auto": "Automático",
+    "position_hint": "Máximo {max} por día",
+    "global_label": "Pregunta global (todas las iglesias)",
+    "church_label": "Iglesia",
+    "church_placeholder": "Selecciona una iglesia",
+    "difficulty_label": "Dificultad",
+    "points_hint": "Acierto: {points} pts · Participar: {participation} pts",
+    "published_label": "Publicada (visible para los miembros)",
+    "question_label": "Pregunta",
+    "question_hint": "Máximo 300 caracteres. Escríbela clara y corta: muchos la leen desde el celular.",
+    "explanation_label": "Explicación",
+    "explanation_hint": "Se muestra después de responder, acierte o no.",
+    "book_label": "Libro",
+    "no_book": "Sin cita bíblica",
+    "chapter_label": "Capítulo",
+    "verses_label": "Versículos",
+    "submit_create": "Crear pregunta",
+    "submit_update": "Guardar cambios"
+  },
+  "preview": {
+    "title": "Vista previa en la app",
+    "description": "Así la verá el miembro antes de responder.",
+    "question_placeholder": "Escribe la pregunta…",
+    "choose_option": "Elige una opción",
+    "hidden_answer": "La respuesta correcta y la explicación nunca se envían a la app antes de responder."
+  },
+  "validation": {
+    "date_required": "Selecciona una fecha válida.",
+    "question_min": "La pregunta debe tener al menos 5 caracteres.",
+    "question_max": "La pregunta no puede superar 300 caracteres.",
+    "explanation_max": "La explicación no puede superar 2000 caracteres.",
+    "verses_format": "Usa solo números, comas y guiones (ej. 9-10).",
+    "option_required": "Escribe el texto de la opción.",
+    "church_required": "Selecciona la iglesia.",
+    "chapter_required": "Indica el capítulo del libro."
+  },
+  "messages": {
+    "create_success": "Pregunta creada",
+    "create_error": "No se pudo crear la pregunta",
+    "update_success": "Pregunta actualizada",
+    "update_error": "No se pudo actualizar la pregunta",
+    "delete_success": "Pregunta eliminada",
+    "delete_error": "No se pudo eliminar la pregunta"
+  },
+  "settings": {
+    "title": "Reto diario",
+    "description": "Ajustes que aplican a todas las iglesias. Cada iglesia puede además activarlo o desactivarlo.",
+    "saved_description": "La configuración del reto diario se guardó.",
+    "discard": "Descartar",
+    "daily_challenge_enabled": "Módulo habilitado",
+    "daily_challenge_enabled_description": "Muestra el reto diario en la app de los miembros.",
+    "daily_challenge_ranking_visible": "Mostrar ranking a los miembros",
+    "daily_challenge_ranking_visible_description": "Si está apagado, el ranking solo se ve en este panel.",
+    "daily_challenge_reminders_enabled": "Recordatorios push",
+    "daily_challenge_reminders_enabled_description": "Avisa a quien no ha respondido y a quien está por perder su racha.",
+    "max_per_day": "Preguntas máximas por día",
+    "max_per_day_description": "Por defecto 1. Las iglesias pueden programar hasta este número de preguntas en un mismo día.",
+    "daily_challenge_reminder_time": "Recordatorio diario",
+    "daily_challenge_reminder_time_description": "Hora del aviso a quien aún no responde.",
+    "daily_challenge_streak_reminder_time": "Aviso de racha en riesgo",
+    "daily_challenge_streak_reminder_time_description": "Para rachas de 3 días o más.",
+    "past_mode": "Preguntas de días anteriores",
+    "past_practice": "Mostrar como práctica",
+    "past_practice_description": "Se pueden responder, pero no suman puntos ni racha.",
+    "past_hidden": "Ocultar",
+    "past_hidden_description": "La app solo muestra las preguntas de hoy.",
+    "points_title": "Puntos",
+    "points_description": "Los cambios aplican a las respuestas nuevas; no recalculan puntos ya entregados.",
+    "daily_challenge_points_participation": "Participar",
+    "daily_challenge_points_easy": "Acierto fácil",
+    "daily_challenge_points_medium": "Acierto medio",
+    "daily_challenge_points_hard": "Acierto difícil",
+    "daily_challenge_streak_bonus_points": "Bonus de racha",
+    "daily_challenge_streak_bonus_every": "Bonus cada N días",
+    "churches_title": "Reto diario por iglesia",
+    "churches_description": "Apágalo para una iglesia y sus miembros dejarán de ver el reto en la app.",
+    "churches_search": "Buscar iglesia...",
+    "church_toggle": "Reto diario en {church}"
+  },
+  "widget": {
+    "title": "Reto diario",
+    "description": "Participación, aciertos y rachas de los miembros",
+    "open": "Ver módulo",
+    "participants_today": "Participaron hoy",
+    "participation_of": "{rate} de {count} miembros activos",
+    "accuracy_today": "Acierto de hoy",
+    "answers_count": "{count} respuestas",
+    "active_streaks": "Rachas activas",
+    "longest_streak": "La más larga: {count} días",
+    "upcoming_gaps": "Días sin pregunta",
+    "upcoming_gaps_hint": "En los próximos 7 días",
+    "week_covered": "Próximos 7 días cubiertos",
+    "participants": "Participantes",
+    "trend_title": "Participantes · últimos 7 días",
+    "top_empty": "Aún no hay puntos en este período.",
+    "streak_days": "Racha de {count} días",
+    "no_question_today": "Hoy no hay ninguna pregunta publicada: los miembros no verán el reto.",
+    "create_today": "Crear pregunta de hoy",
+    "top_points": "Más puntos",
+    "top_streaks": "Mejores rachas",
+    "period": "Período",
+    "streaks_empty": "Aún nadie tiene racha.",
+    "current_streak": "Racha actual: {count} días",
+    "streak_broken": "Sin racha activa",
+    "days": "{count} días"
+  }
+}

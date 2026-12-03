@@ -44,7 +44,11 @@ export default function AuthLayout({
   const appLogo = get<string | null>("app_logo");
 
   const hasBanner = banner && !banner.includes("placeholder");
-  const features = t("login.panel_features") as unknown as string[];
+  const features = [
+    t("login.panel_features.members"),
+    t("login.panel_features.finances"),
+    t("login.panel_features.events"),
+  ];
 
   const handleLanguageChange = (newLocale: string) => {
     if (newLocale === locale) return;
@@ -253,7 +257,7 @@ export default function AuthLayout({
             </div>
 
             {/* Feature list */}
-            {Array.isArray(features) && features.length > 0 && (
+            {features.length > 0 && (
               <div className="grid grid-cols-3 gap-3">
                 {features.map((feature, idx) => (
                   <div

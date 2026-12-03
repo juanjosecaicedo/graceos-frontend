@@ -1,0 +1,119 @@
+{
+  "title": "Grupos Pequeños y Células",
+  "description": "Gestiona células, miembros, solicitudes de ingreso y sesiones semanales.",
+  "list": {
+    "breadcrumb": "Grupos Pequeños",
+    "new_button": "Nuevo grupo",
+    "empty": "No se encontraron grupos pequeños.",
+    "delete_title": "¿Eliminar grupo pequeño?",
+    "delete_description": "Esta acción no se puede deshacer."
+  },
+  "filters": {
+    "all": "Todos",
+    "category_label": "Categoría",
+    "day_label": "Día",
+    "status_label": "Estado",
+    "search_placeholder": "Buscar por nombre o dirección..."
+  },
+  "categories": {
+    "general": "General",
+    "youth": "Jóvenes",
+    "couples": "Parejas",
+    "men": "Hombres",
+    "women": "Mujeres",
+    "kids": "Niños"
+  },
+  "days": {
+    "monday": "Lunes",
+    "tuesday": "Martes",
+    "wednesday": "Miércoles",
+    "thursday": "Jueves",
+    "friday": "Viernes",
+    "saturday": "Sábado",
+    "sunday": "Domingo"
+  },
+  "status": {
+    "active": "Activo",
+    "inactive": "Inactivo"
+  },
+  "roles": {
+    "member": "Miembro",
+    "co_leader": "Co-líder",
+    "leader": "Líder"
+  },
+  "member_status": {
+    "pending": "Pendiente",
+    "active": "Activo",
+    "left": "Retirado"
+  },
+  "columns": {
+    "name": "Grupo",
+    "category": "Categoría",
+    "schedule": "Horario",
+    "leader": "Líder",
+    "members": "Miembros",
+    "status": "Estado"
+  },
+  "create": {
+    "title": "Nuevo Grupo Pequeño",
+    "description": "Crea una nueva célula o grupo pequeño.",
+    "breadcrumb": "Nuevo",
+    "card_title": "Datos del grupo"
+  },
+  "form": {
+    "name_label": "Nombre",
+    "name_placeholder": "Ej. Célula Norte",
+    "category_label": "Categoría",
+    "status_label": "Estado",
+    "day_label": "Día de reunión",
+    "day_placeholder": "Seleccionar día...",
+    "time_label": "Hora",
+    "leader_label": "Líder",
+    "leader_placeholder": "Seleccionar líder...",
+    "capacity_label": "Capacidad máxima",
+    "address_label": "Dirección",
+    "description_label": "Descripción",
+    "is_open_label": "Abierto a nuevas inscripciones",
+    "submit_create": "Crear grupo",
+    "submit_update": "Guardar cambios"
+  },
+  "detail": {
+    "title": "Detalle de Grupo",
+    "not_found": "No se encontró el grupo pequeño.",
+    "edit_title": "Editar Grupo Pequeño",
+    "members_title": "Miembros y Solicitudes",
+    "members_empty": "Aún no hay miembros en este grupo."
+  },
+  "sessions": {
+    "title": "Sesiones Semanales",
+    "empty": "No hay sesiones registradas.",
+    "new_button": "Nueva sesión",
+    "dialog_title": "Registrar Sesión Semanal",
+    "date_label": "Fecha",
+    "topic_label": "Tema",
+    "visitors_label": "Visitantes",
+    "visitors_count": "Visitantes",
+    "notes_label": "Notas",
+    "attendance_label": "Asistencia de miembros",
+    "submit": "Guardar sesión"
+  },
+  "validation": {
+    "name_min": "El nombre debe tener al menos 2 caracteres.",
+    "date_required": "La fecha es requerida.",
+    "topic_min": "El tema debe tener al menos 2 caracteres."
+  },
+  "messages": {
+    "create_success": "Grupo creado correctamente.",
+    "create_error": "Error al crear el grupo.",
+    "update_success": "Grupo actualizado correctamente.",
+    "update_error": "Error al actualizar el grupo.",
+    "delete_success": "Grupo eliminado correctamente.",
+    "delete_error": "Error al eliminar el grupo.",
+    "approve_success": "Solicitud aprobada.",
+    "approve_error": "Error al aprobar solicitud.",
+    "reject_success": "Solicitud rechazada.",
+    "reject_error": "Error al rechazar solicitud.",
+    "session_success": "Sesión registrada correctamente.",
+    "session_error": "Error al registrar la sesión."
+  }
+}

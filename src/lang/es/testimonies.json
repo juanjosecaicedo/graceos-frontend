@@ -1,0 +1,48 @@
+{
+  "title": "Muro de Testimonios",
+  "description": "Modera los testimonios compartidos por los miembros.",
+  "list": {
+    "breadcrumb": "Testimonios",
+    "empty": "No se encontraron testimonios.",
+    "delete_title": "¿Eliminar testimonio?",
+    "delete_description": "Esta acción no se puede deshacer."
+  },
+  "filters": {
+    "all": "Todos",
+    "status_label": "Estado",
+    "category_label": "Categoría",
+    "search_placeholder": "Buscar por título o contenido..."
+  },
+  "status": {
+    "pending": "Pendiente",
+    "approved": "Aprobado",
+    "rejected": "Rechazado"
+  },
+  "categories": {
+    "healing": "Sanidad",
+    "provision": "Provisión",
+    "salvation": "Salvación",
+    "family": "Familia",
+    "answered_prayer": "Oración respondida",
+    "other": "Otro"
+  },
+  "columns": {
+    "testimony": "Testimonio",
+    "author": "Autor",
+    "anonymous_on_wall": "Anónimo en muro",
+    "category": "Categoría",
+    "status": "Estado",
+    "encouragements": "Ánimos"
+  },
+  "actions": {
+    "approve": "Aprobar",
+    "reject": "Rechazar"
+  },
+  "messages": {
+    "moderate_error": "Error al moderar el testimonio.",
+    "moderate_approve_success": "Testimonio aprobado.",
+    "moderate_reject_success": "Testimonio rechazado.",
+    "delete_success": "Testimonio eliminado.",
+    "delete_error": "Error al eliminar el testimonio."
+  }
+}

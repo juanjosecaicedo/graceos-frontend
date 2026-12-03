@@ -1,0 +1,12 @@
+{
+  "title": "Access Denied",
+  "description": "You do not have sufficient permissions to access this page",
+  "reason_title": "Why am I seeing this message?",
+  "reason_1": "Your current role does not include the required permissions",
+  "reason_2": "The page requires specific permissions you do not have",
+  "reason_3": "Your account may be pending activation",
+  "dashboard": "Go to Dashboard",
+  "back": "Go Back",
+  "help_title": "Do you need access to this page?",
+  "help_message": "Contact your administrator to request the required permissions."
+}

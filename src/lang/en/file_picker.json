@@ -1,0 +1,37 @@
+{
+  "title": "Select file",
+  "description": "Choose an existing file or upload a new one.",
+  "tabs": {
+    "library": "Library",
+    "upload": "Upload file"
+  },
+  "library": {
+    "search_placeholder": "Search file by name...",
+    "empty": "No files found for these filters.",
+    "error": "Files could not be loaded."
+  },
+  "footer": {
+    "selected": "Selected: {name}",
+    "none_selected": "No file selected",
+    "cancel": "Cancel",
+    "confirm": "Use file"
+  },
+  "uploader": {
+    "folder_missing_title": "Media folder not configured",
+    "folder_missing_desc": "No destination folder was found for uploads. Set it up in Settings before continuing.",
+    "church_label": "File owner church",
+    "church_placeholder": "Select a church",
+    "church_hint": "Select the church this file belongs to before uploading.",
+    "dropzone_cta": "Drag a file here or",
+    "dropzone_browse": "browse your files",
+    "accepted_formats": "Accepted formats: {formats}",
+    "all_formats": "All formats",
+    "error_title": "Could not add the file",
+    "upload_success": "File uploaded successfully",
+    "upload_error": "Error uploading the file"
+  },
+  "field": {
+    "empty_label": "Select file",
+    "change_label": "Change"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "absences": {
+    "badge": "Staff & Membership Management",
+    "title": "Absence Requests",
+    "description": "Submit your vacation, leave, or medical leave requests and review your request history.",
+    "loading": {
+      "session": "Verifying session..."
+    },
+    "messages": {
+      "not_staff": "Only pastors and employees can submit absence requests."
+    },
+    "actions": {
+      "portal": "My Requests",
+      "new": "New Request"
+    },
+    "card": {
+      "history": "Absence History",
+      "new": "New Absence Request",
+      "my": "My Absence Requests",
+      "greeting": "Hello {name}.",
+      "member_description": "As a church member, you can review the history of recorded absences.",
+      "form_description": "Complete the details to submit your absence request.",
+      "portal_description": "Review the status of your requests or submit a new one."
+    },
+    "footer": {
+      "security": "Secure Pastoral and Staff Administration System",
+      "company": "GraceOS Church",
+      "rights": "All rights reserved."
+    },
+    "lookup": {
+      "badge": "Staff & Pastors Identification",
+      "title": "Check Your Document",
+      "description": "Enter your ID or registered document to manage your absences and leave requests.",
+      "not_staff": "You entered as a general member. Absence creation is reserved for pastors and contracted staff.",
+      "security": "Secure Pastoral and Staff Administration System",
+      "company": "GraceOS Church",
+      "rights": "All rights reserved."
+    }
+  },
+  "appointments": {
+    "badge": "Pastoral Care & Counseling",
+    "title": "Book an Appointment",
+    "description": "Book an appointment with us by completing the form below or review your previous appointments.",
+    "loading": {
+      "session": "Verifying member session..."
+    },
+    "lookup": {
+      "badge": "Member Identification",
+      "title": "Check Your Document",
+      "description": "Enter your ID or registered document to access your appointments.",
+      "security": "Secure Pastoral Administration System",
+      "company": "GraceOS Church",
+      "rights": "All rights reserved."
+    },
+    "card": {
+      "title": "Book an Appointment",
+      "greeting": "Hello {name}.",
+      "message": "Manage your appointments or request a new one."
+    },
+    "actions": {
+      "portal": "My Appointments",
+      "new": "New Appointment"
+    },
+    "footer": {
+      "security": "Secure Pastoral Administration System",
+      "company": "GraceOS Church",
+      "rights": "All rights reserved."
+    }
+  },
+  "member": {
+    "success": {
+      "title": "Registration Successful!",
+      "description": "Thank you for registering as a member. Your information has been saved successfully."
+    },
+    "title": "Member Registration",
+    "description": "Join our community by completing the form below.",
+    "submit_button": "Finish Registration",
+    "footer": {
+      "company": "Church Administration System",
+      "rights": "All rights reserved."
+    }
+  }
+}

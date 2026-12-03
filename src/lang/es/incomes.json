@@ -1,0 +1,138 @@
+{
+  "messages": {
+    "create_error": "Error al crear el ingreso",
+    "create_success": "Ingreso creado correctamente",
+    "name_desc": "Nombre: {name}",
+    "bulk_create_error": "Error al crear los ingresos",
+    "bulk_create_success": "Ingresos creados correctamente",
+    "bulk_create_success_desc": "Se crearon {count} ingresos",
+    "update_error": "Error al actualizar el ingreso",
+    "update_success": "Ingreso actualizado correctamente",
+    "delete_error": "Error al eliminar el ingreso",
+    "delete_success": "Ingreso eliminado correctamente",
+    "fetch_error": "Error al obtener los ingresos",
+    "not_invoiced_fetch_error": "Error al obtener los ingresos sin facturar",
+    "stats_fetch_error": "Error al obtener las estadísticas de ingresos",
+    "siigo_send_success": "Ingreso enviado a Siigo correctamente",
+    "siigo_send_error": "Error al enviar a Siigo"
+  },
+  "page": {
+    "title": "Ingresos",
+    "description": "Aquí puedes ver los ingresos registrados.",
+    "breadcrumb": "Ingresos"
+  },
+  "table": {
+    "search_placeholder": "Buscar por nombre del ingreso...",
+    "empty_message": "No se encontraron ingresos.",
+    "categories_link": "Categorías de Ingresos",
+    "actions": "Acciones",
+    "open_actions": "Más acciones para {name}",
+    "send_to_siigo": "Enviar a Siigo"
+  },
+  "columns": {
+    "name": "Nombre del Ingreso",
+    "category": "Categoría",
+    "no_category": "Sin categoría",
+    "church": "Iglesia",
+    "date": "Fecha",
+    "donor": "Donante",
+    "amount": "Monto",
+    "metadata": "Metadatos",
+    "created_at": "Creado: {date}",
+    "updated_at": "Actualizado: {date}"
+  },
+  "form": {
+    "new_income": "Nuevo Ingreso",
+    "create_title": "Crear Nuevo Ingreso",
+    "edit_title": "Editar Ingreso",
+    "create_description": "Ingresa los datos del nuevo ingreso.",
+    "edit_description": "Actualiza los datos del ingreso.",
+    "church": "Iglesia",
+    "church_placeholder": "Seleccionar Iglesia",
+    "name": "Nombre del Ingreso",
+    "name_placeholder": "Ingreso",
+    "category": "Categoría",
+    "category_placeholder": "Seleccionar Categoría",
+    "category_search_placeholder": "Buscar categoría...",
+    "category_empty": "No se encontraron categorías.",
+    "create_categories": "Crear categorías",
+    "date": "Fecha",
+    "date_placeholder": "Seleccione una fecha",
+    "donor": "Donante",
+    "donor_placeholder": "Nombre del donante",
+    "member": "Miembro",
+    "member_placeholder": "Seleccionar Miembro",
+    "donor_or_member_hint": "Ingrese el nombre del donante o seleccione un miembro del sistema.",
+    "amount": "Monto",
+    "cancel": "Cancelar",
+    "saving": "Guardando...",
+    "submit_create": "Crear Ingreso",
+    "submit_update": "Actualizar Ingreso"
+  },
+  "form_multiple": {
+    "trigger_button": "Crear múltiples ingresos",
+    "title": "Crear múltiples ingresos",
+    "description": "Registra múltiples ingresos de una sola vez con la misma categoría",
+    "group_name": "Nombre del Grupo",
+    "group_name_placeholder": "Ej: Diezmos Domingo 20/11",
+    "section_title": "Ingresos",
+    "add_row": "Agregar Ingreso",
+    "col_donor_member": "Donante / Miembro",
+    "col_amount": "Monto",
+    "col_date": "Fecha",
+    "or_separator": "O",
+    "remove_row": "Eliminar ingreso {index}",
+    "donor_or_member_hint": "Ingrese el nombre del donante o seleccione un miembro del sistema.",
+    "submit": "Guardar Ingresos"
+  },
+  "combobox": {
+    "placeholder": "Seleccionar ingreso...",
+    "placeholder_optional": "Seleccionar ingreso (opcional)...",
+    "search_placeholder": "Buscar por nombre...",
+    "loading": "Cargando ingresos...",
+    "empty": "No se encontraron ingresos.",
+    "clear": "Limpiar selección"
+  },
+  "stats": {
+    "loading": "Cargando...",
+    "total_title": "Total de Ingresos",
+    "total_subtitle": "Todos los registros",
+    "current_month_title": "Mes Actual",
+    "current_month_subtitle": "Ingresos del mes en curso",
+    "month_records_title": "Registros del Mes",
+    "month_records_singular": "{count} registro este mes",
+    "month_records_plural": "{count} registros este mes"
+  },
+  "charts": {
+    "loading": "Cargando datos...",
+    "no_data": "No hay datos disponibles",
+    "category": {
+      "title": "Ingresos por Categoría",
+      "description": "Distribución del mes actual",
+      "total": "Total: {amount}",
+      "active_singular": "{count} categoría activa",
+      "active_plural": "{count} categorías activas"
+    },
+    "trend": {
+      "title": "Tendencia de Ingresos",
+      "series_incomes": "Ingresos",
+      "series_count": "Cantidad",
+      "growth": "Crecimiento del {percentage}% este mes",
+      "decline": "Disminución del {percentage}% este mes",
+      "no_change": "Sin cambios este mes",
+      "footer_subtitle": "Mostrando ingresos totales de los últimos {months} meses"
+    }
+  },
+  "validation": {
+    "amount_required": "El monto es requerido",
+    "amount_positive": "El monto debe ser mayor a 0",
+    "category_name_min": "El nombre de la categoría debe tener al menos 2 caracteres",
+    "color_invalid": "Debe ser un color hexadecimal válido",
+    "name_required": "El nombre es requerido",
+    "category_required": "Debe seleccionar una categoría",
+    "date_invalid": "Fecha inválida",
+    "church_required": "La iglesia es requerida",
+    "donor_or_member_required": "Debe ingresar un miembro o un donante",
+    "min_one_income": "Debe agregar al menos un ingreso"
+  }
+}

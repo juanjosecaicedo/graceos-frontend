@@ -1,0 +1,103 @@
+{
+  "title": "Peticiones de Oración",
+  "description": "Gestiona y modera las peticiones de oración de la iglesia.",
+  "list": {
+    "breadcrumb": "Peticiones de Oración",
+    "new_button": "Nueva petición",
+    "empty": "No se encontraron peticiones de oración.",
+    "delete_title": "¿Eliminar petición de oración?",
+    "delete_description": "Esta acción no se puede deshacer. La petición será eliminada permanentemente."
+  },
+  "filters": {
+    "all": "Todos",
+    "status_label": "Estado",
+    "visibility_label": "Visibilidad",
+    "search_placeholder": "Buscar por título o descripción..."
+  },
+  "status": {
+    "active": "Activa",
+    "answered": "Respondida",
+    "archived": "Archivada"
+  },
+  "visibility": {
+    "public": "Pública",
+    "pastoral_only": "Solo Equipo Pastoral",
+    "anonymous": "Anónima"
+  },
+  "columns": {
+    "request": "Petición",
+    "author": "Autor",
+    "anonymous_on_wall": "Anónima en muro",
+    "visibility": "Visibilidad",
+    "status": "Estado",
+    "prayers_count": "Oraciones",
+    "created_at": "Fecha"
+  },
+  "actions": {
+    "view": "Ver detalle",
+    "mark_answered": "Marcar como respondida",
+    "approve": "Aprobar",
+    "archive": "Archivar",
+    "unarchive": "Desarchivar",
+    "delete": "Eliminar"
+  },
+  "detail": {
+    "title": "Detalle de Petición",
+    "not_found": "No se encontró la petición de oración.",
+    "moderated_badge": "Moderada",
+    "author_label": "Solicitante",
+    "anonymous_pastoral_notice": "Visible solo para cuidado pastoral (anónima en el muro)",
+    "answered_section_title": "Oración respondida",
+    "no_answered_note": "Marcada como respondida sin nota adicional.",
+    "actions_title": "Acciones",
+    "metadata_title": "Información",
+    "church_label": "Iglesia",
+    "created_at_label": "Creada",
+    "updated_at_label": "Actualizada",
+    "moderated_at_label": "Moderada"
+  },
+  "answer_dialog": {
+    "title": "Marcar como respondida",
+    "description": "Agrega una nota opcional de testimonio o agradecimiento.",
+    "note_label": "Nota de respuesta (opcional)",
+    "note_placeholder": "Ej. Dios respondió esta petición...",
+    "submit": "Confirmar respuesta"
+  },
+  "create": {
+    "title": "Nueva Petición de Oración",
+    "description": "Registra una petición de oración en nombre de un miembro.",
+    "breadcrumb": "Nueva",
+    "card_title": "Detalles de la petición"
+  },
+  "form": {
+    "member_label": "Miembro",
+    "member_placeholder": "Seleccionar miembro...",
+    "title_label": "Título",
+    "title_placeholder": "Ej. Oración por sanidad familiar",
+    "visibility_label": "Visibilidad",
+    "description_label": "Descripción",
+    "description_placeholder": "Describe el motivo de oración...",
+    "submit_create": "Crear petición"
+  },
+  "validation": {
+    "member_required": "Debes seleccionar un miembro.",
+    "title_min": "El título debe tener al menos 3 caracteres.",
+    "title_max": "El título no puede superar 255 caracteres.",
+    "description_min": "La descripción debe tener al menos 5 caracteres.",
+    "answered_note_max": "La nota no puede superar 2000 caracteres."
+  },
+  "messages": {
+    "create_success": "Petición de oración creada.",
+    "create_error": "Error al crear la petición de oración.",
+    "update_success": "Petición de oración actualizada.",
+    "update_error": "Error al actualizar la petición de oración.",
+    "delete_success": "Petición de oración eliminada.",
+    "delete_error": "Error al eliminar la petición de oración.",
+    "moderate_error": "Error al moderar la petición de oración.",
+    "moderate_approve_success": "Petición aprobada.",
+    "moderate_archive_success": "Petición archivada.",
+    "moderate_unarchive_success": "Petición desarchivada.",
+    "answer_success": "Petición marcada como respondida.",
+    "answer_error": "Error al marcar la petición como respondida."
+  }
+}

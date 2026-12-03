@@ -1,0 +1,73 @@
+{
+  "title": "Audit Logs",
+  "description": "System activity logs and operational traceability",
+  "empty_message": "No audit records found.",
+  "user_label": "User",
+  "system_label": "System",
+  "breadcrumbs": {
+    "audit": "Audit"
+  },
+  "columns": {
+    "action": "Action",
+    "entity": "Entity",
+    "user": "User",
+    "result": "Result",
+    "date": "Date"
+  },
+  "filters": {
+    "action": "Action",
+    "all_actions": "All actions",
+    "entity": "Entity",
+    "all_entities": "All entities",
+    "date_range": "Date range"
+  },
+  "status": {
+    "success": "Success (200 OK)",
+    "failure": "Failure"
+  },
+  "badge": {
+    "created": "CREATED",
+    "updated": "UPDATED",
+    "deleted": "DELETED"
+  },
+  "actions": {
+    "view_detail": "View detail"
+  },
+  "stats": {
+    "total_records": "Total Records",
+    "total_desc": "Registered system activities",
+    "historical": "Historical",
+    "monitored_entities": "Monitored Entities",
+    "entities_desc": "Tracked resource types in audit",
+    "active": "Active",
+    "system_status": "System Status",
+    "protected": "Protected",
+    "audit_active": "Audit Active",
+    "status_desc": "Immutable log and real-time traceability"
+  },
+  "detail": {
+    "title": "Audit Detail",
+    "description": "Detailed information about the operation performed and change traceability",
+    "actor_title": "Actor User",
+    "network_title": "Network & Client Context",
+    "metadata_title": "Change Inspection & Metadata",
+    "copy_record": "Copy Record",
+    "copied": "Copied",
+    "copy_json": "Copy JSON",
+    "copy": "Copy",
+    "user_id": "User ID",
+    "church_id": "Church ID",
+    "global": "Global",
+    "na": "N/A",
+    "ip_address": "IP Address",
+    "ip_unknown": "Unknown",
+    "user_agent": "Browser / User Agent",
+    "ua_none": "Not provided",
+    "tab_diff": "Changes Diff",
+    "tab_json": "JSON Payload",
+    "diff_field": "Field",
+    "diff_before": "Before",
+    "diff_after": "After",
+    "no_metadata": "No metadata"
+  }
+}

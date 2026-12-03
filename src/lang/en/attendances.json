@@ -1,0 +1,69 @@
+{
+  "table": {
+    "member": "Member",
+    "reference": "Service / Event",
+    "service": "Service",
+    "event": "Event",
+    "church": "Church",
+    "registered": "Registered",
+    "search_placeholder": "Search by member...",
+    "empty": "No attendance records found."
+  },
+  "validation": {
+    "member_required": "Member is required",
+    "service_or_event_required": "Must select a service or event",
+    "members_min": "At least one member must be selected",
+    "qr_token_required": "QR token is required"
+  },
+  "messages": {
+    "create_error": "Error registering attendance",
+    "create_success": "Attendance recorded successfully",
+    "bulk_create_error": "Error registering attendances",
+    "bulk_create_success": "{count} attendance(s) recorded successfully",
+    "update_error": "Error updating attendance",
+    "update_success": "Attendance updated successfully",
+    "delete_error": "Error deleting attendance",
+    "delete_success": "Attendance deleted successfully",
+    "scan_qr_success": "QR check-in recorded successfully",
+    "scan_qr_error": "Error recording QR check-in"
+  },
+  "qr_checkin": {
+    "button": "QR Check-in",
+    "title": "Quick QR Check-in",
+    "description": "Select the service or event and scan or paste the member's digital card QR token.",
+    "type_service": "Service",
+    "type_event": "Event",
+    "service_label": "Service",
+    "service_placeholder": "Select service...",
+    "event_label": "Event",
+    "event_placeholder": "Select event...",
+    "date_label": "Date (optional)",
+    "token_label": "QR Token",
+    "token_placeholder": "Scan or paste QR token...",
+    "submit": "Record Check-in"
+  },
+  "form": {
+    "trigger_button": "Record Attendance",
+    "title_create": "Record Attendance",
+    "title_edit": "Edit Attendance",
+    "description_create": "Select the service or event and the attending members.",
+    "description_edit": "Update the attendance details.",
+    "type_placeholder": "Select type",
+    "type_service": "Service",
+    "type_event": "Event",
+    "service_placeholder": "Select service",
+    "event_placeholder": "Select event",
+    "member_label": "Member",
+    "member_placeholder": "Select member",
+    "members_label": "Members",
+    "search_placeholder": "Search by name...",
+    "selected_count": "{count} selected",
+    "select_all": "Select all filtered",
+    "selecting_all": "Selecting...",
+    "empty_members": "No members found.",
+    "cancel": "Cancel",
+    "submit_create": "Register",
+    "submit_create_count": "Register {count}",
+    "submit_edit": "Update"
+  }
+}

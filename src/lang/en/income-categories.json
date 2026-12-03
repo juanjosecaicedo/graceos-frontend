@@ -1,0 +1,11 @@
+{
+  "messages": {
+    "create_error": "Error creating the income category",
+    "create_success": "Category created successfully",
+    "update_error": "Error updating the income category",
+    "update_success": "Category updated successfully",
+    "delete_error": "Error deleting the income category",
+    "delete_success": "Category deleted successfully",
+    "name_desc": "Name: {name}"
+  }
+}

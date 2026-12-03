@@ -1,0 +1,6 @@
+{
+  "error_title": "Error de validación",
+  "invalid_data": "La solicitud contiene datos inválidos.",
+  "color_required": "El color es requerido",
+  "name_min_2": "El nombre debe tener al menos 2 caracteres"
+}

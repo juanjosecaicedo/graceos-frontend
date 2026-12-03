@@ -1,0 +1,27 @@
+{
+  "messages": {
+    "course_create_error": "Error al crear el curso",
+    "course_create_success": "Curso creado correctamente",
+    "course_update_error": "Error al actualizar el curso",
+    "course_update_success": "Curso actualizado correctamente",
+    "course_delete_error": "Error al eliminar el curso",
+    "course_delete_success": "Curso eliminado correctamente",
+    "name_desc": "Nombre: {name}",
+    "enrollment_create_error": "Error al crear la inscripción",
+    "enrollment_create_success": "Inscripción creada correctamente",
+    "enrollment_update_error": "Error al actualizar la inscripción",
+    "enrollment_update_success": "Inscripción actualizada correctamente",
+    "enrollment_delete_error": "Error al eliminar la inscripción",
+    "enrollment_delete_success": "Inscripción eliminada correctamente",
+    "lesson_create_error": "Error al crear la lección",
+    "lesson_create_success": "Lección creada correctamente",
+    "lesson_update_error": "Error al actualizar la lección",
+    "lesson_update_success": "Lección actualizada correctamente",
+    "lesson_delete_error": "Error al eliminar la lección",
+    "lesson_delete_success": "Lección eliminada correctamente",
+    "progress_save_error": "Error al actualizar el progreso",
+    "progress_save_success": "Progreso actualizado correctamente",
+    "progress_delete_error": "Error al eliminar el progreso",
+    "progress_delete_success": "Progreso eliminado correctamente"
+  }
+}

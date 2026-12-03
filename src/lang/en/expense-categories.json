@@ -1,0 +1,11 @@
+{
+  "messages": {
+    "create_error": "Error creating the expense category",
+    "create_success": "Category created successfully",
+    "update_error": "Error updating the expense category",
+    "update_success": "Category updated successfully",
+    "delete_error": "Error deleting the expense category",
+    "delete_success": "Category deleted successfully",
+    "name_desc": "Name: {name}"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "page_title": "Roles & Permissions",
+  "page_desc": "Customizable role system with granular permissions",
+  "create_button": "Create Custom Role",
+  "create_first": "Create First Role",
+  "copy_suffix": "(Copy)",
+  "loading": "Loading roles and permissions...",
+  "stats": {
+    "total_roles": "Total Roles",
+    "total_roles_desc": "Registered roles",
+    "assigned_users": "Assigned Users",
+    "assigned_users_desc": "Total users with roles",
+    "available_permissions": "Available Permissions",
+    "available_permissions_desc": "Granular permissions"
+  },
+  "roles_list": {
+    "title": "Roles",
+    "description": "Configured roles in the system",
+    "empty_title": "No roles found",
+    "empty_desc": "Create specific roles for your church's needs",
+    "permissions_label": "Assigned permissions",
+    "no_permissions": "No permissions assigned",
+    "show_more": "+{count} more",
+    "show_less": "Show less"
+  },
+  "matrix": {
+    "title": "Permissions Matrix",
+    "description": "Overview of permissions per role — click each cell to toggle on or off",
+    "search_placeholder": "Search permission by name or key...",
+    "permission_column": "Permission",
+    "permission_granted": "Permission granted (click to revoke)",
+    "permission_revoked": "No permission (click to grant)",
+    "no_matches": "No permissions matched your search.",
+    "loading": "Loading permissions matrix..."
+  },
+  "dialog": {
+    "create_title": "Create New Role",
+    "edit_title": "Edit Role",
+    "create_desc": "Create a new role with specific permissions for your organization.",
+    "edit_desc": "Update role information.",
+    "name_label": "Role Name",
+    "name_placeholder": "Ex: Worship Leader",
+    "name_required": "Role name is required",
+    "guard_label": "Guard",
+    "guard_required": "Guard is required",
+    "cancel": "Cancel",
+    "save_create": "Create Role",
+    "save_edit": "Save Changes",
+    "saving": "Saving..."
+  },
+  "delete_dialog": {
+    "title": "Delete Role?",
+    "desc": "This will permanently delete the role {name}. This action cannot be undone.",
+    "cancel": "Cancel",
+    "confirm": "Delete Role"
+  },
+  "messages": {
+    "create_success": "Role created successfully.",
+    "create_error": "Error creating the role",
+    "update_success": "Role updated successfully.",
+    "update_error": "Error updating the role",
+    "delete_success": "Role deleted successfully.",
+    "delete_error": "Error deleting the role",
+    "permission_update_error": "Error updating the permission"
+  }
+}

@@ -13,7 +13,7 @@ export default function QrGeneratorPage() {
       title={t("qr-codes.page_title")}
       description={t("qr-codes.page_desc")}
       permission_view={PERMISSIONS.QR_CODES.VIEW}
-      breadcrumbs={[{ label: t("qr_generator") || "QR Generator", href: `/${locale}/qr-generator` }]}
+      breadcrumbs={[{ label: t("qr_generator.title"), href: `/${locale}/qr-generator` }]}
     >
       <QrGeneratorContent />
     </LayoutPage>

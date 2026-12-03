@@ -14,6 +14,7 @@ import { EventPaymentSection } from "./form/EventPaymentSection";
 import { EventOrganizationFields } from "./form/EventOrganizationFields";
 import { useEventFormState } from "./form/useEventFormState";
 import type { EventFormProps } from "./form/eventFormTypes";
+import { notifyInvalidEventForm } from "./form/eventFormInvalid";
 
 export function EventForm(props: EventFormProps) {
   const {
@@ -24,7 +25,7 @@ export function EventForm(props: EventFormProps) {
   } = useEventFormState(props);
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+    <form onSubmit={form.handleSubmit(onSubmit, (errors) => notifyInvalidEventForm(errors, t))} className="space-y-6">
       <div className="space-y-4">
         <Controller
           control={form.control}

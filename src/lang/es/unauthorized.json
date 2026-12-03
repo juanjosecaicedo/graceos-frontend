@@ -1,0 +1,6 @@
+{
+  "title": "Acceso Denegado",
+  "description": "No tienes permisos para realizar esta acción o acceder a esta página.",
+  "required_permissions": "Permisos requeridos:",
+  "contact_admin": "Contacta al administrador del sistema si crees que esto es un error."
+}

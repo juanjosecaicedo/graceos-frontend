@@ -1,0 +1,27 @@
+{
+  "messages": {
+    "send_error": "No se pudo enviar el feedback"
+  },
+  "title": "Enviar Feedback",
+  "trigger": "Feedback",
+  "close": "Cerrar",
+  "open_aria": "Abrir feedback",
+  "close_aria": "Cerrar feedback",
+  "close_panel_aria": "Cerrar panel de feedback",
+  "type_group_aria": "Tipo de feedback",
+  "type_option_aria": "Tipo de feedback: {type}",
+  "types": {
+    "bug_report": "Reporte de Error",
+    "feature_idea": "Idea de Mejora",
+    "general": "General"
+  },
+  "message_label": "Mensaje de feedback",
+  "placeholder": "Comparte tus pensamientos...",
+  "characters_remaining": "{remaining} de {max} caracteres restantes",
+  "submit": "Enviar Feedback",
+  "sending": "Enviando…",
+  "success": {
+    "title": "¡Gracias por tu feedback!",
+    "description": "Tu mensaje ha sido recibido. Lo revisaremos pronto."
+  }
+}

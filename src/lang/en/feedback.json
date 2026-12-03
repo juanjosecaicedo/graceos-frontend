@@ -1,0 +1,27 @@
+{
+  "messages": {
+    "send_error": "Could not send the feedback"
+  },
+  "title": "Send Feedback",
+  "trigger": "Feedback",
+  "close": "Close",
+  "open_aria": "Open feedback",
+  "close_aria": "Close feedback",
+  "close_panel_aria": "Close feedback panel",
+  "type_group_aria": "Feedback type",
+  "type_option_aria": "Feedback type: {type}",
+  "types": {
+    "bug_report": "Bug Report",
+    "feature_idea": "Feature Idea",
+    "general": "General"
+  },
+  "message_label": "Feedback message",
+  "placeholder": "Share your thoughts...",
+  "characters_remaining": "{remaining} of {max} characters remaining",
+  "submit": "Send Feedback",
+  "sending": "Sending…",
+  "success": {
+    "title": "Thank you for your feedback!",
+    "description": "Your message has been received. We will review it soon."
+  }
+}

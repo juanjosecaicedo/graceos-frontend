@@ -1,0 +1,56 @@
+{
+  "title": "Seguimiento Espiritual",
+  "description": "Puntuación y crecimiento espiritual de los miembros por iglesia",
+  "select_church_label": "Iglesia:",
+  "select_church_placeholder": "Selecciona una iglesia...",
+  "no_churches_available": "No hay iglesias disponibles",
+  "updating": "Actualizando...",
+  "member_single": "miembro",
+  "member_plural": "miembros",
+  "empty_church_title": "Selecciona una iglesia",
+  "empty_church_description": "Elige una iglesia en el selector para explorar la puntuación y madurez espiritual de sus miembros.",
+  "stats": {
+    "total_members": "Total Miembros",
+    "registered": "registrados",
+    "active": "Activos",
+    "baptized": "Bautizados",
+    "avg_score": "Puntuación Promedio",
+    "pts": "pts"
+  },
+  "filters": {
+    "search_placeholder": "Buscar por nombre...",
+    "status": "Estado",
+    "all_statuses": "Todos los estados",
+    "active": "Activos",
+    "inactive": "Inactivos"
+  },
+  "levels": {
+    "title": "Niveles:",
+    "leader": "Líder",
+    "mature": "Maduro",
+    "growing": "En Crecimiento",
+    "new_believer": "Nuevo Creyente"
+  },
+  "breakdown": {
+    "seniority": "Antigüedad",
+    "baptized": "Bautismo",
+    "team": "Equipos",
+    "event_attendance": "Eventos",
+    "service_attendance": "Cultos",
+    "pastor": "Pastor",
+    "church_responsible": "Responsable"
+  },
+  "member_card": {
+    "pastor": "Pastor",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "score_label": "Puntuación espiritual",
+    "baptized_badge": "Bautizado"
+  },
+  "empty_results_title": "Sin resultados",
+  "empty_results_description": "No se encontraron miembros coincidentes con los filtros aplicados.",
+  "list": {
+    "showing": "Mostrando {filtered} de {total} miembros",
+    "sorted_by": "Ordenados por puntuación espiritual"
+  }
+}

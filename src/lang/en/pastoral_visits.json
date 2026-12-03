@@ -1,0 +1,83 @@
+{
+  "title": "Pastoral Care & Visits",
+  "description": "Manage home, hospital visits and absence alerts.",
+  "list": {
+    "breadcrumb": "Pastoral Visits",
+    "new_button": "New visit",
+    "empty": "No visits found.",
+    "delete_title": "Delete visit?",
+    "delete_description": "This action cannot be undone."
+  },
+  "filters": {
+    "all": "All",
+    "status_label": "Status",
+    "reason_label": "Reason"
+  },
+  "status": {
+    "pending": "Pending",
+    "scheduled": "Scheduled",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  },
+  "types": {
+    "home_visit": "Home visit",
+    "hospital": "Hospital",
+    "phone_call": "Phone call",
+    "counseling": "Counseling"
+  },
+  "reasons": {
+    "absence_alert": "Absence alert",
+    "new_member": "New member",
+    "illness": "Illness",
+    "bereavement": "Bereavement",
+    "requested": "Requested",
+    "other": "Other"
+  },
+  "columns": {
+    "member": "Member",
+    "visit_type": "Type",
+    "reason": "Reason",
+    "assigned": "Assigned to",
+    "scheduled_at": "Scheduled",
+    "status": "Status"
+  },
+  "actions": {
+    "complete": "Mark as completed"
+  },
+  "complete_dialog": {
+    "title": "Complete visit",
+    "description": "Record the outcome of the visit.",
+    "outcome_label": "Outcome",
+    "notes_label": "Notes (optional)",
+    "submit": "Complete"
+  },
+  "create": {
+    "title": "New Pastoral Visit",
+    "description": "Schedule a pastoral care visit.",
+    "breadcrumb": "New",
+    "card_title": "Visit details"
+  },
+  "form": {
+    "member_label": "Member",
+    "member_placeholder": "Select member...",
+    "type_label": "Visit type",
+    "reason_label": "Reason",
+    "assigned_label": "Assign to",
+    "assigned_placeholder": "Select responsible...",
+    "scheduled_label": "Date and time",
+    "notes_label": "Notes",
+    "submit_create": "Create visit"
+  },
+  "validation": {
+    "member_required": "Please select a member.",
+    "outcome_min": "Outcome must be at least 2 characters."
+  },
+  "messages": {
+    "create_success": "Visit created.",
+    "create_error": "Failed to create visit.",
+    "complete_success": "Visit completed.",
+    "complete_error": "Failed to complete visit.",
+    "delete_success": "Visit deleted.",
+    "delete_error": "Failed to delete visit."
+  }
+}

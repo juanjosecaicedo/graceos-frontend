@@ -1,0 +1,83 @@
+{
+  "absences": {
+    "badge": "Gestión de Personal & Membresía",
+    "title": "Solicitud de Ausencias",
+    "description": "Registra tus solicitudes de vacaciones, permisos o incapacidades médicas y consulta el historial de tus solicitudes.",
+    "loading": {
+      "session": "Verificando sesión..."
+    },
+    "messages": {
+      "not_staff": "Solo los pastores y empleados pueden registrar solicitudes de ausencia."
+    },
+    "actions": {
+      "portal": "Mis Solicitudes",
+      "new": "Nueva Solicitud"
+    },
+    "card": {
+      "history": "Historial de Ausencias",
+      "new": "Nueva Solicitud de Ausencia",
+      "my": "Mis Solicitudes de Ausencia",
+      "greeting": "Hola {name}.",
+      "member_description": "Como miembro de la iglesia, puedes consultar el historial de ausencias registradas.",
+      "form_description": "Completa los datos para registrar tu solicitud de ausencia.",
+      "portal_description": "Revisa el estado de tus solicitudes o registra una nueva."
+    },
+    "footer": {
+      "security": "Sistema Seguro de Administración Pastoral y de Personal",
+      "company": "Iglesia GraceOS",
+      "rights": "Todos los derechos reservados."
+    },
+    "lookup": {
+      "badge": "Identificación de Personal & Pastores",
+      "title": "Consulta tu Documento",
+      "description": "Ingresa tu cédula o documento registrado para gestionar tus ausencias y permisos.",
+      "not_staff": "Ingresaste como miembro general. La creación de ausencias está reservada para pastores y colaboradores contratados.",
+      "security": "Sistema Seguro de Administración Pastoral y de Personal",
+      "company": "Iglesia GraceOS",
+      "rights": "Todos los derechos reservados."
+    }
+  },
+  "appointments": {
+    "badge": "Atención Pastoral & Consejería",
+    "title": "Agendar Cita",
+    "description": "Agenda una cita con nosotros completando el siguiente formulario o consulta tus citas previas.",
+    "loading": {
+      "session": "Verificando sesión de miembro..."
+    },
+    "lookup": {
+      "badge": "Identificación de Miembro",
+      "title": "Consulta tu Documento",
+      "description": "Ingresa tu cédula o documento registrado para ingresar a tus citas.",
+      "security": "Sistema Seguro de Administración Pastoral",
+      "company": "Iglesia GraceOS",
+      "rights": "Todos los derechos reservados."
+    },
+    "card": {
+      "title": "Agendar Cita",
+      "greeting": "Hola {name}.",
+      "message": "Gestiona tus citas o solicita una nueva."
+    },
+    "actions": {
+      "portal": "Mis Citas",
+      "new": "Nueva Cita"
+    },
+    "footer": {
+      "security": "Sistema Seguro de Administración Pastoral",
+      "company": "Iglesia GraceOS",
+      "rights": "Todos los derechos reservados."
+    }
+  },
+  "member": {
+    "success": {
+      "title": "¡Registro Exitoso!",
+      "description": "Gracias por registrarte como miembro. Tu información ha sido guardada correctamente."
+    },
+    "title": "Registro de Miembro",
+    "description": "Únete a nuestra comunidad completando el siguiente formulario.",
+    "submit_button": "Finalizar Registro",
+    "footer": {
+      "company": "Sistema de Administración de Iglesia",
+      "rights": "Todos los derechos reservados."
+    }
+  }
+}

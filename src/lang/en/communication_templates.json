@@ -1,0 +1,96 @@
+{
+  "page": {
+    "title": "Communication Templates",
+    "description": "Manage communication templates for email and WhatsApp messages",
+    "breadcrumb": "Templates"
+  },
+  "create": {
+    "title": "New Communication Template",
+    "description": "Create a new template for email or WhatsApp messages",
+    "card_title": "New communication template",
+    "card_desc": "Fill in the fields and use the variables panel to insert dynamic data."
+  },
+  "edit": {
+    "title": "Edit Communication Template",
+    "description": "Update template information and content",
+    "card_title": "Edit template",
+    "card_desc": "Modify the fields and use the variables panel to insert dynamic data."
+  },
+  "form": {
+    "type_label": "Template Type",
+    "type_desc": "Message distribution channel.",
+    "type_placeholder": "Select the template type",
+    "type_option_email": "Email (HTML)",
+    "type_option_whatsapp": "WhatsApp (Text)",
+    "key_label": "Key",
+    "key_desc": "Unique identifier for the template.",
+    "key_placeholder": "Select the key",
+    "entity_type_label": "Entity Type",
+    "entity_type_desc": "Defines the variables in the side panel.",
+    "entity_type_placeholder": "Select the entity type",
+    "name_label": "Template Name",
+    "name_placeholder": "Ex: Event registration confirmation",
+    "subject_label": "Email Subject",
+    "subject_placeholder": "Ex: Hello {{name}}, we confirm your registration",
+    "content_label": "Template Content",
+    "content_placeholder": "<p>Hello {{name}}, ...</p>",
+    "content_desc": "Insert dynamic variables with format {{variable}}.",
+    "locale_label": "Language",
+    "locale_placeholder": "Select the language",
+    "locale_option_es": "Spanish (es)",
+    "church_label": "Church",
+    "available_variables": "Available Variables",
+    "no_variables": "Select an entity type to view its dynamic variables.",
+    "copy_variable": "Copy variable",
+    "copy_variable_title": "Copy {{variable}}",
+    "btn_cancel": "Cancel",
+    "btn_create": "Create template",
+    "btn_update": "Update template",
+    "btn_saving": "Saving...",
+    "search": "Search...",
+    "church_placeholder": "Select a church",
+    "preview_subject": "Subject:",
+    "load_default_description": "Load the system's predefined templates for the selected church."
+  },
+  "validation": {
+    "name_required": "The name is required",
+    "content_required": "The body is required",
+    "entity_type_required": "The entity type is required",
+    "locale_required": "The language is required",
+    "church_required": "The church is required",
+    "key_required": "The key is required"
+  },
+  "stats": {
+    "total_templates": "Total Templates",
+    "email_templates": "Email Templates",
+    "whatsapp_templates": "WhatsApp Templates",
+    "entity_types": "Connected Entities",
+    "system_badge": "System",
+    "registered_desc": "Registered templates",
+    "email_desc": "HTML formats for email",
+    "whatsapp_desc": "Direct text messages",
+    "modules_badge": "Modules",
+    "entities_desc": "Dynamic data sources"
+  },
+  "columns": {
+    "name": "Name",
+    "type": "Type",
+    "subject": "Subject",
+    "content": "Content",
+    "entity": "Entity",
+    "locale": "Language",
+    "church": "Church"
+  },
+  "actions": {
+    "new_template": "New template",
+    "load_defaults": "Load defaults",
+    "clear_filter": "Clear",
+    "preview": "Preview"
+  },
+  "messages": {
+    "load_error": "Error loading template",
+    "load_success": "Templates loaded successfully",
+    "create_success": "Template created successfully",
+    "update_success": "Template updated successfully"
+  }
+}

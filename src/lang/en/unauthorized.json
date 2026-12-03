@@ -1,0 +1,6 @@
+{
+  "title": "Access Denied",
+  "description": "You do not have permission to perform this action or access this page.",
+  "required_permissions": "Required permissions:",
+  "contact_admin": "Contact the system administrator if you believe this is an error."
+}

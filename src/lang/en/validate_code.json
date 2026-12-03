@@ -1,0 +1,15 @@
+{
+  "title": "Verify code",
+  "description": "Enter the 6-digit verification code sent to your email.",
+  "sent_to": "Code sent to",
+  "code_label": "Verification code (6 digits)",
+  "code_placeholder": "Enter code",
+  "code_required": "A 6-digit verification code is required",
+  "submit_button": "Verify code",
+  "validating": "Validating...",
+  "error_invalid_code": "Invalid or expired verification code",
+  "resend_code": "Resend code",
+  "resend_in": "Resend code in",
+  "code_sent": "We have sent a 6-digit verification code to your email.",
+  "back_to_forgot": "Change email address"
+}

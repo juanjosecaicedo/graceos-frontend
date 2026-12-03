@@ -1,0 +1,119 @@
+{
+  "title": "Commercial Users",
+  "description": "Management of church commercial users and partners",
+  "btn_new": "New Commercial User",
+  "select_user": "Select user...",
+  "select_commercial_user": "Select commercial user...",
+  "search_placeholder": "Search by name or document...",
+  "loading": "Loading users...",
+  "empty": "No users found.",
+  "created_at": "Created: {date}",
+  "updated_at": "Updated: {date}",
+  "columns": {
+    "name": "Name",
+    "commercial_name": "Commercial Name",
+    "document_type": "Document Type",
+    "document": "Document",
+    "sector": "Sector",
+    "person_type": "Person Type",
+    "business_partner_type": "Type",
+    "phones": "Phones",
+    "email": "Email",
+    "metadata": "Metadata",
+    "identification": "Identification",
+    "type": "Type"
+  },
+  "dialog": {
+    "create_title": "Create commercial user",
+    "edit_title": "Edit commercial user",
+    "create_desc": "Complete the steps to create the commercial user.",
+    "edit_desc": "Complete the steps to update the commercial user."
+  },
+  "steps": {
+    "general_data": "General information",
+    "contact": "Contact"
+  },
+  "form": {
+    "document_type_label": "Document Type",
+    "document_label": "Document",
+    "document_placeholder": "Document number",
+    "name_label": "Name",
+    "name_placeholder": "Company / Full name",
+    "commercial_name_label": "Commercial name",
+    "person_type_label": "Person type",
+    "business_partner_type_label": "Partner type",
+    "sector_label": "Sector",
+    "ciiu_label": "CIIU",
+    "ciiu_placeholder": "CIIU code (optional)",
+    "address_label": "Address",
+    "address_placeholder": "Address",
+    "city_label": "City",
+    "city_placeholder": "City",
+    "state_label": "State / Department",
+    "state_placeholder": "State / Department",
+    "country_label": "Country",
+    "country_placeholder": "Country",
+    "zip_code_label": "Zip code",
+    "phone_label": "Phone",
+    "phone_placeholder": "Phone",
+    "phone2_label": "Phone 2",
+    "email_label": "Email",
+    "email_placeholder": "email@domain.com",
+    "optional": "Optional"
+  },
+  "document_types": {
+    "nit": "Tax ID (NIT)",
+    "national_id": "National ID",
+    "foreigner_id": "Foreigner ID",
+    "passport": "Passport",
+    "other": "Other"
+  },
+  "person_types": {
+    "natural": "Individual",
+    "legal": "Legal entity"
+  },
+  "business_partner_types": {
+    "supplier": "Supplier",
+    "customer": "Customer",
+    "both": "Supplier & Customer"
+  },
+  "sectors": {
+    "commercial": "Commercial",
+    "industrial": "Industrial",
+    "services": "Services",
+    "other": "Other"
+  },
+  "siigo": {
+    "import_from_siigo": "Import from Siigo",
+    "dialog_title": "Import Customers from Siigo",
+    "dialog_description": "Import individual customers or synchronize all from your Siigo account.",
+    "sync_all": "Sync all",
+    "syncing": "Syncing...",
+    "import": "Import",
+    "import_customer": "Import customer",
+    "search_placeholder": "Search in Siigo...",
+    "synced": "Synced",
+    "sync_with_siigo": "Sync with Siigo",
+    "created_success": "Customer created in Siigo successfully",
+    "create_error": "Could not create customer in Siigo"
+  },
+  "messages": {
+    "create_success": "Commercial user created successfully",
+    "create_error": "Error creating commercial user",
+    "update_success": "Commercial user updated successfully",
+    "update_error": "Error updating commercial user",
+    "delete_success": "Commercial user deleted successfully",
+    "delete_error": "Error deleting commercial user",
+    "name_desc": "User {name} has been processed",
+    "sync_success": "Siigo synchronization completed",
+    "sync_success_desc": "Customers have been successfully synchronized",
+    "sync_error": "Error syncing with Siigo",
+    "tax_create_success": "Tax responsibility created successfully",
+    "tax_create_error": "Error creating tax responsibility",
+    "tax_update_success": "Tax responsibility updated successfully",
+    "tax_update_error": "Error updating tax responsibility",
+    "tax_delete_success": "Tax responsibility deleted successfully",
+    "tax_delete_error": "Error deleting tax responsibility",
+    "tax_name_desc": "Responsibility: {name}"
+  }
+}

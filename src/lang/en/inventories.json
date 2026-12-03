@@ -1,0 +1,270 @@
+{
+  "title": "Inventory",
+  "description": "Management of church fixed assets",
+  "create_title": "New Asset",
+  "create_description": "Register a new asset in the inventory",
+  "edit_title": "Edit Asset",
+  "edit_description": "Update asset information",
+  "not_found": "Asset not found",
+  "actions": {
+    "new_item": "Add Asset",
+    "save": "Save changes",
+    "create": "Create asset",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "view_detail": "View asset record"
+  },
+  "conditions": {
+    "all": "All conditions",
+    "new": "New",
+    "used": "Used",
+    "good": "Good",
+    "repaired": "Repaired",
+    "damaged": "Damaged",
+    "out_of_service": "Out of Service"
+  },
+  "fields": {
+    "name": "Name",
+    "name_placeholder": "E.g. Plastic chair, Microphone...",
+    "code": "Code",
+    "code_placeholder": "E.g. INV-2026-001",
+    "description": "Description",
+    "description_placeholder": "Details or features of the asset...",
+    "condition": "Condition",
+    "condition_placeholder": "Select condition",
+    "location": "Location",
+    "location_placeholder": "E.g. Main hall, Office...",
+    "quantity": "Quantity",
+    "acquisition_value": "Acquisition Value",
+    "acquisition_date": "Acquisition Date",
+    "expiration_date": "Expiration / Warranty Date",
+    "notes": "Notes",
+    "notes_placeholder": "Additional notes...",
+    "responsible": "Responsible Members",
+    "responsible_placeholder": "Select responsible members",
+    "church": "Church",
+    "church_placeholder": "Select church",
+    "created_at": "Creation Date",
+    "updated_at": "Last Updated",
+    "requires_maintenance": "Requires Periodic Maintenance?",
+    "requires_maintenance_description": "Enable automatic reminders and alerts when the asset requires technical inspection.",
+    "maintenance_frequency_days": "Maintenance Frequency (Days)",
+    "maintenance_frequency_placeholder": "E.g. 90 (quarterly), 180 (biannual), 365 (annual)",
+    "next_maintenance_at": "Next Maintenance Date (Estimated)"
+  },
+  "filters": {
+    "search_placeholder": "Search by name or code...",
+    "condition": "Condition",
+    "all_conditions": "All conditions",
+    "empty_message": "No assets found in inventory"
+  },
+  "validation": {
+    "name_required": "Name is required",
+    "name_max": "Name cannot exceed 50 characters",
+    "code_required": "Code is required",
+    "condition_required": "Condition is required",
+    "location_required": "Location is required",
+    "quantity_min": "Quantity must be greater than or equal to 0",
+    "acquisition_value_min": "Acquisition value must be greater than or equal to 0",
+    "church_required": "You must select a church",
+    "maintenance_frequency_min": "Frequency must be at least 1 day",
+    "date_required": "The date is required",
+    "performed_by_required": "The person in charge is required",
+    "title_required": "The title is required"
+  },
+  "messages": {
+    "create_error": "Error creating the asset",
+    "create_success": "Asset created successfully",
+    "update_error": "Error updating the asset",
+    "update_success": "Asset updated successfully",
+    "delete_error": "Error deleting the asset",
+    "delete_success": "Asset deleted successfully",
+    "name_desc": "Name: {name}",
+    "fetch_list_error": "Error fetching inventory",
+    "fetch_detail_error": "Error fetching asset",
+    "fetch_maintenances_error": "Error fetching maintenances",
+    "fetch_tasks_error": "Error fetching associated tasks",
+    "maintenance_create_success": "Maintenance logged successfully",
+    "maintenance_create_error": "Error logging maintenance",
+    "maintenance_update_success": "Maintenance updated successfully",
+    "maintenance_update_error": "Error updating maintenance",
+    "maintenance_delete_success": "Maintenance deleted successfully",
+    "maintenance_delete_error": "Error deleting maintenance"
+  },
+  "detail": {
+    "breadcrumb": "Asset Details",
+    "title": "Asset Record",
+    "description": "Periodic maintenance history, receipts, and follow-up tasks",
+    "back_to_inventory": "Back to inventory",
+    "unassigned": "Unassigned",
+    "health": {
+      "good": "Maintenance Up to Date",
+      "due_soon": "Maintenance Due Soon",
+      "overdue": "Maintenance Overdue",
+      "pending": "Maintenance Pending"
+    },
+    "actions": {
+      "qr_label": "QR Label"
+    },
+    "kpi": {
+      "acquisition_value": "Acquisition Value",
+      "purchased_on": "Purchased on {date}",
+      "no_date_recorded": "No date recorded",
+      "maintenance_expenses": "Maintenance Expenses",
+      "interventions_recorded_one": "{count} recorded intervention",
+      "interventions_recorded_other": "{count} recorded interventions",
+      "tco": "Total Cost (TCO)",
+      "tco_subtitle": "Acquisition + Maintenances",
+      "next_maintenance": "Next Maintenance",
+      "not_scheduled": "Not scheduled",
+      "frequency_days": "Frequency: every {days} days",
+      "not_periodic": "No periodic maintenance required"
+    },
+    "tco_alert": {
+      "title": "Financial Viability Alert (TCO)",
+      "description": "Cumulative maintenance expenses ({expenses}) represent {ratio} of the asset's purchase value. Evaluating replacement with a new asset instead of future corrective repairs is recommended."
+    },
+    "tabs": {
+      "maintenances": "Maintenance History ({count})",
+      "tasks": "Linked Tasks ({count})",
+      "specs": "Technical Specifications"
+    },
+    "specs": {
+      "no_description": "No description",
+      "quantity_one": "{count} unit",
+      "quantity_other": "{count} units",
+      "not_applicable": "Not applicable",
+      "last_maintenance": "Last Maintenance Performed",
+      "no_previous_maintenance": "No previous maintenance",
+      "internal_notes": "Internal Notes"
+    },
+    "maintenance_button": "Maintenance",
+    "qr_button": "QR code"
+  },
+  "maintenances": {
+    "register_button": "Log Maintenance",
+    "cost": "Cost",
+    "technician": "Technician",
+    "more_actions": "More actions for {title}",
+    "view_receipt": "View Receipt",
+    "attached_receipt": "Attached receipt",
+    "view_associated_task": "View associated task",
+    "types": {
+      "preventive": "Preventive",
+      "corrective": "Corrective",
+      "inspection": "Inspection",
+      "emergency": "Emergency"
+    },
+    "types_full": {
+      "preventive": "Preventive (Periodic)",
+      "corrective": "Corrective (Repair)",
+      "inspection": "Inspection / Review",
+      "emergency": "Emergency"
+    },
+    "statuses": {
+      "completed": "Completed",
+      "in_progress": "In Progress",
+      "scheduled": "Scheduled",
+      "cancelled": "Cancelled"
+    },
+    "filters": {
+      "search_placeholder": "Search maintenance or technician...",
+      "search_aria": "Search maintenance records",
+      "type_placeholder": "Type",
+      "type_aria": "Filter by maintenance type",
+      "all_types": "All types",
+      "status_placeholder": "Status",
+      "status_aria": "Filter by maintenance status",
+      "all_statuses": "All statuses"
+    },
+    "empty": {
+      "title": "No maintenance records found",
+      "description": "Start by logging the first intervention or periodic service for this asset."
+    },
+    "delete_dialog": {
+      "title": "Delete maintenance record",
+      "description": "Are you sure you want to delete this maintenance record? This action cannot be undone."
+    }
+  },
+  "maintenance_sheet": {
+    "create_title": "Log Maintenance",
+    "edit_title": "Edit Maintenance",
+    "asset_label": "Asset",
+    "fields": {
+      "title": "Title or Work Performed",
+      "title_placeholder": "E.g. Filter replacement, motor check, calibration...",
+      "type": "Maintenance Type",
+      "status": "Status",
+      "performed_by": "Performed by (Technician / Vendor)",
+      "performed_by_placeholder": "Company or person name",
+      "performed_at": "Date",
+      "notes": "Notes or Technical Details",
+      "notes_placeholder": "Details about replaced parts, vendor warranty, recommendations for next service..."
+    },
+    "expense": {
+      "title": "Did it Incur a Monetary Expense?",
+      "description": "Record the cost of parts and labor and attach the receipt.",
+      "amount": "Expense Amount ($)",
+      "evidence_label": "Expense Evidence (Invoice / Receipt / Photo)",
+      "select_file": "Select receipt",
+      "file_hint": "PDF, JPG, PNG or WEBP (max. 10MB)",
+      "remove_file": "Remove attached file",
+      "sync_finance": "Sync with Finances",
+      "sync_finance_description": "Automatically record as an expense in the church accounting."
+    },
+    "task": {
+      "title": "Create Follow-up Task?",
+      "description": "Create a task in the tasks module and notify the person in charge.",
+      "assignee": "Task Assignee",
+      "assignee_placeholder": "Select responsible user...",
+      "priority": "Priority",
+      "due_date": "Due Date"
+    },
+    "actions": {
+      "create": "Log Maintenance",
+      "update": "Update Maintenance"
+    }
+  },
+  "evidence_modal": {
+    "title": "Maintenance Receipt",
+    "download": "Download",
+    "open_in_tab": "Open in new tab",
+    "preview_title": "Receipt preview",
+    "image_alt": "Receipt for {title}"
+  },
+  "qr_dialog": {
+    "title": "QR Label for Physical Asset",
+    "description": "Print and attach this label to the asset for quick mobile access and maintenance logging.",
+    "default_church": "Church",
+    "qr_alt": "QR code for {name} ({code})",
+    "generating": "Generating QR...",
+    "scan_hint": "Scan for logbook and maintenance",
+    "download": "Download Image",
+    "print": "Print Label"
+  },
+  "tasks": {
+    "empty": {
+      "title": "No maintenance tasks recorded",
+      "description": "You can create tasks assigned to members or technicians when scheduling or logging maintenance."
+    },
+    "schedule_task": "Schedule Task",
+    "linked_count_one": "{count} linked task",
+    "linked_count_other": "{count} linked tasks",
+    "view_kanban": "View Kanban board",
+    "default_tag": "Maintenance",
+    "progress_aria": "Progress for {title}: {percent}%",
+    "statuses": {
+      "backlog": "Backlog",
+      "todo": "To Do",
+      "in_progress": "In Progress",
+      "in_review": "In Review",
+      "done": "Done"
+    },
+    "priorities": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "urgent": "Urgent"
+    }
+  }
+}

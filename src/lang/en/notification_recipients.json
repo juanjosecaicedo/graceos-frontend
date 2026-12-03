@@ -1,0 +1,32 @@
+{
+  "label": "Notification recipients",
+  "mode": {
+    "all": "Entire network",
+    "local_church": "My church only",
+    "custom": "Custom selection"
+  },
+  "segment_types": {
+    "districts": "Districts",
+    "district_coordinators": "District coordinators",
+    "members": "Members",
+    "churches": "Churches",
+    "teams": "Teams",
+    "team_leaders": "Team leaders",
+    "church_leaders": "Church leaders",
+    "group_leaders": "Cell group leaders",
+    "shepherds": "Shepherds"
+  },
+  "add_segment_placeholder": "Add recipients...",
+  "remove_segment": "Remove",
+  "empty_segments": "Add at least one recipient group.",
+  "search_placeholder": "Search...",
+  "empty_catalog": "No results found.",
+  "preview": {
+    "loading": "Calculating reach...",
+    "count_one": "This notification will reach 1 person.",
+    "count_other": "This notification will reach {count} people.",
+    "unavailable": "Couldn't calculate the reach.",
+    "select_church": "Select the church to see how many people this will reach.",
+    "email_hint": "(active members with email)"
+  }
+}
