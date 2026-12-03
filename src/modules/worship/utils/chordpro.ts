@@ -1,3 +1,5 @@
+import { sectionLabel } from "./song-sections";
+
 export const MAJOR_KEYS = [
   "C", "C#", "Db", "D", "D#", "Eb", "E", "F", "F#", "Gb", "G", "G#", "Ab", "A", "A#", "Bb", "B",
 ] as const;
@@ -19,18 +21,18 @@ export interface ParsedChordLine {
   type: "section" | "empty" | "lyrics";
   section?: string;
   segments?: ChordSegment[];
+  /** Chords with no lyrics, e.g. "([E] [G#m] [B2])": read left to right on one row. */
+  inline?: boolean;
 }
 
 export function parseChordPro(content: string): ParsedChordLine[] {
   return content.split(/\r?\n/).map((raw) => {
     const trimmed = raw.trim();
     if (!trimmed) return { type: "empty" };
-    const sectionMatch = trimmed.match(/^\{(?:c|comment|soc|start_of_chorus|sov|start_of_verse):\s*(.+)\}$/i)
-      ?? trimmed.match(/^\[([A-Za-zÀ-ÿ0-9\s]+)\]$/)
-      ?? (trimmed.endsWith(":") && !trimmed.includes("[") ? [trimmed, trimmed.slice(0, -1)] : null);
-    if (sectionMatch && !/^[A-G][#b]?m?(?:maj|min|sus|dim|aug|add|\d)*(\/[A-G][#b]?)?$/.test(sectionMatch[1])) {
-      return { type: "section", section: sectionMatch[1].trim() };
-    }
+    // "[Pre-coro]", "[Estribillo (variación)]", "{c: Puente}" or "Coro:".
+    const section = sectionLabel(trimmed)
+      ?? (trimmed.endsWith(":") && !trimmed.includes("[") ? trimmed.slice(0, -1).trim() : null);
+    if (section) return { type: "section", section };
     const segments: ChordSegment[] = [];
     const regex = /\[([^\]]+)\]([^\[]*)/g;
     let lastIndex = 0;
@@ -45,6 +47,8 @@ export function parseChordPro(content: string): ParsedChordLine[] {
     if (lastIndex < raw.length) {
       segments.push({ chord: null, lyric: raw.slice(lastIndex) });
     }
-    return { type: "lyrics", segments };
+    const text = segments.map((seg) => seg.lyric).join("");
+    const inline = segments.some((seg) => seg.chord) && !/[\p{L}\p{N}]/u.test(text);
+    return { type: "lyrics", segments, inline };
   });
 }

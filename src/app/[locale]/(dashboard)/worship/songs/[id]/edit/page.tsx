@@ -33,7 +33,9 @@ export default function WorshipSongEditPage() {
         <Skeleton className="h-96 w-full rounded-xl" />
       ) : (
         <SongForm
+          key={`${data.data.id}-${router.bfcacheId}`}
           initial={data.data}
+          churchId={data.data.attributes.church_id}
           isSaving={updateSong.isPending}
           onCancel={() => router.back()}
           onSubmit={async (payload) => {

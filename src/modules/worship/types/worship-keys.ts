@@ -28,6 +28,8 @@ export const worshipKeys = {
     ["worship", "songs", "facets", churchId, scope] as const,
   songDetail: (id: string | number, key?: string) =>
     ["worship", "songs", "detail", String(id), key ?? ""] as const,
+  songFolders: (churchId: number) =>
+    ["worship", "songs", "folders", churchId] as const,
   songFiles: (id: string | number) =>
     ["worship", "songs", "files", String(id)] as const,
   templates: (churchId: number) => ["worship", "templates", churchId] as const,

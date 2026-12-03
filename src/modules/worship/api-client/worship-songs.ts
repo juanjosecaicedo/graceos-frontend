@@ -2,6 +2,8 @@ import { CrudApi } from "@/lib/api/CrudApi";
 import {
   SaveWorshipSongPayload,
   WorshipSongCollection,
+  WorshipSongExportFormat,
+  WorshipSongImportResult,
   WorshipSongFacets,
   WorshipSongFileResource,
   WorshipSongFilters,
@@ -36,6 +38,25 @@ export class WorshipSongsApi extends CrudApi<
     });
   }
 
+  changeKey(id: string | number, key: string) {
+    return this.request<{ data: WorshipSongResource }>(`songs/${id}/key`, {
+      method: "PUT",
+      body: JSON.stringify({ key }),
+    });
+  }
+
+  importFiles(church_id: number, files: File[], folder_id?: number) {
+    const form = new FormData();
+    form.append("church_id", String(church_id));
+    if (folder_id) form.append("folder_id", String(folder_id));
+    files.forEach((file) => form.append("files[]", file, file.name));
+    return this.request<WorshipSongImportResult>("songs/import", { method: "POST", body: form });
+  }
+
+  exportUrl(id: string | number, format: WorshipSongExportFormat) {
+    return `${this.baseUrl}songs/${id}/export?format=${format}`;
+  }
+
   getFiles(songId: string | number) {
     return this.request<{ data: WorshipSongFileResource[] }>(`songs/${songId}/files`);
   }
@@ -53,6 +74,13 @@ export class WorshipSongsApi extends CrudApi<
   addLink(songId: string | number, payload: { name: string; url: string }) {
     return this.request<{ data: WorshipSongFileResource }>(`songs/${songId}/files`, {
       method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  renameFile(fileId: string | number, payload: { name: string; url?: string }) {
+    return this.request<{ data: WorshipSongFileResource }>(`song-files/${fileId}`, {
+      method: "PATCH",
       body: JSON.stringify(payload),
     });
   }

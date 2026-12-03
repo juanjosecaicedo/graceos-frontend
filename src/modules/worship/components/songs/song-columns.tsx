@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ColumnDef } from "@tanstack/react-table";
-import { Copy, Eye, Globe, Lock } from "lucide-react";
+import { Copy, Eye, Globe, Lock, Paperclip } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { WorshipSongResource } from "../../types";
@@ -30,9 +30,15 @@ export function getSongColumns({
             <Link href={`/${locale}/worship/songs/${row.original.id}`} className="font-medium hover:underline">
               {a.title}
             </Link>
-            <p className="text-xs text-muted-foreground">
+            <p className="flex items-center gap-1 text-xs text-muted-foreground">
               {isShared ? a.church_name ?? a.artist ?? "" : a.artist ?? ""}
+              {(a.files_count ?? 0) > 0 && (
+                <span className="inline-flex items-center gap-0.5" title={t("worship.songs.files.count", { count: a.files_count ?? 0 })}>
+                  <Paperclip className="size-3" aria-hidden />{a.files_count}
+                </span>
+              )}
             </p>
+            {a.lyric_match && <p className="mt-0.5 max-w-md truncate text-xs italic text-foreground/80">“{a.lyric_match}”</p>}
           </div>
         );
       },
