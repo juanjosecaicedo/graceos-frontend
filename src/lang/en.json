@@ -8700,7 +8700,9 @@
         "description": "Preview and transpose the ChordPro sheet and manage attachments.",
         "original_key": "Original: {key}",
         "team_key": "Team key: {key}",
-        "preview_key": "View in another key"
+        "preview_key": "View in another key",
+        "structure_nav": "Structure: go to a part",
+        "part_repeat": "{name}, {repeat} times"
       },
       "form": {
         "details": "Details & ChordPro",

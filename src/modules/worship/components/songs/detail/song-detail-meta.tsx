@@ -4,7 +4,6 @@ import { Badge } from "@/components/ui/badge";
 import { CardTitle } from "@/components/ui/card";
 import { useTranslation } from "@/context/i18n-context";
 import { WorshipSongResource } from "../../../types";
-import { partLabel } from "../../../utils/song-sections";
 
 export function SongDetailMeta({ song }: { song: WorshipSongResource }) {
   const { t } = useTranslation();
@@ -27,14 +26,6 @@ export function SongDetailMeta({ song }: { song: WorshipSongResource }) {
         <p className="text-xs text-muted-foreground">
           {[a.ccli_number ? `${t("worship.songs.form.ccli")}: ${a.ccli_number}` : null, a.copyright].filter(Boolean).join(" · ")}
         </p>
-      )}
-      {a.structure.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1 pt-1">
-          <span className="text-xs font-medium text-muted-foreground">{t("worship.songs.editor.tabs.structure")}:</span>
-          {a.structure.map((part, idx) => (
-            <Badge key={`${part.name}-${idx}`} variant="outline" className="text-xs">{partLabel(part)}</Badge>
-          ))}
-        </div>
       )}
     </div>
   );

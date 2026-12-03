@@ -1,55 +1,57 @@
 "use client";
 
 import { useMemo } from "react";
-import { StickyNote } from "lucide-react";
-import { parseChordPro } from "../../utils/chordpro";
+import { ParsedChordLine } from "../../utils/chordpro";
+import { chordProBlocks } from "../../utils/chordpro-blocks";
 import { noteFor } from "../../utils/song-sections";
 import { ChordProLine } from "./chordpro-line";
+import { SongSectionCard } from "./song-section-card";
 
 interface Props {
   content: string;
   emptyText: string;
-  /** Notes by section name, shown under the section's label. */
+  /** Notes by section name, shown inside the section's card. */
   notes?: Record<string, string | null>;
-  /** Repeat count of each section in order of appearance, shown as "×2" beside the label. */
+  /** Repeat count of each section in order of appearance, shown as "×2" in its label. */
   repeats?: number[];
+  /** The section being read (song detail), drawn as active. */
+  activePart?: number | null;
 }
 
-export function ChordProPreview({ content, emptyText, notes = {}, repeats = [] }: Props) {
-  const lines = useMemo(() => parseChordPro(content), [content]);
-  // Position of each section header among the headers, to read its repeat count.
-  const order = useMemo(() => {
-    let count = 0;
-    return lines.map((line) => (line.type === "section" ? count++ : -1));
-  }, [lines]);
+function Lines({ lines }: { lines: ParsedChordLine[] }) {
+  return lines.map((line, idx) => <ChordProLine key={idx} segments={line.segments ?? []} inline={line.inline} />);
+}
+
+/** A ChordPro song with each section in its own card, the name on the card's border. */
+export function ChordProPreview({ content, emptyText, notes = {}, repeats = [], activePart = null }: Props) {
+  // Each labeled block's place among the sections, to read its repeat and match the structure bar.
+  const blocks = useMemo(() => {
+    let part = 0;
+    return chordProBlocks(content).map((block) => ({ ...block, part: block.name === null ? -1 : part++ }));
+  }, [content]);
 
   if (!content.trim()) {
     return <p className="py-6 text-sm text-muted-foreground">{emptyText}</p>;
   }
 
   return (
-    <div className="space-y-3 font-mono text-sm leading-relaxed">
-      {lines.map((line, idx) => {
-        if (line.type === "empty") return <div key={idx} className="h-2" />;
-        if (line.type === "section") {
-          const name = line.section ?? "";
-          const note = noteFor(notes, name);
-          const repeat = repeats[order[idx]] ?? 1;
-          return (
-            <div key={idx} className="space-y-1 pt-2 font-sans">
-              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {name}
-                {repeat > 1 && <span className="rounded bg-foreground px-1.5 text-[11px] text-background">×{repeat}</span>}
-              </p>
-              {note && (
-                <p className="flex items-center gap-1.5 text-xs italic text-amber-700 dark:text-amber-400">
-                  <StickyNote className="size-3.5" aria-hidden />{note}
-                </p>
-              )}
-            </div>
-          );
+    <div className="space-y-8 pt-4 font-mono text-sm leading-relaxed">
+      {blocks.map((block, idx) => {
+        if (block.name === null) {
+          return <div key={idx} className="space-y-3"><Lines lines={block.lines} /></div>;
         }
-        return <ChordProLine key={idx} segments={line.segments ?? []} inline={line.inline} />;
+        return (
+          <SongSectionCard
+            key={idx}
+            name={block.name}
+            repeat={repeats[block.part] ?? 1}
+            note={noteFor(notes, block.name) || undefined}
+            active={activePart === block.part}
+            partIndex={block.part}
+          >
+            <Lines lines={block.lines} />
+          </SongSectionCard>
+        );
       })}
     </div>
   );

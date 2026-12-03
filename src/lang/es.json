@@ -8700,7 +8700,9 @@
         "description": "Visualiza y transpone la partitura ChordPro y administra archivos adjuntos.",
         "original_key": "Original: {key}",
         "team_key": "Tono del equipo: {key}",
-        "preview_key": "Ver en otro tono"
+        "preview_key": "Ver en otro tono",
+        "structure_nav": "Estructura: ir a una parte",
+        "part_repeat": "{name}, {repeat} veces"
       },
       "form": {
         "details": "Datos y ChordPro",
